@@ -16,12 +16,11 @@ const PRIVATE = "storage-object:0f8fad5b-d9cb-469f-a165-70867728950e";
 const ORIGIN = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/";
 const GROUP = { worldGroup: true, outgoing: false, chatId: "100000000000000002@g.us" };
 
-test("routing: only an incoming plain image or video of a public source group takes the media path", () => {
+test("routing: only incoming plain image, video or audio of a public source group takes the media path", () => {
   assert.deepEqual({ ...waGroupMessageRoute({ ...GROUP, typeMessage: "imageMessage", mediaKind: "image" }) }, { groupSource: true, groupMedia: true, kind: "image" });
   assert.deepEqual({ ...waGroupMessageRoute({ ...GROUP, typeMessage: "videoMessage", mediaKind: "video" }) }, { groupSource: true, groupMedia: true, kind: "video" });
   assert.deepEqual({ ...waGroupMessageRoute({ ...GROUP, typeMessage: "textMessage", mediaKind: null }) }, { groupSource: true, groupMedia: false, kind: null });
   for (const [label, input] of [
-    ["audio", { ...GROUP, typeMessage: "audioMessage", mediaKind: "audio" }],
     ["reply with a file", { ...GROUP, typeMessage: "quotedMessage", mediaKind: "image" }],
     ["text with an attached file", { ...GROUP, typeMessage: "extendedTextMessage", mediaKind: "image" }],
     ["declared image, bytes of a video", { ...GROUP, typeMessage: "imageMessage", mediaKind: "video" }],
@@ -30,11 +29,11 @@ test("routing: only an incoming plain image or video of a public source group ta
     ["private chat", { ...GROUP, chatId: "000000000101@c.us", typeMessage: "imageMessage", mediaKind: "image" }],
     ["not a public group", { ...GROUP, worldGroup: false, typeMessage: "imageMessage", mediaKind: "image" }],
   ]) assert.equal(waGroupMessageRoute(input).groupMedia, false, label);
-  assert.deepEqual(Object.keys(WA_GROUP_MEDIA_TYPES), ["imageMessage", "videoMessage"]);
+  assert.deepEqual(Object.keys(WA_GROUP_MEDIA_TYPES), ["imageMessage", "videoMessage", "audioMessage"]);
   assert.ok(Object.isFrozen(WA_GROUP_MEDIA_TYPES));
 });
 
-test("intake marker: text as before; a group image/video only with its private original; never audio, outgoing or a public URL", () => {
+test("intake marker: text as before; group media only with its private original; never outgoing or a public URL", () => {
   const text = waGroupMessageRoute({ ...GROUP, typeMessage: "textMessage" });
   const image = waGroupMessageRoute({ ...GROUP, typeMessage: "imageMessage", mediaKind: "image" });
   const audio = waGroupMessageRoute({ ...GROUP, typeMessage: "audioMessage", mediaKind: "audio" });
@@ -42,7 +41,7 @@ test("intake marker: text as before; a group image/video only with its private o
   assert.equal(waGroupIntakePublic(image, PRIVATE), true);
   assert.equal(waGroupIntakePublic(image, null), true, "bytes failed: the caption is a text arrival, exactly as today (the text proof refuses a media type)");
   assert.equal(waGroupIntakePublic(image, ORIGIN + "sod1820/2029/image/2026/11/x/original.jpg"), false, "never a public URL at intake");
-  assert.equal(waGroupIntakePublic(audio, PRIVATE), false);
+  assert.equal(waGroupIntakePublic(audio, PRIVATE), true);
   assert.equal(waGroupIntakePublic(waGroupMessageRoute({ ...GROUP, outgoing: true, typeMessage: "imageMessage", mediaKind: "image" }), PRIVATE), false);
   assert.equal(waGroupIntakePublic(undefined, null), false);
   assert.equal(waIsPrivateMediaRef(PRIVATE), true);

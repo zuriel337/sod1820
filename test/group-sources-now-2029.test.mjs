@@ -40,14 +40,17 @@ test("verified / unverified source and identified / unidentified author", () => 
   for (const slug of ["yaniv-levi", "shachar-kandro", "shimon-haimov"]) assert.equal(groupWriterProfileHref(slug), `/community/researcher/${slug}`);
 });
 
-test("text, image and video: media is public Storage only, preview fields are set, audio is not supported", () => {
+test("server-admitted media uses public Storage only, including reviewed audio", () => {
   const text = groupRowToWorldUpdate(row());
   assert.equal(text.media, null); assert.equal(text.mediaHref, null);
   const image = groupRowToWorldUpdate(row({ body: "", media_kind: "image", media_url: IMG }));
   assert.equal(image.media.kind, "image"); assert.equal(image.thumbUrl, IMG); assert.equal(image.label, "תמונה מהקבוצה");
+  const audio = groupRowToWorldUpdate(row({ media_kind: "audio", media_url: STORAGE.replace(".mp4", ".ogg") }));
+  assert.equal(audio.media.kind, "audio");
+  assert.equal(audio.thumbUrl, null);
   const video = groupRowToWorldUpdate(row({ body: "כיתוב", media_kind: "video", media_url: STORAGE, thumb_url: IMG }));
   assert.equal(video.media.kind, "video"); assert.equal(video.mediaHref, STORAGE); assert.equal(video.thumbUrl, IMG); assert.equal(video.fullText, "כיתוב");
-  for (const [kind, url] of [["audio", STORAGE], ["video", "http://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/a.mp4"], ["image", "https://evil.example/x.jpg"],
+  for (const [kind, url] of [["document", STORAGE], ["video", "http://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/a.mp4"], ["image", "https://evil.example/x.jpg"],
     ["image", `${IMG}?token=abc`], ["image", "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/sign/media/x.jpg"], ["image", "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/private/x.jpg"]]) {
     assert.equal(groupRowToWorldUpdate(row({ body: "טקסט", media_kind: kind, media_url: url })), null, `${kind} ${url} must drop the row, not show it as text`);
   }
@@ -140,7 +143,7 @@ test("ingest: the live set of public groups; text proof for text only; images/vi
   // Audio messages are admitted (11.11.2026) on the same private/live rule; a world group never makes them public.
   assert.match(ts, /"audioMessage"/);
   const media = read("supabase/functions/_shared/waGroupMedia.js");
-  assert.match(media, /WA_GROUP_MEDIA_TYPES = Object\.freeze\(\{ imageMessage: "image", videoMessage: "video" \}\)/, "audio is never a group media type");
+  assert.match(media, /WA_GROUP_MEDIA_TYPES = Object\.freeze\(\{ imageMessage: "image", videoMessage: "video", audioMessage: "audio" \}\)/, "audio uses the same server proof path");
 });
 
 test("World and Now components render the group label, media and member link from the shared fields", () => {
