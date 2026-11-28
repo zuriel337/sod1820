@@ -6085,6 +6085,42 @@
               "deployed by someone other than this session; deployment time read from Vercel, not from this record"
             ]
           }
+        },
+        "video_indexing_thumbnail_20261128": {
+          "level": "live site read as a guest in a phone emulation + Supabase read-only + branch code; the Search Console report was seen only as 4 phone screenshots (no export)",
+          "reported_by_google": {
+            "report": "Video indexing, reason 'לא סופקה כתובת URL של התמונה הממוזערת' (no thumbnail URL provided): 48 videos, last update 26.11.2026, first seen 17.8.2026, crawled 25-26.11; a second report with a truncated title ('...הסרטון לא מופיע', video not on a watch page / not a watch page) lists many /<slug> posts with embedded YouTube players and Supabase MP4 files, plus /or-geula/video/<id>",
+            "full_reason_name": "NOT READABLE: the screenshot cuts the second report title at 'הסרטון לא מופיע …'; it must be read from Search Console (the export or the report page) before it is judged separately",
+            "checked_in_practice": "3 live watch pages (the 2 reported ones + 1 local video); the full report export was not available; the truncated slug fragments in the screenshots do not resolve to full URLs, so the old YouTube/MP4 post examples were NOT checked"
+          },
+          "per_url_today": {
+            "a029c826-05e7-4831-b0de-06dbc8dbbb24": {
+              "what_it_is": "or-geula item, a YouTube link (XkyRUFU2jOg) with a caption, no stored image/video file",
+              "today": "HTTP 200, no redirect, canonical = itself, robots index; title enriched from YouTube oEmbed (so the title fix is already live); first HTML: NO VideoObject, no iframe/video tag, og:image = the branded card; after JS: the page shows the video's YouTube thumbnail as an <img> (i.ytimg.com/vi/XkyRUFU2jOg/hqdefault.jpg, guest GET 200 image/jpeg 27 KB, it is that video's own thumbnail) and a link, still no VideoObject; listed in the catalog sitemap as a plain URL without video:video",
+              "verdict": "page valid; structured thumbnail missing (shared template failure)"
+            },
+            "6abe9313-999e-49ba-9bb0-17b82800142b": {
+              "what_it_is": "or-geula item, a TEXT message ('הודעה מטליה קרולין ...'), no image, no video, no link in the database",
+              "today": "HTTP 200, canonical itself, index; first HTML and rendered page contain no video of any kind; catalog sitemap lists it without video:video",
+              "verdict": "not a video page today. Why Google reported a video here is NOT explained by today's page (the item may have carried a media file on 25.11 that no longer exists, or the report groups it wrongly); needs the report row and a decision whether such text items should stay under /or-geula/video/ at all"
+            }
+          },
+          "shared_failure": "every /or-geula/video/<id> page emits no VideoObject (0 of 249 live or-geula items; the older client writer setOrGeulaSingleVideoJsonLd in seo.js is not called by the 2029 page), and the video sitemap part ('content') carries 854 video entries while the 'catalog' part, where these URLs are, carries 0. 249 live items: 129 local videos (all with a stored thumbnail, a real image: sampled live 200 image/jpeg 55 KB), 12 YouTube links, 76 images, 32 text only",
+          "fixed_on_branch_awaiting_review_and_crawl": "api/og.js + src/lib/orGeulaVideoObject2029.js (branch only, not merged, not deployed): first-HTML VideoObject with name/description/uploadDate/url/thumbnailUrl for the item's own video (stored thumb_url + contentUrl) and for YouTube-link items (ytimg thumbnail + embedUrl); og:image = the YouTube thumbnail for those; text/image items and held items claim no video; a video without a stored thumbnail claims nothing. Expected after deployment: 141 pages (129 + 12) carry a thumbnail in structured data; 108 (76 images + 32 text) correctly carry none",
+          "still_open": [
+            "the 2nd report's full reason name and rows",
+            "old posts with YouTube/MP4 examples (/<slug>): destination today not checked (truncated URLs)",
+            "6abe9313: why it is a 'video' for Google",
+            "video sitemap entries (video:video) for or-geula pages are not added (catalog part) - not changed in this step",
+            "real crawl result: nothing verified by Google; the Search Console 'validate fix' has not been started and must wait for deployment and for a live check"
+          ],
+          "counts": {
+            "live_checked_ok_html": 3,
+            "live_with_structured_thumbnail_today": 0,
+            "live_pages_in_scope_or_geula": 249,
+            "fixed_on_branch_expected": 141,
+            "not_video_by_design": 108
+          }
         }
       },
       {

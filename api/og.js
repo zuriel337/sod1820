@@ -1,3 +1,4 @@
+import { orGeulaVideoObject2029, orGeulaVideoThumbnail2029 } from '../src/lib/orGeulaVideoObject2029.js';
 import { requestedPublicInsight2029, readPublicInsight2029 } from "../src/lib/publicInsightReading2029.js";
 import { automaticContributorSlug2029, writerProfileSchema2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_HISTORY_READING, readPublicHistory2029 } from "../src/lib/publicHistoryReading2029.js";
@@ -281,6 +282,7 @@ export default async function handler(req, res) {
   let postLookupFailed = false;
   let post = null;  // נתוני הפוסט (לתגיות article ו-JSON-LD)
   let orgeulaVid = null;   // 🎬 payload משותף ל-VideoObject server-side
+  let orGeulaLd = null;    // VideoObject of the Or HaGeula watch page /or-geula/video/<id> (the item's own video or its YouTube link)
   let videoCanonical = null;
   let canonical = SITE + (path === '/' ? '' : path);
 
@@ -637,7 +639,9 @@ export default async function handler(req, res) {
         desc = cleanDesc(result.item.seoDescription || STATIC['/or-geula'].desc, 180);
         canonical = SITE + result.item.href;
         image = result.item.posterHref || image;
+        if (!result.item.posterHref) image = orGeulaVideoThumbnail2029(result.item) || image; // a YouTube link item: the video's own thumbnail instead of the branded card
         if (result.item.seoHeld) robots = 'noindex, follow';
+        orGeulaLd = orGeulaVideoObject2029(result.item, { site: SITE, canonical });
       }
       if (documentStatus === 404) { title = 'הפריט לא נמצא · ' + SITE_NAME; desc = 'הפריט אינו זמין לציבור.'; robots = 'noindex, follow'; }
     } catch { documentStatus = 503; robots = 'noindex, follow'; }
@@ -1376,6 +1380,8 @@ export default async function handler(req, res) {
       ],
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [page, breadcrumb] }).replace(/</g, '\\u003c')}</script>`;
+  } else if (orGeulaLd && documentStatus === 200) {
+    jsonLd = `<script type="application/ld+json">${JSON.stringify(orGeulaLd).replace(/</g, '\\u003c')}</script>`;
   } else if (orgeulaVid) {
     // 🎬 VideoObject — סרטון אור-הגאולה ספציפי (?v=) → תוצאת-וידאו בגוגל גם ל-crawler שלא מריץ JS.
     const ld = {
