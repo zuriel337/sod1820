@@ -34,7 +34,8 @@ export default function RouteScrollReset2029() {
     // on the app root), so another page never opens under it (OLD_POST_ARTICLE_FIRST).
     const documentArticle = from.pathname !== pathname ? document.getElementById("sod29-ssr-article") : null;
     if (documentArticle) { const same = value => { try { return decodeURIComponent(value).toLowerCase(); } catch { return value; } }; if (same(documentArticle.dataset.ssrPath || "") !== same(pathname)) documentArticle.remove(); }
-    if (from.pathname === pathname || hash) return;
+    if (from.pathname === pathname) return;
+    if (hash && navigationType !== "POP") return;
     if (navigationType !== "POP") {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       last.current = position();

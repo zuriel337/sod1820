@@ -9,7 +9,23 @@ import {
   PUBLIC_ACTIVITY_KIND,
   canonicalPublicActivityPresentation,
 } from "../../lib/presentation/canonicalPresentation.js";
+import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+
+// "קריאת הודעת המקור": stays as the reader left it for this history entry (Back from a number page or a post comes back to it open).
+function GroupSourceDetails({ item, anchor, onOpen, forcedOpen }) {
+  const [open, onToggle] = useRememberedOpen(`group-source:${anchor}`);
+  const shown = open || forcedOpen;
+  return <details className="sod29-world-group-source" id={anchor} open={shown || undefined}
+    onToggle={(event) => { onToggle(event); if (event.currentTarget.open && !open) onOpen?.(item, { inline: true }); }}>
+    <summary>קריאת הודעת המקור</summary>
+    <GroupSourceMedia item={item} />
+    {item.fullText ? <p><GroupMessageText text={item.fullText} /></p> : null}
+    {item.fullText && item.fullText.length >= 1200 ? <p>ההודעה מוצגת כאן באופן חלקי.</p> : null}
+    {item.occurrenceCount > 1 ? <p>{item.occurrenceCount} הופעות בנוסח המוצג.</p> : null}
+    <p>הודעת מקור שטרם נבדקה.</p>
+  </details>;
+}
 
 const EMPTY_ROWS = Object.freeze([]);
 const FILTERS = Object.freeze([
@@ -134,16 +150,8 @@ export default function WorldPublicUpdates2029({
               address through; the group item keeps its "מקור · טרם נבדק" framing. */}
           {externalVideoLinksFromText(`${item.summary || ""} ${item.fullText || ""}`, 1).map(link =>
             <ExternalVideoFacade2029 key={link.key} link={link} title={item.label} context={groupSourceAnchor(item) ? `מקור · טרם נבדק${item.creator ? ` · ${item.creator}` : ""}` : item.creator ? `מקור · ${item.creator}` : ""} />)}
-          {groupSourceAnchor(item) ? <details className="sod29-world-group-source" id={groupSourceAnchor(item)}
-            onToggle={(event) => { if (event.currentTarget.open) onOpen?.(item, { inline: true }); }}
-            open={selectedSourceHash === `#${groupSourceAnchor(item)}` || undefined}>
-            <summary>קריאת הודעת המקור</summary>
-            <GroupSourceMedia item={item} />
-            {item.fullText ? <p><GroupMessageText text={item.fullText} /></p> : null}
-            {item.fullText && item.fullText.length >= 1200 ? <p>ההודעה מוצגת כאן באופן חלקי.</p> : null}
-            {item.occurrenceCount > 1 ? <p>{item.occurrenceCount} הופעות בנוסח המוצג.</p> : null}
-            <p>הודעת מקור שטרם נבדקה.</p>
-          </details> : <button type="button" onClick={() => onOpen?.(item)}>{actionLabel(item)} ←</button>}
+          {groupSourceAnchor(item) ? <GroupSourceDetails item={item} anchor={groupSourceAnchor(item)} onOpen={onOpen}
+            forcedOpen={selectedSourceHash === `#${groupSourceAnchor(item)}`} /> : <button type="button" onClick={() => onOpen?.(item)}>{actionLabel(item)} ←</button>}
         </article>)}
       </div>
       {visible.length < filtered.length ? <button type="button" className="sod29-action"

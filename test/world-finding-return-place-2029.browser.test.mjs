@@ -14,6 +14,8 @@ try { ({ chromium } = require("playwright")); } catch { /* browser tests are ski
 const app = `import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Link,Routes,Route,useLocation} from 'react-router-dom';
+import {useReturnPlace} from './src/lib/returnPlace2029.js';
+import {wasReturnedEntry} from './src/lib/historyEntryMemory2029.js';
 import Reset from './src/components/experience2029/RouteScrollReset2029.jsx';
 import {useFindingReturnPlace,useRememberedOpen} from './src/lib/returnPlace2029.js';
 const legacy=new URLSearchParams(location.search).has('legacy');
@@ -32,8 +34,21 @@ function Finding(){
   return <main><header style={{height:200}}>header</header>{ready?<Card legacy={legacy}/>:<p role="status">loading</p>}
     <div style={{height:1500}}>related content below the card</div><footer style={{height:300}}>footer</footer></main>;
 }
+// /world#world-plane-india: the story intro (post button), a late block above the updates, then update cards with "reading the source message" details.
+function SourceCard({i}){const [open,onToggle]=useRememberedOpen('group-source:'+i);const legacy=new URLSearchParams(location.search).has('legacy');
+  return <article style={{minHeight:120}}><h3>update {i}</h3><details {...(legacy?{}:{open,onToggle})} className="src"><summary className="sum" style={{minHeight:44,display:'block'}}>קריאת הודעת המקור</summary><p style={{height:80}}>message</p><Link className="num" to="/number/4307" style={{display:'block',minHeight:44}}>4307</Link></details></article>;}
+function Plane(){
+  const loc=useLocation();const legacy=new URLSearchParams(location.search).has('legacy');
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setReady(true),Number(new URLSearchParams(location.search).get('late')||700));return()=>clearTimeout(t)},[]);
+  useReturnPlace({active:!legacy,ready,entryKey:loc.key});
+  useEffect(()=>{ if(!ready||(!legacy&&wasReturnedEntry()))return; const f=requestAnimationFrame(()=>document.getElementById('story')?.scrollIntoView({block:'start'})); return()=>cancelAnimationFrame(f)},[ready]);
+  return <main><section id="story" style={{height:520}}><Link id="post" to="/post/flydubai" style={{display:'block',minHeight:44,marginTop:300}}>לקריאת פוסט המטוס</Link></section>
+    {ready?<section style={{height:700}}>late connections block above the updates</section>:<p role="status">loading</p>}
+    {ready?[1,2,3,4].map(i=><SourceCard key={i} i={i}/>):null}<div style={{height:1400}}>more</div></main>;
+}
 function Number(){return <main><h1>number</h1><p style={{height:300}}>short</p></main>}
-createRoot(document.getElementById('root')).render(<BrowserRouter><Reset/><Routes><Route path="/world" element={<Finding/>}/><Route path="/number/:n" element={<Number/>}/></Routes></BrowserRouter>);`;
+createRoot(document.getElementById('root')).render(<BrowserRouter><Reset/><Routes><Route path="/world" element={<Finding/>}/><Route path="/plane" element={<Plane/>}/><Route path="/post/:s" element={<Number/>}/><Route path="/number/:n" element={<Number/>}/></Routes></BrowserRouter>);`;
 const compiled = await build({ stdin: { contents: app, resolveDir: process.cwd(), loader: "jsx" }, bundle: true, write: false,
   format: "iife", define: { "process.env.NODE_ENV": '"production"' } });
 const html = '<!doctype html><style>html,body{margin:0;scroll-behavior:auto}</style><div id="root"></div><script src="/app.js"></script>';
@@ -87,4 +102,63 @@ test("Back from the number page returns to the same finding row, detail as left,
         "the previous behaviour must show the fault (closed detail or a row that moved): " + JSON.stringify(before.settled));
     });
   }
+});
+
+
+async function runPlane(browser, base, { legacy, route }) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.route("**/*", r => new URL(r.request().url()).hostname === "127.0.0.1" ? r.continue() : r.abort());
+  await page.goto(`${base}/plane?${legacy ? "legacy&" : ""}late=1500#world-plane-india`);
+  await page.waitForSelector(".src");
+  await page.waitForTimeout(300);
+  await page.locator(".src >> nth=1").evaluate(d => { d.open = true; d.dispatchEvent(new Event("toggle")); });
+  await page.waitForTimeout(100);
+  const target = route === "number" ? ".src >> nth=1 >> .num" : "#post";
+  // the reader scrolls to the control, then presses it
+  await page.evaluate(sel => { const el = document.querySelector(sel); scrollBy(0, el.getBoundingClientRect().top - 260); }, route === "number" ? ".src:nth-of-type(1) .num, article:nth-of-type(2) .num" : "#post");
+  await page.waitForTimeout(300);
+  const read = () => page.evaluate(route => {
+    const el = route === "number" ? document.querySelectorAll(".src")[1]?.querySelector(".num") : document.getElementById("post");
+    const d = document.querySelectorAll(".src")[1];
+    return el ? { top: Math.round(el.getBoundingClientRect().top), visible: el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().top < innerHeight, open: d ? d.open : null, scroll: Math.round(scrollY) } : null;
+  }, route);
+  const leave = await read();
+  await page.locator(route === "number" ? ".src >> nth=1 >> .num" : "#post").click();
+  await page.waitForFunction(() => /^\/(number|post)\//.test(location.pathname));
+  await page.waitForTimeout(150);
+  await page.goBack();
+  const start = Date.now(), samples = [];
+  while (Date.now() - start < 4500) { const r = await read().catch(() => null); if (r) samples.push(r); await page.waitForTimeout(40); }
+  const settled = await read();
+  let clickable = true;
+  try { await page.locator(route === "number" ? ".src >> nth=1 >> .num" : "#post").click({ trial: true, timeout: 2000 }); } catch { clickable = false; }
+  await page.close();
+  return { leave, settled, samples, clickable };
+}
+
+test("#world-plane-india: Back from /number/4307 and from the post button returns to the control the reader pressed, source message open, steady after late content", { skip: chromium ? false : "Playwright is not installed" }, async t => {
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    res.setHeader("Content-Type", path === "/app.js" ? "text/javascript" : "text/html");
+    res.end(path === "/app.js" ? compiled.outputFiles[0].contents : html);
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
+  t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
+  for (const route of ["number", "post"]) await t.test(`through ${route === "number" ? "/number/4307" : "the post button"}`, async () => {
+    const now = await runPlane(browser, base, { legacy: false, route });
+    assert.equal(now.leave.visible, true, "the pressed control was on screen");
+    assert.equal(now.settled.visible, true);
+    if (route === "number") assert.equal(now.settled.open, true, "the source message stays open");
+    const drift = Math.abs(now.settled.top - now.leave.top);
+    assert.ok(drift <= 2, `same control on screen after the late block: moved ${drift}px (${JSON.stringify(now.leave)} -> ${JSON.stringify(now.settled)})`);
+    assert.ok(now.samples.every(s => !s.visible || Math.abs(s.top - now.leave.top) <= 16), "no visible jump while the late block arrives");
+    assert.equal(now.clickable, true, "the control can be pressed after the late block");
+    const before = await runPlane(browser, base, { legacy: true, route });
+    assert.ok(!before.settled.visible || (route === "number" && before.settled.open === false) || Math.abs(before.settled.top - before.leave.top) > 16,
+      "the previous behaviour must show the fault: " + JSON.stringify(before.settled));
+  });
 });

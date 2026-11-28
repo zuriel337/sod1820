@@ -9,7 +9,8 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useFindingReturnPlace, useRememberedOpen } from "../lib/returnPlace2029.js";
+import { useReturnPlace, useFirstArrivalScroll, useRememberedOpen } from "../lib/returnPlace2029.js";
+import { wasReturnedEntry } from "../lib/historyEntryMemory2029.js";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import TopicConvergenceContent from "../components/research/TopicConvergenceContent.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
@@ -500,7 +501,7 @@ function WorldSourceStory({ research, shell, compact = false }) {
   }, [attempt]);
   const story = state.story;
   useEffect(() => {
-    if (!expanded || !story) return;
+    if (!expanded || !story || wasReturnedEntry()) return;
     const frame = requestAnimationFrame(() => {
       const element = document.getElementById(WORLD_SOURCE_STORY_ANCHOR);
       element?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -778,11 +779,18 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => { alive = false; };
   }, [activeView, focusedPublicFindingId]);
 
-  // First arrival brings the card to the top; coming back by Back keeps the reader's own place (28.11.2026).
-  useFindingReturnPlace({
-    active: activeView === WORLD_LANDING_VIEW.FINDING && Boolean(focusedPublicFindingId),
-    ready: Boolean(publicFinding.finding) && activeView === WORLD_LANDING_VIEW.FINDING,
+  // Coming back by Back keeps the reader's own place and open details, for the finding view and for the public updates under
+  // #world-plane-india alike; only a first arrival brings the finding card to the top (28.11.2026).
+  const findingView = activeView === WORLD_LANDING_VIEW.FINDING && Boolean(focusedPublicFindingId);
+  const findingReady = Boolean(publicFinding.finding) && activeView === WORLD_LANDING_VIEW.FINDING;
+  useReturnPlace({
+    ready: findingView ? findingReady : !landing.discoveryLoading,
+    entryKey: location.key,
+  });
+  useFirstArrivalScroll({
+    ready: findingReady,
     anchorId: publicFinding.finding ? `finding-${encodeURIComponent(String(publicFinding.finding.sourceId))}` : "",
+    entryKey: location.key,
   });
 
   const contributorPromise = () => {

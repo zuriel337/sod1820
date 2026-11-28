@@ -10,6 +10,7 @@ on:
       - src/lib/returnPlace2029.js
       - src/lib/historyEntryMemory2029.js
       - src/pages/World2029Page.jsx
+      - src/components/research/WorldPublicUpdates2029.jsx
       - .github/workflows/route-navigation-2029.yml
   workflow_dispatch:
 permissions:

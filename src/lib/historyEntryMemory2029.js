@@ -36,7 +36,7 @@ export function recallNumberForEntry(name, entry = historyEntryKey()) {
 // Holds the reader's place while a block above it arrives late: the browser's scroll anchoring would keep whatever it chose under the finger
 // (the content that was below the missing block), so it is turned off for the short window, the place is set again every frame until it holds
 // for four frames once `settled()` says the late block is there, and any touch, wheel, key or pointer ends it at once. Returns the stop function.
-export function holdPlace(top, { win: w = globalThis.window, ms = 4000, settled = () => true } = {}) {
+export function holdPlace(top, { win: w = globalThis.window, ms = 20000, settled = () => true } = {}) {
   if (!w || !Number.isFinite(top)) return () => {};
   const root = w.document.documentElement;
   const events = ["wheel", "touchstart", "pointerdown", "keydown"];
@@ -61,6 +61,25 @@ export function holdPlace(top, { win: w = globalThis.window, ms = 4000, settled 
   for (const event of events) w.addEventListener(event, stop, { passive: true });
   frame = w.requestAnimationFrame(step);
   return stop;
+}
+
+// In-memory, per page load: this entry was opened by coming back to it. Read by owners that otherwise run a first-arrival jump (an anchor, a card to the top).
+const returned = new Set();
+export function markReturnedEntry(entry, value) { if (!entry) return; value ? returned.add(entry) : returned.delete(entry); }
+export function wasReturnedEntry(entry = historyEntryKey()) { return Boolean(entry) && returned.has(entry); }
+
+// Entries left in-app during this document's life, with the place the reader was at (survives a dev double-run; sessionStorage serves a reload or a
+// Back that crosses documents).
+const departed = new Map();
+export function departEntry(entry, top) { if (entry) { departed.set(entry, top); rememberForEntry("left-entry", true, entry); rememberNumberForEntry("entry-scroll", top, entry); } }
+export function returnDecision(entry = historyEntryKey()) {
+  if (!entry) return { returning: false, top: null };
+  if (departed.has(entry)) return { returning: true, top: departed.get(entry) > 0 ? departed.get(entry) : null };
+  let crossDocument = false;
+  try { const type = globalThis.performance?.getEntriesByType?.("navigation")?.[0]?.type; crossDocument = type === "reload" || type === "back_forward"; } catch { /* no navigation timing */ }
+  return crossDocument && recallForEntry("left-entry", entry)
+    ? { returning: true, top: recallNumberForEntry("entry-scroll", entry) }
+    : { returning: false, top: null };
 }
 
 function win() { return globalThis.window; }
