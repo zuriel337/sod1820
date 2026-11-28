@@ -4596,7 +4596,9 @@
               "posts_entry_text_screen": "OPEN (hints tried, no measurable gain, not kept; bottleneck is the article's own read after the code)",
               "number_pages_entry_text_screen": "OPEN (hints tried, ~0.2 s within noise on a first visit, none on return, not kept)",
               "stats_entry_text_screen": "OPEN (app at ~3.4-5.0 s)",
-              "real_device": "NOT CHECKED anywhere in this record"
+              "real_device": "NOT CHECKED anywhere in this record",
+              "stats_first_main_number_time": "OPEN: live 3d84f1fa, Slow 4G emulation, cold 6.6 s (5.96-9.57), return 6.9 s; no live baseline of the same metric for 7092eb91; not decided whether it is slow; not improved by any change so far",
+              "calculator_return_visit": "OPEN: live 3d84f1fa return visit field visible 4.1 s (3.89-4.39) vs 3.7 s (3.31-3.90) on 7092eb91 - not faster; the lab gain of the calculator route hints (2.4 -> 0.9 s) is NOT reproduced live; first visit 4.7 -> 4.2 s is an improvement"
             },
             "stats_states_20261128": {
               "full": {
@@ -6084,6 +6086,17 @@
               "n=5 per cell; the return-visit calculator difference is within about one range width",
               "deployed by someone other than this session; deployment time read from Vercel, not from this record"
             ]
+          },
+          "activity_rate_gap_read_only_20261128": {
+            "level": "read-only SQL on the live database, no write; interpretation of the request 'activity rate gap' = raw events against the public reader's totals; the exact meaning should be confirmed",
+            "window": "7 settled UTC days (events) vs research_pulse_2029(168) (rolling 168 h including today)",
+            "events_page_view_all_classes": 11127,
+            "events_content_view_all_classes": 1809,
+            "pulse_human_page_views": 2922,
+            "pulse_unknown_page_views": 8147,
+            "pulse_human_plus_unknown": 11069,
+            "gap": "58 page views (0.5%) between the raw events and the pulse total; the two windows differ (settled days vs rolling hours), so this is NOT a measured error rate; human share of page views about 26%",
+            "not_computable": "research_open_activity_2029 (#1589) is not applied, so its own totals cannot be compared with the raw events; that comparison needs the proposal applied (separate approval)"
           }
         },
         "video_indexing_thumbnail_20261128": {
