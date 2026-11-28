@@ -6186,7 +6186,51 @@
             "6abe9313": "is one of the 46 (text only); its address stays unchanged in #1594 as instructed",
             "open_decision_for_zuriel": "what to do with the 46 text/image items under /or-geula/video/<id>: (a) leave as is and let the report age, (b) noindex-follow them, (c) give non-video items a non-video canonical address with a redirect. Each changes what Google indexes; none was applied. Not decided here",
             "correction": "supersedes 'video pages today 0 of 249 / 135 expected' as the explanation of the 48: the 48 are not predominantly videos"
-          }
+          },
+          "posts_147_classification_20261129": {
+            "level": "read-only: public anon reads of posts and video_media_assets_v1, the live content sitemap, 2 live guest page loads; a heuristic, not an editorial judgement; per-URL file docs/reviews/speed-baseline-20261128/gsc-147-posts-classification.json",
+            "rule": "words of the post body outside video/iframe/media markup: <=120 words, or the post has a video category and <=300 words -> the video is the main content ('primary'); >=400 words -> the video complements an article ('complement'); everything else, and posts not found by address -> 'needs review'",
+            "counts": {
+              "video_is_main_content": 61,
+              "video_complements_the_article": 49,
+              "needs_review": 37,
+              "of_which_post_not_found_by_address": 11,
+              "of_which_between_120_and_400_words_or_no_text": 26,
+              "total": 147
+            },
+            "primary_61": {
+              "kinds": {
+                "youtube": 30,
+                "mp4": 31
+              },
+              "asset_in_video_media_assets": 61,
+              "asset_google_indexable": 61,
+              "asset_primary_page_is_the_post_itself": 59,
+              "asset_has_poster_or_thumb": 61,
+              "post_has_thumb_or_image": 61,
+              "in_content_sitemap": 60,
+              "with_video:video_in_sitemap": 58
+            },
+            "existing_watch_page_for_the_same_video": "no separate indexable watch page exists: /video/<asset id> answers 200 on the live site but its canonical is the post and it is noindex, nofollow (2 of 2 checked), i.e. the post is already the only home of the video; improving the post creates no duplicate page",
+            "already_given_to_google": "128 of the 147 posts already carry a video:video entry with a thumbnail in the content sitemap; none of the 3 sampled posts has a VideoObject in its first HTML (Article only)",
+            "examples_main_content": [
+              "https://sod1820.co.il/הרב-פינטו-אנחנו-בסוף-אנחנו-לא-יודעים-ל (YouTube, 8 words)",
+              "https://sod1820.co.il/משיח-כבד-לב-או-מלך-הרב-גדעון-הולנדר (YouTube, 6 words)",
+              "https://sod1820.co.il/מה-היה-כתוב-בפתק-ששם-נשיא-ארגנטינה-בכות (mp4, 7 words)",
+              "https://sod1820.co.il/הצפות-בריו-גרנדה-דו-סול-ברזיל-תמכה-לאחר (mp4)"
+            ],
+            "examples_complement": [
+              "https://sod1820.co.il/ישראל-והמגן-דוד-סודות-נחשפים (YouTube inside an article)",
+              "https://sod1820.co.il/שחיטת-ואכילת-בשר-כהלכתה-מצב-כשרות-בשר-ע"
+            ],
+            "examples_review": [
+              "https://sod1820.co.il/מתי-תתחיל-מלחמת-העולם-השלישית-לפי-החפץ",
+              "https://sod1820.co.il/מסר-מזעזע-מהעולם-העליון-מהזמר-המפורסם (address not found in posts)"
+            ],
+            "not_verified": "that every opening image URL loads (only the images of the 3 sampled pages were fetched); the 11 posts not found by address (slugs such as סוד-1820, video/<id>, and posts whose address differs from the stored slug)",
+            "next_choice": "improve only the 61 main-content posts first: VideoObject with the existing asset poster in the first HTML (and a poster attribute for mp4), keeping the post address; leave the 49 as embedded on purpose; look at the 37 by hand. Nothing implemented in this step"
+          },
+          "pr_1594_scope_statement": "adds video data to the 135 video pages in the public or-geula catalog; of the 48 pages in the first report only 2 are videos today (27 text and 19 image items are not); the addresses and the ability to index all 46 text and image items are unchanged by the PR"
         }
       },
       {
