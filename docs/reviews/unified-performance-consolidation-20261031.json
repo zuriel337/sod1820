@@ -6156,6 +6156,21 @@
             "covered_in_html": "first-HTML VideoObject, og:image, canonical, robots on the three examples and the whole public catalog split",
             "still_open_in_video_sitemap": "video:video entries for /or-geula/video/<id> are NOT added: the catalog part of the sitemap lists these URLs without video data (0 video entries there; 854 in the content part). Not changed in this PR",
             "missing_access": "Search Console: the full reason name of the second report (cut in the screenshot) and its example rows; the old YouTube/MP4 post addresses (truncated); no export"
+          },
+          "second_report_export_20261129": {
+            "source": "Search Console export sod1820.co.il-Video-indexing-Drilldown-2026-11-29.zip (chart, table, metadata) given by ZURIEL; level: Google's report as exported, plus 3 live guest checks of sample URLs",
+            "full_reason": "'הסרטון לא מופיע בדף צפייה' (the video is not on a watch page); sitemap: all known pages",
+            "scope": "147 affected pages on 26.11.2026 (chart: 429 on 31.8, falling to 88 on 21-23.11, then 147 from 24.11); all 147 are post addresses (/<slug> or /post/<slug>) with ONE video each; NONE is under /or-geula/video/ (so 6abe9313 and a029c826 are NOT in this report)",
+            "video_kinds": {
+              "youtube_embed": 59,
+              "supabase_mp4": 77,
+              "other_mp4_cloudfront": 11
+            },
+            "rise_24_11": "the +59 from 88 to 147 matches the 59 YouTube-embed pages first crawled 21-26.11 (14 on 22.11, 17 on 25.11, 15 on 26.11); the mp4 pages are older (8.8 - 3.11 and 22-26.11)",
+            "sample_live_today": "3 of 3: HTTP 200, no redirect, index; first HTML has only an Article JSON-LD, no VideoObject; YouTube page has the iframe in the first HTML; the mp4 pages have a <video> element, 2 of 3 without a poster; thumbnails of the page images load (200)",
+            "reading": "Google's wording is a classification, not an error: the video is embedded in a post that is mainly something else, so the page is indexed as a page and not as a video watch page. It is the dedicated-watch-page vs embedded-in-a-post distinction. The sample posts carry no VideoObject in the first HTML (the client writer for video-primary / incidental posts exists in seo.js but the first HTML has none)",
+            "not_changed": "nothing in this PR touches posts; #1594 covers /or-geula/video/<id> only",
+            "open_decision": "which posts are video-primary (the video is the page's main content) and should emit a VideoObject with a thumbnail in the first HTML (and a poster for mp4), and which stay embedded-in-a-post on purpose; needs the post video classification (not read here) and ZURIEL's decision. The 'no thumbnail URL' report (48) export was not supplied, only the 4 screenshots"
           }
         }
       },
