@@ -4590,8 +4590,8 @@
             "details": "docs/reviews/speed-jump-20261128/README.md (tools, recordings)",
             "status_by_surface": {
               "stats_phone_jump": "MERGED to main in #1591 (a2e6393e), not deployed, not live-verified",
-              "stats_late_answer_row_held": "FIXED ON BRANCH (lab), not merged, not deployed",
-              "stats_shell_shift_24px": "FIXED ON BRANCH (lab), not merged, not deployed",
+              "stats_late_answer_row_held": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: row moved 0-1 px (was -397 to -1,512 px) and stays pressable; first data +~127 ms median (within run variance); not live-verified; not a real device",
+              "stats_shell_shift_24px": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: entry CLS 0.0108 -> 0 (3 runs); not live-verified",
               "calculator_entry_text_screen": "MERGED to main in #1591 as PARTIAL IMPROVEMENT (route hints: return visit 2.4 -> 0.9 s, first visit Slow 4G 3.65 -> 3.38 s, none on a fast network); not deployed; not live-verified",
               "posts_entry_text_screen": "OPEN (hints tried, no measurable gain, not kept; bottleneck is the article's own read after the code)",
               "number_pages_entry_text_screen": "OPEN (hints tried, ~0.2 s within noise on a first visit, none on return, not kept)",
@@ -4680,6 +4680,33 @@
                 "live_baseline_not_hints": "live site, slug flydubai-fz1073-363-14000-remzei-geula, Slow 4G, n=1 each: article readable at 7.4 s first visit, 5.3 s return; the return-visit run also recorded CLS 0.84 (#post-unit-3 section 733 px -> 0 at 5.7 s), a single sample not reproduced and not investigated"
               },
               "decision": "NOT KEPT. No change that is a measurable improvement for the post (reading) or beyond noise for the number page; the route-preload.js and build changes were reverted. Hints compete with the entry on a slow line."
+            },
+            "merge_1592": {
+              "pr": "#1592",
+              "pr_head": "901e6c5a27d2daabed1d475a7d3df4992be82675",
+              "base_before": "a2e6393e7be4b24a3460fbcf664594ecf49b73d2",
+              "merge_commit": "3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8",
+              "gates": "13/13 success, verified immediately before the merge",
+              "deployed": false,
+              "live_verified": false,
+              "note": "MERGED to main; NOT DEPLOYED; reading-stability result is LAB (local build, Pixel 7, Slow 4G, CPU x4), not live-verified, not a real device."
+            },
+            "first_data_after_1592_20261128": {
+              "level": "lab, same recorded Supabase answers replayed with a fixed 300 ms delay, cold context per run, Pixel 7, Slow 4G, CPU x4; main a2e6393e vs head 901e6c5a, two local public-reading builds",
+              "metric": "navigation to the first number in the 'האתר במספרים' block",
+              "runs": "10 per version (5 + 5 in reversed order)",
+              "main_a2e6393e_ms": {
+                "median": 4216,
+                "range": "4028-4535"
+              },
+              "head_901e6c5a_ms": {
+                "median": 4343,
+                "range": "4212-4552"
+              },
+              "gap_median_ms": 127,
+              "reading": "about +127 ms (~3%) at the head; the spread of each version alone is 400-500 ms and the ranges overlap, so it is not shown to exceed run-to-run variance; direction was positive in both orderings (+132 / +38 ms). Page element mounted at the same time (3.3-3.7 s).",
+              "caveats": "lab only; the 300 ms RPC delay is an approximation; a CORS header of the recording origin had to be overridden in the replay tool (tool artifact, not product code)",
+              "status": "MEASURED GAP ~127 ms ACCEPTED BY ZURIEL AS PART OF THE MERGE; not re-measured on the live site"
             }
           }
         },
