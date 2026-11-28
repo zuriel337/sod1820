@@ -6171,6 +6171,21 @@
             "reading": "Google's wording is a classification, not an error: the video is embedded in a post that is mainly something else, so the page is indexed as a page and not as a video watch page. It is the dedicated-watch-page vs embedded-in-a-post distinction. The sample posts carry no VideoObject in the first HTML (the client writer for video-primary / incidental posts exists in seo.js but the first HTML has none)",
             "not_changed": "nothing in this PR touches posts; #1594 covers /or-geula/video/<id> only",
             "open_decision": "which posts are video-primary (the video is the page's main content) and should emit a VideoObject with a thumbnail in the first HTML (and a poster for mp4), and which stay embedded-in-a-post on purpose; needs the post video classification (not read here) and ZURIEL's decision. The 'no thumbnail URL' report (48) export was not supplied, only the 4 screenshots"
+          },
+          "first_report_export_20261129": {
+            "source": "Search Console export of 'לא סופקה כתובת URL של התמונה הממוזערת' (48 rows, chart 1 on 31.8 .. 1 on 23.11, 48 from 24.11); table = docs/reviews/speed-baseline-20261128/gsc-video-no-thumbnail-20261126-table.csv; sitemap: all known pages",
+            "scope": "all 48 are /or-geula/video/<id>; the 'video URL' column is 'not available' for every row; last crawled 25-26.11; none is a post address",
+            "classification_of_the_48_by_the_real_code_against_live_public_data": {
+              "text_only_no_video": 27,
+              "image_only_no_video": 19,
+              "youtube_link": 1,
+              "local_video_with_stored_thumbnail": 1,
+              "missing_or_not_public": 0
+            },
+            "reading": "only 2 of the 48 are videos (a029c826 YouTube link; one local video) and #1594 gives exactly those 2 a VideoObject with a thumbnail. The other 46 are text or image items whose watch-style address is /or-geula/video/<id>: their first HTML has no video marker at all (og:type website, no video/player meta, no iframe, no <video>), so the only 'video' signal found is the address itself. Why Google counts them as videos is a hypothesis (the /video/ path segment and the sitemap), not proven; the jump from 1 to 48 on 24.11 coincides with their first crawl, not with a page change that was checked",
+            "6abe9313": "is one of the 46 (text only); its address stays unchanged in #1594 as instructed",
+            "open_decision_for_zuriel": "what to do with the 46 text/image items under /or-geula/video/<id>: (a) leave as is and let the report age, (b) noindex-follow them, (c) give non-video items a non-video canonical address with a redirect. Each changes what Google indexes; none was applied. Not decided here",
+            "correction": "supersedes 'video pages today 0 of 249 / 135 expected' as the explanation of the 48: the 48 are not predominantly videos"
           }
         }
       },
