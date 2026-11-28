@@ -5591,7 +5591,375 @@
             ],
             "recommendation": "Close the evening comparison as NOT COMPARABLE. The next useful reads: the Vercel queries when the tool answers, the 28.11 daytime window on build CygV-D96 against its own matched hours, and a separate check of the engaged share on 27.11 (is it a classification effect or traffic mix)."
           },
-          "runtime_errors_first_30_min": "Vercel runtime errors since the deployment: none (get_runtime_errors, since 30m, 27.11 ~02:15 UTC)."
+          "runtime_errors_first_30_min": "Vercel runtime errors since the deployment: none (get_runtime_errors, since 30m, 27.11 ~02:15 UTC).",
+          "baseline_20261128_live_7092eb91": {
+            "purpose": "speed reference point BEFORE the unified deployment that carries the 'world' fixes and BEFORE the 10,000 treatment; measurement and documentation only, no code or setting changed",
+            "live_version": {
+              "alias": "sod1820.co.il",
+              "deployment": "dpl_2JsYJRnjmUFokfiVDC9ahHrcj5bB",
+              "source_sha": "7092eb9140f7f3e1942649089bc60d9653d8b725 (merge of #1587)",
+              "entry": "2029-CygV-D96",
+              "read": "28.11.2026 from Vercel get_alias -> get_deployment; entry file seen in the live document",
+              "not_in_this_version": "#1591 (a2e6393e) and #1592 (3d84f1fa) are merged to main but NOT deployed"
+            },
+            "levels": {
+              "emulation": "ALL figures below: Chromium Pixel 7 emulation on the live site, guest, read-only",
+              "real_device": "NOT MEASURED",
+              "visitor_data": "NOT USED in this record; to be read 48-72 h after the first unified deployment, with sample size and traffic-wave check stated before any conclusion"
+            },
+            "conditions": "Slow 4G (1.6 Mbps down, 150 ms), CPU x4, 390 px; first visit = fresh browser context (no cache, no Service Worker); return visit = same context after one earlier full journey (cache and Service Worker present); n=5 per cell, runs interleaved by iteration; internal navigation by taps (SPA), full document load only at the start",
+            "tool": "docs/reviews/speed-baseline-20261128/measure-journey.mjs; raw runs: docs/reviews/speed-baseline-20261128/baseline-live-7092eb91-slow4g.jsonl",
+            "reused_not_repeated": "S-59 lab_20261128_stats_and_entry.calculator_entry_live_slow4g (same build, n=3-4): direct entry to number page 6.4 s, post 5.2 s shell / 6.5 s article, /stats 5.0 s, calculator field 4.2-4.8 s; the new calculator figures agree (4.6-5.2 s cold)",
+            "routes": {
+              "journey_post": "/ -> menu 'פתח ניווט' -> 'העולם' (/world) -> finding card 'הודו' (#world-plane-india, aria-pressed) -> button 'לקריאת פוסט המטוס' -> /post/flydubai-fz1073-363-14000-remzei-geula -> browser back",
+              "journey_number": "/ -> /world -> finding 'הודו' -> open the closed source details of the finding -> tap /number/4307 -> browser back (number links inside the finding sit in a closed <details>, not visible until opened)",
+              "calculator": "direct load /gematria -> text field visible -> type 'אבג' -> first non-zero result tile"
+            },
+            "results": {
+              "post_cold": {
+                "home_text_screen_ms": {
+                  "median": 951,
+                  "range": "934-1527",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 4834,
+                  "range": "4791-5407",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 3224,
+                  "range": "2395-3425",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 1860,
+                  "range": "1380-2100",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 298,
+                  "range": "242-350",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_readable_ms": {
+                  "median": 2259,
+                  "range": "2121-2382",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 1680,
+                  "range": "1500-1680",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 561,
+                  "range": "504-633",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "cls_whole_journey": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "post_warm": {
+                "home_text_screen_ms": {
+                  "median": 490,
+                  "range": "434-516",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 1924,
+                  "range": "1769-4398",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 1290,
+                  "range": "1138-1671",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 720,
+                  "range": "660-780",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 236,
+                  "range": "222-399",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_readable_ms": {
+                  "median": 2231,
+                  "range": "2188-2789",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 1560,
+                  "range": "1500-1860",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 545,
+                  "range": "394-620",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "cls_whole_journey": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "number_cold": {
+                "home_text_screen_ms": {
+                  "median": 898,
+                  "range": "835-975",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 4716,
+                  "range": "4651-4835",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 2884,
+                  "range": "2366-3513",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 1680,
+                  "range": "1380-2040",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 322,
+                  "range": "300-422",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_usable_ms": {
+                  "median": 1320,
+                  "range": "1152-1528",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 240,
+                  "range": "120-240",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 574,
+                  "range": "513-703",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  2121,
+                  2121,
+                  2121,
+                  2121,
+                  2121
+                ],
+                "cls_whole_journey": [
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047
+                ]
+              },
+              "number_warm": {
+                "home_text_screen_ms": {
+                  "median": 491,
+                  "range": "413-573",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 1818,
+                  "range": "1730-2228",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 1349,
+                  "range": "1181-1619",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 720,
+                  "range": "540-1020",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 269,
+                  "range": "224-379",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_usable_ms": {
+                  "median": 848,
+                  "range": "716-864",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 300,
+                  "range": "240-420",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 590,
+                  "range": "461-925",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  2121,
+                  2121,
+                  2121,
+                  2121,
+                  2121
+                ],
+                "cls_whole_journey": [
+                  1.0752,
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047
+                ]
+              },
+              "calculator_direct_cold": {
+                "typing_field_visible_ms": {
+                  "median": 4702,
+                  "range": "4628-5210",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 32,
+                  "range": "20-69",
+                  "n": 5
+                },
+                "first_result_ms": {
+                  "median": 5186,
+                  "range": "5062-5686",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "calculator_direct_warm": {
+                "typing_field_visible_ms": {
+                  "median": 3689,
+                  "range": "3312-3900",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 30,
+                  "range": "20-35",
+                  "n": 5
+                },
+                "first_result_ms": {
+                  "median": 4670,
+                  "range": "4295-4927",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "text_screen": "Yes on every full load: the first document shows text (home 0.9 s cold / 0.5 s return) and is replaced by the app (home 4.7-4.8 s cold, 1.8-1.9 s return). Internal steps show a loading frame instead: world 1.4-2.1 s cold, post 1.5-1.7 s, number 0.1-0.4 s",
+            "most_notable_waits_cold": "home text-only until the app at median 4.8 s; menu->world cards median 3.2 s (loading frame 1.9 s); calculator field visible median 4.7 s; post readable 2.3 s after the tap",
+            "findings": [
+              "Number route (5/5 runs, cold and return): after the number page shows its input, the method-switcher section moves up 150 px (CLS 0.038) while the reader looks at it",
+              "Number route back to /world (5/5): the finding stays marked and the hash stays, but the reader lands 2,121 px away from where they tapped (the closed details were reset) and the page shows a 1.0 CLS shift (footer/section) during the return; the post route returns to exactly the same place (0 px) with CLS 0",
+              "Post route: finding row never moved (0 px), no layout shift in the whole journey (CLS 0)",
+              "Calculator: typed to result 20-69 ms; no layout shift"
+            ],
+            "caveats": [
+              "emulation, one phone profile, live data; the number-route back-scroll difference partly comes from the finding's details being closed again (the journey opened it); this was not separated from router scroll handling and is not a diagnosis",
+              "loading frame time is counted in 60 ms samples of the visible progress element",
+              "runs are not repeated across days; changes of live data between runs are not controlled"
+            ],
+            "next": "after the first unified deployment that includes the 'world' fixes: repeat the same routes and conditions at once; read visitor data for the same build after 48-72 h (state sample size and any unusual traffic wave first)"
+          }
         }
       },
       {
