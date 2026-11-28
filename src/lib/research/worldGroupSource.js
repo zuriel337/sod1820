@@ -98,10 +98,10 @@ export function publicGroupMediaUrl(raw) {
     return u.href;
   } catch { return null; }
 }
-// Supported group media: image and video only. Audio is NOT ingested by the intake today, so it is never projected here.
+// Audio is admitted only by the same server proof/public-copy reader; unproved audio stays private.
 export function groupMediaFromRow(row) {
   const kind = clean(row?.media_kind);
-  if (kind !== "image" && kind !== "video") return null;
+  if (kind !== "image" && kind !== "video" && kind !== "audio") return null;
   const url = publicGroupMediaUrl(row?.media_url);
   if (!url) return null;
   const thumbUrl = publicGroupMediaUrl(row?.thumb_url) || (kind === "image" ? url : null);
@@ -179,7 +179,7 @@ export function groupRowToWorldUpdate(row) {
     kind: "source",
     sourceKind: "group_message",
     sourceLabel: "הודעה מקבוצת מקור",
-    label: body ? (body.length > 140 ? `${body.slice(0, 140)}…` : body) : (media?.kind === "video" ? "סרטון מהקבוצה" : "תמונה מהקבוצה"),
+    label: body ? (body.length > 140 ? `${body.slice(0, 140)}…` : body) : (media?.kind === "audio" ? "הקלטה מהקבוצה" : media?.kind === "video" ? "סרטון מהקבוצה" : "תמונה מהקבוצה"),
     fullText: body,
     sourceGroup: group,
     sourceGroupLabel: group.label,
