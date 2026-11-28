@@ -5959,6 +5959,131 @@
               "runs are not repeated across days; changes of live data between runs are not controlled"
             ],
             "next": "after the first unified deployment that includes the 'world' fixes: repeat the same routes and conditions at once; read visitor data for the same build after 48-72 h (state sample size and any unusual traffic wave first)"
+          },
+          "after_20261128_live_3d84f1fa": {
+            "live_version": {
+              "deployment": "dpl_2Kz5QvxvE2NZXxVQfZXutqgPBfkz",
+              "source_sha": "3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8 (merge of #1592; includes #1591)",
+              "read": "28.11.2026 Vercel get_alias -> get_deployment",
+              "replaces": "dpl_2JsYJRnjmUFokfiVDC9ahHrcj5bB (7092eb91), the baseline version"
+            },
+            "levels": {
+              "emulation": "Pixel 7 emulation on the live site, guest, Slow 4G 1.6 Mbps/150 ms, CPU x4, n=5 per cell, same tool and method as the baseline",
+              "real_device": "NOT MEASURED",
+              "visitor_data": "NOT USED"
+            },
+            "tools": "docs/reviews/speed-baseline-20261128/measure-stats-live.mjs, measure-journey.mjs (calc); raw: after-live-3d84f1fa-slow4g.jsonl; held-answer test: docs/reviews/speed-jump-20261128/measure-stats-late-shrink.mjs (LIVE=1)",
+            "results": {
+              "stats_cold": {
+                "text_screen_ms": {
+                  "median": 965,
+                  "range": "781-1133",
+                  "n": 5
+                },
+                "app_and_window_buttons_usable_ms": {
+                  "median": 4572,
+                  "range": "4376-4769",
+                  "n": 5
+                },
+                "first_main_number_ms": {
+                  "median": 6618,
+                  "range": "5959-9572",
+                  "n": 5
+                },
+                "events_per_entrance": {
+                  "ingest_event arrival/source": 1,
+                  "ingest_event page/view": 1,
+                  "track_visit /": 1
+                },
+                "events_identical_in_all_runs": true
+              },
+              "calculator_cold": {
+                "typing_field_visible_ms": {
+                  "median": 4195,
+                  "range": "4024-4219",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 12,
+                  "range": "9-14",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stats_warm": {
+                "text_screen_ms": {
+                  "median": 475,
+                  "range": "430-503",
+                  "n": 5
+                },
+                "app_and_window_buttons_usable_ms": {
+                  "median": 5008,
+                  "range": "4091-5177",
+                  "n": 5
+                },
+                "first_main_number_ms": {
+                  "median": 6898,
+                  "range": "5960-8665",
+                  "n": 5
+                },
+                "events_per_entrance": {
+                  "ingest_event arrival/source": 1,
+                  "ingest_event page/view": 1,
+                  "track_visit /": 1
+                },
+                "events_identical_in_all_runs": true
+              },
+              "calculator_warm": {
+                "typing_field_visible_ms": {
+                  "median": 4090,
+                  "range": "3893-4392",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 16,
+                  "range": "8-196",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "vs_baseline_calculator": {
+              "first_visit_field_visible_s": "4.7 (4.63-5.21) -> 4.2 (4.02-4.22): faster ~0.5 s, ranges do not overlap",
+              "return_visit_field_visible_s": "3.7 (3.31-3.90) -> 4.1 (3.89-4.39): NOT faster; slightly slower, edge-overlapping; the return-visit gain measured in the lab (2.4 -> 0.9 s) is NOT reproduced on the live site",
+              "typed_to_result_ms": "30 -> 12 (cold), 30 -> 16 (return)",
+              "cls": "0 in all runs, both versions"
+            },
+            "vs_baseline_stats": "no live /stats baseline of the same metrics exists for 7092eb91 (S-59 recorded the entry only: text 1.3 s, app 5.0 s, n=3-4, another tool). Entry now: text 0.97 s, app 4.57 s cold (return 5.0 s). First main number: 6.6 s cold (5.96-9.57), 6.9 s return; live data, not compared to anything. CLS of a plain entrance without scrolling: 0",
+            "row_stability_while_reading_live": {
+              "method": "discovery RPC answers held until the reader scrolled to the first tile row under the discovery center, then released (one item / full / empty / failed); nothing is written",
+              "after_3d84f1fa": {
+                "one_item": "row moved 0 px, pressable (slot +424 px)",
+                "full": "row moved 0 px, pressable (slot +228 px)",
+                "empty": "row moved 0 px, pressable (slot -1,500 px)",
+                "failed": "row moved 0 px, pressable (slot -1,500 px)"
+              },
+              "before_comparison": "lab (local build after #1591, before the keeper): -397 / -364 / -1,512 / -1,512 px, not pressable; the same test was not run on the live 7092eb91 build (it was replaced before this check)",
+              "caveat": "the layout-shift API still reports CLS 0.4-1.3 in these held-answer cases (content above the held row counts as moving); the row the reader presses does not move"
+            },
+            "invalid_metric_note": "the 'rowDriftPx' and CLS 0.4-2.1 recorded by measure-stats-live.mjs in the 10 stats runs come from the script's own programmatic scrollIntoView at the moment the data appears; with scrolling disabled the same entrance gives CLS 0 and no drift. They are NOT a page defect and must not be quoted",
+            "events_accuracy": "client side: every one of 10 entrances to /stats sent exactly 1 ingest_event page/view + 1 track_visit + 1 ingest_event arrival/source; event POSTs were answered locally and nothing reached the database. Server-side accuracy (identity, bot/human classification updates of #1589) is not in this version and not measured",
+            "caveats": [
+              "emulation only; live data differs between runs",
+              "n=5 per cell; the return-visit calculator difference is within about one range width",
+              "deployed by someone other than this session; deployment time read from Vercel, not from this record"
+            ]
           }
         }
       },
