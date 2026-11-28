@@ -40,14 +40,17 @@ test("verified / unverified source and identified / unidentified author", () => 
   for (const slug of ["yaniv-levi", "shachar-kandro", "shimon-haimov"]) assert.equal(groupWriterProfileHref(slug), `/community/researcher/${slug}`);
 });
 
-test("text, image and video: media is public Storage only, preview fields are set, audio is not supported", () => {
+test("server-admitted media uses public Storage only, including reviewed audio", () => {
   const text = groupRowToWorldUpdate(row());
   assert.equal(text.media, null); assert.equal(text.mediaHref, null);
   const image = groupRowToWorldUpdate(row({ body: "", media_kind: "image", media_url: IMG }));
   assert.equal(image.media.kind, "image"); assert.equal(image.thumbUrl, IMG); assert.equal(image.label, "תמונה מהקבוצה");
+  const audio = groupRowToWorldUpdate(row({ media_kind: "audio", media_url: STORAGE.replace(".mp4", ".ogg") }));
+  assert.equal(audio.media.kind, "audio");
+  assert.equal(audio.thumbUrl, null);
   const video = groupRowToWorldUpdate(row({ body: "כיתוב", media_kind: "video", media_url: STORAGE, thumb_url: IMG }));
   assert.equal(video.media.kind, "video"); assert.equal(video.mediaHref, STORAGE); assert.equal(video.thumbUrl, IMG); assert.equal(video.fullText, "כיתוב");
-  for (const [kind, url] of [["audio", STORAGE], ["video", "http://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/a.mp4"], ["image", "https://evil.example/x.jpg"],
+  for (const [kind, url] of [["document", STORAGE], ["video", "http://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/a.mp4"], ["image", "https://evil.example/x.jpg"],
     ["image", `${IMG}?token=abc`], ["image", "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/sign/media/x.jpg"], ["image", "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/private/x.jpg"]]) {
     assert.equal(groupRowToWorldUpdate(row({ body: "טקסט", media_kind: kind, media_url: url })), null, `${kind} ${url} must drop the row, not show it as text`);
   }
@@ -134,7 +137,7 @@ test("ingest: the live set of public groups; text proof for text only; images/vi
     assert.ok(!ts.slice(guardAt, at).includes("} else"), `${fn} is inside that guard`);
     assert.ok(ts.slice(at, at + 400).includes("p_sender_jid: senderId"));
   }
-  assert.match(ts, /const route = waGroupMessageRoute\(\{ worldGroup: WORLD_GROUP_CHANNELS\.has\(src\.channel\), outgoing, chatId, typeMessage: typ, mediaKind \}\)/);
+  assert.match(ts, /const route = waGroupMessageRoute\(\{ worldGroup: WORLD_GROUP_CHANNELS\.has\(src\.channel\), outgoing, chatId, typeMessage: typ, mediaKind,\s+reviewedAudio: verifiedRecovery && targeted && !!dup && !groupReply \}\)/);
   assert.match(ts, /group_source_intake_public: groupReply \? false : waGroupIntakePublic\(route, imageUrl\),/);
   assert.match(ts, /\} else if \(route\.groupMedia && route\.kind && waIsPrivateMediaRef\(imageUrl\) && keep\.media && !groupReply\) \{/);
   // Audio messages are admitted (11.11.2026) on the same private/live rule; a world group never makes them public.

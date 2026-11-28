@@ -47,10 +47,12 @@ export const waIsPrivateMediaRef = (value) => PRIVATE_REF.test(String(value || "
 // groupSource: an incoming message of a public source group — the only messages that may get a group proof.
 // groupMedia: such a message that is a plain image or video of the kind the bytes were checked for.
 /** @param {{worldGroup?: boolean, outgoing?: boolean, chatId?: string, typeMessage?: string, mediaKind?: string|null}} input */
-export function waGroupMessageRoute({ worldGroup = false, outgoing = false, chatId = "", typeMessage = "", mediaKind = null } = {}) {
+export function waGroupMessageRoute({ worldGroup = false, outgoing = false, chatId = "", typeMessage = "", mediaKind = null, reviewedAudio = false } = {}) {
   const groupSource = worldGroup === true && outgoing !== true && String(chatId || "").endsWith("@g.us");
   const type = String(typeMessage || "");
-  const kind = Object.hasOwn(WA_GROUP_MEDIA_TYPES, type) ? WA_GROUP_MEDIA_TYPES[type] : null;
+  // Audio is opt-in for an exact reviewed recovery, never automatic group intake.
+  const kind = reviewedAudio === true && type === "audioMessage" ? "audio"
+    : Object.hasOwn(WA_GROUP_MEDIA_TYPES, type) ? WA_GROUP_MEDIA_TYPES[type] : null;
   const groupMedia = groupSource && kind !== null && kind === mediaKind;
   return Object.freeze({ groupSource, groupMedia, kind: groupMedia ? kind : null });
 }
@@ -113,7 +115,9 @@ export async function waInspectPublicGroupMedia({ sb, bucket, path, media }) {
 export async function waProveAndPublishGroupMedia({ sb, trace, bucket, updateId, source, msgId, chatId, senderId, typeMessage, kind, sourceTs, media, verifyCopy = false }) {
   const note = (step, extra = {}) => trace.push({ msgId, step, channel: source?.channel, ...extra });
   try {
-    if (!updateId || !media?.buf || (kind !== "image" && kind !== "video")) { note("group-media-skip", { reason: "invalid_arguments" }); return { published: false }; }
+    const reviewedAudio = kind === "audio" && typeMessage === "audioMessage" && verifyCopy === true
+      && media?.ct === "audio/ogg" && media?.ext === "ogg" && waSniffMedia(media?.buf, "audio")?.ext === "ogg";
+    if (!updateId || !media?.buf || (kind !== "image" && kind !== "video" && !reviewedAudio)) { note("group-media-skip", { reason: "invalid_arguments" }); return { published: false }; }
     const assetId = await waStableAssetId(source.channel, msgId);
     const path = waPublicMediaPath(kind, assetId, sourceTs, media.ext);
     const existing = verifyCopy ? await waInspectPublicGroupMedia({ sb, bucket, path, media }) : null;
