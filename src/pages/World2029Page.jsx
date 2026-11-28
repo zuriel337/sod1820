@@ -9,6 +9,7 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useFindingReturnPlace, useRememberedOpen } from "../lib/returnPlace2029.js";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import TopicConvergenceContent from "../components/research/TopicConvergenceContent.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
@@ -568,6 +569,8 @@ function WorldSourceStory({ research, shell, compact = false }) {
 }
 
 export function PublicWorldFindingFocus({ finding, context, shell }) {
+  // The reader's open source detail survives leaving and coming back (Back from the number page): remembered for this history entry.
+  const [sourceDetailsOpen, onSourceDetailsToggle] = useRememberedOpen("finding-source-details");
   const sourceRefs = [...new Set([
     finding?.sourceRef,
     ...(Array.isArray(finding?.sourceRefs) ? finding.sourceRefs : []),
@@ -659,7 +662,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
 
       <div className="sod29-world-source-locator">
         <strong>מקור וכתובת מדויקת</strong>
-        <details>
+        <details open={sourceDetailsOpen} onToggle={onSourceDetailsToggle}>
           <summary>פרטי המקור</summary>
           <small>מזהה הממצא</small> <code dir="ltr">{finding.sourceId}</code>
           {sourceRefs.length ? sourceRefs.map((sourceRef) => <code dir="ltr" key={sourceRef}>{sourceRef}</code>)
@@ -775,12 +778,12 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => { alive = false; };
   }, [activeView, focusedPublicFindingId]);
 
-  useEffect(() => {
-    if (!publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
-    const anchor = `finding-${encodeURIComponent(String(publicFinding.finding.sourceId))}`;
-    const frame = window.requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }));
-    return () => window.cancelAnimationFrame(frame);
-  }, [activeView, publicFinding.finding]);
+  // First arrival brings the card to the top; coming back by Back keeps the reader's own place (28.11.2026).
+  useFindingReturnPlace({
+    active: activeView === WORLD_LANDING_VIEW.FINDING && Boolean(focusedPublicFindingId),
+    ready: Boolean(publicFinding.finding) && activeView === WORLD_LANDING_VIEW.FINDING,
+    anchorId: publicFinding.finding ? `finding-${encodeURIComponent(String(publicFinding.finding.sourceId))}` : "",
+  });
 
   const contributorPromise = () => {
     if (!landingRequests.current.contributors) {
