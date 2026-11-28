@@ -6106,7 +6106,7 @@
             }
           },
           "shared_failure": "every /or-geula/video/<id> page emits no VideoObject (0 of 249 live or-geula items; the older client writer setOrGeulaSingleVideoJsonLd in seo.js is not called by the 2029 page), and the video sitemap part ('content') carries 854 video entries while the 'catalog' part, where these URLs are, carries 0. 249 live items: 129 local videos (all with a stored thumbnail, a real image: sampled live 200 image/jpeg 55 KB), 12 YouTube links, 76 images, 32 text only",
-          "fixed_on_branch_awaiting_review_and_crawl": "api/og.js + src/lib/orGeulaVideoObject2029.js (branch only, not merged, not deployed): first-HTML VideoObject with name/description/uploadDate/url/thumbnailUrl for the item's own video (stored thumb_url + contentUrl) and for YouTube-link items (ytimg thumbnail + embedUrl); og:image = the YouTube thumbnail for those; text/image items and held items claim no video; a video without a stored thumbnail claims nothing. Expected after deployment: 141 pages (129 + 12) carry a thumbnail in structured data; 108 (76 images + 32 text) correctly carry none",
+          "fixed_on_branch_awaiting_review_and_crawl": "api/og.js + src/lib/orGeulaVideoObject2029.js (branch only, not merged, not deployed): first-HTML VideoObject with name/description/uploadDate/url/thumbnailUrl for the item's own video (stored thumb_url + contentUrl) and for YouTube-link items (ytimg thumbnail + embedUrl); og:image = the YouTube thumbnail for those; text/image items and held items claim no video; a video without a stored thumbnail claims nothing. Verified split after deployment-to-be: 135 pages (125 local video + 10 YouTube) carry a thumbnail in structured data; 110 (76 images + 34 text) correctly carry none (the first estimate 141 / 108 was withdrawn, see draft_pr_check_20261128)",
           "still_open": [
             "the 2nd report's full reason name and rows",
             "old posts with YouTube/MP4 examples (/<slug>): destination today not checked (truncated URLs)",
@@ -6117,9 +6117,32 @@
           "counts": {
             "live_checked_ok_html": 3,
             "live_with_structured_thumbnail_today": 0,
-            "live_pages_in_scope_or_geula": 249,
-            "fixed_on_branch_expected": 141,
-            "not_video_by_design": 108
+            "public_catalog_rows": 245,
+            "fixed_on_branch_expected": 135,
+            "not_video_by_design": 110
+          },
+          "draft_pr_check_20261128": {
+            "level": "the real api/og.js handler of the branch run in Node against live read-only data (anon key, no write); not the deployed build, not Google",
+            "examples": {
+              "youtube_a029c826": "200, canonical itself, index; VideoObject thumbnailUrl https://i.ytimg.com/vi/XkyRUFU2jOg/hqdefault.jpg, embedUrl https://www.youtube.com/embed/XkyRUFU2jOg, uploadDate 2026-07-08T07:47:23Z; og:image = the same thumbnail",
+              "local_video_a51b61d3": "200; VideoObject thumbnailUrl = the stored channel thumbnail (.jpg), contentUrl = the .mp4 file, uploadDate 2026-11-26T14:02:16Z; og:image = the stored thumbnail",
+              "text_6abe9313": "200, same address, canonical itself, index (UNCHANGED); no VideoObject, og:image = the branded card"
+            },
+            "catalog_split_by_the_real_code": {
+              "rows_visible_to_the_public_reader": 245,
+              "with_video_object": 135,
+              "video_local": 125,
+              "video_youtube": 10,
+              "without_video_object": 110,
+              "images": 76,
+              "text": 34,
+              "video_without_thumbnail": 0,
+              "held": 0
+            },
+            "correction": "the earlier expectation of 141 / 108 came from raw SQL over 249 rows (regex on text and file extensions); the public reader sees 245 and the real code gives 135 / 110. 135 / 110 is the verified split; 141 / 108 is withdrawn",
+            "covered_in_html": "first-HTML VideoObject, og:image, canonical, robots on the three examples and the whole public catalog split",
+            "still_open_in_video_sitemap": "video:video entries for /or-geula/video/<id> are NOT added: the catalog part of the sitemap lists these URLs without video data (0 video entries there; 854 in the content part). Not changed in this PR",
+            "missing_access": "Search Console: the full reason name of the second report (cut in the screenshot) and its example rows; the old YouTube/MP4 post addresses (truncated); no export"
           }
         }
       },
