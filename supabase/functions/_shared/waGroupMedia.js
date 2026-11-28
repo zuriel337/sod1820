@@ -1,4 +1,4 @@
-// Group images and videos on the Zvi / «תורת הרמז» path (ZURIEL 11.11.2026): a public source group's image or video becomes public
+// Group images, videos and Ogg audio on the Zvi / «תורת הרמז» path (ZURIEL 11.11.2026): a public source group's media becomes public
 // under the same gates as its text — a verified writer (sender id -> one contributor phone / verified WhatsApp link), an approved writer
 // (four-writer list + editorial flag), no hold — with a PUBLIC COPY of the media and a redacted caption.
 // Shared by wa-channel-ingest (Deno) and its Node tests. Nothing here decides identity or approval: the server does
@@ -6,8 +6,8 @@
 // and by the public reader). This file only routes a message onto that path and performs the one public write the server allowed.
 import { WA_MEDIA_MAX_BYTES, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "./waMediaAsset.js";
 
-// Only a plain image or video message. A reply/quote with an attached file, a document, a sticker and audio never take this path.
-export const WA_GROUP_MEDIA_TYPES = Object.freeze({ imageMessage: "image", videoMessage: "video" });
+// Only a plain image, video or audio message. A reply/quote with an attached file, a document, a sticker and non-media never take this path.
+export const WA_GROUP_MEDIA_TYPES = Object.freeze({ imageMessage: "image", videoMessage: "video", audioMessage: "audio" });
 const PRIVATE_REF = /^storage-object:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // Explicit verified recovery only: old messages can fall outside getChatHistory's
@@ -47,18 +47,16 @@ export const waIsPrivateMediaRef = (value) => PRIVATE_REF.test(String(value || "
 // groupSource: an incoming message of a public source group — the only messages that may get a group proof.
 // groupMedia: such a message that is a plain image or video of the kind the bytes were checked for.
 /** @param {{worldGroup?: boolean, outgoing?: boolean, chatId?: string, typeMessage?: string, mediaKind?: string|null}} input */
-export function waGroupMessageRoute({ worldGroup = false, outgoing = false, chatId = "", typeMessage = "", mediaKind = null, reviewedAudio = false } = {}) {
+export function waGroupMessageRoute({ worldGroup = false, outgoing = false, chatId = "", typeMessage = "", mediaKind = null } = {}) {
   const groupSource = worldGroup === true && outgoing !== true && String(chatId || "").endsWith("@g.us");
   const type = String(typeMessage || "");
-  // Audio is opt-in for an exact reviewed recovery, never automatic group intake.
-  const kind = reviewedAudio === true && type === "audioMessage" ? "audio"
-    : Object.hasOwn(WA_GROUP_MEDIA_TYPES, type) ? WA_GROUP_MEDIA_TYPES[type] : null;
+  const kind = Object.hasOwn(WA_GROUP_MEDIA_TYPES, type) ? WA_GROUP_MEDIA_TYPES[type] : null;
   const groupMedia = groupSource && kind !== null && kind === mediaKind;
   return Object.freeze({ groupSource, groupMedia, kind: groupMedia ? kind : null });
 }
 
 // The intake marker of channel_updates: a group message without media (text, as before), or a group image/video whose PRIVATE original
-// was stored. A media message whose bytes failed, audio, outgoing and non-group messages never carry it.
+// was stored. A media message whose bytes failed, outgoing and non-group messages never carry it.
 export function waGroupIntakePublic(route, imageUrl) {
   if (!route?.groupSource) return false;
   if (!imageUrl) return true;
@@ -115,9 +113,9 @@ export async function waInspectPublicGroupMedia({ sb, bucket, path, media }) {
 export async function waProveAndPublishGroupMedia({ sb, trace, bucket, updateId, source, msgId, chatId, senderId, typeMessage, kind, sourceTs, media, verifyCopy = false }) {
   const note = (step, extra = {}) => trace.push({ msgId, step, channel: source?.channel, ...extra });
   try {
-    const reviewedAudio = kind === "audio" && typeMessage === "audioMessage" && verifyCopy === true
+    const verifiedAudio = kind === "audio" && typeMessage === "audioMessage" && verifyCopy === true
       && media?.ct === "audio/ogg" && media?.ext === "ogg" && waSniffMedia(media?.buf, "audio")?.ext === "ogg";
-    if (!updateId || !media?.buf || (kind !== "image" && kind !== "video" && !reviewedAudio)) { note("group-media-skip", { reason: "invalid_arguments" }); return { published: false }; }
+    if (!updateId || !media?.buf || (kind !== "image" && kind !== "video" && !verifiedAudio)) { note("group-media-skip", { reason: "invalid_arguments" }); return { published: false }; }
     const assetId = await waStableAssetId(source.channel, msgId);
     const path = waPublicMediaPath(kind, assetId, sourceTs, media.ext);
     const existing = verifyCopy ? await waInspectPublicGroupMedia({ sb, bucket, path, media }) : null;

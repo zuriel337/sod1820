@@ -98,7 +98,7 @@ export function publicGroupMediaUrl(raw) {
     return u.href;
   } catch { return null; }
 }
-// Audio is admitted only by the same server proof/public-copy reader; ordinary audio intake stays private.
+// Audio is admitted only by the same server proof/public-copy reader; unproved audio stays private.
 export function groupMediaFromRow(row) {
   const kind = clean(row?.media_kind);
   if (kind !== "image" && kind !== "video" && kind !== "audio") return null;

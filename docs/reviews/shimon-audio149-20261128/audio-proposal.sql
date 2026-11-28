@@ -1,5 +1,5 @@
 -- PROPOSAL ONLY. Never auto-applied; exact production approval required.
--- Enables reviewed Ogg recovery through existing proofs. Does not publish or attribute draft 149.
+-- Enables eligible incoming Ogg audio and reviewed recovery through existing proofs. Does not publish or attribute draft 149.
 BEGIN;
 DO $guards$ BEGIN
  IF (SELECT md5(pg_get_functiondef(oid)) FROM pg_proc WHERE proname='group_source_media_publishable_v1' AND pronamespace='public'::regnamespace) IS DISTINCT FROM 'c49449c25053013ec72bca916ad716f7' THEN RAISE EXCEPTION 'function drift: group_source_media_publishable_v1'; END IF;
@@ -66,7 +66,7 @@ and cu.text !~* '(vcard|begin:vcard|wa\.me/|chat\.whatsapp\.com)'
 and c.active is true
 and c.slug in ('tzvi-opoc','yaniv-levi','shachar-kandro','shimon-haimov')
 and coalesce(c.dossier_settings ->> 'general_feed_enabled','false') = 'true')
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.record_channel_update_group_media_proof_v1(p_update_id uuid, p_source_id uuid, p_ext_msg_id text, p_group_chat_id text, p_sender_jid text, p_incoming boolean, p_type_message text)
 RETURNS jsonb
@@ -123,7 +123,7 @@ if not found or g.text_only is not false or g.media_kind is distinct from v_kind
 return jsonb_build_object('ok', false, 'error', 'proof_mismatch'); end if;
 return jsonb_build_object('ok', true, 'identity_basis', g.identity_basis, 'media_kind', v_kind,
 'publishable', public.group_source_media_publishable_v1(p_update_id));
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.record_group_source_public_media_v1(p_update_id uuid, p_object_path text)
 RETURNS jsonb
@@ -159,7 +159,7 @@ on conflict do nothing;
 select m.object_path into v_existing from public.group_source_public_media m where m.update_id = p_update_id;
 if v_existing is distinct from p_object_path then return jsonb_build_object('ok', false, 'error', 'already_recorded_differently'); end if;
 return jsonb_build_object('ok', true, 'media_kind', g.media_kind);
-end $function$
+end $function$;
 
 COMMIT;
 

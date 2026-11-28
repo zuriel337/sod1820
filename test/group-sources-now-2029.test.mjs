@@ -137,13 +137,13 @@ test("ingest: the live set of public groups; text proof for text only; images/vi
     assert.ok(!ts.slice(guardAt, at).includes("} else"), `${fn} is inside that guard`);
     assert.ok(ts.slice(at, at + 400).includes("p_sender_jid: senderId"));
   }
-  assert.match(ts, /const route = waGroupMessageRoute\(\{ worldGroup: WORLD_GROUP_CHANNELS\.has\(src\.channel\), outgoing, chatId, typeMessage: typ, mediaKind,\s+reviewedAudio: verifiedRecovery && targeted && !!dup && !groupReply \}\)/);
+  assert.match(ts, /const route = waGroupMessageRoute\(\{ worldGroup: WORLD_GROUP_CHANNELS\.has\(src\.channel\), outgoing, chatId, typeMessage: typ, mediaKind \}\)/);
   assert.match(ts, /group_source_intake_public: groupReply \? false : waGroupIntakePublic\(route, imageUrl\),/);
   assert.match(ts, /\} else if \(route\.groupMedia && route\.kind && waIsPrivateMediaRef\(imageUrl\) && keep\.media && !groupReply\) \{/);
   // Audio messages are admitted (11.11.2026) on the same private/live rule; a world group never makes them public.
   assert.match(ts, /"audioMessage"/);
   const media = read("supabase/functions/_shared/waGroupMedia.js");
-  assert.match(media, /WA_GROUP_MEDIA_TYPES = Object\.freeze\(\{ imageMessage: "image", videoMessage: "video" \}\)/, "audio is never a group media type");
+  assert.match(media, /WA_GROUP_MEDIA_TYPES = Object\.freeze\(\{ imageMessage: "image", videoMessage: "video", audioMessage: "audio" \}\)/, "audio uses the same server proof path");
 });
 
 test("World and Now components render the group label, media and member link from the shared fields", () => {

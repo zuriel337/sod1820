@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { waGroupMessageRoute, waProveAndPublishGroupMedia } from '../supabase/functions/_shared/waGroupMedia.js';
 import { groupMediaFromRow } from '../src/lib/research/worldGroupSource.js';
 
-test('reviewed audio requires explicit opt-in and the incoming plain-group envelope', () => {
+test('new audio follows the incoming plain-group envelope; no manual recovery switch', () => {
   const input = { worldGroup: true, chatId: 'test@g.us', typeMessage: 'audioMessage', mediaKind: 'audio' };
-  assert.equal(waGroupMessageRoute(input).groupMedia, false);
-  assert.equal(waGroupMessageRoute({ ...input, reviewedAudio: true }).kind, 'audio');
+  assert.equal(waGroupMessageRoute(input).groupMedia, true);
   for (const delta of [{ outgoing: true }, { worldGroup: false }, { typeMessage: 'quotedMessage' }, { mediaKind: 'video' }, { chatId: 'test@c.us' }])
-    assert.equal(waGroupMessageRoute({ ...input, reviewedAudio: true, ...delta }).groupMedia, false);
+    assert.equal(waGroupMessageRoute({ ...input, ...delta }).groupMedia, false);
 });
 
 test('audio copy keeps exact bytes, requires a server proof and verifies the public copy', async () => {

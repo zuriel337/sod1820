@@ -302,10 +302,9 @@ async function ingestSource(
       continue;
     }
 
-    // A public source group's incoming message: text gets the text proof (unchanged); a plain image or video gets the media proof.
-    const route = waGroupMessageRoute({ worldGroup: WORLD_GROUP_CHANNELS.has(src.channel), outgoing, chatId, typeMessage: typ, mediaKind,
-      reviewedAudio: verifiedRecovery && targeted && !!dup && !groupReply });
-    // Targeted recovery of an EXISTING private group image/video (opened for the media path by a reviewed backfill file): re-read the bytes
+    // A public source group's incoming message: text gets the text proof (unchanged); plain image, video or Ogg audio gets the media proof.
+    const route = waGroupMessageRoute({ worldGroup: WORLD_GROUP_CHANNELS.has(src.channel), outgoing, chatId, typeMessage: typ, mediaKind });
+    // Targeted recovery of an EXISTING private group media (opened for the media path by a reviewed backfill file): re-read the bytes
     // only, the private original already exists. Without the opened intake marker the server refuses the proof and nothing changes.
     // A reply is never recovered into the public media path (#1514 option 2): it stays private until Community admission.
     const groupBackfill = !!dup && targeted && route.groupMedia && waIsPrivateMediaRef(dup.image_url) && !groupReply;
@@ -359,7 +358,7 @@ async function ingestSource(
         else { n++; trace.push({ msgId, step: "targeted-media-repaired", channel: src.channel }); }
       } else if (groupBackfill && keep.media && route.kind) {
         const r = await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: dup.id, source: src, msgId, chatId,
-          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: verifiedRecovery });
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: verifiedRecovery || route.kind === "audio" });
         if (r.published) n++;
         else if (verifiedRecovery) break;
       } else {
@@ -426,9 +425,9 @@ async function ingestSource(
         if (pr.error || pr.data?.ok !== true) trace.push({ msgId, step: "group-proof-skip", channel: src.channel, reason: String(pr.error?.message || pr.data?.error || "unknown") });
       } else if (route.groupMedia && route.kind && waIsPrivateMediaRef(imageUrl) && keep.media && !groupReply) {
         // A media reply is not proven or published here: it stays a private source (marker closed) until Community admission.
-        // Image / video: the same identity rule through the media proof; the public copy only if the server says publishable.
+        // Image / video / audio: the same identity rule through the media proof; the public copy only if the server says publishable.
         await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: ins.data?.id, source: src, msgId, chatId,
-          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media });
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: route.kind === "audio" });
       }
     }
   }
