@@ -375,3 +375,13 @@ export async function fetchContentSeriesCatalog2029(options = {}) {
   canceled(signal);
   return buildContentSeriesCatalog2029(results, { homeOnly });
 }
+
+// The newest members of ONE series, for a surface that lists that series alone (ZURIEL 29.11.2026: the footer's "מימד חמש" row, restored
+// from the old footer). The same admission, public boundary, order and projection as the catalog read above (fetchSeriesPreview +
+// projectContentSeriesItems): no second membership rule, no new query shape, nothing written.
+export async function fetchContentSeriesMembers2029(seriesKey, { limit = 12, signal = null, client = null } = {}) {
+  const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
+  if (!spec) return [];
+  const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: false, signal });
+  return projectContentSeriesItems(read.rows, spec).items;
+}

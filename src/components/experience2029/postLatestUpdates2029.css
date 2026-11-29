@@ -1,0 +1,10 @@
+/* "עדכונים אחרונים" at the end of a Post (PostLatestUpdates2029.jsx). The rows, thumbnails and Royal card are the shared ones
+   (nowRow2029.css, nowRoyalCenter2029.css, royal2029.css); this sheet only places the list in the reading column. Compact: one
+   column on a phone, two on a wide screen, thin rows, the same gold edge, the three display modes by --s29 tokens. */
+.sod29-post-latest{margin-block:24px 16px;scroll-margin-top:110px;gap:8px}
+.sod29-post-latest .h29-live-list{grid-template-columns:minmax(0,1fr)}
+.sod29-post-latest .rc29-head .r29-medal{--r29-medal:34px}
+.sod29-post-latest .rc29-head h2{font-size:18px}
+/* a wide screen: two columns, so six updates take three short rows (Dense Row Law: no wide row that is mostly empty) */
+@media (min-width: 761px){.sod29-post-latest .h29-live-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}}
+.sod29-post-latest img.h29-live-thumb{display:block}
