@@ -84,13 +84,15 @@ const marketingEnv = Object.fromEntries(marketingKeys.map(key => [key, process.e
 const previewFlags = ["VITE_PUBLIC_FRAME_PREVIEW", "VITE_PUBLIC_FOUNDATION_PREVIEW", "VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW", "VITE_INTEGRATED_PREVIEW", "VITE_KINGDOM_PREVIEW", "VITE_BOOK_PUBLICATION_REVIEW_PREVIEW", "VITE_UNLOCKED_2029_PREVIEW", "VITE_FUNCTIONAL_UNIFIED_PREVIEW"];
 const realityMapPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === REALITY_MAP_PREVIEW_BRANCH;
+const worldReviewPreview = previewReviewMode && Boolean(protectedReview)
+  && process.env.VERCEL_GIT_COMMIT_REF === WORLD_UNIFIED_REVIEW_BRANCH;
 const followChainPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === FOLLOW_CHAIN_PREVIEW_BRANCH;
 await build({ root, define: {
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
-  "import.meta.env.VITE_WORLD_HEICHAL_REVIEW": JSON.stringify(previewReviewMode && Boolean(protectedReview)
-    && process.env.VERCEL_GIT_COMMIT_REF === WORLD_UNIFIED_REVIEW_BRANCH ? "true" : "false"),
+  "import.meta.env.VITE_WORLD_HEICHAL_REVIEW": JSON.stringify(worldReviewPreview ? "true" : "false"),
+  "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldReviewPreview ? "true" : "false"),
   "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode ? "true" : "false"),
   ...Object.fromEntries(previewFlags.map(key => ["import.meta.env." + key, JSON.stringify("false")])),
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),

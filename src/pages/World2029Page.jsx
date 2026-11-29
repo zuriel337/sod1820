@@ -71,6 +71,7 @@ import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRati
 import { fullContentCardDateLabel as bilingualDateLabel } from "../lib/research/contentCardDate2029.js";
 import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx";
 import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
+import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
@@ -84,6 +85,8 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 
 const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.lazy(() => import("../components/research/MapUnitTimeline2029.jsx")) : null;
 const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
+const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
+  ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
 const WorldNavigationInventory2029 = React.lazy(() => import("../components/research/WorldNavigationInventory2029.jsx"));
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
@@ -731,17 +734,26 @@ function LiveWorldLanding({ research, shell, context }) {
     research.setResearchContext?.(nextContext);
     navigate("/world?focus=context", { replace: true });
   };
-  const openLandingView = (view) => {
+  const openLandingView = (view, { kind, jump = false } = {}) => {
     setActiveView(view);
-    navigate(worldLandingViewLocation(view, view === WORLD_LANDING_VIEW.SOURCES ? "" : location.search));
-    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    if (kind) setKnowledgeKind(kind);
+    const target = worldLandingViewLocation(view, view === WORLD_LANDING_VIEW.SOURCES ? "" : location.search, { kind });
+    if (jump) navigate(`${target}#world-reading`, { state: { worldReadingJump: true } });
+    else {
+      navigate(target);
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
   };
-  const openKnowledgeKind = (kind) => {
-    setKnowledgeKind(kind);
-    setActiveView(WORLD_LANDING_VIEW.EXPLORE);
-    navigate(worldLandingViewLocation(WORLD_LANDING_VIEW.EXPLORE, location.search, { kind }));
-    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-  };
+  const openKnowledgeKind = (kind) => openLandingView(WORLD_LANDING_VIEW.EXPLORE, { kind });
+  useEffect(() => {
+    if (!location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(location.hash.slice(1));
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.key, location.state?.worldReadingJump]);
   const landingParams = new URLSearchParams(location.search);
   const findingQuery = (landingParams.get("findingQuery") || "").slice(0, 160);
   const findingTier = landingParams.get("findingTier") === "candidate" ? "candidate" : "";
@@ -1178,9 +1190,9 @@ function LiveWorldLanding({ research, shell, context }) {
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
       <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
     </div> : null}
-    <nav className="sod29-section sod29-world-main-nav" aria-label="עיון בעולם">
+    <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
       <ResearchOrbit2029 home={orbitHome} items={orbitChoices}
-        onSelect={({ view, kind }) => kind ? openKnowledgeKind(kind) : openLandingView(view)} />
+        onSelect={({ view, kind }) => openLandingView(view, { kind, jump: view !== WORLD_LANDING_VIEW.START })} />
       <div className="sod29-actions">
         <button className="sod29-action primary" type="button" onClick={() => shell.openCommand()}>חיפוש בעולם</button>
       </div>
@@ -1215,6 +1227,10 @@ function LiveWorldLanding({ research, shell, context }) {
         </WorldFilterGroup2029>
       </details>
     </nav>
+    {activeView !== WORLD_LANDING_VIEW.START ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target sod29-world-reading-tools">
+      <Link className="sod29-action" to={{ pathname: location.pathname, search: location.search, hash: "#world-orbit" }}
+        state={{ worldReadingJump: true }}>חזרה לעיגול</Link>
+    </div> : null}
     {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
       <WorldCorpusReview2029 index={landing.contributors} filterTarget={filterTarget} />
     </React.Suspense> : null}
@@ -1260,6 +1276,7 @@ function LiveWorldLanding({ research, shell, context }) {
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.START ? <>
+      <WorldWeeklyConnection2029 />
       <section className="sod29-section sod29-world-featured-connections" aria-label="נושאים ותוצרים">
         <div className="sod29-section-head"><h2>נושאים ותוצרים</h2></div>
         {allConvergences.loading ? <p role="status">טוען נושאים…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))}
@@ -1300,6 +1317,9 @@ function LiveWorldLanding({ research, shell, context }) {
       <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים">
         <div className="sod29-section-head"><h2>נושאים וחיבורים</h2>
           {allConvergences.total != null ? <span className="sod29-chip">{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
+        {WorldTzviConvergenceDrafts2029 ? <React.Suspense fallback={null}>
+          <WorldTzviConvergenceDrafts2029 />
+        </React.Suspense> : null}
         <WorldFilterGroup2029 target={filterTarget} label="נושאים וחיבורים">
           <div className="sod29-world-catalog-controls">
             <label className="sod29-world-catalog-search"><span>חיפוש בנושאים ובחיבורים</span>
