@@ -110,7 +110,6 @@ const WORLD_878_JOURNEY_LOCKED = GOLDEN_WORLD_JOURNEY_878.locked === true;
 const renderFlightPublicationDate = (value) => <ContentCardDate2029 label="פורסם באתר" value={value} />;
 
 const WORLD_LANDING_ENTRIES = Object.freeze([
-  { view: WORLD_LANDING_VIEW.START, label: "התחלה" },
   { view: WORLD_LANDING_VIEW.CONNECTIONS, label: "נושאים וחיבורים" },
   { view: WORLD_LANDING_VIEW.SOURCES, label: "חוקרים ומקורות" },
   { view: WORLD_LANDING_VIEW.EXPLORE, kind: WORLD_KNOWLEDGE_KIND.NUMBERS, label: "מספרים ומילים" },
@@ -710,6 +709,8 @@ function LiveWorldLanding({ research, shell, context }) {
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [activeView, setActiveView] = useState(() => resolveWorldLandingView(location));
   const [knowledgeKind, setKnowledgeKind] = useState(() => resolveWorldKnowledgeKind(location.search));
+  const [orbitMenuOpen, setOrbitMenuOpen] = useState(false);
+  const orbitMenuRef = useRef(null);
   const focusedPublicFindingId = useMemo(
     () => resolveWorldFindingId(location),
     [location.hash, location.search],
@@ -735,6 +736,7 @@ function LiveWorldLanding({ research, shell, context }) {
     navigate("/world?focus=context", { replace: true });
   };
   const openLandingView = (view, { kind, jump = false } = {}) => {
+    setOrbitMenuOpen(false);
     setActiveView(view);
     if (kind) setKnowledgeKind(kind);
     const target = worldLandingViewLocation(view, view === WORLD_LANDING_VIEW.SOURCES ? "" : location.search, { kind });
@@ -744,7 +746,11 @@ function LiveWorldLanding({ research, shell, context }) {
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
     }
   };
-  const openKnowledgeKind = (kind) => openLandingView(WORLD_LANDING_VIEW.EXPLORE, { kind });
+  useEffect(() => {
+    if (!orbitMenuOpen) return undefined;
+    const frame = window.requestAnimationFrame(() => orbitMenuRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [orbitMenuOpen]);
   useEffect(() => {
     if (!location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
     const frame = window.requestAnimationFrame(() => {
@@ -1046,13 +1052,26 @@ function LiveWorldLanding({ research, shell, context }) {
       .map((anchor) => Number(anchor.value))
   ), [topicDetail.finding]);
 
-  const openTopicNumber = (value) => {
+  const openTopicNumber = (value, returnTo = { href: "/world", label: topicDetail.card?.label || "העולם" }) => {
     openAnchoredContext({
       subject: { id: String(value), type: "number", label: String(value), href: "/world" },
       selection: { entityId: String(value), entityType: "number" },
       lens: "world",
-      returnTo: { href: "/world", label: topicDetail.card?.label || "העולם" },
+      returnTo,
     });
+  };
+  const searchFromOrbit = (event) => {
+    event.preventDefault();
+    const term = String(new FormData(event.currentTarget).get("q") || "").trim();
+    if (!term) return;
+    setOrbitMenuOpen(false);
+    if (/^\d+$/.test(term) && Number.isSafeInteger(Number(term))) {
+      openTopicNumber(Number(term), { href: "/world#world-orbit", label: "עיגול העולם" });
+      return;
+    }
+    const params = new URLSearchParams({ view: WORLD_LANDING_VIEW.FINDINGS, findingQuery: term });
+    setActiveView(WORLD_LANDING_VIEW.FINDINGS);
+    navigate(`/world?${params}#world-reading`, { state: { worldReadingJump: true } });
   };
 
   const lastJourney = Array.isArray(research.journeys)
@@ -1179,59 +1198,73 @@ function LiveWorldLanding({ research, shell, context }) {
   const compactCorpus = activeView === WORLD_LANDING_VIEW.SOURCES
     && sourceParams.get("source") === "tzvi-opoc" && !focusedContributorSourceRef;
   const searchSourcesFirst = !focusedContributorSourceRef && Boolean(sourceParams.get("q")?.trim());
-  const [orbitHome, ...orbitChoices] = WORLD_LANDING_ENTRIES.map((entry) => ({
+  const orbitChoices = WORLD_LANDING_ENTRIES.map((entry) => ({
     ...entry, current: activeView === entry.view && (!entry.kind || entry.kind === knowledgeKind),
   }));
   const publicSourceSubjects = <React.Suspense key="source-matches" fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
   return <>
-    {MapTimeline && activeView === WORLD_LANDING_VIEW.START ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות ←</Link> : null}
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
       <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
     </div> : null}
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
-      <ResearchOrbit2029 home={orbitHome} items={orbitChoices}
-        onSelect={({ view, kind }) => openLandingView(view, { kind, jump: view !== WORLD_LANDING_VIEW.START })} />
-      <div className="sod29-actions">
-        <button className="sod29-action primary" type="button" onClick={() => shell.openCommand()}>חיפוש בעולם</button>
-        {WorldTzviConvergenceDrafts2029 && activeView !== WORLD_LANDING_VIEW.CONNECTIONS
-          ? <Link className="sod29-action" to="/world?view=connections#world-convergence-drafts">מחקרים לעיון</Link> : null}
+      <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
+        items={orbitChoices}
+        onSelect={({ view, kind }) => view ? openLandingView(view, { kind, jump: true }) : setOrbitMenuOpen((open) => !open)} />
+      <div className="sod29-world-orbit-menu" id="world-orbit-menu" tabIndex={-1} ref={orbitMenuRef} hidden={!orbitMenuOpen}>
+        <form className="sod29-world-catalog-controls" onSubmit={searchFromOrbit}>
+          <label className="sod29-world-catalog-search"><span>חיפוש בעולם</span>
+            <input name="q" type="search" maxLength={160} placeholder="מספר או ביטוי" required />
+          </label>
+          <button className="sod29-action primary" type="submit">חפש</button>
+        </form>
+        <div className="sod29-actions">
+          <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.START)}>סיפור הפתיחה</button>
+          <button className="sod29-action" type="button" onClick={shell.openCommand}>גימטריה</button>
+          {WorldTzviConvergenceDrafts2029 ? <Link className="sod29-action" to="/world?view=connections#world-convergence-drafts"
+            onClick={() => setOrbitMenuOpen(false)}>מחקרים לעיון</Link> : null}
+        </div>
+        <details className="sod29-world-filter-drawer" onToggle={(event) => setInventoryOpen(event.currentTarget.open)}
+          onClick={(event) => {
+            if (event.target.closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              event.currentTarget.open = false;
+              setOrbitMenuOpen(false);
+            }
+          }}>
+          <summary>אינדקס הידע</summary>
+          {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את האינדקס…</p>}>
+            <WorldNavigationInventory2029 index={landing.contributors} mapAvailable={Boolean(MapTimeline)} />
+          </React.Suspense> : null}
+        </details>
+        <details className="sod29-world-filter-drawer">
+          <summary>עוד דרכי עיון</summary>
+          <WorldFilterGroup2029 label="סוג ידע">
+            <div className="sod29-actions">
+              {WORLD_MORE_ENTRIES.map(([kind, label]) => <button key={kind} className="sod29-action" type="button"
+                aria-pressed={activeView === WORLD_LANDING_VIEW.EXPLORE && knowledgeKind === kind}
+                onClick={() => openLandingView(WORLD_LANDING_VIEW.EXPLORE, { kind, jump: true })}>{label}</button>)}
+              <Link className="sod29-action" to="/world?view=gallery">חיפוש בגלריות</Link>
+            </div>
+          </WorldFilterGroup2029>
+          <WorldFilterGroup2029 label="דרכי עיון נוספות">
+            <div className="sod29-actions">
+              <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.JOURNEY, { jump: true })}>מסעות</button>
+              <Link className="sod29-action" to="/findings">ממצאים שפורסמו</Link>
+              {MapTimeline ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות</Link> : null}
+              {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN, { jump: true })}>בקרת ממצאים</button> : null}
+            </div>
+          </WorldFilterGroup2029>
+        </details>
       </div>
-      <details className="sod29-world-filter-drawer" onToggle={(event) => setInventoryOpen(event.currentTarget.open)}
-        onClick={(event) => {
-          if (event.target.closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-            event.currentTarget.open = false;
-          }
-        }}>
-        <summary>אינדקס הידע</summary>
-        {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את האינדקס…</p>}>
-          <WorldNavigationInventory2029 index={landing.contributors} mapAvailable={Boolean(MapTimeline)} />
-        </React.Suspense> : null}
-      </details>
-      <details className="sod29-world-filter-drawer">
-        <summary>מסננים ואפשרויות עיון</summary>
-        <div ref={setFilterTarget} />
-        <WorldFilterGroup2029 label="סוג ידע">
-          <div className="sod29-actions">
-            {WORLD_MORE_ENTRIES.map(([kind, label]) => <button key={kind} className="sod29-action" type="button"
-              aria-pressed={activeView === WORLD_LANDING_VIEW.EXPLORE && knowledgeKind === kind}
-              onClick={() => openKnowledgeKind(kind)}>{label}</button>)}
-            <Link className="sod29-action" to="/world?view=gallery">חיפוש בגלריות</Link>
-          </div>
-        </WorldFilterGroup2029>
-        <WorldFilterGroup2029 label="דרכי עיון נוספות">
-          <div className="sod29-actions">
-            <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.JOURNEY)}>מסעות</button>
-            <Link className="sod29-action" to="/findings">ממצאים שפורסמו</Link>
-            {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN)}>בקרת ממצאים</button> : null}
-          </div>
-        </WorldFilterGroup2029>
-      </details>
     </nav>
-    {activeView !== WORLD_LANDING_VIEW.START ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target sod29-world-reading-tools">
-      <Link className="sod29-action" to={{ pathname: location.pathname, search: location.search, hash: "#world-orbit" }}
-        state={{ worldReadingJump: true }}>חזרה לעיגול</Link>
+    {activeView !== WORLD_LANDING_VIEW.START ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target">
+      <div className="sod29-world-reading-tools">
+        <Link className="sod29-action" to={{ pathname: location.pathname, search: location.search, hash: "#world-orbit" }}
+          state={{ worldReadingJump: true }}>חזרה לעיגול</Link>
+      </div>
+      {[WORLD_LANDING_VIEW.CONNECTIONS, WORLD_LANDING_VIEW.FINDINGS, WORLD_LANDING_VIEW.SOURCES].includes(activeView)
+        ? <details className="sod29-world-filter-drawer"><summary>מסננים בתצוגה זו</summary><div ref={setFilterTarget} /></details> : null}
     </div> : null}
     {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
       <WorldCorpusReview2029 index={landing.contributors} filterTarget={filterTarget} />
@@ -1401,6 +1434,7 @@ function AnchoredWorld({ research, shell, subject, context }) {
   const [adminView, setAdminView] = useState("research");
   const [researchFilters, setResearchFilters] = useState(() => ({ ...WORLD_RESEARCH_FILTER_DEFAULTS }));
   const [activeLane, setActiveLane] = useState("overview");
+  const laneContentRef = useRef(null);
   const [contributorFilter, setContributorFilter] = useState("all");
   const [contributorLensState, setContributorLensState] = useState({ loading: false, data: null, error: null });
   const [researchSourceState, setResearchSourceState] = useState({ loading: false, occurrences: {}, access: { available: true, reason: null }, error: null });
@@ -1649,6 +1683,14 @@ function AnchoredWorld({ research, shell, subject, context }) {
   const backToWorld = () => {
     research.clearResearchContext?.();
     research.updateResearchContext?.({ lens: "world" });
+    shell.go("/world#world-orbit", { preserve: false, state: { worldReadingJump: true } });
+  };
+  const openLane = (key) => {
+    setActiveLane(key);
+    window.requestAnimationFrame(() => {
+      laneContentRef.current?.focus({ preventScroll: true });
+      laneContentRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
   };
 
   const openNumberPage = () => {
@@ -1839,9 +1881,8 @@ function AnchoredWorld({ research, shell, subject, context }) {
       <div className="sod29-actions">
         {focusedNumberHref ? <ContextReturnAction2029
           returnTo={context?.returnTo}
-          matches={(target) => /^(\/2029)?\/number\//.test(String(target.href || ""))}
           onReturn={() => shell.returnExact()}
-          returnLabel="חזרה לחישוב"
+          returnLabel={/^(\/2029)?\/number\//.test(context?.returnTo?.href || "") ? "חזרה לחישוב" : "חזרה למקום הקריאה"}
           to={focusedNumberHref}
           openLabel="פתח את החישוב"
           icon="number"
@@ -1860,7 +1901,9 @@ function AnchoredWorld({ research, shell, subject, context }) {
         </div>
         <div className="sod29-actions">
           {data?.identity ? <span className="sod29-chip">{FACET_LABELS[data.identity.type] || data.identity.type}</span> : null}
-          <button className="sod29-action" type="button" onClick={backToWorld}>◌ חזרה לעולם</button>
+          <button className="sod29-action" type="button" onClick={backToWorld}>לעיגול העולם</button>
+          {!focusedExpression ? <ContextReturnAction2029 returnTo={context?.returnTo}
+            onReturn={shell.returnExact} returnLabel="חזרה למקום הקריאה" /> : null}
         </div>
       </div>
     </section>
@@ -1928,6 +1971,12 @@ function AnchoredWorld({ research, shell, subject, context }) {
       data-experience-question={WORLD_EXPERIENCE.experience.question}
       data-truth-safe={String(WORLD_EXPERIENCE.experience.truthSafe)}
     >
+      <section className="sod29-section sod29-world-orientation" id="world-anchor-orbit" aria-label={`עיון סביב ${subject.label || subject.id}`}>
+        <ResearchOrbit2029
+          home={{ key: "overview", label: "כללי", displayLabel: subject.type === "number" ? subject.id : "כללי", current: activeLane === "overview" }}
+          items={WORLD_LANES.slice(1).map((lane) => ({ ...lane, current: activeLane === lane.key, count: laneCounts[lane.key] }))}
+          onSelect={({ key }) => openLane(key)} />
+      </section>
       <StoryTreeSequence2029 anchorNodeId={data.identity.nodeId} anchorLabel={data.identity.label} research={research} />
       {anchorProfile ? <section className="sod29-section sod29-world-anchor-profile" aria-label={`פרופיל עוגן ${data.identity.label}`}>
         <div className="sod29-section-head">
@@ -1950,27 +1999,17 @@ function AnchoredWorld({ research, shell, subject, context }) {
         </div>
       </section> : null}
 
-      <section className="sod29-section sod29-world-orientation" aria-label="התמצאות בעולם">
-        <div className="sod29-section-head">
-          <div>
-            <div className="sod29-kicker">התמצאות</div>
-            <h2>שכבות המידע</h2>
-          </div>
-        </div>
-        <div className="sod29-world-lanes" role="group" aria-label="בחירת שכבה בעולם">
-          {WORLD_LANES.map((lane) => <button
-            key={lane.key}
-            className={`sod29-action sod29-world-lane${activeLane === lane.key ? " primary" : ""}`}
-            type="button"
-            aria-pressed={activeLane === lane.key}
-            onClick={() => setActiveLane(lane.key)}
-          >
-            <span>{lane.label}</span>
-            <small>{laneCounts[lane.key] || 0}</small>
-          </button>)}
-        </div>
-        <div className="sod29-muted sod29-world-orientation-note">הבחירה משנה רק את מה שמוצג על המסך. היא לא משנה קשרים, דירוג אמת, אימות או מצב מחקר.</div>
-      </section>
+      <div id="world-anchor-lane-content" ref={laneContentRef} className="sod29-world-reading-target sod29-world-reading-tools" tabIndex={-1}>
+        <a className="sod29-action" href="#world-anchor-orbit" onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const wheel = document.getElementById("world-anchor-orbit");
+          wheel?.querySelector("button[aria-pressed='true']")?.focus({ preventScroll: true });
+          wheel?.scrollIntoView({ block: "center", behavior: "instant" });
+        }}>חזרה לעיגול</a>
+      </div>
+      {!laneCounts[activeLane] && !["overview", "media"].includes(activeLane)
+        ? <p className="sod29-muted">{WORLD_LANES.find(({ key }) => key === activeLane)?.label} · אין פריטים בתצוגה זו.</p> : null}
 
       {adminMode ? <section className="sod29-section sod29-world-research-control" aria-label="מצב מחקר וממשל">
         <div className="sod29-section-head">

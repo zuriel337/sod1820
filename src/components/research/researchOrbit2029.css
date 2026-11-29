@@ -76,11 +76,13 @@
   font-size: clamp(15px, 4vw, 18px);
 }
 
-.sod29-research-orbit button[aria-pressed="true"] {
+.sod29-research-orbit button:is([aria-pressed="true"],[aria-expanded="true"]) {
   border-color: var(--s29-accent-text);
   color: var(--s29-accent-text);
   box-shadow: inset 0 0 0 1px var(--s29-accent-text);
 }
+.sod29-research-orbit li small { color: var(--s29-muted); font: 500 .7em var(--s29-font-numeric); }
+.sod29-research-orbit-home { overflow-wrap: anywhere; }
 .sod29-research-orbit button:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {

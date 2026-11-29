@@ -80,6 +80,7 @@ export function resolveWorldKnowledgeKind(search = "") {
 export function worldLandingViewLocation(view, currentSearch = "", { kind = null } = {}) {
   const safeView = VALID_VIEWS.has(view) ? view : WORLD_LANDING_VIEW.START;
   const params = new URLSearchParams(currentSearch);
+  params.delete("focus");
   if (safeView !== WORLD_LANDING_VIEW.SOURCES) {
     params.delete("source");
     params.delete("subjectSource");
