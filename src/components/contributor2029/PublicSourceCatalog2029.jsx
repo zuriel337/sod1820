@@ -68,7 +68,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
       {selection.section !== "recent" ? <div className="pc-filters" role="group" aria-label="סוג חומר המקור">
         {CATALOG_FORMATS.map(([key, label]) => <button key={key} type="button" aria-pressed={selection.format === key} onClick={() => change("format", key)}>{label}</button>)}
       </div> : null}
-      {!view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
+      {view.opening ? <p className="pc-notice" role="status">שאר מקורות הכותב נטענים…</p> : null}
+      {!view.opening && !view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
         {onRetry ? <button className="pc-more" type="button" onClick={onRetry}>ניסיון נוסף</button> : null}</div> : null}
       {view.catalog.truncated ? <p className="pc-notice" role="status">זהו חלק מקטלוג המקורות; חלק מהחומר עדיין לא נטען.</p> : null}
       {!selection.rows.length && view.catalog.sourcesAvailable ? <p className="pc-notice" role="status">אין כרגע פרסומי מקור ציבוריים במסנן הזה.</p> : null}

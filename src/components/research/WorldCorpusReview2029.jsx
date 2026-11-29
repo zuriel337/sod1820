@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { readWorldCorpusReview } from "../../lib/research/worldCorpusReview2029.js";
+import "./worldCorpusReview2029.css";
 import intakeStates from "../../lib/research/worldIntakeReviewStates.json";
 
 const lanes = [["topics", "נושאים"], ["findings", "ממצאים"], ["numbers", "מספרים"], ["media", "מדיה"], ["sources", "רצף המקורות"], ["publications", "פרסומים"]];
@@ -22,16 +23,26 @@ export default function WorldCorpusReview2029({ index }) {
   const status = params.get("status") || "";
   const limit = Number(params.get("shown")) || pageSize;
   const [result, setResult] = useState(null);
+  const [opening, setOpening] = useState(null);
 
   useEffect(() => {
     if (!person || person.slug !== "tzvi-opoc") return;
     let active = true;
-    readWorldCorpusReview(person).then((data) => { if (active) setResult({ slug: person.slug, data }); })
-      .catch(() => { if (active) setResult({ slug: person.slug, error: true }); });
+    async function load() {
+      const first = await readWorldCorpusReview(person, { opening: true }).catch(() => null);
+      if (!active) return;
+      if (first?.findings.length) setOpening({ slug: person.slug, data: first });
+      const complete = await readWorldCorpusReview(person);
+      if (active) setResult({ slug: person.slug, data: complete });
+    }
+    load().catch(() => { if (active) setResult({ slug: person.slug, error: true }); });
     return () => { active = false; };
   }, [person]);
 
-  const data = result?.slug === slug ? result.data : null;
+  const complete = result?.slug === slug ? result.data : null;
+  const firstTopic = lane === "topics" && !search && !stage && !status && (!group || group === "har-hazeitim-machzoriut");
+  const starting = !complete && firstTopic && opening?.slug === slug;
+  const data = complete || (starting ? opening.data : null);
   const findings = useMemo(() => (data?.findings || []).filter((finding) =>
     (!stage || String(sourceState(finding.source)) === stage)
     && (!status || (status === "engine" ? finding.engine : finding.status === status))), [data, stage, status]);
@@ -78,12 +89,7 @@ export default function WorldCorpusReview2029({ index }) {
 
   return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי">
     <header className="sod29-section-head"><h2>נושאים ותוצרים</h2>
-      <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
-        <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "" })}>
-          <option value="">כל העולם</option>
-          {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
-        </select>
-      </label>
+      {person ? <Link className="sod29-action" to={`${person.href}?${new URLSearchParams({ returnTo })}`}>דף הכתב</Link> : null}
     </header>
     {person?.slug === "tzvi-opoc" ? <>
       <div className="sod29-actions" aria-label="דרכי עיון">
@@ -91,8 +97,15 @@ export default function WorldCorpusReview2029({ index }) {
           onClick={() => change({ browse: id, group: "", message: "", stage: "", status: "", shown: "" })}>{label}</button>)}
       </div>
       <details className="sod29-world-review-filters">
-        <summary>מסננים</summary>
+        <summary>מסננים{person ? ` · ${person.displayName}` : ""}</summary>
         <div className="sod29-world-catalog-controls">
+      <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
+        <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "" })}>
+          <option value="">כל העולם</option>
+          {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
+        </select>
+      </label>
+
           <label className="sod29-world-source-subject-search">חיפוש<input type="search" value={search} onChange={(event) => change({ text: event.target.value, shown: "" }, true)} /></label>
           {lane !== "publications" ? <label className="sod29-world-source-subject-search">מצב עיבוד<select value={stage} onChange={(event) => change({ stage: event.target.value, shown: "" })}>
             <option value="">כל המצבים</option>{states.map((label, i) => <option key={label} value={i}>{label}</option>)}
@@ -108,12 +121,12 @@ export default function WorldCorpusReview2029({ index }) {
         {lane === "topics" && data?.topics.has(group) ? <Link className="sod29-action" to={`/topic/${encodeURIComponent(group)}`}>דף הנושא</Link> : null}
         <button className="sod29-action" type="button" onClick={() => change({ group: "", shown: "" })}>חזרה לרשימה</button></div> : null}
       {sourceId ? <button className="sod29-action" type="button" onClick={() => change({ message: "" })}>חזרה לרצף</button> : null}
-      {!result || result.slug !== slug ? <p role="status">טוען את החומר הציבורי…</p> : result.error ? <p role="status">החומר הציבורי אינו זמין כרגע.</p> : null}
+      {(!result || result.slug !== slug) && !data ? <p role="status">טוען את החומר הציבורי…</p> : result.error ? <p role="status">החומר הציבורי אינו זמין כרגע.</p> : null}
       {data ? <>
-        <p role="status" className="sod29-muted">{total.toLocaleString("he-IL")} תוצאות{data.partial ? " · הקריאה חלקית" : ""}</p>
+        <p role="status" className="sod29-muted">{starting ? "הר הזיתים ומחזוריות · שאר הקורפוס נטען" : `${total.toLocaleString("he-IL")} תוצאות${data.partial ? " · הקריאה חלקית" : ""}`}</p>
         <div className="sod29-world-public-material-grid">
           {groupList ? entries.slice(0, limit).map(([key, items]) => <article key={key}>
-            <div><span>{items.length} ממצאים</span></div><h3>{groupTitle(key)}</h3>
+            <div><span>{starting ? "ממצאים נבחרים" : `${items.length} ממצאים`}</span></div><h3>{groupTitle(key)}</h3>
             {lane === "topics" ? <p>{items[0].title}</p> : null}
             <button className="sod29-action" type="button" onClick={() => change({ group: key, text: "", shown: "" })}>עיון בממצאים</button>
           </article>) : sourceList ? sources.slice(0, limit).map((source) => <article key={source.id}>
@@ -129,10 +142,10 @@ export default function WorldCorpusReview2029({ index }) {
           </article>) : lane === "publications" ? publications.slice(0, limit).map((row) => <article key={row.id}><h3>{row.title}</h3><a href={row.href}>פתח פרסום</a></article>) : rows.slice(0, limit).map(findingCard)}
         </div>
         {total > limit ? <button type="button" className="sod29-action" onClick={() => change({ shown: limit + pageSize }, true)}>עוד</button> : null}
-        <details className="sod29-world-review-filters"><summary>כיסוי וראיות עיבוד</summary>
+        {!starting ? <details className="sod29-world-review-filters"><summary>כיסוי וראיות עיבוד</summary>
           <p>{data.sources.length} מקורות ציבוריים · {data.findings.length} ממצאים · {data.findings.filter((f) => !f.topicSlugs.length).length} ללא שיוך לנושא</p>
           <p>מצב העיבוד לפי מפת הקליטה מ־29.11.2026. למקורות בלי תיעוד מספק מוצג מצב לא ידוע.</p>
-        </details>
+        </details> : null}
       </> : null}
     </> : null}
   </section>;
