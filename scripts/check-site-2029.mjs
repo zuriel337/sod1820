@@ -201,6 +201,12 @@ async function account(browser, devices, config) {
 
 try {
   const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === '--hosted-preflight') {
+    const { runHostedQaPreflight } = await import('./qa-hosted-target-2029.mjs');
+    await runHostedQaPreflight();
+    console.log('PASS hosted QA Auth settings reached the pinned test project (read only)');
+    return;
+  }
   assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
   const config = args.length ? accountConfig() : null;
   if (config) {
