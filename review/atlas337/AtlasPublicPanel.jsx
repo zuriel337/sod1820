@@ -52,12 +52,12 @@ function Evidence({row, full=false}) {
     {full&&<h2>{cleanTitle}</h2>}
     {(row.status||row.credit)&&<p className="atlas-muted">{[row.status,row.credit].filter(Boolean).join(' · ')}</p>}
     {full&&row.at&&<ContentCardDate label={row.dateRole||'תועד'} value={row.at}/>}
-    {row.image&&/^https:\/\//i.test(row.image)&&!row.media&&<img src={row.image} alt={cleanTitle} loading="lazy"/>}
+    {row.image&&/^(?:https:\/\/|\/(?!\/))/i.test(row.image)&&!row.media&&<img src={row.image} alt={cleanTitle} loading="lazy"/>}
     {body&&body.trim()!==cleanTitle&&<pre>{body}</pre>}
     {row.details?.length>0&&<ul>{row.details.map((item,i)=><li key={i}>{item}</li>)}</ul>}
     {row.media?.kind==='image'&&<LinkAny href={row.media.url}><img src={row.media.thumbUrl||row.media.url} alt="תמונת המקור" loading="lazy"/></LinkAny>}
     {row.media?.kind==='audio'&&<audio controls preload="none" src={row.media.url}/>}
-    {row.media?.kind==='video'&&<LinkAny href={row.media.url}>פתיחת הסרטון ↗</LinkAny>}
+    {row.media?.kind==='video'&&<><video controls playsInline preload="none" src={row.media.url}/><LinkAny href={row.media.url}>פתיחת הסרטון ↗</LinkAny></>}
     {row.links?.length>0&&<ul>{row.links.map((item,i)=><li key={`${item.href}:${i}`}><LinkAny href={item.href}>{item.title} ←</LinkAny>{!item.href&&item.title}</li>)}</ul>}
     <div className="clean-atlas-actions">
       {href&&href!==location.pathname+location.search+location.hash&&<LinkAny href={href}>{isExactOpen?'פרק העדות המלא ←':row.number!=null?'דף המספר ←':'פתיחת המקור ←'}</LinkAny>}
@@ -222,8 +222,8 @@ function ExactFinding({id,params}) {
     links:[...sourceLinks,...topics.map(topic=>({title:(topic.connectionState==='documented_attachment'?'הצמדה רשומה · ':'נושא לבחינה · ')+topic.title,href:topic.href}))]}}/>
     <Link to={safeReturn}>↩ חזרה לעיון</Link></div>;
 }
-function ExactSource({sourceRef,slug}) {
-  const [state,retry]=useRead(signal=>readExactGroupSource(sourceRef,signal,slug),sourceRef);
+function ExactSource({sourceRef,slug,sourceAt}) {
+  const [state,retry]=useRead(signal=>readExactGroupSource(sourceRef,signal,slug,sourceAt),JSON.stringify([sourceRef,slug,sourceAt]));
   if(!state||state.error)return <Pending state={state} retry={retry}/>;
   return state.data?<Evidence row={state.data} full/>:<p>הופעת המקור אינה זמינה בקורא הציבורי.</p>;
 }
@@ -267,7 +267,7 @@ export default function AtlasPublicPanel({shelf,params,hash,context}) {
   let panel;
   if(shelf==='index')panel=<Index/>;
   else if(shelf==='finding')panel=<ExactFinding id={findingId} params={params}/>;
-  else if(shelf==='group-source')panel=<ExactSource slug={params.get('source')} sourceRef={params.get('sourceRef')||params.get('message')||hash.replace(/^#(?:group-source|source-occurrence)-/,'')}/>;
+  else if(shelf==='group-source')panel=<ExactSource slug={params.get('source')} sourceAt={params.get('sourceAt')} sourceRef={params.get('sourceRef')||params.get('message')||hash.replace(/^#(?:group-source|source-occurrence)-/,'')}/>;
   else if(shelf==='flight')panel=<Flight/>;
   else if(shelf==='journeys')panel=<><RoutesLine items={sections}/>{GOLDEN_WORLD_JOURNEY_878.locked&&<p>מסע 878 שמור לעריכה. <Link to={numberPageHref(878)}>דף המספר 878 ←</Link></p>}</>;
   else if(shelf==='scene')panel=<><SceneBoundary><div className="atlas-world-canvas"><Suspense fallback={<p>פותחים את המבנה…</p>}><Scene mode="sefirot"/></Suspense></div></SceneBoundary><Link to="/book/sefer-yetzirah">ספר יצירה ←</Link></>;

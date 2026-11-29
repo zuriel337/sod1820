@@ -9,11 +9,30 @@ function replaceOnce(source, before, after) {
   return source.slice(0, start) + after + source.slice(start + before.length);
 }
 
-export function worldReviewOverlay({composeWorld = true} = {}) {
+export function worldReviewOverlay({composeWorld = true, usePublicRoutes = false} = {}) {
   return {
     name: 'atlas337-world-composition',
     enforce: 'pre',
     transform(source, file) {
+      if (usePublicRoutes && file.endsWith('/src/App2029.jsx')) {
+        return `import { AtlasAdmin, AtlasPreviewFrame, AtlasRootEntry, isAtlasPrivateRoute } from '../review/atlas337/previewFrame.jsx';
+const AtlasWorld = React.lazy(() => import('../review/atlas337/CleanAtlas.jsx'));
+const AtlasHeichal = React.lazy(() => import('../review/atlas337/Heichal.jsx'));
+const AtlasInventory = React.lazy(() => import('../review/atlas337/World.jsx'));
+` + replaceOnce(source,
+          '  const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;',
+          '  if (isAtlasPrivateRoute(location.pathname)) return children;\n  const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;')
+          .replace('<RazielSessionMount2029>', '<RazielSessionMount2029><AtlasPreviewFrame>')
+          .replace('</RazielSessionMount2029>', '</AtlasPreviewFrame></RazielSessionMount2029>')
+          .replace('path="/" element={<PublicHomeEntry2029 />}', 'path="/" element={<AtlasRootEntry><PublicHomeEntry2029 /></AtlasRootEntry>}')
+          .replace('<WorldEntry2029 /></Locked>} />', '<AtlasWorld /></Locked>} />')
+          .replace('<FramedGate2029 flag="lock_life_journey" surface="journey" title="מסע החיים"><LifeJourney2029Page /></FramedGate2029>', '<AtlasAdmin personal><LifeJourney2029Page /></AtlasAdmin>')
+          .replaceAll('<Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>', '<AtlasAdmin><AtlasHeichal /></AtlasAdmin>')
+          .replace('<Route path="/2029/control"', `
+              <Route path="/2029/heichal" element={<AtlasAdmin><AtlasHeichal /></AtlasAdmin>} />
+              <Route path="/2029/control/material" element={<AtlasAdmin catalog><AtlasInventory /></AtlasAdmin>} />
+              <Route path="/2029/control"`);
+      }
       if (file.endsWith('/src/components/research/WorldKnowledgeTypes2029.jsx')) {
         return 'import AtlasNumberOrigin from "../../../review/atlas337/NumberOrigin.jsx";\n' + replaceOnce(source,
           'section.cards.map((card) => <Link',

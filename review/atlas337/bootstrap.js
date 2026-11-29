@@ -3,14 +3,13 @@
 const nativeFetch = globalThis.fetch.bind(globalThis);
 const databaseOrigin = 'https://linswmnnkjxvweumprav.supabase.co';
 const reads = new Set(__ATLAS_CANONICAL_READ_RPCS__);
-const numberReads = new Set(__ATLAS_NUMBER_READ_RPCS__);
 const publicReaderRoute = path => path === '/world' || path === '/gallery' || /^\/(?:2029\/)?number\/[^/]+\/?$/.test(path || '');
 export function previewRequestAllowed(raw, method = 'GET') {
   const url = new URL(raw, globalThis.location?.origin || 'http://localhost');
   method = method.toUpperCase();
   if (url.origin === databaseOrigin) {
     if (url.pathname.startsWith('/functions/')) return false;
-    if (url.pathname.startsWith('/rest/v1/rpc/')) return ['GET','HEAD','POST'].includes(method) && (reads.has(url.pathname.split('/').at(-1)) || (publicReaderRoute(globalThis.location?.pathname) && numberReads.has(url.pathname.split('/').at(-1))));
+    if (url.pathname.startsWith('/rest/v1/rpc/')) return ['GET','HEAD','POST'].includes(method) && reads.has(url.pathname.split('/').at(-1));
     if (url.pathname.startsWith('/auth/v1/')) return ['GET','HEAD'].includes(method) || method === 'POST' && ['/auth/v1/token','/auth/v1/logout'].includes(url.pathname);
     return ['GET','HEAD'].includes(method) && (url.pathname.startsWith('/rest/v1/') || url.pathname.startsWith('/storage/v1/object/public/'));
   }

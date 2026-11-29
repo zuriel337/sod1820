@@ -40,12 +40,14 @@ function normalizeCorpusSource(source) {
 }
 function activityRow(row) {
   const id = String(row.id || '');
+  const groupSource = row.sourceKind === 'group_message' && /^channel_updates:[a-f0-9-]{36}$/i.test(row.sourceRef || '');
   const updated = row.sourceUpdatedAt && Date.parse(row.sourceUpdatedAt) > Date.parse(row.sourcePublishedAt || row.arrivalAt || '');
   return { id, title: row.label, credit: row.creator, summary: row.summary, body: row.fullText,
     at: row.kind === 'source' && updated ? row.sourceUpdatedAt : row.approvedAt || row.at,
     dateRole: row.kind === 'convergence' ? 'אושר לפרסום' : row.kind === 'finding' ? 'נוסף למחקר' : updated ? 'עודכן' : row.arrivalAt ? 'נקלט' : 'פורסם',
     status: row.statusLabel || row.stateLabel, media: row.media, image: row.thumbUrl,
-    href: id.startsWith('research:') && UUID.test(id.slice(9)) ? findingHref(id.slice(9)) : row.kind === 'convergence' && row.slug ? `/topic/${encodeURIComponent(row.slug)}` : assetHref(row.href),
+    href: groupSource ? shelfHref('sources', {sourceRef:row.sourceRef, sourceAt:row.arrivalAt || row.at || ''})
+      : id.startsWith('research:') && UUID.test(id.slice(9)) ? findingHref(id.slice(9)) : row.kind === 'convergence' && row.slug ? `/topic/${encodeURIComponent(row.slug)}` : assetHref(row.href),
     sourceRefs: refs(row), family: row.sourceKind === 'group_message' ? 'sources' : null,
     subtype: row.sourceKind === 'group_message' ? 'messages' : null,
   };
@@ -60,14 +62,14 @@ async function nodes(type, options, custom = false) {
     return result(data.rows.map(row => ({ id: row.id, title: row.label, summary: row.description, at: row.created_at,
       dateRole: 'נוסף לעץ', href: nodeHref(row), number: type === 'number' ? row.label : null })), next(data.hasMore, page));
   }
-  let request = client.from('nodes').select('id,type,label,description,created_at,slug:metadata->>slug', {count:'exact'})
+  let request = client.from('nodes').select('id,type,label,description,created_at', {count:'exact'})
     .eq('is_active', true).eq('type', type).order('created_at', {ascending:false}).order('id')
     .range((page - 1) * limit, page * limit - 1).abortSignal(signal);
   if (q) request = request.ilike('label', `%${q.replace(/[\\%_*]/g, '\\$&')}%`);
   const { data, count, error } = await request;
   if (error) throw error;
   return result((data || []).map(row => ({ id: row.id, title: row.label, summary: row.description, at: row.created_at,
-    dateRole: 'נוסף לעץ', href: type === 'book' ? `/book/${encodeURIComponent(row.slug || '')}` : nodeHref(row) })), next(count > page * limit, page), count);
+    dateRole: 'נוסף לעץ', href: nodeHref(row) })), next(count > page * limit, page), count);
 }
 
 export async function readAtlasShelf(shelf, options) {
@@ -84,7 +86,7 @@ export async function readAtlasShelf(shelf, options) {
   if (['numbers','events','years','words','phrases','languages'].includes(shelf)) {
     return nodes({numbers:'number',events:'event',years:'year',words:'word',phrases:'phrase',languages:'language_bridge'}[shelf], options);
   }
-  if (['books','convergences','themes','concepts'].includes(shelf)) return nodes({books:'book',convergences:'convergence',themes:'theme',concepts:'concept'}[shelf],options,true);
+  if (['convergences','themes','concepts'].includes(shelf)) return nodes({convergences:'convergence',themes:'theme',concepts:'concept'}[shelf],options,true);
   if (shelf === 'topics') {
     const { fetchTopicCardList } = await import('../../src/lib/research/topicConvergence.js');
     const data = await fetchTopicCardList({client:getPublicResearchClient(),q,creator:params.get('topicCreator') || null,
@@ -175,14 +177,15 @@ export async function readAtlasShelf(shelf, options) {
     const {fetchPublicWorldMediaPage} = await import('../../src/lib/research/entityHubProjection.js');
     const data = await fetchPublicWorldMediaPage({limit,offset:(page-1)*limit});
     if (data.access?.available === false) throw new Error('media_unavailable');
-    return result(data.items.map(row=>({id:row.id,title:row.title||row.label||'תמונה',summary:row.description,at:row.occurredAt||row.createdAt,
-      image:row.thumbUrl||row.imageUrl,href:row.sourceHref||row.href||'/gallery'})),next(data.hasMore,page));
+    return result(data.items.map(row=>({id:row.mediaId,title:row.title||row.label||'תמונה',summary:row.description,at:row.occurredAt||row.createdAt,
+      image:assetHref(row.thumbUrl||row.imageUrl),href:row.sourceHref||row.href||'/gallery',
+      links:assetHref(row.imageUrl)?[{title:'פתיחת התמונה המלאה',href:row.imageUrl}]:[]})),next(data.hasMore,page));
   }
-  if (shelf === 'ciphers') {
-    const {getMatrixLibraryPage} = await import('../../src/lib/elsMatrices.js');
-    const data = await getMatrixLibraryPage({view:'public',query:q,offset:(page-1)*limit,pageSize:limit});
-    return result(data.rows.map(row=>({id:row.id,title:row.title||row.search_term,summary:row.description,at:row.created_at,
-      credit:row.author_name,image:row.image_url,href:`/codes/${encodeURIComponent(row.slug || row.id)}`})),next(data.more,page));
+  if (shelf === 'books' || shelf === 'ciphers') {
+    const {fetchPublicLibrary2029} = await import('../../src/lib/research/publicLibraryContinuity2029.js');
+    const data = await fetchPublicLibrary2029({kind:shelf==='books'?'books':'codes',q,limit,offset:(page-1)*limit,signal});
+    return result(data.items.map(item=>({id:item.id,title:item.title,summary:item.description,at:item.createdAt,
+      credit:item.author,image:item.image,href:item.href})),next(data.more,page));
   }
   if (shelf === 'spatial') {
     const {fetchZviSpatialWorldProjection} = await import('../../src/lib/research/zviSpatialWorldProjection.js');
@@ -233,7 +236,7 @@ export async function readAtlasShelf(shelf, options) {
     const data = await fetchEntityHubProjection({nodeId:id,relationLimit:20,researchLimit:20,includeScriptureDiscovery:false,includeScriptureTermDiscovery:false});
     if (!data) return result([]);
     const title=data.identity?.label;
-    return result([{id,title,links:[...(data.graph?.relations || data.relations || []).flatMap(finding=>
+    return result([{id,title,href:data.identity?.type==='number'?numberPageHref(title):null,links:[...(data.graph?.relations || data.relations || []).flatMap(finding=>
       (finding.projection?.relations || []).flatMap(relation=> {
         const other=relation.from?.id===id?relation.to:relation.from;
         return other?.label ? [{title:other.label,href:other.href || (other.type==='number'?numberPageHref(other.label):shelfHref('entity',{node:other.id}))}] : [];
@@ -244,26 +247,30 @@ export async function readAtlasShelf(shelf, options) {
   return result([]);
 }
 
-export async function readExactGroupSource(ref, signal, slug = null) {
+export async function readExactGroupSource(ref, signal, slug = null, sourceAt = null) {
   const id=String(ref).replace(/^channel_updates:/,'');
   if (!UUID.test(id)) return null;
-  if(slug) {
+  const client=getPublicResearchClient();
+  const {data,error}=await client.from('channel_updates').select('created_at,contributor_id,page_only')
+    .eq('id',id).eq('status','live').maybeSingle().abortSignal(signal);
+  if(error) throw error;
+  if(data && (slug || data.contributor_id)) {
     const {fetchWorldPublicPeopleIndex}=await import('../../src/lib/research/worldPublicPeopleIndex.js');
     const index=await fetchWorldPublicPeopleIndex({signal});
-    const person=index.bySlug[slug];
-    if(person){
-      const data=await readContributorCorpus(person,'message',id);
-      const source=data.sources.find(source=>source.id===id);
+    const person=index.bySlug[slug] || index.people.find(person=>person.id===data.contributor_id);
+    if(person && (!data.page_only || person.slug === slug)){
+      const corpus=await readContributorCorpus(person,'message',id);
+      const source=corpus.sources.find(source=>source.id===id);
       if(source)return normalizeCorpusSource(source);
     }
   }
-  const client=getPublicResearchClient();
-  const {data,error}=await client.from('channel_updates').select('created_at').eq('id',id).maybeSingle().abortSignal(signal);
-  if(error) throw error;
-  const time=Date.parse(data?.created_at);
-  if(!Number.isFinite(time)) return null;
   const { fetchGroupSourceArrivals, indexGroupMessagesByRef }=await import('../../src/lib/research/worldGroupSource.js');
-  const rows=await fetchGroupSourceArrivals({limit:40,before:new Date(time+1).toISOString(),rpc:client.rpc.bind(client)});
+  // A group message may be readable through the public proof view while the
+  // announcement table does not expose that occurrence to an anonymous reader.
+  // Re-admit it through the same public RPC and require the exact occurrence.
+  const time=Date.parse(sourceAt || data?.created_at);
+  const before=Number.isFinite(time) && Math.abs(time)<8.64e15-1 ? new Date(time+1).toISOString() : null;
+  const rows=await fetchGroupSourceArrivals({limit:40,before,rpc:client.rpc.bind(client)});
   const row=indexGroupMessagesByRef(rows)[`channel_updates:${id}`];
   return row ? activityRow(row) : null;
 }
