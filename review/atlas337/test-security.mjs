@@ -31,9 +31,9 @@ test('החזרה שומרת מקור, בחירה, משפחה וגלילה באו
 test('תעבורת הפריוויו מתירה קוראים ומונעת כתיבה והרצת מנוע ענן',async()=>{
   const source=await readFile(new URL('./bootstrap.js',import.meta.url),'utf8');
   const code=source.slice(source.indexOf('export function previewRequestAllowed'),source.indexOf('globalThis.fetch =')).replace('export function','function');
-  const check=vm.runInNewContext(code+'\npreviewRequestAllowed',{URL,globalThis:{location:{origin:'http://localhost'}},databaseOrigin:'https://linswmnnkjxvweumprav.supabase.co',reads:new Set(['world_group_source_arrivals_v2','rd_is_admin'])});
+  const check=vm.runInNewContext(code+'\npreviewRequestAllowed',{URL,globalThis:{location:{origin:'http://localhost',pathname:'/world'}},numberReads:new Set(['fn_zero_scale']),publicReaderRoute:path=>path==='/world',databaseOrigin:'https://linswmnnkjxvweumprav.supabase.co',reads:new Set(['world_group_source_arrivals_v2','rd_is_admin'])});
   const base='https://linswmnnkjxvweumprav.supabase.co';
-  assert.equal(check(base+'/rest/v1/channel_updates','GET'),true);assert.equal(check(base+'/rest/v1/rpc/gematria_api','POST'),false);
+  assert.equal(check(base+'/rest/v1/channel_updates','GET'),true);assert.equal(check(base+'/rest/v1/rpc/gematria_api','POST'),false);assert.equal(check(base+'/rest/v1/rpc/fn_zero_scale','POST'),true);
   for(const [path,method] of [['/rest/v1/research_objects','PATCH'],['/rest/v1/edges','POST'],['/rest/v1/rpc/admin_research_review','POST'],['/rest/v1/rpc/log_activity','POST'],['/functions/v1/research-run','POST'],['/auth/v1/signup','POST'],['/storage/v1/object/media/test','POST']])assert.equal(check(base+path,method),false,path);
   assert.equal(check(base+'/auth/v1/token','POST'),true);assert.equal(check('/api/atlas-inventory','GET'),true);assert.equal(check('/api/world-finding-review','POST'),false);
 });

@@ -14,6 +14,21 @@ export function worldReviewOverlay() {
     name: 'atlas337-world-composition',
     enforce: 'pre',
     transform(source, file) {
+      if (file.endsWith('/src/pages/Number2029Page.jsx')) {
+        return 'import AtlasNumberOrigin from "../../review/atlas337/NumberOrigin.jsx";\n' + replaceOnce(source,
+          '    {materialStatus !== "ready" ? <section',
+          '    <AtlasNumberOrigin key={root} value={root} />\n    {materialStatus !== "ready" ? <section');
+      }
+      if (file.endsWith('/src/components/research/WorldKnowledgeTypes2029.jsx')) {
+        return 'import AtlasNumberOrigin from "../../../review/atlas337/NumberOrigin.jsx";\n' + replaceOnce(source,
+          'section.cards.map((card) => <Link',
+          `section.cards.map((card) => section.key === "number" ? <article className="sod29-world-kind-card atlas-number-added-card" key={card.id}>
+            <Link to={cardHref(card)}><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בדף המספר ←</span></Link>
+            <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} />
+            <AtlasNumberOrigin value={card.refId} />
+          </article> : <Link`)
+          .replace('label: "נוספו לאחרונה",', 'label: "המספרים האחרונים שנוספו לעץ",');
+      }
       if (file.endsWith('/src/components/research/WorldPublicUpdates2029.jsx')) {
         return replaceOnce(source, '<h2>חדש בעולם</h2>', '<h2>דופק העולם</h2>');
       }

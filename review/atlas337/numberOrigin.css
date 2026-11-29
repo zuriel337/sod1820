@@ -1,0 +1,6 @@
+.atlas-number-origin { margin-block: .7rem; padding: .55rem .8rem; border: 1px solid var(--atlas-border); border-radius: .75rem; }
+.atlas-number-origin > summary { padding-block: .45rem; font-weight: 650; cursor: pointer; }
+.atlas-number-origin ul { display: grid; gap: .65rem; margin: .65rem 0; padding-inline-start: 1.2rem; }
+.atlas-number-origin li > :is(strong, span, small) { display: block; overflow-wrap: anywhere; }
+.atlas-number-added-card { padding: .7rem; }
+.atlas-number-added-card > a { display: block; }

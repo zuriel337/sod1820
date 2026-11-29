@@ -62,11 +62,13 @@ export function AtlasWorldNavigation({ activeView, peopleTotal }) {
     '--aw-muted': palette.inkSoft, '--aw-border': palette.border, '--aw-gold': palette.warmAccent,
   }}>
     <div className="atlas-world-heading"><h2>אטלס החיבורים</h2><p>מגלים מה התחדש, בוחרים חומר וממשיכים אל המקור.</p></div>
-    <nav className="atlas-world-stations" aria-label="דרכי עיון באטלס">
-      <Link to="/world?view=live"><strong>דופק העולם ←</strong><small>חומר חדש, גילויים וחיבורים</small></Link>
-      <button type="button" aria-expanded={expanded === 'index'} aria-controls="atlas-world-index" onClick={() => toggle('index')}><strong>אטלס הידע</strong><small>משפחות החומר ומספר הפריטים</small></button>
-      <Link to="/world?view=findings"><strong>עיון בחומר ←</strong><small>ממצאים, עדויות ומקורות</small></Link>
-      <button type="button" aria-expanded={expanded === 'journeys'} aria-controls="atlas-world-journeys" onClick={() => toggle('journeys')}><strong>מסעות</strong><small>שפה, צורה, מספר וזמן</small></button>
+    <nav className="atlas-world-orbit" aria-label="עיגול הבחירה של אטלס החיבורים">
+      <Link className="atlas-orbit-home" to="/world" aria-label="העולם, חזרה לנקודת ההתחלה"><span aria-hidden="true">◎</span><strong>העולם</strong></Link>
+      <Link className="atlas-orbit-pulse" to="/world?view=live" aria-current={activeView === 'live' ? 'page' : undefined}>דופק העולם</Link>
+      <button className="atlas-orbit-index" type="button" aria-expanded={expanded === 'index'} aria-controls="atlas-world-index" onClick={() => toggle('index')}>אטלס הידע</button>
+      <Link className="atlas-orbit-read" to="/world?view=findings" aria-current={activeView === 'findings' ? 'page' : undefined}>עיון בחומר</Link>
+      <button className="atlas-orbit-journeys" type="button" aria-expanded={expanded === 'journeys'} aria-controls="atlas-world-journeys" onClick={() => toggle('journeys')}>מסעות</button>
+      <Link className="atlas-orbit-numbers" to="/world?view=explore" aria-current={activeView === 'explore' && !new URLSearchParams(location.search).get('kind') ? 'page' : undefined}>מספרים</Link>
     </nav>
     {expanded === 'index' && <div id="atlas-world-index"><Suspense fallback={<p role="status">פותחים את אטלס הידע…</p>}><Inventory peopleTotal={peopleTotal} /></Suspense></div>}
     {expanded === 'journeys' && <div id="atlas-world-journeys"><JourneyStations /></div>}
