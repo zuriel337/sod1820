@@ -18,7 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-qa
+  # Share a lock with site-account-check-2029.yml, which uses the same QA user.
+  group: sod1820-qa-account
   cancel-in-progress: false
 
 jobs:
