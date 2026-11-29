@@ -19,6 +19,16 @@ globalThis.fetch = (input, init = {}) => {
   const url = typeof input === 'string' || input instanceof URL ? String(input) : input.url;
   const method = init.method || input?.method || 'GET';
   if (!previewRequestAllowed(url, method)) return Promise.resolve(new Response(JSON.stringify({ error:'atlas_preview_read_only' }), {status:403,headers:{'Content-Type':'application/json'}}));
+  const target = new URL(url, globalThis.location?.origin);
+  const publicWorld = globalThis.location?.pathname === '/world' || globalThis.location?.pathname === '/gallery';
+  const accountReader = ['/rest/v1/users', '/rest/v1/rpc/rd_is_admin'].includes(target.pathname);
+  if (publicWorld && target.origin === databaseOrigin && target.pathname.startsWith('/rest/v1/') && !accountReader) {
+    const headers = new Headers(init.headers || input?.headers);
+    const publishableKey = headers.get('apikey');
+    if (publishableKey) headers.set('Authorization', `Bearer ${publishableKey}`);
+    else headers.delete('Authorization');
+    return nativeFetch(input, { ...init, headers });
+  }
   return nativeFetch(input, init);
 };
 try { Object.defineProperty(navigator, 'sendBeacon', {value:() => false}); } catch {}

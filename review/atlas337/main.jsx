@@ -8,7 +8,30 @@ import RouteScrollReset2029 from '../../src/components/experience2029/RouteScrol
 import { use2029Palette } from '../../src/lib/palette2029.js';
 import './review.css';
 
-const World = lazy(() => import('./World.jsx'));
+const World = lazy(() => import('../../src/pages/World2029Page.jsx'));
+const AdminWorld = lazy(() => import('./World.jsx'));
+const Gallery = lazy(() => import('../../src/pages/Gallery2029Page.jsx'));
+const Posts = lazy(() => import('../../src/pages/Posts2029Page.jsx'));
+const Post = lazy(() => import('../../src/pages/Post2029Page.jsx'));
+const PublicPostAddress = lazy(() => import('../../src/pages/PublicPostAddress2029Page.jsx'));
+const Topic = lazy(() => import('../../src/pages/Topic2029Page.jsx'));
+const Writer = lazy(() => import('../../src/pages/PublicContributor2029Page.jsx'));
+const Researcher = lazy(() => import('../../src/pages/Researcher2029Page.jsx'));
+const EntityHub = lazy(() => import('../../src/pages/EntityHubPreviewPage.jsx'));
+const Findings = lazy(() => import('../../src/pages/PublishedFindings2029Page.jsx'));
+const History = lazy(() => import('../../src/pages/PublicHistory2029Page.jsx'));
+const Video = lazy(() => import('../../src/pages/Video2029Page.jsx'));
+const Continuity = lazy(() => import('../../src/pages/PublicContinuity2029Page.jsx'));
+const Taxonomy = lazy(() => import('../../src/pages/PostsTaxonomy2029Page.jsx'));
+const Personal = lazy(() => import('../../src/pages/WriterPersonal2029Page.jsx'));
+const Reality = lazy(() => import('../../src/pages/RealityPublicReading2029Page.jsx'));
+const Midrash = lazy(() => import('../../src/pages/BeitMidrash2029Page.jsx'));
+const Shell = lazy(() => import('../../src/components/experience2029/Sod2029Shell.jsx'));
+function WorldEntry(){const {search}=useLocation();return new URLSearchParams(search).get('view')==='gallery'?<Gallery/>:<World/>;}
+function RootEntry(){const {search}=useLocation();return new URLSearchParams(search).has('p')?<PublicPostAddress/>:<Navigate replace to="/world"/>;}
+function HistoryPage(){const {pathname}=useLocation();return <History path={pathname}/>;}
+function PostEntry(){const {slug}=useParams();return <Post resolvedSlug={slug}/>;}
+
 const Heichal = lazy(() => import('./Heichal.jsx'));
 const Login = lazy(() => import('../../src/pages/Auth2029Page.jsx'));
 const NumberPage = lazy(() => import('../../src/pages/NumberAddress2029Page.jsx'));
@@ -31,10 +54,31 @@ function PreviewFrame() {
   return <div className="atlas-root" style={{'--atlas-bg':p.pageBg,'--atlas-card':p.card,'--atlas-soft':p.cardSoft,'--atlas-ink':p.ink,'--atlas-muted':p.inkSoft,'--atlas-border':p.border,'--atlas-gold':p.warmAccent,'--atlas-action':p.accentText,'--atlas-focus':p.focusRing}}>
     <div className="atlas-review-banner"><span>337 · תצוגת ביקורת מבודדת · קריאה בלבד</span><Link to="/world">אטלס החיבורים</Link><a href="/report.html">דוח ותוכנית השילוב</a></div>
     <Suspense fallback={<div className="atlas-gate" role="status">פותחים את המרחב שבחרת…</div>}><Routes>
-      <Route path="/" element={<Navigate replace to="/world"/>}/>
+      <Route path="/" element={<RootEntry/>}/>
       <Route path="/2029" element={<Navigate replace to="/world"/>}/>
-      <Route path="/world" element={<World/>}/>
-      <Route path="/2029/control/material" element={<Admin catalog><World/></Admin>}/>
+      <Route path="/world" element={<WorldEntry/>}/>
+      <Route path="/gallery" element={<Gallery/>}/>
+      <Route path="/2029/posts" element={<Posts/>}/>
+      <Route path="/posts" element={<Posts/>}/>
+      <Route path="/post/:slug" element={<PostEntry/>}/>
+      <Route path="/:slug" element={<PublicPostAddress/>}/>
+      <Route path="/category/:slug" element={<Taxonomy/>}/>
+      <Route path="/tag/:slug" element={<Taxonomy/>}/>
+      <Route path="/topic/:slug" element={<Topic/>}/>
+      <Route path="/researcher/:slug" element={<Researcher/>}/>
+      <Route path="/community/researcher/:slug" element={<Shell surface="community" title="דף כותב" introVariant="none"><Writer/></Shell>}/>
+      <Route path="/2029/me/:module" element={<Shell surface="community" title="האזור האישי" introVariant="none"><Personal/></Shell>}/>
+      <Route path="/entity-hub-preview/:type/:key" element={<EntityHub/>}/>
+      <Route path="/findings" element={<Findings/>}/>
+      <Route path="/codes/:slug?" element={<PublicLibrary kind="codes"/>}/>
+      <Route path="/timeline" element={<HistoryPage/>}/>
+      <Route path="/broadcasts" element={<HistoryPage/>}/>
+      <Route path="/reality" element={<Reality/>}/>
+      <Route path="/beit-midrash/:method?" element={<Midrash/>}/>
+      <Route path="/or-geula" element={<Continuity kind="or-geula"/>}/>
+      <Route path="/or-geula/video/:id" element={<Continuity kind="or-geula"/>}/>
+      <Route path="/video/:assetId" element={<Video/>}/>
+      <Route path="/2029/control/material" element={<Admin catalog><AdminWorld/></Admin>}/>
       <Route path="/heichal" element={<Admin><Heichal/></Admin>}/>
       <Route path="/2029/heichal" element={<Admin><Heichal/></Admin>}/>
       <Route path="/login" element={<Login/>}/>

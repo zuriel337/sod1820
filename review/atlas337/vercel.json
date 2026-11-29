@@ -9,7 +9,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|fonts/|brand/|backgrounds/|book-data/|report.html|robots.txt|loading-guard.js).*)",
+      "source": "/((?!api/|assets/|fonts/|brand/|backgrounds/|book-data/|report.html|robots.txt|loading-guard.js|torah-verses.json|tanakh-verses.json|els-dynamic-lexicon-v1.gz64.txt).*)",
       "destination": "/index.html"
     }
   ],

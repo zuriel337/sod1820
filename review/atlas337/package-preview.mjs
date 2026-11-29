@@ -16,7 +16,7 @@ const coords=await readFile(resolve(dir,'server/project.mjs'),'utf8'),census=awa
 handler=handler.replace("import { readFileSync } from 'node:fs';",'').replace("import { SUPABASE_URL, SUPABASE_ANON } from './project.mjs';",coords.replaceAll('export const','const')).replace("const census = JSON.parse(readFileSync(new URL('./census.json', import.meta.url), 'utf8'));",`const census=${census};`);
 const config=JSON.parse(await readFile(resolve(dir,'vercel.json'),'utf8'));
 config.buildCommand='node unpack.mjs';config.installCommand='node -e "process.exit(0)"';config.outputDirectory='dist';
-const head=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+const head=process.env.ATLAS_REVIEW_HEAD || execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const files=[
  {file:'public-reading-deploy/review-dist.tar.gz',sha,size:(await stat(archive)).size},
  {file:'public-reading-deploy/unpack.mjs',data:"import {mkdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';mkdirSync('dist',{recursive:true});execFileSync('tar',['-xzf','review-dist.tar.gz','-C','dist']);console.log('337 isolated artifact unpacked; no product build or write operation');",encoding:'utf-8'},
