@@ -38,10 +38,14 @@ test("the contract amendment text in the markdown is the text embedded in the SQ
   const md = read("CONTRACT_V14.md");
   const text = md.match(/```\n([\s\S]*?)\n```/)[1];
   assert.ok(read("04-contract-v14.sql").includes(text), "04-contract-v14.sql embeds the exact amendment");
-  for (const rule of ["MEASUREMENT IDENTITY LAYERS", "INTENSITY IS NOT EVIDENCE OF AUTOMATION", "ENGAGEMENT VERSION 2", "FLOOR UNIT", "OPEN ACTIVITY TIER", "PUBLIC BY DEFAULT, PERSONAL SEARCH MASKED", "SUPPORT TEXT IS NOT ANALYTICS", "MEASURED ACTION TRIAD", "REACTIONS POLICY UNCHANGED", "PRESERVED FUTURE CAPABILITIES"]) assert.ok(text.includes(rule), rule);
+  for (const rule of ["MEASUREMENT IDENTITY LAYERS", "INTENSITY IS NOT EVIDENCE OF AUTOMATION", "ENGAGEMENT VERSION 2", "FLOOR UNIT", "OPEN ACTIVITY TIER", "PUBLIC BY DEFAULT, PERSONAL SEARCH MASKED", "SUPPORT TEXT IS NOT ANALYTICS", "MEASURED ACTION TRIAD", "REACTIONS POLICY UNCHANGED", "PRESERVED FUTURE CAPABILITIES", "VIEW COUNT AND ENGAGEMENT METHODS"]) assert.ok(text.includes(rule), rule);
   // ZURIEL 27.11.2026: public by default; a personal search is shown only in aggregate with a fixed mask; the system knows the action and its success, never the text
   for (const phrase of ["open to the public by default", "the same number of asterisks for every item", "WHICH action was performed and WHETHER it succeeded", "never what was typed", "received as the result of a personal calculation", "Opening a PUBLIC number page is a different thing", "kept in full",
     "recoverable by comparing windows or snapshots", "Personal search text is\nnot stored in analytics", "adds no mechanism"]) assert.ok(text.includes(phrase), phrase);
+  // ZURIEL 29.11.2026: page views and engagement are aligned with VIEW TAXONOMY; the methods are named and never mixed, history is kept as written
+  for (const phrase of ["one Post opening is one page", "never labelled, published or compared as pages", "their thresholds stay as written", "the same proof as ENGAGEMENT VERSION 2",
+    "Engagement is not classification", "\"v13_legacy\"", "\"page_views_v6_20261129\"", "shared\nwith the ENGAGEMENT VERSION 2 dwell proof", "never\nrecomputed with the new definition", "never 0",
+    "names both definitions", "GA4 \"engaged sessions\""]) assert.ok(text.includes(phrase), phrase);
   assert.ok(read("04-contract-v14.sql").includes("e7ad8ffbe9e4a612f53fa1d8c3799693"), "pins the active v13 description");
 });
 

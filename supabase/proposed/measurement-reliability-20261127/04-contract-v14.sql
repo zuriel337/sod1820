@@ -56,7 +56,24 @@ policy (who may react, whether a reaction repeats, how it is shown) and it never
 
 PRESERVED FUTURE CAPABILITIES. Approved capabilities that are not yet active (stories, the 2029 journey, and their closed measurement families) stay preserved and
 allow-listed; their emitters are built when the capability launches. The silence of a preserved capability is shown as "preserved, not active", never as a failure,
-and is never a reason to remove it or its family.$amend$,
+and is never a reason to remove it or its family.
+
+VIEW COUNT AND ENGAGEMENT METHODS (ZURIEL 29.11.2026). This extends VIEW TAXONOMY and changes no threshold.
+PAGE VIEWS. page_views counts PAGE_VIEW events only (surface='page' AND event_type='view'). A content/view is the item-open signal of a page that is
+already counted, never a second page: one Post opening is one page. The older measure "views" (every event_type='view') is kept for compatibility only;
+it is never labelled, published or compared as pages. The single-view condition of the bot rules reads page_views; their thresholds stay as written.
+TWO NAMED MEASURES. MOVED_PAGE: the session reached a second page (page_views >= 2). ACTIVITY_EVIDENCE: an action (search, cross search, use, save,
+journey, add, open, canonical compute, calculator result choice, cipher search start, share, video play) OR reading with proof, which is the same proof as ENGAGEMENT VERSION 2 (scrolling,
+engaged_ms above the idle window, or a version-2 event with engaged_ms above zero). ENGAGED = MOVED_PAGE OR ACTIVITY_EVIDENCE. BOUNCE = page_views <= 1
+AND NOT ACTIVITY_EVIDENCE. Engagement is not classification: it never makes a session human, bot or suspected; the class comes only from the classifier.
+METHODS ARE NAMED AND NEVER MIXED. Every engagement figure carries its definition: "v13_legacy" (engaged = at least two view events of any kind) for
+sessions before the cutover, "page_views_v6_20261129" from the cutover. The cutover is ONE future UTC midnight, set at approval and shared
+with the ENGAGEMENT VERSION 2 dwell proof, so every report changes definition on the same day. Rows before the cutover are kept as written and are never
+recomputed with the new definition; a new measure for a day before the cutover is empty ("not measured by this definition"), never 0. A trend or comparison
+that crosses the cutover names both definitions and is never presented as one series.
+OTHER INSTRUMENTS STAY APART. GA4 "engaged sessions" (its own rule: over 10 seconds, a key event, or two page views) and any other external analytics are
+separate instruments: they are never merged with, substituted for, or published as this law's ENGAGED, PAGE_VIEW or classes. The public statistics
+count page views by class under the existing floors; an engagement figure shown anywhere names its definition.$amend$,
     (n.metadata - 'rule_guard') || jsonb_build_object('amended','27.11.2026 measurement reliability (ZURIEL)','supersedes','v13'),
     true,n.rule_id,14,n.depends_on,13,n.weight
   from public.nodes n where n.type='rule' and n.rule_id='traffic_intelligence_law' and n.rule_version=13;
