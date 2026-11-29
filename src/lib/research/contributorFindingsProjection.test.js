@@ -29,7 +29,8 @@ function fakeClient(label, tables, calls) {
         not: (column, operator, value) => { call.filters.push(["not", column, operator, value]); return b; },
         is: (column, value) => { call.filters.push(["is", column, value]); return b; },
         order: () => b, contains: () => b,
-        range: () => Promise.resolve(result),
+        // The name-collision read (uniqueContributorAliases) pages the contributors table; a fixture row is its only owner.
+        range: () => Promise.resolve(table === "contributors" && !Array.isArray(result.data) ? { data: result.data ? [result.data] : [] } : result),
         maybeSingle: () => Promise.resolve(result),
         then: (res, rej) => Promise.resolve(result).then(res, rej),
       };
@@ -437,4 +438,24 @@ test("contributor research read is bounded above the current full corpus", () =>
 test("personal/person_only research is never requested by owner_slug", async () => {
   const src = (await import("node:fs")).readFileSync(new URL("./contributorFindingsProjection.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /owner_slug|person_only/);
+});
+
+test("a display name shared by several people attributes nothing by name; the identity's own id still does", async () => {
+  const calls = [];
+  const contributor = { ...CONTRIBUTOR, display_name: "חוקר", wa_names: [] };
+  const anon = fakeClient("anon", { contributors: { data: contributor }, research_objects: { data: [], count: 0 },
+    channel_updates: { data: [], count: 0 }, research_contributions: { data: [], count: 0 } }, calls);
+  const originalFrom = anon.from.bind(anon);
+  anon.from = (table) => {
+    const builder = originalFrom(table);
+    if (table === "contributors") builder.range = () => Promise.resolve({ data: [contributor, { id: "c2", display_name: "חוקר", wa_names: [] }] });
+    return builder;
+  };
+  const projection = await fetchContributorFindingsProjection("yaniv", { publicClient: () => anon, topicsReader: noTopics });
+  assert.ok(projection);
+  const research = calls.filter((call) => call.table === "world_contributor_research_v2");
+  assert.ok(research.every((call) => call.filters.some(([op, value]) => op === "or" && value === "source_contributor_id.eq.c1")));
+  const sources = calls.filter((call) => call.table === "channel_updates");
+  assert.equal(sources.length, 1, "only the stable contributor_id read; no credit/speaker read by a shared name");
+  assert.deepEqual(sources[0].filters, [["eq", "contributor_id", "c1"]]);
 });

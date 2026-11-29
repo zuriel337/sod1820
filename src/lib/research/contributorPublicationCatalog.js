@@ -78,6 +78,10 @@ export function writerGematriaDiscovery(row) {
   return { id: String(row.ref_id), phrase, value: Number(match[1]), method: match[2]?.trim() || "רגיל", createdAt: row.created_at || null };
 }
 
+// A display name shared by several people (or no name at all) attributes nothing by name. That is a complete, empty answer for the
+// name-credited families, not a failed read: the page shows the identity's own material and no "missing information" notice.
+const NO_NAME_ATTRIBUTION = Object.freeze({ rows: [], complete: true, attribution: "no_unique_name" });
+
 // An author's explicit dossier submission is readable at the exact matrix workspace.
 export function isOwnSubmittedCipher(row, userId) {
   return Boolean(userId && row?.owner_user_id === userId && row.source === "community"
@@ -98,7 +102,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
     signedPassages: () => fetchContributorSourcePassages(identity, { client }),
     posts: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       const result = await pages((offset, size) => client.from("posts")
       .select("id,slug,title,date,modified,created_at,image_url,thumb_url,author,authors,source,wp_id,link,tags")
       .or(names.flatMap((name) => [`author.eq.${quoted(name)}`, `authors.cs.{${quoted(name)}}`]).join(","))
@@ -111,7 +115,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
       const { identity: canonical, names } = await attribution();
       const filters = [canonical.user_id && `owner_user_id.eq.${quoted(canonical.user_id)}`,
         ...names.map((name) => `author_name.eq.${quoted(name)}`)].filter(Boolean);
-      if (!filters.length) throw new Error("public_author_credit_unresolved");
+      if (!filters.length) return NO_NAME_ATTRIBUTION;
       const result = await pages((offset, size) => {
         const base = client.from("els_records")
           .select("id,slug,title,search_term,created_at,image_url,author_name,owner_user_id,status,visibility,self_published,source");
@@ -127,7 +131,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
     },
     insights: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       return pages((offset, size) => client.from("insights")
       .select("id,title,created_at,is_active,space")
       .in("panel_data->>author", names).eq("is_active", true)
@@ -141,7 +145,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
       .range(offset, offset + size - 1)),
     topics: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       return pages((offset, size) => client.from("topic_cards_public")
       .select("slug,title,subtitle,status,approved_at,created_by")
       .in("created_by", names)

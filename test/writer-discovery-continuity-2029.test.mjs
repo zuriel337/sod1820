@@ -89,3 +89,22 @@ test("a reader that does not apply to this writer is not a missing read (no stal
   assert.equal(buildPublicContributorView({ ...base, availability: { research: "ok", sources: "ok", contributions: "ok", topics: "ok", publicMedia: "not_applicable" } }, identity).partial, false);
   assert.equal(buildPublicContributorView({ ...base, availability: { research: "unavailable", publicMedia: "not_applicable" } }, identity).partial, true);
 });
+
+test("a shared display name ('חוקר') is a complete empty answer for name-credited families, never 'unavailable'", async () => {
+  const me = { id: "c1", slug: "r-1", display_name: "חוקר", user_id: "u1", wa_names: [], active: true };
+  const other = { id: "c2", slug: "r-2", display_name: "חוקר", user_id: "u2", wa_names: [], active: true };
+  const reads = [];
+  const client = { from: (table) => { reads.push(table); const q = { select: () => q, or: () => q, in: () => q, eq: () => q, order: () => q,
+    range: () => Promise.resolve({ data: table === "els_records" ? [{ id: "e1", slug: "x", owner_user_id: "u1", author_name: null, status: "published", visibility: "public" }] : [], error: null }) }; return q; },
+    rpc: () => Promise.resolve({ data: [], error: null }) };
+  const attributionReader = async () => ({ identity: me, names: [] });   // the name is not unique, so it attributes nothing
+  const out = await fetchContributorPublicationCatalog(me, { client, attributionReader, families: ["posts", "insights", "topics", "ciphers"] });
+  for (const family of ["posts", "insights", "topics"]) {
+    assert.equal(out[family].availability, "ok", family);
+    assert.equal(out[family].complete, true, family);
+    assert.deepEqual(out[family].rows, [], family);
+  }
+  assert.equal(out.ciphers.rows.length, 1, "the identity's own account still attributes its cipher");
+  assert.ok(!reads.includes("posts") && !reads.includes("insights") && !reads.includes("topic_cards_public"), "nothing is read by the shared name");
+  void other;
+});
