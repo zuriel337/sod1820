@@ -43,7 +43,7 @@ async function groupSources(client, slug) {
 const findingFields = "id,created_at,kind,statement,terms,value,source,source_ref,contributor,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id";
 const fullscanIds = ["73f034f7-3622-4f84-ae51-3da3ab626c47", "762cb2fb-c54f-4f4a-b5a1-50684d244c64"];
 
-const openingTopic = "har-hazeitim-machzoriut";
+export const WORLD_CORPUS_OPENING_TOPIC = "har-hazeitim-machzoriut";
 const openingFindings = [
   "5f58e644-835c-425f-a722-4eb841a283ef", "c8dc9f5a-8449-4bca-ac0f-21bf631699d7", "072140cc-0ca7-4a6d-9b83-0ae7b3e9e2fa",
 ];
@@ -57,7 +57,7 @@ async function exactRows(query) {
   return data;
 }
 
-export async function readWorldCorpusReview(identity, { opening = false } = {}) {
+export async function readWorldCorpusReview(identity, section = "opening", message = "") {
   const client = getPublicResearchClient();
   const { id, slug, displayName } = identity;
   const sourceQuery = () => client.from("channel_updates").select("id,text,created_at,contributor_id,image_url,channel,status,expires_at")
@@ -65,21 +65,24 @@ export async function readWorldCorpusReview(identity, { opening = false } = {}) 
   const findingsQuery = () => client.from("world_contributor_research_v1").select(findingFields + ",source_contributor_id")
     .eq("source_contributor_id", id).eq("privacy_scope", "public").in("status", ["approved", "canonical", "candidate"]).order("id");
   const topicsQuery = () => client.from("topic_cards_public").select("id,node_id,slug,title,subtitle").eq("status", "approved").order("id");
-  const results = await Promise.allSettled(opening ? [
+  const readFindings = section === "findings";
+  const sourcesOnly = section === "sources";
+  const results = await Promise.allSettled(section === "opening" ? [
     exactRows(sourceQuery().in("id", openingSources)),
     [],
     exactRows(findingsQuery().in("id", openingFindings)),
-    exactRows(topicsQuery().eq("slug", openingTopic)),
+    exactRows(topicsQuery().eq("slug", WORLD_CORPUS_OPENING_TOPIC)),
     [],
     {},
   ] : [
-    readAll(sourceQuery),
-    groupSources(client, slug),
-    readAll(findingsQuery),
-    readAll(topicsQuery),
-    slug === "tzvi-opoc" ? exactRows(client.from("research_objects").select(findingFields)
+    section === "message" ? exactRows(sourceQuery().eq("id", message))
+      : readFindings || sourcesOnly ? readAll(sourceQuery) : [],
+    sourcesOnly ? groupSources(client, slug) : [],
+    readFindings ? readAll(findingsQuery) : [],
+    readFindings ? readAll(topicsQuery) : [],
+    readFindings && slug === "tzvi-opoc" ? exactRows(client.from("research_objects").select(findingFields)
       .in("id", fullscanIds).eq("privacy_scope", "public").order("id")) : [],
-    fetchContributorPublicationCatalog({ id, slug, display_name: displayName }, { client }),
+    section === "publications" ? fetchContributorPublicationCatalog({ id, slug, display_name: displayName }, { client }) : {},
   ]);
   const value = (index) => results[index].value || [];
   const live = value(0).filter((row) => (!row.expires_at || Date.parse(row.expires_at) > Date.now())

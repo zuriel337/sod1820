@@ -58,24 +58,24 @@ function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLa
 }
 
 // Opening one list does not trigger the other or create a graph relation.
-export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null }) {
+export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null, compact = false }) {
   const location = useLocation();
   const allSources = scope === "all";
   const numericQuery = /^(0|[1-9]\d*)$/.test(query) && Number.isSafeInteger(Number(query)) ? Number(query) : null;
   const publicReader = useCallback((options) => fetchWorldPublicFindingsPage({ ...options,
-    value: numericQuery, query: numericQuery == null ? query : "", contributorId, groupByExactText: true }), [query, numericQuery, contributorId]);
+    value: numericQuery, query: numericQuery == null ? query : "", contributorId, pageSize: compact ? 4 : 25, groupByExactText: true }), [query, numericQuery, contributorId, compact]);
   const main = useFindingPages(allSources ? publicReader : fetchZviApprovedFindingsPage, allSources && autoOpen);
   const reviewed = useFindingPages(fetchZviReviewedFindingsPage);
   const returnTo = `${location.pathname}${location.search}${location.hash}`;
   return <section className="zvi-research" aria-label={allSources ? "ממצאים בכל המקורות" : "ממצאים הקשורים למקורות צבי"} dir="rtl">
-    <header className="zvi-research__header">
+    {compact ? <h3 className="zvi-research__title">ממצאים מתוך המקורות</h3> : <header className="zvi-research__header">
       <span className="zvi-research__eyebrow">{allSources ? "מתוך המקורות" : "ספריית המחקר"}</span>
       <h3 className="zvi-research__title">{allSources ? "קטעים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
       <p className="zvi-research__intro">ממצאים, שאלות ורעיונות מתוך המקורות הציבוריים. אפשר לפתוח כל ממצא ולהגיע למקור המדויק שלו.</p>
       <p className="zvi-research__coverage">רשימה חלקית של חומר ציבורי מאושר שעבר סינון; יתר החומר ממתין לעיון. ייחוס המקור אינו קובע מי כתב כל ממצא; מצב הבדיקה מוצג בממצא עצמו.</p>
       {allSources ? <p className="zvi-research__coverage">{query ? `${numericQuery == null ? "חיפוש בטקסט הממצאים" : "חיפוש לפי מספר שמור"}: ${query}` : "חיפוש ללא הגבלה לכותב מסוים."} הכיסוי הוא ממצאים ציבוריים שסווגו להצגה ומקורם זמין; תוצאות מספריות אינן קשר ישיר לטופיק.</p>
         : <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a>}
-    </header>
+    </header>}
     <FindingList {...main} returnTo={returnTo} initialLabel={allSources ? "פתיחת קטעים" : "הצגת הממצאים המאושרים"} moreLabel="עוד ממצאים" loadingLabel="טוען ממצאים…" groupExactWording={allSources} />
     {!allSources ? <section id="zvi-reviewed-research" className="zvi-research" aria-label="חומר נוסף שנבדק">
       <header className="zvi-research__header">
