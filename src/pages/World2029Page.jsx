@@ -1226,11 +1226,18 @@ function LiveWorldLanding({ research, shell, context }) {
             onClick={() => setOrbitMenuOpen(false)}>מחקרים לעיון</Link> : null}
         </div>
         <details className="sod29-world-filter-drawer" onToggle={(event) => setInventoryOpen(event.currentTarget.open)}
-          onClick={(event) => {
-            if (event.target.closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-              event.currentTarget.open = false;
-              setOrbitMenuOpen(false);
-            }
+          onClickCapture={(event) => {
+            const link = event.target.closest("a[href]");
+            if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.currentTarget.open = false;
+            setOrbitMenuOpen(false);
+            const destination = new URL(link.href);
+            const view = resolveWorldLandingView(destination);
+            if (destination.origin !== window.location.origin || destination.pathname !== "/world"
+              || destination.hash || view === WORLD_LANDING_VIEW.START) return;
+            event.preventDefault();
+            setActiveView(view);
+            navigate(`${destination.pathname}${destination.search}#world-reading`, { state: { worldReadingJump: true } });
           }}>
           <summary>אינדקס הידע</summary>
           {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את האינדקס…</p>}>

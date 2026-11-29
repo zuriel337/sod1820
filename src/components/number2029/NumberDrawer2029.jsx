@@ -15,9 +15,9 @@ import {
   phraseOf,
 } from "../../lib/research/numberCoreProjection.js";
 import { getAllValuePhrases, langLinksList } from "../../lib/supabaseApi2029.js";
-import { numberExpressionFocusHref, numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
+import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressionFocus } from "../../lib/research/numberExpressionFocus.js";
 import "./numberDrawer2029.css";
-import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
 const NUMBER_METHOD_RESULT_CACHE = new Map();
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
@@ -59,14 +59,17 @@ export default function NumberDrawer2029({
 } = {}) {
   const location = useLocation();
   const targetNumber = target?.type === "number" ? traceNumber(target?.id) : null;
+  const sameNumberPage = targetNumber != null && isNumberPagePath(location.pathname)
+    && traceNumber(location.pathname.replace(/\/$/, "").split("/").at(-1)) === targetNumber;
+  const pageFocus = sameNumberPage ? parseNumberExpressionFocus(location.search) : null;
   // A contextual Learn/Inspect handoff may carry an already-selected phrase + method + result.
   // These values seed selection/navigation only; NumberDrawer still fetches the canonical
   // method profile and trace before rendering calculation truth.
   const targetResultRoot = traceNumber(target?.resultValue ?? target?.number);
-  const targetMethodKey = clean(target?.method || target?.methodKey);
+  const targetMethodKey = clean(target?.method || target?.methodKey || pageFocus?.method);
   const contextRoot = context?.subject?.type === "number" ? traceNumber(context.subject.id) : null;
   const contextExpression = clean(context?.selection?.expression);
-  const requestedExpression = clean(target?.expression) || (target?.type === "phrase" ? clean(target.label || target.id) : "");
+  const requestedExpression = clean(target?.expression) || (target?.type === "phrase" ? clean(target.label || target.id) : clean(pageFocus?.expression));
   const initialExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
   const initialMethodKey = targetMethodKey || clean(context?.selection?.method);
   const initialRoot = targetNumber ?? targetResultRoot ?? contextRoot;
