@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
-import RoyalSheet2029 from "./RoyalSheet2029.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import { fetchPostFollowTargets2029 } from "../../lib/research/postsCatalog2029Projection.js";
+
+const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 
 /** Pure: what the bell shows. `state` is the server resolver result (ready | unsupported | unavailable) or null while unknown. */
 export function seriesBellView({ locked, state }) {
@@ -39,13 +40,13 @@ export default function SeriesBell2029({ seriesKey, label, source = "home_series
   return <span className="h29-bell-slot">
     <button type="button" className="h29-bell" aria-label={`מעקב אחרי ${label}`} aria-haspopup="dialog" aria-expanded={open}
       onClick={() => setOpen(true)}><BellGlyph /></button>
-    {open ? <RoyalSheet2029 titleId={titleId} data-sheet="series-follow" onClose={close}>
+    {open ? <Suspense fallback={null}><RoyalSheet2029 titleId={titleId} data-sheet="series-follow" onClose={close}>
       <h2 id={titleId}>מעקב אחרי {label}</h2>
       {view.kind === "live"
         ? <WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} publicFollow noPush label="מעקב" followLabel="עוקבים"
             explainer={`עדכון באתר כשמתפרסם תוכן חדש ב${label}`} />
         : <p role="status">{view.reason}</p>}
       <button type="button" className="r29-btn" onClick={close}>סגירה</button>
-    </RoyalSheet2029> : null}
+    </RoyalSheet2029></Suspense> : null}
   </span>;
 }
