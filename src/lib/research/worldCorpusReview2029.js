@@ -23,7 +23,7 @@ async function groupSources(client, slug) {
   const sources = [];
   let before = null;
   for (;;) {
-    const { data, error } = await client.rpc(WORLD_GROUP_SOURCE_READER, { p_limit: 40, p_before: before }, { get: true });
+    const { data, error } = await client.rpc(WORLD_GROUP_SOURCE_READER, { p_limit: 40, ...(before ? { p_before: before } : {}) }, { get: true });
     if (error) throw error;
     sources.push(...data.map(groupRowToWorldUpdate).filter((row) => row?.creatorSlug === slug));
     if (data.length < 40) return sources;
