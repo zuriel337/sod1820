@@ -28,6 +28,7 @@ test("one-page mode forwards one canonical #1607 worker POST and nothing else", 
     onePageView: true,
     env: {
       ...process.env,
+      SOD1820_QA_VERIFY_RECEIPTS: "false",
       SOD1820_QA_BROWSER_UPSTREAM: HOSTED_QA_ORIGIN,
       SOD1820_QA_WORKER_UPSTREAM: HOSTED_QA_ORIGIN,
       SOD1820_QA_SUPABASE_ORIGIN: HOSTED_QA_ORIGIN,
