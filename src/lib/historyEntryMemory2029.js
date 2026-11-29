@@ -33,27 +33,57 @@ export function recallNumberForEntry(name, entry = historyEntryKey()) {
   try { const value = Number(win().sessionStorage.getItem(slot(entry, name))); return Number.isFinite(value) && value > 0 ? value : null; } catch { return null; }
 }
 
+// The component the reader was looking at, and where on the screen it was: the pressed control's nearest element with an id (the story intro, a source
+// card), else the first element with an id on screen. Restoring by it keeps the reader's view when a row appears above it after Back (the "back to"
+// row of the page intro) and at scroll 0, where an absolute scroll position has nothing to compensate with.
+export function readAnchor(target = null, w = globalThis.window) {
+  try {
+    const doc = w.document;
+    const small = el => el && el.id && el.getBoundingClientRect().height > 0 && el.getBoundingClientRect().height <= 2.5 * w.innerHeight;
+    let el = null;
+    for (let node = target; node && node !== doc.body && !el; node = node.parentElement) if (small(node)) el = node;   // nearest component, not the page frame
+    if (!el) {
+      let best = Infinity;
+      for (const candidate of doc.querySelectorAll("[id]")) {
+        if (!small(candidate)) continue;
+        const r = candidate.getBoundingClientRect();
+        if (r.bottom <= 0) continue;
+        const d = r.top < 0 ? 100000 - r.top : r.top;   // the first one on screen, else the last above it
+        if (d < best) { best = d; el = candidate; }
+      }
+    }
+    return el ? { id: el.id, offset: Math.round(el.getBoundingClientRect().top) } : null;
+  } catch { return null; }
+}
+
 // Holds the reader's place while a block above it arrives late: the browser's scroll anchoring would keep whatever it chose under the finger
-// (the content that was below the missing block), so it is turned off for the short window, the place is set again every frame until it holds
-// for four frames once `settled()` says the late block is there, and any touch, wheel, key or pointer ends it at once. Returns the stop function.
-export function holdPlace(top, { win: w = globalThis.window, ms = 20000, settled = () => true } = {}) {
-  if (!w || !Number.isFinite(top)) return () => {};
+// (the content that was below the missing block), so it is turned off for the window; the place is set again every frame (by the anchor component
+// when it is there, else by the absolute position) until nothing has needed a correction for `quiet` ms once `settled()` says the late block is
+// there, and any touch, wheel, key or pointer ends it at once. Returns the stop function.
+export function holdPlace(top, { win: w = globalThis.window, ms = 20000, settled = () => true, anchor = null, quiet = 1200 } = {}) {
+  if (!w || (!Number.isFinite(top) && !anchor)) return () => {};
   const root = w.document.documentElement;
   const events = ["wheel", "touchstart", "pointerdown", "keydown"];
-  const deadline = w.performance.now() + ms;
-  let frame = 0, stopped = false, held = 0;
+  const startedAt = w.performance.now();
+  let frame = 0, stopped = false, lastCorrection = startedAt;
   const stop = () => {
     if (stopped) return;
     stopped = true; w.cancelAnimationFrame(frame); root.style.overflowAnchor = "";
     for (const event of events) w.removeEventListener(event, stop);
   };
+  const target = () => {
+    const el = anchor ? w.document.getElementById(anchor.id) : null;
+    if (el && el.getBoundingClientRect().height > 0) return Math.max(0, Math.round(el.getBoundingClientRect().top + w.scrollY - anchor.offset));
+    return anchor && !Number.isFinite(top) ? null : top;
+  };
   const step = () => {
-    if (stopped || w.performance.now() >= deadline) { stop(); return; }
+    const now = w.performance.now();
+    if (stopped || now - startedAt >= ms) { stop(); return; }
+    const want = target();
     const max = Math.max(0, root.scrollHeight - w.innerHeight);
-    if (max >= top) {
-      w.scrollTo({ top, left: 0, behavior: "instant" });
-      held = Math.abs(w.scrollY - top) <= 1 ? held + 1 : 0;
-      if (held >= 4 && settled()) { stop(); return; }
+    if (want !== null && want !== undefined && max >= want) {
+      if (Math.abs(w.scrollY - want) > 1) { w.scrollTo({ top: want, left: 0, behavior: "instant" }); lastCorrection = now; }
+      if (settled() && now - lastCorrection >= quiet) { stop(); return; }
     }
     frame = w.requestAnimationFrame(step);
   };
@@ -68,18 +98,25 @@ const returned = new Set();
 export function markReturnedEntry(entry, value) { if (!entry) return; value ? returned.add(entry) : returned.delete(entry); }
 export function wasReturnedEntry(entry = historyEntryKey()) { return Boolean(entry) && returned.has(entry); }
 
-// Entries left in-app during this document's life, with the place the reader was at (survives a dev double-run; sessionStorage serves a reload or a
-// Back that crosses documents).
+// Entries left in-app during this document's life, with the place the reader was at and the component they were looking at (survives a dev double-run;
+// sessionStorage serves a reload or a Back that crosses documents).
 const departed = new Map();
-export function departEntry(entry, top) { if (entry) { departed.set(entry, top); rememberForEntry("left-entry", true, entry); rememberNumberForEntry("entry-scroll", top, entry); } }
+export function departEntry(entry, top, anchor = null) {
+  if (!entry) return;
+  departed.set(entry, { top, anchor });
+  rememberForEntry("left-entry", true, entry);
+  rememberNumberForEntry("entry-scroll", top, entry);
+  try { anchor ? win().sessionStorage.setItem(slot(entry, "anchor"), JSON.stringify(anchor)) : win().sessionStorage.removeItem(slot(entry, "anchor")); } catch { /* storage unavailable */ }
+}
 export function returnDecision(entry = historyEntryKey()) {
-  if (!entry) return { returning: false, top: null };
-  if (departed.has(entry)) return { returning: true, top: departed.get(entry) > 0 ? departed.get(entry) : null };
+  if (!entry) return { returning: false, top: null, anchor: null };
+  if (departed.has(entry)) { const { top, anchor } = departed.get(entry); return { returning: true, top: top > 0 ? top : null, anchor }; }
   let crossDocument = false;
   try { const type = globalThis.performance?.getEntriesByType?.("navigation")?.[0]?.type; crossDocument = type === "reload" || type === "back_forward"; } catch { /* no navigation timing */ }
-  return crossDocument && recallForEntry("left-entry", entry)
-    ? { returning: true, top: recallNumberForEntry("entry-scroll", entry) }
-    : { returning: false, top: null };
+  if (!(crossDocument && recallForEntry("left-entry", entry))) return { returning: false, top: null, anchor: null };
+  let anchor = null;
+  try { const raw = JSON.parse(win().sessionStorage.getItem(slot(entry, "anchor")) || "null"); if (raw && typeof raw.id === "string" && Number.isFinite(raw.offset)) anchor = raw; } catch { anchor = null; }
+  return { returning: true, top: recallNumberForEntry("entry-scroll", entry), anchor };
 }
 
 function win() { return globalThis.window; }

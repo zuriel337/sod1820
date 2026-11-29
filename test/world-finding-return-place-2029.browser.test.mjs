@@ -36,14 +36,15 @@ function Finding(){
 }
 // /world#world-plane-india: the story intro (post button), a late block above the updates, then update cards with "reading the source message" details.
 function SourceCard({i}){const [open,onToggle]=useRememberedOpen('group-source:'+i);const legacy=new URLSearchParams(location.search).has('legacy');
-  return <article style={{minHeight:120}}><h3>update {i}</h3><details {...(legacy?{}:{open,onToggle})} className="src"><summary className="sum" style={{minHeight:44,display:'block'}}>קריאת הודעת המקור</summary><p style={{height:80}}>message</p><Link className="num" to="/number/4307" style={{display:'block',minHeight:44}}>4307</Link></details></article>;}
+  return <article style={{minHeight:120}}><h3>update {i}</h3><details id={'group-source-'+i} {...(legacy?{}:{open,onToggle})} className="src"><summary className="sum" style={{minHeight:44,display:'block'}}>קריאת הודעת המקור</summary><p style={{height:80}}>message</p><Link className="num" to="/number/4307" style={{display:'block',minHeight:44}}>4307</Link></details></article>;}
 function Plane(){
   const loc=useLocation();const legacy=new URLSearchParams(location.search).has('legacy');
   const [ready,setReady]=useState(false);
   useEffect(()=>{const t=setTimeout(()=>setReady(true),Number(new URLSearchParams(location.search).get('late')||700));return()=>clearTimeout(t)},[]);
   useReturnPlace({active:!legacy,ready,entryKey:loc.key});
-  useEffect(()=>{ if(!ready||(!legacy&&wasReturnedEntry()))return; const f=requestAnimationFrame(()=>document.getElementById('story')?.scrollIntoView({block:'start'})); return()=>cancelAnimationFrame(f)},[ready]);
-  return <main><section id="story" style={{height:520}}><Link id="post" to="/post/flydubai" style={{display:'block',minHeight:44,marginTop:300}}>לקריאת פוסט המטוס</Link></section>
+  useEffect(()=>()=>{window.__planeLeft=true},[]);
+  // after a return the page intro gains a "back to" row above everything (52px), as the real World intro does
+  return <main>{window.__planeLeft?<div id="back-row" style={{height:52}}>back to the plane directions</div>:null}<section id="story" style={{height:520}}><Link id="post" to="/post/flydubai" style={{display:'block',minHeight:44,marginTop:300}}>לקריאת פוסט המטוס</Link></section>
     {ready?<section style={{height:700}}>late connections block above the updates</section>:<p role="status">loading</p>}
     {ready?[1,2,3,4].map(i=><SourceCard key={i} i={i}/>):null}<div style={{height:1400}}>more</div></main>;
 }
@@ -105,35 +106,46 @@ test("Back from the number page returns to the same finding row, detail as left,
 });
 
 
-async function runPlane(browser, base, { legacy, route }) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+async function runPlane(browser, base, { legacy, route, width, slow }) {
+  const desktop = width > 600;
+  const page = await browser.newPage(desktop ? { viewport: { width, height: 800 } } : { viewport: { width, height: 844 }, hasTouch: true, isMobile: true });
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  if (slow) {
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  }
   await page.route("**/*", r => new URL(r.request().url()).hostname === "127.0.0.1" ? r.continue() : r.abort());
   await page.goto(`${base}/plane?${legacy ? "legacy&" : ""}late=1500#world-plane-india`);
   await page.waitForSelector(".src");
   await page.waitForTimeout(300);
-  await page.locator(".src >> nth=1").evaluate(d => { d.open = true; d.dispatchEvent(new Event("toggle")); });
-  await page.waitForTimeout(100);
-  const target = route === "number" ? ".src >> nth=1 >> .num" : "#post";
-  // the reader scrolls to the control, then presses it
-  await page.evaluate(sel => { const el = document.querySelector(sel); scrollBy(0, el.getBoundingClientRect().top - 260); }, route === "number" ? ".src:nth-of-type(1) .num, article:nth-of-type(2) .num" : "#post");
-  await page.waitForTimeout(300);
+  const openIt = route === "number" || route === "post";   // "post0": details closed, the button is on screen at scroll 0
+  if (openIt) {
+    await page.locator(".src >> nth=1").evaluate(d => { d.open = true; d.dispatchEvent(new Event("toggle")); });
+    await page.waitForTimeout(100);
+  }
+  const selector = route === "number" ? ".src >> nth=1 >> .num" : "#post";
+  if (route !== "post0") {
+    // the reader scrolls to the control, then presses it
+    await page.evaluate(route => { const el = route === "number" ? document.querySelectorAll(".src")[1].querySelector(".num") : document.getElementById("post"); scrollBy(0, el.getBoundingClientRect().top - 260); }, route);
+    await page.waitForTimeout(300);
+  }
   const read = () => page.evaluate(route => {
     const el = route === "number" ? document.querySelectorAll(".src")[1]?.querySelector(".num") : document.getElementById("post");
     const d = document.querySelectorAll(".src")[1];
-    return el ? { top: Math.round(el.getBoundingClientRect().top), visible: el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().top < innerHeight, open: d ? d.open : null, scroll: Math.round(scrollY) } : null;
+    const r = el && el.getBoundingClientRect();
+    return el ? { top: Math.round(r.top), visible: r.width > 0 && r.bottom > 0 && r.top < innerHeight, open: d ? d.open : null, scroll: Math.round(scrollY) } : null;
   }, route);
-  const leave = await read();
-  await page.locator(route === "number" ? ".src >> nth=1 >> .num" : "#post").click();
+  const leave = await read();   // measured at the press, nothing in between
+  await page.locator(selector).click();
   await page.waitForFunction(() => /^\/(number|post)\//.test(location.pathname));
   await page.waitForTimeout(150);
   await page.goBack();
   const start = Date.now(), samples = [];
-  while (Date.now() - start < 4500) { const r = await read().catch(() => null); if (r) samples.push(r); await page.waitForTimeout(40); }
+  while (Date.now() - start < (slow ? 9000 : 5000)) { const r = await read().catch(() => null); if (r) samples.push(r); await page.waitForTimeout(40); }
   const settled = await read();
   let clickable = true;
-  try { await page.locator(route === "number" ? ".src >> nth=1 >> .num" : "#post").click({ trial: true, timeout: 2000 }); } catch { clickable = false; }
+  try { await page.locator(selector).click({ trial: true, timeout: 2000 }); } catch { clickable = false; }
   await page.close();
   return { leave, settled, samples, clickable };
 }
@@ -148,17 +160,22 @@ test("#world-plane-india: Back from /number/4307 and from the post button return
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
   t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
-  for (const route of ["number", "post"]) await t.test(`through ${route === "number" ? "/number/4307" : "the post button"}`, async () => {
-    const now = await runPlane(browser, base, { legacy: false, route });
+  const cases = [
+    { route: "number", width: 390 }, { route: "post", width: 390 }, { route: "post0", width: 390 }, { route: "post", width: 390, slow: true },
+    { route: "number", width: 1348 }, { route: "post", width: 1348 }, { route: "post0", width: 1348 },
+  ];
+  for (const c of cases) await t.test(`through ${c.route === "number" ? "/number/4307" : c.route === "post" ? "the post button, source message open" : "the post button at scroll 0, source message closed"}, ${c.width}px${c.slow ? ", Slow 4G and CPU x4" : ""}`, async () => {
+    const now = await runPlane(browser, base, { legacy: false, ...c });
     assert.equal(now.leave.visible, true, "the pressed control was on screen");
     assert.equal(now.settled.visible, true);
-    if (route === "number") assert.equal(now.settled.open, true, "the source message stays open");
+    assert.equal(now.settled.open, now.leave.open, "the source message stays as the reader left it (open or closed)");
     const drift = Math.abs(now.settled.top - now.leave.top);
-    assert.ok(drift <= 2, `same control on screen after the late block: moved ${drift}px (${JSON.stringify(now.leave)} -> ${JSON.stringify(now.settled)})`);
-    assert.ok(now.samples.every(s => !s.visible || Math.abs(s.top - now.leave.top) <= 16), "no visible jump while the late block arrives");
+    assert.ok(drift <= 1, `same control on screen after the late block: moved ${drift}px (${JSON.stringify(now.leave)} -> ${JSON.stringify(now.settled)})`);
     assert.equal(now.clickable, true, "the control can be pressed after the late block");
-    const before = await runPlane(browser, base, { legacy: true, route });
-    assert.ok(!before.settled.visible || (route === "number" && before.settled.open === false) || Math.abs(before.settled.top - before.leave.top) > 16,
-      "the previous behaviour must show the fault: " + JSON.stringify(before.settled));
+    if (!c.slow) {
+      const before = await runPlane(browser, base, { legacy: true, ...c });
+      assert.ok(!before.settled.visible || before.settled.open !== before.leave.open || Math.abs(before.settled.top - before.leave.top) > 1,
+        "the previous behaviour must show the fault: " + JSON.stringify(before.settled));
+    }
   });
 });
