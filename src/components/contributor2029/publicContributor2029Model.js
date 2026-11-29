@@ -4,9 +4,11 @@ import { publicPostHref } from "../../lib/publicPostUrls.js";
 import { normalizeWorldAllResearchRow } from "../../lib/research/worldAllResearchProjection.js";
 import { orderResearchByPublicStatusTier, researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
+import { numberPageHref } from "../../lib/research/numberPageAddress.js";
 import { safePublicUrl, approvedReturnHref } from "./contributorLinkPolicy2029.js";
 import {
   isOwnSubmittedCipher,
+  writerGematriaDiscovery,
   contributorPublicationRecordTime,
   contributorPublicationRecordTimeKind,
 } from "../../lib/research/contributorPublicationCatalog.js";
@@ -140,7 +142,9 @@ export function buildPublicContributorView(projection, identity) {
       avatar: publicContributorAvatar(identity), role: ({ researcher: "חוקר", writer: "כותב", rabbi: "רב" })[identity.role]
         || (/[א-ת]/.test(text(identity.role)) && !/בעל האתר|מנהל|triage|admin|@/i.test(identity.role) ? text(identity.role) : "") },
     items: unique, sourceGroups, availability, communityAuthorKey: identity.id,
-    partial: Object.values(availability).some((v) => v !== "ok")
+    // "not_applicable" (e.g. the Media7 public-media reader, which runs only for one source catalogue) is not a missing read:
+    // counting it as one marked every other writer page partial and hid its section counts.
+    partial: Object.values(availability).some((v) => v !== "ok" && v !== "not_applicable")
       || Object.entries(projection.loadState || {}).some(([key, value]) => key.endsWith("Truncated") && value === true),
     unattributed,
   };
@@ -217,6 +221,13 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
       reason: row.attributionBasis === "source_author_credit"
         ? "צופן עם קרדיט מחבר מפורש במקור; חשבון המעלה עשוי להיות שונה. פרסום אינו אימות."
         : "צופן שהועלה מחשבון זה; חשבון המעלה אינו קובע מי המחבר. פרסום אינו אימות." });
+  }
+  for (const discovery of (catalogue.gematria?.rows || []).map(writerGematriaDiscovery).filter(Boolean)) {
+    put({ id: `gematria:${discovery.id}`, sourceRef: `gematria_words:${discovery.id}`, type: "findings", label: "גימטריה",
+      title: `${discovery.phrase} = ${discovery.value}${discovery.method !== "רגיל" ? ` (${discovery.method})` : ""}`,
+      date: discovery.createdAt, href: numberPageHref(discovery.value), linkLabel: `פתיחת המספר ${discovery.value}`,
+      value: discovery.value, strength: null, quality: null, verification: "match",
+      reason: "גימטריה ציבורית שאומתה במנוע ומשויכת לכותב בקרדיט המקור; השיוך אינו טענה על משמעותה." });
   }
   for (const row of catalogue.insights?.rows || []) {
     if (!row.is_active || row.space === "private" || projected.has(row.id)) continue;

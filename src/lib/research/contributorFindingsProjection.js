@@ -655,12 +655,26 @@ async function fetchContributor(client, slug) {
 // remain separate provenance axes in the view; source ownership never rewrites research authorship.
 // Which rows come back is decided by RLS for the client in use (anon in PUBLIC mode, the viewer's
 // session in ADMIN mode), so person-only/private material is never broadened by this projection.
+// Several people may share one display name (for example the default "חוקר"). A name is an attribution key only when it belongs
+// to this identity alone, across every contributor row (eligible or not, the same collision rule as contributorAuthorAttribution).
+// A shared name attributes nothing; the identity's own id/account remain the only keys. Fails closed: no unique-name proof, no name.
+export async function uniqueContributorAliases(client, contributor, aliases) {
+  const names = uniq(aliases);
+  if (!names.length) return [];
+  const quotedNames = names.map(postgrestQuoted).join(",");
+  const { data, error } = await client.from("contributors").select("id,display_name,wa_names")
+    .or(`display_name.in.(${quotedNames}),wa_names.ov.{${quotedNames}}`).range(0, 999);
+  if (error || !Array.isArray(data) || data.length >= 1000) return [];
+  return names.filter((name) => data.every((row) => String(row.id) === String(contributor.id)
+    || ![row.display_name, ...(Array.isArray(row.wa_names) ? row.wa_names : [])].map(clean).includes(name)));
+}
+
 async function fetchResearchObjects(client, contributorId, aliases, sourceRef = null, { promotedOnly = false } = {}) {
   const fields = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,evidence,status,promoted_node_id,parent_id,meta,privacy_scope";
   const contributorFilter = [
     `source_contributor_id.eq.${clean(contributorId)}`,
-    `contributor.in.(${aliases.map(postgrestQuoted).join(",")})`,
-  ].join(",");
+    aliases.length ? `contributor.in.(${aliases.map(postgrestQuoted).join(",")})` : null,
+  ].filter(Boolean).join(",");
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
   const exactSourceRef = occurrenceId ? `channel_updates:${occurrenceId}` : null;
   const fullscan = fullscanResearchIdForOccurrence(exactSourceRef);
@@ -723,7 +737,7 @@ async function fetchSourceMessages(client, contributor, aliases, sourceRef = nul
     .eq("contributor_id", contributor.id)
     .order("created_at", { ascending: false })
     .range(start, end), { concurrency: 3 });
-  const aliasPromises = ["credit", "speaker"].map((column) => paged((start, end, first) => client
+  const aliasPromises = (aliases.length ? ["credit", "speaker"] : []).map((column) => paged((start, end, first) => client
       .from("channel_updates")
       .select(fields, first ? { count: "exact" } : undefined)
       .in(column, aliases)
@@ -801,7 +815,9 @@ export async function fetchContributorFindingsProjection(slug, {
   const client = mode === PROJECTOR_MODE.ADMIN_ALL ? sessionClient : publicClient();
   const contributor = await fetchContributor(client, slug);
   if (!contributor) return null;
-  const aliases = uniq([contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
+  // Only names that identify this person alone; a shared display name never pulls in someone else's material.
+  const aliases = await uniqueContributorAliases(client, contributor,
+    [contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
   const focusedOccurrenceId = channelUpdateOccurrenceId(sourceRef);
   const focusedSourceRef = focusedOccurrenceId ? `channel_updates:${focusedOccurrenceId}` : null;
   // The source library is a reading surface, not the all-research review table. It reads the

@@ -64,3 +64,11 @@
 .dc29-admin .r29-btn{min-block-size:44px;font-size:13px}
 .dc29-featured .sod29-ugx{margin-block:8px}
 .dc29-tag{align-self:flex-start}
+/* Grouped newest discoveries (number + writer). Anchor groups lead with a quiet mark; the others stay fully visible below them. */
+.dc29-groups>li{display:block}
+.dc29-groups details>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-block-size:44px;cursor:pointer;list-style-position:inside}
+.dc29-anchor .dc29-n{font-size:1.15em}
+.dc29-anchor-mark{display:inline-flex;align-items:center;padding:0 8px;border:1px solid currentColor;border-radius:999px;font-size:.75rem;line-height:1.6;color:var(--s29-accent,inherit)}
+.dc29-members{list-style:none;margin:4px 0 6px;padding-inline-start:16px}
+.dc29-members>li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-block-size:32px;border:0}
+.dc29-more{display:inline-flex;margin-block-end:6px;font-size:.85rem}

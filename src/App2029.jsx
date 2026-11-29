@@ -336,6 +336,7 @@ const GematriaEntry2029 = lazy(() => {
 
 function ControlEntry2029() {
   const { search } = useLocation();
+  if (!bookPublicationReviewPreviewEnabled) return <ControlPlane2029Page />;
   const params = new URLSearchParams(search);
   const reviewRequested = params.get("surface") === "books-publication-review";
   const findingsProductRequested = params.get("surface") === "bentov-findings-product";
@@ -345,25 +346,25 @@ function ControlEntry2029() {
   const seferYetzirahWorldRequested = params.get("surface") === "sefer-yetzirah-world";
   const unifiedBooksReaderRequested = params.get("surface") === "books-unified-reader";
   const slug = params.get("book") || "";
-  if (bookPublicationReviewPreviewEnabled && unifiedBooksReaderRequested) {
+  if (unifiedBooksReaderRequested) {
     return <Books2029Page previewSlug={slug} />;
   }
-  if (bookPublicationReviewPreviewEnabled && seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
+  if (seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
     return <SeferYetzirahWorld2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
+  if (ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
     return <AhavatTorahSystem2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && daatTevunotTreeRequested && DaatTevunotTree2029Page) {
+  if (daatTevunotTreeRequested && DaatTevunotTree2029Page) {
     return <DaatTevunotTree2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && libraryJourneyRequested && BooksLibraryJourney2029Page) {
+  if (libraryJourneyRequested && BooksLibraryJourney2029Page) {
     return <BooksLibraryJourney2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && findingsProductRequested && BentovFindingsProduct2029Page) {
+  if (findingsProductRequested && BentovFindingsProduct2029Page) {
     return <BentovFindingsProduct2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && reviewRequested && BookPublicationReview2029Page) {
+  if (reviewRequested && BookPublicationReview2029Page) {
     return <BookPublicationReview2029Page key={slug} slug={slug} />;
   }
   return <ControlPlane2029Page />;

@@ -123,7 +123,7 @@ export const VERIFIED_ARCHIVE_PROFILES = Object.freeze({
     publicBio: "מנהלת ותיקה בקהילת סוד 1820, פעילה ומלווה את הקהילה מזה כעשור." },
   // ZURIEL, 24.11.2026: restore «צוות» for Emily only when the canonical
   // staff RPC confirms her account; no permission changes.
-  "user:5516d596-46d3-486d-a9c7-a35b36bc3755": { name: "אמילי", accountUserId: "5516d596-46d3-486d-a9c7-a35b36bc3755", showStaffBadge: true,
+  "user:5516d596-46d3-486d-a9c7-a35b36bc3755": { name: "אמילי", ...PROFILE_BASELINES["אמילי"], accountUserId: "5516d596-46d3-486d-a9c7-a35b36bc3755", showStaffBadge: true,
     publicBio: "מנהלת ותיקה בקהילת סוד 1820, פעילה ומלווה את הקהילה מזה כעשור." },
   // ZURIEL, 8.11.2026: reviewed Esther26 contributor ↔ Esther Gem account.
   "99bcfb38-85be-4f38-89f0-7886f2f179e6": {
@@ -145,6 +145,14 @@ export const VERIFIED_ARCHIVE_PROFILES = Object.freeze({
 // account authority. Each reader keeps the two accounts and their activity separate.
 const VERIFIED_OWNER_PAIRS = Object.freeze([
   { accountId: REVIEWED_TORAH_TAMIMA_LINK.accountId, contributorId: REVIEWED_TORAH_TAMIMA_LINK.contributorId }, // Human-gated exact OpenWeb source link, 2026-11-04.
+  // The 2026-10-26 verified OpenWeb batch attached these historical aliases to
+  // existing account Persons while preserving dossier privacy. The anonymous
+  // contributor read cannot discover the private dossiers; the links below were
+  // independently approved for the exact imported public message histories.
+  { accountId: "766a5d30-1045-49c3-b584-51dbe29bd9f6", contributorId: "8894bec6-b252-4405-bcd9-3773488e2a91" },
+  { accountId: "86870765-cd83-4dda-aab0-d89746506a78", contributorId: "b8c49719-6fd4-4027-ada1-1a986466eaf9" },
+  { accountId: "36f5cb84-71c3-4977-a2c7-d6413e973443", contributorId: "4a6ae4d2-5372-4b7b-8e3b-3a230dc1a291" },
+  { accountId: "2304ce8b-7ccc-4659-ad37-d373b6a6a327", contributorId: "2b189295-f30d-4061-a1a0-b26afb313863" },
   { accountId: "02a0d207-0136-4beb-a34d-8ff57d10cd85", contributorId: "4cd9c034-0464-4600-a35d-7156f0584d9b" }, // zyz997 ↔ Sod1820
   { accountId: "b6ce542a-2b07-4749-8aba-532c886f6de7", contributorId: "19936860-6b35-4386-bc44-113289858ff0" }, // כי לה׳ המלוכה ↔ YosiViner559
   { accountId: "5516d596-46d3-486d-a9c7-a35b36bc3755", contributorId: "e7581ab5-8c15-4832-b602-f361e41ff373" }, // ZURIEL, 8.11.2026: אמילי ↔ the account she verified and signed into.
@@ -158,28 +166,39 @@ export function communityAuthorIdentity(authorKey) {
   const id = isUser ? authorKey.slice(5) : authorKey;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || "")) throw new Error("invalid author id");
   const pair = VERIFIED_OWNER_PAIRS.find((candidate) => isUser ? candidate.accountId === id : candidate.contributorId === id);
-  return pair
-    ? { accountIds: [pair.accountId], contributorIds: [pair.contributorId], verifiedOwner: true }
-    : { accountIds: isUser ? [id] : [], contributorIds: isUser ? [] : [id], verifiedOwner: false };
+  const accountId = pair?.accountId || (isUser ? id : null);
+  return {
+    accountIds: accountId ? [accountId] : [],
+    contributorIds: accountId
+      ? VERIFIED_OWNER_PAIRS.filter(candidate => candidate.accountId === accountId).map(candidate => candidate.contributorId)
+      : [id],
+    verifiedOwner: Boolean(pair),
+  };
 }
 
 function filterByAuthor(query, identity) {
-  if (identity.accountIds.length && identity.contributorIds.length) return query.or(`author_user_id.in.(${identity.accountIds.join(",")}),author_contributor_id.in.(${identity.contributorIds.join(",")})`);
-  if (identity.accountIds.length) return query.eq("author_user_id", identity.accountIds[0]);
-  return identity.contributorIds.length === 1 ? query.eq("author_contributor_id", identity.contributorIds[0]) : query.in("author_contributor_id", identity.contributorIds);
+  const [accountId] = identity.accountIds;
+  const { contributorIds } = identity;
+  if (accountId && contributorIds.length) {
+    return query.or(`author_user_id.eq.${accountId},and(author_user_id.is.null,author_contributor_id.in.(${contributorIds.join(",")}))`);
+  }
+  if (accountId) return query.eq("author_user_id", accountId);
+  return query.eq("author_contributor_id", contributorIds[0]).is("author_user_id", null);
 }
 
 export async function resolveCommunityAuthorIdentity(authorKey, client = communityReadClient()) {
-  const identity = communityAuthorIdentity(authorKey);
-  if (identity.verifiedOwner) return identity;
-  if (authorKey.startsWith("user:")) {
-    const { data, error } = await client.from("contributors").select("id").eq("user_id", identity.accountIds[0]).limit(100);
+  let identity = communityAuthorIdentity(authorKey);
+  if (!identity.accountIds.length) {
+    const [contributorId] = identity.contributorIds;
+    const { data, error } = await client.from("contributors").select("user_id").eq("id", contributorId).maybeSingle();
     if (error) throw error;
-    return { ...identity, contributorIds: (data || []).map((row) => row.id) };
+    if (!data?.user_id) return identity;
+    const accountIdentity = communityAuthorIdentity(`user:${data.user_id}`);
+    identity = { ...accountIdentity, contributorIds: [contributorId, ...accountIdentity.contributorIds] };
   }
-  const { data, error } = await client.from("contributors").select("user_id").eq("id", identity.contributorIds[0]).maybeSingle();
+  const { data, error } = await client.from("contributors").select("id").eq("user_id", identity.accountIds[0]).limit(100);
   if (error) throw error;
-  return { ...identity, accountIds: data?.user_id ? [data.user_id] : [] };
+  return { ...identity, contributorIds: [...new Set([...identity.contributorIds, ...(data || []).map(row => row.id).filter(Boolean)])] };
 }
 
 const entityDecoder = typeof document === "undefined" ? null : document.createElement("textarea");
@@ -428,6 +447,8 @@ export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, lim
     .from("research_contributions")
     .select("id,parent_id,author_name,author_user_id,title,body,reactions,origin,target_type,target_id,created_at,edited_at,author_contributor_id,contributor:contributors!research_contributions_author_contributor_id_fkey(id,user_id,display_name,avatar_url)", { count: "exact" })
     .eq("status", "approved")
+    .is("deleted_at", null)
+    .is("thread_hidden_at", null)
     .not("body", "is", null)
     .neq("body", "");
   if (filter === "chat") base = base.in("origin", COMMUNITY_ORIGINS);
