@@ -3,12 +3,14 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import inventory from './server/inventory.mjs';
+import catalog from './server/catalog.bundle.mjs';
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
 http.createServer(async(req,res)=>{
   res.status=n=>{res.statusCode=n;return res;};res.json=o=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o));};
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/api/atlas-inventory')return inventory(req,res);
+  if(path==='/api/atlas-catalog')return catalog(req,res);
   if(path.startsWith('/api/'))return res.status(404).json({error:'preview_read_only'});
   if(path.startsWith('/api')||req.method!=='GET'&&req.method!=='HEAD')return res.status(405).json({error:'preview_read_only'});
   const file=resolve(root,'.'+decodeURIComponent(path));

@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useParams } 
 import { AuthProvider, useAuth } from '../../src/lib/AuthContext.jsx';
 import ResearchProvider from '../../src/lib/research/ResearchProvider.jsx';
 import RazielSessionMount2029 from '../../src/components/experience2029/RazielSessionMount2029.jsx';
+import RouteScrollReset2029 from '../../src/components/experience2029/RouteScrollReset2029.jsx';
 import { use2029Palette } from '../../src/lib/palette2029.js';
 import './review.css';
 
@@ -18,10 +19,10 @@ const Life = lazy(() => import('../../src/pages/LifeJourney2029Page.jsx'));
 function BookEntry(){const {isAdmin,loading}=useAuth(),{slug}=useParams();return !loading&&isAdmin&&slug!=='ahavat-torah'?<Books/>:<PublicLibrary kind="books"/>;}
 function ElsAlias(){const location=useLocation();return <Navigate replace to={'/code'+location.search+location.hash}/>;}
 
-function Admin({children,personal=false}) {
+function Admin({children,personal=false,catalog=false}) {
   const {loading,isAdmin}=useAuth();
   if(loading)return <div className="atlas-gate" role="status">בודקים את החשבון…</div>;
-  return isAdmin === true ? children : <div className="atlas-gate" data-testid="admin-locked"><span>{personal?'מסע החיים':'היכל המחקר'}</span><h1>{personal?'מסע החיים הוא המרחב האישי':'ההיכל נשאר נעול לציבור'}</h1><p>{personal?'מידע אישי נשאר בחשבון. בתצוגת הביקורת הכניסה זמינה למנהל מאומת בלבד.':'פיתוח סביבת המחקר למנהל התחיל. הכניסה מחייבת חשבון מנהל מאומת.'}</p><Link to={'/login?returnTo='+encodeURIComponent(personal?'/2029/journey':'/heichal')}>כניסה לחשבון מנהל</Link><Link to="/world">חזרה לעולם</Link></div>;
+  return isAdmin === true ? children : <div className="atlas-gate" data-testid="admin-locked"><span>{catalog?'כל החומר הקיים · למנהל':personal?'מסע החיים':'היכל המחקר'}</span><h1>{catalog?'העיון המנהלי מחייב חשבון מנהל':personal?'מסע החיים הוא המרחב האישי':'ההיכל נשאר נעול לציבור'}</h1><p>{catalog?'לאחר הכניסה אפשר לעיין ברשומות הממשיות, במצבי הקליטה ובחיבורים. ההרשאות הציבוריות אינן משתנות.':personal?'מידע אישי נשאר בחשבון. בתצוגת הביקורת הכניסה זמינה למנהל מאומת בלבד.':'פיתוח סביבת המחקר למנהל התחיל. הכניסה מחייבת חשבון מנהל מאומת.'}</p><Link to={'/login?returnTo='+encodeURIComponent(catalog?'/2029/control/material':personal?'/2029/journey':'/heichal')}>כניסה לחשבון מנהל</Link><Link to="/world">חזרה לעולם</Link></div>;
 }
 function PreviewFrame() {
   const location=useLocation(),p=use2029Palette();
@@ -32,6 +33,7 @@ function PreviewFrame() {
       <Route path="/" element={<Navigate replace to="/world"/>}/>
       <Route path="/2029" element={<Navigate replace to="/world"/>}/>
       <Route path="/world" element={<World/>}/>
+      <Route path="/2029/control/material" element={<Admin catalog><World/></Admin>}/>
       <Route path="/heichal" element={<Admin><Heichal/></Admin>}/>
       <Route path="/2029/heichal" element={<Admin><Heichal/></Admin>}/>
       <Route path="/login" element={<Login/>}/>
@@ -50,4 +52,4 @@ class ReviewBoundary extends React.Component {
   state={error:false}; static getDerivedStateFromError(){return{error:true};}
   render(){return this.state.error?<div dir="rtl" className="atlas-gate"><h1>התצוגה לא נטענה</h1><p>אפשר לרענן ולנסות שוב. לא נשמר שינוי במוצר.</p><a href="/world">פתיחה מחדש של האטלס</a></div>:this.props.children;}
 }
-createRoot(document.getElementById('root')).render(<ReviewBoundary><BrowserRouter><AuthProvider><ResearchProvider><RazielSessionMount2029><PreviewFrame/></RazielSessionMount2029></ResearchProvider></AuthProvider></BrowserRouter></ReviewBoundary>);
+createRoot(document.getElementById('root')).render(<ReviewBoundary><BrowserRouter><RouteScrollReset2029/><AuthProvider><ResearchProvider><RazielSessionMount2029><PreviewFrame/></RazielSessionMount2029></ResearchProvider></AuthProvider></BrowserRouter></ReviewBoundary>);

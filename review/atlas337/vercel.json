@@ -39,5 +39,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/atlas-catalog.mjs": {
+      "maxDuration": 60
+    }
+  }
 }

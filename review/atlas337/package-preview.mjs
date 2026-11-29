@@ -21,6 +21,7 @@ const files=[
  {file:'public-reading-deploy/review-dist.tar.gz',sha,size:(await stat(archive)).size},
  {file:'public-reading-deploy/unpack.mjs',data:"import {mkdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';mkdirSync('dist',{recursive:true});execFileSync('tar',['-xzf','review-dist.tar.gz','-C','dist']);console.log('337 isolated artifact unpacked; no product build or write operation');",encoding:'utf-8'},
  {file:'public-reading-deploy/api/atlas-inventory.mjs',data:handler,encoding:'utf-8'},
+ {file:'public-reading-deploy/api/atlas-catalog.mjs',data:await readFile(resolve(dir,'server/catalog.bundle.mjs'),'utf8'),encoding:'utf-8'},
  {file:'public-reading-deploy/package.json',data:JSON.stringify({private:true,type:'module',engines:{node:'24.x'}}),encoding:'utf-8'},
  {file:'public-reading-deploy/vercel.json',data:JSON.stringify(config),encoding:'utf-8'}
 ];

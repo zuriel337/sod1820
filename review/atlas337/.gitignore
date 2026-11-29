@@ -2,3 +2,6 @@ dist/
 server/project.mjs
 server/census.json
 README.md
+server/frozen-navigation.json
+server/navigation.mjs
+server/catalog.bundle.mjs
