@@ -13,6 +13,10 @@ on:
         required: false
         default: ""
         type: string
+      mobile_only:
+        description: "Read-only mobile measurement of only the supplied paths"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
       - name: Check the site as a guest
         env:
           SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
+          SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
         run: |
           set +e
           sudo apt-get install -y --no-install-recommends xvfb >/dev/null
@@ -48,7 +53,7 @@ jobs:
           {
             echo '### בדיקת האתר כאורח'
             echo '```'
-            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE)' site-check.log
+            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE)' site-check.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
