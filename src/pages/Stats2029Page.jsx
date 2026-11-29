@@ -174,8 +174,10 @@ export default function Stats2029Page() {
           <div className="stats29-grid">
             <Tile value={d.history.views_total} label="צפיות בדפים מאז תחילת המדידה" note="משני מקורות מדידה לאורך השנים, בלי ספירה כפולה" />
             <Tile value={d.history.gematria_total} label="חישובי גימטריה שנרשמו" to="/gematria" />
+            {/* One count of number-page opens, whatever address or site generation served them (ZURIEL 29.11.2026). */}
+            <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" />
           </div>
-          {d.history.top_values?.length ? <><h3>הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)</h3><ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.count)} חישובים</small></Link></li>)}</ol></> : null}
+          {d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
         </section> : null}
         <p className="stats29-note">כל רשימה מציגה רק פריטים שעברו 10 פעולות מ־5 ביקורים לפחות (וערך היסטורי רק מ־30 חישובים), כדי ששום פריט לא יצביע על אדם אחד. מספרים הם פעולות, לא אנשים; חיפושים פרטיים אינם מוצגים לעולם.
           {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) + "." : ""}</p>

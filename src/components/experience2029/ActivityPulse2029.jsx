@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { readResearchPulse, readAdaptivePulse } from '../../lib/researchPulse2029.js';
+import { readResearchPulse, readAdaptivePulse, recentNumbers2029, pulseLevels2029 } from '../../lib/researchPulse2029.js';
 import './activityPulse2029.css';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString('he-IL') : '—';
@@ -26,9 +26,10 @@ export default function ActivityPulse2029({ reader = readResearchPulse, adaptive
       : state.failed || !d || d.version!==1 || d.state==='refreshing' ? <p role="status">נתוני הפעילות אינם זמינים כרגע.</p>
       : <>
         {hasCards ? <div className="activity29-cards">
-          {(d.numbers || []).slice(0,4).map(x => <a className="activity29-card" href={'/number/'+x.n} key={x.n}>
-            <small>מספר במוקד</small><b>{count(x.n)}</b><span>{count(x.events)} פתיחות בטווח</span>
-          </a>)}
+          {(() => { const numbers = recentNumbers2029(d.numbers).slice(0,4), levels = pulseLevels2029(numbers);
+            return numbers.map(x => <a className="activity29-card" href={'/number/'+x.n} key={x.n}>
+              <small>נפתח לאחרונה</small><b>{count(x.n)}</b><span>פתיחות · {levels.get(x)[1]}</span>
+            </a>); })()}
           {(d.phrases || []).slice(0,2).map(x => <div className="activity29-card" key={x.phrase}>
             <small>ביטוי ציבורי מאושר</small><strong>{x.phrase}</strong><span>{count(x.events)} בחירות בטווח</span>
           </div>)}

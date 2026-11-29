@@ -1,0 +1,11 @@
+-- Exact revert to the live preimage read 29.11.2026 (md5 83b931888f51de9429367006c6608e9d).
+\set ON_ERROR_STOP on
+begin;
+\ir fn_ti_activity_pulse2029.before.sql
+;
+do $chk$ begin
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> '83b931888f51de9429367006c6608e9d' then
+    raise exception 'rollback did not restore the exact preimage';
+  end if;
+end $chk$;
+commit;

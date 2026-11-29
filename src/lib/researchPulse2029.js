@@ -50,4 +50,9 @@ export function pulseLevels2029(items, count = x => x.events) {
   return new Map(ranked.map((x, i) => [x, PULSE_LEVELS_2029[n < 3 ? 0 : Math.min(2, Math.floor((i * 3) / n))]]));
 }
 // The numbers whose pages were opened most recently first (ZURIEL 29.11.2026), among those above the privacy floor (traffic_intelligence_law).
+// The widest window (30 days) for the "recently opened" lists (ZURIEL 29.11.2026: "שלא יראה רק אחד"): the privacy floor is per number, so the
+// shortest window usually holds one number; the 30-day list, newest first, is the same reader with more numbers and real hour-level recency.
+export const RECENT_NUMBERS_HOURS = 720;
+export const RECENT_NUMBERS_LABEL = (PULSE_WINDOWS.find(([hours]) => hours === RECENT_NUMBERS_HOURS) || [0, "החודש האחרון"])[1];
+export const readRecentNumbersPulse = (read = readResearchPulse) => read(RECENT_NUMBERS_HOURS).then(data => pulseUsable(data) ? { data, hours: RECENT_NUMBERS_HOURS, label: RECENT_NUMBERS_LABEL } : null);
 export const recentNumbers2029 = numbers => [...(numbers || [])].sort((a, b) => (Date.parse(b.last_at || 0) || 0) - (Date.parse(a.last_at || 0) || 0) || b.events - a.events);
