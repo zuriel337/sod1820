@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { readAdaptivePulse, pulseCount } from "../../lib/researchPulse2029.js";
+import { readAdaptivePulse, readRecentNumbersPulse, pulseCount, pulseLevels2029, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import "./sectionPulse2029.css";
 
 // Per-section strip (ZURIEL 21.11.2026): each section shows only its own real numbers from the one public
@@ -12,9 +12,12 @@ function numberItems(d, value) {
   const computed = value ? d.computed?.find(x => x.n === Number(value)) : null;
   if (computed) items.push({ key: "computed", b: pulseCount(computed.events), s: "חישובים של הערך" });
   const ever = value ? d.history?.top_values?.find(x => x.n === Number(value)) : null;
-  if (ever) items.push({ key: "ever", b: pulseCount(ever.count), s: "חישובים של הערך באתר הקודם" });
+  // One reading (ZURIEL 29.11.2026): never "the old site" / "the new site"; the server says whether the list already joins both measurements.
+  if (ever) items.push({ key: "ever", b: pulseCount(ever.count), s: d.history?.combined ? "חישובים של הערך מאז תחילת המדידה" : "חישובים של הערך מיוני 2026" });
   // Crawler counts appear only on /stats (ZURIEL 21.11.2026): never in section lines or Now.
-  for (const x of (d.numbers || []).filter(x => x.n !== Number(value)).slice(0, 4)) items.push({ key: "n" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.events)} פתיחות`, to: "/number/" + x.n });
+  // The other numbers opened most recently, newest first, with a level (never a count: ZURIEL 29.11.2026).
+  const others = recentNumbers2029(d.numbers).filter(x => x.n !== Number(value)).slice(0, 4), levels = pulseLevels2029(others);
+  for (const x of others) items.push({ key: "n" + x.n, b: x.n.toLocaleString("he-IL"), s: `נפתח לאחרונה · ${levels.get(x)[1]}`, to: "/number/" + x.n });
   return items;
 }
 function elsItems(d) {
@@ -34,12 +37,15 @@ function calculatorItems(d) {
   const actions = d.totals?.human?.calculator;
   if (pulseCount(actions)) items.push({ key: "a", b: pulseCount(actions), s: "פעולות במחשבון" });
   for (const x of (d.computed || []).slice(0, 3)) items.push({ key: "c" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.events)} חישובים עכשיו`, to: "/number/" + x.n });
-  for (const x of (d.history?.top_values || []).slice(0, 4)) items.push({ key: "h" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.count)} חישובים באתר הקודם`, to: "/number/" + x.n });
+  const since = d.history?.combined ? "מאז תחילת המדידה" : "מיוני 2026";
+  for (const x of (d.history?.top_values || []).slice(0, 4)) items.push({ key: "h" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.count)} חישובים ${since}`, to: "/number/" + x.n });
   return items;
 }
 const BUILD = { number: numberItems, els: elsItems, calculator: calculatorItems };
+// The number strip lists recently opened numbers, so it reads the 30-day list; the other strips keep the adaptive window.
+const READ = { number: () => readRecentNumbersPulse() };
 
-export default function SectionPulse2029({ section, value = null, read = readAdaptivePulse }) {
+export default function SectionPulse2029({ section, value = null, read = READ[section] || readAdaptivePulse }) {
   const [r, setR] = useState(null);
   useEffect(() => { let live = true; read().then(x => live && setR(x), () => {}); return () => { live = false; }; }, [read]);
   const items = r?.data ? (BUILD[section]?.(r.data, value) || []).filter(x => x.b) : [];

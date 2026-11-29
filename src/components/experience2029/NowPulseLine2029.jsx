@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { readResearchPulse, pulseUsable, PULSE_WINDOWS } from "../../lib/researchPulse2029.js";
+import { readResearchPulse, pulseUsable, PULSE_WINDOWS, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
 import "./nowPulseLine2029.css";
@@ -17,7 +17,8 @@ const count = n => Number.isSafeInteger(n) && n > 0 ? n.toLocaleString("he-IL") 
 // The pure projection of the pulse payload: what may be shown, or null when the payload is not a measured, usable one.
 export function pulseLineModel(d) {
   if (!pulseUsable(d)) return null;
-  const numbers = (Array.isArray(d.numbers) ? d.numbers : []).map(item => item?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 2);
+  // ZURIEL 29.11.2026: the numbers opened most recently, newest first, and not only one (all the window holds above the floor, up to six).
+  const numbers = recentNumbers2029(Array.isArray(d.numbers) ? d.numbers : []).map(item => item?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6);
   const trends = (Array.isArray(d.trend) ? d.trend : []).filter(item => item?.surface === "activity_2029" && TREND_LABEL[item.event_type]
     && Number.isSafeInteger(item.recent) && Number.isSafeInteger(item.earlier) && item.recent > 0 && item.earlier > 0).map(item => {
     const pct = Math.round((item.recent - item.earlier) / item.earlier * 100);
@@ -63,7 +64,7 @@ export default function NowPulseLine2029({ read = DEFAULT_READ, onOpen = null })
       ? <><span className="nowpulse29-note"><span className="nowpulse29-long">{state.status === "failed" ? "הדופק אינו זמין כרגע" : "אין עדיין נתונים מעל סף הפרטיות"}</span><span className="nowpulse29-short">{state.status === "failed" ? "אינו זמין כרגע" : "אין עדיין נתונים"}</span></span>
         {EMPTY_LINKS.map((l, i) => <a key={l.href} className={`nowpulse29-num nowpulse29-fx${i}`} href={l.href} onClick={go(l.href)} data-now-pulse-fixed="1"><span className="nowpulse29-long">{l.label}</span><span className="nowpulse29-short">{l.short}</span></a>)}</>
       : <>
-        {model.numbers.length ? <span className="nowpulse29-grp" data-now-pulse-part="numbers"><span className="nowpulse29-k"><span className="nowpulse29-long">מספרים חמים</span><span className="nowpulse29-short">חמים</span></span>
+        {model.numbers.length ? <span className="nowpulse29-grp" data-now-pulse-part="numbers"><span className="nowpulse29-k"><span className="nowpulse29-long">נפתחו לאחרונה</span><span className="nowpulse29-short">אחרונים</span></span>
           {model.numbers.map(n => { const href = `${NUMBER_PAGE_BASE}/${n}`; return <a key={n} className="nowpulse29-num" href={href} onClick={go(href)}>{n.toLocaleString("he-IL")}</a>; })}</span> : null}
         {model.els ? <span className="nowpulse29-grp" data-now-pulse-part="els" title={`חיפושי צופן ב${NOW_PULSE_WINDOW_LABEL} (אירועים, לא אנשים)`}><span className="nowpulse29-k"><span className="nowpulse29-long">חיפושי צופן</span><span className="nowpulse29-short">צופן</span></span><b>{count(model.els)}</b></span> : null}
         {model.trends.map(t => <span className={`nowpulse29-grp is-${t.dir}`} key={t.key} data-now-pulse-part="trend"

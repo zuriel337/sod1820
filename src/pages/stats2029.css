@@ -43,3 +43,10 @@
 .stats29-dc-slot[data-dc-state="loading"]{min-block-size:var(--stats29-dc-reserve);border-radius:16px;
   background-image:repeating-linear-gradient(to bottom,color-mix(in srgb,currentColor 6%,transparent) 0 104px,transparent 104px 124px)}
 .stats29-dc-wait{margin:0;padding:10px 4px;font-size:14px;opacity:.8}
+/* the strength meter (ZURIEL 29.11.2026): three bars and a word, no count for the public */
+.stats29-meter{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:18px;color:var(--s29-muted,#a99a85);white-space:nowrap}
+.stats29-meter i{display:inline-flex;align-items:flex-end;gap:2px;block-size:12px}
+.stats29-meter i b{inline-size:4px;border-radius:1px;background:color-mix(in srgb,var(--s29-accent-text,#d5b477) 25%,transparent)}
+.stats29-meter i b:nth-child(1){block-size:5px}.stats29-meter i b:nth-child(2){block-size:8px}.stats29-meter i b:nth-child(3){block-size:12px}
+.stats29-meter.is-low i b:nth-child(1),.stats29-meter.is-mid i b:nth-child(-n+2),.stats29-meter.is-high i b{background:var(--s29-accent-text,#d5b477)}
+.stats29-admin-count{color:var(--s29-muted,#a99a85)}
