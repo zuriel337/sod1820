@@ -5,11 +5,21 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import { applySeo } from "../lib/seo.js";
 import { keepReadingPlace } from "../lib/keepReadingPlace2029.js";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
-import { PULSE_WINDOWS, readAdaptivePulse, readResearchPulse, pulseUsable, pulseCount } from "../lib/researchPulse2029.js";
+import { PULSE_WINDOWS, readAdaptivePulse, readResearchPulse, pulseUsable, pulseCount, pulseLevels2029, recentNumbers2029 } from "../lib/researchPulse2029.js";
 import { fetchHomeSystemPulse2029 } from "../lib/research/home2029Projection.js";
 import { behaviourTrends, halfWeekTrends, addedTrends, weeklyTrend, trendText, trendArrow } from "../lib/weeklyTrend2029.js";
 import { useDiscoveryCenter, DiscoveryTotals, DiscoveryFeatured, DiscoveryLatest, DiscoveryContributions, DiscoveryWriters } from "../components/experience2029/DiscoveryCenter2029.jsx";
+import { useAuth } from "../lib/AuthContext.jsx";
 import "./stats2029.css";
+
+// ZURIEL 29.11.2026: a strength meter instead of counts for the public (pulseLevels2029, researchPulse2029.js); the count is the administrator's.
+const LEVEL_LOW = Object.freeze(["low", "פחות"]);
+function PulseMeter({ level, count, unit, admin }) {
+  const [key, label] = level || LEVEL_LOW;
+  return <small className={`stats29-meter is-${key}`} data-stats-meter={key}>
+    <i aria-hidden="true"><b /><b /><b /></i>{label}{admin && count != null ? <span className="stats29-admin-count"> · {pulseCount(count)} {unit}</span> : null}
+  </small>;
+}
 
 // /stats (ZURIEL 21.11.2026): the public statistics page. One reader (research_pulse_2029, TI) plus the existing
 // home system pulse for the corpus. Lists only above the privacy floor; people are never counted; machines
@@ -32,6 +42,8 @@ function Tile({ value, label, note, to, trend }) {
 }
 
 export default function Stats2029Page() {
+  const { isAdmin } = useAuth();
+  const admin = isAdmin === true;   // the exact counts are for the administrator (ZURIEL 29.11.2026)
   const [state, setState] = useState({ loading: true });
   const [corpus, setCorpus] = useState(null);
   const [manual, setManual] = useState(null);
@@ -118,10 +130,10 @@ export default function Stats2029Page() {
         </section> : null}
         {(d.numbers?.length || d.content?.length || d.computed?.length || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
           <h2 id="stats29-hot">חם עכשיו</h2>
-          {d.numbers?.length ? <><h3>המספרים שנפתחים הכי הרבה</h3><ol className="stats29-chips">{d.numbers.slice(0, 12).map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.events)} פתיחות</small></Link></li>)}</ol></> : null}
-          {d.computed?.length ? <><h3>הערכים שמחושבים הכי הרבה</h3><ol className="stats29-chips">{d.computed.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.events)} חישובים</small></Link></li>)}</ol></> : null}
-          {d.content?.length ? <><h3>הפוסטים שנקראים הכי הרבה</h3><ol className="stats29-list">{d.content.map(x => <li key={x.href}><Link to={x.href}>{x.title}</Link><small>{pulseCount(x.events)} קריאות</small></li>)}</ol></> : null}
-          {d.phrases?.length ? <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value} · {pulseCount(x.events)} בחירות</small></span></li>)}</ol></> : null}
+          {d.numbers?.length ? (() => { const numbers = recentNumbers2029(d.numbers).slice(0, 12), levels = pulseLevels2029(numbers); return <><h3>המספרים שנפתחו לאחרונה</h3><ol className="stats29-chips" data-stats-numbers="recent">{numbers.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.events} unit="פתיחות" admin={admin} /></Link></li>)}</ol></>; })() : null}
+          {d.computed?.length ? (() => { const levels = pulseLevels2029(d.computed); return <><h3>הערכים שמחושבים הכי הרבה</h3><ol className="stats29-chips">{d.computed.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.events} unit="חישובים" admin={admin} /></Link></li>)}</ol></>; })() : null}
+          {d.content?.length ? (() => { const levels = pulseLevels2029(d.content); return <><h3>הפוסטים שנקראים הכי הרבה</h3><ol className="stats29-list">{d.content.map(x => <li key={x.href}><Link to={x.href}>{x.title}</Link><PulseMeter level={levels.get(x)} count={x.events} unit="קריאות" admin={admin} /></li>)}</ol></>; })() : null}
+          {d.phrases?.length ? (() => { const levels = pulseLevels2029(d.phrases); return <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value}</small><PulseMeter level={levels.get(x)} count={x.events} unit="בחירות" admin={admin} /></span></li>)}</ol></>; })() : null}
         </section> : null}
         {sections.length ? <section className="stats29-block" aria-labelledby="stats29-sections">
           <h2 id="stats29-sections">פעילות לפי מדורים</h2>

@@ -40,3 +40,14 @@ export async function readAdaptivePulse(read = readResearchPulse) {
 }
 
 export const pulseCount = n => Number.isSafeInteger(n) && n > 0 ? n.toLocaleString("he-IL") : null;
+
+// ZURIEL 29.11.2026: the public sees how strong an item is, never how many times it was opened; the exact count is for the administrator.
+// The level is the item's place in its own list (the top third "הכי הרבה", the middle "בינוני", the rest "פחות"): no count leaves the list.
+export const PULSE_LEVELS_2029 = Object.freeze([["high", "הכי הרבה"], ["mid", "בינוני"], ["low", "פחות"]]);
+export function pulseLevels2029(items, count = x => x.events) {
+  const ranked = [...items].sort((a, b) => count(b) - count(a));
+  const n = ranked.length;
+  return new Map(ranked.map((x, i) => [x, PULSE_LEVELS_2029[n < 3 ? 0 : Math.min(2, Math.floor((i * 3) / n))]]));
+}
+// The numbers whose pages were opened most recently first (ZURIEL 29.11.2026), among those above the privacy floor (traffic_intelligence_law).
+export const recentNumbers2029 = numbers => [...(numbers || [])].sort((a, b) => (Date.parse(b.last_at || 0) || 0) - (Date.parse(a.last_at || 0) || 0) || b.events - a.events);
