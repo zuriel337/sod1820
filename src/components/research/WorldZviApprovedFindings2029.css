@@ -100,6 +100,10 @@
   outline: 2px solid var(--s29-accent-text, #7a591e);
   outline-offset: 3px;
 }
+.surface-world .zvi-research__card { gap: 6px; padding: 14px; border-radius: 14px; }
+.surface-world .zvi-research .zvi-research__excerpt { font-size: 16px; line-height: 1.45; }
+.surface-world .zvi-research__actions { width: auto; }
+.surface-world .zvi-research__excerpt-label { display: none; }
 @media (max-width: 760px) {
   .zvi-research__grid { grid-template-columns: minmax(0, 1fr); }
   .zvi-research__card { padding: 16px; }

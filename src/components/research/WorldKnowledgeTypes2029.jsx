@@ -287,13 +287,10 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
     ? sections.filter((section) => section.key !== "selected-numbers")
     : sections;
   return <section className="sod29-section sod29-world-knowledge-types" aria-label="עיון בעולם לפי סוג ידע">
-    <div className="sod29-section-head"><div><div className="sod29-kicker">אותו עולם · כניסות שונות</div><h2>לגלות לפי סוג הידע.</h2>
-      <p className="sod29-muted">כאן לא נוצרים מאגרים חדשים: כל כרטיס מגיע מהקורא או מההקרנה הקנונית של המספר, השפה, הצופן, המדיה, הזמן, המקור או המבנה המרחבי.</p></div></div>
+    <div className="sod29-section-head"><h2>{option.label}</h2></div>
     {onKindChange ? <nav className="sod29-world-kind-tabs" aria-label="סוגי הידע בעולם">{WORLD_KNOWLEDGE_OPTIONS.map((item) => <button
       type="button" key={item.key} className={item.key === kind ? "is-active" : ""} aria-pressed={item.key === kind}
       onClick={() => onKindChange?.(item.key)}><strong>{item.label}</strong><small>{item.description}</small></button>)}</nav> : null}
-    <div className="sod29-world-kind-heading"><h3>{option.label}</h3><p>{option.description}</p></div>
-    {data?.contentProjection?.metrics?.corpusSources != null ? <p className="sod29-muted">בעדשה זו נטענו {data.contentProjection.metrics.corpusSources} זהויות מקור. הופעות וממצאים, אם קיימים, אינם נספרים כמקורות נוספים.</p> : null}
     {state.loading || state.kind !== kind ? <p role="status">פותח את {option.label}…</p> : null}
     {state.error ? <p role="status">הפריטים אינם זמינים כרגע. שום חומר חלופי לא הומצא.</p> : null}
     {openingSections.map((section) => <EntitySection key={section.key} section={section} />)}
@@ -304,5 +301,9 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
     {kind === WORLD_KNOWLEDGE_KIND.MEDIA && data ? <MediaShelf items={data.media} hasMore={data.hasMore} access={data.access} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.SPATIAL && data?.spatial ? <SpatialShelf projection={data.spatial} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.BOOKS && data ? <div className="sod29-actions"><Link className="sod29-action" to="/books">למרחב הספרים והמקורות</Link></div> : null}
+    <details><summary>פרטי התצוגה</summary>
+      <p>{option.description}</p>
+      {data?.contentProjection?.metrics?.corpusSources != null ? <p className="sod29-muted">נטענו {data.contentProjection.metrics.corpusSources} זהויות מקור. כל מקור נספר פעם אחת.</p> : null}
+    </details>
   </section>;
 }

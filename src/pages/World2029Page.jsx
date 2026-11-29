@@ -1152,8 +1152,13 @@ function LiveWorldLanding({ research, shell, context }) {
       </div> : null}
     </section> : null);
 
+  const sourceParams = new URLSearchParams(location.search);
   const compactCorpus = activeView === WORLD_LANDING_VIEW.SOURCES
-    && new URLSearchParams(location.search).get("source") === "tzvi-opoc" && !focusedContributorSourceRef;
+    && sourceParams.get("source") === "tzvi-opoc" && !focusedContributorSourceRef;
+  const searchSourcesFirst = !focusedContributorSourceRef && Boolean(sourceParams.get("q")?.trim());
+  const publicSourceSubjects = <React.Suspense key="source-matches" fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
+    <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
+  </React.Suspense>;
   return <>
     {MapTimeline && activeView === WORLD_LANDING_VIEW.START ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות ←</Link> : null}
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
@@ -1254,26 +1259,22 @@ function LiveWorldLanding({ research, shell, context }) {
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
-      <React.Suspense fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
-        <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
-      </React.Suspense>
-      <React.Suspense fallback={<p role="status">פותח אנשים ומקורות…</p>}>
+      {searchSourcesFirst ? publicSourceSubjects : null}
+      <React.Suspense key="people" fallback={<p role="status">פותח אנשים ומקורות…</p>}>
         <WorldPeopleSources2029 index={landing.contributors} loading={landing.contributorLoading}
           error={landing.contributorError} recentCounts={landing.discovery?.recentCounts || {}}
           focusedSourceRef={focusedContributorSourceRef} filterTarget={filterTarget} />
       </React.Suspense>
+      {searchSourcesFirst ? null : publicSourceSubjects}
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.CONNECTIONS ? <>
-      <WorldFlightStory2029 research={research} shell={shell} />
       {/^#world-(?:direction|source)-/.test(location.hash) ? <WorldSourceStory research={research} shell={shell} compact /> : null}
       {location.hash.startsWith("#world-discovery-") ? <React.Suspense fallback={<FrameState kind="loading" title="פותח את המקור">טוען את הקריאה והחישובים של המקור.</FrameState>}>
         <WorldConnectedDiscovery research={research} shell={shell} />
       </React.Suspense> : null}
-      <WorldDiscoveryDoors />
       <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים">
-        <div className="sod29-section-head"><div><div className="sod29-kicker">עיון לפי נושא</div><h2>לראות מה נפגש סביב רעיון.</h2>
-          <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מסמנת כמה מסלולים שנפגשים בתוכו; היא אינה ציון אמת.</p></div>
+        <div className="sod29-section-head"><h2>נושאים וחיבורים</h2>
           {allConvergences.total != null ? <span className="sod29-chip">{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
         <WorldFilterGroup2029 target={filterTarget} label="נושאים וחיבורים">
           <div className="sod29-world-catalog-controls">
@@ -1297,7 +1298,14 @@ function LiveWorldLanding({ research, shell, context }) {
           {catalogExpanded && allConvergences.hasMore ? <button className="sod29-action" disabled={allConvergences.loadingMore}
             onClick={loadMoreConvergences}>{allConvergences.loadingMore ? "טוען עוד…" : "טען עוד"}</button> : null}
         </div>
+        <details><summary>על הנושאים והחיבורים</summary>
+          <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת מפגש בין כמה מסלולים. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
+        </details>
       </section>
+      <WorldDiscoveryDoors />
+      {/^#world-(?:plane|direction|source)-/.test(location.hash)
+        ? <WorldFlightStory2029 research={research} shell={shell} />
+        : <Link className="sod29-action" to="/world#world-plane-story">סיפור המטוס</Link>}
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.EXPLORE ? <React.Suspense fallback={<NativeStateSection><FrameState kind="loading" title="פותח את סוגי הידע">סוג הידע נטען.</FrameState></NativeStateSection>}>
@@ -1308,12 +1316,12 @@ function LiveWorldLanding({ research, shell, context }) {
       {landing.journeyLoading ? <NativeStateSection><FrameState kind="loading" title="פותח את המסע">טוען את דרך המחקר השמורה.</FrameState></NativeStateSection> : null}
       {goldenJourneySection}
       <section className="sod29-home-review-entry sod29-world-journey-doors" id="world-journey-entry" aria-label="להמשיך למסע">
-        <div className="sod29-kicker">מסע מחקר</div><h2>לשמור דרך ולחזור אליה.</h2>
-        <p>מסע מחקר שומר נקודות ואת הרצף ביניהן. מסע החיים הוא מרחב אישי ופרטי נפרד.</p>
+        <h2>מסעות מחקר</h2>
         <div className="sod29-actions"><Link className="sod29-action primary"
-          to={numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" })}>878 · לתוך המילוי של משיח</Link>
-          <button className="sod29-action" onClick={() => shell.openCommand()}>לבחור מספר או ביטוי אחר</button></div>
-        <p className="sod29-muted">התחלה ושמירה של מסע זמינות; המסע הערוך המלא של 878 עדיין בבנייה.</p>
+          to={numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" })}>878 · לתוך המילוי של משיח</Link></div>
+        <details><summary>אפשרויות המסע</summary>
+          <p>אפשר לשמור נקודות ורצף ביניהן. אפשר לבחור מספר או ביטוי אחר דרך ״חיפוש בעולם״. המסע הערוך של 878 עדיין בבנייה. מסע החיים הוא מרחב אישי ופרטי.</p>
+        </details>
       </section>
     </> : null}
 

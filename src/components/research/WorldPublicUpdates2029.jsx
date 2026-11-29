@@ -96,9 +96,7 @@ export default function WorldPublicUpdates2029({
 
   return <section className="sod29-world-public-updates" id="world-public-updates" aria-label="עדכונים ציבוריים אחרונים">
     <header>
-      <div className="sod29-kicker">עדכונים ציבוריים</div>
       <h2>חדש בעולם</h2>
-      <p>מקורות, דפי כתבים, נושאים וממצאים ציבוריים לפי מועד הפרסום, העדכון או האישור המתועד.</p>
     </header>
     <div className="sod29-world-update-filters" role="group" aria-label="סינון העדכונים הציבוריים">
       {FILTERS.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key}
@@ -149,6 +147,8 @@ export default function WorldPublicUpdates2029({
       {visible.length < filtered.length ? <button type="button" className="sod29-action"
         onClick={() => setLimit((value) => value + 12)}>{CANONICAL_PUBLIC_UI_COPY.action.more} ({filtered.length - visible.length})</button> : null}
     </> : null}
-    <p className="sod29-world-update-note">הסימון מתאר פעילות ותאריך בלבד; הוא אינו ציון אמת, איכות או חוזק מחקרי.</p>
+    <details><summary>סדר וסימוני העדכונים</summary>
+      <p className="sod29-world-update-note">הפריטים מסודרים לפי מועד הפעילות המתועד. הסימון מציין פרסום, עדכון או אישור. מצב האימות מופיע בנפרד בכרטיס הממצא.</p>
+    </details>
   </section>;
 }

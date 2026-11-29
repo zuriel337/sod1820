@@ -69,20 +69,22 @@ export default function WorldZviApprovedFindings2029({ scope = "zvi", query = ""
   const returnTo = `${location.pathname}${location.search}${location.hash}`;
   return <section className="zvi-research" aria-label={allSources ? "ממצאים בכל המקורות" : "ממצאים הקשורים למקורות צבי"} dir="rtl">
     {compact ? <h3 className="zvi-research__title">ממצאים מתוך המקורות</h3> : <header className="zvi-research__header">
-      <span className="zvi-research__eyebrow">{allSources ? "מתוך המקורות" : "ספריית המחקר"}</span>
-      <h3 className="zvi-research__title">{allSources ? "קטעים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
-      <p className="zvi-research__intro">ממצאים, שאלות ורעיונות מתוך המקורות הציבוריים. אפשר לפתוח כל ממצא ולהגיע למקור המדויק שלו.</p>
-      <p className="zvi-research__coverage">רשימה חלקית של חומר ציבורי מאושר שעבר סינון; יתר החומר ממתין לעיון. ייחוס המקור אינו קובע מי כתב כל ממצא; מצב הבדיקה מוצג בממצא עצמו.</p>
-      {allSources ? <p className="zvi-research__coverage">{query ? `${numericQuery == null ? "חיפוש בטקסט הממצאים" : "חיפוש לפי מספר שמור"}: ${query}` : contributorId ? "חיפוש במקורות החוקר שנבחר." : "חיפוש בכל המקורות הציבוריים."} הכיסוי הוא ממצאים ציבוריים שסווגו להצגה ומקורם זמין; תוצאות מספריות אינן קשר ישיר לטופיק.</p>
-        : <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a>}
+      <h3 className="zvi-research__title">{allSources ? "ממצאים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
+      {query ? <p className="zvi-research__coverage">{numericQuery == null ? "חיפוש בטקסט" : "חיפוש לפי מספר שמור"} · {query}</p> : null}
+      {!allSources ? <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a> : null}
     </header>}
     <FindingList {...main} returnTo={returnTo} initialLabel={allSources ? "פתיחת קטעים" : "הצגת הממצאים המאושרים"} moreLabel="עוד ממצאים" loadingLabel="טוען ממצאים…" groupExactWording={allSources} />
     {!allSources ? <section id="zvi-reviewed-research" className="zvi-research" aria-label="חומר נוסף שנבדק">
       <header className="zvi-research__header">
         <h3 className="zvi-research__title">חומר נוסף שנבדק</h3>
-        <p className="zvi-research__coverage">הפריטים נבדקו לצורך סיווג כתוכן מחקרי. בדיקה זו אינה אימות במנוע; סקירת חומר נוסף עדיין נמשכת.</p>
+        <details><summary>מה נבדק?</summary>
+          <p className="zvi-research__coverage">הפריטים נבדקו לצורך סיווג כתוכן מחקרי. אימות במנוע מופיע בנפרד. סקירת חומר נוסף עדיין נמשכת.</p>
+        </details>
       </header>
       <FindingList {...reviewed} returnTo={returnTo} initialLabel="חומר נוסף שנבדק" moreLabel="עוד חומר שנבדק" loadingLabel="טוען חומר נוסף…" />
     </section> : null}
+    {!compact ? <details><summary>כיסוי הממצאים והייחוס</summary>
+      <p className="zvi-research__coverage">מוצג חומר ציבורי שסווג להצגה ומקורו זמין. מצב הבדיקה וייחוס הממצא מופיעים בכרטיס. ייחוס מחבר המקור נשמר בנפרד. התאמה למספר בחיפוש מציינת ערך שמור.</p>
+    </details> : null}
   </section>;
 }

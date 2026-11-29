@@ -25,6 +25,7 @@ import { signedPassageAnchor } from "../../lib/research/contributorSourcePassage
 
 const TREE_RELATION_CACHE = new Map();
 const WORLD_MAP_RELATION_OPENER = createCanonicalRelationOpener();
+const INITIAL_PEOPLE_LIMIT = 8;
 const SignedChannelPassage2029 = React.lazy(() => import("./SignedChannelPassage2029.jsx"));
 
 function MaterialLink({ href, children }) {
@@ -88,9 +89,10 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
   const selected = index?.bySlug?.[source] || null;
   const [query, setQuery] = useState(() => params.get("q") || "");
   const [filter, setFilter] = useState("all");
-  const [peopleLimit, setPeopleLimit] = useState(WORLD_PEOPLE_PAGE_SIZE);
+  const [peopleLimit, setPeopleLimit] = useState(INITIAL_PEOPLE_LIMIT);
   const [itemLimit, setItemLimit] = useState(WORLD_SOURCE_ITEMS_PAGE_SIZE);
   const [material, setMaterial] = useState({ slug: null, loading: false, data: null, error: null });
+  const [mapOpen, setMapOpen] = useState(false);
   const [zviMapFocus, setZviMapFocus] = useState(null);
   const [zviMapError, setZviMapError] = useState(false);
   const focusedCard = useRef(null);
@@ -131,11 +133,12 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
   }, [selected]);
 
   useEffect(() => {
-    setPeopleLimit(WORLD_PEOPLE_PAGE_SIZE);
+    setPeopleLimit(INITIAL_PEOPLE_LIMIT);
     setItemLimit(WORLD_SOURCE_ITEMS_PAGE_SIZE);
   }, [query, filter, source]);
 
   useEffect(() => {
+    setMapOpen(false);
     setZviMapFocus(null);
     setZviMapError(false);
   }, [source]);
@@ -196,6 +199,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
       return;
     }
     setZviMapError(false);
+    setMapOpen(true);
     setZviMapFocus({ sourceRef, page, offset: 0 });
     requestAnimationFrame(() => {
       mapArea.current?.focus({ preventScroll: true });
@@ -228,6 +232,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
     items: selectedMaterial.data?.items || [],
   }, { query, filter });
   const shownPeople = filtered.people.slice(0, peopleLimit);
+  const showTzviLibrary = Boolean(index?.bySlug?.["tzvi-opoc"]) && !shownPeople.some((person) => person.slug === "tzvi-opoc");
   const nonTopics = filtered.items.filter((row) => row.type !== "topics");
   const topics = filtered.items.filter((row) => row.type === "topics");
   const orderedItems = [...nonTopics, ...topics];
@@ -249,11 +254,22 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
     appliedFocus.current = key;
   }, [source, focusedSourceRef, materialWindow.focusedItem, selectedMaterial.loading, selectedMaterial.data?.researchLoading, selectedMaterial.data?.publicationsLoading]);
 
-  return <div className="sod29-world-people-sources" id="world-source-selection">
-    {passageId ? <SignedChannelPassage2029 id={passageId} /> : null}
+  const peopleDirectory = <>
+    <section className="sod29-world-source-homes" aria-label="ספריות ומקורות בולטים">
+      <header><h2>ספריות מקורות</h2></header>
+      <div className="sod29-world-source-home-grid">
+        {showTzviLibrary ? <article>
+          <span>ספריית מקורות</span><strong>{index.bySlug["tzvi-opoc"].displayName}</strong>
+          <div className="sod29-actions"><Link to="/world?source=tzvi-opoc#world-contributor-material">כל דברי המקור של צבי ←</Link></div>
+        </article> : null}
+        {WORLD_SOURCE_CORPORA.map((spec) => <button type="button" key={spec.key} aria-expanded={corpus?.key === spec.key}
+          aria-controls={corpus?.key === spec.key ? `world-corpus-${spec.key}` : undefined} onClick={() => chooseSource(corpus?.key === spec.key ? "" : spec.key)}>
+          <span>ספריית מקורות</span><strong>{spec.label}</strong><small>לקרוא את החומר הציבורי ←</small>
+        </button>)}
+      </div>
+    </section>
     <section className="sod29-world-source-homes" aria-label="כל האנשים הציבוריים בעולם">
-      <header><div className="sod29-kicker">דפי כותבים שהתעדכנו לאחרונה</div><h2>העדכניים ביותר תחילה</h2>
-        <p>מוצגים תחילה עד 20 דפים ציבוריים לפי מועד העדכון. רשומות פרטיות, נעולות או בבנייה אינן נכנסות לאינדקס.</p></header>
+      {filter === "all" || filter === "people" ? <header><h2>חוקרים וכותבים</h2></header> : null}
       <WorldFilterGroup2029 target={filterTarget} label="סוג הרשומה בספרייה">
         <label>סוג חומר <select value={filter} onChange={(event) => setFilter(event.target.value)}>
           {WORLD_SOURCE_FILTERS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -267,38 +283,35 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
           {shownPeople.map((person) => <article key={person.slug} className={selected?.slug === person.slug ? "is-selected" : ""}>
             <span>{person.slug === "tzvi-opoc" ? "מקור בולט" : person.role}</span>
             <strong>{person.displayName}</strong>
-            {person.code ? <small>מספר כתב · {person.code}</small> : null}
-            <small>{person.updatedAt ? <>עודכן · <time dateTime={person.updatedAt}>{bilingualDateLabel(person.updatedAt)}</time></> : "תאריך עדכון לא צוין"}</small>
             <div className="sod29-actions">
               <button type="button" aria-pressed={selected?.slug === person.slug} onClick={() => chooseSource(person.slug)}>החומר בעולם</button>
               <Link to={person.href}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link>
             </div>
+            <details><summary>פרטי הכותב</summary>
+              {person.code ? <small>מספר כתב · {person.code}</small> : null}
+              <div><small>{person.updatedAt ? <>עודכן · <time dateTime={person.updatedAt}>{bilingualDateLabel(person.updatedAt)}</time></> : "תאריך עדכון לא צוין"}</small></div>
+            </details>
           </article>)}
         </div>
         {shownPeople.length < filtered.people.length ? <button className="sod29-action" type="button"
-          onClick={() => setPeopleLimit((value) => value + WORLD_PEOPLE_PAGE_SIZE)}>לכל דפי הכותבים ({filtered.people.length - shownPeople.length} נוספים)</button> : null}
+          onClick={() => setPeopleLimit((value) => value + WORLD_PEOPLE_PAGE_SIZE)}>עוד דפי כותבים ({filtered.people.length - shownPeople.length})</button> : null}
+        <details><summary>סדר והיקף הרשימה</summary>
+          <p>הדפים הציבוריים מוצגים לפי מועד העדכון, מהחדש לישן. האינדקס פתוח לדפי כתבים ציבוריים.</p>
+        </details>
       </> : null}
     </section>
 
-    <section className="sod29-world-source-homes" aria-label="ספריות ומקורות בולטים">
-      <header><div className="sod29-kicker">ספריות בולטות</div><h2>מקורות שאפשר לקרוא כסדרה</h2>
-        <p>סוד החשמל וצבי נשארים כניסות בולטות, אך אינם מוצגים כאילו הם כל העולם.</p></header>
-      <div className="sod29-world-source-home-grid">
-        {WORLD_SOURCE_CORPORA.map((spec) => <button type="button" key={spec.key} aria-expanded={corpus?.key === spec.key}
-          aria-controls={`world-corpus-${spec.key}`} onClick={() => chooseSource(corpus?.key === spec.key ? "" : spec.key)}>
-          <span>ספריית מקורות</span><strong>{spec.label}</strong><small>לקרוא את החומר הציבורי ←</small>
-        </button>)}
-      </div>
-    </section>
+  </>;
 
+  return <div className="sod29-world-people-sources" id="world-source-selection">
+    {passageId ? <SignedChannelPassage2029 id={passageId} /> : null}
     {corpus ? <WorldSourceCorpus spec={corpus} recentCount={recentCounts?.[corpus.authorLabel] ?? null} /> : null}
 
     {source && focusedSourceRef && !selected && !corpus && !loading && !error
       ? <p role="status">המקור שבקישור אינו זמין בתצוגה הציבורית.</p> : null}
 
-    {selected ? <section className="sod29-section sod29-world-selected-source" aria-label={`החומר הציבורי של ${selected.displayName}`}>
-      <header className="sod29-section-head"><div><div className="sod29-kicker">החומר הציבורי שנבחר</div>
-        <h2>{selected.displayName}</h2><p>הקטלוג נטען רק לאחר הבחירה. ממצא מחקר נשאר מחובר ל־source_ref שלו ואינו נספר כמקור נוסף.</p></div>
+    {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" aria-label={`החומר הציבורי של ${selected.displayName}`}>
+      <header className="sod29-section-head"><h2>{selected.displayName}</h2>
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
       {selected.slug === "tzvi-opoc" ? <WorldZviApprovedFindings2029 /> : null}
       {selectedMaterial.loading ? <p role="status">פותח כתבים, מקורות, צפנים ונושאים…</p> : null}
@@ -314,10 +327,6 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
         <p className="sod29-world-source-count">{selectedMaterial.data.researchLoading
           ? `מוצגים ${shownItems.length} פריטים · החומר עדיין נטען`
           : `מוצגים ${shownItems.length} מתוך ${orderedItems.length} פריטים במסנן · ${selectedMaterial.data.total} פריטים ציבוריים נגישים בסך הכול`}</p>
-        {!selectedMaterial.data.researchLoading && publicContent?.coverage?.sources?.available ? <p className="sod29-muted">
-          {publicContent.metrics.corpusSources} זהויות מקור נפרדות · {publicContent.metrics.occurrences} הופעות מדויקות.
-          ממצא, נושא או אשכול אינם נספרים כמקור נוסף.
-        </p> : !selectedMaterial.data.researchLoading ? <p className="sod29-muted">זהויות המקור אינן זמינות כרגע; לא מוצג מספר חלופי.</p> : null}
         {!selectedMaterial.loading && !selectedMaterial.data.researchLoading
           && !selectedMaterial.data.publicationsLoading && !selectedMaterial.data.partial && !orderedItems.length
           ? <p role="status">אין חומר ציבורי במסנן הזה.</p> : null}
@@ -335,12 +344,12 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             <h3>{row.title}</h3>
             {row.summary ? <p>{row.summary}</p> : null}
             {row.number != null ? <strong className="sod29-world-material-number">{row.number}</strong> : null}
-            {selected.slug === "tzvi-opoc"
-              ? <details><summary>פרטי המקור</summary><code dir="ltr">{row.sourceRef}</code></details>
-              : <code dir="ltr">{row.sourceRef}</code>}
-            {occurrenceBySourceRef.get(row.sourceRef)?.length > 1 ? <small>{occurrenceBySourceRef.get(row.sourceRef).length} הופעות מדויקות של אותה זהות מקור.</small> : null}
-            {row.meta?.sourceRecordCount > 1 ? <small>{row.meta.sourceRecordCount} רשומות מקור נשמרו ללא כפילות מקור.</small> : null}
             <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
+            <details><summary>פרטי המקור</summary>
+              <code dir="ltr">{row.sourceRef}</code>
+              {occurrenceBySourceRef.get(row.sourceRef)?.length > 1 ? <p>{occurrenceBySourceRef.get(row.sourceRef).length} הופעות מדויקות של אותו מקור.</p> : null}
+              {row.meta?.sourceRecordCount > 1 ? <p>{row.meta.sourceRecordCount} רשומות של אותו מקור.</p> : null}
+            </details>
             <WorldZviSourceFindings2029
               sourceRef={row.sourceRef} returnTo={`${location.pathname}${location.search}${location.hash}`}
               scope={selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef) ? "zvi" : "all"}
@@ -350,30 +359,39 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
         </div>
         {materialWindow.hasMore ? <button className="sod29-action" type="button"
           onClick={() => setItemLimit((value) => value + WORLD_SOURCE_ITEMS_PAGE_SIZE)}>עוד</button> : null}
-        {publicContent ? <div ref={mapArea} tabIndex={-1}>
-          {zviMapError || focusedZviMap?.unavailable ? <p role="status">לא ניתן להציג את המקור בחלון המפה הנוכחי. החומר נשאר במקור.</p> : null}
-          {focusedZviMap?.projection ? <section aria-label="חלון מקור במפת העולם">
-            <p role="status">מוצגים {focusedZviMap.offset + 1}–{focusedZviMap.offset + focusedZviMap.count} מתוך {focusedZviMap.total} ממצאים בטעינה הנוכחית. הכיסוי חלקי.</p>
-            {focusedZviMap.pageHasMore ? <p>אפשר לחזור למקור ולטעון בו ממצאים נוספים.</p> : null}
-            <div className="sod29-actions">
-              <button className="sod29-action" type="button" disabled={focusedZviMap.offset === 0}
-                onClick={() => setZviMapFocus((current) => ({ ...current, offset: Math.max(0, current.offset - 6) }))}>קודמים במפה</button>
-              <button className="sod29-action" type="button" disabled={focusedZviMap.offset + focusedZviMap.count >= focusedZviMap.total}
-                onClick={() => setZviMapFocus((current) => ({ ...current, offset: current.offset + 6 }))}>הבאים במפה</button>
-              <button className="sod29-action" type="button" onClick={() => { setZviMapFocus(null); setZviMapError(false); }}>חזרה למפה הכללית</button>
-            </div>
-          </section> : null}
-          <WorldMapShell2029
-            key={focusedZviMap?.projection ? `${zviMapFocus.sourceRef}:${focusedZviMap.offset}` : "overview"}
-            projection={focusedZviMap?.projection || publicContent}
-            window={focusedZviMap?.projection ? { sources: 1, occurrencesPerSource: 2, findingsPerSource: 6 } : undefined}
-            humanReadable
-            findingLabelsByRef={focusedZviMap?.labels || {}}
-            relationTargets={selectedMaterial.data.treeFindingTargets || []}
-            openRelations={WORLD_MAP_RELATION_OPENER}
-          />
-        </div> : null}
+        {!selectedMaterial.data.researchLoading ? <details><summary>כיסוי המקורות</summary>
+          {publicContent?.coverage?.sources?.available ? <p className="sod29-muted">
+            {publicContent.metrics.corpusSources} מקורות נפרדים · {publicContent.metrics.occurrences} הופעות מדויקות. כל מקור נספר פעם אחת.
+          </p> : <p className="sod29-muted">ספירת המקורות אינה זמינה כרגע.</p>}
+        </details> : null}
+        {publicContent ? <details open={mapOpen} onToggle={(event) => setMapOpen(event.currentTarget.open)}>
+          <summary>מפת הקשרים של החומר</summary>
+          {mapOpen ? <div ref={mapArea} tabIndex={-1}>
+            {zviMapError || focusedZviMap?.unavailable ? <p role="status">לא ניתן להציג את המקור בחלון המפה הנוכחי. החומר נשאר במקור.</p> : null}
+            {focusedZviMap?.projection ? <section aria-label="חלון מקור במפת העולם">
+              <p role="status">מוצגים {focusedZviMap.offset + 1}–{focusedZviMap.offset + focusedZviMap.count} מתוך {focusedZviMap.total} ממצאים בטעינה הנוכחית. הכיסוי חלקי.</p>
+              {focusedZviMap.pageHasMore ? <p>אפשר לחזור למקור ולטעון בו ממצאים נוספים.</p> : null}
+              <div className="sod29-actions">
+                <button className="sod29-action" type="button" disabled={focusedZviMap.offset === 0}
+                  onClick={() => setZviMapFocus((current) => ({ ...current, offset: Math.max(0, current.offset - 6) }))}>קודמים במפה</button>
+                <button className="sod29-action" type="button" disabled={focusedZviMap.offset + focusedZviMap.count >= focusedZviMap.total}
+                  onClick={() => setZviMapFocus((current) => ({ ...current, offset: current.offset + 6 }))}>הבאים במפה</button>
+                <button className="sod29-action" type="button" onClick={() => { setZviMapFocus(null); setZviMapError(false); }}>חזרה למפה הכללית</button>
+              </div>
+            </section> : null}
+            <WorldMapShell2029
+              key={focusedZviMap?.projection ? `${zviMapFocus.sourceRef}:${focusedZviMap.offset}` : "overview"}
+              projection={focusedZviMap?.projection || publicContent}
+              window={focusedZviMap?.projection ? { sources: 1, occurrencesPerSource: 2, findingsPerSource: 6 } : undefined}
+              humanReadable
+              findingLabelsByRef={focusedZviMap?.labels || {}}
+              relationTargets={selectedMaterial.data.treeFindingTargets || []}
+              openRelations={WORLD_MAP_RELATION_OPENER}
+            />
+          </div> : null}
+        </details> : null}
       </> : null}
     </section> : null}
+    {peopleDirectory}
   </div>;
 }
