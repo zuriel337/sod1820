@@ -28,7 +28,8 @@ try{
   const page=await browser.newPage({viewport:{width,height:1000}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
-  await page.goto(origin);await page.getByText('24 פתיחות בטווח').waitFor();
+  await page.goto(origin);await page.locator('a.activity29-card[href="/number/1820"]').getByText('פתיחות · הכי הרבה').waitFor();
+  assert.equal(await page.getByText('24 פתיחות').count(),0,'the public sees a level, never the count (ZURIEL 29.11.2026)');
   await page.getByText('0 · טרם הושק',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal document overflow');
   const before=await page.getByRole('heading',{name:'תוכן העמוד'}).boundingBox();
@@ -37,7 +38,7 @@ try{
   const after=await page.getByRole('heading',{name:'תוכן העמוד'}).boundingBox();
   assert.equal(before.y,after.y,'data/empty state does not move the article');
   assert.deepEqual(await page.evaluate(()=>window.reads),[24,168]);
-  await page.getByRole('button',{name:'יממה',exact:true}).click();await page.getByText('24 פתיחות בטווח').waitFor();
+  await page.getByRole('button',{name:'יממה',exact:true}).click();await page.locator('a.activity29-card[href="/number/1820"]').getByText('פתיחות · הכי הרבה').waitFor();
   await page.screenshot({path:join(shots,'activity-'+width+'.png'),fullPage:true});
   assert.deepEqual(errors,[]);await page.close();console.log('PASS browser',width,'public/admin/empty/window/navigation/overflow');
  }
