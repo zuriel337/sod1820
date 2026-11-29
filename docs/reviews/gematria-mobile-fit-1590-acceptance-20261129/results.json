@@ -1,0 +1,634 @@
+[
+ {
+  "width": 320,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מילה",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מילה = 37587",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה40+340+350+358+366+386+426+826+1,126+1,156+1,196+1,201+1,206+1,246+1,276+1,296+1,346+1,348+1,354+1,355+1,755+1,795+2,095+2,100+2,300+2,302+2,312+2,362+2,368=37,587"
+  ],
+  "stageText": "משולש מילהמשיח חכמת שלמה המלך נבואת משה רבינובונים קידומות לפי הסדר שמוצג ומצרפים את ערכיהן. החישוב ממשיך לאורך הביטוי כולו.תוצאה37587משיח חכמת שלמה המלך נבואת ",
+  "last": {
+   "lastText": "37,587",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-page-משולש_מילה-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מילה",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מילה = 37587",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14.88,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה40+340+350+358+366+386+426+826+1,126+1,156+1,196+1,201+1,206+1,246+1,276+1,296+1,346+1,348+1,354+1,355+1,755+1,795+2,095+2,100+2,300+2,302+2,312+2,362+2,368=37,587"
+  ],
+  "stageText": "משולש מילהמשיח חכמת שלמה המלך נבואת משה רבינובונים קידומות לפי הסדר שמוצג ומצרפים את ערכיהן. החישוב ממשיך לאורך הביטוי כולו.תוצאה37587משיח חכמת שלמה המלך נבואת ",
+  "last": {
+   "lastText": "37,587",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-drawer-משולש_מילה-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש הפוך",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש הפוך = 33453",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה6+56+66+68+268+273+573+613+1,013+1,014+1,020+1,022+1,072+1,092+1,122+1,162+1,167+1,172+1,212+1,242+1,542+1,942+1,982+2,002+2,010+2,018+2,028+2,328+2,368=33,453"
+  ],
+  "stageText": "משולש הפוךמשיח חכמת שלמה המלך נבואת משה רבינומתחילים באות האחרונה ומוסיפים בכל צעד את האות שלפניה. מחברים את ערכי המקטעים.תוצאה33453משיח חכמת שלמה המלך נבואת מש",
+  "last": {
+   "lastText": "33,453",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-page-משולש_הפוך-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש הפוך",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש הפוך = 33453",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14.88,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה6+56+66+68+268+273+573+613+1,013+1,014+1,020+1,022+1,072+1,092+1,122+1,162+1,167+1,172+1,212+1,242+1,542+1,942+1,982+2,002+2,010+2,018+2,028+2,328+2,368=33,453"
+  ],
+  "stageText": "משולש הפוךמשיח חכמת שלמה המלך נבואת משה רבינומתחילים באות האחרונה ומוסיפים בכל צעד את האות שלפניה. מחברים את ערכי המקטעים.תוצאה33453משיח חכמת שלמה המלך נבואת מש",
+  "last": {
+   "lastText": "33,453",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-drawer-משולש_הפוך-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מדרגות",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מדרגות = 6420",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 7,
+  "sums": 8,
+  "sumTexts": [
+   "סכום המילה200+4+30+200+30=464",
+   "סכום המילים702+1,768+500+255+2,076+655+464=6,420"
+  ],
+  "stageText": "משולש מדרגותמשיח חכמת שלמה המלך נבואת משה רבינומכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה6420משיח40 × 1= 40300 × 2= 60010 × 3= 308 × 4=",
+  "last": {
+   "lastText": "6,420",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-page-משולש_מדרגות-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מדרגות",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מדרגות = 6420",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 17,
+  "words": 7,
+  "sums": 8,
+  "sumTexts": [
+   "סכום המילה200+4+30+200+30=464",
+   "סכום המילים702+1,768+500+255+2,076+655+464=6,420"
+  ],
+  "stageText": "משולש מדרגותמשיח חכמת שלמה המלך נבואת משה רבינומכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה6420משיח40 × 1= 40300 × 2= 60010 × 3= 308 × 4=",
+  "last": {
+   "lastText": "6,420",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-drawer-משולש_מדרגות-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "page",
+  "expr": "תפרצי בתשפז",
+  "method": "ריבוע",
+  "card": "תפרצי בתשפז · ריבוע = 5787",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+402+702+782+789=2,677",
+   "סכום המילים3,110+2,677=5,787"
+  ],
+  "stageText": "ריבועתפרצי בתשפזבונים קידומת אות אחר אות ומצרפים את ערכי הקידומות. בתחילת כל מילה מתחילים מחדש.תוצאה5787תפרצי400+400480+80680+200770+90780+10סכום המילה400+480+6",
+  "last": {
+   "lastText": "5,787",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-page-ריבוע-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "drawer",
+  "expr": "תפרצי בתשפז",
+  "method": "ריבוע",
+  "card": "תפרצי בתשפז · ריבוע = 5787",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 16.12,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+402+702+782+789=2,677",
+   "סכום המילים3,110+2,677=5,787"
+  ],
+  "stageText": "ריבועתפרצי בתשפזבונים קידומת אות אחר אות ומצרפים את ערכי הקידומות. בתחילת כל מילה מתחילים מחדש.תוצאה5787תפרצי400+400480+80680+200770+90780+10סכום המילה400+480+6",
+  "last": {
+   "lastText": "5,787",
+   "lastTop": 651,
+   "lastBottom": 679,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-drawer-ריבוע-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "page",
+  "expr": "תפרצי בתשפז",
+  "method": "משולש מדרגות",
+  "card": "תפרצי בתשפז · משולש מדרגות = 3627",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+800+900+320+35=2,057",
+   "סכום המילים1,570+2,057=3,627"
+  ],
+  "stageText": "משולש מדרגותתפרצי בתשפזמכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה3627תפרצי400 × 1= 40080 × 2= 160200 × 3= 60090 × 4= 36010 × 5= 50סכום ",
+  "last": {
+   "lastText": "3,627",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-page-משולש_מדרגות-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 320,
+  "route": "drawer",
+  "expr": "תפרצי בתשפז",
+  "method": "משולש מדרגות",
+  "card": "תפרצי בתשפז · משולש מדרגות = 3627",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 17,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+800+900+320+35=2,057",
+   "סכום המילים1,570+2,057=3,627"
+  ],
+  "stageText": "משולש מדרגותתפרצי בתשפזמכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה3627תפרצי400 × 1= 40080 × 2= 160200 × 3= 60090 × 4= 36010 × 5= 50סכום ",
+  "last": {
+   "lastText": "3,627",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "320-drawer-משולש_מדרגות-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מילה",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מילה = 37587",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה40+340+350+358+366+386+426+826+1,126+1,156+1,196+1,201+1,206+1,246+1,276+1,296+1,346+1,348+1,354+1,355+1,755+1,795+2,095+2,100+2,300+2,302+2,312+2,362+2,368=37,587"
+  ],
+  "stageText": "משולש מילהמשיח חכמת שלמה המלך נבואת משה רבינובונים קידומות לפי הסדר שמוצג ומצרפים את ערכיהן. החישוב ממשיך לאורך הביטוי כולו.תוצאה37587משיח חכמת שלמה המלך נבואת ",
+  "last": {
+   "lastText": "37,587",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-page-משולש_מילה-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מילה",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מילה = 37587",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14.88,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה40+340+350+358+366+386+426+826+1,126+1,156+1,196+1,201+1,206+1,246+1,276+1,296+1,346+1,348+1,354+1,355+1,755+1,795+2,095+2,100+2,300+2,302+2,312+2,362+2,368=37,587"
+  ],
+  "stageText": "משולש מילהמשיח חכמת שלמה המלך נבואת משה רבינובונים קידומות לפי הסדר שמוצג ומצרפים את ערכיהן. החישוב ממשיך לאורך הביטוי כולו.תוצאה37587משיח חכמת שלמה המלך נבואת ",
+  "last": {
+   "lastText": "37,587",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 77,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-drawer-משולש_מילה-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש הפוך",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש הפוך = 33453",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה6+56+66+68+268+273+573+613+1,013+1,014+1,020+1,022+1,072+1,092+1,122+1,162+1,167+1,172+1,212+1,242+1,542+1,942+1,982+2,002+2,010+2,018+2,028+2,328+2,368=33,453"
+  ],
+  "stageText": "משולש הפוךמשיח חכמת שלמה המלך נבואת משה רבינומתחילים באות האחרונה ומוסיפים בכל צעד את האות שלפניה. מחברים את ערכי המקטעים.תוצאה33453משיח חכמת שלמה המלך נבואת מש",
+  "last": {
+   "lastText": "33,453",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-page-משולש_הפוך-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש הפוך",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש הפוך = 33453",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14.88,
+  "words": 1,
+  "sums": 1,
+  "sumTexts": [
+   "סכום המילה6+56+66+68+268+273+573+613+1,013+1,014+1,020+1,022+1,072+1,092+1,122+1,162+1,167+1,172+1,212+1,242+1,542+1,942+1,982+2,002+2,010+2,018+2,028+2,328+2,368=33,453"
+  ],
+  "stageText": "משולש הפוךמשיח חכמת שלמה המלך נבואת משה רבינומתחילים באות האחרונה ומוסיפים בכל צעד את האות שלפניה. מחברים את ערכי המקטעים.תוצאה33453משיח חכמת שלמה המלך נבואת מש",
+  "last": {
+   "lastText": "33,453",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 77,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-drawer-משולש_הפוך-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "page",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מדרגות",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מדרגות = 6420",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 7,
+  "sums": 8,
+  "sumTexts": [
+   "סכום המילה200+4+30+200+30=464",
+   "סכום המילים702+1,768+500+255+2,076+655+464=6,420"
+  ],
+  "stageText": "משולש מדרגותמשיח חכמת שלמה המלך נבואת משה רבינומכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה6420משיח40 × 1= 40300 × 2= 60010 × 3= 308 × 4=",
+  "last": {
+   "lastText": "6,420",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-page-משולש_מדרגות-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "drawer",
+  "expr": "משיח חכמת שלמה המלך נבואת משה רבינו",
+  "method": "משולש מדרגות",
+  "card": "משיח חכמת שלמה המלך נבואת משה רבינו · משולש מדרגות = 6420",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 17,
+  "words": 7,
+  "sums": 8,
+  "sumTexts": [
+   "סכום המילה200+4+30+200+30=464",
+   "סכום המילים702+1,768+500+255+2,076+655+464=6,420"
+  ],
+  "stageText": "משולש מדרגותמשיח חכמת שלמה המלך נבואת משה רבינומכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה6420משיח40 × 1= 40300 × 2= 60010 × 3= 308 × 4=",
+  "last": {
+   "lastText": "6,420",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 77,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-drawer-משולש_מדרגות-long.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "page",
+  "expr": "תפרצי בתשפז",
+  "method": "ריבוע",
+  "card": "תפרצי בתשפז · ריבוע = 5787",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+402+702+782+789=2,677",
+   "סכום המילים3,110+2,677=5,787"
+  ],
+  "stageText": "ריבועתפרצי בתשפזבונים קידומת אות אחר אות ומצרפים את ערכי הקידומות. בתחילת כל מילה מתחילים מחדש.תוצאה5787תפרצי400+400480+80680+200770+90780+10סכום המילה400+480+6",
+  "last": {
+   "lastText": "5,787",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-page-ריבוע-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "drawer",
+  "expr": "תפרצי בתשפז",
+  "method": "ריבוע",
+  "card": "תפרצי בתשפז · ריבוע = 5787",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 17,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+402+702+782+789=2,677",
+   "סכום המילים3,110+2,677=5,787"
+  ],
+  "stageText": "ריבועתפרצי בתשפזבונים קידומת אות אחר אות ומצרפים את ערכי הקידומות. בתחילת כל מילה מתחילים מחדש.תוצאה5787תפרצי400+400480+80680+200770+90780+10סכום המילה400+480+6",
+  "last": {
+   "lastText": "5,787",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 77,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-drawer-ריבוע-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "page",
+  "expr": "תפרצי בתשפז",
+  "method": "משולש מדרגות",
+  "card": "תפרצי בתשפז · משולש מדרגות = 3627",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 14,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+800+900+320+35=2,057",
+   "סכום המילים1,570+2,057=3,627"
+  ],
+  "stageText": "משולש מדרגותתפרצי בתשפזמכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה3627תפרצי400 × 1= 40080 × 2= 160200 × 3= 60090 × 4= 36010 × 5= 50סכום ",
+  "last": {
+   "lastText": "3,627",
+   "lastTop": 649,
+   "lastBottom": 678,
+   "headerBottom": 64,
+   "barTop": 690,
+   "scroller": "page",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-page-משולש_מדרגות-tafretsi.png",
+  "pageErrors": []
+ },
+ {
+  "width": 390,
+  "route": "drawer",
+  "expr": "תפרצי בתשפז",
+  "method": "משולש מדרגות",
+  "card": "תפרצי בתשפז · משולש מדרגות = 3627",
+  "problems": [],
+  "scrollers": [
+   "sod29-method-step-list[בחירת צעד בחישוב](collapsed)"
+  ],
+  "minFont": 17,
+  "words": 2,
+  "sums": 3,
+  "sumTexts": [
+   "סכום המילה2+800+900+320+35=2,057",
+   "סכום המילים1,570+2,057=3,627"
+  ],
+  "stageText": "משולש מדרגותתפרצי בתשפזמכפילים את ערך האות במיקומה במילה. המיקום מתחיל מחדש בכל מילה.תוצאה3627תפרצי400 × 1= 40080 × 2= 160200 × 3= 60090 × 4= 36010 × 5= 50סכום ",
+  "last": {
+   "lastText": "3,627",
+   "lastTop": 650,
+   "lastBottom": 678,
+   "headerBottom": 77,
+   "barTop": 690,
+   "scroller": "sod29-frame-panel",
+   "scrollEnd": false,
+   "reachable": true,
+   "coveredBy": null
+  },
+  "shot": "390-drawer-משולש_מדרגות-tafretsi.png",
+  "pageErrors": []
+ }
+]
