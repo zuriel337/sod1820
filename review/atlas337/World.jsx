@@ -23,12 +23,12 @@ export default function World(){
   const previous=useRef(null);
   useLayoutEffect(()=>{
     if(location.state?.sodEntryArrival==='exact_return' || location.state?.atlasExactReturn){
-      const y=research.context?.dimensions?.atlasScrollY;
+      const y=location.state?.atlasReturnScrollY??research.context?.dimensions?.atlasScrollY;
       if(Number.isFinite(y)){
         let frame;const align=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));};
-        const observer=new ResizeObserver(align);observer.observe(document.body);
+        const observer=new ResizeObserver(align);observer.observe(document.body);observer.observe(document.documentElement);
         const stop=()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(timer);for(const event of ['wheel','touchstart','pointerdown','keydown'])window.removeEventListener(event,stop,true);};
-        const timer=setTimeout(stop,5000);for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,stop,{capture:true,passive:true,once:true});align();return stop;
+        const timer=setTimeout(stop,30000);for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,stop,{capture:true,passive:true,once:true});align();return stop;
       }
     }
   },[location.key]);

@@ -9,7 +9,7 @@ const Record=lazy(()=>import('./CatalogRecord.jsx'));
 export default function Heichal(){
  const {isAdmin}=useAuth(),research=useResearch(),navigate=useNavigate(),context=research.context;
  const dims=context?.dimensions||{},selection=context?.selection;
- const back=()=>{const target=atlasExactReturn(research.context);if(!target)return navigate('/world');research.updateResearchContext(target.patch);navigate(target.href,{state:{atlasExactReturn:true,sodEntryArrival:'exact_return'}});};
+ const back=()=>{const target=atlasExactReturn(research.context);if(!target)return navigate('/world');research.updateResearchContext(target.patch);navigate(target.href,{state:{atlasExactReturn:true,sodEntryArrival:'exact_return',atlasReturnScrollY:target.patch.dimensions?.atlasScrollY}});};
  const open=(family,subtype,id)=>research.updateResearchContext({dimensions:{...dims,atlasFamily:family,atlasSubtype:subtype,atlasRecordId:String(id)}});
  const ready=data=>research.updateResearchContext(current=>{if(!current||current.dimensions?.atlasRecordId!==String(data.id))return current;const next=atlasCatalogContext(data,current.subject?.href||'/world',current.dimensions?.atlasScrollY||0,current);return {...next,lens:'research',returnTo:current.returnTo};});
  if(!isAdmin)return null;
