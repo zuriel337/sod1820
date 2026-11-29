@@ -21,9 +21,15 @@ export default function PublicConvergences() {
       .select('id,label,description,created_at', { count: 'exact' }).eq('type', 'convergence').eq('is_active', true)
       .order('created_at', { ascending: false }).order('id').range(start, start + pageSize - 1).abortSignal(controller.signal);
     if (query) request = request.ilike('label', `%${query.replace(/[\\%_*]/g, '\\$&')}%`);
-    request.then(({ data, count, error }) => {
-      if (!controller.signal.aborted) setResult({ scope, data, count, error });
-    });
+    async function load() {
+      try {
+        const { data, count, error } = await request;
+        if (!controller.signal.aborted) setResult({ scope, data, count, error });
+      } catch (error) {
+        if (!controller.signal.aborted) setResult({ scope, error });
+      }
+    }
+    void load();
     return () => controller.abort();
   }, [query, page, scope]);
   function select(key, value) {
