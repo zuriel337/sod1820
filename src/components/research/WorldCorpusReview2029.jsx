@@ -6,6 +6,7 @@ import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
+import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { readWorldCorpusReview, WORLD_CORPUS_OPENING_TOPIC } from "../../lib/research/worldCorpusReview2029.js";
 import intakeStates from "../../lib/research/worldIntakeReviewStates.json";
 
@@ -103,8 +104,10 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   const total = groupList ? entries.length : sourceList ? sources.length : lane === "publications" ? publications.length : rows.length;
 
   useEffect(() => {
-    if (!data || !location.hash.startsWith("#world-review-")) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
+    if (!data || !/^#world-(?:review|heichal)-/.test(location.hash)) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (location.hash.startsWith("#world-heichal-")) target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
   }, [data, location.hash]);
 
   return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material">
@@ -172,6 +175,7 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
             {sourceId ? <><details open><summary>הודעת המקור</summary><div className="sod29-world-review-body">{source.body}</div><code dir="ltr">{source.ref}</code></details>
               {source.media ? <a href={source.media.url}>פתח מדיה</a> : null}
               {source.href ? <Link to={source.href}>פתח בספריית המקורות</Link> : <small>הנוסח הציבורי התקבל דרך קורא הקבוצה. ההודעה אינה זמינה בספריית המקורות.</small>}
+              <WorldHeichalHandoff2029 id={source.id} type="source" label={source.body?.slice(0, 112) || "הודעת מדיה"} sourceRef={source.ref} />
               {source.library ? <WorldZviSourceFindings2029 sourceRef={source.ref} returnTo={returnTo} scope={fullscanResearchIdForOccurrence(source.ref) ? "zvi" : "all"} /> : null}
             </> : <button type="button" className="sod29-action" onClick={() => change({ message: source.id })}>פתח מקור ותוצרים</button>}
           </article>) : lane === "publications" ? publications.slice(0, limit).map((row) => <article key={row.id}><h3>{row.title}</h3><a href={row.href}>פתח פרסום</a></article>) : rows.slice(0, limit).map(findingCard)}

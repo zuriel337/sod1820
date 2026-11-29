@@ -18,6 +18,7 @@ import WorldMapShell2029 from "./WorldMapShell2029.jsx";
 import { createCanonicalRelationOpener } from "../../lib/research/worldGraphRelationOpener2029.js";
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
+import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { channelUpdateOccurrenceId } from "../../lib/research/worldContributorSourceLocator.js";
 import { mergeZviFindingsIntoWorldProjection } from "../../lib/research/worldZviContentProjection2029.js";
 import { universalFindingId } from "../../lib/research/universalFinding.js";
@@ -249,10 +250,12 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
     if (!focusedSourceRef) { appliedFocus.current = null; return; }
     if (source === "tzvi-opoc" && (selectedMaterial.loading || selectedMaterial.data?.researchLoading || selectedMaterial.data?.publicationsLoading)) return;
     if (!materialWindow.focusedItem || !focusedCard.current || appliedFocus.current === key) return;
-    focusedCard.current.focus({ preventScroll: true });
-    focusedCard.current.scrollIntoView({ block: "center", behavior: "auto" });
+    const returnAction = location.hash.startsWith("#world-heichal-") ? document.getElementById(location.hash.slice(1)) : null;
+    const target = returnAction && focusedCard.current.contains(returnAction) ? returnAction : focusedCard.current;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center", behavior: "auto" });
     appliedFocus.current = key;
-  }, [source, focusedSourceRef, materialWindow.focusedItem, selectedMaterial.loading, selectedMaterial.data?.researchLoading, selectedMaterial.data?.publicationsLoading]);
+  }, [source, focusedSourceRef, materialWindow.focusedItem, selectedMaterial.loading, selectedMaterial.data?.researchLoading, selectedMaterial.data?.publicationsLoading, location.hash]);
 
   const peopleDirectory = <>
     <section className="sod29-world-source-homes" aria-label="ספריות ומקורות בולטים">
@@ -268,7 +271,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
         </button>)}
       </div>
     </section>
-    <section className="sod29-world-source-homes" aria-label="כל האנשים הציבוריים בעולם">
+    <section className="sod29-world-source-homes" id="world-public-writers" aria-label="כל האנשים הציבוריים בעולם">
       {filter === "all" || filter === "people" ? <header><h2>חוקרים וכותבים</h2></header> : null}
       <WorldFilterGroup2029 target={filterTarget} label="סוג הרשומה בספרייה">
         <label>סוג חומר <select value={filter} onChange={(event) => setFilter(event.target.value)}>
@@ -345,6 +348,8 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             {row.summary ? <p>{row.summary}</p> : null}
             {row.number != null ? <strong className="sod29-world-material-number">{row.number}</strong> : null}
             <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
+            {focusedSourceRef === row.sourceRef ? <WorldHeichalHandoff2029 id={row.sourceRef}
+              type="source" label={row.title} sourceRef={row.sourceRef} /> : null}
             <details><summary>פרטי המקור</summary>
               <code dir="ltr">{row.sourceRef}</code>
               {occurrenceBySourceRef.get(row.sourceRef)?.length > 1 ? <p>{occurrenceBySourceRef.get(row.sourceRef).length} הופעות מדויקות של אותו מקור.</p> : null}

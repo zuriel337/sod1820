@@ -378,6 +378,10 @@ function FramedGate2029({ flag, surface, title, children }) {
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
+  // The protected World review hands an existing administrator to the existing
+  // /heichal route. The route below still checks lock_heichal through Locked.
+  if (import.meta.env.VITE_WORLD_HEICHAL_REVIEW === "true" && !loading && isAdmin
+    && location.pathname === "/heichal" && location.search === "?from=world") return children;
   const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
   const state = PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
   if (continuation) return <Navigate replace to={continuation} />;

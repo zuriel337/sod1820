@@ -5,6 +5,56 @@ import { GROUP_SOURCE_CHANNELS } from "../../lib/research/worldGroupSource.js";
 import { NOW_PUBLIC_CHANNELS_2029 } from "../../lib/research/systemFeedPublicSources2029.js";
 import { WORLD_SOURCE_CORPORA } from "../../lib/research/worldSourceCorpus.js";
 import { fetchWorldPublicCategoryInventory } from "../../lib/research/worldSourceDepth.js";
+import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
+import { fetchWorldPublicPeopleIndex } from "../../lib/research/worldPublicPeopleIndex.js";
+import { CONTRIBUTOR_RESEARCH_VIEW_FALLBACK } from "../../lib/research/contributorResearchView.js";
+import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../../lib/research/researchObjectPresentation.js";
+import { publicPostOnlyFilter } from "../../lib/research/publicPostBoundary.js";
+import "./worldPublicSourceSubjects2029.css";
+
+const families = [
+  ["מקורות ויוצרים", [
+    ["sources", "ספריות ומקורות", "/world?view=sources#world-source-selection"],
+    ["people", "חוקרים וכותבים", "/world?view=sources#world-public-writers", "דפי כתבים ציבוריים"],
+    ["posts", "פוסטים וסדרות", "/2029/posts", "פרסומים בקורא"],
+    ["media", "מדיה וגלריות", "/world?view=gallery", "תמונות ציבוריות במאגר הגלריה"],
+  ]],
+  ["נושאים ומחקר", [
+    ["topics", "נושאים וחיבורים", "/world?view=connections", "כרטיסים שאושרו לפרסום"],
+    ["findings", "ממצאים", "/world?view=findings", "רשומות מאושרות וקנוניות לפני אימות גישה למקור"],
+    ["candidates", "ממצאים שטרם אומתו", "/world?view=findings&findingTier=candidate", "רשומות פומביות מועמדות לפני בדיקת הפצה ומקור"],
+    ["journeys", "מסעות מחקר", "/world?view=journey"],
+  ]],
+  ["מספרים, זמן וספרים", [
+    ["numbers", "מספרים ומילים", "/world?view=explore", "צומתי מספר פעילים"],
+    ["events", "אירועים וזמן", "/world?view=explore&kind=time", "צומתי אירוע פעילים"],
+    ["books", "ספרים", "/books", "צומתי ספר פעילים"],
+    ["ciphers", "צפנים", "/codes", "צפנים שפורסמו"],
+  ]],
+];
+
+async function countPublicFamilies(signal) {
+  const client = getPublicResearchClient();
+  const count = (name) => client.from(name).select("id", { head: true, count: "exact" }).abortSignal(signal);
+  const nodes = (type) => count("nodes").eq("is_active", true).eq("type", type);
+  const reads = {
+    posts: count("posts").or(publicPostOnlyFilter()).not("slug", "is", null),
+    media: count("gallery_images").eq("published", 1).eq("min_tier", 0)
+      .or("curator_hidden.is.null,curator_hidden.eq.false").not("image_url", "is", null),
+    topics: count("topic_cards_public"),
+    findings: count(CONTRIBUTOR_RESEARCH_VIEW_FALLBACK).eq("privacy_scope", "public").in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES),
+    candidates: count("research_objects").eq("privacy_scope", "public").eq("status", "candidate")
+      .or("meta->ext->personal_scope->>scope.is.null,meta->ext->personal_scope->>scope.neq.person_only"),
+    numbers: nodes("number"), events: nodes("event"), books: nodes("book"),
+    ciphers: count("els_records").eq("status", "published").eq("visibility", "public"),
+  };
+  return Object.fromEntries(await Promise.all(Object.entries(reads).map(async ([key, read]) => {
+    try {
+      const result = await read;
+      return [key, !result.error && Number.isSafeInteger(result.count) ? result.count : null];
+    } catch { return [key, null]; }
+  })));
+}
 
 function ContentCategories() {
   const [state, setState] = useState(null);
@@ -53,8 +103,42 @@ const readingSections = [
 
 export default function WorldNavigationInventory2029({ index, mapAvailable }) {
   const [showCategories, setShowCategories] = useState(false);
+  const [peopleIndex, setPeopleIndex] = useState(null);
+  const [counts, setCounts] = useState(null);
+  const [countAttempt, setCountAttempt] = useState(0);
+  const people = index || peopleIndex;
+  useEffect(() => {
+    if (index) return undefined;
+    const controller = new AbortController();
+    fetchWorldPublicPeopleIndex({ signal: controller.signal })
+      .then((value) => { if (!controller.signal.aborted) setPeopleIndex(value); }).catch(() => {});
+    return () => controller.abort();
+  }, [index]);
+  useEffect(() => {
+    const controller = new AbortController();
+    countPublicFamilies(controller.signal).then((value) => {
+      if (!controller.signal.aborted) setCounts(value);
+    });
+    return () => controller.abort();
+  }, [countAttempt]);
   return <div className="sod29-world-inventory">
-    <dl>{axes.map(([label, description]) => <React.Fragment key={label}><dt>{label}</dt><dd>{description}</dd></React.Fragment>)}</dl>
+    {families.map(([heading, rows]) => <section key={heading}>
+      <h3>{heading}</h3>
+      <div className="sod29-world-source-subject-list">
+        {rows.map(([key, label, href, unit]) => {
+          const count = key === "people" ? people?.total : counts?.[key];
+          return <Link className="sod29-world-source-subject-item" key={key} to={href} data-world-index-family={key}>
+            <strong>{label}</strong>
+            {unit ? <small>{Number.isSafeInteger(count) ? `${count.toLocaleString("he-IL")} ${unit}` : count === null ? "המונה אינו זמין" : unit}</small> : null}
+          </Link>;
+        })}
+      </div>
+    </section>)}
+    {counts && Object.values(counts).includes(null) ? <button type="button" className="sod29-action"
+      onClick={() => setCountAttempt((value) => value + 1)}>נסה שוב לטעון את המונים</button> : null}
+    <details><summary>דרכי העיון והסיווגים</summary>
+      <dl>{axes.map(([label, description]) => <React.Fragment key={label}><dt>{label}</dt><dd>{description}</dd></React.Fragment>)}</dl>
+    </details>
     <details><summary>עולמות תוכן, ספריות וערוצים</summary>
       <ul>{worldLinks.map(([label, href, role]) => <li key={href}>
         {role === "מפת ידע" && !mapAvailable ? <span>{label} · תצוגת הציר אינה זמינה כאן</span> : <Link to={href}>{label}</Link>} · {role}
@@ -73,8 +157,8 @@ export default function WorldNavigationInventory2029({ index, mapAvailable }) {
       <summary>קטגוריות פרסומים</summary>
       {showCategories ? <ContentCategories /> : null}
     </details>
-    <details><summary>חוקרים וכותבים ציבוריים{index?.total != null ? ` (${index.total})` : ""}</summary>
-      {index ? <ul>{index.people.map((person) => <li key={person.slug}>
+    <details><summary>חוקרים וכותבים ציבוריים{people?.total != null ? ` (${people.total})` : ""}</summary>
+      {people ? <ul>{people.people.map((person) => <li key={person.slug}>
         <Link to={person.sourceHref}>{person.displayName}</Link> · <Link to={person.href}>דף הכתב</Link>
       </li>)}</ul> : <p>אינדקס החוקרים עדיין אינו זמין.</p>}
     </details>

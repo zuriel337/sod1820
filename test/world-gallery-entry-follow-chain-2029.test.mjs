@@ -10,8 +10,9 @@ test('World START leads with an existing public story before navigation, without
   const landing=world.split('function LiveWorldLanding')[1].split('function AnchoredWorld')[0];
   const body=landing.slice(landing.indexOf('\n  return <>'));
   const story=body.indexOf('<WorldFlightStory2029');
-  const navigation=body.indexOf('aria-label="כניסה לעולם"');
+  const navigation=body.indexOf('aria-label="עיון בעולם"');
   assert.ok(story>=0&&navigation>story);
+  assert.equal((body.match(/<ResearchOrbit2029/g)||[]).length,1);
   assert.match(body.slice(0,story),/activeView === WORLD_LANDING_VIEW.START/);
   assert.match(body.slice(0,story),/data-world-story-entry/);
   assert.match(read('src/pages/worldComposition2029.css'),/\[data-world-story-entry\][\s\S]*?\.sod29-flight-media \{\s*display: block;\s*grid-row: 1;/);

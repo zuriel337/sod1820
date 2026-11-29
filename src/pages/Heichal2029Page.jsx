@@ -1,6 +1,6 @@
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
@@ -201,11 +201,17 @@ function NoContextEntry() {
 }
 
 function ActiveResearchEnvironment() {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const { isAdmin } = useAuth();
+  const location = useLocation();
   const research = useResearch();
   const shell = use2029Shell();
   const context = research.context || null;
   const subject = context?.subject;
+  const worldHandoff = import.meta.env.VITE_WORLD_HEICHAL_REVIEW === "true" && isAdmin
+    && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
+  const worldFinding = worldHandoff && subject?.type === "research_object" && context?.selection?.findingId === subject.id;
+  const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
+  const actionsLocked = worldHandoff || publicReadingActionsLocked(isAdmin);
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
   const key = subject ? `${subject.type}:${subject.id}` : null;
@@ -217,12 +223,19 @@ function ActiveResearchEnvironment() {
   useEffect(() => {
     let alive = true;
     if (!subject?.id || !subject?.type) return () => { alive = false; };
+    if (worldSource) {
+      setState({ loading: false, data: null, error: null });
+      return undefined;
+    }
     setState({ loading: true, data: null, error: null });
-    fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 100, researchLimit: 60, topicLimit: 12 })
-      .then(data => alive && setState({ loading: false, data, error: null }))
+    const read = worldFinding
+      ? import("../lib/research/worldPublicFindingReader.js").then(({ fetchWorldPublicFindingById }) =>
+        fetchWorldPublicFindingById(subject.id, { cache: false }))
+      : fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 100, researchLimit: 60, topicLimit: 12 });
+    read.then(data => alive && setState({ loading: false, data, error: null }))
       .catch(error => alive && setState({ loading: false, data: null, error }));
     return () => { alive = false; };
-  }, [key]);
+  }, [key, worldFinding, worldSource]);
 
   useEffect(() => {
     // A new root clears any prior explicit ordinal probe. A bare number is NOT ordinal intent.
@@ -339,8 +352,20 @@ function ActiveResearchEnvironment() {
         <div className="sod29-canvas">
           {state.loading ? <FrameState kind="loading" title="מרכיב את משטח המחקר" progress={{ phase: "מחבר את העוגן לנתוני המחקר", steps: [{ id: "anchor", label: "העוגן הפעיל נשמר", state: "done" }, { id: "projection", label: "קורא את ה־projection: קשרים, ממצאים ומקורות", state: "active" }], engagement: [{ id: "continuity", title: "העוגן לא הולך לאיבוד", detail: "אפשר להמשיך מאותה נקודה גם כשהעומק עוד נטען." }, { id: "truth", title: "אין תוכן מומצא בזמן ההמתנה", detail: "רק חומר שהגיע מה־owners הקנוניים יופיע בתוצאה." }] }}>ה־Context נשמר בזמן שהמערכת מרכיבה את התמונה העמוקה סביבו.</FrameState> : null}
           {state.error ? <div className="sod29-state error">ה־Context נשמר, אבל ה־Entity adapter נכשל: {String(state.error?.message || state.error)}</div> : null}
-          {!state.loading && !state.error && !data ? <div className="sod29-state warn">יש Research Context פעיל, אך אין Graph identity לקריאה דרך ה־Entity adapter. ההיכל לא ממציא ישות. אפשר לעבוד עם Calculator/ELS/Source ולשמור את אותו root.</div> : null}
-          {data ? <>
+          {!state.loading && !state.error && !data && !worldSource ? <div className="sod29-state warn">{worldFinding
+            ? "הממצא המדויק אינו זמין בקורא הציבורי כרגע."
+            : "יש Research Context פעיל, אך אין Graph identity לקריאה דרך ה־Entity adapter. ההיכל לא ממציא ישות. אפשר לעבוד עם Calculator/ELS/Source ולשמור את אותו root."}</div> : null}
+          {worldSource ? <article className="sod29-card" aria-label="מקור מהעולם">
+            <h3>{subject.label}</h3><code dir="ltr">{worldSource}</code>
+            <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>קריאת המקור בעולם</button>
+          </article> : null}
+          {worldFinding && data ? <article className="sod29-card" aria-label="ממצא מהעולם">
+            <h3>{data.statement}</h3>
+            {data.attributionLabel ? <p>{data.attributionLabel}</p> : null}
+            {data.statusLabel ? <p>{data.statusLabel}</p> : null}
+            {data.sourceHref ? <a className="sod29-action" href={data.sourceHref}>פתח את המקור</a> : null}
+          </article> : null}
+          {data && !worldFinding ? <>
             <div className="sod29-grid">
               <div className="sod29-card"><div className="sod29-stat">{counts.findings}</div><div className="sod29-stat-label">Findings</div></div>
               <div className="sod29-card"><div className="sod29-stat">{counts.relations}</div><div className="sod29-stat-label">Relations</div></div>

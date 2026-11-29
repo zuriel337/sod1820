@@ -69,6 +69,8 @@ import "./worldComposition2029.css";
 import { levelNumbers } from "../lib/ratings2029.js";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
+import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
   WORLD_LANDING_VIEW,
@@ -683,6 +685,8 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         <div className="sod29-actions">
           {finding.sourceHref ? <a className="sod29-action primary" href={finding.sourceHref} target="_blank" rel="noreferrer">פתח מקור ↗</a> : null}
           {finding.href?.startsWith("/") ? <Link className="sod29-action" to={finding.href}>פתח את מספר הממצא ←</Link> : null}
+          <WorldHeichalHandoff2029 id={finding.sourceId} type="research_object"
+            label={finding.statement} sourceRef={finding.sourceRef || sourceRefs[0]} />
           <WorldExactReturn2029 href={new URLSearchParams(location.search).get("returnTo") || location.state?.returnTo} />
           {canReturnToBeitMidrash ? <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>
             חזרה מדויקת אל {context.returnTo.label || "בית המדרש"}
@@ -743,6 +747,7 @@ function LiveWorldLanding({ research, shell, context }) {
   };
   const landingParams = new URLSearchParams(location.search);
   const findingQuery = (landingParams.get("findingQuery") || "").slice(0, 160);
+  const findingTier = landingParams.get("findingTier") === "candidate" ? "candidate" : "";
   const [catalogExpanded, setCatalogExpanded] = useState(false);
   const allQuery = landingParams.get("topicQuery") || "";
   const allCreator = landingParams.get("topicCreator") || "all";
@@ -801,10 +806,16 @@ function LiveWorldLanding({ research, shell, context }) {
 
   useEffect(() => {
     if (!publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
-    const anchor = `finding-${encodeURIComponent(String(publicFinding.finding.sourceId))}`;
-    const frame = window.requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }));
+    const suffix = encodeURIComponent(String(publicFinding.finding.sourceId));
+    const anchor = `finding-${suffix}`;
+    const handoff = `world-heichal-${suffix}`;
+    const frame = window.requestAnimationFrame(() => {
+      const action = location.hash === `#${handoff}` ? document.getElementById(handoff) : null;
+      if (action) action.focus({ preventScroll: true });
+      (action || document.getElementById(anchor))?.scrollIntoView({ block: action ? "center" : "start" });
+    });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeView, publicFinding.finding]);
+  }, [activeView, publicFinding.finding, location.hash]);
 
   const contributorPromise = () => {
     if (!landingRequests.current.contributors) {
@@ -1156,6 +1167,9 @@ function LiveWorldLanding({ research, shell, context }) {
   const compactCorpus = activeView === WORLD_LANDING_VIEW.SOURCES
     && sourceParams.get("source") === "tzvi-opoc" && !focusedContributorSourceRef;
   const searchSourcesFirst = !focusedContributorSourceRef && Boolean(sourceParams.get("q")?.trim());
+  const [orbitHome, ...orbitChoices] = WORLD_LANDING_ENTRIES.map((entry) => ({
+    ...entry, current: activeView === entry.view && (!entry.kind || entry.kind === knowledgeKind),
+  }));
   const publicSourceSubjects = <React.Suspense key="source-matches" fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
@@ -1165,12 +1179,22 @@ function LiveWorldLanding({ research, shell, context }) {
       <WorldFlightStory2029 research={research} shell={shell} />
     </div> : null}
     <nav className="sod29-section sod29-world-main-nav" aria-label="עיון בעולם">
+      <ResearchOrbit2029 home={orbitHome} items={orbitChoices}
+        onSelect={({ view, kind }) => kind ? openKnowledgeKind(kind) : openLandingView(view)} />
       <div className="sod29-actions">
         <button className="sod29-action primary" type="button" onClick={() => shell.openCommand()}>חיפוש בעולם</button>
-        {WORLD_LANDING_ENTRIES.map(({ view, kind, label }) => <button type="button" key={kind || view}
-          className={`sod29-action${activeView === view && (!kind || kind === knowledgeKind) ? " primary" : ""}`} aria-pressed={activeView === view && (!kind || kind === knowledgeKind)}
-          onClick={() => kind ? openKnowledgeKind(kind) : openLandingView(view)}>{label}</button>)}
       </div>
+      <details className="sod29-world-filter-drawer" onToggle={(event) => setInventoryOpen(event.currentTarget.open)}
+        onClick={(event) => {
+          if (event.target.closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.currentTarget.open = false;
+          }
+        }}>
+        <summary>אינדקס הידע</summary>
+        {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את האינדקס…</p>}>
+          <WorldNavigationInventory2029 index={landing.contributors} mapAvailable={Boolean(MapTimeline)} />
+        </React.Suspense> : null}
+      </details>
       <details className="sod29-world-filter-drawer">
         <summary>מסננים ואפשרויות עיון</summary>
         <div ref={setFilterTarget} />
@@ -1189,12 +1213,6 @@ function LiveWorldLanding({ research, shell, context }) {
             {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN)}>בקרת ממצאים</button> : null}
           </div>
         </WorldFilterGroup2029>
-        <details onToggle={(event) => setInventoryOpen(event.currentTarget.open)}>
-          <summary>מפת דרכי העיון והסיווגים</summary>
-          {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את מפת דרכי העיון…</p>}>
-            <WorldNavigationInventory2029 index={landing.contributors} mapAvailable={Boolean(MapTimeline)} />
-          </React.Suspense> : null}
-        </details>
       </details>
     </nav>
     {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
@@ -1203,20 +1221,26 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {activeView === WORLD_LANDING_VIEW.FINDINGS ? <section className="sod29-section" aria-label="חיפוש ממצאים">
       <WorldFilterGroup2029 target={filterTarget} label="חיפוש ממצאים">
-      <form className="sod29-world-catalog-controls" key={findingQuery} onSubmit={(event) => {
+      <form className="sod29-world-catalog-controls" key={findingQuery + findingTier} onSubmit={(event) => {
         event.preventDefault();
-        const term = String(new FormData(event.currentTarget).get("q") || "").trim();
+        const form = new FormData(event.currentTarget);
+        const term = String(form.get("q") || "").trim();
         const params = new URLSearchParams({ view: "findings" });
         if (term) params.set("findingQuery", term);
+        if (form.get("tier") === "candidate") params.set("findingTier", "candidate");
         navigate(`/world?${params}`);
       }}>
         <label className="sod29-world-catalog-search"><span>חיפוש בטקסט הממצאים או לפי מספר</span>
           <input name="q" type="search" defaultValue={findingQuery} maxLength={160} /></label>
+        <label>מצב בדיקה <select name="tier" defaultValue={findingTier}>
+          <option value="">כל הממצאים הציבוריים</option>
+          <option value="candidate">טרם אומתו</option>
+        </select></label>
         <button className="sod29-action" type="submit">חיפוש ממצאים</button>
       </form>
       </WorldFilterGroup2029>
       <React.Suspense fallback={<p role="status">טוען ממצאים…</p>}>
-        <WorldPublicFindingList key={findingQuery} scope="all" query={findingQuery} autoOpen />
+        <WorldPublicFindingList key={findingQuery + ":" + findingTier} scope="all" query={findingQuery} tier={findingTier} autoOpen />
       </React.Suspense>
     </section> : null}
 

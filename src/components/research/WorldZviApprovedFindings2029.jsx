@@ -58,18 +58,21 @@ function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLa
 }
 
 // Opening one list does not trigger the other or create a graph relation.
-export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null, compact = false }) {
+export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null, compact = false, tier = "" }) {
   const location = useLocation();
   const allSources = scope === "all";
   const numericQuery = /^(0|[1-9]\d*)$/.test(query) && Number.isSafeInteger(Number(query)) ? Number(query) : null;
+  const textQuery = numericQuery == null ? query.trim().replace(/\s+/g, " ") : "";
   const publicReader = useCallback((options) => fetchWorldPublicFindingsPage({ ...options,
-    value: numericQuery, query: numericQuery == null ? query : "", contributorId, pageSize: compact ? 4 : 25, groupByExactText: true }), [query, numericQuery, contributorId, compact]);
+    cursor: options.cursor || (tier === "candidate" ? { phase: "candidate", start: true,
+      scope: JSON.stringify([numericQuery, textQuery, null, contributorId]) } : null),
+    value: numericQuery, query: textQuery, contributorId, pageSize: compact ? 4 : 25, groupByExactText: true }), [textQuery, numericQuery, contributorId, compact, tier]);
   const main = useFindingPages(allSources ? publicReader : fetchZviApprovedFindingsPage, allSources && autoOpen);
   const reviewed = useFindingPages(fetchZviReviewedFindingsPage);
   const returnTo = `${location.pathname}${location.search}${location.hash}`;
   return <section className="zvi-research" aria-label={allSources ? "ממצאים בכל המקורות" : "ממצאים הקשורים למקורות צבי"} dir="rtl">
     {compact ? <h3 className="zvi-research__title">ממצאים מתוך המקורות</h3> : <header className="zvi-research__header">
-      <h3 className="zvi-research__title">{allSources ? "ממצאים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
+      <h3 className="zvi-research__title">{allSources ? (tier === "candidate" ? "ממצאים שטרם אומתו" : "ממצאים מכל המקורות") : "ממצאים הקשורים למקורות צבי"}</h3>
       {query ? <p className="zvi-research__coverage">{numericQuery == null ? "חיפוש בטקסט" : "חיפוש לפי מספר שמור"} · {query}</p> : null}
       {!allSources ? <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a> : null}
     </header>}

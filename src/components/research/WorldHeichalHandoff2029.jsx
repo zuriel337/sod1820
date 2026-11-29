@@ -1,0 +1,38 @@
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+
+export default function WorldHeichalHandoff2029({ id, type, label, sourceRef }) {
+  const { isAdmin, loading } = useAuth();
+  const research = useResearch();
+  const location = useLocation();
+  const navigate = useNavigate();
+  if (import.meta.env.VITE_WORLD_HEICHAL_REVIEW !== "true" || loading || !isAdmin || !id) return null;
+  const anchor = `world-heichal-${encodeURIComponent(id)}`;
+  const href = `${location.pathname}${location.search}#${anchor}`;
+
+  const open = () => {
+    research.updateResearchContext?.((current) => ({
+      subject: { id, type, label, href },
+      selection: {
+        findingId: type === "research_object" ? id : null,
+        sourceRef,
+        locator: anchor,
+      },
+      lens: "heichal",
+      returnTo: {
+        href,
+        label: "חזרה למקום הקריאה בעולם",
+        subject: current?.subject || null,
+        selection: current?.selection || null,
+        dimensions: current?.dimensions || {},
+        journey: current?.journey || null,
+        lens: "world",
+      },
+    }));
+    navigate("/heichal?from=world");
+  };
+
+  return <button className="sod29-action" id={anchor} type="button" onClick={open}>המשך עם החומר להיכל</button>;
+}

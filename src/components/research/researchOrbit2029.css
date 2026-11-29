@@ -1,0 +1,88 @@
+.sod29-research-orbit {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 19rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  --orbit-trace: color-mix(in srgb, var(--s29-accent) 55%, var(--s29-line-strong));
+}
+
+.sod29-research-orbit-rings, .sod29-research-orbit > ul {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.sod29-research-orbit-rings {
+  pointer-events: none;
+  background: radial-gradient(circle, var(--s29-glow), transparent 58%);
+}
+
+.sod29-research-orbit-rings i {
+  position: absolute;
+  border: 1px solid var(--orbit-trace);
+  border-radius: 50%;
+}
+
+.sod29-research-orbit-rings i:nth-child(1) { inset: 9%; transform: rotate(34deg); }
+.sod29-research-orbit-rings i:nth-child(2) { inset: 22%; border-style: dashed; transform: rotate(-56deg); }
+.sod29-research-orbit-rings i:nth-child(3) { inset: 34%; }
+.sod29-research-orbit-rings i:nth-child(-n + 2)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  left: 50%;
+  width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--s29-accent);
+  box-shadow: 0 0 14px var(--s29-accent);
+  transform: translate(-50%, -50%);
+}
+
+.sod29-research-orbit > ul { list-style: none; pointer-events: none; }
+.sod29-research-orbit li {
+  position: absolute;
+  top: var(--orbit-y);
+  left: var(--orbit-x);
+  width: 30%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.sod29-research-orbit button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid var(--s29-line-strong);
+  border-radius: 999px;
+  background: var(--s29-panel);
+  color: var(--s29-ink);
+  font: 650 clamp(12px, 3.3vw, 14px)/1.2 var(--s29-font-ui);
+  text-align: center;
+  cursor: pointer;
+}
+
+.sod29-research-orbit button.sod29-research-orbit-home {
+  position: absolute;
+  inset: 36%;
+  z-index: 1;
+  width: 28%;
+  height: 28%;
+  background: var(--s29-panel-grad);
+  font-size: clamp(15px, 4vw, 18px);
+}
+
+.sod29-research-orbit button[aria-pressed="true"] {
+  border-color: var(--s29-accent-text);
+  color: var(--s29-accent-text);
+  box-shadow: inset 0 0 0 1px var(--s29-accent-text);
+}
+.sod29-research-orbit button:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sod29-research-orbit button { transition: box-shadow 150ms ease; }
+}
