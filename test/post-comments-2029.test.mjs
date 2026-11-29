@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { communityPersonHref } from "../src/lib/community/communityPersonNavigation.js";
 import {
   archiveCommentText,
+  postCommentAuthorHref,
   publicPostCommentArchiveId,
   readPostCommentArchive,
   publicPostCommentPostId,
@@ -81,11 +83,20 @@ test("new comments: canonical post id, hidden or empty rows never show, a guest'
   assert.equal(publicPostCommentPostId({ post: { id: 5113 }, draft: true }), null);
   assert.equal(publicPostCommentPostId({ post: { id: "x" } }), null);
   const ok = { id: "u1", parent_id: null, author_name: "דנה", body: "<b>שלום</b>", status: "approved", created_at: "2026-11-25T10:00:00Z" };
-  assert.deepEqual(normalizePostCommunityComment(ok), { id: "c:u1", parentId: null, author: "דנה", text: "שלום", date: "2026-11-25T10:00:00Z", pending: false, source: "community" });
+  assert.deepEqual(normalizePostCommunityComment(ok), { id: "c:u1", parentId: null, author: "דנה", text: "שלום", date: "2026-11-25T10:00:00Z", pending: false, source: "community", authorKey: null });
   for (const bad of [{ ...ok, status: "hidden" }, { ...ok, status: "rejected" }, { ...ok, deleted_at: "2026-11-25" }, { ...ok, thread_hidden_at: "2026-11-25" }, { ...ok, body: "  " }, null]) assert.equal(normalizePostCommunityComment(bad), null);
   assert.equal(normalizePostCommunityComment({ ...ok, status: "pending", author_user_id: "me" }, "me").pending, true);
   assert.equal(normalizePostCommunityComment({ ...ok, status: "pending", author_user_id: "other" }, "me").pending, false);
   assert.equal("author_user_id" in normalizePostCommunityComment(ok), false, "no account identity reaches the page");
+  // ZURIEL 29.11.2026: a registered writer's name opens their person card. Only the community's own person key travels (never the raw field).
+  const uid = "11111111-1111-4111-8111-111111111111";
+  assert.equal(normalizePostCommunityComment({ ...ok, author_user_id: uid }).authorKey, `user:${uid}`);
+  assert.equal(normalizePostCommunityComment({ ...ok, author_user_id: "not-a-uuid" }).authorKey, null);
+  const view = readFileSync(new URL("../src/components/experience2029/PostComments2029.jsx", import.meta.url), "utf8");
+  assert.match(view, /comment\.authorKey \? postCommentAuthorHref\(comment\.authorKey\) : null/);
+  assert.equal(postCommentAuthorHref(`user:${uid}`), communityPersonHref(`user:${uid}`), "the same address as the community person link");
+  assert.equal(postCommentAuthorHref("x"), null);
+  assert.match(view, /<Link className="sod29-post-comment-author" to=\{href\}/);
   const calls = [];
   const client = { from: () => { const q = { select: () => q, eq: (k, v) => { calls.push([k, v]); return q; }, order: () => q, limit: async () => ({ data: [ok, { ...ok, id: "u2", status: "hidden" }] }) }; return q; } };
   assert.equal((await readPostCommunityComments(5113, client)).length, 1);

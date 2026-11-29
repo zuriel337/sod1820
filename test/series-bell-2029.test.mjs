@@ -27,7 +27,7 @@ test("wiring: the bell uses the one canonical WatchButton and the existing serie
   assert.match(bellSource, /<WatchButton variant="mini" topic=\{`series:\$\{seriesKey\}`\}/);
   assert.match(bellSource, /fetchPostFollowTargets2029\(\{ scope: \{ kind: "series", key: seriesKey \} \}\)/);
   assert.doesNotMatch(bellSource, /cat:|author:|post:/);
-  assert.match(bellSource, /if \(locked\) return undefined;/, "no resolver call while actions are closed (public reading)");
+  assert.match(bellSource, /if \(locked \|\| !open\) return undefined;/, "resolve only after opening the series sheet");
   assert.doesNotMatch(watch, /variant === "bell"/, "the byte-pinned canonical button is not edited for the bell");
 });
 

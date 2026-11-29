@@ -412,7 +412,9 @@ export default function App2029() {
               <PublicReadingBoundary><Routes>
               <Route path="/2029" element={<HomeEntry2029 />} />
               {publicFoundationPreview && <>
-                <Route path="/" element={<PublicHomeEntry2029 />} />
+                <Route path="/" element={followCenterPreviewEnabled
+                  ? <PublicContributorFrame2029 surface="community" title="מרכז עדכונים" introVariant="none"><FollowCenterPreview2029Page /></PublicContributorFrame2029>
+                  : <PublicHomeEntry2029 />} />
                 <Route path="/post" element={<Posts2029Page />} />
                 <Route path="/verified" element={<Posts2029Page verifiedOnly />} />
                 <Route path="/number" element={<PublicServices2029Page kind="number-search" />} />

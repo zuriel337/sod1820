@@ -8,14 +8,16 @@ const MAX = 99;
 let shared = null;   // the frame shows the picture in up to three places: they share ONE read
 const readOnce = (userId, cause) => { if (!shared || shared.userId !== userId || cause && shared.cause !== cause) { const promise = getPersonalAttention({ userId }); shared = { userId, promise, cause }; setTimeout(() => { if (shared?.promise === promise) shared = null; }, 5000); } return shared.promise; };
 export default function PersonalAttentionBadge2029({ userId }) {
-  const [attention, setAttention] = useState(null), total = attention?.total ?? null, mark = useRef(null);
+  const [snapshot, setSnapshot] = useState(null);
+  const attention = snapshot?.userId === userId ? snapshot.attention : null;
+  const total = attention?.total ?? null, mark = useRef(null);
   useEffect(() => {
     if (!userId) return undefined;
     let alive = true, running = false;
     const load = (cause) => {
       if (running || document.visibilityState === "hidden") return;
       running = true;
-      readOnce(userId, cause).then(result => { if (alive) setAttention(result); }).catch(() => { if (alive) setAttention(null); }).finally(() => { running = false; });
+      readOnce(userId, cause).then(result => { if (alive) setSnapshot({ userId, attention: result }); }).catch(() => { if (alive) setSnapshot(null); }).finally(() => { running = false; });
     };
     // An explicit refresh (a conversation was just read) never reuses an older answer; the instances that hear the same event together still share one read.
     const refresh = (event) => load(event);   // one read per event, shared by the instances that hear it

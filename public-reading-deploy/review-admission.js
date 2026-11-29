@@ -57,9 +57,13 @@ export const COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH = "ccr-community-net-protec
 // ZURIEL, 29.11.2026 ("הכן תיקון בענף ותצוגה מקדימה לטלפון"): ONE protected Preview of the Post video fix (player ratio, posters, VideoObject, no
 // site-updates window on a Post). Exact branch only, Preview target only, no alias, never Production; it adds no flag and no domain authority.
 export const POST_VIDEO_MOBILE_PREVIEW_BRANCH = "claude/post-video-mobile-20261129";
-// Decision 337: one protected Preview of the unified World view.
+// ZURIEL 29.11.2026 (337): the reading flow restored ("עדכונים אחרונים" at the end of a Post, the footer's "מימד חמש" row and player), protected Preview only.
+export const READING_FLOW_PREVIEW_BRANCH = "claude/reading-flow-restore-20261129";
+// ZURIEL 29.11.2026 approved this exact branch for a protected Follow Preview only.
+export const FOLLOW_CHAIN_PREVIEW_BRANCH = "codex/follow-chain-337";
+// Protected review of the unified World 2029 surface.
 export const WORLD_UNIFIED_REVIEW_BRANCH = "gpt/world-unified-review-337";
-export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH, WORLD_UNIFIED_REVIEW_BRANCH]);
+export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH, READING_FLOW_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_UNIFIED_REVIEW_BRANCH]);
 // Existing Git-branch alias in the same project, verified through Vercel.
 // A stable callback avoids a different Auth allowlist entry for every commit.
 export const REVIEW_AUTH_HOST = "sod1820-git-gpt-2029-public-cutover-f-7ce8ee-sod1820-s-projects.vercel.app";

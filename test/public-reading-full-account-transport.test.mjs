@@ -387,10 +387,10 @@ test('reply unread count is an exact own-inbox read; arbitrary filters and forei
 });
 
 test('unread mark count and DM-notification read: the EMITTED worker admits exactly these two shapes, own account only',async()=>{
- const kinds=encodeURIComponent('in.(reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
+ const kinds=encodeURIComponent('in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
  const countPath='/rest/v1/user_notifications?select=id&user_id=eq.'+a+'&read_at=is.null&kind='+kinds;
  const w=worker({role:'member'});assert.equal((await w.request(countPath,{method:'HEAD'})).status,200);assert.equal(w.calls.length,2);
- assert.equal(new URL(w.calls[1].url).searchParams.get('kind'),'in.(reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
+ assert.equal(new URL(w.calls[1].url).searchParams.get('kind'),'in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
  for(const url of [countPath.replace('reply%2C','reply%2Cpost_new%2C'),countPath.replace('eq.'+a,'eq.'+b),countPath+'&kind=eq.reply',countPath.replace('read_at=is.null','read_at=not.is.null&or=(user_id.eq.'+b+')')]){
   const bad=worker({role:'member'});assert.equal((await bad.request(url,{method:'HEAD'})).status,403,url);assert.equal(bad.calls.some(c=>c.url===API+url),false);
  }
@@ -708,5 +708,26 @@ test('a guest comment on a verified public post is forwarded with the publishabl
   const g=worker({...config,fetchAction:postsFetch([{id:5144}])});
   assert.equal((await g.request('/rest/v1/rpc/add_contribution',{body:postBody,jwt:token(a,'anon')})).status,403);
   assert.ok(!g.calls.some(req=>req.url.endsWith('/add_contribution')));
+ }
+});
+
+test('post and writer follows reach the existing RPC for guests and verified accounts, within their exact scope', async () => {
+ const rpc = '/rest/v1/rpc/watch_toggle', anonKey = 'publishable-synthetic';
+ const cases = [
+  ['post_follow_panel_2029', 'cat:רמזים חזקים', 200],
+  ['post_follow_panel_2029', 'series:reality-map', 200],
+  ['writer-2029', 'author:אלון לוי', 200],
+  ['writer-2029', 'cat:רמזים חזקים', 403],
+  ['post_follow_panel_2029', 'number:1820', 403],
+  ['post_follow_panel_2029', 'cat: בחירות', 403],
+ ];
+ for (const guest of [false, true]) {
+  for (const [source, topic, status] of cases) {
+   const w = worker({ role: 'user', anonKey });
+   const body = { p_topic: topic, p_source: source, p_on: true, p_visitor: guest ? a : null };
+   const response = await w.request(rpc, { body, jwt: guest ? anonKey : token() });
+   assert.equal(response.status, status, [guest, source, topic].join(' '));
+   assert.equal(w.calls.filter(request => request.url.endsWith(rpc)).length, status === 200 ? 1 : 0);
+  }
  }
 });

@@ -35,15 +35,15 @@ try{for(const width of [390,1440]){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  });
  await check('Legacy invitation template, actual2029 fonts/images and old contract denied before email',width,async row=>{
-  const sheet=page.getByRole('dialog',{name:'עולם חדש של גילוי נבנה עכשיו',exact:true});
+  const sheet=page.getByRole('dialog',{name:'הצטרפו לעדכונים',exact:true});
   await sheet.waitFor({state:'visible',timeout:35000});
   await sheet.locator('[data-newsletter-invite="site-updates"]').waitFor();
   assert.ok(!(await sheet.innerText()).includes('קוד המציאות'));assert.ok((await sheet.innerText()).includes('בלי הצפה — רק עדכונים חשובים באמת'));
-  await sheet.locator('.sod29-newsletter-invite-logo').evaluate(img=>img.decode());await sheet.locator('.sod29-newsletter-invite-atmosphere').evaluate(img=>img.decode());
-  row.visual=await sheet.evaluate(el=>({bodyFont:getComputedStyle(el.querySelector('[data-newsletter-invite]')).fontFamily,titleFont:getComputedStyle(el.querySelector('h3')).fontFamily,logo:el.querySelector('img.sod29-newsletter-invite-logo').naturalWidth,atmosphere:el.querySelector('img.sod29-newsletter-invite-atmosphere').naturalWidth,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status}))}));
-  assert.match(row.visual.bodyFont,/Noto Sans Hebrew/);assert.match(row.visual.titleFont,/Rubik/);assert.ok(row.visual.logo>0&&row.visual.atmosphere>0);
+  await sheet.locator('.sod29-newsletter-invite-logo').evaluate(img=>img.decode());
+  row.visual=await sheet.evaluate(el=>({bodyFont:getComputedStyle(el.querySelector('[data-newsletter-invite]')).fontFamily,titleFont:getComputedStyle(el.querySelector('.sod29-frame-panel-head strong')).fontFamily,logo:el.querySelector('img.sod29-newsletter-invite-logo').naturalWidth,fonts:[...document.fonts].map(f=>({family:f.family,status:f.status}))}));
+  assert.match(row.visual.bodyFont,/Noto Sans Hebrew/);assert.match(row.visual.titleFont,/Rubik/);assert.ok(row.visual.logo>0);
   assert.equal(await sheet.locator('input[type=email]').count(),0);await page.screenshot({path:out+`/invitation-${width}.png`});
-  await sheet.getByRole('button',{name:'כן, אני רוצה להתעדכן',exact:true}).click();
+  await sheet.getByRole('button',{name:'הצטרפות',exact:true}).click();
   await sheet.getByRole('alert').filter({hasText:'עדיין אינה זמינה'}).waitFor();assert.equal(await sheet.locator('input[type=email]').count(),0);assert.equal(await sheet.getByRole('status').count(),0);
   await sheet.getByRole('button',{name:'אולי אחר כך',exact:true}).click();await expect(sheet).toHaveCount(0);
  });

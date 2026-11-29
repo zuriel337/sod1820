@@ -404,3 +404,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
     <BuildingSignupNote2029 scope="now" />
   </section>;
 }
+
+// "עדכונים אחרונים" at the end of a Post is a compact view of this window (the same models, the order of "הכול"), so it travels with it: the Post
+// loads it from here, and the row it shares with the Home stays in the chunk the Home and "עכשיו" already share (no new chunk, entry unchanged).
+export { default as PostLatestUpdates2029 } from "./PostLatestUpdates2029.jsx";

@@ -396,8 +396,10 @@ jobs:
           src/lib/community/communityArchive.test.js
           test/now-media-centred-2029.test.mjs
           test/home-live-updates-2029.test.mjs
+          test/reading-flow-restore-2029.test.mjs
           test/home-route-preload-2029.test.mjs
           test/stats-no-jump-2029.test.mjs
+          test/stats-recent-meter-2029.test.mjs
           test/home-pinned-lead-early-2029.test.mjs
           test/home-featured-post-2029.test.mjs
           test/speed-centre-2029.test.mjs

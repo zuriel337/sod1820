@@ -4,29 +4,14 @@ import { confirmGuestNewsletterInvite2029 } from "./useGuestNewsletterInvite2029
 import { BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
 import "./guestNewsletterInvite2029.css";
 
-// Same invitation as the mounted Legacy popup, using the existing 2029 form.
-// Loading this sheet never subscribes, creates an account, or starts push/AI.
+// Compact site-updates invitation (ZURIEL 29.11.2026): the crown, a short title (the sheet header), one sentence, the email field and
+// the join button of the existing 2029 form. No feature list, no long explanation, no scrolling on a phone.
+// Loading this sheet never subscribes, creates an account, or starts push/AI; it never opens by itself on a Post.
 export default function GuestNewsletterInvite2029({ onClose }) {
   return <section className="sod29-newsletter-invite" dir="rtl" data-newsletter-invite="site-updates">
-    <div className="sod29-newsletter-invite-brand">
-      <img className="sod29-newsletter-invite-logo" src={BRAND_LOCKUP_NAV_2029.src} alt={BRAND_LOCKUP_NAV_2029.alt} width={BRAND_LOCKUP_NAV_2029.width} height={BRAND_LOCKUP_NAV_2029.height} />
-      <strong>SOD1820</strong><small>גילוי · מחקר · תודעה</small>
-    </div>
-    <div className="sod29-newsletter-invite-content">
-    <div className="sod29-panel-lead">
-      <h3>הצטרפו לעדכונים הראשונים</h3>
-      <p>אנחנו בונים עולם חדש של מחקר, גילוי ותודעה. הצטרפו וקבלו עדכונים על פתיחת המערכת, התכנים, הכלים והעולמות שבדרך.</p>
-    </div>
-    <h3>מה מחכה לכם?</h3>
-    <ul>
-      <li>עולם הגילוי — מספרים וקשרים</li><li>עץ הידע וההתכנסויות</li>
-      <li>מחשבון גימטריה מתקדם</li><li>רזיאל AI ומחקר חכם</li>
-      <li>היכל המחקר, כתבים וצפנים</li><li>מסעות גילוי ועולמות חדשים</li>
-      <li>קהילה, אזור אישי ועדכונים חיים</li><li>חיפוש, חיבור ומעקב מתקדמים</li>
-    </ul>
-    <p className="sod29-muted">בלי הצפה — רק עדכונים חשובים באמת</p>
-    <NewsletterSignup2029 submitLabel="כן, אני רוצה להתעדכן" onSubscribed={confirmGuestNewsletterInvite2029} />
-    <button type="button" className="sod29-action" onClick={onClose}>אולי אחר כך</button>
-    </div>
+    <img className="sod29-newsletter-invite-logo" src={BRAND_LOCKUP_NAV_2029.src} alt={BRAND_LOCKUP_NAV_2029.alt} width={BRAND_LOCKUP_NAV_2029.width} height={BRAND_LOCKUP_NAV_2029.height} />
+    <p className="sod29-newsletter-invite-line">גילויים, מחקרים וכלים חדשים, ישירות למייל. בלי הצפה.</p>
+    <NewsletterSignup2029 submitLabel="הצטרפות" onSubscribed={confirmGuestNewsletterInvite2029} />
+    <button type="button" className="sod29-newsletter-invite-later" onClick={onClose}>אולי אחר כך</button>
   </section>;
 }

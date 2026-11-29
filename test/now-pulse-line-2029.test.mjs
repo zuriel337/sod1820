@@ -42,8 +42,8 @@ test("hot numbers are links to their number page; the trend is computations, fro
   assert.ok(out.includes("דופק האתר") && out.includes("השבוע האחרון"));
   const numbers = links(root).filter(node => /\/number\/\d+$/.test(node.props.href));
   assert.deepEqual(numbers.map(node => node.props.href.split("/").pop()), ["345", "14"]);
-  assert.ok(out.includes("מספרים חמים") && out.includes("חצי שבוע מול קודמו"), "the long labels (wide) and the exact basis of the comparison");
-  assert.ok(out.includes("מול הקודם") && out.includes("חמים"), "the short labels (phone) are rendered too and only one set is shown per width (CSS)");
+  assert.ok(out.includes("נפתחו לאחרונה") && out.includes("חצי שבוע מול קודמו"), "the long labels (wide) and the exact basis of the comparison");
+  assert.ok(out.includes("מול הקודם") && out.includes("אחרונים"), "the short labels (phone) are rendered too and only one set is shown per width (CSS)");
   assert.ok(out.includes("חישובים") && out.includes("↑") && out.includes("246%"), "(560-162)/162 = 246%");
   const trend = root.root.findAll(node => node.props["data-now-pulse-part"] === "trend")[0];
   assert.match(trend.props.title, /560 ב־3\.5 הימים האחרונים לעומת 162 ב־3\.5 הימים שלפניהם \(אירועים, לא אנשים\)/);
@@ -59,9 +59,9 @@ test("TI v10-v12: no totals, per-section views, per-post counts, crawlers, peopl
 
 test("missing data is left out, never a zero and never invented; nothing usable shows an honest note", async () => {
   const noTrend = text(await render({ ...pulse168(), trend: [] }));
-  assert.ok(noTrend.includes("מספרים חמים") && !noTrend.includes("מגמה") && !noTrend.includes("↑") && !noTrend.includes("חישובים"));
+  assert.ok(noTrend.includes("נפתחו לאחרונה") && !noTrend.includes("מגמה") && !noTrend.includes("↑") && !noTrend.includes("חישובים"));
   const noNumbers = text(await render({ ...pulse168(), numbers: [] }));
-  assert.ok(!noNumbers.includes("מספרים חמים") && noNumbers.includes("↑"));
+  assert.ok(!noNumbers.includes("נפתחו לאחרונה") && noNumbers.includes("↑"));
   const none = await render({ ...pulse168(), numbers: [], trend: [] });
   assert.ok(text(none).includes("אין עדיין נתונים מעל סף הפרטיות"));
   assert.ok(!/[>"]0[<"]/.test(text(none).replace(/\\"/g, '"')), "no drawn zero");

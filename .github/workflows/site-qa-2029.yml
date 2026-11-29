@@ -39,6 +39,7 @@ jobs:
         run: |
           node scripts/build-qa-prod-definitions.mjs
           node scripts/build-qa-schema.mjs
+          node scripts/build-qa-follow-schema.mjs
           npx --yes supabase@3.4.0 start --workdir qa -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,mailpit,postgres-meta,supavisor
           npx --yes supabase@3.4.0 status --workdir qa -o env > "$RUNNER_TEMP/qa.env"
           echo "status variables: $(cut -d= -f1 "$RUNNER_TEMP/qa.env" | tr '\n' ' ')"

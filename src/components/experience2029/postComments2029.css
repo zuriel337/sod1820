@@ -5,6 +5,8 @@
 .sod29-post-comment-list li{min-width:0;border:1px solid var(--s29-line);border-inline-start:3px solid var(--s29-accent);border-radius:10px;padding:14px 16px;background:var(--s29-panel-soft);scroll-margin-top:110px}
 .sod29-post-comment-list li.is-reply{margin-inline-start:22px}
 .sod29-post-comment-list header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sod29-post-comment-author{color:inherit;text-decoration:none;border-block-end:1px solid color-mix(in srgb,currentColor 35%,transparent);min-block-size:24px;display:inline-flex;align-items:center}
+.sod29-post-comment-author:hover,.sod29-post-comment-author:focus-visible{border-block-end-color:currentColor}
 .sod29-post-comment-list strong{font-size:16px;overflow-wrap:anywhere}
 .sod29-post-comment-list time,.sod29-post-comment-parent{font-size:13px;color:var(--s29-muted)}
 .sod29-post-comment-parent{display:block;margin-block-start:8px}

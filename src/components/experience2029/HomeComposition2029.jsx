@@ -42,10 +42,11 @@ import { PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadi
 import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
+// BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
+import { HomeUpdateItem } from "./NowRow2029.jsx";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
-import NowThumb2029 from "./NowThumb2029.jsx";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 
 const clean = (value) => stripHtml(value == null ? "" : String(value)).trim();
@@ -410,14 +411,6 @@ function HomePinnedLead({ editorial, lead, catalogItems, pinned, onNavigateTo, s
   </section>;
 }
 
-function HomeNowThumb({ model }) {
-  const thumb = <NowThumb2029 model={model} className="h29-live-thumb">
-    <Media src={model.thumb} fallback={model.video ? "▶" : "◈"} className="h29-live-thumb" slot="compact" />
-  </NowThumb2029>;
-  return model.previewKind === "video" && (model.thumb || model.logo)
-    ? <span className="h29-live-video">{thumb}<i aria-hidden="true">▶</i></span> : thumb;
-}
-
 // The editorial card and the latest publication can point at different units of the same post.
 function homeUpdateIdentity(href) {
   if (!href?.startsWith("/") || href.startsWith("//")) return href;
@@ -439,19 +432,6 @@ function useHomeWide() {
   return wide;
 }
 
-function HomeUpdateItem({ model, updates, onOpenNow, lead = false }) {
-  const body = <>
-    <HomeNowThumb model={model} />
-    <span className="rc29-rt"><strong>{model.row?.isNew ? <span className="r29-badge is-new rc29-new-badge">חדש</span> : model.updated ? <span className="r29-badge is-updated rc29-new-badge">עודכן</span> : null}{model.title}</strong>
-      <small className="h29-live-meta"><b>{model.typeLabel}</b>{model.byline.length ? ` · ${model.byline.join(" · ")}` : ""}{model.at && Number.isFinite(new Date(model.at).getTime()) ? <> · <time dateTime={new Date(model.at).toISOString()}>{relativeTimeLabel(model.at)}</time></> : null}</small></span>
-  </>;
-  // ZURIEL 25.11.2026: the Home is brown and gold; every row's edge is the one gold hue (the source's own hue stays in "עכשיו" and elsewhere), so the list is not multi-coloured.
-  return <li className={`h29-live-item rc29-row${lead ? " is-lead" : ""}`} data-tone="gold" data-home-update-item={model.id}>
-    {model.href?.startsWith("/") ? <Link className="r29-card" to={model.href} onClick={() => updates.see?.(model.row)}>{body}</Link> : model.href ? <a className="r29-card" href={model.href} onClick={() => updates.see?.(model.row)}>{body}</a>
-      : onOpenNow ? <button type="button" className="h29-live-open r29-card" onClick={onOpenNow} data-home-update-opens-now="true">{body}</button> : <div className="r29-card">{body}</div>}
-  </li>;
-}
-
 // "עדכונים אחרונים" (ZURIEL 25.11.2026): desktop = two columns (right: the site's own updates, newest first; left: the latest item of each public source);
 // phone = ONE chronological list, newest first, from the same rows. Rows are thin; no pin and no priority by type.
 function HomeLiveUpdates({ updates, onOpenNow, editorialHref = null }) {
@@ -461,7 +441,9 @@ function HomeLiveUpdates({ updates, onOpenNow, editorialHref = null }) {
   const keep = model => !editorialId || homeUpdateIdentity(model.href) !== editorialId;
   const site = columns.site.filter(keep), sources = columns.sources.filter(keep), merged = columns.merged.filter(keep);
   if (!loading && !merged.length) return null;
-  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} />)}</ul>;
+  // the shared row's thumbnail: the Home's bounded copies (Media), as before
+  const rowMedia = model => <Media src={model.thumb} fallback={model.video ? "▶" : "◈"} className="h29-live-thumb" slot="compact" />;
+  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} timeMode="relative" media={rowMedia} />)}</ul>;
   // While the shared feed answers, the region reserves EXACTLY the rows the loaded view has (desktop: the two columns; phone: the one list), so the data's arrival moves nothing.
   const skeletonRows = (count, withStatus) => Array.from({ length: count }, (_, i) => withStatus && i === 0
     ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>

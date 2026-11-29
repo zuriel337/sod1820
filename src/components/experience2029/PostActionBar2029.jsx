@@ -22,7 +22,9 @@ export default function PostActionBar2029({ projection }) {
   const research = useResearch();
   const shell = use2029Shell();
   const [note, setNote] = useState("");
-  const { ready } = usePostFollowTargets(projection.sourcePost);
+  const [followApproached, setFollowApproached] = useState(false);
+  const prepareFollow = () => setFollowApproached(true);
+  const { ready } = usePostFollowTargets(projection.sourcePost, followApproached);
   const following = usePostFollowing(ready.map(item => item.topic));
   const target = postActionTarget2029(projection);
   if (!target) return null;
@@ -39,7 +41,7 @@ export default function PostActionBar2029({ projection }) {
       <button type="button" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
-      <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onClick={openPostFollow}>
+      <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill={following ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> <span>{following ? "עוקב" : "מעקב"}</span>
       </button>
       {research.researchWorkspaceActive ? <button type="button" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>

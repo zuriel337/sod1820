@@ -67,7 +67,7 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   const pins={
     'src/components/research/RealityRiver2029.jsx':'9a496e612666bd986e07eaa86c0de6726b7d31381bd044bc8268ddf9d9d92793',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
-    'src/components/WatchButton.jsx':'516c1b2f3b7c4853055ee3bae014b11daef22e30a0e15e4b3b23eca49dbb2e23',
+    'src/components/WatchButton.jsx':'4738eeb7e7c86131ddce9a28a5f30b8fa29f646ea6ce71b638fa2bf183c56a55',
     'src/components/followCenter2029/WatchControl2029.jsx':'eaf32fb6164ae34d83d1c8f169b9656647043d2e532ed344a45cc6c0c8c83a90',
     'src/components/followCenter2029/watchControl2029.css':'d853f2561507742c810c6d45bf6439e1665d8fe49903d0e22e1aa5033ec67c03',
   };

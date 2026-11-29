@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
 
 const production = 'https://sod1820.co.il';
 const core = [
@@ -93,8 +94,9 @@ async function sitemapExamples(context) {
   });
 }
 
-async function guest(browser, devices) {
+async function guest(browser, devices, extraPaths = []) {
   let failed = false;
+  const extra = extraPaths.map((path) => [path]);   // requested pages (SITE_CHECK_PATHS): every profile opens them
   const blocked = [];   // profiles the edge refused (401/403/429): reported as open coverage, never bypassed
   for (const [profile, options] of [
     ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
@@ -104,14 +106,14 @@ async function guest(browser, devices) {
     const context = await browser.newContext({ ...options, locale: 'he-IL' });
     try {
       const page = await context.newPage();
-      let routes = core;
+      let routes = [...core, ...extra];
       if (profile === 'desktop-1440') {
         try {
-          routes = [...core, ...otherPublic, ...await sitemapExamples(context)];
+          routes = [...core, ...extra, ...otherPublic, ...await sitemapExamples(context)];
         } catch {
           console.log('FAIL sitemap');
           failed = true;
-          routes = [...core, ...otherPublic];
+          routes = [...core, ...extra, ...otherPublic];
         }
       }
       let refused = false;
@@ -156,6 +158,9 @@ async function guest(browser, devices) {
 
 try {
   assert(process.argv.length === 2, 'The guest check takes no arguments; the login check is scripts/qa-site-2029.mjs');
+  step = 'SITE_CHECK_PATHS';
+  const extraPaths = parseSiteCheckPaths(process.env.SITE_CHECK_PATHS);
+  if (extraPaths.length) console.log(`Requested pages: ${extraPaths.join(' ')}`);
   step = 'Chromium startup';
   const { chromium, devices } = createRequire(import.meta.url)('playwright');
   const installedPath = '/opt/pw-browsers/chromium';
@@ -166,7 +171,7 @@ try {
   const headless = process.env.SITE_CHECK_HEADED !== '1';
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
-    if (await guest(browser, devices)) process.exitCode = 1;
+    if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
   } finally {
     await browser.close();
   }

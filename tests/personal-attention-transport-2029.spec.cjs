@@ -67,21 +67,21 @@ for (const width of [390, 1440]) {
     const badge = page.locator('.sod29-attention-badge:visible').first();
     const mark = async () => (await badge.locator('.sod29-visually-hidden').textContent({ timeout: 20_000 })).match(/^(\d+) חדשים/)?.[1];
 
-    // 1. Received: 2 + 1 messages and 1 reply. The two DM notifications and the public feed item are NOT counted again.
+    // 1. Received: 2 + 1 messages and 1 reply. The two DM notifications and the follow receipt is counted and the DM notifications are excluded.
     await expect(badge).toBeVisible({ timeout: 30_000 });
-    expect(await mark()).toBe('4');
+    expect(await mark()).toBe('5');
     expect(log.denied).toEqual([]);   // every call of the mark was admitted by the real transport
 
     // 2. A new message arrives while the page is open (its saved DM notification arrives with it): the mark follows when the tab is seen again.
     messages[B] += 1; notes.push({ id: 'n-dm-b2', kind: 'dm', link: link(B), read: false });
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect.poll(mark, { timeout: 15_000 }).toBe('5');
+    await expect.poll(mark, { timeout: 15_000 }).toBe('6');
 
     // 3. Opening conversation A (the person opens it): its messages are read, its OWN notification is read, nothing else.
     await page.getByText('שולח א', { exact: true }).first().click({ timeout: 30_000 });
     await expect.poll(() => log.patches.length, { timeout: 20_000 }).toBe(1);
     expect(log.patches[0]).toEqual(['n-dm-a']);
-    await expect.poll(mark, { timeout: 15_000 }).toBe('3');   // 1 reply + B's 2 messages
+    await expect.poll(mark, { timeout: 15_000 }).toBe('4');   // 1 follow + 1 reply + B's 2 messages
     expect(notes.filter((n) => n.read).map((n) => n.id)).toEqual(['n-dm-a']);   // B's notifications, the reply and the feed item are untouched
     expect(messages).toEqual({ [A]: 0, [B]: 2 });
     expect(log.denied).toEqual([]);
