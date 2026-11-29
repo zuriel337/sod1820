@@ -41,8 +41,10 @@ export default function WorldCorpusReview2029({ index }) {
 
   const complete = result?.slug === slug ? result.data : null;
   const firstTopic = lane === "topics" && !search && !stage && !status && (!group || group === "har-hazeitim-machzoriut");
-  const starting = !complete && firstTopic && opening?.slug === slug;
-  const data = complete || (starting ? opening.data : null);
+  const openingData = opening?.slug === slug ? opening.data : null;
+  const firstSource = lane === "sources" && sourceId && openingData?.sources.some((source) => source.id === sourceId);
+  const starting = !complete && openingData && (firstTopic || firstSource);
+  const data = complete || (starting ? openingData : null);
   const findings = useMemo(() => (data?.findings || []).filter((finding) =>
     (!stage || String(sourceState(finding.source)) === stage)
     && (!status || (status === "engine" ? finding.engine : finding.status === status))), [data, stage, status]);
@@ -121,9 +123,9 @@ export default function WorldCorpusReview2029({ index }) {
         {lane === "topics" && data?.topics.has(group) ? <Link className="sod29-action" to={`/topic/${encodeURIComponent(group)}`}>דף הנושא</Link> : null}
         <button className="sod29-action" type="button" onClick={() => change({ group: "", shown: "" })}>חזרה לרשימה</button></div> : null}
       {sourceId ? <button className="sod29-action" type="button" onClick={() => change({ message: "" })}>חזרה לרצף</button> : null}
-      {(!result || result.slug !== slug) && !data ? <p role="status">טוען את החומר הציבורי…</p> : result.error ? <p role="status">החומר הציבורי אינו זמין כרגע.</p> : null}
+      {(!result || result.slug !== slug) && !data ? <p role="status">טוען את החומר הציבורי…</p> : result?.error ? <p role="status">החומר הציבורי אינו זמין כרגע.</p> : null}
       {data ? <>
-        <p role="status" className="sod29-muted">{starting ? "הר הזיתים ומחזוריות · שאר הקורפוס נטען" : `${total.toLocaleString("he-IL")} תוצאות${data.partial ? " · הקריאה חלקית" : ""}`}</p>
+        <p role="status" className="sod29-muted">{starting ? "שאר הקורפוס נטען" : `${total.toLocaleString("he-IL")} תוצאות${data.partial ? " · הקריאה חלקית" : ""}`}</p>
         <div className="sod29-world-public-material-grid">
           {groupList ? entries.slice(0, limit).map(([key, items]) => <article key={key}>
             <div><span>{starting ? "ממצאים נבחרים" : `${items.length} ממצאים`}</span></div><h3>{groupTitle(key)}</h3>
