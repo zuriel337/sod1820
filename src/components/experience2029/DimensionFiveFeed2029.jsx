@@ -10,6 +10,8 @@
 // 2029 form: Royal tokens; the old category WatchButton is not carried over (the series follow is closed in the public release, and the series
 // bell would add a chunk to the entry's map, Speed Law); the live loading state of the Operation
 // Visibility Law, focus kept inside the dialog and returned on close, rendered in a portal above the frame's bottom bar.
+// Measured as a story (story_2029, ZURIEL 29.11.2026): item_view once per item and opening, with the time it was shown (dwell_ms); next / prev
+// for the reader's own move only (an automatic advance is an item_view of the next item, never next); close; complete when the last item ends.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +21,7 @@ import { hasSuppressedPublicPostTag } from "../../lib/research/publicPostBoundar
 import { stripHtml } from "../../lib/format.js";
 import { shareVideoToStory } from "../../lib/share.js";
 import { FrameState } from "./Sod2029Shell.jsx";
-import { measureDimensionFive2029, D5_SERIES_KEY } from "./DimensionFiveRow2029.jsx";
+import { measureDimensionFive2029, measureDimensionFiveStory2029, D5_SERIES_KEY } from "./DimensionFiveRow2029.jsx";
 import "./dimensionFive2029.css";
 
 /** Pure: one series Post -> a player item, by the old player's rule, or null when the Post has no video or audio (it opens as a page). */
@@ -89,17 +91,32 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
   const list = state.list, total = list.length;
   const at = total ? ((idx % total) + total) % total : 0;
   const cur = total ? list[at] : null;
-  const close = useCallback(() => { measureDimensionFive2029("d5_close", { step_index: at + 1 }); onClose?.(); }, [at, onClose]);
+  // item_view: once per item in this opening, sent when the item leaves the screen, with the time it was shown
+  const viewed = useRef(new Set()), shown = useRef(null), completed = useRef(false);
+  const leaveItem = useCallback(() => {
+    const current = shown.current; shown.current = null;
+    if (!current || viewed.current.has(current.item.id)) return;
+    viewed.current.add(current.item.id);
+    measureDimensionFiveStory2029("item_view", { item: current.item, index: current.index, dwellMs: Math.max(0, Math.round(performance.now() - current.since)) });
+  }, []);
+  const close = useCallback(() => { leaveItem(); measureDimensionFiveStory2029("close", { item: cur, index: at + 1 }); onClose?.(); }, [at, cur, leaveItem, onClose]);
   const go = useCallback((d, how = "button") => {
     if (!total) return;
-    if (how !== "ended") measureDimensionFive2029(d > 0 ? "d5_next" : "d5_prev", { step_index: at + 1 });
+    if (how !== "ended") measureDimensionFiveStory2029(d > 0 ? "next" : "prev", { item: cur, index: at + 1 });
+    else if (at === total - 1 && !completed.current) { completed.current = true; measureDimensionFiveStory2029("complete", { item: cur, index: at + 1 }); }
     setIdx(i => (i + d + total) % total);
-  }, [at, total]);
+  }, [at, cur, total]);
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") leaveItem(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [leaveItem]);
 
-  // every shown item once per opening; the Hebrew subtitles on, as before
+  // the shown item and its time; the Hebrew subtitles on, as before
   useEffect(() => {
     if (!cur) return undefined;
-    measureDimensionFive2029("d5_item_view", { target_surface: cur.kind, step_index: at + 1 });
+    leaveItem();
+    shown.current = { item: cur, index: at + 1, since: performance.now() };
     const v = videoRef.current;
     if (!v) return undefined;
     const showHe = () => { const tracks = v.textTracks || []; for (let i = 0; i < tracks.length; i++) tracks[i].mode = tracks[i].language === "he" ? "showing" : "disabled"; };
@@ -138,7 +155,7 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const dy = (event.changedTouches[0]?.clientY ?? from) - from;
     if (Math.abs(dy) > 55) go(dy < 0 ? 1 : -1);   // swipe up = next
   };
-  const toPost = () => { if (!cur) return; measureDimensionFive2029("d5_full_post", { target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
+  const toPost = () => { if (!cur) return; leaveItem(); measureDimensionFive2029("d5_full_post", { target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
   const share = async () => {
     if (!cur) return;
     await shareVideoToStory({ url: new URL(cur.href, window.location.origin).href, text: cur.title, title: "מימד חמש · סוד 1820" });

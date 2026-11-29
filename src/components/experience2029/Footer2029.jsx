@@ -16,8 +16,16 @@ import {
 
 const NAV_GROUPS = ["discover", "research", "personal", "info"];
 
-// The "מימד חמש" row (ZURIEL 29.11.2026, 337), first in the footer on every page but the Home, as in the old footer. Its code and its read
+// The "מימד חמש" row (ZURIEL 29.11.2026, 337), first in the footer, as in the old footer (where it showed on every page but the Home). Its code and its read
 // load only when the reader comes within a screen and a half of the footer; until then its place is kept, so nothing moves.
+// Not on the Home (as in the old footer), the Heichal or the Bible code (ZURIEL 29.11.2026): those are research areas, not reading.
+export function footerDimensionFiveRoute(pathname) {
+  let path = String(pathname || "/");
+  try { path = decodeURIComponent(path); } catch { /* keep the address as it is */ }
+  path = path.replace(/\/+$/, "") || "/";
+  if (path === "/" || path === "/2029") return false;
+  return !/^\/(?:2029\/)?(?:code|els|heichal|היכל|findings)(?:\/|$)/.test(path);
+}
 const DimensionFiveRow2029 = React.lazy(() => import("./DimensionFiveRow2029.jsx"));
 function DimensionFiveSlot2029() {
   const ref = useRef(null);
@@ -95,7 +103,7 @@ export default function Footer2029() {
     <footer className="f29" aria-label="תחתית האתר" data-footer-2029="smart">
       <div className="f29-rule" aria-hidden="true" />
       <div className="f29-wrap">
-        {!isHome ? <DimensionFiveSlot2029 key={pathname} /> : null}
+        {footerDimensionFiveRoute(pathname) ? <DimensionFiveSlot2029 key={pathname} /> : null}
         <section className="f29-brand" aria-label="סוד 1820">
           <img src={BRAND_LOCKUP_NAV_2029.src} width="48" height="48" alt="" loading="lazy" decoding="async" draggable="false" />
           <div>

@@ -53,3 +53,5 @@
 @media (prefers-reduced-motion: reduce){.d5r29-media{transition:none}}
 /* the series bell's place while it loads */
 .d5-bell-slot{display:inline-block;inline-size:44px;block-size:44px}
+/* a phone: a little smaller cards, so the row takes less room (ZURIEL 29.11.2026) */
+@media (max-width: 620px){.d5r29-card{flex-basis:76px}.d5r29-media{inline-size:76px}.d5r29-title{font-size:10px}.d5r29{min-block-size:200px}}

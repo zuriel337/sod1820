@@ -31,11 +31,11 @@ const stubs = { name: "stubs", setup(b) {
   }[args.path] }));
 } };
 await build({ stdin: { contents: `
-  export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_FIRST_NARROW, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
   export { dimensionFivePlayable2029 } from './src/components/experience2029/DimensionFiveFeed2029.jsx';
   export { HomeUpdateItem } from './src/components/experience2029/NowRow2029.jsx';
-  export { measureDimensionFive2029 } from './src/components/experience2029/DimensionFiveRow2029.jsx';
+  export { measureDimensionFive2029, measureDimensionFiveStory2029 } from './src/components/experience2029/DimensionFiveRow2029.jsx';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-dom"], plugins: [stubs],
   loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
 const M = await import(pathToFileURL(outfile));
@@ -48,11 +48,12 @@ const feedOf = n => ({ loading: false, see: () => {}, expandedRows: feedRows(Arr
 const mount = async (feed, postId) => { let root; await act(async () => { root = Renderer.create(React.createElement(M.SystemFeedContext2029.Provider, { value: feed }, React.createElement(M.PostLatestUpdates2029, { postId })), { createNodeMock: el => el.type === "section" ? { contains: () => true } : null }); }); return root; };
 const rows = root => root.root.findAll(node => node.type === "li" && node.props["data-home-update-item"]);
 
-test("end of a Post: the 10 newest updates from the frame's feed, the Post itself left out, 'פתח עוד' up to 20", async () => {
+test("end of a Post: the newest updates from the frame's feed, compact, the Post itself left out, 'פתח עוד' up to 20", async () => {
   globalThis.__emits = [];
   const root = await mount(feedOf(30), 1);
   const first = rows(root).map(node => node.props["data-home-update-item"]);
-  assert.equal(first.length, M.POST_LATEST_FIRST);
+  assert.equal(first.length, M.POST_LATEST_FIRST_NARROW, "compact: four rows on a phone (six in two columns on a wide screen)");
+  assert.deepEqual([M.POST_LATEST_FIRST, M.POST_LATEST_FIRST_NARROW], [6, 4]);
   assert.ok(!first.includes("post:1"), "the Post being read is not in its own list");
   assert.equal(first[0], "post:2", "newest first");
   const more = root.root.find(node => node.type === "button" && node.props["data-post-latest-more"] === "true");
@@ -64,7 +65,7 @@ test("end of a Post: the 10 newest updates from the frame's feed, the Post itsel
 
 test("end of a Post: while the feed answers, ten fixed rows hold the place and say what is loading; an empty feed shows nothing", async () => {
   const loading = await mount({ loading: true }, 1);
-  assert.equal(loading.root.findAll(node => node.type === "li").length, M.POST_LATEST_FIRST);
+  assert.equal(loading.root.findAll(node => node.type === "li").length, M.POST_LATEST_FIRST_NARROW);
   assert.equal(loading.root.findAll(node => node.props.role === "status")[0].children.join(""), "טוען את העדכונים האחרונים…");
   await act(async () => { loading.unmount(); });
   const empty = await mount({ loading: false, expandedRows: [] }, 1);
@@ -88,8 +89,7 @@ test("every measured action passes the public action family as it is (entry_2029
   const samples = [
     ["post_latest_impression", { entry_surface: "post", action_id: "latest_updates", step_index: 10 }],
     ["post_latest_next_post", { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 3 }],
-    ["d5_row_impression", { entry_surface: "footer", action_id: "dimension_five", step_index: 12 }],
-    ["d5_item_view", { entry_surface: "footer", action_id: "dimension_five", target_surface: "video", step_index: 1 }],
+    ["d5_full_post", { entry_surface: "footer", action_id: "dimension_five", target_surface: "post", step_index: 1 }],
   ];
   for (const [eventType, props] of samples) {
     assert.ok(/^[a-z][a-z0-9_]{0,47}$/.test(eventType) && !["view", "open"].includes(eventType), eventType);
@@ -97,8 +97,8 @@ test("every measured action passes the public action family as it is (entry_2029
     assert.ok(Object.keys(props).every(key => key in spec.fields));
   }
   globalThis.__emits = [];
-  M.measureDimensionFive2029("d5_open", { target_surface: "video", step_index: 4 });
-  assert.deepEqual(globalThis.__emits[0], { surface: "entry_2029", eventType: "d5_open", props: { entry_surface: "footer", action_id: "dimension_five", target_surface: "video", step_index: 4 } });
+  M.measureDimensionFive2029("d5_share", { step_index: 4 });
+  assert.deepEqual(globalThis.__emits[0], { surface: "entry_2029", eventType: "d5_share", props: { entry_surface: "footer", action_id: "dimension_five", step_index: 4 } });
 });
 
 test("the series player: the series' own admission and order; video with its own subtitles, audio as the old image + words item, text opens the Post", () => {
@@ -170,4 +170,33 @@ test("the shared row shows a date by default and the relative time only when the
   await act(async () => { root.update(React.createElement(M.HomeUpdateItem, { model, updates: {}, timeMode: "relative" })); });
   assert.match(root.root.findByType("time").children.join(""), /לפני/);
   await act(async () => { root.unmount(); });
+});
+
+test("\"מימד חמש\" is measured as a story (ZURIEL 29.11.2026): story_2029 events with the family's own fields only", async () => {
+  const { registerStorySpec2029, readingStorySpec } = await import("../src/lib/publicReadingStorySpec2029.js");
+  registerStorySpec2029();
+  const family = readingStorySpec().story_2029;
+  globalThis.__emits = [];
+  const item = { id: "5145" };
+  for (const [eventType, extra] of [["impression", {}], ["viewer_open", {}], ["item_view", { dwellMs: 4200 }], ["next", {}], ["prev", {}], ["close", {}], ["complete", {}]])
+    M.measureDimensionFiveStory2029(eventType, { item, index: 3, ...extra });
+  assert.deepEqual(globalThis.__emits.map(e => e.eventType), family.events, "every event of the story family, nothing else");
+  for (const e of globalThis.__emits) {
+    assert.equal(e.surface, "story_2029");
+    const projected = readingActionProps("story_2029", e.eventType, e.props);
+    assert.equal(projected.content_world, "dim5"); assert.equal(projected.entry_surface, "footer");
+    assert.equal(projected.item_ref, "post:5145"); assert.equal(projected.index, 3);
+    assert.ok(Object.keys(projected).every(key => key === "action_version" || key in family.fields));
+  }
+  assert.equal(readingActionProps("story_2029", "item_view", globalThis.__emits[2].props).dwell_ms, 4200);
+  const row = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
+  assert.match(row, /registerStorySpec2029\(\);/, "the family is registered when the story surface loads");
+  assert.doesNotMatch(row + await read("src/components/experience2029/DimensionFiveFeed2029.jsx"), /"d5_(row_impression|open|item_view|next|prev|close)"/, "no second count of the story in entry_2029");
+});
+
+test("end of a Post: no \"מימד חמש\" Posts, they have their own row in the footer below (ZURIEL 29.11.2026)", () => {
+  const d5 = { ...post(7, 0.5), categories: ["מימד חמש"], author: "בדרך לנצח" };
+  const items = [postRowToWorldUpdate(d5), postRowToWorldUpdate(post(1, 1))].filter(Boolean);
+  const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40 } }) };
+  assert.deepEqual(M.postLatestModels2029(feed, 9).map(model => model.id), ["post:1"]);
 });

@@ -149,3 +149,12 @@ test("the old footer's \"מימד חמש\" row is back first in the footer on ev
   assert.match(source, /React\.lazy\(\(\) => import\("\.\/DimensionFiveRow2029\.jsx"\)\)/, "loaded on demand, never with the footer");
   assert.doesNotMatch(source, /^import .*DimensionFive/m, "no static import");
 });
+
+test("the \"מימד חמש\" row is not on the Home, the Heichal or the Bible code (ZURIEL 29.11.2026)", async () => {
+  const module = await loadFooter(false);
+  for (const path of ["/", "/2029", "/code", "/els", "/heichal", "/%D7%94%D7%99%D7%9B%D7%9C", "/findings", "/findings/x"]) {
+    assert.equal(module.footerDimensionFiveRoute(path), false, path);
+    assert.doesNotMatch(render(module, path), /data-dimension-five-slot/, path);
+  }
+  for (const path of ["/post/a", "/world", "/number/26", "/codes", "/2029/posts"]) assert.equal(module.footerDimensionFiveRoute(path), true, path);
+});
