@@ -519,7 +519,7 @@ function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKin
         className="sod29-frame-panel"
         ref={panelRef}
         role="dialog"
-        aria-modal={panelKind === "newsletter" ? "true" : "false"}
+        aria-modal="false"
         aria-label={title}
         data-experience-capability="contextual-sidecar"
         data-desktop-projection="left-context-sidecar"
