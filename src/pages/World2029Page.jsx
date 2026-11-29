@@ -805,7 +805,7 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [activeView]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (activeView !== WORLD_LANDING_VIEW.LIVE) return;
+    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE].includes(activeView)) return;
     let alive = true;
     setLanding((prev) => prev.discovery || prev.discoveryLoading
       ? prev : { ...prev, discoveryLoading: true, discoveryError: null });
@@ -841,7 +841,7 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [activeView]);
 
   useEffect(() => {
-    if (landing.discoveryLoading || !landing.discovery || activeView !== WORLD_LANDING_VIEW.LIVE) return;
+    if (landing.discoveryLoading || !landing.discovery || ![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE].includes(activeView)) return;
     return watchWorldDiscoveryStream({
       limit: 24, publicPeople: landing.contributors?.people || [], includeResearch: true, immediate: false,
       onResult: (discovery) => setLanding((prev) => ({ ...prev, discovery, discoveryError: null })),
@@ -851,7 +851,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
   useEffect(() => {
     let alive = true;
-    if (activeView !== WORLD_LANDING_VIEW.CONNECTIONS) return () => { alive = false; };
+    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return () => { alive = false; };
     fetchTopicCreatorOptions()
       .then((rows) => { if (alive) setAllCreatorOptions(Array.isArray(rows) ? rows : []); })
       .catch(() => { if (alive) setAllCreatorOptions([]); });
@@ -867,8 +867,8 @@ function LiveWorldLanding({ research, shell, context }) {
         const result = await fetchExplorerFacetPage("topic", {
           q: allQuery.trim() || null,
           creator: allCreator === "all" ? null : allCreator,
-          includeTotal: activeView !== WORLD_LANDING_VIEW.START,
-          limit: activeView === WORLD_LANDING_VIEW.START ? 3 : ALL_CONVERGENCES_PAGE_SIZE,
+          includeTotal: true,
+          limit: ALL_CONVERGENCES_PAGE_SIZE,
           offset: 0,
         });
         if (!alive) return;
@@ -1139,22 +1139,7 @@ function LiveWorldLanding({ research, shell, context }) {
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
       <WorldFlightStory2029 research={research} shell={shell} />
     </div> : null}
-    {activeView === WORLD_LANDING_VIEW.START ? <>
-      <section className="sod29-section sod29-world-featured-connections" aria-label="חיבורים נבחרים">
-        <div className="sod29-section-head"><div><h2>נושאים וחיבורים</h2></div></div>
-        {allConvergences.loading ? <p role="status">פותח כמה חיבורים להתחלה…</p> : renderCatalogCards(allConvergences.cards.slice(0, 3))}
-        <div className="sod29-actions"><button className="sod29-action" type="button" onClick={() => shell.openCommand()}>חיפוש מספר או ביטוי</button><button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.CONNECTIONS)}>לכל הנושאים והחיבורים</button>
-          <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.SOURCES)}>לאנשים ולמקורות</button></div>
-      </section>
-    </> : null}
-    {activeView === WORLD_LANDING_VIEW.START || compactCorpus ? <details className="sod29-section">
-      <summary>עוד דרכי עיון בעולם</summary>
-      <div className="sod29-actions">
-        {WORLD_LANDING_ENTRIES.filter((entry) => entry.key !== activeView).map((entry) => <button className="sod29-action"
-          key={entry.key} type="button" onClick={() => openLandingView(entry.key)}>{entry.label}</button>)}
-        {PUBLIC_READING_RELEASE ? <Link className="sod29-action" to="/findings">ממצאים שפורסמו</Link> : null}
-      </div>
-    </details> : <section className="sod29-world-overview sod29-world-entry" aria-label="כניסה לעולם">
+    <section className="sod29-world-overview sod29-world-entry" aria-label="כניסה לעולם">
       <div className="sod29-world-entry-copy">
         <div className="sod29-kicker">SOD1820 · עולם של חיבורים</div>
         <h2>{activeView === WORLD_LANDING_VIEW.START ? "לאן ממשיכים מכאן?" : "מפת הידע של SOD1820"}</h2>
@@ -1173,7 +1158,7 @@ function LiveWorldLanding({ research, shell, context }) {
           <strong>בקרת ממצאים</strong><small>דירוג, כפילויות ושיוך · למנהל בלבד</small>
         </button> : null}
       </nav>
-    </section>}
+    </section>
 
     {activeView === WORLD_LANDING_VIEW.FINDING ? <>
       {publicFinding.loading ? <NativeStateSection><FrameState kind="loading" title="פותח את הממצא">
@@ -1188,6 +1173,34 @@ function LiveWorldLanding({ research, shell, context }) {
         </FrameState></NativeStateSection>
         : null}
       {publicFinding.finding ? <PublicWorldFindingFocus finding={publicFinding.finding} context={context} shell={shell} /> : null}
+    </> : null}
+
+    {activeView === WORLD_LANDING_VIEW.START ? <>
+      <section className="sod29-world-start-guide" aria-label="מה אפשר למצוא בעולם">
+        <div><div className="sod29-kicker">מפה אחת · כמה דרכי עיון</div><h2>תוכן ציבורי לפי נושא, מקור וסוג ידע</h2></div>
+        <p>עדכונים, נושאים, אנשים ומקורות מוצגים באותה מפת ידע, עם קישור חזרה למקור המדויק.</p>
+        <div className="sod29-world-start-facets" aria-label="סוגי ידע בעולם">
+          <button type="button" onClick={() => openKnowledgeKind(WORLD_KNOWLEDGE_KIND.NUMBERS)}>מספרים ומילים</button>
+          <button type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.CONNECTIONS)}>נושאים וחיבורים</button>
+          <button type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.SOURCES)}>אנשים ומקורות</button>
+          <button type="button" onClick={() => openKnowledgeKind(WORLD_KNOWLEDGE_KIND.MEDIA)}>תמונות ומדיה</button>
+          <Link className="sod29-action" to="/world?view=gallery">כל הגלריות</Link>
+          <button type="button" onClick={() => openKnowledgeKind(WORLD_KNOWLEDGE_KIND.LANGUAGES)}>שפות וגשרים</button>
+          <button type="button" onClick={() => openKnowledgeKind(WORLD_KNOWLEDGE_KIND.CIPHERS)}>צפנים</button>
+          <button type="button" onClick={() => openKnowledgeKind(WORLD_KNOWLEDGE_KIND.TIME)}>אירועים וזמן</button>
+        </div>
+      </section>
+      <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
+        items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
+        people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
+        selectedSourceHash={location.hash} initialLimit={8} onOpen={openDiscoveryItem} />
+      <section className="sod29-section sod29-world-featured-connections" aria-label="חיבורים נבחרים">
+        <div className="sod29-section-head"><div><div className="sod29-kicker">בחירה מערכתית</div><h2>נושאים וחיבורים נבחרים</h2>
+          <p className="sod29-muted">כרטיס הוא שער לממצאים, למספרים ולמקורות המחוברים אליו.</p></div></div>
+        {allConvergences.loading ? <p role="status">פותח כמה חיבורים להתחלה…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))}
+        <div className="sod29-actions"><button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.CONNECTIONS)}>לכל הנושאים והחיבורים</button>
+          <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.SOURCES)}>לאנשים ולמקורות</button></div>
+      </section>
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.LIVE ? <>

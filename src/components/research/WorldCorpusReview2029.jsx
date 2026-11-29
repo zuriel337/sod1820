@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { readWorldCorpusReview } from "../../lib/research/worldCorpusReview2029.js";
-import "./worldCorpusReview2029.css";
 import intakeStates from "../../lib/research/worldIntakeReviewStates.json";
 
 const lanes = [["topics", "נושאים"], ["findings", "ממצאים"], ["numbers", "מספרים"], ["media", "מדיה"], ["sources", "רצף המקורות"], ["publications", "פרסומים"]];
@@ -91,7 +90,12 @@ export default function WorldCorpusReview2029({ index }) {
 
   return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי">
     <header className="sod29-section-head"><h2>נושאים ותוצרים</h2>
-      {person ? <Link className="sod29-action" to={`${person.href}?${new URLSearchParams({ returnTo })}`}>דף הכתב</Link> : null}
+      <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
+        <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "" })}>
+          <option value="">כל העולם</option>
+          {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
+        </select>
+      </label>
     </header>
     {person?.slug === "tzvi-opoc" ? <>
       <div className="sod29-actions" aria-label="דרכי עיון">
@@ -99,15 +103,8 @@ export default function WorldCorpusReview2029({ index }) {
           onClick={() => change({ browse: id, group: "", message: "", stage: "", status: "", shown: "" })}>{label}</button>)}
       </div>
       <details className="sod29-world-review-filters">
-        <summary>מסננים{person ? ` · ${person.displayName}` : ""}</summary>
+        <summary>מסננים</summary>
         <div className="sod29-world-catalog-controls">
-      <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
-        <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "" })}>
-          <option value="">כל העולם</option>
-          {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
-        </select>
-      </label>
-
           <label className="sod29-world-source-subject-search">חיפוש<input type="search" value={search} onChange={(event) => change({ text: event.target.value, shown: "" }, true)} /></label>
           {lane !== "publications" ? <label className="sod29-world-source-subject-search">מצב עיבוד<select value={stage} onChange={(event) => change({ stage: event.target.value, shown: "" })}>
             <option value="">כל המצבים</option>{states.map((label, i) => <option key={label} value={i}>{label}</option>)}
