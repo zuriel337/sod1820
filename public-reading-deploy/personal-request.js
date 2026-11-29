@@ -3,7 +3,7 @@
 // NOTE: the emitted worker is built from readingPersonalResponse.toString(): everything this function uses must be INSIDE it.
 export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetchImpl = fetch, verify } = {}) {
   // The unread mark on the profile picture (src/lib/notifications.js PERSONAL_ATTENTION_KINDS): ONE exact filter, never an arbitrary list.
-  const PERSONAL_ATTENTION_KIND_FILTER = "in.(reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)";
+  const PERSONAL_ATTENTION_KIND_FILTER = "in.(post_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)";
   // Reading a conversation reads ITS saved DM notification: kind=dm and that conversation's exact link, nothing else.
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
@@ -75,6 +75,10 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       && body.p_visitor === null && (body.p_source === "center" && body.p_on === false
         || body.p_source === "community_thread" && typeof body.p_on === "boolean"
           && /^thread:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(body.p_topic)
+        || typeof body.p_on === "boolean" && body.p_topic === body.p_topic.trim()
+          && !/[\x00-\x1f\x7f]/.test(body.p_topic)
+          && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+            || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic))
         // Home follows (ZURIEL 18.11.2026): the reality-stream follow and the series bells for a member's own account.
         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)
           && typeof body.p_on === "boolean" && (body.p_topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(body.p_topic))) ? forward() : denied();

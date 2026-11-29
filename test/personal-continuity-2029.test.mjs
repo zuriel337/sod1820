@@ -99,7 +99,7 @@ test('candidate installed-app metadata preserves Legacy identity and uses the co
 });
 
 // The unread mark on the profile picture and the DM-notification read (26.11.2026): the SAME transport, two exact shapes, own account only.
-const KINDS = 'in.(reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)';
+const KINDS = 'in.(post_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)';
 const dmLink = (uid) => 'eq./me?tab=messages&dm=' + uid;
 const q = (params) => new URLSearchParams(params).toString();
 test('the unread-mark count: exactly the personal kinds, own rows, unread only; no other list, no other account', async () => {
