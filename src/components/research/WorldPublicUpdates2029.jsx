@@ -9,7 +9,7 @@ import {
   PUBLIC_ACTIVITY_KIND,
   canonicalPublicActivityPresentation,
 } from "../../lib/presentation/canonicalPresentation.js";
-import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 
 const EMPTY_ROWS = Object.freeze([]);
 const FILTERS = Object.freeze([
@@ -118,7 +118,9 @@ export default function WorldPublicUpdates2029({
               ? <span className={`sod29-research-status${item.humanGateVerified ? "" : " is-unverified"}`}
                 data-public-research-status={item.status}>{item.statusLabel}</span>
               : null}
-            <ContentCardDate2029 label={state.dateLabel || "מועד הפעילות"} value={state.at} recentRelative />
+            <time dateTime={state.at || undefined}>{state.at
+              ? `${state.dateLabel} · ${bilingualDateLabel(state.at)}`
+              : "אין נתון"}</time>
           </div>
           {/* Design Contract V2 §8.3: the source's own image is visible in the card before entry. */}
           {item.thumbUrl ? <CanonicalMediaImage2029 src={item.thumbUrl} alt={item.label || ""} thumbnail

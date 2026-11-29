@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { fullscanResearchIdForOccurrence } from "../../lib/research/tzviFullscanSourceProjection.js";
-import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
@@ -77,7 +77,6 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   const findingCard = (row) => <article key={row.id} id={`world-review-${row.id}`}>
     <div><span>{row.kindLabel} · {row.statusLabel}</span>{row.engine ? <span>דגל אימות מנוע</span> : null}</div>
     <h3><Link to={`/world?${new URLSearchParams({ finding: row.id, returnTo: returnTo.split("#")[0] + "#world-review-" + row.id })}`}>{row.title}</Link></h3>
-    <ContentCardDate2029 label="נוסף למחקר" value={row.createdAt} />
     <small>{row.verifiedAuthor ? person.displayName : "מקור " + person.displayName + " · ייחוס הממצא טרם הוכרע"}</small>
     {!row.topicSlugs.length ? <small>ללא שיוך לנושא</small> : null}
     <Link to={`/world?${new URLSearchParams({ view: "sources", source: slug, browse: "sources", message: row.source.id,
@@ -164,13 +163,10 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
         <div className="sod29-world-public-material-grid">
           {groupList ? entries.slice(0, limit).map(([key, items]) => <article key={key}>
             <div><span>{starting ? "ממצאים נבחרים" : `${items.length} ממצאים`}</span></div><h3>{groupTitle(key)}</h3>
-            {lane === "topics" ? <ContentCardDate2029 label="אושר לפרסום" value={data.topics.get(key)?.approved_at} /> : null}
-            {lane === "topics" && data.topics.get(key)?.occurred_at ? <ContentCardDate2029 label="מועד האירוע" value={data.topics.get(key).occurred_at} /> : null}
             {lane === "topics" ? <p>{items[0].title}</p> : null}
             <button className="sod29-action" type="button" onClick={() => change({ group: key, text: "", shown: "" })}>עיון בממצאים</button>
           </article>) : sourceList ? sources.slice(0, limit).map((source) => <article key={source.id}>
-            <div><span>{states[sourceState(source)]}</span></div>
-            <ContentCardDate2029 label="נקלט" value={source.at} />
+            <div><span>{states[sourceState(source)]}</span><time>{bilingualDateLabel(source.at)}</time></div>
             <h3>{source.body?.slice(0, 112) || "הודעת מדיה"}</h3>
             {lane === "media" && source.media?.kind === "image" ? <img src={source.media.url} loading="lazy" alt="מדיה מהודעת המקור" /> : null}
             {sourceId ? <><details open><summary>הודעת המקור</summary><div className="sod29-world-review-body">{source.body}</div><code dir="ltr">{source.ref}</code></details>
@@ -178,10 +174,7 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
               {source.href ? <Link to={source.href}>פתח בספריית המקורות</Link> : <small>הנוסח הציבורי התקבל דרך קורא הקבוצה. ההודעה אינה זמינה בספריית המקורות.</small>}
               {source.library ? <WorldZviSourceFindings2029 sourceRef={source.ref} returnTo={returnTo} scope={fullscanResearchIdForOccurrence(source.ref) ? "zvi" : "all"} /> : null}
             </> : <button type="button" className="sod29-action" onClick={() => change({ message: source.id })}>פתח מקור ותוצרים</button>}
-          </article>) : lane === "publications" ? publications.slice(0, limit).map((row) => <article key={row.id}>
-            <h3>{row.title}</h3><ContentCardDate2029 label={row.dateKind === "updated" ? "עודכן" : row.dateKind === "published" ? "פורסם" : "נרשם"} value={row.date} />
-            <a href={row.href}>פתח פרסום</a>
-          </article>) : rows.slice(0, limit).map(findingCard)}
+          </article>) : lane === "publications" ? publications.slice(0, limit).map((row) => <article key={row.id}><h3>{row.title}</h3><a href={row.href}>פתח פרסום</a></article>) : rows.slice(0, limit).map(findingCard)}
         </div>
         {starting ? <button type="button" className="sod29-action" onClick={() => change({ catalog: "1" })}>עיון בכל הנושאים והתוצרים של צבי</button> : null}
         {total > limit ? <button type="button" className="sod29-action" onClick={() => change({ shown: limit + pageSize }, true)}>עוד</button> : null}

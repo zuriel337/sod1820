@@ -232,7 +232,7 @@ export function buildWorldContributorPublicMaterial({ identity, findings, source
     id: `source:${row.id}`, sourceRef: row.sourceRef, type: "sources", label: "מקור ועדכון",
     title: identity.slug === "tzvi-opoc" && row.media?.type === "video" && row.title === "תמונה מהמקור"
       ? "סרטון מהמקור" : row.title,
-    summary: row.text, date: row.createdAt, dateKind: "received", href: row.href,
+    summary: row.text, date: row.createdAt, href: row.href,
     mediaUrl: row.media?.url,
     ...(identity.slug === "tzvi-opoc" && row.media?.type === "video"
       ? { mediaKind: "video", posterUrl: row.media.thumbUrl } : {}),
@@ -279,13 +279,13 @@ export function buildWorldContributorPublicMaterial({ identity, findings, source
   }
   for (const row of publications?.events?.rows || []) put(item({
     id: `event:${row.id}`, sourceRef: `nodes:${row.id}`, type: "sources", label: "אירוע ציבורי",
-    title: row.label, date: row.created_at, dateKind: "tree", href: `/timeline#ev-${encodeURIComponent(row.id)}`,
+    title: row.label, date: row.created_at, href: `/timeline#ev-${encodeURIComponent(row.id)}`,
   }));
   for (const row of publications?.topics?.rows || []) {
     if (row.status !== "approved") continue;
     put(item({
       id: `topic:${row.slug}`, sourceRef: `topic_cards:${row.slug}`, type: "topics", label: "נושא מאושר",
-      title: row.title, summary: row.subtitle, date: row.approved_at, dateKind: "approved",
+      title: row.title, summary: row.subtitle, date: row.approved_at,
       href: row.slug ? `/topic/${encodeURIComponent(row.slug)}` : null,
     }));
   }

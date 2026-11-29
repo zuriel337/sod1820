@@ -1412,7 +1412,6 @@ const LIST_MODE_MAX_LIMIT = 100;
 export const EXPLORER_LIST_MODE_TYPES = Object.freeze([
   "number", "entity", "event", "year", "word", "phrase", "foreign_word", "language_bridge",
 ]);
-export const WORLD_SUBJECT_NODE_TYPES = Object.freeze(["theme", "concept"]);
 
 // GPT challenge 165a9e59 correction (2): finite, non-negative, INTEGER normalization — the prior
 // `Math.max(0, Number(offset) || 0)` let Infinity and fractional values reach .range() unchanged
@@ -1492,18 +1491,13 @@ export function resolveExplorerListParams(params = {}) {
  * pre-Slice-7 behavior (no extra filter is ever attached).
  */
 export async function fetchEntityListByType(params = {}) {
-  const worldSubjects = params.worldSubjects === true;
-  const resolved = worldSubjects ? { ...params, activeOnly: true } : resolveExplorerListParams(params);
+  const resolved = resolveExplorerListParams(params);
   if (!resolved) return { rows: [], hasMore: false };
   const q = buildEntityListQuery(resolved);
-  const client = params.client || supabase;
-  let query = client.from("nodes").select(NODE_FIELDS).eq("is_active", true);
-  query = worldSubjects ? query.in("type", WORLD_SUBJECT_NODE_TYPES) : query.eq("type", q.type);
+  let query = supabase.from("nodes").select(NODE_FIELDS).eq("type", q.type).eq("is_active", true);
   if (q.search) query = query.ilike("label", `%${q.search}%`);
   for (const [col, ascending] of q.order) query = query.order(col, { ascending });
-  query = query.range(q.rangeStart, q.rangeEnd);
-  if (params.signal) query = query.abortSignal(params.signal);
-  const { data, error } = await query;
+  const { data, error } = await query.range(q.rangeStart, q.rangeEnd);
   if (error) throw error;
   const rows = Array.isArray(data) ? data : [];
   return { rows: rows.slice(0, q.limit), hasMore: rows.length > q.limit };

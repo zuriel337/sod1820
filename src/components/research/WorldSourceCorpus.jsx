@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchCorpusPage, fetchCorpusSource } from "../../lib/research/worldSourceCorpus.js";
-import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 
 // Public corpus with one selected full-text source; excerpts never stand in for full source.
 // Counts come from the read, never assumed; load failure is shown as failure, never as an empty library.
@@ -57,8 +56,7 @@ export default function WorldSourceCorpus({ spec, recentCount = null }) {
     </label> : null}
     {selected ? <article className="sod29-world-corpus-reading" style={{ maxWidth: 780, marginInline: "auto", overflowWrap: "anywhere" }}>
       <h3>{selected.title}</h3>
-      <ContentCardDate2029 label="פורסם" value={selected.date} />
-      <p style={{ fontSize: 14 }}>מקור: סוד החשמל{selected.homeHidden ? " · לא מוצג בדף הבית" : ""}</p>
+      <p style={{ fontSize: 14 }}>{yearOf(selected.date)}{selected.homeHidden ? " · לא מוצג בדף הבית" : ""} · מקור: סוד החשמל</p>
       {source.loading || source.id !== selected.id ? <p role="status">טוען את המקור המלא…</p> : source.error ? <p role="status">המקור המלא לא נטען. אפשר לנסות לפתוח את עמוד המקור.</p> : <div data-experience-capability="corpus-full-source" style={{ whiteSpace: "pre-wrap", fontFamily: "'Noto Sans Hebrew',sans-serif", fontSize: 18, lineHeight: 1.8 }}>{source.text}</div>}
       <p style={{ fontSize: 14 }}><Link to={selected.href}>לעמוד המקור עם העיצוב והמדיה המקוריים</Link></p>
       <p style={{ fontSize: 14 }}>פרסום מקור אינו אימות מחקרי. אין כאן טענה לקיומו או להיעדרו של מחקר קשור.</p>

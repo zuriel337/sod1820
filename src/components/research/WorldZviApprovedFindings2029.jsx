@@ -51,8 +51,7 @@ function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLa
     {state.omittedForReview ? <p className="zvi-research__status">חלק מהחומר ממתין לעיון.</p> : null}
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore && !state.omittedUnavailable && !state.omittedForReview
       ? <p className="zvi-research__status">לא נמצאו ממצאים ציבוריים מאושרים במקורות אלו.</p> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording}
-      fullCardDates={returnTo.split(/[?#]/, 1)[0] === "/world"} /> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording} /> : null}
     {state.opened && !state.loading && (state.hasMore || state.error)
       ? <button className="sod29-action zvi-research__button" type="button" onClick={load}>{state.error ? "נסה שוב" : moreLabel}</button> : null}
   </>;

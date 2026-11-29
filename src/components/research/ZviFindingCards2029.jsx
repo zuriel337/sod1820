@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
-import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
 
 // The same public finding presentation serves the source, World and number
@@ -31,7 +30,6 @@ export default function ZviFindingCards2029({
   sourceHrefAllowed = null,
   singleColumn = false,
   groupExactWording = false,
-  fullCardDates = false,
 }) {
   const groups = groupExactWording ? groupPublicFindingWording(rows) : rows.map((row) => [row]);
   return <ul className="zvi-research__grid" style={singleColumn ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>{groups.map((members) => {
@@ -48,7 +46,6 @@ export default function ZviFindingCards2029({
       </div>
       <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
       <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
-      {fullCardDates ? <ContentCardDate2029 label="נוסף למחקר" value={row.createdAt} /> : null}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}
       {row.ocrNeedsReview ? <p className="zvi-research__note">סריקת OCR — נדרשת בדיקה מול המקור; אינו ציטוט מאומת.</p> : null}

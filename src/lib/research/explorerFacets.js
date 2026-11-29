@@ -47,7 +47,6 @@ function nodeRowToCard(type) {
     sub: truncate(row.description),
     href: nodeCardHref(type, row),
     refId: type === "number" ? row.label : (row.identity_key || row.label || String(row.id)),
-    createdAt: row.created_at || null,
     // Slice 5: no safe list-level ranking signal is currently present for generic node facets.
     // Rank-Don't-Hide => neutral rank, preserving each canonical reader's deterministic order.
     rank: neutralRankMeta(`nodes:${type}:reader_default`),
@@ -68,8 +67,6 @@ function topicRowToCard(row) {
     quality: row.quality ?? null,
     meterScore: row.meter_score ?? null,
     approvedAt: row.approved_at || null,
-    createdAt: row.created_at || null,
-    occurredAt: row.occurred_at || null,
     // Slice 5: meter_score is an existing public-safe convergence/evidence-strength signal.
     // It orders DISPLAY only; it is not verification, canonicality, publication, or access.
     rank: topicRankMeta(row),
@@ -184,10 +181,10 @@ export function normalizePageResult(raw, limit) {
  * needed per-facet (facetSupportsDimension above is what keeps the UI honest about this, not this
  * function).
  */
-export async function fetchExplorerFacetPage(facetKey, { q = null, number = null, from = null, to = null, creator = null, includeTotal = false, limit = 24, offset = 0, sort = null, signal } = {}) {
+export async function fetchExplorerFacetPage(facetKey, { q = null, number = null, from = null, to = null, creator = null, includeTotal = false, limit = 24, offset = 0 } = {}) {
   const facet = getExplorerFacet(facetKey);
   if (!facet) return null;
-  const raw = await facet.fetchPage({ q, number, from, to, creator, includeTotal, limit, offset, sort, signal });
+  const raw = await facet.fetchPage({ q, number, from, to, creator, includeTotal, limit, offset });
   const { rows, hasMore, total } = normalizePageResult(raw, limit);
   return { cards: rows.map(facet.toCard), hasMore, total };
 }

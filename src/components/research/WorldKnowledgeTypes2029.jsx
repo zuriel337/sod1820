@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
-import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { getMatrixLibraryPage } from "../../lib/elsMatrices.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
@@ -215,7 +214,6 @@ function EntitySection({ section }) {
     {section.cards.length ? <div className="sod29-world-kind-card-grid">{section.cards.map((card) => <Link
       key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}>
       <small>{card.kicker || section.label}</small><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בעולם ←</span>
-      {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ContentCardDate2029 label="תאריך התיעוד" />}
     </Link>)}</div> : <p className="sod29-muted">אין כרגע פריטים ציבוריים בסוג הזה.</p>}
   </section>;
 }
@@ -226,7 +224,6 @@ function CipherShelf({ rows, hasMore }) {
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
       className="sod29-world-kind-card" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>
       <small>צופן שפורסם</small><strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
-      <ContentCardDate2029 label={row.published_at ? "פורסם" : "נרשם"} value={row.published_at || row.created_at} />
       <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
       <span>איכות: אין נתון בתצוגה · לפתוח צופן ←</span>
     </Link>)}</div>
@@ -254,7 +251,6 @@ function MediaShelf({ items, hasMore, access }) {
     {items.length ? <div className="sod29-world-media-shelf">{items.map((item) => <article key={item.mediaId}>
       <CanonicalMediaFigure2029 item={item} thumbnail alt={item.presentation?.label || "פתח תמונת מקור"} contextNote="פריט ציבורי במאגר המדיה" />
       <div><strong>{item.presentation?.label || "פריט מדיה"}</strong><small>{item.sourceRef}</small></div>
-      <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
     </article>)}</div> : <p className="sod29-muted">לא נמצאו כרגע פריטי מדיה ציבוריים.</p>}
     <div className="sod29-actions"><Link className="sod29-action" to="/world?view=gallery">למאגר המדיה הציבורי</Link></div>
   </section>;

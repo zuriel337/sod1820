@@ -69,7 +69,6 @@ import "./worldComposition2029.css";
 import { levelNumbers } from "../lib/ratings2029.js";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
-import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
   WORLD_LANDING_VIEW,
@@ -99,7 +98,6 @@ const WORLD_EXPERIENCE = resolveExperienceContext({
   locale: "he",
 });
 const CONVERGENCE_LABEL = canonicalResearchPublicLabel("convergence");
-const WorldGraphTopics2029 = React.lazy(() => import("../components/research/WorldGraphTopics2029.jsx"));
 const CONVERGENCES_LABEL = canonicalResearchPublicLabel("convergence", { plural: true });
 const ALL_CONVERGENCES_PAGE_SIZE = 24;
 const WORLD_878_JOURNEY_LOCKED = GOLDEN_WORLD_JOURNEY_878.locked === true;
@@ -440,6 +438,11 @@ function humanTimelineLabel(item) {
   return withoutTechnicalRelation || label || "נקודת מחקר";
 }
 
+function mediaDate(item) {
+  // Inside World, event time and record time both use the compact Hebrew + Gregorian presentation.
+  return bilingualDateLabel(item?.occurredAt || item?.createdAt) || null;
+}
+
 function WorldCard({ card, onOpen }) {
   return (
     <button type="button" className="sod29-card sod29-card-button" onClick={() => onOpen(card)}>
@@ -638,7 +641,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       <div className="sod29-world-all-research-meta">
         <span>ייחוס · {finding.attributionLabel || contributor}</span>
         <span>מקור · {finding.sourceLabel || "מקור מחקר"}</span>
-        <ContentCardDate2029 label="נוסף למחקר" value={finding.createdAt} />
+        {finding.createdAt ? <span>נוסף למחקר · {bilingualDateLabel(finding.createdAt)}</span> : null}
       </div>
 
       {publicShare ? <div className="sod29-actions" aria-label="שיתוף הממצא הציבורי" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
@@ -743,9 +746,6 @@ function LiveWorldLanding({ research, shell, context }) {
   const [catalogExpanded, setCatalogExpanded] = useState(false);
   const allQuery = landingParams.get("topicQuery") || "";
   const allCreator = landingParams.get("topicCreator") || "all";
-  const requestedTopicSort = landingParams.get("topicSort");
-  const topicSort = ["date", "quality"].includes(requestedTopicSort) ? requestedTopicSort : "strength";
-  const catalogRequest = useRef(null);
   const changeTopicFilter = (key, value) => {
     const next = new URLSearchParams(location.search);
     if (value) next.set(key, value); else next.delete(key);
@@ -882,23 +882,19 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [activeView]);
 
   useEffect(() => {
-    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return;
-    const controller = new AbortController();
-    catalogRequest.current = controller;
-    setCatalogExpanded(false);
-    setAllConvergences({ loading: true, loadingMore: false, cards: [], hasMore: false, total: null, error: null });
+    let alive = true;
+    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return () => { alive = false; };
     const timer = setTimeout(async () => {
+      setAllConvergences((prev) => ({ ...prev, loading: true, loadingMore: false, cards: [], error: null }));
       try {
         const result = await fetchExplorerFacetPage("topic", {
           q: allQuery.trim() || null,
           creator: allCreator === "all" ? null : allCreator,
           includeTotal: activeView !== WORLD_LANDING_VIEW.START,
           limit: activeView === WORLD_LANDING_VIEW.START ? 4 : ALL_CONVERGENCES_PAGE_SIZE,
-          sort: activeView === WORLD_LANDING_VIEW.START ? "strength" : topicSort,
-          signal: controller.signal,
           offset: 0,
         });
-        if (controller.signal.aborted) return;
+        if (!alive) return;
         setAllConvergences({
           loading: false,
           loadingMore: false,
@@ -908,27 +904,23 @@ function LiveWorldLanding({ research, shell, context }) {
           error: null,
         });
       } catch (error) {
-        if (!controller.signal.aborted) setAllConvergences({ loading: false, loadingMore: false, cards: [], hasMore: false, total: null, error });
+        if (alive) setAllConvergences({ loading: false, loadingMore: false, cards: [], hasMore: false, total: null, error });
       }
     }, allQuery ? 260 : 0);
-    return () => { controller.abort(); clearTimeout(timer); };
-  }, [activeView, allQuery, allCreator, topicSort]);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [activeView, allQuery, allCreator]);
 
   const loadMoreConvergences = async () => {
     if (allConvergences.loading || allConvergences.loadingMore || !allConvergences.hasMore) return;
-    const signal = catalogRequest.current?.signal;
     setAllConvergences((prev) => ({ ...prev, loadingMore: true, error: null }));
     try {
       const result = await fetchExplorerFacetPage("topic", {
         q: allQuery.trim() || null,
         creator: allCreator === "all" ? null : allCreator,
         includeTotal: true,
-        sort: topicSort,
-        signal,
         limit: ALL_CONVERGENCES_PAGE_SIZE,
         offset: allConvergences.cards.length,
       });
-      if (signal?.aborted) return;
       setAllConvergences((prev) => ({
         ...prev,
         loadingMore: false,
@@ -937,7 +929,7 @@ function LiveWorldLanding({ research, shell, context }) {
         total: result?.total != null && Number.isFinite(Number(result.total)) ? Number(result.total) : prev.total,
       }));
     } catch (error) {
-      if (!signal?.aborted) setAllConvergences((prev) => ({ ...prev, loadingMore: false, error }));
+      setAllConvergences((prev) => ({ ...prev, loadingMore: false, error }));
     }
   };
 
@@ -1051,11 +1043,8 @@ function LiveWorldLanding({ research, shell, context }) {
   const renderCatalogCards = (cards) => <div className="sod29-world-catalog-grid">{cards.map((card, cardIndex) =>
     <div className="sod29-world-catalog-item" key={card.id}>
       <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
-        <div className="sod29-world-catalog-meta"><span>כרטיס נושא</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
+        <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
         <strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}
-        <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
-        {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
-        {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
         {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <span key={n} className={`k29-num is-l${level}`}>{n}</span>)}</div> : null}
         <small>לגלות את החיבורים ←</small>
       </Link>
@@ -1285,30 +1274,20 @@ function LiveWorldLanding({ research, shell, context }) {
         <WorldConnectedDiscovery research={research} shell={shell} />
       </React.Suspense> : null}
       <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים">
-        <div className="sod29-section-head"><h2>נושאים וחיבורים</h2></div>
+        <div className="sod29-section-head"><h2>נושאים וחיבורים</h2>
+          {allConvergences.total != null ? <span className="sod29-chip">{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
         <WorldFilterGroup2029 target={filterTarget} label="נושאים וחיבורים">
           <div className="sod29-world-catalog-controls">
             <label className="sod29-world-catalog-search"><span>חיפוש בנושאים ובחיבורים</span>
               <input value={allQuery} onChange={(e) => changeTopicFilter("topicQuery", e.target.value)} placeholder="מספר, שם או נושא…" /></label>
-            <label><span>יוצר כרטיס הנושא</span>
+            <label><span>יוצר הנושא</span>
               <select value={allCreator} onChange={(event) => changeTopicFilter("topicCreator", event.target.value === "all" ? "" : event.target.value)}>
                 <option value="all">כל היוצרים</option>
                 {allCreatorOptions.filter(publicCreator).map((creator) => <option key={creator} value={creator}>{creatorLabel(creator)}</option>)}
               </select>
             </label>
-            <label><span>מיון כרטיסי נושא</span>
-              <select value={topicSort} onChange={(event) => changeTopicFilter("topicSort", event.target.value)}>
-                <option value="date">מועד אישור לפרסום</option>
-                <option value="strength">חוזק ההתכנסות</option>
-                <option value="quality">איכות הכרטיס</option>
-              </select>
-            </label>
           </div>
         </WorldFilterGroup2029>
-        <React.Suspense fallback={<p role="status">פותח נושאים ומושגים בעץ…</p>}>
-          <WorldGraphTopics2029 key={allQuery.trim()} query={allQuery.trim()} />
-        </React.Suspense>
-        <h3>כרטיסי נושא שאושרו לפרסום{allConvergences.total != null ? ` · ${allConvergences.total}` : ""}</h3>
         {allConvergences.loading ? <p role="status">פותח את הנושאים…</p> : null}
         {allConvergences.error ? <p role="status">חלק מהנושאים לא נטענו כרגע. מה שכבר נפתח נשאר זמין.</p> : null}
         {!allConvergences.loading && !allConvergences.error && !allConvergences.cards.length ? <p role="status">לא נמצאו נושאים במסנן הזה.</p> : null}
@@ -1320,7 +1299,7 @@ function LiveWorldLanding({ research, shell, context }) {
             onClick={loadMoreConvergences}>{allConvergences.loadingMore ? "טוען עוד…" : "טען עוד"}</button> : null}
         </div>
         <details><summary>על הנושאים והחיבורים</summary>
-          <p className="sod29-muted">נושא מרכז עניין. ממצא שייך למקור או לבדיקה מסוימת. התכנסות מחברת כמה ממצאים או ראיות שנבדקו לפי החוזה הקיים. חוזק, איכות ואישור לפרסום מופיעים כשדות נפרדים.</p>
+          <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת מפגש בין כמה מסלולים. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
         </details>
       </section>
       <WorldDiscoveryDoors />
@@ -2185,6 +2164,7 @@ function AnchoredWorld({ research, shell, subject, context }) {
         {mediaItems.length ? <div className="sod29-world-media-grid">
           {mediaItems.map((item) => {
             const label = item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" });
+            const date = mediaDate(item);
             return <article className="sod29-world-media-card" key={item.galleryImageId}>
               <div className="sod29-world-media-frame">
                 <CanonicalMediaFigure2029 item={item} thumbnail alt={label} contextNote={relationLabel(item.relationType)} />
@@ -2192,9 +2172,9 @@ function AnchoredWorld({ research, shell, subject, context }) {
               <div className="sod29-world-media-copy">
                 <div className="sod29-world-primary-meta">
                   <span>{relationLabel(item.relationType)}</span>
+                  {date ? <span>{date}</span> : null}
                 </div>
                 <h3>{label}</h3>
-                <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
                 <div className="sod29-muted">מוצג כאן בגלל קשר ישיר בגרף אל הנקודה הזאת; התמונה עצמה אינה הוכחה או דירוג אמת.</div>
                 <div className="sod29-actions">
                   <button className="sod29-action" type="button" onClick={() => inspectMedia(item)}>בדוק</button>

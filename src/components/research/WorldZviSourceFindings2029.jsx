@@ -85,8 +85,7 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore
       && !state.omittedUnavailable && !state.omittedForReview
       ? <span role="status">לא נמצאו ממצאים ציבוריים במקור שנקרא.</span> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn
-      fullCardDates={returnTo?.split(/[?#]/, 1)[0] === "/world"} /> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn /> : null}
     {!state.loading && (state.lastPage?.rows.length || 0) > 0 && typeof onShowMap === "function" ? <button className="sod29-action" type="button"
       onClick={() => onShowMap({ sourceRef: exactSource, page: state.lastPage })} style={{ minHeight: 44 }}>
       הצג במפת העולם
