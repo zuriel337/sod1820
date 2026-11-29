@@ -99,15 +99,88 @@ export function createHostedQaRouting(config) {
 // Account capability used only by the reviewed QA runner. Bearers are issued
 // by the pinned upstream to this exact synthetic identity; never forward
 // browser-supplied credentials from an unrelated session.
-export function createHostedQaAccountRouting({ targets, anon, account, fetchImpl = fetch }) {
+const qaUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const qaMarker = /^QA337-[0-9a-f]{32}$/;
+const profileSelects = new Set(["id,username,display_name,avatar_url,tier,role,community_moderator,created_at", "id,role"]);
+
+export function createHostedQaAccountRouting({ targets, anon, account, exercise, fetchImpl = fetch }) {
   const origin = validateHostedQaTargets(targets);
   const key = validateHostedQaPublicKey(anon);
-  if (!/^[a-f0-9-]{36}$/i.test(account?.id || "") || !account.email || !account.password)
+  if (!qaUuid.test(account?.id || "") || !account.email || !account.password)
     throw new Error("qa_account_configuration_missing");
+  if (exercise && (!qaMarker.test(exercise.marker) || exercise.peerId != null
+    && (!qaUuid.test(exercise.peerId) || exercise.peerId === account.id))) throw new Error("qa_exercise_configuration_invalid");
   const issued = new Set();
   const proxy = createHostedQaRouting({ targets, anon, fetchImpl });
   const evidence = { login: false, userRead: false };
+  let bearer, messageReserved, notesState = "unverified";
   const refuse = () => ({ status: 405, body: '{"error":"qa_account_route_refused"}' });
+  const qaRequest = (path, { method = "GET", authorization, payload, headers = {} }) => fetchImpl(origin + path, {
+    method, redirect: "error", headers: { apikey: key, authorization, ...headers,
+      ...(payload === undefined ? {} : { "content-type": "application/json" }) },
+    ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+  });
+  const notificationLink = () => "/me?tab=messages&dm=" + exercise.peerId;
+
+  async function accountRequest({ path, search, method, body, authorization }) {
+    const params = new URLSearchParams(search);
+    const query = (...allowed) => [...params.keys()].every(k => allowed.includes(k) && params.getAll(k).length === 1);
+    const own = params.get("user_id") === "eq." + account.id;
+    const select = params.get("select");
+    let payload, headers;
+    if (method !== "GET") {
+      if (!body?.length || body.length > 4096) return refuse();
+      try { payload = JSON.parse(body); } catch { return refuse(); }
+    }
+    const fields = (...names) => payload && typeof payload === "object" && !Array.isArray(payload)
+      && Object.keys(payload).sort().join(",") === names.sort().join(",");
+    const timestamp = value => typeof value === "string" && Number.isFinite(Date.parse(value));
+    const rest = "/rest/v1/";
+    const profile = path === rest + "users" && method === "GET" && params.get("id") === "eq." + account.id
+      && query("id", "select", "limit") && profileSelects.has((select || "").replace(/\s/g, ""))
+      && (!params.has("limit") || params.get("limit") === "2");
+    const notes = exercise.notes === true && path === rest + "user_notes";
+    const notesRead = notes && method === "GET" && own && select === "content" && query("user_id", "select");
+    if (notes && method === "POST" && query("on_conflict", "select") && params.get("on_conflict") === "user_id"
+      && select === "user_id,content,updated_at" && fields("user_id", "content", "updated_at")
+      && payload.user_id === account.id && timestamp(payload.updated_at)
+      && (notesState === "empty" && payload.content === exercise.marker || notesState === "saved" && payload.content === "")) {
+      notesState = payload.content ? "saving" : "clearing";
+      headers = { prefer: "resolution=merge-duplicates,return=representation", accept: "application/vnd.pgrst.object+json" };
+    } else if (exercise.peerId && method === "POST" && search === "" && path === rest + "rpc/dm_send"
+      && !messageReserved && fields("p_to", "p_body") && payload.p_to === exercise.peerId && payload.p_body === exercise.marker) {
+      // Reserve the single send before awaiting the network. Never retry an
+      // ambiguous write with the same run marker.
+      messageReserved = true;
+    } else if (exercise.peerId && method === "POST" && search === ""
+      && (path === rest + "rpc/dm_inbox" && fields() || path === rest + "rpc/dm_thread"
+        && fields("p_with", "p_limit") && payload.p_with === exercise.peerId && payload.p_limit === 80)) {
+      // The canonical thread RPC also marks that QA conversation read.
+    } else if (exercise.peerId && path === rest + "user_notifications" && method === "PATCH" && own
+      && query("user_id", "kind", "link", "read_at", "select") && params.get("kind") === "eq.dm"
+      && params.get("link") === "eq." + notificationLink() && params.get("read_at") === "is.null"
+      && select === "id,read_at" && fields("read_at") && timestamp(payload.read_at)) {
+      headers = { prefer: "return=representation" };
+    } else if (!profile && !notesRead) return refuse();
+
+    const response = await qaRequest(path + search, { method, authorization, headers, payload });
+    if (!response.ok) return { status: response.status, body: '{"error":"qa_upstream_request_failed"}' };
+    const data = await response.json();
+    if (profile) {
+      if (Array.isArray(data) && data.length === 1 && data[0].id === account.id) evidence.role = data[0].role;
+      else return refuse();
+    }
+    if (notesRead && notesState === "unverified" && Array.isArray(data)
+      && (data.length === 0 || data.length === 1 && data[0].content === "")) notesState = "empty";
+    if (headers?.accept && data?.user_id === account.id && data.content === payload.content) {
+      notesState = payload.content ? "saved" : "cleared";
+    }
+    if (path === rest + "rpc/dm_send" && data?.ok === true && qaUuid.test(data.id)) evidence.sent = true;
+    const result = path === rest + "rpc/dm_inbox" && Array.isArray(data)
+      ? data.filter(row => row.counterpart === exercise.peerId) : data;
+    return { status: response.status, body: JSON.stringify(result) };
+  }
+
   const handle = async request => {
     const { path, search, method, body, authorization } = request;
     const signIn = method === "POST" && path === "/auth/v1/token" && search === "?grant_type=password";
@@ -115,8 +188,9 @@ export function createHostedQaAccountRouting({ targets, anon, account, fetchImpl
     if (signIn) {
       if (body?.length > 4096 || issued.size >= 2) return refuse();
       try { payload = JSON.parse(body); } catch { return refuse(); }
-      if (payload.email !== account.email || payload.password !== account.password) return refuse();
+      if (payload?.email !== account.email || payload.password !== account.password) return refuse();
     } else if (!(method === "GET" && path === "/auth/v1/user" && search === "" && issued.has(authorization))) {
+      if (exercise && issued.has(authorization) && path.startsWith("/rest/v1/")) return accountRequest(request);
       return proxy.handle(request);
     }
     const upstream = await fetchImpl(origin + path + search, {
@@ -128,7 +202,8 @@ export function createHostedQaAccountRouting({ targets, anon, account, fetchImpl
     const data = await upstream.json();
     if (signIn) {
       if (data.user?.id !== account.id || typeof data.access_token !== "string") return refuse();
-      issued.add("Bearer " + data.access_token);
+      bearer = "Bearer " + data.access_token;
+      issued.add(bearer);
       evidence.login = true;
     } else {
       if (data.id !== account.id) return refuse();
@@ -136,5 +211,17 @@ export function createHostedQaAccountRouting({ targets, anon, account, fetchImpl
     }
     return { status: upstream.status, body: JSON.stringify(data) };
   };
-  return { handle, evidence };
+  async function notificationReceipt() {
+    if (!exercise?.peerId || !bearer) throw new Error("qa_notification_receipt_unavailable");
+    const query = new URLSearchParams({
+      user_id: "eq." + account.id, kind: "eq.dm", link: "eq." + notificationLink(),
+      body: "eq." + exercise.marker, select: "id,read_at", limit: "2",
+    });
+    const response = await qaRequest("/rest/v1/user_notifications?" + query, { authorization: bearer });
+    if (!response.ok) throw new Error("qa_notification_receipt_status_" + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length !== 1 || !qaUuid.test(rows[0].id)) throw new Error("qa_notification_receipt_count");
+    return { id: rows[0].id, read: rows[0].read_at !== null };
+  }
+  return { handle, evidence, notificationReceipt };
 }

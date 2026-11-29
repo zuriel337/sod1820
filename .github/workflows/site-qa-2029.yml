@@ -12,7 +12,7 @@ on:
         type: choice
         description: Backend verification mode
         default: isolated
-        options: [isolated, hosted-routing, hosted-event, hosted-login]
+        options: [isolated, hosted-routing, hosted-event, hosted-login, hosted-accounts]
 
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
         run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
 
   hosted-routing:
-    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event' || inputs.mode == 'hosted-login') && github.ref == 'refs/heads/codex/site-checks-20261126'
+    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event' || inputs.mode == 'hosted-login' || inputs.mode == 'hosted-accounts') && github.ref == 'refs/heads/codex/site-checks-20261126'
     runs-on: ubuntu-24.04
     environment: sod1820-qa
     timeout-minutes: 15
@@ -121,3 +121,22 @@ jobs:
           SOD1820_QA_EMAIL: ${{ secrets.SOD1820_QA_EMAIL }}
           SOD1820_QA_PASSWORD: ${{ secrets.SOD1820_QA_PASSWORD }}
         run: node scripts/check-site-2029.mjs --hosted-login
+
+      - name: Exercise the three QA accounts
+        if: inputs.mode == 'hosted-accounts'
+        env:
+          SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
+          SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_WORKER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_SUPABASE_ORIGIN: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_PUBLISHABLE_KEY: ${{ vars.SOD1820_QA_PUBLISHABLE_KEY }}
+          SOD1820_QA_USER_ID: ${{ secrets.SOD1820_QA_USER_ID }}
+          SOD1820_QA_EMAIL: ${{ secrets.SOD1820_QA_EMAIL }}
+          SOD1820_QA_PASSWORD: ${{ secrets.SOD1820_QA_PASSWORD }}
+          SOD1820_QA_PEER_USER_ID: ${{ secrets.SOD1820_QA_PEER_USER_ID }}
+          SOD1820_QA_PEER_EMAIL: ${{ secrets.SOD1820_QA_PEER_EMAIL }}
+          SOD1820_QA_PEER_PASSWORD: ${{ secrets.SOD1820_QA_PEER_PASSWORD }}
+          SOD1820_QA_ADMIN_USER_ID: ${{ secrets.SOD1820_QA_ADMIN_USER_ID }}
+          SOD1820_QA_ADMIN_EMAIL: ${{ secrets.SOD1820_QA_ADMIN_EMAIL }}
+          SOD1820_QA_ADMIN_PASSWORD: ${{ secrets.SOD1820_QA_ADMIN_PASSWORD }}
+        run: node scripts/check-site-2029.mjs --hosted-accounts
