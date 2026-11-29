@@ -14,7 +14,7 @@ const bytes=await readFile(archive),sha=createHash('sha1').update(bytes).digest(
 let handler=await readFile(resolve(dir,'server/inventory.mjs'),'utf8');
 const coords=await readFile(resolve(dir,'server/project.mjs'),'utf8'),census=await readFile(resolve(dir,'server/census.json'),'utf8');
 handler=handler.replace("import { readFileSync } from 'node:fs';",'').replace("import { SUPABASE_URL, SUPABASE_ANON } from './project.mjs';",coords.replaceAll('export const','const')).replace("const census = JSON.parse(readFileSync(new URL('./census.json', import.meta.url), 'utf8'));",`const census=${census};`);
-const config=JSON.parse(await readFile(resolve(dir,'vercel.json'),'utf8'));
+const config=JSON.parse(await readFile(resolve(dir,'dist/vercel.json'),'utf8'));
 config.buildCommand='node unpack.mjs';config.installCommand='node -e "process.exit(0)"';config.outputDirectory='dist';
 const head=process.env.ATLAS_REVIEW_HEAD || execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const files=[
