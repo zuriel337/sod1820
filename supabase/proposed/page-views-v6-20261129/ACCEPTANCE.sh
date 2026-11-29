@@ -203,4 +203,26 @@ SQL
 day=$(Q -c "select current_date")
 next_day=$(Q -c "select current_date+1")
 check "$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sql")" 'unknown|post_latest|3|1' 'one verified arrival among three intents; repeated intent and content-only destination do not inflate arrivals'
+Q <<'SQL' >/dev/null
+select t.ev('retention_1','nav_2029','post_link_intent',now()-interval '14 minutes 20 seconds',
+  jsonb_build_object('from_surface','post_body','target_post_token',left(encode(sha256(convert_to('/post/b','UTF8')),'hex'),40),
+    'measurement',jsonb_build_object('page_path','/post/a')));
+SQL
+check "$(Q -F '|' -v from="$day" -v to="$next_day" -v agent_sessions='["retention_1"]' -f "$DIR/READING-FLOW-REPORT.sql")" "$(printf 'agent_test|post_body|1|1\nagent_test|post_latest|3|0')" 'body link lands through the canonical route token; named synthetic session is kept separate'
+Q <<'SQL' >/dev/null
+select t.pv('volume_'||g,'/post/volume','/post/:item',now()-interval '20 minutes') from generate_series(1,5000) g;
+select t.pv('volume_'||g,'/post/next','/post/:item',now()-interval '19 minutes') from generate_series(1,5000) g;
+select t.ev('volume_'||g,'content','view',now()-interval '19 minutes','{"kind":"post","item_id":42,"measurement":{"page_path":"/post/next"}}') from generate_series(1,5000) g;
+select t.ev('volume_'||g,'nav_2029','post_link_intent',now()-interval '20 minutes',
+  '{"from_surface":"post_latest","target_post_id":42,"measurement":{"page_path":"/post/volume"}}') from generate_series(1,5000) g;
+SQL
+Q -c "analyze public.events" >/dev/null
+if [ "${PROFILE_READING_FLOW:-0}" = 1 ]; then
+  sed 's/^with events_in_window/explain (analyze, buffers) with events_in_window/' "$DIR/READING-FLOW-REPORT.sql"     | Q -v from="$day" -v to="$next_day"
+fi
+started=$(date +%s%3N)
+volume=$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sql")
+elapsed=$(( $(date +%s%3N) - started ))
+check "$(printf '%s\n' "$volume" | grep -F 'unknown|post_latest|5003|5000')" 'unknown|post_latest|5003|5000' '5,000 synthetic visits / 20,000 events, no automated classification from volume'
+echo "20,000-event query elapsed: ${elapsed} ms (isolated PostgreSQL; not a live load test)"
 echo "ALL $pass PASS"

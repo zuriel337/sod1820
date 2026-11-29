@@ -184,10 +184,12 @@ test("on demand only: the join module and the story entry are imported by no fil
   assert.deepEqual(importers("measurementFamilies2029").sort(), ["lib/publicReadingNavSpec2029.js", "lib/publicReadingStorySpec2029.js", "lib/publicReadingVideoSpec2029.js"], "only the on-demand family modules (story, video) import the join");
   // The first story surface (ZURIEL 29.11.2026: "כל סטורי צריך מדידה"): the footer's "מימד חמש" row. It stays on demand: the footer loads it
   // with React.lazy only (and the footer itself is lazy in the frame), so the story entry never joins the code every page loads.
-  assert.deepEqual(importers("publicReadingStorySpec2029").filter((f) => f !== "lib/publicReadingStorySpec2029.js"), ["components/experience2029/DimensionFiveRow2029.jsx"], "only the story surfaces import the story entry");
+  assert.deepEqual(importers("publicReadingStorySpec2029").filter((f) => f !== "lib/publicReadingStorySpec2029.js").sort(), ["components/experience2029/DimensionFiveRow2029.jsx", "components/experience2029/OrGeulaSourceShortcut2029.jsx"], "only the story surfaces import the story entry");
   const footer = readFileSync(new URL("../src/components/experience2029/Footer2029.jsx", import.meta.url), "utf8");
   assert.match(footer, /React\.lazy\(\(\) => import\("\.\/DimensionFiveRow2029\.jsx"\)\)/, "the story surface loads on demand");
   assert.doesNotMatch(footer, /^import [^\n]*DimensionFiveRow2029/m, "never statically");
   const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
+  assert.match(frame, /React\.lazy\(\(\) => import\("\.\/OrGeulaSourceShortcut2029\.jsx"\)\)/, "story entry stays lazy");
+  assert.match(frame, /storyStage = import\.meta\.env\.DEV \? .* : 0/, "production remains at stage zero");
   assert.match(frame, /React\.lazy\(\(\) => import\("\.\/Footer2029\.jsx"\)\)/, "the footer itself is lazy in the frame");
 });

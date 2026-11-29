@@ -1,3 +1,5 @@
+import { captureMeasurement } from "./measurement2029.js";
+import { readingMeasurementPath } from "./publicReadingTelemetry2029.js";
 // Navigation and opening moments (S4, 27.11.2026), through the existing emit() path and the closed nav_2029 / content families (tokens and bounded integers only).
 // Lazy: loaded after the first page is measured, or on the first panel open / item view. No listener, timer or storage runs until then, and nothing is queued.
 import { emit } from "./events.js";
@@ -56,6 +58,17 @@ export function itemView(kind, id) {
 
 export function studyAction(control) { const c = token(control); return send("study_action", { section: "beit_midrash", ...(c ? { panel: c } : {}) }); }
 
+export async function postDestinationToken(href, current, digest = globalThis.crypto?.subtle) {
+  if (!digest || !href) return null;
+  const target = new URL(href, current);
+  const source = new URL(current);
+  if (target.origin !== source.origin) return null;
+  const path = readingMeasurementPath(target.pathname);
+  if (!path || !/^\/post\/[\p{L}\p{N}_-]+$/u.test(path) || path === readingMeasurementPath(source.pathname)) return null;
+  const hash = await digest.digest("SHA-256", new TextEncoder().encode(path));
+  return Array.from(new Uint8Array(hash).subarray(0, 20), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 // Delegated listeners, installed once after the first page is measured (lazy; capture + passive; nothing is queued, nothing is stored):
 //  * a click on a link to a number page: the moment a person moves from one number to another (the landing is only a page view);
 //  * a click on the share entry that opens the share bar (the completion is measured separately by the share family);
@@ -69,6 +82,16 @@ export function installNavMeasure2029(doc = globalThis.document) {
   installed = true;
   globalThis.sodPanelNav = panelKind; // the frame calls this on every change of the open panel (it carries no import of this module)
   doc.addEventListener("click", event => {
+    const postLink = event.target?.closest?.(".sod29-reading-source[data-public-post-id] a[href], .post-design-links a[href]");
+    if (postLink && (event.button === 0 || event.button == null) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      const context = captureMeasurement();
+      const source = doc.defaultView?.location?.href;
+      if (source && context) postDestinationToken(postLink.getAttribute("href"), source).then(target => {
+        if (!target || sent >= CAP) return;
+        sent += 1;
+        emit("nav_2029", "post_link_intent", { measurementContext: context, props: { from_surface: "post_body", target_post_token: target } });
+      }).catch(() => {});
+    }
     const el = event.target?.closest?.('a[href^="/number/"], a[href^="/2029/number/"], [data-share-entry="bar"], [data-experience-surface="beit-midrash"] :is(button, a)');
     if (!el) return;
     if (el.matches('[data-share-entry="bar"]')) shareBarOpen(surfaceToken());

@@ -20,8 +20,8 @@ begin;
     v_n3 text := $q$(case
       when s.first_event_ts < @@CUTOVER@@::timestamptz then s.engaged_ms_total>=15000
       when s.first_page_ts is null then false
-      when exists (select 1 from public.events prior
-                   where prior.session_id=s.session_id and prior.ts < @@CUTOVER@@::timestamptz)
+      when s.session_id in (select prior.session_id from public.events prior
+                            where prior.ts < @@CUTOVER@@::timestamptz and prior.session_id is not null)
         then false
       else s.verified_engaged_ms>=15000
       end) as ev_dwell15,$q$;

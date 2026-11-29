@@ -1,5 +1,5 @@
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
@@ -100,10 +100,12 @@ function RowHead({ model, timeMode }) {
 }
 
 // A video starts when the reader asks for it: the ▶ on the row's picture (autoStart) or the player button. Never before.
-function VideoOnDemand({ model, autoStart = false }) {
+function VideoOnDemand({ model, autoStart = false, playbackEntry }) {
   const [armed, setArmed] = useState(autoStart);
   useEffect(() => { if (autoStart) setArmed(true); }, [autoStart]);
-  const start = element => { if (element && typeof element.play === "function") element.play().catch(() => {}); };
+  const playbackRef = useRef(null);
+  useNowPlayback(playbackRef, armed ? playbackEntry : null);
+  const start = element => { playbackRef.current = element; if (element && typeof element.play === "function") element.play().catch(() => {}); };
   if (armed) return <video ref={start} className="sod29-nowpub-video" src={model.mediaHref} poster={model.thumb || undefined} controls autoPlay preload="auto" playsInline aria-label={`סרטון · ${model.title}`} />;
   return <button type="button" className="sod29-nowpub-play" onClick={() => setArmed(true)} aria-label={`הצג את הנגן · ${model.title}`}>
     {model.thumb ? <img src={model.thumb} alt="" loading="lazy" decoding="async" /> : null}<span aria-hidden="true">▶</span>
@@ -139,13 +141,33 @@ function ThreadReplies({ model, opened }) {
   </div>;
 }
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, opened = true }) {
+function useNowPlayback(ref, entry) {
+  useEffect(() => {
+    const media = ref.current;
+    if (!entry || !media) return undefined;
+    let active = true;
+    let stop;
+    Promise.all([import("../../lib/visibleMediaPlayback2029.js"), import("../../lib/events.js"), import("../../lib/publicReadingVideoSpec2029.js")])
+      .then(([{ measureVisiblePlayback }, { emit }, { registerVideoSpec2029 }]) => {
+        if (!active) return;
+        registerVideoSpec2029();
+        stop = measureVisiblePlayback(media, playedMs => emit("video_2029", "playback_summary", {
+          props: { provider: "native", entry_surface: entry, played_ms: playedMs },
+        }));
+      }).catch(() => {});
+    return () => { active = false; stop?.(); };
+  }, [entry, ref]);
+}
+
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, opened = true, playbackEntry = null }) {
+  const audioRef = useRef(null);
+  useNowPlayback(audioRef, playbackEntry);
   const seriesHref = nowSeriesHref(model);
   const fullHref = model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
   return <div className="sod29-nowpub-detail">
-    {model.video && model.mediaHref ? <VideoOnDemand model={model} autoStart={autoPlay} />
-      : model.audio && model.mediaHref ? <audio className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
+    {model.video && model.mediaHref ? <VideoOnDemand model={model} autoStart={autoPlay} playbackEntry={playbackEntry} />
+      : model.audio && model.mediaHref ? <audio ref={audioRef} className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
       : model.image && model.mediaHref
       ? <img className="sod29-nowpub-image" src={model.mediaHref} alt={`תמונה · ${model.title}`} loading="lazy" decoding="async" /> : null}
     {model.fullText && model.fullText !== model.title ? <p className="sod29-nowpub-body">{model.item?.sourceKind === "group_message" ? <GroupMessageText text={model.fullText} onNumber={(href) => onOpen?.(href)} /> : model.fullText}</p>
@@ -408,3 +430,5 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
 // "עדכונים אחרונים" at the end of a Post is a compact view of this window (the same models, the order of "הכול"), so it travels with it: the Post
 // loads it from here, and the row it shares with the Home stays in the chunk the Home and "עכשיו" already share (no new chunk, entry unchanged).
 export { default as PostLatestUpdates2029 } from "./PostLatestUpdates2029.jsx";
+
+export { RowDetail as NowRowDetail2029 };

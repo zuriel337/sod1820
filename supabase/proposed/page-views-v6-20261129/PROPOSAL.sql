@@ -118,9 +118,9 @@ AS $function$
       and f.props->'_measurement_verified' = '2'::jsonb
       and f.props->'page_views_version' = '6'::jsonb
       and e.all_page_views = e.page_views
-      and not exists (
-        select 1 from public.events prior
-        where prior.session_id=f.session_id and prior.ts < @@CUTOVER@@::timestamptz
+      and f.session_id not in (
+        select prior.session_id from public.events prior
+        where prior.ts < @@CUTOVER@@::timestamptz and prior.session_id is not null
       )
   ),
   pre as (

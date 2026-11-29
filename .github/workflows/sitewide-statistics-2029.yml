@@ -11,6 +11,7 @@ on:
       - 'test/search-log-2029*'
       - 'test/sitewide-statistics*'
       - 'test/visible-media-playback-2029.test.mjs'
+      - 'test/measurement-337-mobile.browser.mjs'
       - 'supabase/proposed/measurement-*-20261127/**'
       - 'supabase/proposed/open-activity-20261127/**'
       - 'docs/reviews/measurement-closure-20261127/**'
@@ -90,6 +91,7 @@ jobs:
         run: |
           node test/sitewide-statistics-20261120.browser.mjs
           node test/open-activity-2029.browser.mjs
+          node test/measurement-337-mobile.browser.mjs
           node --test test/measurement-visit-once-2029.browser.mjs
           node --test test/article-first-new-post-2029.browser.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
