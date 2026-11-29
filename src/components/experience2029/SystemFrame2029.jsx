@@ -1439,7 +1439,7 @@ function SystemFrame2029Body({
   const renderTransient = () => {
     if (!transientKind) return null;
     const common = { panelRef, onClose: closeTransient };
-    if (transientKind === TRANSIENT.NEWSLETTER) return <PanelShell {...common} panelKind="newsletter" icon="✉" kicker="עדכוני האתר" title="עולם חדש של גילוי נבנה עכשיו"><GuestNewsletterInvite2029 onClose={closeTransient} /></PanelShell>;
+    if (transientKind === TRANSIENT.NEWSLETTER) return <PanelShell {...common} panelKind="newsletter" icon="✉" kicker="עדכוני האתר" title="הצטרפו לעדכונים"><GuestNewsletterInvite2029 onClose={closeTransient} /></PanelShell>;
     if (transientKind === TRANSIENT.SEARCH) return <PanelShell {...common} icon="⌕" kicker="תוכן האתר" title="חיפוש באתר"><SiteSearch2029 query={siteSearchQuery} setQuery={setSiteSearchQuery} go={go} /></PanelShell>;
     if (transientKind === TRANSIENT.COMMAND) return <PanelShell {...common} icon="123" kicker="גימטריה" title="מספר / ביטוי"><CommandProjection query={commandQuery} setQuery={setCommandQuery} onSubmit={submitCommand} onClose={closeTransient} /></PanelShell>;
     if (transientKind === TRANSIENT.ACTION && actionsFeature.blocked) return <PanelShell {...common} icon="◎" kicker="פעולות" title="פעולות"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={actionsFeature} title="פעולות" compact /></PanelShell>;
