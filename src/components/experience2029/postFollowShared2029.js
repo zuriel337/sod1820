@@ -21,11 +21,11 @@ export function readPostFollowTargets(post) {
   return { key, promise: targetReads.get(key) };
 }
 // Only a target with a verified updates route is offered (state "ready"); every other state is never shown as a follow.
-export function usePostFollowTargets(post) {
+export function usePostFollowTargets(post, enabled = true) {
   const { isAdmin } = useAuth();
   const locked = postFollowLocked(isAdmin);   // follows are closed to the public: no target requests are made for nothing (Speed Law)
   const [view, setView] = useState({ key: "", ready: [], status: "loading" });
-  const { key, promise } = useMemo(() => locked ? { key: "locked", promise: null } : readPostFollowTargets(post), [post, locked]);
+  const { key, promise } = useMemo(() => locked || !enabled ? { key: "locked", promise: null } : readPostFollowTargets(post), [post, locked, enabled]);
   useEffect(() => {
     if (!promise) return undefined;
     let live = true;
@@ -55,8 +55,9 @@ function readPrefs(id) {
 export const sharedFollowIO = Object.freeze({
   read: readPrefs,
   toggle: async (topic, source, next, visitorId) => {
+    const identity = prefs;
     const ack = await watchToggle(topic, source, next, visitorId);
-    if (ack) { const key = prefs.key; prefs = { key, topics: prefs.topics, promise: null }; emit(); }
+    if (ack && prefs === identity) { prefs = { key: identity.key, topics: identity.topics, promise: null }; emit(); }
     return ack;
   },
   track: (detail) => trackConversion("follow", detail),
@@ -65,9 +66,10 @@ export const sharedFollowIO = Object.freeze({
 export function usePostFollowing(topics) {
   const { user } = useAuth();
   const id = useMemo(() => user?.id ? { userId: user.id } : { visitorId: getVisitorId() }, [user?.id]);
+  const identityKey = id.userId || id.visitorId || "";
   const topicKey = (topics || []).join("|");
   const version = useSyncExternalStore(cb => { listeners.add(cb); return () => listeners.delete(cb); }, () => stamp, () => 0);
-  useEffect(() => { if (topicKey && !prefs.promise) readPrefs(id).catch(() => {}); }, [topicKey, id, version]);
-  if (!topicKey || prefs.topics == null) return null;
+  useEffect(() => { if (topicKey && (prefs.key !== identityKey || !prefs.promise)) readPrefs(id).catch(() => {}); }, [topicKey, id, identityKey, version]);
+  if (!topicKey || prefs.key !== identityKey || prefs.topics == null) return null;
   return topics.some(topic => includesFollowSubject(prefs.topics, topic));
 }

@@ -19,7 +19,7 @@ const preimages = Object.fromEntries(definitions.map(([, source, name]) => [name
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const md5 = source => createHash("md5").update(source).digest("hex");
 
-export function generatedMigration() {
+export function generatedMigration({ currentAuthorAdmission = false } = {}) {
   const topic = preimages.canonical_follow_topic.replace("return 'cat:' || v_label;",
     "return 'cat:' || case when v_label = 'רמזי הגאולה' then 'רמזים חזקים' else v_label end;");
   const aliases = preimages.follow_topic_aliases.replace("'category:' || v_straight\n", "'category:' || v_straight,\n        case when v_label = 'רמזים חזקים' then 'cat:רמזי הגאולה' end,\n        case when v_label = 'רמזים חזקים' then 'category:רמזי הגאולה' end\n");
@@ -28,7 +28,10 @@ export function generatedMigration() {
   const matches = REVIEWED_FOLLOW_SERIES.map(spec => {
     const membership = spec.membership.map(({ field, value }) => `${quote(value)} = any(coalesce(p_${field}, '{}'::text[]))`).join(" or ");
     const author = spec.exactAuthor ? ` and coalesce(p_author, '') = ${quote(spec.exactAuthor)}` : "";
-    return `    (${quote(spec.key)}, (${membership})${author})`;
+    const match = currentAuthorAdmission && spec.admission?.exactAuthorAllPosts && spec.exactAuthor
+      ? `coalesce(p_author, '') = ${quote(spec.exactAuthor)}`
+      : `(${membership})${author}`;
+    return `    (${quote(spec.key)}, ${match})`;
   }).join(",\n");
   const argsByName = { canonical_follow_topic: "text", follow_topic_aliases: "text", canonical_follow_subject: "text,text", notify_on_post_publish: "", resolve_topics: "text,text", dispatch: "text,text,text,text,text,text,text,uuid", watch_toggle: "text,text,boolean,text" };
   const guard = Object.keys(argsByName).map(name => {

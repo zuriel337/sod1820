@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 test("the badge counts only what is addressed to the person, a message once, and is never part of the always-loaded frame", () => {
   const lib = read("../src/lib/notifications.js");
-  assert.match(lib, /PERSONAL_ATTENTION_KINDS = \["reply", "new_follower", "contribution_approved", "matrix_approved", "chiddush_approved"\]/);
-  assert.doesNotMatch(lib.match(/PERSONAL_ATTENTION_KINDS = \[[^\]]*\]/)[0], /"dm"|post_new|code_new|reality_new/, "no public feed and no DM notification (the message is counted from dm_inbox)");
+  assert.match(lib, /PERSONAL_ATTENTION_KINDS = \["post_new", "reply", "new_follower", "contribution_approved", "matrix_approved", "chiddush_approved"\]/);
+  assert.doesNotMatch(lib.match(/PERSONAL_ATTENTION_KINDS = \[[^\]]*\]/)[0], /"dm"|code_new|reality_new/, "no generic public feed or DM notification (the message is counted from dm_inbox)");
   assert.match(lib, /supabase\.rpc\("dm_inbox"\)/);
   assert.match(lib, /\.eq\("link", dmNotificationLink\(counterpartId\)\)/, "a DM notification is matched by its exact link, never by time or text");
   const frame = read("../src/components/experience2029/SystemFrame2029.jsx");

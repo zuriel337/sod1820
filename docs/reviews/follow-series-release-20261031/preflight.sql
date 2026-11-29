@@ -16,5 +16,5 @@ select jsonb_build_object(
   'series_not_yet_admitted',public.canonical_follow_subject('series','dimension-five')='',
   'migration_history_absent',not exists(select 1 from supabase_migrations.schema_migrations where version='20261031091248'),
   'server_version',current_setting('server_version'),
-  'candidate_sha256','fcdc20284b6d824b6b6b20aeaec7a63e517fb3a59dcde2adfda7e87178b7df19'
+  'candidate_sha256','45a55c5e23953857d70c881b347f0df4fa3b3c3f2aaebbc73f1377607a583550'
 ) as follow_series_preflight;

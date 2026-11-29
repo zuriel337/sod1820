@@ -17,7 +17,7 @@ begin
   if md5(pg_get_functiondef('public.notify_on_post_publish()'::regprocedure)) <> 'a89b9c85758f234aa80449377169bd8d' then
     raise exception 'Follow rollback base changed: notify_on_post_publish; refuse overwrite';
   end if;
-  if md5(pg_get_functiondef('public.post_content_series_keys_v1(text[],text[],text)'::regprocedure)) <> '37c54532d9b38bf90475cdcf490a07da' then
+  if md5(pg_get_functiondef('public.post_content_series_keys_v1(text[],text[],text)'::regprocedure)) <> '811adf3dd4e223e4788c57150376eca8' then
     raise exception 'Follow rollback base changed: post_content_series_keys_v1; refuse overwrite';
   end if;
   if not exists(select 1 from pg_trigger where tgrelid='public.posts'::regclass and tgname='trg_posts_notify' and pg_get_triggerdef(oid)='CREATE TRIGGER trg_posts_notify AFTER INSERT OR UPDATE OF tags ON public.posts FOR EACH ROW EXECUTE FUNCTION notify_on_post_publish()') then

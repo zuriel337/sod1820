@@ -204,7 +204,7 @@ export async function markAllRead({ strict = false, userId = null } = {}) {
 // Only things addressed to the PERSON count: a private message, a reply to them, a new follower, a contribution/finding they made being approved.
 // The public feed (new posts, code, reality…) is NOT personal attention and never inflates this badge (the public «עכשיו» counter is separate and unchanged).
 // A private message exists twice (the message and its saved "dm" notification): it is counted ONCE, from the messages (dm_inbox), never from the notification.
-export const PERSONAL_ATTENTION_KINDS = ["reply", "new_follower", "contribution_approved", "matrix_approved", "chiddush_approved"];
+export const PERSONAL_ATTENTION_KINDS = ["post_new", "reply", "new_follower", "contribution_approved", "matrix_approved", "chiddush_approved"];
 
 export async function getPersonalAttention({ userId } = {}) {
   if (!supabase || !userId) throw new Error("Personal attention unavailable");

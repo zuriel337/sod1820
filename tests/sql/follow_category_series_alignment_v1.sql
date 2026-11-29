@@ -73,7 +73,11 @@ select pg_temp.ok(post_content_series_keys_v1(array['מימד חמש'],'{}','ב�
 select pg_temp.ok(post_content_series_keys_v1('{}',array['סוד החשמל'],'אחר')=array['sod-hashmal'],'tag-only membership works without invented authorship');
 select pg_temp.ok(post_content_series_keys_v1('{}',array['מה קורה הבורא'],'אחר')='{}','series tag cannot override author requirement');
 select pg_temp.ok(post_content_series_keys_v1('{}',array['מה קורה הבורא'],' אלון לוי ')='{}','author matching equals exact PostgREST filter');
+\if :follow_series_only
+select pg_temp.ok(post_content_series_keys_v1('{}','{}','אלון לוי')=array['mah-kore-habora'],'exact author admits an untagged post, matching the public catalog');
+\else
 select pg_temp.ok(post_content_series_keys_v1('{}',array[' מה קורה הבורא '],'אלון לוי')='{}','tag matching equals exact PostgREST filter');
+\endif
 select pg_temp.ok(not has_function_privilege('anon','public.post_content_series_keys_v1(text[],text[],text)','execute'),'internal helper not exposed');
 select pg_temp.ok(not has_function_privilege('authenticated','public.dispatch(text,text,text,text,text,text,text,uuid)','execute'),'dispatch ACL unchanged');
 

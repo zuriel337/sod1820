@@ -9,7 +9,7 @@ if(paths.length!==1)throw Error('Expected one CLI-created series-only migration'
 export const migrationPath='supabase/migrations/'+paths[0];
 export const WATCH_TOGGLE_31_10='fa41495b802bbd75155fc1ab74c5cb39', WATCH_TOGGLE_LIVE='807aaccbb3b7f8d8ed412eb0b3dbea3e';
 export function generatedMigration(){
-  const full=combinedMigration();
+  const full=combinedMigration({ currentAuthorAdmission: true });
   const guard=full.match(/do \$guard\$[\s\S]*?\$guard\$;/)?.[0];
   const subject=full.match(/CREATE OR REPLACE FUNCTION public\.canonical_follow_subject[\s\S]*?\$function\$\s*;/)?.[0];
   const matcher=full.match(/-- Internal pure compatibility matcher[\s\S]*?revoke all on function public\.post_content_series_keys_v1\(text\[\],text\[\],text\) from public, anon, authenticated;/)?.[0];

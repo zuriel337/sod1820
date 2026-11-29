@@ -74,7 +74,7 @@ returns text[] language sql immutable set search_path = ''
 as $series$
   select coalesce(array_agg(series_key order by series_key) filter(where matches), '{}'::text[])
   from (values
-    ('mah-kore-habora', ('מה קורה הבורא' = any(coalesce(p_tags, '{}'::text[]))) and coalesce(p_author, '') = 'אלון לוי'),
+    ('mah-kore-habora', coalesce(p_author, '') = 'אלון לוי'),
     ('dimension-five', ('מימד חמש' = any(coalesce(p_categories, '{}'::text[]))) and coalesce(p_author, '') = 'בדרך לנצח'),
     ('sod-hashmal', ('סוד החשמל' = any(coalesce(p_categories, '{}'::text[])) or 'סוד החשמל' = any(coalesce(p_tags, '{}'::text[]))))
   ) as approved(series_key, matches);

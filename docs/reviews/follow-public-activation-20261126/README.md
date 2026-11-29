@@ -14,7 +14,7 @@
 בחלונית מוצעים רק יעדים במצב `ready` (מסלול עדכונים מאומת, ראו למטה): קטגוריה וכותב כבר כאלה; **סדרה לא תוצע עד שמיגרציית הסדרות מוחלת** (המצב `unsupported`), בלי לשנות קוד.
 
 ## ב. צעד המסד: מעקב סדרות (לא הוחל)
-`supabase/migrations/20261031091248_follow_content_series_only_v1.sql` (SHA-256 `fcdc20284b6d824b6b6b20aeaec7a63e517fb3a59dcde2adfda7e87178b7df19`, זהה לרשום ב־`manifest.json`). מרחיבה את `canonical_follow_subject`, מוסיפה matcher פנימי לסדרות (`dimension-five`, `mah-kore-habora`, `sod-hashmal`) ומרחיבה את `notify_on_post_publish` וה־trigger הקיים. `external_delivery: false`, `preference_backfill: false`. ההודעה היא In-App בלבד, אחת לנמען ולפרסום (dedupe בדיספצ'ר הקיים).
+`supabase/migrations/20261031091248_follow_content_series_only_v1.sql` (SHA-256 `45a55c5e23953857d70c881b347f0df4fa3b3c3f2aaebbc73f1377607a583550`, זהה לרשום ב־`manifest.json`). מרחיבה את `canonical_follow_subject`, מוסיפה matcher פנימי לסדרות (`dimension-five`, `mah-kore-habora`, `sod-hashmal`) ומרחיבה את `notify_on_post_publish` וה־trigger הקיים. `external_delivery: false`, `preference_backfill: false`. ההודעה היא In-App בלבד, אחת לנמען ולפרסום (dedupe בדיספצ'ר הקיים).
 
 ### בדיקה חיה שבוצעה היום (קריאה בלבד, 26.11.2026)
 | בדיקה | תוצאה |
