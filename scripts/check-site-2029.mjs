@@ -202,29 +202,30 @@ async function account(browser, devices, config) {
 try {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--hosted-preflight') {
+    step = 'hosted QA preflight';
     const { runHostedQaPreflight } = await import('./qa-hosted-target-2029.mjs');
     await runHostedQaPreflight();
     console.log('PASS hosted QA Auth settings reached the pinned test project (read only)');
-    return;
-  }
-  assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
-  const config = args.length ? accountConfig() : null;
-  if (config) {
-    for (const key of ['SOD1820_QA_EMAIL', 'SOD1820_QA_PASSWORD', 'SOD1820_QA_USER_ID', 'DEBUG', 'PWDEBUG']) {
-      delete process.env[key];
+  } else {
+    assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
+    const config = args.length ? accountConfig() : null;
+    if (config) {
+      for (const key of ['SOD1820_QA_EMAIL', 'SOD1820_QA_PASSWORD', 'SOD1820_QA_USER_ID', 'DEBUG', 'PWDEBUG']) {
+        delete process.env[key];
+      }
     }
-  }
-  step = 'Chromium startup';
-  const { chromium, devices } = createRequire(import.meta.url)('playwright');
-  const installedPath = '/opt/pw-browsers/chromium';
-  const executablePath = process.env.CHROMIUM_PATH || await access(installedPath).then(() => installedPath, () => undefined);
-  const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: process.env.NO_PROXY } : undefined;
-  const browser = await chromium.launch({ executablePath, proxy, timeout });
-  try {
-    if (config) await account(browser, devices, config);
-    else if (await guest(browser, devices)) process.exitCode = 1;
-  } finally {
-    await browser.close();
+    step = 'Chromium startup';
+    const { chromium, devices } = createRequire(import.meta.url)('playwright');
+    const installedPath = '/opt/pw-browsers/chromium';
+    const executablePath = process.env.CHROMIUM_PATH || await access(installedPath).then(() => installedPath, () => undefined);
+    const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: process.env.NO_PROXY } : undefined;
+    const browser = await chromium.launch({ executablePath, proxy, timeout });
+    try {
+      if (config) await account(browser, devices, config);
+      else if (await guest(browser, devices)) process.exitCode = 1;
+    } finally {
+      await browser.close();
+    }
   }
 } catch (error) {
   // Playwright diagnostics may include locator call arguments. Keep credentials,
