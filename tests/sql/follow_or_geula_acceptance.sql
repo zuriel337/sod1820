@@ -19,12 +19,15 @@ insert into qa_video_assets values
   ('25e378462b55298219e5f7562698bfa7','channel_update','9d4e6b80-f52b-4461-9231-ca30f37f0db9',
    'https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/qa.mp4','qa-media');
 insert into channel_updates values
-  ('9d4e6b80-f52b-4461-9231-ca30f37f0db9','or-geula','live',false,now(),null,'מסר מאושר',null,
+  ('9d4e6b80-f52b-4461-9231-ca30f37f0db9','or-geula','pending',false,now(),null,'מסר מאושר',null,
    'https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/qa.mp4'),
   ('11111111-1111-4111-8111-111111111111','or-geula','live',false,now(),null,null,'עדכון ערוץ בלבד',null),
   ('11111111-1111-4111-8111-111111111112','or-geula','live',true,now(),null,null,'מוחזק בדף בלבד',null),
   ('11111111-1111-4111-8111-111111111113','or-geula','live',false,now()-interval '3 hours',null,null,'היסטוריה',null),
   ('11111111-1111-4111-8111-111111111114','or-geula','live',false,now(),now()-interval '1 second',null,'פג תוקף',null);
+select pg_temp.ok((select count(*) from user_notifications where kind='or_geula_new')=1,'pending does not notify');
+update channel_updates set status='live' where id='9d4e6b80-f52b-4461-9231-ca30f37f0db9';
+update channel_updates set status='live' where id='9d4e6b80-f52b-4461-9231-ca30f37f0db9';
 select pg_temp.ok((select count(*) from user_notifications where kind='or_geula_new')=3,'exactly two approved receipts and one channel-only receipt');
 select pg_temp.ok((select count(*) from user_notifications where kind='or_geula_new' and source_ref='9d4e6b80-f52b-4461-9231-ca30f37f0db9' and user_id='00000000-0000-4000-8000-000000000001')=1,'one receipt for channel + series');
 select pg_temp.ok((select link from user_notifications where kind='or_geula_new' and user_id='00000000-0000-4000-8000-000000000002')='/video/25e378462b55298219e5f7562698bfa7','series-only follower reaches approved video');

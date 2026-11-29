@@ -2,7 +2,12 @@
 begin;
 do $guard$
 begin
-  if md5(pg_get_functiondef('public.notify_on_or_geula_update()'::regprocedure)) <> '76f0cc03af97eb4880e1bf585f874636' then
+  if md5(pg_get_functiondef('public.notify_on_or_geula_update()'::regprocedure)) <> '86b6a27ea2875f0f10925b0338517733'
+    or not exists (
+      select 1 from pg_trigger where tgrelid = 'public.channel_updates'::regclass and tgname = 'trg_or_geula_notify'
+        and tgenabled = 'O'
+        and pg_get_triggerdef(oid) = 'CREATE TRIGGER trg_or_geula_notify AFTER INSERT OR UPDATE OF status, page_only ON public.channel_updates FOR EACH ROW EXECUTE FUNCTION notify_on_or_geula_update()'
+    ) then
     raise exception 'Or Geula Follow rollback basis changed';
   end if;
 end
@@ -31,4 +36,7 @@ begin
   return NEW;
 end
 $function$;
+drop trigger trg_or_geula_notify on public.channel_updates;
+create trigger trg_or_geula_notify after insert on public.channel_updates
+for each row execute function public.notify_on_or_geula_update();
 commit;

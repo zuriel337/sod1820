@@ -38,6 +38,9 @@ begin
     or NEW.page_only is distinct from false or NEW.created_at is null
     or NEW.created_at < now() - interval '2 hours' or NEW.created_at > now()
     or NEW.expires_at <= now() then return NEW; end if;
+  if TG_OP = 'UPDATE' and OLD.channel = 'or-geula' and OLD.status = 'live' and OLD.page_only is false then
+    return NEW;
+  end if;
 
   message := left(coalesce(nullif(btrim(NEW.seo_title), ''), nullif(btrim(NEW.text), ''), 'עדכון חדש באור הגאולה'), 180);
   -- Channel and series share the event kind and source id for the existing unique receipt.
@@ -66,6 +69,9 @@ begin
   return NEW;
 end
 $function$;
+drop trigger trg_or_geula_notify on public.channel_updates;
+create trigger trg_or_geula_notify after insert or update of status, page_only on public.channel_updates
+for each row execute function public.notify_on_or_geula_update();
 commit;
 `;
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

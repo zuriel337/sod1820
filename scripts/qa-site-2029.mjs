@@ -26,6 +26,7 @@ function config() {
 }
 
 import { runP1 } from './qa-scenarios-p1.mjs';
+import { contentSeriesByKey } from '../src/lib/research/contentSeries2029Identity.js';
 
 async function syntheticAccount({ origin, service }, role = 'member') {
   const email = `qa-${role}-${randomBytes(6).toString('hex')}@qa.invalid`, password = randomBytes(18).toString('base64url');
@@ -124,10 +125,39 @@ async function followFromAccount(page, account, { origin, anon, service }, postI
   });
   if (!published.ok) throw new Error(`Synthetic publication failed: ${published.status}`);
 
+  let channelTitle;
+  if (postId === 77001) {
+    const approval = contentSeriesByKey("messages-from-righteous").approvedSources.find(item => item.channel === "or-geula");
+    const id = approval.sourceRef.slice("channel_updates:".length);
+    channelTitle = "מסר מאושר לבדיקת מקצה לקצה";
+    const mediaUrl = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/qa-follow.mp4";
+    const writeLocal = async (path, method, body) => {
+      const response = await fetch(`${origin}/rest/v1/${path}`, {
+        method, headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`Local Or Geula fixture failed: ${response.status}`);
+    };
+    await writeLocal("qa_video_assets", "POST", {
+      public_id: approval.publicAssetId, primary_source_type: "channel_update", primary_source_id: id,
+      media_url: mediaUrl, asset_key: "qa-follow",
+    });
+    await writeLocal("channel_updates", "POST", {
+      id, channel: "or-geula", status: "pending", page_only: false, created_at: new Date().toISOString(),
+      text: channelTitle, image_url: mediaUrl,
+    });
+    await writeLocal(`channel_updates?id=eq.${id}`, "PATCH", { status: "live" });
+  }
+
   await page.goto("https://sod1820.co.il/2029/me/notifications", { waitUntil: "domcontentloaded" });
   const update = page.locator(".fc-update").filter({ hasText: title });
   await update.waitFor({ timeout: 25000 });
   if (await update.count() !== 1 || await update.getAttribute("data-unread") !== "true") throw new Error("Follow notification must appear once and unread");
+  if (channelTitle) {
+    const channelUpdate = page.locator(".fc-update").filter({ hasText: channelTitle });
+    await channelUpdate.waitFor({ timeout: 20000 });
+    if (await channelUpdate.count() !== 1 || await channelUpdate.getAttribute("data-unread") !== "true") throw new Error("Or Geula series receipt missing or duplicated");
+  }
   const badge = page.locator(".sod29-attention-badge:visible").first();
   await badge.waitFor({ timeout: 25000 });
   await page.getByRole("button", { name: /סמן הכול כנקרא/ }).click();
