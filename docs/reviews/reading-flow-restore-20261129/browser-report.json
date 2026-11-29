@@ -1,0 +1,701 @@
+{
+ "cases": [
+  {
+   "name": "pixel7-dark",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 368,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-dark",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 664,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "pixel7-light",
+   "theme": "light",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 368,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-light",
+   "theme": "light",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 664,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "pixel7-parchment",
+   "theme": "parchment",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 368,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-parchment",
+   "theme": "parchment",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 664,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "w390-dark-oldpost",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 354,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "viewer": {
+    "state": "ready",
+    "count": "1/37",
+    "video": true,
+    "he": [
+     "he",
+     "en"
+    ],
+    "playing": true,
+    "err": null,
+    "bodyLocked": true
+   },
+   "viewerNext": "2/37",
+   "viewerClosed": true,
+   "ok": true
+  },
+  {
+   "name": "desktop1440-dark-viewer",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "rows": 8,
+    "more": false,
+    "w": 664,
+    "h": 576,
+    "overflow": false
+   },
+   "d5": {
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "viewer": {
+    "state": "ready",
+    "count": "1/37",
+    "video": true,
+    "he": [
+     "he",
+     "en"
+    ],
+    "playing": true,
+    "err": null,
+    "bodyLocked": true
+   },
+   "viewerNext": "2/37",
+   "viewerClosed": true,
+   "ok": true
+  },
+  {
+   "name": "home-no-d5-row",
+   "theme": "dark",
+   "errors": [],
+   "homeD5": 0,
+   "homeLive": 0,
+   "ok": true
+  }
+ ],
+ "blocked": [
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_row_impression",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 12
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_row_impression",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 12
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_row_impression",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 12
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_open",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_item_view",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_next",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_item_view",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 2
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_close",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 2
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 8
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_row_impression",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 12
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_open",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_item_view",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_next",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 1
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_item_view",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "target_surface": "video",
+    "step_index": 2
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "d5_close",
+   "props": {
+    "entry_surface": "footer",
+    "action_id": "dimension_five",
+    "step_index": 2
+   }
+  },
+  {
+   "case": "home-no-d5-row",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "home-no-d5-row",
+   "url": "rpc/track_visit"
+  }
+ ]
+}
