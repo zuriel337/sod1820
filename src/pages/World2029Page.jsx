@@ -4,6 +4,7 @@ import WorldPublicUpdates2029 from '../components/research/WorldPublicUpdates202
 import ZviGroupTimeline2029 from '../components/research/ZviGroupTimeline2029.jsx';
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
+import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
@@ -81,6 +82,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.lazy(() => import("../components/research/MapUnitTimeline2029.jsx")) : null;
 const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
+const WorldNavigationInventory2029 = React.lazy(() => import("../components/research/WorldNavigationInventory2029.jsx"));
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
 const WorldCorpusReview2029 = React.lazy(() => import("../components/research/WorldCorpusReview2029.jsx"));
 const WorldPeopleSources2029 = React.lazy(() => import("../components/research/WorldPeopleSources2029.jsx"));
@@ -700,6 +702,8 @@ function LiveWorldLanding({ research, shell, context }) {
   const navigate = useNavigate();
   const palette = use2029Palette();
   const { isAdmin, loading: authLoading } = useAuth();
+  const [filterTarget, setFilterTarget] = useState(null);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
   const [activeView, setActiveView] = useState(() => resolveWorldLandingView(location));
   const [knowledgeKind, setKnowledgeKind] = useState(() => resolveWorldKnowledgeKind(location.search));
   const focusedPublicFindingId = useMemo(
@@ -740,8 +744,13 @@ function LiveWorldLanding({ research, shell, context }) {
   const landingParams = new URLSearchParams(location.search);
   const findingQuery = (landingParams.get("findingQuery") || "").slice(0, 160);
   const [catalogExpanded, setCatalogExpanded] = useState(false);
-  const [allQuery, setAllQuery] = useState("");
-  const [allCreator, setAllCreator] = useState("all");
+  const allQuery = landingParams.get("topicQuery") || "";
+  const allCreator = landingParams.get("topicCreator") || "all";
+  const changeTopicFilter = (key, value) => {
+    const next = new URLSearchParams(location.search);
+    if (value) next.set(key, value); else next.delete(key);
+    navigate({ search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true });
+  };
   const [allCreatorOptions, setAllCreatorOptions] = useState([]);
   const [allConvergences, setAllConvergences] = useState({
     loading: true, loadingMore: false, cards: [], hasMore: false, total: null, error: null,
@@ -805,7 +814,7 @@ function LiveWorldLanding({ research, shell, context }) {
   };
 
   useEffect(() => {
-    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE, WORLD_LANDING_VIEW.SOURCES, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return;
+    if (!inventoryOpen && ![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE, WORLD_LANDING_VIEW.SOURCES, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return;
     let alive = true;
     setLanding((prev) => prev.contributors || prev.contributorLoading
       ? prev : { ...prev, contributorLoading: true, contributorError: null });
@@ -816,7 +825,7 @@ function LiveWorldLanding({ research, shell, context }) {
         if (alive) setLanding((prev) => ({ ...prev, contributorLoading: false, contributors: null, contributorError }));
       });
     return () => { alive = false; };
-  }, [activeView]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeView, inventoryOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE].includes(activeView)) return;
@@ -1150,29 +1159,45 @@ function LiveWorldLanding({ research, shell, context }) {
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
       <WorldFlightStory2029 research={research} shell={shell} />
     </div> : null}
-    <nav className="sod29-section" aria-label="עיון בעולם">
+    <nav className="sod29-section sod29-world-main-nav" aria-label="עיון בעולם">
       <div className="sod29-actions">
         <button className="sod29-action primary" type="button" onClick={() => shell.openCommand()}>חיפוש בעולם</button>
         {WORLD_LANDING_ENTRIES.map(({ view, kind, label }) => <button type="button" key={kind || view}
           className={`sod29-action${activeView === view && (!kind || kind === knowledgeKind) ? " primary" : ""}`} aria-pressed={activeView === view && (!kind || kind === knowledgeKind)}
           onClick={() => kind ? openKnowledgeKind(kind) : openLandingView(view)}>{label}</button>)}
       </div>
-      <details><summary>עוד סוגי ידע ומסעות</summary>
-        <div className="sod29-actions">
-          {WORLD_MORE_ENTRIES.map(([kind, label]) => <button key={kind} className="sod29-action" type="button"
-            aria-pressed={activeView === WORLD_LANDING_VIEW.EXPLORE && knowledgeKind === kind}
-            onClick={() => openKnowledgeKind(kind)}>{label}</button>)}
-          <Link className="sod29-action" to="/world?view=gallery">כל הגלריות</Link>
-          <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.JOURNEY)}>מסעות</button>
-          {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN)}>בקרת ממצאים</button> : null}
-        </div>
+      <details className="sod29-world-filter-drawer">
+        <summary>מסננים ואפשרויות עיון</summary>
+        <div ref={setFilterTarget} />
+        <WorldFilterGroup2029 label="סוג ידע">
+          <div className="sod29-actions">
+            {WORLD_MORE_ENTRIES.map(([kind, label]) => <button key={kind} className="sod29-action" type="button"
+              aria-pressed={activeView === WORLD_LANDING_VIEW.EXPLORE && knowledgeKind === kind}
+              onClick={() => openKnowledgeKind(kind)}>{label}</button>)}
+            <Link className="sod29-action" to="/world?view=gallery">חיפוש בגלריות</Link>
+          </div>
+        </WorldFilterGroup2029>
+        <WorldFilterGroup2029 label="דרכי עיון נוספות">
+          <div className="sod29-actions">
+            <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.JOURNEY)}>מסעות</button>
+            <Link className="sod29-action" to="/findings">ממצאים שפורסמו</Link>
+            {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN)}>בקרת ממצאים</button> : null}
+          </div>
+        </WorldFilterGroup2029>
+        <details onToggle={(event) => setInventoryOpen(event.currentTarget.open)}>
+          <summary>מפת דרכי העיון והסיווגים</summary>
+          {inventoryOpen ? <React.Suspense fallback={<p role="status">פותח את מפת דרכי העיון…</p>}>
+            <WorldNavigationInventory2029 index={landing.contributors} mapAvailable={Boolean(MapTimeline)} />
+          </React.Suspense> : null}
+        </details>
       </details>
     </nav>
     {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
-      <WorldCorpusReview2029 index={landing.contributors} />
+      <WorldCorpusReview2029 index={landing.contributors} filterTarget={filterTarget} />
     </React.Suspense> : null}
 
     {activeView === WORLD_LANDING_VIEW.FINDINGS ? <section className="sod29-section" aria-label="חיפוש ממצאים">
+      <WorldFilterGroup2029 target={filterTarget} label="חיפוש ממצאים">
       <form className="sod29-world-catalog-controls" key={findingQuery} onSubmit={(event) => {
         event.preventDefault();
         const term = String(new FormData(event.currentTarget).get("q") || "").trim();
@@ -1184,6 +1209,7 @@ function LiveWorldLanding({ research, shell, context }) {
           <input name="q" type="search" defaultValue={findingQuery} maxLength={160} /></label>
         <button className="sod29-action" type="submit">חיפוש ממצאים</button>
       </form>
+      </WorldFilterGroup2029>
       <React.Suspense fallback={<p role="status">טוען ממצאים…</p>}>
         <WorldPublicFindingList key={findingQuery} scope="all" query={findingQuery} autoOpen />
       </React.Suspense>
@@ -1229,12 +1255,12 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
       <React.Suspense fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
-        <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} />
+        <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
       </React.Suspense>
       <React.Suspense fallback={<p role="status">פותח אנשים ומקורות…</p>}>
         <WorldPeopleSources2029 index={landing.contributors} loading={landing.contributorLoading}
           error={landing.contributorError} recentCounts={landing.discovery?.recentCounts || {}}
-          focusedSourceRef={focusedContributorSourceRef} />
+          focusedSourceRef={focusedContributorSourceRef} filterTarget={filterTarget} />
       </React.Suspense>
     </> : null}
 
@@ -1249,15 +1275,18 @@ function LiveWorldLanding({ research, shell, context }) {
         <div className="sod29-section-head"><div><div className="sod29-kicker">עיון לפי נושא</div><h2>לראות מה נפגש סביב רעיון.</h2>
           <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מסמנת כמה מסלולים שנפגשים בתוכו; היא אינה ציון אמת.</p></div>
           {allConvergences.total != null ? <span className="sod29-chip">{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
-        <div className="sod29-world-catalog-controls">
-          <label className="sod29-world-catalog-search"><span>חיפוש בנושאים ובחיבורים</span>
-            <input value={allQuery} onChange={(e) => setAllQuery(e.target.value)} placeholder="מספר, שם או נושא…" aria-label="חיפוש בנושאים ובחיבורים" /></label>
-          <div className="sod29-world-catalog-creators" role="group" aria-label="סינון נושאים וחיבורים לפי יוצר">
-            {["all", ...allCreatorOptions.filter(publicCreator)].map((creator) => <button key={creator} type="button"
-              className={`sod29-world-stream-filter${allCreator === creator ? " is-active" : ""}`} aria-pressed={allCreator === creator}
-              onClick={() => setAllCreator(creator)}>{creator === "all" ? "הכול" : creatorLabel(creator)}</button>)}
+        <WorldFilterGroup2029 target={filterTarget} label="נושאים וחיבורים">
+          <div className="sod29-world-catalog-controls">
+            <label className="sod29-world-catalog-search"><span>חיפוש בנושאים ובחיבורים</span>
+              <input value={allQuery} onChange={(e) => changeTopicFilter("topicQuery", e.target.value)} placeholder="מספר, שם או נושא…" /></label>
+            <label><span>יוצר הנושא</span>
+              <select value={allCreator} onChange={(event) => changeTopicFilter("topicCreator", event.target.value === "all" ? "" : event.target.value)}>
+                <option value="all">כל היוצרים</option>
+                {allCreatorOptions.filter(publicCreator).map((creator) => <option key={creator} value={creator}>{creatorLabel(creator)}</option>)}
+              </select>
+            </label>
           </div>
-        </div>
+        </WorldFilterGroup2029>
         {allConvergences.loading ? <p role="status">פותח את הנושאים…</p> : null}
         {allConvergences.error ? <p role="status">חלק מהנושאים לא נטענו כרגע. מה שכבר נפתח נשאר זמין.</p> : null}
         {!allConvergences.loading && !allConvergences.error && !allConvergences.cards.length ? <p role="status">לא נמצאו נושאים במסנן הזה.</p> : null}

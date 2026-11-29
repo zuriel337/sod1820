@@ -1,3 +1,4 @@
+import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
@@ -75,7 +76,7 @@ function DocumentedTreeRelations({ target }) {
   </div>;
 }
 
-export default function WorldPeopleSources2029({ index, loading = false, error = null, recentCounts = {}, focusedSourceRef = null }) {
+export default function WorldPeopleSources2029({ index, loading = false, error = null, recentCounts = {}, focusedSourceRef = null, filterTarget }) {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -253,12 +254,11 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
     <section className="sod29-world-source-homes" aria-label="כל האנשים הציבוריים בעולם">
       <header><div className="sod29-kicker">דפי כותבים שהתעדכנו לאחרונה</div><h2>העדכניים ביותר תחילה</h2>
         <p>מוצגים תחילה עד 20 דפים ציבוריים לפי מועד העדכון. רשומות פרטיות, נעולות או בבנייה אינן נכנסות לאינדקס.</p></header>
-      <div className="sod29-world-source-controls">
-        <div role="group" aria-label="סינון אנשים ומקורות">
-          {WORLD_SOURCE_FILTERS.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key}
-            onClick={() => setFilter(key)}>{label}</button>)}
-        </div>
-      </div>
+      <WorldFilterGroup2029 target={filterTarget} label="סוג הרשומה בספרייה">
+        <label>סוג חומר <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+          {WORLD_SOURCE_FILTERS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+      </WorldFilterGroup2029>
       {loading ? <p role="status">פותח את האינדקס הציבורי…</p> : null}
       {error ? <p role="status">האינדקס הציבורי אינו זמין כרגע.</p> : null}
       {!loading && !error && (filter === "all" || filter === "people") ? <>

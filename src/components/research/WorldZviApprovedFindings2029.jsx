@@ -73,7 +73,7 @@ export default function WorldZviApprovedFindings2029({ scope = "zvi", query = ""
       <h3 className="zvi-research__title">{allSources ? "קטעים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
       <p className="zvi-research__intro">ממצאים, שאלות ורעיונות מתוך המקורות הציבוריים. אפשר לפתוח כל ממצא ולהגיע למקור המדויק שלו.</p>
       <p className="zvi-research__coverage">רשימה חלקית של חומר ציבורי מאושר שעבר סינון; יתר החומר ממתין לעיון. ייחוס המקור אינו קובע מי כתב כל ממצא; מצב הבדיקה מוצג בממצא עצמו.</p>
-      {allSources ? <p className="zvi-research__coverage">{query ? `${numericQuery == null ? "חיפוש בטקסט הממצאים" : "חיפוש לפי מספר שמור"}: ${query}` : "חיפוש ללא הגבלה לכותב מסוים."} הכיסוי הוא ממצאים ציבוריים שסווגו להצגה ומקורם זמין; תוצאות מספריות אינן קשר ישיר לטופיק.</p>
+      {allSources ? <p className="zvi-research__coverage">{query ? `${numericQuery == null ? "חיפוש בטקסט הממצאים" : "חיפוש לפי מספר שמור"}: ${query}` : contributorId ? "חיפוש במקורות החוקר שנבחר." : "חיפוש בכל המקורות הציבוריים."} הכיסוי הוא ממצאים ציבוריים שסווגו להצגה ומקורם זמין; תוצאות מספריות אינן קשר ישיר לטופיק.</p>
         : <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a>}
     </header>}
     <FindingList {...main} returnTo={returnTo} initialLabel={allSources ? "פתיחת קטעים" : "הצגת הממצאים המאושרים"} moreLabel="עוד ממצאים" loadingLabel="טוען ממצאים…" groupExactWording={allSources} />

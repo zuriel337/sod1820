@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { fullscanResearchIdForOccurrence } from "../../lib/research/tzviFullscanSourceProjection.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
@@ -13,7 +14,7 @@ const states = ["נקלט בלבד בתיעוד", "נבדק ונשמר כמקו�
 const sourceState = (source) => intakeStates[source.id] ?? 4;
 const pageSize = 12;
 
-export default function WorldCorpusReview2029({ index }) {
+export default function WorldCorpusReview2029({ index, filterTarget }) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const slug = params.get("source") || "";
@@ -24,13 +25,15 @@ export default function WorldCorpusReview2029({ index }) {
   const search = params.get("text") || "";
   const stage = params.get("stage") || "";
   const status = params.get("status") || "";
+  const engineOnly = params.get("engine") === "1" || status === "engine";
+  const mediaKind = params.get("mediaKind") || "";
   const limit = Number(params.get("shown")) || pageSize;
   const fullCatalog = params.get("catalog") === "1";
   const [reads, setReads] = useState({});
   const sourceLane = lane === "sources" || lane === "media";
-  const openingTopic = lane === "topics" && !fullCatalog && !search && !stage && !status
+  const openingTopic = lane === "topics" && !fullCatalog && !search && !stage && !status && !engineOnly
     && (!group || group === WORLD_CORPUS_OPENING_TOPIC);
-  const pagedFindings = lane === "findings" && !fullCatalog && !group && !stage && !status;
+  const pagedFindings = lane === "findings" && !fullCatalog && !group && !stage && !status && !engineOnly;
   const section = pagedFindings ? null : sourceLane ? (sourceId ? "message" : "sources")
     : lane === "publications" ? "publications" : openingTopic ? "opening" : "findings";
   const requestKey = section === "message" ? `message:${sourceId}` : section;
@@ -61,7 +64,7 @@ export default function WorldCorpusReview2029({ index }) {
   }, [person, result, shortcut, section, requestKey, sourceId]); // request identity and retry
   const findings = useMemo(() => (data?.findings || []).filter((finding) =>
     (!stage || String(sourceState(finding.source)) === stage)
-    && (!status || (status === "engine" ? finding.engine : finding.status === status))), [data, stage, status]);
+    && (!status || status === "engine" || finding.status === status) && (!engineOnly || finding.engine)), [data, stage, status, engineOnly]);
   function change(values, replace = false) {
     const next = new URLSearchParams(params);
     for (const [name, value] of Object.entries(values)) {
@@ -93,7 +96,7 @@ export default function WorldCorpusReview2029({ index }) {
   const rows = findings.filter((finding) => matches(finding.title, finding.id, ...finding.numbers)
     && (!group || (group === "unassigned" ? !finding.topicSlugs.length : (lane === "topics" ? finding.topicSlugs : finding.numbers.map(String)).includes(group))));
   const sources = (data?.sources || []).filter((source) => (!stage || String(sourceState(source)) === stage)
-    && (!sourceId || source.id === sourceId) && (lane !== "media" || source.media) && matches(source.body, source.id));
+    && (!sourceId || source.id === sourceId) && (lane !== "media" || (source.media && (!mediaKind || source.media.kind === mediaKind))) && matches(source.body, source.id));
   const publications = (data?.publications || []).filter((row) => matches(row.title));
   const groupList = ["topics", "numbers"].includes(lane) && !group;
   const sourceList = sourceLane;
@@ -106,34 +109,47 @@ export default function WorldCorpusReview2029({ index }) {
 
   return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material">
     <header className="sod29-section-head"><h2>נושאים ותוצרים</h2>
-      <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
-        <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "", catalog: "", returnTo: "" })}>
-          <option value="">כל העולם</option>
-          {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
-        </select>
-      </label>
+      {person ? <span className="sod29-muted">{person.displayName}</span> : null}
     </header>
     {person?.slug === "tzvi-opoc" ? <>
       <WorldExactReturn2029 href={params.get("returnTo")} />
       <Link className="sod29-action" to={`${person.href}?${new URLSearchParams({ returnTo })}`}>דף הכתב</Link>
       <div className="sod29-actions" aria-label="דרכי עיון">
         {lanes.map(([id, label]) => <button type="button" key={id} className={`sod29-action${id === lane ? " primary" : ""}`} aria-pressed={id === lane}
-          onClick={() => change({ browse: id, group: "", message: "", stage: "", status: "", shown: "", returnTo: "" })}>{label}</button>)}
+          onClick={() => change({ browse: id, group: "", message: "", stage: "", status: "", engine: "", mediaKind: "", shown: "", returnTo: "" })}>{label}</button>)}
       </div>
-      <details className="sod29-world-review-filters">
-        <summary>מסננים</summary>
-        <div className="sod29-world-catalog-controls">
-          <label className="sod29-world-source-subject-search">חיפוש<input type="search" value={search} onChange={(event) => change({ text: event.target.value, shown: "" }, true)} /></label>
-          {lane !== "publications" ? <label className="sod29-world-source-subject-search">מצב עיבוד<select value={stage} onChange={(event) => change({ stage: event.target.value, shown: "" })}>
-            <option value="">כל המצבים</option>{states.map((label, i) => <option key={label} value={i}>{label}</option>)}
-          </select></label> : null}
-          {!sourceList && lane !== "publications" ? <label className="sod29-world-source-subject-search">אימות ופרסום<select value={status} onChange={(event) => change({ status: event.target.value, shown: "" })}>
-            <option value="">כל המצבים</option><option value="candidate">טרם אומת</option><option value="approved">מאושר</option><option value="canonical">קנוני</option><option value="engine">דגל אימות מנוע</option>
-          </select></label> : null}
-        </div>
-      </details>
-      {lane === "findings" ? <label><input type="checkbox" checked={group === "unassigned"} onChange={(event) => change({ group: event.target.checked ? "unassigned" : "", shown: "" })} /> ללא שיוך לנושא</label> : null}
-      {lane === "sources" && !sourceId ? <label><input type="checkbox" checked={stage === "0"} onChange={(event) => change({ stage: event.target.checked ? "0" : "", shown: "" })} /> ממתינים לעיבוד</label> : null}
+      <WorldFilterGroup2029 target={filterTarget} label="חתך החוקר">
+        <label className="sod29-world-source-subject-search"><span>בחירת חוקר</span>
+          <select value={slug} onChange={(event) => change({ source: event.target.value, view: "sources", browse: "", group: "", message: "", shown: "", text: "", stage: "", status: "", engine: "", mediaKind: "", catalog: "", returnTo: "" })}>
+            <option value="">כל העולם</option>
+            {(index?.people || []).map((entry) => <option key={entry.slug} value={entry.slug}>{entry.displayName}</option>)}
+          </select>
+        </label>
+
+        <label className="sod29-world-source-subject-search">חיפוש בחתך החוקר<input type="search" value={search} onChange={(event) => change({ text: event.target.value, shown: "" }, true)} /></label>
+      </WorldFilterGroup2029>
+      {lane !== "publications" ? <WorldFilterGroup2029 target={filterTarget} label="מצב עיבוד">
+        <label>מצב המקור <select value={stage} onChange={(event) => change({ stage: event.target.value, shown: "" })}>
+          <option value="">כל המצבים</option>
+          {states.map((label, i) => <option key={label} value={i}>{i === 0 ? "ממתינים לעיבוד · " + label : label}</option>)}
+        </select></label>
+      </WorldFilterGroup2029> : null}
+      {!sourceList && lane !== "publications" ? <>
+        <WorldFilterGroup2029 target={filterTarget} label="אימות ופרסום">
+          <label>אימות מנוע <input type="checkbox" checked={engineOnly} onChange={(event) => change({ engine: event.target.checked ? "1" : "", status: status === "engine" ? "" : status, shown: "" })} /></label>
+          <label>מצב פרסום <select value={status === "engine" ? "" : status} onChange={(event) => change({ status: event.target.value, engine: engineOnly ? "1" : "", shown: "" })}>
+            <option value="">כל המצבים</option><option value="candidate">טרם אומת</option><option value="approved">מאושר</option><option value="canonical">קנוני</option>
+          </select></label>
+        </WorldFilterGroup2029>
+        {lane === "findings" ? <WorldFilterGroup2029 target={filterTarget} label="שיוך לנושא">
+          <label><input type="checkbox" checked={group === "unassigned"} onChange={(event) => change({ group: event.target.checked ? "unassigned" : "", shown: "" })} /> ללא שיוך לנושא</label>
+        </WorldFilterGroup2029> : null}
+      </> : null}
+      {lane === "media" ? <WorldFilterGroup2029 target={filterTarget} label="סוג מדיה">
+        <label>פורמט <select value={mediaKind} onChange={(event) => change({ mediaKind: event.target.value, shown: "" })}>
+          <option value="">כל הפורמטים</option><option value="image">תמונה</option><option value="video">וידאו</option><option value="audio">אודיו</option>
+        </select></label>
+      </WorldFilterGroup2029> : null}
       {group ? <div className="sod29-actions"><h3>{group === "unassigned" ? "ממצאים ללא נושא" : groupTitle(group)}</h3>
         {lane === "topics" && data?.topics.has(group) ? <Link className="sod29-action" to={`/topic/${encodeURIComponent(group)}`}>דף הנושא</Link> : null}
         <button className="sod29-action" type="button" onClick={() => change({ group: "", shown: "" })}>חזרה לרשימה</button></div> : null}

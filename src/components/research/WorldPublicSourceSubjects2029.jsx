@@ -1,3 +1,4 @@
+import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -32,7 +33,7 @@ function mergeById(previous, next, idOf) {
   return [...unique.values()];
 }
 
-export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
+export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filterTarget }) {
   const anchor = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -217,28 +218,29 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
         <span className="sod29-world-source-subject-count">{state.totals.allTopics ?? "אין נתון"} נושאים קיימים בעץ</span>
       </div> : null}
     </div>
-    <div className="sod29-world-source-subject-filters" role="group" aria-label="בחירה לפי מקור">
-      {[["all", "הכול"], ["zvi", "צבי"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
-        <button key={key} type="button" aria-pressed={origin === key}
-          onClick={() => selectOrigin(key)}>{label}</button>)}
-    </div>
-    {peopleIndex?.people?.length ? <label className="sod29-world-source-subject-search">
-      <span>חומר לפי כותב</span>
-      <select value={origin.startsWith("writer:") ? origin : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
-        <option value="">כל הכותבים</option>
-        {peopleIndex.people.map((person) => <option key={person.slug} value={`writer:${person.slug}`}>{person.displayName}</option>)}
-      </select>
-    </label> : null}
+    <WorldFilterGroup2029 target={filterTarget} label="חיפוש וסינון חוקרים ומקורות">
+      <label>קבוצת מקור <select value={origin.startsWith("writer:") || origin === "zvi" ? "all" : origin} onChange={(event) => selectOrigin(event.target.value)}>
+        {[["all", "הכול"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
+          <option value={key} key={key}>{label}</option>)}
+      </select></label>
+      {peopleIndex?.people?.length ? <label className="sod29-world-source-subject-search">
+        <span>חומר לפי כותב</span>
+        <select value={origin.startsWith("writer:") ? origin : origin === "zvi" ? "writer:tzvi-opoc" : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
+          <option value="">כל הכותבים</option>
+          {peopleIndex.people.map((person) => <option key={person.slug} value={`writer:${person.slug}`}>{person.displayName}</option>)}
+        </select>
+      </label> : null}
+      <label className="sod29-world-source-subject-search">
+        <span>חיפוש לפי נושא, מקור או מספר</span>
+        <input type="search" value={query} maxLength={160} onChange={(e) => changeQuery(e.target.value)}
+          placeholder={CANONICAL_PUBLIC_UI_COPY.search.subjectSourceNumber} />
+      </label>
+
+    </WorldFilterGroup2029>
     <div className="sod29-world-source-subject-origin-links">
       <Link to="/world?source=tzvi-opoc#world-contributor-material">כל דברי המקור של צבי ←</Link>
       <Link to="/world?source=sod-hashmal#world-corpus-sod-hashmal">ספריית סוד החשמל המלאה ←</Link>
     </div>
-    <label className="sod29-world-source-subject-search">
-      <span>חיפוש לפי נושא, מקור או מספר</span>
-      <input type="search" value={query} maxLength={160} onChange={(e) => changeQuery(e.target.value)}
-        placeholder={CANONICAL_PUBLIC_UI_COPY.search.subjectSourceNumber} />
-    </label>
-
     {state.loading || !armed ? <p role="status">טוען נושאים ומקורות ציבוריים…</p> : null}
     {state.error ? <p role="status">הנושאים והמקורות אינם זמינים כרגע. <button type="button"
       onClick={() => setVersion((v) => v + 1)}>נסה שוב</button></p> : null}
