@@ -67,8 +67,14 @@ export function normalizePostCommunityComment(row, ownUserId = null) {
   if (!text) return null;
   const date = Number.isFinite(Date.parse(row.created_at)) ? row.created_at : null;
   return { id: `c:${row.id}`, parentId: row.parent_id ? `c:${row.parent_id}` : null, author: clean(row.author_name), text, date,
-    pending: row.status === "pending" && Boolean(ownUserId) && row.author_user_id === ownUserId, source: "community" };
+    pending: row.status === "pending" && Boolean(ownUserId) && row.author_user_id === ownUserId, source: "community",
+    // Who wrote it (ZURIEL 29.11.2026): a registered writer's name opens their person card through the community's own link (communityPersonHref).
+    authorKey: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean(row.author_user_id)) ? `user:${clean(row.author_user_id)}` : null };
 }
+// The community's own person address (the same as communityPersonHref for a "user:<uuid>" key), built here so the Post's comments do not pull the
+// community navigation module into a shared chunk (Speed Law: measured +48 B gzip on the entry when imported, 29.11.2026).
+export const postCommentAuthorHref = authorKey => /^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(authorKey || "")
+  ? `/community/chat?${new URLSearchParams({ member: authorKey })}` : null;
 export async function readPostCommunityComments(postId, client, ownUserId = null) {
   if (!Number.isSafeInteger(Number(postId)) || Number(postId) < 1 || !client) return [];
   const { data, error } = await client.from("research_contributions")

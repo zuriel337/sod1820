@@ -200,3 +200,12 @@ test("end of a Post: no \"מימד חמש\" Posts, they have their own row in th
   const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40 } }) };
   assert.deepEqual(M.postLatestModels2029(feed, 9).map(model => model.id), ["post:1"]);
 });
+
+// ZURIEL 29.11.2026 (Noga's post showed the comments twice): the end-of-Post siblings must not share a React key. The comments are keyed by the
+// post id; "recent updates" carried the same id, so React rendered the comments in its place. Each sibling gets its own key namespace.
+test("the comments and the recent updates at the end of a Post never share a React key", async () => {
+  const page = await readFile(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
+  assert.match(page, /<PostComments2029 key=\{commentPostId\}/);
+  assert.match(page, /<PostLatestUpdates2029 key=\{`latest:\$\{post\.id\}`\}/);
+  assert.doesNotMatch(page, /<PostLatestUpdates2029 key=\{post\.id\}/);
+});
