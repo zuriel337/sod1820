@@ -14,11 +14,6 @@ export function worldReviewOverlay({composeWorld = true} = {}) {
     name: 'atlas337-world-composition',
     enforce: 'pre',
     transform(source, file) {
-      if (file.endsWith('/src/pages/Number2029Page.jsx')) {
-        return 'import AtlasNumberOrigin from "../../review/atlas337/NumberOrigin.jsx";\n' + replaceOnce(source,
-          '    {materialStatus !== "ready" ? <section',
-          '    <AtlasNumberOrigin key={root} value={root} />\n    {materialStatus !== "ready" ? <section');
-      }
       if (file.endsWith('/src/components/research/WorldKnowledgeTypes2029.jsx')) {
         return 'import AtlasNumberOrigin from "../../../review/atlas337/NumberOrigin.jsx";\n' + replaceOnce(source,
           'section.cards.map((card) => <Link',

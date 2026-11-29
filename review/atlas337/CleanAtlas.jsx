@@ -5,6 +5,7 @@ import { useAuth } from '../../src/lib/AuthContext.jsx';
 import { resolveWorldFindingId, resolveWorldLandingView } from '../../src/lib/research/worldLandingNavigation.js';
 import { useResearch } from '../../src/lib/research/ResearchProvider.jsx';
 import { AtlasPublicReturn } from './LivingWorld.jsx';
+import ResearchOrbit2029 from './ResearchOrbit2029.jsx';
 import './cleanAtlas.css';
 
 const Panel = lazy(() => import('./AtlasPublicPanel.jsx'));
@@ -24,18 +25,14 @@ function resolveShelf(params, hash, context) {
   return {live:'live', gallery:'media', connections:'topics', sources:'sources', findings:'findings', journey:'journeys', 'reality-map':'map', admin:'manager', explore:legacyKinds[params.get('kind')] || 'numbers'}[params.get('view')||inferred] || null;
 }
 const routes = [
-  ['north','דופק העולם','/world?atlas=live'], ['east','אטלס הידע','/world?atlas=index'],
-  ['south-east','ממצאים','/world?atlas=findings'], ['south-west','מסעות','/world?atlas=journeys'],
-  ['west','מספרים','/world?atlas=numbers'],
-];
+  ['live','דופק העולם'], ['index','אטלס הידע'], ['findings','ממצאים'],
+  ['journeys','מסעות'], ['numbers','מספרים'],
+].map(([id,label]) => ({id,label,to:`/world?atlas=${id}`}));
 function Start() {
   return <div className="clean-atlas-start" data-testid="clean-atlas-start">
-    <header><span className="atlas-eyebrow">עולם · מרחב העיון והגילוי</span><h1>לראות את החומר.<br/><em>לגלות מה מחבר.</em></h1><p>בחרו נקודת התחלה באטלס והמשיכו ממנה אל העדות.</p>
+    <header><span className="atlas-eyebrow">עולם</span><h1>אטלס החיבורים</h1><p>בחרו בעיגול כדי לעיין בחומר ובחיבורים שלו.</p>
       <Link className="clean-atlas-entry" to="/world?atlas=flight">סיפור המטוס ←</Link></header>
-    <nav className="clean-atlas-orbit" aria-label="עיגול הבחירה של אטלס החיבורים">
-      <div className="clean-atlas-core"><span aria-hidden="true">◎</span><strong>עולם</strong></div>
-      {routes.map(([position,title,href])=><Link key={position} className={`clean-atlas-point ${position}`} to={href}>{title}</Link>)}
-    </nav>
+    <ResearchOrbit2029 label="עיגול הבחירה של אטלס החיבורים" identity={{ label:'עולם' }} items={routes}/>
   </div>;
 }
 export default function CleanAtlas() {
@@ -44,11 +41,12 @@ export default function CleanAtlas() {
   const location=useLocation();
   const [params]=useSearchParams();
   const shelf=resolveShelf(params,location.hash,context);
+  const panelKey=shelf==='numbers' && params.has('number') ? 'number:'+params.get('number') : location.search+location.hash;
   return <Sod2029Shell wide surface="world" title="אטלס החיבורים" introVariant="none" symbol="◎">
     <main className="atlas-content clean-atlas" dir="rtl" data-testid="clean-atlas">
       <AtlasPublicReturn/>
       {shelf ? <><nav className="clean-atlas-crumb" aria-label="ניווט באטלס"><Link to="/world">↩ אטלס החיבורים</Link>{shelf!=='index'&&<Link to="/world?atlas=index">אטלס הידע</Link>}</nav>
-        <Suspense fallback={<p role="status">פותחים את הבחירה…</p>}><Panel key={location.search + location.hash} shelf={shelf} params={params} hash={location.hash} context={context}/></Suspense></> : <Start/>}
+        <Suspense fallback={<p role="status">פותחים את הבחירה…</p>}><Panel key={panelKey} shelf={shelf} params={params} hash={location.hash} context={context}/></Suspense></> : <Start/>}
       <div className="clean-atlas-access">{isAdmin ? <><Link to="/2029/control/material">מלאי החומר למנהל</Link><Link to="/heichal">היכל המחקר</Link></> : <Link to="/heichal">היכל המחקר · למנהל</Link>}</div>
     </main>
   </Sod2029Shell>;

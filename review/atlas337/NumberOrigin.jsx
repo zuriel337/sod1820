@@ -18,7 +18,7 @@ function publicMusicHref(refs) {
 
 async function readOrigin(value, signal) {
   const client = getPublicResearchClient();
-  const nodeResult = await client.from('nodes').select('id,created_at').eq('type', 'number')
+  const nodeResult = await client.from('nodes').select('id,created_at,description').eq('type', 'number')
     .eq('is_active', true).eq('label', value).limit(1).maybeSingle().abortSignal(signal);
   if (nodeResult.error) throw nodeResult.error;
   const node = nodeResult.data;
@@ -52,7 +52,7 @@ async function readOrigin(value, signal) {
     }
     return null;
   }));
-  return { at: node.created_at, edges: edges.filter(Boolean), bounded: (edgeResult.data || []).length === WINDOW };
+  return { at: node.created_at, description:node.description, edges: edges.filter(Boolean), bounded: (edgeResult.data || []).length === WINDOW };
 }
 
 function mechanismLabel(edge, value) {
@@ -63,8 +63,8 @@ function mechanismLabel(edge, value) {
   return 'קשר רשום בעץ';
 }
 
-export default function NumberOrigin({ value }) {
-  const [opened, setOpened] = useState(false);
+export default function NumberOrigin({ value, initiallyOpen = false }) {
+  const [opened, setOpened] = useState(initiallyOpen);
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const key = String(value);
@@ -78,12 +78,13 @@ export default function NumberOrigin({ value }) {
   }, [opened, key, attempt]);
   if (!/^\d+$/.test(key)) return null;
   const current = result?.key === key ? result : null;
-  return <details className="atlas-number-origin" onToggle={event => setOpened(event.currentTarget.open)}>
+  return <details className="atlas-number-origin" open={opened} onToggle={event => setOpened(event.currentTarget.open)}>
     <summary>איך המספר הגיע לעץ?</summary>
     {opened && (!current ? <p role="status">קוראים את התיעוד בעץ…</p> : current.error ? <p role="status">
       התיעוד לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => { setResult(null); setAttempt(count => count + 1); }}>ניסיון נוסף</button>
     </p> : !current.data ? <p>לא נמצא צומת פעיל למספר הזה.</p> : <>
       <ContentCardDate label="נוסף לעץ" value={current.data.at}/>
+      {current.data.description && <p>{current.data.description}</p>}
       <p>מי הוסיף לעץ? שם המוסיף אינו מופיע ברשומת המספר.</p>
       {current.data.edges.length > 0 ? <ul>{current.data.edges.map(edge => <li key={edge.id}>
         <strong>{mechanismLabel(edge, key)}</strong>

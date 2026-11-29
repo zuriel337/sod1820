@@ -3,9 +3,12 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import ContentCardDate from '../../src/components/research/ContentCardDate2029.jsx';
 import { resolveWorldFindingId } from '../../src/lib/research/worldLandingNavigation.js';
 import { numberPageHref } from '../../src/lib/research/numberPageAddress.js';
+import { numberExpressionFocusHref } from '../../src/lib/research/numberExpressionFocus.js';
+import { useResearch } from '../../src/lib/research/ResearchProvider.jsx';
 import { GOLDEN_WORLD_JOURNEY_878 } from '../../src/lib/research/worldJourneyProjection.js';
 import { AtlasCatalogHandoff } from './LivingWorld.jsx';
 import NumberOrigin from './NumberOrigin.jsx';
+import ResearchOrbit2029 from './ResearchOrbit2029.jsx';
 import { readAtlasShelf, readExactGroupSource, shelfHref, UUID } from './atlasPublicReaders.js';
 
 const Index = lazy(() => import('./PublicAtlasInventory.jsx'));
@@ -61,7 +64,6 @@ function Evidence({row, full=false}) {
       {row.number!=null&&!href?.startsWith('/number/')&&!href?.startsWith('/2029/number/')&&<Link to={numberPageHref(row.number)}>דף המספר {row.number} ←</Link>}
       {row.family&&<AtlasCatalogHandoff family={row.family} subtype={row.subtype} id={row.family==='sources'?sourceId:row.id} fallbackFamily={row.family==='findings'?'candidates':null}/>}
     </div>
-    {row.numberOrigin&&<NumberOrigin value={row.number}/>}
   </article>;
 }
 function useRead(read, key) {
@@ -86,6 +88,62 @@ function TopicCreators({value,onChange}) {
   const options=[...new Set([value,...(Array.isArray(state?.data)?state.data:[])])].filter(Boolean);
   return <label>יוצר כרטיס <select value={value} onChange={event=>onChange(event.target.value)}><option value="">כל היוצרים</option>{options.map(name=><option key={name}>{name}</option>)}</select></label>;
 }
+
+function numberFocusHref(params, number, lens) {
+  const next = new URLSearchParams({ atlas:'numbers', number });
+  if (params.get('q')) next.set('q', params.get('q'));
+  if (lens) next.set('lens', lens);
+  return `/world?${next}`;
+}
+
+function NumberPhrases({ number, onOpenPhrase }) {
+  const [state, retry] = useRead(async () => {
+    const { getValuePhrasesPage } = await import('../../src/lib/supabaseApi2029.js');
+    return getValuePhrasesPage(number, { limit:12 });
+  }, number);
+  return <section className="clean-atlas-number-reading" aria-label="ביטויים בגימטרייה רגילה">
+    <h2>ביטויים בגימטרייה רגילה</h2>
+    {!state?.data ? <Pending state={state} retry={retry}/> : state.data.count ? <>
+      <ul className="clean-atlas-row-list">{state.data.rows.map(row => <li key={row.id}>
+        <Link to={numberExpressionFocusHref(number, { expression:row.phrase, method:'ragil' })} onClick={event => onOpenPhrase(event, row.phrase)}>{row.phrase}</Link>
+      </li>)}</ul>
+      {state.data.count > state.data.rows.length && <Link to={numberPageHref(number)}>לכל {state.data.count.toLocaleString('he-IL')} הביטויים בדף המספר ←</Link>}
+    </> : <p>אין כרגע ביטויים מאומתים שפורסמו בשיטה זו עבור {number}.</p>}
+  </section>;
+}
+
+function NumberFocus({ number, params }) {
+  const research = useResearch();
+  const location = useLocation();
+  const lens = params.get('lens');
+  const subject = { type:'number', id:number, label:number, href:numberPageHref(number) };
+  const items = [
+    { id:'phrases', label:'ביטויים בגימטרייה', to:numberFocusHref(params, number, 'phrases') },
+    { id:'origin', label:'קשרים ומקור', to:numberFocusHref(params, number, 'origin') },
+    { id:'page', label:'דף המספר', to:subject.href },
+    { id:'findings', label:'ממצאים', to:shelfHref('findings', { q:number }) },
+  ].map(item => ({ ...item, current:item.id === lens }));
+
+  function preserveNumberReturn(event, expression = null) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = location.pathname + location.search + location.hash;
+    const selection = { entityId:number, entityType:'number', resultValue:Number(number) };
+    research.updateResearchContext(current => ({
+      subject, selection:expression ? { ...selection, expression, method:'ragil' } : selection, lens:'world',
+      returnTo:{ href, subject, selection, lens:'world', label:'חזרה לאטלס החיבורים', journey:current?.journey },
+    }));
+  }
+
+  const list = new URLSearchParams({ atlas:'numbers' });
+  if (params.get('q')) list.set('q', params.get('q'));
+  return <section className="clean-atlas-number" data-atlas-shelf="number-focus">
+    <header><Link to={`/world?${list}`}>חזרה לרשימת המספרים</Link><h1>עיון במספר</h1></header>
+    <ResearchOrbit2029 label={`דרכי עיון במספר ${number}`} identity={{ label:number, kind:number.length > 5 ? 'long-number' : 'number' }} items={items} onNavigate={(event, id) => { if (id === 'page') preserveNumberReturn(event); }} reveal/>
+    {lens === 'phrases' && <NumberPhrases number={number} onOpenPhrase={preserveNumberReturn}/>}
+    {lens === 'origin' && <div className="clean-atlas-number-reading"><NumberOrigin value={number} initiallyOpen/></div>}
+  </section>;
+}
+
 function Shelf({shelf, params}) {
   const [,setParams]=useSearchParams();
   const q=(params.get('q')||params.get('findingQuery')||params.get('topicQuery')||params.get('text')||'').trim().slice(0,160);
@@ -127,10 +185,14 @@ function Shelf({shelf, params}) {
       {data.partial&&<p className="atlas-muted">חלק מהחומר טרם התקבל מהקורא.</p>}
       {Number.isSafeInteger(data.total)&&<p className="atlas-muted">{data.total.toLocaleString('he-IL')} פריטים</p>}
       {data.rows.length>0?<ul className="clean-atlas-row-list">{data.rows.map(row=><li key={row.id}>
+        {shelf==='numbers'?<Link className="clean-atlas-row" to={numberFocusHref(params, row.number)}>
+          <b>{row.title}</b>{row.at&&<ContentCardDate label={row.dateRole||'תועד'} value={row.at}/>}
+        </Link>:<>
         <button className="clean-atlas-row" type="button" aria-expanded={selected===row.id} onClick={()=>setSelected(current=>current===row.id?null:row.id)}>
           <b>{row.title}</b>{row.at&&<ContentCardDate label={row.dateRole||'תועד'} value={row.at}/>}
         </button>
-        {selected===row.id&&<Evidence row={{...row,numberOrigin:shelf==='numbers'}}/>}
+        {selected===row.id&&<Evidence row={row}/>}
+        </>}
       </li>)}</ul>:<p>{data.cursor?'אין פריטים מתאימים בחלון הזה. אפשר להמשיך לחלון הבא.':'אין פריטים זמינים בבחירה הזאת.'}</p>}
       <div className="clean-atlas-actions">
         {position>0&&<button type="button" onClick={()=>{setSelected(null);setPosition(value=>value-1);}}>הקודם</button>}
@@ -197,6 +259,11 @@ class SceneBoundary extends React.Component {
 }
 export default function AtlasPublicPanel({shelf,params,hash,context}) {
   const findingId=resolveWorldFindingId({search:params.toString(),hash});
+  const selectedNumber=shelf==='numbers' ? params.get('number') :
+    shelf==='context' && context.subject?.type==='number' ? context.subject.id : null;
+  if (/^(0|[1-9]\d*)$/.test(selectedNumber || '') && Number.isSafeInteger(Number(selectedNumber))) {
+    return <NumberFocus number={String(selectedNumber)} params={params}/>;
+  }
   let panel;
   if(shelf==='index')panel=<Index/>;
   else if(shelf==='finding')panel=<ExactFinding id={findingId} params={params}/>;
