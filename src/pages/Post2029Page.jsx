@@ -1653,7 +1653,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostFollowInvite2029 post={projection.sourcePost} /> : null}
     {followOpen && commentPostId != null ? <React.Suspense fallback={null}><PostFollowDialog2029 post={projection.sourcePost} /></React.Suspense> : null}
     {commentPostId != null ? <PostComments2029 key={commentPostId} postId={commentPostId} postWpId={commentArchiveId} href={publicPostShareUrl(post, location)} title={post.title} /> : null}
-    {!projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostLatestUpdates2029 key={post.id} postId={post.id} /> : null}
+    {!projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostLatestUpdates2029 key={`latest:${post.id}`} postId={post.id} /> : null}
     {!bennettTimeline && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <AdSlot place="post" /> : null}
   </article></>;
 }
