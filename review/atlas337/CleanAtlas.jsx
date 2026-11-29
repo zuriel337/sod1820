@@ -13,6 +13,7 @@ const legacyKinds = { numbers:'numbers',languages:'languages',ciphers:'ciphers',
 function resolveShelf(params, hash, context) {
   if (resolveWorldFindingId({search:params.toString(),hash})) return 'finding';
   if (params.get('message') || params.get('sourceRef')?.startsWith('channel_updates:') || /^#(?:group-source|source-occurrence)-/.test(hash)) return 'group-source';
+  if (params.get('view') === 'findings' && params.get('tier') === 'candidate') return 'candidates';
   const requested = params.get('atlas');
   if (shelfNames.has(requested)) return requested;
   if (params.get('focus') === 'context' && context?.subject) return 'context';

@@ -10,7 +10,6 @@ import { readAtlasShelf, readExactGroupSource, shelfHref, UUID } from './atlasPu
 
 const Index = lazy(() => import('./PublicAtlasInventory.jsx'));
 const Scene = lazy(() => import('../../src/components/books2029/SeferYetzirahScene2029.jsx'));
-const Map = lazy(() => import('../../src/components/research/MapUnitTimeline2029.jsx'));
 const labels = {
   index:'אטלס הידע',live:'דופק העולם',sources:'מקורות',people:'חוקרים וכותבים',contributor:'חומר הכותב',
   findings:'ממצאים',candidates:'ממצאים שטרם אומתו',reviewed:'חומר שעבר סקירה',finding:'פרק העדות',
@@ -136,6 +135,7 @@ function Shelf({shelf, params}) {
       <div className="clean-atlas-actions">
         {position>0&&<button type="button" onClick={()=>{setSelected(null);setPosition(value=>value-1);}}>הקודם</button>}
         {data.cursor!=null&&<button type="button" onClick={()=>{setSelected(null);setPages(value=>[...value.slice(0,position+1),data.cursor]);setPosition(value=>value+1);}}>עוד פריטים</button>}
+        {shelf==='live'&&<button type="button" onClick={retry}>עדכון הדופק</button>}
         {data.panelHref&&<LinkAny href={data.panelHref}>{data.panelLabel||'לעיון רחב יותר'} ←</LinkAny>}
       </div>
     </>}
@@ -168,13 +168,21 @@ function ExactSource({sourceRef,slug}) {
 function Flight() {
   const [state,retry]=useRead(async()=>{
     const {fetchFlightStoryContract2029}=await import('../../src/lib/research/flightStoryContract2029.js');
-    return fetchFlightStoryContract2029();
+    const {fetchPublicWorldPostSource}=await import('../../src/lib/research/entityHubProjection.js');
+    const {getPublicResearchClient}=await import('../../src/lib/research/researchViewMode.js');
+    let image=null;
+    const data=await fetchFlightStoryContract2029({postReader:async options=>{
+      const post=await fetchPublicWorldPostSource({...options,client:getPublicResearchClient()});
+      image=post?.thumb_url||post?.image_url||null;
+      return post;
+    }});
+    return {...data,image};
   },'flight');
   if(!state||state.error)return <Pending state={state} retry={retry}/>;
   const data=state.data;
   const source=data.contentProjection?.sources?.[0];
   if(!source)return <p>המקור של סיפור המטוס אינו זמין כרגע.</p>;
-  return <><Evidence full row={{title:source.title,href:source.sourceHref,credit:source.contributor?.label,at:data.contentProjection.occurrences?.[0]?.times?.publishedAt,dateRole:'פורסם',
+  return <><Evidence full row={{title:source.title,href:source.sourceHref,image:data.image,credit:source.contributor?.label,at:data.contentProjection.occurrences?.[0]?.times?.publishedAt,dateRole:'פורסם',
     links:[{title:'מספר הטיסה 1073',href:numberPageHref(1073)},...data.witnesses.map(item=>({title:item.reason,href:item.href}))]}}/>
     {data.graph.relations.length>0&&<details><summary>קשרים רשומים בעץ</summary><ul>{data.graph.relations.map(row=><li key={row.edgeRef}>{row.targetType==='number'?<Link to={numberPageHref(row.targetLabel)}>{row.targetLabel}</Link>:row.targetLabel}</li>)}</ul></details>}</>;
 }
@@ -192,7 +200,6 @@ export default function AtlasPublicPanel({shelf,params,hash,context}) {
   else if(shelf==='flight')panel=<Flight/>;
   else if(shelf==='journeys')panel=<><RoutesLine items={sections}/>{GOLDEN_WORLD_JOURNEY_878.locked&&<p>מסע 878 שמור לעריכה. <Link to={numberPageHref(878)}>דף המספר 878 ←</Link></p>}</>;
   else if(shelf==='scene')panel=<><SceneBoundary><div className="atlas-world-canvas"><Suspense fallback={<p>פותחים את המבנה…</p>}><Scene mode="sefirot"/></Suspense></div></SceneBoundary><Link to="/book/sefer-yetzirah">ספר יצירה ←</Link></>;
-  else if(shelf==='map')panel=<Map/>;
   else if(shelf==='manager')panel=<Link to="/2029/control/material">פתיחת מלאי החומר למנהל ←</Link>;
   else if(shelf==='context')panel=context.subject?.type==='number'||context.subject?.type==='phrase'?<Link to={numberPageHref(context.subject.id)}>עיון ב{context.subject.label} בדף המספר ←</Link>:<Shelf shelf="entity" params={new URLSearchParams({node:context.subject?.id||''})}/>;
   else panel=<Shelf shelf={shelf} params={params}/>;

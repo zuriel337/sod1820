@@ -190,6 +190,14 @@ export async function readAtlasShelf(shelf, options) {
     return result(data.cards.map(row=>({id:row.id,title:row.title,summary:row.subtitle||row.form,image:row.image,href:row.source.href,
       number:row.value,links:row.source.locators.map(item=>({title:'הופעת מקור',href:item.href})), details:row.operations?.map(operation=>operation.expression)})));
   }
+  if (shelf === 'map') {
+    const {readMapTimeline}=await import('../../src/lib/research/mapUnitCatalog2029.js');
+    const rows=await readMapTimeline(signal,{all:true});
+    const byId=new Map(rows.map(row=>[row.key,row]));
+    return result(rows.map(row=>({id:row.key,title:row.label,summary:row.essence,credit:row.postTitle,at:row.updatedAt,dateRole:'נוסף לפוסט',href:row.href,
+      links:byId.has(row.relatedKey)?[{title:byId.get(row.relatedKey).label,href:byId.get(row.relatedKey).href}]:[],
+      details:[row.reason,row.eventDate&&`מועד האירוע ${row.eventDate}`,row.connectionDocumentedOn&&`מועד תיעוד החיבור ${row.connectionDocumentedOn}`].filter(Boolean)})));
+  }
   if (shelf === 'categories') {
     const {fetchWorldPublicCategoryInventory}=await import('../../src/lib/research/worldSourceDepth.js');
     const data=await fetchWorldPublicCategoryInventory();

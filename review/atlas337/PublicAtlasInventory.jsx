@@ -17,7 +17,7 @@ const groups = [
   ]],
   ['ממצאים וקשרים', [
     ['findings', 'ממצאים', '/world?view=findings', 'רשומות מאושרות וקנוניות'],
-    ['candidates', 'ממצאים שטרם אומתו', '/world?view=findings&tier=candidate', 'רשומות ציבוריות'],
+    ['candidates', 'ממצאים שטרם אומתו', '/world?atlas=candidates', 'רשומות ציבוריות'],
     ['topics', 'כרטיסי נושא', '/world?view=connections', 'כרטיסים שפורסמו'],
     ['convergences', 'התכנסויות', '/world?view=connections&atlas=convergences', 'צומתי התכנסות פעילים'],
   ]],
