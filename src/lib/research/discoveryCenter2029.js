@@ -64,6 +64,20 @@ const discovery = row => row && row.phrase && Number.isFinite(Number(row.value))
   creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
 } : null;
 
+/** The newest ten discoveries bundled by number + writer, exactly in the server's order (active anchors first, then the rest, each tier
+ * newest first; members newest first). null when the server does not send the key yet, so the surfaces keep the flat list. */
+export function discoveryGroups(rows) {
+  if (!Array.isArray(rows)) return null;
+  return rows.map(row => {
+    const members = (Array.isArray(row?.members) ? row.members : [])
+      .map(member => discovery({ ...member, credit_name: row.credit_name, credit_slug: row.credit_slug })).filter(Boolean);
+    if (!members.length || !Number.isSafeInteger(Number(row.value))) return null;
+    return { value: Number(row.value), creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
+      latestAt: row.latest_at || members[0].createdAt, count: members.length,
+      total: Math.max(members.length, count(row.total_count) || 0), anchor: row.is_anchor === true, members };
+  }).filter(Boolean);
+}
+
 /** The feed as the surfaces use it. Credit is shown only with a public writer (the server sends none otherwise). */
 export function discoveryModel(feed) {
   if (!feed) return null;
@@ -77,8 +91,9 @@ export function discoveryModel(feed) {
     slug: row.slug || null, name: String(row.display_name), siteAccount: row.is_site_account === true,
     contributions: count(row.contributions), gematria: count(row.gematria), research: count(row.research),
   }));
-  if (!featured && !latest.length && !contributions.length && !writers.length) return null;
-  return { featured, featuredWith, latest, contributions, writers };
+  const groups = discoveryGroups(feed.latest_groups);
+  if (!featured && !latest.length && !groups?.length && !contributions.length && !writers.length) return null;
+  return { featured, featuredWith, latest, groups, contributions, writers };
 }
 
 /** The writer's page, the number's page: exact links, no search. A source or an unnamed credit has no page. */

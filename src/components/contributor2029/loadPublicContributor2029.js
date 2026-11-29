@@ -7,6 +7,7 @@ import { displayAvatarUrl } from "../../lib/avatar.js";
 import { fetchContributorSourceCatalogProjection } from "../../lib/research/contributorSourceCatalogProjection.js";
 import { appendSourceCatalogWritings2029, publicSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import { withPublicContributorPerson2029 } from "./publicContributorPerson2029.js";
+import { writerDiscoveryView2029 } from "./writerDiscoveries2029.js";
 
 async function readPublicContributorIdentity(slug, client) {
   const key = typeof slug === "string" ? slug.trim() : "";
@@ -77,7 +78,7 @@ export async function loadPublicContributor2029(slug, {
         publicProjection = await projectionReader(slug, options);
         return publicProjection;
       },
-    }), publicationReader(identity, { client, families: ["posts"] })]);
+    }), publicationReader(identity, { client, families: ["posts", "gematria"] })]);
     if (!catalog || !publicProjection) return null;
     const publicData = buildPublicContributorView({ ...publicProjection, sourceGroups: [] }, identity);
     const view = publicSourceCatalog2029(catalog, {
@@ -86,20 +87,20 @@ export async function loadPublicContributor2029(slug, {
       communityAvailable: publicProjection.availability?.contributions === "ok",
     });
     return withPublicContributorPerson2029({ ...appendSourceCatalogWritings2029(view, publications.posts, { slug: identity.slug }),
-      firstPublicationAt: earliestWriterPublication(publications),
+      firstPublicationAt: earliestWriterPublication(publications), discoveries: writerDiscoveryView2029(publications.gematria),
       communityAuthorKey: identity.id }, { kind: identity.kind });
   }
   const [projection, publications] = await Promise.all([projectionReader(identity.slug, {
     mode: PROJECTOR_MODE.PUBLIC_VIEW,
     publicClient: () => client,
     loadProfile: CONTRIBUTOR_LOAD_PROFILE.SOURCE_LIBRARY,
-    // The existing Topic reader imports the session client and has no anonymous-client seam.
-    // Fail closed until its owner adds one. Never duplicate that reader in a visual session.
-    topicsReader: async () => { throw new Error("anonymous_topic_reader_unavailable"); },
-  }), publicationReader(identity, { client, includeDossierSubmissions: true, families: [...CONTRIBUTOR_PUBLICATION_FAMILIES, "signedPassages"] })]);
+    // Approved Topics reach this page through the publication catalogue's anonymous "topics" family (topic_cards_public).
+    // The session Topic reader is not used here, so it is not a missing read: it no longer marks every writer page partial.
+    topicsReader: async () => [],
+  }), publicationReader(identity, { client, includeDossierSubmissions: true, families: [...CONTRIBUTOR_PUBLICATION_FAMILIES, "signedPassages", "gematria"] })]);
   if (!projection) return null;
   const view = buildPublicContributorView(projection, identity);
   return withPublicContributorPerson2029(appendContributorPublicationCatalog({ ...view, profile: { ...view.profile, avatar: avatarUrl },
-    firstPublicationAt: earliestWriterPublication(publications),
+    firstPublicationAt: earliestWriterPublication(publications), discoveries: writerDiscoveryView2029(publications.gematria),
     canonicalHref: contributorHref(identity), communityAuthorKey: identity.id }, publications, identity), { kind: identity.kind });
 }

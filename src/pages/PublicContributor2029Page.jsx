@@ -17,6 +17,7 @@ import { contributorPersonView2029 } from "../components/contributor2029/contrib
 import ContributorActionsController2029 from "../components/contributor2029/ContributorActionsController2029.jsx";
 import { useContributorReading2029 } from "../components/contributor2029/ContributorReadingController2029.jsx";
 import QuickProfileAvatar2029 from "../components/contributor2029/QuickProfileAvatar2029.jsx";
+import WriterDiscoveryFocus2029 from "../components/contributor2029/WriterDiscoveryFocus2029.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
 
@@ -85,6 +86,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       </header>
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
+      <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
       {view.partial ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">

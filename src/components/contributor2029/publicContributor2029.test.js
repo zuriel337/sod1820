@@ -45,7 +45,8 @@ test("loader resolves exact code/slug, reuses canonical reader with PUBLIC_VIEW 
   const projectionReader = async (slug, options) => {
     readerCalls.push({slug,options});
     assert.equal(options.mode,"public_view");
-    await assert.rejects(options.topicsReader(), /anonymous_topic/);
+    // Approved Topics come from the anonymous publication catalogue; the session Topic reader is not used and no longer fails.
+    assert.deepEqual(await options.topicsReader(), []);
     return fetchContributorFindingsProjection(slug, { ...options,
       sessionClient: { from() { throw new Error("ADMIN_SESSION_TOUCHED"); } } });
   };
@@ -54,7 +55,7 @@ test("loader resolves exact code/slug, reuses canonical reader with PUBLIC_VIEW 
     assert.equal(view.canonicalHref,"/community/researcher/2042");
     assert.equal(view.items.length,0);
     assert.equal(readerCalls.at(-1).options.loadProfile,"source_library");
-    assert.equal(view.availability.topics,"unavailable");
+    assert.equal(view.availability.topics,"ok");
     assert.equal(readerCalls.at(-1).slug,identity.slug);
   }
   assert.ok(calls.some((c) => c.filters.some(([key,value]) => key === "code" && value === identity.code)));

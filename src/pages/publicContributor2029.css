@@ -130,3 +130,21 @@
   .public-contributor-2029 .cx-facts{padding-block:6px;gap:0 20px}
   .public-contributor-2029 .cx-facts>div{font-size:var(--s29-type-small,16px)}
 }
+/* "הגילויים האחרונים": the newest public gematria discoveries bundled by number (Dense Row Law: short chips share a row and are as wide as their text). */
+.pc-discoveries{margin-block:18px 8px;padding:14px 16px;border:1px solid var(--pc-border);border-radius:14px;background:var(--pc-soft)}
+.pc-discoveries-head h2{margin:0 0 4px;font-size:1.15rem}
+.pc-discoveries-head .pc-reason{margin:0}
+.pc-discovery-groups{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.pc-discovery-group{display:inline-flex;max-width:100%}
+.pc-discovery-group details{border:1px solid var(--pc-border);border-radius:12px;background:var(--pc-card);padding:6px 10px;max-width:100%}
+.pc-discovery-group summary{display:inline-flex;align-items:baseline;gap:8px;cursor:pointer;min-height:32px;flex-wrap:wrap}
+.pc-discovery-group summary a{font-weight:800;color:var(--pc-discovery,var(--pc-accent));text-decoration:none;font-size:1.1rem}
+.pc-discovery-count{color:var(--pc-ink);font-weight:600}
+.pc-discovery-group time,.pc-discovery-method{color:var(--pc-muted);font-size:.85rem}
+.pc-discovery-members{margin:8px 0 2px;padding-inline-start:18px}
+.pc-discovery-members li{margin-block:2px}
+.pc-discovery-history{margin-block-start:10px}
+.pc-discovery-history summary{cursor:pointer;color:var(--pc-accent);font-weight:600;min-height:32px}
+.pc-discovery-history ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.pc-discovery-history li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.pc-discovery-history time{color:var(--pc-muted);font-size:.85rem;min-width:9ch}
