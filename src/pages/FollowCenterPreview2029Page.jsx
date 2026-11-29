@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { applySeo } from "../lib/seo.js";
 import WatchButton from "../components/WatchButton.jsx";
 import RoyalSheet2029 from "../components/experience2029/RoyalSheet2029.jsx";
-import ShareActions from "../components/ShareActions.jsx";
 import FollowCenter2029 from "../components/followCenter2029/FollowCenter2029.jsx";
 import { buildFollowCenterModel } from "../components/followCenter2029/followCenterModel2029.js";
 
@@ -99,11 +98,9 @@ export default function FollowCenterPreview2029Page() {
       onUnfollow={unfollow} onRetry={() => navigate(`${location.pathname}?state=registered`, { replace: true })}
       onSignIn={showFixtureIdentity} onVerifyIdentity={showFixtureIdentity} />
     <section className="fcp-specimen" aria-labelledby="fcp-spec-title">
-      <h2 id="fcp-spec-title">מעקב ושיתוף בדף כותב</h2>
-      <p>אלה הפקדים הקנוניים עצמם, <b>WatchButton</b> למעקב ו־<b>ShareActions</b> לשיתוף, במיקום שחוק מיקום השיתוף מאפשר (בדפי 2029 הוא מוצג בווידג׳ט הצף ולכן הבלוק השורתי מסתיר את עצמו). בדף הזה הקריאה והכתיבה של המעקב מוחלפות בנתוני דוגמה, כך שלחיצה אינה יוצרת מעקב אמיתי ואינה נותנת הסכמה לערוץ כלשהו.</p>
+      <h2 id="fcp-spec-title">מעקב בדף כותב</h2>
       <div className="fcp-spec-row">
         <WatchButton key={scenario} topic={SPECIMEN_TOPIC} source="writer-2029" label="מעקב אחרי כתב לדוגמה" heading="רוצים לדעת כשיש חדש?" explainer="עדכון כשמתפרסם תוכן חדש בדף שלו. המעקב לא מפעיל מייל או ערוץ אחר." variant="2029" noPush followIO={fixtureFollowIO} onVerifyIdentity={showFixtureIdentity} />
-        <ShareActions type="researcher" url="https://sod1820.co.il/community/researcher/example" title="דף כותב לדוגמה" compact />
       </div>
       {identityRequested ? <p role="status">זהו מסלול הדגמה בלבד: לא נשלח קוד אימות ולא מתבצעת התחברות לחשבון.</p> : null}
     </section>
