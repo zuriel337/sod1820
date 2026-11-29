@@ -19,7 +19,7 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
    assert.ok(rules[idx].headers.some(x=>x.key==='Cache-Control'&&x.value==='public, max-age=31536000, immutable'));
   }
  }
- assert.match(document,/type="image\/avif"/);assert.match(document,/type="image\/webp"/);assert.match(document,/fetchpriority="low"/);
+ assert.match(document,/type="image\/avif"/);assert.match(document,/type="image\/webp"/);assert.doesNotMatch(document,/fetchpriority="low"/);
  const frame=fs.readFileSync('src/components/experience2029/SystemFrame2029.jsx','utf8');
  const app=fs.readFileSync("src/App2029.jsx","utf8");
  assert.doesNotMatch(app,/RoyalBackdrop/,'no React mount or client dependency delays the document background');

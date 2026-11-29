@@ -10,7 +10,7 @@ test('the approved responsive picture is in the first document, outside the Reac
  assert.equal((html.match(/id="sod29-royal-backdrop"/g)||[]).length,1);
  assert.ok(html.indexOf('id="sod29-royal-backdrop"')<html.indexOf('id="root"'));
  assert.match(html,/<picture class="r29-connected-art">/);
- assert.match(html,/fetchpriority="low"/);
+ assert.doesNotMatch(html,/fetchpriority="low"/,'the backdrop is the phone LCP element: no low priority (29.11.2026)');
  assert.equal(royalBackdropDocument2029(html),html,'applying the build projection twice cannot duplicate its image or styles');
  assert.equal(royalBackdropDocument2029('<html><head></head><body>other document</body></html>'),'<html><head></head><body>other document</body></html>');
  assert.equal((html.match(/rel="preload"[^>]+as="font"/g)||[]).length,2);
