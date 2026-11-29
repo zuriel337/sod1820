@@ -9,6 +9,7 @@ import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { readWorldCorpusReview, WORLD_CORPUS_OPENING_TOPIC } from "../../lib/research/worldCorpusReview2029.js";
 import intakeStates from "../../lib/research/worldIntakeReviewStates.json";
+import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 
 const lanes = [["topics", "נושאים"], ["findings", "ממצאים"], ["numbers", "מספרים"], ["media", "מדיה"], ["sources", "רצף המקורות"], ["publications", "פרסומים"]];
 const states = ["נקלט בלבד בתיעוד", "נבדק ונשמר כמקור", "עובד חלקית", "עובד והפיק תוצר", "אין די תיעוד לקבוע"];
@@ -52,12 +53,6 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
     async function load() {
       const first = await readWorldCorpusReview(person, section, sourceId);
       if (!active) return;
-      if (section === "message" && !first.sources.length && !first.partial) {
-        const sources = reads.sources?.data || await readWorldCorpusReview(person, "sources");
-        if (!active) return;
-        setReads((old) => ({ ...old, sources: { data: sources }, [requestKey]: { data: sources } }));
-        return;
-      }
       setReads((old) => ({ ...old, [requestKey]: { data: first } }));
     }
     load().catch(() => { if (active) setReads((old) => ({ ...old, [requestKey]: { error: true } })); });
@@ -163,6 +158,9 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
         setReads((old) => ({ ...old, [requestKey]: undefined }));
       }}>נסה שוב</button></p> : null}
       {data ? <>
+        {sourceId && !sources.length && worldExactSourceHref(`channel_updates:${sourceId}`) ? <p>
+          המקור לא התקבל בספריית החוקר. <Link to={worldExactSourceHref(`channel_updates:${sourceId}`)}>בדוק את הודעת המקור לפי המזהה שלה</Link>
+        </p> : null}
         <p role="status" className="sod29-muted">{starting ? "נושא נבחר מתוך קורפוס צבי" : `${total.toLocaleString("he-IL")} תוצאות${data.partial ? " · הקריאה חלקית" : ""}`}</p>
         <div className="sod29-world-public-material-grid">
           {groupList ? entries.slice(0, limit).map(([key, items]) => <article key={key}>

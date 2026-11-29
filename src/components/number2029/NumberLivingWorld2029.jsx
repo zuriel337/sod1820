@@ -657,6 +657,7 @@ export default function NumberLivingWorld2029({
         text="המקור קודם לפרשנות. מדיה, ELS ו־3D נפתחים רק כשיש להם ערך מחקרי — לא כדי להכביד על הדף."
         aside={<span className="sod29-lw-count">{sourceCards.length + mediaItems.length || (sourceStatus === "ready" ? 0 : "…")}</span>}
       />
+      <NumberZviPublicResearch2029 value={root} unified />
       {mediaItems.length ? <div className="sod29-lw-feature-media">
         {(() => {
           const item = mediaItems[0];
@@ -697,7 +698,7 @@ export default function NumberLivingWorld2029({
             if (!onOpenPublicSource || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !row.href.startsWith("/")) return;
             event.preventDefault();onOpenPublicSource(row);
           }}>פתח מקור</a> : <span className="sod29-lw-source-unlinked">ללא קישור ציבורי למקור</span>}
-          {row.findings.length > 1 ? <details className="sod29-lw-source-findings">
+          {row.findings.length > 1 ? <details className="sod29-lw-source-findings" open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
             <summary>כל הממצאים באותו מקור ({row.findings.length})</summary>
             <ZviFindingCards2029 rows={row.findings} singleColumn
               returnTo={typeof window === "undefined" ? null : numberReadingReturnHref(window.location)} />
@@ -707,9 +708,6 @@ export default function NumberLivingWorld2029({
         {sourceStatus === "error" ? <p role="alert">לא הצלחנו לבדוק את המקורות הציבוריים. <button type="button" onClick={() => readPublicSources()}>ניסיון נוסף</button></p> : null}
         {sourceStatus === "ready" && !sourceCards.length ? <div className="sod29-lw-empty">אין כרגע פרטי מקור ציבוריים מספיקים להצגה.</div> : null}
       </div>
-      {/* This entry is inert until its explicit button is pressed; keep it
-          available even before the separate approach-admitted source read. */}
-      <NumberZviPublicResearch2029 value={root} />
       <div className="sod29-lw-depth-gates">
         {onOpenCipher ? <>
           <button type="button" onClick={() => onOpenCipher("els_saved_from_number")}><span>ELS / צפנים</span><strong>פתח ספריית צפנים שמורים</strong><small>פריטים מורשים בלבד</small></button>

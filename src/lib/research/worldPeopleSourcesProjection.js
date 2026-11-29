@@ -9,7 +9,7 @@ import {
 import { fetchContributorSourceCatalogProjection } from "./contributorSourceCatalogProjection.js";
 import { getPublicResearchClient, PROJECTOR_MODE } from "./researchViewMode.js";
 import { isWorldPublicContributor } from "./worldPublicPeopleIndex.js";
-import { contributorSourceLocator } from "./worldContributorSourceLocator.js";
+import { channelUpdateOccurrenceId, contributorSourceLocator } from "./worldContributorSourceLocator.js";
 import { buildPublicWorldContentProjectionV1 } from "./publicWorldContentProjectionV1.js";
 import { adaptLegacyTopicsV1, adaptPublicSourceRowsV1 } from "./publicWorldContentAdaptersV1.js";
 
@@ -321,6 +321,7 @@ export async function fetchWorldContributorPublicMaterial(identity, {
   sourceCatalogReader = fetchContributorSourceCatalogProjection,
   publicationReader = fetchContributorPublicationCatalog,
   onSourcesReady = null,
+  sourceRef = null,
 } = {}) {
   if (!isWorldPublicContributor({
     ...identity,
@@ -338,11 +339,13 @@ export async function fetchWorldContributorPublicMaterial(identity, {
   };
   let publicationPromise;
   let partialTask = Promise.resolve();
+  const exactSource = channelUpdateOccurrenceId(sourceRef) ? sourceRef : null;
   const findingsPromise = findingsReader(identity.slug, {
     mode: PROJECTOR_MODE.PUBLIC_VIEW,
     publicClient: () => client,
     loadProfile: CONTRIBUTOR_LOAD_PROFILE.SOURCE_LIBRARY,
     topicsReader: async () => [],
+    ...(exactSource ? { sourceRef: exactSource } : {}),
     onSourcesReady: (partialFindings) => {
       if (typeof onSourcesReady !== "function") return;
       partialTask = Promise.resolve().then(async () => {
@@ -355,7 +358,7 @@ export async function fetchWorldContributorPublicMaterial(identity, {
       }).catch(() => {});
     },
   });
-  publicationPromise = publicationReader(canonicalIdentity, { client });
+  publicationPromise = exactSource ? Promise.resolve({}) : publicationReader(canonicalIdentity, { client });
   const [findings, publications] = await Promise.all([
     findingsPromise,
     publicationPromise,

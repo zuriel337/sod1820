@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 export function WorldExactReturn2029({ href }) {
   // Allow only World anchors owned by the readers that emit an exact return.
-  if (!/^\/world(?:\?[^#\\]*)?#world-(?:review-[0-9a-f-]{36}|weekly-connection|convergence-draft-(?:1486|3060|72))$/i.test(href || "")) return null;
+  const world = /^\/world(?:\?[^#\\]*)?#(?:world-(?:review-[0-9a-f-]{36}|weekly-connection|convergence-draft-(?:1486|3060|72)|source-occurrence-[0-9a-f-]{36}|number-material(?:-(?:(?:channel_updates|gallery_images)-)?[0-9a-f-]{36})?)|source-occurrence-[0-9a-f-]{36})$/i;
+  const number = /^\/(?:2029\/)?number\/\d+(?:\?[^#\\]*)?#number-deep-view$/;
+  if (!world.test(href || "") && !number.test(href || "")) return null;
   return <Link className="sod29-action" to={href}>חזרה למקום הקריאה</Link>;
 }

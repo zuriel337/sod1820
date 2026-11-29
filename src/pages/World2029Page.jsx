@@ -1,7 +1,6 @@
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
 import WorldFlightStory2029 from '../components/research/WorldFlightStory2029.jsx';
 import WorldPublicUpdates2029 from '../components/research/WorldPublicUpdates2029.jsx';
-import ZviGroupTimeline2029 from '../components/research/ZviGroupTimeline2029.jsx';
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
@@ -47,7 +46,6 @@ import {
 } from "../lib/research/worldJourneyProjection.js";
 import { fetchTopicCreatorOptions } from "../lib/research/topicConvergence.js";
 import { fetchWorldDiscoveryStream, watchWorldDiscoveryStream } from "../lib/research/worldDiscoveryStream.js";
-import { fetchGroupSourceArrivals, groupSourceCardContext, indexGroupMessagesByRef } from "../lib/research/worldGroupSource.js";
 import {
   WORLD_RESEARCH_ATTENTION,
   WORLD_RESEARCH_FILTER_DEFAULTS,
@@ -92,6 +90,9 @@ const WorldNavigationInventory2029 = React.lazy(() => import("../components/rese
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
 const WorldCorpusReview2029 = React.lazy(() => import("../components/research/WorldCorpusReview2029.jsx"));
 const WorldPeopleSources2029 = React.lazy(() => import("../components/research/WorldPeopleSources2029.jsx"));
+const ZviGroupTimeline2029 = React.lazy(() => import("../components/research/ZviGroupTimeline2029.jsx"));
+const WorldExactSources2029 = React.lazy(() => import("../components/research/WorldExactSources2029.jsx"));
+const WorldNumberMaterial2029 = React.lazy(() => import("../components/research/NumberWorldMaterial2029.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
 const WorldPublicSourceSubjects2029 = React.lazy(() => import("../components/research/WorldPublicSourceSubjects2029.jsx"));
 // This reader (including its spatial calculation stage) is used only by an
@@ -664,7 +665,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
           : "זהו נושא מוצע לבדיקה; הקשר לממצא עדיין לא הוכח."}</p>
         {linkedTopic.href ? <Link className="sod29-action" to={linkedTopic.href}>פתח את הנושא ←</Link> : null}
       </div> : null}
-      {otherTopics.length ? <details className="sod29-world-all-research-cluster">
+      {otherTopics.length ? <details className="sod29-world-all-research-cluster" open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
         <summary>נושאים נוספים · {otherTopics.length}</summary>
         <ul>{otherTopics.map((topic) => <li key={topic.topicId}>
           <span>{topic.connectionState === "documented_attachment" ? "הצמדה לצומת מספר נרשמה" : "נושא לבחינה"} · {topic.title}</span>
@@ -674,7 +675,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
 
       <div className="sod29-world-source-locator">
         <strong>מקור וכתובת מדויקת</strong>
-        <details>
+        <details open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
           <summary>פרטי המקור</summary>
           <small>מזהה הממצא</small> <code dir="ltr">{finding.sourceId}</code>
           {sourceRefs.length ? sourceRefs.map((sourceRef) => <code dir="ltr" key={sourceRef}>{sourceRef}</code>)
@@ -684,6 +685,9 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         <div className="sod29-actions">
           {finding.sourceHref ? <a className="sod29-action primary" href={finding.sourceHref} target="_blank" rel="noreferrer">פתח מקור ↗</a> : null}
           {finding.href?.startsWith("/") ? <Link className="sod29-action" to={finding.href}>פתח את מספר הממצא ←</Link> : null}
+          {(finding.documentedNumbers || []).filter((value) => finding.href !== `/number/${value}`).map((value) => (
+            <Link className="sod29-action" key={value} to={`/number/${value}#number-world-public`}>דף המספר {value}</Link>
+          ))}
           <WorldHeichalHandoff2029 id={finding.sourceId} type="research_object"
             label={finding.statement} sourceRef={finding.sourceRef || sourceRefs[0]} />
           <WorldExactReturn2029 href={new URLSearchParams(location.search).get("returnTo") || location.state?.returnTo} />
@@ -1338,7 +1342,7 @@ function LiveWorldLanding({ research, shell, context }) {
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
         selectedSourceHash={location.hash} initialLimit={12} onOpen={openDiscoveryItem} />
-      <ZviGroupTimeline2029 recentItems={landing.discovery?.items || []} />
+      <React.Suspense fallback={null}><ZviGroupTimeline2029 recentItems={landing.discovery?.items || []} /></React.Suspense>
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
@@ -1440,7 +1444,8 @@ function AnchoredWorld({ research, shell, subject, context }) {
   const [adminMode, setAdminMode] = useState(false);
   const [adminView, setAdminView] = useState("research");
   const [researchFilters, setResearchFilters] = useState(() => ({ ...WORLD_RESEARCH_FILTER_DEFAULTS }));
-  const [activeLane, setActiveLane] = useState("overview");
+  const sourceReturn = location.hash.startsWith("#world-source-occurrence-");
+  const [activeLane, setActiveLane] = useState(sourceReturn ? "sources" : "overview");
   const laneContentRef = useRef(null);
   const [contributorFilter, setContributorFilter] = useState("all");
   const [contributorLensState, setContributorLensState] = useState({ loading: false, data: null, error: null });
@@ -1449,9 +1454,6 @@ function AnchoredWorld({ research, shell, subject, context }) {
   const [gematriaTypeFilter, setGematriaTypeFilter] = useState("all");
   const [gematriaQuery, setGematriaQuery] = useState("");
   const [journeyState, setJourneyState] = useState({ loading: false, data: null, error: null });
-  // Group-message bodies for "הודעות מקור" cards. Loaded only through the sanctioned, redacted reader
-  // (fetchGroupSourceArrivals); a failure leaves the cards exactly as they were before.
-  const [groupMessages, setGroupMessages] = useState({});
   const key = subjectKey(subject);
   const expressionFocusExplicit = context?.dimensions?.expressionFocusExplicit === true;
   const focusedExpression = expressionFocusExplicit ? String(context?.selection?.expression || "").trim() : "";
@@ -1472,7 +1474,7 @@ function AnchoredWorld({ research, shell, subject, context }) {
     setRelationFilter("all");
     setRelationSort("recommended");
     setWhyOpen(null);
-    setActiveLane("overview");
+    setActiveLane(sourceReturn ? "sources" : "overview");
     setAdminView("research");
     setResearchFilters({ ...WORLD_RESEARCH_FILTER_DEFAULTS });
     setContributorFilter("all");
@@ -1629,16 +1631,6 @@ function AnchoredWorld({ research, shell, subject, context }) {
   }, [gematriaRows, gematriaMethodFilter, gematriaTypeFilter, gematriaQuery]);
   const gematriaBounds = data?.lenses?.numberResearch?.bounds?.number_lookup || null;
   const sourceRows = data?.sources || [];
-  const hasGroupSourceRows = sourceRows.some((source) => String(source?.ref || "").startsWith("channel_updates:"));
-  useEffect(() => {
-    if (activeLane !== "sources" || !hasGroupSourceRows) return undefined;
-    let cancelled = false;
-    fetchGroupSourceArrivals({ limit: 40 }).then((rows) => {
-      if (cancelled) return;
-      setGroupMessages(indexGroupMessagesByRef(rows));
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, [activeLane, hasGroupSourceRows]);
   const mediaItems = data?.media?.items || [];
   const anchorProfile = data?.anchorProfile?.finding?.projection?.dimensions?.legacyNumberAnchor || null;
   const goldenJourney = journeyState.data;
@@ -1802,22 +1794,6 @@ function AnchoredWorld({ research, shell, subject, context }) {
       type: finding?.subject?.type || "finding",
       label: presentation.title,
       href: "/world",
-    });
-  };
-
-  const inspectSource = (source) => {
-    const card = groupSourceCardContext(source, groupMessages);
-    const message = card?.message || null;
-    shell.openInspect({
-      id: String(source?.ref || source?.label || "source"),
-      type: source?.type === "verse" ? "verse" : "source",
-      label: card ? (card.groupLabel || "הודעת מקור") : humanSourceLabel(source),
-      href: "/world",
-      ...(message ? {
-        excerpt: message.fullText || null,
-        attribution: message.creator || null,
-        stateLabel: card.stateLabel,
-      } : {}),
     });
   };
 
@@ -2222,25 +2198,9 @@ function AnchoredWorld({ research, shell, subject, context }) {
           <div><div className="sod29-kicker">פסוקים ומקורות</div><h2>מאיפה החומר מגיע</h2></div>
           <button className="sod29-action" type="button" onClick={() => shell.go("/books")}>ספרים ומקורות</button>
         </div>
-        <div className="sod29-list">
-          {sourceRows.slice(0, 12).map((source, index) => {
-            const card = groupSourceCardContext(source, groupMessages, { formatDate: bilingualDateLabel });
-            const label = card?.groupLabel || humanSourceLabel(source);
-            const rawRef = source.ref || source.label || null;
-            const messageMeta = card?.meta || "";
-            const excerpt = card?.excerpt || "";
-            return <div className="sod29-row sod29-world-source-row" key={`${source.ref || source.label}-${index}`}>
-              <div>
-                <strong>{label}</strong>
-                <small>{source.type === "verse" ? "פסוק · מקור טקסטואלי" : card ? card.stateLabel : "מקור מחקר"}</small>
-                {messageMeta ? <small>{messageMeta}</small> : null}
-                {excerpt ? <p className="sod29-muted" data-source-excerpt>{excerpt}</p> : null}
-                {adminMode && rawRef && label !== rawRef ? <small>Trace · {rawRef}</small> : null}
-              </div>
-              <button className="sod29-action" type="button" onClick={() => inspectSource(source)}>בדוק</button>
-            </div>;
-          })}
-        </div>
+        <React.Suspense fallback={<p role="status">קורא את המקורות…</p>}>
+          <WorldExactSources2029 rows={sourceRows} labelForRow={humanSourceLabel} backHref={location.pathname + location.search} />
+        </React.Suspense>
       </section> : null}
 
       {activeLane === "media" ? <section className="sod29-section sod29-world-media-section">
@@ -2419,7 +2379,10 @@ function WorldBody() {
   // Ordinary World navigation is a destination, not an implicit request to replay
   // whichever subject happened to be active on the previous surface. Context is
   // projected into Anchored World only after an explicit "open in World" action.
-  if (MapTimeline && new URLSearchParams(location.search).get("view") === "reality-map") return <React.Suspense fallback={<p role="status">טוען את המפה…</p>}><MapTimeline /></React.Suspense>;
+  const view = new URLSearchParams(location.search).get("view");
+  if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
+  if (view === "source-occurrence") return <React.Suspense fallback={<p role="status">פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
+  if (MapTimeline && view === "reality-map") return <React.Suspense fallback={<p role="status">טוען את המפה…</p>}><MapTimeline /></React.Suspense>;
   const explicitContext = new URLSearchParams(location.search).get("focus") === "context";
   // Exact URL return works after reload without depending on a previous Provider subject.
   // The fragment is only a locator: the same canonical/public readers re-admit it.
@@ -2430,7 +2393,7 @@ function WorldBody() {
   // an Entity Hub node unless a dedicated adapter says otherwise.
   const foreignSubject = subject?.href && !/^\/world(?:[/?#]|$)/.test(subject.href)
     && subject.type !== "number" && subject.type !== "phrase";
-  if (!explicitContext || /^#world-(source|direction|discovery)-/.test(location.hash) || [`#${WORLD_SOURCE_STORY_ANCHOR}`, "#world-plane-story"].includes(location.hash) || !subject?.id || !subject?.type || foreignSubject) return <LiveWorldLanding research={research} shell={shell} context={context} />;
+  if (!explicitContext || (/^#world-(source|direction|discovery)-/.test(location.hash) && !location.hash.startsWith("#world-source-occurrence-")) || [`#${WORLD_SOURCE_STORY_ANCHOR}`, "#world-plane-story"].includes(location.hash) || !subject?.id || !subject?.type || foreignSubject) return <LiveWorldLanding research={research} shell={shell} context={context} />;
   return <AnchoredWorld research={research} shell={shell} subject={subject} context={context} />;
 }
 

@@ -67,8 +67,60 @@ test("the real number page places the entry inside the existing source section",
   const markup = renderToStaticMarkup(React.createElement(MemoryRouter, null,
     React.createElement(NumberLivingWorld2029, { root: 224 })));
   const sourceSection = markup.indexOf('id="number-content-live"');
-  const zvi = markup.indexOf('aria-label="ממצאים ציבוריים למספר"');
+  const zvi = markup.indexOf("המספר בעולם", sourceSection);
   const depthGates = markup.indexOf('class="sod29-lw-depth-gates"');
   assert.ok(sourceSection >= 0 && zvi > sourceSection && depthGates > zvi);
-  assert.match(markup.slice(zvi, depthGates), /הצגת ממצאים למספר/);
+  assert.match(markup.slice(zvi, depthGates), /המספר בעולם/);
+});
+
+test("stored claims and exact numeric targets work without treating arbitrary engine values as evidence", async () => {
+  const { storedPublicFindingNumberMatch } = await server.ssrLoadModule("/src/lib/research/worldPublicFindingReader.js");
+  assert.equal(storedPublicFindingNumberMatch({ value: 0 }, 0, true), "stored-value");
+  const atomic = { engine_verified: true, engine_detail: { scope: "direct_atomic_claims_only", verification_state: "match",
+    claims: [{ state: "match", claimed_value: 1372, engine_value: 1372 }] } };
+  assert.equal(storedPublicFindingNumberMatch(atomic, 1372, true), "verified-source-claim");
+  assert.equal(storedPublicFindingNumberMatch(atomic, 1372), null);
+  assert.equal(storedPublicFindingNumberMatch({ ...atomic, engine_verified: false }, 1372, true), null);
+  const compound = { engine_verified: true, engine_detail: { compound: { kind: "number-product-equals-phrase",
+    status: "ENGINE_VERIFIED_COMPOSITE", computedTotal: 441, operand: { ok: true, status: "verified", value: 441 } } } };
+  assert.equal(storedPublicFindingNumberMatch(compound, 441, true), "verified-source-claim");
+  assert.equal(storedPublicFindingNumberMatch({ engine_verified: true, engine_detail: { alternative: { regular: 441 } } }, 441, true), null);
+  assert.equal(storedPublicFindingNumberMatch({ meta: { ext: { wa_channel_intake: { tree_matches: [
+    { type: "number", key: "1372" },
+  ] } } } }, 1372, true), "documented-number-target");
+});
+
+test("a Number to World link carries an exact number, type and researcher with a same-number return", async () => {
+  const { numberWorldScope, numberWorldHref, safeNumberWorldReturn } = await server.ssrLoadModule("/src/lib/research/numberWorldMaterial2029.js");
+  const returnTo = "/number/1820#number-world-public-sources--tzvi-opoc";
+  const result = new URL(numberWorldHref({ value: 1820, kind: "sources", researcher: "tzvi-opoc", returnTo }), "https://example.test");
+  assert.deepEqual(numberWorldScope(result.search), { value: 1820, kind: "sources", researcher: "tzvi-opoc" });
+  assert.equal(safeNumberWorldReturn(result.searchParams.get("returnTo"), 1820), returnTo);
+  for (const href of ["//elsewhere.test/number/1820#number-deep-view", "/number/233#number-deep-view", "/number/1820#unrelated"]) {
+    assert.equal(safeNumberWorldReturn(href, 1820), null);
+  }
+});
+
+test("exact channel sources preserve identity and distinguish an outage, a missing row and withheld publication", async () => {
+  const { readWorldExactSources } = await server.ssrLoadModule("/src/lib/research/worldExactSourceReader2029.js");
+  const accessible = "3728b380-7890-4000-9000-000000000001";
+  const withheld = "3728b380-7890-4000-9000-000000000002";
+  const missing = "3728b380-7890-4000-9000-000000000003";
+  const refs = [accessible, withheld, missing].map((id) => `channel_updates:${id}`);
+  const fake = (data, error = null) => ({ from(table) {
+    assert.equal(table, "channel_updates");
+    return { select() { return {
+      eq(column, id) { assert.equal(column, "id"); assert.equal(id, accessible); return { data, error }; },
+      in(column, ids) { assert.equal(column, "id"); assert.ok(ids.length && ids.every((id) => refs.includes(`channel_updates:${id}`))); return { data, error }; },
+    }; } };
+  } });
+  const publicRow = { id: accessible, status: "live", credit: "צבי", text: "<p>מקור ישן לבדיקה</p>", created_at: "2025-05-01T00:00:00Z" };
+  const result = await readWorldExactSources(refs, { client: fake([publicRow]), adminClient: fake([{ id: withheld }]) });
+  assert.equal(result.get(refs[0]).source.text, "מקור ישן לבדיקה");
+  assert.deepEqual(result.get(refs[1]), { state: "access_filtered" });
+  assert.deepEqual(result.get(refs[2]), { state: "missing_record" });
+  const publicOnly = await readWorldExactSources(refs, { client: fake([publicRow]) });
+  assert.deepEqual(publicOnly.get(refs[1]), { state: "no_public_row" });
+  const failure = await readWorldExactSources(refs.slice(0, 1), { client: fake(null, new Error("temporary")) });
+  assert.deepEqual(failure.get(refs[0]), { state: "read_failed" });
 });

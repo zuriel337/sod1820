@@ -117,7 +117,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
       return () => { alive = false; };
     }
     setMaterial({ slug: selected.slug, loading: true, data: null, error: null });
-    fetchWorldContributorPublicMaterial(selected, { onSourcesReady: (data) => {
+    fetchWorldContributorPublicMaterial(selected, { sourceRef: focusedSourceRef, onSourcesReady: (data) => {
       if (alive) setMaterial({ slug: selected.slug, loading: false, data, error: null });
     } })
       .then((data) => {
@@ -130,7 +130,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             : null, error: readError }));
       });
     return () => { alive = false; };
-  }, [selected]);
+  }, [selected, focusedSourceRef]);
 
   useEffect(() => {
     setPeopleLimit(INITIAL_PEOPLE_LIMIT);
@@ -315,7 +315,8 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
     {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" aria-label={`החומר הציבורי של ${selected.displayName}`}>
       <header className="sod29-section-head"><h2>{selected.displayName}</h2>
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
-      {selected.slug === "tzvi-opoc" ? <WorldZviApprovedFindings2029 /> : null}
+      {focusedSourceRef ? <button className="sod29-action" type="button" onClick={() => chooseSource(selected.slug)}>לכל מקורות החוקר</button> : null}
+      {selected.slug === "tzvi-opoc" && !focusedSourceRef ? <WorldZviApprovedFindings2029 /> : null}
       {selectedMaterial.loading ? <p role="status">פותח כתבים, מקורות, צפנים ונושאים…</p> : null}
       {selectedMaterial.data?.researchLoading ? <p role="status">המקורות מוכנים; שאר החומר והקשרים לעץ עדיין נטענים…</p> : null}
       {selectedMaterial.error ? <div role="status"><strong>חלק מהחומר אינו זמין כרגע.</strong><p>לא מוצג 0 במקום נתון שלא התקבל.</p></div> : null}
@@ -350,7 +351,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
             {focusedSourceRef === row.sourceRef ? <WorldHeichalHandoff2029 id={row.sourceRef}
               type="source" label={row.title} sourceRef={row.sourceRef} /> : null}
-            <details><summary>פרטי המקור</summary>
+            <details open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}><summary>פרטי המקור</summary>
               <code dir="ltr">{row.sourceRef}</code>
               {occurrenceBySourceRef.get(row.sourceRef)?.length > 1 ? <p>{occurrenceBySourceRef.get(row.sourceRef).length} הופעות מדויקות של אותו מקור.</p> : null}
               {row.meta?.sourceRecordCount > 1 ? <p>{row.meta.sourceRecordCount} רשומות של אותו מקור.</p> : null}

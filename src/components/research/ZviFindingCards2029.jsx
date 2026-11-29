@@ -31,6 +31,7 @@ export default function ZviFindingCards2029({
   singleColumn = false,
   groupExactWording = false,
   renderDate,
+  itemId,
 }) {
   const groups = groupExactWording ? groupPublicFindingWording(rows) : rows.map((row) => [row]);
   return <ul className="zvi-research__grid" style={singleColumn ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>{groups.map((members) => {
@@ -38,7 +39,8 @@ export default function ZviFindingCards2029({
     const publication = row.publicationState ?? row.status;
     const sourceAllowed = showSource && row.sourceHref
       && (typeof sourceHrefAllowed !== "function" || sourceHrefAllowed(row.sourceHref));
-    return <li className="zvi-research__card" key={row.id}>
+    const readingReturn = typeof returnTo === "function" ? returnTo(row) : returnTo;
+    return <li className="zvi-research__card" key={row.id} id={itemId?.(row)}>
       <div className="zvi-research__card-labels">
         <span>{row.kindLabel || "ממצא מחקר"}</span>
         {researchPublicStatusPresentation(publication) ? <span className={`sod29-research-status${researchPublicStatusPresentation(publication).verified ? "" : " is-unverified"}`}
@@ -46,19 +48,19 @@ export default function ZviFindingCards2029({
         {claimedNumber != null ? <span>מספר המופיע בממצא: {claimedNumber}</span> : null}
       </div>
       <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
-      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
+      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
       {renderDate?.(row.createdAt)}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}
       {row.ocrNeedsReview ? <p className="zvi-research__note">סריקת OCR — נדרשת בדיקה מול המקור; אינו ציטוט מאומת.</p> : null}
-      {sourceAllowed ? <div className="zvi-research__actions"><Link className="zvi-research__action" to={row.sourceHref}>פתיחת המקור</Link></div> : null}
+      {sourceAllowed ? <div className="zvi-research__actions"><Link className="zvi-research__action" to={row.sourceHref} state={{ returnTo: readingReturn }}>פתיחת המקור</Link></div> : null}
       {members.length > 1 ? <details className="zvi-research__note">
         <summary>{members.length} מופעים באותו נוסח מוצג</summary>
         <ul>{members.map((occurrence, index) => {
           const allowed = showSource && occurrence.sourceHref
             && (typeof sourceHrefAllowed !== "function" || sourceHrefAllowed(occurrence.sourceHref));
           return <li key={occurrence.id}>
-            <Link to={occurrence.findingHref} state={{ returnTo }}>פריט {index + 1}</Link>
+            <Link to={occurrence.findingHref} state={{ returnTo: readingReturn }}>פריט {index + 1}</Link>
             {occurrence.contributor ? <> · <bdi>{occurrence.contributor}</bdi></> : null}
             {occurrence.createdAt ? <> · {renderDate ? renderDate(occurrence.createdAt) : bilingualDateLabel(occurrence.createdAt)}</> : null}
             {researchPublicStatusPresentation(occurrence.publicationState) ? <> · {researchPublicStatusPresentation(occurrence.publicationState).label}</> : null}

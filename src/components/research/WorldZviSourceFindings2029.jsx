@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // This is a source-scoped view of the existing public reader. It never creates
 // a graph relation or infers a number from the finding, and loads only on click.
-export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShowMap, scope = 'zvi', onFindingOpen }) {
+export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShowMap, scope = 'zvi', onFindingOpen, autoOpen = false }) {
   const allSources = scope === 'all';
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
   const publicSource = typeof sourceRef === 'string' && (/^(channel_updates|gallery_images):[0-9a-f-]{36}$/.test(sourceRef)
@@ -20,13 +20,15 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
   const [state, setState] = useState(initial);
   const generation = useRef(0);
   const pending = useRef(false);
+  const loadRef = useRef(null);
 
   useEffect(() => {
     generation.current += 1;
     pending.current = false;
     setState(initial());
+    if (autoOpen && exactSource) void loadRef.current?.({ restart: true });
     return () => { generation.current += 1; };
-  }, [exactSource, allSources]);
+  }, [exactSource, allSources, autoOpen]);
 
   async function load(options = {}) {
     if (!exactSource || pending.current) return;
@@ -69,6 +71,7 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
       if (current === generation.current) pending.current = false;
     }
   }
+  loadRef.current = load;
 
   if (!exactSource) return null;
   return <section className="zvi-research" aria-label="ממצאים במקור" style={{ display: "grid", gap: 8, minWidth: 0 }}
