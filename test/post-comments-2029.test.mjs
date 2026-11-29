@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { communityPersonHref } from "../src/lib/community/communityPersonNavigation.js";
 import {
   archiveCommentText,
+  postCommentAuthorHref,
   publicPostCommentArchiveId,
   readPostCommentArchive,
   publicPostCommentPostId,
@@ -91,7 +93,9 @@ test("new comments: canonical post id, hidden or empty rows never show, a guest'
   assert.equal(normalizePostCommunityComment({ ...ok, author_user_id: uid }).authorKey, `user:${uid}`);
   assert.equal(normalizePostCommunityComment({ ...ok, author_user_id: "not-a-uuid" }).authorKey, null);
   const view = readFileSync(new URL("../src/components/experience2029/PostComments2029.jsx", import.meta.url), "utf8");
-  assert.match(view, /comment\.authorKey \? communityPersonHref\(comment\.authorKey\) : null/);
+  assert.match(view, /comment\.authorKey \? postCommentAuthorHref\(comment\.authorKey\) : null/);
+  assert.equal(postCommentAuthorHref(`user:${uid}`), communityPersonHref(`user:${uid}`), "the same address as the community person link");
+  assert.equal(postCommentAuthorHref("x"), null);
   assert.match(view, /<Link className="sod29-post-comment-author" to=\{href\}/);
   const calls = [];
   const client = { from: () => { const q = { select: () => q, eq: (k, v) => { calls.push([k, v]); return q; }, order: () => q, limit: async () => ({ data: [ok, { ...ok, id: "u2", status: "hidden" }] }) }; return q; } };
