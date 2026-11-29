@@ -1195,6 +1195,8 @@ function LiveWorldLanding({ research, shell, context }) {
         onSelect={({ view, kind }) => openLandingView(view, { kind, jump: view !== WORLD_LANDING_VIEW.START })} />
       <div className="sod29-actions">
         <button className="sod29-action primary" type="button" onClick={() => shell.openCommand()}>חיפוש בעולם</button>
+        {WorldTzviConvergenceDrafts2029 && activeView !== WORLD_LANDING_VIEW.CONNECTIONS
+          ? <Link className="sod29-action" to="/world?view=connections#world-convergence-drafts">מחקרים לעיון</Link> : null}
       </div>
       <details className="sod29-world-filter-drawer" onToggle={(event) => setInventoryOpen(event.currentTarget.open)}
         onClick={(event) => {

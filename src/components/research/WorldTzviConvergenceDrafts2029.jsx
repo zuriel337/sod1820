@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { numberPageHref } from "../../lib/research/numberPageAddress.js";
 
 // Exact citations selected from the public finding reader and its channel
@@ -9,6 +10,7 @@ const drafts = [
   {
     value: 1486,
     title: "הכנסת ספר תורה, כפורת ופרוכת",
+    summary: "מה מחבר בין טקס הכנסת ספר תורה לשני כלי קודש במשכן?",
     focus: "שלושת הביטויים נפגשים סביב כלי הקודש והאופן שבו מציבים ומכבדים אותם. החיבור בין טקס הכנסת הספר לבין תיאורי המשכן הוא הצעת הקריאה של הטיוטה.",
     scope: "9 הודעות עם דגל אימות מנוע · 6 נוסחי הודעה שונים לאחר איחוד כפילויות טקסט",
     dependency: "״ועשית כפרת״ ו״ועשית פרכת״ מופיעים באותה הודעה. ״כפרת״ ו״פרכת״ בנויות מאותן אותיות, ולכן הן נספרות יחד. ״הכנסת ספר תורה״ מופיע בהודעה אחרת ונבדק כביטוי נפרד.",
@@ -22,6 +24,7 @@ const drafts = [
   {
     value: 3060,
     title: "ברכה והנהגה בשלושה מקראות",
+    summary: "ברכה במקום קללה, יד ימין על ראש אפרים ועצה שמשנה את הנהגת העם.",
     focus: "בפסוק של בלק מתגלה ברכה במקום קללה, ובסיפור אפרים יעקב משנה את סדר הברכה. עצת יתרו מציעה שינוי בדרך ההנהגה. הטיוטה בוחנת אם שלושת המצבים נקשרים דרך שינוי באופן הפעלת סמכות.",
     scope: "9 הודעות עם דגל אימות מנוע · 6 נוסחי הודעה שונים לאחר איחוד כפילויות טקסט",
     dependency: "אלה שלושה קטעי תנ״ך שונים שהערך שלהם נשמר בשיטת רגיל. הודעות שחזרו על אותו קטע נספרות יחד. הכפל של ״ישר״ בשש הוא חישוב נגזר ומוצג כאן כחלק מהצעת צבי.",
@@ -34,7 +37,8 @@ const drafts = [
   },
   {
     value: 72,
-    title: "מילוי ע״ב ומופעים של 72",
+    title: "מילוי ע״ב והשם ״יניב״",
+    summary: "אותו ערך בשתי צורות של מילוי ע״ב ובחישוב נוסף של השם ״יניב״.",
     focus: "אפשר לקרוא את 72 כמילוי של הוי״ה ולפתוח את אותיות המילוי עצמן. צבי הציג גם את ״יניב״ באותו ערך, והציע לקרוא אותו כארבע פעמים ח״י.",
     scope: "12 הודעות עם דגל אימות מנוע · 9 נוסחי הודעה שונים לאחר איחוד כפילויות טקסט",
     dependency: "חישוב הוי״ה במילוי וחישוב האותיות המורחבות ברגיל מתארים אותה בנייה. ״יניב״ הוא ביטוי אחר ברגיל. ארבע פעמים ח״י היא נגזרת בחשבון, והקשר ביניהם נשאר בגדר הצעת פרשנות.",
@@ -49,52 +53,72 @@ const drafts = [
 
 const rootAnchor = "world-convergence-drafts";
 const draftAnchor = (value) => `world-convergence-draft-${value}`;
+const researchHref = (anchor) => `/world?view=connections#${anchor}`;
 
 export default function WorldTzviConvergenceDrafts2029() {
   const location = useLocation();
   const anchor = location.hash.slice(1);
-  const focusedDraft = drafts.find(({ value }) => draftAnchor(value) === anchor);
-  const focusSection = anchor === rootAnchor || Boolean(focusedDraft);
+  const draft = drafts.find(({ value }) => draftAnchor(value) === anchor);
+  const focusSection = anchor === rootAnchor || Boolean(draft);
   useEffect(() => {
     if (!focusSection) return undefined;
     const frame = window.requestAnimationFrame(() => {
       const target = document.getElementById(anchor);
-      target?.firstElementChild?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "start", behavior: "instant" });
+      target?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [anchor, focusSection, location.key]);
 
-  return <details id={rootAnchor} className="sod29-world-reading-target" open={focusSection || undefined}>
-    <summary>3 הצעות להתכנסות · ממצאי צבי</summary>
-    <p className="sod29-muted">טיוטות לביקורת. השוויונות מוצגים לפי תוצאות המנוע שנשמרו. לפני אישור התכנסות נדרשות חמש שכבות ראיה בלתי תלויות.</p>
-    <div className="sod29-world-public-material-grid">
-      {drafts.map(({ value, title, focus, scope, dependency, next, evidence }) => {
-        const id = draftAnchor(value);
-        const returnTo = `/world?view=connections#${id}`;
-        return <article key={value}>
-          <details id={id} className="sod29-world-reading-target" open={value === focusedDraft?.value || undefined}>
-            <summary><strong>{value} · {title}</strong></summary>
-            <p>{focus}</p>
-            <p>{scope}</p>
-            <h4>חישובים ומקורות</h4>
-            <ul className="sod29-world-draft-evidence">{evidence.map(({ phrase, method, finding, message, at }) => <li key={finding}>
-              <strong>{phrase}</strong>
-              <div>{method} · ערך מנוע שמור {value}</div>
-              <ContentCardDate2029 label="הודעת המקור נקלטה" value={at} />
-              <div className="sod29-actions">
-                <Link to={`/world?${new URLSearchParams({ finding, returnTo })}`}>פתח ממצא</Link>
-                <Link to={`/world?${new URLSearchParams({ view: "sources", source: "tzvi-opoc", browse: "sources", message, returnTo })}`}>פתח הודעת מקור</Link>
-              </div>
-            </li>)}</ul>
-            <h4>יחס בין הראיות</h4>
-            <p>{dependency}</p>
-            <h4>מה לבדוק לפני אישור</h4>
-            <p>{next}</p>
-            <Link className="sod29-action" to={numberPageHref(value)}>דף המספר {value}</Link>
-          </details>
-        </article>;
-      })}
+  return <section id={rootAnchor} tabIndex={-1} className="sod29-world-reading-target" aria-labelledby="world-research-heading">
+    <div className="sod29-section-head">
+      <div><h3 id="world-research-heading">מחקרים לעיון</h3><p className="sod29-muted">שלוש הצעות להתכנסות מתוך הממצאים של צבי.</p></div>
     </div>
-  </details>;
+    {draft ? <ResearchArticle draft={draft} /> : <div className="sod29-world-catalog-grid">
+      {drafts.map(({ value, title, summary }) => <Link key={value} className="sod29-world-catalog-card" to={researchHref(draftAnchor(value))}>
+        <span className="sod29-chip">{value}</span>
+        <strong>{title}</strong>
+        <p>{summary}</p>
+        <span>לקריאת המחקר ←</span>
+      </Link>)}
+    </div>}
+  </section>;
+}
+
+function ResearchArticle({ draft: { value, title, focus, scope, dependency, next, evidence } }) {
+  const id = draftAnchor(value);
+  const returnTo = researchHref(id);
+  const lead = evidence[0];
+
+  return <article id={id} tabIndex={-1} className="sod29-card sod29-world-reading-target sod29-world-research-article" aria-labelledby={`${id}-title`}>
+    <Link className="sod29-action" to={researchHref(rootAnchor)}>חזרה לשלושת המחקרים</Link>
+    <header>
+      <span className="sod29-chip">צבי (OPOC) · טיוטה להתכנסות</span>
+      <h4 id={`${id}-title`}>{title}</h4>
+      <p>{focus}</p>
+      <WorldHeichalHandoff2029 id={lead.finding} type="research_object" label={lead.phrase}
+        sourceRef={`channel_updates:${lead.message}`} returnAnchor={id} labelAction="המשך בהיכל עם הממצא הראשון" />
+    </header>
+    <h5>מה המנוע אימת</h5>
+    <ul className="sod29-world-draft-evidence">{evidence.map(({ phrase, method, finding, message, at }) => <li key={finding}>
+      <strong>{phrase}</strong>
+      <div>{method} · {value}</div>
+      <ContentCardDate2029 label="הודעת המקור נקלטה" value={at} />
+      <div className="sod29-actions">
+        <Link className="sod29-action" to={`/world?${new URLSearchParams({ finding, returnTo })}`}>פתח ממצא</Link>
+        <Link className="sod29-action" to={`/world?${new URLSearchParams({ view: "sources", source: "tzvi-opoc", browse: "sources", message, returnTo })}`}>פתח הודעת מקור</Link>
+      </div>
+    </li>)}</ul>
+    <h5>מה חסר להתכנסות</h5>
+    <p>{next}</p>
+    <p className="sod29-muted">אישור התכנסות דורש חמש שכבות ראיה בלתי תלויות.</p>
+    <details>
+      <summary>איך נספרו הראיות</summary>
+      <p>{dependency}</p>
+      <p>{scope}</p>
+    </details>
+    <div className="sod29-actions">
+      <Link className="sod29-action" to={numberPageHref(value)}>עיון בדף המספר {value}</Link>
+    </div>
+  </article>;
 }

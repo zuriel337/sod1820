@@ -3,14 +3,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 
-export default function WorldHeichalHandoff2029({ id, type, label, sourceRef }) {
+export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, returnAnchor = null, labelAction = "המשך עם החומר להיכל" }) {
   const { isAdmin, loading } = useAuth();
   const research = useResearch();
   const location = useLocation();
   const navigate = useNavigate();
   if (import.meta.env.VITE_WORLD_HEICHAL_REVIEW !== "true" || loading || !isAdmin || !id) return null;
   const anchor = `world-heichal-${encodeURIComponent(id)}`;
-  const href = `${location.pathname}${location.search}#${anchor}`;
+  const href = `${location.pathname}${location.search}#${returnAnchor || anchor}`;
 
   const open = () => {
     research.updateResearchContext?.((current) => ({
@@ -34,5 +34,5 @@ export default function WorldHeichalHandoff2029({ id, type, label, sourceRef }) 
     navigate("/heichal?from=world");
   };
 
-  return <button className="sod29-action" id={anchor} type="button" onClick={open}>המשך עם החומר להיכל</button>;
+  return <button className="sod29-action" id={anchor} type="button" onClick={open}>{labelAction}</button>;
 }

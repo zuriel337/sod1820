@@ -25,11 +25,17 @@
 .sod29-world-inventory dd { margin: 0 0 10px; }
 .sod29-world-reading-target { scroll-margin-block-start: 104px; }
 .sod29-world-reading-tools { display: flex; justify-content: flex-end; }
-#world-convergence-drafts { margin-block-end: 12px; }
-#world-convergence-drafts article p { display: block; overflow: visible; }
+#world-convergence-drafts { margin-block: 12px 22px; }
+.sod29-world-research-article { padding: clamp(16px, 4vw, 30px); max-inline-size: 48rem; margin-inline: auto; }
+.sod29-world-research-article header { margin-block: 18px 22px; }
+.sod29-world-research-article h4 { font-size: clamp(24px, 4vw, 38px); margin-block: 8px; line-height: 1.18; }
+.sod29-world-research-article h5 { font-size: 1.1rem; margin-block: 20px 6px; }
+.sod29-world-research-article p { font-size: 1rem; line-height: 1.65; }
+.sod29-world-research-article > .sod29-actions { margin-block-start: 18px; }
 .sod29-world-draft-evidence { list-style: none; padding-inline-start: 0; }
-.sod29-world-draft-evidence li { border-block-start: 1px solid var(--s29-line); padding-block: 8px; overflow-wrap: anywhere; }
-.sod29-world-draft-evidence a { display: inline-flex; align-items: center; min-height: 44px; }
+.sod29-world-draft-evidence li { border-block-start: 1px solid var(--s29-line); padding-block: 12px; overflow-wrap: anywhere; }
+.sod29-world-draft-evidence .sod29-actions { margin-block-start: 6px; gap: 6px; }
+.sod29-world-draft-evidence .sod29-action { min-height: 44px; }
 .sod29-root.surface-world .sod29-world-featured-connections {
   margin-block: var(--w29-gap) 0;
   padding: 0;
