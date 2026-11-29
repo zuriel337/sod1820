@@ -219,13 +219,13 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filt
       </div> : null}
     </div>
     <WorldFilterGroup2029 target={filterTarget} label="חיפוש וסינון חוקרים ומקורות">
-      <label>קבוצת מקור <select value={origin.startsWith("writer:") || origin === "zvi" ? "all" : origin} onChange={(event) => selectOrigin(event.target.value)}>
-        {[["all", "הכול"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
+      <label>קבוצת מקור <select value={origin.startsWith("writer:") ? "all" : origin} onChange={(event) => selectOrigin(event.target.value)}>
+        {[["all", "הכול"], ["zvi", "נושאים נבחרים של צבי"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
           <option value={key} key={key}>{label}</option>)}
       </select></label>
       {peopleIndex?.people?.length ? <label className="sod29-world-source-subject-search">
         <span>חומר לפי כותב</span>
-        <select value={origin.startsWith("writer:") ? origin : origin === "zvi" ? "writer:tzvi-opoc" : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
+        <select value={origin.startsWith("writer:") ? origin : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
           <option value="">כל הכותבים</option>
           {peopleIndex.people.map((person) => <option key={person.slug} value={`writer:${person.slug}`}>{person.displayName}</option>)}
         </select>
