@@ -206,6 +206,11 @@ try {
     const { runHostedQaPreflight } = await import('./qa-hosted-target-2029.mjs');
     await runHostedQaPreflight();
     console.log('PASS hosted QA Auth settings reached the pinned test project (read only)');
+  } else if (args.length === 1 && args[0] === '--hosted-routing') {
+    step = 'hosted QA routing';
+    const { verifyHostedQaRouting } = await import('./qa-hosted-routing-2029.mjs');
+    const result = await verifyHostedQaRouting();
+    console.log(`PASS hosted QA routing: ${result.qaReads} read(s), ${result.workerWritesBlocked} POST request(s) blocked`);
   } else {
     assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
     const config = args.length ? accountConfig() : null;

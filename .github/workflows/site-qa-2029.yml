@@ -1,0 +1,105 @@
+name: Site QA (isolated login)
+
+# "בדוק את האתר" with a login and, next, writes (ZURIEL 26.11.2026). Everything runs inside this job and is destroyed with it:
+# a throwaway local Supabase (Docker, GoTrue + PostgREST only), the built production artifact served at the production URLs by the existing
+# fixture server, Chromium mapping the Supabase host to the local stack and every other host to nothing, and a synthetic account created
+# here with a random password. No secret, no GitHub environment, no production key or row. Manual only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Backend verification mode
+        default: isolated
+        options: [isolated, hosted-routing]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-qa
+  cancel-in-progress: false
+
+jobs:
+  qa:
+    if: github.repository == 'zuriel337/sod1820' && inputs.mode == 'isolated' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Dependencies and the production artifact (the build the CI already uses)
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build-public-reading-production.mjs
+      - name: Browser tooling (1.64.1, the version the ELS browser gates use)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps chromium
+      - name: Local Supabase (throwaway, Docker)
+        run: |
+          node scripts/build-qa-prod-definitions.mjs
+          node scripts/build-qa-schema.mjs
+          node scripts/build-qa-follow-schema.mjs
+          npx --yes supabase@3.4.0 start --workdir qa -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,mailpit,postgres-meta,supavisor
+          npx --yes supabase@3.4.0 status --workdir qa -o env > "$RUNNER_TEMP/qa.env"
+          echo "status variables: $(cut -d= -f1 "$RUNNER_TEMP/qa.env" | tr '\n' ' ')"
+      - name: QA check (login and the three publication tiers against the local backend)
+        run: |
+          set -a; . "$RUNNER_TEMP/qa.env"; set +a
+          export QA_SUPABASE_URL="${API_URL:-http://127.0.0.1:54321}"
+          export QA_ANON_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-}}"
+          export QA_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY:-${SECRET_KEY:-}}"
+          echo "::add-mask::$QA_ANON_KEY"; echo "::add-mask::$QA_SERVICE_ROLE_KEY"
+          set +e
+          node scripts/qa-site-2029.mjs 2>&1 | tee qa.log
+          code=${PIPESTATUS[0]}
+          { echo '### בדיקת האתר בסביבה מבודדת'; echo '```'; grep -E '^(PASS|FAIL)' qa.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/site-e2e-report-2029.mjs qa-out/report.json >> "$GITHUB_STEP_SUMMARY" || true
+          exit $code
+      - name: Stop and discard the local stack
+        if: always()
+        run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
+
+  hosted-routing:
+    if: github.repository == 'zuriel337/sod1820' && inputs.mode == 'hosted-routing' && github.ref == 'refs/heads/codex/site-checks-20261126'
+    runs-on: ubuntu-24.04
+    environment: sod1820-qa
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 17be24b76ba8bb44b7122ac26b05edf8f48da8d3
+          path: pinned-1607
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pinned-1607/.nvmrc
+      - name: Build the exact #1607 artifact without account credentials
+        working-directory: pinned-1607
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build-public-reading-production.mjs
+      - name: Install runner dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps chromium
+      - name: Prove browser and worker routing with every write blocked
+        env:
+          SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
+          SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_WORKER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_SUPABASE_ORIGIN: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_PUBLISHABLE_KEY: ${{ vars.SOD1820_QA_PUBLISHABLE_KEY }}
+        run: |
+          node --test test/qa-hosted-target-2029.test.mjs test/qa-hosted-routing-2029.browser.mjs
+          node scripts/check-site-2029.mjs --hosted-routing

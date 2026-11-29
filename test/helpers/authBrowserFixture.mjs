@@ -55,13 +55,15 @@ function sendStorage(req, res, file, log) {
 // It returns null to serve the real file. Every /assets/ request is logged in state.assets either way.
 // `documentFor` (optional): a test's own document for an address (for example the first-document article built by the real server function),
 // given the generated template; it returns null to serve the template as it is.
-export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null } = {}) {
+export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null, hostedQa = null, artifactRoot = root } = {}) {
+  if (hostedQa && (supabase || !deploymentCsp)) throw new Error('invalid_hosted_fixture_configuration');
+  const artifactDist = resolve(artifactRoot, 'public-reading-deploy/dist');
   const dir = mkdtempSync(join(tmpdir(), 'auth-fixture-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=sod1820.co.il',
     '-addext', `subjectAltName=DNS:sod1820.co.il,DNS:www.sod1820.co.il,DNS:${SUPABASE_HOST}`, '-keyout', join(dir, 'k.pem'), '-out', join(dir, 'c.pem')], { stdio: 'ignore' });
-  const template = readFileSync(resolve(root, 'public-reading-deploy/.generated/2029.html'), 'utf8');
-  const goodWorker = readFileSync(resolve(dist, 'sw.js'), 'utf8');
-  const csp = JSON.parse(readFileSync(resolve(root, 'public-reading-deploy/vercel.json'), 'utf8')).headers.flatMap(rule => rule.headers).find(header => header.key === 'Content-Security-Policy').value;
+  const template = readFileSync(resolve(artifactRoot, 'public-reading-deploy/.generated/2029.html'), 'utf8');
+  const goodWorker = readFileSync(resolve(artifactDist, 'sw.js'), 'utf8');
+  const csp = JSON.parse(readFileSync(resolve(artifactRoot, 'public-reading-deploy/vercel.json'), 'utf8')).headers.flatMap(rule => rule.headers).find(header => header.key === 'Content-Security-Policy').value;
   const auth = createAuthServer(authOptions);
   const state = { worker: 'good', documents: 0, workerFetches: 0, consoleLog: [], storage: [], functions: [], assets: [] };
   // A stale worker: still installs and activates, but answers the page handshake with another policy and denies Auth.
@@ -81,6 +83,10 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         // The real meta-capi function answers CORS with Allow-Headers: content-type only; a request carrying apikey/Authorization fails the preflight.
         if (url.pathname === '/functions/v1/meta-capi') { cors['access-control-allow-origin'] = '*'; cors['access-control-allow-headers'] = 'content-type'; cors['access-control-allow-methods'] = 'POST, OPTIONS'; }
         if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+        if (hostedQa) {
+          const result = await hostedQa({ path: url.pathname, search: url.search, method: req.method });
+          return send(result.status, 'application/json', result.body, cors);
+        }
         // A provider round trip: the person "signs in" at Google/Facebook and Auth redirects back with a PKCE code bound to the request's challenge.
         if (url.pathname === '/auth/v1/authorize' && req.method === 'GET') {
           const provider = url.searchParams.get('provider') || 'google', back = new URL(url.searchParams.get('redirect_to') || 'https://sod1820.co.il/auth/callback');
@@ -106,8 +112,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
       }
       if (url.pathname === '/sw.js') { state.workerFetches++; return send(200, 'application/javascript', state.worker === 'good' ? goodWorker : staleWorker, { 'service-worker-allowed': '/' }); }
       if (/^\/(assets|fonts|brand|backgrounds|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
-        const file = resolve(dist, '.' + url.pathname);
-        if (!file.startsWith(dist + '/')) return send(400, 'text/plain', 'bad');
+        const file = resolve(artifactDist, '.' + url.pathname);
+        if (!file.startsWith(artifactDist + '/')) return send(400, 'text/plain', 'bad');
         const customStatic = staticAsset ? await staticAsset({ url, path: url.pathname }) : null;
         if (customStatic) return send(customStatic.status ?? 200, customStatic.type ?? 'application/octet-stream', customStatic.body ?? '', customStatic.headers ?? {});
         if (url.pathname.startsWith('/assets/')) {
@@ -136,7 +142,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
     chromiumArgs: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors', '--no-proxy-server',
       `--host-resolver-rules=MAP sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP www.sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP ${SUPABASE_HOST} 127.0.0.1${port === 443 ? '' : ':' + port},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`],
     // The sandbox's egress proxy variables would send even mapped hosts through a tunnel; the browser must go direct to the fixture.
-    browserEnv: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/proxy/i.test(key))),
+    browserEnv: Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      hostedQa ? /^(HOME|PATH|DISPLAY|LANG|LC_ALL|TMPDIR|XDG_RUNTIME_DIR)$/.test(key) : !/proxy/i.test(key))),
     close: async () => { await new Promise(done => server.close(done)); rmSync(dir, { recursive: true, force: true }); },
   };
 }

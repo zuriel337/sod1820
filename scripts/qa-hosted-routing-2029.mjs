@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import { startFixture } from "../test/helpers/authBrowserFixture.mjs";
+import { createHostedQaRouting } from "./qa-hosted-target-2029.mjs";
+
+const ACCEPTANCE_HEAD = "17be24b76ba8bb44b7122ac26b05edf8f48da8d3";
+const browserRequestUrl = "https://linswmnnkjxvweumprav.supabase.co/auth/v1/settings";
+
+export async function verifyHostedQaRouting({ env = process.env, fetchImpl } = {}) {
+  const router = createHostedQaRouting({
+    targets: {
+      browser: env.SOD1820_QA_BROWSER_UPSTREAM, worker: env.SOD1820_QA_WORKER_UPSTREAM,
+      server: env.SOD1820_QA_SUPABASE_ORIGIN,
+    },
+    anon: env.SOD1820_QA_PUBLISHABLE_KEY, fetchImpl,
+  });
+  if (!env.SOD1820_QA_ARTIFACT_ROOT) throw new Error("qa_artifact_root_required");
+  const artifactRoot = resolve(env.SOD1820_QA_ARTIFACT_ROOT);
+  const metadata = JSON.parse(readFileSync(resolve(artifactRoot, "public-reading-deploy/dist/public-reading-artifact.json"), "utf8"));
+  assert.equal(metadata.sourceSha, ACCEPTANCE_HEAD, "wrong QA artifact");
+  assert.equal(metadata.sourceDirty, false, "QA requires a clean artifact");
+  assert.equal(metadata.cutoverAuthorized, false, "QA requires a dormant artifact");
+
+  const { chromium, devices } = createRequire(import.meta.url)("playwright");
+  const fixture = await startFixture({ artifactRoot, deploymentCsp: true, hostedQa: router.handle });
+  let browser;
+  try {
+    browser = await chromium.launch({
+      ...(env.CHROMIUM_PATH ? { executablePath: env.CHROMIUM_PATH } : {}),
+      args: fixture.chromiumArgs, env: fixture.browserEnv,
+    });
+    const context = await browser.newContext({ ...devices["Pixel 7"], ignoreHTTPSErrors: true });
+    await context.addCookies([{ name:"vb", value:"browser", domain:"sod1820.co.il", path:"/", secure:true }]);
+    const page = await context.newPage();
+    const fromWorker = page.context().waitForEvent("request", {
+      predicate: request => Boolean(request.serviceWorker()) && request.method() === "POST"
+        && new URL(request.url()).pathname === "/rest/v1/rpc/ingest_event",
+      timeout: 40000,
+    });
+    // Attach the rejection handler before navigating so failures during startup
+    // cannot leave an unhandled pending listener.
+    const workerEvidence = fromWorker.then(() => true, () => false);
+    await page.goto(fixture.origin + "/number/533", { waitUntil:"domcontentloaded" });
+    await page.waitForFunction(() => navigator.serviceWorker.controller && document.querySelector("#root")?.children.length);
+    assert.equal(await workerEvidence, true, "no real worker measurement observed");
+    const status = await page.evaluate(url => fetch(url).then(response => response.status), browserRequestUrl);
+    assert.equal(status, 200, "the browser did not round-trip through the QA router");
+    assert.ok(router.blocked.some(row => row.path === "/rest/v1/rpc/ingest_event"));
+    assert.ok(router.forwarded.length > 0 && router.forwarded.every(row =>
+      row.path === "/auth/v1/settings" && row.origin === env.SOD1820_QA_SUPABASE_ORIGIN));
+    return { workerWritesBlocked: router.blocked.filter(row => row.method === "POST").length,
+      qaReads: router.forwarded.length };
+  } finally {
+    await browser?.close();
+    await fixture.close();
+  }
+}

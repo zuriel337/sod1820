@@ -46,3 +46,25 @@ export async function runHostedQaPreflight(env = process.env) {
   });
   await request("/auth/v1/settings");
 }
+
+export function createHostedQaRouting(config) {
+  const origin = validateHostedQaTargets(config.targets);
+  const key = validateHostedQaPublicKey(config.anon);
+  const fetchImpl = config.fetchImpl ?? fetch;
+  const blocked = [];
+  const forwarded = [];
+  const handle = async ({ path, search, method }) => {
+    // Keep this mode read-only. In particular, page telemetry can be written
+    // automatically before any test clicks a button. Refuse it here, before fetch.
+    if (method !== "GET" || path !== "/auth/v1/settings" || search !== "") {
+      blocked.push({ method, path });
+      return { status: 405, body: '{"error":"qa_routing_read_only"}' };
+    }
+    const response = await fetchImpl(origin + path, {
+      method: "GET", headers: { apikey: key }, redirect: "error",
+    });
+    forwarded.push({ origin, path, status: response.status });
+    return { status: response.status, body: await response.text() };
+  };
+  return { handle, blocked, forwarded };
+}
