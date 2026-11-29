@@ -1,0 +1,35 @@
+{
+  "_status": "PROPOSED — NOT EXECUTED. Requires explicit ZURIEL approval naming this exact SHA (CLAUDE.md rule 7, 0.4).",
+  "name": "sod1820",
+  "project": "prj_43q7k7QFAcWnin1tcBjce5xOi7Cq",
+  "target": "production",
+  "gitSource": {
+    "type": "github",
+    "org": "zuriel337",
+    "repo": "sod1820",
+    "ref": "main",
+    "sha": "40f6761a147890d556afd96b041f4b46587fbc7c"
+  },
+  "projectSettings": {
+    "rootDirectory": "public-reading-deploy",
+    "sourceFilesOutsideRootDirectory": true,
+    "framework": null,
+    "installCommand": "npm ci --prefix .. --no-audit --no-fund",
+    "buildCommand": "cd .. && VITE_AUTH_VERIFIED_PREVIEW_ORIGINS='[]' node scripts/build-public-reading-production.mjs --public-production-candidate --review-source=40f6761a147890d556afd96b041f4b46587fbc7c",
+    "outputDirectory": "dist",
+    "commandForIgnoringBuildStep": "if [ \"$VERCEL_ENV\" = \"production\" ] && [ \"$VERCEL_GIT_COMMIT_SHA\" = \"40f6761a147890d556afd96b041f4b46587fbc7c\" ]; then exit 1; elif [ \"$VERCEL_GIT_COMMIT_REF\" = \"main\" ]; then exit 0; else exit 1; fi"
+  },
+  "meta": {
+    "task": "UNIFIED_DEPLOY_20261129",
+    "sourceSha": "40f6761a147890d556afd96b041f4b46587fbc7c",
+    "livePrevious": "dpl_2Kz5QvxvE2NZXxVQfZXutqgPBfkz",
+    "livePreviousSource": "3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8",
+    "includes": [
+      "#1593 (client reader only)",
+      "#1594",
+      "#1596",
+      "#1590",
+      "#1597"
+    ]
+  }
+}
