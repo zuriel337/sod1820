@@ -98,7 +98,36 @@ export function scopePostStyleText2029(text, scope = ".sod29-reading-source") {
 // Presentation containment over the authored source, not an HTML sanitizer or
 // a source rewrite. Legacy plugin resources never become 2029 global styles.
 const GLUED_SUFFIX_STORAGE_IMAGE = /^(https:\/\/linswmnnkjxvweumprav\.supabase\.co\/storage\/v1\/object\/public\/media\/[^?&#"'\s]+\.(?:jpe?g|png|gif|webp))(?:&(?:#038;|amp;)?|\?)ssl=1$/i;
-export function postReadingHtml2029(html) {
+// Post video on a phone (ZURIEL 29.11.2026, S-64 video sample). An embedded player keeps its own picture ratio at any width: the frame's width and
+// height attributes are written as its aspect-ratio (a known video host without them gets 16:9), so `height:auto` follows the width instead of falling
+// to a frame's 150px default. A <video> with no opening image gets the stored image of THE SAME video (videoPosters: { [authored src]: image url },
+// from postVideoFacts2029.json, built from video_media_assets by scripts/scan-post-video-facts.mjs). Attribute writes only: the same markup in the
+// browser and in the server DOM; the stored Post is not changed.
+const VIDEO_FRAME_HOST = /(?:^|\.)(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|drive\.google\.com|facebook\.com)$/i;
+const positiveNumber = value => { const n = Number(String(value || "").trim()); return Number.isFinite(n) && n > 0 ? n : 0; };
+export function postVideoSourceKey2029(src) {
+  try { const u = new URL(String(src || ""), "https://sod1820.co.il"); return `${u.origin}${u.pathname}`; } catch { return ""; }
+}
+function postVideoPlayerShape(root, videoPosters) {
+  for (const frame of root.querySelectorAll("iframe")) {
+    const width = positiveNumber(frame.getAttribute("width")), height = positiveNumber(frame.getAttribute("height"));
+    let host = ""; try { host = new URL(frame.getAttribute("src") || "", "https://sod1820.co.il").hostname; } catch { /* no host */ }
+    const ratio = width && height ? `${width} / ${height}` : VIDEO_FRAME_HOST.test(host) ? "16 / 9" : "";
+    if (!ratio || /aspect-ratio/i.test(frame.getAttribute("style") || "")) continue;
+    const style = (frame.getAttribute("style") || "").trim().replace(/;?$/, "");
+    frame.setAttribute("style", `${style ? `${style};` : ""}aspect-ratio:${ratio}`);
+  }
+  if (!videoPosters) return;
+  const posters = {}; for (const [src, image] of Object.entries(videoPosters)) { const key = postVideoSourceKey2029(src); if (key && image) posters[key] = image; }
+  for (const video of root.querySelectorAll("video")) {
+    if ((video.getAttribute("poster") || "").trim()) continue;
+    const src = video.getAttribute("src") || video.querySelector("source[src]")?.getAttribute("src") || "";
+    const image = posters[postVideoSourceKey2029(src)];
+    if (image) { video.setAttribute("poster", image); video.setAttribute("data-poster-source", "video-asset"); }
+  }
+}
+
+export function postReadingHtml2029(html, { videoPosters = null } = {}) {
   if (!globalThis.document?.createElement) return String(html || "");
   const template = document.createElement("template"); template.innerHTML = String(html || "");
   for (const iframe of template.content.querySelectorAll("iframe[src]")) {
@@ -145,6 +174,7 @@ export function postReadingHtml2029(html) {
     frame.setAttribute("loading", "lazy");
     if (!clean(frame.getAttribute("title"))) frame.setAttribute("title", "מדיה מוטמעת מתוך הפוסט");
   }
+  postVideoPlayerShape(template.content, videoPosters);
   return template.innerHTML;
 }
 

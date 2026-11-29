@@ -1,4 +1,5 @@
 import { orGeulaVideoObject2029, orGeulaVideoThumbnail2029 } from '../src/lib/orGeulaVideoObject2029.js';
+import { postVideoObject2029 } from '../src/lib/postVideoObject2029.js';
 import { requestedPublicInsight2029, readPublicInsight2029 } from "../src/lib/publicInsightReading2029.js";
 import { automaticContributorSlug2029, writerProfileSchema2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_HISTORY_READING, readPublicHistory2029 } from "../src/lib/publicHistoryReading2029.js";
@@ -1351,6 +1352,9 @@ export default async function handler(req, res) {
     if (post.date) ld.datePublished = post.date;
     ld.dateModified = post.modified || post.date || undefined;
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+    // A verified video Post (postVideoObject2029.js): its VideoObject in the first HTML, beside the Article. Every other Post: nothing added.
+    const videoLd = documentStatus === 200 ? postVideoObject2029(post, { canonical }) : null;
+    if (videoLd) jsonLd += `<script type="application/ld+json" id="sod-post-video-ld">${JSON.stringify(videoLd).replace(/</g, '\\u003c')}</script>`;
   } else if (writerProfile && documentStatus === 200) {
     jsonLd = `<script type="application/ld+json" id="sod-writer-profile-ld">${JSON.stringify(writerProfile).replace(/</g, '\\u003c')}</script>`;
   } else if (convergenceLd) {

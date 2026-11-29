@@ -7,14 +7,15 @@ import { hardenPassiveMediaHtml } from "../mediaEgressGuard.js";
 import { annotatePostSource } from "./postSemanticDesign2029.js";
 import { postVoiceFor } from "../postVoice2029.js";
 
-export function postArticleSourceHtml2029(projectedContent, { postId = null, voice = "unspecified", annotate = true, cover = "", facts = null } = {}) {
-  const hardened = hardenPassiveMediaHtml(postReadingHtml2029(projectedContent || ""));
+// videoPosters: { [authored <video> src]: image } of this Post (postVideoFacts2029.json), the same on the page and in the first document.
+export function postArticleSourceHtml2029(projectedContent, { postId = null, voice = "unspecified", annotate = true, cover = "", facts = null, videoPosters = null } = {}) {
+  const hardened = hardenPassiveMediaHtml(postReadingHtml2029(projectedContent || "", { videoPosters }));
   return postArticleImages2029(annotate ? annotatePostSource(hardened, { postId, voice }) : hardened, { cover, facts });
 }
 
 // The same, from a stored row of an ordinary imported Post (what the projection would project). facts: the real widths of its originals.
-export function postArticleSourceHtmlFromRow2029(row, { facts = null } = {}) {
-  return postArticleSourceHtml2029(markLegacyEqualityLines(row?.content || ""), { postId: row?.id ?? null, voice: postVoiceFor(row).voice, cover: row?.image_url || "", facts });
+export function postArticleSourceHtmlFromRow2029(row, { facts = null, videoPosters = null } = {}) {
+  return postArticleSourceHtml2029(markLegacyEqualityLines(row?.content || ""), { postId: row?.id ?? null, voice: postVoiceFor(row).voice, cover: row?.image_url || "", facts, videoPosters });
 }
 
 // The identity of the stored source an article was built from: FNV-1a over the raw content, plus its length.

@@ -1402,6 +1402,13 @@
 .sod29-reading-source :is(h1,h2,h3,h4)[style*="font-size"] :is(span,strong,b,font){font-size:clamp(20px,1.6vw + 12px,26px)!important;line-height:1.3!important}
 .sod29-reading-source :is(h1,h2,h3,h4) :is(span,strong,b,font)[style*="font-size"]{font-size:inherit!important}
 .sod29-reading-source img,.sod29-reading-source video,.sod29-reading-source iframe{max-width:100%;height:auto}
+/* Post video on a phone (ZURIEL 29.11.2026, S-64): a player keeps its own picture ratio and the width of the column. An embedded frame's ratio is
+   written by postReadingHtml2029 (aspect-ratio from its width/height), so height:auto follows the width instead of a frame's 150px default.
+   A WordPress video wrapper with a fixed inline width (<div class="wp-video" style="width:576px">) never runs past the column, which had cut the
+   player's left side and its controls. A stored video is never taller than most of the screen, so its controls are on screen with its picture;
+   its width follows its ratio (the width/height attributes). */
+.sod29-reading-source .wp-video{inline-size:auto!important;max-inline-size:100%!important}
+.sod29-reading-source video{max-block-size:80svh;object-fit:contain}
 /* Centred media rows (postArticleCore2029.js markPostMediaRows2029, ZURIEL 25.11.2026); a WordPress caption box is centred with them. */
 .sod29-reading-source [data-post-media-row="true"]{text-align:center!important}
 .sod29-reading-source [data-post-media-row="true"]>:is(img,video,iframe):only-child{display:block;margin-inline:auto}

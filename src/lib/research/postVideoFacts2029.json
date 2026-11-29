@@ -1,0 +1,979 @@
+{
+ "generated": "2026-11-29T12:12:05.210Z",
+ "source": "public anonymous reads of posts and video_media_assets_v1",
+ "counts": {
+  "posts": 1324,
+  "assets": 2331,
+  "postsWithAddedPosters": 108,
+  "videosWithAddedPosters": 110,
+  "videoObjects": 9,
+  "approved": 11
+ },
+ "notes": [
+  {
+   "id": 22,
+   "src": "dia/uploads/2025/11/a7d0211be4f844e4.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 22,
+   "src": "dia/uploads/2025/11/a781f741570d71f4.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 22,
+   "src": "dia/uploads/2025/11/792dd53eab1c60ef.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 41,
+   "src": "dia/uploads/2025/06/ce728a4dee9c5803.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 41,
+   "src": "dia/uploads/2025/06/556f421c107fd747.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 83,
+   "src": "dia/uploads/2024/11/094d734887045f48.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 83,
+   "src": "dia/uploads/2024/11/f2aed56a3dab21f5.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 83,
+   "src": "dia/uploads/2024/11/6b491339968289fa.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 88,
+   "src": "dia/uploads/2024/10/b400ac69bd5e3ffa.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 88,
+   "src": "dia/uploads/2024/10/2ca21a2364c35b58.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 88,
+   "src": "dia/uploads/2024/10/f0e1cc72e06bd93d.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 102,
+   "src": "dia/uploads/2024/10/9e736a56800052b4.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 102,
+   "src": "dia/uploads/2024/10/3a5bb60fa9465966.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 110,
+   "src": "dia/uploads/2024/05/1f10c228e0cefecc.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 110,
+   "src": "dia/uploads/2024/04/f963488813707141.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 110,
+   "src": "dia/uploads/2024/05/1547f3b33958cf8e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 121,
+   "src": "dia/uploads/2024/09/3796b62556c386e9.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 121,
+   "src": "dia/uploads/2024/03/393ec5f178d8fafa.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 121,
+   "src": "dia/uploads/2024/03/ef7916455beaeb2b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 121,
+   "src": "dia/uploads/2024/03/ef7916455beaeb2b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 125,
+   "src": "dia/uploads/2024/07/599e1ebd940e6e84.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 125,
+   "src": "dia/uploads/2024/02/8cf57289177eaa46.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 125,
+   "src": "dia/uploads/2024/02/71543cde6b873f94.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 125,
+   "slug": "מסרים-מצדיקים-וכן-מנפטרים-לאחרונה-על-ה",
+   "skipped": "the stored video has no image of its own"
+  },
+  {
+   "id": 126,
+   "src": "dia/uploads/2024/02/b4eb4594be6e2af6.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 126,
+   "src": "dia/uploads/2024/02/6fcc0e25129b4ac7.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 126,
+   "slug": "מה-היה-כתוב-בפתק-ששם-נשיא-ארגנטינה-בכות",
+   "skipped": "the stored video has no image of its own"
+  },
+  {
+   "id": 127,
+   "src": "dia/uploads/2024/04/c0c5024db038d7de.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 127,
+   "src": "dia/uploads/2024/02/904886ac7483f278.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 129,
+   "src": "dia/uploads/2024/11/31d8aeeca03c8203.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 129,
+   "src": "dia/uploads/2024/02/845b48ce8fbb1df3.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 148,
+   "src": "dia/uploads/2023/12/215457e88f739f13.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 148,
+   "src": "dia/uploads/2023/12/281567da329234c2.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 162,
+   "src": "dia/uploads/2023/11/d9d1ba3d662584ac.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 162,
+   "src": "dia/uploads/2023/11/ad971659277423df.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2024/02/d305db5e7f66f020.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/11/c0a9670a0447ee24.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/11/98e11615062f632d.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/1af3ea5b2e210602.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/f7370bcd352ccc61.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/b779ff92c7b42866.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/196bb950935f580e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/5bfa47b45b850848.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 174,
+   "src": "dia/uploads/2023/10/70f3a0247756766a.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 176,
+   "src": "/sod1820/broadcasts/jerusalema-176-a.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 176,
+   "src": "/sod1820/broadcasts/jerusalema-176-b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 176,
+   "src": "/sod1820/broadcasts/jerusalema-176-c.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 998,
+   "src": "dia/uploads/2026/04/e28f8cabbf683939.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 998,
+   "src": "dia/uploads/2020/08/5a72f0759ae505de.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 998,
+   "src": "dia/uploads/2026/04/e28f8cabbf683939.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1007,
+   "src": "dia/uploads/2020/08/9effd67fbd95c7cd.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1007,
+   "src": "dia/uploads/2020/08/1ea24ba520e33cb6.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1017,
+   "src": "dia/uploads/2021/05/d38fc406fe27f1a1.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1017,
+   "src": "dia/uploads/2021/03/5a8302ba40cd5e27.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1017,
+   "src": "dia/uploads/2020/03/0668b870b2d6727a.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1106,
+   "src": "dia/uploads/2018/06/46b35f4cfdf4beae.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1106,
+   "src": "dia/uploads/2017/06/3f031ad9b09c695b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1106,
+   "src": "dia/uploads/2017/05/72fd48bf3beab08f.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1106,
+   "src": "dia/uploads/2017/01/7f8738cc03f9a72c.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1106,
+   "src": "dia/uploads/2018/05/86f1d3c42fb37400.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2023/11/c8d07f6c35278c8b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/be03ab7607127846.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/1ee5d66e70f0a5c7.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/280e2cb929dfe6b9.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/cf9b226e910cf1c5.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/ee16256e531dce30.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/bf43f48bac47c4b6.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/0ccf66172ef3b3d2.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/e249cf47596c1509.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/b6880878dbb7f22e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1123,
+   "src": "dia/uploads/2019/04/c880443647de2410.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1129,
+   "src": "dia/uploads/2021/05/d38fc406fe27f1a1.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1129,
+   "src": "dia/uploads/2021/03/5a8302ba40cd5e27.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2018/06/46b35f4cfdf4beae.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2017/06/3f031ad9b09c695b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2017/05/72fd48bf3beab08f.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2018/05/86f1d3c42fb37400.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2016/08/0337f7b33aa5a57a.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1142,
+   "src": "dia/uploads/2016/07/45bb944f966a502d.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/40830c22f9de95ea.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/a61492835c44fff3.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/a58158538676e809.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/7eee87af11eebf70.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/9a230322235506f8.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/38249754b44d86f1.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/9225b16a04280a51.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/de6b35f0dcfaa73b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/42fcc638636b8978.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/b653aeaa74c00c8b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/2ad4b963b090d59b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/add61ff03cae3bec.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1198,
+   "src": "dia/uploads/2017/03/701efb69db3766e2.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/05f6efbcef67dded.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/2cad6cc9955a0827.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/05f6efbcef67dded.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/2cad6cc9955a0827.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/bdcc11de6f253c9e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/8e20698f331e7b24.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/fa2825881c50314e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/8129f8e6f26b3c90.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1310,
+   "src": "dia/uploads/2015/07/77ed63f581472e5b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1334,
+   "src": "dia/uploads/2015/06/34f375b27659442e.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1334,
+   "src": "dia/uploads/2015/02/3db2b2092499d83b.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1334,
+   "src": "dia/uploads/2015/05/82fb4132ab269ee6.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1466,
+   "src": "/uploads/2019/09/VID-20190915-WA0030.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1466,
+   "src": "/uploads/2019/09/VID-20190916-WA0000.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1526,
+   "src": "ia/uploads/2018/10/aryh-ymvt-hmshych.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 1526,
+   "src": "t/public/media/uploads/2018/10/nchsh.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  },
+  {
+   "id": 5047,
+   "src": "llery/sod1820/videos/yom-mashiach-bo.mp4",
+   "skipped": "poster: the image is shared by several videos of this Post"
+  }
+ ],
+ "posters": {
+  "6": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/video/2026/06/tzionov-eyal-36805.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/04/e1769c7ca85e504f.jpeg"
+  },
+  "10": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/03/a7b033d1b97eec28.mp4?_=1": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/08/942100c5642f6cc2.jpg"
+  },
+  "11": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/02/e93af45ec13959d8.mp4?_=2": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/03/0605eabab8f87086.jpg"
+  },
+  "12": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/02/9b4d5b33c959b7d9.mp4?_=3": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/10/2fd64b08fdec9328.jpg"
+  },
+  "15": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/02/4967aa8373556a64.mp4?_=4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/04/67c7cbcb269b96f9.jpg"
+  },
+  "16": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/01/5cbbfc7076d45492.mp4?_=5": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/10/12ea22a92c5e01c0.png"
+  },
+  "17": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2026/01/ba1f1a7002707bb3.mp4?_=6": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/01/aa7b72db12aa977b.png"
+  },
+  "23": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/10/462e415ee7d5ea5a.mp4?_=10": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/10/7f2b777c6c0c5883.jpg"
+  },
+  "28": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/08/be165ea92267dfc2.mp4?_=11": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/6a08e6390da1e150.jpg"
+  },
+  "30": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/08/62543ef7cfff3095.mp4?_=12": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/09/6246f407ec5eb4eb.jpg"
+  },
+  "32": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/08/6f9fe8ebdd0df49d.mp4?_=13": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/11/85bf39fa124249cf.png"
+  },
+  "33": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/07/7ed6a1e3515d13af.mp4?_=14": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/10/b0812f90eab82982.jpg"
+  },
+  "43": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/06/6b11d2e130b14361.mp4?_=17": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/02/e5fd097f19d52d2b.jpg"
+  },
+  "67": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/01/86642035c171ab3d.mp4?_=1": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2025/02/12d3a678cfb059bc.png"
+  },
+  "107": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/06/e43cf6e02a5bd527.mp4?_=3": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/11/b832d704ceff40d4.png"
+  },
+  "113": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/05/30d1c61dc9b0a1bb.mp4?_=7": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/08/d46712f4e20d3851.jpg"
+  },
+  "118": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/03/1692f21a0118263d.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/03/e2b7622259313dc7.jpeg"
+  },
+  "127": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/04/f963488813707141.mp4?_=14": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/05/a6e99b68746c1111.jpeg",
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/cbf477a052412c8c.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/6a08e6390da1e150.jpg"
+  },
+  "129": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/02/904886ac7483f278.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/02/e5fd097f19d52d2b.jpg"
+  },
+  "131": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/db1d4c7a9d1e6b42.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/01/ace690ac70341186.png"
+  },
+  "135": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/fd6c0df3572bb080.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/06/c35b5f7e7bd4079d.jpg"
+  },
+  "138": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/24a5a5bdc9f83d2b.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/bff6a6de4792bef1.jpg"
+  },
+  "140": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/08/be165ea92267dfc2.mp4?_=22": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/6a08e6390da1e150.jpg"
+  },
+  "143": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/12/b323da73846d9c3f.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/12/d35ca40bb4684e4a.jpeg"
+  },
+  "147": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/12/1f47618c52b4836a.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/06/blank-shlt-1820.jpg"
+  },
+  "158": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/68414b23fbcbd29e.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/5b1e79d01685d61e.jpg"
+  },
+  "159": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/09db051cde63802e.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/da4f076710886380.jpeg"
+  },
+  "163": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/bcfc290b97821283.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/741f1ba64154343a.jpg"
+  },
+  "166": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/06/3c1532938549d239.mp4?_=3": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/10/1c81df4a9872fc00.jpg"
+  },
+  "172": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/10/40bf8993391acdf8.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/10/59667485aae42e64.png"
+  },
+  "177": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/e6648491adfb7980.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/09/0a07dd99eeea5311.jpeg"
+  },
+  "178": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/10/70f3a0247756766a.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/10/4be03a390df25ce9.gif"
+  },
+  "227": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/12/e07026e860cb7371.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/05/99d494cd11030cf1.jpg"
+  },
+  "236": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/12/e07026e860cb7371.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/05/99d494cd11030cf1.jpg",
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2023/11/ca433b4678c7d5e6.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/11/926561069e406ecf.png"
+  },
+  "269": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/05/7638969441219ba4.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/05/c317622d2d419dcf.jpg"
+  },
+  "273": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/04/3a014b0ac0fcc55d.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/04/7b6976025a8f2366.jpg"
+  },
+  "285": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/02/c205f09c0bf39529.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/02/b05f2828b71d2312.png"
+  },
+  "289": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/01/178bec38a1cc04bf.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/01/d2fd07d8b49a8160.jpg"
+  },
+  "906": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/12/7fa789f8e4e33554.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/03/01a5355078cac8c0.jpg"
+  },
+  "932": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/01/af669bc2c47934d0.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/07/4a6b6a34898e0098.jpg"
+  },
+  "933": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/01/a85352ed9e98468f.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/07/23022b890a82dbbd.jpg"
+  },
+  "945": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/7f45e6bd3f328207.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/97574c24c8f2eb17.png"
+  },
+  "949": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/5ad122c54e6b2d0c.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/ff719c99828733fc.png"
+  },
+  "963": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/1944f26acc0637af.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/12/ecfb1e251eb7d021.png"
+  },
+  "966": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/11/15e8b5c73d3753b8.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/07/4a1405f9ac07aff8.png"
+  },
+  "988": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/10/b2df3f52b04b5900.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/10/9081aea913065b8d.jpg"
+  },
+  "999": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/08/6e62a0eafceca772.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/08/26394534de6a6107.png"
+  },
+  "1001": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/08/2a2c1e68355c2347.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/08/0ca7627c98e122d7.jpg"
+  },
+  "1033": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/03/4f63afb8e1288120.mp4?_=4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/06/f5e39fe9ef29948a.jpg"
+  },
+  "1045": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/05/66bd5e88845e13ac.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/10/40da70e63ccab4ca.jpg"
+  },
+  "1053": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/04/1756ae1dbae73e90.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/04/cd1dd273e09b3977.png"
+  },
+  "1059": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/03/4aa5fc3e78ebd244.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/03/a8c0a1a5d82a8b17.jpg"
+  },
+  "1060": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/03/87f626ff38ad19e8.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/03/4e17d87fcc2c1f2f.png"
+  },
+  "1073": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/02/dedb735e4e519c26.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/02/fa97f07d174e056e.png"
+  },
+  "1076": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2022/06/baa33e0b4127d28b.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2020/02/249eb0d3cf249e61.png"
+  },
+  "1096": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/12/7fa789f8e4e33554.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/03/01a5355078cac8c0.jpg"
+  },
+  "1133": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/03/115444de5a2ade0c.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/02/84a321f39be84cce.jpg"
+  },
+  "1139": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/02/fe2150e2f744ca74.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/12/c6bfbe27fac41791.jpg"
+  },
+  "1142": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/215d8dbaf26e752b.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/bb50b95f8053f2c2.jpeg"
+  },
+  "1149": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/ee045477aacb0e1c.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/f7b37d501fa303fd.jpg"
+  },
+  "1150": {
+   "http://www.ha-zohar.info/wp-content/uploads/2019/01/הרב-שטיינמן-חושף-מה-הדבר-הכי-גדול-נגד-היצר-1.mp4?_=15": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/am-ayn-shkynh-ayn-hstr-pnym.png"
+  },
+  "1165": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/08/9877af9f7323ef18.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/08/675aebc9a0bff96e.jpg"
+  },
+  "1182": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/215d8dbaf26e752b.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/bb50b95f8053f2c2.jpeg"
+  },
+  "1186": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/d87c14ea6440bbf6.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/05/bfb2194082b315de.jpg"
+  },
+  "1196": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/07/45bb944f966a502d.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/02/3ef37ba1013380c2.jpg"
+  },
+  "1203": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/9e66f40328bc0f21.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/5843d7021adff7f7.png"
+  },
+  "1206": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/1e80ab802f1d2341.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/1ebeafe05954e0f2.jpg"
+  },
+  "1226": {
+   "http://www.sod1820.co.il/video/sod-3.mp4?_=3": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/06/00e492723d136ca0.jpg"
+  },
+  "1234": {
+   "http://www.sod1820.co.il/video/sod-2.mp4?_=4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/03/91b4effe0678a76d.png"
+  },
+  "1236": {
+   "https://sod1820.co.il/video/PLANET-Yuval%20Ovadia.mp4?_=5": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/05/55944840d2f93a74.jpg"
+  },
+  "1237": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/04/53938f88063cf15b.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/04/6297b7f2989cdc8a.png"
+  },
+  "1244": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/04/22d85fb60c65181e.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/04/cf8b1d976068e4f6.png"
+  },
+  "1273": {
+   "http://sod1820.org/video/berger.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/10/b5a3b5975a4915c9.jpg"
+  },
+  "1352": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/04/da8ddceae35ae497.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/04/c0fef27804e530ca.png"
+  },
+  "1376": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/05/82fb4132ab269ee6.mp4": "https://img.youtube.com/vi/13oebRgY_Jw/hqdefault.jpg"
+  },
+  "1388": {
+   "http://www.sod1820.org/video/5776-6.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/11/a7062ab4986cb17f.jpg"
+  },
+  "1399": {
+   "http://sod1820.org/video/9.12.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/09/658b0dd4539e3bea.jpg"
+  },
+  "1400": {
+   "http://www.sod1820.org/video/us-katarina.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2014/05/blank-shlt-gshr1.jpg"
+  },
+  "1404": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/12/ksht-bann.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/12/ksht.png"
+  },
+  "1427": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/07/mh-krvh-bamt-bavlm.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/07/asvn-grmnyh.jpg"
+  },
+  "1429": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/07/VID-20210714-WA0025.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/07/image_editor_output_image1426876859-1626251460751.jpg"
+  },
+  "1479": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/08/shvalym-bkvtl.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/08/shval.jpg"
+  },
+  "1501": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/Plague-Of-Insects-Swarm-MeccaMakkah-Saudi-Arabia.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/chgbym.jpg"
+  },
+  "1502": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2019/01/hrtzah-malpt-banyyn-chkmt-hgymtryh-vlshvn-hkvdsh-hrb-dvd-chbvshh-hy-v.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/12/mspr-hyshvah.jpg"
+  },
+  "1518": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/tylym-lashklvn.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/396-tylym-shnshlchv.jpg"
+  },
+  "1521": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/zvhr-alyvn-hsyans-hky-chshvb-shl-hmdynh.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/zvhr-alyvn.png"
+  },
+  "1523": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/nchsh-bkvtl.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/nchsh-bkvtl-1.jpg"
+  },
+  "1530": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/10/arhb-asvn.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/10/arhb-yshral.jpg"
+  },
+  "1540": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/08/VID-20180830-WA0000.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/08/yvnh-bshmym-hydbrvt.png"
+  },
+  "1551": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/07/VID-20180725-WA0007.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/07/chyyl-png.png"
+  },
+  "1553": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/07/srtvn-abvlvtzyhmp4.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/07/tmvnh-abvltzyh.png"
+  },
+  "1569": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/06/Star-Size-Comparison-2.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/11/kdvr-hartz-bchgvy-hsla.png"
+  },
+  "1584": {
+   "http://www.ha-zohar.info/wp-content/uploads/2018/04/צילומי-הכוכב-29-באפריל-2018-עשרים-דקות-לאחר-השקיעה.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/01/4bea7b67d03524d4.jpg"
+  },
+  "1589": {
+   "http://www.ha-zohar.info/wp-content/uploads/2018/04/סרטון-על-הפאות-בהודו-בעברית.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/04/pah-mkdshy-hvdv-abvdh-zrh.png"
+  },
+  "1607": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/01/nchsh-am-rglym-kmv-bspr-brashyt.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/01/image010774650150.jpg"
+  },
+  "1658": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/03/videoplayback-1.mp4": "https://img.youtube.com/vi/9lrM1SPTeJo/hqdefault.jpg"
+  },
+  "1660": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/02/77151a76-18be-44f4-a2d3-ef30d964c8ff.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/02/hr-aytlyh.jpg"
+  },
+  "1671": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/01/9216_508eef1b8ee8bc5.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/01/93918_tumb_750Xauto.jpg"
+  },
+  "1685": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/11/tramp.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/11/70-ayshvmym.jpg"
+  },
+  "1689": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2017/01/TRUMP_777_medium.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/11/119.jpg"
+  },
+  "1698": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/VID-20160619-WA0165.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2018/11/zvhr-alyvn.png"
+  },
+  "1699": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/VID-20160619-WA0184.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/09/zvhr-yvnh-bchgvy-hsla.png"
+  },
+  "1708": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/02/Next-time-someone-wonders-why-refugees-are-risking-everything-to-come-to-Euro....mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/02/svryh.png"
+  },
+  "1713": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/02/yshy-rybv-kvl-dvdy-ishay-ribo-kol-dodi-live.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2016/02/mvzykh.jpg"
+  },
+  "1746": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/12/dmshk.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2015/11/daash1.jpg"
+  },
+  "5049": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/earth-consciousness-5d.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/earth-5d-dimensions-he.jpg"
+  },
+  "5107": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/agent/sharshar-66-shoes-7677719742953671953.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/image/2026/10/post-5107-cover-20261012/reading-v2.jpg"
+  },
+  "5128": {
+   "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/video/2026/10/election26-vayera-5128/source.mp4": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/image/2026/10/post-5107-cover-20261012/reading-v2.jpg"
+  }
+ },
+ "videoObjects": {
+  "118": {
+   "kind": "file",
+   "name": "מסימני הגאולה – חילזון כחול נראה בישראל",
+   "description": "מסימני הגאולה – חילזון כחול נראה בישראל",
+   "uploadDate": "2024-03-28T17:45:57+00:00",
+   "thumbnailUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/03/e2b7622259313dc7.jpeg",
+   "contentUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2024/03/1692f21a0118263d.mp4",
+   "imageSource": "video-asset",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1011": {
+   "kind": "youtube",
+   "name": "הרב פינטו: אנחנו בסוף. אנחנו לא יודעים לאיפה העולם מתדרדר. תעשו מצוות ותעזרו לבנות את בית המקדש",
+   "description": "כל מצוה היא עוד אבן בבנין בית המקדש",
+   "uploadDate": "2020-07-28T15:44:16+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/UblSN0ESa6c/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/UblSN0ESa6c",
+   "youtubeId": "UblSN0ESa6c",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1042": {
+   "kind": "youtube",
+   "name": "שיחת וידאו של האדמו\"ר מרימנוב שליט\"א מארה\"ב על הקורונה – חודש אב תשפ",
+   "description": "מדבר על הקורונה שהיא תחילת מלחמת עולם שלישית מדבר על המחלוקות וכל מה שמתרחש בציבור החרדי שסלקו אנשים ממוסדות ובתי כנסת ובגלל זה ה' סילק את כולם לסגר. הקב\"ה לא צריך מוסדות כאלו ובתי כנסת כאלו לינק כשר לצפייה והורדה",
+   "uploadDate": "2020-05-24T01:26:00+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/fCteBy4FkNs/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/fCteBy4FkNs",
+   "youtubeId": "fCteBy4FkNs",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1137": {
+   "kind": "youtube",
+   "name": "צדיק המזוזות לנתניהו: \"אתה תמסור את המפתחות למשיח\" | צפו",
+   "description": "סרטון נדיר שנחשף. צדיק המזוזות רבי משה בן טוב זצ\"ל לראש הממשלה מר בנימין נתניהו: \"תישאר עד שיבוא משיח, ותיפגש איתו לתת לו את המפתחות של הלשכה!\". צפו להורדת הסרטון לחץ כאן הרב משה בן טוב, שהסתלק ב-ה' באב תש\"ע, היה ראש \"מוסדות דור ודור\", העוסקים בהדרכת מדריכים לטהרת המשפחה. …",
+   "uploadDate": "2019-02-21T14:16:52+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/iEEGKxsEcxo/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/iEEGKxsEcxo",
+   "youtubeId": "iEEGKxsEcxo",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1164": {
+   "kind": "youtube",
+   "name": "הסרט שמוכיח סופית שהצפנים בתורה זו תופעה קיימת – הוכחה מדעית ומתמטית",
+   "description": "הצופן התורני – חשיפת הוכחה חד משמעית מתמטית סגורה הרמטית! פרופסור אליהו ריפס (מתמטיקה) חושף ממצא על בסיס פירוש רש\"י לתורה המוכיח בצורה מוחלטת ואובייקטיבית שיש צפנים בתורת ישראל. לינק כשר",
+   "uploadDate": "2017-08-11T15:22:18+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/5jVPHxa6BaU/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/5jVPHxa6BaU",
+   "youtubeId": "5jVPHxa6BaU",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1172": {
+   "kind": "youtube",
+   "name": "בת מלך- חדש חדש! בחסות ארגון בחגוי הסלע- מצוה לפרסם ולשתף בכל העולם",
+   "description": "חובה לצפיה וחובה לפרסם בכל העולם!!! יצא לאור העולם ע\"י ארגון \"בחגוי הסלע\": https://www.youtube.com/watch?v=v3U0bFD1voY לצפייה בסרטים נוספים הכנסו עכשיו לערוץ היוטיוב של ארגון \"בחגוי הסלע\": https://www.youtube.com/user/bhorgyt/featured לצפייה בסרטים נוספים הכנסו עכשיו לערוץ היוטיוב של ארגון \"בחגוי הס",
+   "uploadDate": "2017-07-02T23:21:33+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/v3U0bFD1voY/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/v3U0bFD1voY",
+   "youtubeId": "v3U0bFD1voY",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "1174": {
+   "kind": "youtube",
+   "name": "שלוש שעות אחרונות לפני גילוי משיח – גילוי מדהים ומרגש מהשמיים של צעירה ישראלית בת 31 כתוצאה מעליית נשמה/ מוות קליני",
+   "description": "שלוש שעות אחרונות – גילוי מדהים מהשמיים של בחורה ישראלית צעירה, לאחר לידה, גב' קרוליין, כתוצאה מעליית נשמה, אשר ראתה מראות שמרטיטים את הלב והנשמה, וקבלה מסרים מצדיקים גדולים בעולם העליון, ומגלה מה יהיה בשלוש השעות האחרונות שלפני גילוי משיח… להזמנת גב' קרולין (טליה) (הדוברת בסרטון) לכנסים וחוגי בית (",
+   "uploadDate": "2017-06-28T00:14:26+00:00",
+   "thumbnailUrl": "https://i.ytimg.com/vi/uVcUVFqaS0s/hqdefault.jpg",
+   "embedUrl": "https://www.youtube.com/embed/uVcUVFqaS0s",
+   "youtubeId": "uVcUVFqaS0s",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "5067": {
+   "kind": "file",
+   "name": "כמה גדול היקום? הגודל האמיתי — כמעט בלתי-נתפס",
+   "description": "עד כמה גדול היקום? מבט קוסמי על הבלתי-נתפס — וכיצד הגודל האינסופי מצביע על הכותב שמאחורי הכול.",
+   "uploadDate": "2026-08-16T12:31:43.752193+00:00",
+   "thumbnailUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/universe-size.jpg",
+   "contentUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/universe-size.mp4",
+   "imageSource": "player-poster",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  },
+  "5071": {
+   "kind": "file",
+   "name": "המחשבה יוצרת מציאות? הקוד מאחורי «חוק ההנחה» - מימד 5",
+   "description": "סרטון «מימד חמש» על «חוק ההנחה» וה«תדר»: המחשבה יוצרת מציאות, וברגע שאתה מניח את זהות מי שכבר הגשים — המציאות מגיבה. יש כאן גרעין-אמת עתיק — והתורה כתבה אותו הרבה לפני «הניו-אייג׳». כולל כתוביות עברית ותרגום.",
+   "uploadDate": "2026-08-18T17:44:26.55542+00:00",
+   "thumbnailUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/manifest-identity.jpg",
+   "contentUrl": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/sod1820/videos/manifest-identity.mp4",
+   "imageSource": "player-poster",
+   "verified": "phone sample 29.11.2026 (docs/reviews/video-61-mobile-sample-20261129): the video is the Post's main content"
+  }
+ }
+}

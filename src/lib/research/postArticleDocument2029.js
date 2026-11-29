@@ -60,9 +60,10 @@ const ORIENTATION_MARK = '<span class="sod29-entry-orientation-slot is-in-header
 
 // facts: the real widths of the originals (public-reading-deploy/article-image-facts.json); the document carries exactly this Post's ones, so the page
 // offers exactly the same copies (documentImageFactsFor in postArticleAdoption2029.js).
-export function postArticleDocumentHtml2029(post, { document = globalThis.document, path = "", facts = null } = {}) {
+// videoPosters: this Post's video images (postVideoFacts2029.json); the document carries them, so the page builds the same body (documentVideoPostersFor).
+export function postArticleDocumentHtml2029(post, { document = globalThis.document, path = "", facts = null, videoPosters = null } = {}) {
   const template = document.createElement("template");
-  template.innerHTML = postArticleSourceHtmlFromRow2029(post, { facts });
+  template.innerHTML = postArticleSourceHtmlFromRow2029(post, { facts, videoPosters });
   const imageFacts = facts ? postImageFactsFor2029(postArticleImageOriginals2029(template.innerHTML, post.image_url), facts) : {};
   markDuplicateCover(template.content, post.image_url);
   const title = humanContentTitle(post.title, { max: 0 });
@@ -77,7 +78,8 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
   const coverLabel = `פתח את תמונת הפוסט: ${title}`;
   const coverSet = postImageRenditionSet2029(cover, imageFacts);   // the page's cover offers the same smaller copies (Post2029Page)
   const frame = postArticleFrameOpen2029({ id: POST_ARTICLE_DOCUMENT_ID, "data-ssr-post": String(post.id), "data-ssr-source": postArticleSourceKey2029(post.content), "data-ssr-path": path,
-    ...(Object.keys(imageFacts).length ? { "data-ssr-image-facts": JSON.stringify(imageFacts) } : {}) });
+    ...(Object.keys(imageFacts).length ? { "data-ssr-image-facts": JSON.stringify(imageFacts) } : {}),
+    ...(videoPosters && Object.keys(videoPosters).length ? { "data-ssr-video-posters": JSON.stringify(videoPosters) } : {}) });
   // The page no longer draws the activity square (ZURIEL 21.11.2026: it lives only as one line in Now), so the
   // document reserves no space for it: document and page stay identical (no paragraph or anchor jump, CLS 0).
   return frame
