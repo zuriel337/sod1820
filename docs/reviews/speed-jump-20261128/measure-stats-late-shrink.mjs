@@ -9,7 +9,7 @@ const ctx = await b.newContext({ ...devices["Pixel 7"] });
 const shape = (o, keep) => Array.isArray(o) ? o.slice(0, keep).map(x => shape(x, keep)) : (o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, shape(v, keep)])) : o);
 let release; const gate = new Promise(r => { release = r; });
 await ctx.route("**/*", async r => { const q = r.request(), u = new URL(q.url());
-  if (u.origin === new URL(base).origin && q.isNavigationRequest() && !u.pathname.includes(".")) { const h = await ctx.request.get(base + "/2029.html"); return r.fulfill({ response: h }); }
+  if (!process.env.LIVE && u.origin === new URL(base).origin && q.isNavigationRequest() && !u.pathname.includes(".")) { const h = await ctx.request.get(base + "/2029.html"); return r.fulfill({ response: h }); }
   if (/rpc\/discovery_center_(feed|stats)_v1/.test(u.pathname) && scenario !== "none") {
     await gate;
     if (scenario === "fail") return r.abort("failed");

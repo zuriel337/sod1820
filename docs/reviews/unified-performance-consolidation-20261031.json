@@ -4590,13 +4590,15 @@
             "details": "docs/reviews/speed-jump-20261128/README.md (tools, recordings)",
             "status_by_surface": {
               "stats_phone_jump": "MERGED to main in #1591 (a2e6393e), not deployed, not live-verified",
-              "stats_late_answer_row_held": "FIXED ON BRANCH (lab), not merged, not deployed",
-              "stats_shell_shift_24px": "FIXED ON BRANCH (lab), not merged, not deployed",
+              "stats_late_answer_row_held": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: row moved 0-1 px (was -397 to -1,512 px) and stays pressable; first data +~127 ms median (within run variance); not live-verified; not a real device",
+              "stats_shell_shift_24px": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: entry CLS 0.0108 -> 0 (3 runs); not live-verified",
               "calculator_entry_text_screen": "MERGED to main in #1591 as PARTIAL IMPROVEMENT (route hints: return visit 2.4 -> 0.9 s, first visit Slow 4G 3.65 -> 3.38 s, none on a fast network); not deployed; not live-verified",
               "posts_entry_text_screen": "OPEN (hints tried, no measurable gain, not kept; bottleneck is the article's own read after the code)",
               "number_pages_entry_text_screen": "OPEN (hints tried, ~0.2 s within noise on a first visit, none on return, not kept)",
               "stats_entry_text_screen": "OPEN (app at ~3.4-5.0 s)",
-              "real_device": "NOT CHECKED anywhere in this record"
+              "real_device": "NOT CHECKED anywhere in this record",
+              "stats_first_main_number_time": "OPEN: live 3d84f1fa, Slow 4G emulation, cold 6.6 s (5.96-9.57), return 6.9 s; no live baseline of the same metric for 7092eb91; not decided whether it is slow; not improved by any change so far",
+              "calculator_return_visit": "OPEN: live 3d84f1fa return visit field visible 4.1 s (3.89-4.39) vs 3.7 s (3.31-3.90) on 7092eb91 - not faster; the lab gain of the calculator route hints (2.4 -> 0.9 s) is NOT reproduced live; first visit 4.7 -> 4.2 s is an improvement"
             },
             "stats_states_20261128": {
               "full": {
@@ -4680,6 +4682,33 @@
                 "live_baseline_not_hints": "live site, slug flydubai-fz1073-363-14000-remzei-geula, Slow 4G, n=1 each: article readable at 7.4 s first visit, 5.3 s return; the return-visit run also recorded CLS 0.84 (#post-unit-3 section 733 px -> 0 at 5.7 s), a single sample not reproduced and not investigated"
               },
               "decision": "NOT KEPT. No change that is a measurable improvement for the post (reading) or beyond noise for the number page; the route-preload.js and build changes were reverted. Hints compete with the entry on a slow line."
+            },
+            "merge_1592": {
+              "pr": "#1592",
+              "pr_head": "901e6c5a27d2daabed1d475a7d3df4992be82675",
+              "base_before": "a2e6393e7be4b24a3460fbcf664594ecf49b73d2",
+              "merge_commit": "3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8",
+              "gates": "13/13 success, verified immediately before the merge",
+              "deployed": false,
+              "live_verified": false,
+              "note": "MERGED to main; NOT DEPLOYED; reading-stability result is LAB (local build, Pixel 7, Slow 4G, CPU x4), not live-verified, not a real device."
+            },
+            "first_data_after_1592_20261128": {
+              "level": "lab, same recorded Supabase answers replayed with a fixed 300 ms delay, cold context per run, Pixel 7, Slow 4G, CPU x4; main a2e6393e vs head 901e6c5a, two local public-reading builds",
+              "metric": "navigation to the first number in the 'האתר במספרים' block",
+              "runs": "10 per version (5 + 5 in reversed order)",
+              "main_a2e6393e_ms": {
+                "median": 4216,
+                "range": "4028-4535"
+              },
+              "head_901e6c5a_ms": {
+                "median": 4343,
+                "range": "4212-4552"
+              },
+              "gap_median_ms": 127,
+              "reading": "about +127 ms (~3%) at the head; the spread of each version alone is 400-500 ms and the ranges overlap, so it is not shown to exceed run-to-run variance; direction was positive in both orderings (+132 / +38 ms). Page element mounted at the same time (3.3-3.7 s).",
+              "caveats": "lab only; the 300 ms RPC delay is an approximation; a CORS header of the recording origin had to be overridden in the replay tool (tool artifact, not product code)",
+              "status": "MEASURED GAP ~127 ms ACCEPTED BY ZURIEL AS PART OF THE MERGE; not re-measured on the live site"
             }
           }
         },
@@ -5564,7 +5593,644 @@
             ],
             "recommendation": "Close the evening comparison as NOT COMPARABLE. The next useful reads: the Vercel queries when the tool answers, the 28.11 daytime window on build CygV-D96 against its own matched hours, and a separate check of the engaged share on 27.11 (is it a classification effect or traffic mix)."
           },
-          "runtime_errors_first_30_min": "Vercel runtime errors since the deployment: none (get_runtime_errors, since 30m, 27.11 ~02:15 UTC)."
+          "runtime_errors_first_30_min": "Vercel runtime errors since the deployment: none (get_runtime_errors, since 30m, 27.11 ~02:15 UTC).",
+          "baseline_20261128_live_7092eb91": {
+            "purpose": "speed reference point BEFORE the unified deployment that carries the 'world' fixes and BEFORE the 10,000 treatment; measurement and documentation only, no code or setting changed",
+            "live_version": {
+              "alias": "sod1820.co.il",
+              "deployment": "dpl_2JsYJRnjmUFokfiVDC9ahHrcj5bB",
+              "source_sha": "7092eb9140f7f3e1942649089bc60d9653d8b725 (merge of #1587)",
+              "entry": "2029-CygV-D96",
+              "read": "28.11.2026 from Vercel get_alias -> get_deployment; entry file seen in the live document",
+              "not_in_this_version": "#1591 (a2e6393e) and #1592 (3d84f1fa) are merged to main but NOT deployed"
+            },
+            "levels": {
+              "emulation": "ALL figures below: Chromium Pixel 7 emulation on the live site, guest, read-only",
+              "real_device": "NOT MEASURED",
+              "visitor_data": "NOT USED in this record; to be read 48-72 h after the first unified deployment, with sample size and traffic-wave check stated before any conclusion"
+            },
+            "conditions": "Slow 4G (1.6 Mbps down, 150 ms), CPU x4, 390 px; first visit = fresh browser context (no cache, no Service Worker); return visit = same context after one earlier full journey (cache and Service Worker present); n=5 per cell, runs interleaved by iteration; internal navigation by taps (SPA), full document load only at the start",
+            "tool": "docs/reviews/speed-baseline-20261128/measure-journey.mjs; raw runs: docs/reviews/speed-baseline-20261128/baseline-live-7092eb91-slow4g.jsonl",
+            "reused_not_repeated": "S-59 lab_20261128_stats_and_entry.calculator_entry_live_slow4g (same build, n=3-4): direct entry to number page 6.4 s, post 5.2 s shell / 6.5 s article, /stats 5.0 s, calculator field 4.2-4.8 s; the new calculator figures agree (4.6-5.2 s cold)",
+            "routes": {
+              "journey_post": "/ -> menu 'פתח ניווט' -> 'העולם' (/world) -> finding card 'הודו' (#world-plane-india, aria-pressed) -> button 'לקריאת פוסט המטוס' -> /post/flydubai-fz1073-363-14000-remzei-geula -> browser back",
+              "journey_number": "/ -> /world -> finding 'הודו' -> open the closed source details of the finding -> tap /number/4307 -> browser back (number links inside the finding sit in a closed <details>, not visible until opened)",
+              "calculator": "direct load /gematria -> text field visible -> type 'אבג' -> first non-zero result tile"
+            },
+            "results": {
+              "post_cold": {
+                "home_text_screen_ms": {
+                  "median": 951,
+                  "range": "934-1527",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 4834,
+                  "range": "4791-5407",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 3224,
+                  "range": "2395-3425",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 1860,
+                  "range": "1380-2100",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 298,
+                  "range": "242-350",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_readable_ms": {
+                  "median": 2259,
+                  "range": "2121-2382",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 1680,
+                  "range": "1500-1680",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 561,
+                  "range": "504-633",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "cls_whole_journey": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "post_warm": {
+                "home_text_screen_ms": {
+                  "median": 490,
+                  "range": "434-516",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 1924,
+                  "range": "1769-4398",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 1290,
+                  "range": "1138-1671",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 720,
+                  "range": "660-780",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 236,
+                  "range": "222-399",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_readable_ms": {
+                  "median": 2231,
+                  "range": "2188-2789",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 1560,
+                  "range": "1500-1860",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 545,
+                  "range": "394-620",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "cls_whole_journey": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "number_cold": {
+                "home_text_screen_ms": {
+                  "median": 898,
+                  "range": "835-975",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 4716,
+                  "range": "4651-4835",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 2884,
+                  "range": "2366-3513",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 1680,
+                  "range": "1380-2040",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 322,
+                  "range": "300-422",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_usable_ms": {
+                  "median": 1320,
+                  "range": "1152-1528",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 240,
+                  "range": "120-240",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 574,
+                  "range": "513-703",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  2121,
+                  2121,
+                  2121,
+                  2121,
+                  2121
+                ],
+                "cls_whole_journey": [
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047
+                ]
+              },
+              "number_warm": {
+                "home_text_screen_ms": {
+                  "median": 491,
+                  "range": "413-573",
+                  "n": 5
+                },
+                "home_app_ms": {
+                  "median": 1818,
+                  "range": "1730-2228",
+                  "n": 5
+                },
+                "menu_to_world_cards_ms": {
+                  "median": 1349,
+                  "range": "1181-1619",
+                  "n": 5
+                },
+                "world_loading_frame_ms": {
+                  "median": 720,
+                  "range": "540-1020",
+                  "n": 5
+                },
+                "finding_tap_to_marked_ms": {
+                  "median": 269,
+                  "range": "224-379",
+                  "n": 5
+                },
+                "finding_row_moved_px": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "tap_to_usable_ms": {
+                  "median": 848,
+                  "range": "716-864",
+                  "n": 5
+                },
+                "target_loading_frame_ms": {
+                  "median": 300,
+                  "range": "240-420",
+                  "n": 5
+                },
+                "back_to_world_ms": {
+                  "median": 590,
+                  "range": "461-925",
+                  "n": 5
+                },
+                "finding_still_marked_after_back": [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                "scroll_after_back_minus_scroll_at_tap_px": [
+                  2121,
+                  2121,
+                  2121,
+                  2121,
+                  2121
+                ],
+                "cls_whole_journey": [
+                  1.0752,
+                  1.047,
+                  1.047,
+                  1.047,
+                  1.047
+                ]
+              },
+              "calculator_direct_cold": {
+                "typing_field_visible_ms": {
+                  "median": 4702,
+                  "range": "4628-5210",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 32,
+                  "range": "20-69",
+                  "n": 5
+                },
+                "first_result_ms": {
+                  "median": 5186,
+                  "range": "5062-5686",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "calculator_direct_warm": {
+                "typing_field_visible_ms": {
+                  "median": 3689,
+                  "range": "3312-3900",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 30,
+                  "range": "20-35",
+                  "n": 5
+                },
+                "first_result_ms": {
+                  "median": 4670,
+                  "range": "4295-4927",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "text_screen": "Yes on every full load: the first document shows text (home 0.9 s cold / 0.5 s return) and is replaced by the app (home 4.7-4.8 s cold, 1.8-1.9 s return). Internal steps show a loading frame instead: world 1.4-2.1 s cold, post 1.5-1.7 s, number 0.1-0.4 s",
+            "most_notable_waits_cold": "home text-only until the app at median 4.8 s; menu->world cards median 3.2 s (loading frame 1.9 s); calculator field visible median 4.7 s; post readable 2.3 s after the tap",
+            "findings": [
+              "Number route (5/5 runs, cold and return): after the number page shows its input, the method-switcher section moves up 150 px (CLS 0.038) while the reader looks at it",
+              "Number route back to /world (5/5): the finding stays marked and the hash stays, but the reader lands 2,121 px away from where they tapped (the closed details were reset) and the page shows a 1.0 CLS shift (footer/section) during the return; the post route returns to exactly the same place (0 px) with CLS 0",
+              "Post route: finding row never moved (0 px), no layout shift in the whole journey (CLS 0)",
+              "Calculator: typed to result 20-69 ms; no layout shift"
+            ],
+            "caveats": [
+              "emulation, one phone profile, live data; the number-route back-scroll difference partly comes from the finding's details being closed again (the journey opened it); this was not separated from router scroll handling and is not a diagnosis",
+              "loading frame time is counted in 60 ms samples of the visible progress element",
+              "runs are not repeated across days; changes of live data between runs are not controlled"
+            ],
+            "next": "after the first unified deployment that includes the 'world' fixes: repeat the same routes and conditions at once; read visitor data for the same build after 48-72 h (state sample size and any unusual traffic wave first)"
+          },
+          "after_20261128_live_3d84f1fa": {
+            "live_version": {
+              "deployment": "dpl_2Kz5QvxvE2NZXxVQfZXutqgPBfkz",
+              "source_sha": "3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8 (merge of #1592; includes #1591)",
+              "read": "28.11.2026 Vercel get_alias -> get_deployment",
+              "replaces": "dpl_2JsYJRnjmUFokfiVDC9ahHrcj5bB (7092eb91), the baseline version"
+            },
+            "levels": {
+              "emulation": "Pixel 7 emulation on the live site, guest, Slow 4G 1.6 Mbps/150 ms, CPU x4, n=5 per cell, same tool and method as the baseline",
+              "real_device": "NOT MEASURED",
+              "visitor_data": "NOT USED"
+            },
+            "tools": "docs/reviews/speed-baseline-20261128/measure-stats-live.mjs, measure-journey.mjs (calc); raw: after-live-3d84f1fa-slow4g.jsonl; held-answer test: docs/reviews/speed-jump-20261128/measure-stats-late-shrink.mjs (LIVE=1)",
+            "results": {
+              "stats_cold": {
+                "text_screen_ms": {
+                  "median": 965,
+                  "range": "781-1133",
+                  "n": 5
+                },
+                "app_and_window_buttons_usable_ms": {
+                  "median": 4572,
+                  "range": "4376-4769",
+                  "n": 5
+                },
+                "first_main_number_ms": {
+                  "median": 6618,
+                  "range": "5959-9572",
+                  "n": 5
+                },
+                "events_per_entrance": {
+                  "ingest_event arrival/source": 1,
+                  "ingest_event page/view": 1,
+                  "track_visit /": 1
+                },
+                "events_identical_in_all_runs": true
+              },
+              "calculator_cold": {
+                "typing_field_visible_ms": {
+                  "median": 4195,
+                  "range": "4024-4219",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 12,
+                  "range": "9-14",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stats_warm": {
+                "text_screen_ms": {
+                  "median": 475,
+                  "range": "430-503",
+                  "n": 5
+                },
+                "app_and_window_buttons_usable_ms": {
+                  "median": 5008,
+                  "range": "4091-5177",
+                  "n": 5
+                },
+                "first_main_number_ms": {
+                  "median": 6898,
+                  "range": "5960-8665",
+                  "n": 5
+                },
+                "events_per_entrance": {
+                  "ingest_event arrival/source": 1,
+                  "ingest_event page/view": 1,
+                  "track_visit /": 1
+                },
+                "events_identical_in_all_runs": true
+              },
+              "calculator_warm": {
+                "typing_field_visible_ms": {
+                  "median": 4090,
+                  "range": "3893-4392",
+                  "n": 5
+                },
+                "type_to_first_result_ms": {
+                  "median": 16,
+                  "range": "8-196",
+                  "n": 5
+                },
+                "cls": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "vs_baseline_calculator": {
+              "first_visit_field_visible_s": "4.7 (4.63-5.21) -> 4.2 (4.02-4.22): faster ~0.5 s, ranges do not overlap",
+              "return_visit_field_visible_s": "3.7 (3.31-3.90) -> 4.1 (3.89-4.39): NOT faster; slightly slower, edge-overlapping; the return-visit gain measured in the lab (2.4 -> 0.9 s) is NOT reproduced on the live site",
+              "typed_to_result_ms": "30 -> 12 (cold), 30 -> 16 (return)",
+              "cls": "0 in all runs, both versions"
+            },
+            "vs_baseline_stats": "no live /stats baseline of the same metrics exists for 7092eb91 (S-59 recorded the entry only: text 1.3 s, app 5.0 s, n=3-4, another tool). Entry now: text 0.97 s, app 4.57 s cold (return 5.0 s). First main number: 6.6 s cold (5.96-9.57), 6.9 s return; live data, not compared to anything. CLS of a plain entrance without scrolling: 0",
+            "row_stability_while_reading_live": {
+              "method": "discovery RPC answers held until the reader scrolled to the first tile row under the discovery center, then released (one item / full / empty / failed); nothing is written",
+              "after_3d84f1fa": {
+                "one_item": "row moved 0 px, pressable (slot +424 px)",
+                "full": "row moved 0 px, pressable (slot +228 px)",
+                "empty": "row moved 0 px, pressable (slot -1,500 px)",
+                "failed": "row moved 0 px, pressable (slot -1,500 px)"
+              },
+              "before_comparison": "lab (local build after #1591, before the keeper): -397 / -364 / -1,512 / -1,512 px, not pressable; the same test was not run on the live 7092eb91 build (it was replaced before this check)",
+              "caveat": "the layout-shift API still reports CLS 0.4-1.3 in these held-answer cases (content above the held row counts as moving); the row the reader presses does not move"
+            },
+            "invalid_metric_note": "the 'rowDriftPx' and CLS 0.4-2.1 recorded by measure-stats-live.mjs in the 10 stats runs come from the script's own programmatic scrollIntoView at the moment the data appears; with scrolling disabled the same entrance gives CLS 0 and no drift. They are NOT a page defect and must not be quoted",
+            "events_accuracy": "client side: every one of 10 entrances to /stats sent exactly 1 ingest_event page/view + 1 track_visit + 1 ingest_event arrival/source; event POSTs were answered locally and nothing reached the database. Server-side accuracy (identity, bot/human classification updates of #1589) is not in this version and not measured",
+            "caveats": [
+              "emulation only; live data differs between runs",
+              "n=5 per cell; the return-visit calculator difference is within about one range width",
+              "deployed by someone other than this session; deployment time read from Vercel, not from this record"
+            ]
+          },
+          "activity_rate_gap_read_only_20261128": {
+            "level": "read-only SQL on the live database, no write; interpretation of the request 'activity rate gap' = raw events against the public reader's totals; the exact meaning should be confirmed",
+            "window": "7 settled UTC days (events) vs research_pulse_2029(168) (rolling 168 h including today)",
+            "events_page_view_all_classes": 11127,
+            "events_content_view_all_classes": 1809,
+            "pulse_human_page_views": 2922,
+            "pulse_unknown_page_views": 8147,
+            "pulse_human_plus_unknown": 11069,
+            "gap": "58 page views (0.5%) between the raw events and the pulse total; the two windows differ (settled days vs rolling hours), so this is NOT a measured error rate; human share of page views about 26%",
+            "not_computable": "research_open_activity_2029 (#1589) is not applied, so its own totals cannot be compared with the raw events; that comparison needs the proposal applied (separate approval)"
+          }
+        },
+        "video_indexing_thumbnail_20261128": {
+          "level": "live site read as a guest in a phone emulation + Supabase read-only + branch code; the Search Console report was seen only as 4 phone screenshots (no export)",
+          "reported_by_google": {
+            "report": "Video indexing, reason 'לא סופקה כתובת URL של התמונה הממוזערת' (no thumbnail URL provided): 48 videos, last update 26.11.2026, first seen 17.8.2026, crawled 25-26.11; a second report with a truncated title ('...הסרטון לא מופיע', video not on a watch page / not a watch page) lists many /<slug> posts with embedded YouTube players and Supabase MP4 files, plus /or-geula/video/<id>",
+            "full_reason_name": "NOT READABLE: the screenshot cuts the second report title at 'הסרטון לא מופיע …'; it must be read from Search Console (the export or the report page) before it is judged separately",
+            "checked_in_practice": "3 live watch pages (the 2 reported ones + 1 local video); the full report export was not available; the truncated slug fragments in the screenshots do not resolve to full URLs, so the old YouTube/MP4 post examples were NOT checked"
+          },
+          "per_url_today": {
+            "a029c826-05e7-4831-b0de-06dbc8dbbb24": {
+              "what_it_is": "or-geula item, a YouTube link (XkyRUFU2jOg) with a caption, no stored image/video file",
+              "today": "HTTP 200, no redirect, canonical = itself, robots index; title enriched from YouTube oEmbed (so the title fix is already live); first HTML: NO VideoObject, no iframe/video tag, og:image = the branded card; after JS: the page shows the video's YouTube thumbnail as an <img> (i.ytimg.com/vi/XkyRUFU2jOg/hqdefault.jpg, guest GET 200 image/jpeg 27 KB, it is that video's own thumbnail) and a link, still no VideoObject; listed in the catalog sitemap as a plain URL without video:video",
+              "verdict": "page valid; structured thumbnail missing (shared template failure)"
+            },
+            "6abe9313-999e-49ba-9bb0-17b82800142b": {
+              "what_it_is": "or-geula item, a TEXT message ('הודעה מטליה קרולין ...'), no image, no video, no link in the database",
+              "today": "HTTP 200, canonical itself, index; first HTML and rendered page contain no video of any kind; catalog sitemap lists it without video:video",
+              "verdict": "not a video page today. Why Google reported a video here is NOT explained by today's page (the item may have carried a media file on 25.11 that no longer exists, or the report groups it wrongly); needs the report row and a decision whether such text items should stay under /or-geula/video/ at all"
+            }
+          },
+          "shared_failure": "every /or-geula/video/<id> page emits no VideoObject (0 of 249 live or-geula items; the older client writer setOrGeulaSingleVideoJsonLd in seo.js is not called by the 2029 page), and the video sitemap part ('content') carries 854 video entries while the 'catalog' part, where these URLs are, carries 0. 249 live items: 129 local videos (all with a stored thumbnail, a real image: sampled live 200 image/jpeg 55 KB), 12 YouTube links, 76 images, 32 text only",
+          "fixed_on_branch_awaiting_review_and_crawl": "api/og.js + src/lib/orGeulaVideoObject2029.js (branch only, not merged, not deployed): first-HTML VideoObject with name/description/uploadDate/url/thumbnailUrl for the item's own video (stored thumb_url + contentUrl) and for YouTube-link items (ytimg thumbnail + embedUrl); og:image = the YouTube thumbnail for those; text/image items and held items claim no video; a video without a stored thumbnail claims nothing. Verified split after deployment-to-be: 135 pages (125 local video + 10 YouTube) carry a thumbnail in structured data; 110 (76 images + 34 text) correctly carry none (the first estimate 141 / 108 was withdrawn, see draft_pr_check_20261128)",
+          "still_open": [
+            "the 2nd report's full reason name and rows",
+            "old posts with YouTube/MP4 examples (/<slug>): destination today not checked (truncated URLs)",
+            "6abe9313: why it is a 'video' for Google",
+            "video sitemap entries (video:video) for or-geula pages are not added (catalog part) - not changed in this step",
+            "real crawl result: nothing verified by Google; the Search Console 'validate fix' has not been started and must wait for deployment and for a live check"
+          ],
+          "counts": {
+            "live_checked_ok_html": 3,
+            "live_with_structured_thumbnail_today": 0,
+            "public_catalog_rows": 245,
+            "fixed_on_branch_expected": 135,
+            "not_video_by_design": 110
+          },
+          "draft_pr_check_20261128": {
+            "level": "the real api/og.js handler of the branch run in Node against live read-only data (anon key, no write); not the deployed build, not Google",
+            "examples": {
+              "youtube_a029c826": "200, canonical itself, index; VideoObject thumbnailUrl https://i.ytimg.com/vi/XkyRUFU2jOg/hqdefault.jpg, embedUrl https://www.youtube.com/embed/XkyRUFU2jOg, uploadDate 2026-07-08T07:47:23Z; og:image = the same thumbnail",
+              "local_video_a51b61d3": "200; VideoObject thumbnailUrl = the stored channel thumbnail (.jpg), contentUrl = the .mp4 file, uploadDate 2026-11-26T14:02:16Z; og:image = the stored thumbnail",
+              "text_6abe9313": "200, same address, canonical itself, index (UNCHANGED); no VideoObject, og:image = the branded card"
+            },
+            "catalog_split_by_the_real_code": {
+              "rows_visible_to_the_public_reader": 245,
+              "with_video_object": 135,
+              "video_local": 125,
+              "video_youtube": 10,
+              "without_video_object": 110,
+              "images": 76,
+              "text": 34,
+              "video_without_thumbnail": 0,
+              "held": 0
+            },
+            "correction": "the earlier expectation of 141 / 108 came from raw SQL over 249 rows (regex on text and file extensions); the public reader sees 245 and the real code gives 135 / 110. 135 / 110 is the verified split; 141 / 108 is withdrawn",
+            "covered_in_html": "first-HTML VideoObject, og:image, canonical, robots on the three examples and the whole public catalog split",
+            "still_open_in_video_sitemap": "video:video entries for /or-geula/video/<id> are NOT added: the catalog part of the sitemap lists these URLs without video data (0 video entries there; 854 in the content part). Not changed in this PR",
+            "missing_access": "Search Console: the full reason name of the second report (cut in the screenshot) and its example rows; the old YouTube/MP4 post addresses (truncated); no export"
+          },
+          "second_report_export_20261129": {
+            "source": "Search Console export sod1820.co.il-Video-indexing-Drilldown-2026-11-29.zip (chart, table, metadata) given by ZURIEL; level: Google's report as exported, plus 3 live guest checks of sample URLs",
+            "full_reason": "'הסרטון לא מופיע בדף צפייה' (the video is not on a watch page); sitemap: all known pages",
+            "scope": "147 affected pages on 26.11.2026 (chart: 429 on 31.8, falling to 88 on 21-23.11, then 147 from 24.11); all 147 are post addresses (/<slug> or /post/<slug>) with ONE video each; NONE is under /or-geula/video/ (so 6abe9313 and a029c826 are NOT in this report)",
+            "video_kinds": {
+              "youtube_embed": 59,
+              "supabase_mp4": 77,
+              "other_mp4_cloudfront": 11
+            },
+            "rise_24_11": "the +59 from 88 to 147 matches the 59 YouTube-embed pages first crawled 21-26.11 (14 on 22.11, 17 on 25.11, 15 on 26.11); the mp4 pages are older (8.8 - 3.11 and 22-26.11)",
+            "sample_live_today": "3 of 3: HTTP 200, no redirect, index; first HTML has only an Article JSON-LD, no VideoObject; YouTube page has the iframe in the first HTML; the mp4 pages have a <video> element, 2 of 3 without a poster; thumbnails of the page images load (200)",
+            "reading": "Google's wording is a classification, not an error: the video is embedded in a post that is mainly something else, so the page is indexed as a page and not as a video watch page. It is the dedicated-watch-page vs embedded-in-a-post distinction. The sample posts carry no VideoObject in the first HTML (the client writer for video-primary / incidental posts exists in seo.js but the first HTML has none)",
+            "not_changed": "nothing in this PR touches posts; #1594 covers /or-geula/video/<id> only",
+            "open_decision": "which posts are video-primary (the video is the page's main content) and should emit a VideoObject with a thumbnail in the first HTML (and a poster for mp4), and which stay embedded-in-a-post on purpose; needs the post video classification (not read here) and ZURIEL's decision. The 'no thumbnail URL' report (48) export was not supplied, only the 4 screenshots"
+          },
+          "first_report_export_20261129": {
+            "source": "Search Console export of 'לא סופקה כתובת URL של התמונה הממוזערת' (48 rows, chart 1 on 31.8 .. 1 on 23.11, 48 from 24.11); table = docs/reviews/speed-baseline-20261128/gsc-video-no-thumbnail-20261126-table.csv; sitemap: all known pages",
+            "scope": "all 48 are /or-geula/video/<id>; the 'video URL' column is 'not available' for every row; last crawled 25-26.11; none is a post address",
+            "classification_of_the_48_by_the_real_code_against_live_public_data": {
+              "text_only_no_video": 27,
+              "image_only_no_video": 19,
+              "youtube_link": 1,
+              "local_video_with_stored_thumbnail": 1,
+              "missing_or_not_public": 0
+            },
+            "reading": "only 2 of the 48 are videos (a029c826 YouTube link; one local video) and #1594 gives exactly those 2 a VideoObject with a thumbnail. The other 46 are text or image items whose watch-style address is /or-geula/video/<id>: their first HTML has no video marker at all (og:type website, no video/player meta, no iframe, no <video>), so the only 'video' signal found is the address itself. Why Google counts them as videos is a hypothesis (the /video/ path segment and the sitemap), not proven; the jump from 1 to 48 on 24.11 coincides with their first crawl, not with a page change that was checked",
+            "6abe9313": "is one of the 46 (text only); its address stays unchanged in #1594 as instructed",
+            "open_decision_for_zuriel": "what to do with the 46 text/image items under /or-geula/video/<id>: (a) leave as is and let the report age, (b) noindex-follow them, (c) give non-video items a non-video canonical address with a redirect. Each changes what Google indexes; none was applied. Not decided here",
+            "correction": "supersedes 'video pages today 0 of 249 / 135 expected' as the explanation of the 48: the 48 are not predominantly videos"
+          },
+          "posts_147_classification_20261129": {
+            "level": "read-only: public anon reads of posts and video_media_assets_v1, the live content sitemap, 2 live guest page loads; a heuristic, not an editorial judgement; per-URL file docs/reviews/speed-baseline-20261128/gsc-147-posts-classification.json",
+            "rule": "words of the post body outside video/iframe/media markup: <=120 words, or the post has a video category and <=300 words -> the video is the main content ('primary'); >=400 words -> the video complements an article ('complement'); everything else, and posts not found by address -> 'needs review'",
+            "counts": {
+              "video_is_main_content": 61,
+              "video_complements_the_article": 49,
+              "needs_review": 37,
+              "of_which_post_not_found_by_address": 11,
+              "of_which_between_120_and_400_words_or_no_text": 26,
+              "total": 147
+            },
+            "primary_61": {
+              "kinds": {
+                "youtube": 30,
+                "mp4": 31
+              },
+              "asset_in_video_media_assets": 61,
+              "asset_google_indexable": 61,
+              "asset_primary_page_is_the_post_itself": 59,
+              "asset_has_poster_or_thumb": 61,
+              "post_has_thumb_or_image": 61,
+              "in_content_sitemap": 60,
+              "with_video:video_in_sitemap": 58
+            },
+            "existing_watch_page_for_the_same_video": "no separate indexable watch page exists: /video/<asset id> answers 200 on the live site but its canonical is the post and it is noindex, nofollow (2 of 2 checked), i.e. the post is already the only home of the video; improving the post creates no duplicate page",
+            "already_given_to_google": "128 of the 147 posts already carry a video:video entry with a thumbnail in the content sitemap; none of the 3 sampled posts has a VideoObject in its first HTML (Article only)",
+            "examples_main_content": [
+              "https://sod1820.co.il/הרב-פינטו-אנחנו-בסוף-אנחנו-לא-יודעים-ל (YouTube, 8 words)",
+              "https://sod1820.co.il/משיח-כבד-לב-או-מלך-הרב-גדעון-הולנדר (YouTube, 6 words)",
+              "https://sod1820.co.il/מה-היה-כתוב-בפתק-ששם-נשיא-ארגנטינה-בכות (mp4, 7 words)",
+              "https://sod1820.co.il/הצפות-בריו-גרנדה-דו-סול-ברזיל-תמכה-לאחר (mp4)"
+            ],
+            "examples_complement": [
+              "https://sod1820.co.il/ישראל-והמגן-דוד-סודות-נחשפים (YouTube inside an article)",
+              "https://sod1820.co.il/שחיטת-ואכילת-בשר-כהלכתה-מצב-כשרות-בשר-ע"
+            ],
+            "examples_review": [
+              "https://sod1820.co.il/מתי-תתחיל-מלחמת-העולם-השלישית-לפי-החפץ",
+              "https://sod1820.co.il/מסר-מזעזע-מהעולם-העליון-מהזמר-המפורסם (address not found in posts)"
+            ],
+            "not_verified": "that every opening image URL loads (only the images of the 3 sampled pages were fetched); the 11 posts not found by address (slugs such as סוד-1820, video/<id>, and posts whose address differs from the stored slug)",
+            "next_choice": "improve only the 61 main-content posts first: VideoObject with the existing asset poster in the first HTML (and a poster attribute for mp4), keeping the post address; leave the 49 as embedded on purpose; look at the 37 by hand. Nothing implemented in this step"
+          },
+          "pr_1594_scope_statement": "adds video data to the 135 video pages in the public or-geula catalog; of the 48 pages in the first report only 2 are videos today (27 text and 19 image items are not); the addresses and the ability to index all 46 text and image items are unchanged by the PR"
         }
       },
       {
