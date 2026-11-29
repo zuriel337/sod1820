@@ -1,0 +1,27 @@
+import {build} from 'vite';
+import {readFile,writeFile,mkdir,copyFile,rm,cp} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import vm from 'node:vm';
+const root=fileURLToPath(new URL('../..',import.meta.url)),dir=resolve(root,'review/atlas337');
+const canonical=await readFile(resolve(root,'public-reading-deploy/transport.js'),'utf8');
+const from=canonical.indexOf('export const PUBLIC_READING_READ_RPCS'),to=canonical.indexOf('export const PUBLIC_READING_POLICY_ID');
+const reads=vm.runInNewContext(canonical.slice(from,to).replaceAll('export const','const')+'\nJSON.stringify([...PUBLIC_READING_GET_RPCS,"admin_canonical_data_inventory_v1"])');
+const out=resolve(dir,'dist');
+await build({root,publicDir:false,define:{'__ATLAS_CANONICAL_READ_RPCS__':reads,'import.meta.env.VITE_INTEGRATED_PREVIEW':'"true"','import.meta.env.VITE_PUBLIC_READING_RELEASE':'"public-reading-20261101"','import.meta.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW':'"true"','import.meta.env.VITE_AUTH_VERIFIED_PREVIEW_ORIGINS':'"[]"'},build:{outDir:out,copyPublicDir:false,rollupOptions:{input:resolve(dir,'index.html')}}});
+await copyFile(resolve(out,'review/atlas337/index.html'),resolve(out,'index.html'));
+await rm(resolve(out,'review'),{recursive:true,force:true});
+await mkdir(resolve(out,'fonts'),{recursive:true});
+for(const name of ['NotoSansHebrew-Regular.woff2','NotoSansHebrew-Bold.woff2','Rubik-Hebrew-Common.woff2','Rubik-Latin.woff2'])await copyFile(resolve(root,'public/fonts',name),resolve(out,'fonts',name));
+await cp(resolve(root,'public/brand/2029'),resolve(out,'brand/2029'),{recursive:true});
+await cp(resolve(root,'public/backgrounds/2029'),resolve(out,'backgrounds/2029'),{recursive:true});
+await cp(resolve(root,'public/book-data'),resolve(out,'book-data'),{recursive:true});
+const client=await readFile(resolve(root,'src/lib/supabase.js'),'utf8');
+const url=client.match(/export const SUPABASE_URL = '([^']+)'/)[1],anon=client.match(/export const SUPABASE_ANON = '([^']+)'/)[1];
+await writeFile(resolve(dir,'server/project.mjs'),`export const SUPABASE_URL=${JSON.stringify(url)};export const SUPABASE_ANON=${JSON.stringify(anon)};\n`);
+// Server-only census is traced from api/atlas-inventory.mjs. Never copy it into static dist.
+await copyFile(resolve(dir,'report.html'),resolve(out,'report.html'));
+const config={version:2,git:{deploymentEnabled:false},framework:null,buildCommand:null,installCommand:null,outputDirectory:'.',rewrites:[{source:'/((?!api/|assets/|fonts/|brand/|backgrounds/|book-data/|report.html|robots.txt).*)',destination:'/index.html'}],headers:[{source:'/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow, noarchive'},{key:'Referrer-Policy',value:'no-referrer'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'Cache-Control',value:'private, no-store'},{key:'Content-Security-Policy',value:"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://linswmnnkjxvweumprav.supabase.co https://cdn.sod1820.co.il https://sod1820.co.il; media-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"}]}]};
+await writeFile(resolve(out,'vercel.json'),JSON.stringify(config,null,2));
+await writeFile(resolve(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
+console.log('Atlas review built. Product files, database and shared project configuration unchanged.');
