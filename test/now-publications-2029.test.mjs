@@ -261,7 +261,7 @@ test("Now plays public storage audio from the shared media rule; a version key k
     assert.ok(!item || !item.mediaHref, `${url} is not admitted as public media`);
   }
   const source = readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8");
-  assert.match(source, /model\.audio && model\.mediaHref \? <audio className="sod29-nowpub-audio" src=\{model\.mediaHref\} controls preload="none"/);
+  assert.match(source, /model\.audio && model\.mediaHref \? <audio ref=\{audioRef\} className="sod29-nowpub-audio" src=\{model\.mediaHref\} controls preload="none"/);
 });
 
 // ── "עכשיו · המרכז" (ZURIEL 11.11.2026): one pin of at most 72 hours, one source picker by a stable key ─────────────────────────────
