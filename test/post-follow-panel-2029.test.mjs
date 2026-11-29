@@ -50,10 +50,13 @@ test("continue reading (ZURIEL 26.11.2026): one line, the series first, otherwis
   assert.match(page, /<PostContinue2029 post=\{projection\.sourcePost\}[\s\S]*<PostFollowInvite2029[\s\S]*<PostComments2029/, "before the comments, once");
 });
 
-test("public follows are a DORMANT switch: off by default, one line to flip, the lock and the engine untouched", async () => {
+test("public follows of the Post panel are ON (ZURIEL 29.11.2026): only the panel source and only cat/author/series; the lock and the engine untouched", async () => {
   const store = await import("../src/lib/research/postFollowOpenStore2029.js");
-  assert.equal(store.POST_FOLLOW_PUBLIC_2029, false, "the activation package is not applied");
-  assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "cat:בחירות"), false, "WatchButton stays closed to the public while the switch is off");
+  assert.equal(store.POST_FOLLOW_PUBLIC_2029, true, "the activation package is applied");
+  assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "cat:בחירות"), true, "the Post panel may follow a category");
+  assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "series:dimension-five"), true, "and a series");
+  assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "number:345"), false, "nothing else opens");
+  assert.equal(store.postFollowLocked(false), false, "the panel opens to the public");
   assert.equal(store.postPanelFollowAllowed("other_surface", "cat:בחירות"), false);
   const watch = read("../src/components/WatchButton.jsx");
   assert.match(watch, /publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow && !postPanelFollowAllowed\(props\.source, props\.topic\)/);

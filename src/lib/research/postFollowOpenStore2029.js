@@ -12,7 +12,8 @@ export const subscribePostFollow = (listener) => { listeners.add(listener); retu
 // The public follow switch of the Post (ZURIEL 26.11.2026): a separate activation package, DORMANT here. While it is false the Post's follow panel follows the public
 // reading lock exactly as before (publicReadingActionsLocked: closed to the public, open to the admin). Flipping it is the code step of the activation package
 // (docs/reviews/follow-public-activation-20261126/README.md) and needs its own exact approval, after the database steps of that package.
-export const POST_FOLLOW_PUBLIC_2029 = false;
+// Activated (ZURIEL 29.11.2026, "בוא נפעיל את המעקבים"): after the series migration, the Post's panel is open to the public for cat:/author:/series: only.
+export const POST_FOLLOW_PUBLIC_2029 = true;
 export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin) && !POST_FOLLOW_PUBLIC_2029;
 // WatchButton: the Post panel's own source may follow a category, a writer or a series (the existing engine, the existing topics) only when the switch is on.
 export const postPanelFollowAllowed = (source, topic) => POST_FOLLOW_PUBLIC_2029 && source === "post_follow_panel_2029" && /^(?:cat|author|series):\S{1,120}$/.test(topic || "");
