@@ -28,6 +28,8 @@ async function loadFooter(adminFlag = false) {
     plugins: [
       stub(/lib[\\/]AuthContext\.jsx$/, `export const useAuth = () => ({ isAdmin: ${adminFlag} });`),
       stub(/lib[\\/]tracking\.js$/, "export const trackWhatsappJoin = () => {};"),
+      // the "מימד חמש" row loads on approach with its own reader (ZURIEL 29.11.2026); its own test covers it
+      stub(/experience2029[\\/]DimensionFiveRow2029\.jsx$/, "export default function DimensionFiveRow2029() { return null; }"),
       stub(/components[\\/]StayUpdatedCTA\.jsx$/, "export function NewsletterSignup2029({ variant, children }) { return <div data-newsletter-signup=\"existing\" data-variant={variant}>{children}</div>; }"),
     ],
   });
@@ -136,4 +138,14 @@ test("the footer's אור הגאולה link opens /or-geula and the chat link op
   const pair = (label) => [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].filter((m) => m[2].replace(/&#x27;/g, "'").includes(label)).map((m) => m[1]);
   assert.deepEqual(pair("אור הגאולה"), ["/or-geula"]);
   assert.deepEqual(pair("צ'אט הקהילה"), ["/community/chat"]);
+});
+
+test("the old footer's \"מימד חמש\" row is back first in the footer on every page but the Home, held in place until it loads (ZURIEL 29.11.2026)", async () => {
+  const module = await loadFooter(false);
+  const inner = render(module, "/post/universe-size"), home = render(module, "/");
+  assert.match(inner, /<div class="f29-wrap"><div class="f29-d5-slot" data-dimension-five-slot="pending"/, "first inside the footer, its place held");
+  assert.doesNotMatch(home, /data-dimension-five-slot/, "not on the Home (as in the old footer)");
+  const source = read("src/components/experience2029/Footer2029.jsx");
+  assert.match(source, /React\.lazy\(\(\) => import\("\.\/DimensionFiveRow2029\.jsx"\)\)/, "loaded on demand, never with the footer");
+  assert.doesNotMatch(source, /^import .*DimensionFive/m, "no static import");
 });

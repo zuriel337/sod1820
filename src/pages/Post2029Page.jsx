@@ -118,6 +118,8 @@ const PostFollowDialog2029 = React.lazy(() => import("../components/experience20
 const PostConnections2029 = toolOnApproach2029(() => import("../components/experience2029/PostConnections2029.jsx"), "");
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
+// "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach.
+const PostLatestUpdates2029 = toolOnApproach2029(() => import("../components/experience2029/PostLatestUpdates2029.jsx"), "טוען את העדכונים האחרונים");
 const PostUnitEditors2029 = toolOnOpen2029(() => import("../components/experience2029/PostUnitEditors2029.jsx"));
 const PreviewUnitExtras2029 = toolOnOpen2029(() => import("../components/experience2029/PreviewUnitExtras2029.jsx"));
 const MatrixRain = toolOnOpen2029(() => import("../components/MatrixRain.jsx"));
@@ -1650,6 +1652,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostFollowInvite2029 post={projection.sourcePost} /> : null}
     {followOpen && commentPostId != null ? <React.Suspense fallback={null}><PostFollowDialog2029 post={projection.sourcePost} /></React.Suspense> : null}
     {commentPostId != null ? <PostComments2029 key={commentPostId} postId={commentPostId} postWpId={commentArchiveId} href={publicPostShareUrl(post, location)} title={post.title} /> : null}
+    {!projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostLatestUpdates2029 key={post.id} postId={post.id} /> : null}
     {!bennettTimeline && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <AdSlot place="post" /> : null}
   </article></>;
 }

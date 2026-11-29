@@ -1,0 +1,139 @@
+// 337 (ZURIEL 29.11.2026): the reading flow restored from the old site, in the 2029 form.
+//  - "עדכונים אחרונים" at the end of a Post (old LatestUpdatesPanel): the frame's ONE feed, the Home's own row, 10 + "פתח עוד" up to 20,
+//    the Post being read left out, measured in entry_2029 (impression, click, next Post, more) with tokens and positions only.
+//  - the footer's "מימד חמש" row and its player (old DimensionFiveRail compact + DimensionFiveFeed): the series' members, the player's
+//    playable list from the existing category video reader, the old subtitle rule, measured in entry_2029.
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, rm } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { build } from "esbuild";
+import React from "react";
+import Renderer, { act } from "react-test-renderer";
+import { feedRows } from "../src/lib/systemFeed2029.js";
+import { postRowToWorldUpdate } from "../src/lib/research/worldDiscoveryStream.js";
+import { readingActionProps, readingActionSpec } from "../src/lib/publicReadingTelemetry2029.js";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
+const outfile = resolve(`.test-reading-flow-${process.pid}.mjs`);
+const stubs = { name: "stubs", setup(b) {
+  b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router", namespace: "stub" }));
+  b.onResolve({ filter: /lib[\\/]events\.js$|\.\.\/\.\.\/lib\/events\.js$/ }, () => ({ path: "events", namespace: "stub" }));
+  b.onResolve({ filter: /Sod2029Shell\.jsx$/ }, () => ({ path: "shell", namespace: "stub" }));
+  b.onResolve({ filter: /SeriesBell2029\.jsx$/ }, () => ({ path: "bell", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ resolveDir: process.cwd(), loader: "jsx", contents: {
+    router: "import React from 'react'; export const Link = ({to, ...p}) => React.createElement('a', {...p, href: to}); export const useNavigate = () => to => { globalThis.__navigated = to; };",
+    events: "export const emit = (surface, eventType, opts) => { (globalThis.__emits ||= []).push({ surface, eventType, props: opts?.props }); };",
+    shell: "import React from 'react'; export const FrameState = ({ kind, title }) => React.createElement('div', { role: 'status', 'data-kind': kind }, title);",
+    bell: "export default function SeriesBell2029() { return null; }",
+  }[args.path] }));
+} };
+await build({ stdin: { contents: `
+  export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
+  export { dimensionFivePlayable2029 } from './src/components/experience2029/DimensionFiveFeed2029.jsx';
+  export { measureDimensionFive2029 } from './src/components/experience2029/DimensionFiveRow2029.jsx';
+`, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-dom"], plugins: [stubs],
+  loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
+const M = await import(pathToFileURL(outfile));
+after(async () => { await rm(outfile, { force: true }); });
+
+const NOW = Date.now();
+const iso = h => new Date(NOW - h * 3600e3).toISOString();
+const post = (id, h) => ({ id, slug: `p-${id}`, title: `פוסט ${id}`, categories: [], tags: [], author: null, excerpt: null, source: "sod1820", wp_id: 50000 + id, home_hidden: false, date: iso(h), created_at: iso(h), modified: iso(h) });
+const feedOf = n => ({ loading: false, see: () => {}, expandedRows: feedRows(Array.from({ length: n }, (_, i) => postRowToWorldUpdate(post(i + 1, i + 1))).filter(Boolean), { now: NOW, limit: 160, caps: { post: 40 } }) });
+const mount = async (feed, postId) => { let root; await act(async () => { root = Renderer.create(React.createElement(M.SystemFeedContext2029.Provider, { value: feed }, React.createElement(M.PostLatestUpdates2029, { postId })), { createNodeMock: el => el.type === "section" ? { contains: () => true } : null }); }); return root; };
+const rows = root => root.root.findAll(node => node.type === "li" && node.props["data-home-update-item"]);
+
+test("end of a Post: the 10 newest updates from the frame's feed, the Post itself left out, 'פתח עוד' up to 20", async () => {
+  globalThis.__emits = [];
+  const root = await mount(feedOf(30), 1);
+  const first = rows(root).map(node => node.props["data-home-update-item"]);
+  assert.equal(first.length, M.POST_LATEST_FIRST);
+  assert.ok(!first.includes("post:1"), "the Post being read is not in its own list");
+  assert.equal(first[0], "post:2", "newest first");
+  const more = root.root.find(node => node.type === "button" && node.props["data-post-latest-more"] === "true");
+  await act(async () => { more.props.onClick(); });
+  assert.equal(rows(root).length, M.POST_LATEST_ALL, "the whole list is capped at 20, as the old panel");
+  assert.deepEqual(globalThis.__emits.map(e => [e.surface, e.eventType]), [["entry_2029", "post_latest_more"]]);
+  await act(async () => { root.unmount(); });
+});
+
+test("end of a Post: while the feed answers, ten fixed rows hold the place and say what is loading; an empty feed shows nothing", async () => {
+  const loading = await mount({ loading: true }, 1);
+  assert.equal(loading.root.findAll(node => node.type === "li").length, M.POST_LATEST_FIRST);
+  assert.equal(loading.root.findAll(node => node.props.role === "status")[0].children.join(""), "טוען את העדכונים האחרונים…");
+  await act(async () => { loading.unmount(); });
+  const empty = await mount({ loading: false, expandedRows: [] }, 1);
+  assert.equal(empty.toJSON(), null);
+  await act(async () => { empty.unmount(); });
+});
+
+test("end of a Post: a click on a row is measured with its kind and position only; a Post row is the move to the next Post", async () => {
+  globalThis.__emits = [];
+  const root = await mount(feedOf(5), 9);
+  const link = rows(root)[2].findByType("a");
+  await act(async () => { root.root.findByType("section").props.onClickCapture({ target: { closest: sel => sel === "[data-home-update-item]" ? { getAttribute: () => rows(root)[2].props["data-home-update-item"] } : link } }); });
+  const [click] = globalThis.__emits;
+  assert.equal(click.eventType, "post_latest_next_post");
+  assert.deepEqual(click.props, { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 3 });
+  await act(async () => { root.unmount(); });
+});
+
+test("every measured action passes the public action family as it is (entry_2029: no new family, no field outside its list)", () => {
+  const spec = readingActionSpec().entry_2029;
+  const samples = [
+    ["post_latest_impression", { entry_surface: "post", action_id: "latest_updates", step_index: 10 }],
+    ["post_latest_next_post", { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 3 }],
+    ["d5_row_impression", { entry_surface: "footer", action_id: "dimension_five", step_index: 12 }],
+    ["d5_item_view", { entry_surface: "footer", action_id: "dimension_five", target_surface: "video", step_index: 1 }],
+  ];
+  for (const [eventType, props] of samples) {
+    assert.ok(/^[a-z][a-z0-9_]{0,47}$/.test(eventType) && !["view", "open"].includes(eventType), eventType);
+    assert.deepEqual(readingActionProps("entry_2029", eventType, props), { action_version: 1, ...props }, eventType);
+    assert.ok(Object.keys(props).every(key => key in spec.fields));
+  }
+  globalThis.__emits = [];
+  M.measureDimensionFive2029("d5_open", { target_surface: "video", step_index: 4 });
+  assert.deepEqual(globalThis.__emits[0], { surface: "entry_2029", eventType: "d5_open", props: { entry_surface: "footer", action_id: "dimension_five", target_surface: "video", step_index: 4 } });
+});
+
+test("the player's list: the series' writer or the row's own Posts, one per Post, files only, the old subtitle rule", () => {
+  const videos = [
+    { slug: "a", title: "א", video_url: "https://x/storage/v1/object/public/media/a.mp4", poster_url: "https://x/a.jpg", author: "בדרך לנצח" },
+    { slug: "a", title: "א2", video_url: "https://x/a2.mp4", author: "בדרך לנצח" },
+    { slug: "b", title: "ב", video_url: "https://x/b.mp4?v=1", author: "מישהו אחר" },
+    { slug: "c", title: "ג", video_url: "https://x/c.mp4", author: "מישהו אחר" },
+    { slug: "d", title: "ד", video_url: null, yt: "abcdefghijk", author: "בדרך לנצח" },
+  ];
+  const list = M.dimensionFivePlayable2029(videos, [{ slug: "c", href: "/post/c" }]);
+  assert.deepEqual(list.map(item => item.slug), ["a", "c"]);
+  assert.equal(list[0].he, "https://x/storage/v1/object/public/media/a.he.vtt");
+  assert.equal(list[0].en, "https://x/storage/v1/object/public/media/a.en.vtt");
+  assert.equal(list[1].href, "/post/c", "the row's own address when it has the Post");
+});
+
+test("wiring: loaded on approach after the comments, and in the footer on demand; the Home row and the Post row are one component", async () => {
+  const page = await read("src/pages/Post2029Page.jsx");
+  assert.match(page, /const PostLatestUpdates2029 = toolOnApproach2029\(\(\) => import\("\.\.\/components\/experience2029\/PostLatestUpdates2029\.jsx"\)/);
+  assert.ok(page.indexOf("<PostComments2029 ") < page.indexOf("<PostLatestUpdates2029 "), "after the comments, at the end of the Post");
+  const home = await read("src/components/experience2029/HomeComposition2029.jsx");
+  const shared = await read("src/components/experience2029/LiveUpdates2029.jsx");
+  assert.match(home, /import \{ Media, homeMediaProps2029, HomeUpdateItem \} from "\.\/LiveUpdates2029\.jsx";/);
+  assert.match(shared, /export function HomeUpdateItem\(/);
+  assert.doesNotMatch(home, /function HomeUpdateItem\(|function Media\(/, "one row, one media helper");
+  const reader = await read("src/lib/research/contentSeries2029Projection.js");
+  assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
+});
+
+test("end of a Post: a run of unverified rows from one busy source is one row (as \"עכשיו\" folds it), so the Posts are not buried", async () => {
+  const { groupRowToWorldUpdate } = await import("../src/lib/research/worldGroupSource.js");
+  const group = (n, h) => groupRowToWorldUpdate({ id: `20000000-0000-4000-8000-00000000000${n}`, body: `הודעה ${n}`, created_at: iso(h), contributor_slug: "tzvi-opoc", contributor_name: "צבי", group_proof: true, proof_basis: "verified_phone_unique" });
+  const items = [group(1, 0.1), group(2, 0.2), group(3, 0.3), group(4, 0.4), ...[1, 2, 3].map(i => postRowToWorldUpdate(post(i, i)))].filter(Boolean);
+  const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40, group: 40 } }) };
+  const ids = M.postLatestModels2029(feed, 99).map(model => model.id);
+  assert.equal(ids.filter(id => id.startsWith("group:")).length, 1, "four messages of one source in a row: one row, its newest");
+  assert.deepEqual(ids.filter(id => id.startsWith("post:")), ["post:1", "post:2", "post:3"]);
+});
