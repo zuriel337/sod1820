@@ -233,6 +233,17 @@ function mergeKnownReplyCounts(existing, counts) {
   return Object.keys(counts).every((id) => existing[id] === counts[id]) ? existing : { ...existing, ...counts };
 }
 
+function ReplyToggle({ buttonRef, count, expanded, childrenId, loading, onClick, newReplies = 0, resurfaced = false }) {
+  const summary = count == null ? "תגובות" : count === 1 ? "תגובה אחת" : `${count.toLocaleString("he-IL")} תגובות`;
+  const update = newReplies === 1 ? "תגובה חדשה" : newReplies > 1 ? `${newReplies.toLocaleString("he-IL")} תגובות חדשות`
+    : resurfaced ? "השרשור התעדכן" : "";
+  return <button ref={buttonRef} type="button" className="sod29-community-replies-toggle" aria-expanded={expanded}
+    aria-controls={childrenId} aria-label={update ? `${summary}, ${update}` : summary} disabled={!expanded && loading} onClick={onClick}>
+    {summary} <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+    {update ? <span className="sod29-community-reply-indicator" aria-hidden="true">●</span> : null}
+  </button>;
+}
+
 function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoaded, refreshToken, ancestors = [], focusPath = [], messageActions, newReplies = null, onReplyCountKnown, threadTotal = null, resurfaced = false }) {
   const focusIndex = focusPath.indexOf(row.id);
   const focusChildId = focusIndex >= 0 ? focusPath[focusIndex + 1] || null : null;
@@ -252,7 +263,8 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
   const groupRef = useRef(null), previewRequested = useRef(false), previewInRange = useRef(false);
   const knownCount = replyCounts[row.id];
   const count = replyTotal ?? knownCount;
-  const canExpand = count > 0 || replies.length > 0 || threadTotal > 1;
+  const visibleCount = ancestors.length === 0 && threadTotal != null ? Math.max(count ?? 0, threadTotal - 1) : count;
+  const canExpand = visibleCount > 0 || replies.length > 0 || newReplies?.count > 0;
   const childrenId = `community-replies-${row.id}`;
 
   useEffect(() => {
@@ -347,10 +359,9 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
 
   return <div ref={groupRef} className="sod29-community-thread-group" data-thread-level={ancestors.length}>
     <LiveMessage row={row} onReply={onReply} accountProfiles={accountProfiles} focused={focused} messageActions={messageActions} sharePath={[...ancestors, row.id]} />
-    {ancestors.length === 0 || canExpand || newReplies?.count > 0 || resurfaced ? <div className="sod29-community-thread-context">
-      {ancestors.length === 0 ? <span id={`${childrenId}-total`} className="sod29-community-activity-source">{threadTotal == null ? "סך ההודעות אינו זמין כרגע" : threadTotal === 1 ? "הודעה אחת בשרשור" : `${threadTotal.toLocaleString("he-IL")} הודעות בשרשור`}</span> : null}
-      {canExpand ? <button ref={replyToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={expanded} aria-controls={childrenId} aria-describedby={threadTotal != null ? `${childrenId}-total` : undefined} disabled={!expanded && loadingReplies} onClick={toggleReplies}>{expanded ? ancestors.length && row.authorName ? `סגירת תגובות ל${row.authorName}` : "סגירת תגובות" : "פתיחת תגובות"}{!expanded && ancestors.length > 0 && count != null ? ` (${count.toLocaleString("he-IL")})` : ""}</button> : null}
-      {newReplies?.count > 0 ? <div className="sod29-community-new-replies"><Link to={communityReadingHref(newReplies)}><span aria-hidden="true">● </span>{newReplies.count === 1 ? "תגובה חדשה" : `${newReplies.count.toLocaleString("he-IL")} תגובות חדשות`} <span aria-hidden="true">←</span></Link></div> : resurfaced ? <div className="sod29-community-new-replies"><span aria-hidden="true">● </span>השרשור התעדכן בתגובה</div> : null}
+    {canExpand ? <div className="sod29-community-thread-context">
+      <ReplyToggle buttonRef={replyToggleRef} count={visibleCount} expanded={expanded} childrenId={childrenId}
+        loading={loadingReplies} onClick={toggleReplies} newReplies={newReplies?.count} resurfaced={resurfaced} />
     </div> : null}
     <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
@@ -391,7 +402,8 @@ function SearchHit({ row, accountProfiles, onReply, messageActions, replyCounts,
   return <div className="sod29-community-search-hit" ref={hitRef}>
     <LiveMessage row={row} accountProfiles={accountProfiles} showSource onReply={onReply} formatDate={formatActivityDate} messageActions={messageActions} />
     <div className="sod29-community-search-hit-open">
-      <button ref={toggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={opened} aria-controls={childrenId} disabled={state === "loading"} onClick={toggle}>{state === "loading" ? "פותח…" : opened ? "סגירת תגובות" : "פתיחת תגובות"}</button>
+      {(total ?? replyCounts[row.id]) !== 0 ? <ReplyToggle buttonRef={toggleRef} count={total ?? replyCounts[row.id]}
+        expanded={opened} childrenId={childrenId} loading={state === "loading"} onClick={toggle} /> : null}
       {state === "error" ? <span role="alert"> לא הצלחנו לטעון את התגובות.</span> : null}
     </div>
     {state === "open" ? <div id={childrenId} className="sod29-community-replies">

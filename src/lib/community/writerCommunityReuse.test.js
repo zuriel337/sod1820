@@ -21,7 +21,7 @@ test("writer activity reuses the community reader with an explicit anonymous cli
  assert.equal(value.rows[0].id,"message");assert.equal(value.count,30);assert.equal(value.nextOffset,1);
  assert.equal(legacyLikeCount(value.rows[0].reactions),14);
  assert.ok(calls.some(c=>c.table==="contributors"&&c.method==="eq"&&c.args[0]==="id"&&c.args[1]===contributorId));
- assert.ok(calls.some(c=>c.method==="or"&&c.value===`author_user_id.in.(${accountId}),author_contributor_id.in.(${contributorId})`));
+ assert.ok(calls.some(c=>c.method==="or"&&c.value===`author_user_id.eq.${accountId},and(author_user_id.is.null,author_contributor_id.in.(${contributorId}))`));
  assert.ok(calls.some(c=>c.method==="eq"&&c.args[0]==="status"&&c.args[1]==="approved"));
  for (const column of ["deleted_at", "thread_hidden_at"]) {
   assert.ok(calls.some(c => c.table === "research_contributions" && c.method === "is" && c.args[0] === column && c.args[1] === null));
@@ -47,22 +47,22 @@ test("failed and invalid existing author reads do not return fabricated empty ac
 
 // An in-memory research_contributions table that really applies the filters the summary reader chains (eq, in, is, not, neq, or, order, limit, range).
 // It answers what the production client would, so a removed filter changes the result - which the call-recording mock above cannot show.
-function memoryClient(rows) {
+function memoryClient(rows, contributors = []) {
  const make=(source)=>{let list=source.slice();const ops=[];
   const b={select(){return b;},
    eq(c,v){list=list.filter(r=>r[c]===v);return b;},neq(c,v){list=list.filter(r=>r[c]!==v);return b;},
    in(c,v){list=list.filter(r=>v.includes(r[c]));return b;},
    is(c,v){list=list.filter(r=>(r[c]??null)===v);return b;},
    not(c,op,v){if(op==="is")list=list.filter(r=>(r[c]??null)!==v);return b;},
-   or(text){const m=/author_user_id\.in\.\(([^)]*)\),author_contributor_id\.in\.\(([^)]*)\)/.exec(text);
-    if(m){const users=m[1].split(","),contributors=m[2].split(",");list=list.filter(r=>users.includes(r.author_user_id)||contributors.includes(r.author_contributor_id));}return b;},
+   or(text){const m=/author_user_id\.eq\.([^,]+),and\(author_user_id\.is\.null,author_contributor_id\.in\.\(([^)]*)\)\)/.exec(text);
+    if(m){const account=m[1],contributors=m[2].split(",");list=list.filter(r=>r.author_user_id===account||r.author_user_id==null&&contributors.includes(r.author_contributor_id));}return b;},
    order(c,{ascending=true}={}){ops.push([c,ascending]);return b;},
    limit:async(n)=>({data:sorted().slice(0,n),error:null}),
    range:async(from,to)=>({data:sorted().slice(from,to+1),error:null,count:list.length}),
    then(resolve,reject){return Promise.resolve({data:sorted(),error:null}).then(resolve,reject);}};
   const sorted=()=>list.slice().sort((x,y)=>{for(const [c,asc] of ops){if(x[c]<y[c])return asc?-1:1;if(x[c]>y[c])return asc?1:-1;}return 0;});
   return b;};
- return {from(table){return make(table==="research_contributions"?rows:[]);}};
+ return {from(table){return make(table==="research_contributions"?rows:contributors);}};
 }
 const row=(id,created_at,extra={})=>({id,author_contributor_id:REVIEWED_ESTHER_LINK.contributorId,author_user_id:null,body:"הודעה",reactions:{likes:1},created_at,status:"approved",origin:"community_2029",deleted_at:null,thread_hidden_at:null,...extra});
 test("the summary of a reviewed writer ignores a deleted message and a hidden thread: first message, likes and activity days count visible messages only",async()=>{
@@ -96,4 +96,22 @@ test("Esther26 stays the public name of the reviewed owner for old and new posts
  const current=normalizeCommunityRow({id:"new",origin:"community_2029",author_name:"Esther Gem",author_user_id:account,body:"הודעה",created_at:"2026-11-01T00:00:00Z"});
  assert.equal(old.authorName,"Esther26");
  assert.equal(current.authorName,"Esther26");
+});
+
+test("verified historical and direct dossiers share one public message count without double counting or name matching", async () => {
+ const account = "2304ce8b-7ccc-4659-ad37-d373b6a6a327";
+ const historical = "2b189295-f30d-4061-a1a0-b26afb313863";
+ const direct = row("direct", "2020-01-01T00:00:00Z", {author_user_id:account, author_contributor_id:historical});
+ const legacy = row("legacy", "2020-02-01T00:00:00Z", {author_contributor_id:historical});
+ const primary = row("primary", "2020-03-01T00:00:00Z", {author_contributor_id:contributorId});
+ const conflict = row("conflict", "2020-04-01T00:00:00Z", {author_user_id:accountId, author_contributor_id:historical});
+ const unverified = row("unverified", "2020-05-01T00:00:00Z", {author_name:"Johel TV"});
+ const client = memoryClient([direct, legacy, primary, conflict, unverified], [{id:contributorId, user_id:account}]);
+ for (const identity of [`user:${account}`, historical]) {
+  const page = await fetchPublicAuthorActivityPage(identity, {client, filter:"chat", limit:2});
+  assert.equal(page.count, 3);
+  assert.deepEqual(page.rows.map(item => item.id), ["primary", "legacy"]);
+  const tail = await fetchPublicAuthorActivityPage(identity, {client, filter:"chat", offset:2, limit:2});
+  assert.deepEqual(tail.rows.map(item => item.id), ["direct"]);
+ }
 });

@@ -62,11 +62,11 @@ with sync_playwright() as p:
    ctx.route('**/*',route);page=ctx.new_page();page.on('pageerror',lambda e:state['errors'].append(str(e)))
    page.goto(BASE+'/community/chat',wait_until='domcontentloaded')
    resume=page.get_by_role('link',name='להמשיך מאיפה שעצרתי',exact=False);expect(resume).to_be_visible(timeout=30000)
-   expect(page.locator('.sod29-community-new-replies a')).to_have_text('תגובה חדשה ←',timeout=15000)
+   expect(page.locator('.sod29-community-replies-toggle .sod29-community-reply-indicator')).to_be_visible(timeout=15000)
    page.add_style_tag(content='body { padding-bottom: 1200px; }') # Stand in for the loaded legacy widget below the synthetic feed.
    resume.click();target=page.locator('#message-'+REPLY);expect(target).to_have_class(__import__('re').compile('is-focused'),timeout=15000)
    page.wait_for_timeout(600);top=target.evaluate('(e)=>e.getBoundingClientRect().top');assert abs(top-180)<8,(width,signed,top,page.evaluate('({scrollY,dh:document.documentElement.scrollHeight,ih:innerHeight})'))
-   page.locator('.sod29-community-new-replies a').click();deep=page.locator('#message-'+DEEP);expect(deep).to_have_class(__import__('re').compile('is-focused'),timeout=15000)
+   page.goto(BASE+'/community/chat?thread='+OLD+'&reply='+DEEP+'&path='+','.join([OLD,REPLY,DEEP])+'#message-'+DEEP);deep=page.locator('#message-'+DEEP);expect(deep).to_have_class(__import__('re').compile('is-focused'),timeout=15000)
    page.wait_for_timeout(1200)
    stored=json.loads(page.evaluate('(k)=>localStorage.getItem(k)',cachekey));assert stored['last']['root_id']==OLD;assert 'body' not in json.dumps(stored)
    if signed:
