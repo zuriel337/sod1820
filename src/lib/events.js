@@ -105,7 +105,7 @@ function emitPublicReadingAction(surface, eventType, opts = {}) {
   try {
     if (!supabase || isBot()) return;
     const context = opts.measurementContext || captureMeasurement();
-    const props = surface === 'page' && eventType === 'view' ? {} : readingActionProps(surface, eventType, opts?.props);
+    const props = surface === 'page' && eventType === 'view' ? { page_views_version: 6 } : readingActionProps(surface, eventType, opts?.props);
     if (!context || !props) return;
     const body = measurementBody(context, surface, eventType, props);
     if (body) void sendMeasurement(context, body);
@@ -128,14 +128,4 @@ export function emitPublicArrivalOnce(context = captureMeasurement()) {
   const tag = param("src");
   emit("arrival", "source", { measurementContext: context, props: { source, tag: tag && /^[a-z0-9][a-z0-9_-]{0,31}$/i.test(tag) ? tag : null, tagged: Boolean(tag || param("utm_source")) } });
   return true;
-}
-
-export async function persistExplicitIssueReport(payload, client = supabase) {
-  if (!client || isBot()) throw new Error("issue_report_unavailable");
-  const {error} = await client.rpc("ingest_event", {
-    p_sod_id: null, p_surface: "issue_report", p_event_type: "issue_report",
-    p_path: payload.path, p_props: payload, p_is_bot: false, p_session_id: sessionId(),
-  });
-  if (error) throw error;
-  return {saved: true};
 }

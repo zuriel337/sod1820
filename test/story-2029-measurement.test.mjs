@@ -181,7 +181,7 @@ test("request worker: the same join; a later family added in the worker never re
 test("on demand only: the join module and the story entry are imported by no file of the code every page loads", () => {
   const importers = (name) => readdirSync(new URL("../src/", import.meta.url), { recursive: true })
     .filter((f) => /\.(m?js|jsx)$/.test(f) && new RegExp(`(?:from|import)\\s*\\(?\\s*["'][^"']*${name}(?:\\.js)?["']`).test(readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8")));
-  assert.deepEqual(importers("measurementFamilies2029").sort(), ["lib/publicReadingStorySpec2029.js", "lib/publicReadingVideoSpec2029.js"], "only the on-demand family modules (story, video) import the join");
+  assert.deepEqual(importers("measurementFamilies2029").sort(), ["lib/publicReadingNavSpec2029.js", "lib/publicReadingStorySpec2029.js", "lib/publicReadingVideoSpec2029.js"], "only the on-demand family modules (story, video) import the join");
   // The first story surface (ZURIEL 29.11.2026: "כל סטורי צריך מדידה"): the footer's "מימד חמש" row. It stays on demand: the footer loads it
   // with React.lazy only (and the footer itself is lazy in the frame), so the story entry never joins the code every page loads.
   assert.deepEqual(importers("publicReadingStorySpec2029").filter((f) => f !== "lib/publicReadingStorySpec2029.js"), ["components/experience2029/DimensionFiveRow2029.jsx"], "only the story surfaces import the story entry");

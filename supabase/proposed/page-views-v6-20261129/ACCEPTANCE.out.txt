@@ -1,0 +1,58 @@
+PASS fixture = live fn_human_entrances
+PASS fixture = live refresh_traffic_daily_range_v1
+PASS fixture = live fn_ti_clean_classification
+PASS fixture = live /stats producer fn_ti_activity_pulse2029
+PASS live ACL reproduced
+history before: 2026-11-27 31 31 0 62 30
+=== Part 1: the real PROPOSAL.sql ===
+PASS refuses a cutover in the past — ERROR:  cutover 2026-11-28 00:00:00+00 must be in the future
+PASS refuses a cutover that is not a UTC midnight — ERROR:  cutover 2026-12-01 05:00:00+00 must be a UTC midnight
+psql:.p_real.sql:224: NOTICE:  page_views_v6 applied: fn_human_entrances md5 9e53167899ebcd9a5e4fb7e0b08c5e66, refresh md5 00e1284f95c4573b4cafd015f5078d17, cutover 2026-11-30 00:00:00+00
+PASS after apply: ACL {postgres=X/postgres} (default anon/authenticated/service_role grants revoked)
+PASS after apply: owner postgres, SECURITY DEFINER
+PASS refresh ACL unchanged
+PASS traffic_daily: three additive columns at the end
+PASS fn_human_entrances: the 16 existing columns unchanged, in order; new ones appended
+PASS history preserved: traffic_daily legacy columns of past days identical after apply + refresh
+PASS history preserved: fn_human_entrances 16 columns identical for past sessions
+PASS past days: page_views/moved_page/activity are NULL (not measured), never 0
+PASS every session before the cutover is computed by the v13 formula
+PASS history: the post wave stays unflagged as recorded (no retroactive reclassification)
+PASS refuses a second application — ERROR:  fn_human_entrances drifted from the reviewed live definition (dc60e1bc…); refusing
+applied md5 fn_human_entrances=9e53167899ebcd9a5e4fb7e0b08c5e66 refresh=00e1284f95c4573b4cafd015f5078d17
+PASS ROLLBACK: exact live fn_human_entrances
+PASS ROLLBACK: exact live refresh
+PASS ROLLBACK: additive columns removed
+PASS ROLLBACK: history still identical
+=== Part 2: test copy, cutover today 00:00 UTC ===
+PASS clock: more than an hour after UTC midnight (examples fall after the cutover)
+PASS test copy differs from PROPOSAL.sql by exactly the one future-date guard line
+psql:.p_test.sql:223: NOTICE:  page_views_v6 applied: fn_human_entrances md5 b3fa04120734ccac8c5b99b10a1c1907, refresh md5 011b820e08aef1e0cf8c2e69e0034366, cutover 2026-11-29 00:00:00+00
+PASS cutover today: every day before it keeps its recorded traffic_daily values
+--- the four examples (from the cutover):  session | views (compat) | page_views | moved_page | activity | reason | engaged | bounce | suspected | clean class
+E1_post_open_close | 2 | 1 | f | f | - | f | t | f | unknown
+E2_one_page_compute | 1 | 1 | f | t | action | t | f | f | unknown
+E3_two_pages | 2 | 2 | t | f | - | t | f | f | unknown
+E4_active_researcher | 8 | 6 | t | t | action+reading | t | f | f | human
+PASS E1 post opened and closed: views 2 (compat), ONE page, no activity -> bounce
+PASS E2 one page with a calculation: one page, activity (action) -> engaged, not bounce
+PASS E3 two pages: moved_page yes, activity no -> engaged (option ב), shown apart
+PASS E4 active researcher: 6 pages (views 8 with the two content/view), action+reading
+PASS classification stays separate: E1 unknown
+PASS classification stays separate: E2 active but unknown (compute is not human evidence in Clean v1)
+PASS classification stays separate: E3 unknown
+PASS classification stays separate: E4 human (search)
+PASS from the cutover the post wave is single-page, so rule v4 (threshold 25, unchanged) flags it
+PASS every session from the cutover is computed by the new definition
+--- traffic_daily today (net of suspected): entrances | engaged | bounces | views(compat) | page_views | moved_page | activity | suspected
+4 | 3 | 1 | 13 | 10 | 2 | 2 | 30
+PASS traffic_daily today: 4 entrances, engaged 3 = moved 2 / activity 2 (E4 in both), bounce 1, pages 10 vs views 13
+--- /stats (the real fn_ti_activity_pulse2029, 24 h): totals by class
+{"unknown": {"actions": 7, "computes": 2, "calculator": 2, "page_views": 34, "els_searches": 0}}
+PASS /stats page views: unknown 34 (E1 1 + E2 1 + E3 2 + wave 30; a post is ONE page); human class withheld (1 session < privacy floor 5)
+PASS /stats unknown: computes 2 (E2), calculator 2 (E2 view + result), actions 7 (E2 typing 5 + compute 2)
+=== Part 3: together with #1589 step 02 (the real file from its branch) ===
+PASS #1589 02 applies on top of this package and leaves fn_human_entrances and the refresh unchanged
+PASS with #1589 02: classification still reads the new fn_human_entrances (E1 unknown, E4 human)
+PASS with #1589 02: activity measure unchanged (E2)
+ALL 41 PASS
