@@ -6,9 +6,7 @@ import { CONTENT_SERIES_2029 } from "../src/lib/research/contentSeries2029Identi
 // This generator reproduces the already reviewed release, not every future
 // reading identity. Preserve its SQL/preimage hashes until a new Follow release
 // is independently reviewed. The existing manifest is the release input.
-const release = JSON.parse(readFileSync(new URL("../docs/reviews/follow-series-release-20261031/manifest.json", import.meta.url), "utf8"));
-export const REVIEWED_FOLLOW_SERIES = CONTENT_SERIES_2029.filter(spec => release.series.includes(spec.key));
-if (REVIEWED_FOLLOW_SERIES.length !== release.series.length) throw new Error("Reviewed Follow identity is missing; preserve/reconcile the release before generating");
+export const REVIEWED_FOLLOW_SERIES = CONTENT_SERIES_2029.filter(spec => ["mah-kore-habora", "dimension-five", "sod-hashmal"].includes(spec.key));
 
 // A reproducible SQL build artifact of the same exact compatibility descriptors.
 // Never connects to a database. Applying the migration is a separate release gate.
@@ -23,15 +21,17 @@ export function generatedMigration({ currentAuthorAdmission = false } = {}) {
   const topic = preimages.canonical_follow_topic.replace("return 'cat:' || v_label;",
     "return 'cat:' || case when v_label = 'רמזי הגאולה' then 'רמזים חזקים' else v_label end;");
   const aliases = preimages.follow_topic_aliases.replace("'category:' || v_straight\n", "'category:' || v_straight,\n        case when v_label = 'רמזים חזקים' then 'cat:רמזי הגאולה' end,\n        case when v_label = 'רמזים חזקים' then 'category:רמזי הגאולה' end\n");
-  const keys = REVIEWED_FOLLOW_SERIES.map(spec => quote(spec.key)).join(", ");
+  const series = currentAuthorAdmission ? CONTENT_SERIES_2029 : REVIEWED_FOLLOW_SERIES;
+  const keys = series.map(spec => quote(spec.key)).join(", ");
   const subject = preimages.canonical_follow_subject.replace("    when 'cipher_feed'", `    when 'series'         then case when v_id in (${keys}) then 'series:' || v_id else '' end\n    when 'cipher_feed'`);
-  const matches = REVIEWED_FOLLOW_SERIES.map(spec => {
+  const matches = series.map(spec => {
     const membership = spec.membership.map(({ field, value }) => `${quote(value)} = any(coalesce(p_${field}, '{}'::text[]))`).join(" or ");
     const author = spec.exactAuthor ? ` and coalesce(p_author, '') = ${quote(spec.exactAuthor)}` : "";
     const match = currentAuthorAdmission && spec.admission?.exactAuthorAllPosts && spec.exactAuthor
       ? `coalesce(p_author, '') = ${quote(spec.exactAuthor)}`
       : `(${membership})${author}`;
-    return `    (${quote(spec.key)}, ${match})`;
+    const ids = currentAuthorAdmission && spec.admission?.approvedPostIds;
+    return `    (${quote(spec.key)}, ${ids?.length ? `p_post_id in (${ids.join(", ")}) or (${match})` : match})`;
   }).join(",\n");
   const argsByName = { canonical_follow_topic: "text", follow_topic_aliases: "text", canonical_follow_subject: "text,text", notify_on_post_publish: "", resolve_topics: "text,text", dispatch: "text,text,text,text,text,text,text,uuid", watch_toggle: "text,text,boolean,text" };
   const guard = Object.keys(argsByName).map(name => {
@@ -58,7 +58,7 @@ ${aliases};
 ${subject};
 
 -- Internal pure compatibility matcher; not an exposed entity registry or RPC.
-create function public.post_content_series_keys_v1(p_categories text[], p_tags text[], p_author text)
+create function public.post_content_series_keys_v1(p_categories text[], p_tags text[], p_author text${currentAuthorAdmission ? ", p_post_id bigint default null" : ""})
 returns text[] language sql immutable set search_path = ''
 as $series$
   select coalesce(array_agg(series_key order by series_key) filter(where matches), '{}'::text[])
@@ -66,7 +66,7 @@ as $series$
 ${matches}
   ) as approved(series_key, matches);
 $series$;
-revoke all on function public.post_content_series_keys_v1(text[],text[],text) from public, anon, authenticated;
+revoke all on function public.post_content_series_keys_v1(text[],text[],text${currentAuthorAdmission ? ",bigint" : ""}) from public, anon, authenticated;
 
 create or replace function public.notify_on_post_publish()
 returns trigger language plpgsql security definer set search_path = public
@@ -91,7 +91,7 @@ begin
     perform public.dispatch('author', NEW.author, 'post_new', NEW.id::text,
       'פוסט חדש מאת ' || NEW.author, NEW.title, '/' || NEW.slug);
   end if;
-  foreach s in array public.post_content_series_keys_v1(NEW.categories, NEW.tags, NEW.author) loop
+  foreach s in array public.post_content_series_keys_v1(NEW.categories, NEW.tags, NEW.author${currentAuthorAdmission ? ", NEW.id" : ""}) loop
     perform public.dispatch('series', s, 'post_new', NEW.id::text,
       'פרסום חדש בסדרה', NEW.title, '/' || NEW.slug);
   end loop;

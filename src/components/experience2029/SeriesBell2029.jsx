@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicReadingActionsLocked } from "../../lib/publicReadingRelease2029.js";
+import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import { fetchPostFollowTargets2029 } from "../../lib/research/postsCatalog2029Projection.js";
 
 /** Pure: what the bell shows. `state` is the server resolver result (ready | unsupported | unavailable) or null while unknown. */
@@ -20,7 +20,7 @@ export function seriesBellView({ locked, state }) {
 
 export default function SeriesBell2029({ seriesKey, label, source = "home_series_2029" }) {
   const { isAdmin } = useAuth();
-  const locked = publicReadingActionsLocked(isAdmin);
+  const locked = postFollowLocked(isAdmin);
   const [state, setState] = useState(null);
   useEffect(() => {
     if (locked) return undefined;
@@ -33,7 +33,7 @@ export default function SeriesBell2029({ seriesKey, label, source = "home_series
   }, [locked, seriesKey]);
   const view = seriesBellView({ locked, state });
   if (view.kind === "live") {
-    return <span className="h29-bell-slot" data-home-series-bell="live"><WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} noPush
+    return <span className="h29-bell-slot" data-home-series-bell="live"><WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} publicFollow noPush
       label="מעקב" followLabel="עוקבים" explainer={`עדכון באתר כשמתפרסם פוסט חדש ב${label}`} /></span>;
   }
   return <span className="h29-bell-slot"><span className="h29-bell is-off" role="img" aria-label={`${label}: ${view.reason}`} title={view.reason} data-home-series-bell={view.kind}><BellGlyph /></span>{view.kind === "building" ? <small className="h29-bell-building" aria-hidden="true">בבנייה</small> : null}</span>;

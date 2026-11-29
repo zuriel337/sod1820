@@ -102,7 +102,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     if (scopeRef.current !== key) return; // scope changed mid-flight; the scope effect already cleared busy
     busyRef.current = false;
     mutationRef.current += 1;
-    if (!ack) {
+    if (!ack || ack.following !== next || !includesFollowSubject([ack.topic], topic)) {
       // No acknowledgment: the outcome is unknown, so show the prior state, say we did not get confirmation, and re-read.
       patch(key, { busy: false, following: !next, known: false, justFollowed: false, showReg: false, toggleError: "לא קיבלנו אישור שהמעקב עודכן. בדקו את המצב ונסו שוב." });
       load();

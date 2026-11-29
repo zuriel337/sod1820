@@ -17,10 +17,7 @@ export const POST_FOLLOW_PUBLIC_2029 = true;
 export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin) && !POST_FOLLOW_PUBLIC_2029;
 // WatchButton: the Post panel's own source may follow a category, a writer or a series (the existing engine, the existing topics) only when the switch is on.
 export function postPanelFollowAllowed(source, topic) {
-  if (!POST_FOLLOW_PUBLIC_2029 || source !== "post_follow_panel_2029" || typeof topic !== "string") return false;
-  const match = /^(cat|author|series):(.+)$/u.exec(topic);
-  if (!match) return false;
-  const [, kind, subject] = match;
-  return subject.length <= 120 && subject === subject.trim() && !/[\u0000-\u001f\u007f]/u.test(subject)
-    && (kind !== "series" || /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(subject));
+  if (!POST_FOLLOW_PUBLIC_2029 || typeof topic !== "string" || topic !== topic.trim() || /[\x00-\x1f\x7f]/.test(topic)) return false;
+  if (source === "writer-2029") return /^author:\S.{0,119}$/.test(topic);
+  return source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(topic);
 }

@@ -42,7 +42,7 @@ function createFixtureFollowIO(scenario) {
       if (topic !== SPECIMEN_TOPIC) throw new Error("Unknown fixture topic");
       await new Promise((resolve) => setTimeout(resolve, 500));
       followed = !!on;
-      return { ok: true, fixture: true, following: followed };
+      return { ok: true, fixture: true, topic, following: followed };
     } }),
     track: () => {},
   };

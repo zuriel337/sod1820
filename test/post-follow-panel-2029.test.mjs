@@ -57,6 +57,8 @@ test("public follows of the Post panel are ON (ZURIEL 29.11.2026): only the pane
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "series:dimension-five"), true, "and a series");
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "number:345"), false, "nothing else opens");
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "author:אלון לוי"), true);
+  assert.equal(store.postPanelFollowAllowed("writer-2029", "author:אלון לוי"), true);
+  assert.equal(store.postPanelFollowAllowed("writer-2029", "cat:בחירות"), false);
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "cat:רמזים חזקים"), true);
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "cat: בחירות"), false);
   assert.equal(store.postPanelFollowAllowed("post_follow_panel_2029", "series:dimension five"), false);
