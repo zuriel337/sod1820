@@ -8,7 +8,7 @@ import RouteScrollReset2029 from '../../src/components/experience2029/RouteScrol
 import { use2029Palette } from '../../src/lib/palette2029.js';
 import './review.css';
 
-const World = lazy(() => import('../../src/pages/World2029Page.jsx'));
+const World = lazy(() => import('./CleanAtlas.jsx'));
 const AdminWorld = lazy(() => import('./World.jsx'));
 const Gallery = lazy(() => import('../../src/pages/Gallery2029Page.jsx'));
 const Posts = lazy(() => import('../../src/pages/Posts2029Page.jsx'));
@@ -26,8 +26,9 @@ const Taxonomy = lazy(() => import('../../src/pages/PostsTaxonomy2029Page.jsx'))
 const Personal = lazy(() => import('../../src/pages/WriterPersonal2029Page.jsx'));
 const Reality = lazy(() => import('../../src/pages/RealityPublicReading2029Page.jsx'));
 const Midrash = lazy(() => import('../../src/pages/BeitMidrash2029Page.jsx'));
+const Locked = lazy(() => import('../../src/components/MaintenanceLock.jsx'));
+const Calculator = lazy(() => import('../../src/pages/CalculatorPro2029Page.jsx'));
 const Shell = lazy(() => import('../../src/components/experience2029/Sod2029Shell.jsx'));
-function WorldEntry(){const {search}=useLocation();return new URLSearchParams(search).get('view')==='gallery'?<Gallery/>:<World/>;}
 function RootEntry(){const {search}=useLocation();return new URLSearchParams(search).has('p')?<PublicPostAddress/>:<Navigate replace to="/world"/>;}
 function HistoryPage(){const {pathname}=useLocation();return <History path={pathname}/>;}
 function PostEntry(){const {slug}=useParams();return <Post resolvedSlug={slug}/>;}
@@ -56,7 +57,7 @@ function PreviewFrame() {
     <Suspense fallback={<div className="atlas-gate" role="status">פותחים את המרחב שבחרת…</div>}><Routes>
       <Route path="/" element={<RootEntry/>}/>
       <Route path="/2029" element={<Navigate replace to="/world"/>}/>
-      <Route path="/world" element={<WorldEntry/>}/>
+      <Route path="/world" element={<World/>}/>
       <Route path="/gallery" element={<Gallery/>}/>
       <Route path="/2029/posts" element={<Posts/>}/>
       <Route path="/posts" element={<Posts/>}/>
@@ -70,6 +71,9 @@ function PreviewFrame() {
       <Route path="/2029/me/:module" element={<Shell surface="community" title="האזור האישי" introVariant="none"><Personal/></Shell>}/>
       <Route path="/entity-hub-preview/:type/:key" element={<EntityHub/>}/>
       <Route path="/findings" element={<Findings/>}/>
+      <Route path="/research" element={<Locked flag="lock_research" requireFlag homeHref="/world"><Midrash/></Locked>}/>
+      <Route path="/gematria" element={<Calculator/>}/>
+      <Route path="/2029/calculator" element={<Calculator/>}/>
       <Route path="/codes/:slug?" element={<PublicLibrary kind="codes"/>}/>
       <Route path="/timeline" element={<HistoryPage/>}/>
       <Route path="/broadcasts" element={<HistoryPage/>}/>

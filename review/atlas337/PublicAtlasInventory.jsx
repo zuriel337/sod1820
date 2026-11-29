@@ -11,8 +11,8 @@ const explore = kind => '/world?view=explore&kind=' + kind;
 const groups = [
   ['מקורות ויוצרים', [
     ['sources', 'ספריות מקור', '/world?view=sources', 'ספריות'],
-    ['people', 'חוקרים וכותבים', '/world?view=sources', 'דפי כותבים'],
-    ['posts', 'פוסטים', '/2029/posts', 'פרסומים'],
+    ['people', 'חוקרים וכותבים', '/world?atlas=people', 'דפי כותבים'],
+    ['posts', 'פוסטים', '/world?atlas=posts', 'פרסומים'],
     ['media', 'מדיה', '/world?view=gallery', 'תמונות בגלריה'],
   ]],
   ['ממצאים וקשרים', [
@@ -23,7 +23,7 @@ const groups = [
   ]],
   ['מספרים, זמן וספרים', [
     ['numbers', 'מספרים', explore('numbers'), 'צומתי מספר פעילים'],
-    ['ciphers', 'צפנים', '/codes', 'צפנים שפורסמו'],
+    ['ciphers', 'צפנים', '/world?atlas=ciphers', 'צפנים שפורסמו'],
     ['books', 'ספרים', explore('books'), 'זהויות ספר פעילות'],
     ['events', 'אירועים וזמן', explore('time'), 'צומתי אירוע פעילים'],
   ]],

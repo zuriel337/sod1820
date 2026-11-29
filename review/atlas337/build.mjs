@@ -14,11 +14,11 @@ const canonical=await readFile(resolve(root,'public-reading-deploy/transport.js'
 const from=canonical.indexOf('export const PUBLIC_READING_READ_RPCS'),to=canonical.indexOf('export const PUBLIC_READING_POLICY_ID');
 // Reuse the public Number readers. The write and general engine routes remain closed.
 const canonicalReads=JSON.parse(vm.runInNewContext(canonical.slice(from,to).replaceAll('export const','const')+'\nJSON.stringify(PUBLIC_READING_GET_RPCS)'));
-const storedOnly=new Set(['world_group_source_arrivals_v2','rd_is_admin','fn_all_methods','writer_public_contributions_page_v1','canonical_follow_subject','discovery_center_feed_v1','discovery_center_stats_v1']);
+const storedOnly=new Set(['world_group_source_arrivals_v2','rd_is_admin','fn_all_methods','writer_public_contributions_page_v1','canonical_follow_subject','discovery_center_feed_v1','discovery_center_stats_v1','lang_links_list']);
 const numberReads=canonicalReads.filter(name=>['fn_zero_scale','fn_number_lookup','fn_number_dossier','fn_number_journey','number_neighbors','posts_by_number_strict','fn_verses_by_gematria'].includes(name));
 const reads=JSON.stringify([...canonicalReads.filter(name=>storedOnly.has(name)),'admin_canonical_data_inventory_v1']);
 const out=resolve(dir,'dist');
-await build({root,publicDir:false,plugins:[worldReviewOverlay()],define:{'import.meta.env.VITE_MAP_READING_RELEASE':'"true"','__ATLAS_CANONICAL_READ_RPCS__':reads,'__ATLAS_NUMBER_READ_RPCS__':JSON.stringify(numberReads),'import.meta.env.VITE_INTEGRATED_PREVIEW':'"true"','import.meta.env.VITE_PUBLIC_READING_RELEASE':'"public-reading-20261101"','import.meta.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW':'"true"','import.meta.env.VITE_AUTH_VERIFIED_PREVIEW_ORIGINS':'"[]"'},build:{outDir:out,copyPublicDir:false,rollupOptions:{input:resolve(dir,'index.html')}}});
+await build({root,publicDir:false,plugins:[worldReviewOverlay({composeWorld:false})],define:{'import.meta.env.VITE_MAP_READING_RELEASE':'"true"','__ATLAS_CANONICAL_READ_RPCS__':reads,'__ATLAS_NUMBER_READ_RPCS__':JSON.stringify(numberReads),'import.meta.env.VITE_INTEGRATED_PREVIEW':'"true"','import.meta.env.VITE_PUBLIC_READING_RELEASE':'"public-reading-20261101"','import.meta.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW':'"true"','import.meta.env.VITE_AUTH_VERIFIED_PREVIEW_ORIGINS':'"[]"'},build:{outDir:out,copyPublicDir:false,rollupOptions:{input:resolve(dir,'index.html')}}});
 await copyFile(resolve(out,'review/atlas337/index.html'),resolve(out,'index.html'));
 await rm(resolve(out,'review'),{recursive:true,force:true});
 await copyFile(resolve(dir,'loading-guard.js'),resolve(out,'loading-guard.js'));

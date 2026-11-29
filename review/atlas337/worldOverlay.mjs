@@ -9,7 +9,7 @@ function replaceOnce(source, before, after) {
   return source.slice(0, start) + after + source.slice(start + before.length);
 }
 
-export function worldReviewOverlay() {
+export function worldReviewOverlay({composeWorld = true} = {}) {
   return {
     name: 'atlas337-world-composition',
     enforce: 'pre',
@@ -29,12 +29,13 @@ export function worldReviewOverlay() {
           </article> : <Link`)
           .replace('label: "נוספו לאחרונה",', 'label: "המספרים האחרונים שנוספו לעץ",');
       }
-      if (file.endsWith('/src/components/research/WorldPublicUpdates2029.jsx')) {
-        return replaceOnce(source, '<h2>חדש בעולם</h2>', '<h2>דופק העולם</h2>');
-      }
       if (file.endsWith('/src/lib/research/worldDiscoveryStream.js')) {
         return source.replaceAll('import("../supabase.js").then(async ({ supabase }) => {',
           'import("./researchViewMode.js").then(async ({ getPublicResearchClient }) => { const supabase = getPublicResearchClient();');
+      }
+      if (!composeWorld) return;
+      if (file.endsWith('/src/components/research/WorldPublicUpdates2029.jsx')) {
+        return replaceOnce(source, '<h2>חדש בעולם</h2>', '<h2>דופק העולם</h2>');
       }
       if (file.endsWith('/src/components/research/WorldZviApprovedFindings2029.jsx')) {
         return replaceOnce(source,
