@@ -1052,13 +1052,12 @@ function SystemFrame2029Body({
     setNavOpen(false);
   }, [navOpen, completeSurfaceEntry, contextLocked]);
 
-  // ZURIEL 15.11: restore the existing guest invitation (22s or 450px scroll).
-  // Original WordPress addresses qualify only after their public Post has rendered.
+  // ZURIEL 15.11: restore the existing guest invitation (30 s of reading). ZURIEL 29.11: never on a Post (any address form):
+  // a Post shows its content at once; the window opens there only from the reader's own "עדכונים" entry.
   useGuestNewsletterInvite2029({
-    eligible: !authLoading && !user && (guestNewsletterRoute2029(location.pathname) || surface === "post"),
+    eligible: !authLoading && !user && surface !== "post" && guestNewsletterRoute2029(location.pathname),
     blocked: Boolean(transient) || navOpen,
     routeKey: location.pathname,
-    requireResolvedPost: surface === "post",
     onOpen: () => { loadGuestNewsletterInvite2029().then(() => openTransient(TRANSIENT.NEWSLETTER), () => openTransient(TRANSIENT.NEWSLETTER)); },
   });
   useEffect(() => {

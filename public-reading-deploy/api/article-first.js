@@ -13,6 +13,7 @@ import { publicPostUrl } from "../../src/lib/publicPostUrls.js";
 
 import provenList from "../article-first-proven.json" with { type: "json" };
 import imageFacts from "../article-image-facts.json" with { type: "json" };
+import videoFacts from "../../src/lib/research/postVideoFacts2029.json" with { type: "json" };
 const PROVEN = provenList.posts;
 // The real widths of the proven Posts' original images (scripts/scan-article-image-facts.mjs): copies only where they are smaller than the original.
 const IMAGE_FACTS = imageFacts.images || {};
@@ -34,7 +35,7 @@ export function loadArticleFirstRenderer({ importDom = () => import("jsdom"), re
       render(post, path, facts = IMAGE_FACTS) {
         const saved = { document: globalThis.document, CSSStyleSheet: globalThis.CSSStyleSheet };
         globalThis.document = window.document; globalThis.CSSStyleSheet = window.CSSStyleSheet;
-        try { return postArticleDocumentHtml2029(post, { document: window.document, path, facts }); }
+        try { return postArticleDocumentHtml2029(post, { document: window.document, path, facts, videoPosters: videoFacts.posters?.[post?.id] || null }); }
         finally { globalThis.document = saved.document; globalThis.CSSStyleSheet = saved.CSSStyleSheet; }
       },
       // Does the article name a tag, class, id, attribute or attribute value that a left-out first-paint rule depends on?

@@ -22,7 +22,7 @@ import { postVoiceFor } from "../lib/postVoice2029.js";
 import { postArticleSourceHtml2029, postArticleSourceKey2029 } from "../lib/research/postArticlePipeline2029.js";
 import { postImageRenditionSet2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "../lib/research/postArticleCore2029.js";
 import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.js";
-import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
+import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
@@ -170,12 +170,25 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const [prefsTick, setPrefsTick] = useState(0);
   useEffect(() => subscribeUnitChoices(() => setPrefsTick((n) => n + 1)), []);
   const imageFacts = documentImageFactsFor(state.projection?.post?.id);   // the widths the first document was built with, if any
+  // A <video> of the body with no opening image gets the image of the same video (ZURIEL 29.11.2026): the first document carries this Post's ones;
+  // otherwise (a move inside the site) the small facts file is fetched only for a body that has such a video (never on other Posts).
+  const documentPosters = documentVideoPostersFor(state.projection?.post?.id);
+  const [loadedPosters, setLoadedPosters] = useState({ postId: null, posters: null });
+  const needsPosterFacts = !documentPosters && /<video(?![^>]*\sposter=)[\s>]/i.test(state.projection?.post?.content || "");
+  useEffect(() => {
+    const postId = state.projection?.post?.id;
+    if (!needsPosterFacts || postId == null || loadedPosters.postId === postId) return undefined;
+    let live = true;
+    import("../lib/research/postVideoFacts2029.json").then(module => { if (live) setLoadedPosters({ postId, posters: (module.default || module).posters?.[postId] || null }); }, () => {});
+    return () => { live = false; };
+  }, [needsPosterFacts, state.projection?.post?.id, loadedPosters.postId]);
+  const videoPosters = documentPosters || (loadedPosters.postId === state.projection?.post?.id ? loadedPosters.posters : null);
   const passiveSourceHtml = useMemo(() => {
     // The one article pipeline, shared with the first document (postArticlePipeline2029.js).
-    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts });
+    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters });
     if (mapReadingLayout) return readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html);
     return html;
-  }, [mapReadingLayout, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts]);
+  }, [mapReadingLayout, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
