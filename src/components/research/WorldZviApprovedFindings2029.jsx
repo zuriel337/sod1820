@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { fetchZviApprovedFindingsPage, fetchZviReviewedFindingsPage } from "../../lib/research/worldZviApprovedFindings2029.js";
 import ZviFindingCards2029 from "./ZviFindingCards2029.jsx";
+import { renderFindingCardDate } from "./ContentCardDate2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
 import { fetchWorldPublicFindingsPage } from "../../lib/research/worldPublicFindingReader.js";
 
@@ -51,7 +52,8 @@ function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLa
     {state.omittedForReview ? <p className="zvi-research__status">חלק מהחומר ממתין לעיון.</p> : null}
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore && !state.omittedUnavailable && !state.omittedForReview
       ? <p className="zvi-research__status">לא נמצאו ממצאים ציבוריים מאושרים במקורות אלו.</p> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording} /> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording}
+      renderDate={returnTo.split(/[?#]/, 1)[0] === "/world" ? renderFindingCardDate : undefined} /> : null}
     {state.opened && !state.loading && (state.hasMore || state.error)
       ? <button className="sod29-action zvi-research__button" type="button" onClick={load}>{state.error ? "נסה שוב" : moreLabel}</button> : null}
   </>;

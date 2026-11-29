@@ -64,7 +64,7 @@ export async function readWorldCorpusReview(identity, section = "opening", messa
     .eq("contributor_id", id).eq("status", "live").order("id");
   const findingsQuery = () => client.from("world_contributor_research_v1").select(findingFields + ",source_contributor_id")
     .eq("source_contributor_id", id).eq("privacy_scope", "public").in("status", ["approved", "canonical", "candidate"]).order("id");
-  const topicsQuery = () => client.from("topic_cards_public").select("id,node_id,slug,title,subtitle").eq("status", "approved").order("id");
+  const topicsQuery = () => client.from("topic_cards_public").select("id,node_id,slug,title,subtitle,approved_at,occurred_at").eq("status", "approved").order("id");
   const readFindings = section === "findings";
   const sourcesOnly = section === "sources";
   const results = await Promise.allSettled(section === "opening" ? [

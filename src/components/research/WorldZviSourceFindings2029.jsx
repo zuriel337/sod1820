@@ -3,6 +3,7 @@ import { getPublicResearchClient } from "../../lib/research/researchViewMode.js"
 import { channelUpdateOccurrenceId } from "../../lib/research/worldContributorSourceLocator.js";
 import { fetchZviSourceFindingsPage } from "../../lib/research/worldZviApprovedFindings2029.js";
 import ZviFindingCards2029 from "./ZviFindingCards2029.jsx";
+import { renderFindingCardDate } from "./ContentCardDate2029.jsx";
 
 const initial = () => ({ opened: false, loading: false, rows: [], cursor: null, hasMore: false,
   error: false, omittedUnavailable: false, omittedForReview: false, lastPage: null });
@@ -85,7 +86,8 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore
       && !state.omittedUnavailable && !state.omittedForReview
       ? <span role="status">לא נמצאו ממצאים ציבוריים במקור שנקרא.</span> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn /> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn
+      renderDate={returnTo?.split(/[?#]/, 1)[0] === "/world" ? renderFindingCardDate : undefined} /> : null}
     {!state.loading && (state.lastPage?.rows.length || 0) > 0 && typeof onShowMap === "function" ? <button className="sod29-action" type="button"
       onClick={() => onShowMap({ sourceRef: exactSource, page: state.lastPage })} style={{ minHeight: 44 }}>
       הצג במפת העולם

@@ -10,7 +10,7 @@ import {
   canonicalSourceSubjectCards,
 } from "../../lib/research/worldPublicSourceSubjects2029.js";
 import { searchCorpusContentPage, WORLD_SOURCE_CORPORA } from "../../lib/research/worldSourceCorpus.js";
-import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { fetchElectionWorldContentProjection } from "../../lib/research/worldElectionContentProjection.js";
 import { buildWorldUnifiedPublicContentLanding } from "../../lib/research/worldUnifiedPublicContentLanding.js";
 import { CANONICAL_PUBLIC_UI_COPY } from "../../lib/presentation/canonicalPresentation.js";
@@ -181,12 +181,13 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filt
   };
   const card = (item) => item.type === "source_message" ? <article key={item.id} className="sod29-world-source-subject-item">
     <span className="sod29-world-source-subject-kind">הודעת מקור · {item.creator}</span>
+    <ContentCardDate2029 label="נקלט" value={item.at} />
     <details><summary>{item.title}</summary><p>{item.fullText}</p>
       {item.fullText.length >= 1200 ? <p>הודעה זו מוצגת כאן באופן חלקי.</p> : null}
       {item.occurrences.length > 1 ? <p>{item.occurrences.length} הופעות בנוסח המוצג</p> : null}
       <ul>{item.occurrences.map((occurrence) => <li key={occurrence.ref}>
         {occurrence.href ? <Link to={occurrence.href}>פתיחת המקור</Link> : <span>ההודעה מוצגת כאן</span>}
-        {occurrence.at ? ` · ${bilingualDateLabel(occurrence.at)}` : ""}
+        {" · "}<ContentCardDate2029 label="נקלט" value={occurrence.at} />
       </li>)}</ul>
     </details>
   </article> : <Link key={item.id} className="sod29-world-source-subject-item" to={item.href}>
@@ -194,6 +195,8 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filt
       {item.type === "approved_topic" ? (item.origin === "zvi" ? "נושא קיים · צבי" : "נושא קיים") : "מקור לקריאה · סוד החשמל"}
     </span>
     <strong>{item.title}</strong>
+    <ContentCardDate2029 label={item.dateLabel} value={item.at} />
+    {item.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={item.occurredAt} /> : null}
     {item.description ? <span className="sod29-world-source-subject-desc">{item.description}</span> : null}
     {item.values?.length ? <span className="sod29-world-source-subject-meta">
       מספרים: {item.values.slice(0, 5).join(" · ")}

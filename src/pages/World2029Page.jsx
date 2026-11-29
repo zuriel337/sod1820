@@ -68,7 +68,8 @@ import "./world2029-human.css";
 import "./worldComposition2029.css";
 import { levelNumbers } from "../lib/ratings2029.js";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
-import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { fullContentCardDateLabel as bilingualDateLabel } from "../lib/research/contentCardDate2029.js";
+import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx";
 import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
@@ -103,6 +104,7 @@ const CONVERGENCE_LABEL = canonicalResearchPublicLabel("convergence");
 const CONVERGENCES_LABEL = canonicalResearchPublicLabel("convergence", { plural: true });
 const ALL_CONVERGENCES_PAGE_SIZE = 24;
 const WORLD_878_JOURNEY_LOCKED = GOLDEN_WORLD_JOURNEY_878.locked === true;
+const renderFlightPublicationDate = (value) => <ContentCardDate2029 label="פורסם באתר" value={value} />;
 
 const WORLD_LANDING_ENTRIES = Object.freeze([
   { view: WORLD_LANDING_VIEW.START, label: "התחלה" },
@@ -440,11 +442,6 @@ function humanTimelineLabel(item) {
   return withoutTechnicalRelation || label || "נקודת מחקר";
 }
 
-function mediaDate(item) {
-  // Inside World, event time and record time both use the compact Hebrew + Gregorian presentation.
-  return bilingualDateLabel(item?.occurredAt || item?.createdAt) || null;
-}
-
 function WorldCard({ card, onOpen }) {
   return (
     <button type="button" className="sod29-card sod29-card-button" onClick={() => onOpen(card)}>
@@ -643,7 +640,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       <div className="sod29-world-all-research-meta">
         <span>ייחוס · {finding.attributionLabel || contributor}</span>
         <span>מקור · {finding.sourceLabel || "מקור מחקר"}</span>
-        {finding.createdAt ? <span>נוסף למחקר · {bilingualDateLabel(finding.createdAt)}</span> : null}
+        <ContentCardDate2029 label="נוסף למחקר" value={finding.createdAt} />
       </div>
 
       {publicShare ? <div className="sod29-actions" aria-label="שיתוף הממצא הציבורי" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
@@ -1056,6 +1053,9 @@ function LiveWorldLanding({ research, shell, context }) {
       <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
         <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
         <strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}
+        <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
+        {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
+        {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
         {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <span key={n} className={`k29-num is-l${level}`}>{n}</span>)}</div> : null}
         <small>לגלות את החיבורים ←</small>
       </Link>
@@ -1176,7 +1176,7 @@ function LiveWorldLanding({ research, shell, context }) {
   return <>
     {MapTimeline && activeView === WORLD_LANDING_VIEW.START ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות ←</Link> : null}
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
-      <WorldFlightStory2029 research={research} shell={shell} />
+      <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
     </div> : null}
     <nav className="sod29-section sod29-world-main-nav" aria-label="עיון בעולם">
       <ResearchOrbit2029 home={orbitHome} items={orbitChoices}
@@ -1328,7 +1328,7 @@ function LiveWorldLanding({ research, shell, context }) {
       </section>
       <WorldDiscoveryDoors />
       {/^#world-(?:plane|direction|source)-/.test(location.hash)
-        ? <WorldFlightStory2029 research={research} shell={shell} />
+        ? <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
         : <Link className="sod29-action" to="/world#world-plane-story">סיפור המטוס</Link>}
     </> : null}
 
@@ -2188,7 +2188,6 @@ function AnchoredWorld({ research, shell, subject, context }) {
         {mediaItems.length ? <div className="sod29-world-media-grid">
           {mediaItems.map((item) => {
             const label = item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" });
-            const date = mediaDate(item);
             return <article className="sod29-world-media-card" key={item.galleryImageId}>
               <div className="sod29-world-media-frame">
                 <CanonicalMediaFigure2029 item={item} thumbnail alt={label} contextNote={relationLabel(item.relationType)} />
@@ -2196,9 +2195,9 @@ function AnchoredWorld({ research, shell, subject, context }) {
               <div className="sod29-world-media-copy">
                 <div className="sod29-world-primary-meta">
                   <span>{relationLabel(item.relationType)}</span>
-                  {date ? <span>{date}</span> : null}
                 </div>
                 <h3>{label}</h3>
+                <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
                 <div className="sod29-muted">מוצג כאן בגלל קשר ישיר בגרף אל הנקודה הזאת; התמונה עצמה אינה הוכחה או דירוג אמת.</div>
                 <div className="sod29-actions">
                   <button className="sod29-action" type="button" onClick={() => inspectMedia(item)}>בדוק</button>

@@ -30,6 +30,7 @@ export default function ZviFindingCards2029({
   sourceHrefAllowed = null,
   singleColumn = false,
   groupExactWording = false,
+  renderDate,
 }) {
   const groups = groupExactWording ? groupPublicFindingWording(rows) : rows.map((row) => [row]);
   return <ul className="zvi-research__grid" style={singleColumn ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>{groups.map((members) => {
@@ -46,6 +47,7 @@ export default function ZviFindingCards2029({
       </div>
       <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
       <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
+      {renderDate?.(row.createdAt)}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}
       {row.ocrNeedsReview ? <p className="zvi-research__note">סריקת OCR — נדרשת בדיקה מול המקור; אינו ציטוט מאומת.</p> : null}
@@ -58,7 +60,7 @@ export default function ZviFindingCards2029({
           return <li key={occurrence.id}>
             <Link to={occurrence.findingHref} state={{ returnTo }}>פריט {index + 1}</Link>
             {occurrence.contributor ? <> · <bdi>{occurrence.contributor}</bdi></> : null}
-            {occurrence.createdAt ? <> · {bilingualDateLabel(occurrence.createdAt)}</> : null}
+            {occurrence.createdAt ? <> · {renderDate ? renderDate(occurrence.createdAt) : bilingualDateLabel(occurrence.createdAt)}</> : null}
             {researchPublicStatusPresentation(occurrence.publicationState) ? <> · {researchPublicStatusPresentation(occurrence.publicationState).label}</> : null}
             {allowed ? <> · <Link to={occurrence.sourceHref}>פתיחת המקור</Link></> : null}
           </li>;

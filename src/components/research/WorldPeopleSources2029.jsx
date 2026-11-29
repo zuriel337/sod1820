@@ -1,7 +1,7 @@
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import {
   WORLD_SOURCE_FILTERS,
   WORLD_SOURCE_ITEMS_PAGE_SIZE,
@@ -38,11 +38,10 @@ function MaterialLink({ href, children }) {
 function materialLabel(type) {
   return Object.fromEntries(WORLD_SOURCE_FILTERS)[type] || "חומר ציבורי";
 }
-function materialDatePrefix(row) {
-  if (row?.dateKind === "updated") return "עודכן · ";
-  if (row?.dateKind === "published") return "פורסם · ";
-  return "";
-}
+const materialDateLabels = {
+  updated: "עודכן", published: "פורסם", received: "נקלט",
+  approved: "אושר לפרסום", tree: "נוסף לעץ", recorded: "נרשם",
+};
 
 function DocumentedTreeRelations({ target }) {
   const [state, setState] = useState({ loading: false, rows: null, error: false });
@@ -286,14 +285,14 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
           {shownPeople.map((person) => <article key={person.slug} className={selected?.slug === person.slug ? "is-selected" : ""}>
             <span>{person.slug === "tzvi-opoc" ? "מקור בולט" : person.role}</span>
             <strong>{person.displayName}</strong>
+            <ContentCardDate2029 label="עודכן" value={person.updatedAt} />
             <div className="sod29-actions">
               <button type="button" aria-pressed={selected?.slug === person.slug} onClick={() => chooseSource(person.slug)}>החומר בעולם</button>
               <Link to={person.href}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link>
             </div>
-            <details><summary>פרטי הכותב</summary>
-              {person.code ? <small>מספר כתב · {person.code}</small> : null}
-              <div><small>{person.updatedAt ? <>עודכן · <time dateTime={person.updatedAt}>{bilingualDateLabel(person.updatedAt)}</time></> : "תאריך עדכון לא צוין"}</small></div>
-            </details>
+            {person.code ? <details><summary>פרטי הכותב</summary>
+              <small>מספר כתב · {person.code}</small>
+            </details> : null}
           </article>)}
         </div>
         {shownPeople.length < filtered.people.length ? <button className="sod29-action" type="button"
@@ -338,7 +337,8 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             ref={focusedSourceRef === row.sourceRef ? focusedCard : null}
             tabIndex={focusedSourceRef === row.sourceRef ? -1 : undefined}
             id={focusedSourceRef === row.sourceRef ? `source-occurrence-${row.sourceRef.split(":").pop()}` : undefined}>
-            <div><span>{row.label || materialLabel(row.type)}</span>{row.date ? <time dateTime={row.date}>{materialDatePrefix(row)}{bilingualDateLabel(row.date)}</time> : <time>אין נתון</time>}</div>
+            <div><span>{row.label || materialLabel(row.type)}</span></div>
+            <ContentCardDate2029 label={materialDateLabels[row.dateKind] || "נרשם"} value={row.date} />
             {row.mediaUrl ? row.mediaKind === "video"
               ? <video controls playsInline preload="none" src={row.mediaUrl} poster={row.posterUrl || undefined}
                   aria-label={row.title} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "contain", display: "block" }} />

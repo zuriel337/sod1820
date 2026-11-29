@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchGroupSourceArrivals } from "../../lib/research/worldGroupSource.js";
-import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { GroupMessageText, GroupSourceBadge, GroupSourceMedia } from "./GroupSourceMeta2029.jsx";
 import "./ZviGroupTimeline2029.css";
 
@@ -89,7 +89,7 @@ export default function ZviGroupTimeline2029({ recentItems = [] }) {
           return <li key={item.sourceRef}>
             <details>
               <summary>
-                <span>{bilingualDateLabel(item.arrivalAt || item.at, "זמן לא צוין")}</span>
+                <ContentCardDate2029 label="נקלט" value={item.arrivalAt || item.at} />
                 <strong>{item.label}</strong>
                 <small>הודעת מקור</small>
                 <GroupSourceBadge item={item} />
