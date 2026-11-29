@@ -25,4 +25,4 @@ try { Object.defineProperty(navigator, 'sendBeacon', {value:() => false}); } cat
 // Optional transports cannot create another write lane in this preview.
 globalThis.XMLHttpRequest = class { open(){throw new Error('atlas_preview_read_only');} };
 globalThis.WebSocket = class { constructor(){throw new Error('atlas_preview_read_only');} };
-await import('./main.jsx');
+import('./main.jsx').catch(() => globalThis.__atlas337Boot?.fail('טעינת_ממשק'));

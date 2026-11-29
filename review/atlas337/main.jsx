@@ -26,6 +26,7 @@ function Admin({children,personal=false,catalog=false}) {
 }
 function PreviewFrame() {
   const location=useLocation(),p=use2029Palette();
+  useEffect(()=>{globalThis.__atlas337Boot?.ready();},[]);
   useEffect(()=>{document.documentElement.dir='rtl';document.documentElement.lang='he';const meta=document.querySelector('meta[name="robots"]');meta?.setAttribute('content','noindex,nofollow,noarchive');},[location.pathname]);
   return <div className="atlas-root" style={{'--atlas-bg':p.pageBg,'--atlas-card':p.card,'--atlas-soft':p.cardSoft,'--atlas-ink':p.ink,'--atlas-muted':p.inkSoft,'--atlas-border':p.border,'--atlas-gold':p.warmAccent,'--atlas-action':p.accentText,'--atlas-focus':p.focusRing}}>
     <div className="atlas-review-banner"><span>337 · תצוגת ביקורת מבודדת · קריאה בלבד</span><Link to="/world">אטלס החיבורים</Link><a href="/report.html">דוח ותוכנית השילוב</a></div>
@@ -50,6 +51,7 @@ function PreviewFrame() {
 }
 class ReviewBoundary extends React.Component {
   state={error:false}; static getDerivedStateFromError(){return{error:true};}
+  componentDidCatch(){globalThis.__atlas337Boot?.ready();}
   render(){return this.state.error?<div dir="rtl" className="atlas-gate"><h1>התצוגה לא נטענה</h1><p>אפשר לרענן ולנסות שוב. לא נשמר שינוי במוצר.</p><a href="/world">פתיחה מחדש של האטלס</a></div>:this.props.children;}
 }
 createRoot(document.getElementById('root')).render(<ReviewBoundary><BrowserRouter><RouteScrollReset2029/><AuthProvider><ResearchProvider><RazielSessionMount2029><PreviewFrame/></RazielSessionMount2029></ResearchProvider></AuthProvider></BrowserRouter></ReviewBoundary>);

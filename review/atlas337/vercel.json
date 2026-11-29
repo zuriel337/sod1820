@@ -9,7 +9,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|fonts/|brand/|backgrounds/|book-data/|report.html|robots.txt).*)",
+      "source": "/((?!api/|assets/|fonts/|brand/|backgrounds/|book-data/|report.html|robots.txt|loading-guard.js).*)",
       "destination": "/index.html"
     }
   ],
