@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -80,9 +81,13 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl, oneP
   }
 }
 
-export async function verifyHostedQaLogin({ env = process.env, fetchImpl } = {}) {
-  const account = { id: env.SOD1820_QA_USER_ID, email: env.SOD1820_QA_EMAIL, password: env.SOD1820_QA_PASSWORD };
-  const router = createHostedQaAccountRouting({ ...routingConfig({ env, fetchImpl }), account });
+function qaAccount(env, name = "") {
+  const prefix = "SOD1820_QA_" + name;
+  return { id: env[prefix + "USER_ID"], email: env[prefix + "EMAIL"], password: env[prefix + "PASSWORD"] };
+}
+
+async function withQaAccount({ env, fetchImpl, account, exercise }, run) {
+  const router = createHostedQaAccountRouting({ ...routingConfig({ env, fetchImpl }), account, exercise });
   const artifactRoot = exactArtifact(env);
   const { chromium, devices } = createRequire(import.meta.url)("playwright");
   const fixture = await startFixture({ artifactRoot, deploymentCsp: true, hostedQa: router.handle });
@@ -107,8 +112,102 @@ export async function verifyHostedQaLogin({ env = process.env, fetchImpl } = {})
     await identity();
     await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 25000 });
     assert.ok(router.evidence.login, "expected actual QA Auth login");
+    return await run?.({ page, router, origin: fixture.origin });
   } finally {
     await browser?.close();
     await fixture.close();
   }
+}
+
+export async function verifyHostedQaLogin({ env = process.env, fetchImpl } = {}) {
+  await withQaAccount({ env, fetchImpl, account: qaAccount(env) });
+}
+
+export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, report = () => {} } = {}) {
+  const member = qaAccount(env);
+  const peer = qaAccount(env, "PEER_");
+  const admin = qaAccount(env, "ADMIN_");
+  assert.equal(new Set([member.id, peer.id, admin.id]).size, 3, "distinct QA identities required");
+  const marker = "QA337-" + randomUUID().replaceAll("-", "");
+  const options = { env, fetchImpl };
+  async function role(page, router, origin, expected) {
+    await page.goto(origin + "/2029/control", { waitUntil: "domcontentloaded" });
+    const adminView = page.locator('[data-admin-view="full-access"]');
+    if (expected === "admin") {
+      await adminView.waitFor({ timeout: 25000 });
+      await page.getByRole("heading", { name: "Root traces", exact: true }).waitFor({ timeout: 25000 });
+    } else {
+      await page.getByRole("heading", { name: "מרכז הבקרה", exact: true }).waitFor({ timeout: 25000 });
+      assert.equal(await adminView.count(), 0, "member reached the administrator view");
+    }
+    assert.equal(router.evidence.role, expected, "unexpected QA database role");
+  }
+  async function inbox({ page, origin }, message) {
+    await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
+    const thread = page.getByRole("button").filter({ hasText: message });
+    await thread.click({ timeout: 25000 });
+  }
+  async function notes({ page, origin }) {
+    await page.goto(origin + "/2029/me/notes", { waitUntil: "domcontentloaded" });
+    const editor = page.getByRole("textbox", { name: "ההערות שלי" });
+    const save = page.getByRole("button", { name: "שמירת הפנקס", exact: true });
+    await editor.waitFor({ timeout: 25000 });
+    assert.equal(await editor.inputValue(), "", "QA notes must be empty before saving");
+    await editor.fill(marker);
+    await save.click();
+    await page.getByText("הפנקס נשמר בחשבון ✓", { exact: true }).waitFor();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await editor.waitFor({ timeout: 25000 });
+    assert.equal(await editor.inputValue(), marker, "QA note did not persist");
+    await editor.fill("");
+    await save.click();
+    await page.getByText("הפנקס נשמר בחשבון ✓", { exact: true }).waitFor();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await editor.waitFor({ timeout: 25000 });
+    assert.equal(await editor.inputValue(), "", "QA notes cleanup did not persist");
+  }
+
+  await withQaAccount({ ...options, account: admin, exercise: { marker } }, async ({ page, router, origin }) => {
+    await role(page, router, origin, "admin");
+    report("PASS hosted QA administrator sign-in and control screen");
+  });
+  await withQaAccount({ ...options, account: member, exercise: { marker, peerId: peer.id, notes: true } }, async session => {
+    const { page, router, origin } = session;
+    await role(page, router, origin, "user");
+    report("PASS hosted QA member sign-in and administrator screen denial");
+    // The router returns only the pre-existing synthetic conversation with
+    // the designated peer. This is a fixture precondition, not seeded here.
+    const send = page.getByRole("button", { name: "שלח", exact: true });
+    const response = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
+      && response.status() === 200, { timeout: 25000 }).then(response => response.json(), () => null);
+    await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
+    const inboxData = await response;
+    assert.ok(inboxData, "QA inbox did not load");
+    assert.equal(inboxData.length, 1, "one seeded conversation between QA accounts is required");
+    assert.equal(inboxData[0].counterpart, peer.id, "wrong QA conversation");
+    await page.getByRole("button").filter({ hasText: inboxData[0].last_body }).click({ timeout: 25000 });
+    await page.getByRole("textbox", { name: "ההודעה שלך" }).fill(marker);
+    await send.click();
+    await page.getByText(marker, { exact: true }).waitFor({ timeout: 25000 });
+    assert.equal(router.evidence.sent, true, "QA message send was not acknowledged");
+    report("PASS hosted QA message sent from the member inbox");
+  });
+  await withQaAccount({ ...options, account: peer, exercise: { marker, peerId: member.id } }, async session => {
+    const { page, router, origin } = session;
+    await role(page, router, origin, "user");
+    const unread = await router.notificationReceipt();
+    assert.equal(unread.read, false, "new QA notification was already read");
+    const markRead = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/user_notifications"
+      && response.request().method() === "PATCH" && response.status() === 200, { timeout: 25000 });
+    const marked = markRead.then(() => true, () => false);
+    await inbox(session, marker);
+    await page.getByText(marker, { exact: true }).waitFor({ timeout: 25000 });
+    assert.equal(await marked, true, "opening the QA thread did not mark the notification");
+    assert.deepEqual(await router.notificationReceipt(), { id: unread.id, read: true });
+    report("PASS hosted QA peer received the message and read the single persisted notification");
+  });
+  await withQaAccount({ ...options, account: member, exercise: { marker, notes: true } }, async session => {
+    await notes(session);
+    report("PASS hosted QA private notes persisted after reload and were cleared");
+  });
 }
