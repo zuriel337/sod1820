@@ -61,7 +61,8 @@ async function lastRow(page, scope) {
     let sc = stage.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
     const scroller = sc && sc !== document.body ? sc : null;
     const headerBottom = Math.max(0, ...fixedAt(r => r.top <= 1 && r.bottom < innerHeight / 2).map(e => e.getBoundingClientRect().bottom), scroller ? scroller.getBoundingClientRect().top : 0);
-    const delta = last.getBoundingClientRect().bottom - (barTop - 12);
+    const viewBottom = Math.min(barTop, scroller ? scroller.getBoundingClientRect().bottom : innerHeight, innerHeight);
+    const delta = last.getBoundingClientRect().bottom - (viewBottom - 12);
     if (scroller) scroller.scrollBy({ top: delta, behavior: "instant" }); else scrollBy({ top: delta, behavior: "instant" });
     await new Promise(r => setTimeout(r, 500));
     const r = last.getBoundingClientRect();
@@ -69,7 +70,7 @@ async function lastRow(page, scope) {
     const atEnd = scroller ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 : scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
     return { lastText: last.textContent.trim().replace(/\s+/g, " ").slice(0, 40), lastTop: Math.round(r.top), lastBottom: Math.round(r.bottom), headerBottom: Math.round(headerBottom), barTop: Math.round(barTop),
       scroller: scroller ? scroller.className.toString().slice(0, 40) : "page", scrollEnd: atEnd,
-      reachable: r.bottom <= barTop + 1 && r.top >= headerBottom - 1, coveredBy: hit && !stage.contains(hit) ? (hit.className.toString().slice(0, 40) || hit.tagName) : null };
+      viewBottom: Math.round(viewBottom), reachable: r.bottom <= viewBottom + 1 && r.top >= headerBottom - 1, coveredBy: hit && !stage.contains(hit) ? (hit.className.toString().slice(0, 40) || hit.tagName) : null };
   }, scope);
 }
 
@@ -100,13 +101,13 @@ async function lastRow(page, scope) {
       Object.assign(row, await measure(p, scope));
       if (row.cardMismatch) row.problems.push(`the ${route} did not open with the requested method (card: ${row.card})`);
       row.last = await lastRow(p, scope);
-      if (!row.last.reachable) row.problems.push(`last row not fully visible between header and bar (row ${row.last.lastTop}..${row.last.lastBottom}, header ${row.last.headerBottom}, bar ${row.last.barTop}, scroller at end ${row.last.scrollEnd})`);
+      if (!row.last.reachable) row.problems.push(`last row not fully visible between header and bar (row ${row.last.lastTop}..${row.last.lastBottom}, header ${row.last.headerBottom}, visible bottom ${row.last.viewBottom}, bar ${row.last.barTop}, scroller at end ${row.last.scrollEnd})`);
       if (row.last.coveredBy) row.problems.push(`last row covered by ${row.last.coveredBy}`);
       const shot = `${OUT}/${width}-${route}-${c.method.replace(/\s+/g, "_")}-${c.expr === LONG ? "long" : "tafretsi"}.png`;
       await p.screenshot({ path: shot }); row.shot = shot.split("/").pop();
     } catch (e) { row.error = e.message.split("\n")[0].slice(0, 160); }
     row.pageErrors = errors; results.push(row);
-    console.log(`${width} ${route.padEnd(6)} ${c.method.padEnd(13)} ${c.expr === LONG ? "long" : "tafretsi"} | ${row.error ? "ERROR " + row.error : (row.problems.length ? "FAIL " + row.problems.join("; ") : "PASS")} | words ${row.words} sums ${row.sums} minFont ${row.minFont} | last "${row.last?.lastText}" ${row.last?.lastTop}..${row.last?.lastBottom} (header ${row.last?.headerBottom}, bar ${row.last?.barTop}) via ${row.last?.scroller} | card: ${row.card}`);
+    console.log(`${width} ${route.padEnd(6)} ${c.method.padEnd(13)} ${c.expr === LONG ? "long" : "tafretsi"} | ${row.error ? "ERROR " + row.error : (row.problems.length ? "FAIL " + row.problems.join("; ") : "PASS")} | words ${row.words} sums ${row.sums} minFont ${row.minFont} | last "${row.last?.lastText}" ${row.last?.lastTop}..${row.last?.lastBottom} (header ${row.last?.headerBottom}, visible bottom ${row.last?.viewBottom}, bar ${row.last?.barTop}) via ${row.last?.scroller} | card: ${row.card}`);
     await ctx.close();
   }
   fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
