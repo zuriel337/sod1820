@@ -34,6 +34,7 @@ await build({ stdin: { contents: `
   export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
   export { dimensionFivePlayable2029 } from './src/components/experience2029/DimensionFiveFeed2029.jsx';
+  export { HomeUpdateItem } from './src/components/experience2029/LiveUpdates2029.jsx';
   export { measureDimensionFive2029 } from './src/components/experience2029/DimensionFiveRow2029.jsx';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-dom"], plugins: [stubs],
   loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
@@ -100,19 +101,24 @@ test("every measured action passes the public action family as it is (entry_2029
   assert.deepEqual(globalThis.__emits[0], { surface: "entry_2029", eventType: "d5_open", props: { entry_surface: "footer", action_id: "dimension_five", target_surface: "video", step_index: 4 } });
 });
 
-test("the player's list: the series' writer or the row's own Posts, one per Post, files only, the old subtitle rule", () => {
-  const videos = [
-    { slug: "a", title: "א", video_url: "https://x/storage/v1/object/public/media/a.mp4", poster_url: "https://x/a.jpg", author: "בדרך לנצח" },
-    { slug: "a", title: "א2", video_url: "https://x/a2.mp4", author: "בדרך לנצח" },
-    { slug: "b", title: "ב", video_url: "https://x/b.mp4?v=1", author: "מישהו אחר" },
-    { slug: "c", title: "ג", video_url: "https://x/c.mp4", author: "מישהו אחר" },
-    { slug: "d", title: "ד", video_url: null, yt: "abcdefghijk", author: "בדרך לנצח" },
+test("the series player: the series' own admission and order; video with its own subtitles, audio as the old image + words item, text opens the Post", () => {
+  const D5 = "מימד חמש", writer = "בדרך לנצח";
+  const posts = [
+    { id: 1, slug: "a", title: "וידאו", date: "2026-11-20T00:00:00Z", categories: [D5], author: writer, image_url: "https://x/a.jpg",
+      content: '<video poster="https://x/p.jpg"><source src="https://x/m/a.mp4"><track src="https://x/m/a-he.vtt" srclang="he"></video>' },
+    { id: 2, slug: "b", title: "אודיו", date: "2026-11-25T00:00:00Z", categories: [D5], author: writer, image_url: "https://x/b.jpg",
+      content: '<p>שורה ראשונה</p><img src="https://x/b-in.jpg"><audio src="https://x/m/b.m4a"></audio><p>🎵 מוזיקה</p>' },
+    { id: 3, slug: "c", title: "טקסט", date: "2026-11-27T00:00:00Z", categories: [D5], author: writer, content: "<p>רק טקסט</p>" },
+    { id: 4, slug: "d", title: "מפרסם אחר", date: "2026-11-28T00:00:00Z", categories: [D5], author: "מישהו אחר", content: '<video src="https://x/d.mp4"></video>' },
+    { id: 5, slug: "e", title: "טיוטה", date: "2026-11-29T00:00:00Z", categories: [D5], author: writer, tags: ["טיוטה"], content: '<video src="https://x/e.mp4"></video>' },
   ];
-  const list = M.dimensionFivePlayable2029(videos, [{ slug: "c", href: "/post/c" }]);
-  assert.deepEqual(list.map(item => item.slug), ["a", "c"]);
-  assert.equal(list[0].he, "https://x/storage/v1/object/public/media/a.he.vtt");
-  assert.equal(list[0].en, "https://x/storage/v1/object/public/media/a.en.vtt");
-  assert.equal(list[1].href, "/post/c", "the row's own address when it has the Post");
+  const list = M.dimensionFivePlayable2029(posts);
+  assert.deepEqual(list.map(item => [item.id, item.kind]), [["2", "audio"], ["1", "video"]], "series order (newest first); another publisher, a draft and a text-only Post are not played");
+  assert.equal(list[1].he, "https://x/m/a-he.vtt", "the Post's own Hebrew track");
+  assert.equal(list[1].en, "https://x/m/a.en.vtt", "the old rule beside the file when the Post has none");
+  assert.equal(list[1].poster, "https://x/p.jpg");
+  assert.equal(list[0].image, "https://x/b-in.jpg");
+  assert.equal(list[0].text, "שורה ראשונה", "the words to read, without the music line");
 });
 
 test("wiring: loaded on approach after the comments, and in the footer on demand; the Home row and the Post row are one component", async () => {
@@ -124,6 +130,14 @@ test("wiring: loaded on approach after the comments, and in the footer on demand
   assert.match(home, /import \{ Media, homeMediaProps2029, HomeUpdateItem \} from "\.\/LiveUpdates2029\.jsx";/);
   assert.match(shared, /export function HomeUpdateItem\(/);
   assert.doesNotMatch(home, /function HomeUpdateItem\(|function Media\(/, "one row, one media helper");
+  assert.match(home, /<HomeUpdateItem [^>]*timeMode="relative" \/>/, "relative time on the main Home only");
+  const end = await read("src/components/experience2029/PostLatestUpdates2029.jsx");
+  assert.match(end, /timeMode="bilingual"/, "the end of a Post shows dates");
+  assert.match(end, /CORE_PUBLIC_LAUNCH_2029 && !\(!worldFeature\.loading && worldFeature\.allowed\)/, "the Home's rule: Posts only while the world is closed to the public");
+  const row = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
+  assert.match(row, /const seriesHref = `\/2029\/posts\?series=\$\{encodeURIComponent\(D5_SERIES_KEY\)\}`/, "the series page, not a category");
+  assert.doesNotMatch(row, /\/category\/|\/tag\//);
+  assert.match(row, /<SeriesBell2029 seriesKey=\{D5_SERIES_KEY\}/);
   const reader = await read("src/lib/research/contentSeries2029Projection.js");
   assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
 });
@@ -136,4 +150,22 @@ test("end of a Post: a run of unverified rows from one busy source is one row (a
   const ids = M.postLatestModels2029(feed, 99).map(model => model.id);
   assert.equal(ids.filter(id => id.startsWith("group:")).length, 1, "four messages of one source in a row: one row, its newest");
   assert.deepEqual(ids.filter(id => id.startsWith("post:")), ["post:1", "post:2", "post:3"]);
+});
+
+test("end of a Post: while the world is closed to the public, Posts only (the Home's rule)", async () => {
+  const { groupRowToWorldUpdate } = await import("../src/lib/research/worldGroupSource.js");
+  const items = [groupRowToWorldUpdate({ id: "20000000-0000-4000-8000-000000000009", body: "הודעה", created_at: iso(0.1), contributor_slug: "tzvi-opoc", contributor_name: "צבי", group_proof: true, proof_basis: "verified_phone_unique" }),
+    postRowToWorldUpdate(post(1, 1))].filter(Boolean);
+  const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40, group: 40 } }) };
+  assert.deepEqual(M.postLatestModels2029(feed, 9, { postsOnly: true }).map(model => model.id), ["post:1"]);
+  assert.equal(M.postLatestModels2029(feed, 9).length, 2);
+});
+
+test("the shared row shows a date by default and the relative time only when the Home asks for it", async () => {
+  const model = { id: "post:1", title: "פוסט", typeLabel: "פוסט", byline: [], at: iso(30), href: "/post/x", row: {} };
+  let root; await act(async () => { root = Renderer.create(React.createElement(M.HomeUpdateItem, { model, updates: {} })); });
+  assert.doesNotMatch(root.root.findByType("time").children.join(""), /לפני/);
+  await act(async () => { root.update(React.createElement(M.HomeUpdateItem, { model, updates: {}, timeMode: "relative" })); });
+  assert.match(root.root.findByType("time").children.join(""), /לפני/);
+  await act(async () => { root.unmount(); });
 });

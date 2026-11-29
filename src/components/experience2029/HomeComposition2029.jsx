@@ -417,7 +417,7 @@ function HomeLiveUpdates({ updates, onOpenNow, editorialHref = null }) {
   const keep = model => !editorialId || homeUpdateIdentity(model.href) !== editorialId;
   const site = columns.site.filter(keep), sources = columns.sources.filter(keep), merged = columns.merged.filter(keep);
   if (!loading && !merged.length) return null;
-  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} />)}</ul>;
+  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} timeMode="relative" />)}</ul>;
   // While the shared feed answers, the region reserves EXACTLY the rows the loaded view has (desktop: the two columns; phone: the one list), so the data's arrival moves nothing.
   const skeletonRows = (count, withStatus) => Array.from({ length: count }, (_, i) => withStatus && i === 0
     ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>

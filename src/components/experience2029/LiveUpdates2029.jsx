@@ -5,7 +5,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { thumb } from "../../lib/img.js";
-import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { HomeLeadImageGate2029 } from "./homeLeadImageGate2029.js";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import "./liveUpdates2029.css";
@@ -41,11 +41,12 @@ export function HomeNowThumb({ model }) {
     ? <span className="h29-live-video">{thumb}<i aria-hidden="true">▶</i></span> : thumb;
 }
 
-export function HomeUpdateItem({ model, updates, onOpenNow, lead = false }) {
+// timeMode (date rule, Doc37 8.11.2026): "relative" ("לפני X") on the main Home only; every other surface shows the bilingual date.
+export function HomeUpdateItem({ model, updates, onOpenNow, lead = false, timeMode = "bilingual" }) {
   const body = <>
     <HomeNowThumb model={model} />
     <span className="rc29-rt"><strong>{model.row?.isNew ? <span className="r29-badge is-new rc29-new-badge">חדש</span> : model.updated ? <span className="r29-badge is-updated rc29-new-badge">עודכן</span> : null}{model.title}</strong>
-      <small className="h29-live-meta"><b>{model.typeLabel}</b>{model.byline.length ? ` · ${model.byline.join(" · ")}` : ""}{model.at && Number.isFinite(new Date(model.at).getTime()) ? <> · <time dateTime={new Date(model.at).toISOString()}>{relativeTimeLabel(model.at)}</time></> : null}</small></span>
+      <small className="h29-live-meta"><b>{model.typeLabel}</b>{model.byline.length ? ` · ${model.byline.join(" · ")}` : ""}{model.at && Number.isFinite(new Date(model.at).getTime()) ? <> · <time dateTime={new Date(model.at).toISOString()}>{recordTimeLabel(model.at, timeMode)}</time></> : null}</small></span>
   </>;
   // ZURIEL 25.11.2026: the Home is brown and gold; every row's edge is the one gold hue (the source's own hue stays in "עכשיו" and elsewhere), so the list is not multi-coloured.
   return <li className={`h29-live-item rc29-row${lead ? " is-lead" : ""}`} data-tone="gold" data-home-update-item={model.id}>

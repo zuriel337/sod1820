@@ -2,18 +2,22 @@
 // (623b8d38a^: src/components/DimensionFiveRail.jsx, shown first in the footer on every page but the Home): a header "🌀 מימד חמש" with a link to
 // all of it, then a sideways row of the newest videos as small 3:4 cards with a play mark and a short title. A card opens the vertical
 // player (DimensionFiveFeed2029.jsx, the old DimensionFiveFeed) at that video; a card the player cannot play opens its Post.
-// 2029 form: the members are the "dimension-five" content series (contentSeries2029Identity.js, the owner of that membership) read through the
-// existing series reader; the link is the site link registry's; colours, type and radius are the Royal layer's tokens in the three display modes.
+// 2029 form: "מימד חמש" is a SERIES (Doc37 DEC-SERIES-003/006: a consciousness series of the publisher בדרך לנצח, text, audio and video), so
+// the row is a view of that series like the Home's series floor: its members through the existing series reader (contentSeries2029Identity.js
+// owns the membership), its name linking to the series page (/2029/posts?series=dimension-five, the one series address), its publisher and
+// its follow bell (SeriesBell2029). Colours, type and radius are the Royal layer's tokens in the three display modes.
 // Loaded on approach by the footer (Footer2029.jsx), never with the page. Measured in the existing public action family entry_2029.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchContentSeriesMembers2029 } from "../../lib/research/contentSeries2029Projection.js";
-import { siteLinkById } from "../../../supabase/functions/_shared/siteLinkRegistry.js";
+import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
+import SeriesBell2029 from "./SeriesBell2029.jsx";
 import { thumb } from "../../lib/img.js";
 import { emit } from "../../lib/events.js";
 import "./royal2029.css";
 import "./dimensionFive2029.css";
 
+export const D5_SERIES_KEY = "dimension-five";
 export const D5_ROW_LIMIT = 12;   // the old rail: the newest 16, drafts and forum Posts dropped, 12 shown
 const FeedLazy = React.lazy(() => import("./DimensionFiveFeed2029.jsx"));
 
@@ -24,11 +28,12 @@ export default function DimensionFiveRow2029() {
   const [state, setState] = useState({ loading: true, items: [] });
   const [open, setOpen] = useState(null);   // { index } while the player is open
   const rootRef = useRef(null);
-  const all = siteLinkById("dimension-five");
+  const spec = contentSeriesByKey(D5_SERIES_KEY);
+  const seriesHref = `/2029/posts?series=${encodeURIComponent(D5_SERIES_KEY)}`;
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchContentSeriesMembers2029("dimension-five", { limit: D5_ROW_LIMIT, signal: controller.signal })
+    fetchContentSeriesMembers2029(D5_SERIES_KEY, { limit: D5_ROW_LIMIT, signal: controller.signal })
       .then(items => setState({ loading: false, items }))
       .catch(() => { if (!controller.signal.aborted) setState({ loading: false, items: [] }); });
     return () => controller.abort();
@@ -58,8 +63,10 @@ export default function DimensionFiveRow2029() {
   };
   return <section ref={rootRef} className="d5r29 r29" data-tone="violet" aria-label="מימד חמש — סרטונים" aria-busy={state.loading} data-dimension-five-row={state.loading ? "loading" : "ready"}>
     <div className="d5r29-head">
-      <strong><span aria-hidden="true">🌀</span> מימד חמש</strong>
-      {all ? <Link className="d5r29-all" to={all.href}>לכל מימד חמש <span aria-hidden="true">←</span></Link> : null}
+      <span className="d5r29-name"><Link className="d5r29-series" to={seriesHref}><span aria-hidden="true">🌀</span> {spec?.label || "מימד חמש"}</Link>
+        {spec?.publisherLabel ? <small>סדרה · {spec.publisherLabel}</small> : <small>סדרה</small>}
+        <SeriesBell2029 seriesKey={D5_SERIES_KEY} label={spec?.label || "מימד חמש"} source="dim5_footer_2029" /></span>
+      <Link className="d5r29-all" to={seriesHref}>לכל הפוסטים בסדרה <span aria-hidden="true">←</span></Link>
     </div>
     <ul className="d5r29-row">
       {state.loading

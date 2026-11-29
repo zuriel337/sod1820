@@ -13,6 +13,8 @@ import { nowModels, collapseSourceRuns } from "../../lib/nowPublications2029.js"
 import { emit } from "../../lib/events.js";
 import { HomeUpdateItem } from "./LiveUpdates2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import { useFeatureState } from "../MaintenanceLock.jsx";
+import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
@@ -22,14 +24,15 @@ export const POST_LATEST_FIRST = 10, POST_LATEST_ALL = 20;
 const TARGETS = Object.freeze({ post: "post", group_message: "group", gallery_update: "gallery", channel_update: "channel", community_thread: "discussion" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || (/^[a-z][a-z0-9_]{0,30}$/.test(model?.item?.kind || "") ? model.item.kind : "other");
 
-export function postLatestModels2029(feed, postId) {
+export function postLatestModels2029(feed, postId, { postsOnly = false } = {}) {
   const rows = Array.isArray(feed?.expandedRows) && feed.expandedRows.length ? feed.expandedRows : Array.isArray(feed?.rows) ? feed.rows : [];
   const self = postId == null ? null : `post:${postId}`;
   // "עכשיו"'s own order ("הכול": newest first, no pin, no priority by type). Not the Home's two columns: those keep only the latest item of each
   // source, while the old panel listed every update, so a writer's several new Posts each have their row.
   // A run of unverified rows from one busy source is ONE entry, as "עכשיו" folds it (collapseSourceRuns), so it does not bury the Posts; the
   // entry is shown as its newest row.
-  const models = nowModels(rows, Date.now(), feed?.seen).filter(model => model.id !== self);
+  // The Home's own rule for this list (Doc37 8.11.2026; HomeComposition2029 useHomeUpdates): while the world is closed to the public, Posts only.
+  const models = nowModels(rows, Date.now(), feed?.seen).filter(model => model.id !== self && (!postsOnly || model.item?.sourceKind === "post"));
   return collapseSourceRuns(models).map(entry => entry.kind === "run" ? entry.models[0] : entry.model).filter(Boolean).slice(0, POST_LATEST_ALL);
 }
 
@@ -40,7 +43,9 @@ export default function PostLatestUpdates2029({ postId }) {
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
   const loading = !feed || Boolean(feed.loading);
-  const models = useMemo(() => postLatestModels2029(feed, postId), [feed, postId]);
+  const worldFeature = useFeatureState("lock_world");
+  const postsOnly = CORE_PUBLIC_LAUNCH_2029 && !(!worldFeature.loading && worldFeature.allowed);
+  const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly }), [feed, postId, postsOnly]);
   const shown = expanded ? models : models.slice(0, POST_LATEST_FIRST);
 
   // Impression as the old panel counted it: at least half of the list on screen for one second, once per Post read. A list taller than
@@ -78,7 +83,7 @@ export default function PostLatestUpdates2029({ postId }) {
     <header className="rc29-head h29-live-head"><span className="rc29-medal r29-medal" aria-hidden="true"><NavigationIcon2029 name="now" size={18} /></span>
       <span><h2>עדכונים אחרונים</h2><small>הפרסומים האחרונים באתר · מתעדכן אוטומטית</small></span></header>
     <ul className="h29-live-list rc29-list" aria-label="עדכונים אחרונים">
-      {loading ? skeleton : shown.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={feed} lead={index === 0} />)}
+      {loading ? skeleton : shown.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={feed} lead={index === 0} timeMode="bilingual" />)}
     </ul>
     {!loading && !expanded && models.length > POST_LATEST_FIRST
       ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
