@@ -539,3 +539,9 @@
     gap: 8px 10px;
   }
 }
+
+.sod29-world-corpus-review .sod29-world-public-material-grid { margin-block: 12px; }
+.sod29-world-corpus-review .sod29-actions { flex-wrap: wrap; }
+.sod29-world-corpus-review img { max-width: 100%; max-height: 300px; object-fit: contain; }
+.sod29-world-review-filters { margin-block: 12px; }
+.sod29-world-review-body { white-space: pre-wrap; overflow-wrap: anywhere; }

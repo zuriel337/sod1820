@@ -80,6 +80,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.lazy(() => import("../components/research/MapUnitTimeline2029.jsx")) : null;
 const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
+const WorldCorpusReview2029 = React.lazy(() => import("../components/research/WorldCorpusReview2029.jsx"));
 const WorldPeopleSources2029 = React.lazy(() => import("../components/research/WorldPeopleSources2029.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
 const WorldPublicSourceSubjects2029 = React.lazy(() => import("../components/research/WorldPublicSourceSubjects2029.jsx"));
@@ -1128,7 +1129,12 @@ function LiveWorldLanding({ research, shell, context }) {
       </div> : null}
     </section> : null);
 
+  const compactCorpus = activeView === WORLD_LANDING_VIEW.SOURCES
+    && new URLSearchParams(location.search).get("source") === "tzvi-opoc" && !focusedContributorSourceRef;
   return <>
+    {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
+      <WorldCorpusReview2029 index={landing.contributors} />
+    </React.Suspense> : null}
     {MapTimeline && activeView === WORLD_LANDING_VIEW.START ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות ←</Link> : null}
     {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
       <WorldFlightStory2029 research={research} shell={shell} />
@@ -1205,7 +1211,7 @@ function LiveWorldLanding({ research, shell, context }) {
       <ZviGroupTimeline2029 recentItems={landing.discovery?.items || []} />
     </> : null}
 
-    {activeView === WORLD_LANDING_VIEW.SOURCES ? <>
+    {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
       <React.Suspense fallback={<p role="status">טוען נושאים ומקורות ציבוריים…</p>}>
         <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} />
       </React.Suspense>
