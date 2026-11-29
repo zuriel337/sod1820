@@ -68,7 +68,7 @@ export async function loadPublicContributor2029(slug, {
   if (!identity) return null;
   const avatarUrl = publicContributorPortrait(identity);
   if (onOpening) {
-    const profile = buildPublicContributorView({ sourceGroups: [], availability: {} }, identity);
+    const profile = buildPublicContributorView({ mode: PROJECTOR_MODE.PUBLIC_VIEW, contributor: identity, sourceGroups: [], availability: {} }, identity);
     const canonicalHref = contributorHref(identity);
     const frame = { ...profile, profile: { ...profile.profile, avatar: avatarUrl }, canonicalHref, partial: true };
     const initial = identity.slug === "tzvi-opoc"
