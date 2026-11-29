@@ -206,10 +206,15 @@ try {
     const { runHostedQaPreflight } = await import('./qa-hosted-target-2029.mjs');
     await runHostedQaPreflight();
     console.log('PASS hosted QA Auth settings reached the pinned test project (read only)');
-  } else if (args.length === 1 && args[0] === '--hosted-routing') {
+  } else if (args.length === 1 && ['--hosted-routing', '--hosted-event'].includes(args[0])) {
     step = 'hosted QA routing';
     const { verifyHostedQaRouting } = await import('./qa-hosted-routing-2029.mjs');
-    const result = await verifyHostedQaRouting();
+    const onePageView = args[0] === '--hosted-event';
+    if (onePageView && (process.env.GITHUB_ACTIONS !== 'true'
+      || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126')) throw new Error('qa_event_requires_review_runner');
+    const result = await verifyHostedQaRouting({ onePageView });
+    if (onePageView) console.log(`QA_EVENT_ACCEPTED_BY_RPC session=${result.pageViewSession}; verify persisted row separately`);
+    else
     console.log(`PASS hosted QA routing: ${result.qaReads} read(s), ${result.workerWritesBlocked} POST request(s) blocked`);
   } else {
     assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));

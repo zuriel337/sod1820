@@ -8,13 +8,13 @@ import { createHostedQaRouting } from "./qa-hosted-target-2029.mjs";
 const ACCEPTANCE_HEAD = "17be24b76ba8bb44b7122ac26b05edf8f48da8d3";
 const browserRequestUrl = "https://linswmnnkjxvweumprav.supabase.co/auth/v1/settings";
 
-export async function verifyHostedQaRouting({ env = process.env, fetchImpl } = {}) {
+export async function verifyHostedQaRouting({ env = process.env, fetchImpl, onePageView = false } = {}) {
   const router = createHostedQaRouting({
     targets: {
       browser: env.SOD1820_QA_BROWSER_UPSTREAM, worker: env.SOD1820_QA_WORKER_UPSTREAM,
       server: env.SOD1820_QA_SUPABASE_ORIGIN,
     },
-    anon: env.SOD1820_QA_PUBLISHABLE_KEY, fetchImpl,
+    anon: env.SOD1820_QA_PUBLISHABLE_KEY, fetchImpl, onePageView,
   });
   if (!env.SOD1820_QA_ARTIFACT_ROOT) throw new Error("qa_artifact_root_required");
   const artifactRoot = resolve(env.SOD1820_QA_ARTIFACT_ROOT);
@@ -47,6 +47,15 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl } = {
     assert.equal(await workerEvidence, true, "no real worker measurement observed");
     const status = await page.evaluate(url => fetch(url).then(response => response.status), browserRequestUrl);
     assert.equal(status, 200, "the browser did not round-trip through the QA router");
+    if (onePageView) {
+      for (let attempt = 0; attempt < 60 && !router.forwarded.some(row => row.session); attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+      const receipts = router.forwarded.filter(row => row.session);
+      assert.equal(receipts.length, 1, "exactly one page-view request must reach QA");
+      assert.equal(receipts[0].status, 204, "QA ingest_event did not accept the request");
+      return { pageViewSession: receipts[0].session };
+    }
     assert.ok(router.blocked.some(row => row.path === "/rest/v1/rpc/ingest_event"));
     assert.ok(router.forwarded.length > 0 && router.forwarded.every(row =>
       row.path === "/auth/v1/settings" && row.origin === env.SOD1820_QA_SUPABASE_ORIGIN));

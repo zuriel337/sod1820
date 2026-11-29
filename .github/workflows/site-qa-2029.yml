@@ -12,7 +12,7 @@ on:
         type: choice
         description: Backend verification mode
         default: isolated
-        options: [isolated, hosted-routing]
+        options: [isolated, hosted-routing, hosted-event]
 
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
         run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
 
   hosted-routing:
-    if: github.repository == 'zuriel337/sod1820' && inputs.mode == 'hosted-routing' && github.ref == 'refs/heads/codex/site-checks-20261126'
+    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event') && github.ref == 'refs/heads/codex/site-checks-20261126'
     runs-on: ubuntu-24.04
     environment: sod1820-qa
     timeout-minutes: 15
@@ -93,8 +93,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm install --no-save --no-audit --no-fund playwright@1.64.1
           npx playwright install --with-deps chromium
-      - name: Prove browser and worker routing with every write blocked
+      - name: Prove browser and worker routing and optionally send one QA event
         env:
+          QA_CHECK_MODE: ${{ inputs.mode }}
           SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
           SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
           SOD1820_QA_WORKER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
@@ -103,3 +104,6 @@ jobs:
         run: |
           node --test test/qa-hosted-target-2029.test.mjs test/qa-hosted-routing-2029.browser.mjs
           node scripts/check-site-2029.mjs --hosted-routing
+          if test "$QA_CHECK_MODE" = hosted-event; then
+            node scripts/check-site-2029.mjs --hosted-event
+          fi

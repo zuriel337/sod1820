@@ -84,7 +84,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         if (url.pathname === '/functions/v1/meta-capi') { cors['access-control-allow-origin'] = '*'; cors['access-control-allow-headers'] = 'content-type'; cors['access-control-allow-methods'] = 'POST, OPTIONS'; }
         if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
         if (hostedQa) {
-          const result = await hostedQa({ path: url.pathname, search: url.search, method: req.method });
+          const result = await hostedQa({ path: url.pathname, search: url.search, method: req.method, body });
           return send(result.status, 'application/json', result.body, cors);
         }
         // A provider round trip: the person "signs in" at Google/Facebook and Auth redirects back with a PKCE code bound to the request's challenge.

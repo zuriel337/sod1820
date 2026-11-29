@@ -53,17 +53,32 @@ export function createHostedQaRouting(config) {
   const fetchImpl = config.fetchImpl ?? fetch;
   const blocked = [];
   const forwarded = [];
-  const handle = async ({ path, search, method }) => {
-    // Keep this mode read-only. In particular, page telemetry can be written
-    // automatically before any test clicks a button. Refuse it here, before fetch.
-    if (method !== "GET" || path !== "/auth/v1/settings" || search !== "") {
+  let eventSession;
+  const eventPath = "/rest/v1/rpc/ingest_event";
+  const handle = async ({ path, search, method, body }) => {
+    const settings = method === "GET" && path === "/auth/v1/settings" && search === "";
+    let payload;
+    if (config.onePageView === true && !eventSession && method === "POST" && path === eventPath && search === "" && body?.length <= 4096) {
+      try { payload = JSON.parse(body); } catch {}
+      if (payload?.p_surface === "page" && payload.p_event_type === "view"
+        && payload.p_path === "/number/:value" && payload.p_is_bot === false
+        && payload.p_props?.page_views_version === 6 && payload.p_props.measurement?.version === 2
+        && payload.p_props.measurement.page_path === "/number/533"
+        && /^[a-f0-9-]{36}$/i.test(payload.p_session_id ?? "")) {
+        // Reserve the only slot before awaiting the network. A failure remains
+        // visible and cannot be retried with a second event in this run.
+        eventSession = payload.p_session_id;
+      } else payload = undefined;
+    }
+    if (!settings && !payload) {
       blocked.push({ method, path });
-      return { status: 405, body: '{"error":"qa_routing_read_only"}' };
+      return { status: 405, body: '{"error":"qa_routing_write_refused"}' };
     }
     const response = await fetchImpl(origin + path, {
-      method: "GET", headers: { apikey: key }, redirect: "error",
+      method, headers: { apikey: key, ...(payload ? { "content-type": "application/json" } : {}) },
+      ...(payload ? { body: JSON.stringify(payload) } : {}), redirect: "error",
     });
-    forwarded.push({ origin, path, status: response.status });
+    forwarded.push({ origin, path, status: response.status, ...(payload ? { session: eventSession } : {}) });
     return { status: response.status, body: await response.text() };
   };
   return { handle, blocked, forwarded };
