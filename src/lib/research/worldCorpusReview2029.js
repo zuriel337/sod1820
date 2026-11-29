@@ -11,11 +11,18 @@ import { appendContributorPublicationCatalog } from "../../components/contributo
 
 async function readAll(query) {
   const rows = [];
-  for (let offset = 0; ; offset += 300) {
-    const { data, error } = await query().range(offset, offset + 299);
-    if (error) throw error;
-    rows.push(...data);
-    if (data.length < 300) return rows;
+  const pageSize = 300;
+  const parallelPages = 3;
+  for (let offset = 0; ; offset += pageSize * parallelPages) {
+    const pages = await Promise.all(Array.from({ length: parallelPages }, (_, index) => {
+      const start = offset + index * pageSize;
+      return query().range(start, start + pageSize - 1);
+    }));
+    for (const { data, error } of pages) {
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < pageSize) return rows;
+    }
   }
 }
 
@@ -36,17 +43,41 @@ async function groupSources(client, slug) {
 const findingFields = "id,created_at,kind,statement,terms,value,source,source_ref,contributor,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id";
 const fullscanIds = ["73f034f7-3622-4f84-ae51-3da3ab626c47", "762cb2fb-c54f-4f4a-b5a1-50684d244c64"];
 
-export async function readWorldCorpusReview(identity) {
+const openingTopic = "har-hazeitim-machzoriut";
+const openingFindings = [
+  "5f58e644-835c-425f-a722-4eb841a283ef", "c8dc9f5a-8449-4bca-ac0f-21bf631699d7", "072140cc-0ca7-4a6d-9b83-0ae7b3e9e2fa",
+];
+const openingSources = [
+  "95371cd2-d212-4341-afd1-995fecf84e88", "30ec9595-ad4e-48e9-8121-3227357bdd18", "d08398bd-2d85-458d-a695-616fb06d6f59",
+];
+
+async function exactRows(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+export async function readWorldCorpusReview(identity, { opening = false } = {}) {
   const client = getPublicResearchClient();
   const { id, slug, displayName } = identity;
-  const results = await Promise.allSettled([
-    readAll(() => client.from("channel_updates").select("id,text,created_at,contributor_id,image_url,channel,status,expires_at")
-      .eq("contributor_id", id).eq("status", "live").order("id")),
+  const sourceQuery = () => client.from("channel_updates").select("id,text,created_at,contributor_id,image_url,channel,status,expires_at")
+    .eq("contributor_id", id).eq("status", "live").order("id");
+  const findingsQuery = () => client.from("world_contributor_research_v1").select(findingFields + ",source_contributor_id")
+    .eq("source_contributor_id", id).eq("privacy_scope", "public").in("status", ["approved", "canonical", "candidate"]).order("id");
+  const topicsQuery = () => client.from("topic_cards_public").select("id,node_id,slug,title,subtitle").eq("status", "approved").order("id");
+  const results = await Promise.allSettled(opening ? [
+    exactRows(sourceQuery().in("id", openingSources)),
+    [],
+    exactRows(findingsQuery().in("id", openingFindings)),
+    exactRows(topicsQuery().eq("slug", openingTopic)),
+    [],
+    {},
+  ] : [
+    readAll(sourceQuery),
     groupSources(client, slug),
-    readAll(() => client.from("world_contributor_research_v1").select(findingFields + ",source_contributor_id")
-      .eq("source_contributor_id", id).eq("privacy_scope", "public").in("status", ["approved", "canonical", "candidate"]).order("id")),
-    readAll(() => client.from("topic_cards_public").select("id,node_id,slug,title,subtitle").eq("status", "approved").order("id")),
-    slug === "tzvi-opoc" ? readAll(() => client.from("research_objects").select(findingFields)
+    readAll(findingsQuery),
+    readAll(topicsQuery),
+    slug === "tzvi-opoc" ? exactRows(client.from("research_objects").select(findingFields)
       .in("id", fullscanIds).eq("privacy_scope", "public").order("id")) : [],
     fetchContributorPublicationCatalog({ id, slug, display_name: displayName }, { client }),
   ]);

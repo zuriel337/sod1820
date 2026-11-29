@@ -85,7 +85,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       </header>
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
-      {view.partial ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
+      {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+      {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
         {sections.map(([key, label]) => {
@@ -103,7 +104,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       </div>
       {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey}
         filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
-      {activityFilter ? null : !selection.rows.length ? <p className="pc-notice" role="status">{!view.items.length
+      {activityFilter ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
         ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
         : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
         {shown.map((item) => {
@@ -159,8 +160,19 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
     let current = true;
     setState({ key: slug, loading: true, view: null, error: false });
     const load = communityAuthorKey ? loadCommunityPerson2029 : loadPublicContributor2029;
-    load(slug).then((view) => current && setState({ key: slug, loading: false, view, error: false }))
-      .catch(() => current && setState({ key: slug, loading: false, view: null, error: true }));
+    let finished = false;
+    const onOpening = (view) => {
+      if (current && !finished) setState({ key: slug, loading: false, view, error: false });
+    };
+    load(slug, communityAuthorKey ? undefined : { onOpening }).then((view) => {
+      finished = true;
+      if (current) setState({ key: slug, loading: false, view, error: false });
+    }).catch(() => {
+      finished = true;
+      if (current) setState((previous) => previous.key === slug && previous.view
+        ? { ...previous, view: { ...previous.view, opening: false, partial: true } }
+        : { key: slug, loading: false, view: null, error: true });
+    });
     return () => { current = false; };
   }, [slug, communityAuthorKey, attempt]);
   const active = state.key === slug ? state : { loading: true, view: null, error: false };
