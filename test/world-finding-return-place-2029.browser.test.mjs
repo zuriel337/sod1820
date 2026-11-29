@@ -44,7 +44,7 @@ function Plane(){
   useReturnPlace({active:!legacy,ready,entryKey:loc.key});
   useEffect(()=>()=>{window.__planeLeft=true},[]);
   // after a return the page intro gains a "back to" row above everything (52px), as the real World intro does
-  return <main>{window.__planeLeft?<div id="back-row" style={{height:52}}>back to the plane directions</div>:null}<section id="story" style={{height:520}}><Link id="post" to="/post/flydubai" style={{display:'block',minHeight:44,marginTop:300}}>לקריאת פוסט המטוס</Link></section>
+  return <main>{window.__planeLeft?<div id="back-row" style={{height:52}}>back to the plane directions</div>:null}<section id="story" style={{height:520}}>{window.__planeLeft?<p id="intro-note" style={{height:17,margin:0}}>return note</p>:null}<Link id="post" to="/post/flydubai" style={{display:'block',minHeight:44,marginTop:300}}>לקריאת פוסט המטוס</Link></section>
     {ready?<section style={{height:700}}>late connections block above the updates</section>:<p role="status">loading</p>}
     {ready?[1,2,3,4].map(i=><SourceCard key={i} i={i}/>):null}<div style={{height:1400}}>more</div></main>;
 }

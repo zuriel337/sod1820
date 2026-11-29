@@ -52,7 +52,16 @@ export function readAnchor(target = null, w = globalThis.window) {
         if (d < best) { best = d; el = candidate; }
       }
     }
-    return el ? { id: el.id, offset: Math.round(el.getBoundingClientRect().top) } : null;
+    if (!el) return null;
+    // the pressed control itself, found again by its place inside the component (child indexes), so a row that grows elsewhere in the component does not move it
+    const path = [];
+    let ok = Boolean(target) && el.contains(target) && target !== el;
+    for (let node = target; ok && node !== el; node = node.parentElement) {
+      const index = Array.prototype.indexOf.call(node.parentElement.children, node);
+      if (index < 0 || path.length >= 14) ok = false; else path.unshift(index);
+    }
+    const base = Math.round(el.getBoundingClientRect().top);
+    return ok && path.length ? { id: el.id, path, offset: Math.round(target.getBoundingClientRect().top), base } : { id: el.id, path: [], offset: base, base };
   } catch { return null; }
 }
 
@@ -73,7 +82,13 @@ export function holdPlace(top, { win: w = globalThis.window, ms = 20000, settled
   };
   const target = () => {
     const el = anchor ? w.document.getElementById(anchor.id) : null;
-    if (el && el.getBoundingClientRect().height > 0) return Math.max(0, Math.round(el.getBoundingClientRect().top + w.scrollY - anchor.offset));
+    if (el && el.getBoundingClientRect().height > 0) {
+      let node = el, exact = Array.isArray(anchor.path) && anchor.path.length > 0;
+      if (exact) for (const index of anchor.path) { node = node?.children?.[index]; if (!node) { exact = false; break; } }
+      const aligned = exact && node.getBoundingClientRect().height > 0 ? node : el;
+      const offset = aligned === el ? anchor.base : anchor.offset;
+      return Math.max(0, Math.round(aligned.getBoundingClientRect().top + w.scrollY - offset));
+    }
     return anchor && !Number.isFinite(top) ? null : top;
   };
   const step = () => {
@@ -115,7 +130,7 @@ export function returnDecision(entry = historyEntryKey()) {
   try { const type = globalThis.performance?.getEntriesByType?.("navigation")?.[0]?.type; crossDocument = type === "reload" || type === "back_forward"; } catch { /* no navigation timing */ }
   if (!(crossDocument && recallForEntry("left-entry", entry))) return { returning: false, top: null, anchor: null };
   let anchor = null;
-  try { const raw = JSON.parse(win().sessionStorage.getItem(slot(entry, "anchor")) || "null"); if (raw && typeof raw.id === "string" && Number.isFinite(raw.offset)) anchor = raw; } catch { anchor = null; }
+  try { const raw = JSON.parse(win().sessionStorage.getItem(slot(entry, "anchor")) || "null"); if (raw && typeof raw.id === "string" && Number.isFinite(raw.offset) && Number.isFinite(raw.base) && Array.isArray(raw.path) && raw.path.every(Number.isInteger)) anchor = raw; } catch { anchor = null; }
   return { returning: true, top: recallNumberForEntry("entry-scroll", entry), anchor };
 }
 
