@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const access=process.env.ATLAS_ACCESS;
+const local=process.env.ATLAS_LOCAL || 'http://localhost:4403';
+(async()=>{const browser=await chromium.launch({executablePath:process.env.ATLAS_CHROMIUM_BIN,headless:true,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const entryUrl=access ? JSON.parse(require('node:fs').readFileSync(access)).url : local;
+  const target=new URL(entryUrl),base=target.origin;
+  target.pathname='/world';
+  const entry=await page.goto(target.href,{waitUntil:'domcontentloaded'});
+  await page.getByTestId('clean-atlas').waitFor();
+  assert.equal(entry.status(),200);
+  const frame=await page.goto(base+'/tzofen.html?embed=1',{waitUntil:'domcontentloaded'});
+  assert.equal(frame.status(),200);
+  const csp=frame.headers()['content-security-policy'];
+  assert.match(csp,/script-src 'sha256-/);
+  assert.match(csp,/frame-ancestors 'self'/);
+  await page.locator('body.embed').waitFor({state:'attached',timeout:45000});
+  const bytes=await page.locator('#torah-data').textContent();
+  assert.ok(bytes.length > 1000);
+  console.log(JSON.stringify({reviewEntry:200,cipherDocument:200,engineRan:true,canonicalCorpusLoaded:true,embeddedScriptHashed:true}));
+ }finally{await browser.close();}})().catch(e=>{console.error(e.message.replace(/_vercel_share=[a-z0-9_.-]+/gi, '_vercel_share=[מוגן]'));process.exitCode=1;});

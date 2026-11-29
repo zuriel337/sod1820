@@ -1,0 +1,104 @@
+{
+  "scope": "synthetic_identity_and_records_on_final_local_preview",
+  "results": [
+    {
+      "case": "guest-private-gate",
+      "viewport": "pixel7",
+      "errors": []
+    },
+    {
+      "case": "guest-private-gate",
+      "viewport": "390",
+      "errors": []
+    },
+    {
+      "case": "guest-private-gate",
+      "viewport": "1440",
+      "errors": []
+    },
+    {
+      "case": "ordinary"
+    },
+    {
+      "case": "forged"
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 390,
+      "theme": "dark",
+      "families": 13,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 6376,
+      "scrollAfter": 6376,
+      "errors": [],
+      "apiRequests": 35
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 390,
+      "theme": "light",
+      "families": 1,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 6376,
+      "scrollAfter": 6376,
+      "errors": [],
+      "apiRequests": 10
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 390,
+      "theme": "parchment",
+      "families": 1,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 6376,
+      "scrollAfter": 6376,
+      "errors": [],
+      "apiRequests": 10
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 1440,
+      "theme": "dark",
+      "families": 1,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 3800,
+      "scrollAfter": 3800,
+      "errors": [],
+      "apiRequests": 10
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 1440,
+      "theme": "light",
+      "families": 1,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 3800,
+      "scrollAfter": 3800,
+      "errors": [],
+      "apiRequests": 10
+    },
+    {
+      "case": "synthetic-admin",
+      "width": 1440,
+      "theme": "parchment",
+      "families": 1,
+      "filterCount": 17,
+      "reload": true,
+      "returnFilters": true,
+      "scrollBefore": 3800,
+      "scrollAfter": 3800,
+      "errors": [],
+      "apiRequests": 10
+    }
+  ]
+}

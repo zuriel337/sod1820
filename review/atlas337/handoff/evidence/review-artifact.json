@@ -1,0 +1,30 @@
+{
+  "head": "53439fb604c74246fc9127f86b780add02cee1c5",
+  "archiveSha1": "5f07473513cf3904a9f1dc30079df8922f747ab9",
+  "archiveSha256": "d27260cba6f21043c42aef474f0e406befec8cc8ad31c8fd066bdea0bef7187f",
+  "bytes": 12679166,
+  "files": [
+    {
+      "file": "public-reading-deploy/review-dist.tar.gz",
+      "sha": "5f07473513cf3904a9f1dc30079df8922f747ab9",
+      "size": 12679166
+    },
+    {
+      "file": "public-reading-deploy/unpack.mjs"
+    },
+    {
+      "file": "public-reading-deploy/api/atlas-inventory.mjs"
+    },
+    {
+      "file": "public-reading-deploy/api/atlas-catalog.mjs"
+    },
+    {
+      "file": "public-reading-deploy/package.json"
+    },
+    {
+      "file": "public-reading-deploy/vercel.json"
+    }
+  ],
+  "sourceScope": "review/atlas337",
+  "privateCensus": "server-only; not git tracked"
+}
