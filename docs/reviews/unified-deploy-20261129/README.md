@@ -38,8 +38,8 @@
 4. **הזזת הדומיינים:** `assign_alias` ל־`sod1820.co.il`, ל־`www.sod1820.co.il` ול־`sod1820.vercel.app`.
 5. **אימות ב־HTML ובקוד המוגש:**
    - `/16224-2` מכיל `id="sod-post-video-ld"`, ו־iframe עם `aspect-ratio:1209 / 681`.
-   - chunk המסגרת מכיל `surface!=="post"` בתנאי ההזמנה.
-   - `/or-hageula/*` של וידאו מכיל `VideoObject`.
+   - chunk ‏`useGuestNewsletterInvite2029-*.js` מכיל את הביטוי `/^\/(?:2029\/)?post\/./` (אומת בבנייה המקומית).
+   - `/or-geula/video/<id>` מכיל `VideoObject`.
 6. **קנרית `post-deploy-canary`:** סף 15,000ms ללא override. כשל נשמר ומדווח.
 7. **חזרה:** `assign_alias` של שלושת הדומיינים ל־`dpl_2Kz5QvxvE2NZXxVQfZXutqgPBfkz`.
 
