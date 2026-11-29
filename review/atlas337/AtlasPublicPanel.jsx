@@ -172,8 +172,12 @@ function Flight() {
     const {getPublicResearchClient}=await import('../../src/lib/research/researchViewMode.js');
     let image=null;
     const data=await fetchFlightStoryContract2029({postReader:async options=>{
-      const post=await fetchPublicWorldPostSource({...options,client:getPublicResearchClient()});
-      image=post?.thumb_url||post?.image_url||null;
+      const client=getPublicResearchClient();
+      const post=await fetchPublicWorldPostSource({...options,client});
+      if(post){
+        const {data}=await client.from('posts').select('thumb_url,image_url').eq('id',post.id).eq('slug',post.slug).maybeSingle();
+        image=data?.image_url||data?.thumb_url||null;
+      }
       return post;
     }});
     return {...data,image};
