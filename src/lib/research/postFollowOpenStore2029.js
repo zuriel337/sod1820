@@ -16,4 +16,8 @@ export const subscribePostFollow = (listener) => { listeners.add(listener); retu
 export const POST_FOLLOW_PUBLIC_2029 = true;
 export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin) && !POST_FOLLOW_PUBLIC_2029;
 // WatchButton: the Post panel's own source may follow a category, a writer or a series (the existing engine, the existing topics) only when the switch is on.
-export const postPanelFollowAllowed = (source, topic) => POST_FOLLOW_PUBLIC_2029 && source === "post_follow_panel_2029" && /^(?:cat|author|series):\S{1,120}$/.test(topic || "");
+export function postPanelFollowAllowed(source, topic) {
+  if (!POST_FOLLOW_PUBLIC_2029 || typeof topic !== "string" || topic !== topic.trim() || /[\x00-\x1f\x7f]/.test(topic)) return false;
+  if (source === "writer-2029") return /^author:\S.{0,119}$/.test(topic);
+  return source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(topic);
+}

@@ -591,7 +591,7 @@ function installPublicReadingWorker(policy) {
         }
         // Home follows (ZURIEL 18.11.2026 "פתוח לכולם, גם לאורחים"): the reality-stream follow and the series bells, for guests too.
         // A guest reads and changes only its own visitor follow through the canonical guest RPCs, always with the public key and the
-        // exact request shape; a member's follow goes through the personal path below. No other topic or source is admitted.
+        // exact request shape; a member's follow goes through the personal path below. The post and writer allowlists below admit only their own topic types.
         if ((rpc === "notification_prefs_guest_get_v1" || rpc === "watch_toggle") && !url.search) {
           const key = policy.anonKey || "";
           const authorization = req.headers.get("Authorization");
@@ -600,11 +600,15 @@ function installPublicReadingWorker(policy) {
             const visitor = value => typeof value === "string" && /^[A-Za-z0-9-]{8,64}$/.test(value);
             const homeTopic = value => value === "stream:reality" || typeof value === "string" && /^series:[^\s:]{1,80}$/.test(value);
             const homeSource = ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"];
+            const scopedTopic = typeof body.p_topic === "string" && body.p_topic === body.p_topic.trim()
+              && !/[\x00-\x1f\x7f]/.test(body.p_topic)
+              && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+                || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic));
             const shape = Object.keys(body).sort().join(",");
             const ok = rpc === "notification_prefs_guest_get_v1"
               ? shape === "p_visitor" && visitor(body.p_visitor)
-              : shape === "p_on,p_source,p_topic,p_visitor" && visitor(body.p_visitor) && homeTopic(body.p_topic)
-                && homeSource.includes(body.p_source) && typeof body.p_on === "boolean";
+              : shape === "p_on,p_source,p_topic,p_visitor" && visitor(body.p_visitor) && typeof body.p_on === "boolean"
+                && (scopedTopic || homeSource.includes(body.p_source) && homeTopic(body.p_topic));
             if (!ok) return denied();
             return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
           }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { POST_FOLLOW_PUBLIC_2029 } from "../../lib/research/postFollowOpenStore2029.js";
 import WatchButton from "../WatchButton.jsx";
 import ShareActions from "../ShareActions.jsx";
 import { fetchContributorOverview } from "./contributorOverview2029Model.js";
@@ -39,7 +40,7 @@ export default function ContributorActionsController2029({ view, onPublicData, e
     return () => { abort.signal.removeEventListener("abort", timeout); abort.abort(); clearTimeout(timer); };
   }, [key]);
   useEffect(() => {
-    if (actionsLocked) { setCapabilities({ scope, state: "locked" }); setDialog({ scope, open: false, state: "idle" }); return; }
+    if (actionsLocked && !POST_FOLLOW_PUBLIC_2029) { setCapabilities({ scope, state: "locked" }); setDialog({ scope, open: false, state: "idle" }); return; }
     if (loading) return;
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 8000);
@@ -52,7 +53,7 @@ export default function ContributorActionsController2029({ view, onPublicData, e
     return () => { abort.signal.removeEventListener("abort", timeout); abort.abort(); clearTimeout(timer); };
   }, [key, scope, loading, actor, visitorPreview, actionsLocked]);
   const data = overview.key === key ? overview.value : { state: "loading" };
-  const caps = actionsLocked ? { state: "locked" } : capabilities.scope === scope ? { ...capabilities, ...(visitorPreview ? { owner: false, message: "login_required" } : {}) } : {};
+  const caps = capabilities.scope === scope ? { ...capabilities, ...(actionsLocked ? { owner: false, message: null } : visitorPreview ? { owner: false, message: "login_required" } : {}) } : {};
   const modal = !actionsLocked && dialog.scope === scope ? dialog : { open: false, state: "idle" };
   useEffect(() => {
     onPublicData?.({ overview: overview.key === key ? overview.value : { state: "loading" },
@@ -93,7 +94,7 @@ export default function ContributorActionsController2029({ view, onPublicData, e
       <ShareActions type="researcher" url={`${typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin}${view.canonicalHref}`}
         title={view.profile.name} image={view.profile.avatar} sourceSurface="public-contributor-2029" force />
     </ContributorActionRow2029>
-    {actionsLocked ? <p className="pc-reason" role="note">הפרסומים הציבוריים פתוחים לקריאה. מעקב, הודעות ועריכת החשבון עדיין אינם זמינים בגרסה זו.</p> : null}
+    {actionsLocked ? <p className="pc-reason" role="note">הפרסומים הציבוריים פתוחים לקריאה. הודעות ועריכת החשבון עדיין אינם זמינים בגרסה זו.</p> : null}
     {caps.state === "unavailable" ? <p className="pc-reason" role="status">פעולות הכותב אינן זמינות כרגע.</p> : null}
     {modal.state === "sent" ? <a className="pc-open" href={writerPersonalHref("messages", { writer: key, returnTo: view.canonicalHref })}>להמשך השיחה בתיבה שלי</a> : null}
     {data.state === "ready" ? <>

@@ -1,12 +1,11 @@
-// The small follow bell next to a series name on Home. It owns no follow logic: when the server can resolve the series identity
-// it mounts the ONE canonical WatchButton (its existing small "mini" variant; WatchButton.jsx is byte-pinned, so it is not edited here); otherwise it shows the truthful reason as an inert bell.
-// A series never falls back to a category, author or post (same rule as postFollowCandidates2029).
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicReadingActionsLocked } from "../../lib/publicReadingRelease2029.js";
+import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import { fetchPostFollowTargets2029 } from "../../lib/research/postsCatalog2029Projection.js";
+
+const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 
 /** Pure: what the bell shows. `state` is the server resolver result (ready | unsupported | unavailable) or null while unknown. */
 export function seriesBellView({ locked, state }) {
@@ -20,21 +19,34 @@ export function seriesBellView({ locked, state }) {
 
 export default function SeriesBell2029({ seriesKey, label, source = "home_series_2029" }) {
   const { isAdmin } = useAuth();
-  const locked = publicReadingActionsLocked(isAdmin);
+  const locked = postFollowLocked(isAdmin);
+  const titleId = useId();
+  const [open, setOpen] = useState(false);
   const [state, setState] = useState(null);
   useEffect(() => {
-    if (locked) return undefined;
+    if (locked || !open) return undefined;
     let live = true;
     setState(null);
     fetchPostFollowTargets2029({ scope: { kind: "series", key: seriesKey } })
       .then(items => { if (live) setState(items.find(item => item.entityType === "series")?.state || "unavailable"); })
       .catch(() => { if (live) setState("unavailable"); });
     return () => { live = false; };
-  }, [locked, seriesKey]);
+  }, [locked, open, seriesKey]);
   const view = seriesBellView({ locked, state });
-  if (view.kind === "live") {
-    return <span className="h29-bell-slot" data-home-series-bell="live"><WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} noPush
-      label="מעקב" followLabel="עוקבים" explainer={`עדכון באתר כשמתפרסם פוסט חדש ב${label}`} /></span>;
+  const close = useCallback(() => { setOpen(false); setState(null); }, []);
+  if (locked) {
+    return <span className="h29-bell-slot"><span className="h29-bell is-off" role="img" aria-label={`${label}: ${view.reason}`} title={view.reason} data-home-series-bell="building"><BellGlyph /></span><small className="h29-bell-building" aria-hidden="true">בבנייה</small></span>;
   }
-  return <span className="h29-bell-slot"><span className="h29-bell is-off" role="img" aria-label={`${label}: ${view.reason}`} title={view.reason} data-home-series-bell={view.kind}><BellGlyph /></span>{view.kind === "building" ? <small className="h29-bell-building" aria-hidden="true">בבנייה</small> : null}</span>;
+  return <span className="h29-bell-slot">
+    <button type="button" className="h29-bell" aria-label={`מעקב אחרי ${label}`} aria-haspopup="dialog" aria-expanded={open}
+      onClick={() => setOpen(true)}><BellGlyph /></button>
+    {open ? <Suspense fallback={null}><RoyalSheet2029 titleId={titleId} data-sheet="series-follow" onClose={close}>
+      <h2 id={titleId}>מעקב אחרי {label}</h2>
+      {view.kind === "live"
+        ? <WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} publicFollow noPush label="מעקב" followLabel="עוקבים"
+            explainer={`עדכון באתר כשמתפרסם תוכן חדש ב${label}`} />
+        : <p role="status">{view.reason}</p>}
+      <button type="button" className="r29-btn" onClick={close}>סגירה</button>
+    </RoyalSheet2029></Suspense> : null}
+  </span>;
 }
