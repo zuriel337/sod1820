@@ -17,8 +17,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const source = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
 const components = source.slice(source.indexOf("function useHomeUpdates"), source.indexOf("// \"פוסטים אחרונים\": the newest public Posts"));
 assert.ok(["function useHomeUpdates", "function HomeLiveUpdates", "function HomePinnedLead", "function useHomeWide"].every(name => components.includes(name)));
-// The row itself is shared with the end of a Post (ZURIEL 29.11.2026): the Home draws it from LiveUpdates2029.jsx, unchanged.
-assert.match(source, /import \{ Media, homeMediaProps2029, HomeUpdateItem \} from "\.\/LiveUpdates2029\.jsx";/);
+// The row itself is shared with the end of a Post (ZURIEL 29.11.2026): the Home draws it from NowRow2029.jsx, unchanged.
+assert.match(source, /import \{ HomeUpdateItem \} from "\.\/NowRow2029\.jsx";/);
+assert.match(source, /timeMode="relative" media=\{rowMedia\}/, "the Home's row keeps its relative time and its bounded media");
 const outfile = resolve(`.test-home-live-updates-${process.pid}.mjs`);
 await build({ stdin: { contents: `
   import React, {useEffect, useMemo, useState} from 'react';
@@ -31,13 +32,13 @@ await build({ stdin: { contents: `
   import SeriesLatestMark2029 from './src/components/experience2029/SeriesLatestMark2029.jsx';
   import {NowPinnedMessage2029} from './src/components/experience2029/NowRoyalCenter2029.jsx';
   import {relativeTimeLabel} from './src/lib/relativeTime2029.js';
-  import {HomeUpdateItem} from './src/components/experience2029/LiveUpdates2029.jsx';
+  import {HomeUpdateItem} from './src/components/experience2029/NowRow2029.jsx';
   const Link = ({to,...props}) => React.createElement('a', {...props,href:to});
   const Media = ({src, className}) => React.createElement('img', {src, alt:'', className});
   ${components}
   export {HomeLiveUpdates, useHomeUpdates, HomeEntryBand, HomePinnedLead, BuildingSignupNote2029};
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"], loader: { ".css": "empty", ".js": "jsx" },
-  // the shared row (LiveUpdates2029.jsx) imports Link: the same plain-anchor stand-in as above, outside a router
+  // the shared row (NowRow2029.jsx) imports Link: the same plain-anchor stand-in as above, outside a router
   plugins: [{ name: "router-link-stub", setup(b) {
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router-link-stub", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href: to});", loader: "js", resolveDir: process.cwd() }));

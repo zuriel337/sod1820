@@ -118,8 +118,9 @@ const PostFollowDialog2029 = React.lazy(() => import("../components/experience20
 const PostConnections2029 = toolOnApproach2029(() => import("../components/experience2029/PostConnections2029.jsx"), "");
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
-// "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach.
-const PostLatestUpdates2029 = toolOnApproach2029(() => import("../components/experience2029/PostLatestUpdates2029.jsx"), "טוען את העדכונים האחרונים");
+// "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach with
+// the "עכשיו" window it is a view of (one chunk with the row the Home shares; no new chunk in the entry's map).
+const PostLatestUpdates2029 = toolOnApproach2029(() => import("../components/experience2029/NowPublications2029.jsx").then(module => ({ default: module.PostLatestUpdates2029 })), "טוען את העדכונים האחרונים");
 const PostUnitEditors2029 = toolOnOpen2029(() => import("../components/experience2029/PostUnitEditors2029.jsx"));
 const PreviewUnitExtras2029 = toolOnOpen2029(() => import("../components/experience2029/PreviewUnitExtras2029.jsx"));
 const MatrixRain = toolOnOpen2029(() => import("../components/MatrixRain.jsx"));

@@ -1,4 +1,4 @@
-/* "עדכונים אחרונים" rows, shared by the Home strip and the end of a Post (LiveUpdates2029.jsx). Moved unchanged from homeComposition2029.css
+/* "עדכונים אחרונים" rows, shared by the Home strip and the end of a Post (NowRow2029.jsx). Moved unchanged from homeComposition2029.css
    (ZURIEL 29.11.2026); no other Home rule targets these classes, and this sheet loads BEFORE the Home sheet (imported first, and a shared chunk's styles load first in the build), so every rule keeps its place relative to the Home's own rules. */
 /* The bounded Home media (Media), moved with its component; it stays before every Home rule that sizes it, as before. */
 .h29-media { width: 100%; max-width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--s29-panel-soft); }

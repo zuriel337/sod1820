@@ -31,6 +31,7 @@ import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
 import { weeklyTrend, trendText } from "../../lib/weeklyTrend2029.js";
 import { pinCoverSet, PIN_COVER_SIZES } from "./homePinnedCover2029.js";
 import { homeMapLeadMember2029, homeMapLeadFace2029 } from "../../lib/research/homeMapLead2029.js";
+import { thumb } from "../../lib/img.js";
 import { HomeLeadImageGate2029, HOME_LEAD_IMAGE_CAP_MS } from "./homeLeadImageGate2029.js";
 import { useReveal } from "./useReveal2029.js";
 import { useApproach2029 } from "./useApproach2029.js";
@@ -42,7 +43,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import { Media, homeMediaProps2029, HomeUpdateItem } from "./LiveUpdates2029.jsx";
+import { HomeUpdateItem } from "./NowRow2029.jsx";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
@@ -115,6 +116,29 @@ function useHomeDeferredData({ includeWorld, videosAdmitted }) {
     return () => { live = false; };
   }, [includeWorld, videosAdmitted]);
   return state;
+}
+
+// Bounded copies for non-LCP Home media. Originals remain canonical in Storage and Posts.
+const HOME_MEDIA_SLOTS_2029 = {
+  compact: { widths: [96, 160], sizes: "64px", quality: 58 },
+  series: { widths: [240, 480], sizes: "(max-width: 760px) calc(100vw - 48px), 360px", quality: 62 },
+  tile: { widths: [160, 320], sizes: "150px", quality: 62 },
+  poster: { widths: [240, 480], sizes: "(max-width: 760px) 150px, 180px", quality: 64 },
+};
+const homeMediaProps2029 = (url, slot = "compact") => {
+  const { widths, sizes, quality } = HOME_MEDIA_SLOTS_2029[slot] || HOME_MEDIA_SLOTS_2029.compact;
+  const src = thumb(url, widths[0], quality);
+  return !src || src === url ? { src: url || null, srcSet: null, sizes: null }
+    : { src, srcSet: widths.map(width => `${thumb(url, width, quality)} ${width}w`).join(", "), sizes };
+};
+function Media({ src, fallback, className = "", slot = "compact" }) {
+  const [failed, setFailed] = useState(false);
+  const open = useContext(HomeLeadImageGate2029);
+  const media = homeMediaProps2029(src, slot);
+  useEffect(() => { setFailed(false); }, [src]);
+  return src && !failed && open
+    ? <img className={`h29-media ${className}`} {...media} data-home-media={slot} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    : <div className={`h29-media is-empty ${className}`}><span>{fallback}</span></div>;
 }
 
 function Reveal({ id, children, admissionRef }) {
@@ -417,7 +441,9 @@ function HomeLiveUpdates({ updates, onOpenNow, editorialHref = null }) {
   const keep = model => !editorialId || homeUpdateIdentity(model.href) !== editorialId;
   const site = columns.site.filter(keep), sources = columns.sources.filter(keep), merged = columns.merged.filter(keep);
   if (!loading && !merged.length) return null;
-  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} timeMode="relative" />)}</ul>;
+  // the shared row's thumbnail: the Home's bounded copies (Media), as before
+  const rowMedia = model => <Media src={model.thumb} fallback={model.video ? "▶" : "◈"} className="h29-live-thumb" slot="compact" />;
+  const list = (models, label) => <ul className="h29-live-list rc29-list" aria-label={label}>{models.map((model, index) => <HomeUpdateItem key={model.id} model={model} updates={updates} onOpenNow={onOpenNow} lead={index === 0} timeMode="relative" media={rowMedia} />)}</ul>;
   // While the shared feed answers, the region reserves EXACTLY the rows the loaded view has (desktop: the two columns; phone: the one list), so the data's arrival moves nothing.
   const skeletonRows = (count, withStatus) => Array.from({ length: count }, (_, i) => withStatus && i === 0
     ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>

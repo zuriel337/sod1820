@@ -155,20 +155,14 @@ test("Home media policy stays in the Home route and adds no entry dependency", (
   const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
   const featured = readFileSync(new URL("../src/components/experience2029/HomeFeaturedPost2029.jsx", import.meta.url), "utf8");
   const cover = readFileSync(new URL("../src/components/experience2029/homePinnedCover2029.js", import.meta.url), "utf8");
-  // ZURIEL 29.11.2026: the bounded media and the "עדכונים אחרונים" row moved, unchanged, to LiveUpdates2029.jsx, which the end of a Post
-  // shares with the Home. It is still route code: the entry and the System Frame never import it.
-  const media = readFileSync(new URL("../src/components/experience2029/LiveUpdates2029.jsx", import.meta.url), "utf8");
-  assert.match(home, /import \{ Media, homeMediaProps2029, HomeUpdateItem \} from "\.\/LiveUpdates2029\.jsx";/);
-  for (const file of ["src/main2029.jsx", "src/App2029.jsx", "src/components/experience2029/Sod2029Shell.jsx", "src/components/experience2029/SystemFrame2029.jsx"])
-    assert.doesNotMatch(readFileSync(new URL("../" + file, import.meta.url), "utf8"), /^import [^\n]*LiveUpdates2029/m, file + " stays free of the Home media");
-  assert.match(media, /import \{ thumb \} from "..\/..\/lib\/img\.js";/);
-  assert.match(media, /const HOME_MEDIA_SLOTS_2029 = \{/);
-  assert.match(media, /export const homeMediaProps2029 = \(url, slot = "compact"\) => \{/);
-  assert.match(media, /export function Media\([^]*?homeMediaProps2029\(src, slot\)[^]*?data-home-media=\{slot\}/);
+  assert.match(home, /import \{ thumb \} from "..\/..\/lib\/img\.js";/);
+  assert.match(home, /const HOME_MEDIA_SLOTS_2029 = \{/);
+  assert.match(home, /const homeMediaProps2029 = \(url, slot = "compact"\) => \{/);
+  assert.match(home, /function Media\([^]*?homeMediaProps2029\(src, slot\)[^]*?data-home-media=\{slot\}/);
   assert.match(home, /<HomeFeaturedPost2029 state=\{featured\} hideHighlights=\{Boolean\(updates\.pinned\)\} mediaFor=\{homeMediaProps2029\} \/>/);
   assert.match(home, /<Media src=\{item\.imageUrl\} fallback="✦" slot="series" \/>/);
   assert.match(home, /className="h29-rm-thumb" slot="compact"/);
-  assert.match(media, /className="h29-live-thumb" slot="compact"/);
+  assert.match(home, /className="h29-live-thumb" slot="compact"/);
   assert.match(home, /className="h29-recent-thumb" slot="compact"/);
   assert.match(home, /fallback="▶" slot="tile" \/>/);
   assert.match(featured, /export default function HomeFeaturedPost2029\(\{ state, hideHighlights = false, mediaFor \}\)/);

@@ -1,7 +1,7 @@
 // "עדכונים אחרונים" at the end of a Post (ZURIEL 29.11.2026, 337: restoring the reading flow). The old site ended every Post with the
 // same "עדכונים אחרונים" list as its Home (LatestUpdatesPanel over LatestUpdatesRail, 623b8d38a^): the 10 newest updates, newest first,
 // with "פתח עוד" up to 20, measured as an impression (at least half of it on screen for one second) and as clicks. Here it is the 2029
-// form of that list: the SAME rows the Home strip draws (LiveUpdates2029.jsx), from the SAME models (nowPublications2029.js) over the frame's
+// form of that list: the SAME rows the Home strip draws (NowRow2029.jsx), from the SAME models (nowPublications2029.js) over the frame's
 // ONE system feed (SystemFeedContext2029), in the order "עכשיו" shows it. No reader, request, store or ranking of its own; the Post being
 // read is left out of its own list.
 // Loaded on approach below the article (Post2029Page toolOnApproach2029), so the article costs nothing more.
@@ -11,10 +11,10 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import { nowModels, collapseSourceRuns } from "../../lib/nowPublications2029.js";
 import { emit } from "../../lib/events.js";
-import { HomeUpdateItem } from "./LiveUpdates2029.jsx";
+import { HomeUpdateItem } from "./NowRow2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
-import { useFeatureState } from "../MaintenanceLock.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
+import { publicReadingFeatureLock } from "../../lib/publicReadingRelease2029.js";
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
@@ -43,8 +43,9 @@ export default function PostLatestUpdates2029({ postId }) {
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
   const loading = !feed || Boolean(feed.loading);
-  const worldFeature = useFeatureState("lock_world");
-  const postsOnly = CORE_PUBLIC_LAUNCH_2029 && !(!worldFeature.loading && worldFeature.allowed);
+  // The Home's rule (corePublic && !worldOpen) for the reader of this list, a visitor: the public policy ceiling of the world flag, the same one the
+  // canonical resolver applies to every non-administrator (MaintenanceLock.jsx useFeatureState). Synchronous, from the module every page has.
+  const postsOnly = CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock("lock_world").enabled;
   const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly }), [feed, postId, postsOnly]);
   const shown = expanded ? models : models.slice(0, POST_LATEST_FIRST);
 

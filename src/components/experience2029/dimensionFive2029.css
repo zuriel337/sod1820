@@ -51,3 +51,5 @@
 .d5f29-share{inline-size:44px;block-size:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
 .d5f29 button:focus-visible{outline:2px solid #cdbff2;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.d5r29-media{transition:none}}
+/* the series bell's place while it loads */
+.d5-bell-slot{display:inline-block;inline-size:44px;block-size:44px}

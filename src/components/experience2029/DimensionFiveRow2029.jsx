@@ -5,13 +5,13 @@
 // 2029 form: "מימד חמש" is a SERIES (Doc37 DEC-SERIES-003/006: a consciousness series of the publisher בדרך לנצח, text, audio and video), so
 // the row is a view of that series like the Home's series floor: its members through the existing series reader (contentSeries2029Identity.js
 // owns the membership), its name linking to the series page (/2029/posts?series=dimension-five, the one series address), its publisher and
-// its follow bell (SeriesBell2029). Colours, type and radius are the Royal layer's tokens in the three display modes.
+// its publisher. No follow bell here: the series follow is closed in the public release, and the bell would add a chunk to the entry's map
+// (Speed Law). Colours, type and radius are the Royal layer's tokens in the three display modes.
 // Loaded on approach by the footer (Footer2029.jsx), never with the page. Measured in the existing public action family entry_2029.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchContentSeriesMembers2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
-import SeriesBell2029 from "./SeriesBell2029.jsx";
 import { thumb } from "../../lib/img.js";
 import { emit } from "../../lib/events.js";
 import "./royal2029.css";
@@ -64,8 +64,7 @@ export default function DimensionFiveRow2029() {
   return <section ref={rootRef} className="d5r29 r29" data-tone="violet" aria-label="מימד חמש — סרטונים" aria-busy={state.loading} data-dimension-five-row={state.loading ? "loading" : "ready"}>
     <div className="d5r29-head">
       <span className="d5r29-name"><Link className="d5r29-series" to={seriesHref}><span aria-hidden="true">🌀</span> {spec?.label || "מימד חמש"}</Link>
-        {spec?.publisherLabel ? <small>סדרה · {spec.publisherLabel}</small> : <small>סדרה</small>}
-        <SeriesBell2029 seriesKey={D5_SERIES_KEY} label={spec?.label || "מימד חמש"} source="dim5_footer_2029" /></span>
+        {spec?.publisherLabel ? <small>סדרה · {spec.publisherLabel}</small> : <small>סדרה</small>}</span>
       <Link className="d5r29-all" to={seriesHref}>לכל הפוסטים בסדרה <span aria-hidden="true">←</span></Link>
     </div>
     <ul className="d5r29-row">

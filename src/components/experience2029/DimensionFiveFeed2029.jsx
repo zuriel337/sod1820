@@ -7,7 +7,8 @@
 // Data, read only when the player opens: the existing posts reader (getPostsFromSupabase) for the series' category and exact publisher, kept to
 // the series' own admission (contentSeriesExclusionReason, the series owner), in the series' order; each item's media is read from its Post
 // exactly as the old player did (the first .mp4 with its poster and <track> subtitles, else the first audio file with the first image).
-// 2029 form: Royal tokens, the series bell (SeriesBell2029) in place of the old category WatchButton, the live loading state of the Operation
+// 2029 form: Royal tokens; the old category WatchButton is not carried over (the series follow is closed in the public release, and the series
+// bell would add a chunk to the entry's map, Speed Law); the live loading state of the Operation
 // Visibility Law, focus kept inside the dialog and returned on close, rendered in a portal above the frame's bottom bar.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,7 +19,6 @@ import { hasSuppressedPublicPostTag } from "../../lib/research/publicPostBoundar
 import { stripHtml } from "../../lib/format.js";
 import { shareVideoToStory } from "../../lib/share.js";
 import { FrameState } from "./Sod2029Shell.jsx";
-import SeriesBell2029 from "./SeriesBell2029.jsx";
 import { measureDimensionFive2029, D5_SERIES_KEY } from "./DimensionFiveRow2029.jsx";
 import "./dimensionFive2029.css";
 
@@ -151,7 +151,6 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-dimension-five-feed={state.loading ? "loading" : state.failed ? "failed" : "ready"}>
     <div className="d5f29-top">
       <span className="d5f29-mark">🌀 {label}</span>
-      <SeriesBell2029 seriesKey={D5_SERIES_KEY} label={label} source="dim5_feed_2029" />
       {cur ? <span className="d5f29-count">{at + 1}/{total}</span> : null}
       <div className="d5f29-title">{cur?.title || ""}</div>
       <button ref={closeRef} type="button" className="d5f29-close" onClick={close} aria-label="סגירה">×</button>

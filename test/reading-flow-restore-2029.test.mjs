@@ -34,7 +34,7 @@ await build({ stdin: { contents: `
   export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
   export { dimensionFivePlayable2029 } from './src/components/experience2029/DimensionFiveFeed2029.jsx';
-  export { HomeUpdateItem } from './src/components/experience2029/LiveUpdates2029.jsx';
+  export { HomeUpdateItem } from './src/components/experience2029/NowRow2029.jsx';
   export { measureDimensionFive2029 } from './src/components/experience2029/DimensionFiveRow2029.jsx';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-dom"], plugins: [stubs],
   loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
@@ -123,21 +123,23 @@ test("the series player: the series' own admission and order; video with its own
 
 test("wiring: loaded on approach after the comments, and in the footer on demand; the Home row and the Post row are one component", async () => {
   const page = await read("src/pages/Post2029Page.jsx");
-  assert.match(page, /const PostLatestUpdates2029 = toolOnApproach2029\(\(\) => import\("\.\.\/components\/experience2029\/PostLatestUpdates2029\.jsx"\)/);
+  assert.match(page, /const PostLatestUpdates2029 = toolOnApproach2029\(\(\) => import\("\.\.\/components\/experience2029\/NowPublications2029\.jsx"\)\.then\(module => \(\{ default: module\.PostLatestUpdates2029 \}\)\)/);
   assert.ok(page.indexOf("<PostComments2029 ") < page.indexOf("<PostLatestUpdates2029 "), "after the comments, at the end of the Post");
   const home = await read("src/components/experience2029/HomeComposition2029.jsx");
-  const shared = await read("src/components/experience2029/LiveUpdates2029.jsx");
-  assert.match(home, /import \{ Media, homeMediaProps2029, HomeUpdateItem \} from "\.\/LiveUpdates2029\.jsx";/);
+  const shared = await read("src/components/experience2029/NowRow2029.jsx");
+  assert.match(home, /import \{ HomeUpdateItem \} from "\.\/NowRow2029\.jsx";/);
+  assert.doesNotMatch(shared, /lib\/img\.js|homeLeadImageGate/, "the shared row brings no image helper into the chunk the Home and \"עכשיו\" share");
   assert.match(shared, /export function HomeUpdateItem\(/);
-  assert.doesNotMatch(home, /function HomeUpdateItem\(|function Media\(/, "one row, one media helper");
-  assert.match(home, /<HomeUpdateItem [^>]*timeMode="relative" \/>/, "relative time on the main Home only");
+  assert.doesNotMatch(home, /function HomeUpdateItem\(/, "one row");
+  assert.match(home, /<HomeUpdateItem [^>]*timeMode="relative" media=\{rowMedia\} \/>/, "relative time on the main Home only");
   const end = await read("src/components/experience2029/PostLatestUpdates2029.jsx");
   assert.match(end, /timeMode="bilingual"/, "the end of a Post shows dates");
-  assert.match(end, /CORE_PUBLIC_LAUNCH_2029 && !\(!worldFeature\.loading && worldFeature\.allowed\)/, "the Home's rule: Posts only while the world is closed to the public");
+  assert.match(end, /CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock\("lock_world"\)\.enabled/, "the Home's rule: Posts only while the world is closed to the public");
+  assert.doesNotMatch(end, /import[^;\n]*MaintenanceLock/, "the frame's feature resolver is not pulled into the Post's code (it split the entry graph)");
   const row = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
   assert.match(row, /const seriesHref = `\/2029\/posts\?series=\$\{encodeURIComponent\(D5_SERIES_KEY\)\}`/, "the series page, not a category");
   assert.doesNotMatch(row, /\/category\/|\/tag\//);
-  assert.match(row, /<SeriesBell2029 seriesKey=\{D5_SERIES_KEY\}/);
+  assert.doesNotMatch(row + await read("src/components/experience2029/DimensionFiveFeed2029.jsx"), /SeriesBell2029 seriesKey|import\("\.\/SeriesBell2029/, "no series bell chunk from the footer (entry map, Speed Law)");
   const reader = await read("src/lib/research/contentSeries2029Projection.js");
   assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
 });

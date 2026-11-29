@@ -1,5 +1,5 @@
 /* "עדכונים אחרונים" at the end of a Post (PostLatestUpdates2029.jsx). The rows, thumbnails and Royal card are the shared ones
-   (liveUpdates2029.css, nowRoyalCenter2029.css, royal2029.css); this sheet only places the list in the reading column. One list in
+   (nowRow2029.css, nowRoyalCenter2029.css, royal2029.css); this sheet only places the list in the reading column. One list in
    every width (the Home's two columns belong to the Home), compact thin rows, the same gold edge, the three display modes by --s29 tokens. */
 .sod29-post-latest{margin-block:32px 24px;scroll-margin-top:110px}
 .sod29-post-latest .h29-live-list{grid-template-columns:minmax(0,1fr)}
