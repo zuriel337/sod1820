@@ -18,10 +18,10 @@ const Life = lazy(() => import('../../src/pages/LifeJourney2029Page.jsx'));
 function BookEntry(){const {isAdmin,loading}=useAuth(),{slug}=useParams();return !loading&&isAdmin&&slug!=='ahavat-torah'?<Books/>:<PublicLibrary kind="books"/>;}
 function ElsAlias(){const location=useLocation();return <Navigate replace to={'/code'+location.search+location.hash}/>;}
 
-function Admin({children}) {
+function Admin({children,personal=false}) {
   const {loading,isAdmin}=useAuth();
   if(loading)return <div className="atlas-gate" role="status">בודקים את החשבון…</div>;
-  return isAdmin === true ? children : <div className="atlas-gate" data-testid="admin-locked"><span>היכל המחקר</span><h1>ההיכל נשאר נעול לציבור</h1><p>פיתוח סביבת המחקר למנהל התחיל. הכניסה מחייבת חשבון מנהל מאומת.</p><Link to="/login?returnTo=%2Fheichal">כניסה לחשבון מנהל</Link><Link to="/world">חזרה לעולם</Link></div>;
+  return isAdmin === true ? children : <div className="atlas-gate" data-testid="admin-locked"><span>{personal?'מסע החיים':'היכל המחקר'}</span><h1>{personal?'מסע החיים הוא המרחב האישי':'ההיכל נשאר נעול לציבור'}</h1><p>{personal?'מידע אישי נשאר בחשבון. בתצוגת הביקורת הכניסה זמינה למנהל מאומת בלבד.':'פיתוח סביבת המחקר למנהל התחיל. הכניסה מחייבת חשבון מנהל מאומת.'}</p><Link to={'/login?returnTo='+encodeURIComponent(personal?'/2029/journey':'/heichal')}>כניסה לחשבון מנהל</Link><Link to="/world">חזרה לעולם</Link></div>;
 }
 function PreviewFrame() {
   const location=useLocation(),p=use2029Palette();
@@ -41,7 +41,7 @@ function PreviewFrame() {
       <Route path="/book/:slug?" element={<BookEntry/>}/>
       <Route path="/code" element={<Els/>}/>
       <Route path="/els" element={<ElsAlias/>}/>
-      <Route path="/2029/journey" element={<Admin><Life/></Admin>}/>
+      <Route path="/2029/journey" element={<Admin personal><Life/></Admin>}/>
       <Route path="*" element={<div className="atlas-gate"><h1>המרחב הזה מחוץ לתצוגת הביקורת</h1><p>האזור האישי ורזיאל ממשיכים דרך המסגרת הקיימת. פעולות שמירה ועיבוד אינן מופעלות בתצוגה.</p><Link to="/world">חזרה לעולם</Link></div>}/>
     </Routes></Suspense>
   </div>;
