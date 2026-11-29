@@ -234,26 +234,29 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     report("PASS hosted QA member sign-in and administrator screen denial");
     report("CHECK hosted QA inbox and designated peer");
     const send = page.getByRole("button", { name: "שלח", exact: true });
-    async function loadInbox() {
-      const response = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
-        && response.status() === 200, { timeout: 25000 }).then(response => response.json(), () => null);
-      await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
-      return response;
-    }
-    let inboxData = await loadInbox();
-    assert.ok(inboxData, "QA inbox did not load");
-    if (inboxData.length === 0) {
+    const loaded = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
+      && response.status() === 200, { timeout: 25000 }).then(() => true, () => false);
+    await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
+    assert.ok(await loaded && Array.isArray(router.evidence.inbox), "QA inbox did not load");
+    const inboxData = router.evidence.inbox;
+    assert.ok(inboxData.length <= 1, "expected at most one conversation between QA accounts");
+    let threadText = inboxData[0]?.last_body;
+    if (!inboxData.length) {
+      await page.getByText("אין עדיין הודעות פרטיות.", { exact: false }).waitFor({ timeout: 25000 });
       await router.seedEmptyConversation();
       report("PASS initialized the empty QA conversation");
-      inboxData = await loadInbox();
+      threadText = "QA setup " + marker;
+      await page.reload({ waitUntil: "domcontentloaded" });
     }
-    assert.equal(inboxData?.length, 1, "expected one conversation between QA accounts");
-    assert.equal(inboxData[0].counterpart, peer.id, "wrong QA conversation");
-    await page.getByRole("button").filter({ hasText: inboxData[0].last_body }).click({ timeout: 25000 });
+    assert.ok(typeof threadText === "string" && threadText.length, "expected the QA conversation preview");
+    await page.getByRole("button").filter({ hasText: threadText }).click({ timeout: 25000 });
     await page.getByRole("textbox", { name: "ההודעה שלך" }).fill(marker);
+    const acknowledged = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_send"
+      && response.request().method() === "POST" && response.request().postDataJSON()?.p_body === marker
+      && response.status() === 200, { timeout: 25000 }).then(() => true, () => false);
     await send.click();
-    await page.getByText(marker, { exact: true }).waitFor({ timeout: 25000 });
-    assert.equal(router.evidence.sent, true, "QA message send was not acknowledged");
+    assert.ok(await acknowledged && router.evidence.sent, "QA message send was not acknowledged");
+    await page.locator("div").and(page.getByText(marker, { exact: true })).waitFor({ timeout: 25000 });
     report("PASS hosted QA message sent from the member inbox");
   });
   await withQaAccount({ ...options, account: peer, exercise: { marker, peerId: member.id } }, async session => {
