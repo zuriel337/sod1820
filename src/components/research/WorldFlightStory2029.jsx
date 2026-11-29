@@ -8,6 +8,7 @@ import { postRowToWorldUpdate } from '../../lib/research/worldDiscoveryStream.js
 import '../../pages/home-world-story2029.css';
 import PostCategories2029 from '../experience2029/PostCategories2029.jsx';
 import { recordTimeLabel } from '../../lib/relativeTime2029.js';
+import ContentCardDate2029 from './ContentCardDate2029.jsx';
 
 const slug = 'flydubai-fz1073-363-14000-remzei-geula';
 const directions = [
@@ -116,7 +117,9 @@ export default function WorldFlightStory2029({ surface = 'world', research, shel
         {!home ? <p className="sod29-flight-lead" data-source-interpretation="zuriel-787">
           <strong>787 · השנה, החג וההודיה.</strong> לפי קריאת המערכת, המפגש בין השנה המסוימת, ״ושמחת בחגך״ ונוסח ההודיה מאיר את סיפור ההצלה בכמה רבדים. זו קריאה פרשנית של החיבור, ולא עדות שהברכה נאמרה בטיסה.
         </p> : null}
-        <div className="sod29-flight-meta"><PostCategories2029 categories={post.categories} /><span>FZ1073</span>{date ? <span>פורסם באתר · {date}</span> : null}</div>
+        <div className="sod29-flight-meta"><PostCategories2029 categories={post.categories} /><span>FZ1073</span>
+          {home ? (date ? <span>פורסם באתר · {date}</span> : null) : <ContentCardDate2029 label="פורסם באתר" value={post.date} />}
+        </div>
         <div className="sod29-actions"><button className="sod29-action primary" onClick={home ? openWorld : openPost}>
           {home ? 'לגלות את החיבורים ב־World' : 'לקריאת פוסט המטוס'} <span aria-hidden="true">←</span>
         </button></div>

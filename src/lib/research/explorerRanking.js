@@ -19,10 +19,11 @@ export function topicRankMeta(row) {
   return {
     score,
     neutral: !hasSignal,
-    evidenceQuality: hasSignal ? score : null,
+    evidenceQuality: null,
+    convergenceStrength: hasSignal ? score : null,
     activityRelevance: null,
     signals: hasSignal ? [{
-      axis: "evidence_quality",
+      axis: "convergence_strength",
       source: "topic_cards_public.meter_score",
       value: score,
       label: "מד התכנסות",

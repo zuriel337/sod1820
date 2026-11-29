@@ -7,14 +7,15 @@ import { topicRankMeta, neutralRankMeta } from "./explorerRanking.js";
 // cases — since Slice 5's correction (audit AFTER 6050377d) removed the duplicate reader that
 // used to live in this file. Only the pure, network-free projection helpers are tested here.
 
-test("topicRankMeta: meter_score is evidence/quality display signal, never activity", () => {
+test("topicRankMeta: meter_score is a convergence strength signal", () => {
   const rank = topicRankMeta({ meter_score: 56 });
   assert.equal(rank.score, 56);
   assert.equal(rank.neutral, false);
-  assert.equal(rank.evidenceQuality, 56);
+  assert.equal(rank.evidenceQuality, null);
+  assert.equal(rank.convergenceStrength, 56);
   assert.equal(rank.activityRelevance, null);
   assert.deepEqual(rank.signals, [{
-    axis: "evidence_quality",
+    axis: "convergence_strength",
     source: "topic_cards_public.meter_score",
     value: 56,
     label: "מד התכנסות",
@@ -26,6 +27,7 @@ test("topicRankMeta: missing meter_score stays neutral instead of fabricating a 
   assert.equal(rank.score, 0);
   assert.equal(rank.neutral, true);
   assert.equal(rank.evidenceQuality, null);
+  assert.equal(rank.convergenceStrength, null);
   assert.deepEqual(rank.signals, []);
 });
 
@@ -39,9 +41,10 @@ test("topicRankMeta: meter_score=0 is a real non-neutral score, never treated as
   const rank = topicRankMeta({ meter_score: 0 });
   assert.equal(rank.score, 0);
   assert.equal(rank.neutral, false, "0 is a legitimate score, not a missing signal");
-  assert.equal(rank.evidenceQuality, 0);
+  assert.equal(rank.evidenceQuality, null);
+  assert.equal(rank.convergenceStrength, 0);
   assert.deepEqual(rank.signals, [{
-    axis: "evidence_quality",
+    axis: "convergence_strength",
     source: "topic_cards_public.meter_score",
     value: 0,
     label: "מד התכנסות",

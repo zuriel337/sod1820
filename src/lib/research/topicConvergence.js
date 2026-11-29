@@ -739,13 +739,13 @@ function normalizeCreatorFilter(value) {
 }
 
 export function buildTopicListQuery({
-  limit = TOPIC_LIST_DEFAULT_LIMIT, offset = 0, rankByMeterScore = false, q = null, number = null, from = null, to = null, creator = null,
+  limit = TOPIC_LIST_DEFAULT_LIMIT, offset = 0, rankByMeterScore = false, sort = null, q = null, number = null, from = null, to = null, creator = null,
 } = {}) {
   const cap = normalizeLimit(limit, TOPIC_LIST_DEFAULT_LIMIT, TOPIC_LIST_MAX_LIMIT);
   const safeOffset = normalizeNonNegativeInt(offset, 0);
-  const order = rankByMeterScore
-    ? [["meter_score", false], ["approved_at", false], ["id", true]]
-    : [["approved_at", false], ["id", true]];
+  const order = [["approved_at", false], ["id", true]];
+  if (sort === "quality") order.unshift(["quality", false]);
+  if (sort === "strength" || (sort !== "date" && sort !== "quality" && rankByMeterScore)) order.unshift(["meter_score", false]);
   const numberFilter = normalizeNumberFilter(number);
   const dateFilter = normalizeDateRangeFilter(from, to);
   return {
@@ -793,24 +793,48 @@ export async function fetchTopicCardList(params = {}) {
     ? `${TOPIC_LIST_FIELDS},search_terms`
     : TOPIC_LIST_FIELDS;
   if (q.invalid) return includeTotal ? { rows: [], hasMore: false, total: 0 } : { rows: [], hasMore: false };
-  let query = includeTotal
-    ? client.from("topic_cards_public").select(fields, { count: "exact" })
-    : client.from("topic_cards_public").select(fields);
-  if (params.literalTitleSearch === true) {
-    const literal = nonEmpty(params.q).replace(/[\\%_*]/g, "\\$&");
-    if (literal) query = query.ilike("title", `%${literal}%`);
-  } else if (q.search) query = query.or(`title.ilike.%${q.search}%,subtitle.ilike.%${q.search}%`);
-  if (q.creator) query = query.eq("created_by", q.creator);
-  if (q.number != null) query = query.contains("numbers", [q.number]);
-  if (q.dateFrom) query = query.gte("occurred_at", q.dateFrom);
-  if (q.dateTo) query = query.lte("occurred_at", q.dateTo);
-  for (const [col, ascending] of q.order) query = query.order(col, { ascending, nullsFirst: false });
-  query = query.range(q.rangeStart, q.rangeEnd);
-  if (signal) query = query.abortSignal(signal);
-  const { data, error, count } = await query;
+  const read = async ({ scope, start = q.rangeStart, end = q.rangeEnd, head = false, withCount = includeTotal } = {}) => {
+    let query = client.from("topic_cards_public").select(head ? "id" : fields, { count: withCount ? "exact" : undefined, head });
+    if (params.literalTitleSearch === true) {
+      const literal = nonEmpty(params.q).replace(/[\\%_*]/g, "\\$&");
+      if (literal) query = query.ilike("title", `%${literal}%`);
+    } else if (q.search) query = query.or(`title.ilike.%${q.search}%,subtitle.ilike.%${q.search}%`);
+    if (q.creator) query = query.eq("created_by", q.creator);
+    if (q.number != null) query = query.contains("numbers", [q.number]);
+    if (q.dateFrom) query = query.gte("occurred_at", q.dateFrom);
+    if (q.dateTo) query = query.lte("occurred_at", q.dateTo);
+    if (scope === "rated") query = query.gte("quality", 1).lte("quality", 10);
+    if (scope === "unranked") query = query.or("quality.is.null,quality.lte.0,quality.gt.10");
+    if (!head) {
+      for (const [col, ascending] of q.order) {
+        if (scope !== "unranked" || col !== "quality") query = query.order(col, { ascending, nullsFirst: false });
+      }
+      query = query.range(start, end);
+    }
+    if (signal) query = query.abortSignal(signal);
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { rows: Array.isArray(data) ? data : [], count };
+  };
+  let rows, count;
+  if (params.sort === "quality") {
+    // The quality display contract treats zero as unrated and values outside 0–10 as invalid.
+    // Keep them visible after rated rows, including across page boundaries.
+    const { count: ratedCount } = await read({ scope: "rated", head: true, withCount: true });
+    if (ratedCount == null) throw new Error("Topic quality count unavailable");
+    const needsUnranked = q.rangeEnd >= ratedCount;
+    const [rated, unranked] = await Promise.all([
+      q.rangeStart < ratedCount
+        ? read({ scope: "rated", end: Math.min(q.rangeEnd, ratedCount - 1), withCount: false })
+        : { rows: [] },
+      needsUnranked || includeTotal
+        ? read({ scope: "unranked", start: Math.max(0, q.rangeStart - ratedCount), end: q.rangeEnd - ratedCount, head: !needsUnranked })
+        : { rows: [] },
+    ]);
+    rows = [...rated.rows, ...unranked.rows];
+    count = unranked.count == null ? null : ratedCount + unranked.count;
+  } else ({ rows, count } = await read());
   if (signal?.aborted) throw new DOMException("Topic reading canceled", "AbortError");
-  if (error) throw error;
-  const rows = Array.isArray(data) ? data : [];
   const result = { rows: rows.slice(0, q.limit), hasMore: rows.length > q.limit };
   if (includeTotal) result.total = count != null && Number.isFinite(Number(count)) ? Number(count) : null;
   return result;

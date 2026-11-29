@@ -198,6 +198,7 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   mediaRelationLimit = null,
   includeInactive = false,
   anchorNode = null,
+  client = supabase,
 } = {}) {
   const id = clean(nodeId);
   if (!id) return [];
@@ -207,7 +208,7 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   let node = anchorNode && typeof anchorNode === "object" && anchorNode.id != null && String(anchorNode.id) === id
     ? anchorNode : null;
   if (!node) {
-    const { data, error: nodeError } = await supabase
+    const { data, error: nodeError } = await client
       .from("nodes")
       .select(NODE_FIELDS)
       .eq("id", id)
@@ -219,17 +220,17 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
 
   const anchorIsMedia = MEDIA_NODE_TYPES.includes(node.type);
   const semantic = anchorIsMedia
-    ? supabase
+    ? client
       .from("edges")
       .select(EDGE_FIELDS)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
-    : supabase
+    : client
       .from("edges")
       .select(`${EDGE_FIELDS},${FROM_TYPE},${TO_TYPE}`)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
       .not("src.type", "in", MEDIA_TYPE_LIST)
       .not("dst.type", "in", MEDIA_TYPE_LIST);
-  const mediaWindow = (column, embed, alias) => supabase
+  const mediaWindow = (column, embed, alias) => client
     .from("edges")
     .select(`${EDGE_FIELDS},${embed}`)
     .eq(column, id)
@@ -252,7 +253,7 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   const idChunks = [];
   for (let i = 0; i < nodeIds.length; i += 100) idChunks.push(nodeIds.slice(i, i + 100));
   const relatedRows = (await Promise.all(idChunks.map(async (chunk) => {
-    const { data, error } = await supabase.from("nodes").select(NODE_FIELDS).in("id", chunk);
+    const { data, error } = await client.from("nodes").select(NODE_FIELDS).in("id", chunk);
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   }))).flat();
