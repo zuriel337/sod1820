@@ -34,8 +34,8 @@ async function readFamily(family,offset=0,before=null){
     return {rows:p.rows.map(r=>({id:r.id,title:r.title||r.search_term,detail:r.description,href:savedMatrixWorkspaceHref(r,'classic')})),more:p.more,note:'ספריית הצפנים הציבורית הקיימת. פתיחה אינה אימות מנוע או הרשאה לשמירה.'};
   }
   if(family==='posts'){
-    const {getLatestPostCards}=await import('../../src/lib/supabase.js');const rows=await getLatestPostCards({limit:12});
-    return {rows:rows.map(r=>({id:r.id,title:r.title,detail:'פרסום מהקורא הקנוני; אין סיווג אוטומטי כממצא',href:'https://sod1820.co.il/'+encodeURIComponent(r.slug)})),more:false,note:'12 הפרסומים האחרונים לפי הקורא הקיים. עימוד מלא ממשיך להיות בבעלות דף הפוסטים.'};
+    const {getLatestPostCards}=await import('../../src/lib/supabase.js');const {publicPostHref}=await import('../../src/lib/publicPostUrls.js');const rows=await getLatestPostCards({limit:12});
+    return {rows:rows.map(r=>({id:r.id,title:r.title,detail:'פרסום מהקורא הקנוני; אין סיווג אוטומטי כממצא',href:'https://sod1820.co.il'+publicPostHref(r)})),more:false,note:'12 הפרסומים האחרונים לפי הקורא הקיים. עימוד מלא ממשיך להיות בבעלות דף הפוסטים.'};
   }
   if(['findings','candidates'].includes(family))return{rows:content.items.filter(r=>r.category===(family==='candidates'?'candidate':'discovery')).map(r=>({id:r.id,title:r.title,detail:r.status,href:'/world?item='+r.id})),more:false,note:'פריטים ציבוריים מתוך ערכת הביקורת המאומתת. קוראי הממצאים והמקורות המלאים נשארים בבעלות מסירת העולם הקיימת; אינם מועתקים לכאן.'};
   if(family==='researchers')return{rows:[],more:false,note:'ספריית החוקרים נשארת עם קורא היוצרים והייחוס של העולם. מספר הזהויות המלא מופיע במלאי המנהל; אין לפרסם רשומות זהות או להסיק פרופיל ציבורי מעצם קיומן.',href:'https://sod1820.co.il/world?view=sources'};

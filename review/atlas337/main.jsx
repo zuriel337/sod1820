@@ -41,7 +41,7 @@ function PreviewFrame() {
       <Route path="/book/:slug?" element={<BookEntry/>}/>
       <Route path="/code" element={<Els/>}/>
       <Route path="/els" element={<ElsAlias/>}/>
-      <Route path="/life-journey" element={<Admin><Life/></Admin>}/>
+      <Route path="/2029/journey" element={<Admin><Life/></Admin>}/>
       <Route path="*" element={<div className="atlas-gate"><h1>המרחב הזה מחוץ לתצוגת הביקורת</h1><p>האזור האישי ורזיאל ממשיכים דרך המסגרת הקיימת. פעולות שמירה ועיבוד אינן מופעלות בתצוגה.</p><Link to="/world">חזרה לעולם</Link></div>}/>
     </Routes></Suspense>
   </div>;
