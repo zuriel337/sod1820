@@ -185,17 +185,26 @@ test("public profile avatar and notifications do not probe private account capab
   await account.flush();
 });
 
-test("public contributor capability/subscription/inbox controls stay unmounted while overview reads continue", async () => {
+test("public contributor admits only the scoped Follow while inbox stays closed and overview reads continue", async () => {
   let overviewReads = 0;
+  const interactions = [];
   const h = await harness("../contributor2029/ContributorActionsController2029.jsx", ["ContributorActionsController2029"], {
-    use2029Shell: () => ({}), contributorInteraction: () => { throw new Error("private capability read"); },
+    use2029Shell: () => ({}), contributorInteraction: async (key, options) => {
+      interactions.push({ key, userId: options.userId });
+      return { state: "ready", followTopic: "author:Public Writer", message: "ready", owner: false };
+    },
     fetchContributorOverview: async () => { overviewReads++; return { state: "unavailable" }; },
   });
   const props = { view: { canonicalHref: "/community/researcher/public", profile: { name: "Public" } } };
   h.render(h.ContributorActionsController2029, props); await h.flush();
   const tree = elements(h.render(h.ContributorActionsController2029, props));
   assert.equal(overviewReads, 1);
-  assert.equal(tree.some(node => node.type === "WatchButton"), false);
+  assert.deepEqual(interactions, [{ key: "public", userId: null }]);
+  const follow = tree.filter(node => node.type === "WatchButton");
+  assert.equal(follow.length, 1);
+  assert.equal(follow[0].props.topic, "author:Public Writer");
+  assert.equal(follow[0].props.source, "writer-2029");
+  assert.equal(follow[0].props.noPush, true);
   assert.equal(tree.some(node => node.props?.children?.includes("שליחת הודעה לכותב")), false);
   assert.equal(tree.find(node => node.type === "ContributorMessageDialog2029").props.open, false);
 });
