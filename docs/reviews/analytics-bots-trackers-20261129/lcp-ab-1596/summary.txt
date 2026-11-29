@@ -1,0 +1,23 @@
+runs 36 valid 36 invalid 0
+shas {'3d84f1fa97829c65c8bb425e7b6f1aa60811ecd8'} entries {'2029-8Qj9F922'}
+
+ l/תפילה-לרפואה-של-רבי-שלמה-יהודה-הינוקא
+  lcp_ms             | before n=6 med=2312 range=1904-2368 | after n=6 med=1732 range=1256-2064
+  readable           | before n=6 med=1732 range=1398-1885 | after n=6 med=1819 range=1309-2098
+  backdrop_end       | before n=6 med=2284 range=1887-2344 | after n=6 med=1565 range=1179-1765
+  backdrop_reqstart  | before n=6 med=1752 range=1336-1806 | after n=6 med=982 range=583-1290
+  lcp element backdrop: 12 / 12
+
+ l/שמע-ישראל-מבצע-חסר-תקדים-לחלוקת-2-מילי
+  lcp_ms             | before n=6 med=2348 range=2128-2644 | after n=6 med=1608 range=1120-1736
+  readable           | before n=6 med=7342 range=6774-7608 | after n=6 med=7516 range=7170-7624
+  backdrop_end       | before n=6 med=2321 range=2089-2609 | after n=6 med=1565 range=1093-1702
+  backdrop_reqstart  | before n=6 med=1729 range=1332-1843 | after n=6 med=900 range=477-982
+  lcp element backdrop: 12 / 12
+
+ l/סגולת-אמירת-עקידת-יצחק-7-פעמים-להמתקת-
+  lcp_ms             | before n=6 med=2394 range=2284-2768 | after n=6 med=1578 range=1208-1932
+  readable           | before n=6 med=3018 range=2921-3480 | after n=6 med=2990 range=2832-3357
+  backdrop_end       | before n=6 med=2370 range=2258-2745 | after n=6 med=1446 range=1018-1717
+  backdrop_reqstart  | before n=6 med=1376 range=1280-1736 | after n=6 med=670 range=515-952
+  lcp element backdrop: 12 / 12
