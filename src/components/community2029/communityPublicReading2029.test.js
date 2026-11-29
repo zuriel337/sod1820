@@ -44,7 +44,7 @@ async function harness(file, names, overrides = {}) {
     requestAnimationFrame: () => 1, cancelAnimationFrame() {},
     window: { location, addEventListener() {}, removeEventListener() {} },
     document: { hidden: false, createElement: () => ({}), querySelector: () => null, getElementById: () => null, addEventListener() {}, removeEventListener() {} },
-    React: { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
+    React: { lazy: () => "LazyComponent", createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
     useState, useMemo, useCallback: (callback, deps) => useMemo(() => callback, deps),
     useRef: value => { const current = slot(); return current.ref ||= { current: value }; },
     useEffect: effect, useLayoutEffect: effect, useId: () => "unit-id", lazy: () => "LazyComponent",

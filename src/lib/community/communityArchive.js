@@ -428,6 +428,8 @@ export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, lim
     .from("research_contributions")
     .select("id,parent_id,author_name,author_user_id,title,body,reactions,origin,target_type,target_id,created_at,edited_at,author_contributor_id,contributor:contributors!research_contributions_author_contributor_id_fkey(id,user_id,display_name,avatar_url)", { count: "exact" })
     .eq("status", "approved")
+    .is("deleted_at", null)
+    .is("thread_hidden_at", null)
     .not("body", "is", null)
     .neq("body", "");
   if (filter === "chat") base = base.in("origin", COMMUNITY_ORIGINS);

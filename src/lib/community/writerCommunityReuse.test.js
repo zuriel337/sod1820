@@ -23,6 +23,9 @@ test("writer activity reuses the community reader with an explicit anonymous cli
  assert.ok(calls.some(c=>c.table==="contributors"&&c.method==="eq"&&c.args[0]==="id"&&c.args[1]===contributorId));
  assert.ok(calls.some(c=>c.method==="or"&&c.value===`author_user_id.in.(${accountId}),author_contributor_id.in.(${contributorId})`));
  assert.ok(calls.some(c=>c.method==="eq"&&c.args[0]==="status"&&c.args[1]==="approved"));
+ for (const column of ["deleted_at", "thread_hidden_at"]) {
+  assert.ok(calls.some(c => c.table === "research_contributions" && c.method === "is" && c.args[0] === column && c.args[1] === null));
+ }
  assert.deepEqual(calls.find(c=>c.method==="range").args,[0,19]);
  assert.deepEqual(calls.filter(c=>c.method==="order").map(c=>c.args[0]),["created_at","id"]);
  assert.equal(calls.some(c=>c.method==="in"&&c.args[0]==="origin"),false,"all activity uses the existing author page policy");
