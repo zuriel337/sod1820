@@ -54,7 +54,10 @@ export const SECURITY_EDGE_PREVIEW_BRANCH = "ccr-s1-security-edge-20261126";
 // ZURIEL, 26.11.2026 ("הצג Preview מוגן ובדיקות דפדפן אמיתיות"): ONE protected Preview of the community network-protection UI. Exact branch only, Preview target
 // only, no alias, never Production; it adds no flag and no domain authority. The SQL it needs is NOT applied, so the staff panel stays hidden on this Preview.
 export const COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH = "ccr-community-net-protection-20261126";
-export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH]);
+// ZURIEL, 29.11.2026 ("הכן תיקון בענף ותצוגה מקדימה לטלפון"): ONE protected Preview of the Post video fix (player ratio, posters, VideoObject, no
+// site-updates window on a Post). Exact branch only, Preview target only, no alias, never Production; it adds no flag and no domain authority.
+export const POST_VIDEO_MOBILE_PREVIEW_BRANCH = "claude/post-video-mobile-20261129";
+export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH]);
 // Existing Git-branch alias in the same project, verified through Vercel.
 // A stable callback avoids a different Auth allowlist entry for every commit.
 export const REVIEW_AUTH_HOST = "sod1820-git-gpt-2029-public-cutover-f-7ce8ee-sod1820-s-projects.vercel.app";
