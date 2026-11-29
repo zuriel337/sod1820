@@ -177,7 +177,9 @@ test("global dock opens ShareActions directly with all approved choices and keep
   assert.match(source, /<GlobalLivingRibbon2029 \/>/);
   assert.match(source, /sourceHref: contactSourceHref\(location\)/);
   // afterContent (ZURIEL 16.11.2026, readable content first): away from the Home the feed's background reads wait for the page's content.
-  assert.match(source, /const feed = useSystemFeed2029\(\{ enabled: surface !== "control", nowOpen: transient\?\.kind === TRANSIENT\.ATTENTION, homeStrip: surface === "home" \&\& !\(corePublicViewer \&\& worldLocked\), afterContent: surface !== "home" \}\)/);
+  assert.match(source, /const feed = useSystemFeed2029\(\{ enabled: surface !== "control", nowOpen: transient\?\.kind === TRANSIENT\.ATTENTION, homeStrip: chatStory \|\| \(surface === "home" \&\& !\(corePublicViewer \&\& worldLocked\)\), afterContent: surface !== "home" \}\)/);
+  assert.match(source, /const chatStory = storyStage >= 3 \&\& location.pathname === "\/community\/chat" \&\& !worldLocked/);
+  assert.match(source, /const storyStage = import.meta.env.DEV \? .* : 0/);
   assert.match(source, /data-command-mode="tool"[\s\S]*activeToolDock\.actions\.slice\(0, 2\)[\s\S]*activeToolDock\.actions\.slice\(2, 4\)/);
   // ZURIEL 19.11.2026 (one expanding bar, preview): sharing has its own bar entry (openShare, the share-only panel above) and "עוד" holds actions,
   // tools, search, the personal area and the gimatria shortcut; test/dock-more-2029.test.mjs pins the five-control order.

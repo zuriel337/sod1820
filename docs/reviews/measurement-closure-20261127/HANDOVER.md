@@ -135,3 +135,16 @@ c399e75501a6538b8241165521dfc874509a44567f66e97daf0428d37404bf29  supabase/propo
 cf105513d1b4562707f566f16e342f83aabd06bac18977b00f439f3e8c5ef217  supabase/proposed/measurement-allowlist-20261127/READING-FLOW.rollback.sql
 fb5e49ab8d3436d331dcdea9134fc4bc05deed75078ee1637e3ad447453b4295  supabase/proposed/measurement-allowlist-20261127/READING-FLOW.sql
 ```
+
+### השלמת שערי #1607
+
+- סדר החלת ההצעה לאחר אישור. מפעילים את `READING-FLOW-PRODUCER.sql` אחרי קורא v6 והמסווג. הקובץ `READING-FLOW-REPORT.sql` קורא למפיק הפנימי בלבד. לפתיחה חוזרת בתוך 60 שניות הוא משתמש ב־`analytics_cache_get_v1` וב־`analytics_cache` הקיימים. המפתח נגזר מחלון, גרסאות הקוראים ורשימת בדיקות מנורמלת. מזהי הביקור אינם נשמרים במפתח. נעילה לפי מפתח מונעת חישובים קרים מקבילים. הרשאות הביצוע להסרת המפיק ולאישורו נשארות במסגרת ההצעה, ובדיקת הקבלה אימתה שאין גישה דרך תפקידי הלקוח.
+- הרצת קבלה מבודדת כללה 51 בדיקות PostgreSQL, 5,000 ביקורים ו־20,000 אירועים. חישוב קר נמשך 6.28 שניות וקריאה חוזרת זהה 28 מילישניות. החזרה מוגדרת ב־`READING-FLOW-PRODUCER.rollback.sql`.
+- בדפדפן Pixel 7, דרך עובד המדידה ומתאם REST מקומי אל פונקציית הקליטה המדויקת ב־PostgreSQL 17 מבודד, אומתה צפייה אמיתית v6. מטעני בדיקה מבוקרים עברו באותו מסלול עבור `content/view`, `nav_2029/post_link_intent`, `entry_2029/post_latest_impression`, `video_2029/playback_summary`, `story_2029/viewer_open`, `arrival/source` ו־`page/engagement`. כל משפחה נשמרה עם סימון אימות 2. לא הופעל סטורי כדי להריץ את ההוכחה.
+- רישום היומן נשאר במסירה הקיימת ב־GitHub. לא זמין מסלול כתיבה מורשה ליומן Supabase במסגרת ההרשאות הנוכחיות.
+
+```text
+9308204d23389a554a3b54a668703cfb812bf17fe32103062b76387f3d880fb0  supabase/proposed/page-views-v6-20261129/READING-FLOW-REPORT.sql
+495a0bb83c762e07cfd63ba1e7f5f36b9f7b18219a2ffb87938d3f8ed7d7252b  supabase/proposed/page-views-v6-20261129/READING-FLOW-PRODUCER.sql
+7195701c3ef171e0b96d2d2c3b091f2bd1e70f4c85d4e7d240a1fad3638d6539  supabase/proposed/page-views-v6-20261129/READING-FLOW-PRODUCER.rollback.sql
+```

@@ -200,6 +200,10 @@ select t.ev('retention_1','nav_2029','post_link_intent',now()-interval '14 minut
 select t.ev('retention_1','nav_2029','post_link_intent',now()-interval '14 minutes', '{"from_surface":"post_latest","target_post_id":50,"measurement":{"page_path":"/post/a"}}');
 select t.ev('retention_1','content','view',now()-interval '13 minutes', '{"kind":"post","item_id":50,"measurement":{"page_path":"/post/c"}}');
 SQL
+F ../sitewide-statistics-20261120/analytics_cache_producer_version_v1.fixture.sql
+F ../sitewide-statistics-20261120/analytics_cache_get_v1.fixture.sql
+F READING-FLOW-PRODUCER.sql
+check "$(Q -c "select has_function_privilege('anon','public.fn_ti_reading_flow_2029(date,date,jsonb)','EXECUTE')")" f 'report stays internal'
 day=$(Q -c "select current_date")
 next_day=$(Q -c "select current_date+1")
 check "$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sql")" 'unknown|post_latest|3|1' 'one verified arrival among three intents; repeated intent and content-only destination do not inflate arrivals'
@@ -217,12 +221,15 @@ select t.ev('volume_'||g,'nav_2029','post_link_intent',now()-interval '20 minute
   '{"from_surface":"post_latest","target_post_id":42,"measurement":{"page_path":"/post/volume"}}') from generate_series(1,5000) g;
 SQL
 Q -c "analyze public.events" >/dev/null
-if [ "${PROFILE_READING_FLOW:-0}" = 1 ]; then
-  sed 's/^with events_in_window/explain (analyze, buffers) with events_in_window/' "$DIR/READING-FLOW-REPORT.sql"     | Q -v from="$day" -v to="$next_day"
-fi
+Q -c "update public.analytics_cache set expires_at=now()-interval '1 second' where producer='fn_ti_reading_flow_2029'" >/dev/null
 started=$(date +%s%3N)
 volume=$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sql")
 elapsed=$(( $(date +%s%3N) - started ))
 check "$(printf '%s\n' "$volume" | grep -F 'unknown|post_latest|5003|5000')" 'unknown|post_latest|5003|5000' '5,000 synthetic visits / 20,000 events, no automated classification from volume'
 echo "20,000-event query elapsed: ${elapsed} ms (isolated PostgreSQL; not a live load test)"
+started=$(date +%s%3N)
+warm=$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sql")
+check "$warm" "$volume" 'warm report returns exactly the cold result'
+check "$(Q -c "select max(hit_count) from public.analytics_cache where producer='fn_ti_reading_flow_2029'")" 1 'warm reopening uses the existing cache'
+echo "Warm report elapsed: $(( $(date +%s%3N) - started )) ms"
 echo "ALL $pass PASS"

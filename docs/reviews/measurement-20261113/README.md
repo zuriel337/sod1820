@@ -47,6 +47,7 @@ Commits here: `ff87b461e` C1 (#1321 family, byte-identical files + one hunk of `
     "docs/reviews/measurement-20261113/transport-review.md"
   ],
   "tests": [
+    "test/measurement-337-mobile.browser.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/measurement-identity-20261115.test.mjs",
     "test/measurement-package-scope-20261113.test.mjs",
