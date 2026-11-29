@@ -49,3 +49,27 @@ test("one-page mode forwards one canonical #1607 worker POST and nothing else", 
   assert.equal(writes[0].p_props.measurement.page_path, "/number/533");
   assert.equal(writes[0].p_props.page_views_version, 6);
 });
+
+test("the pinned artifact signs in and reloads through QA without forwarding unrelated requests", { timeout: 90000 }, async () => {
+  const { createAuthServer } = await import("./helpers/authContractHarness.mjs");
+  const { verifyHostedQaLogin } = await import("../scripts/qa-hosted-routing-2029.mjs");
+  const auth = createAuthServer();
+  const email = "hosted-fixture@example.invalid", password = "fixture-only-no-secret";
+  const user = auth.newUser(email, true, password);
+  await verifyHostedQaLogin({
+    env: {
+      ...process.env,
+      SOD1820_QA_BROWSER_UPSTREAM: HOSTED_QA_ORIGIN,
+      SOD1820_QA_WORKER_UPSTREAM: HOSTED_QA_ORIGIN,
+      SOD1820_QA_SUPABASE_ORIGIN: HOSTED_QA_ORIGIN,
+      SOD1820_QA_PUBLISHABLE_KEY: "sb_publishable_test_only",
+      SOD1820_QA_USER_ID: user.id, SOD1820_QA_EMAIL: email, SOD1820_QA_PASSWORD: password,
+    },
+    fetchImpl: async (url, request) => {
+      assert.equal(new URL(url).origin, HOSTED_QA_ORIGIN);
+      assert.equal(request.redirect, "error");
+      assert.ok(new URL(url).pathname.startsWith("/auth/v1/"));
+      return auth.handle(new Request(url, request));
+    },
+  });
+});

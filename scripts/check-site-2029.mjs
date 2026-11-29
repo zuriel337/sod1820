@@ -213,9 +213,17 @@ try {
     if (onePageView && (process.env.GITHUB_ACTIONS !== 'true'
       || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126')) throw new Error('qa_event_requires_review_runner');
     const result = await verifyHostedQaRouting({ onePageView });
-    if (onePageView) console.log(`QA_EVENT_ACCEPTED_BY_RPC session=${result.pageViewSession}; verify persisted row separately`);
+    if (result.persistedPageViews === 1) console.log("PASS one verified page view persisted in QA");
+    else if (onePageView) console.log(`QA_EVENT_ACCEPTED_BY_RPC session=${result.pageViewSession}; verify persisted row separately`);
     else
     console.log(`PASS hosted QA routing: ${result.qaReads} read(s), ${result.workerWritesBlocked} POST request(s) blocked`);
+  } else if (args.length === 1 && args[0] === '--hosted-login') {
+    step = 'hosted QA login';
+    if (process.env.GITHUB_ACTIONS !== 'true'
+      || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126') throw new Error('qa_login_requires_review_runner');
+    const { verifyHostedQaLogin } = await import('./qa-hosted-routing-2029.mjs');
+    await verifyHostedQaLogin();
+    console.log('PASS hosted QA login and reload with the pinned account');
   } else {
     assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
     const config = args.length ? accountConfig() : null;

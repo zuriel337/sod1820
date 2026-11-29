@@ -12,7 +12,7 @@ on:
         type: choice
         description: Backend verification mode
         default: isolated
-        options: [isolated, hosted-routing, hosted-event]
+        options: [isolated, hosted-routing, hosted-event, hosted-login]
 
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
         run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
 
   hosted-routing:
-    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event') && github.ref == 'refs/heads/codex/site-checks-20261126'
+    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event' || inputs.mode == 'hosted-login') && github.ref == 'refs/heads/codex/site-checks-20261126'
     runs-on: ubuntu-24.04
     environment: sod1820-qa
     timeout-minutes: 15
@@ -95,6 +95,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Prove browser and worker routing and optionally send one QA event
         env:
+          SOD1820_QA_VERIFY_RECEIPTS: ${{ vars.SOD1820_QA_VERIFY_RECEIPTS }}
           QA_CHECK_MODE: ${{ inputs.mode }}
           SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
           SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
@@ -107,3 +108,16 @@ jobs:
           if test "$QA_CHECK_MODE" = hosted-event; then
             node scripts/check-site-2029.mjs --hosted-event
           fi
+
+      - name: Sign in with the pinned QA account and verify after reload
+        if: inputs.mode == 'hosted-login'
+        env:
+          SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
+          SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_WORKER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_SUPABASE_ORIGIN: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
+          SOD1820_QA_PUBLISHABLE_KEY: ${{ vars.SOD1820_QA_PUBLISHABLE_KEY }}
+          SOD1820_QA_USER_ID: ${{ secrets.SOD1820_QA_USER_ID }}
+          SOD1820_QA_EMAIL: ${{ secrets.SOD1820_QA_EMAIL }}
+          SOD1820_QA_PASSWORD: ${{ secrets.SOD1820_QA_PASSWORD }}
+        run: node scripts/check-site-2029.mjs --hosted-login
