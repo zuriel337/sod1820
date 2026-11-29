@@ -46,6 +46,8 @@ select pg_temp.ok(canonical_follow_subject('series','dimension-five')='', 'preim
 select pg_temp.ok(canonical_follow_topic('cat:רמזי הגאולה')='cat:רמזי הגאולה','preimage really lacks rename');
 
 \if :follow_series_only
+-- The series-only release is accepted against the current live watch_toggle (Community thread follow, 4.11.2026).
+\i tests/fixtures/watch-toggle-live-20261129.sql
 \i :follow_series_migration
 \else
 \i supabase/migrations/20261026012207_follow_category_series_alignment_v1.sql
