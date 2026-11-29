@@ -97,6 +97,55 @@ async function tiers({ origin, anon, service }, owner, browserOpen) {
   check(anonRequest.status >= 400 && anonStrong.status >= 400, 'an anonymous caller cannot reach the owner functions', `${anonRequest.status}/${anonStrong.status}`);
 }
 
+async function followFromAccount(page, account, { origin, anon, service }, postId) {
+  const readSession = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "null")?.access_token,
+    `sb-${PRODUCTION_REF}-auth-token`);
+  const token = await readSession();
+  if (!token) throw new Error("Follow QA expected a verified browser session");
+
+  const toggle = async (topic, source, on) => {
+    const response = await page.evaluate(async ({ topic, source, on, token, anon }) => {
+      const result = await fetch("https://linswmnnkjxvweumprav.supabase.co/rest/v1/rpc/watch_toggle", {
+        method: "POST",
+        headers: { apikey: anon, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_topic: topic, p_source: source, p_on: on, p_visitor: null }),
+      });
+      return result.ok ? result.json() : null;
+    }, { topic, source, on, token, anon });
+    if (response?.following !== on || response?.topic !== topic) throw new Error(`Follow receipt mismatch: ${topic}`);
+  };
+  const series = "series:messages-from-righteous";
+  await toggle(series, "post_follow_panel_2029", true);
+  await toggle("cat:רמזים מצדיקים", "post_follow_panel_2029", true);
+  const title = `פרסום בדיקה למעקב ${postId}`;
+  const published = await fetch(`${origin}/rest/v1/posts`, {
+    method: "POST", headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ id: postId, title, slug: `qa-follow-${postId}`, date: new Date().toISOString(), categories: ["רמזים מצדיקים"] }),
+  });
+  if (!published.ok) throw new Error(`Synthetic publication failed: ${published.status}`);
+
+  await page.goto("https://sod1820.co.il/2029/me/notifications", { waitUntil: "domcontentloaded" });
+  const update = page.locator(".fc-update").filter({ hasText: title });
+  await update.waitFor({ timeout: 25000 });
+  if (await update.count() !== 1 || await update.getAttribute("data-unread") !== "true") throw new Error("Follow notification must appear once and unread");
+  const badge = page.locator(".sod29-attention-badge:visible").first();
+  await badge.waitFor({ timeout: 25000 });
+  await page.getByRole("button", { name: /סמן הכול כנקרא/ }).click();
+  await page.waitForFunction(title => [...document.querySelectorAll(".fc-update")]
+    .some(row => row.textContent.includes(title) && row.dataset.unread === "false"), title, { timeout: 20000 });
+  await badge.waitFor({ state: "hidden", timeout: 20000 });
+
+  const followRow = page.locator(".fc-follow-row").filter({ hasText: "מסרים" }).first();
+  await followRow.getByRole("button", { name: /ביטול מעקב/ }).click();
+  await followRow.waitFor({ state: "hidden", timeout: 20000 });
+  await toggle("cat:רמזים מצדיקים", "center", false);
+  const prefs = await fetch(`${origin}/rest/v1/notification_prefs?user_id=eq.${account.id}&select=topics`, {
+    headers: { apikey: anon, Authorization: `Bearer ${token}` },
+  });
+  const rows = await prefs.json();
+  if (!prefs.ok || !Array.isArray(rows) || rows.some(row => row.topics?.includes(series))) throw new Error("Follow cancellation readback failed");
+}
+
 const settings = config();
 mkdirSync(out, { recursive: true });
 const account = await syntheticAccount(settings);
@@ -134,6 +183,8 @@ try {
       await identityMatches();
       await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 25000 });
       note(true, `${profile}: a reload keeps the account signed in`);
+      await followFromAccount(page, account, settings, profile === "Pixel 7" ? 77002 : 77001);
+      note(true, `${profile}: saved Follow, exact receipt, unread badge, read mark and cancellation on real local Auth/PostgREST`);
     } catch (error) {
       failed = true;
       note(false, `${profile}: login flow`, String(error.message).split('\n')[0].slice(0, 160));

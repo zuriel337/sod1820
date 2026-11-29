@@ -387,10 +387,10 @@ test('reply unread count is an exact own-inbox read; arbitrary filters and forei
 });
 
 test('unread mark count and DM-notification read: the EMITTED worker admits exactly these two shapes, own account only',async()=>{
- const kinds=encodeURIComponent('in.(post_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
+ const kinds=encodeURIComponent('in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
  const countPath='/rest/v1/user_notifications?select=id&user_id=eq.'+a+'&read_at=is.null&kind='+kinds;
  const w=worker({role:'member'});assert.equal((await w.request(countPath,{method:'HEAD'})).status,200);assert.equal(w.calls.length,2);
- assert.equal(new URL(w.calls[1].url).searchParams.get('kind'),'in.(post_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
+ assert.equal(new URL(w.calls[1].url).searchParams.get('kind'),'in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)');
  for(const url of [countPath.replace('reply%2C','reply%2Cpost_new%2C'),countPath.replace('eq.'+a,'eq.'+b),countPath+'&kind=eq.reply',countPath.replace('read_at=is.null','read_at=not.is.null&or=(user_id.eq.'+b+')')]){
   const bad=worker({role:'member'});assert.equal((await bad.request(url,{method:'HEAD'})).status,403,url);assert.equal(bad.calls.some(c=>c.url===API+url),false);
  }

@@ -3,7 +3,7 @@
 // NOTE: the emitted worker is built from readingPersonalResponse.toString(): everything this function uses must be INSIDE it.
 export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetchImpl = fetch, verify } = {}) {
   // The unread mark on the profile picture (src/lib/notifications.js PERSONAL_ATTENTION_KINDS): ONE exact filter, never an arbitrary list.
-  const PERSONAL_ATTENTION_KIND_FILTER = "in.(post_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)";
+  const PERSONAL_ATTENTION_KIND_FILTER = "in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)";
   // Reading a conversation reads ITS saved DM notification: kind=dm and that conversation's exact link, nothing else.
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";

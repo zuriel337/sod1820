@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { applySeo } from "../lib/seo.js";
 import WatchButton from "../components/WatchButton.jsx";
+import RoyalSheet2029 from "../components/experience2029/RoyalSheet2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import FollowCenter2029 from "../components/followCenter2029/FollowCenter2029.jsx";
 import { buildFollowCenterModel } from "../components/followCenter2029/followCenterModel2029.js";
@@ -31,18 +32,17 @@ const SCENARIOS = {
 // Instance-local fixture I/O for the real WatchButton. No shared client or Auth method is patched.
 const SPECIMEN_TOPIC = "author:כתב לדוגמה";
 function createFixtureFollowIO(scenario) {
-  let followed = false;
+  const topics = new Set();
   return {
     read: async () => {
       if (scenario === "unavailable") throw new Error("Fixture preference read unavailable");
-      return { topics: followed ? [SPECIMEN_TOPIC] : [], channels: [] };
+      return { topics: [...topics], channels: [] };
     },
     // The partial specimen intentionally has no writer: the controller must not fall back to live I/O.
     ...(scenario === "partial" ? {} : { toggle: async (topic, source, on) => {
-      if (topic !== SPECIMEN_TOPIC) throw new Error("Unknown fixture topic");
       await new Promise((resolve) => setTimeout(resolve, 500));
-      followed = !!on;
-      return { ok: true, fixture: true, topic, following: followed };
+      if (on) topics.add(topic); else topics.delete(topic);
+      return { ok: true, fixture: true, topic, following: topics.has(topic) };
     } }),
     track: () => {},
   };
@@ -54,6 +54,7 @@ export default function FollowCenterPreview2029Page() {
   const scenario = SCENARIOS[key] ? key : "registered";
   const spec = SCENARIOS[scenario];
   const fixtureFollowIO = useMemo(() => createFixtureFollowIO(scenario), [scenario]);
+  const [postOpen, setPostOpen] = useState(false);
   const [identityRequested, setIdentityRequested] = useState(false);
   const showFixtureIdentity = () => setIdentityRequested(true);
   const [topics, setTopics] = useState(TOPICS), [pending, setPending] = useState({}), [items, setItems] = useState(UPDATES);
@@ -78,6 +79,21 @@ export default function FollowCenterPreview2029Page() {
     <nav className="fcp-states" aria-label="מצבי הדגמה">
       {Object.entries(SCENARIOS).map(([id, item]) => <button key={id} type="button" aria-pressed={id === scenario} onClick={() => navigate(`${location.pathname}?state=${id}`, { replace: true })}>{item.label}</button>)}
     </nav>
+    <div className="fcp-states" aria-label="הדגמת מעקב">
+      <button type="button" aria-haspopup="dialog" onClick={() => setPostOpen(true)}>פתיחת חלונית מעקב בפוסט</button>
+      <WatchButton key={`series:${scenario}`} topic="series:messages-from-righteous" source="home_series_2029" publicFollow noPush
+        variant="mini" label="מעקב אחרי מסרים" explainer="עדכון באתר כשיוצא פרסום חדש בסדרה" followIO={fixtureFollowIO} onVerifyIdentity={showFixtureIdentity} />
+    </div>
+    {postOpen ? <RoyalSheet2029 titleId="fcp-post-title" onClose={() => setPostOpen(false)} data-sheet="post-follow">
+      <h2 id="fcp-post-title">מעקב בפוסט</h2>
+      <div className="r29-check-group" role="group" aria-label="מה לעקוב אחריו">
+        {[["series:messages-from-righteous", "סדרה: מסרים"], [SPECIMEN_TOPIC, "כתב: כתב לדוגמה"],
+          ["cat:קטגוריה לדוגמה", "קטגוריה לדוגמה"]].map(([topic, label]) =>
+          <WatchButton key={topic} topic={topic} label={label} source="post_follow_panel_2029" variant="check2029" noPush
+            followIO={fixtureFollowIO} onVerifyIdentity={showFixtureIdentity} />)}
+      </div>
+      <button type="button" className="r29-btn" onClick={() => setPostOpen(false)}>סגירה</button>
+    </RoyalSheet2029> : null}
     <FollowCenter2029 model={model} returnHref="/2029/preview/follow-center"
       onMarkAllRead={() => setItems((list) => list.map((item) => ({ ...item, read_at: item.read_at || ago(0) })))}
       onUnfollow={unfollow} onRetry={() => navigate(`${location.pathname}?state=registered`, { replace: true })}
@@ -86,7 +102,7 @@ export default function FollowCenterPreview2029Page() {
       <h2 id="fcp-spec-title">מעקב ושיתוף בדף כותב</h2>
       <p>אלה הפקדים הקנוניים עצמם, <b>WatchButton</b> למעקב ו־<b>ShareActions</b> לשיתוף, במיקום שחוק מיקום השיתוף מאפשר (בדפי 2029 הוא מוצג בווידג׳ט הצף ולכן הבלוק השורתי מסתיר את עצמו). בדף הזה הקריאה והכתיבה של המעקב מוחלפות בנתוני דוגמה, כך שלחיצה אינה יוצרת מעקב אמיתי ואינה נותנת הסכמה לערוץ כלשהו.</p>
       <div className="fcp-spec-row">
-        <WatchButton key={scenario} topic={SPECIMEN_TOPIC} source="follow-center-preview" label="מעקב אחרי כתב לדוגמה" heading="רוצים לדעת כשיש חדש?" explainer="עדכון כשמתפרסם תוכן חדש בדף שלו. המעקב לא מפעיל מייל או ערוץ אחר." variant="2029" noPush followIO={fixtureFollowIO} onVerifyIdentity={showFixtureIdentity} />
+        <WatchButton key={scenario} topic={SPECIMEN_TOPIC} source="writer-2029" label="מעקב אחרי כתב לדוגמה" heading="רוצים לדעת כשיש חדש?" explainer="עדכון כשמתפרסם תוכן חדש בדף שלו. המעקב לא מפעיל מייל או ערוץ אחר." variant="2029" noPush followIO={fixtureFollowIO} onVerifyIdentity={showFixtureIdentity} />
         <ShareActions type="researcher" url="https://sod1820.co.il/community/researcher/example" title="דף כותב לדוגמה" compact />
       </div>
       {identityRequested ? <p role="status">זהו מסלול הדגמה בלבד: לא נשלח קוד אימות ולא מתבצעת התחברות לחשבון.</p> : null}
