@@ -146,7 +146,11 @@ export const VERIFIED_ARCHIVE_PROFILES = Object.freeze({
 const VERIFIED_OWNER_PAIRS = Object.freeze([
   { accountId: REVIEWED_TORAH_TAMIMA_LINK.accountId, contributorId: REVIEWED_TORAH_TAMIMA_LINK.contributorId }, // Human-gated exact OpenWeb source link, 2026-11-04.
   // The 2026-10-26 verified OpenWeb batch attached these historical aliases to
-  // existing account Persons while preserving each account's primary dossier.
+  // existing account Persons while preserving dossier privacy. The anonymous
+  // contributor read cannot discover the private dossiers; the links below were
+  // independently approved for the exact imported public message histories.
+  { accountId: "766a5d30-1045-49c3-b584-51dbe29bd9f6", contributorId: "8894bec6-b252-4405-bcd9-3773488e2a91" },
+  { accountId: "86870765-cd83-4dda-aab0-d89746506a78", contributorId: "b8c49719-6fd4-4027-ada1-1a986466eaf9" },
   { accountId: "36f5cb84-71c3-4977-a2c7-d6413e973443", contributorId: "4a6ae4d2-5372-4b7b-8e3b-3a230dc1a291" },
   { accountId: "2304ce8b-7ccc-4659-ad37-d373b6a6a327", contributorId: "2b189295-f30d-4061-a1a0-b26afb313863" },
   { accountId: "02a0d207-0136-4beb-a34d-8ff57d10cd85", contributorId: "4cd9c034-0464-4600-a35d-7156f0584d9b" }, // zyz997 ↔ Sod1820

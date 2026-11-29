@@ -115,3 +115,12 @@ test("verified historical and direct dossiers share one public message count wit
   assert.deepEqual(tail.rows.map(item => item.id), ["direct"]);
  }
 });
+
+test("public history remains countable when the anonymous reader cannot see the approved historical dossier", async () => {
+ const historical = "b8c49719-6fd4-4027-ada1-1a986466eaf9";
+ const account = "86870765-cd83-4dda-aab0-d89746506a78";
+ const client = memoryClient([row("history", "2020-01-01T00:00:00Z", {author_contributor_id:historical})]);
+ const page = await fetchPublicAuthorActivityPage(`user:${account}`, {client, filter:"chat"});
+ assert.equal(page.count, 1);
+ assert.equal(page.rows[0].id, "history");
+});
