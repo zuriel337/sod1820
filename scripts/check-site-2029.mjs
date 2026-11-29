@@ -206,15 +206,18 @@ try {
     const { runHostedQaPreflight } = await import('./qa-hosted-target-2029.mjs');
     await runHostedQaPreflight();
     console.log('PASS hosted QA Auth settings reached the pinned test project (read only)');
-  } else if (args.length === 1 && ['--hosted-routing', '--hosted-event'].includes(args[0])) {
+  } else if (args.length === 1 && ['--hosted-routing', '--hosted-event', '--hosted-reading-flow'].includes(args[0])) {
     step = 'hosted QA routing';
     const { verifyHostedQaRouting } = await import('./qa-hosted-routing-2029.mjs');
     const onePageView = args[0] === '--hosted-event';
-    if (onePageView && (process.env.GITHUB_ACTIONS !== 'true'
+    const readingFlow = args[0] === '--hosted-reading-flow';
+    if ((onePageView || readingFlow) && (process.env.GITHUB_ACTIONS !== 'true'
       || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126')) throw new Error('qa_event_requires_review_runner');
-    if (onePageView && process.env.SOD1820_QA_VERIFY_RECEIPTS !== 'true') throw new Error('qa_event_requires_database_receipt');
-    const result = await verifyHostedQaRouting({ onePageView });
-    if (onePageView) {
+    if ((onePageView || readingFlow) && process.env.SOD1820_QA_VERIFY_RECEIPTS !== 'true') throw new Error('qa_event_requires_database_receipt');
+    const result = await verifyHostedQaRouting({ onePageView, readingFlow });
+    if (readingFlow) {
+      console.log(`PASS ${result.persistedReadingFlowEvents} synthetic reading-flow events verified in QA`);
+    } else if (onePageView) {
       assert.equal(result.persistedPageViews, 1);
       console.log("PASS one verified page view persisted in QA");
     }

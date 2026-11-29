@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -8,6 +8,37 @@ import { createHostedQaRouting, createHostedQaAccountRouting } from "./qa-hosted
 
 const ACCEPTANCE_HEAD = "17be24b76ba8bb44b7122ac26b05edf8f48da8d3";
 const browserRequestUrl = "https://linswmnnkjxvweumprav.supabase.co/auth/v1/settings";
+const browserEventUrl = new URL("/rest/v1/rpc/ingest_event", browserRequestUrl).href;
+const flowCounts = { page: 2, content: 2, intent: 2, strip: 2, playback: 1, story: 3, arrival: 1, engagement: 1, unique: 14, total: 14 };
+
+function readingFlowSample() {
+  const session = randomUUID(), visitor = randomUUID();
+  const source = "/post/qa-337-source", target = "/post/qa-337-target";
+  const targetToken = createHash("sha256").update(target).digest("hex").slice(0, 40);
+  const event = (surface, type, path, props) => ({
+    p_sod_id: null, p_session_id: session, p_surface: surface, p_event_type: type,
+    p_path: "/post/:item", p_is_bot: false, p_app_context: "chrome",
+    p_props: { ...(surface === "page" ? {} : { action_version: 1 }), ...props,
+      measurement: { version: 2, page_path: path, visitor_id: visitor } },
+  });
+  return { session, visitor, payloads: [
+    event("page", "view", source, { page_views_version: 6 }),
+    event("content", "view", source, { kind: "post", item_id: 337001 }),
+    event("arrival", "source", source, { source: "direct", tagged: false }),
+    event("entry_2029", "post_latest_impression", source, { entry_surface: "post", action_id: "latest_updates", step_index: 1 }),
+    event("entry_2029", "post_latest_next_post", source, { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 1 }),
+    event("nav_2029", "post_link_intent", source, { from_surface: "post_latest", target_post_id: 337002 }),
+    event("nav_2029", "post_link_intent", source, { from_surface: "post_body", target_post_token: targetToken }),
+    event("video_2029", "playback_summary", source, { provider: "native", entry_surface: "footer", played_ms: 1250 }),
+    event("story_2029", "impression", source, { content_world: "or-geula", entry_surface: "now" }),
+    event("story_2029", "viewer_open", source, { content_world: "or-geula", entry_surface: "now" }),
+    event("story_2029", "close", source, { content_world: "or-geula", entry_surface: "now", dwell_ms: 1500 }),
+    event("page", "engagement", source, { engagement_version: 2, engaged_ms: 3000, visible_ms: 4000,
+      idle_threshold_ms: 20000, max_scroll_pct: 60, flush_reason: "route_change" }),
+    event("page", "view", target, { page_views_version: 6 }),
+    event("content", "view", target, { kind: "post", item_id: 337002 }),
+  ] };
+}
 
 function routingConfig({ env, fetchImpl }) {
   return {
@@ -30,8 +61,9 @@ function exactArtifact(env) {
   return artifactRoot;
 }
 
-export async function verifyHostedQaRouting({ env = process.env, fetchImpl, onePageView = false } = {}) {
-  const router = createHostedQaRouting({ ...routingConfig({ env, fetchImpl }), onePageView });
+export async function verifyHostedQaRouting({ env = process.env, fetchImpl, onePageView = false, readingFlow = false } = {}) {
+  const flow = readingFlow ? readingFlowSample() : undefined;
+  const router = createHostedQaRouting({ ...routingConfig({ env, fetchImpl }), onePageView, readingFlow: flow });
   const artifactRoot = exactArtifact(env);
   const { chromium, devices } = createRequire(import.meta.url)("playwright");
   const fixture = await startFixture({ artifactRoot, deploymentCsp: true, hostedQa: router.handle });
@@ -57,6 +89,31 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl, oneP
     assert.equal(await workerEvidence, true, "no real worker measurement observed");
     const status = await page.evaluate(url => fetch(url).then(response => response.status), browserRequestUrl);
     assert.equal(status, 200, "the browser did not round-trip through the QA router");
+    if (flow) {
+      const emptyCounts = Object.fromEntries(Object.keys(flowCounts).map(key => [key, 0]));
+      assert.deepEqual(await router.readReadingFlowReceipt(), emptyCounts, "QA receipt must be installed and the sample must start empty");
+      // Use bounded fixtures at the browser boundary while the three story
+      // entry points in the pinned build are dormant. The real worker must
+      // admit every payload before the QA adapter can forward it.
+      let fromWorker = 0;
+      context.on("response", response => {
+        const request = response.request();
+        if (response.fromServiceWorker() && request.method() === "POST" && request.url() === browserEventUrl
+          && request.postDataJSON()?.p_session_id === flow.session) fromWorker++;
+      });
+      const statuses = await page.evaluate(async ({ url, payloads }) => {
+        const codes = [];
+        for (const payload of payloads) {
+          const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          codes.push(response.status);
+        }
+        return codes;
+      }, { url: browserEventUrl, payloads: flow.payloads });
+      assert.deepEqual(statuses, flow.payloads.map(() => 204), "QA reading flow RPC rejected a fixture");
+      assert.equal(fromWorker, flow.payloads.length, "expected all QA requests from the real worker");
+      assert.deepEqual(await router.verifyStoredReadingFlow(), flowCounts, "QA reading flow counters did not match exactly");
+      return { persistedReadingFlowEvents: flowCounts.total };
+    }
     if (onePageView) {
       for (let attempt = 0; attempt < 60 && !router.forwarded.some(row => row.session); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 250));

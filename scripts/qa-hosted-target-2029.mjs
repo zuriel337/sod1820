@@ -53,6 +53,7 @@ export function createHostedQaRouting(config) {
   const fetchImpl = config.fetchImpl ?? fetch;
   const blocked = [];
   const forwarded = [];
+  const remaining = new Set(config.readingFlow?.payloads.map(payload => JSON.stringify(payload)) ?? []);
   let eventSession;
   const eventPath = "/rest/v1/rpc/ingest_event";
   const handle = async ({ path, search, method, body }) => {
@@ -71,6 +72,16 @@ export function createHostedQaRouting(config) {
         eventSession = payload.p_session_id;
       } else payload = undefined;
     }
+    let flowEvent = false;
+    if (!payload && method === "POST" && path === eventPath && search === "" && body?.length <= 4096 && remaining.size) {
+      try {
+        const candidate = JSON.parse(body);
+        if (remaining.delete(JSON.stringify(candidate))) {
+          payload = candidate;
+          flowEvent = true;
+        }
+      } catch {}
+    }
     if (!settings && !payload) {
       blocked.push({ method, path });
       return { status: 405, body: '{"error":"qa_routing_write_refused"}' };
@@ -79,7 +90,8 @@ export function createHostedQaRouting(config) {
       method, headers: { apikey: key, ...(payload ? { "content-type": "application/json" } : {}) },
       ...(payload ? { body: JSON.stringify(payload) } : {}), redirect: "error",
     });
-    forwarded.push({ origin, path, status: response.status, ...(payload ? { session: eventSession, visitor: payload.p_props.measurement.visitor_id } : {}) });
+    forwarded.push({ origin, path, status: response.status, ...(flowEvent ? { flowEvent: true }
+      : payload ? { session: eventSession, visitor: payload.p_props.measurement.visitor_id } : {}) });
     return { status: response.status, body: await response.text() };
   };
   async function verifyStoredPageView() {
@@ -92,7 +104,22 @@ export function createHostedQaRouting(config) {
     if (!response.ok) throw new Error("qa_receipt_rpc_status:" + response.status);
     return response.json();
   }
-  return { handle, blocked, forwarded, verifyStoredPageView };
+  async function readReadingFlowReceipt() {
+    const flow = config.readingFlow;
+    if (!flow) throw new Error("qa_reading_flow_unconfigured");
+    const response = await fetchImpl(origin + "/rest/v1/rpc/qa_337_page_view_receipt", {
+      method: "POST", redirect: "error", headers: { apikey: key, "content-type": "application/json" },
+      body: JSON.stringify({ p_session: flow.session, p_visitor: flow.visitor, p_suite: "reading_flow" }),
+    });
+    if (!response.ok) throw new Error("qa_reading_flow_receipt_status_" + response.status);
+    return response.json();
+  }
+  async function verifyStoredReadingFlow() {
+    const accepted = forwarded.filter(row => row.flowEvent && row.status === 204);
+    if (remaining.size || accepted.length !== config.readingFlow?.payloads.length) throw new Error("qa_reading_flow_not_accepted");
+    return readReadingFlowReceipt();
+  }
+  return { handle, blocked, forwarded, verifyStoredPageView, readReadingFlowReceipt, verifyStoredReadingFlow };
 
 }
 

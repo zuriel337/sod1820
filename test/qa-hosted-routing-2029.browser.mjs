@@ -148,3 +148,31 @@ test("the pinned browser initializes an empty QA conversation and verifies the p
   assert.equal(note, "");
   assert.ok(readAt);
 });
+
+test("the pinned worker forwards only the bounded reading-flow sample and requires a database receipt", { timeout: 90000 }, async () => {
+  const writes = [];
+  const result = await verifyHostedQaRouting({
+    readingFlow: true,
+    env: { ...process.env, SOD1820_QA_BROWSER_UPSTREAM: HOSTED_QA_ORIGIN, SOD1820_QA_WORKER_UPSTREAM: HOSTED_QA_ORIGIN,
+      SOD1820_QA_SUPABASE_ORIGIN: HOSTED_QA_ORIGIN, SOD1820_QA_PUBLISHABLE_KEY: "sb_publishable_test_only" },
+    fetchImpl: async (url, request) => {
+      assert.equal(new URL(url).origin, HOSTED_QA_ORIGIN);
+      assert.equal(request.redirect, "error");
+      if (request.method === "GET") return Response.json({});
+      const payload = JSON.parse(request.body);
+      if (url.endsWith("/ingest_event")) {
+        writes.push(payload);
+        return new Response(null, { status: 204 });
+      }
+      assert.ok(url.endsWith("/qa_337_page_view_receipt"));
+      const counts = { page: 2, content: 2, intent: 2, strip: 2, playback: 1, story: 3, arrival: 1, engagement: 1, unique: 14, total: 14 };
+      if (writes.length === 0) return Response.json(Object.fromEntries(Object.keys(counts).map(key => [key, 0])));
+      assert.equal(writes.length, 14);
+      assert.equal(new Set(writes.map(row => JSON.stringify(row))).size, 14);
+      assert.ok(writes.every(row => row.p_session_id === payload.p_session && row.p_props.measurement.visitor_id === payload.p_visitor));
+      assert.equal(payload.p_suite, "reading_flow");
+      return Response.json(counts);
+    },
+  });
+  assert.deepEqual(result, { persistedReadingFlowEvents: 14 });
+});
