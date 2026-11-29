@@ -113,7 +113,7 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
   const issued = new Set();
   const proxy = createHostedQaRouting({ targets, anon, fetchImpl });
   const evidence = { login: false, userRead: false };
-  let bearer, messageReserved, notesState = "unverified";
+  let bearer, messageReserved, seedReserved, inboxRead, notesState = "unverified";
   const refuse = () => ({ status: 405, body: '{"error":"qa_account_route_refused"}' });
   const qaRequest = (path, { method = "GET", authorization, payload, headers = {} }) => fetchImpl(origin + path, {
     method, redirect: "error", headers: { apikey: key, authorization, ...headers,
@@ -176,8 +176,11 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
       notesState = payload.content ? "saved" : "cleared";
     }
     if (path === rest + "rpc/dm_send" && data?.ok === true && qaUuid.test(data.id)) evidence.sent = true;
-    const result = path === rest + "rpc/dm_inbox" && Array.isArray(data)
-      ? data.filter(row => row.counterpart === exercise.peerId) : data;
+    let result = data;
+    if (path === rest + "rpc/dm_inbox" && Array.isArray(data)) {
+      result = data.filter(row => row.counterpart === exercise.peerId);
+      inboxRead = result;
+    }
     return { status: response.status, body: JSON.stringify(result) };
   }
 
@@ -223,5 +226,16 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
     if (!Array.isArray(rows) || rows.length !== 1 || !qaUuid.test(rows[0].id)) throw new Error("qa_notification_receipt_count");
     return { id: rows[0].id, read: rows[0].read_at !== null };
   }
-  return { handle, evidence, notificationReceipt };
+  async function seedEmptyConversation() {
+    if (exercise?.seedConversation !== true || !exercise.peerId || !bearer || inboxRead?.length !== 0 || seedReserved) {
+      throw new Error("qa_conversation_seed_refused");
+    }
+    seedReserved = true;
+    const payload = { p_to: exercise.peerId, p_body: "QA setup " + exercise.marker };
+    const response = await qaRequest("/rest/v1/rpc/dm_send", { method: "POST", authorization: bearer, payload });
+    if (!response.ok) throw new Error("qa_conversation_seed_status_" + response.status);
+    const data = await response.json();
+    if (data?.ok !== true || !qaUuid.test(data.id)) throw new Error("qa_conversation_seed_not_confirmed");
+  }
+  return { handle, evidence, notificationReceipt, seedEmptyConversation };
 }

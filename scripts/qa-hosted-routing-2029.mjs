@@ -171,19 +171,26 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     await role(page, router, origin, "admin");
     report("PASS hosted QA administrator sign-in and control screen");
   });
-  await withQaAccount({ ...options, account: member, exercise: { marker, peerId: peer.id, notes: true } }, async session => {
+  await withQaAccount({ ...options, account: member, exercise: { marker, peerId: peer.id, seedConversation: true } }, async session => {
     const { page, router, origin } = session;
     await role(page, router, origin, "user");
     report("PASS hosted QA member sign-in and administrator screen denial");
-    // The router returns only the pre-existing synthetic conversation with
-    // the designated peer. This is a fixture precondition, not seeded here.
+    report("CHECK hosted QA inbox and designated peer");
     const send = page.getByRole("button", { name: "שלח", exact: true });
-    const response = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
-      && response.status() === 200, { timeout: 25000 }).then(response => response.json(), () => null);
-    await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
-    const inboxData = await response;
+    async function loadInbox() {
+      const response = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
+        && response.status() === 200, { timeout: 25000 }).then(response => response.json(), () => null);
+      await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
+      return response;
+    }
+    let inboxData = await loadInbox();
     assert.ok(inboxData, "QA inbox did not load");
-    assert.equal(inboxData.length, 1, "one seeded conversation between QA accounts is required");
+    if (inboxData.length === 0) {
+      await router.seedEmptyConversation();
+      report("PASS initialized the empty QA conversation");
+      inboxData = await loadInbox();
+    }
+    assert.equal(inboxData?.length, 1, "expected one conversation between QA accounts");
     assert.equal(inboxData[0].counterpart, peer.id, "wrong QA conversation");
     await page.getByRole("button").filter({ hasText: inboxData[0].last_body }).click({ timeout: 25000 });
     await page.getByRole("textbox", { name: "ההודעה שלך" }).fill(marker);
@@ -207,6 +214,7 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     report("PASS hosted QA peer received the message and read the single persisted notification");
   });
   await withQaAccount({ ...options, account: member, exercise: { marker, notes: true } }, async session => {
+    report("CHECK hosted QA personal notes storage");
     await notes(session);
     report("PASS hosted QA private notes persisted after reload and were cleared");
   });

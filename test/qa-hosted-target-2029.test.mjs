@@ -54,6 +54,7 @@ test("hosted accounts deny unrelated identities, destinations, and duplicate mes
   const call = (path, { method = "POST", data = {}, search = "", authorization = "Bearer issued-test-token" } = {}) =>
     router.handle({ path, search, method, authorization, body: JSON.stringify(data) });
   const inbox = "/rest/v1/rpc/dm_inbox";
+  await assert.rejects(router.seedEmptyConversation(), /qa_conversation_seed_refused/);
   assert.equal((await call(inbox)).status, 405);
   assert.equal(requests.length, 0);
   assert.equal((await call("/auth/v1/token", { search: "?grant_type=password", data: account })).status, 200);

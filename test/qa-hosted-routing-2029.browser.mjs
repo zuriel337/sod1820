@@ -75,7 +75,7 @@ test("the pinned artifact signs in and reloads through QA without forwarding unr
   });
 });
 
-test("the pinned browser exercises assigned roles, notes, and one private message receipt", { timeout: 150000 }, async () => {
+test("the pinned browser initializes an empty QA conversation and verifies the private message and notes", { timeout: 150000 }, async () => {
   const { createAuthServer } = await import("./helpers/authContractHarness.mjs");
   const { verifyHostedQaAccounts } = await import("../scripts/qa-hosted-routing-2029.mjs");
   const auth = createAuthServer();
@@ -93,7 +93,7 @@ test("the pinned browser exercises assigned roles, notes, and one private messag
   }
   const id = "00000000-0000-4000-8000-000000000040";
   const time = "2026-11-29T10:00:00.000Z";
-  let sent, note = "", readAt = null;
+  let seed, sent, note = "", readAt = null;
   const reports = [];
   await verifyHostedQaAccounts({ env, report: line => reports.push(line), fetchImpl: async (raw, request) => {
     const url = new URL(raw);
@@ -114,15 +114,21 @@ test("the pinned browser exercises assigned roles, notes, and one private messag
       note = body.content;
       return Response.json(body);
     }
-    if (path.endsWith("/dm_inbox")) return Response.json([{
-      counterpart: actor === member.id ? peer.id : member.id, name: "QA conversation", last_body: sent?.body || "QA seed message", last_at: time, unread: actor === peer.id && !readAt ? 1 : 0,
+    if (path.endsWith("/dm_inbox")) return Response.json(!seed ? [] : [{
+      counterpart: actor === member.id ? peer.id : member.id, name: "QA conversation", last_body: sent?.body || seed, last_at: time, unread: actor === peer.id && !readAt ? 1 : 0,
     }]);
     if (path.endsWith("/dm_thread")) return Response.json(sent ? [sent] : []);
     if (path.endsWith("/dm_send")) {
       assert.equal(actor, member.id);
       assert.equal(body.p_to, peer.id);
+      if (body.p_body.startsWith("QA setup ")) {
+        assert.equal(seed, undefined);
+        assert.match(body.p_body, /^QA setup QA337-[a-f0-9]{32}$/);
+        seed = body.p_body;
+        return Response.json({ ok: true, id });
+      }
       assert.equal(sent, undefined);
-      assert.match(body.p_body, /^QA337-[a-f0-9]{32}$/);
+      assert.equal(body.p_body, seed.slice("QA setup ".length));
       sent = { id, from_user: actor, to_user: peer.id, body: body.p_body, created_at: time };
       return Response.json({ ok: true, id });
     }
@@ -138,7 +144,7 @@ test("the pinned browser exercises assigned roles, notes, and one private messag
     }
     throw new Error("unexpected fixture upstream route");
   } });
-  assert.equal(reports.length, 5);
+  assert.equal(reports.filter(line => line.startsWith("PASS")).length, 6);
   assert.equal(note, "");
   assert.ok(readAt);
 });
