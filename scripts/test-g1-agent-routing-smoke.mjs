@@ -85,6 +85,7 @@ test('337 entry: short read route, fail-closed write, release and passive report
     assert.match(text, /אם לא אומתה בעלות[^.\n]*עוצרים כתיבה[^.\n]*COORDINATION_UNVERIFIED/);
     assert.match(text, /\]\(docs\/legacy-production-lock-20261022\.md\)/);
     assert.doesNotMatch(text, /dpl_[A-Za-z0-9]+/);
+    assert.doesNotMatch(text, /2029 Production cutover/);
     assert.match(text, /TO=ZURIEL/);
     assert.match(text, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
     assert.match(text, /אין להמתין ל-ACK מ-GPT/);
@@ -93,6 +94,25 @@ test('337 entry: short read route, fail-closed write, release and passive report
   assert.match(codex, /work_log_current/);
   assert.match(release, /merge.*deployment.*DB/s);
   assert.match(release, /מפורש.*מדויקים/s);
+});
+
+test('both adapters require the shared infrastructure inventory at one active authority', () => {
+  const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+  const link = 'shared-infrastructure-2029';
+  assert.ok(codex.includes(`](CLAUDE.md#${link})`));
+  assert.ok(adapter.includes(`](#${link})`));
+  const anchor = `<a id="${link}"></a>`;
+  assert.equal(adapter.split(anchor).length, 2);
+  const section = adapter.split(anchor)[1].trimStart().split('\n## ')[0];
+  assert.match(section, /אין למחוק תשתית משותפת/);
+  for (const item of [
+    'functions', 'RPC', 'RLS', 'Storage', 'TUS', 'AuthContext', 'isAdmin',
+    '/2029/control', '/2029/me/*', 'researchViewerProjection.js', 'useUniversalWorkspace.js',
+    'ספריות העלאת המדיה', 'docs/admin-command-blue-slice-v1.md',
+    'docs/reviews/admin-full-access-auth-20261103/', 'legacy_id', 'נתוני ארכיון',
+  ]) {
+    assert.ok(section.includes(item), item);
+  }
 });
 
 test('337 active routes resolve by identity and keep release and transcription boundaries', () => {

@@ -33,8 +33,8 @@
 
 | החלטה או בירור | ראיה קיימת |
 |---|---|
-| הקפאת הבעלים, סגירת G3 והחובות שקיבלו בעלים | [חותם G2](audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md) · [קבלת G3, חובות התחזוקה וראיות השחזור](https://github.com/zuriel337/sod1820/blob/3613792a4f0d0038e3e1e3bebde0d7159ce10515/SOD1820_MASTER_STATE.md#L366-L409) |
-| זהויות, SEO, הוראות שהוחלפו ותצלומי פריסה | [רצף קבלות נובמבר](docs/reviews/main-live-state-reconciliation-20261104/README.md) · [גרסת המצב המלאה לפני העריכה](https://github.com/zuriel337/sod1820/blob/3613792a4f0d0038e3e1e3bebde0d7159ce10515/SOD1820_MASTER_STATE.md) · [הארכיון שלפני G2](docs/archive/master-state/SOD1820_MASTER_STATE_V2_PRE_G2_COMPACTION_20260915.md) |
+| הקפאת הבעלים, סגירת G3 והחובות שקיבלו בעלים | [חותם G2](audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md) · [קבלת G3, חובות התחזוקה וראיות השחזור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_STATE.md#L366-L409) |
+| זהויות, SEO, הוראות שהוחלפו ותצלומי פריסה | [רצף קבלות נובמבר](docs/reviews/main-live-state-reconciliation-20261104/README.md) · [גרסת המצב המלאה לפני העריכה](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_STATE.md) · [הארכיון שלפני G2](docs/archive/master-state/SOD1820_MASTER_STATE_V2_PRE_G2_COMPACTION_20260915.md) |
 
 <details>
 <summary>ארבע ראיות מתוארכות ממסמך 37 וגבולות הקבלה שנבדקו ב־31.10.2026</summary>

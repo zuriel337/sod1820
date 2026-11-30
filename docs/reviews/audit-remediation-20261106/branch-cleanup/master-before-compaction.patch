@@ -1,0 +1,107 @@
+diff --git a/SOD1820_MASTER_OWNER_INDEX.md b/SOD1820_MASTER_OWNER_INDEX.md
+index e68ce5cca2ebd25f56be09dbe3f6e8a15f26a34a..45902c504cca8b04a8263e7cf967fdfb201d3b28 100644
+--- a/SOD1820_MASTER_OWNER_INDEX.md
++++ b/SOD1820_MASTER_OWNER_INDEX.md
+@@ -16 +16 @@ version-pointer correction, not a new owner, rule change or fresh global freeze.
+-Other pinned versions remain subject to the live active-rule selection below.
++Dated examples preserve provenance. Resolve routing rows by the active rule ID (§1).
+@@ -33,0 +34,2 @@ For every substantive task:
++For site checks and visual acceptance, all agent entry points route to [check-site](docs/site-check-2029.md).
++
+@@ -57 +59 @@ Owner families below are routing categories only — never umbrella super-laws.
+-| Foundation gate sequence / bottom-up closure / maintenance acceptance / compaction | `foundation_closure_protocol_law` **v8 ACTIVE** |
++| Foundation gate sequence / bottom-up closure / maintenance acceptance / compaction | `foundation_closure_protocol_law` |
+@@ -60 +62 @@ Owner families below are routing categories only — never umbrella super-laws.
+-| Release authorization | `deploy_on_request` **v4 ACTIVE** |
++| Release authorization | `deploy_on_request` |
+@@ -68 +70 @@ Owner families below are routing categories only — never umbrella super-laws.
+-| task routing / owner creation / one-writer / handoff / fresh-agent entry / event-driven dispatch / visual-lane vs domain-lane writers | `inter_agent_coordination_law` **v18 ACTIVE** |
++| task routing / owner creation / one-writer / handoff / fresh-agent entry / event-driven dispatch / visual-lane vs domain-lane writers | `inter_agent_coordination_law` |
+@@ -70 +72 @@ Owner families below are routing categories only — never umbrella super-laws.
+-**Current reporting policy:** inter_agent_coordination_law v18 (carries the v17 reporting rule unchanged): passive reports to ZURIEL only; GPT delivery and GPT ACK waits disabled. Scope ownership and release gates remain mandatory.
++**Current reporting policy:** active `inter_agent_coordination_law`: passive reports to ZURIEL only; GPT delivery and GPT ACK waits disabled. Scope ownership and release gates remain mandatory.
+@@ -79 +81 @@ Owner families below are routing categories only — never umbrella super-laws.
+-| Workspace / one Research OS / projection consolidation | `research_workspace_law` **v5 ACTIVE** |
++| Workspace / one Research OS / projection consolidation | `research_workspace_law` |
+@@ -81 +83 @@ Owner families below are routing categories only — never umbrella super-laws.
+-| Research Strategy / Plan / Capability Fabric / bounded Context Compiler / temporal evidence reasoning | `research_strategy_layer_law` **v17 ACTIVE** |
++| Research Strategy / Plan / Capability Fabric / bounded Context Compiler / temporal evidence reasoning | `research_strategy_layer_law` |
+@@ -92 +94 @@ Legacy Insight/Pearl/Dossier/Lab/four-lens/two-pass/research-agent micro-laws ar
+-| universal research intake / source orchestration / Contextual Source Gap | `research_intake_foundation_contract_law` **v14 ACTIVE** |
++| universal research intake / source orchestration / Contextual Source Gap | `research_intake_foundation_contract_law` |
+@@ -103 +105 @@ Legacy Insight/Pearl/Dossier/Lab/four-lens/two-pass/research-agent micro-laws ar
+-| epistemic / verification / governance / publication-access axes | `truth_axes_foundation_law` v3 |
++| epistemic / verification / governance / publication-access axes | `truth_axes_foundation_law` |
+@@ -107 +109 @@ Legacy Insight/Pearl/Dossier/Lab/four-lens/two-pass/research-agent micro-laws ar
+-| display of record times: main Home relative; approved Community-only first-24h exception with original/full accessible time (ZURIEL 4.11, d96c41ea); World and other surfaces retain Hebrew + Gregorian dates | `relative_time_display_law` v4 plus preserved Human-Gate addendum (child of Truth Axes time context); canonical zone stays `israel_time_law` |
++| display of record times: main Home relative; approved Community-only first-24h exception with original/full accessible time (ZURIEL 4.11, d96c41ea); World and other surfaces retain Hebrew + Gregorian dates | `relative_time_display_law` plus preserved Human-Gate addendum (child of Truth Axes time context); canonical zone stays `israel_time_law` |
+@@ -115,2 +117,2 @@ Interpretive research theses are Research OS/provenance, not global governance l
+-| One Reality Graph / One Tree / relations | `reality_graph_law` v8 |
+-| Cross / Method Convergence | `cross_vs_convergence_criteria` v4 |
++| One Reality Graph / One Tree / relations | `reality_graph_law` |
++| Cross / Method Convergence | `cross_vs_convergence_criteria` |
+@@ -126,2 +128,2 @@ Old Convergence layout/trigger/one-per-value/single-anchor/display laws are Arch
+-| deterministic Gematria execution/verification routing | `project_codex.gematria_engine` + active `gematria_engine_law` v2 |
+-| Method identity / registry / aliases / conditional equivalence | `canonical_methods_registry_law` **v6 ACTIVE** |
++| deterministic Gematria execution/verification routing | `project_codex.gematria_engine` + active `gematria_engine_law` |
++| Method identity / registry / aliases / conditional equivalence | `canonical_methods_registry_law` |
+@@ -140 +142 @@ For a Heichal finding → ELS matrix → Raziel → return task, resolve ELS res
+-| ELS research semantics/capability | `els_research_layer_law` **v9 ACTIVE** |
++| ELS research semantics/capability | `els_research_layer_law` |
+@@ -151,2 +153,2 @@ Legacy rigid search-gate, ELS-specific credit and duplicate proximity/past-only
+-| Raziel companion / 2029 Continuous Research Presence / cross-surface continuity | `raziel_companion_layer_law` **v3 ACTIVE** |
+-| capability × intelligence × permission routing | `raziel_routing_law` v2 |
++| Raziel companion / 2029 Continuous Research Presence / cross-surface continuity | `raziel_companion_layer_law` |
++| capability × intelligence × permission routing | `raziel_routing_law` |
+@@ -154 +156 @@ Legacy rigid search-gate, ELS-specific credit and duplicate proximity/past-only
+-| full answer / completion | `raziel_full_answer_and_route_law` v3 |
++| full answer / completion | `raziel_full_answer_and_route_law` |
+@@ -167,3 +169,3 @@ Historical `unified_ai_brain_law` and `metatron_single_mind_law` carry explicit
+-| Person / group / personal-data processing / Personal Reality projection | `person_foundation_contract_law` **v6 ACTIVE** |
+-| Follow / notification / subscription funnel | `subscription_funnel_law` v22 (3.11.2026; new verified-account default site-updates decision, runtime proposal pending; v21 preserved inactive) |
+-| entitlement/access product seam | `platform_tiers_law` **v5 ACTIVE** |
++| Person / group / personal-data processing / Personal Reality projection | `person_foundation_contract_law` |
++| Follow / notification / subscription funnel | `subscription_funnel_law` (3.11.2026; new verified-account default site-updates decision, runtime proposal pending; v21 preserved inactive) |
++| entitlement/access product seam | `platform_tiers_law` |
+@@ -182 +184 @@ Privacy/RLS rules are scoped invariants under Person/Foundation owners, not para
+-| post voice (plural system voice "אנחנו", no first person); applies to authored post text, not to interface strings | `post_system_voice_law` v1 under publishing conventions |
++| post voice (plural system voice "אנחנו", no first person); applies to authored post text, not to interface strings | `post_system_voice_law` under publishing conventions |
+@@ -184,2 +186,2 @@ Privacy/RLS rules are scoped invariants under Person/Foundation owners, not para
+-| translation / source-language integrity | `content_translation_law` **v4 ACTIVE** |
+-| video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law` **v1 ACTIVE**, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
++| translation / source-language integrity | `content_translation_law` |
++| video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law`, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
+@@ -195 +197 @@ Historical Dimension Five / Or-Geula upload recipes and legacy post CSS/layout r
+-| Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` **v10 ACTIVE** |
++| Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` |
+@@ -199 +201,3 @@ Historical Dimension Five / Or-Geula upload recipes and legacy post CSS/layout r
+-| canonical reusable UI primitives | `canonical_ui_components_law` **v13 ACTIVE** |
++| protected brand identity, spelling and artwork | `sod1820_canonical_identity_law`, with `brand_spelling_law` or `logo_integrity_law` for the specific decision |
++| world classification colors | `worlds_color_law` (mapping in `src/lib/worlds.js`); web controls and status use Design V2 semantic palette roles |
++| canonical reusable UI primitives | `canonical_ui_components_law` |
+@@ -211 +215 @@ Product homes such as Home, World, Heichal, Archive, My Personal Area and surfac
+-| traffic / analytics measurement truth | `traffic_intelligence_law` **v11 ACTIVE** |
++| traffic / analytics measurement truth | `traffic_intelligence_law` |
+@@ -213 +217 @@ Product homes such as Home, World, Heichal, Archive, My Personal Area and surfac
+-| system diagnostics / recommendations / Incident Intelligence | `system_suggestions_law` **v7 ACTIVE** |
++| system diagnostics / recommendations / Incident Intelligence | `system_suggestions_law` |
+diff --git a/SOD1820_MASTER_ROADMAP.md b/SOD1820_MASTER_ROADMAP.md
+index 9d07268b2d8040e2c509284163c7b56db92048d5..e470dafe37cbdd1e9fab33bb25ed932d818b34fa 100644
+--- a/SOD1820_MASTER_ROADMAP.md
++++ b/SOD1820_MASTER_ROADMAP.md
+@@ -180 +180,5 @@ availability rule for genuinely unfinished systems remains. See Doc37 §12.29.
+-Detailed domain semantics live in owners, not here:
++**מהירות ופתיחות הן עקרונות־על שווי מעמד ב־2029.** עולם הידע הציבורי נגיש לקורא ולמנועי חיפוש מתוך מעטפת קלה. מנועי מחקר ו־AI נטענים לפי בחירה ובהתאם להרשאה. מודדים את הפתיחה ואת הפעולה הראשונה לפי [מפת המהירות הקיימת](docs/reviews/unified-performance-consolidation-20261031.json). מסע החיים והמידע האישי כפופים להרשאות הפרטיות.
++
++**״עץ אחד״** — המקור, הממצא ויחידת הפוסט שומרים על זהותם במעבר בין הבית, העולם והפוסט. כל תצוגה מקבלת את ההקשר והמידע המותרים לה מאותו מקור. [מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md) מפנה לחוזה הפעיל בכל תחום.
++
++**מקורות היסטוריים** — ב־23.7.2026 תועדו החלטת המוצר ותוכנית ״עץ אחד״ v2 ביומן (`45f5a7e6-2888-4d49-abc8-befd9af29a1b`, `43a78e4c-d9cc-4613-a77c-07a7b00f4421`). מסמך 19 ב־Supabase תיעד את מפרט רזיאל. באוגוסט נוספו [Master State לתיעוד המצב וההחלטות](https://github.com/zuriel337/sod1820/blob/8f13efa4d631/SOD1820_MASTER_STATE.md) ב־10.8, טיוטת הארכיטקטורה 21 ב־17.8 ו[מפת העבודה לסדר ולשערים](https://github.com/zuriel337/sod1820/blob/a757eeec9a98/SOD1820_MASTER_ROADMAP.md) ב־20.8.
+@@ -183 +187 @@ Detailed domain semantics live in owners, not here:
+-- Unified Experience / Audio / Motion / Spatial projection → active `experience_governance_foundation_v1_law` **v8**;
++- Unified Experience / Audio / Motion / Spatial projection → `experience_governance_foundation_v1_law` (active version via the [Owner Index](SOD1820_MASTER_OWNER_INDEX.md));
+@@ -231,0 +236,2 @@ Purpose: make 2029 the coherent visible product shell quickly, without pretendin
++**פוסטים ומפת המציאות · החלטה ומימוש.** [#1472](https://github.com/zuriel337/sod1820/pull/1472) מתעד את תבנית הקריאה שאושרה. [#1480](https://github.com/zuriel337/sod1820/pull/1480) מוזג וכולל עוגן יחידה משותף לבית, ל״עכשיו״ ולעולם, את עץ היחידות בבחירות ובבנט ואת וידאו ״ברית מלח״ בתוך היחידה. קבלת המסלול כוללת פתיחת היחידה וחזרה לאותה בחירה בעולם בנייד ובמחשב. השלמות המקורות והדיון מתועדות ב־#1472. היקף תיבת התגובה הצפה וניתובה ממתינים להכרעת צוריאל.
++
+@@ -233,0 +240,2 @@ Purpose: make 2029 the coherent visible product shell quickly, without pretendin
++**העולם והמקורות · החלטה ופריוויו.** מסמך 37 ב־Supabase, סעיפים 12.10.5–12.10.5.3, מרכז את תכנון הקליטה, העיבוד והעיון בעולם. צבי הוא חתך הקבלה הראשון. בענף העולם נבדקו פתיחה תחומה אחרי סיפור המטוס, עיון נוסף לפי בחירה, מעבר למקור וחזרה לממצא. [החלטת 29.11 וראיות הפריוויו](https://github.com/zuriel337/sod1820/blob/7e2c2a321/SOD1820_MASTER_ROADMAP.md#L251).
++

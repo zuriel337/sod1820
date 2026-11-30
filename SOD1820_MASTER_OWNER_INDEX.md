@@ -149,4 +149,4 @@ Heichal finding → ELS matrix → Raziel → return עובר דרך בעלי EL
 
 **One Decision → One Canonical Body.** חוק התחום מחזיק את ההחלטה, [מסמך המצב](SOD1820_MASTER_STATE.md) מחזיק את מצב הקבלה, ו[מפת הדרכים](SOD1820_MASTER_ROADMAP.md) קובעת את סדר העבודה. ממצאים וחישובים שמורים במערכת המחקר. החלטות, מסירות ושחרורים נעקבים ביומן. הארכיון משמש לבירור סטייה, מקור, החלפה, מיגרציה, התאוששות או בקשת תחזוקה היסטורית.
 
-הערת המקור על עדכון הגרסאות של ממשל החוויה ורכיבי הממשק היא “version-pointer correction, not a new owner”. שמות הגרסאות והיקפי החלטות העיצוב והכתיבה מאותו מועד שמורים ב[מפה המתוארכת](https://github.com/zuriel337/sod1820/blob/3613792a4f0d0038e3e1e3bebde0d7159ce10515/SOD1820_MASTER_OWNER_INDEX.md). בחירת בעלים היום נעשית לפי מזהי החוקים בטבלאות.
+הערת המקור על עדכון הגרסאות של ממשל החוויה ורכיבי הממשק היא “version-pointer correction, not a new owner”. שמות הגרסאות והיקפי החלטות העיצוב והכתיבה מאותו מועד שמורים ב[מפה המתוארכת](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#master-history-337). בחירת בעלים היום נעשית לפי מזהי החוקים בטבלאות.
