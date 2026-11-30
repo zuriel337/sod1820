@@ -17,6 +17,8 @@ test("the hosted runner confines and proves reply visibility and research isolat
   let reply;
   const saved = [];
   const reports = [];
+  const researchState = user => ({ revision: user.id === member.id ? saved.length : 0,
+    saved: user.id === member.id ? saved : [], cart: [], pinned: [], history: [], collections: [], journeys: [], context: null });
   await verifyHostedQaUserActions({
     env: {
       ...process.env,
@@ -52,21 +54,24 @@ test("the hosted runner confines and proves reply visibility and research isolat
           return Response.json(replyId);
         case "/rest/v1/rpc/research_state_snapshot_v1":
           assert.equal(body.p_expected_user_id, user.id);
-          return Response.json({ revision: user.id === member.id ? saved.length : 0,
-            saved: user.id === member.id ? saved : [] });
+          return Response.json(researchState(user));
         case "/rest/v1/rpc/research_state_apply_ops_v1":
           assert.equal(user.id, member.id);
           assert.equal(body.p_expected_user_id, member.id);
           assert.equal(body.p_expected_revision, 0);
-          assert.equal(body.p_ops.length, 1);
+          assert.deepEqual(body.p_ops.map(op => op.kind), ["item_upsert", "history_add"]);
           assert.equal(body.p_ops[0].bucket, "library");
-          assert.equal(body.p_ops[0].entity.title, reply.body);
+          const researchNumber = String(10_000_000_000 + Number.parseInt(reply.body.slice(6, 14), 16));
+          assert.equal(body.p_ops[0].entity.link, "/number/" + researchNumber);
+          assert.equal(String(body.p_ops[0].entity.ref), researchNumber);
           saved.push(body.p_ops[0].entity);
-          return Response.json({ ok: true, replayed: false, applied: 1, batch_id: body.p_batch_id });
+          return Response.json({ ok: true, replayed: false, applied: 2, applied_revision: 1,
+            batch_id: body.p_batch_id, snapshot: researchState(user) });
         default: throw new Error("unexpected QA request: " + pathname);
       }
     },
   });
   assert.equal(saved.length, 1);
   assert.equal(reports.length, 2);
+  assert.match(reports[1], /UI click, server receipt/);
 });

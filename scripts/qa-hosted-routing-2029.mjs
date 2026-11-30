@@ -289,27 +289,32 @@ export async function verifyHostedQaUserActions({ env = process.env, fetchImpl, 
   const account = qaAccount(env), peer = qaAccount(env, "PEER_");
   assert.notEqual(account.id, peer.id, "distinct QA identities required");
   const marker = "QA337-" + randomUUID().replaceAll("-", "");
-  const replyId = await withQaAccount({ env, fetchImpl, account, exercise: { marker, userActions: true } }, async ({ page, router, origin }) => {
-    await router.researchState();
+  const researchNumber = String(10_000_000_000 + Number.parseInt(marker.slice(6, 14), 16));
+  const matchesItem = item => item.type === "number" && String(item.ref) === researchNumber;
+  const replyId = await withQaAccount({ env, fetchImpl, account, exercise: { marker, userActions: true, researchNumber } }, async ({ page, router, origin }) => {
+    assert.ok(!(await router.researchState()).saved.some(matchesItem), "QA research item already exists before click");
     await page.goto(origin + "/community/chat?thread=" + QA_COMMUNITY_THREAD);
     await page.locator("#message-" + QA_COMMUNITY_THREAD).getByRole("button", { name: "השב", exact: true }).click();
     await page.locator("#community-live-draft").fill(marker);
     await page.getByRole("button", { name: "פרסום", exact: true }).click();
     await page.getByText("ההודעה פורסמה.", { exact: true }).waitFor();
     assert.ok(router.evidence.replyId, "expected a persisted Community reply");
-    await router.saveResearchItem(randomUUID());
+    await page.goto(origin + "/number/" + researchNumber);
+    await page.getByRole("button", { name: "שמירה לאזור האישי", exact: true }).click();
+    await page.getByText("נשמר באזור האישי בחשבון ✓", { exact: true }).waitFor();
+    assert.equal(router.evidence.researchSaved, true, "expected the browser save receipt");
     await page.reload();
     const state = await router.researchState();
-    assert.equal(state.saved.filter(item => item.title === marker).length, 1, "expected one saved research item after reload");
+    assert.equal(state.saved.filter(matchesItem).length, 1, "expected one saved research item after reload");
     return router.evidence.replyId;
   });
-  await withQaAccount({ env, fetchImpl, account: peer, exercise: { marker, userActions: { readReply: replyId } } }, async ({ page, router, origin }) => {
+  await withQaAccount({ env, fetchImpl, account: peer, exercise: { marker, researchNumber, userActions: { readReply: replyId } } }, async ({ page, router, origin }) => {
     const query = new URLSearchParams({ thread: QA_COMMUNITY_THREAD, reply: replyId, path: QA_COMMUNITY_THREAD + "," + replyId });
     await page.goto(origin + "/community/chat?" + query);
     await page.getByText(marker, { exact: true }).waitFor();
     const state = await router.researchState();
-    assert.ok(!state.saved.some(item => item.title === marker), "private research item was visible to the peer");
+    assert.ok(!state.saved.some(matchesItem), "private research item was visible to the peer");
   });
   report("PASS hosted QA Community reply under the seeded thread, visible to the peer");
-  report("PASS hosted QA research RPC save, reload and account isolation");
+  report("PASS hosted QA research UI click, server receipt, reload and account isolation");
 }
