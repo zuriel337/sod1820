@@ -80,7 +80,10 @@ test('337 entry: short read route, fail-closed write, release and passive report
   assert.doesNotMatch(start, /dpl_[A-Za-z0-9]+/);
   assert.ok(adapter.indexOf('## Legacy פרש') > adapter.indexOf('### 0.6 '));
   for (const text of [codex, adapter]) {
-    assert.match(text, /COORDINATION_UNVERIFIED/);
+    assert.match(text, /אסור להחיות Legacy/);
+    assert.match(text, /אם לא אומתה בעלות[^.\n]*עוצרים כתיבה[^.\n]*COORDINATION_UNVERIFIED/);
+    assert.match(text, /\]\(docs\/legacy-production-lock-20261022\.md\)/);
+    assert.doesNotMatch(text, /dpl_[A-Za-z0-9]+/);
     assert.match(text, /TO=ZURIEL/);
     assert.match(text, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
     assert.match(text, /אין להמתין ל-ACK מ-GPT/);
@@ -89,6 +92,13 @@ test('337 entry: short read route, fail-closed write, release and passive report
   assert.match(codex, /work_log_current/);
   assert.match(release, /merge.*deployment.*DB/s);
   assert.match(release, /מפורש.*מדויקים/s);
+});
+
+test('retired lock evidence is preserved at the on-demand destination', () => {
+  const history = readFileSync(resolve(root, 'docs/legacy-production-lock-20261022.md'), 'utf8');
+  assert.match(history, /dpl_46k9WvaD5QBUo969obYzJ7pKkNyq/);
+  assert.match(history, /2029 Production cutover/);
+  assert.match(history, /HISTORICAL \/ SUPERSEDED/);
 });
 
 // Deliberately not marked PASS here: a real fresh GPT/CLAUDE session must independently
@@ -114,8 +124,6 @@ test('captured main Codex/Claude/Design blobs remain exact historical evidence; 
   }
   const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
   for (const current of [codex, adapter]) {
-    assert.match(current, /dpl_46k9WvaD5QBUo969obYzJ7pKkNyq/);
-    assert.match(current, /2029 Production cutover/);
     assert.match(current, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
     assert.match(current, /אין להמתין ל-ACK מ-GPT/);
   }

@@ -41,3 +41,19 @@ git push origin <tip_sha>:refs/heads/<branch>
 * **Logs: 90 GitHub Actions run logs deleted** (listed in `actions-logs-cleared-20261107.txt`): scheduled, successful sitemap-update runs created on or before 31.10.2026, none cited anywhere in the repository. The run records remain; only log text was removed. Deleted via the Actions API (`204 No Content` each).
 * **Logs kept, and why:** every CI log of the audit/RC/G4 evidence (runs cited in this directory and in `G4-FINAL-EVIDENCE.md`); all failed, cancelled and skipped runs (diagnostic value, cited in the CI-failure analysis); all runs from the last 7 days; the 3 failed sitemap runs; the `work_log/` document (CLAUDE.md retains historical records); the Supabase `work_log` table and any other database log (no DB change allowed); Vercel deployment/runtime logs (platform-managed, read-only here). GitHub expires the remaining Actions logs automatically after the repository's retention period.
 * **Heichal:** 6 branches excluded by name/subject (`claude/heichal-gematria-capability-hook-v1`, `claude/heichal-gematria-opening-ui-wiring-v1`, `claude/beit-midrash-2029-golden-v1`, `claude/check-temple-access-attempts-u1xskv`, `claude/christina-engine-x9gvs8`, `claude/awesome-dirac-5ewam7`); no Heichal file, branch, log or process was touched.
+
+## עדכון 337 · 30.11.2026
+
+הסיווג מבוסס על מפת 7.11 והמצאי בגיטהאב מול `main` ב־`19625bed2a2cac1b8c578d088d163730d2af272c`. נבדקו שמות וראשי 1,690 ענפים ובסיסי וראשי 32 בקשות מיזוג פתוחות. הספירות הבאות מחלקות את הענפים פעם אחת. הן מתארות את מועד הקריאה.
+
+| סיווג | ענפים | הראיה והטיפול |
+| --- | ---: | --- |
+| בשימוש | 35 | 34 שמות שונים שמשמשים ראש או בסיס לבקשה פתוחה, כולל main. נוסף עליהם ענף ההכנה של 337, `codex/337-retired-references-20261130`. שומרים את כל שרשראות התלות. |
+| מועמדים לארכוב לפי המפה | 203 | כל השמות ב[רשימת 7.11](deletion-manifest-20261107.tsv) קיימים בדיוק באותו SHA, ואף אחד אינו ראש או בסיס של בקשה פתוחה. ההוכחה שהיו כלולים ב־main והבדיקה של הפניות אליהם מתוארכות ל־7.11. לפני החלטת ארכוב עתידית נדרש אימות מחודש של הכלה, הפניות, בעלות והגנות לפי הקריטריונים למעלה. |
+| מסירה שהוחלפה | 1 | [#1618](https://github.com/zuriel337/sod1820/pull/1618) נסגרה וראש הענף שלה נשמר ב־`5fc905f1`. [#1621](https://github.com/zuriel337/sod1820/pull/1621) מציינת את הראש הזה במפורש כמקור לחבילת השחרור. משאירים את ענף המקור ואת הראיות. |
+| שימור מפורש | 7 | ששת ענפי ההיכל ששמם מופיע למעלה ומצביע השחזור ההיסטורי `legacy-live-base` קיימים. |
+| לשימור עד הכרעה | 1,444 | יתר הענפים אינם ברשימת המועמדים המאומתת. ראיות העבר כוללות עבודה ייחודית, ענפים שהוחלפו ומסירות שאוחדו בדרך אחרת. אי אפשר להסיק מהשם, מהגיל או מסגירת בקשה שהעבודה נקלטה. |
+
+דוגמה למימוש שהושלם היא [#1480](https://github.com/zuriel337/sod1820/pull/1480), שמוזגה ל־main ב־`886f80db`. ענף המקור אינו במצאי ולכן אינו נוסף לספירה. [#1472](https://github.com/zuriel337/sod1820/pull/1472) עדיין פתוחה. ראיית המיזוג חלה על החלק ששולב בלבד.
+
+עדכון זה הוא תיעוד. נקודת החזרה לכל מועמד היא ה־SHA המלא ברשימה הקיימת. הענפים והראיות נשמרים.
