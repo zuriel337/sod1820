@@ -3,8 +3,7 @@
 //   - the answer is a 200 for the Post's own public address (an imported Post's original address, a site Post's /post/ address), no query;
 //   - the Post is on the proven list for its exact stored source (postArticleFirstPolicy2029.js), or it is a Post written on the site after the
 //     list was made and its article names nothing that a first-paint rule left out of this build depends on (the build's guard);
-//   - the server DOM is already loaded in this instance: a cold instance answers exactly as today and loads it in the background, so a cold
-//     start never delays a document.
+//   - the server DOM is already loaded in this instance. A cold instance answers on the existing fallback path and loads it in the background.
 // Any failure leaves the document exactly as today. The page adopts the article's nodes (Post2029Page) and never renders it twice.
 import { POST_ARTICLE_DOCUMENT_STYLE, POST_ARTICLE_THEME_SCRIPT, postArticleDocumentHtml2029 } from "../../src/lib/research/postArticleDocument2029.js";
 import { postArticleFirstProven2029, postArticleFirstNewPost2029 } from "../../src/lib/research/postArticleFirstPolicy2029.js";
@@ -31,11 +30,20 @@ export function loadArticleFirstRenderer({ importDom = () => import("jsdom"), re
     loadedGuard = await Promise.resolve().then(readGuard).then(articleFirstGuardFromJson).catch(() => null);
     const { JSDOM } = await importDom();
     const { window } = new JSDOM("<!doctype html><html><body></body></html>", { url: "https://sod1820.co.il/" });
+    let previousArticle;
     renderer = {
       render(post, path, facts = IMAGE_FACTS) {
+        // Admission and the public source read have already run. Reuse only
+        // the last render of the exact same input and build-owned image facts.
+        const key = facts === IMAGE_FACTS ? JSON.stringify([path, post]) : null;
+        if (key !== null && previousArticle?.key === key) return previousArticle.html;
         const saved = { document: globalThis.document, CSSStyleSheet: globalThis.CSSStyleSheet };
         globalThis.document = window.document; globalThis.CSSStyleSheet = window.CSSStyleSheet;
-        try { return postArticleDocumentHtml2029(post, { document: window.document, path, facts, videoPosters: videoFacts.posters?.[post?.id] || null }); }
+        try {
+          const html = postArticleDocumentHtml2029(post, { document: window.document, path, facts, videoPosters: videoFacts.posters?.[post?.id] || null });
+          if (key !== null) previousArticle = { key, html };
+          return html;
+        }
         finally { globalThis.document = saved.document; globalThis.CSSStyleSheet = saved.CSSStyleSheet; }
       },
       // Does the article name a tag, class, id, attribute or attribute value that a left-out first-paint rule depends on?

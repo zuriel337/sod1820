@@ -753,7 +753,7 @@ export async function fetchGoldenContextPackBySlug(slug) {
   return post ? fetchGoldenContextPack(post) : null;
 }
 
-export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = false, signal = null, readPost = getPostBySlug } = {}) {
+export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = false, signal = null, readPost = getPostBySlug, onReadable } = {}) {
   const publicPost = await readPost(slug, { throwOnError: true, signal });
   if (sourceInvitation && !publicPost) return null;
   if (publicPost && !isPublicPostReadingSource(publicPost)) return null;
@@ -772,12 +772,72 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
   const isFz1073Pilot = post.slug === FZ1073_SLUG;
   const isBennettSaltPilot = post.slug === BENNETT_SALT_SLUG;
   const isElectionsChain = post.slug === ELECTIONS_SLUG;
+  function readingProjection(presentationPost, regions, experience, contextPack) {
+    const sourceRegions = regions.length ? regions : [{ id: "post-story", heading: post.title, label: "הסיפור", primary: post.title, signals: [] }];
+    const readingRegions = experience.connections.some((connection) => connection.href)
+      ? [...sourceRegions, { id: "post-connections", heading: "הסיפור ממשיך מכאן", label: "חיבורים מתוך הפוסט", primary: "הסיפור ממשיך מכאן", signals: [] }]
+      : sourceRegions;
+
+    return {
+      version: "post-2029-reading-v1",
+      post: presentationPost,
+      // The unmodified, access-controlled source used for version revalidation.
+      // Render annotations never become historical source assertions.
+      sourcePost: post,
+      identity: {
+        type: "post",
+        id: String(post.id),
+        slug: post.slug,
+        href: publicPostHref(post),
+      },
+      sourceLine: isGolden
+        ? "סוד החשמל · גליון חג הסוכות · „תשית לראשו עטרת פז”"
+        : isFz1073Pilot
+          ? "תיעוד אירוע · Flydubai FZ1073"
+          : isElectionsChain
+            ? "הבחירות לכנסת ה־26 · תחילת הרמזים"
+          : isBennettSaltPilot
+            ? "תיעוד אירוע · בני ברק · 24.09.2026"
+            : clean(post.author) || "מקור הפוסט",
+      sourceLabel: isFz1073Pilot ? "FZ1073 · תיעוד אירוע" : isElectionsChain ? "הבחירות · ציר 631" : isBennettSaltPilot ? "בנט · ציר 631" : clean(post.author) || "מקור הפוסט",
+      excerpt: clean(post.excerpt) || stripTags(post.content).slice(0, 220),
+      regions: readingRegions,
+      defaultRegionId: readingRegions[0]?.id || null,
+      golden: isGolden || isFz1073Pilot || isBennettSaltPilot || isElectionsChain,
+      draft: post._privateStage === true || (Array.isArray(post.tags) && post.tags.includes("טיוטה")),
+      privateStage: post._privateStage === true,
+      previewSnapshot: post._previewSnapshot === true,
+      caveat: isGolden
+        ? "המקור נשמר כלשונו. החיבורים בשוליים הם שכבת SOD1820 נפרדת."
+        : isFz1073Pilot
+          ? "הפוסט הוא מקור הסיפור. החיבורים בשוליים הם שכבת הקשר נפרדת; רמת רמז אינה ציון אמת."
+          : isElectionsChain
+            ? "המספרים והחישובים מוצגים כפי שהם. החיבורים בשוליים הם שכבת קריאה נפרדת; המשך הציר חי בפוסט נפרד."
+          : isBennettSaltPilot
+            ? "האירוע המתועד, החישובים והפרשנות נשמרים כשכבות נפרדות. אין כאן טענת סיבתיות או עמדה פוליטית."
+            : "שכבת ההקשר אינה חלק מדברי המקור.",
+      experience,
+      contextPack,
+    };
+  }
   // The governed pack depends on the admitted source, not its presentation
   // annotations. Observe an early rejection now, then propagate it at the join;
   // another failed/cancelled read must not leave an unhandled pack promise.
   const contextPackResult = Promise.allSettled([
     sourceInvitation ? null : fetchGoldenContextPack(post),
   ]);
+  const fzPresentation = topic => ({
+    ...post,
+    content: markFz1073RegionHeadings(post.content),
+    _experience: buildFz1073Experience(post, topic),
+  });
+  // The flight article and its media are already admitted. Related topic and
+  // pack reads do not need to hold the public text or expose unchecked links.
+  if (isFz1073Pilot && publicPost && !sourceInvitation && typeof onReadable === "function") {
+    const readable = fzPresentation(null);
+    readable._experience.connections = [];
+    onReadable(readingProjection(readable, FZ1073_REGIONS, projectPost2029Experience(readable), null));
+  }
   const [electionsVerification, yearVerification, bennettSaltVerification, bennettStoryClaims, topic363] = await Promise.all([
     isElectionsChain ? verifyElectionsEqualities() : null,
     isGolden ? verifyTashpaz() : null,
@@ -787,11 +847,7 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
   ]);
   if (signal?.aborted) throw new DOMException("Source read cancelled", "AbortError");
   const presentationPost = isFz1073Pilot
-    ? {
-        ...post,
-        content: markFz1073RegionHeadings(post.content),
-        _experience: buildFz1073Experience(post, topic363),
-      }
+    ? fzPresentation(topic363)
     : isElectionsChain
       ? {
           ...post,
@@ -845,52 +901,7 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
   ]);
   if (packResult.status === "rejected") throw packResult.reason;
   const contextPack = packResult.value;
-  const sourceRegions = regions.length ? regions : [{ id: "post-story", heading: post.title, label: "הסיפור", primary: post.title, signals: [] }];
-  const readingRegions = experience.connections.some((connection) => connection.href)
-    ? [...sourceRegions, { id: "post-connections", heading: "הסיפור ממשיך מכאן", label: "חיבורים מתוך הפוסט", primary: "הסיפור ממשיך מכאן", signals: [] }]
-    : sourceRegions;
-
-  return {
-    version: "post-2029-reading-v1",
-    post: presentationPost,
-    // The unmodified, access-controlled source used for version revalidation.
-    // Render annotations never become historical source assertions.
-    sourcePost: post,
-    identity: {
-      type: "post",
-      id: String(post.id),
-      slug: post.slug,
-      href: publicPostHref(post),
-    },
-    sourceLine: isGolden
-      ? "סוד החשמל · גליון חג הסוכות · „תשית לראשו עטרת פז”"
-      : isFz1073Pilot
-        ? "תיעוד אירוע · Flydubai FZ1073"
-        : isElectionsChain
-          ? "הבחירות לכנסת ה־26 · תחילת הרמזים"
-        : isBennettSaltPilot
-          ? "תיעוד אירוע · בני ברק · 24.09.2026"
-          : clean(post.author) || "מקור הפוסט",
-    sourceLabel: isFz1073Pilot ? "FZ1073 · תיעוד אירוע" : isElectionsChain ? "הבחירות · ציר 631" : isBennettSaltPilot ? "בנט · ציר 631" : clean(post.author) || "מקור הפוסט",
-    excerpt: clean(post.excerpt) || stripTags(post.content).slice(0, 220),
-    regions: readingRegions,
-    defaultRegionId: readingRegions[0]?.id || null,
-    golden: isGolden || isFz1073Pilot || isBennettSaltPilot || isElectionsChain,
-    draft: post._privateStage === true || (Array.isArray(post.tags) && post.tags.includes("טיוטה")),
-    privateStage: post._privateStage === true,
-    previewSnapshot: post._previewSnapshot === true,
-    caveat: isGolden
-      ? "המקור נשמר כלשונו. החיבורים בשוליים הם שכבת SOD1820 נפרדת."
-      : isFz1073Pilot
-        ? "הפוסט הוא מקור הסיפור. החיבורים בשוליים הם שכבת הקשר נפרדת; רמת רמז אינה ציון אמת."
-        : isElectionsChain
-          ? "המספרים והחישובים מוצגים כפי שהם. החיבורים בשוליים הם שכבת קריאה נפרדת; המשך הציר חי בפוסט נפרד."
-        : isBennettSaltPilot
-          ? "האירוע המתועד, החישובים והפרשנות נשמרים כשכבות נפרדות. אין כאן טענת סיבתיות או עמדה פוליטית."
-          : "שכבת ההקשר אינה חלק מדברי המקור.",
-    experience,
-    contextPack,
-  };
+  return readingProjection(presentationPost, regions, experience, contextPack);
 }
 
 // Post measures compose the existing public Post, Topic and canonical method

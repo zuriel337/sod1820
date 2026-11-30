@@ -4535,7 +4535,14 @@
               "S-55: measure first-document TTFB on cold/warm production post groups by build/device, before deciding on cache changes. Already tested preload hints for post and number stay out until a new measurable cause is found.",
               "S-43: attribute Home's slow interactions and post LCP elements in the existing measurement lane when available. The latest single-build samples are too small for a release before/after.",
               "Home deep-scroll and chat thread/preview layout shifts are still open. Community #1581 owns first-load deferral and visible-only timers. Prioritize readable content and the first usable action over research tooling."
-            ]
+            ],
+            "depth_pass_20261130": {
+              "comparison": "Branch codex/seo-first-screen-337, previous reviewed head 00c6be32 as the before build. Branch-only. Review and browser measurements in #1611.",
+              "post_origin": "S-55. Read the immutable build template alongside metadata. Reuse one exact article render per warm instance after re-reading and admitting the current row. At simulated 25/175/450 ms source latency, repeated-origin request medians in ms were 193/383/649 → 33/184/460 (four per cell). Every request still read the current public post once and used the existing freshness and cache rules.",
+              "cold_post_origin": "The trial that initialized jsdom during the read held up the Node event loop. The candidate retains the existing first-request fallback. Cold paired medians in ms were 52/213/482 → 51/194/487 at the same three latencies. Instance initialization and per-URL CDN hit rate remain open.",
+              "first_content": "The public Flydubai post opens its admitted text and media in the app before optional topic, relationship and context-pack reads settle. The first-document renderer's special-layout exclusion is preserved. The early app projection uses no unverified relationship links.",
+              "shell_and_home": "Load Home and direct Post chunk alongside identity resolution. Fetch the decorative arrival animation only on eligible arrivals. The Now panel mounts each closed row's detail once on first expansion. Existing SEO, CORS, worker admission and measurement contracts remain in force."
+            }
           },
           "lab_20261128_stats_and_entry": {
             "branch": "claude/work-public-discovery-log-read-ryfcnx (not merged, not deployed)",

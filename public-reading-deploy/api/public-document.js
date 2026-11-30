@@ -145,10 +145,20 @@ export function numberDocumentCdnHeaders(path, policy = NUMBER_DOCUMENT_CDN_CACH
   };
 }
 
+// This file is immutable for the life of this deployment instance. Failed
+// reads can be retried, and no post content or metadata is kept here.
+let builtDocument;
+function readBuiltDocument() {
+  return builtDocument ??= readFile(new URL("../.generated/2029.html", import.meta.url), "utf8").catch(error => {
+    builtDocument = null;
+    throw error;
+  });
+}
+
 // Dependency injection remains a local synthetic test seam. Hosted admission
 // uses only the exact generated protected-review receipt; no request selects it.
 export function publicReadingDocumentHandler({ authorized = deploymentAuthorized, indexable = publicIndexingAllowed,
-  readDocument = () => readFile(new URL("../.generated/2029.html", import.meta.url), "utf8"),
+  readDocument = readBuiltDocument,
   metadataHandler = ogHandler, articleFirst = withArticleFirst2029,
   // A caller that replaces the metadata owner (a local synthetic test seam) gets no live reader unless it names one.
   firstWords = metadataHandler === ogHandler ? firstWordsFacts2029 : async () => null } = {}) {
@@ -232,7 +242,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       // First words (first-words.js): read beside the metadata, never after it, so the document does not wait longer than it does today
       // for the slower of the two; a closed, unknown or account address reads nothing.
       const wordsRead = state === "public" && originalDocument ? Promise.resolve().then(() => firstWords(metadataPath, { search })).catch(() => null) : Promise.resolve(null);
-      await metadataHandler({ ...req,
+      const metadataRead = metadataHandler({ ...req,
         publicReadingArticleSource: row => { admittedPost = row; },
         publicReadingFirstWords: facts => { admittedWords = facts; },
         // The one read of a number's anchor, shared with the first words (a number document reads number_anchors once).
@@ -246,6 +256,10 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
         publicRequestedPath: path,
         query: { ...query, path: metadataPath, crawler: "search" },
       }, { setHeader(name,value) { if (name.toLowerCase() === "location") metadataLocation = value; }, status(code) { if (!closed) status = code; return this; }, send(value) { metadata = String(value); } });
+      const templateRead = Promise.resolve().then(readDocument);
+      // Redirects and failed metadata can return without using the template.
+      void templateRead.catch(() => {});
+      await metadataRead;
       if (status === 308 && metadataLocation) {
         const target = new URL(metadataLocation, origin);
         // Only the approved Forum identity reader may emit this continuation.
@@ -260,7 +274,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const temporarilyClosed = state === "closed" && publicTemporarilyClosed(path, search);
       const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
-      const firstDocument = articleFirst(await readDocument(), { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
+      const firstDocument = articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
       res.setHeader("X-Sod-Article-First", firstDocument.state);
       // Only a page that is answered 200 and is not a Post document gets first words; any failure leaves the document as it is today.
       const words = status === 200 && !closed && !admittedPost ? withFirstWords2029(firstDocument.html, firstWordsHtml2029(admittedWords || await Promise.race([wordsRead, new Promise(resolve => setTimeout(resolve, firstWordsGraceMs2029(metadataPath), null))]) || numberWordsInFlight2029(metadataPath, search) || firstWordsStaticFacts2029(metadataPath))) : { html: firstDocument.html, state: "not-eligible" };

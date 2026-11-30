@@ -43,6 +43,31 @@ async function serve(path, { rows, outage = false, proven, guard }) {
 }
 const articleOf = html => new JSDOM(html).window.document.getElementById("sod29-ssr-article");
 
+test("a render can be reused for the same admitted input, but a changed title or path is rendered anew", async () => {
+  _resetArticleFirstForTests();
+  let creates = 0;
+  class ObservedDom extends JSDOM {
+    constructor(...args) {
+      super(...args);
+      const document = this.window.document;
+      const create = document.createElement.bind(document);
+      document.createElement = (...args) => { creates++; return create(...args); };
+    }
+  }
+  const renderer = await loadArticleFirstRenderer({ importDom: async () => ({ JSDOM: ObservedDom }) });
+  const post = row();
+  const original = renderer.render(post, PATH);
+  const count = creates;
+  assert.ok(count > 0);
+  assert.equal(renderer.render({ ...post }, PATH), original);
+  assert.equal(creates, count, "a fresh admitted copy of the same row avoids reparsing the article");
+  assert.match(renderer.render({ ...post, title: "כותרת מעודכנת" }, PATH), /כותרת מעודכנת/);
+  assert.ok(creates > count);
+  const changedCount = creates;
+  renderer.render({ ...post, title: "כותרת מעודכנת" }, PATH.toLowerCase());
+  assert.ok(creates > changedCount, "the original request path also belongs to the render key");
+});
+
 test("a cold instance answers exactly as today and loads the server DOM in the background; the next answer carries the article", async () => {
   _resetArticleFirstForTests();
   const post = row();

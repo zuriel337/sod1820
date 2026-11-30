@@ -269,6 +269,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
 
   useEffect(() => {
     let live = true;
+    let sourceVisible = false;
     explicitGematriaFocusRef.current = null;
     ++calculationRequest.current;
     setMeasureSource({ claims: [], placements: [] });
@@ -278,21 +279,28 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     setResearchStarted(false);
     restoredRegionRef.current = null;
     setState({ loading: true, projection: null, error: null });
-    fetchPost2029ReadingProjection(slug, sourceReader && reloadTick === 0 ? { readPost: sourceReader } : {})
-      .then((projection) => {
-        if (!live) return;
-        setState({
-          loading: false,
-          projection,
-          error: projection ? null : "הפוסט לא נמצא",
-          notPublic: !projection,   // a valid answer: this address is not a public Post now (a failed read throws and is caught below)
-        });
+    const showProjection = (projection) => {
+      if (!live) return;
+      setState({
+        loading: false,
+        projection,
+        error: projection ? null : "הפוסט לא נמצא",
+        notPublic: !projection,   // a valid answer: this address is not a public Post now (a failed read throws and is caught below)
+      });
+      if (!sourceVisible) {
         const restored = resolvePostReadingRegion(projection, entryRef.current?.context, entryRef.current?.hash);
         restoredRegionRef.current = restored;
         setActiveRegionId(restored || projection?.defaultRegionId || null);
-      })
+      }
+      sourceVisible = Boolean(projection);
+    };
+    fetchPost2029ReadingProjection(slug, {
+      ...(sourceReader && reloadTick === 0 ? { readPost: sourceReader } : {}),
+      onReadable: !user && !entryRef.current?.hash && !location.search ? showProjection : undefined,
+    })
+      .then(showProjection)
       .catch((error) => {
-        if (live) setState({ loading: false, projection: null, error: error?.message || "טעינת הפוסט נכשלה" });
+        if (live && !sourceVisible) setState({ loading: false, projection: null, error: error?.message || "טעינת הפוסט נכשלה" });
       });
     return () => { live = false; ++calculationRequest.current; };
   }, [slug, user?.id, reloadTick, sourceReader]);
@@ -309,10 +317,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     });
   }, [state.projection]);
 
+  const { sourcePost: viewedPost, draft: viewedDraft, privateStage: viewedPrivate, previewSnapshot: viewedPreview } = state.projection || {};
   useEffect(() => {
-    const projection = state.projection;
-    const post = projection?.post;
-    if (!post?.slug || projection.draft || projection.privateStage || projection.previewSnapshot) return;
+    const post = viewedPost;
+    if (!post?.slug || viewedDraft || viewedPrivate || viewedPreview) return;
     // Reuse the legacy sinks so 2029 readings count toward the same hot-post
     // view meter and signed-in reading history. logView deduplicates per session.
     void logView("post", post.slug, post.id);
@@ -321,12 +329,12 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     // public series context through the same telemetry owner, without a new
     // visitor id, source read, preference, or automatic research/model call.
     if (import.meta.env.VITE_INTEGRATED_PREVIEW === "true" || recordedContentEntry.current === String(post.id)) return;
-    const event = postContentEntry2029({ post: projection.sourcePost });
+    const event = postContentEntry2029({ post });
     if (event) {
       recordedContentEntry.current = String(post.id);
       track(event.section, event.slug, event.eventType, event.meta);
     }
-  }, [state.projection]);
+  }, [viewedPost, viewedDraft, viewedPrivate, viewedPreview]);
 
   useEffect(() => {
     if (state.loading || state.projection) return;

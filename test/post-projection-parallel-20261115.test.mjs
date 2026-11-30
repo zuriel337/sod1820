@@ -90,6 +90,26 @@ test('FZ topic and six governed traces overlap; the full projection still waits 
   assert.ok(result.experience.connections.filter(x => x.kind === 'post').every(x => !x.href), 'related sources still require admission');
 });
 
+test('the public flight source is readable while optional topic and pack reads are still pending', async () => {
+  const topic = deferred(), pack = deferred();
+  const r = reader({ topic: () => topic.promise, pack: () => pack.promise });
+  const row = fz();
+  let readable;
+  const pending = r.read(row.slug, { readPost: async () => row, onReadable: value => { readable = value; } });
+  await tick();
+  assert.equal(readable.sourcePost, row);
+  assert.equal(readable.post.content, row.content);
+  assert.equal(readable.experience.connections.length, 0);
+  assert.equal(readable.contextPack, null);
+  assert.ok(readable.experience.media);
+  topic.resolve({ data: null });
+  pack.resolve({ rows: [] });
+  const complete = await pending;
+  assert.equal(complete.post.content, readable.post.content);
+  assert.equal(complete.sourcePost, readable.sourcePost);
+  assert.ok(complete.contextPack);
+});
+
 test('a rejected early pack is observed immediately and still rejects the eventual projection', async () => {
   const topic = deferred(), error = new Error('pack compiler fixture failure'), unhandled = [];
   const observe = reason => unhandled.push(reason);
