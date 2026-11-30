@@ -820,12 +820,6 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
       contextPack,
     };
   }
-  // The governed pack depends on the admitted source, not its presentation
-  // annotations. Observe an early rejection now, then propagate it at the join;
-  // another failed/cancelled read must not leave an unhandled pack promise.
-  const contextPackResult = Promise.allSettled([
-    sourceInvitation ? null : fetchGoldenContextPack(post),
-  ]);
   const fzPresentation = topic => ({
     ...post,
     content: markFz1073RegionHeadings(post.content),
@@ -836,8 +830,14 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
   if (isFz1073Pilot && publicPost && !sourceInvitation && typeof onReadable === "function") {
     const readable = fzPresentation(null);
     readable._experience.connections = [];
-    onReadable(readingProjection(readable, FZ1073_REGIONS, projectPost2029Experience(readable), null));
+    await onReadable(readingProjection(readable, FZ1073_REGIONS, projectPost2029Experience(readable), null));
+    if (signal?.aborted) throw new DOMException("Source read cancelled", "AbortError");
   }
+  // The governed pack runs alongside the other enrichment reads. Observe
+  // rejection immediately so cancellation cannot leave an unhandled promise.
+  const contextPackResult = Promise.allSettled([
+    sourceInvitation ? null : fetchGoldenContextPack(post),
+  ]);
   const [electionsVerification, yearVerification, bennettSaltVerification, bennettStoryClaims, topic363] = await Promise.all([
     isElectionsChain ? verifyElectionsEqualities() : null,
     isGolden ? verifyTashpaz() : null,

@@ -19,6 +19,7 @@ import { humanContentTitle } from "../lib/presentation/contentTitle.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../lib/research/postSourceUpdates2029.js";
 import { postVoiceFor } from "../lib/postVoice2029.js";
+import { afterReadableContent2029 } from "../lib/publicReadingRelease2029.js";
 import { postArticleSourceHtml2029, postArticleSourceKey2029 } from "../lib/research/postArticlePipeline2029.js";
 import { postImageRenditionSet2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "../lib/research/postArticleCore2029.js";
 import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.js";
@@ -270,6 +271,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   useEffect(() => {
     let live = true;
     let sourceVisible = false;
+    let cancelWait, finishWait;
+    const controller = new AbortController();
     explicitGematriaFocusRef.current = null;
     ++calculationRequest.current;
     setMeasureSource({ claims: [], placements: [] });
@@ -296,13 +299,26 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     };
     fetchPost2029ReadingProjection(slug, {
       ...(sourceReader && reloadTick === 0 ? { readPost: sourceReader } : {}),
-      onReadable: !user && !entryRef.current?.hash && !location.search ? showProjection : undefined,
+      signal: controller.signal,
+      onReadable: !user && !entryRef.current?.hash && !location.search ? (projection) => {
+        showProjection(projection);
+        return new Promise(resolve => {
+          finishWait = resolve;
+          cancelWait = afterReadableContent2029(location.pathname, resolve);
+        });
+      } : undefined,
     })
       .then(showProjection)
       .catch((error) => {
         if (live && !sourceVisible) setState({ loading: false, projection: null, error: error?.message || "טעינת הפוסט נכשלה" });
       });
-    return () => { live = false; ++calculationRequest.current; };
+    return () => {
+      live = false;
+      controller.abort();
+      cancelWait?.();
+      finishWait?.();
+      ++calculationRequest.current;
+    };
   }, [slug, user?.id, reloadTick, sourceReader]);
 
   useEffect(() => {
