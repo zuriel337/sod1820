@@ -18,6 +18,7 @@ const shellHtml = read("2029.html");
 const tokens = read("src/lib/designTokens.js");
 const app = read("src/App2029.jsx");
 const home = read("src/pages/Home2029Page.jsx");
+const homeFrame = read("src/components/experience2029/HomeFrame2029.jsx");
 const feedHook = read("src/components/experience2029/useSystemFeed2029.js");
 
 // One implementation owner: old import path is a compatibility export, not a second frame.
@@ -322,7 +323,10 @@ assert.match(frame, /closeMobileNav\(true\)/);
 
 // Generic native surface exists independently of World-specific data/rendering.
 assert.match(app, /path="\/2029"/);
-assert.match(home, /<Sod2029Shell/);
+assert.match(home, /return insideFrame \? body : <HomeFrame2029/);
+assert.match(app, /<HomeFrame2029>\s*<Suspense[^>]*>[\s\S]*?<Home2029Page[^>]*insideFrame/);
+assert.match(homeFrame, /<Sod2029Shell surface="home"/);
+assert.equal((homeFrame.match(/<Sod2029Shell\b/g) || []).length, 1, "both Home entry paths use the same System Frame");
 assert.equal(frame.includes("fetchEntityHubProjection"), false);
 assert.equal(frame.includes("explorerFacets"), false);
 assert.equal(frame.includes("TopicConvergenceContent"), false);

@@ -150,8 +150,11 @@ test("the words of the message are shown (Or HaGeula as text only, ZURIEL 19.11.
   assert.match(now, /poster=\{model\.thumb \|\| undefined\}/, "the poster comes only from thumb, which stays null for Or HaGeula");
   assert.equal(m.video, true, "it is still known as a video"); assert.equal(m.canExpand, true, "its words still open in place");
   assert.equal(m.textOnly, true);
-  assert.match(readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8"), /model\.textOnly \? null : externalVideoLinksFromText/, "no YouTube card for a text-only source");
-  const [img] = nowModels(rows([publicChannelToSystemItem({ id, channel: "or-geula", status: "live", page_only: false, created_at: "2026-11-03T09:49:00Z", text: "טקסט", image_url: MP4.replace("clip.mp4", "i.jpg") })])); assert.equal(img.previewKind, null); assert.equal(img.thumb, null); assert.equal(img.mediaHref, null);
+  // ZURIEL 30.11.2026: the OPENED Or HaGeula row shows its picture and its YouTube/Vimeo card in place, without leaving the page; the list row stays without a picture.
+  assert.match(readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8"), /\{externalVideoLinksFromText\(model\.fullText \|\| model\.title\)\.map/, "the YouTube card is shown for Or HaGeula too");
+  const JPG = MP4.replace("clip.mp4", "i.jpg");
+  const [img] = nowModels(rows([publicChannelToSystemItem({ id, channel: "or-geula", status: "live", page_only: false, created_at: "2026-11-03T09:49:00Z", text: "טקסט", image_url: JPG })])); assert.equal(img.previewKind, null, "no picture preview in the list row"); assert.equal(img.thumb, null); assert.equal(img.mediaHref, JPG, "the picture opens in place"); assert.equal(img.image, true); assert.equal(img.canExpand, true);
+  const [bare] = nowModels(rows([publicChannelToSystemItem({ id, channel: "or-geula", status: "live", page_only: false, created_at: "2026-11-03T09:49:00Z", text: "", image_url: JPG })])); assert.equal(bare.canExpand, true, "a picture without words still opens in place, never a link out");
   const zvi = groupRowToWorldUpdate({ id: "20000000-0000-4000-8000-000000000001", body: "פתיחה ".repeat(40), created_at: "2026-11-03T08:00:00Z", contributor_slug: "tzvi-opoc", contributor_name: "צבי", group_proof: true, proof_basis: "verified_phone_unique" });
   assert.equal(nowModels(rows([zvi]))[0].previewKind, null);
 });
@@ -354,4 +357,20 @@ test("seriesLatestMember2029 / seriesLatestFace2029: the catalog member with the
   assert.equal(seriesLatestMember2029([]), null);
   assert.deepEqual(seriesLatestFace2029(members[1]), { title: "פוסט 9", postTitle: null, at: "2026-11-10T00:00:00Z", href: "/post/p-9" }, "no registered update: the Post itself");
   assert.equal(seriesLatestFace2029(null), null);
+});
+
+test("a מימד חמש Post plays inside its opened row in עכשיו (ZURIEL 30.11.2026): the series player's reader, on request, no link out", () => {
+  const d5 = nowRowModel({ id: "post:4242", kind: "source", title: "פרק במימד חמש", at: "2026-11-29T10:00:00Z", href: "/d5-episode",
+    item: { id: "post:4242", sourceKind: "post", seriesKey: "dimension-five", label: "פרק במימד חמש", categories: ["מימד חמש"], tags: [] } });
+  assert.equal(d5.inlineSeriesPostId, "4242"); assert.equal(d5.canExpand, true, "opens in place even without an excerpt");
+  const other = nowRowModel({ id: "post:7", kind: "source", title: "פוסט", at: "2026-11-29T10:00:00Z", href: "/p", item: { id: "post:7", sourceKind: "post", label: "פוסט", categories: [], tags: [] } });
+  assert.equal(other.inlineSeriesPostId, null);
+  const now = readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8");
+  assert.match(now, /model\.inlineSeriesPostId \? <NowDimensionFive2029 postId=\{model\.inlineSeriesPostId\}/);
+  const inline = readFileSync(new URL("../src/components/experience2029/NowDimensionFive2029.jsx", import.meta.url), "utf8");
+  assert.match(inline, /import\("\.\/DimensionFiveFeed2029\.jsx"\)\.then\(module => module\.readDimensionFiveSeries2029\(\)\)/, "the player's own reader, loaded only on request");
+  assert.doesNotMatch(inline, /^import .*DimensionFiveFeed2029/m, "no static import of the player chunk");
+  assert.match(inline, /role="status"[^>]*>טוען את הסרטון[^<]*\{seconds\} שנ׳/, "live loading stage with elapsed seconds");
+  const feed = readFileSync(new URL("../src/components/experience2029/DimensionFiveFeed2029.jsx", import.meta.url), "utf8");
+  assert.match(feed, /export \{ readSeries as readDimensionFiveSeries2029 \}/);
 });

@@ -18,32 +18,9 @@ initRuntimeErrorCapture();
 installAppRecovery2029({ entryKey: import.meta.url });
 
 const root = createRoot(document.getElementById("root"));
-const startupMark = name => { try { performance.mark(`sod2029:${name}`); } catch { /* optional local measurement */ } };
-async function warmLocalFonts() {
-  startupMark("font-warm-start");
-  if (!document.fonts?.load) { startupMark("font-warm-settled"); return; }
-  let timeout;
-  try {
-    await Promise.race([
-      Promise.allSettled([
-        document.fonts.load('400 16px "Noto Sans Hebrew"', "אבג"),
-        document.fonts.load('700 16px "Noto Sans Hebrew"', "אבג"),
-        document.fonts.load('700 16px Rubik', "אבג"),
-        document.fonts.load('700 16px Rubik', "1237"),
-      ]),
-      new Promise((resolve) => { timeout = window.setTimeout(resolve, 1500); }),
-    ]);
-  } finally {
-    window.clearTimeout(timeout);
-    startupMark("font-warm-settled");
-  }
-}
-
-// Local fonts are preloaded by 2029.html. Warming is progressive: a missing or
-// slow font cannot hold routing, data admission or the first usable application.
-// Existing font-display/fallbacks remain; combined browser acceptance checks CLS.
-void warmLocalFonts().catch(() => {});
-startupMark("render-requested");
+// The first two faces already preload from the document. The remaining faces
+// load when CSS uses them, with the same font-display and metric fallbacks.
+try { performance.mark("sod2029:render-requested"); } catch { /* optional local measurement */ }
 root.render(
   <StrictMode>
     <App2029 />

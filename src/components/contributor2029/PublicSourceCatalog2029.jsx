@@ -7,6 +7,7 @@ import { approvedReturnHref } from "./publicContributor2029Model.js";
 import { CATALOG_FORMATS, selectSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import ContributorCommunityActivity2029 from "./ContributorCommunityActivity2029.jsx";
 import ContributorPersonMedallion2029 from "./ContributorPersonMedallion2029.jsx";
+import WriterDiscoveryFocus2029 from "./WriterDiscoveryFocus2029.jsx";
 import { contributorPersonView2029 } from "./contributorPersonView2029.js";
 import ContributorActionsController2029 from "./ContributorActionsController2029.jsx";
 import { useContributorReading2029 } from "./ContributorReadingController2029.jsx";
@@ -51,6 +52,7 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
     </header>
     <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} />
     {reading.header}
+    <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
     <nav className="pc-filters" aria-label="כניסות לדף הכתב">
       {[["recent", "כתבים אחרונים"], ["all", "כל הכתבים"], ["media", "תמונות וגלריה"], ["topics", "נושאים מפורשים"], ["community", "כתיבה בקהילה"]].map(([key, label]) =>
         <button type="button" key={key} aria-pressed={selection.section === key} onClick={() => change("section", key)}>{label}</button>)}

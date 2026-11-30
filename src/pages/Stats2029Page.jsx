@@ -146,7 +146,7 @@ export default function Stats2029Page() {
           <DiscoveryTotals totals={center.totals} />
           <DiscoveryFeatured featured={center.model?.featured} featuredWith={center.model?.featuredWith} mode="stats" />
           {center.model?.latest.length || center.model?.contributions.length ? <div className={`dc29-grid${center.model.latest.length && center.model.contributions.length ? "" : " dc29-one"}`}>
-            {center.model.latest.length ? <div className="dc29-col"><DiscoveryLatest items={center.model.latest} model={center.model} mode="stats" admin={false} /></div> : null}
+            {center.model.latest.length || center.model.groups?.length ? <div className="dc29-col"><DiscoveryLatest items={center.model.latest} groups={center.model.groups} model={center.model} mode="stats" admin={false} /></div> : null}
             {center.model.contributions.length ? <div className="dc29-col"><DiscoveryContributions items={center.model.contributions} mode="stats" stack /></div> : null}
           </div> : null}
           </div>

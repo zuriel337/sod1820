@@ -162,3 +162,6 @@
 .sod29-nowpub .sod29-nowpub-preview{flex:0 0 64px;width:64px;max-height:64px;aspect-ratio:1;border-radius:10px}
 .sod29-nowpub .sod29-nowpub-preview .sod29-nowpub-playmark{width:26px;height:26px;font-size:11px}
 .sod29-nowpub .sod29-nowpub-preview .sod29-nowpub-badge{inset-block-start:3px;inset-inline-start:3px;width:20px;height:20px}
+/* "מימד חמש" played inside its opened row (ZURIEL 30.11.2026): the live loading line and the audio episode's image + player. */
+.sod29-nowpub-d5-status{display:inline-flex;max-width:100%;align-items:center;min-height:32px;color:var(--s29-muted)}
+.sod29-nowpub-d5{display:grid;gap:8px}

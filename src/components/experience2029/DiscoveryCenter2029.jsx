@@ -91,7 +91,40 @@ function ChooseFeatured({ item, model, onDone }) {
   </span>;
 }
 
-export function DiscoveryLatest({ items, model, mode, admin, onChanged }) {
+// The newest ten discoveries bundled by number + writer (server order: active anchors first, then the rest, newest first in each).
+// A bundle opens to its phrases; the writer's full history is on the writer page. Nothing is hidden or re-dated.
+function DiscoveryGroups({ groups, model, mode, admin, onChanged }) {
+  return <section className="dc29-card dc29-fill dc29-latest" aria-label="גילויים חדשים">
+    <h3>גילויים חדשים</h3>
+    <ul className="dc29-list dc29-groups">
+      {groups.map(group => {
+        const href = numberHref(group.value);
+        const writer = writerHref(group.creditSlug);
+        return <li key={`${group.value}:${group.creditSlug || ""}`} className={group.anchor ? "dc29-anchor" : undefined}>
+          <details>
+            <summary>
+              {href ? <Link className="dc29-n" to={href} onClick={event => event.stopPropagation()}>{fmt(group.value)}</Link> : <b className="dc29-n">{fmt(group.value)}</b>}
+              {group.anchor ? <span className="dc29-anchor-mark">מספר עוגן</span> : null}
+              <span className="dc29-t">{group.count === 1 ? group.members[0].phrase : `${group.count} גימטריות`}{group.total > group.count ? ` מתוך ${group.total}` : ""}</span>
+              <small>{group.creditName ? <Credit name={group.creditName} slug={group.creditSlug} /> : null}{group.creditName && group.latestAt ? " · " : ""}{dateOf(group.latestAt, mode)}</small>
+            </summary>
+            <ul className="dc29-members">
+              {group.members.map(item => <li key={item.id}>
+                <span className="dc29-t">{item.phrase}{item.method !== "רגיל" ? <i className="dc29-m"> · שיטת {item.methodLabel}</i> : null}</span>
+                <small>{dateOf(item.createdAt, mode)}</small>
+                {admin && !(model.featured?.id === item.id && model.featured.method === item.method) ? <ChooseFeatured item={item} model={model} onDone={onChanged} /> : null}
+              </li>)}
+            </ul>
+            {writer ? <Link className="dc29-more" to={`${writer}#pc-discoveries-title`}>כל היסטוריית הגילויים של {group.creditName}</Link> : null}
+          </details>
+        </li>;
+      })}
+    </ul>
+  </section>;
+}
+
+export function DiscoveryLatest({ items, groups, model, mode, admin, onChanged }) {
+  if (groups?.length) return <DiscoveryGroups groups={groups} model={model} mode={mode} admin={admin} onChanged={onChanged} />;
   if (!items?.length) return null;
   return <section className="dc29-card dc29-fill dc29-latest" aria-label="גילויים חדשים">
     <h3>גילויים חדשים</h3>
@@ -145,14 +178,14 @@ export default function DiscoveryCenter2029() {
   const { status, model, totals, reload } = useDiscoveryCenter();
   if (status === "loading") return <section className="dc29 dc29-reserve" aria-label="עולם הגילויים והתרומות" aria-busy="true" />;
   if (status === "none") return null;
-  const left = Boolean(model?.latest.length), right = Boolean(model?.writers.length || model?.contributions.length);
+  const left = Boolean(model?.latest.length || model?.groups?.length), right = Boolean(model?.writers.length || model?.contributions.length);
   return <section className="dc29 r29" aria-labelledby="dc29-title" data-home-discovery="open">
     <div className="dc29-head"><h2 id="dc29-title">עולם הגילויים והתרומות</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
     <p className="dc29-sub">מה שנוסף לעולם הידע שלנו, ומי הוסיף אותו</p>
     <DiscoveryTotals totals={totals} />
     <DiscoveryFeatured featured={model?.featured} featuredWith={model?.featuredWith} mode="home" />
     {left || right ? <div className={`dc29-grid${left && right ? "" : " dc29-one"}`}>
-      {left ? <div className="dc29-col"><DiscoveryLatest items={model.latest} model={model} mode="home" admin={admin} onChanged={reload} /></div> : null}
+      {left ? <div className="dc29-col"><DiscoveryLatest items={model.latest} groups={model.groups} model={model} mode="home" admin={admin} onChanged={reload} /></div> : null}
       {right ? <div className="dc29-col"><DiscoveryWriters writers={model.writers} fill={!model.contributions.length} /><DiscoveryContributions items={model.contributions} mode="home" stack /></div> : null}
     </div> : null}
     <p className="dc29-foot">המספרים לפי סוג ואינם מסוכמים: כל פריט נספר פעם אחת. תוכן מוסתר או ממתין לאישור אינו נכלל.</p>

@@ -4494,6 +4494,8 @@
           "head_branch": "claude/work-public-discovery-log-read-ryfcnx"
         },
         "code_now": [
+          "public-reading-deploy/first-words.js :: shared initial public text layout (337, branch codex/seo-first-screen-337)",
+          "src/lib/research/postArticleCore2029.js :: reading cover sizes shared by the first document and the app (337, branch codex/seo-first-screen-337)",
           "src/components/experience2029/systemFrame2029.css :: footer reservation (S-12)",
           "/community/chat thread list",
           "src/pages/Stats2029Page.jsx :: settled/open gate, dc slot (branch, not merged)",
@@ -4516,6 +4518,42 @@
           "conditions": "events web_vital (cls, cls_shift_sources); one row per sample",
           "source": "canonical Supabase read 2026-11-25",
           "after_20261126": "Own web_vital events, 1 sample per sample_id, 24h before (24.11 09:18) vs after (25.11 09:18 -> 26.11 09:18), burst 26.11 00:00-06:00 UTC excluded. /community/chat phone: CLS p75 0.089 -> 0.051, samples above 0.1: 15 of 64 (23%) -> 8 of 50 (16%), average 0.158 -> 0.069. /community/chat desktop: p75 0.029 -> 0.002, above 0.1: 8 of 60 -> 5 of 66, average 0.040 -> 0.055. Home phone: average 0.035 -> 0.008, above 0.1: 3 of 26 -> 1 of 16. Home desktop: average 0.060 -> 0.032. Posts: no sample above 0.1 on desktop; phone 1 -> 0.",
+          "mobile_public_shell_audit_20261130": {
+            "production_verified": "Vercel dpl_8PLsHvVsGduhMbxZ7wqbhW5ob7xw, Git 3b12dbc17ae00961c8733f975280a7636f5815ca. Verified ancestors: #1551 (chat pinned-strip CLS and post-cache work), #1591 (stats rendering and calculator route hints), #1592 (late stats row and 24 px shift), #1597 (mobile post-video geometry and poster), #1600 (recent posts and Dimension Five).",
+            "search_console": "User-provided mobile field export, snapshot 28.11.2026: 876 poor and 1,690 need improvement, zero good. LCP groups account for those counts. INP >200 ms and CLS >0.1 each apply to 2,566 overlapping URLs. Poor CLS, zero URLs and validation passed. Issue export through 27.11: example legacy public post, id 31, group of 747 at 4.8 s LCP. Groups use the trailing 28 days. No World-specific attribution in either export.",
+            "own_field_mobile_p75_20261123_to_29": {
+              "method": "Canonical events performance/web_vital v1, seven complete UTC days, mobile, is_bot=false, active admins excluded where identified, one row per sample_id, final preferred. Counts are separate by metric, timings are ms, mixed builds. Navigation-only post cohort below excludes reload and back-forward; it is not a CDN cache-status cohort.",
+              "post": "LCP 2452 (n=272), TTFB 1461 (n=314), INP 176 (n=95), CLS 0.000 (n=314). Navigation-only LCP 2504 (n=253; 18 above 4000), TTFB 1505 (n=271). Recent build 2029-HJhZuhhd: LCP 2646 and TTFB 1850, n=10 each, too few for release attribution.",
+              "home": "LCP 1973 (n=175), TTFB 916 (n=180), INP 364 (n=70), CLS 0.003 (n=180).",
+              "community_chat": "LCP 1995 (n=332), TTFB 1313 (n=358), INP 200 (n=147), CLS 0.049 (n=358).",
+              "number": "LCP 2890 (n=22), TTFB 2189 (n=24), INP 104 (n=5), CLS 0.002 (n=24). Small sample, multiple number pages.",
+              "calculator": "LCP 1614 (n=13), TTFB 739 (n=18), INP 260 (n=14), CLS 0.015 (n=18). Small sample."
+            },
+            "live_spot_check": "Guest Pixel 7 on GitHub runner, run 46325564500, six requested URLs, all HTTP 200 and visible content. Example post id 31 LCP 748 ms on this visit. Fast runner connection, a distinct sample from Search Console field data. No new World probe.",
+            "branch_only": "Shared initial public text stays within narrow screens with operable links. The post medallion tells the browser its actual 76 px mobile / 88 px desktop slot, using existing image copies. Body sizes and zoom originals are preserved. Build evidence and comparative samples in PR handoff.",
+            "open_priority": [
+              "S-55: measure first-document TTFB on cold/warm production post groups by build/device, before deciding on cache changes. Already tested preload hints for post and number stay out until a new measurable cause is found.",
+              "S-43: attribute Home's slow interactions and post LCP elements in the existing measurement lane when available. The latest single-build samples are too small for a release before/after.",
+              "Home deep-scroll and chat thread/preview layout shifts are still open. Community #1581 owns first-load deferral and visible-only timers. Prioritize readable content and the first usable action over research tooling."
+            ],
+            "depth_pass_20261130": {
+              "comparison": "Branch codex/seo-first-screen-337, previous reviewed head 00c6be32 as the before build. Branch-only. Review and browser measurements in #1611.",
+              "post_origin": "S-55. Read the immutable build template alongside metadata. Reuse one exact article render per warm instance after re-reading and admitting the current row. At simulated 25/175/450 ms source latency, repeated-origin request medians in ms were 193/383/649 → 33/184/460 (four per cell). Every request still read the current public post once and used the existing freshness and cache rules.",
+              "cold_post_origin": "The trial that initialized jsdom during the read held up the Node event loop. The candidate retains the existing first-request fallback. Cold paired medians in ms were 52/213/482 → 51/194/487 at the same three latencies. Instance initialization and per-URL CDN hit rate remain open.",
+              "first_content": "The Flydubai trials (two-stage rendering and parallel relationship lookups) did not show a repeatable improvement from cold visitor entry to playing the first video. Both were removed. The special-layout exclusion from the first document remains open.",
+              "shell_and_home": "Load Home and direct Post chunk alongside identity resolution. Fetch the decorative arrival animation only on eligible arrivals. The Now panel mounts each closed row's detail once on first expansion. Existing SEO, CORS, worker admission and measurement contracts remain in force."
+            },
+            "usable_first_screen_20261130": {
+              "comparison": "Branch codex/usable-first-screen-337 on the preserved #1611 head 7d12240da82eaa9aa18482339a538a161b59ea69. Existing S-59 first screen and S-55 post document owners.",
+              "startup_chain": "The document paints the crown and first words; the worker downloads, activates and must admit the exact entry; that entry evaluates the shared graph and schedules React. On Home the previous route then waited for auth, the route-owned source and the Home dependency graph before mounting the frame. The guest SDK already defers on the canonical origin. The search projection and protected actions remain behind their existing listeners and authorization.",
+              "public_controls": "Native navigation and catalogue form are available in the existing opening document. The form submits to /2029/posts?q= through the existing catalogue. It keeps focus and typed text during the handoff. On Home the same System Frame is requested independently of Home content and account resolution. The first words retain an explicit slot until the Home body commits. The two font preloads and metric fallbacks remain; other faces are requested when CSS uses them.",
+              "cold_post": "The existing proof/render pipeline emits bounded compressed, function-only fragments at hosted build time. The document handler still reads and admits the current post once and needs an exact SHA-256 over its address and metadata fields to use a fragment. No fragment is used when the source errors, the row is unavailable/hidden, a query variant is requested, or the proof/row does not match. The current anonymous source produced 1,281 fragments against 1,303 stored proofs (8,383,412 bytes, 14 reads, one local materialization). The small regression fixture yielded the article on 4/4 cold calls versus 0/4 and first byte 200 to 225 ms, four per arm, source delay 175 ms.",
+              "post_bootstrap": "On an article-first document only, the unchanged worker gate starts asynchronously once the parser has the article, ahead of the full stylesheets. This avoids the extra CSS wait observed in the first fragment trial. The browser still needs the same worker identity before it can import the application.",
+              "mobile_lab": "Pixel 7, 1.6 Mbps and 150 ms, CPU x4, local replay of the same public data, three cold visits per arm. Home native usable controls 6.86 to 1.18 s; full frame 6.86 to 3.74 s; text-to-controls median 6.04 to 0.00 s within a frame; settled updates 9.68 to 8.66 s. With the feed settled before tapping Now, click-to-panel 1.71 to 2.10 s. After relocating the bootstrap from the generated head, cold original post id 31: usable controls 6.93 to 0.85 s, readable body 7.61 to 1.20 s, full frame 6.93 to 7.03 s, LCP 1.00 to 1.50 s, CLS 0 in both. These are fixture timings, not field percentiles. The post's early body and LCP measure different elements/stages.",
+              "shell_budget": "Locked build comparison against #1611: roughly 100 fewer compressed bytes of eager JavaScript in the public artifact. Same 17 eager files and original budget thresholds.",
+              "gates": "Protected Preview only for the exact approved branch and source receipt. No production write, merge, domain assignment or World change. Re-measure in the protected deployment before inferring Production field effects. Posts outside the proof scope and rows that change between build and request keep the existing admission and rendering paths."
+            }
+          },
           "lab_20261128_stats_and_entry": {
             "branch": "claude/work-public-discovery-log-read-ryfcnx (not merged, not deployed)",
             "builds": {
@@ -4592,6 +4630,7 @@
               "stats_phone_jump": "MERGED to main in #1591 (a2e6393e), not deployed, not live-verified",
               "stats_late_answer_row_held": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: row moved 0-1 px (was -397 to -1,512 px) and stays pressable; first data +~127 ms median (within run variance); not live-verified; not a real device",
               "stats_shell_shift_24px": "MERGED to main in #1592 (3d84f1fa), not deployed; lab: entry CLS 0.0108 -> 0 (3 runs); not live-verified",
+              "shared_first_words_layout_337": "Branch only. The common server-rendered text screen wraps public headings and links and gives list links a 44 px tap target. The opening shell, first-document SEO content and worker admission remain intact. Public artifact budget PASS; 15 first-words contracts and 7 Chromium scenarios passed, including a long topic title at 320 px without JavaScript. App-ready timing and live verification remain open.",
               "calculator_entry_text_screen": "MERGED to main in #1591 as PARTIAL IMPROVEMENT (route hints: return visit 2.4 -> 0.9 s, first visit Slow 4G 3.65 -> 3.38 s, none on a fast network); not deployed; not live-verified",
               "posts_entry_text_screen": "OPEN (hints tried, no measurable gain, not kept; bottleneck is the article's own read after the code)",
               "number_pages_entry_text_screen": "OPEN (hints tried, ~0.2 s within noise on a first visit, none on return, not kept)",

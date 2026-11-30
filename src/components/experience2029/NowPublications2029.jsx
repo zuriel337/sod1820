@@ -15,6 +15,7 @@ import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/mess
 import "./nowPublications2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
+import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
 
 // An Or HaGeula video shown in Now is shared to its own canonical item address (the same one its full page uses), through the ONE
 // ShareActions. Only a published Or HaGeula update has that address; other rows are unchanged.
@@ -118,19 +119,19 @@ const postShareUrl = model => !model.unverified && model.item?.sourceKind === "p
 // The approved replies of a PROVEN discussion thread, shown under its root (ZURIEL 25.11.2026): loaded only when the thread is opened, through the existing
 // community reader (community_replies_page returns approved replies only). Nothing private and nothing awaiting approval is ever requested or shown.
 const COMMUNITY_ROOT = /^community:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
-function ThreadReplies({ model, opened }) {
+function ThreadReplies({ model }) {
   const root = COMMUNITY_ROOT.exec(String(model.id || ""))?.[1] || null;
   const [state, setState] = useState({ status: "idle", rows: [] });
   useEffect(() => {
-    if (!root || !opened || state.status !== "idle") return undefined;
+    if (!root) return undefined;
     let live = true;
     setState({ status: "loading", rows: [] });
     import("../../lib/community/communityArchive.js").then(module => module.fetchCommunityReplies(root, { limit: 6 }))
       .then(result => { if (live) setState({ status: "ready", rows: (result?.rows || []).filter(row => !row.isDeleted && row.body?.trim()) }); })
       .catch(() => { if (live) setState({ status: "failed", rows: [] }); });
     return () => { live = false; };
-  }, [root, opened, state.status]);
-  if (!root || !opened) return null;
+  }, [root]);
+  if (!root) return null;
   return <div className="sod29-nowpub-replies" data-now-replies={state.status} aria-live="polite">
     {state.status === "loading" ? <small role="status">טוען תגובות מאושרות…</small> : null}
     {state.status === "failed" ? <small role="status">התגובות לא נטענו. אפשר לפתוח את הדיון המלא.</small> : null}
@@ -139,7 +140,7 @@ function ThreadReplies({ model, opened }) {
   </div>;
 }
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, opened = true }) {
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null }) {
   const seriesHref = nowSeriesHref(model);
   const fullHref = model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
@@ -153,11 +154,12 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, ope
     {!model.fullText && model.summary && model.href ? <small data-now-detail="excerpt-note">זהו התקציר שפורסם; המשך הפרסום בעמוד המלא.</small> : null}
     {/* YouTube / Vimeo links: the shared click-to-load card. A public group source shows it too (ZURIEL 11.11.2026): the group reader only lets a
         canonical YouTube address through (world_group_source_arrivals_v2) and the row keeps its "מקור · טרם נבדק" label below. */}
-    {/* Or HaGeula is text only (ZURIEL 19.11.2026): no video card or poster; its link stays in the words above. */}
-    {model.textOnly ? null : externalVideoLinksFromText(model.fullText || model.title).map(link =>
+    {/* Or HaGeula: its YouTube/Vimeo video plays here too once the row is opened (ZURIEL 30.11.2026: without leaving the page). */}
+    {externalVideoLinksFromText(model.fullText || model.title).map(link =>
       <ExternalVideoFacade2029 key={link.key} link={link} title={model.title} context={model.unverified ? `מקור · טרם נבדק · ${model.sourceName}` : model.sourceName ? `מתוך ${model.sourceName}` : ""} />)}
+    {model.inlineSeriesPostId ? <NowDimensionFive2029 postId={model.inlineSeriesPostId} title={model.title} /> : null}
     {model.item.fullTextTruncated ? <small>זהו קטע תחום מהעדכון הציבורי.</small> : null}
-    <ThreadReplies model={model} opened={opened} />
+    <ThreadReplies model={model} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     <div className="sod29-nowpub-actions">
       {fullHref ? <button type="button" className="sod29-action primary" onClick={open(fullHref)}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
@@ -229,7 +231,7 @@ function Row({ model, onOpen, feed, timeMode, onSource }) {
   const className = `sod29-nowpub-row r29-card is-${model.media}${model.previewKind ? " has-preview" : ""}${model.unverified ? " is-source" : ""}${model.row.isNew ? " is-new" : ""}`;
   if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
     <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} /></summary>
-    <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} opened={opened} />
+    {opened ? <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
   </details></li>;
   return <li><button type="button" className={`${className} is-link`} data-tone={model.tone} disabled={!model.href}
     onClick={() => { feed?.see?.(model.row); if (model.href) onOpen?.(model.href); }}>

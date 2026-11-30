@@ -24,7 +24,9 @@ import { PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, p
 // The first Post's code is prepared by the Home itself, after its own top is readable (Home2029Page.jsx; ZURIEL 17.11.2026). It still starts
 // before a click, without starting any Post data read.
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
-const Home2029Page = lazy(() => import("./pages/Home2029Page.jsx"));
+const loadHome = () => import("./pages/Home2029Page.jsx");
+const Home2029Page = lazy(loadHome);
+const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
@@ -48,7 +50,8 @@ const Topic2029Page = lazy(() => import("./pages/Topic2029Page.jsx"));
 const Gallery2029Page = lazy(() => import("./pages/Gallery2029Page.jsx"));
 const Posts2029Page = lazy(() => import("./pages/Posts2029Page.jsx"));
 const LifeJourney2029Page = lazy(() => import("./pages/LifeJourney2029Page.jsx"));
-const Post2029Page = lazy(() => import("./pages/Post2029Page.jsx"));
+const loadPost = () => import("./pages/Post2029Page.jsx");
+const Post2029Page = lazy(loadPost);
 const Video2029Page = lazy(() => import("./pages/Video2029Page.jsx"));
 const ControlPlane2029Page = lazy(() => import("./pages/ControlPlane2029Page.jsx"));
 const EntityHubPreviewPage = lazy(() => import("./pages/EntityHubPreviewPage.jsx"));
@@ -83,6 +86,7 @@ function HomeEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
+  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadHome().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
@@ -91,10 +95,15 @@ function HomeEntry2029() {
   }, [location.key, identity, loading]);
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
     ? <Community2029Page /> : <Home2029Page />;
-  // Commit the route-owned read before suspending on Home/Shell component code.
-  // No previous route or identity's promise is ever handed to the composition.
-  if (loading || source?.key !== location.key || source?.identity !== identity) return <Loading2029 />;
-  return <Home2029Page primaryReader={source.read} />;
+  // The frame needs neither the Home body nor its principal-owned read.
+  // The latter is still cancelled and replaced when the address/identity changes.
+  const waiting = <div data-first-words-slot />;
+  return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
+    <Suspense fallback={waiting}>
+      {loading || source?.key !== location.key || source?.identity !== identity
+        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
+    </Suspense>
+  </HomeFrame2029></Suspense>;
 }
 // Only a real WordPress ?p= address needs its document identity adapter.
 function PublicHomeEntry2029() {
@@ -108,6 +117,7 @@ function PostEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
+  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadPost().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginPostReadingSource(slug);
@@ -336,6 +346,7 @@ const GematriaEntry2029 = lazy(() => {
 
 function ControlEntry2029() {
   const { search } = useLocation();
+  if (!bookPublicationReviewPreviewEnabled) return <ControlPlane2029Page />;
   const params = new URLSearchParams(search);
   const reviewRequested = params.get("surface") === "books-publication-review";
   const findingsProductRequested = params.get("surface") === "bentov-findings-product";
@@ -345,25 +356,25 @@ function ControlEntry2029() {
   const seferYetzirahWorldRequested = params.get("surface") === "sefer-yetzirah-world";
   const unifiedBooksReaderRequested = params.get("surface") === "books-unified-reader";
   const slug = params.get("book") || "";
-  if (bookPublicationReviewPreviewEnabled && unifiedBooksReaderRequested) {
+  if (unifiedBooksReaderRequested) {
     return <Books2029Page previewSlug={slug} />;
   }
-  if (bookPublicationReviewPreviewEnabled && seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
+  if (seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
     return <SeferYetzirahWorld2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
+  if (ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
     return <AhavatTorahSystem2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && daatTevunotTreeRequested && DaatTevunotTree2029Page) {
+  if (daatTevunotTreeRequested && DaatTevunotTree2029Page) {
     return <DaatTevunotTree2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && libraryJourneyRequested && BooksLibraryJourney2029Page) {
+  if (libraryJourneyRequested && BooksLibraryJourney2029Page) {
     return <BooksLibraryJourney2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && findingsProductRequested && BentovFindingsProduct2029Page) {
+  if (findingsProductRequested && BentovFindingsProduct2029Page) {
     return <BentovFindingsProduct2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && reviewRequested && BookPublicationReview2029Page) {
+  if (reviewRequested && BookPublicationReview2029Page) {
     return <BookPublicationReview2029Page key={slug} slug={slug} />;
   }
   return <ControlPlane2029Page />;

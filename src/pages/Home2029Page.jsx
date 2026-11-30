@@ -1,9 +1,9 @@
 import { publicPostHref } from "../lib/publicPostUrls.js";
-import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { relativeTimeLabel } from "../lib/relativeTime2029.js";
-import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import HomeFrame2029 from "../components/experience2029/HomeFrame2029.jsx";
 import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
@@ -620,11 +620,12 @@ function HomeBody({ primaryReader = null } = {}) {
   </>;
 }
 
-export default function Home2029Page({ primaryReader = null } = {}) {
+export default function Home2029Page({ primaryReader = null, insideFrame = false } = {}) {
   useEffect(() => {
     applySeo((import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? PUBLIC_HOME_SEO : CORE_PUBLIC_LAUNCH_2029
       ? { title: "SOD1820 · פוסטים, צפנים, גימטריה וצ׳אט", description: "פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר SOD1820.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
       : { title: "בית", description: "מה מתגלה עכשיו ב-SOD1820 — שער לעולם אחד של רמזים, מקורות וחיבורים.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
   }, []);
-  return <Sod2029Shell surface="home" pageOwnsEmblem introVariant={HOME_COMPOSED ? "none" : undefined} symbol={<NavigationIcon2029 name="home" />} eyebrow="גלה · עכשיו · המשך" title={CORE_PUBLIC_LAUNCH_2029 ? "SOD1820" : "בית"} description={CORE_PUBLIC_LAUNCH_2029 ? "פוסטים, ELS, גימטריה ושיחות הקהילה." : "מה מתגלה עכשיו, מה נפתח בעולם, ואיך ממשיכים מאותה נקודה."}><HomeBody primaryReader={primaryReader} /></Sod2029Shell>;
+  const body = <HomeBody primaryReader={primaryReader} />;
+  return insideFrame ? body : <HomeFrame2029 composed={HOME_COMPOSED}>{body}</HomeFrame2029>;
 }
