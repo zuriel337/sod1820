@@ -13,7 +13,7 @@ This file is an index only. It does not become a registry, rulebook, graph, stor
 **Scoped pointer reconciliation · 2026-10-31:** live active-node verification corrected
 Experience Governance to v10 and canonical UI components to v11 below. This is a
 version-pointer correction, not a new owner, rule change or fresh global freeze.
-Other pinned versions remain subject to the live active-rule selection below.
+Dated examples preserve provenance. Resolve routing rows by the active rule ID (§1).
 
 **Account entry · 2026-10-31:** canonical UI components v12 adds the shared
 Auth entry and server-configured methods under the existing Auth/Person owners.
@@ -30,6 +30,8 @@ For every substantive task:
 5. read relevant `work_log_current` context only;
 6. verify DB/main/production appropriate to the task;
 7. open Archive/history only for DRIFT, provenance, migration, recovery or explicit historical research.
+
+For site checks and visual acceptance, all agent entry points route to [check-site](docs/site-check-2029.md).
 
 Default read budget: **L1**. Escalate to L2/L3 only when cross-domain, WRITE, security, release or architecture work requires it.
 
@@ -54,10 +56,10 @@ Owner families below are routing categories only — never umbrella super-laws.
 
 | Responsibility | Canonical owner |
 |---|---|
-| Foundation gate sequence / bottom-up closure / maintenance acceptance / compaction | `foundation_closure_protocol_law` **v8 ACTIVE** |
+| Foundation gate sequence / bottom-up closure / maintenance acceptance / compaction | `foundation_closure_protocol_law` |
 | Live-state sync | `live_state_sync_law` |
 | Live-state conflict resolution | `live_state_resolution_law` under Live State |
-| Release authorization | `deploy_on_request` **v4 ACTIVE** |
+| Release authorization | `deploy_on_request` |
 | Work-log current/history semantics | `work_log_authority_law` |
 | Capability availability | `site_flags_lock_law` |
 
@@ -65,9 +67,9 @@ Owner families below are routing categories only — never umbrella super-laws.
 
 | Responsibility | Canonical owner |
 |---|---|
-| task routing / owner creation / one-writer / handoff / fresh-agent entry / event-driven dispatch / visual-lane vs domain-lane writers | `inter_agent_coordination_law` **v18 ACTIVE** |
+| task routing / owner creation / one-writer / handoff / fresh-agent entry / event-driven dispatch / visual-lane vs domain-lane writers | `inter_agent_coordination_law` |
 
-**Current reporting policy:** inter_agent_coordination_law v18 (carries the v17 reporting rule unchanged): passive reports to ZURIEL only; GPT delivery and GPT ACK waits disabled. Scope ownership and release gates remain mandatory.
+**Current reporting policy:** active `inter_agent_coordination_law`: passive reports to ZURIEL only; GPT delivery and GPT ACK waits disabled. Scope ownership and release gates remain mandatory.
 
 **Writer lanes (v16 §§89–96):** CLAUDE is the mandatory writer for every 2029 surface and visual component (frame composition, shared kit, surface layout, final visual pass) under the Design / System Frame / Experience owners in section L; GPT writes capabilities, readers, truth/access, migrations and release. A surface is designed first (real-data preview → ZURIEL decision), then wired; visual duplicates are removed only after adoption. The adopted visual reference is Claude Home fa0e26f, including its bottom-bar structure; GPT preserves that presentation during integration. Changes to writer lanes or activation direction require a new explicit ZURIEL decision.
 
@@ -76,9 +78,9 @@ Owner families below are routing categories only — never umbrella super-laws.
 | Responsibility | Canonical owner |
 |---|---|
 | Research OS / Research Context / Journey substrate | `docs/research-studio-v1-contract.md` baseline lineage |
-| Workspace / one Research OS / projection consolidation | `research_workspace_law` **v5 ACTIVE** |
+| Workspace / one Research OS / projection consolidation | `research_workspace_law` |
 | adaptive semantic zones/layout | `workspace_layout_standard` |
-| Research Strategy / Plan / Capability Fabric / bounded Context Compiler / temporal evidence reasoning | `research_strategy_layer_law` **v17 ACTIVE** |
+| Research Strategy / Plan / Capability Fabric / bounded Context Compiler / temporal evidence reasoning | `research_strategy_layer_law` |
 | source-native research-object identity invariant | `research_object_identity_invariant_law` |
 
 `research_strategy_layer_law v17` owns the compact 2029 Capability Fabric / Context Compiler semantics: owner-qualified capabilities → bounded authorized Research Plan → canonical adapters → Universal Finding/Result Bundle → dependency/dedup → contextual rank/explain → explicit coverage/failure → replayable bounded Context Pack. It is composition, never a new registry/store/truth system.
@@ -89,7 +91,7 @@ Legacy Insight/Pearl/Dossier/Lab/four-lens/two-pass/research-agent micro-laws ar
 
 | Responsibility | Canonical owner |
 |---|---|
-| universal research intake / source orchestration / Contextual Source Gap | `research_intake_foundation_contract_law` **v14 ACTIVE** |
+| universal research intake / source orchestration / Contextual Source Gap | `research_intake_foundation_contract_law` |
 | corpus admission | `corpus_admission_foundation_v1` |
 | exact expression/source extraction | `shared_expression_extraction_contract_v1` under Intake |
 | writer/contributor material source flow | `writer_material_home_law` under Intake |
@@ -100,11 +102,11 @@ Legacy Insight/Pearl/Dossier/Lab/four-lens/two-pass/research-agent micro-laws ar
 
 | Responsibility | Canonical owner |
 |---|---|
-| epistemic / verification / governance / publication-access axes | `truth_axes_foundation_law` v3 |
+| epistemic / verification / governance / publication-access axes | `truth_axes_foundation_law` |
 | Human curation Gold/Signature/Anchor family | `golden_entity_law` under Truth Axes |
 | signal vs curation boundary | `signal_vs_curation` under Truth Axes |
 | manual verification seal | `verify_seal_manual_only` under Truth Axes |
-| display of record times: main Home relative; approved Community-only first-24h exception with original/full accessible time (ZURIEL 4.11, d96c41ea); World and other surfaces retain Hebrew + Gregorian dates | `relative_time_display_law` v4 plus preserved Human-Gate addendum (child of Truth Axes time context); canonical zone stays `israel_time_law` |
+| display of record times: main Home relative; approved Community-only first-24h exception with original/full accessible time (ZURIEL 4.11, d96c41ea); World and other surfaces retain Hebrew + Gregorian dates | `relative_time_display_law` plus preserved Human-Gate addendum (child of Truth Axes time context); canonical zone stays `israel_time_law` |
 
 Interpretive research theses are Research OS/provenance, not global governance laws.
 
@@ -112,8 +114,8 @@ Interpretive research theses are Research OS/provenance, not global governance l
 
 | Responsibility | Canonical owner |
 |---|---|
-| One Reality Graph / One Tree / relations | `reality_graph_law` v8 |
-| Cross / Method Convergence | `cross_vs_convergence_criteria` v4 |
+| One Reality Graph / One Tree / relations | `reality_graph_law` |
+| Cross / Method Convergence | `cross_vs_convergence_criteria` |
 | World ranking / contextual prominence | `research_gold_hints_law` |
 | Reality Stream semantic projection | `reality_stream_law` under Reality |
 
@@ -123,8 +125,8 @@ Old Convergence layout/trigger/one-per-value/single-anchor/display laws are Arch
 
 | Responsibility | Canonical owner |
 |---|---|
-| deterministic Gematria execution/verification routing | `project_codex.gematria_engine` + active `gematria_engine_law` v2 |
-| Method identity / registry / aliases / conditional equivalence | `canonical_methods_registry_law` **v6 ACTIVE** |
+| deterministic Gematria execution/verification routing | `project_codex.gematria_engine` + active `gematria_engine_law` |
+| Method identity / registry / aliases / conditional equivalence | `canonical_methods_registry_law` |
 | Method lifecycle | `method_lifecycle` |
 | execution/scanning authority | `engine_governance_registry_authority_law` |
 | numeric/system rule-family routing | `project_codex.numeric_rule_family_index` |
@@ -137,7 +139,7 @@ For a Heichal finding → ELS matrix → Raziel → return task, resolve ELS res
 
 | Responsibility | Canonical owner |
 |---|---|
-| ELS research semantics/capability | `els_research_layer_law` **v9 ACTIVE** |
+| ELS research semantics/capability | `els_research_layer_law` |
 | ONE canonical ELS engine invariant | `els_single_engine_law` under ELS owner |
 | bounded seed continuation | `els_seed_expansion_law` under ELS owner |
 | testimony / non-prophecy safety | `testimony_not_prophecy` under ELS owner |
@@ -148,10 +150,10 @@ Legacy rigid search-gate, ELS-specific credit and duplicate proximity/past-only 
 
 | Responsibility | Canonical owner |
 |---|---|
-| Raziel companion / 2029 Continuous Research Presence / cross-surface continuity | `raziel_companion_layer_law` **v3 ACTIVE** |
-| capability × intelligence × permission routing | `raziel_routing_law` v2 |
+| Raziel companion / 2029 Continuous Research Presence / cross-surface continuity | `raziel_companion_layer_law` |
+| capability × intelligence × permission routing | `raziel_routing_law` |
 | response envelope | `raziel_response_contract` |
-| full answer / completion | `raziel_full_answer_and_route_law` v3 |
+| full answer / completion | `raziel_full_answer_and_route_law` |
 | voice | `raziel_voice_law` |
 | group/private channel boundary | `raziel_group_privacy_law` |
 | System Operations / Metatron recommendations | `system_suggestions_law` |
@@ -164,9 +166,9 @@ Historical `unified_ai_brain_law` and `metatron_single_mind_law` carry explicit 
 
 | Responsibility | Canonical owner |
 |---|---|
-| Person / group / personal-data processing / Personal Reality projection | `person_foundation_contract_law` **v6 ACTIVE** |
-| Follow / notification / subscription funnel | `subscription_funnel_law` v22 (3.11.2026; new verified-account default site-updates decision, runtime proposal pending; v21 preserved inactive) |
-| entitlement/access product seam | `platform_tiers_law` **v5 ACTIVE** |
+| Person / group / personal-data processing / Personal Reality projection | `person_foundation_contract_law` |
+| Follow / notification / subscription funnel | `subscription_funnel_law` (3.11.2026; new verified-account default site-updates decision, runtime proposal pending; v21 preserved inactive) |
+| entitlement/access product seam | `platform_tiers_law` |
 | one credit currency | `unified_credit_system` under Access |
 
 `person_foundation_contract_law v6` owns Personal Reality as an authorized contextual projection over the same One Reality: personal context may change relevance/resume/emphasis but never global truth; private material is filtered before composition; private→public research is explicit and Human-Gated; Follow ≠ inferred relevance ≠ Raziel suggestion.
@@ -179,10 +181,10 @@ Privacy/RLS rules are scoped invariants under Person/Foundation owners, not para
 |---|---|
 | publishing conventions / Post identity | `project_codex.publishing_conventions` |
 | living authored source section / meaningful update revision, occurrence + provenance | `project_codex.publishing_conventions` (authored representation) + `research_intake_foundation_contract_law` / `research_object_identity_invariant_law` (source-native locus) + `reality_graph_law` (typed relations); Experience owns presentation only |
-| post voice (plural system voice "אנחנו", no first person); applies to authored post text, not to interface strings | `post_system_voice_law` v1 under publishing conventions |
+| post voice (plural system voice "אנחנו", no first person); applies to authored post text, not to interface strings | `post_system_voice_law` under publishing conventions |
 | legacy WordPress/gallery maintenance adapter | active `legacy_content_protocol` **on demand only** |
-| translation / source-language integrity | `content_translation_law` **v4 ACTIVE** |
-| video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law` **v1 ACTIVE**, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
+| translation / source-language integrity | `content_translation_law` |
+| video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law`, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
 | contributor/source material | Research Intake + Research OS owners |
 | share UI primitive family | `canonical_ui_components_law` under Experience |
 
@@ -192,11 +194,13 @@ Historical Dimension Five / Or-Geula upload recipes and legacy post CSS/layout r
 
 | Responsibility | Canonical owner |
 |---|---|
-| Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` **v10 ACTIVE** |
+| Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` |
 | global frame/navigation/orientation | `docs/sod1820-system-frame-contract-v1.md` + current addendum lineage |
 | desktop left Companion Updates/Context + nested contextual Golden Projector + mobile Now + bottom Command Island/page-progress | existing System Frame V2 Contextual Inspector (addendum §3.5.3) + `SOD1820_DESIGN_CONTRACT_V2.md` §§8.1 / 11.8; no extra owner, feed, RLS boundary or fixed bar |
 | visual language / typography / public naming | `SOD1820_DESIGN_CONTRACT_V2.md` — **2029 ACTIVE**; V1 = preserved Legacy provenance |
-| canonical reusable UI primitives | `canonical_ui_components_law` **v13 ACTIVE** |
+| protected brand identity, spelling and artwork | `sod1820_canonical_identity_law`, with `brand_spelling_law` or `logo_integrity_law` for the specific decision |
+| world classification colors | `worlds_color_law` (mapping in `src/lib/worlds.js`); web controls and status use Design V2 semantic palette roles |
+| canonical reusable UI primitives | `canonical_ui_components_law` |
 | mobile acceptance | `mobile_acceptance_law` |
 | semantic colors | `canonical_colors_law` under Design |
 
@@ -208,9 +212,9 @@ Product homes such as Home, World, Heichal, Archive, My Personal Area and surfac
 
 | Responsibility | Canonical owner |
 |---|---|
-| traffic / analytics measurement truth | `traffic_intelligence_law` **v11 ACTIVE** |
+| traffic / analytics measurement truth | `traffic_intelligence_law` |
 | sitewide activity (public research pulse, `/2029/control` site activity, Raziel demand) | projection under `traffic_intelligence_law` over `events`; package and SQL state: `docs/reviews/sitewide-statistics-20261120/README.md` (**PROPOSED, not applied**) |
-| system diagnostics / recommendations / Incident Intelligence | `system_suggestions_law` **v7 ACTIVE** |
+| system diagnostics / recommendations / Incident Intelligence | `system_suggestions_law` |
 | AI/tool completion/cost execution contract | `ai_analyze_contract` under System/Raziel routing |
 
 ## 4. Active-tree freeze — CLOSED G2 result

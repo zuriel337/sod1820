@@ -1,0 +1,15 @@
+insert into pg_temp.ref_changes(family,v,origin_id,digest,ignore_created,owner,replacements,routing_clause) values
+  ('truth_axes_foundation_law', 5, '710f3a5f-d1dd-fd2f-7995-548d9719bcbf', 'bbee26038331622172160ce0a670aa51', true, 'truth_axes_foundation_law', '{"research_intake_foundation_contract_law":null,"content_translation_law":null,"person_foundation_contract_law":null}', 'צירי האמת קובעים איך מסווגים טענה. לקליטת מקור נדרש גם research_intake_foundation_contract_law, לתרגום טענה נדרש content_translation_law, ובעבודה על אדם נדרש person_foundation_contract_law. כל חוזה נקרא כשמבצעים את הפעולה שבבעלותו.'),
+  ('experience_governance_foundation_v1_law', 10, 'b763eb71-e80f-4024-8130-87ea3300476c', 'edd6e610e2c31668317b792009008c1a', false, 'experience_governance_foundation_v1_law', '{"sod1820_canonical_identity_law":null,"content_translation_law":null,"research_gold_hints_law":null}', 'במשימת זהות מותג נדרש sod1820_canonical_identity_law, בהקרנה לשפה נוספת נדרש content_translation_law, ובהחלטת הבלטה נדרש research_gold_hints_law. חוזה החוויה ממשיך לקבוע את מחזור חיי המשטח. ניגשים ישירות לבעל ההחלטה הנוגעת למשימה.'),
+  ('research_strategy_layer_law', 17, '69d88013-d360-41f2-a4c0-e83959d8d1b3', 'c716531fd9903dffb44031c4c8ce111c', false, 'research_strategy_layer_law', '{"research_workspace_law":null}', 'אסטרטגיית המחקר קובעת באיזו דרך לחקור ומתי נדרש מעבר משלים. בעת שימוש בהקשר שמור, חידוש מסלול או כתיבת תוצר לסביבת המחקר, קוראים את research_workspace_law ומשמרים את זהות המסלול והמקורות.'),
+  ('platform_tiers_law', 5, 'f84d94bb-c5f7-4045-9cfc-a2190b2f18cc', '404e82cc480ee864ea207efa4c0ccd46', false, 'platform_tiers_law', '{"raziel_companion_layer_law":null}', 'חוק המדרגות קובע זכאות, נפח ועומק מותר. לצורך הצגת יכולת לזכאי בממשק המלווה נדרש raziel_companion_layer_law. ההרשאה נבדקת גם כשאין ממשק מלווה.'),
+  ('raziel_routing_law', 3, 'ea4a4d7f-01a2-aef6-5d44-8acdf40e26b6', '01832269e3b8f5342d3c603caec9d484', true, 'raziel_companion_layer_law', '{"system_suggestions_law":null}', 'בהצעה יזומה נדרש system_suggestions_law כדי לקבוע אם ומתי להציע פעולה. בקשת ביצוע מפורשת עוברת את בדיקות הניתוב, ההרשאה, הכלי ועוצמת החישוב. הצגת הצעה אינה מפעילה כלי.');
+insert into pg_temp.ref_targets values
+  ('content_translation_law', '82edad08-6506-4dee-9718-5bde779c4df3', 'b8b858bf3309496100841ac32473ae6a', false),
+  ('person_foundation_contract_law', '8b957f76-437d-4645-ae20-e111a61118ff', '9cc1a3912e075eecec35758fa9845692', false),
+  ('raziel_companion_layer_law', 'e7a56c5f-a8e6-4958-9227-4bce46eae001', '201abd139a34aaec8c5c40d93ccad750', false),
+  ('research_gold_hints_law', 'bd080559-8bcb-6354-6ee8-c9debd74c373', '518b33f30c6bfc2436009e8a0398b4ef', true),
+  ('research_intake_foundation_contract_law', '373a91cc-473e-437e-b4fe-9753ff57dedd', 'ff5ca9549a6b2689e12dc28bc98a670b', false),
+  ('research_workspace_law', '90444d8f-00bb-4699-9462-6552b7c9869c', '89abdae201d0005d5813153f0771eef2', false),
+  ('sod1820_canonical_identity_law', '16502511-f625-4a95-b75b-9e14b537d3b0', 'd78e395a20baa8478bbff21f2dfd7963', false),
+  ('system_suggestions_law', 'd1016f01-7f73-417d-8b95-3e6561953f39', 'b3722f6f42b5a25640f4250f1892209e', false);
