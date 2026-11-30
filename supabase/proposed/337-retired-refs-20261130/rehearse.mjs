@@ -86,7 +86,7 @@ try {
   // Prove the lock and time bounds at write time using only the disposable database.
   await db.exec(`create function public.check_package_lock() returns trigger language plpgsql as $$
     begin
-      if current_setting('sod337.batch',true) in ('a','b') and (
+      if current_setting('sod337.batch',true) in ('a','b','c','d') and (
         current_setting('lock_timeout') <> '2s' or current_setting('statement_timeout') <> '15s' or
         not exists (select from pg_locks where relation='public.nodes'::regclass and granted
           and pid=pg_backend_pid() and mode='ShareRowExclusiveLock'))
@@ -96,7 +96,7 @@ try {
     create trigger fixture_lock after insert or update on public.nodes
     for each statement execute function public.check_package_lock()`);
   for(const t of fixture.triggers) await db.exec(t);
-  for(const v of ['rules_active','rules_dependency_tree']) await db.exec('create view public.'+v+' as '+fixture.views[v]);
+  for(const v of ['rules_active','rules_dependency_tree','rules_layer']) await db.exec('create view public.'+v+' as '+fixture.views[v]);
   console.log((await query('select version() as version'))[0].version);
   const base=await active(), oldHistory=await history(), v0=await activeView(), hist=await histRefCount();
   const snap0=await snapshot(), cycles=cyclePairs(v0);
@@ -168,6 +168,31 @@ try {
   const overlap=new Set([...group].filter(name=>expected.has(name)));
   assert.equal(group.size,8);
   assert.equal(overlap.size,4);
+  const close=joint&&!process.argv.includes('--second-only');
+  const runCycles=close&&!process.argv.includes('--third-only');
+  const cDeps=new Map([['big_number',['essence_appendix']],['shitat_haechad_alef_law',['messiah_frequency_in_every_person_law']]]);
+  const dDeps=new Map([
+    ['truth_axes_foundation_law',['research_intake_foundation_contract_law','content_translation_law','person_foundation_contract_law']],
+    ['experience_governance_foundation_v1_law',['sod1820_canonical_identity_law','content_translation_law','research_gold_hints_law']],
+    ['research_strategy_layer_law',['research_workspace_law']],
+    ['platform_tiers_law',['raziel_companion_layer_law']],['raziel_routing_law',['system_suggestions_law']]
+  ]);
+  const extra=name=>(close && cDeps.has(name)) || (runCycles && dDeps.has(name))?2:0;
+  const applyC=()=>transaction('apply-third'), undoC=()=>transaction('rollback-third');
+  const applyD=()=>transaction('apply-cycles'), undoD=()=>transaction('rollback-cycles');
+  function assertStep(before,after,changes) {
+    assert.equal(before.length,after.length);
+    for(let i=0;i<before.length;i++){
+      const a=before[i].body,b=after[i].body,removed=changes.get(a.rule_id);
+      if(!removed){assert.deepEqual(a,b);continue;}
+      assert.equal(b.rule_version,a.rule_version+1);
+      assert.equal(b.supersedes_version,a.rule_version);
+      assert.deepEqual(b.depends_on,a.depends_on.filter(dep=>!removed.includes(dep)));
+      assert.deepEqual(unchangedPayload({...b,description:a.description}),unchangedPayload(a));
+      assert.ok(b.description.startsWith(a.description+'\n\n'));
+      for(const dep of removed) assert.ok(b.description.slice(a.description.length).includes(dep),dep);
+    }
+  }
   let beforeUndoA=snap1;
   if(joint) {
     await refused(undoB,/rollback requires exact applied/);
@@ -199,16 +224,57 @@ try {
     await db.exec("update public.nodes set depends_on=array_append(depends_on,'test_drift') where rule_id='raziel_full_answer_and_route_law' and is_active");
     await refused(undoB,/rollback requires exact applied/);
     await db.exec("update public.nodes set depends_on=array_remove(depends_on,'test_drift') where rule_id='raziel_full_answer_and_route_law' and is_active");
+    let beforeUndoB=snapB;
+    if(close) {
+      await refused(applyD,/missing preceding package/);
+      await applyC();
+      const cRows=await active(),cView=await activeView(),snapC=await snapshot();
+      assertStep(bRows,cRows,cDeps);
+      assert.deepEqual(compareLawsSnapshots(summary(snapB),summary(snapC)),[]);
+      // Follow both locators in the successor text back to the complete historical bodies.
+      assert.equal(cView.filter(r=>r.deps?.some(dep=>remaining.some(change=>change.from===dep)||dep===oldGraph||dep===catalog)).length,0);
+      const refs=await query(`select consumer.rule_id,source.id,source.rule_version,md5(v."תיאור") as hash
+        from public.nodes consumer join public.nodes source on position(source.id::text in consumer.description)>0
+        join public.rules_layer v on v."תיאור"=source.description and v."הגדרות"=source.metadata and v.created_at=source.created_at
+        where consumer.is_active and consumer.rule_id in ('big_number','shitat_haechad_alef_law')
+          and source.id in ('53b3cd70-9bc2-4c99-882c-12e3bae21689','358b2186-27b2-4f70-a1ab-4e360aaff004')
+          and not source.is_active order by consumer.rule_id`);
+      assert.deepEqual(refs.map(r=>[r.rule_id,r.rule_version,r.hash]),[
+        ['big_number',1,'5ce9a4c379c958b251c20a53581155a8'],['shitat_haechad_alef_law',3,'e0f71457b161b63425e58c6e4aa91042']]);
+      await refused(undoB,/rollback requires exact applied order/);
+      let snapUndoD=snapC;
+      if(runCycles) {
+        // A newly introduced loop must abort all five writes, including those before the final check.
+        await db.exec("update public.nodes set depends_on=array_append(depends_on,'site_flags_lock_law') where rule_id='site_flags_lock_law' and is_active");
+        await refused(applyD,/remaining hard dependency cycle/);
+        await db.exec("update public.nodes set depends_on=array_remove(depends_on,'site_flags_lock_law') where rule_id='site_flags_lock_law' and is_active");
+        await applyD();
+        const dRows=await active(),snapD=await snapshot();
+        assertStep(cRows,dRows,dDeps);
+        assert.deepEqual(cyclePairs(await activeView()),[]);
+        assert.deepEqual(compareLawsSnapshots(summary(snapC),summary(snapD)),[]);
+        await refused(undoC,/rollback requires exact applied order/);
+        await undoD();
+        assert.deepEqual(await activeView(),cView);
+        snapUndoD=await snapshot();
+        assert.deepEqual(compareLawsSnapshots(summary(snapD),summary(snapUndoD)),[]);
+      }
+      await undoC();
+      assert.deepEqual(await activeView(),viewB);
+      beforeUndoB=await snapshot();
+      assert.deepEqual(compareLawsSnapshots(summary(snapUndoD),summary(beforeUndoB)),[]);
+    }
     await undoB();
     const restored=await active();
     assert.deepEqual(await activeView(),v1);
     beforeUndoA=await snapshot();
-    assert.deepEqual(compareLawsSnapshots(summary(snapB),summary(beforeUndoA)),[]);
+    assert.deepEqual(compareLawsSnapshots(summary(beforeUndoB),summary(beforeUndoA)),[]);
     for(let i=0;i<after.length;i++){
       const a=after[i].body,b=restored[i].body;
-      if(!group.has(a.rule_id)){assert.deepEqual(b,a);continue;}
-      assert.equal(b.rule_version,a.rule_version+2);
-      assert.equal(b.supersedes_version,a.rule_version+1);
+      const delta=(group.has(a.rule_id)?2:0)+extra(a.rule_id);
+      if(!delta){assert.deepEqual(b,a);continue;}
+      assert.equal(b.rule_version,a.rule_version+delta);
+      assert.equal(b.supersedes_version,b.rule_version-1);
       assert.deepEqual(unchangedPayload(b),unchangedPayload(a));
     }
     await refused(undoB,/rollback requires exact applied/);
@@ -218,10 +284,10 @@ try {
   assert.deepEqual(compareLawsSnapshots(summary(beforeUndoA),summary(await snapshot())),[]);
   assert.deepEqual(await activeView(),v0);
   assert.deepEqual(cyclePairs(await activeView()),cycles);
-  assert.equal(finalHistory.length,oldHistory.length+(joint?26:10));
+  assert.equal(finalHistory.length,oldHistory.length+(runCycles?40:close?30:joint?26:10));
   for(let i=0;i<base.length;i++){
     const a=base[i].body,b=back[i].body;
-    const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0);
+    const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0)+extra(a.rule_id);
     if(!delta){assert.deepEqual(a,b);continue;}
     assert.deepEqual(unchangedPayload(b),unchangedPayload(a));
     assert.deepEqual(b.depends_on,a.depends_on);
@@ -229,7 +295,7 @@ try {
   }
   for(const {body:original} of oldHistory) {
     const saved=finalHistory.find(r=>r.body.id===original.id).body;
-    if((expected.has(original.rule_id) || (joint&&group.has(original.rule_id))) && original.is_active) {
+    if((expected.has(original.rule_id) || (joint&&group.has(original.rule_id)) || extra(original.rule_id)) && original.is_active) {
       const restored=structuredClone(saved);
       assert.equal(restored.is_active,false); restored.is_active=true;
       assert.ok(restored.metadata.rule_guard.deactivated_in_xact); delete restored.metadata.rule_guard;
@@ -237,9 +303,10 @@ try {
     } else assert.deepEqual(saved,original);
   }
   await refused(undo,/rollback requires exact applied/);
-  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:joint?26:10,secondFamilies:joint?group.size:0,
-    cyclicOrderedPairs:cycles.length,retiredEdgesBefore:5,retiredEdgesAfter:0,remaining:13,
-    furtherEdgesRehearsed:11,secondApplied:joint?11:0,held:2,
+  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:runCycles?40:close?30:joint?26:10,secondFamilies:joint?group.size:0,
+    scopedRetiredEdgesAtBaseline:18,scopedRetiredEdgesAtLastApply:close?0:joint?2:13,
+    cyclePairsAtBaseline:cycles.length,cyclePairsAtLastApply:runCycles?0:cycles.length,
+    sourceLocatorsVerified:close?2:0,conditionalReferences:runCycles?9:0,
     guardedLockAtWrite:true}));
  } finally {
   rmSync(work,{recursive:true,force:true});

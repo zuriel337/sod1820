@@ -2,6 +2,16 @@
 -- Save the single "fixture" JSON value locally. Keep this export outside Git.
 with evidence(family,keep_history) as (values
   ('ai_analyze_contract',false),
+  ('experience_governance_foundation_v1_law',false),
+  ('research_workspace_law',false),
+  ('system_suggestions_law',false),
+  ('sod1820_canonical_identity_law',false),
+  ('content_translation_law',false),
+  ('person_foundation_contract_law',false),
+  ('research_intake_foundation_contract_law',false),
+  ('raziel_companion_layer_law',false),
+  ('site_flags_lock_law',false),
+  ('golden_entity_law',false),
   ('ai_quota_law',true),
   ('big_number',false),
   ('canonical_methods_registry_law',false),
@@ -43,6 +53,6 @@ select jsonb_build_object(
  'triggers',(select jsonb_agg(pg_get_triggerdef(oid) order by tgname) from pg_trigger
    where tgrelid='public.nodes'::regclass and tgfoid='public.fn_rule_compaction_integrity_guard_v1()'::regprocedure),
  'views',(select jsonb_object_agg(viewname,definition) from pg_views where schemaname='public'
-   and viewname in ('rules_active','rules_dependency_tree')),
- 'codex',(select jsonb_agg(slug) from public.project_codex where slug='gematria_engine')
+   and viewname in ('rules_active','rules_dependency_tree','rules_layer')),
+ 'codex',(select jsonb_agg(slug) from public.project_codex where slug in ('gematria_engine','numeric_rule_family_index'))
 ) as fixture;

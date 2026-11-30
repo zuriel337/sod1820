@@ -6,7 +6,7 @@ declare
   operation constant text := current_setting('sod337.operation');
   batch constant text := current_setting('sod337.batch');
   prefix constant text := case batch when 'a' then '337-retired-refs-20261130/'
-                                      when 'b' then '337-retired-refs-20261130/b/' end;
+                                      else '337-retired-refs-20261130/'||batch||'/' end;
   prior public.nodes%rowtype;
   origin public.nodes%rowtype;
   proposed public.nodes%rowtype;
@@ -15,12 +15,13 @@ declare
   apply_id uuid;
   next_deps text[];
   baseline jsonb;
-  from_b integer := 0;
+  installed public.nodes%rowtype;
+  marker record;
 begin
-  if prefix is null or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
-  if (select count(*) from pg_temp.ref_changes) <> (case when batch='a' then 5 else 8 end)
+  if batch not in ('a','b','c','d') or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
+  if (select count(*) from pg_temp.ref_changes) <> (case batch when 'a' then 5 when 'b' then 8 when 'c' then 2 else 5 end)
      or (select count(*) from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k)
-       <> (case when batch='a' then 5 else 11 end) then raise exception 'incomplete package'; end if;
+       <> (case batch when 'a' then 5 when 'b' then 11 when 'c' then 2 else 9 end) then raise exception 'incomplete package'; end if;
   if not exists (
     select 1 from pg_trigger t join pg_proc f on f.oid=t.tgfoid
     where t.tgrelid='public.nodes'::regclass and t.tgname='trg_rule_compaction_integrity_guard_v1'
@@ -28,16 +29,41 @@ begin
       and f.oid='public.fn_rule_compaction_integrity_guard_v1()'::regprocedure
       and md5(f.prosrc)='4403bbdea96dae3901f290f68a92ed28'
   ) then raise exception 'expected active contract guard'; end if;
-  if exists (
-    select from pg_temp.ref_targets t where not exists (
-      select from public.nodes n where n.id=t.id and n.rule_id=t.family and n.type='rule' and n.is_active
-      and md5((case when t.ignore_created then to_jsonb(n)-'created_at' else to_jsonb(n) end)::text)=t.digest)
-  ) then raise exception 'target owner or version drift'; end if;
-  if exists (
+  for marker in select * from (values
+    ('b','research_gold_hints_law'),('c','big_number'),('d','experience_governance_foundation_v1_law')
+  ) m(stage,family) loop
+    if marker.stage>batch and operation='rollback' and exists (
+      select from public.nodes where id=md5('337-retired-refs-20261130/'||marker.stage||'/apply/'||marker.family)::uuid
+    ) and not exists (
+      select from public.nodes where id=md5('337-retired-refs-20261130/'||marker.stage||'/rollback/'||marker.family)::uuid
+    ) then raise exception 'rollback requires exact applied order'; end if;
+    if marker.stage<batch and not exists (
+      select from public.nodes where is_active and id=md5('337-retired-refs-20261130/'||marker.stage||'/apply/'||marker.family)::uuid
+    ) then raise exception 'missing preceding package: %',marker.stage; end if;
+  end loop;
+  for item in select * from pg_temp.ref_targets loop
+    select * into origin from public.nodes where id=item.id and type='rule' and rule_id=item.family;
+    if not found then raise exception 'target owner or version drift'; end if;
+    baseline := to_jsonb(origin)||jsonb_build_object('is_active',true,'metadata',origin.metadata-'rule_guard');
+    if item.ignore_created then baseline := baseline-'created_at'; end if;
+    if md5(baseline::text)<>item.digest or not exists (
+      select from public.nodes n where n.type='rule' and n.rule_id=item.family and n.is_active
+        and (n.id=item.id or (operation='rollback' and pg_temp.ref_restored(item.id,n.id,batch)))
+    ) then raise exception 'target owner or version drift'; end if;
+  end loop;
+  if batch in ('a','b','c') and exists (
     select from pg_temp.ref_changes c cross join lateral jsonb_object_keys(c.replacements) old(family)
     where not exists (select from public.nodes n where n.type='rule' and n.rule_id=old.family)
        or exists (select from public.nodes n where n.type='rule' and n.rule_id=old.family and n.is_active)
   ) then raise exception 'retirement drift'; end if;
+  if batch='c' and exists (
+    select from (values
+      ('53b3cd70-9bc2-4c99-882c-12e3bae21689'::uuid,'essence_appendix',1,'5ce9a4c379c958b251c20a53581155a8'),
+      ('358b2186-27b2-4f70-a1ab-4e360aaff004'::uuid,'messiah_frequency_in_every_person_law',3,'e0f71457b161b63425e58c6e4aa91042')
+    ) a(id,family,v,digest) where not exists (select from public.nodes n
+      where n.id=a.id and n.type='rule' and not n.is_active and n.rule_id=a.family
+        and n.rule_version=a.v and md5(n.description)=a.digest)
+  ) then raise exception 'archived source mismatch'; end if;
 
   for item in select * from pg_temp.ref_changes order by seq loop
     select * into origin from public.nodes where id=item.origin_id;
@@ -70,24 +96,18 @@ begin
       expected.id := apply_id;
       expected.rule_version := item.v+1;
       expected.supersedes_version := item.v;
-      -- B rollback restored A content in a later version. Accept only this exact lineage and payload.
-      if batch='a' and item.followed_by_b and prior.id=md5('337-retired-refs-20261130/b/rollback/'||item.family)::uuid then
-        if not exists (select from public.nodes where id=apply_id and rule_id=item.family
-              and rule_version=item.v+1 and supersedes_version=item.v and not is_active) or
-           not exists (select from public.nodes where id=md5('337-retired-refs-20261130/b/apply/'||item.family)::uuid
-              and rule_id=item.family and rule_version=item.v+2 and supersedes_version=item.v+1 and not is_active) then
-          raise exception 'missing intermediate version: %',item.family; end if;
-        expected.id := prior.id;
-        expected.rule_version := item.v+3;
-        expected.supersedes_version := item.v+2;
-        from_b := from_b+1;
-      end if;
+      select * into installed from public.nodes where id=apply_id;
+      if not found or (batch='a' and not item.followed_by_b and prior.id<>apply_id)
+         or not pg_temp.ref_restored(apply_id,prior.id,batch) then
+        raise exception 'rollback requires exact applied version: %',item.family; end if;
       expected.is_active := true;
       expected.metadata := expected.metadata-'rule_guard';
       expected.depends_on := next_deps;
       expected.description := origin.description || E'\n\n' || item.routing_clause;
-      expected.created_at := prior.created_at;
-      if to_jsonb(prior) is distinct from to_jsonb(expected) then
+      expected.created_at := installed.created_at;
+      installed.is_active := true;
+      installed.metadata := installed.metadata-'rule_guard';
+      if to_jsonb(installed) is distinct from to_jsonb(expected) or pg_temp.ref_payload(prior) is distinct from pg_temp.ref_payload(expected) then
         raise exception 'rollback requires exact applied version: %',item.family; end if;
     end if;
     proposed := prior;
@@ -105,9 +125,14 @@ begin
     if to_jsonb(expected) is distinct from to_jsonb(proposed) then
       raise exception 'unexpected write transformation: %',item.family; end if;
   end loop;
-  if from_b not in (0,4) then raise exception 'partial B rollback'; end if;
+  if batch='d' and operation='apply' and exists (
+    with recursive edges(src,dst) as (select n.rule_id,d from public.nodes n, lateral unnest(n.depends_on) d
+      where n.type='rule' and n.is_active), reach(src,dst) as (select * from edges union
+      select r.src,e.dst from reach r join edges e on e.src=r.dst)
+    select from reach where src=dst
+  ) then raise exception 'remaining hard dependency cycle'; end if;
   if operation='apply' then
-    if exists (select from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k
+    if batch<>'d' and exists (select from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k
       join public.nodes n on n.type='rule' and n.is_active and k=any(n.depends_on))
       then raise exception 'unexpected active reader of a retired target'; end if;
     -- Test newly added edges against the final active graph, including interactions within this transaction.
