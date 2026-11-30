@@ -2134,9 +2134,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const vs=verseSpan(hit.positions);
       if(!vs){postHost({type:"lens",lens:"verse-context",ok:false,target:t});return;}
       await ensureVerseText();
-      const total=vs.to-vs.from+1,truncated=total>VERSE_LENS_CAP,hi=truncated?vs.from+VERSE_LENS_CAP-1:vs.to;
-      const verses=[];
-      for(let vi=vs.from;vi<=hi;vi++)verses.push({verseIndex:vi,ref:refStr(vi),text:(VTEXT&&VTEXT[vi])||"",from:VCUM[vi],to:VCUM[vi+1]-1});
+      const indices=t.positionsOnly===true
+        ? [...new Set(hit.positions.map(verseAt).filter(vi=>vi>=0))].sort((a,b)=>a-b)
+        : Array.from({length:Math.min(vs.count,VERSE_LENS_CAP)},(_,i)=>vs.from+i);
+      const truncated=(t.positionsOnly===true?indices.length:vs.count)>VERSE_LENS_CAP;
+      const verses=indices.slice(0,VERSE_LENS_CAP).map(vi=>({verseIndex:vi,ref:refStr(vi),text:(VTEXT&&VTEXT[vi])||"",from:VCUM[vi],to:VCUM[vi+1]-1}));
       postHost({type:"lens",lens:"verse-context",ok:true,target:t,hitId:hitKey(hit),
         span:{from:vs.from,to:vs.to,fromRef:vs.fromRef,toRef:vs.toRef,count:vs.count},verses,truncated});
     }catch(e){postHost({type:"lens",lens:"verse-context",ok:false,target:t});}

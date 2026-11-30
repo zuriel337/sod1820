@@ -1022,6 +1022,33 @@ test('completed phrase has no redundant skip continuation in Classic or Research
   },{realHost:true});
  });
 
+test('saved cipher presentation keeps one engine, opens only axis verses and plays inline on mobile',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.evaluate(()=>window.__openReviewedCipher({
+      id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+      title:'משיח טבת עשירי',search_term:'משיח טבת עשירי', scope:'torah',skip_distance:1820,
+      corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+      positions:{findings:[{t:'תשעו',color:0}],quality:{stars:5}},
+    }));
+    const layers=page.getByRole('region',{name:'שכבות הצופן השמור'});
+    await layers.getByRole('link',{name:'1820',exact:true}).waitFor({timeout:45000});
+    await layers.getByText('משיח זה תדר',{exact:true}).waitFor();
+    assert.equal(await layers.locator('.els29-native-source-list').count(),0);
+    await layers.getByText('פסוקי המקור של הציר',{exact:true}).click();
+    const source=layers.locator('.els29-native-source-list');
+    await source.getByRole('button').first().waitFor();
+    assert.equal(await source.getByRole('button').count(),12);
+    assert.match(await source.textContent(),/בראשית/);
+    await layers.getByRole('button',{name:'סרט אות אחר אות',exact:true}).click();
+    const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    await player.getByRole('button',{name:'השהה הצגה'}).waitFor();
+    await player.getByRole('button',{name:'השהה הצגה'}).click();
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
 const host = `import React,{useRef,useEffect} from 'react';
 export default function Host(props){
  const frame=useRef(null),latest=useRef(props),ready=useRef(false);latest.current=props;
@@ -1058,6 +1085,7 @@ export default function Host(props){
 const entry = `import React from 'react';import {flushSync} from 'react-dom';import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import Native from '/src/components/experience2029/ElsNativeClassic2029.jsx';
+import {reviewedCipherMatrix} from '/src/lib/research/cipherPresentationReview.js';
 import Advanced from '/src/components/experience2029/ElsAdvancedSearch2029.jsx';
 import '/src/components/experience2029/els2029-research.css';
 import {resolve2029Palette,use2029Palette} from '/src/lib/palette2029.js';
@@ -1071,7 +1099,7 @@ window.__setThemePreset=setThemePreset;
 window.__findingColors={findingColorChoices,projectFindingColor,nextFindingColor,resolve2029Palette};
 function Fixture(){
 const [,forceRender]=React.useState(0);window.__forceParentRender=()=>flushSync(()=>forceRender(n=>n+1));
-const [matrix,setMatrix]=React.useState(null);window.__openSavedMatrix=setMatrix;window.__fixtureMatrix=matrix;
+const [matrix,setMatrix]=React.useState(null);window.__openSavedMatrix=setMatrix;window.__openReviewedCipher=row=>setMatrix(reviewedCipherMatrix(row));window.__fixtureMatrix=matrix;
 const [matrixReading,setMatrixReading]=React.useState(null);window.__setMatrixReading=setMatrixReading;
 const [researchLoad,setResearchLoad]=React.useState(null);window.__loadResearch=setResearchLoad;
 const restoreResearch=item=>setResearchLoad({...item,researchNonce:crypto.randomUUID()});

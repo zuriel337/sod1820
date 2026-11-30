@@ -3896,7 +3896,7 @@
    {
     "id": "S6",
     "title": "Retire the Legacy engine UI",
-    "scope": "(a) close Classic entry points, (b) remove the els29-classic-fallback mount, (c) cut UI code from tools/els while the computation stays, (d) remove themes, canvas builders, els-logo assets and the mirrored geometry, (e) migrate the 37 referencing tests. פריוויו Royal 337 מחזיר את הסרט אות אחר אות דרך ההצגה המדורגת הקיימת. חמש גרסאות יולי–נובמבר שוחזרו מחוץ לענף לצילום בלבד.",
+    "scope": "(a) close Classic entry points, (b) remove the els29-classic-fallback mount, (c) cut UI code from tools/els while the computation stays, (d) remove themes, canvas builders, els-logo assets and the mirrored geometry, (e) migrate the 37 referencing tests. פריוויו Royal 337 מחזיר את הסרט אות אחר אות דרך ההצגה המדורגת הקיימת. חמש גרסאות יולי–נובמבר שוחזרו מחוץ לענף לצילום בלבד. התצוגה המאוחדת מחוברת לדף הצופן ולרשומה השמורה. מספרי מאסטר וקישורי גימטריה מוצגים לפי הראיות ברשומה. פסוקי הציר נטענים מעדשת המקור של המנוע עם פתיחת השכבה. שלושת מופעי העיון נבדקים מחדש לפי הזהות שאומתה במפקד.",
     "gate": "S1/S2 parity complete, S5 done, each deletion approved by ZURIEL; history in Git is the recovery path",
     "removes": "engine UI only"
    },

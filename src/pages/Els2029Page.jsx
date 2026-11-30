@@ -33,6 +33,7 @@ import { elsMatrixReadingReturnLoad } from "../lib/research/elsMatrixReadingActi
 import { elsResearchReturnLoad } from "../lib/research/elsResearchReturnSnapshot.js";
 import { razielPublicLabel, razielSubjectLabel, surfaceContextForRoute2029 } from "../components/experience2029/razielSessionSeam2029.js";
 import { readElsMatrixShare } from "../lib/elsMatrixShare.js";
+import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.js";
 
 const clean = (value) => String(value ?? "").trim();
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
@@ -198,6 +199,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   // Hide the previous account/URL's record during the render that precedes the next fetch.
   const savedRecord = recordState.key === recordKey ? recordState
     : { loading: Boolean(cipherSlug || recordId), row: null, error: false };
+  const presentationMatrix = useMemo(() => reviewedCipherMatrix(savedRecord.row), [savedRecord.row]);
   useEffect(() => {
     let alive = true;
     if (!cipherSlug && !recordId) { setSavedRecord({ key: recordKey, loading: false, row: null, error: false });return; }
@@ -459,7 +461,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
       <h2>{savedRecord.row.title || savedRecord.row.search_term}</h2>
       {savedRecord.row.description ? <p>{savedRecord.row.description}</p> : null}
-      {!hasExactSavedMatrix(savedRecord.row) ? <>
+      {!hasExactSavedMatrix(presentationMatrix) ? <>
         <p role="status">צופן ותיק: המיקום המקורי לא נשמר במלואו. המטריצה מחפשת מחדש לפי המונח והדילוג; היא אינה שחזור מדויק של התמונה הישנה.</p>
         {savedRecord.row.image_url ? <details><summary>התמונה המקורית שנשמרה</summary><img src={savedRecord.row.image_url} alt="התמונה המקורית של הצופן השמור" /></details> : null}
       </> : null}
@@ -509,7 +511,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
             The same iframe instance remains mounted as an engine-only bridge and can be revealed
             as the parity fallback for capabilities that have not yet been ported to 2029. */}
         <ElsNativeWithRaziel razielSession={razielSession} researchContext={context} projection={replayProjection} layers={replayLayers} planSummary={automaticSummary} replayReady={replayMatched && layeredReady}
-          initialSeed={discoveryId || savedRecord.row || legacyMatrix || sharedMatrix.present || location.state?.elsReadingReturnTurnId || location.state?.elsResearchReturnTaskId ? "" : classicSeed} matrix={savedRecord.row || legacyMatrix}
+          initialSeed={discoveryId || savedRecord.row || legacyMatrix || sharedMatrix.present || location.state?.elsReadingReturnTurnId || location.state?.elsResearchReturnTaskId ? "" : classicSeed} matrix={presentationMatrix || legacyMatrix}
           active={!library && (!guidedProfile || researchLoad?.guidedDiscovery === true || directSavedOpen)}
           advancedSearchRequestKey={location.state?.elsResearchReturnTaskId && location.state.elsResearchReturnTaskId === research.elsResearchOperation?.task?.id ? location.key : null}
           researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
