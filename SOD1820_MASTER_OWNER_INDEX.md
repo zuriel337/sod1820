@@ -129,7 +129,7 @@ Heichal finding → ELS matrix → Raziel → return עובר דרך בעלי EL
 | Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` |
 | global frame/navigation/orientation | `docs/sod1820-system-frame-contract-v1.md` + current addendum lineage |
 | desktop left Companion Updates/Context + nested contextual Golden Projector + mobile Now + bottom Command Island/page-progress | System Frame V2 addendum §3.5.3 + `SOD1820_DESIGN_CONTRACT_V2.md` §§8.1 / 11.8. להכרעה על ההצגה הנוכחית ראה מפת הדרכים |
-| visual language / typography / public naming | `SOD1820_DESIGN_CONTRACT_V2.md` — עיצוב 2029 |
+| visual language / typography / public naming | `SOD1820_DESIGN_CONTRACT_V2.md` — **2029 ACTIVE** |
 | protected brand identity, spelling and artwork | `sod1820_canonical_identity_law`, with `brand_spelling_law` or `logo_integrity_law` for the specific decision |
 | world classification colors | `worlds_color_law` (mapping in `src/lib/worlds.js`); web controls and status use Design V2 semantic palette roles |
 | canonical reusable UI primitives | `canonical_ui_components_law` |
