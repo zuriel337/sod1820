@@ -132,18 +132,32 @@ check "$("$PG_BIN/psql" -h "$TMP" -p 54396 -U postgres -d postgres -qtAX -c "sel
 F "$TMP/01.sql"; pass=$((pass+1)); echo 'PASS 01 second apply is a no-op'
 F "$TMP/01.rb.sql"
 check "$(Q -c "select md5(pg_get_functiondef('$IE'::regprocedure))")" "$S0" '01 rollback restores the exact text'
-# ---------- 05: scrub of historical issue-report text (copy first, then remove; no event row deleted) ----------
+# ---------- 05: preserve complete history and fail closed if it is readable ----------
 Q <<'SQL'
-create table public.feedback(id uuid default gen_random_uuid(), context text, verdict text, query text, target text, detail text, visitor_id text, meta jsonb, created_at timestamptz default now());
-alter table public.events add column event_id uuid default gen_random_uuid();
-insert into public.events(session_id,event_type,surface,props) values ('r1','issue_report','issue_report','{"surface":"post","message":"טקסט ראשון","path":"/post"}'),('r2','issue_report','issue_report','{"surface":"number","message":"טקסט שני"}');
+create role anon nologin;
+create role authenticated nologin;
+create table public.feedback(id uuid default gen_random_uuid(), detail text);
+insert into public.feedback(detail) values ('existing support report');
+insert into public.events(session_id,event_type,surface,props) values
+  ('r1','issue_report','issue_report',jsonb_build_object('message',repeat('אב🙂',500))),
+  ('r2','legacy','issue_report','{"message":{"original":"full"}}'),
+  ('r3',null,'issue_report','{"message":null}'),
+  ('r4','issue_report','issue_report','{}'),
+  ('r5','issue_report','other','{"message":"unrelated"}');
 SQL
-F "$DIR/05-scrub-issue-report-text.sql"
-check "$(Q -c "select count(*) from public.events where surface='issue_report' and props ? 'message'")" 0 '05: no free text is left in the analytics events'
-check "$(Q -c "select count(*) from public.events where surface='issue_report'")" 2 '05: no event row is deleted'
-check "$(Q -c "select count(*) from public.feedback where context='issue_report_migrated' and detail in ('טקסט ראשון','טקסט שני')")" 2 '05: every message is in the support store first'
-F "$DIR/05-scrub-issue-report-text.sql"; pass=$((pass+1)); echo 'PASS 05: a second run is a no-op'
-check "$(Q -c "select count(*) from public.feedback where context='issue_report_migrated'")" 2 '05: nothing is copied twice'
+snap_history() {
+  Q -c "select md5(string_agg(to_jsonb(e)::text, E'\\n' order by session_id)) from public.events e; select md5(string_agg(to_jsonb(f)::text, E'\\n' order by id)) from public.feedback f"
+}
+HISTORY0=$(snap_history)
+HISTORY_CHECK="$DIR/05-preserve-issue-report-history.sql"
+check "$(Q -f "$HISTORY_CHECK")" '4|3|1|2' '05: counts cover long, legacy and null messages'
+check "$(Q -f "$HISTORY_CHECK")" '4|3|1|2' '05: repeated preflight gives the same result'
+Q -c 'grant select(props) on public.events to authenticated'
+refused "$HISTORY_CHECK" '05: refuses a column grant for authenticated'
+Q -c 'revoke select(props) on public.events from authenticated; grant select on public.events to anon'
+refused "$HISTORY_CHECK" '05: refuses a table grant for anon'
+check "$(snap_history)" "$HISTORY0" '05: historical events and existing support rows are unchanged'
+Q -c 'revoke select on public.events from anon'
 # ---------- 06: reliability watch counts support reports, never reads their text (stub with the live tail and anchor) ----------
 Q <<'SQL'
 create table public.work_log(session_date date, topic text, what_we_did text, status text, open_threads text, created_at timestamptz default now());
