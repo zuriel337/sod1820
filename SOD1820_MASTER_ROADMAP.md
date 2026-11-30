@@ -177,10 +177,14 @@ availability rule for genuinely unfinished systems remains. See Doc37 §12.29.
 
 ## 2029 North Star — owner pointers only
 
-Detailed domain semantics live in owners, not here:
+**מהירות ופתיחות הן עקרונות־על שווי מעמד ב־2029.** עולם הידע הציבורי נגיש לקורא ולמנועי חיפוש מתוך מעטפת קלה. מנועי מחקר ו־AI נטענים לפי בחירה ובהתאם להרשאה. מודדים את הפתיחה ואת הפעולה הראשונה לפי [מפת המהירות הקיימת](docs/reviews/unified-performance-consolidation-20261031.json). מסע החיים והמידע האישי כפופים להרשאות הפרטיות.
+
+**״עץ אחד״** — המקור, הממצא ויחידת הפוסט שומרים על זהותם במעבר בין הבית, העולם והפוסט. כל תצוגה מקבלת את ההקשר והמידע המותרים לה מאותו מקור. [מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md) מפנה לחוזה הפעיל בכל תחום.
+
+**מקורות היסטוריים** — ב־23.7.2026 תועדו החלטת המוצר ותוכנית ״עץ אחד״ v2 ביומן (`45f5a7e6-2888-4d49-abc8-befd9af29a1b`, `43a78e4c-d9cc-4613-a77c-07a7b00f4421`). מסמך 19 ב־Supabase תיעד את מפרט רזיאל. באוגוסט נוספו [Master State לתיעוד המצב וההחלטות](https://github.com/zuriel337/sod1820/blob/8f13efa4d631/SOD1820_MASTER_STATE.md) ב־10.8, טיוטת הארכיטקטורה 21 ב־17.8 ו[מפת העבודה לסדר ולשערים](https://github.com/zuriel337/sod1820/blob/a757eeec9a98/SOD1820_MASTER_ROADMAP.md) ב־20.8.
 
 - Foundation gate sequence / bottom-up closure / maintenance acceptance → active `foundation_closure_protocol_law` **v8**;
-- Unified Experience / Audio / Motion / Spatial projection → active `experience_governance_foundation_v1_law` **v8**;
+- Unified Experience / Audio / Motion / Spatial projection → `experience_governance_foundation_v1_law` (active version via the [Owner Index](SOD1820_MASTER_OWNER_INDEX.md));
 - Continuous Raziel Research Companion / multimodal voice readiness → active `raziel_companion_layer_law` **v3**;
 - Capability Fabric / bounded Context Compiler / Context Pack → active `research_strategy_layer_law` **v17** + Research Workspace;
 - Capability preservation / Premium-readiness / entitlement semantics → active `platform_tiers_law` **v5**;
@@ -229,7 +233,11 @@ Purpose: make 2029 the coherent visible product shell quickly, without pretendin
 
 - **Historical accepted 2029 composition · Human Gate ZURIEL · 12.10.2026:** one slim anchored real-update strip over natural living source sections; one desktop LEFT Companion with **עדכונים | הקשר**, contextual Golden Projector nested within it, and one BOTTOM Command Island with optional section-based progress inside its trail. The RIGHT global navigation remains distinct. **Owners:** Design V2 §§8.1/11.8, System Frame V2 addendum §3.5.3, current Publishing/Research Intake/Reality Graph and Owner Index. **G4 remaining sequence at that checkpoint:** certified source-native fragment + revision reader → Post/Home/World exact update/return → 320/390/desktop + Night/Day/Parchment/anon/admin visual/privacy acceptance. PR #1039 (Posts) and PR #1044 (Companion) were independent unmerged implementation candidates at that checkpoint; approval of direction was not Golden PASS, major cutover authorization, or an additional Golden.
 - **Later composition decisions supersede only the conflicting presentation:** the old source Companion is hidden; Context, Now and the ticker remain active. Home follows the event-first/visible-series and later construction-panel decisions in Doc37. This does not reopen deferred meter/timeline work, restore an old sidebar or require historical PR reimport.
+**פוסטים ומפת המציאות · החלטה ומימוש.** [#1472](https://github.com/zuriel337/sod1820/pull/1472) מתעד את תבנית הקריאה שאושרה. [#1480](https://github.com/zuriel337/sod1820/pull/1480) מוזג וכולל עוגן יחידה משותף לבית, ל״עכשיו״ ולעולם, את עץ היחידות בבחירות ובבנט ואת וידאו ״ברית מלח״ בתוך היחידה. קבלת המסלול כוללת פתיחת היחידה וחזרה לאותה בחירה בעולם בנייד ובמחשב. השלמות המקורות והדיון מתועדות ב־#1472. היקף תיבת התגובה הצפה וניתובה ממתינים להכרעת צוריאל.
+
 ### Source-world completion timing after the 2026-10-07 corpus census
+
+**העולם והמקורות · החלטה ופריוויו.** מסמך 37 ב־Supabase, סעיפים 12.10.5–12.10.5.3, מרכז את תכנון הקליטה, העיבוד והעיון בעולם. צבי הוא חתך הקבלה הראשון. בענף העולם נבדקו פתיחה תחומה אחרי סיפור המטוס, עיון נוסף לפי בחירה, מעבר למקור וחזרה לממצא. [החלטת 29.11 וראיות הפריוויו](https://github.com/zuriel337/sod1820/blob/7e2c2a321/SOD1820_MASTER_ROADMAP.md#L251).
 
 **Current evidence correction, 3.11:** P0-A/B maps were completed in AFTER
 `af62469b-834a-4d61-9bea-b8cecb5333e8`; P0-C has the accepted archive-only research
