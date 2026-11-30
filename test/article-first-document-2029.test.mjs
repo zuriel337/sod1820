@@ -70,6 +70,10 @@ test("the first request can serve the proven build fragment but hidden, unavaila
     assert.equal(cold.code, 200);
     assert.equal(cold.headers.get("x-sod-article-first"), "served");
     assert.match(articleOf(cold.body).querySelector("[data-ssr-body]").textContent, /פסקה ראשונה/);
+    const admission = cold.body.indexOf('<script type="module" async>(async function startPublicReading');
+    assert.ok(admission > cold.body.indexOf("פסקה ראשונה"), "the existing gate starts after the browser has the article");
+    assert.ok(admission < cold.body.indexOf("<link data-sod-article-first-full"), "the gate does not wait for the full styles");
+    assert.equal(cold.body.match(/async function startPublicReading/g).length, 1, "there is one admission script");
     assert.equal(reads, 1);
     assert.equal((await serve(PATH, { rows: [post], outage: true, proven, readFragment })).code, 503);
     assert.equal((await serve(PATH, { rows: [row({ tags: ["טיוטה"] })], proven, readFragment })).code, 404);
