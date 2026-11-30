@@ -14,7 +14,7 @@ export function CipherAnchors2029({ row }) {
     <div className="sod29-actions">{anchors.map(number => <button
       key={number} type="button" className="sod29-action" onClick={() => {
         const context = savedCipherAnchorContext(row, number);
-        if (context && research.setResearchContext?.(context)) navigate("/world");
+        if (context && research.setResearchContext?.(context)) navigate("/world?focus=context");
       }}>פתח את עוגן {number} בעולם</button>)}</div>
   </details>;
 }

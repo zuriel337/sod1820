@@ -869,6 +869,10 @@ Requirements:
 - approved faithful spatial derivative required for true crown mesh/extrusion;
 - spatial state can be shared/replayed when semantically meaningful.
 
+### החלטת 337 · המשך ההיכל בפיתוח ובבדיקות
+
+פריוויו ההיכל המורשה פתוח לפיתוח ולקבלה בחשבון מנהל מאומת דרך שער הפריוויו הקיים. כניסה ישירה ותפריטי המחשב והנייד מובילים להיכל בתוך אותו תוצר. ההיכל, העולם וחלון הצופן שומרים את העוגן ואת כתובת המקור דרך הקשר המחקר הקיים. מרחב האותיות לביטוי פעיל נטען לפי בחירה ומשתמש במקרן האותיות הקיים. קטלוג ההמחשות המרחביות נשאר בקורא העולם. מדיניות הפרסום באתר החי נשארת בשער השחרור הקיים.
+
 ---
 
 ## PHASE 16 — Research Room / Dossier / Research-to-Media

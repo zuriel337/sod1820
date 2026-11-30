@@ -2,7 +2,7 @@ import { cipherAnchorNumber, savedMatrixOccurrenceId, savedMatrixWorkspaceHref }
 import { NUMBER_PAGE_BASE } from "./numberPageAddress.js";
 
 const recordId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-export const HEICHAL_REVIEW_HREF = "/heichal?review=337";
+export const HEICHAL_REVIEW_HREF = "/heichal";
 
 export function savedCipherAnchors(row) {
   const stored = Array.isArray(row?.anchor_numbers) ? row.anchor_numbers : [];

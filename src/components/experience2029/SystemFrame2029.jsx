@@ -48,6 +48,8 @@ import SurfaceContextRail2029 from "./SurfaceContextRail2029.jsx";
 export const PUBLIC_EXPANDED_MENU = false;
 const PublicMenuSections2029 = PUBLIC_EXPANDED_MENU && PUBLIC_READING_RELEASE ? React.lazy(() => import("./PublicMenuSections2029.jsx")) : null;
 const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
+const HeichalPreviewTools2029 = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("../heichal/HeichalPreviewTools2029.jsx")) : null;
 const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
 const Footer2029 = React.lazy(() => import("./Footer2029.jsx"));
 const AccountLinkOffer2029 = React.lazy(() => import("./AccountLinkOffer2029.jsx"));
@@ -723,12 +725,13 @@ function SystemFrame2029Body({
   const toolsFeature = useFeatureState("lock_context_tools", { requireFlag: true });
   const heichalLocked = heichalFeature.loading || heichalFeature.blocked;
   const contextLocked = authLoading || isAdmin !== true;
+  const heichalPreview = import.meta.env.VITE_HEICHAL_REVIEW === "true" && !contextLocked;
   const razielLocked = contextLocked || razielFeature.loading || razielFeature.blocked;
   const journeyLocked = journeyFeature.loading || journeyFeature.blocked;
   const booksLocked = booksFeature.loading || booksFeature.blocked;
   const numberLocked = numberFeature.loading || numberFeature.blocked;
   const worldLocked = worldFeature.loading || worldFeature.blocked;
-  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).map((item) => item.to === "/heichal" ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE } : item);
+  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).map((item) => item.to === "/heichal" && !heichalPreview ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE } : item);
   const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
   const [navOpen, setNavOpen] = useState(false);
 
@@ -1643,6 +1646,9 @@ function SystemFrame2029Body({
                 </section>
               ) : null}
               {surface === "world" ? selectedRoyal("card") : null}
+              {HeichalPreviewTools2029 && heichalPreview && surface === "heichal" ? <React.Suspense fallback={null}>
+                <HeichalPreviewTools2029 onReturnExact={returnExact} />
+              </React.Suspense> : null}
               {children}
             </main>
             {showContextRail ? <SurfaceContextRail2029

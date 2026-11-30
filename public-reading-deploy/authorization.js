@@ -1,5 +1,5 @@
 import { PROTECTED_REVIEW_BUILD } from "./.generated/protected-review-build.js";
-import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized } from "./review-admission.js";
+import { HEICHAL_PREVIEW_BRANCH, protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized } from "./review-admission.js";
 import { PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
 export { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION, CANONICAL_ORIGIN,
   PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
@@ -21,6 +21,10 @@ export function protectedReviewOrigin() {
 export function protectedReviewAuthOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.target === "preview" && PROTECTED_REVIEW_BUILD.authHost
     ? `https://${PROTECTED_REVIEW_BUILD.authHost}` : null;
+}
+export function protectedHeichalReview(origin) {
+  return typeof origin === "string" && PROTECTED_REVIEW_BUILD?.branch === HEICHAL_PREVIEW_BRANCH
+    && PROTECTED_REVIEW_BUILD.target === "preview" && origin === protectedReviewOrigin();
 }
 export function publicCandidateOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.mode === "public-production-candidate"

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { transform } from 'esbuild';
 import { verifyReadingSession, readingSessionOptions } from '../src/lib/publicReadingAuthSession.js';
-import { publicReadingPath, publicReadingContinuation, publicReadingFeatureLock } from '../src/lib/publicReadingRelease2029.js';
+import { isHeichalWorkspacePath, publicReadingPath, publicReadingContinuation, publicReadingFeatureLock } from '../src/lib/publicReadingRelease2029.js';
 import { getPasswordRecovery, subscribePasswordRecovery, markPasswordRecovery, clearPasswordRecovery, resetPasswordRecoveryForTests } from '../src/lib/passwordRecovery.js';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -251,10 +251,14 @@ test('the recovery mark has subscribers that React can follow and unsubscribe',(
  assert.deepEqual(seen,['u1',null]);clearPasswordRecovery();resetPasswordRecoveryForTests();
 });
 test("Heichal 337 requires verified admin admission and the protected Preview build", () => {
- const search = "?review=337";
- assert.equal(publicReadingPath("/heichal", { search, isAdmin: true }), "closed");
- assert.equal(publicReadingPath("/heichal", { search }), "closed");
- assert.equal(publicReadingPath("/heichal", { isAdmin: true }), "continuation");
- assert.match(read("src/App2029.jsx"), /heichalReview && !loading && isAdmin \? "admin-view"/);
+ for (const path of ["/heichal", "/היכל", "/%D7%94%D7%99%D7%9B%D7%9C/"]) {
+  assert.equal(publicReadingContinuation(path), "/findings");
+  assert.equal(isHeichalWorkspacePath(path), true);
+  assert.equal(publicReadingPath(path, { search: "?review=337", isAdmin: true }), "closed");
+ }
+ assert.equal(isHeichalWorkspacePath("/heichal/unowned"), false);
+ assert.equal(isHeichalWorkspacePath("/research"), false);
+ assert.match(read("src/App2029.jsx"), /return !loading && isAdmin === true \? <Heichal2029Page/);
+ assert.match(read("public-reading-deploy/api/public-document.js"), /heichalReview = isHeichalWorkspacePath\(path\) && protectedHeichalReview\(origin\)/);
  assert.match(read("scripts/build-public-reading-production.mjs"), /protectedReview\?\.target === "preview" && protectedReview\.branch === HEICHAL_PREVIEW_BRANCH/);
 });
