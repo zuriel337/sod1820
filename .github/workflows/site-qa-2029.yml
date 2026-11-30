@@ -12,13 +12,14 @@ on:
         type: choice
         description: Backend verification mode
         default: isolated
-        options: [isolated, hosted-routing, hosted-event, hosted-login, hosted-accounts]
+        options: [isolated, hosted-routing, hosted-event, hosted-login, hosted-accounts, hosted-reading-flow]
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-qa
+  # Share a lock with site-account-check-2029.yml, which uses the same QA user.
+  group: sod1820-qa-account
   cancel-in-progress: false
 
 jobs:
@@ -67,7 +68,7 @@ jobs:
         run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
 
   hosted-routing:
-    if: github.repository == 'zuriel337/sod1820' && (inputs.mode == 'hosted-routing' || inputs.mode == 'hosted-event' || inputs.mode == 'hosted-login' || inputs.mode == 'hosted-accounts') && github.ref == 'refs/heads/codex/site-checks-20261126'
+    if: github.repository == 'zuriel337/sod1820' && contains(fromJSON('["hosted-routing","hosted-event","hosted-login","hosted-accounts","hosted-reading-flow"]'), inputs.mode) && github.ref == 'refs/heads/codex/site-checks-20261126'
     runs-on: ubuntu-24.04
     environment: sod1820-qa
     timeout-minutes: 15
@@ -107,6 +108,9 @@ jobs:
           node scripts/check-site-2029.mjs --hosted-routing
           if test "$QA_CHECK_MODE" = hosted-event; then
             node scripts/check-site-2029.mjs --hosted-event
+          fi
+          if test "$QA_CHECK_MODE" = hosted-reading-flow; then
+            node scripts/check-site-2029.mjs --hosted-reading-flow
           fi
 
       - name: Sign in with the pinned QA account and verify after reload

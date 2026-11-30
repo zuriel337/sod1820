@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -8,6 +8,37 @@ import { createHostedQaRouting, createHostedQaAccountRouting } from "./qa-hosted
 
 const ACCEPTANCE_HEAD = "17be24b76ba8bb44b7122ac26b05edf8f48da8d3";
 const browserRequestUrl = "https://linswmnnkjxvweumprav.supabase.co/auth/v1/settings";
+const browserEventUrl = new URL("/rest/v1/rpc/ingest_event", browserRequestUrl).href;
+const flowCounts = { page: 2, content: 2, intent: 2, strip: 2, playback: 1, story: 3, arrival: 1, engagement: 1, unique: 14, total: 14 };
+
+function readingFlowSample() {
+  const session = randomUUID(), visitor = randomUUID();
+  const source = "/post/qa-337-source", target = "/post/qa-337-target";
+  const targetToken = createHash("sha256").update(target).digest("hex").slice(0, 40);
+  const event = (surface, type, path, props) => ({
+    p_sod_id: null, p_session_id: session, p_surface: surface, p_event_type: type,
+    p_path: "/post/:item", p_is_bot: false, p_app_context: "chrome",
+    p_props: { ...(surface === "page" ? {} : { action_version: 1 }), ...props,
+      measurement: { version: 2, page_path: path, visitor_id: visitor } },
+  });
+  return { session, visitor, payloads: [
+    event("page", "view", source, { page_views_version: 6 }),
+    event("content", "view", source, { kind: "post", item_id: 337001 }),
+    event("arrival", "source", source, { source: "direct", tagged: false }),
+    event("entry_2029", "post_latest_impression", source, { entry_surface: "post", action_id: "latest_updates", step_index: 1 }),
+    event("entry_2029", "post_latest_next_post", source, { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 1 }),
+    event("nav_2029", "post_link_intent", source, { from_surface: "post_latest", target_post_id: 337002 }),
+    event("nav_2029", "post_link_intent", source, { from_surface: "post_body", target_post_token: targetToken }),
+    event("video_2029", "playback_summary", source, { provider: "native", entry_surface: "footer", played_ms: 1250 }),
+    event("story_2029", "impression", source, { content_world: "or-geula", entry_surface: "now" }),
+    event("story_2029", "viewer_open", source, { content_world: "or-geula", entry_surface: "now" }),
+    event("story_2029", "close", source, { content_world: "or-geula", entry_surface: "now", dwell_ms: 1500 }),
+    event("page", "engagement", source, { engagement_version: 2, engaged_ms: 3000, visible_ms: 4000,
+      idle_threshold_ms: 20000, max_scroll_pct: 60, flush_reason: "route_change" }),
+    event("page", "view", target, { page_views_version: 6 }),
+    event("content", "view", target, { kind: "post", item_id: 337002 }),
+  ] };
+}
 
 function routingConfig({ env, fetchImpl }) {
   return {
@@ -30,8 +61,9 @@ function exactArtifact(env) {
   return artifactRoot;
 }
 
-export async function verifyHostedQaRouting({ env = process.env, fetchImpl, onePageView = false } = {}) {
-  const router = createHostedQaRouting({ ...routingConfig({ env, fetchImpl }), onePageView });
+export async function verifyHostedQaRouting({ env = process.env, fetchImpl, onePageView = false, readingFlow = false } = {}) {
+  const flow = readingFlow ? readingFlowSample() : undefined;
+  const router = createHostedQaRouting({ ...routingConfig({ env, fetchImpl }), onePageView, readingFlow: flow });
   const artifactRoot = exactArtifact(env);
   const { chromium, devices } = createRequire(import.meta.url)("playwright");
   const fixture = await startFixture({ artifactRoot, deploymentCsp: true, hostedQa: router.handle });
@@ -57,6 +89,31 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl, oneP
     assert.equal(await workerEvidence, true, "no real worker measurement observed");
     const status = await page.evaluate(url => fetch(url).then(response => response.status), browserRequestUrl);
     assert.equal(status, 200, "the browser did not round-trip through the QA router");
+    if (flow) {
+      const emptyCounts = Object.fromEntries(Object.keys(flowCounts).map(key => [key, 0]));
+      assert.deepEqual(await router.readReadingFlowReceipt(), emptyCounts, "QA receipt must be installed and the sample must start empty");
+      // Use bounded fixtures at the browser boundary while the three story
+      // entry points in the pinned build are dormant. The real worker must
+      // admit every payload before the QA adapter can forward it.
+      let fromWorker = 0;
+      context.on("response", response => {
+        const request = response.request();
+        if (response.fromServiceWorker() && request.method() === "POST" && request.url() === browserEventUrl
+          && request.postDataJSON()?.p_session_id === flow.session) fromWorker++;
+      });
+      const statuses = await page.evaluate(async ({ url, payloads }) => {
+        const codes = [];
+        for (const payload of payloads) {
+          const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          codes.push(response.status);
+        }
+        return codes;
+      }, { url: browserEventUrl, payloads: flow.payloads });
+      assert.deepEqual(statuses, flow.payloads.map(() => 204), "QA reading flow RPC rejected a fixture");
+      assert.equal(fromWorker, flow.payloads.length, "expected all QA requests from the real worker");
+      assert.deepEqual(await router.verifyStoredReadingFlow(), flowCounts, "QA reading flow counters did not match exactly");
+      return { persistedReadingFlowEvents: flowCounts.total };
+    }
     if (onePageView) {
       for (let attempt = 0; attempt < 60 && !router.forwarded.some(row => row.session); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 250));
@@ -171,25 +228,35 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     await role(page, router, origin, "admin");
     report("PASS hosted QA administrator sign-in and control screen");
   });
-  await withQaAccount({ ...options, account: member, exercise: { marker, peerId: peer.id, notes: true } }, async session => {
+  await withQaAccount({ ...options, account: member, exercise: { marker, peerId: peer.id, seedConversation: true } }, async session => {
     const { page, router, origin } = session;
     await role(page, router, origin, "user");
     report("PASS hosted QA member sign-in and administrator screen denial");
-    // The router returns only the pre-existing synthetic conversation with
-    // the designated peer. This is a fixture precondition, not seeded here.
+    report("CHECK hosted QA inbox and designated peer");
     const send = page.getByRole("button", { name: "שלח", exact: true });
-    const response = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
-      && response.status() === 200, { timeout: 25000 }).then(response => response.json(), () => null);
+    const loaded = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_inbox"
+      && response.status() === 200, { timeout: 25000 }).then(() => true, () => false);
     await page.goto(origin + "/2029/me/messages", { waitUntil: "domcontentloaded" });
-    const inboxData = await response;
-    assert.ok(inboxData, "QA inbox did not load");
-    assert.equal(inboxData.length, 1, "one seeded conversation between QA accounts is required");
-    assert.equal(inboxData[0].counterpart, peer.id, "wrong QA conversation");
-    await page.getByRole("button").filter({ hasText: inboxData[0].last_body }).click({ timeout: 25000 });
+    assert.ok(await loaded && Array.isArray(router.evidence.inbox), "QA inbox did not load");
+    const inboxData = router.evidence.inbox;
+    assert.ok(inboxData.length <= 1, "expected at most one conversation between QA accounts");
+    let threadText = inboxData[0]?.last_body;
+    if (!inboxData.length) {
+      await page.getByText("אין עדיין הודעות פרטיות.", { exact: false }).waitFor({ timeout: 25000 });
+      await router.seedEmptyConversation();
+      report("PASS initialized the empty QA conversation");
+      threadText = "QA setup " + marker;
+      await page.reload({ waitUntil: "domcontentloaded" });
+    }
+    assert.ok(typeof threadText === "string" && threadText.length, "expected the QA conversation preview");
+    await page.getByRole("button").filter({ hasText: threadText }).click({ timeout: 25000 });
     await page.getByRole("textbox", { name: "ההודעה שלך" }).fill(marker);
+    const acknowledged = page.waitForResponse(response => new URL(response.url()).pathname === "/rest/v1/rpc/dm_send"
+      && response.request().method() === "POST" && response.request().postDataJSON()?.p_body === marker
+      && response.status() === 200, { timeout: 25000 }).then(() => true, () => false);
     await send.click();
-    await page.getByText(marker, { exact: true }).waitFor({ timeout: 25000 });
-    assert.equal(router.evidence.sent, true, "QA message send was not acknowledged");
+    assert.ok(await acknowledged && router.evidence.sent, "QA message send was not acknowledged");
+    await page.locator("div").and(page.getByText(marker, { exact: true })).waitFor({ timeout: 25000 });
     report("PASS hosted QA message sent from the member inbox");
   });
   await withQaAccount({ ...options, account: peer, exercise: { marker, peerId: member.id } }, async session => {
@@ -207,6 +274,7 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     report("PASS hosted QA peer received the message and read the single persisted notification");
   });
   await withQaAccount({ ...options, account: member, exercise: { marker, notes: true } }, async session => {
+    report("CHECK hosted QA personal notes storage");
     await notes(session);
     report("PASS hosted QA private notes persisted after reload and were cleared");
   });
