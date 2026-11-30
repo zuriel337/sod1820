@@ -1,17 +1,15 @@
 // Site action map (ZURIEL 26.11.2026): every route, the guard that protects it, the role it needs, the writes and RPCs its code can
 // reach, the buttons it renders, and the existing tests that mention it. Static analysis of src/App2029.jsx and the import graph;
-// no runtime, no network, no new infrastructure. Output: docs/site-action-map-2029.json (+ .md). Usage: node scripts/map-site-actions-2029.mjs [--check]
+// no runtime, no network, no new infrastructure. Output: docs/site-action-map-2029.json. Usage: node scripts/map-site-actions-2029.mjs [--check]
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
+import { readActionRoutes } from './lib/siteActionRoutes2029.mjs';
+import { PUBLIC_HISTORICAL_LECTURE_PATHS } from '../src/lib/publicReadingRelease2029.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const app = read('src/App2029.jsx');
 
-// ── component name -> file, from static and lazy imports of App2029 ──
-const imports = new Map();
-for (const m of app.matchAll(/import\s+(\w+)\s+from\s+["'](\.[^"']+)["']/g)) imports.set(m[1], m[2]);
-for (const m of app.matchAll(/const\s+(\w+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(["'](\.[^"']+)["']\)/g)) imports.set(m[1], m[2]);
 const asFile = (spec, from = 'src') => {
   const base = resolve(join(root, from), spec);
   for (const candidate of [base, `${base}.jsx`, `${base}.js`, `${base}.mjs`, join(base, 'index.jsx'), join(base, 'index.js')]) if (existsSync(candidate) && statSync(candidate).isFile()) return relative(root, candidate);
@@ -59,7 +57,7 @@ const crawl = (start, depth = 3) => {
 
 // ── tests index (names only; nothing is run here) ──
 const testFiles = [];
-const walk = (dir) => { for (const name of readdirSync(join(root, dir))) { const p = `${dir}/${name}`; const s = statSync(join(root, p)); if (s.isDirectory()) { if (!['node_modules', 'fixtures'].includes(name)) walk(p); } else if (/\.(test|spec)?\.?(mjs|cjs|js|jsx)$/.test(name) && /(test|spec|browser)/.test(name)) testFiles.push(p); } };
+const walk = (dir) => { for (const name of readdirSync(join(root, dir)).sort()) { const p = `${dir}/${name}`; const s = statSync(join(root, p)); if (s.isDirectory()) { if (!['node_modules', 'fixtures'].includes(name)) walk(p); } else if (/\.(test|spec)?\.?(mjs|cjs|js|jsx|py)$/.test(name) && /(test|spec|browser)/.test(name)) testFiles.push(p); } };
 for (const dir of ['test', 'tests']) if (existsSync(join(root, dir))) walk(dir);
 const testText = new Map(testFiles.map((file) => [file, read(file)]));
 const testsMentioning = (needles) => [...testText].filter(([, text]) => needles.some((n) => n && text.includes(n))).map(([file]) => file);
@@ -71,16 +69,12 @@ const SECTION = [[/^\/2029\/control/, 'admin'], [/^\/2029\/me|^\/community\/rese
   [/^\/(privacy|unsubscribe|updates|map|contact|stats|start|early-access|melech)/, 'services'], [/^\/?$|^\/2029$/, 'home']];
 const sectionOf = (path) => (SECTION.find(([re]) => re.test(path)) || [null, 'other'])[1];
 const routes = [];
-for (const line of app.split('\n')) {
-  const m = /<Route\s+path=(?:"([^"]+)"|\{`([^`]+)`\}|\{(\w+)\})[^>]*?element=\{(.*)\}\s*\/?>?/.exec(line);
-  if (!m) continue;
-  const path = m[1] || m[2] || `{${m[3]}}`, element = m[4];
-  const guards = [...element.matchAll(/<(Locked|FramedGate2029)\b([^>]*)>/g)].map((g) => ({ guard: g[1], flag: (/flag="([^"]+)"/.exec(g[2]) || [])[1] || null, requireFlag: /requireFlag/.test(g[2]), adminView: /allowAdminView/.test(g[2]) }));
-  const direct = [...new Set([...element.matchAll(/<([A-Z]\w*)/g)].map((c) => c[1]))];
-  // a route element may be a component declared inside App2029.jsx: follow the components its body renders
-  const local = direct.filter((c) => !imports.has(c)).flatMap((c) => { const at = app.search(new RegExp(`function ${c}\\b`)); if (at < 0) return []; const body = app.slice(at, app.indexOf('\nfunction ', at + 10) > 0 ? app.indexOf('\nfunction ', at + 10) : at + 3000); return [...body.matchAll(/<([A-Z]\w*)/g)].map((x) => x[1]); });
-  const comps = [...new Set([...direct, ...local])].filter((c) => imports.has(c));
-  const files = comps.map((c) => asFile(imports.get(c), 'src')).filter(Boolean);
+for (const { path, guards, components: comps, sources } of readActionRoutes(app, { PUBLIC_HISTORICAL_LECTURE_PATHS })) {
+  const files = sources.map(source => {
+    const file = asFile(source);
+    if (!file) throw new Error(`Cannot resolve ${source} on ${path}`);
+    return file;
+  });
   const reach = files.flatMap((f) => crawl(f));
   const uniq = (key) => [...new Set(reach.flatMap((info) => [...info[key]]))].sort();
   const section = sectionOf(path);
@@ -94,7 +88,7 @@ for (const rpc of Object.keys(rpcIndex)) rpcIndex[rpc].tests = testsMentioning([
 const bySection = {};
 for (const r of routes) { const s = (bySection[r.section] ??= { routes: 0, withTests: 0, rpcs: new Set(), writes: new Set(), buttons: 0 }); s.routes++; if (r.tests.length) s.withTests++; r.rpcs.forEach((x) => s.rpcs.add(x)); r.writes.forEach((x) => s.writes.add(x)); s.buttons += r.buttons.length; }
 const summary = Object.fromEntries(Object.entries(bySection).map(([k, v]) => [k, { routes: v.routes, routesWithAnyTest: v.withTests, rpcs: v.rpcs.size, tableWrites: v.writes.size, buttonLabels: v.buttons }]));
-const map = { as_of: '2026-11-26', source: 'src/App2029.jsx + import graph (depth 3) + tests index; static analysis, nothing executed', routes, rpcs: rpcIndex, summary,
+const map = { as_of: '2026-11-30', capability_evidence: 'docs/system-map-gate.md#capability-check', source: 'src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed', routes, rpcs: rpcIndex, summary,
   caveat: 'Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end.' };
 const json = JSON.stringify(map, null, 1) + '\n';
 // The check compares what the CODE determines (routes, guards, roles, RPCs, writes, buttons). The lists of tests that mention a route change whenever any
