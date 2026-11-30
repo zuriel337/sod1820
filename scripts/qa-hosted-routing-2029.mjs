@@ -84,7 +84,7 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl, oneP
     // Attach the rejection handler before navigating so failures during startup
     // cannot leave an unhandled pending listener.
     const workerEvidence = fromWorker.then(() => true, () => false);
-    await page.goto(fixture.origin + "/number/533", { waitUntil:"domcontentloaded" });
+    await page.goto(fixture.origin + (onePageView ? "/number" : "/number/533"), { waitUntil:"domcontentloaded" });
     await page.waitForFunction(() => navigator.serviceWorker.controller && document.querySelector("#root")?.children.length);
     assert.equal(await workerEvidence, true, "no real worker measurement observed");
     const status = await page.evaluate(url => fetch(url).then(response => response.status), browserRequestUrl);
@@ -115,6 +115,10 @@ export async function verifyHostedQaRouting({ env = process.env, fetchImpl, oneP
       return { persistedReadingFlowEvents: flowCounts.total };
     }
     if (onePageView) {
+      assert.equal(router.forwarded.filter(row => row.session).length, 0, "no target view before the tap");
+      await page.getByLabel("מה מחפשים?").fill("533");
+      await page.getByRole("button", { name: "פתיחה", exact: true }).tap();
+      await page.waitForURL(fixture.origin + "/number/533");
       for (let attempt = 0; attempt < 60 && !router.forwarded.some(row => row.session); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 250));
       }
