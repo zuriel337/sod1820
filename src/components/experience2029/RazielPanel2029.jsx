@@ -19,6 +19,9 @@ const RazielViewModeSelector2029 = React.lazy(() => import("./RazielViewModeSele
 const RazielOneShotActions2029 = React.lazy(() => import("./RazielOneShotActions2029.jsx"));
 const ElsMatrixReadingActivity2029 = React.lazy(() => import("./ElsMatrixReadingActivity2029.jsx"));
 
+const RazielGuideMenu2029 = import.meta.env.VITE_RAZIEL_GUIDANCE_PREVIEW === "true"
+  ? React.lazy(() => import("./RazielGuidance2029.jsx").then(module => ({ default: module.RazielGuideMenu2029 }))) : null;
+
 const RAZIEL_LEVEL_LABEL = { deterministic: "דטרמיניסטי", fast: "מהיר", deep: "עמוק" };
 
 function savedRazielDate(value) {
@@ -181,7 +184,7 @@ function RazielNativeChat({ context, label, numberFocus, readingFocus, elsFocus 
   );
 }
 
-function RazielProjection({ target, context, numberCoreFocus = null, microIntent: transientMicroIntent = null, readingFocus: transientReadingFocus = null, elsSurfaceContext = null, razielRouteAction = null, onSignup = null }) {
+function RazielProjection({ target, context, numberCoreFocus = null, microIntent: transientMicroIntent = null, readingFocus: transientReadingFocus = null, elsSurfaceContext = null, razielRouteAction = null, onSignup = null, guidanceGo = null }) {
   const displayLabel = contextDisplayTitle(context, target);
   const label = displayLabel || "ההקשר הנוכחי";
   const numberFocus = numberCoreFocus || context?.dimensions?.numberCoreFocus || null;
@@ -263,6 +266,7 @@ function RazielProjection({ target, context, numberCoreFocus = null, microIntent
           <p>זה אותו רזיאל בכל האתר. הוא יודע איפה אתה ומה פתחת, והעמקה לא מאבדת את ההקשר.</p>
         </div>
       </section>
+      {RazielGuideMenu2029 && guidanceGo ? <React.Suspense fallback={null}><RazielGuideMenu2029 go={guidanceGo} /></React.Suspense> : null}
       {readingFocus ? <section className="sod29-panel-context-card" data-reading-focus-card="true">
         <b>{`קוראים עכשיו · ${readingFocus.label || "המקור"}`}</b>
         <span>{readingFocus.primary || readingFocus.label || "החלק הפעיל"}</span>

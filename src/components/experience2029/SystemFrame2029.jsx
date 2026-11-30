@@ -481,7 +481,7 @@ function useElsReadingSelector2029(active) {
   return select;
 }
 
-export function RazielOrb({ compact = false, active = false, onClick, title = "פתח את רזיאל", locked = false }) {
+export function RazielOrb({ compact = false, active = false, onClick, title = "פתח את רזיאל", locked = false, guidanceOnly = false }) {
   const session = useOptionalRazielSession2029();
   const selectReading = useElsReadingSelector2029(!locked);
   const reading = locked || !selectReading ? null : selectReading(session);
@@ -491,14 +491,14 @@ export function RazielOrb({ compact = false, active = false, onClick, title = "�
       type="button"
       className={`sod29-raziel-orb${compact ? " compact" : ""}${active ? " active" : ""}${locked ? " is-locked" : ""}`}
       onClick={onClick}
-      aria-label={locked ? "רזיאל · בבנייה · למנהל בלבד" : readingTitle}
-      title={locked ? "רזיאל בבנייה · למנהל בלבד" : `${readingTitle} · גישת מנהל`}
+      aria-label={guidanceOnly ? "פתח הדרכה עם רזיאל" : locked ? "רזיאל · בבנייה · למנהל בלבד" : readingTitle}
+      title={guidanceOnly ? "הדרכה עם רזיאל" : locked ? "רזיאל בבנייה · למנהל בלבד" : `${readingTitle} · גישת מנהל`}
       data-matrix-reading-status={reading?.phase}
       aria-pressed={active}
-      disabled={locked}
+      disabled={locked && !guidanceOnly}
     >
       <span className="sod29-raziel-orb-core" aria-hidden="true" />
-      {compact ? <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span> : null}
+      {compact && !guidanceOnly ? <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span> : null}
       {reading ? <span className="sod29-raziel-reading-badge" aria-hidden="true">{reading.active ? "סורק" : "סריקה"}</span> : null}
       {!compact ? <span className="sod29-raziel-orb-label">רזיאל</span> : null}
     </button>
@@ -652,6 +652,11 @@ function ToolsProjection({ surface, target, go, onCapability }) {
 // The Raziel conversation panel (RazielNativeChat + RazielProjection) loads when the Raziel panel opens, not with the frame on every
 // page (SHELL_WEIGHT_REDUCTION_20261118): for every viewer Raziel is locked for (the public release) it never renders at all.
 // The panel already renders inside PanelShell's Suspense, which shows the live loading state while it arrives.
+const guidanceEnabled = import.meta.env.VITE_RAZIEL_GUIDANCE_PREVIEW === "true";
+const RazielGuidance2029 = guidanceEnabled ? React.lazy(() => import("./RazielGuidance2029.jsx")) : null;
+const RazielGuideMenu2029 = guidanceEnabled ? React.lazy(
+  () => import("./RazielGuidance2029.jsx").then(module => ({ default: module.RazielGuideMenu2029 }))
+) : null;
 const RazielProjection = React.lazy(() => import("./RazielPanel2029.jsx"));
 
 import useKeyboardClearance2029 from "./useKeyboardClearance2029.js";
@@ -1484,8 +1489,11 @@ function SystemFrame2029Body({
     }
     if (transientKind === TRANSIENT.TOOLS && toolsFeature.blocked) return <PanelShell {...common} icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={toolsFeature} title="כלים" compact /></PanelShell>;
     if (transientKind === TRANSIENT.TOOLS) return <PanelShell {...common} icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><button className="sod29-action" type="button" onClick={openSiteSearch}>חיפוש באתר</button><ToolsProjection surface={surface} target={inspectTarget} go={go} onCapability={openCapability} /></PanelShell>;
+    if (transientKind === TRANSIENT.RAZIEL_LOCKED && RazielGuideMenu2029) return <PanelShell {...common} panelKind="raziel" icon="●" kicker="רזיאל" title="רזיאל · הדרכה">
+      <RazielGuideMenu2029 go={go} />
+    </PanelShell>;
     if (transientKind === TRANSIENT.RAZIEL_LOCKED) return <PanelShell {...common} icon="◇" kicker="רזיאל" title="רזיאל נעול"><FrameState kind="gated" title="רזיאל נעול זמנית">החיבור לרזיאל ייפתח לאחר השלמת ההגדרה והאימות שלו.</FrameState></PanelShell>;
-    if (transientKind === TRANSIENT.RAZIEL) return razielLocked ? null : <PanelShell {...common} panelKind="raziel" icon="●" kicker="רזיאל" title="רזיאל"><RazielProjection target={activeTarget} context={pageContext} numberCoreFocus={transient?.payload?.numberCoreFocus || null} microIntent={transient?.payload?.razielMicroIntent || null} readingFocus={transient?.payload?.readingFocus || null} elsSurfaceContext={transient?.payload?.elsSurfaceContext || null} razielRouteAction={transient?.payload?.razielRouteAction || null} onSignup={openWorkspace} /></PanelShell>;
+    if (transientKind === TRANSIENT.RAZIEL) return razielLocked ? null : <PanelShell {...common} panelKind="raziel" icon="●" kicker="רזיאל" title="רזיאל"><RazielProjection target={activeTarget} context={pageContext} numberCoreFocus={transient?.payload?.numberCoreFocus || null} microIntent={transient?.payload?.razielMicroIntent || null} readingFocus={transient?.payload?.readingFocus || null} elsSurfaceContext={transient?.payload?.elsSurfaceContext || null} razielRouteAction={transient?.payload?.razielRouteAction || null} onSignup={openWorkspace} guidanceGo={guidanceEnabled ? go : null} /></PanelShell>;
     if (transientKind === TRANSIENT.ISSUE) return <PanelShell {...common} icon="!" kicker="דיווח / קשר" title="דווחו על בעיה"><ContactGateway
       pathname={location.pathname}
       sourceHref={transient?.payload?.sourceHref || null}
@@ -1643,6 +1651,8 @@ function SystemFrame2029Body({
                 </section>
               ) : null}
               {surface === "world" ? selectedRoyal("card") : null}
+              {RazielGuidance2029 && !transientKind && new URLSearchParams(location.search).has("raziel-guide")
+                ? <React.Suspense fallback={null}><RazielGuidance2029 go={go} /></React.Suspense> : null}
               {children}
             </main>
             {showContextRail ? <SurfaceContextRail2029
@@ -1703,13 +1713,13 @@ function SystemFrame2029Body({
           {/* ZURIEL 19.11.2026 (preview of the one expanding bar): "שיתוף" takes the gimatria place; gimatria is a direct tile in "עוד". */}
           <button type="button" className="sod29-dock-share" onClick={openShare} aria-label="שיתוף · מה מוצג כאן" aria-haspopup="dialog"
             aria-expanded={barExpansion === "share"}><NavigationIcon2029 name="share" /><small>שיתוף</small></button>
-          <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} />
+          <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} guidanceOnly={guidanceEnabled && razielLocked} />
           <button type="button" onClick={research.elsResearchOperation?.task ? openWorkspace : openAttention} aria-label={research.elsResearchOperation?.task ? `עכשיו · ${research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות"}` : feed.newCount > 0 ? `עכשיו · ${feed.newCount} חדשים` : "עכשיו"} aria-haspopup="dialog" aria-expanded={transientKind === (research.elsResearchOperation?.task ? TRANSIENT.WORKSPACE : TRANSIENT.ATTENTION)}><NavigationIcon2029 name="now" /><small>{research.elsResearchOperation?.task ? research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות" : "עכשיו"}</small>{feed.newCount > 0 ? <span className="sod29-dock-unread" aria-hidden="true">{feed.newCount}</span> : null}</button>
           <button type="button" onClick={openMore} title="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-haspopup="dialog" aria-expanded={barExpansion === "more"}><NavigationIcon2029 name="tools" /><small>עוד</small></button>
         </div> : <div className="sod29-command-island is-unified-bar" role="toolbar" aria-label="מסלול המחקר והפעולות הזמינות עכשיו" data-raziel-anchor="center" data-command-mode="tool" data-tool-owner={activeToolDock?.surface}>
           {hasActivity && !barExpansion ? <React.Suspense fallback={null}><ResearchActivity2029 task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null}
           <div className="sod29-bar-zone is-context"><SystemToolDockActions2029 actions={activeToolDock.actions.slice(0, 2)} onInvoke={(action, trigger) => { setTransient(null); action.onSelect(trigger); }} /></div>
-          <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} />
+          <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} guidanceOnly={guidanceEnabled && razielLocked} />
           <div className="sod29-bar-zone is-actions"><SystemToolDockActions2029 actions={activeToolDock.actions.slice(2, 4)} onInvoke={(action, trigger) => { setTransient(null); action.onSelect(trigger); }} />
             <button type="button" onClick={() => { if (research.elsResearchOperation?.task) openTransient(TRANSIENT.WORKSPACE); else { setTransient(null); setSystemDockMode(true); } }} aria-label={research.elsResearchOperation?.task ? "פתח מעקב מחקר" : "פעולות המערכת"}><NavigationIcon2029 name="tools" /><small>{research.elsResearchOperation?.task ? research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות" : "מערכת"}</small>{feed.newCount > 0 ? <span className="sod29-dock-unread" aria-hidden="true">{feed.newCount}</span> : null}</button>
           </div>
