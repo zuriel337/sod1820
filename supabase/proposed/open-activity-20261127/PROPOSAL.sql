@@ -6,9 +6,9 @@
 \set ON_ERROR_STOP on
 begin;
 do $pre$ begin
-  -- The producer is a sibling this file does not change; it must be the live definition read on 27.11.2026 (83b93188…) or that definition after step 6
-  -- (03-floors-by-visitor.sql, whose result is d5b76caa…: the same six replacements, computed read-only against the live definition). Either order applies.
-  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) not in ('83b931888f51de9429367006c6608e9d','d5b76caa12eeb8751f8562b3cedfba84') then
+  -- The producer is a sibling this file does not change; it must be the live definition read on 30.11.2026 (53302344…) or that definition after step 6
+  -- (03-floors-by-visitor.sql, whose result is cf1e629d…: verified on PostgreSQL 17 from the exact current definition). Either order applies.
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) not in ('53302344ddf480fc8f122530e4e81704','cf1e629dbf849dff1e7f7fe19c43c174') then
     raise exception 'preimage drift: fn_ti_activity_pulse2029';
   end if;
   if to_regprocedure('public.fn_ti_clean_classification(date,date)') is null

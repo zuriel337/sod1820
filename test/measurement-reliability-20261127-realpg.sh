@@ -24,9 +24,9 @@ Q -c "create table public.events(session_id text, ts timestamptz default now(), 
  create function public.fn_human_entrances(date,date) returns table(session_id text, suspected_bot boolean, classification_reason text) language sql as 'select null::text,false,null::text where false';
  create table public.analytics_cache(cache_key text primary key, payload jsonb);"
 CLS=public.fn_ti_clean_classification\(date,date\); PULSE=public.fn_ti_activity_pulse2029\(integer\)
-F "$DIR/fixtures/fn_ti_clean_classification.live-20261127.sql"; F "$DIR/fixtures/fn_ti_activity_pulse2029.live-20261127.sql"
+F "$DIR/fixtures/fn_ti_clean_classification.live-20261127.sql"; F "$DIR/fixtures/fn_ti_activity_pulse2029.live-20261130.sql"
 check "$(Q -c "select md5(pg_get_functiondef('$CLS'::regprocedure))")" cf9bb5f396949bffb1c4dcfda3fbab71 'fixture = the live classifier (md5)'
-check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" 83b931888f51de9429367006c6608e9d 'fixture = the live /stats producer (md5)'
+check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" 53302344ddf480fc8f122530e4e81704 'fixture = the live /stats producer (md5)'
 
 # ---------- 02: classifier ----------
 CUT=$(Q -c "select to_char((now()+interval '1 minute') at time zone 'UTC','YYYY-MM-DD HH24:MI:SS')||'+00'")
@@ -74,7 +74,7 @@ F "$DIR/fixtures/fn_ti_clean_classification.live-20261127.sql"
 
 # ---------- 03: floors by visitor ----------
 F "$DIR/03-floors-by-visitor.sql"
-check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" d5b76caa12eeb8751f8562b3cedfba84 '03 on the exact live producer gives d5b76caa… (the pin that the open-activity file accepts after step 6)'
+check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" cf1e629dbf849dff1e7f7fe19c43c174 '03 on the exact live producer gives cf1e629d… (the pin that the open-activity file accepts after step 6)'
 D=$(Q -c "select pg_get_functiondef('$PULSE'::regprocedure)")
 check "$(printf '%s' "$D" | grep -c 'count(distinct session_id)' || true)" 0 '03: no list counts distinct sessions any more'
 check "$(printf '%s' "$D" | grep -o 'count(distinct coalesce(sod_id,session_id))' | wc -l | tr -d ' ')" 15 '03: all 15 floor counts use distinct visitors (sod_id, session as fallback)'
@@ -99,10 +99,10 @@ check "$(printf '%s' "$D" | grep -c "jsonb_build_object('n',c.n,'events',c.event
 check "$(printf '%s' "$D" | grep -c "jsonb_to_recordset(payload->'computed_refs')")" 0 '03: computed values are no longer returned'
 check "$(printf '%s' "$D" | grep -c "'computed_refs','\[\]'::jsonb,")" 1 "03: the cached 'computed_refs' is empty"
 check "$(printf '%s' "$D" | grep -c "'computed',jsonb_build_object('mask','\*\*\*\*\*','events'")" 1 "03: 'computed' is a fixed mask plus the cumulative count"
-check "$(printf '%s' "$D" | grep -c "'numbers',coalesce(")" "$(grep -c "'numbers',coalesce(" "$DIR/fixtures/fn_ti_activity_pulse2029.live-20261127.sql")" "03: opening a public number page ('numbers') is untouched (same lines as the live definition)"
+check "$(printf '%s' "$D" | grep -c "'numbers',coalesce(")" "$(grep -c "'numbers',coalesce(" "$DIR/fixtures/fn_ti_activity_pulse2029.live-20261130.sql")" "03: opening a public number page ('numbers') is untouched (same lines as the live definition)"
 F "$DIR/03-floors-by-visitor.sql"; pass=$((pass+1)); echo 'PASS 03 second apply is a no-op'
 F "$DIR/03-floors-by-visitor.rollback.sql"
-check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" 83b931888f51de9429367006c6608e9d '03 rollback restores the exact live producer'
+check "$(Q -c "select md5(pg_get_functiondef('$PULSE'::regprocedure))")" 53302344ddf480fc8f122530e4e81704 '03 rollback restores the exact live producer'
 Q -c "create or replace function public.fn_ti_activity_pulse2029(p_hours integer default 24) returns jsonb language plpgsql as 'begin return null; end'"
 refused "$DIR/03-floors-by-visitor.sql" '03 refuses a drifted producer'
 
@@ -132,18 +132,32 @@ check "$("$PG_BIN/psql" -h "$TMP" -p 54396 -U postgres -d postgres -qtAX -c "sel
 F "$TMP/01.sql"; pass=$((pass+1)); echo 'PASS 01 second apply is a no-op'
 F "$TMP/01.rb.sql"
 check "$(Q -c "select md5(pg_get_functiondef('$IE'::regprocedure))")" "$S0" '01 rollback restores the exact text'
-# ---------- 05: scrub of historical issue-report text (copy first, then remove; no event row deleted) ----------
+# ---------- 05: preserve complete history and fail closed if it is readable ----------
 Q <<'SQL'
-create table public.feedback(id uuid default gen_random_uuid(), context text, verdict text, query text, target text, detail text, visitor_id text, meta jsonb, created_at timestamptz default now());
-alter table public.events add column event_id uuid default gen_random_uuid();
-insert into public.events(session_id,event_type,surface,props) values ('r1','issue_report','issue_report','{"surface":"post","message":"טקסט ראשון","path":"/post"}'),('r2','issue_report','issue_report','{"surface":"number","message":"טקסט שני"}');
+create role anon nologin;
+create role authenticated nologin;
+create table public.feedback(id uuid default gen_random_uuid(), context text, verdict text, detail text, created_at timestamptz default now());
+insert into public.feedback(detail) values ('existing support report');
+insert into public.events(session_id,event_type,surface,props) values
+  ('r1','issue_report','issue_report',jsonb_build_object('message',repeat('אב🙂',500))),
+  ('r2','legacy','issue_report','{"message":{"original":"full"}}'),
+  ('r3',null,'issue_report','{"message":null}'),
+  ('r4','issue_report','issue_report','{}'),
+  ('r5','issue_report','other','{"message":"unrelated"}');
 SQL
-F "$DIR/05-scrub-issue-report-text.sql"
-check "$(Q -c "select count(*) from public.events where surface='issue_report' and props ? 'message'")" 0 '05: no free text is left in the analytics events'
-check "$(Q -c "select count(*) from public.events where surface='issue_report'")" 2 '05: no event row is deleted'
-check "$(Q -c "select count(*) from public.feedback where context='issue_report_migrated' and detail in ('טקסט ראשון','טקסט שני')")" 2 '05: every message is in the support store first'
-F "$DIR/05-scrub-issue-report-text.sql"; pass=$((pass+1)); echo 'PASS 05: a second run is a no-op'
-check "$(Q -c "select count(*) from public.feedback where context='issue_report_migrated'")" 2 '05: nothing is copied twice'
+snap_history() {
+  Q -c "select md5(string_agg(to_jsonb(e)::text, E'\\n' order by session_id)) from public.events e; select md5(string_agg(to_jsonb(f)::text, E'\\n' order by id)) from public.feedback f"
+}
+HISTORY0=$(snap_history)
+HISTORY_CHECK="$DIR/05-preserve-issue-report-history.sql"
+check "$(Q -f "$HISTORY_CHECK")" '4|3|1|2' '05: counts cover long, legacy and null messages'
+check "$(Q -f "$HISTORY_CHECK")" '4|3|1|2' '05: repeated preflight gives the same result'
+Q -c 'grant select(props) on public.events to authenticated'
+refused "$HISTORY_CHECK" '05: refuses a column grant for authenticated'
+Q -c 'revoke select(props) on public.events from authenticated; grant select on public.events to anon'
+refused "$HISTORY_CHECK" '05: refuses a table grant for anon'
+check "$(snap_history)" "$HISTORY0" '05: historical events and existing support rows are unchanged'
+Q -c 'revoke select on public.events from anon'
 # ---------- 06: reliability watch counts support reports, never reads their text (stub with the live tail and anchor) ----------
 Q <<'SQL'
 create table public.work_log(session_date date, topic text, what_we_did text, status text, open_threads text, created_at timestamptz default now());

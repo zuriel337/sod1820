@@ -11,6 +11,7 @@ declare
   cache_key_value text;
   payload jsonb;
   agents text[];
+  saved_nestloop text;
 begin
   if p_from is null or p_to is null or p_to <= p_from or p_to-p_from > 28
      or p_to > (now() at time zone 'UTC')::date + 1 then
@@ -37,6 +38,11 @@ begin
   payload := public.analytics_cache_get_v1(cache_key_value, producer);
   if payload is not null then return payload; end if;
 
+  -- The readers are set-returning functions with fixed row estimates. At QA
+  -- volume, looping over their materialized results was quadratic. Scope the
+  -- planner preference to this query, as the current statistics producer does.
+  saved_nestloop := current_setting('enable_nestloop');
+  perform set_config('enable_nestloop','off',true);
 with events_in_window as materialized (
   select event_id, session_id, ts, surface, event_type, props,
          props->'measurement'->>'page_path' page_path
@@ -124,7 +130,7 @@ from (
 ) measures
 group by 1,2
 ) report;
-
+  perform set_config('enable_nestloop',saved_nestloop,true);
 
   insert into public.analytics_cache(cache_key,payload,computed_at,cache_kind,producer,producer_version,
     input_identity,expires_at,billable_state,hit_count)

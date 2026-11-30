@@ -23,36 +23,15 @@ pass=0; check() { if [ "$1" = "$2" ]; then pass=$((pass+1)); echo "PASS $3"; els
 refused() { if F "$1" 2>"$TMP/err"; then echo "FAIL $2 (was not refused)"; exit 1; fi; pass=$((pass+1)); echo "PASS $2 — $(grep -o 'ERROR:.*' "$TMP/err" | head -1)"; }
 md5f() { Q -c "select md5(pg_get_functiondef('$1'::regprocedure))"; }
 
-Q <<'SQL' >/dev/null
-create role anon; create role authenticated; create role service_role;
--- Supabase grants EXECUTE on new public functions to these roles by default; reproduce that so the REVOKE in the proposal is exercised.
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
-create table public.events(event_id uuid default gen_random_uuid(), ts timestamptz default now(), sod_id text, person_id uuid, session_id text, surface text, event_type text,
-  path text, ref_host text, via text, app_context text, device text, journey_id text, depth_reached smallint, utm jsonb, is_bot boolean default false, props jsonb, ingest_at timestamptz default now());
-create table public.persons(person_id uuid, account_user_id uuid);
-create table public.traffic_daily(day date primary key, entrances integer, engaged integer, bounces integer, views integer, visitors integer, searches integer, bots integer, updated_at timestamptz, suspected integer);
-create table public.analytics_cache(cache_key text primary key, payload jsonb, computed_at timestamptz, cache_kind text, producer text, producer_version text, input_identity text,
-  expires_at timestamptz, invalidated_at timestamptz, invalidation_reason text, billable_state text, hit_count integer, last_hit_at timestamptz);
-create function public.analytics_cache_get_v1(text,text) returns jsonb language sql as 'select null::jsonb';
-create function public.analytics_cache_producer_version_v1(text) returns text language sql as $$select 'test'$$;
-create table public.crawl_daily(day date, bot text, bucket text, blocked boolean, hits integer);
-create table public.research_contributions(origin text, status text, created_at timestamptz);
-create table public.posts(created_at timestamptz, title text, tags text[], slug text);
-create table public.els_records(status text, visibility text, home_hidden boolean, created_at timestamptz);
-create table public.gematria_words(id integer, ragil integer, phrase text, public_trend_approved boolean);
-create function public.gematria_public_word_eligible(integer) returns boolean language sql as 'select false';
-create table public.traffic_history(views integer, source text, granularity text);
-create table public.search_log(value integer, created_at timestamptz);
-create table public.topic_cards_public(id integer);
-SQL
+F fixtures/acceptance-schema.sql
 F fixtures/fn_human_entrances.live-20261129.sql; F fixtures/refresh_traffic_daily_range_v1.live-20261129.sql
-F fixtures/fn_ti_clean_classification.live-20261127.sql; F fixtures/fn_ti_surface2029.live-20261129.sql; F fixtures/fn_ti_activity_pulse2029.live-20261127.sql
+F fixtures/fn_ti_clean_classification.live-20261127.sql; F fixtures/fn_ti_surface2029.live-20261129.sql; F ../measurement-reliability-20261127/fixtures/fn_ti_activity_pulse2029.live-20261130.sql
 Q -c "revoke all on function public.fn_human_entrances(date,date) from public, anon, authenticated, service_role;
       revoke all on function public.refresh_traffic_daily_range_v1(date,date) from public, anon, authenticated; grant execute on function public.refresh_traffic_daily_range_v1(date,date) to service_role;"
 check "$(md5f 'public.fn_human_entrances(date,date)')" dc60e1bcf2c74be8279658d8561bc043 'fixture = live fn_human_entrances'
 check "$(md5f 'public.refresh_traffic_daily_range_v1(date,date)')" b299c5feb8f8f39ecc96a9ae238b8cca 'fixture = live refresh_traffic_daily_range_v1'
 check "$(md5f 'public.fn_ti_clean_classification(date,date)')" cf9bb5f396949bffb1c4dcfda3fbab71 'fixture = live fn_ti_clean_classification'
-check "$(md5f 'public.fn_ti_activity_pulse2029(integer)')" 83b931888f51de9429367006c6608e9d 'fixture = live /stats producer fn_ti_activity_pulse2029'
+check "$(md5f 'public.fn_ti_activity_pulse2029(integer)')" 53302344ddf480fc8f122530e4e81704 'fixture = live /stats producer fn_ti_activity_pulse2029'
 check "$(Q -c "select proacl::text from pg_proc where oid='public.fn_human_entrances(date,date)'::regprocedure")" '{postgres=X/postgres}' 'live ACL reproduced'
 
 Q <<'SQL' >/dev/null
@@ -232,4 +211,14 @@ warm=$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sq
 check "$warm" "$volume" 'warm report returns exactly the cold result'
 check "$(Q -c "select max(hit_count) from public.analytics_cache where producer='fn_ti_reading_flow_2029'")" 1 'warm reopening uses the existing cache'
 echo "Warm report elapsed: $(( $(date +%s%3N) - started )) ms"
+snap_new() { Q -c "select md5(string_agg(concat_ws('|',day,page_views,moved_page,activity),';' order by day)) from public.traffic_daily where page_views is not null"; }
+set_snapshot=$(snap_new)
+test -n "$set_snapshot"
+F READING-FLOW-PRODUCER.rollback.sql
+F ../measurement-reliability-20261127/02-classifier-activity-proof.rollback.sql
+F ROLLBACK.sql
+check "$(snap_new)" "$set_snapshot" 'rollback after cutover preserves every measured v6 summary'
+Q -c "select public.refresh_traffic_daily_range_v1(current_date,current_date)" >/dev/null
+check "$(snap_new)" "$set_snapshot" 'restored legacy refresh leaves preserved v6 summaries frozen'
+check "$(snap_td)" "$TD0" 'pre-cutover daily history remains unchanged'
 echo "ALL $pass PASS"

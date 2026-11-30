@@ -7,7 +7,7 @@ const dir = new URL("../supabase/proposed/measurement-reliability-20261127/", im
 const read = f => readFileSync(new URL(f, dir), "utf8");
 
 test("every SQL proposal has an exact rollback, a live md5 pin and refuses to run twice or on drift", () => {
-  const pins = { "01-ingest-event-engagement-v2": "3d2fa7cf1aa7513b981d338cab5aebc2", "02-classifier-activity-proof": "cf9bb5f396949bffb1c4dcfda3fbab71", "03-floors-by-visitor": "83b931888f51de9429367006c6608e9d" };
+  const pins = { "01-ingest-event-engagement-v2": "3d2fa7cf1aa7513b981d338cab5aebc2", "02-classifier-activity-proof": "cf9bb5f396949bffb1c4dcfda3fbab71", "03-floors-by-visitor": "53302344ddf480fc8f122530e4e81704" };
   for (const [name, md5] of Object.entries(pins)) {
     assert.ok(existsSync(new URL(name + ".rollback.sql", dir)), name + " has a rollback");
     const sql = read(name + ".sql");
