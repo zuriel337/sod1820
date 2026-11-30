@@ -1,0 +1,180 @@
+import React, { useMemo, useState } from "react";
+import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
+import {
+  censusDecisionRequirement, censusQuality, censusState, cipherAuditLabels, cipherCensusDecisions, cipherCensusStates,
+  filterCipherCensus, projectCensusDecisions, validateCensusDecisions,
+} from "../../lib/elsCensusReview.js";
+import "./royal2029.css";
+
+const SOURCES = { admin: "ניהול", community: "קהילה", import: "ייבוא", research: "מחקר" };
+const NUMBER = new Intl.NumberFormat("he-IL");
+const DATE = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "medium" });
+const PAGE = 30;
+const format = n => n == null ? "חסר" : NUMBER.format(n);
+const formatDate = s => s && !Number.isNaN(Date.parse(s)) ? DATE.format(new Date(s)) : "תאריך חסר";
+const auditLabel = audit => cipherAuditLabels[audit?.anchor?.state] || "ממתין לתוצאת אימות";
+const requirementMessages = {
+  owner_privacy_confirmation: "נדרש אישור הבעלים להעברה לפרטי.",
+  owner_publication: "נדרשת פעולת פרסום של הבעלים.",
+  owner_publication_then_admin: "נדרשים פרסום בידי הבעלים ואישור ספרייה.",
+  admin_public_withholding: "נדרש אישור מנהל להסתרה מהספרייה ומדף החוקר.",
+};
+const decisionOptions = Object.entries(cipherCensusDecisions).map(([key, label]) => <option key={key} value={key}>{label}</option>);
+
+function Field({ label, children, inGrid = false }) {
+  return <label className={inGrid ? "r29-field sod29-card" : "r29-field"}><span className="r29-field-label">{label}</span>{children}</label>;
+}
+
+function MatrixPreview({ matrix, stored }) {
+  return <details>
+    <summary className="r29-btn">{stored ? "תצוגת המטריצה המאומתת" : "תצוגת מטריצה סביב הציר המאומת"}</summary>
+    <p className="sod29-muted">תצוגת אותיות מהקורפוס · הציר באות מודגשת · ממצאים מסומנים בקו.</p>
+    <pre dir="rtl" tabIndex={0} aria-label="אותיות המטריצה" style={{ overflow: "auto", maxBlockSize: "45vh", fontSize: 16, lineHeight: 1.65 }}>
+      {matrix.rows.map(({ chars, marks }, row) => <React.Fragment key={row}>{[...chars].map((ch, col) => {
+        const mark = Number(marks[col]);
+        const content = mark & 1 ? <strong>{ch}</strong> : ch;
+        return <React.Fragment key={col}>{mark & 2 ? <u>{content}</u> : content}{" "}</React.Fragment>;
+      })}{"\n"}</React.Fragment>)}
+    </pre>
+  </details>;
+}
+
+export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit }) {
+  const [filters, setFilters] = useState({ query: "", state: "", source: "", audit: "", sort: "newest" });
+  const [limit, setLimit] = useState(PAGE);
+  const [selected, setSelected] = useState(new Set());
+  const [decisions, setDecisions] = useState({});
+  const [target, setTarget] = useState("");
+  const [notice, setNotice] = useState("");
+  const shown = useMemo(() => filterCipherCensus(rows, filters), [rows, filters]);
+  const decisionRows = useMemo(() => projectCensusDecisions(rows, decisions), [rows, decisions]);
+  const selectedIds = rows.filter(row => selected.has(row.id)).map(row => row.id);
+  const selectedCount = selectedIds.length;
+  const updateFilter = (key, value) => {
+    setFilters(previous => ({ ...previous, [key]: value }));
+    setLimit(PAGE);
+  };
+  const select = (ids, enabled) => setSelected(current => {
+    const changed = new Set(current);
+    for (const id of ids) enabled ? changed.add(id) : changed.delete(id);
+    return changed;
+  });
+  const decide = (ids, value) => setDecisions(current => {
+    const changed = { ...current };
+    for (const id of ids) {
+      if (value) changed[id] = value;
+      else delete changed[id];
+    }
+    return changed;
+  });
+  const download = () => {
+    const blob = new Blob([JSON.stringify({ version: 1, snapshot_at: snapshotAt || null, decisions: decisionRows }, null, 2)], {
+      type: "application/json",
+    });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = "החלטות-צפנים-337.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 30000);
+    setNotice("הוכן קובץ החלטות לאישור.");
+  };
+  const restore = async event => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      setDecisions(validateCensusDecisions(JSON.parse(await file.text()), rows));
+      setNotice("ההחלטות נטענו מהקובץ.");
+    } catch (error) {
+      setNotice(error instanceof SyntaxError ? "לא ניתן לקרוא את קובץ ההחלטות." : error.message);
+    }
+  };
+
+  return <section className="sod29-section r29" dir="rtl" aria-labelledby="cipher-census-title" data-cipher-census>
+    <div className="sod29-section-head"><div>
+      <h2 id="cipher-census-title">מפקד הצפנים</h2>
+      <p className="sod29-muted">{format(rows.length)} צפנים שמורים · {format(rows.filter(row => censusState(row) === "library").length)} בספרייה המרכזית
+        {snapshotAt ? ` · צילום מ־${formatDate(snapshotAt)}` : ""}</p>
+      <p className="sod29-muted">הבחירות נשמרות בקובץ החלטות לאישור. פרסום צופן פרטי בדף החוקר דורש פעולה של הבעלים.</p>
+    </div></div>
+    <div className="sod29-grid">
+      <Field label="חיפוש צופן" inGrid><input className="r29-input" type="search" value={filters.query} onChange={e => updateFilter("query", e.target.value)} /></Field>
+      <Field label="מעמד נוכחי" inGrid><select className="r29-input" value={filters.state} onChange={e => updateFilter("state", e.target.value)}>
+        <option value="">כל המצבים</option>{Object.entries(cipherCensusStates).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+      </select></Field>
+      <Field label="מקור" inGrid><select className="r29-input" value={filters.source} onChange={e => updateFilter("source", e.target.value)}>
+        <option value="">כל המקורות</option>{Object.entries(SOURCES).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+      </select></Field>
+      <Field label="אימות הציר" inGrid><select className="r29-input" value={filters.audit} onChange={e => updateFilter("audit", e.target.value)}>
+        <option value="">כל תוצאות האימות</option>{Object.entries(cipherAuditLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        <option value="unavailable">ממתין לתוצאת אימות</option>
+      </select></Field>
+      <Field label="מיון" inGrid><select className="r29-input" value={filters.sort} onChange={e => updateFilter("sort", e.target.value)}>
+        <option value="newest">חדש לישן</option><option value="oldest">ישן לחדש</option><option value="quality">ציון איכות</option>
+      </select></Field>
+    </div>
+    <div className="sod29-actions">
+      <button type="button" className="r29-btn" disabled={!shown.length} onClick={() => select(shown.map(row => row.id), true)}>בחירת כל {format(shown.length)} התוצאות</button>
+      <button type="button" className="r29-btn" disabled={!selectedCount} onClick={() => setSelected(new Set())}>ניקוי בחירה</button>
+    </div>
+    {selectedCount ? <div className="sod29-actions">
+      <Field label={`החלטה עבור ${format(selectedCount)} צפנים מסומנים`}><select className="r29-input" value={target} onChange={e => setTarget(e.target.value)}>
+        <option value="">בחר מעמד</option>{decisionOptions}<option value="clear">הסרת החלטה מוצעת</option>
+      </select></Field>
+      <button type="button" className="r29-btn" disabled={!target} onClick={() => {
+        decide(selectedIds, target === "clear" ? "" : target);
+        setNotice(`עודכנו החלטות העבודה ל־${format(selectedCount)} צפנים.`);
+        setSelected(new Set());
+      }}>קביעת החלטה לקבוצה</button>
+    </div> : null}
+    <div className="sod29-actions">
+      <button type="button" className="r29-btn" disabled={!decisionRows.length} onClick={download}>הורדת {format(decisionRows.length)} החלטות לאישור</button>
+      <Field label="טעינת קובץ החלטות"><input className="r29-input" type="file" accept=".json,application/json" onChange={restore} /></Field>
+      {onLoadAudit ? <Field label="טעינת תוצאות אימות"><input className="r29-input" type="file" accept=".json,application/json" onChange={async e => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try { setNotice(onLoadAudit(JSON.parse(await file.text()))); }
+        catch { setNotice("לא ניתן לטעון את קובץ האימות."); }
+      }} /></Field> : null}
+    </div>
+    <p className="sod29-muted" role="status">{notice || `מוצגים ${format(Math.min(limit, shown.length))} מתוך ${format(shown.length)} תוצאות הסינון`}</p>
+    <div className="sod29-list">
+      {shown.slice(0, limit).map(row => {
+        const quality = censusQuality(row);
+        const findings = row.audit?.findings || {};
+        const requirement = decisions[row.id] ? requirementMessages[censusDecisionRequirement(row, decisions[row.id])] : null;
+        return <article className="sod29-card" key={row.id} data-cipher-id={row.id}>
+          <label className="r29-check">
+            <input type="checkbox" checked={selected.has(row.id)} onChange={e => select([row.id], e.target.checked)} />
+            <strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
+          </label>
+          <p className="sod29-muted">{[cipherCensusStates[censusState(row)], formatDate(row.created_at), SOURCES[row.source], !row.has_owner && !row.owner_user_id ? "אין בעלים רשומים" : null].filter(Boolean).join(" · ")}</p>
+          <p>{auditLabel(row.audit)} · דילוג {format(row.skip_distance)} · {row.scope === "tanakh" ? "תנ״ך" : "תורה"}</p>
+          <p className="sod29-muted">ציון איכות {format(quality.score)} · אומדן נדירות {format(quality.rarity)} · חשיבות רשומה {format(quality.importance)}</p>
+          <div className="sod29-actions">
+            <a className="r29-btn" href={matrixOrigin + savedMatrixWorkspaceHref({ id: row.id })} target={matrixOrigin ? "_blank" : undefined} rel={matrixOrigin ? "noopener noreferrer" : undefined}>פתיחת מטריצה בכלי הצופן</a>
+            <Field label="החלטה מוצעת"><select className="r29-input" aria-label={`החלטה מוצעת: ${row.title || row.search_term || row.id}`} value={decisions[row.id] || ""} onChange={e => decide([row.id], e.target.value)}>
+              <option value="">ללא החלטה</option>{decisionOptions}
+            </select></Field>
+          </div>
+          {requirement ? <p className="sod29-muted">{requirement}</p> : null}
+          {row.audit?.preview ? <MatrixPreview matrix={row.audit.preview} stored={row.audit.geometry === "matches"} /> : null}
+          {row.audit && !row.audit.preview ? <p className="sod29-muted">אין תצוגה מדויקת לציר ברשומה זו. פתיחה בכלי עשויה להציג שחזור בקירוב.</p> : null}
+          {row.audit ? <details>
+            <summary className="r29-btn">פרטי אימות</summary>
+            <p>מיקום {format(row.audit.anchor?.start)} · {row.audit.anchor?.dir == null ? "כיוון לא הוכרע" : row.audit.anchor.dir === 1 ? "קדימה" : "אחורה"} · {format(row.audit.anchor?.selections)} אפשרויות לציר</p>
+            <p>מופעים משניים תקינים {format(findings.match)} · רצפי מקור תקינים {format(findings.source_match)} · סתירות {format(findings.mismatch)} · ללא מיקום {format(findings.no_coordinates)}</p>
+            {row.audit.reference ? <p>תחילת הציר: {row.audit.reference}</p> : null}
+            <p>גאומטריה {({ matches: "תואמת", conflict: "סותרת", unavailable: "חסרה או תלויה בציר" })[row.audit.geometry]} · מפגשי אות משותפת {format(row.audit.intersections)}</p>
+            {row.audit.duplicate ? <p>מופע ציר זהה שמור גם ברשומה אחרת.</p> : null}
+            {row.audit.missingEngineDetail ? <p>חסר פירוט היסטורי של המנוע.</p> : null}
+            {row.home_hidden ? <p>מוסתר מעדכוני הבית.</p> : null}
+          </details> : null}
+        </article>;
+      })}
+    </div>
+    {shown.length > limit ? <button className="r29-btn" type="button" onClick={() => setLimit(current => current + PAGE)}>הצגת צפנים נוספים</button> : null}
+  </section>;
+}

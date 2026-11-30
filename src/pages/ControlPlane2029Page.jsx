@@ -1,11 +1,12 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { getOperationalTrace, getOperationalTraceList, getSystemHealth, getVideoMapHealth } from "../lib/visits.js";
 const OperationalMetrics2029 = React.lazy(() => import("../components/experience2029/OperationalMetrics2029.jsx"));
 const MaintenanceAttention2029 = React.lazy(() => import("../components/experience2029/MaintenanceAttention2029.jsx"));
+const ElsCensus2029 = React.lazy(() => import("../components/experience2029/ElsCensus2029.jsx"));
 const SearchWall2029 = React.lazy(() => import("../components/experience2029/SearchWall2029.jsx"));
 
 const n = v => v == null || typeof v === "boolean" || typeof v === "string" && !v.trim() ? NaN : Number(v);
@@ -74,6 +75,8 @@ function ControlPlaneBody({ auth }) {
   const [selectedId, setSelectedId] = useState(null);
   const [metricsOpen, setMetricsOpen] = useState(false);
   const [searchWallOpen, setSearchWallOpen] = useState(false);
+  const { search } = useLocation();
+  const [cipherCensusOpen, setCipherCensusOpen] = useState(() => new URLSearchParams(search).get("section") === "cipher-census");
   // "רענן" re-reads everything on this page, the speed centre included (ZURIEL 17.11.2026: a refresh that did not reach the open
   // measurement component was not a refresh).
   const [refreshToken, setRefreshToken] = useState(0);
@@ -190,6 +193,14 @@ function ControlPlaneBody({ auth }) {
     </section>
     {searchWallOpen ? <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את קיר החיפושים…</p></section>}>
       <SearchWall2029/>
+    </React.Suspense> : null}
+    <section className="sod29-section">
+      <button className="sod29-action" type="button" aria-expanded={cipherCensusOpen} onClick={() => setCipherCensusOpen(open => !open)}>
+        {cipherCensusOpen ? "סגירת מפקד הצפנים" : "מפקד הצפנים"}
+      </button>
+    </section>
+    {cipherCensusOpen ? <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את מפקד הצפנים…</p></section>}>
+      <ElsCensus2029 principal={principal} />
     </React.Suspense> : null}
     {/* Maintenance and recommendations (system_suggestions_law v7): the detectors' pending recommendations grouped by meaning; read only. */}
     <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את התחזוקה וההמלצות…</p></section>}>
