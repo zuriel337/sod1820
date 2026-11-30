@@ -42,8 +42,13 @@ export function publicReadingWritableApi(handler, { authorized = deploymentAutho
 // Existing provider readers stay private. Deployment admission is not an admin
 // credential; verify the current caller on the canonical Auth/RLS path before
 // handing the request to the existing endpoint (which also checks its caller).
+function allowProviderQuery(params) {
+  return !([...params.keys()].some(key => key !== "days") || params.getAll("days").length > 1
+    || params.has("days") && !/^(?:[1-9]|[1-9][0-9]|[1-3][0-9]{2}|4[0-7][0-9]|480)$/.test(params.get("days")));
+}
+
 export function publicReadingAdminApi(handler, { authorized = deploymentAuthorized,
-  originOf = requestOrigin, verify = verifyReadingAdmin } = {}) {
+  originOf = requestOrigin, verify = verifyReadingAdmin, allowQuery = allowProviderQuery } = {}) {
   return async (req, res) => {
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("Vary", "Authorization");
@@ -57,8 +62,7 @@ export function publicReadingAdminApi(handler, { authorized = deploymentAuthoriz
       return res.status(405).json({ state: "unavailable" });
     }
     const params = new URL(req.url, origin).searchParams;
-    if ([...params.keys()].some(key => key !== "days") || params.getAll("days").length > 1
-      || params.has("days") && !/^(?:[1-9]|[1-9][0-9]|[1-3][0-9]{2}|4[0-7][0-9]|480)$/.test(params.get("days")))
+    if (!allowQuery(params))
       return res.status(400).json({ state: "invalid_request" });
     const token = /^Bearer ([A-Za-z0-9_.-]{20,8192})$/.exec(req.headers?.authorization || "")?.[1];
     if (!token || !await verify({ token, apiKey: SUPABASE_ANON })) return res.status(403).json({ state: "admin_required" });

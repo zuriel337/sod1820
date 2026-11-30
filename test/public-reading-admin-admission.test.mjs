@@ -145,14 +145,17 @@ async function screenHarness(path, expose, overrides={}) {
   use2029Shell:()=>({openRaziel:()=>calls.push('model'),returnExact:()=>{},razielLocked:true}),
   useFeatureState:()=>({blocked:true}),supabase:{functions:{invoke:()=>calls.push('invoke')}},getVisitorId:()=>calls.push('visitor'),
   Link:'a',FrameState:'state',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',...overrides};
- let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');
+ let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','')
+  .replaceAll('import.meta.env.VITE_HEICHAL_REVIEW', '"false"');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
  vm.createContext(context);vm.runInContext(compiled+';globalThis.renderTest='+expose+';',context);
  return {render:context.renderTest,calls,context};
 }
 
 test('Heichal public view rejects direct action handlers before model, telemetry or write',async()=>{
- const h=await screenHarness('src/pages/Heichal2029Page.jsx','ActiveResearchEnvironment');
+ const h=await screenHarness('src/pages/Heichal2029Page.jsx','ActiveResearchEnvironment', {
+  heichalFindingId:()=>null,heichalEntityRequest:()=>({key:'1820'}), HeichalGraphRelations2029:'relations',
+ });
  const controls=treeElements(h.render()).filter(n=>n.type==='button'&&n.props.onClick);
  const closed=controls.filter(n=>n.props.disabled===true);
  assert.ok(closed.length>=3,'research/save/model/ordinal controls must be disabled');
@@ -246,4 +249,12 @@ test('the recovery mark has subscribers that React can follow and unsubscribe',(
  resetPasswordRecoveryForTests();const seen=[];const stop=subscribePasswordRecovery(()=>seen.push(getPasswordRecovery()?.userId??null));
  markPasswordRecovery('u1');clearPasswordRecovery();stop();markPasswordRecovery('u2');
  assert.deepEqual(seen,['u1',null]);clearPasswordRecovery();resetPasswordRecoveryForTests();
+});
+test("Heichal 337 requires verified admin admission and the protected Preview build", () => {
+ const search = "?review=337";
+ assert.equal(publicReadingPath("/heichal", { search, isAdmin: true }), "closed");
+ assert.equal(publicReadingPath("/heichal", { search }), "closed");
+ assert.equal(publicReadingPath("/heichal", { isAdmin: true }), "continuation");
+ assert.match(read("src/App2029.jsx"), /heichalReview && !loading && isAdmin \? "admin-view"/);
+ assert.match(read("scripts/build-public-reading-production.mjs"), /protectedReview\?\.target === "preview" && protectedReview\.branch === HEICHAL_PREVIEW_BRANCH/);
 });

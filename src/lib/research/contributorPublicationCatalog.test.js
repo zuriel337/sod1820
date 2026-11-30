@@ -65,23 +65,24 @@ test("researcher page lists both public tiers (approved, and shown by the owner)
   const { client, calls } = clientFixture({ count: 0 });
   await fetchContributorPublicationCatalog(identity, { client });
   const filter = calls.find(c => c.table === "els_records" && c.filter)?.filter;
-  assert.ok(filter?.includes("or(status.eq.published,self_published.eq.true)") && filter.includes("visibility.eq.public"));
+  assert.ok(filter?.includes("or(status.eq.published,self_published.eq.true)"));
+  assert.ok(calls.some(c => c.table === "els_records" && c.key === "visibility" && c.value === "public"));
   const result = appendContributorPublicationCatalog(view(), { ciphers: { rows: [
     { id: "hidden", slug: "hidden", status: "hidden", visibility: "private", self_published: true },
     { id: "private-flag", slug: "private-flag", status: "draft", visibility: "private", self_published: true },
-    { id: "public", slug: "public", status: "published", visibility: "public" },
-    { id: "page", slug: "page", status: "draft", visibility: "public", self_published: true },
+    { id: "public", slug: "public", title: "צופן", status: "published", visibility: "public" },
+    { id: "page", slug: "page", title: "צופן", status: "draft", visibility: "public", self_published: true },
     { id: "draft-public-unflagged", slug: "x", status: "draft", visibility: "public", self_published: false },
   ], complete: true } }, identity);
   assert.deepEqual(result.items.map(i => i.id).sort(), ["els:page", "els:public"]);
   assert.equal(result.items[0].strength, null);
 });
 
-test("a public writer dossier admits just the owner's explicitly submitted community matrix", async () => {
+test("a public writer dossier rejects historical private submissions with the publication flag set", async () => {
   const { client, calls } = clientFixture({ count: 0 });
-  await fetchContributorPublicationCatalog(identity, { client, families: ["ciphers"], includeDossierSubmissions: true });
+  await fetchContributorPublicationCatalog(identity, { client, families: ["ciphers"] });
   const selection = calls.find(call => call.table === "els_records" && call.filter)?.filter;
-  assert.ok(selection?.includes('and(owner_user_id.eq."owner",source.eq.community,status.eq.pending,visibility.eq.private,self_published.eq.true)'));
+  assert.doesNotMatch(selection, /visibility.eq.private/);
   const submission = { id: "mine", slug: "saved-matrix", owner_user_id: identity.user_id, source: "community",
     status: "pending", visibility: "private", self_published: true };
   const rows = [submission, ...[
@@ -89,7 +90,7 @@ test("a public writer dossier admits just the owner's explicitly submitted commu
     { self_published: false }, { source: "admin" },
   ].map((change, index) => ({ ...submission, ...change, id: String(index) }))];
   const result = appendContributorPublicationCatalog(view(), { ciphers: { rows, complete: true } }, identity);
-  assert.deepEqual(result.items.map(row => [row.id, row.href]), [["els:mine", "/code?record=mine"]]);
+  assert.deepEqual(result.items, []);
 });
 
 test("lineage collapses a projected insight, while keeping its original source reference", () => {
@@ -144,7 +145,7 @@ test("source authorship includes another account's upload; owned material retain
     if (table !== "els_records") return original(table);
     reads += 1;
     const query = { select: () => query, eq: () => query, or: () => query, order: () => query,
-      range: async () => ({ data: rows }) };
+      range: async () => ({ data: rows.map(row => ({ ...row, status: "published", visibility: "public" })) }) };
     return query;
   };
   const result = await fetchContributorPublicationCatalog({ id: identity.id, slug: identity.slug }, { client });
@@ -155,7 +156,7 @@ test("source authorship includes another account's upload; owned material retain
   assert.equal(result.ciphers.rows[2].attributionBasis, "upload_account_with_unresolved_author_credit");
   assert.equal(result.ciphers.rows[3].attributionBasis, "account_without_author_credit");
   const projected=appendContributorPublicationCatalog(view(), { ciphers: { ...result.ciphers, rows: result.ciphers.rows.map(row=>({
-    ...row, slug:row.id, status:"published", visibility:"public" })) } }, identity);
+    ...row, slug:row.id, title:"צופן", status:"published", visibility:"public" })) } }, identity);
   assert.equal(projected.items.find(item=>item.id==="els:uploaded-by-system").type,"findings");
   assert.equal(projected.items.find(item=>item.id==="els:other-author").type,"sources");
 });

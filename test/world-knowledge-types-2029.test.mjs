@@ -6,7 +6,7 @@ const world = fs.readFileSync("src/pages/World2029Page.jsx", "utf8");
 const types = fs.readFileSync("src/components/research/WorldKnowledgeTypes2029.jsx", "utf8");
 const curation = fs.readFileSync("src/lib/research/curationProjection2029.js", "utf8");
 const entityHub = fs.readFileSync("src/lib/research/entityHubProjection.js", "utf8");
-const matrices = fs.readFileSync("src/lib/elsMatrices.js", "utf8");
+const publicLibrary = fs.readFileSync("src/lib/research/publicLibraryContinuity2029.js", "utf8");
 
 test("World loads the type browser lazily and only in its selected view", () => {
   assert.match(world, /React\.lazy\(\(\) => import\("\.\.\/components\/research\/WorldKnowledgeTypes2029\.jsx"\)\)/);
@@ -34,10 +34,11 @@ test("number browsing separates Human-Gate anchors from recently added active nu
 });
 
 test("cipher shelf reads public publications across sources without importing drafts", () => {
-  assert.match(types, /getMatrixLibraryPage\(\{ view: "public", pageSize: 12 \}\)/);
+  assert.match(types, /fetchPublicLibrary2029\(\{ limit: 12 \}\)/);
   assert.doesNotMatch(types, /getDraftMatrices|getResearchMatrices|getMyMatrices/);
-  const reader = matrices.slice(matrices.indexOf("export async function getMatrixLibraryPage"), matrices.indexOf("export async function getMatrixById"));
-  assert.match(reader, /eq\("status", "published"\)\.eq\("visibility", "public"\)/);
+  const reader = publicLibrary.slice(publicLibrary.indexOf("export function publicLibraryQuery2029"), publicLibrary.indexOf("export async function readPublicLibraryRows2029"));
+  assert.match(reader, /\.\.\.centralCipherPublication/);
+  assert.match(types, /to=\{savedMatrixWorkspaceHref\(row\)\}/);
   assert.doesNotMatch(reader, /source\.neq\.research/);
 });
 
@@ -61,7 +62,8 @@ test("spatial shelf labels the six curated models as a selection rather than the
 });
 
 test("the type browser does not turn quality, OCR or publication into one truth score", () => {
-  assert.match(types, /איכות: אין נתון בתצוגה/);
+  const cipherShelf = types.slice(types.indexOf("function CipherShelf"), types.indexOf("function LanguageShelf"));
+  assert.doesNotMatch(cipherShelf, /quality|rarity|verified/);
   assert.match(types, /אינה הופכת OCR או כיתוב לממצא מאומת/);
   assert.doesNotMatch(types, /truthScore|truth_score|אמת:\s*\d/);
 });

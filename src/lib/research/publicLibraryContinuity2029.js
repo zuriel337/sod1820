@@ -1,7 +1,7 @@
 // Bounded public continuations over the existing els_records / nodes owners.
 // No engine, publication action, authenticated fallback or private research read.
 import { getBookReaderManifest } from "../../data/bookReader2029.js";
-import { hasExactSavedMatrix } from "../elsSavedMatrix.js";
+import { centralCipherPublication, cipherAnchorNumber, cipherPublicationTier, hasExactSavedMatrix, publicCipherTierFilter, publicCipherVisibility } from "../elsSavedMatrix.js";
 import { publicAuthorName } from "../publicIdentity.js";
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 
@@ -18,7 +18,7 @@ const searchTerm = value => clean(value).replace(/[%,_()."\\]/g, " ").replace(/\
 
 // This specification can also be consumed by the existing HTTP metadata owner.
 // PUBLIC nodes are admitted by canonical graph RLS, never a duplicated space rule.
-export function publicLibraryQuery2029({ kind = "codes", slug = null, collection = "published", q = "", offset = 0, limit = 24 } = {}) {
+export function publicLibraryQuery2029({ kind = "codes", slug = null, collection = "published", q = "", anchor = null, offset = 0, limit = 24 } = {}) {
   if (!["books", "codes"].includes(kind)) throw new Error("unknown_public_library");
   const size = integer(limit, 24, 1, 48), start = integer(offset, 0, 0, 100_000);
   const term = searchTerm(q), exactSlug = slug == null ? null : slugValue(slug);
@@ -29,12 +29,19 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
     ilike: !exactSlug && term ? { label: `%${term}%` } : {},
     order: [["label", true], ["id", true]], offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
+  const exactAnchor = anchor == null ? null : cipherAnchorNumber(anchor);
+  if (anchor != null && exactAnchor == null) return null;
+  const filters = [];
+  if (exactAnchor != null) filters.push(`primary_number.eq.${exactAnchor},anchor_numbers.cs.{${exactAnchor}}`);
+  if (term) filters.push(`search_term.ilike.%${term}%,title.ilike.%${term}%`);
+  // An anchor is persisted on the record by els_records_fill_graph_numbers.
+  // It is a number index, not an independent verification or a graph edge.
   return {
-    table: "els_records", select: `${CIPHER_FIELDS}${exactSlug ? ",saved_shape:positions->>shapeUrl,saved_findings:positions->findings" : ""}`,
+    table: "els_records", select: `${CIPHER_FIELDS}${exactSlug ? ",self_published,saved_shape:positions->>shapeUrl,saved_findings:positions->findings" : ""}`,
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
     // (self_published, no approval). Both are public and indexable; lists and collections stay the central library only. A private row never matches.
-    eq: exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
-    or: exactSlug ? ["status.eq.published,self_published.eq.true"] : term ? [`search_term.ilike.%${term}%,title.ilike.%${term}%`] : [],
+    eq: exactSlug ? { ...publicCipherVisibility, slug: exactSlug } : { ...centralCipherPublication, ...(collection === "research" ? { source: "research" } : {}) },
+    or: exactSlug ? [publicCipherTierFilter] : filters,
     order: [["created_at", false], ["id", false]], offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
 }
@@ -58,9 +65,9 @@ export async function readPublicLibraryRows2029(spec, { signal } = {}) {
 
 export function projectPublicCipher2029(row, { detail = false } = {}) {
   const slug = slugValue(row?.slug), id = clean(row?.id);
-  // Central library = approved (published). Page tier = public and owner-shown, only on the detail address (its query already required the flag).
-  const library = row?.status === "published", page = detail && ["draft", "pending"].includes(row?.status);
-  if (!slug || !id || !(library || page) || row.visibility !== "public") return null;
+  const tier = cipherPublicationTier(row);
+  const library = tier === "library";
+  if (!slug || !id || !(library || detail && tier !== "private")) return null;
   const title = clean(row.title) || clean(row.search_term);
   if (!title) return null;
   const exact = hasExactSavedMatrix(row);

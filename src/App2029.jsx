@@ -378,12 +378,17 @@ function FramedGate2029({ flag, surface, title, children }) {
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
+  const heichalReview = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+    && location.pathname === "/heichal" && location.search === "?review=337";
   const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
-  const state = PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
+  const state = heichalReview && !loading && isAdmin ? "admin-view"
+    : PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
   if (continuation) return <Navigate replace to={continuation} />;
   const capability = PUBLIC_READING_RELEASE ? publicReadingCapability(location.pathname, location.search) : null;
   if (state === "closed" && capability) return <PublicContinuity2029Page kind="status" {...capability}
-    links={capability.links.map(([href, label]) => [href === '/login' ? `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}` : href, label])} />;
+    links={(heichalReview
+      ? [["/login", "כניסה לחשבון מנהל"]] : capability.links)
+      .map(([href, label]) => [href === '/login' ? `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}` : href, label])} />;
   if (state === "closed") return <>
     {isAdmin && <aside role="status" className="sod29-card" data-admin-view="service-unavailable" dir="rtl">🔒 תצוגת מנהל · סגור לציבור. השירות באזור זה עדיין אינו זמין בגרסת הקריאה.</aside>}
     <PublicServices2029Page kind="launch-closed" />

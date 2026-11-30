@@ -35,6 +35,8 @@ import { razielPublicLabel, razielSubjectLabel, surfaceContextForRoute2029 } fro
 import { readElsMatrixShare } from "../lib/elsMatrixShare.js";
 
 const clean = (value) => String(value ?? "").trim();
+const CipherAnchors2029 = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherAnchors2029 }))) : null;
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
 
 function StateRow({ label, value, state = "ready" }) {
@@ -459,6 +461,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
       <h2>{savedRecord.row.title || savedRecord.row.search_term}</h2>
       {savedRecord.row.description ? <p>{savedRecord.row.description}</p> : null}
+      {CipherAnchors2029 && isAdmin && !authLoading ? <React.Suspense fallback={null}>
+        <CipherAnchors2029 row={savedRecord.row} />
+      </React.Suspense> : null}
       {!hasExactSavedMatrix(savedRecord.row) ? <>
         <p role="status">צופן ותיק: המיקום המקורי לא נשמר במלואו. המטריצה מחפשת מחדש לפי המונח והדילוג; היא אינה שחזור מדויק של התמונה הישנה.</p>
         {savedRecord.row.image_url ? <details><summary>התמונה המקורית שנשמרה</summary><img src={savedRecord.row.image_url} alt="התמונה המקורית של הצופן השמור" /></details> : null}

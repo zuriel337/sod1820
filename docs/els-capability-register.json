@@ -3482,7 +3482,7 @@
    "detected_by": [
     "REGISTER_GUARD"
    ],
-   "note": "host helper with no caller",
+   "note": "מצב בבסיס 26.11: אין קורא בממשק 2029. בהמשך S5 מפקד המנהל מציג חמישה זוגות עם ציר קנוני זהה. פעולת מיזוג אינה חלק ממסוף המפקד.",
    "legacy_dependency": {
     "class": "ENGINE_UNREACHABLE",
     "surface": [],
@@ -3527,7 +3527,7 @@
     "REGISTER_GUARD",
     "TELEMETRY_UI_ACTION"
    ],
-   "note": "Three publication tiers decided 26.11.2026 (fix prepared, not applied): the RLS policy public_read_self_published_els ignores visibility, so a private row with self_published=true is publicly readable (1 live row); target: private / my page (no approval) / central library (admin approval), plus an owner-only strong-cipher recommendation (preliminary metric only). Rollback keeps the leak closed; every public cipher has a permanent address with the existing ShareActions; library requests use the existing pending queue and system_suggestions.",
+   "note": "שלוש דרגות הפרסום אושרו ב־26.11. בדיקת המסד ב־30.11 מצאה שכלל הקריאה הציבורית דורש נראות public גם כשמסומן self_published. קוראי הספרייה, הכותב והעולם משתמשים באותו כלל בענף ההמשך. פרסום בדף חוקר בלבד נמצא בקוד ובבדיקות, ובצילום נמצאו אפס רשומות בדרגה זו.",
    "legacy_dependency": {
     "class": "VISUAL_LEGACY",
     "surface": [
@@ -3589,7 +3589,8 @@
     ],
     "removal": "keep",
     "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
-   }
+   },
+   "note": "מראה־מקום מדויק דורש מזהה קורפוס תואם, כיוון, דילוג וטווח בקורפוס. פתיחת מטריצה מפעילה את האימות הקיים. מפקד S5 מזהה 113 שחזורים עדיין בהצעה."
   },
   {
    "id": "G08",
@@ -3703,7 +3704,7 @@
    "detected_by": [
     "REGISTER_GUARD"
    ],
-   "note": "only the classic delete message calls it; no moderation UI in src (control-plane surfaces not checked)",
+   "note": "מצב בבסיס 26.11: אין מסוף 2029 לפעולת סיווג קבוצתי. בהמשך S5 המסוף הקיים מציג וקולט החלטה פרטנית וקבוצתית, וכן מדמה הסתרה. החלת ההחלטות בסביבת ייצור טרם אושרה.",
    "legacy_dependency": {
     "class": "ENGINE_UNREACHABLE",
     "surface": [],
@@ -3889,8 +3890,8 @@
    {
     "id": "S5",
     "title": "Backfill of existing ciphers",
-    "scope": "worker on the existing media-thumbs pattern; exact rows re-rendered from stored locators, legacy rows only when a single occurrence matches, the rest to a review list; image_url backup first; private ones rendered by their owner on next open",
-    "gate": "dry run first; approval to run; old objects kept 30 days; orphan cleanup is separate",
+    "scope": "337 (30.11.2026): מפקד של 143 מטריצות, 116 ציבוריות. אומתו 21 צירים שמורים ו־113 שחזורים מוכחים, מהם 81 אינדקסים ציבוריים חסרים. 40 ממצאים משניים מאומתים בתנ״ך באותן קואורדינטות. בבסיס ההמשך: כלל קורפוס ודרגות פרסום משותפים, מעבר לצופן מהעולם וסינון לפי עוגן מדף המספר. מפקד והחלטות הסתרה במסוף הקיים. המשך עיבוד התמונות נשען על העובדים הקיימים ועל גיבוי הכתובות. ראו work_log/ELS_CENSUS_337_20261130.md",
+    "gate": "113 הצעות הורצו ובוטלו בסביבה מבודדת. שחזור בייצור, סיווג ייצור, הכרעת זהות ל־9 רשומות ומעבר קנוני של ממצאים משניים דורשים אישור נפרד. חומר מחקר, בעלות ומספרי עוגן נשמרים. חפצי מדיה קיימים נשמרים 30 יום לפחות",
     "removes": "nothing"
    },
    {

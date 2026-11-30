@@ -6,12 +6,13 @@ import {
   projectPublicBook2029, publicLibraryQuery2029, publicLibraryMetadata2029, publicBookSourceAvailable2029,
 } from "./publicLibraryContinuity2029.js";
 import { publicBookReadingLocation2029, publicBookReadingHref2029 } from "./bookPublicReadingLocation2029.js";
+import { canonicalElsCorpusIds } from "../elsSavedMatrix.js";
 
 const MEDIA = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/cipher.png";
 const cipher = changes => ({
   id: "c928d42b-7f29-40b1-8ea3-0f314628f529", slug: "published-cipher", title: "צופן שפורסם", search_term: "תורה", scope: "torah",
   status: "published", visibility: "public", source: "system", created_at: "2026-10-01T09:00:00Z",
-  start_index: 100, skip_distance: 1820, direction: "fwd", corpus_id: "torah", image_url: MEDIA,
+  start_index: 100, skip_distance: 1820, direction: "fwd", corpus_id: canonicalElsCorpusIds.torah, image_url: MEDIA,
   author_name: "מערכת", description: "טקסט הפרסום", ...changes,
 });
 const book = changes => ({ id: "book-id", type: "book", label: "אהבת תורה", book_slug: "ahavat-torah", identity_key: "book:hebrewbooks:5635", is_active: true, ...changes });
@@ -28,7 +29,8 @@ test("public cipher query always requires canonical published/public and omits p
   assert.equal(detail.eq.slug, "published-cipher");
   assert.equal(detail.limit, 2);
   assert.match(detail.select, /saved_shape:positions->>shapeUrl/);
-  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id|self_published/);
+  assert.match(detail.select, /self_published/);
+  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id/);
   assert.deepEqual(publicLibraryQuery2029({ collection: "research" }).eq, { status: "published", visibility: "public", source: "research" });
 });
 
@@ -36,7 +38,7 @@ test("lists never show page-level ciphers; a private, hidden or malformed row ne
   // Lists and collections are the central library only (approved).
   assert.equal(projectPublicCipher2029(cipher({ status: "draft", self_published: true })), null);
   assert.equal(projectPublicCipher2029(cipher({ status: "pending" })), null);
-  for (const invalid of [cipher({ status: "hidden" }), cipher({ visibility: "private" }), cipher({ status: "draft", visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
+  for (const invalid of [cipher({ status: "hidden" }), cipher({ status: "draft" }), cipher({ visibility: "private" }), cipher({ status: "draft", visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
     assert.equal(projectPublicCipher2029(invalid, { detail: true }), null);
     assert.equal(await fetchPublicLibraryItem2029("codes", "published-cipher", { readRows: async () => [invalid] }), null);
   }
@@ -44,7 +46,7 @@ test("lists never show page-level ciphers; a private, hidden or malformed row ne
 });
 
 test("ZURIEL 26.11.2026: a cipher its owner shows on their own page is public on its permanent address (no approval), the central library stays approval-only", async () => {
-  const page = projectPublicCipher2029(cipher({ status: "draft" }), { detail: true });
+  const page = projectPublicCipher2029(cipher({ status: "draft", self_published: true }), { detail: true });
   assert.equal(page.tier, "page");
   assert.equal(page.href, "/codes/published-cipher");
   assert.equal(projectPublicCipher2029(cipher({}), { detail: true }).tier, "library");
@@ -62,8 +64,19 @@ test("one canonical record stays one source; annotations do not invent source co
   assert.equal(projected.sourceRef, "els_records:c928d42b-7f29-40b1-8ea3-0f314628f529");
   assert.deepEqual(projected.annotations, [{ term: "תורה" }, { term: "אור" }]);
   assert.equal(projected.matrixState, "saved_image");
-  assert.deepEqual(projected.exactLocator, { corpusId: "torah", startIndex: 100, skip: 1820, direction: "fwd" });
+  assert.deepEqual(projected.exactLocator, { corpusId: canonicalElsCorpusIds.torah, startIndex: 100, skip: 1820, direction: "fwd" });
+  assert.equal(projectPublicCipher2029(cipher({ scope: "tanakh" })).exactLocator, null);
+  assert.equal(projectPublicCipher2029(cipher({ start_index: 304804 })).exactLocator, null);
   assert.doesNotMatch(JSON.stringify(projected), /private_note|verified|stars|owner_user_id|sourceCount|hidden/);
+});
+
+test("numeric anchor filtering uses saved anchors and retains the library visibility gate", () => {
+  const spec = publicLibraryQuery2029({ anchor: "337", q: "תורה" });
+  assert.deepEqual(spec.eq, { status: "published", visibility: "public" });
+  assert.deepEqual(spec.or, ["primary_number.eq.337,anchor_numbers.cs.{337}", "search_term.ilike.%תורה%,title.ilike.%תורה%"]);
+  assert.doesNotMatch(spec.select, /positions|engine_detail/);
+  for (const anchor of ["", "0", "2147483648", "1,or=", "1e3"])
+    assert.equal(publicLibraryQuery2029({ anchor }), null);
 });
 
 test("signed, private, expired-token and external media URLs are never used as saved source images", () => {

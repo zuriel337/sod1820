@@ -117,7 +117,7 @@ dynamic_lexicon_asset_sha256 = hashlib.sha256(dynamic_lexicon_b64.encode("ascii"
 #   The server verify_batch binds to these and fails closed on mismatch.
 corpus_tanakh = hashlib.sha256(tk.encode("utf-8")).hexdigest()
 corpus_torah  = corpus_tanakh[:16]
-assert len(tk) == 1204583, "tk-letters.txt must be the canonical 1,204,583-letter stream"
+assert len(tk) == meta["totalLetters"] and corpus_tanakh == meta["lettersSha256"], "tk-letters.txt must match the canonical corpus manifest"
 
 out = (tmpl.replace("__TORAH_DATA__", gz64(tk)).replace("__NIQQUD_DATA__", gz64(nq))
           .replace("__TANAKH_REFERENCE_FORMATTER__", ref_formatter)
