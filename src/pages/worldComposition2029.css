@@ -22,6 +22,58 @@
 .sod29-world-orbit-menu { margin-inline: auto; max-inline-size: 44rem; }
 .sod29-world-orbit-menu .sod29-world-catalog-controls { align-items: end; }
 .sod29-world-orbit-menu .sod29-actions { flex-wrap: wrap; }
+.sod29-world-orbit-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) minmax(0, 1fr);
+  grid-template-areas: "first orbit second";
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  max-inline-size: 58rem;
+  margin-inline: auto;
+}
+.sod29-world-orbit-stage > .sod29-research-orbit { grid-area: orbit; }
+.sod29-world-orbit-finding {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: clamp(10px, 2vw, 16px);
+  border: 1px solid var(--s29-line-strong);
+  border-radius: 14px;
+  background: var(--s29-panel);
+  scroll-margin-block: 100px;
+}
+.sod29-world-orbit-finding:first-of-type { grid-area: first; }
+.sod29-world-orbit-finding:last-of-type { grid-area: second; }
+.sod29-orbit-finding-value { color: var(--s29-accent-text); font: 650 clamp(22px, 3vw, 28px)/1.1 var(--s29-font-numeric); }
+.sod29-world-orbit-finding h2 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
+.sod29-world-orbit-finding h2 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
+.sod29-world-orbit-finding small { color: var(--s29-ink-soft); font-size: 11px; line-height: 1.45; }
+.sod29-orbit-finding-source { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--s29-accent-text); font-size: 13px; }
+.sod29-world-orbit-finding a:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
+
+@media (max-width: 740px) {
+  .sod29-world-orbit-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "first" "orbit" "second";
+    align-items: stretch;
+  }
+  .sod29-world-orbit-stage > .sod29-research-orbit { width: min(100%, 17rem); }
+  .sod29-world-orbit-finding {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "value title source" "value author source" "value date source";
+    align-items: center;
+    column-gap: 8px;
+  }
+  .sod29-orbit-finding-value { grid-area: value; }
+  .sod29-world-orbit-finding h2 { grid-area: title; }
+  .sod29-world-orbit-finding small:not(.sod29-muted) { grid-area: author; }
+  .sod29-world-orbit-finding small.sod29-muted { grid-area: date; }
+  .sod29-orbit-finding-source { grid-area: source; }
+}
+
+[data-world-story-entry] { margin-block-start: var(--w29-gap); }
 .sod29-world-drawer-group { min-inline-size: 0; margin-block: 10px; padding: 8px 12px; border: 1px solid var(--s29-line); border-radius: 10px; }
 .sod29-world-drawer-group label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px; max-width: 100%; }
 .sod29-world-drawer-group :is(select,input[type="text"],input[type="search"]) { max-width: 100%; min-height: 38px; background: var(--s29-panel); color: var(--s29-ink); border: 1px solid var(--s29-line); border-radius: 7px; padding-inline: 8px; font: inherit; }

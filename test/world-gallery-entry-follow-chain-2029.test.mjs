@@ -6,17 +6,17 @@ const read = path => readFileSync(new URL('../'+path, import.meta.url),'utf8');
 const world=read('src/pages/World2029Page.jsx');
 const gallery=read('src/pages/Gallery2029Page.jsx');
 
-test('World START leads with an existing public story before navigation, without a generic hero or source copy',()=>{
+test('World START leads with its navigation and public findings, and keeps the existing story below the feed',()=>{
   const landing=world.split('function LiveWorldLanding')[1].split('function AnchoredWorld')[0];
   const body=landing.slice(landing.indexOf('\n  return <>'));
-  const story=body.indexOf('<WorldFlightStory2029');
+  const story=body.indexOf('<WorldFlightStorySlot');
   const navigation=body.indexOf('aria-label="עיון בעולם"');
-  assert.ok(story>=0&&navigation>story);
+  assert.ok(navigation>=0&&navigation<body.indexOf('<WorldOrbitFindings2029')&&body.indexOf('<WorldPublicUpdates2029')<story);
   assert.equal((body.match(/<ResearchOrbit2029/g)||[]).length,1);
-  assert.match(body.slice(0,story),/activeView === WORLD_LANDING_VIEW.START/);
-  assert.match(body.slice(0,story),/data-world-story-entry/);
+  assert.match(body.slice(story-600,story+150),/WorldPublicUpdates2029[\s\S]*WorldFlightStorySlot/);
+  assert.match(world,/data-world-story-entry[\s\S]*<WorldFlightStory2029/);
   assert.match(read('src/pages/worldComposition2029.css'),/\[data-world-story-entry\][\s\S]*?\.sod29-flight-media \{\s*display: block;\s*grid-row: 1;/);
-  assert.equal((body.match(/<WorldFlightStory2029/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
+  assert.equal((body.match(/<WorldFlightStorySlot/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
   assert.match(body,/activeView === WORLD_LANDING_VIEW.CONNECTIONS/);
   assert.match(body,/to="\/world\?view=gallery"/);
   assert.doesNotMatch(body,/data-world-hero|createStory|new Graph|\.insert\(/);

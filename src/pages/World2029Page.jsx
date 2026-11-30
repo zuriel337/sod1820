@@ -1,5 +1,4 @@
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
-import WorldFlightStory2029 from '../components/research/WorldFlightStory2029.jsx';
 import WorldPublicUpdates2029 from '../components/research/WorldPublicUpdates2029.jsx';
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
@@ -69,6 +68,7 @@ import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRati
 import { fullContentCardDateLabel as bilingualDateLabel } from "../lib/research/contentCardDate2029.js";
 import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx";
 import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
+import WorldOrbitFindings2029 from "../components/research/WorldOrbitFindings2029.jsx";
 import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
@@ -93,6 +93,7 @@ const WorldPeopleSources2029 = React.lazy(() => import("../components/research/W
 const ZviGroupTimeline2029 = React.lazy(() => import("../components/research/ZviGroupTimeline2029.jsx"));
 const WorldExactSources2029 = React.lazy(() => import("../components/research/WorldExactSources2029.jsx"));
 const WorldNumberMaterial2029 = React.lazy(() => import("../components/research/NumberWorldMaterial2029.jsx"));
+const WorldFlightStory2029 = React.lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
 const WorldPublicSourceSubjects2029 = React.lazy(() => import("../components/research/WorldPublicSourceSubjects2029.jsx"));
 // This reader (including its spatial calculation stage) is used only by an
@@ -109,6 +110,27 @@ const CONVERGENCES_LABEL = canonicalResearchPublicLabel("convergence", { plural:
 const ALL_CONVERGENCES_PAGE_SIZE = 24;
 const WORLD_878_JOURNEY_LOCKED = GOLDEN_WORLD_JOURNEY_878.locked === true;
 const renderFlightPublicationDate = (value) => <ContentCardDate2029 label="פורסם באתר" value={value} />;
+
+function WorldFlightStorySlot({ research, shell, requested = false }) {
+  const slot = useRef(null);
+  const [near, setNear] = useState(false);
+  const ready = requested || near;
+  useEffect(() => {
+    if (ready) return;
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setNear(true); }
+    }, { rootMargin: "400px" });
+    if (slot.current) observer.observe(slot.current);
+    return () => observer.disconnect();
+  }, [ready]);
+  const fallback = <section id="world-plane-story" className="sod29-section sod29-world-reading-target">
+    <h2>סיפור המטוס</h2>
+  </section>;
+  return <div ref={slot} data-world-story-entry>{ready ? <React.Suspense fallback={fallback}>
+    <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
+  </React.Suspense> : fallback}</div>;
+}
 
 const WORLD_LANDING_ENTRIES = Object.freeze([
   { view: WORLD_LANDING_VIEW.CONNECTIONS, label: "נושאים וחיבורים" },
@@ -1209,13 +1231,12 @@ function LiveWorldLanding({ research, shell, context }) {
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
   return <>
-    {activeView === WORLD_LANDING_VIEW.START ? <div data-world-story-entry>
-      <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
-    </div> : null}
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
-      <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
-        items={orbitChoices}
-        onSelect={({ view, kind }) => view ? openLandingView(view, { kind, jump: true }) : setOrbitMenuOpen((open) => !open)} />
+      <WorldOrbitFindings2029 showFindings={activeView === WORLD_LANDING_VIEW.START}>
+        <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
+          items={orbitChoices}
+          onSelect={({ view, kind }) => view ? openLandingView(view, { kind, jump: true }) : setOrbitMenuOpen((open) => !open)} />
+      </WorldOrbitFindings2029>
       <div className="sod29-world-orbit-menu" id="world-orbit-menu" tabIndex={-1} ref={orbitMenuRef} hidden={!orbitMenuOpen}>
         <form className="sod29-world-catalog-controls" onSubmit={searchFromOrbit}>
           <label className="sod29-world-catalog-search"><span>חיפוש בעולם</span>
@@ -1224,7 +1245,7 @@ function LiveWorldLanding({ research, shell, context }) {
           <button className="sod29-action primary" type="submit">חפש</button>
         </form>
         <div className="sod29-actions">
-          <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.START)}>סיפור הפתיחה</button>
+          <Link className="sod29-action" to="/world#world-plane-story" onClick={() => setOrbitMenuOpen(false)}>סיפור המטוס</Link>
           <button className="sod29-action" type="button" onClick={shell.openCommand}>גימטריה</button>
           {WorldTzviConvergenceDrafts2029 ? <Link className="sod29-action" to="/world?view=connections#world-convergence-drafts"
             onClick={() => setOrbitMenuOpen(false)}>מחקרים לעיון</Link> : null}
@@ -1335,6 +1356,7 @@ function LiveWorldLanding({ research, shell, context }) {
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
         selectedSourceHash={location.hash} initialLimit={8} onOpen={openDiscoveryItem} />
+      <WorldFlightStorySlot research={research} shell={shell} requested={location.hash === "#world-plane-story"} />
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.LIVE ? <>
@@ -1394,7 +1416,7 @@ function LiveWorldLanding({ research, shell, context }) {
       </section>
       <WorldDiscoveryDoors />
       {/^#world-(?:plane|direction|source)-/.test(location.hash)
-        ? <WorldFlightStory2029 research={research} shell={shell} renderPublicationDate={renderFlightPublicationDate} />
+        ? <WorldFlightStorySlot research={research} shell={shell} requested />
         : <Link className="sod29-action" to="/world#world-plane-story">סיפור המטוס</Link>}
     </> : null}
 
