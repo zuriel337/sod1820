@@ -8,6 +8,7 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import LocalOnlyResearch2029 from "../components/userCenter/LocalOnlyResearch2029.jsx";
 import { ResearchStateSections } from "../components/experience2029/WorkspaceProjection2029.jsx";
+import { communityPersonHref } from "../lib/community/communityPersonNavigation.js";
 import PersonalNotes2029 from "../components/userCenter/PersonalNotes2029.jsx";
 import { applySeo } from "../lib/seo.js";
 import { WRITER_PERSONAL_MODULES, personalMessagesState, personalReturnHref, writerPersonalHref, writerSelfRequest } from "../lib/userCenter/writerPersonal2029.js";
@@ -86,6 +87,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
   // writer overview must not prevent the existing private inbox from opening.
   const state = authLoading ? "loading" : !user ? "login_required" : independentModule ? "ready" : data.state === "loading" ? "loading" : data.state === "ready" ? "ready" : "error";
   const writer = data.writer || { state: "unavailable" };
+  const communityHref = user?.id ? communityPersonHref(`user:${user.id}`) : null;
   const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: P.inkSoft, line: P.border, acc: P.accentText,
     accSoft: P.cardSoft, gold: P.brandGold, goldSoft: P.cardSoft };
   const setActive = (next, payload) => navigate(writerPersonalHref(next, { returnTo: returnHref, dm: payload?.dm }));
@@ -138,6 +140,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
           : <a className="pc-open" href={writerPersonalHref("public-page", { returnTo: returnHref })}>פתיחת הדף הציבורי שלי</a>}
       </> : null}
       {selected === "messages" ? <>
+        {communityHref ? <a className="wp-link" href={communityHref}>הפעילות הציבורית שלי בקהילה</a> : null}
         {conversation?.state === "not_found" || conversation?.state === "unavailable" ? <p role="status">לא נמצאה שיחה זמינה בכתובת הזאת. מוצגת התיבה האישית.</p> : null}
         {(sourceWriter || dm) && !conversation ? <p role="status">בודק את השיחה בתיבה שלך…</p> : <MessagesHub key={`${user.id}:${conversation?.counterpart || "inbox"}`} T={T} goto={goto} initialDm={conversation?.counterpart || null} resolveWriterHref={resolveWriterHref}
           messageNavigation={{ ...personalMessagesState(location.search), returnTo: returnHref,

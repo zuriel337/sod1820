@@ -163,7 +163,7 @@
 .sod29-community-card{position:relative;width:min(100%,480px);max-height:min(88vh,760px);overflow:auto;padding:24px 22px;border:1px solid var(--s29-line-strong);border-radius:18px;background:var(--s29-panel);color:var(--s29-ink);box-shadow:0 22px 70px rgba(0,0,0,.38)}
 .sod29-community-card-close{position:absolute;top:10px;inset-inline-end:12px;width:44px;min-height:44px;border:0;background:transparent;color:var(--s29-ink);font-size:28px!important}
 .sod29-community-card-header{display:grid;justify-items:center;gap:5px;text-align:center;padding:24px 0 18px}
-.sod29-community-card-header .sod29-community-avatar{width:84px;height:84px;font-size:32px}
+.sod29-community-card-header .sod29-community-avatar{width:84px;height:84px;overflow:hidden;font-size:32px}
 .sod29-community-card-avatar-edit{position:relative;display:grid;justify-items:center;align-items:start;width:84px;height:84px}
 .sod29-community-card-avatar-edit:has(.qa29){width:112px;height:128px}
 .sod29-community-card-header h2{margin:7px 0 0;font-family:var(--s29-font-ui);font-size:25px}
@@ -409,9 +409,7 @@
    They no longer arrive as a separate block before a visible thread. */
 .sod29-community-thread-context{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:9px}
 .sod29-community-thread-context .sod29-community-activity-source{margin-top:0}
-.sod29-community-new-replies{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:var(--community-discovery,var(--s29-accent-text));font-size:14px}
-.sod29-community-new-replies>a{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 40%,transparent);background:color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 8%,transparent);color:inherit;font-size:inherit;text-decoration:none;overflow-wrap:anywhere}
-.sod29-community-new-replies>a:hover{text-decoration:underline}
+.sod29-community-reply-indicator{color:var(--community-discovery,var(--s29-accent-text));font-size:.65em;margin-inline-start:.4em}
 .sod29-community-account-replies{display:inline-flex;align-items:center;min-height:44px;color:var(--community-discovery,var(--s29-accent-text));font-size:14px;text-underline-offset:4px}
 
 /* One shared reading plane; the existing reply tree supplies the branches. */

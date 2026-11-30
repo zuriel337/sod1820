@@ -73,7 +73,7 @@ test("a signed-in message uses the account identity even when a new contributor 
   const second = communityAuthorIdentity("19936860-6b35-4386-bc44-113289858ff0");
   assert.deepEqual(second.accountIds, ["b6ce542a-2b07-4749-8aba-532c886f6de7"]);
   assert.deepEqual(communityAuthorIdentity("user:b6ce542a-2b07-4749-8aba-532c886f6de7").contributorIds, ["19936860-6b35-4386-bc44-113289858ff0"]);
-  assert.equal(communityAuthorIdentity("user:36f5cb84-71c3-4977-a2c7-d6413e973443").verifiedOwner, false, "former presentation pair is no longer ownership evidence");
+  assert.deepEqual(communityAuthorIdentity("user:36f5cb84-71c3-4977-a2c7-d6413e973443").contributorIds, ["4a6ae4d2-5372-4b7b-8e3b-3a230dc1a291"], "only the verified Person alias is linked");
 });
 
 test("Emily exact historical and new posts open one account (ZURIEL, 8.11.2026)", () => {
@@ -272,7 +272,7 @@ test("canonical exact context matches the requested root/child and never falls b
 test("public activity reuses the bounded likes scan, counts Israel posting days and excludes private activity", async () => {
   const calls = [], rows = [{ id: "one", created_at: "2026-10-26T19:00:00Z", reactions: { likes: 2 } },
     { id: "two", created_at: "2026-10-26T22:30:00Z", reactions: { likes: 3 } }];
-  const client = { from(table) { assert.equal(table, "research_contributions"); const b = {};
+  const client = { from(table) { if (table === "contributors") return { select() { return this; }, eq() { return this; }, async limit() { return { data: [], error: null }; } }; assert.equal(table, "research_contributions"); const b = {};
     for (const method of ["select", "eq", "in", "is", "not", "neq", "or", "order"]) b[method] = (...args) => { calls.push([method, ...args]); return b; };
     b.limit = async () => ({ data: rows.slice(0, 1), error: null });
     b.range = async () => { calls.push(["range"]); return { data: rows, error: null }; }; return b; } };

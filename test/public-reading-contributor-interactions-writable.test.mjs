@@ -5,6 +5,7 @@
 // checking deployment authorization and same-site origin.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { contributorInteractionsHandler } from "../api/contributor-interactions.js";
 import { publicReadingWritableApi } from "../public-reading-deploy/read-only-api.js";
 
 const SITE = "https://sod1820.co.il";
@@ -60,4 +61,64 @@ test("the wired endpoint file is wrapped, not a bare pass-through to the real ha
   const res = response();
   await mod.default(req("/api/contributor-interactions", { method: "POST", headers: { host: "sod1820.co.il" } }), res);
   assert.equal(res.code, 503);
+});
+
+test("community messages enforce origin, verified caller and public recipient in the real handler", async () => {
+  const recipient = "recipient-from-public-dossier";
+  const member = "verified-member-token-123";
+  const owner = "verified-owner-token-456";
+  const forged = "forged-member-token-789";
+  const writes = [];
+  const identityReads = [];
+  const profile = { user_id: recipient, display_name: "כותב", public_visibility: "public" };
+  const api = publicReadingWritableApi(contributorInteractionsHandler({
+    publicClient: () => ({
+      from(table) {
+        assert.equal(table, "contributors");
+        const reader = {
+          select() { return reader; },
+          eq(field, value) { identityReads.push([field, value]); return reader; },
+          async maybeSingle() { return { data: profile }; },
+        };
+        return reader;
+      },
+    }),
+    authenticatedClient: (token) => ({
+      auth: {
+        async getUser(verifiedToken) {
+          assert.equal(verifiedToken, token);
+          if (token === forged) return { error: new Error("unverified token") };
+          return { data: { user: { id: token === owner ? recipient : "verified-sender" } } };
+        },
+      },
+      async rpc(name, body) {
+        writes.push({ token, name, body });
+        return { data: { ok: true } };
+      },
+    }),
+  }), { authorized: () => true });
+
+  async function post({ token, origin = SITE, site = "same-origin" } = {}) {
+    const res = response();
+    const headers = { host: "sod1820.co.il", origin, "sec-fetch-site": site };
+    if (token) headers.authorization = `Bearer ${token}`;
+    await api(req("/api/contributor-interactions", {
+      method: "POST", headers,
+      body: { slug: "torah-tamima", action: "message", body: " שלום ", p_to: "forged-recipient" },
+    }), res);
+    return res.code;
+  }
+
+  assert.equal(await post({ token: member, origin: "https://outside.example" }), 403);
+  assert.equal(await post({ token: member, site: "cross-site" }), 403);
+  assert.deepEqual(identityReads, []);
+  assert.equal(await post(), 401);
+  assert.equal(await post({ token: forged }), 401);
+  assert.equal(await post({ token: owner }), 409);
+  profile.public_visibility = "private";
+  assert.equal(await post({ token: member }), 404);
+  assert.deepEqual(writes, []);
+  profile.public_visibility = "public";
+  assert.equal(await post({ token: member }), 200);
+  assert.deepEqual(writes, [{ token: member, name: "dm_send", body: { p_to: recipient, p_body: "שלום" } }]);
 });

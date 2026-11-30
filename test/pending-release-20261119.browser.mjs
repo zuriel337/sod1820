@@ -66,13 +66,14 @@ for(const width of [390,1440]) test(`combined Community ${width}: late update ke
    const before=(await root.boundingBox()).y;
    await page.evaluate(()=>{window.__releaseCls=0;new PerformanceObserver(list=>list.getEntries().forEach(e=>{if(!e.hadRecentInput)window.__releaseCls+=e.value;})).observe({type:'layout-shift'});});
    release();
-   const group=root.locator('..'),notice=group.locator(':scope > .sod29-community-thread-context .sod29-community-new-replies a');
+   const group=root.locator('..');
+   const toggle=group.locator(':scope > .sod29-community-thread-context > .sod29-community-replies-toggle');
+   const notice=toggle.locator('.sod29-community-reply-indicator');
    await notice.waitFor();await page.waitForTimeout(300);
    assert.ok(Math.abs((await root.boundingBox()).y-before)<=1,'late notice preserves visible message position');
    assert.ok(await page.evaluate(()=>window.__releaseCls<=0.1),'unchanged CLS ceiling');
-   assert.ok((await notice.boundingBox()).height>=44,'the actual clickable link retains the 44px target');
-   assert.ok((await notice.getAttribute('href')).endsWith(`#message-${id(2)}`));
-   const toggle=group.locator(':scope > .sod29-community-thread-context > .sod29-community-replies-toggle');
+   assert.ok((await toggle.boundingBox()).height>=44,'the reply toggle retains the 44px target');
+   assert.match(await toggle.getAttribute('aria-label'),/תגובה חדשה/);
    assert.equal(await toggle.count(),1);assert.equal(await group.locator(':scope > .sod29-community-replies > [data-close-at-end]').count(),0);
    await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
    await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');

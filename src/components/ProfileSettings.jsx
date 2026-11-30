@@ -55,20 +55,23 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
   const pickAvatar = useCallback(async (e) => {
     const principal = user?.id;
     if (!principal || pending.current) return;
-    const f = e.target.files?.[0]; e.target.value = "";
+    let f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
     if (avatarOnly) {
       try { validateProfileAvatar(f); } catch (reason) { setErr(reason.message); return; }
-      pending.current = true;
     }
     if (!avatarOnly && !f.type.startsWith("image/")) { setErr("נא לבחור קובץ תמונה"); return; }
     if (!avatarOnly && f.size > 5 * 1024 * 1024) { setErr("התמונה גדולה מדי (מקסימום 5MB)"); return; }
+    pending.current = true;
     setErr(""); setMsg(""); setUploading(true);
     try {
       if (avatarOnly) {
         const { data, error } = await supabase.auth.getUser();
         if (error || data?.user?.id !== principal || actor.current !== principal) throw new Error("יש להתחבר מחדש לפני העלאת התמונה.");
       }
+      const { prepareProfileAvatar } = await import("../lib/userCenter/prepareProfileAvatar.js");
+      f = await prepareProfileAvatar(f);
+      if (actor.current !== principal) return;
       const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = `avatars/${user.id}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("gallery").upload(path, f, { upsert: false, contentType: f.type });
@@ -78,7 +81,7 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
       setAvatarConsent(false); setAvatarDirty(true);
       setMsg("התמונה הועלתה — לחצו שמירה ✓");
     } catch (e2) { if (actor.current === principal) setErr(e2?.message || "שגיאה בהעלאת התמונה"); }
-    if (actor.current === principal) { setUploading(false); if (avatarOnly) pending.current = false; }
+    if (actor.current === principal) { setUploading(false); pending.current = false; }
   }, [user, avatarOnly]);
 
   const save = useCallback(async () => {

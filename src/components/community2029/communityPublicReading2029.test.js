@@ -44,7 +44,7 @@ async function harness(file, names, overrides = {}) {
     requestAnimationFrame: () => 1, cancelAnimationFrame() {},
     window: { location, addEventListener() {}, removeEventListener() {} },
     document: { hidden: false, createElement: () => ({}), querySelector: () => null, getElementById: () => null, addEventListener() {}, removeEventListener() {} },
-    React: { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
+    React: { lazy: () => "LazyComponent", createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
     useState, useMemo, useCallback: (callback, deps) => useMemo(() => callback, deps),
     useRef: value => { const current = slot(); return current.ref ||= { current: value }; },
     useEffect: effect, useLayoutEffect: effect, useId: () => "unit-id", lazy: () => "LazyComponent",
@@ -382,9 +382,9 @@ test('leaf replies never advertise a speculative expand button and can appear af
   let count=0,reads=0;
   const h=await harness('./CommunityLive2029.jsx',['LiveThread'],{fetchCommunityReplies:async()=>{reads++;return{rows:count?[{...row,id:'22222222-2222-4222-8222-222222222222'}]:[],count,nextOffset:count}}});
   const props={row,accountProfiles:{},replyCounts:{},onRepliesLoaded(){},ancestors:['root'],refreshToken:0};
-  let tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,0);
-  await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,0);assert.equal(reads,1);
-  count=1;h.render(h.LiveThread,{...props,refreshToken:1});await h.flush();tree=elements(h.render(h.LiveThread,{...props,refreshToken:1}));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,1);assert.equal(reads,2);
+  let tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,0);
+  await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,0);assert.equal(reads,1);
+  count=1;h.render(h.LiveThread,{...props,refreshToken:1});await h.flush();tree=elements(h.render(h.LiveThread,{...props,refreshToken:1}));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,1);assert.equal(reads,2);
 });
 
 test('partial replies offer exactly remaining messages; a complete branch offers only close and cached reopen',async()=>{
@@ -395,9 +395,29 @@ test('partial replies offer exactly remaining messages; a complete branch offers
   const props={row,accountProfiles:{},replyCounts:{},onRepliesLoaded(){},refreshToken:0,threadTotal:6};
   h.render(h.LiveThread,props);await h.flush();let tree=elements(h.render(h.LiveThread,props));let more=tree.find(n=>n.props?.className==='sod29-community-more-replies');assert.ok(more);assert.ok(more.props.children.includes('תגובה נוספת אחת'));
   await more.props.onClick();await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-more-replies').length,0);
-  const totalId=`community-replies-${row.id}-total`;
-  assert.equal(tree.find(n=>n.props?.id===totalId).props.children[0],'6 הודעות בשרשור');
-  const close=tree.find(n=>n.props?.className==='sod29-community-replies-toggle');assert.ok(close.props.children.includes('סגירת תגובות'));close.props.onClick();tree=elements(h.render(h.LiveThread,props));const open=tree.find(n=>n.props?.className==='sod29-community-replies-toggle');assert.equal(open.props['aria-expanded'],false);assert.equal(open.props['aria-describedby'],totalId);assert.equal(tree.find(n=>n.props?.id===totalId).props.children[0],'6 הודעות בשרשור');open.props.onClick();await h.flush();assert.equal(reads,2,'reopen uses the already completed public page');
+  const close=tree.find(n=>n.type?.name==='ReplyToggle');
+  assert.equal(close.props.count,5);
+  assert.equal(close.props.expanded,true);
+  close.props.onClick();
+  tree=elements(h.render(h.LiveThread,props));
+  const open=tree.find(n=>n.type?.name==='ReplyToggle');
+  assert.equal(open.props.expanded,false);
+  assert.equal(open.props.count,5);
+  open.props.onClick();
+  await h.flush();
+  assert.equal(reads,2,'reopen uses the already completed public page');
+});
+
+test('one reply toggle keeps the count across both states and includes an accessible new-reply indicator',async()=>{
+  const h=await harness('./CommunityLive2029.jsx',['ReplyToggle'],{});
+  const props={count:2,expanded:false,childrenId:'replies',newReplies:1,onClick(){}};
+  const closed=h.render(h.ReplyToggle,props);
+  const opened=h.render(h.ReplyToggle,{...props,expanded:true});
+  assert.equal(closed.props['aria-label'],'2 תגובות, תגובה חדשה');
+  assert.equal(closed.props['aria-expanded'],false);
+  assert.equal(opened.props['aria-expanded'],true);
+  assert.equal(opened.props['aria-label'],closed.props['aria-label']);
+  assert.equal(elements(opened).filter(n=>n.type==='button').length,1);
 });
 
 test('canonical UserBadge keeps opt-in fallbacks colorful while real images and ordinary callers retain priority',async()=>{

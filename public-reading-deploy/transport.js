@@ -31,6 +31,8 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
 ]);
 export const PUBLIC_READING_GET_RPCS = Object.freeze([
   ...PUBLIC_READING_READ_RPCS, "writer_public_contributions_page_v1", "canonical_follow_subject",
+  // The canonical writer reader (STABLE, granted to anon, public material only; profiles gate visibility on the server).
+  "writer_public_material_v1",
 ]);
 export const PUBLIC_READING_POLICY_ID = "public-reading-password-recovery-20261111";
 export const COMMUNITY_PUBLIC_FIELDS = "id,parent_id,author_name,author_user_id,author_contributor_id,title,body,reactions,origin,created_at,edited_at,is_deleted,total_count";
