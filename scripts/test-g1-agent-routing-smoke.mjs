@@ -98,7 +98,7 @@ test('337 entry: short read route, fail-closed write, release and passive report
 test('337 active routes resolve by identity and keep release and transcription boundaries', () => {
   const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
   assert.doesNotMatch(adapter, /rule 7|כלל 7/i);
-  assert.match(release, /Preview מוגן נדרש אישור נפרד כל עוד החריג/);
+  assert.match(release, /Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה/);
   assert.match(release, /וכן שינוי דגל/);
   for (const name of ['AGENTS.md', 'CLAUDE.md', 'AGENT_HANDOFF.md', '.claude/commands/check-site.md']) {
     assert.ok(readFileSync(resolve(root,name),'utf8').includes('docs/site-check-2029.md'), name);

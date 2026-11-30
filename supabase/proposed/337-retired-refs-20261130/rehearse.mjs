@@ -192,7 +192,7 @@ try {
     ['platform_tiers_law',['raziel_companion_layer_law']],['raziel_routing_law',['system_suggestions_law']]
   ]);
   const acceptance=runCycles && process.argv.includes('--acceptance');
-  const eFamilies=new Set(['deploy_on_request','ai_analyze_contract','brand_spelling_law','logo_integrity_law','canonical_colors_law','sod1820_canonical_identity_law','worlds_color_law','legacy_content_protocol']);
+  const eFamilies=new Set(['ai_analyze_contract','brand_spelling_law','logo_integrity_law','canonical_colors_law','sod1820_canonical_identity_law','worlds_color_law','legacy_content_protocol']);
   const eDelta=name=>acceptance && eFamilies.has(name)?2:0;
   const extra=name=>(close && cDeps.has(name)) || (runCycles && dDeps.has(name))?2:0;
   const applyC=()=>transaction('apply-third'), undoC=()=>transaction('rollback-third');
@@ -275,6 +275,7 @@ try {
         if(acceptance) {
           const pointers=()=>query("select id,slug,body from public.project_codex where id in (1,9) order by id");
           const originals=await pointers();
+          const originalReleaseHistory=await query("select to_jsonb(n) as body from public.nodes n where rule_id='deploy_on_request' order by rule_version,id");
           assert.equal(originals.length,2);
           const gateA='00000000-0000-4000-8000-000000000001', gateR='00000000-0000-4000-8000-000000000002';
           const applyE=()=>transaction('apply-acceptance','work_log:'+gateA);
@@ -285,6 +286,7 @@ try {
             fingerprint=String(err).match(/missing exact owner decision for 337\/E\/apply\/([a-f0-9]{64})/)?.[1];
           }
           assert.ok(fingerprint,'the refusal identifies the exact package for independent owner review');
+          assert.equal(fingerprint,'5e06a5fa13ed69b04dad68ed0cbe61dc5193d01cacb73874b902515f2dd9ce0e','exact split core manifest');
           console.log('337/E SHA256',fingerprint);
           const scope=op=>'337/E/'+op+'/'+fingerprint;
           const phrase=op=>'אני מאשר '+(op==='apply'?'החלה':'חזרה')+' במסד של חבילה ה׳ '+fingerprint+' בלבד';
@@ -294,7 +296,7 @@ try {
               scope(op)+"',jsonb_build_object('authorized_phrase','"+phrase(op)+"'))");
           }
           for(const edit of ["from_actor='GPT'","archived=true","superseded_by_id='"+gateR+"'",
-              "task_key='other'", "release_authorization_state='PREVIEW_ONLY_AUTHORIZED'",
+              "assignment_scope='337/E/apply/43c89f1831db5cff31f0694dbd130be778d6613309ebf0f0ce2b9360bb90fe90'", "task_key='other'", "release_authorization_state='PREVIEW_ONLY_AUTHORIZED'",
               "assignment_scope='"+scope('rollback')+"'", "assignment_scope='"+scope('apply')+"0'",
               "dispatch_context=jsonb_build_object('authorized_phrase','מאשר נוסח בלבד ללא החלה')"]){
             await db.exec("update public.work_log set "+edit+" where id='"+gateA+"'");
@@ -305,7 +307,7 @@ try {
               "assignment_scope='"+scope('apply')+"',dispatch_context=jsonb_build_object('authorized_phrase','"+phrase('apply')+"') where id='"+gateA+"'");
           }
           await refused(()=>transaction('apply-acceptance','work_log:'+gateR),/missing exact owner decision/);
-          // A later codex drift must undo all eight node transitions and the earlier pointer update.
+          // A later codex drift must undo all seven node transitions and the earlier pointer update.
           await db.exec("update public.project_codex set body=body||'!' where id=9");
           const drift=await pointers();
           await refused(applyE,/codex pointer drift/);
@@ -334,8 +336,10 @@ try {
           assert.match(installed[0].body,/Public web-product visual language.*SOD1820_DESIGN_CONTRACT_V2/);
           assert.match(installed[1].body,/active deploy_on_request and CLAUDE\.md §0\.4/);
           assert.match(installed[0].body,/Work \/ ChatGPT \/ Codex \/ Claude:.*docs\/site-check-2029\.md/);
-          const releaseLaw=byId('deploy_on_request').description;
-          for(const text of ['§10 — פריוויו מוגן','בנייה אחת במקביל בכל הפרויקט','עד שתי יצירות למשימה בחלון נע של 24 שעות','אכיפה אטומית','בדיקת רשימה לפני יצירה לבדה אינה מונעת מרוץ','אין גישה למסד','איסור פריסה במשימה','דורשים אישור מפורש לפי §1']) assert.ok(releaseLaw.includes(text));
+          const releaseHistory=()=>query("select to_jsonb(n) as body from public.nodes n where rule_id='deploy_on_request' order by rule_version,id");
+          assert.equal(byId('deploy_on_request').rule_version,4);
+          assert.deepEqual(await releaseHistory(),originalReleaseHistory);
+          assert.equal(installed[1].body, originals[1].body.replace('CLAUDE.md rule 7','the active deploy_on_request and CLAUDE.md §0.4'));
           await refused(undoD,/rollback requires exact applied order/);
           await refused(applyE,/apply requires exact original|newer history/);
           await db.exec("update public.project_codex set body=body||'!' where id=9");
@@ -347,6 +351,7 @@ try {
           beforeUndoD=await snapshot();
           assert.deepEqual(compareLawsSnapshots(summary(snapE),summary(beforeUndoD)),[]);
           assert.deepEqual(await pointers(),originals);
+          assert.deepEqual(await releaseHistory(),originalReleaseHistory);
           assert.deepEqual(await activeView(),dRows.map(r=>({family:r.rule_id,deps:r.body.depends_on})));
           for(const [i,{body}] of (await active()).entries()){
             assert.deepEqual(unchangedPayload(body),unchangedPayload(dRows[i].body));
@@ -382,7 +387,7 @@ try {
   assert.deepEqual(compareLawsSnapshots(summary(beforeUndoA),summary(await snapshot())),[]);
   assert.deepEqual(await activeView(),v0);
   assert.deepEqual(cyclePairs(await activeView()),cycles);
-  assert.equal(finalHistory.length,oldHistory.length+(acceptance?56:runCycles?40:close?30:joint?26:10));
+  assert.equal(finalHistory.length,oldHistory.length+(acceptance?54:runCycles?40:close?30:joint?26:10));
   for(let i=0;i<base.length;i++){
     const a=base[i].body,b=back[i].body;
     const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0)+extra(a.rule_id)+eDelta(a.rule_id);
@@ -401,11 +406,11 @@ try {
     } else assert.deepEqual(saved,original);
   }
   await refused(undo,/rollback requires exact applied/);
-  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:acceptance?56:runCycles?40:close?30:joint?26:10,secondFamilies:joint?group.size:0,
+  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:acceptance?54:runCycles?40:close?30:joint?26:10,secondFamilies:joint?group.size:0,
     scopedRetiredEdgesAtBaseline:18,scopedRetiredEdgesAtLastApply:close?0:joint?2:13,
     cyclePairsAtBaseline:cycles.length,cyclePairsAtLastApply:runCycles?0:cycles.length,
     sourceLocatorsVerified:close?2:0,conditionalReferences:runCycles?9:0,
-    acceptanceRules:acceptance?8:0, codexPointers:acceptance?2:0, guardedLockAtWrite:true}));
+    acceptanceRules:acceptance?7:0, codexPointers:acceptance?2:0, guardedLockAtWrite:true}));
  } finally {
   rmSync(work,{recursive:true,force:true});
 }

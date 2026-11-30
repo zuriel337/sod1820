@@ -23,7 +23,7 @@ declare
   marker record;
 begin
   if batch not in ('a','b','c','d','e') or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
-  if (select count(*) from pg_temp.ref_changes) <> (case batch when 'a' then 5 when 'b' then 8 when 'c' then 2 when 'd' then 5 else 8 end)
+  if (select count(*) from pg_temp.ref_changes) <> (case batch when 'a' then 5 when 'b' then 8 when 'c' then 2 when 'd' then 5 else 7 end)
      or (select count(*) from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k)
        <> (case batch when 'a' then 5 when 'b' then 11 when 'c' then 2 when 'd' then 9 else 2 end) then raise exception 'incomplete package'; end if;
   if not exists (
@@ -33,6 +33,11 @@ begin
       and f.oid='public.fn_rule_compaction_integrity_guard_v1()'::regprocedure
       and md5(f.prosrc)='4403bbdea96dae3901f290f68a92ed28'
   ) then raise exception 'expected active contract guard'; end if;
+  -- The previously proposed combined E revision is recoverable only with its own manifest.
+  if batch='e' and (exists (select from pg_temp.ref_changes where family='deploy_on_request')
+      or exists (select from public.nodes where id=md5('337-retired-refs-20261130/e/apply/deploy_on_request')::uuid)) then
+    raise exception 'release proposal outside core E; inspect package history before proceeding';
+  end if;
   for marker in select * from (values
     ('b','research_gold_hints_law'),('c','big_number'),('d','experience_governance_foundation_v1_law'),('e','brand_spelling_law')
   ) m(stage,family) loop

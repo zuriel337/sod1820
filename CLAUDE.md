@@ -31,7 +31,7 @@
 
 ### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
 
-אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור נפרד כל עוד החריג לפריוויו מבודד אינו פעיל ב־`deploy_on_request`. רק לאחר אישור והחלת החריג מקיימים את תנאיו. איסור פריסה במשימה מחייב תמיד.
+אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה לפי `deploy_on_request` הפעיל. איסור פריסה במשימה מחייב תמיד.
 
 - בתמלול בצ׳אט ישיר עם צוריאל, בעל ההרשאה לפעולות התוכן התחומות הוא `video_transcription_law` הפעיל (§2א). איסור מפורש במשימה גובר. מיזוג, פריסה, מיגרציה, הרשאות ומחיקה נשארים בשער זה.
 - בדיקות קריאה בלבד מותרות כשהן נחוצות, ואינן היתר לשינוי.
