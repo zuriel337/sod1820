@@ -981,7 +981,7 @@
    "detected_by": [
     "REGISTER_GUARD"
    ],
-   "note": "absorbed: native camera mode; the engine function is classic-only",
+   "note": "absorbed: native letter-by-letter film on the open matrix; reduced motion leaves manual steps available",
    "legacy_dependency": {
     "class": "ENGINE_ONLY_LIVE",
     "surface": [
@@ -1025,7 +1025,7 @@
    "detected_by": [
     "REGISTER_GUARD"
    ],
-   "note": "absorbed: native presentation/camera mode; the engine function is classic-only",
+   "note": "absorbed: same open matrix and playback controls for the gentle camera tour and progressive reveal; the tour consumes verified marks only",
    "legacy_dependency": {
     "class": "ENGINE_ONLY_LIVE",
     "surface": [
@@ -3896,7 +3896,7 @@
    {
     "id": "S6",
     "title": "Retire the Legacy engine UI",
-    "scope": "(a) close Classic entry points, (b) remove the els29-classic-fallback mount, (c) cut UI code from tools/els while the computation stays, (d) remove themes, canvas builders, els-logo assets and the mirrored geometry, (e) migrate the 37 referencing tests. פריוויו Royal 337 מחזיר את הסרט אות אחר אות דרך ההצגה המדורגת הקיימת. חמש גרסאות יולי–נובמבר שוחזרו מחוץ לענף לצילום בלבד. התצוגה המאוחדת מחוברת לדף הצופן ולרשומה השמורה. מספרי מאסטר וקישורי גימטריה מוצגים לפי הראיות ברשומה. פסוקי הציר נטענים מעדשת המקור של המנוע עם פתיחת השכבה. שלושת מופעי העיון נבדקים מחדש לפי הזהות שאומתה במפקד.",
+    "scope": "(a) close Classic entry points, (b) remove the els29-classic-fallback mount, (c) cut UI code from tools/els while the computation stays, (d) remove themes, canvas builders, els-logo assets and the mirrored geometry, (e) migrate the 37 referencing tests. פריוויו Royal 337 מחזיר את הסרט אות אחר אות דרך ההצגה המדורגת הקיימת. חמש גרסאות יולי–נובמבר שוחזרו מחוץ לענף לצילום בלבד. התצוגה המאוחדת מחוברת לדף הצופן ולרשומה השמורה. מספרי מאסטר וקישורי גימטריה מוצגים לפי הראיות ברשומה. פסוקי הציר נטענים מעדשת המקור של המנוע עם פתיחת השכבה. שלושת מופעי העיון נבדקים מחדש לפי הזהות שאומתה במפקד. המשך 337: פקדי המצלמה, החשיפה המדורגת והסרט נמצאים ליד המטריצה הפתוחה. בסיור נשמרים כל הסימונים, ותנועה אוטומטית מוגבלת למסך נראה ולהעדפות הנגישות. גובה החלון נגזר מתכולת המטריצה ומוגבל לפי גובה המסך, עם הגדלה ידנית לפי הצורך.",
     "gate": "S1/S2 parity complete, S5 done, each deletion approved by ZURIEL; history in Git is the recovery path",
     "removes": "engine UI only"
    },

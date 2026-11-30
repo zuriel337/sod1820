@@ -48,3 +48,40 @@ export function projectElsFilm(presentation, matrix) {
   }
   return { steps, earliest, key: `${presentation.key}:film` };
 }
+
+// A camera frame is just a viewport change over the already-rendered occurrence.
+export function focusElsPresentationStep(view, step, { smooth = false, nearest = false } = {}) {
+  if (!view || !step?.indices.length) return false;
+  const viewport = view.getBoundingClientRect();
+  let cells;
+  if (step.indices.length <= 32) {
+    cells = step.indices.map(index => view.querySelector(`[data-els-index="${index}"]`)).filter(Boolean);
+  } else {
+    const indices = new Set(step.indices);
+    cells = [...view.querySelectorAll(".is-axis[data-els-index],.is-finding[data-els-index],.is-source-text[data-els-index]")]
+      .filter(cell => indices.has(Number(cell.dataset.elsIndex))).slice(0, 32);
+  }
+  const rects = cells.map(cell => cell.getBoundingClientRect());
+  if (!rects.length) return false;
+  const left = Math.min(...rects.map(rect => rect.left));
+  const right = Math.max(...rects.map(rect => rect.right));
+  const top = Math.min(...rects.map(rect => rect.top));
+  const bottom = Math.max(...rects.map(rect => rect.bottom));
+  if (nearest && left >= viewport.left && right <= viewport.right && top >= viewport.top && bottom <= viewport.bottom) return false;
+
+  const first = rects[0];
+  const x = right - left > view.clientWidth ? (first.left + first.right) / 2 : (left + right) / 2;
+  const y = bottom - top > view.clientHeight ? (first.top + first.bottom) / 2 : (top + bottom) / 2;
+  const nextLeft = view.scrollLeft + x - viewport.left - view.clientWidth / 2;
+  const nextTop = view.scrollTop + y - viewport.top - view.clientHeight / 2;
+  // The folded view pages its existing corpus window at the edge on manual
+  // scroll. A presentation stays inside the already-open window.
+  if (view.classList.contains("els29-fold-scroll")) {
+    const last = view.scrollHeight - view.clientHeight;
+    const withinWindow = last > 4 ? Math.max(2, Math.min(last - 2, nextTop)) : view.scrollTop;
+    view.scrollTo({ left: nextLeft, top: withinWindow, behavior: smooth ? "smooth" : "instant" });
+  } else {
+    view.scrollTo({ left: nextLeft, top: nextTop, behavior: smooth ? "smooth" : "instant" });
+  }
+  return true;
+}

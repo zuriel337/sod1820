@@ -242,8 +242,9 @@ test('matrix toolbar is compact, preserves every display action and clears the r
   assert.ok(Math.abs(await stageHeight(page)-regularHeight)<=1);
   assert.ok((await controls.boundingBox()).height<90,'closed controls are not a wall of buttons');
   await more.click();assert.equal(await more.getAttribute('aria-expanded'),'true');
-  for(const name of ['התאם מטריצה למסך','מפת חום','סימון הציר הראשי','אותיות קלאסיות','הדגש פסוק במטריצה','מצב מצלמה'])
+  for(const name of ['התאם מטריצה למסך','מפת חום','סימון הציר הראשי','אותיות קלאסיות','הדגש פסוק במטריצה'])
    assert.equal(await options.getByRole('button',{name,exact:true}).isVisible(),true,name+' remains available');
+  assert.ok(await page.getByRole('group',{name:'מצלמה והצגת המטריצה'}).getByRole('button',{name:'מצב מצלמה',exact:true}).isVisible());
   const wasFit=await options.getByRole('button',{name:'התאם מטריצה למסך',exact:true}).getAttribute('aria-pressed');
   await options.getByRole('button',{name:'התאם מטריצה למסך',exact:true}).click();
   await page.waitForFunction(v=>String(!!window.__state.ui.fit)!==v,wasFit);
@@ -1040,13 +1041,56 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
     await source.getByRole('button').first().waitFor();
     assert.equal(await source.getByRole('button').count(),12);
     assert.match(await source.textContent(),/בראשית/);
-    await layers.getByRole('button',{name:'סרט אות אחר אות',exact:true}).click();
+    await page.getByRole('button',{name:'סרט אות אחר אות',exact:true}).click();
     const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
     await player.getByRole('button',{name:'השהה הצגה'}).waitFor();
     await player.getByRole('button',{name:'השהה הצגה'}).click();
     await player.getByRole('button',{name:'הבא',exact:true}).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
+test('matrix camera tours the existing marks, yields to manual input and respects motion settings',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.evaluate(()=>window.__openReviewedCipher({
+      id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+      title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+      corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+      positions:{findings:[{t:'תשעו',color:0}]},
+    }));
+    const stage=page.locator('.els29-native-stage.is-auto-sized');
+    await stage.waitFor();
+    await stage.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const controls=stage.getByRole('group',{name:'מצלמה והצגת המטריצה'});
+    const stop=controls.getByRole('button',{name:'עצור תנועה'});
+    await stop.waitFor({timeout:25000});
+    const matrix=stage.locator('.els29-native-matrix-scroll');
+    const marks=matrix.locator('.is-axis,.is-finding,.is-source-text');
+    const original=await marks.count();
+    assert.ok(original>12);
+    const before=await identity(page);
+    const commands=await page.evaluate(()=>window.__hostLog.length);
+    const player=controls.getByRole('region',{name:'מצב מצלמה'});
+    await player.getByRole('combobox',{name:'שניות לכל ממצא'}).selectOption('4');
+    await player.getByRole('status').filter({hasText:'תשעו'}).waitFor({timeout:9000});
+    assert.equal(await marks.count(),original);
+    assert.equal(await page.evaluate(()=>window.__hostLog.length),commands,'camera frames never query the engine');
+    assert.deepEqual(await identity(page),before);
+    await player.getByRole('button',{name:'הצגה אוטומטית',exact:true}).click();
+    await stop.waitFor();
+    await matrix.dispatchEvent('pointerdown',{pointerType:'touch'});
+    await stop.waitFor({state:'hidden'});
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),original);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await player.locator('button:disabled').filter({hasText:'הצגה אוטומטית'}).waitFor();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await player.locator('button:enabled').filter({hasText:'הצגה אוטומטית'}).waitFor();
+    assert.equal(await player.getByRole('button',{name:'הבא',exact:true}).isEnabled(),true);
+    assert.equal(await matrix.evaluate(el=>getComputedStyle(el.querySelector('.els29-native-cell')).fontSize),'17px');
+    assert.ok(await matrix.evaluate(el=>el.scrollHeight>el.clientHeight));
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
  });
 
 const host = `import React,{useRef,useEffect} from 'react';
@@ -2360,8 +2404,19 @@ test('Research matrix scrolls and drags vertically as well as horizontally, and 
     assert.equal(await rail.getByRole('button',{name:/הגדל מטריצה|הקטן מטריצה/}).count(),0,'the duplicate side zoom is removed');
     assert.equal(await page.getByRole('button',{name:'הגדל מטריצה',exact:true}).count(),1,'the zoom bar above the matrix stays');
     const box=page.locator('.els29-native-matrix-scroll');
-    const sizes=await box.evaluate(el=>({sh:el.scrollHeight,ch:el.clientHeight,sw:el.scrollWidth,cw:el.clientWidth}));
-    assert.ok(sizes.sh>sizes.ch+40,'the matrix has vertical overflow inside its own box');
+    const measure=()=>box.evaluate(el=>({sh:el.scrollHeight,ch:el.clientHeight}));
+    let sizes=await measure();
+    if(sizes.sh<=sizes.ch+40){
+      assert.ok(sizes.ch<=sizes.sh+1,'a fitting matrix does not get extra blank scroll area');
+      const zoom=page.getByRole('button',{name:'הגדל מטריצה',exact:true});
+      for(let i=0;i<3 && sizes.sh<=sizes.ch+40;i++){
+        const current=await page.evaluate(()=>window.__state.ui.zoom);
+        await zoom.click();
+        await page.waitForFunction(old=>window.__state.ui.zoom>old,current);
+        sizes=await measure();
+      }
+    }
+    assert.ok(sizes.sh>sizes.ch+40,'the oversized matrix has vertical overflow inside its own box');
     const before=await box.evaluate(el=>el.scrollTop);
     await box.scrollIntoViewIfNeeded();
     // The fixed bottom bar (.sod29-command-island) covers the lowest part of the viewport: a press there reaches the bar, not the matrix.
@@ -2803,7 +2858,7 @@ test('native presentation: verse words alternate from either entry and camera re
   await activate(page,'הדגש פסוק במטריצה');
   const commands=await page.evaluate(()=>window.__hostLog.length);
   const originalMarks=await page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text').count();
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
   const presenter=page.getByRole('region',{name:'מצב מצלמה',exact:true});
   assert.equal(await page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text').count(),0);
   await presenter.getByRole('button',{name:'מסך מלא',exact:true}).click();
@@ -2828,7 +2883,7 @@ test('native presentation: verse words alternate from either entry and camera re
   assert.equal(await page.evaluate(()=>window.__hostLog.length),commands,'presentation never searches or mutates engine');
   await activate(page,'סיים הצגה');
   await page.setViewportSize({width:390,height:844});
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
 
   await presenter.getByRole('button',{name:'מסך מלא',exact:true}).click();
   await page.waitForFunction(()=>document.fullscreenElement);
@@ -2843,7 +2898,7 @@ test('native presentation: verse words alternate from either entry and camera re
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await activate(page,'הדגש פסוק במטריצה');await cell.dispatchEvent('click');
   await page.waitForFunction(()=>document.querySelector('.is-verse-word'));
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
   await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('משה');
   await activate(page,'חפש');
   assert.equal(await page.locator('.is-verse-word').count(),0);assert.equal(await presenter.count(),0,'new search clears presentation and its timer');
