@@ -33,7 +33,7 @@ function SourceHistory({ item, remember, openGallery }) {
         <p>{p.originalName}</p>
         <blockquote data-historical-caption>{p.originalCaption || 'לא נשמר כיתוב במקור.'}</blockquote>
         <p>{Object.values(p.originalCredit || {}).filter(Boolean).join(' · ')}</p>
-        {route?.href ? <Link className="sod29-action" to={route.href} onClick={(event) => openGallery(event, route.href, p)}>לתמונה המדויקת בגלריה ב־2029</Link>
+        {route?.href ? <Link className="sod29-action" to={route.href} onClick={(event) => openGallery(event, route.href, p)}>לתמונה המדויקת בגלריה</Link>
           : <p className="sod29-discovery-note">לא נשמר מיקום גלריה תקין לפתיחה.</p>}
         <p className="sod29-discovery-note">הסדר, הכיתוב והקרדיט המקוריים נשמרים. תאריכי העלאה ותיקייה אינם תאריכי אירוע ודאיים.</p>
       </section>;

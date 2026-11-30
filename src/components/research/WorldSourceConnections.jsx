@@ -84,7 +84,7 @@ function Witness({ witness, research, shell, select }) {
                 if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 leave(route.href, { id: p.galleryImageId, type: 'image', label: p.originalName || witness.title, href: route.href });
-              }}>לתמונה המדויקת בגלריה ב־2029</Link> : <small>לא נשמר מיקום גלריה תקין לפתיחה.</small>}
+              }}>לתמונה המדויקת בגלריה</Link> : <small>לא נשמר מיקום גלריה תקין לפתיחה.</small>}
               <small>הסדר, הכיתוב והקרדיט המקוריים נשמרים. תאריכי העלאה ותיקייה אינם תאריכי אירוע מאומתים.</small>
             </section> : null;
           })}

@@ -308,7 +308,7 @@ function TopicSourcesMedia({ golden, projection }) {
                 <p className="sod29-topic-source-meta">מיקום שמור בגלריה: {p.ordering ?? "לא תועד"}</p>
                 {p.occurredAt ? <p className="sod29-topic-source-meta">תאריך שמור: {p.occurredAt}. {derived === "path" ? "נגזר מתיקייה" : derived === "name" ? "נגזר משם הפריט" : "מקור התיארוך לא אומת"}; אינו תאריך אירוע מאומת.</p> : null}
                 {gallerySourceHref2029(p.wpGalleryId, p.galleryImageId)
-                  ? <Link to={gallerySourceHref2029(p.wpGalleryId, p.galleryImageId)} onClick={() => rememberReturn(item)}>לתמונה המדויקת בגלריה ב־2029</Link>
+                  ? <Link to={gallerySourceHref2029(p.wpGalleryId, p.galleryImageId)} onClick={() => rememberReturn(item)}>לתמונה המדויקת בגלריה</Link>
                   : target?.href ? <a href={target.href} onClick={() => rememberReturn(item)}>פתח את הגלריה המקורית בשלמותה</a> : null}
               </details>;
             })}

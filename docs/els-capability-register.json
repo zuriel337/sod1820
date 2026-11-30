@@ -3889,7 +3889,7 @@
    {
     "id": "S5",
     "title": "Backfill of existing ciphers",
-    "scope": "worker on the existing media-thumbs pattern; exact rows re-rendered from stored locators, legacy rows only when a single occurrence matches, the rest to a review list; image_url backup first; private ones rendered by their owner on next open. פריוויו Royal 337 נשען על שלושת צירי המפקד #1619 ומוסיף לספרייה מיון לפי מדדים שמורים והעדפה לתמונת המטריצה. נותר שלב חיבור העובד והבקשות לחידוש תמונות שמורות.",
+    "scope": "worker on the existing media-thumbs pattern; exact rows re-rendered from stored locators, legacy rows only when a single occurrence matches, the rest to a review list; image_url backup first; private ones rendered by their owner on next open. פריוויו Royal 337 נשען על שלושת צירי המפקד #1619 ומוסיף לספרייה מיון לפי מדדים שמורים והעדפה לתמונת המטריצה. נותר שלב חיבור העובד והבקשות לחידוש תמונות שמורות.. המשך 337 מוסיף לבית ולספרייה שורת צפנים אחרונים אחת. היא נטענת בהתקרבות ונקראת מאותה ספרייה ציבורית לפי created_at מהחדש לישן. השורה מכבדת את הסתרת עדכוני הבית. איכות ונדירות משמשות למיון הספרייה עצמה",
     "gate": "dry run first; approval to run; old objects kept 30 days; orphan cleanup is separate",
     "removes": "nothing"
    },

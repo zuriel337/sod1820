@@ -166,7 +166,7 @@ function ControlPlaneBody({ auth }) {
 
   return <Sod2029Shell
     title="Control Plane"
-    eyebrow="2029 · INTERNAL"
+    eyebrow="כלי מנהל"
     description="בריאות, עלות ו־No Black Box במקום אחד — מהאגרגציה אל root trace ו־spans."
     status="ADMIN · READ ONLY"
     surface="control"
@@ -301,7 +301,7 @@ function ControlPlaneBody({ auth }) {
 
     <section className="sod29-section">
       <div className="sod29-section-head">
-        <div><div className="sod29-kicker">VIDEO MAP · 2029</div><h2>וידאו — מיפוי, Google ועלות</h2>
+        <div><div className="sod29-kicker">מפת וידאו</div><h2>וידאו — מיפוי, Google ועלות</h2>
           <div className="sod29-muted">Projection אחד מעל Posts · WhatsApp · Home Videos · Stories. המיפוי הדטרמיניסטי אינו צורך טוקנים.</div></div>
         <div className="sod29-actions">
           <span className="sod29-chip">{`cron: ${activeLabel(videoCron.active)}`}</span>
@@ -321,7 +321,7 @@ function ControlPlaneBody({ auth }) {
         <div className="sod29-row"><div><strong>Projection owner</strong><small>{videoMap.owners?.projection || "—"}</small></div><span className="sod29-chip">0 tokens</span></div>
         <div className="sod29-row"><div><strong>Metadata worker</strong><small>{videoMap.owners?.enrichment_worker || "—"} · {videoMap.ai_policy?.metadata_provider || "—"}</small></div><span className="sod29-chip">{num(videoAi.calls_7d)} calls / 7d</span></div>
         <div className="sod29-row"><div><strong>STT</strong><small>{videoMap.ai_policy?.stt_provider || "—"} · {videoMap.ai_policy?.stt_model || "—"}</small></div><span className="sod29-chip">{videoMap.ai_policy?.stt_runs_from_cron === true ? "cron" : videoMap.ai_policy?.stt_runs_from_cron === false ? "ידני בלבד" : "לא נבדק"}</span></div>
-        <div className="sod29-row"><div><strong>2029 storage</strong><small>{videoMap.owners?.storage_2029 || "—"}</small></div><span className="sod29-chip">{num(videoSummary.native_2029_storage_assets)} native</span></div>
+        <div className="sod29-row"><div><strong>אחסון האתר</strong><small>{videoMap.owners?.storage_2029 || "—"}</small></div><span className="sod29-chip">{num(videoSummary.native_2029_storage_assets)} native</span></div>
       </div>
     </section>
 

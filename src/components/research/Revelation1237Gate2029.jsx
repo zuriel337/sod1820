@@ -237,7 +237,7 @@ function GalleryColumn({ spec, state, onMore, ...focusProps }) {
     <div className="rv-gallery-list">{items.map((item) => <SourceCard key={item.galleryImageId} item={item} compact
       slotKey={`rv-source-gallery-${spec.wpGalleryId}-${item.galleryImageId}`} sectionId="rv-galleries" {...focusProps} />)}</div>
     {state?.hasMore || state?.error ? <button type="button" className="rv-btn" disabled={state.loading} aria-busy={state.loading || undefined} onClick={onMore}>{state.loading ? "טוען…" : state.error ? "נסה שוב את הגלריה" : "עוד מהגלריה"}</button> : null}
-    <Link className="rv-link" to={gallerySourceHref2029(spec.wpGalleryId)}>פתיחת הגלריה ב־2029 ←</Link>
+    <Link className="rv-link" to={gallerySourceHref2029(spec.wpGalleryId)}>פתיחת הגלריה ←</Link>
   </article>;
 }
 

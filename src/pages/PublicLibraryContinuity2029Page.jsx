@@ -1,3 +1,4 @@
+import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import BookSourceReader2029 from "../components/books2029/BookSourceReader2029.jsx";
-import { cipherLibrarySort2029, fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
+import { cipherLibrarySort2029, cipherSourceLabel, fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
 import { publicBookReadingLocation2029 } from "../lib/research/bookPublicReadingLocation2029.js";
 import { applySeo } from "../lib/seo.js";
 import ShareActions from "../components/ShareActions.jsx";
@@ -71,7 +72,7 @@ function LibraryCard({ item, returnTo, preparation }) {
         ? <div className="public-library29-book-cover" aria-hidden="true"><NavigationIcon2029 name="books" /><span>{item.title}</span></div>
         : <PublicationImage src={item.matrixImage || item.image} title={item.title} />}</div>
       <div className="public-library29-card-copy">
-        <span className="public-library29-eyebrow">{item.authorType === "system" ? "צופן המערכת" : item.authorType === "researcher" ? "צופן חוקר" : "צופן שפורסם"}</span>
+        <span className="public-library29-eyebrow">{cipherSourceLabel(item.authorType) || "צופן שפורסם"}</span>
         <h2>{item.title}</h2>
         {item.description ? <p>{item.description}</p> : null}
         {item.kind === "codes" ? <div className="public-library29-meta"><span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף לא צוין"}</span>{item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
@@ -197,6 +198,7 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
       {kind === "codes" ? <SectionPulseSlot2029 section="els" /> : null}
+      {cipherList && !researchCollection ? <LatestCipherRowSlot2029 layoutReady={data.status !== "loading"} library /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
       {cipherList ? <label className="public-library29-sort">מיון הספרייה
         <select value={sort} onChange={event => {

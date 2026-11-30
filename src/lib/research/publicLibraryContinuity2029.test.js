@@ -38,6 +38,15 @@ test("public cipher query always requires canonical published/public and omits p
   assert.deepEqual(publicLibraryQuery2029({ collection: "research" }).eq, { status: "published", visibility: "public", source: "research" });
 });
 
+test("latest ciphers keep the publication and home visibility gates and use only the canonical date", () => {
+  const latest = publicLibraryQuery2029({ kind: "codes", collection: "latest", sort: "quality", limit: 6 });
+  assert.deepEqual(latest.eq, { status: "published", visibility: "public" });
+  assert.deepEqual(latest.not, [["home_hidden", "is", true]]);
+  assert.deepEqual(latest.order, [["created_at", false, false], ["id", false]]);
+  assert.equal(latest.limit, 7);
+  assert.equal(publicLibraryQuery2029({ sort: "date" }).not, undefined);
+});
+
 test("lists never show page-level ciphers; a private, hidden or malformed row never becomes a public continuation", async () => {
   // Lists and collections are the central library only (approved).
   assert.equal(projectPublicCipher2029(cipher({ status: "draft", self_published: true })), null);

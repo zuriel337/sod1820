@@ -266,7 +266,7 @@ function Breakdown({ title, rows, keyName, labels = {}, label }) {
         <small dir="ltr">LCP {number(row.lcp_p75_ms)} ms · CLS {number(row.cls_p75)} · INP {number(row.inp_p75_ms)} ms · FCP {number(row.fcp_p75_ms)} ms · TTFB {number(row.ttfb_p75_ms)} ms</small>
         <small>{row.lcp_good_pct != null ? `LCP טוב ב־${number(row.lcp_good_pct)}% · ` : ""}{row.cls_good_pct != null ? `CLS טוב ב־${number(row.cls_good_pct)}% · ` : ""}{clock(row.first_at)} עד {clock(row.latest_at)}</small></div>
       <div className="sod29-actions"><span className="sod29-chip">{number(row.samples)} דגימות{row.samples < SPEED_MIN_SAMPLES ? " · תצפית בלבד" : ""}</span></div>
-    </div>) : <p className="sod29-muted">לא זמין מהמקור (החלק המורחב של admin_2029_analytics).</p>}
+    </div>) : <p className="sod29-muted">נתוני הניתוח המורחבים אינם זמינים כרגע.</p>}
   </div>;
 }
 

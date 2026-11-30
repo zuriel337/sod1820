@@ -191,10 +191,10 @@ export default function WorldConvergenceLens({ state }) {
     return acc;
   }, {});
 
-  return <section className="sod29-section sod29-conv-lens" aria-label="Convergence 2029 Human Gate">
+  return <section className="sod29-section sod29-conv-lens" aria-label="עיון בהתכנסויות">
     <div className="sod29-conv-head">
       <div>
-        <div className="sod29-kicker">HUMAN GATE · CONVERGENCE 2029</div>
+        <div className="sod29-kicker">עיון בהתכנסויות</div>
         <h2>כל ההתכנסויות · Ranked Lens</h2>
         <p>
           מסך אחד מעל אותם מקורות־אמת: Topic היסטורי/מאושר + Research Relation + Research
