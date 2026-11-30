@@ -165,6 +165,8 @@ function ControlPlaneBody({ auth }) {
   const selected = useMemo(() => state.traces.find(row => row.trace_id === selectedId) || null, [state.traces, selectedId]);
 
   if (authLoading) return <main role="status" aria-label="אימות חשבון המנהל" dir="rtl" className="sod29-section" style={{ minHeight: "100vh" }}><p>מאמתים את חשבון המנהל…</p></main>;
+  if (!principal && new URLSearchParams(search).get("section") === "cipher-census")
+    return <Navigate replace to={`/login?returnTo=${encodeURIComponent("/2029/control?section=cipher-census")}`} />;
   if (!isAdmin || !principal) return <Navigate replace to="/2029" />;
 
   return <Sod2029Shell

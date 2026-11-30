@@ -17,7 +17,7 @@ export const cipherAuditLabels = {
   mismatch: "הציר השמור סותר את הקורפוס", no_occurrence: "אין מופע בדילוג השמור",
 };
 
-export const censusFields = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,term_norm,created_at,source,status,visibility,self_published,home_hidden,importance,owner_user_id,positions,engine_detail";
+export const censusFields = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,term_norm,created_at,source,status,visibility,self_published,home_hidden,importance,owner_user_id,primary_number,anchor_numbers,image_url,positions,engine_detail";
 const PAGE_SIZE = 100;
 
 export async function loadCipherCensus(client, principal, signal) {
@@ -56,20 +56,51 @@ export function censusQuality(row) {
 }
 
 const displayOrder = new Intl.Collator("he");
-export function filterCipherCensus(rows, { query = "", state = "", source = "", audit = "", sort = "newest" } = {}) {
+function qualityInBand(number, band) {
+  if (!band) return true;
+  if (band === "missing") return number == null;
+  return number != null && number >= Number(band);
+}
+
+function auditMatches(row, filter) {
+  const audit = row.audit;
+  if (!filter) return true;
+  if (filter === "finding_conflict") return Array.isArray(audit?.findings) && audit.findings.some(item => item.state === "mismatch");
+  if (filter === "geometry_conflict") return audit?.geometry === "conflict";
+  return (audit?.anchor?.state || "unavailable") === filter;
+}
+
+export function filterCipherCensus(rows, {
+  query = "", state = "", source = "", audit = "", sort = "newest", quality = "", rarity = "",
+  from = "", to = "", anchor = "", duplicate = "",
+} = {}) {
   const term = query.trim().toLocaleLowerCase("he");
-  const filtered = rows.filter(row =>
-    (!term || [row.title, row.search_term, row.slug].some(field => field?.toLocaleLowerCase("he")?.includes(term))) &&
-    (!state || censusState(row) === state) &&
-    (!source || row.source === source) &&
-    (!audit || (row.audit?.anchor?.state || "unavailable") === audit));
+  const wantedAnchor = /^\d+$/.test(anchor.trim()) ? Number(anchor) : null;
+  const fromTime = from ? Date.parse(from + "T00:00:00Z") : null;
+  const toTime = to ? Date.parse(to + "T00:00:00Z") + 86400000 : null;
   const timestamp = row => Date.parse(row.created_at) || 0;
+  const filtered = rows.filter(row => {
+    const values = censusQuality(row);
+    return (!term || [row.title, row.search_term, row.slug].some(field => field?.toLocaleLowerCase("he")?.includes(term)))
+      && (!state || censusState(row) === state) && (!source || row.source === source) && auditMatches(row, audit)
+      && qualityInBand(values.score, quality) && qualityInBand(values.rarity, rarity)
+      && (fromTime == null || timestamp(row) >= fromTime) && (toTime == null || timestamp(row) < toTime)
+      && (!anchor.trim() || wantedAnchor != null && [row.primary_number, ...(row.anchor_numbers || [])].includes(wantedAnchor))
+      && (!duplicate || (duplicate === "exact" ? row.audit?.duplicate
+        : duplicate === "possible" ? row.audit?.possibleDuplicate
+        : row.audit && !row.audit.duplicate && !row.audit.possibleDuplicate));
+  });
   const date = (a, b) => timestamp(b) - timestamp(a);
   return filtered.sort((a, b) => {
-    const byQuality = sort === "quality" ? (censusQuality(b).score ?? -Infinity) - (censusQuality(a).score ?? -Infinity) : 0;
-    return byQuality || (sort === "oldest" ? date(b, a) : date(a, b)) ||
+    const byValue = ["quality", "rarity"].includes(sort) ? (censusQuality(b)[sort === "quality" ? "score" : "rarity"] ?? -Infinity)
+      - (censusQuality(a)[sort === "quality" ? "score" : "rarity"] ?? -Infinity) : 0;
+    return byValue || (sort === "oldest" ? date(b, a) : date(a, b)) ||
       displayOrder.compare(a.title || "", b.title || "") || a.id.localeCompare(b.id);
   });
+}
+
+export function previewCipherWithholding(row, decision) {
+  return decision === "hidden" ? { ...row, status: "hidden", self_published: false } : row;
 }
 
 export function censusDecisionRequirement(row, decision) {

@@ -1,50 +1,8 @@
-// Read-only audit of an els_records snapshot. The browser engine enumerates the
-// fixed skip, and the canonical PostgreSQL verifier replays each declared hit.
-import { createHash } from "node:crypto";
+// Isolated audit adapter: the portable review and PostgreSQL share the occurrence proof.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { fitWindow } from "../../src/lib/elsMatrixZoom.js";
-import { extractElsVectorGeometry } from "../../src/lib/research/els2029VectorGeometry.js";
-
-const template = readFileSync(new URL("./els-code.template.html", import.meta.url), "utf8");
-const letters = readFileSync(new URL("./data/tk-letters.txt", import.meta.url), "utf8");
-const meta = JSON.parse(readFileSync(new URL("./data/tk-meta.json", import.meta.url), "utf8"));
-const lengths = readFileSync(new URL("./data/tk-vlens.txt", import.meta.url), "utf8").trim().split(",").map(Number);
-const chapters = readFileSync(new URL("./data/tk-vchap.txt", import.meta.url), "utf8").trim()
-  .split("|").map(book => book.split(",").map(Number));
-const cumulative = lengths.reduce((starts, length) => (starts.push(starts.at(-1) + length), starts), [0]);
-const references = chapters.flatMap((book, b) => book.flatMap((count, c) =>
-  Array.from({ length: count }, (_, v) => ({ book: meta.books[b], chapter: c + 1, verse: v + 1 }))));
-if (references.length !== lengths.length || cumulative.at(-1) !== letters.length) throw new Error("אינדקס הפסוקים סותר את קורפוס האותיות");
-const stream = { torah: letters.slice(0, meta.torahLetters), tanakh: letters };
-const digest = (type, value) => createHash(type).update(value).digest("hex");
-const corpus = digest("sha256", letters);
-const corpusId = { torah: corpus.slice(0, 16), tanakh: corpus };
-
-function canonicalFunction(name) {
-  const start = template.indexOf(`  function ${name}(`);
-  const end = template.indexOf("\n  }", start);
-  if (start < 0 || end < 0) throw new Error(`חסרה פונקציית מנוע: ${name}`);
-  return template.slice(start, end + 4);
-}
-
-const normalization = template.match(/^  const FIN=.*;$/m)?.[0];
-const normSource = template.match(/^  const norm=.*;$/m)?.[0];
-if (!normalization || !normSource) throw new Error("חסר נרמול המנוע הקנוני");
-
-const engineFor = new Function("T", "lengths", "cumulative", `
-  ${normalization}
-  ${normSource}
-  const scopeN = () => T.length;
-  const N = T.length, VLENS = lengths, VCUM = cumulative;
-  ${canonicalFunction("verseAt")}
-  ${canonicalFunction("findAtSkips")}
-  ${canonicalFunction("researchGeometry")}
-  ${canonicalFunction("isSourceHit")}
-  return { norm, findAtSkips, researchGeometry, isSourceHit, verseAt };
-`);
-const engine = Object.fromEntries(Object.entries(stream).map(([scope, text]) => [scope, engineFor(text, lengths, cumulative)]));
+import { buildCipherReport, canonicalCorpusDigest, corpusId, diagnoseSecondary } from "../../server/elsCensusMath.js";
 
 function pg(container, query) {
   const result = spawnSync("docker", ["exec", "-i", container, "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], {
@@ -54,92 +12,6 @@ function pg(container, query) {
   return JSON.parse(result.stdout);
 }
 
-const int = Number.isSafeInteger;
-const knownDirection = direction => ({ fwd: 1, back: -1 })[direction] ?? null;
-function anchorGeometry(hit, window, scope) {
-  const rows = hit.positions.map(p => Math.floor(p / hit.skip));
-  return engine[scope].researchGeometry(hit.skip, hit.start % hit.skip,
-    Math.round((Math.min(...rows) + Math.max(...rows)) / 2), window);
-}
-
-function explicitCoordinates(row) {
-  const candidates = [];
-  for (const [termIndex, finding] of (row.positions?.findings || []).entries()) {
-    const keys = [...(finding.sh || []), ...(finding.sourceShown || [])];
-    if (!keys.length) candidates.push({ termIndex, term: finding.t, state: "no_coordinates" });
-    for (const key of new Set(keys)) {
-      const match = /^(\d+)_(-?1)_(\d+)$/.exec(key);
-      if (!match) candidates.push({ termIndex, term: finding.t, key, state: "bad_coordinates" });
-      else candidates.push({ termIndex, term: finding.t, key, skip: +match[1], dir: +match[2], start: +match[3] });
-    }
-  }
-  const add = (value, path) => {
-    if (!value || typeof value !== "object") return;
-    if (typeof value.term === "string" && [value.start0, value.skip, value.dir].every(int)) {
-      candidates.push({ path, term: value.term, key: `${value.skip}_${value.dir}_${value.start0}`, skip: value.skip,
-        dir: value.dir, start: value.start0, statedPositions: value.positions,
-        statedColumn: value.col0 ?? value.main_col });
-    } else if (typeof value.source_sequence === "string" && value.skip === 1 && int(value.start0)) {
-      candidates.push({ path, term: value.source_sequence, key: `1_1_${value.start0}`, skip: 1, dir: 1, start: value.start0 });
-    }
-    for (const [key, child] of Object.entries(value)) add(child, `${path}.${key}`);
-  };
-  for (const key of ["golden_scan_v1", "golden_parallel_v1"]) add(row.engine_detail?.[key], key);
-  return candidates;
-}
-
-function geometryWindow(row) {
-  const g = row.engine_detail?.geometry;
-  if (!g) return null;
-  const values = ["S", "mainCol", "c0", "cw", "r0", "r1", "ctxR"];
-  return values.every(field => int(g[field])) ? g : false;
-}
-
-function consistentGeometry(hit, row) {
-  const g = geometryWindow(row);
-  if (!g) return g;
-  const window = row.positions.searchWindow;
-  if (g.S !== hit.skip || g.ctxR < 1 || g.ctxR > 8) return false;
-  if (window && (window.ctxR !== g.ctxR || !int(window.windowColumns) || window.windowColumns < 1 || window.windowColumns > 80)) return false;
-  const actual = anchorGeometry(hit, { ctxR: g.ctxR, windowColumns: window?.windowColumns || 80 }, row.scope);
-  return ["S", "mainCol", "c0", "cw", "r0", "r1", "ctxR"].every(field => actual[field] === g[field]);
-}
-
-function decideAnchor(row) {
-  const runtime = engine[row.scope], text = stream[row.scope];
-  if (!runtime || !int(row.skip_distance) || row.skip_distance < 2 || typeof row.search_term !== "string")
-    return { state: "missing_identity" };
-  const normalized = runtime.norm(row.search_term);
-  if (normalized.length < 2) return { state: "missing_identity" };
-  const direction = knownDirection(row.direction);
-  // The established historical "down" value is an unlabeled orientation in
-  // savedMatrixToItem. Neither sign is inferred from it.
-  if (direction === null && row.direction != null && row.direction !== "down")
-    return { state: "missing_identity" };
-  const window = geometryWindow(row);
-  const candidates = runtime.findAtSkips(row.search_term, [row.skip_distance], 0, text.length, Infinity)
-    .filter(hit => direction === null || hit.dir === direction);
-  const atStart = int(row.start_index) ? candidates.filter(hit => hit.start === row.start_index) : candidates;
-  const compatible = window && !int(row.start_index) ? atStart.filter(hit => consistentGeometry(hit, row)) : atStart;
-  const counts = { occurrences: candidates.length, selections: compatible.length };
-  const explicit = row.engine_detail?.golden_parallel_v1?.axis ?? row.engine_detail?.golden_scan_v1?.axis;
-  const identityConflict = explicit && (
-    explicit.skip !== row.skip_distance || explicit.start0 !== row.start_index ||
-    runtime.norm(explicit.term) !== normalized || direction !== null && direction !== explicit.dir
-  ) || row.corpus_id != null && row.corpus_id !== corpusId[row.scope] ||
-    row.term_norm != null && row.term_norm !== normalized;
-  if (identityConflict) return {
-    state: "identity_conflict", ...counts,
-    replayCandidate: compatible.length === 1 ? compatible[0] : null,
-  };
-  if (!compatible.length) return { state: int(row.start_index) || candidates.length ? "mismatch" : "no_occurrence", ...counts };
-  if (compatible.length > 1) return { state: "ambiguous", ...counts };
-  const [hit] = compatible;
-  const state = int(row.start_index) && direction !== null ? "recorded" : "recovered";
-  const evidence = int(row.start_index) ? "stored_start" : window ? "stored_geometry_and_fixed_skip" : "unique_fixed_skip";
-  return { state, hit, evidence, ...counts };
-}
-
 function replayChecks(rows, anchors, secondary, container) {
   const claims = [];
   const put = (id, key, scope, term, hit) => claims.push({ id, key, scope, term, skip: hit.skip, dir: hit.dir, start: hit.start });
@@ -147,7 +19,7 @@ function replayChecks(rows, anchors, secondary, container) {
     const anchor = anchors.get(row.id);
     if (anchor.hit || anchor.replayCandidate) put(row.id, "axis", row.scope, row.search_term, anchor.hit || anchor.replayCandidate);
     for (const [index, hit] of secondary.get(row.id).entries())
-      if (!hit.state && hit.skip !== 1 && engine[row.scope]) put(row.id, String(index), row.scope, hit.term, hit);
+      if (!hit.state && hit.skip !== 1 && corpusId[row.scope]) put(row.id, String(index), row.scope, hit.term, hit);
   }
   // UTF-8 carried as hex, so no snapshot string is interpreted as SQL.
   const payload = Buffer.from(JSON.stringify(claims)).toString("hex");
@@ -161,109 +33,6 @@ function replayChecks(rows, anchors, secondary, container) {
   return new Map(answers.map(([id, key, ok]) => [`${id}/${key}`, ok]));
 }
 
-function inspectRow(row, anchor, claims, checks) {
-  const runtime = engine[row.scope];
-  if (anchor.replayCandidate) anchor.replayCandidateMatches = checks.get(`${row.id}/axis`) === true;
-  if (anchor.hit && checks.get(`${row.id}/axis`) !== true)
-    throw new Error(`אי־התאמה בין חישוב הדילוג לאימות הקנוני: ${row.id}`);
-  const verifiedClaims = claims.map((claim, index) => {
-    if (claim.state) return claim;
-    if (!runtime || typeof claim.term !== "string") return { ...claim, state: "bad_coordinates" };
-    const positions = Array.from(runtime.norm(claim.term), (_, i) => claim.start + i * claim.dir * claim.skip);
-    const occurrence = { ...claim, positions };
-    const match = claim.skip === 1 ? runtime.isSourceHit(occurrence, claim.term)
-      : checks.get(`${row.id}/${index}`) === true;
-    const payloadConflict = claim.statedPositions && JSON.stringify(claim.statedPositions) !== JSON.stringify(positions)
-      || int(claim.statedColumn) && claim.start % row.skip_distance !== claim.statedColumn;
-    return { ...occurrence, state: match && !payloadConflict ? claim.skip === 1 ? "source_match" : "match" : "mismatch" };
-  });
-  const g = geometryWindow(row);
-  const geometry = !anchor.hit || g === null ? "unavailable" : consistentGeometry(anchor.hit, row) ? "matches" : "conflict";
-  const valid = verifiedClaims.filter(hit => ["match", "source_match"].includes(hit.state));
-  const savedWindow = g && geometry === "matches" ? g : null;
-  const previewWindow = anchor.hit ? savedWindow || anchorGeometry(anchor.hit,
-    { ctxR: row.positions.searchWindow?.ctxR || 3, windowColumns: row.positions.searchWindow?.windowColumns || 80 }, row.scope) : null;
-  const outOfWindow = geometry === "matches" ? valid.filter(hit => hit.positions.some(index => {
-    const r = Math.floor(index / g.S), c = index % g.S;
-    return r < g.r0 || r > g.r1 || c < g.c0 || c >= g.c0 + g.cw;
-  })).map(hit => hit.key) : null;
-  const allLines = [...(anchor.hit ? [{ ...anchor.hit, term: row.search_term, key: "axis" }] : []), ...valid];
-  const uniqueLines = [...new Map(allLines.map(line => {
-    const term = runtime.norm(line.term);
-    return [`${term}:${line.skip}_${line.dir}_${line.start}`, { ...line, term }];
-  })).entries()];
-  const vector = extractElsVectorGeometry({
-    axisWidth: row.skip_distance,
-    occurrences: uniqueLines.map(([occurrenceId, line]) => ({ occurrenceId, ...line })),
-  });
-  const preview = previewWindow ? matrixPreview(previewWindow, row.scope, anchor.hit, valid) : null;
-  const sourceReferences = anchor.hit ? anchor.hit.positions.map(index => references[runtime.verseAt(index)]) : null;
-  const reportedBook = row.torah_book || row.positions?.book || null;
-  const sourceBookSupported = reportedBook && sourceReferences ? sourceReferences.some(ref => ref.book === reportedBook) : null;
-  const patch = anchor.hit && geometry !== "conflict" && row.evidence_hash ? {
-    ...(row.corpus_id == null ? { corpus_id: corpusId[row.scope] } : {}),
-    ...(row.term_norm == null ? { term_norm: runtime.norm(row.search_term) } : {}),
-    ...(row.start_index == null ? { start_index: anchor.hit.start } : {}),
-    ...(knownDirection(row.direction) == null ? { direction: anchor.hit.dir === 1 ? "fwd" : "back" } : {}),
-  } : {};
-  return {
-    id: row.id, anchor, findings: verifiedClaims, geometry, outOfWindow, intersections: vector.intersections,
-    savedCrossings: inspectSavedCrossings(row, allLines),
-    preview, sourceReferences, reportedBook, sourceBookSupported,
-    matrix: geometry === "matches" ? { window: g, verifiedCells: new Set(allLines.flatMap(line => line.positions)).size } : null,
-    patch: Object.keys(patch).length ? { id: row.id, evidence_hash: row.evidence_hash, ...patch } : null,
-    missingEngineDetail: row.engine_detail == null,
-    quality: row.positions?.quality ?? row.engine_detail?.ranking?.quality ?? null,
-  };
-}
-
-function matrixPreview(window, scope, axis, findings) {
-  const main = new Set(axis.positions);
-  const marked = new Set(findings.flatMap(hit => hit.positions));
-  const points = [...main].map(i => ({ i, main: true })).concat([...marked].map(i => ({ i })));
-  const box = fitWindow(window, points);
-  const rows = [];
-  for (let r = box.r0; r <= box.r1; r++) {
-    const start = r * window.S + box.c0;
-    const characters = stream[scope].slice(start, start + box.cw);
-    rows.push({ chars: characters, marks: Array.from(characters, (_, col) => (main.has(start + col) ? 1 : 0)
-      + (marked.has(start + col) ? 2 : 0)).join("") });
-  }
-  return { rows, axisWidth: window.S, ...box };
-}
-
-function inspectSavedCrossings(row, lines) {
-  const runtime = engine[row.scope];
-  const scan = row.engine_detail?.golden_scan_v1;
-  const parallel = row.engine_detail?.golden_parallel_v1;
-  const scopes = [];
-  for (const region of scan?.exact_intersections || [])
-    for (const crossing of region.intersections || []) scopes.push({ ...crossing, region });
-  if (parallel?.transversal?.exact_intersection)
-    scopes.push({ ...parallel.transversal.exact_intersection, transversal: parallel.transversal });
-  return scopes.map(crossing => {
-    const axis = runtime.norm(crossing.axis || crossing.with);
-    const p = crossing.pos0;
-    const onAxis = lines.some(line => runtime.norm(line.term) === axis && line.positions.includes(p));
-    const across = crossing.region ? lines.some(line => line.start === crossing.region.start0 &&
-      runtime.norm(line.term) === runtime.norm(crossing.region.source_sequence) && line.positions.includes(p))
-      : lines.some(line => line.start === crossing.transversal.start0 &&
-        runtime.norm(line.term) === runtime.norm(crossing.transversal.term) && line.positions.includes(p));
-    const lattice = p % row.skip_distance === crossing.col0 &&
-      (crossing.row0 == null || Math.floor(p / row.skip_distance) === crossing.row0);
-    return { position: p, axis, state: onAxis && across && lattice ? "match" : "unconfirmed" };
-  });
-}
-
-function duplicateGroups(rows, results, key) {
-  const groups = new Map();
-  for (const row of rows) {
-    const identity = key(row, results.get(row.id));
-    if (identity) groups.set(identity, [...(groups.get(identity) || []), row.id]);
-  }
-  return [...groups.values()].filter(group => group.length > 1);
-}
-
 const [folder, container, output] = process.argv.slice(2);
 if (!folder || !container || !output) throw new Error("שימוש: node tools/els/census.mjs SNAPSHOT_DIR POSTGRES_CONTAINER REPORT_JSON");
 const input = readdirSync(folder).filter(path => /^rows-\d+\.json$/.test(path)).sort();
@@ -273,20 +42,12 @@ const actual = pg(container, `select jsonb_build_object(
   'torah',(select md5(string_agg(ch,'' order by idx)) from torah_stream),
   'tanakh',(select md5(string_agg(ch,'' order by idx)) from tanakh_stream),
   'torah_id',fn_els_corpus_id('torah'),'tanakh_id',fn_els_corpus_id('tanakh'));`);
-for (const [scope, text] of Object.entries(stream)) {
-  if (actual[scope] !== digest("md5", text) || actual[`${scope}_id`] !== corpusId[scope])
+for (const scope of Object.keys(canonicalCorpusDigest)) {
+  if (actual[scope] !== canonicalCorpusDigest[scope] || actual[`${scope}_id`] !== corpusId[scope])
     throw new Error(`גרסת הקורפוס אינה תואמת: ${scope}`);
 }
-const anchors = new Map(rows.map(row => [row.id, decideAnchor(row)]));
-const secondary = new Map(rows.map(row => [row.id, explicitCoordinates(row)]));
-const checks = replayChecks(rows, anchors, secondary, container);
-const results = new Map(rows.map(row => [row.id, inspectRow(row, anchors.get(row.id), secondary.get(row.id), checks)]));
-const exactDuplicates = duplicateGroups(rows, results, (row, result) => {
-  const hit = result.anchor.hit;
-  return hit ? [row.scope, engine[row.scope].norm(row.search_term), hit.skip, hit.dir, hit.start].join(":") : null;
-});
-const possibleDuplicates = duplicateGroups(rows, results, row =>
-  engine[row.scope] && [row.scope, engine[row.scope].norm(row.search_term), row.skip_distance].join(":"));
-writeFileSync(output, JSON.stringify({
-  measured_at: new Date().toISOString(), corpus: actual, rows, results: [...results.values()], exactDuplicates, possibleDuplicates,
-}, null, 2), { mode: 0o600 });
+const result = buildCipherReport(rows, (rows, anchors, secondary) => replayChecks(rows, anchors, secondary, container));
+const byId = new Map(rows.map(row => [row.id, row]));
+const mismatches = result.results.flatMap(row => row.findings.filter(finding => finding.state === "mismatch")
+  .map(finding => ({ id: row.id, term: finding.term, key: finding.key, ...diagnoseSecondary(byId.get(row.id), finding) })));
+writeFileSync(output, JSON.stringify({ measured_at: new Date().toISOString(), corpus: actual, rows, ...result, mismatches }, null, 2), { mode: 0o600 });

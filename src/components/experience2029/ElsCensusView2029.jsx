@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import {
   censusDecisionRequirement, censusQuality, censusState, cipherAuditLabels, cipherCensusDecisions, cipherCensusStates,
-  filterCipherCensus, projectCensusDecisions, validateCensusDecisions,
+  filterCipherCensus, previewCipherWithholding, projectCensusDecisions, validateCensusDecisions,
 } from "../../lib/elsCensusReview.js";
 import "./royal2029.css";
 
@@ -11,6 +11,8 @@ const NUMBER = new Intl.NumberFormat("he-IL");
 const DATE = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "medium" });
 const PAGE = 30;
 const format = n => n == null ? "חסר" : NUMBER.format(n);
+const findingStates = { match: "אומת", source_match: "רצף מהמקור אומת", mismatch: "סתירה", no_coordinates: "חסר מיקום",
+  bad_coordinates: "מיקום לא תקין" };
 const formatDate = s => s && !Number.isNaN(Date.parse(s)) ? DATE.format(new Date(s)) : "תאריך חסר";
 const auditLabel = audit => cipherAuditLabels[audit?.anchor?.state] || "ממתין לתוצאת אימות";
 const requirementMessages = {
@@ -23,6 +25,38 @@ const decisionOptions = Object.entries(cipherCensusDecisions).map(([key, label])
 
 function Field({ label, children, inGrid = false }) {
   return <label className={inGrid ? "r29-field sod29-card" : "r29-field"}><span className="r29-field-label">{label}</span>{children}</label>;
+}
+
+function ArchivedMatrix({ url }) {
+  const [open, setOpen] = useState(false);
+  if (!url) return null;
+  let safe;
+  try {
+    safe = new URL(url, "https://sod1820.co.il");
+    if (safe.protocol !== "https:" || !["sod1820.co.il", "www.sod1820.co.il", "linswmnnkjxvweumprav.supabase.co",
+      "linswmnnkjxvweumprav.storage.supabase.co"].includes(safe.host)) return null;
+  } catch { return null; }
+  return <details onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary className="r29-btn">צילום המטריצה שנשמר</summary>
+    {open ? <img src={safe.href} alt="צילום המטריצה השמורה" loading="lazy" referrerPolicy="no-referrer"
+      style={{ display: "block", maxInlineSize: "100%", blockSize: "auto" }} /> : null}
+  </details>;
+}
+
+function SavedFindings({ row }) {
+  const findings = Array.isArray(row.audit?.findings) ? row.audit.findings
+    : (Array.isArray(row.positions?.findings) ? row.positions.findings.map(finding => ({ term: finding.t })) : []);
+  if (!findings.length) return null;
+  return <details><summary className="r29-btn">ממצאים שמורים ({format(findings.length)})</summary>
+    <ul>{findings.map((finding, index) => <li key={index}>
+      <bdi>{finding.term || "מונח חסר"}</bdi> · {findingStates[finding.state] || "ממתין לאימות"}
+      {finding.start != null ? <> · התחלה {format(finding.start)} · דילוג {format(finding.skip)} · {finding.dir === -1 ? "אחורה" : "קדימה"}</> : null}
+      {finding.diagnosis?.observed ? <> · האותיות במיקום השמור <bdi>{finding.diagnosis.observed}</bdi></> : null}
+      {finding.diagnosis?.reason === "outside_corpus" ? <> · מחוץ להיקף הקורפוס השמור</> : null}
+      {finding.diagnosis?.alternatives?.some(item => item.reason === "same_coordinates_in_tanakh") ? <> · אותן קואורדינטות תואמות בתנ״ך</>
+        : finding.diagnosis?.alternatives?.length ? <> · אותר מיקום חלופי אפשרי</> : null}
+    </li>)}</ul>
+  </details>;
 }
 
 function MatrixPreview({ matrix, stored }) {
@@ -42,11 +76,13 @@ function MatrixPreview({ matrix, stored }) {
 export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit }) {
   const [filters, setFilters] = useState({ query: "", state: "", source: "", audit: "", sort: "newest" });
   const [limit, setLimit] = useState(PAGE);
+  const [simulate, setSimulate] = useState(false);
   const [selected, setSelected] = useState(new Set());
   const [decisions, setDecisions] = useState({});
   const [target, setTarget] = useState("");
   const [notice, setNotice] = useState("");
-  const shown = useMemo(() => filterCipherCensus(rows, filters), [rows, filters]);
+  const effectiveRows = useMemo(() => simulate ? rows.map(row => previewCipherWithholding(row, decisions[row.id])) : rows, [rows, simulate, decisions]);
+  const shown = useMemo(() => filterCipherCensus(effectiveRows, filters), [effectiveRows, filters]);
   const decisionRows = useMemo(() => projectCensusDecisions(rows, decisions), [rows, decisions]);
   const selectedIds = rows.filter(row => selected.has(row.id)).map(row => row.id);
   const selectedCount = selectedIds.length;
@@ -94,7 +130,7 @@ export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit
   return <section className="sod29-section r29" dir="rtl" aria-labelledby="cipher-census-title" data-cipher-census>
     <div className="sod29-section-head"><div>
       <h2 id="cipher-census-title">מפקד הצפנים</h2>
-      <p className="sod29-muted">{format(rows.length)} צפנים שמורים · {format(rows.filter(row => censusState(row) === "library").length)} בספרייה המרכזית
+      <p className="sod29-muted">{format(rows.length)} צפנים שמורים · {format(effectiveRows.filter(row => censusState(row) === "library").length)} בספרייה המרכזית
         {snapshotAt ? ` · צילום מ־${formatDate(snapshotAt)}` : ""}</p>
       <p className="sod29-muted">הבחירות נשמרות בקובץ החלטות לאישור. פרסום צופן פרטי בדף החוקר דורש פעולה של הבעלים.</p>
     </div></div>
@@ -109,12 +145,26 @@ export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit
       <Field label="אימות הציר" inGrid><select className="r29-input" value={filters.audit} onChange={e => updateFilter("audit", e.target.value)}>
         <option value="">כל תוצאות האימות</option>{Object.entries(cipherAuditLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         <option value="unavailable">ממתין לתוצאת אימות</option>
+        <option value="finding_conflict">סתירה בממצא משני</option><option value="geometry_conflict">סתירה בגאומטריה</option>
       </select></Field>
       <Field label="מיון" inGrid><select className="r29-input" value={filters.sort} onChange={e => updateFilter("sort", e.target.value)}>
-        <option value="newest">חדש לישן</option><option value="oldest">ישן לחדש</option><option value="quality">ציון איכות</option>
+        <option value="newest">חדש לישן</option><option value="oldest">ישן לחדש</option><option value="quality">ציון איכות</option><option value="rarity">אומדן נדירות</option>
+      </select></Field>
+      <Field label="ציון איכות מינימלי" inGrid><select className="r29-input" value={filters.quality || ""} onChange={e => updateFilter("quality", e.target.value)}>
+        <option value="">כל הציונים</option><option value="25">25 ומעלה</option><option value="60">60 ומעלה</option><option value="100">100 ומעלה</option><option value="missing">ציון חסר</option>
+      </select></Field>
+      <Field label="אומדן נדירות מינימלי" inGrid><select className="r29-input" value={filters.rarity || ""} onChange={e => updateFilter("rarity", e.target.value)}>
+        <option value="">כל האומדנים</option><option value="5">1 ל־5 ומעלה</option><option value="20">1 ל־20 ומעלה</option><option value="100">1 ל־100 ומעלה</option><option value="missing">אומדן חסר</option>
+      </select></Field>
+      <Field label="מתאריך" inGrid><input className="r29-input" type="date" value={filters.from || ""} onChange={e => updateFilter("from", e.target.value)} /></Field>
+      <Field label="עד תאריך" inGrid><input className="r29-input" type="date" value={filters.to || ""} onChange={e => updateFilter("to", e.target.value)} /></Field>
+      <Field label="מספר עוגן" inGrid><input className="r29-input" inputMode="numeric" value={filters.anchor || ""} onChange={e => updateFilter("anchor", e.target.value)} /></Field>
+      <Field label="כפילויות" inGrid><select className="r29-input" value={filters.duplicate || ""} onChange={e => updateFilter("duplicate", e.target.value)}>
+        <option value="">כל הרשומות</option><option value="exact">ציר זהה</option><option value="possible">כפילות אפשרית</option><option value="unique">ללא כפילות מזוהה</option>
       </select></Field>
     </div>
     <div className="sod29-actions">
+      <label className="r29-check"><input type="checkbox" checked={simulate} onChange={e => setSimulate(e.target.checked)} />תצוגה לאחר ההסתרות המוצעות</label>
       <button type="button" className="r29-btn" disabled={!shown.length} onClick={() => select(shown.map(row => row.id), true)}>בחירת כל {format(shown.length)} התוצאות</button>
       <button type="button" className="r29-btn" disabled={!selectedCount} onClick={() => setSelected(new Set())}>ניקוי בחירה</button>
     </div>
@@ -127,6 +177,11 @@ export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit
         setNotice(`עודכנו החלטות העבודה ל־${format(selectedCount)} צפנים.`);
         setSelected(new Set());
       }}>קביעת החלטה לקבוצה</button>
+      <button type="button" className="r29-btn" onClick={() => {
+        decide(selectedIds, "hidden");
+        setNotice(`סומנו ${format(selectedCount)} צפנים להסתרה מהספרייה ומכל דף ציבורי.`);
+        setSelected(new Set());
+      }}>סימון הקבוצה להסתרה ציבורית</button>
     </div> : null}
     <div className="sod29-actions">
       <button type="button" className="r29-btn" disabled={!decisionRows.length} onClick={download}>הורדת {format(decisionRows.length)} החלטות לאישור</button>
@@ -143,7 +198,9 @@ export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit
     <div className="sod29-list">
       {shown.slice(0, limit).map(row => {
         const quality = censusQuality(row);
-        const findings = row.audit?.findings || {};
+        const findings = Array.isArray(row.audit?.findings)
+          ? row.audit.findings.reduce((counts, item) => ({ ...counts, [item.state]: (counts[item.state] || 0) + 1 }), {})
+          : row.audit?.findings || {};
         const requirement = decisions[row.id] ? requirementMessages[censusDecisionRequirement(row, decisions[row.id])] : null;
         return <article className="sod29-card" key={row.id} data-cipher-id={row.id}>
           <label className="r29-check">
@@ -155,19 +212,23 @@ export function ElsCensusView({ rows, snapshotAt, matrixOrigin = "", onLoadAudit
           <p className="sod29-muted">ציון איכות {format(quality.score)} · אומדן נדירות {format(quality.rarity)} · חשיבות רשומה {format(quality.importance)}</p>
           <div className="sod29-actions">
             <a className="r29-btn" href={matrixOrigin + savedMatrixWorkspaceHref({ id: row.id })} target={matrixOrigin ? "_blank" : undefined} rel={matrixOrigin ? "noopener noreferrer" : undefined}>פתיחת מטריצה בכלי הצופן</a>
+            {row.visibility === "public" ? <button type="button" className="r29-btn" onClick={() => decide([row.id], "hidden")}>סימון להסתרה ציבורית</button> : null}
             <Field label="החלטה מוצעת"><select className="r29-input" aria-label={`החלטה מוצעת: ${row.title || row.search_term || row.id}`} value={decisions[row.id] || ""} onChange={e => decide([row.id], e.target.value)}>
               <option value="">ללא החלטה</option>{decisionOptions}
             </select></Field>
           </div>
           {requirement ? <p className="sod29-muted">{requirement}</p> : null}
+          {row.anchor_numbers?.length ? <p className="sod29-muted">מספרי עוגן {row.anchor_numbers.map(format).join(" · ")}</p> : null}
+          <SavedFindings row={row} />
+          <ArchivedMatrix url={row.positions?.shapeUrl || row.image_url} />
           {row.audit?.preview ? <MatrixPreview matrix={row.audit.preview} stored={row.audit.geometry === "matches"} /> : null}
           {row.audit && !row.audit.preview ? <p className="sod29-muted">אין תצוגה מדויקת לציר ברשומה זו. פתיחה בכלי עשויה להציג שחזור בקירוב.</p> : null}
           {row.audit ? <details>
             <summary className="r29-btn">פרטי אימות</summary>
-            <p>מיקום {format(row.audit.anchor?.start)} · {row.audit.anchor?.dir == null ? "כיוון לא הוכרע" : row.audit.anchor.dir === 1 ? "קדימה" : "אחורה"} · {format(row.audit.anchor?.selections)} אפשרויות לציר</p>
+            <p>מיקום {format(row.audit.anchor?.start ?? row.audit.anchor?.hit?.start ?? row.audit.anchor?.replayCandidate?.start)} · {({ "1": "קדימה", "-1": "אחורה" })[row.audit.anchor?.dir ?? row.audit.anchor?.hit?.dir ?? row.audit.anchor?.replayCandidate?.dir] || "כיוון לא הוכרע"} · {format(row.audit.anchor?.selections)} אפשרויות לציר</p>
             <p>מופעים משניים תקינים {format(findings.match)} · רצפי מקור תקינים {format(findings.source_match)} · סתירות {format(findings.mismatch)} · ללא מיקום {format(findings.no_coordinates)}</p>
             {row.audit.reference ? <p>תחילת הציר: {row.audit.reference}</p> : null}
-            <p>גאומטריה {({ matches: "תואמת", conflict: "סותרת", unavailable: "חסרה או תלויה בציר" })[row.audit.geometry]} · מפגשי אות משותפת {format(row.audit.intersections)}</p>
+            <p>גאומטריה {({ matches: "תואמת", conflict: "סותרת", unavailable: "חסרה או תלויה בציר" })[row.audit.geometry]} · מפגשי אות משותפת {format(Array.isArray(row.audit.intersections) ? row.audit.intersections.length : row.audit.intersections)}</p>
             {row.audit.duplicate ? <p>מופע ציר זהה שמור גם ברשומה אחרת.</p> : null}
             {row.audit.missingEngineDetail ? <p>חסר פירוט היסטורי של המנוע.</p> : null}
             {row.home_hidden ? <p>מוסתר מעדכוני הבית.</p> : null}
