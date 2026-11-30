@@ -15,6 +15,7 @@ import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/mess
 import "./nowPublications2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
+import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
 
 // An Or HaGeula video shown in Now is shared to its own canonical item address (the same one its full page uses), through the ONE
 // ShareActions. Only a published Or HaGeula update has that address; other rows are unchanged.
@@ -153,9 +154,10 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, ope
     {!model.fullText && model.summary && model.href ? <small data-now-detail="excerpt-note">זהו התקציר שפורסם; המשך הפרסום בעמוד המלא.</small> : null}
     {/* YouTube / Vimeo links: the shared click-to-load card. A public group source shows it too (ZURIEL 11.11.2026): the group reader only lets a
         canonical YouTube address through (world_group_source_arrivals_v2) and the row keeps its "מקור · טרם נבדק" label below. */}
-    {/* Or HaGeula is text only (ZURIEL 19.11.2026): no video card or poster; its link stays in the words above. */}
-    {model.textOnly ? null : externalVideoLinksFromText(model.fullText || model.title).map(link =>
+    {/* Or HaGeula: its YouTube/Vimeo video plays here too once the row is opened (ZURIEL 30.11.2026: without leaving the page). */}
+    {externalVideoLinksFromText(model.fullText || model.title).map(link =>
       <ExternalVideoFacade2029 key={link.key} link={link} title={model.title} context={model.unverified ? `מקור · טרם נבדק · ${model.sourceName}` : model.sourceName ? `מתוך ${model.sourceName}` : ""} />)}
+    {model.inlineSeriesPostId ? <NowDimensionFive2029 postId={model.inlineSeriesPostId} title={model.title} /> : null}
     {model.item.fullTextTruncated ? <small>זהו קטע תחום מהעדכון הציבורי.</small> : null}
     <ThreadReplies model={model} opened={opened} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}

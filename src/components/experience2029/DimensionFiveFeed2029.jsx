@@ -198,3 +198,6 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     </div>
   </div>, document.body);
 }
+
+// The same reader for the opened "מימד חמש" row in "עכשיו" (NowDimensionFive2029.jsx, ZURIEL 30.11.2026): one read per page, one media rule.
+export { readSeries as readDimensionFiveSeries2029 };
