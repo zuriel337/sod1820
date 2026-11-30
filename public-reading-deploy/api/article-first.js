@@ -150,6 +150,8 @@ function articleFirstDocument(html, { path, search = "", status, post, proven = 
   const links = template[1].match(/<link rel="stylesheet" href="\/assets\/[^"]+\.css">/g) || [];
   if (!critical || !links.length) return { html, state: "failed" };
   let document = html.replace(TEMPLATE, "");
+  const bootstrap = WORKER_BOOTSTRAP.exec(document)?.[0];
+  if (bootstrap) document = document.replace(bootstrap, "");
   const headEnd = document.search(/<\/head>/i), bodyEnd = document.search(/<\/body>/i);
   if (headEnd < 0 || bodyEnd < 0) return { html, state: "failed" };
   // The head's render-blocking stylesheets (the build's entry stylesheet) are among the full stylesheets: they move after the article, and the
@@ -166,13 +168,10 @@ function articleFirstDocument(html, { path, search = "", status, post, proven = 
   // sees the article. The existing first-paint class hands over to :has() when
   // full CSS arrives; adoption still releases the reservation automatically.
   const reserve = POST_ARTICLE_DOCUMENT_STYLE.replaceAll("html:has(", "html.sod-af-first #root,html:has(");
-  let opening = document.slice(headEnd, bodyEnd);
-  const bootstrap = WORKER_BOOTSTRAP.exec(opening)?.[0];
-  if (bootstrap) opening = opening.replace(bootstrap, "");
   // Start the unchanged worker admission after the article has been parsed.
   // Its async script does not wait for the full styles below the article.
   const admission = bootstrap?.replace('type="module"', 'type="module" async') || "";
-  document = `${head}${critical}${reserve}${opening}${article}${admission}${full}${document.slice(bodyEnd)}`;
+  document = `${head}${critical}${reserve}${document.slice(headEnd, bodyEnd)}${article}${admission}${full}${document.slice(bodyEnd)}`;
   if (post.source !== "wordpress") keepAlive(warmPostImageCopies(article, warm)).catch(() => {});
   return { html: document, state: newPost ? "served-new" : "served" };
 }
