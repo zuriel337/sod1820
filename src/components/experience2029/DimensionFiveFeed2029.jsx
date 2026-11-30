@@ -22,6 +22,9 @@ import { stripHtml } from "../../lib/format.js";
 import { shareVideoToStory } from "../../lib/share.js";
 import { FrameState } from "./Sod2029Shell.jsx";
 import { measureDimensionFive2029, measureDimensionFiveStory2029, D5_SERIES_KEY } from "./DimensionFiveRow2029.jsx";
+import { emit } from "../../lib/events.js";
+import { registerVideoSpec2029 } from "../../lib/publicReadingVideoSpec2029.js";
+import { measureVisiblePlayback } from "../../lib/visibleMediaPlayback2029.js";
 import "./dimensionFive2029.css";
 
 /** Pure: one series Post -> a player item, by the old player's rule, or null when the Post has no video or audio (it opens as a page). */
@@ -73,7 +76,7 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, failed: false, list: [] });
   const [idx, setIdx] = useState(0);
-  const dialogRef = useRef(null), closeRef = useRef(null), videoRef = useRef(null), touch = useRef(null);
+  const dialogRef = useRef(null), closeRef = useRef(null), videoRef = useRef(null), audioRef = useRef(null), touch = useRef(null);
   const start = rowItems[startIndex] || null;
 
   useEffect(() => {
@@ -111,6 +114,15 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [leaveItem]);
+
+  useEffect(() => {
+    const media = cur?.kind === "audio" ? audioRef.current : videoRef.current;
+    if (!media || !cur) return undefined;
+    return measureVisiblePlayback(media, playedMs => {
+      registerVideoSpec2029();
+      emit("video_2029", "playback_summary", { props: { provider: "native", entry_surface: "footer", played_ms: playedMs } });
+    });
+  }, [cur]);
 
   // the shown item and its time; the Hebrew subtitles on, as before
   useEffect(() => {
@@ -178,7 +190,7 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
         : cur.kind === "audio" ? <div key={cur.id} className="d5f29-audio">
           {cur.image ? <img src={cur.image} alt={cur.title} /> : null}
           <div className="d5f29-words">{cur.text}</div>
-          <audio key={`a${cur.id}`} src={cur.audio} autoPlay loop playsInline controls />
+          <audio ref={audioRef} key={`a${cur.id}`} src={cur.audio} autoPlay loop playsInline controls />
         </div>
         : <video key={cur.id} ref={videoRef} src={cur.video} poster={cur.poster || undefined} controls autoPlay playsInline crossOrigin="anonymous" onEnded={() => go(1, "ended")}>
           {cur.he ? <track kind="subtitles" src={cur.he} srcLang="he" label="עברית" default /> : null}

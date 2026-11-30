@@ -1,3 +1,4 @@
+import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 // "עדכונים אחרונים" at the end of a Post (ZURIEL 29.11.2026, 337: restoring the reading flow). The old site ended every Post with the
 // same "עדכונים אחרונים" list as its Home (LatestUpdatesPanel over LatestUpdatesRail, 623b8d38a^): the 10 newest updates, newest first,
 // with "פתח עוד" up to 20, measured as an impression (at least half of it on screen for one second) and as clicks. Here it is the 2029
@@ -91,6 +92,11 @@ export default function PostLatestUpdates2029({ postId }) {
     const hit = row && rootRef.current?.contains(row) ? byId.get(row.getAttribute("data-home-update-item")) : null;
     if (!hit || !event.target.closest("a,button")) return;
     const target = postLatestTarget2029(hit.model);
+    const postMatch = /^post:([1-9]\d{0,11})$/.exec(hit.model.id);
+    if (target === "post" && postMatch && event.target.closest("a[href]")) {
+      registerNavSpec2029();
+      emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: Number(postMatch[1]) } });
+    }
     measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: hit.index + 1 });
   };
   const skeleton = Array.from({ length: first }, (_, i) => i === 0

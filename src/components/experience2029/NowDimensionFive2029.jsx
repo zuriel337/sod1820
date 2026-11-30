@@ -11,10 +11,13 @@ const showHebrew = video => {
   for (let i = 0; i < tracks.length; i++) tracks[i].mode = tracks[i].language === "he" ? "showing" : "disabled";
 };
 
-export default function NowDimensionFive2029({ postId, title }) {
+// Playback is measured by the row's own hook when the host gives an entry (useNowPlayback, video_2029 playback_summary), the same as every
+// other player in the row; without an entry nothing is measured here.
+const noPlayback = () => {};
+export default function NowDimensionFive2029({ postId, title, playbackEntry = null, usePlayback = noPlayback }) {
   const [state, setState] = useState({ status: "idle", item: null });
   const [seconds, setSeconds] = useState(0);
-  const videoRef = useRef(null);
+  const videoRef = useRef(null), audioRef = useRef(null);
 
   useEffect(() => {
     if (state.status !== "loading") return undefined;
@@ -36,6 +39,9 @@ export default function NowDimensionFive2029({ postId, title }) {
     return () => { clearTimeout(timer); video.removeEventListener("loadedmetadata", apply); };
   }, [state.status, state.item?.id]);
 
+  const ready = state.status === "ready" && state.item;
+  usePlayback(state.item?.kind === "audio" ? audioRef : videoRef, ready ? playbackEntry : null);
+
   if (!postId) return null;
   if (state.status === "idle") return <button type="button" className="sod29-nowpub-play" data-now-d5="idle"
     onClick={() => { setSeconds(0); setState({ status: "loading", item: null }); }} aria-label={`צפייה כאן · ${title}`}>
@@ -47,7 +53,7 @@ export default function NowDimensionFive2029({ postId, title }) {
   const item = state.item;
   if (item.kind === "audio") return <div className="sod29-nowpub-d5" data-now-d5="audio">
     {item.image ? <img className="sod29-nowpub-image" src={item.image} alt={`תמונה · ${item.title}`} loading="lazy" decoding="async" /> : null}
-    <audio className="sod29-nowpub-audio" src={item.audio} controls autoPlay preload="auto" aria-label={`הקלטה · ${item.title}`} />
+    <audio ref={audioRef} className="sod29-nowpub-audio" src={item.audio} controls autoPlay preload="auto" aria-label={`הקלטה · ${item.title}`} />
   </div>;
   return <video ref={videoRef} className="sod29-nowpub-video" data-now-d5="video" src={item.video} poster={item.poster || undefined}
     controls autoPlay preload="auto" playsInline crossOrigin="anonymous" aria-label={`סרטון · ${item.title}`}>
