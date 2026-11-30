@@ -5,7 +5,8 @@ import { GUIDANCE } from "../src/components/experience2029/razielGuidanceSteps20
 const sharedContracts = ["raziel_companion_layer_law", "raziel_routing_law", "inter_agent_coordination_law"];
 const sharedFiles = ["src/components/experience2029/SystemFrame2029.jsx", "src/components/experience2029/RazielPanel2029.jsx",
   "src/components/experience2029/RazielGuidance2029.jsx", "src/components/experience2029/razielGuidanceSteps2029.js",
-  "src/components/experience2029/razielGuidance2029.css"];
+  "src/components/experience2029/razielGuidance2029.css", "src/components/experience2029/royal2029.css",
+  "src/lib/paletteTokens2029.js", "src/lib/themePreset2029.js"];
 const files = {
   gematria: ["src/pages/CalculatorPro2029Page.jsx", "src/lib/gematria.js", "src/lib/research/numberCoreProjection.js"],
   cipher: ["src/pages/Els2029Page.jsx", "src/components/experience2029/ElsNativeClassic2029.jsx",

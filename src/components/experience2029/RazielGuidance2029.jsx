@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { GUIDANCE, GUIDANCE_PARAM, guidanceHref, readGuidance } from "./razielGuidanceSteps2029.js";
+import "./royal2029.css";
 import "./razielGuidance2029.css";
 
 export function RazielGuideMenu2029({ go }) {
-  return <section className="sod29-panel-context-card" aria-label="הדרכה חיה עם רזיאל">
+  return <section className="r29 r29-hall sod29-guidance" aria-label="הדרכה חיה עם רזיאל">
     <b>הדרכה חיה</b>
-    <span>בחרו פעולה ואכוון אתכם על המסך.</span>
-    <div className="sod29-guidance-actions">
-      {Object.entries(GUIDANCE).map(([id, guide]) => <button key={id} className="sod29-action" type="button"
+    <p>בחרו פעולה ואכוון אתכם על המסך.</p>
+    <div className="r29-btn-group">
+      {Object.entries(GUIDANCE).map(([id, guide]) => <button key={id} className="r29-btn is-quiet" type="button"
         onClick={() => go(guidanceHref(guide.entry, id, 0))}>{guide.title}</button>)}
     </div>
   </section>;
@@ -43,15 +44,20 @@ function PracticeSave({ sample, term }) {
       setSaved(description.trim());
       setOpened(false);
     }}>
-      <label>מה ראיתם בצופן?
-        <input required maxLength={140} value={description} onChange={event => setDescription(event.target.value)} />
+      <label className="r29-field">
+        <span className="r29-field-label">מה ראיתם בצופן?</span>
+        <input className="r29-input" required maxLength={140} value={description} onChange={event => setDescription(event.target.value)} />
       </label>
-      <button className="sod29-action primary" type="submit" disabled={!description.trim()}>שמור בתרגול</button>
+      <div className="r29-btn-group">
+        <button className="r29-btn is-primary" type="submit" disabled={!description.trim()}>שמור בתרגול</button>
+      </div>
     </form>
     {saved && <>
-      <p role="status">התרגול נשמר בלשונית.</p>
-      <button className="sod29-action" type="button" onClick={() => setOpened(value => !value)}
-        aria-expanded={opened}>פתח את התרגול השמור</button>
+      <p className="r29-status" data-state="success" role="status">התרגול נשמר בלשונית.</p>
+      <div className="r29-btn-group">
+        <button className="r29-btn is-quiet" type="button" onClick={() => setOpened(value => !value)}
+          aria-expanded={opened}>פתח את התרגול השמור</button>
+      </div>
       {opened && <p>{saved}</p>}
     </>}
   </div>;
@@ -126,7 +132,15 @@ export default function RazielGuidance2029({ go }) {
   const practice = id === "cipher" && index === 2;
   const last = index === active.guide.steps.length - 1;
   const reveal = () => {
-    target.scrollIntoView({ block: "center" });
+    target.scrollIntoView({ block: "center", behavior: "instant" });
+    const rect = target.getBoundingClientRect();
+    const guideBottom = card.current.getBoundingClientRect().bottom;
+    const dock = document.querySelector("[data-raziel-anchor]");
+    const dockTop = dock?.getBoundingClientRect().top || window.innerHeight;
+    if (guideBottom < dockTop && (rect.top < guideBottom || rect.bottom > dockTop)) {
+      const visibleCenter = (Math.max(0, guideBottom) + dockTop) / 2;
+      window.scrollBy({ top: (rect.top + rect.bottom) / 2 - visibleCenter, behavior: "instant" });
+    }
     target.focus?.({ preventScroll: true });
   };
   const next = () => {
@@ -141,23 +155,23 @@ export default function RazielGuidance2029({ go }) {
     }
   };
 
-  return <section ref={card} dir="rtl" className="sod29-panel-context-card sod29-guidance-card" aria-label="הדרכה חיה עם רזיאל" data-raziel-guide={id} data-step={index}>
+  return <section ref={card} dir="rtl" className="r29 r29-hall sod29-guidance sod29-guidance-card" aria-label="הדרכה חיה עם רזיאל" data-raziel-guide={id} data-step={index}>
     <div className="sod29-guidance-heading"><strong>רזיאל · {active.guide.title}</strong>
-      <small>{index + 1} מתוך {active.guide.steps.length}</small>
+      <small className="r29-hint">{index + 1} מתוך {active.guide.steps.length}</small>
     </div>
     <b role="status">{step.title}</b>
     <p>{step.detail}</p>
     {practice && <PracticeSave sample={sample || !matrixTerm} term={matrixTerm} />}
-    <div className="sod29-guidance-actions">
-      {target && <button className="sod29-action" type="button" onClick={reveal}>הצבע על הפעולה</button>}
-      {step.source && target ? <a className="sod29-action primary" href={target.href} target="_blank" rel="noreferrer"
+    <div className="r29-btn-group">
+      {target && <button className="r29-btn is-quiet" type="button" onClick={reveal}>הצבע על הפעולה</button>}
+      {step.source && target ? <a className="r29-btn is-primary" href={target.href} target="_blank" rel="noreferrer"
         onClick={() => window.setTimeout(() => advance(here), 0)}>פתח את המקור</a> : null}
-      {!last && !step.source && <button className="sod29-action primary" type="button"
+      {!last && !step.source && <button className="r29-btn is-primary" type="button"
         disabled={step.route ? !target : Boolean(step.ready && !cue.ready)} onClick={next}>
         {id === "cipher" && index === 1 ? "לתרגול שמירה" : "להמשך"}</button>}
-      {id === "cipher" && index === 0 && <button className="sod29-action" type="button"
+      {id === "cipher" && index === 0 && <button className="r29-btn is-quiet" type="button"
         onClick={() => { setSample(true); go(guidanceHref(here, id, 2)); }}>תרגל שמירה עם דוגמה</button>}
-      <button className="sod29-action" type="button" onClick={close}>{last ? "סיום ההדרכה" : "יציאה מההדרכה"}</button>
+      <button className="r29-btn is-quiet" type="button" onClick={close}>{last ? "סיום ההדרכה" : "יציאה מההדרכה"}</button>
     </div>
   </section>;
 }

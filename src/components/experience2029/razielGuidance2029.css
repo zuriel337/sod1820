@@ -1,31 +1,36 @@
-.sod29-guidance-card {
+.sod29-guidance,
+.sod29-guidance-practice,
+.sod29-guidance-practice form {
+  display: grid;
+  gap: .5rem;
+  min-inline-size: 0;
+}
+
+:where(.sod29-guidance) {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.sod29-guidance-card.r29-hall {
   position: sticky;
-  top: 4.5rem;
+  inset-block-start: calc(var(--sod-review-offset, 0px) + var(--s29-bar-h, 64px) + .5rem);
   z-index: 4;
   margin-block: .5rem 1rem;
-  background: var(--s29-panel-grad);
-  background-color: var(--s29-bg, Canvas);
-  box-shadow: 0 4px 20px #100d1922;
 }
-.sod29-guidance-heading, .sod29-guidance-actions {
+
+.sod29-guidance-heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: .4rem;
+  gap: .5rem;
 }
-.sod29-guidance-heading { justify-content: space-between; }
-.sod29-guidance-card p { margin: 0; }
-.sod29-guidance-actions button, .sod29-guidance-practice button { min-block-size: 44px; }
-.sod29-guidance-practice form, .sod29-guidance-practice label { display: grid; gap: .35rem; }
-.sod29-guidance-practice form { margin-block: .4rem; }
-.sod29-guidance-practice input {
-  min-width: 0;
-  min-height: 44px;
-  padding-inline: .65rem;
-  border: 1px solid var(--s29-line);
-  border-radius: .5rem;
-  background: Canvas;
-  color: CanvasText;
-  font: inherit;
+
+.sod29-guidance p {
+  margin-block: 0;
 }
-[data-raziel-guide-target] { outline: 3px solid var(--s29-raziel-glow, #8f70e9); outline-offset: 3px; }
+
+[data-raziel-guide-target] {
+  outline: 2px solid var(--s29-focus-ring);
+  outline-offset: 3px;
+}

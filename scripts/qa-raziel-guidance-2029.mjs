@@ -37,9 +37,15 @@ const browser = await chromium.launch({
 });
 const evidence = [];
 try {
-  for (const [name, profile] of [["phone", devices["Pixel 7"]], ["desktop", { viewport: { width: 1440, height: 900 } }]]) {
+  const phone = devices["Pixel 7"];
+  for (const [name, profile] of [
+    ["phone-320", { ...phone, viewport: { width: 320, height: 740 } }],
+    ["phone", { ...phone, viewport: { width: 390, height: 844 } }],
+    ["desktop", { viewport: { width: 1440, height: 900 } }],
+  ]) {
     const context = await browser.newContext({ ...profile, locale: "he-IL", reducedMotion: "reduce" });
     try {
+      await context.addInitScript(() => localStorage.setItem("sod-theme", "dark"));
       const page = await context.newPage();
       page.setDefaultTimeout(12_000);
       const guide = page.locator("[data-raziel-guide]");
@@ -51,6 +57,8 @@ try {
         await page.getByRole("button", { name: "פתח הדרכה עם רזיאל" }).click();
         const menu = page.getByRole("region", { name: "הדרכה חיה עם רזיאל" });
         assert.equal(await page.getByRole("textbox", { name: "שאלה לרזיאל" }).count(), 0, "the guest chat stays closed");
+        await menu.locator(".r29-btn-group > .r29-btn").first().waitFor();
+        assert.match(await menu.getAttribute("class"), /r29-hall/);
         await menu.getByRole("button", { name: title, exact: true }).click();
         await guide.waitFor();
       }
@@ -81,7 +89,29 @@ try {
       await page.getByRole("button", { name: "חפש", exact: true }).waitFor();
       await capture("cipher-search");
       await guide.getByRole("button", { name: "תרגל שמירה עם דוגמה" }).click();
-      await guide.getByRole("textbox", { name: "מה ראיתם בצופן?" }).fill("דוגמה סינתטית");
+      const description = guide.getByRole("textbox", { name: "מה ראיתם בצופן?" });
+      await description.fill("דוגמה סינתטית");
+      const royalStyles = () => guide.evaluate(node => ({
+        hall: getComputedStyle(node).backgroundImage,
+        field: getComputedStyle(node.querySelector(".r29-input")).backgroundColor,
+        primary: getComputedStyle(node.querySelector(".r29-btn.is-primary")).backgroundImage,
+      }));
+      const presets = [["dark", "לילה"], ["light", "יום"], ["parchment", "קלף"]];
+      const looks = {};
+      for (const [theme, label] of presets) {
+        if (theme !== "dark") {
+          const chooser = page.locator(".sod29-theme-presets.is-header-control");
+          await chooser.getByRole("button", { name: /^מראה:/ }).click();
+          await chooser.getByRole("button", { name: label, exact: true }).click();
+        }
+        await page.locator(`.sod29-root[data-frame-theme-preset="${theme}"]`).waitFor();
+        assert.equal(await description.inputValue(), "דוגמה סינתטית", "changing the theme keeps the draft");
+        looks[theme] = await royalStyles();
+        await capture("cipher-royal-" + theme);
+      }
+      for (const surface of ["hall", "field", "primary"]) {
+        assert.equal(new Set(Object.values(looks).map(look => look[surface])).size, 3, `${surface} follows all three presets`);
+      }
       await guide.getByRole("button", { name: "שמור בתרגול", exact: true }).click();
       await guide.getByRole("status").filter({ hasText: "התרגול נשמר בלשונית." }).waitFor();
       await guide.getByRole("button", { name: "פתח את התרגול השמור" }).click();
