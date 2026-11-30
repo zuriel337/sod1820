@@ -7,6 +7,7 @@ export const WORLD_LANDING_VIEW = Object.freeze({
   JOURNEY: "journey",
   FINDING: "finding",
   FINDINGS: "findings",
+  REALITY_MAP: "reality-map",
   ADMIN: "admin",
 });
 
@@ -92,6 +93,7 @@ export function worldLandingViewLocation(view, currentSearch = "", { kind = null
   if (safeView === WORLD_LANDING_VIEW.FINDING) params.delete("admin");
   if (safeView !== WORLD_LANDING_VIEW.CONNECTIONS) { params.delete("topicQuery"); params.delete("topicCreator"); }
   if (safeView !== WORLD_LANDING_VIEW.FINDINGS) { params.delete("findingQuery"); params.delete("findingTier"); }
+  if (safeView !== WORLD_LANDING_VIEW.REALITY_MAP) params.delete("selected");
   if (safeView === WORLD_LANDING_VIEW.ADMIN && params.get("finding")) params.set("admin", "1");
   if (safeView === WORLD_LANDING_VIEW.EXPLORE) {
     const safeKind = VALID_KINDS.has(kind) ? kind : resolveWorldKnowledgeKind(currentSearch);

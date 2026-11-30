@@ -756,7 +756,8 @@ function LiveWorldLanding({ research, shell, context }) {
   const [knowledgeKind, setKnowledgeKind] = useState(() => resolveWorldKnowledgeKind(location.search));
   const [orbitMenuOpen, setOrbitMenuOpen] = useState(false);
   const orbitMenuRef = useRef(null);
-  const onStart = activeView === WORLD_LANDING_VIEW.START;
+  const onRealityMap = activeView === WORLD_LANDING_VIEW.REALITY_MAP && Boolean(MapTimeline);
+  const onStart = activeView === WORLD_LANDING_VIEW.START || (activeView === WORLD_LANDING_VIEW.REALITY_MAP && !MapTimeline);
   const [topicsSection, topicsEntered] = useWorldSectionActivation(onStart);
   const [updatesSection, updatesEntered] = useWorldSectionActivation(onStart);
   const wantsStartTopics = onStart && topicsEntered;
@@ -1264,7 +1265,7 @@ function LiveWorldLanding({ research, shell, context }) {
   </React.Suspense>;
   return <>
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
-      <WorldOrbitFindings2029 showFindings={activeView === WORLD_LANDING_VIEW.START}
+      <WorldOrbitFindings2029 showFindings={onStart || onRealityMap}
         searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>
         <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
           items={orbitChoices}
@@ -1278,6 +1279,8 @@ function LiveWorldLanding({ research, shell, context }) {
           <button className="sod29-action primary" type="submit">חפש</button>
         </form>
         <div className="sod29-actions">
+          {MapTimeline ? <Link className="sod29-action" to={worldLandingViewLocation(WORLD_LANDING_VIEW.REALITY_MAP, location.search)}
+            onClick={() => setOrbitMenuOpen(false)}>מפת המציאות</Link> : null}
           <Link className="sod29-action" to="/world#world-plane-story" onClick={() => setOrbitMenuOpen(false)}>סיפור המטוס</Link>
           <button className="sod29-action" type="button" onClick={shell.openCommand}>גימטריה</button>
           {WorldTzviConvergenceDrafts2029 ? <Link className="sod29-action" to="/world?view=connections#world-convergence-drafts"
@@ -1304,7 +1307,7 @@ function LiveWorldLanding({ research, shell, context }) {
         </details>
         <details className="sod29-world-filter-drawer">
           <summary>עוד דרכי עיון</summary>
-          {activeView === WORLD_LANDING_VIEW.START ? <div className="sod29-actions">
+          {onStart || onRealityMap ? <div className="sod29-actions">
             {WORLD_LANDING_ENTRIES.map(({ view, kind, label }) => <button key={kind || view} className="sod29-action" type="button"
               onClick={() => openLandingView(view, { kind, jump: true })}>{label}</button>)}
           </div> : null}
@@ -1320,14 +1323,13 @@ function LiveWorldLanding({ research, shell, context }) {
             <div className="sod29-actions">
               <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.JOURNEY, { jump: true })}>מסעות</button>
               <Link className="sod29-action" to="/findings">ממצאים שפורסמו</Link>
-              {MapTimeline ? <Link className="sod29-action" to="/world?view=reality-map">ציר מפת המציאות</Link> : null}
               {isAdmin ? <button className="sod29-action" type="button" onClick={() => openLandingView(WORLD_LANDING_VIEW.ADMIN, { jump: true })}>בקרת ממצאים</button> : null}
             </div>
           </WorldFilterGroup2029>
         </details>
       </div>
     </nav>
-    {activeView !== WORLD_LANDING_VIEW.START ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target">
+    {!onStart ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target">
       <div className="sod29-world-reading-tools">
         <Link className="sod29-action" to={{ pathname: location.pathname, search: location.search, hash: "#world-orbit" }}
           state={{ worldReadingJump: true }}>חזרה לעיגול</Link>
@@ -1335,6 +1337,7 @@ function LiveWorldLanding({ research, shell, context }) {
       {[WORLD_LANDING_VIEW.CONNECTIONS, WORLD_LANDING_VIEW.FINDINGS, WORLD_LANDING_VIEW.SOURCES].includes(activeView)
         ? <details className="sod29-world-filter-drawer"><summary>מסננים בתצוגה זו</summary><div ref={setFilterTarget} /></details> : null}
     </div> : null}
+    {onRealityMap ? <React.Suspense fallback={<p role="status">טוען את המפה…</p>}><MapTimeline /></React.Suspense> : null}
     {compactCorpus ? <React.Suspense fallback={<p role="status">טוען את העיון הציבורי…</p>}>
       <WorldCorpusReview2029 index={landing.contributors} filterTarget={filterTarget} />
     </React.Suspense> : null}
@@ -1379,7 +1382,7 @@ function LiveWorldLanding({ research, shell, context }) {
       {publicFinding.finding ? <PublicWorldFindingFocus finding={publicFinding.finding} context={context} shell={shell} /> : null}
     </> : null}
 
-    {activeView === WORLD_LANDING_VIEW.START ? <>
+    {onStart ? <>
       <WorldWeeklyConnection2029 />
       <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים">
         <div className="sod29-section-head"><h2>נושאים ותוצרים</h2></div>
@@ -2454,8 +2457,7 @@ function WorldBody() {
   const view = new URLSearchParams(location.search).get("view");
   if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
   if (view === "source-occurrence") return <React.Suspense fallback={<p role="status">פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
-  if (MapTimeline && view === "reality-map") return <React.Suspense fallback={<p role="status">טוען את המפה…</p>}><MapTimeline /></React.Suspense>;
-  const explicitContext = new URLSearchParams(location.search).get("focus") === "context";
+  const explicitContext = view !== WORLD_LANDING_VIEW.REALITY_MAP && new URLSearchParams(location.search).get("focus") === "context";
   // Exact URL return works after reload without depending on a previous Provider subject.
   // The fragment is only a locator: the same canonical/public readers re-admit it.
   const storyReturn = storyTreeReturnSelection2029(location.hash);

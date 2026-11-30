@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { NUMBER_MATERIAL_LABELS, worldOrbitReturnHref } from "../../lib/research/numberWorldMaterial2029.js";
+import { WORLD_LANDING_VIEW } from "../../lib/research/worldLandingNavigation.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
 
@@ -58,11 +59,20 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   const pane = params.get("material");
   const kind = Object.hasOwn(NUMBER_MATERIAL_LABELS, pane) ? pane : null;
   const related = pane === "related";
+  const inSeries = params.get("view") === WORLD_LANDING_VIEW.REALITY_MAP;
   const [material, retry] = useNumberWorldMaterial(chosen.value, showFindings && Boolean(kind));
-  const selectPane = (next) => {
+  const paneSearch = (next) => {
     const search = new URLSearchParams({ orbit: chosen.id });
+    if (inSeries) {
+      search.set("view", WORLD_LANDING_VIEW.REALITY_MAP);
+      const selected = params.get("selected");
+      if (selected) search.set("selected", selected);
+    }
     if (next) search.set("material", next);
-    navigate({ pathname: "/world", search: search.toString() }, { preventScrollReset: true });
+    return search.toString();
+  };
+  const selectPane = (next) => {
+    navigate({ pathname: "/world", search: paneSearch(next) }, { preventScrollReset: true });
   };
 
   useEffect(() => {
@@ -76,7 +86,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
 
   if (!showFindings) return children;
   const anchor = anchorFor(chosen.id);
-  const returnTo = worldOrbitReturnHref(chosen.id);
+  const returnTo = inSeries ? `/world?${paneSearch(kind || (related ? "related" : null))}#${anchor}` : worldOrbitReturnHref(chosen.id);
   const sourceRef = `channel_updates:${chosen.sourceId}`;
   return <><div className="sod29-world-orbit-stage">
     <article id={anchor} className="sod29-world-orbit-finding">
@@ -102,7 +112,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     {related ? <React.Suspense fallback={<p role="status">פותח ממצאים נוספים…</p>}>
       <RelatedFindings key={chosen.id} autoOpen scope="all" omitFinding={chosen.id}
         sourceRef={chosen.batchKey ? undefined : sourceRef} batchKey={chosen.batchKey}
-        returnTo={`/world?orbit=${chosen.id}&material=related#${anchor}`} />
+        returnTo={`/world?${paneSearch("related")}#${anchor}`} />
     </React.Suspense> : null}
   </div></>;
 }

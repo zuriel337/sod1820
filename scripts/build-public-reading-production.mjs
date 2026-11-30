@@ -93,7 +93,7 @@ await build({ root, define: {
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
   "import.meta.env.VITE_WORLD_HEICHAL_REVIEW": JSON.stringify(worldReviewPreview ? "true" : "false"),
   "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldReviewPreview ? "true" : "false"),
-  "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode ? "true" : "false"),
+  "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode || worldReviewPreview ? "true" : "false"),
   ...Object.fromEntries(previewFlags.map(key => ["import.meta.env." + key, JSON.stringify("false")])),
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),
   "import.meta.env.VITE_AUTH_VERIFIED_PREVIEW_ORIGINS": JSON.stringify(JSON.stringify(oauthOrigins)),
