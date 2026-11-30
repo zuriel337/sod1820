@@ -4199,7 +4199,7 @@ test('the verified axis opens canonical gematria in the same Research tools on p
       assert.equal(geometry.direction,'rtl');
       for(const row of geometry.rows){
         assert.ok(row.every(r=>r.w>=44 && r.h>=44 && r.x>=0 && r.right<=width+1));
-        assert.ok(Math.max(...row.map(r=>r.w))-Math.min(...row.map(r=>r.w))<=2);
+        assert.ok(Math.max(...row.map(r=>r.w))-Math.min(...row.map(r=>r.w))<=2,`${width}/${theme}: unequal actions ${JSON.stringify(row)}`);
         assert.ok(Math.abs((Math.max(...row.map(r=>r.right))+Math.min(...row.map(r=>r.x)))/2-geometry.center)<=2);
       }
       assert.ok(await target.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'));
