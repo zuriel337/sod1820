@@ -105,8 +105,24 @@ export default function RazielGuidance2029({ go }) {
     };
   }, [id, index, step, location.key]);
 
+  const selector = step?.target;
+  const target = selector && cue.target?.matches(selector) && cue.target.isConnected ? cue.target : null;
+  useEffect(() => {
+    if (!target || (!step.route && !step.source)) return;
+    const follow = event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (step.source) {
+        window.setTimeout(() => go(guidanceHref(here, id, index + 1)), 0);
+      } else {
+        event.preventDefault();
+        go(guidanceHref(target.getAttribute("href"), id, index + 1));
+      }
+    };
+    target.addEventListener("click", follow);
+    return () => target.removeEventListener("click", follow);
+  }, [go, here, id, index, step, target]);
+
   if (!active) return null;
-  const target = step.target && cue.target?.matches(step.target) && cue.target.isConnected ? cue.target : null;
   const practice = id === "cipher" && index === 2;
   const last = index === active.guide.steps.length - 1;
   const reveal = () => {

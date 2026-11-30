@@ -92,7 +92,8 @@ try {
       await start("העולם, הממצא והמקור");
       await next();
       await guide.getByText("בוחרים ממצא").waitFor();
-      await next();
+      await guide.getByRole("button", { name: "הצבע על הפעולה" }).click();
+      await page.locator("[data-raziel-guide-target]").click();
       await page.locator("[data-world-public-finding]").waitFor();
       await guide.getByRole("link", { name: "פתח את המקור" }).waitFor();
       await guide.scrollIntoViewIfNeeded();
