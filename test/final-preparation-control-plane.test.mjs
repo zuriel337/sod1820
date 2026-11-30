@@ -12,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const outfile = resolve(`.test-finalprep-cp1-${process.pid}.mjs`);
 await build({ entryPoints: ['src/pages/ControlPlane2029Page.jsx'], outfile, bundle: true, platform: 'node', format: 'esm', external: ['react'], plugins: [{ name: 'owned-read-boundaries', setup(b) {
   b.onResolve({ filter: /(?:AuthContext\.jsx|visits\.js|NavigationIcon2029\.jsx|Sod2029Shell\.jsx|OperationalMetrics2029\.jsx)$|^react-router-dom$/ }, a => ({ path: a.path, namespace: 'fixture' }));
-  b.onLoad({ filter: /.*/, namespace: 'fixture' }, a => ({ loader: 'jsx', contents: a.path.endsWith('OperationalMetrics2029.jsx') ? 'import React from "react";export default(props)=>{globalThis.__cp1.metricsMounted=(globalThis.__cp1.metricsMounted||0)+1;globalThis.__cp1.metricsProps=props;return <p>metrics-fixture providers:{String(Boolean(props.providersOpen))} refresh:{props.refreshToken}</p>;};' : a.path.endsWith('AuthContext.jsx') ? 'export const useAuth=()=>globalThis.__cp1.auth;' : a.path.endsWith('visits.js') ? 'export const getSystemHealth=()=>globalThis.__cp1.read("health"),getVideoMapHealth=()=>globalThis.__cp1.read("video"),getOperationalTraceList=(...args)=>globalThis.__cp1.read("list",args),getOperationalTrace=id=>globalThis.__cp1.read("detail",id);' : a.path === 'react-router-dom' ? 'import React from "react";export const Navigate=()=> <p>signed-out</p>;' : a.path.endsWith('NavigationIcon2029.jsx') ? 'export default()=>null;' : 'import React from "react";export default({children})=><main>{children}</main>;export const FrameState=({title,children})=><section><h3>{title}</h3>{children}</section>;' }));
+  b.onLoad({ filter: /.*/, namespace: 'fixture' }, a => ({ loader: 'jsx', contents: a.path.endsWith('OperationalMetrics2029.jsx') ? 'import React from "react";export default(props)=>{globalThis.__cp1.metricsMounted=(globalThis.__cp1.metricsMounted||0)+1;globalThis.__cp1.metricsProps=props;return <p>metrics-fixture providers:{String(Boolean(props.providersOpen))} refresh:{props.refreshToken}</p>;};' : a.path.endsWith('AuthContext.jsx') ? 'export const useAuth=()=>globalThis.__cp1.auth;' : a.path.endsWith('visits.js') ? 'export const getSystemHealth=()=>globalThis.__cp1.read("health"),getVideoMapHealth=()=>globalThis.__cp1.read("video"),getOperationalTraceList=(...args)=>globalThis.__cp1.read("list",args),getOperationalTrace=id=>globalThis.__cp1.read("detail",id);' : a.path === 'react-router-dom' ? 'import React from "react";export const Navigate=({to})=> <p data-target={to}>signed-out</p>;export const useLocation=()=>({search:globalThis.__cp1.search||""});' : a.path.endsWith('NavigationIcon2029.jsx') ? 'export default()=>null;' : 'import React from "react";export default({children})=><main>{children}</main>;export const FrameState=({title,children})=><section><h3>{title}</h3>{children}</section>;' }));
 } }] });
 const { default: Page } = await import(pathToFileURL(outfile));
 after(async () => { await unlink(outfile); delete globalThis.__cp1; });
@@ -173,5 +173,16 @@ test('the speed centre is part of the main view; Google sources wait for "מדי
   assert.equal(f.metricsProps.refreshToken,1,'the page refresh is passed to the open measurement component');
   f.auth={user:{id:'A'},isAdmin:false,loading:false};await act(async()=>root.update(React.createElement(Page)));
   assert.ok(!text(root).includes('metrics-fixture'));assert.ok(text(root).includes('signed-out'));
+  await act(async()=>root.unmount());
+});
+
+test('guest opening the census returns from sign-in to the same protected section', async()=>{
+  const f=fixture({user:null,isAdmin:false,loading:false});
+  f.search='?section=cipher-census';
+  const root=await mount(f);
+  assert.equal(f.calls.length,0);
+  const target=new URL(root.root.findByType('p').props['data-target'],'https://fixture.test');
+  assert.equal(target.pathname,'/login');
+  assert.equal(target.searchParams.get('returnTo'),'/2029/control?section=cipher-census');
   await act(async()=>root.unmount());
 });
