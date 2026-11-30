@@ -236,6 +236,12 @@ try {
       || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126') throw new Error('qa_accounts_requires_review_runner');
     const { verifyHostedQaAccounts } = await import('./qa-hosted-routing-2029.mjs');
     await verifyHostedQaAccounts({ report: line => console.log(line) });
+  } else if (args.length === 1 && args[0] === '--hosted-user-actions') {
+    step = 'hosted QA user actions';
+    if (process.env.GITHUB_ACTIONS !== 'true'
+      || process.env.GITHUB_REF !== 'refs/heads/codex/site-checks-20261126') throw new Error('qa_user_actions_requires_review_runner');
+    const { verifyHostedQaUserActions } = await import('./qa-hosted-routing-2029.mjs');
+    await verifyHostedQaUserActions({ report: line => console.log(line) });
   } else {
     assert(args.length === 0 || (args.length === 1 && args[0] === '--account'));
     const config = args.length ? accountConfig() : null;

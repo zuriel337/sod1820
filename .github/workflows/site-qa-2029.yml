@@ -12,7 +12,7 @@ on:
         type: choice
         description: Backend verification mode
         default: isolated
-        options: [isolated, hosted-routing, hosted-event, hosted-login, hosted-accounts, hosted-reading-flow]
+        options: [isolated, hosted-routing, hosted-event, hosted-login, hosted-accounts, hosted-reading-flow, hosted-user-actions]
 
 permissions:
   contents: read
@@ -68,7 +68,7 @@ jobs:
         run: npx --yes supabase@3.4.0 stop --workdir qa --no-backup
 
   hosted-routing:
-    if: github.repository == 'zuriel337/sod1820' && contains(fromJSON('["hosted-routing","hosted-event","hosted-login","hosted-accounts","hosted-reading-flow"]'), inputs.mode) && github.ref == 'refs/heads/codex/site-checks-20261126'
+    if: github.repository == 'zuriel337/sod1820' && contains(fromJSON('["hosted-routing","hosted-event","hosted-login","hosted-accounts","hosted-reading-flow","hosted-user-actions"]'), inputs.mode) && github.ref == 'refs/heads/codex/site-checks-20261126'
     runs-on: ubuntu-24.04
     environment: sod1820-qa
     timeout-minutes: 15
@@ -104,7 +104,7 @@ jobs:
           SOD1820_QA_SUPABASE_ORIGIN: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
           SOD1820_QA_PUBLISHABLE_KEY: ${{ vars.SOD1820_QA_PUBLISHABLE_KEY }}
         run: |
-          node --test test/qa-hosted-target-2029.test.mjs test/qa-hosted-routing-2029.browser.mjs
+          node --test test/qa-hosted-target-2029.test.mjs test/qa-hosted-routing-2029.browser.mjs test/qa-hosted-user-actions-337.browser.mjs
           node scripts/check-site-2029.mjs --hosted-routing
           if test "$QA_CHECK_MODE" = hosted-event; then
             node scripts/check-site-2029.mjs --hosted-event
@@ -126,9 +126,10 @@ jobs:
           SOD1820_QA_PASSWORD: ${{ secrets.SOD1820_QA_PASSWORD }}
         run: node scripts/check-site-2029.mjs --hosted-login
 
-      - name: Exercise the three QA accounts
-        if: inputs.mode == 'hosted-accounts'
+      - name: Exercise the selected QA accounts
+        if: inputs.mode == 'hosted-accounts' || inputs.mode == 'hosted-user-actions'
         env:
+          QA_CHECK_MODE: ${{ inputs.mode }}
           SOD1820_QA_ARTIFACT_ROOT: ${{ github.workspace }}/pinned-1607
           SOD1820_QA_BROWSER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
           SOD1820_QA_WORKER_UPSTREAM: ${{ vars.SOD1820_QA_SUPABASE_ORIGIN }}
@@ -140,7 +141,12 @@ jobs:
           SOD1820_QA_PEER_USER_ID: ${{ secrets.SOD1820_QA_PEER_USER_ID }}
           SOD1820_QA_PEER_EMAIL: ${{ secrets.SOD1820_QA_PEER_EMAIL }}
           SOD1820_QA_PEER_PASSWORD: ${{ secrets.SOD1820_QA_PEER_PASSWORD }}
-          SOD1820_QA_ADMIN_USER_ID: ${{ secrets.SOD1820_QA_ADMIN_USER_ID }}
-          SOD1820_QA_ADMIN_EMAIL: ${{ secrets.SOD1820_QA_ADMIN_EMAIL }}
-          SOD1820_QA_ADMIN_PASSWORD: ${{ secrets.SOD1820_QA_ADMIN_PASSWORD }}
-        run: node scripts/check-site-2029.mjs --hosted-accounts
+          SOD1820_QA_ADMIN_USER_ID: ${{ inputs.mode == 'hosted-accounts' && secrets.SOD1820_QA_ADMIN_USER_ID || '' }}
+          SOD1820_QA_ADMIN_EMAIL: ${{ inputs.mode == 'hosted-accounts' && secrets.SOD1820_QA_ADMIN_EMAIL || '' }}
+          SOD1820_QA_ADMIN_PASSWORD: ${{ inputs.mode == 'hosted-accounts' && secrets.SOD1820_QA_ADMIN_PASSWORD || '' }}
+        run: |
+          if test "$QA_CHECK_MODE" = hosted-user-actions; then
+            node scripts/check-site-2029.mjs --hosted-user-actions
+          else
+            node scripts/check-site-2029.mjs --hosted-accounts
+          fi
