@@ -22,6 +22,8 @@ import { canonicalMediaPath, isCanonicalVideoOriginalPath } from "../_shared/med
 import { isUniqueViolation, planOriginal, sttOriginalRow, translationRow, translationTargets } from "../_shared/videoTranscriptPolicy.js";
 import { analyzeVideoSemanticMap, semanticMapRpcArgs } from "../_shared/videoSemanticMap.js";
 import { PRIVATE_AUDIO_PREFIX, privateAudioAction, processPrivateChannelAudio } from "../_shared/privateChannelAudioTranscript.js";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+import { exactChannelSourceId, holdsChannelSourceForManualResearch, loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 
 const ANTHROPIC_KEY = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
 const MODEL   = (Deno.env.get("ANALYZE_MODEL") || "claude-sonnet-5").trim();
@@ -222,6 +224,7 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
   const action = String(b.action || "translate");
+  const sourceClient = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 
   // Private voice sources stay private through the same STT/transcript owner.
   // No signed URL or Storage credential is returned; no source/identity write.
@@ -234,7 +237,8 @@ Deno.serve(async (req) => {
     };
     try {
       const out = await processPrivateChannelAudio({ ...b, action }, {
-        readSource: async (id: string) => (await readJson(`/rest/v1/channel_updates?id=eq.${id}&select=id,image_url,status,created_at,ext_msg_id,contributor_id,channel`))[0] || null,
+        readSource: async (id: string) => (await readJson(`/rest/v1/channel_updates?id=eq.${id}&select=id,image_url,status,created_at,ext_msg_id,contributor_id,channel,credit`))[0] || null,
+        holdForManual: (source: { id: string }) => holdsChannelSourceForManualResearch(sourceClient, source.id),
         resolvePrivate: (id: string, objectId: string) => readJson('/rest/v1/rpc/private_channel_media_access', { p_channel_update_id: id, p_storage_object_id: objectId }),
         download: async (bucket: string, path: string) => {
           const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,
@@ -257,6 +261,17 @@ Deno.serve(async (req) => {
   // public-video action. Their original remains a draft pending review.
   if (String(b.video_key || "").startsWith(PRIVATE_AUDIO_PREFIX) && action !== "list")
     return json({ error: "private_audio_action_required" }, 400);
+
+  if (action !== "list") {
+    const ref = typeof b.source_ref === "string" ? b.source_ref : "";
+    const channelVideo = /^(?:torat-haremez|or-geula|gilui-yomi|blaze-888|video):([0-9a-f-]{36})$/i.exec(String(b.video_key || ""));
+    const exactId = exactChannelSourceId(ref);
+    const refs = [exactId, channelVideo && exactChannelSourceId(`channel_updates:${channelVideo[1]}`)]
+      .filter((id): id is string => typeof id === "string");
+    if ((/^\s*channel_updates:/i.test(ref) && !exactId)
+      || (await Promise.all([...new Set(refs)].map(id => holdsChannelSourceForManualResearch(sourceClient, id)))).some(Boolean))
+      return json({ error: "manual_research_required" }, 409);
+  }
 
   // 🌍 מצב-raw כללי (Language Layer · WhatsApp) — זיהוי+תרגום של טקסט חופשי, ללא video_key וללא כתיבה ל-video_transcripts.
   // ⛔ המקור לעולם לא נשמר/נדרס כאן — מחזיר תרגום כשכבת-תקשורת; רישום-עלות ל-ai_token_log עם provenance.
@@ -319,6 +334,15 @@ Deno.serve(async (req) => {
       const mediaUrl = String(b.media_url || "").trim();
       const mediaPath = canonicalMediaPath(mediaUrl, SB_URL);
       if (!mediaPath || !isCanonicalVideoOriginalPath(mediaPath)) return json({ error: "canonical_media_url_required" }, 400);
+      // Existing source occurrence wins when the supplied video key is a different alias.
+      const sources = await sourceClient.from("channel_updates").select("contributor_id,credit")
+        .eq("image_url", mediaUrl).limit(101);
+      if (sources.error || !sources.data || sources.data.length > 100)
+        return json({ error: "source_identity_check_failed" }, 409);
+      if (sources.data.length) {
+        const hold = await loadTzviAutomationPolicy(sourceClient);
+        if (sources.data.some(hold)) return json({ error: "manual_research_required" }, 409);
+      }
       // ORIGINAL INTEGRITY: STT never overwrites or duplicates an existing original (human/source or earlier STT).
       const orig = await listOriginals(video_key);
       if (orig.length > 1) return json({ error: "original_conflict", originals: orig.map((o) => o.lang) }, 409);

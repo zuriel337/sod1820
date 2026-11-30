@@ -27,6 +27,14 @@ export default function ZviCorpusReview2029() {
       <span>{label}</span><span>לפני {numbers.format(before)} · אחרי {numbers.format(after)}</span>
     </li>)}</ul>
     <p>במסירת 29.11 נספרו 2,167 ממצאים בלי נושא בחתך רחב יותר. 16 קבוצות ממצאים כוללות הופעות עם שיוך והופעות בלעדיו. בדיקת הראיות לא סיפקה בסיס להוסיף שיוך לרשומה.</p>
+    <details><summary>בדיקת 1,905 הכרטיסים ללא נושא</summary>
+      <ul>
+        <li>360 כרטיסים עם דרך מבוססת לדף מספר. ל־342 יש צומת מתועד, ול־18 נוספים חישוב מאומת שהביטוי שלו נמצא בהודעה.</li>
+        <li>1,545 כרטיסים נותרו ללא קשר מספרי שעומד בבדיקה. 88 התאמות מונח לנושא ו־60 מועמדים לישות נשמרו לעיון.</li>
+        <li>87 זוגות של נוסחים דומים ב־130 כרטיסים. 11 זוגות חולקים הודעת מקור. הכרטיסים והקישורים להופעות נשמרו.</li>
+      </ul>
+      <Link className="sod29-action" to="/world?finding=0d10051c-00dd-4c1c-99c7-4c1403eb5f98">דוגמה לחישוב ולשתי הופעות מקור · 620</Link>
+    </details>
     <div className="sod29-actions">
       <Link className="sod29-action" to="/world?finding=00729a96-d4a7-4efe-87fe-ae5f4653cef2">ממצא עם שתי הופעות · 170</Link>
       <Link className="sod29-action" to="/number/170">דף המספר 170</Link>

@@ -144,10 +144,10 @@ export function HeichalSelectedFinding2029({ findingId, onOpen }) {
       {finding.sourceLocatorMissing ? <small>קישור לפוסט זמין. ליחידה שהוזכרה אין עוגן ציבורי מאומת בגרסה הנוכחית.</small> : null}
       {finding.sourceContributor?.href && finding.sourceContributor.label ? <p>הייחוס במקור · <Link to={finding.sourceContributor.href}>{finding.sourceContributor.label}</Link></p> : null}
       {finding.zviCluster ? <React.Suspense fallback={null}>
-        <ZviFindingOccurrences2029 findingId={findingId} members={[{ id: findingId, sourceRef: finding.sourceRef,
+        <ZviFindingOccurrences2029 findingId={findingId} openDestination={onOpen} members={[{ id: findingId, sourceRef: finding.sourceRef,
           sourceHref: finding.sourceHref, findingHref: finding.canonicalFindingHref, createdAt: finding.createdAt }]} />
       </React.Suspense> : null}
-      {finding.linkedTopicRatings?.length ? <details><summary>נושאים שנזכרו בראיות הממצא</summary><ul>
+      {!finding.zviCluster && finding.linkedTopicRatings?.length ? <details><summary>נושאים שנזכרו בראיות הממצא</summary><ul>
         {finding.linkedTopicRatings.filter(topic => topic.href).map(topic => <li key={topic.topicId}>
           <Link to={topic.href}>{topic.title}</Link> · {topic.connectionState === "documented_attachment" ? "חיבור מתועד" : "שיוך שממתין לאימות"}
         </li>)}

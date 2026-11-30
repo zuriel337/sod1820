@@ -31,6 +31,7 @@
 // unchanged authorities for research/provenance; presentation never becomes a source witness,
 // governance state, verification state or publication decision. No second AI call is introduced.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { exactChannelSourceId, holdsChannelSourceForManualResearch } from "../_shared/waWriterIdentity.js";
 import { parseResearchJsonArray } from "../_shared/researchJsonArray.js";
 import {
   confidenceIntegerOrNull,
@@ -508,6 +509,10 @@ Deno.serve(async (req) => {
       return json({ mode: "scan", total, absorbed: totalAbsorbed, chats: per });
     }
     const { source = "manual", source_ref = null, source_lang = null, contributor = null, content = "" } = body;
+    if (typeof source_ref === "string" && /^\s*channel_updates:/i.test(source_ref)) {
+      const id = exactChannelSourceId(source_ref);
+      if (!id || await holdsChannelSourceForManualResearch(sb, id)) return json({ mode: "extract", skipped: "manual_research_required" }, 409);
+    }
     const extractionProfile = body?.extraction_profile === "engine_output_v2"
       ? "engine_output_v2"
       : null;

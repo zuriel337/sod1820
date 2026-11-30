@@ -9,6 +9,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { MAX_STT_BYTES, mediaExtension, transcribeBlob } from "../_shared/sttTranscribe.js";
 import { analyzeVideoSemanticMap, semanticMapRpcArgs } from "../_shared/videoSemanticMap.js";
 import { captionTitle, isMeaningfulTitle, orGeulaIntakeUpdate, orGeulaItemKind } from "../_shared/orGeulaSourceTitle.js";
+import { loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const ANTHROPIC_KEY = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
@@ -154,7 +155,7 @@ function toBase64(buf: ArrayBuffer): string {
   return btoa(bin);
 }
 
-async function nearbyContext(row: any): Promise<string | null> {
+async function nearbyContext(row: any, holdForManual: (row: any) => boolean): Promise<string | null> {
   try {
     const t = new Date(row.created_at).getTime();
     if (!Number.isFinite(t)) return null;
@@ -162,7 +163,7 @@ async function nearbyContext(row: any): Promise<string | null> {
     const to = new Date(t + 20_000).toISOString();
 
     let q = sb.from("channel_updates")
-      .select("id,text,created_at,credit,source")
+      .select("id,text,created_at,credit,source,contributor_id")
       .eq("channel", row.channel)
       .neq("id", row.id)
       .gte("created_at", from)
@@ -175,7 +176,7 @@ async function nearbyContext(row: any): Promise<string | null> {
     const { data, error } = await q;
     if (error) return null;
 
-    const candidates = (data || [])
+    const candidates = (data || []).filter(x => !holdForManual(x))
       .map((x: any) => ({ ...x, clean: cleanText(x.text) }))
       .filter((x: any) => x.clean && !GENERIC.has(x.clean));
 
@@ -553,7 +554,8 @@ async function enrichOrGeulaImage(row: any, opTrace: VideoTrace | null = null) {
   return { id: row.id, ok: !!title && !error, kind: "image", seo_title: title, enrichment_source: updates.enrichment_source, error: error?.message || null };
 }
 
-async function enrichRow(row: any, allowStt = false, opTrace: VideoTrace | null = null, itemSpanId: string | null = null, allowAi = false) {
+async function enrichRow(row: any, holdForManual: (row: any) => boolean, allowStt = false, opTrace: VideoTrace | null = null, itemSpanId: string | null = null, allowAi = false) {
+  if (holdForManual(row)) return { id: row.id, ok: false, skipped: "manual_research_required" };
   // Open Index Law (ZURIEL 24.11.2026): "אור הגאולה" titles itself from what it shows. A transcript only on explicit allow_stt
   // (video_transcription_law v1 §2), never automatically.
   const autoTitle = row?.channel === "or-geula";
@@ -593,7 +595,7 @@ async function enrichRow(row: any, allowStt = false, opTrace: VideoTrace | null 
   }
 
   if (generic && !meta) {
-    const neighbor = await nearbyContext(row);
+    const neighbor = await nearbyContext(row, holdForManual);
     if (neighbor) {
       basis = neighbor;
       enrichmentSource = "neighbor_context";
@@ -719,12 +721,13 @@ Deno.serve(async (req) => {
   const since = body?.backfill_or_geula === true ? null : OR_GEULA_AUTO_SINCE;
   const sinceClause = since ? `,created_at.gte.${since}` : "";
   const limit = Math.max(1, Math.min(10, Number(body?.limit || 4)));
+  const holdForManual = await loadTzviAutomationPolicy(sb);
 
   let rows: any[] = [];
   const youtubeResults: any[] = [];
   if (rowId) {
     const { data, error } = await sb.from("channel_updates")
-      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source")
+      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source,contributor_id")
       .eq("id", rowId)
       .maybeSingle();
     if (error) {
@@ -734,7 +737,7 @@ Deno.serve(async (req) => {
     if (data) rows = [data];
   } else {
     const { data, error } = await sb.from("channel_updates")
-      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source")
+      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source,contributor_id")
       .in("channel", PUBLIC_VIDEO_CHANNELS)
       .eq("status", "live")
       .ilike("image_url", "%.mp4%")
@@ -750,7 +753,7 @@ Deno.serve(async (req) => {
     rows = data || [];
     // "אור הגאולה" images without a title: pending (before the intake titling) or held at intake, with no seo_title yet.
     let images = sb.from("channel_updates")
-      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source")
+      .select("id,channel,text,image_url,thumb_url,speaker,link_url,seo_title,topics,enrichment_status,created_at,credit,source,contributor_id")
       .eq("channel", "or-geula")
       .eq("status", "live")
       .not("image_url", "is", null)
@@ -762,7 +765,7 @@ Deno.serve(async (req) => {
     if (!imageRows.error) rows = rows.concat(imageRows.data || []);
     // "אור הגאולה" YouTube links from before the intake titling: the official YouTube title (oEmbed), as a new item gets it.
     let youtubeQuery = sb.from("channel_updates")
-      .select("id,channel,text,image_url,thumb_url,link_url,seo_title,enrichment_status")
+      .select("id,channel,text,image_url,thumb_url,link_url,seo_title,enrichment_status,credit,contributor_id")
       .eq("channel", "or-geula")
       .eq("status", "live")
       .is("image_url", null)
@@ -772,7 +775,7 @@ Deno.serve(async (req) => {
     if (since) youtubeQuery = youtubeQuery.gte("created_at", since);
     const youtube = await youtubeQuery.order("created_at", { ascending: false }).limit(limit);
     for (const row of youtube.error ? [] : youtube.data || []) {
-      if (orGeulaItemKind(row) !== "youtube") continue;
+      if (holdForManual(row) || orGeulaItemKind(row) !== "youtube") continue;
       const seo = await orGeulaIntakeUpdate(row);
       if (!seo?.update) continue;
       const { error: ytError } = await sb.from("channel_updates").update(seo.update).eq("id", row.id);
@@ -781,10 +784,10 @@ Deno.serve(async (req) => {
   }
 
   const results: any[] = [...youtubeResults];
-  for (const row of rows) {
+  for (const row of new Map(rows.map(row => [row.id, row])).values()) {
     const itemSpanId = crypto.randomUUID();
     const itemStartedAt = new Date().toISOString();
-    const result: any = await enrichRow(row, allowStt, opTrace, itemSpanId, allowAi);
+    const result: any = await enrichRow(row, holdForManual, allowStt, opTrace, itemSpanId, allowAi);
     const itemEndedAt = new Date().toISOString();
     await recordVideoSpan(opTrace, {
       spanId: itemSpanId,

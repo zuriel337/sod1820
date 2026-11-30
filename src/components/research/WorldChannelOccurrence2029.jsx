@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { readWorldChannelOccurrence } from "../../lib/research/worldChannelOccurrence2029.js";
-import { contributorSourceLocator, sourceOccurrenceElementId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { channelUpdateOccurrenceId, contributorSourceLocator, sourceOccurrenceElementId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { approvedReturnHref } from "../contributor2029/contributorLinkPolicy2029.js";
 import { GroupMessageText, GroupSourceBadge, GroupSourceCreator, GroupSourceMedia } from "./GroupSourceMeta2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 
@@ -25,7 +26,10 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
     let active = true;
     import("../../lib/research/worldPublicFindingReader.js")
       .then(({ fetchWorldPublicFindingById }) => fetchWorldPublicFindingById(findingId))
-      .then(finding => { if (active) setState({ finding: finding?.sourceRef === sourceRef ? finding : null }); })
+      .then(finding => {
+        const sourceId = channelUpdateOccurrenceId(sourceRef);
+        if (active) setState({ finding: sourceId && channelUpdateOccurrenceId(finding?.sourceRef) === sourceId ? finding : null });
+      })
       .catch(() => { if (active) setState({ failed: true }); });
     return () => { active = false; };
   }, [findingId, sourceRef]);
@@ -67,10 +71,13 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
   const group = item?.readingKind === "group";
   const zvi = via === "zvi" || item?.creatorSlug === "tzvi-opoc";
   const libraryHref = contributorSourceLocator(sourceRef, { slug: "tzvi-opoc" }).href;
+  const readingReturn = approvedReturnHref(location.state?.returnTo,
+    typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin);
   const videoReturn = /^\/video\/[0-9a-f]{32}$/i.test(location.state?.videoReturn || "") ? location.state.videoReturn : null;
   return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1} data-exact-source={sourceRef}>
     <div className="sod29-section-head"><div><h2>הודעת המקור</h2>{item ? <GroupSourceBadge item={item} /> : null}</div>
       <div className="sod29-actions">
+        {readingReturn && readingReturn !== returnHref ? <Link className="sod29-action" to={readingReturn}>חזרה למקום הקריאה</Link> : null}
         {zvi ? <Link className="sod29-action" to={group ? `/world?view=sources&source=tzvi-opoc${at ? `&at=${encodeURIComponent(at)}&sourceRef=${encodeURIComponent(sourceRef)}` : ""}#world-zvi-source-timeline` : libraryHref}>לספריית צבי</Link> : null}
         {via === "home" ? <Link className="sod29-action" to="/2029#home-sources">למקורות בדף הבית</Link> : null}
         {videoReturn ? <Link className="sod29-action" to={videoReturn}>חזרה לסרטון</Link> : null}

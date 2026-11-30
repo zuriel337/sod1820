@@ -7,6 +7,8 @@ import { contributorSourceLocator, worldChannelOccurrenceHref } from "./worldCon
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { documentedClaimPartition } from "./worldFindingClusters.js";
+import { recordedFindingCalculation, sourceContainsFindingExpression, relatedFindingWording,
+  readZviFindingNumberLink } from "./zviFindingEvidence.js";
 import {
   buildWorldAllResearchProjection,
   findWorldPublicResearchFinding,
@@ -161,18 +163,14 @@ async function readWorldPublicFindingById(id, publicClient) {
       && contributorSourceLocator(researchObject.source_ref, { slug: "tzvi-opoc" }).href)
     || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
     || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
-  const detail = researchObject.engine_detail;
-  const recordedCalculation = researchObject.engine_verified === true && detail?.verification_state === "match"
-    && typeof detail.claimed_expression === "string" && detail.claimed_expression.trim()
-    && typeof detail.claimed_method === "string" && detail.claimed_method.trim()
-    && Number.isFinite(researchObject.value) && typeof detail.engine_result === "number" && detail.engine_result === researchObject.value
-    ? { expression: detail.claimed_expression, method: detail.claimed_method, value: researchObject.value } : null;
+  const recordedCalculation = recordedFindingCalculation(researchObject);
   const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
     ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
   return { ...finding, attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
-    ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject) } : {}),
+    ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
+      expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
@@ -292,7 +290,7 @@ export async function admitPublicCandidateRows(client, rows) {
  */
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
-  groupByExactText = false, exactStatement = null,
+  groupByExactText = false, exactStatement = null, includeZviWording = false,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
@@ -391,6 +389,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     const exactTextFingerprint = groupByExactText ? await exactDisplayedTextFingerprint(row.statement) : null;
     rows.push(Object.freeze({ ...finding, ...(value == null ? {} : { claimedNumber: value }),
       ...(exactTextFingerprint ? { exactTextFingerprint } : {}),
+      ...(includeZviWording && contributorId === ZVI_SOURCE_CONTRIBUTOR_ID && finding.zviSource
+        ? { wordingReview: { id: row.id, statement: row.statement, kind: row.kind, value: row.value } } : {}),
       sourceOccurrenceRef: clean(row.source_ref),
       sourceRoutePrecision: source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
         : source.sourceRef.startsWith("gallery_images:") ? "exact_gallery_occurrence"
@@ -405,24 +405,36 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
   });
 }
 
-export async function fetchZviFindingOccurrences(findingId) {
-  const current = await fetchWorldPublicFindingById(findingId);
+export async function fetchZviFindingOccurrences(findingId, { publicClient = getPublicResearchClient } = {}) {
+  const current = await fetchWorldPublicFindingById(findingId, { publicClient });
   if (!current?.zviCluster) return { rows: [], complete: false };
   const numeric = Number.isSafeInteger(current.value) && current.value >= 0;
   if (!numeric && (!current.originalStatement || current.originalStatement.length > 1500)) return { rows: [], complete: false };
   const scope = { contributorId: ZVI_SOURCE_CONTRIBUTOR_ID, pageSize: 50,
-    ...(numeric ? { value: current.value } : { exactStatement: current.originalStatement }) };
+    ...(numeric ? { value: current.value, includeZviWording: true } : { exactStatement: current.originalStatement }) };
+  const client = publicClient();
+  const numberLinkRequest = readZviFindingNumberLink(client, current).catch(() => null);
   const rows = [];
+  const related = [];
+  const currentWording = { id: findingId, statement: current.originalStatement, kind: current.kind, value: current.value };
   let cursor = null;
   let complete = true;
   for (let page = 0; page < 20; page += 1) {
-    const result = await fetchWorldPublicFindingsPage({ ...scope, cursor });
-    rows.push(...result.rows.filter(row => row.zviCluster === current.zviCluster));
+    const result = await fetchWorldPublicFindingsPage({ ...scope, cursor, client });
+    for (const { wordingReview, ...row } of result.rows) {
+      if (row.zviCluster === current.zviCluster) {
+        rows.push(row);
+      } else if (related.length < 4 && wordingReview && relatedFindingWording(currentWording, wordingReview)
+        && !related.some(item => item.zviCluster === row.zviCluster)) {
+        related.push(row);
+      }
+    }
     complete = !result.hasMore;
     if (complete) break;
     cursor = result.nextCursor;
   }
   // Exact wording is a search bound for non-numeric material. Similar wording
   // that was not returned by the query is never counted as proven absent.
-  return { rows, complete: complete && numeric };
+  return { rows, related, numberLink: await numberLinkRequest,
+    topics: (current.linkedTopicRatings || []).filter(topic => topic.href), complete: complete && numeric };
 }

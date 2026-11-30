@@ -4,6 +4,7 @@
 // G0: internal invocation uses existing FB_ADMIN_KEY header; no static/query credential in source.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
+import { exactChannelSourceId, holdsChannelSourceForManualResearch, loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
@@ -58,6 +59,15 @@ Deno.serve(async (req) => {
     if (req.headers.get("x-fb-admin-key") !== ADMIN_KEY) return new Response("forbidden", { status: 403 });
     if (!ANTHROPIC_KEY) return json({ error: "not_configured" }, 503);
     const body = await req.json().catch(() => ({}));
+    if (typeof body.source_ref === "string" && /^\s*channel_updates:/i.test(body.source_ref)) {
+      const id = exactChannelSourceId(body.source_ref);
+      if (!id || await holdsChannelSourceForManualResearch(sb, id)) return json({ error: "manual_research_required" }, 409);
+    } else if (typeof body.idMessage === "string" && body.idMessage) {
+      const { data, error } = await sb.from("channel_updates").select("contributor_id,credit")
+        .eq("ext_msg_id", body.idMessage).maybeSingle();
+      if (error) return json({ error: "source_identity_check_failed" }, 409);
+      if (data && (await loadTzviAutomationPolicy(sb))(data)) return json({ error: "manual_research_required" }, 409);
+    }
     let imageUrl = body.imageUrl || "";
     if (!imageUrl && body.chatId && body.idMessage) imageUrl = await downloadUrl(body.chatId, body.idMessage);
     if (!imageUrl) return json({ error: "no_image" });

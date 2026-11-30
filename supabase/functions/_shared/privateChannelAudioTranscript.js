@@ -29,6 +29,7 @@ export async function processPrivateChannelAudio(body, io) {
     || source.image_url !== `storage-object:${objectId}`
     || source.ext_msg_id !== body.expected_message_id
     || Date.parse(source.created_at) !== Date.parse(body.expected_created_at)) return fail('source_binding_mismatch');
+  if (write && await io.holdForManual?.(source)) return fail('manual_research_required');
   const witness = sourceWitness(source);
   const resolved = await io.resolvePrivate(id, objectId);
   if (!resolved?.ok || resolved.bucket !== 'submission-inbox' || !AUDIO_PATH.test(resolved.path || '')

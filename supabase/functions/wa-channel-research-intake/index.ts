@@ -5,7 +5,7 @@
 // Every resulting Research Object stays candidate/private by default.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { isTrustedAuthor } from "../_shared/waWriterIdentity.js";
-import { buildWriterIndex, requiresManualTzviResearch, TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID } from "../_shared/waWriterIdentity.js";
+import { createTzviAutomationPolicy, loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 import {
   buildResearchScanCursor,
   parseResearchScanRequest,
@@ -263,7 +263,7 @@ async function processRow(row: any, repair: string | null = null) {
       const media = await mediaForAnalysis(row);
       mediaKind = media?.kind || null;
       if (media?.kind === "image") {
-        const ocr = await invokeInternal("wa-ocr", { imageUrl: media.url });
+        const ocr = await invokeInternal("wa-ocr", { imageUrl: media.url, source_ref: ref });
         if (typeof ocr?.text === "string" && ocr.text.trim()) {
           ocrText = ocr.text.trim();
           ocrUsed = true;
@@ -430,14 +430,8 @@ Deno.serve(async (req) => {
   const { data: rawRows, error } = await sourceQuery;
   if (error) return json({ error: "source_read_failed" }, 500);
 
-  let manualWriters = buildWriterIndex([]);
-  let manualIdentityAvailable = true;
-  if ((rawRows || []).some(row => !row.contributor_id)) {
-    const { data: tzvi, error: tzviError } = await sb.from("contributors")
-      .select("id,display_name,wa_names").eq("id", TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID).single();
-    manualIdentityAvailable = !tzviError && !!tzvi;
-    if (tzvi) manualWriters = buildWriterIndex([tzvi]);
-  }
+  const holdForManual = (rawRows || []).some(row => !row.contributor_id)
+    ? await loadTzviAutomationPolicy(sb) : createTzviAutomationPolicy(null);
 
   const contributorIds = [...new Set((rawRows || []).map((r: any) => r.contributor_id).filter(Boolean))];
   const trustedContributorIds = new Set<string>();
@@ -460,14 +454,13 @@ Deno.serve(async (req) => {
       ),
     };
   });
-  const eligible = enriched.filter((row: any) => researchEligible(row, row._sourcePolicy)
-    && (manualIdentityAvailable || row.contributor_id)
-    && !requiresManualTzviResearch(row.contributor_id, row.credit, manualWriters));
+  const eligible = enriched.filter((row: any) => researchEligible(row, row._sourcePolicy) && !holdForManual(row));
   const refs = eligible.map((r: any) => sourceRef(r.id));
   const existing = new Map<string, any[]>();
   for (let i = 0; i < refs.length; i += 100) {
     const chunk = refs.slice(i, i + 100);
-    const { data } = await sb.from("research_objects").select("source_ref,meta").in("source_ref", chunk);
+    const { data, error: existingError } = await sb.from("research_objects").select("source_ref,meta").in("source_ref", chunk);
+    if (existingError) return json({ error: "existing_findings_read_failed" }, 500);
     for (const r of (data || [])) {
       const ref = String((r as any).source_ref || "");
       if (!ref) continue;

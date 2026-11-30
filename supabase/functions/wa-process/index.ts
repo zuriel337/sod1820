@@ -4,6 +4,7 @@
 // G0: internal invocation uses existing FB_ADMIN_KEY header; no static/query credential in source.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
+import { loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const SIGN = "🔯 רזיאל · מאומת במנוע · sod1820";
@@ -67,11 +68,19 @@ Deno.serve(async (req) => {
   if (!ADMIN_KEY) return new Response("not configured", { status: 503 });
   if (req.headers.get("x-fb-admin-key") !== ADMIN_KEY) return new Response("forbidden", { status: 403 });
   const { data: rows } = await sb.from("wa_deep_queue").select("*").eq("status", "pending").order("created_at").limit(6);
+  if (!rows?.length) return new Response(JSON.stringify({ processed: 0 }), { headers: { "Content-Type": "application/json" } });
+  const holdForManual = await loadTzviAutomationPolicy(sb);
   const { data: vips } = await sb.from("wa_vip_senders").select("sender,name_match").eq("active", true);
   const isVipSender = (sender: string, name: string) => (vips || []).some((v: { sender?: string; name_match?: string }) =>
     (v.sender && (sender || "").startsWith(v.sender)) || (v.name_match && (name || "").includes(v.name_match)));
   let done = 0;
   for (const row of (rows || [])) {
+    // Move an identified row out of the next automatic batch while keeping its payload.
+    if ([row.sender, row.sender_name].some(credit => holdForManual({ credit }, { failClosed: false }))) {
+      await sb.from("wa_deep_queue").update({ status: "manual_review" }).eq("id", row.id).eq("status", "pending");
+      continue;
+    }
+    if (holdForManual({ credit: row.sender })) return new Response("writer identity unavailable", { status: 503 });
     try {
       const phrase = row.phrase as string;
       const ragil = await calc("fn_ragil", phrase);

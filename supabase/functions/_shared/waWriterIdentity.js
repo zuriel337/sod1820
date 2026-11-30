@@ -12,6 +12,47 @@ export function requiresManualTzviResearch(contributorId, credit, writerIndex) {
   return writerIndex.get(clean(credit))?.has(TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID) === true;
 }
 
+// A numeric credit can hold automation when it matches the verified account.
+// It is never proof to attribute a source or to coalesce source occurrences.
+export function normalizedWriterPhone(value) {
+  const raw = clean(value);
+  if (!/^\+?[\d() -]{8,20}(?:@c\.us)?$/i.test(raw)) return null;
+  const digits = raw.split("@")[0].replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) return null;
+  return digits.startsWith("0") ? "972" + digits.slice(1) : digits;
+}
+
+export function createTzviAutomationPolicy(contributor, verifiedPhones = [], complete = true) {
+  const index = buildWriterIndex(contributor ? [contributor] : []);
+  const phones = new Set([contributor?.phone, ...verifiedPhones].map(normalizedWriterPhone).filter(Boolean));
+  return function hold(row, { failClosed = true } = {}) {
+    if (requiresManualTzviResearch(row?.contributor_id, row?.credit, index)) return true;
+    if (row?.contributor_id) return false;
+    return phones.has(normalizedWriterPhone(row?.credit)) || (failClosed && (!contributor || !complete));
+  };
+}
+
+export async function loadTzviAutomationPolicy(client) {
+  const { data, error } = await client.from("contributors").select("id,display_name,wa_names,user_id,phone")
+    .eq("id", TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID).maybeSingle();
+  if (error || !data) return createTzviAutomationPolicy(null);
+  if (!data.user_id) return createTzviAutomationPolicy(data);
+  const links = await client.from("wa_account_links").select("phone").eq("user_id", data.user_id)
+    .not("verified_at", "is", null);
+  return createTzviAutomationPolicy(data, (links.data || []).map(row => row.phone), !links.error);
+}
+
+export function exactChannelSourceId(ref) {
+  return /^channel_updates:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:#.*)?$/i.exec(clean(ref))?.[1] ?? null;
+}
+
+export async function holdsChannelSourceForManualResearch(client, id) {
+  const { data, error } = await client.from("channel_updates").select("contributor_id,credit").eq("id", id).maybeSingle();
+  if (error || !data) return true;
+  if (data.contributor_id) return data.contributor_id === TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID;
+  return (await loadTzviAutomationPolicy(client))(data);
+}
+
 // rows: contributors { id, display_name, wa_names }. Returns Map<alias, Set<contributor_id>>.
 // An alias is any wa_names entry; display_name is also a key (contributors.display_name is not unique).
 export function buildWriterIndex(rows) {

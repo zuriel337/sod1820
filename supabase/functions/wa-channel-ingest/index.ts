@@ -15,7 +15,7 @@ import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission 
 // after the server proved the sender and approved the writer (waGroupMedia.js; SQL group_source_media_v1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
-import { buildWriterIndex, resolveWriterContributorId, requiresManualTzviResearch, TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID } from "../_shared/waWriterIdentity.js";
+import { buildWriterIndex, resolveWriterContributorId, requiresManualTzviResearch, loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
 import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
 import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
@@ -193,6 +193,7 @@ async function ingestSource(
   src: any,
   nowSec: number,
   aliasMap: Map<string, string>,
+  holdForManual: Awaited<ReturnType<typeof loadTzviAutomationPolicy>>,
   targetMessageId = "",
   verifyOnly = false,
   verifiedRecovery = false,
@@ -287,9 +288,11 @@ async function ingestSource(
     const rawCredit = isBotApi ? BOT_CREDIT
       : outgoing ? (outgoingContributor || brandCredit) : (useSenderName ? (senderName || brandCredit) : brandCredit);
     const aliasContributorId = resolveWriterContributorId(rawCredit, writerIndex, { isBotApi });
+    const tzviReview = !isBotApi && (requiresManualTzviResearch(aliasContributorId, rawCredit, writerIndex)
+      || [senderId, rawCredit].some(credit => holdForManual({ credit }, { failClosed: false })));
     const { data: dup, error: dedupError } = await sb.from("channel_updates")
       .select("id,image_url,created_at,channel").eq("ext_msg_id", msgId).maybeSingle();
-    if (dedupError && requiresManualTzviResearch(aliasContributorId, rawCredit, writerIndex)) {
+    if (dedupError && !isBotApi && (tzviReview || holdForManual({ credit: senderId }))) {
       trace.push({ msgId, step: "existing-occurrence-read-failed", channel: src.channel });
       return { ingested: n, recoveryPending, recoveryBlocked: true, historyOk: false };
     }
@@ -382,7 +385,7 @@ async function ingestSource(
     const source = isBotApi ? "ai" : "auto";
     // Tzvi's stable identity is bound by the existing sender proof below.
     // A matching credit alone can hold automation, but cannot bind this author.
-    const contributorId = aliasContributorId === TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID ? null : aliasContributorId;
+    const contributorId = tzviReview ? null : aliasContributorId;
 
     const ins = await sb.from("channel_updates").insert({
       channel: src.channel,
@@ -397,7 +400,13 @@ async function ingestSource(
       ext_msg_id: msgId,
       created_at: new Date(ts * 1000).toISOString(),
     }).select("id").single();
-    if (ins.error) trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
+    if (ins.error) {
+      if (tzviReview && ins.error.code === "23505") {
+        const { data: existing } = await sb.from("channel_updates").select("id").eq("ext_msg_id", msgId).maybeSingle();
+        if (existing) { trace.push({ msgId, step: "existing-occurrence-concurrent-replay" }); continue; }
+      }
+      trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
+    }
     else {
       n++;
       // #1448 (ZURIEL 24.11.2026): a new "אור הגאולה" item is titled from its source right away (official YouTube title,
@@ -494,7 +503,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const aliasMap = await loadAliasMap();
+  const [aliasMap, holdForManual] = await Promise.all([loadAliasMap(), loadTzviAutomationPolicy(sb)]);
   let sourceQuery = sb.from("channel_ingest_sources").select("*").eq("enabled", true);
   if (targeted) sourceQuery = sourceQuery.eq("channel", recoverChannel);
   const { data: sources } = await sourceQuery;
@@ -516,7 +525,7 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
-      const r = await ingestSource(src, nowSec, aliasMap, targeted ? recoverMessageId : "", verifyOnly, verifiedRecovery, recoverMessageIds);
+      const r = await ingestSource(src, nowSec, aliasMap, holdForManual, targeted ? recoverMessageId : "", verifyOnly, verifiedRecovery, recoverMessageIds);
       ingested += r.ingested;
       if (r.recoveryPending) recoveryPending++;
       if (r.recoveryBlocked) recoveryBlocked++;

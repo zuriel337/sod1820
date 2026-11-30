@@ -8,6 +8,7 @@
 //    אבל *עונה רק כשפונים אליו* — «רזיאל» בהודעה, או תגובה (reply) להודעת הבוט / פקודת «עומק».
 //    בלי פנייה = שקט מוחלט (שומר, לא כותב).
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { loadTzviAutomationPolicy } from "../_shared/waWriterIdentity.js";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
@@ -78,6 +79,13 @@ Deno.serve(async (req) => {
 
     const { data: dup } = await sb.from("wa_bot_log").select("id").eq("msg_id", msgId).maybeSingle();
     if (dup) return ok();
+    const holdForManual = await loadTzviAutomationPolicy(sb);
+    if ([sender, senderName].some(credit => holdForManual({ credit }, { failClosed: false }))) {
+      // The original is handled by wa-channel-ingest. Avoid an OCR call and a second derived intake.
+      await log({ group_id: chatId, msg_id: msgId, sender, sender_name: senderName, action: "manual_research_required" });
+      return ok();
+    }
+    if (holdForManual({ credit: sender })) return new Response("writer identity unavailable", { status: 503 });
     const sinceH = new Date(Date.now() - 3600e3).toISOString();
 
     // 👑 אנשי-זהב (VIP): הודעותיהם תמיד נשמרות. מענה — רק בפנייה (ככל שאר הקבוצה, מדיניות 22.7.2026).
