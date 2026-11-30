@@ -14,7 +14,11 @@ test('guest reading defers SDK; cross-tab sign-in wakes and verifies the same re
   assert.equal(requests.some(u=>u.endsWith(sdk)),false,'reader must not fetch the SDK');
   const login=await c.newPage();const email='lazy.fixture@example.invalid';fx.auth.newUser(email,true);
   await login.goto(fx.origin+'/login');await login.getByRole('textbox',{name:'כתובת מייל'}).fill(email);await login.getByRole('button',{name:'שלחו לי קוד כניסה'}).click();
-  await login.getByRole('textbox',{name:'קוד כניסה מהמייל'}).fill(fx.auth.lastCode(email));await login.getByRole('button',{name:/כניסה לחשבון/}).click();
+  const codeInput = login.getByRole('textbox', { name: 'קוד כניסה מהמייל' });
+  await codeInput.waitFor({ timeout: 15000 });
+  const code = fx.auth.lastCode(email);
+  assert.match(code ?? '', /^\d{6}$/, 'the fixture must receive the code request before verification');
+  await codeInput.fill(code);await login.getByRole('button',{name:/כניסה לחשבון/}).click();
   await reader.waitForFunction(sdk=>performance.getEntriesByType('resource').some(r=>r.name.endsWith(sdk)),sdk,{timeout:15000});
   await reader.goto(fx.origin+'/login');await reader.locator('[data-auth-state="signed-in"]').waitFor({timeout:15000});
   assert.ok(fx.auth.log.some(r=>r.path.includes('/user')&&r.status===200),'existing verification still owns identity');

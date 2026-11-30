@@ -215,8 +215,9 @@ export function postImageRenditionSet2029(src, facts = null) {
   const copies = POST_IMAGE_RENDITION_WIDTHS.filter(width => width <= original * POST_IMAGE_COPY_SHARE);
   return copies.length ? [...copies.map(width => `${thumb(url, width, POST_IMAGE_QUALITY)} ${width}w`), `${url} ${original}w`].join(", ") : "";
 }
-// The column the article's images are drawn in (post2029-reading.css: the reading source on a phone, the reading column on a wider screen).
-export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) calc(100vw - 36px), 560px";
+// The opening medallion in post2029-reading.css. Body images still use the
+// article column; opening the medallion still uses the original image.
+export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) 76px, 88px";
 
 // A Post whose body carries its own video opens with the video, not with a separate cover image above it (ZURIEL 20.11.2026: "לא מתאים
 // לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו ... צריך להיות קודם כל את הפרטים של הפוסט"). The cover stays the Post's image for cards and

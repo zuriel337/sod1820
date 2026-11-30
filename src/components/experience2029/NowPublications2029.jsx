@@ -119,19 +119,19 @@ const postShareUrl = model => !model.unverified && model.item?.sourceKind === "p
 // The approved replies of a PROVEN discussion thread, shown under its root (ZURIEL 25.11.2026): loaded only when the thread is opened, through the existing
 // community reader (community_replies_page returns approved replies only). Nothing private and nothing awaiting approval is ever requested or shown.
 const COMMUNITY_ROOT = /^community:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
-function ThreadReplies({ model, opened }) {
+function ThreadReplies({ model }) {
   const root = COMMUNITY_ROOT.exec(String(model.id || ""))?.[1] || null;
   const [state, setState] = useState({ status: "idle", rows: [] });
   useEffect(() => {
-    if (!root || !opened || state.status !== "idle") return undefined;
+    if (!root) return undefined;
     let live = true;
     setState({ status: "loading", rows: [] });
     import("../../lib/community/communityArchive.js").then(module => module.fetchCommunityReplies(root, { limit: 6 }))
       .then(result => { if (live) setState({ status: "ready", rows: (result?.rows || []).filter(row => !row.isDeleted && row.body?.trim()) }); })
       .catch(() => { if (live) setState({ status: "failed", rows: [] }); });
     return () => { live = false; };
-  }, [root, opened, state.status]);
-  if (!root || !opened) return null;
+  }, [root]);
+  if (!root) return null;
   return <div className="sod29-nowpub-replies" data-now-replies={state.status} aria-live="polite">
     {state.status === "loading" ? <small role="status">טוען תגובות מאושרות…</small> : null}
     {state.status === "failed" ? <small role="status">התגובות לא נטענו. אפשר לפתוח את הדיון המלא.</small> : null}
@@ -140,7 +140,7 @@ function ThreadReplies({ model, opened }) {
   </div>;
 }
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, opened = true }) {
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null }) {
   const seriesHref = nowSeriesHref(model);
   const fullHref = model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
@@ -159,7 +159,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, ope
       <ExternalVideoFacade2029 key={link.key} link={link} title={model.title} context={model.unverified ? `מקור · טרם נבדק · ${model.sourceName}` : model.sourceName ? `מתוך ${model.sourceName}` : ""} />)}
     {model.inlineSeriesPostId ? <NowDimensionFive2029 postId={model.inlineSeriesPostId} title={model.title} /> : null}
     {model.item.fullTextTruncated ? <small>זהו קטע תחום מהעדכון הציבורי.</small> : null}
-    <ThreadReplies model={model} opened={opened} />
+    <ThreadReplies model={model} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     <div className="sod29-nowpub-actions">
       {fullHref ? <button type="button" className="sod29-action primary" onClick={open(fullHref)}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
@@ -231,7 +231,7 @@ function Row({ model, onOpen, feed, timeMode, onSource }) {
   const className = `sod29-nowpub-row r29-card is-${model.media}${model.previewKind ? " has-preview" : ""}${model.unverified ? " is-source" : ""}${model.row.isNew ? " is-new" : ""}`;
   if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
     <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} /></summary>
-    <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} opened={opened} />
+    {opened ? <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
   </details></li>;
   return <li><button type="button" className={`${className} is-link`} data-tone={model.tone} disabled={!model.href}
     onClick={() => { feed?.see?.(model.row); if (model.href) onOpen?.(model.href); }}>

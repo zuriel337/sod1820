@@ -20,6 +20,7 @@ import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js"
 import { communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
 import { publicPostLinkedMedia } from "../src/lib/research/publicPostSourceLinks2029.js";
 import { publicPostUrl } from "../src/lib/publicPostUrls.js";
+import { POST_DOCUMENT_SELECT } from "../src/lib/postReaderColumns.js";
 import { previewUnitOgMeta } from "../src/lib/research/postPreviewUnits2029.js";
 import { PROVEN_POST_SOURCE_UPDATES } from "../src/lib/research/postSourceUpdates2029.js";
 import { hasSuppressedPublicPostTag } from "../src/lib/research/publicPostBoundary.js";
@@ -343,9 +344,8 @@ export default async function handler(req, res) {
     const variants = [slug];
     const encLower = encodeURIComponent(slug).replace(/%[0-9A-Fa-f]{2}/g, m => m.toLowerCase());
     if (encLower !== slug) variants.push(encLower);
-    const SEL = 'select=id,slug,source,link,wp_id,title,excerpt,content,image_url,date,modified,tags,categories,author&limit=1';
     const readRows = async (identityFilter, limit = 1) => {
-      const url = `${SUPABASE_URL}/rest/v1/posts?${identityFilter}&${SEL.replace('limit=1', 'limit=' + limit)}`;
+      const url = `${SUPABASE_URL}/rest/v1/posts?${identityFilter}&select=${POST_DOCUMENT_SELECT}&limit=${limit}`;
       const r = await fetch(url, { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON } });
       if (!r.ok) throw new Error('post-source-unavailable');
       const rows = await r.json();

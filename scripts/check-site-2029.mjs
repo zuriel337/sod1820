@@ -67,6 +67,68 @@ async function publicPage(page, path, heading) {
   assert.equal(await page.getByRole('heading', { name: /העמוד לא נמצא|צריך להתחבר|העמוד לא נפתח/ }).count(), 0);
 }
 
+async function mobileGuest(browser, devices, paths) {
+  assert.ok(paths.length > 0, 'Mobile measurement needs specific public paths');
+  // Live spot checks use the existing external runner. Block analytics from
+  // the test context so these visits do not become a field sample on our site.
+  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' });
+  try {
+    // The public bootstrap needs its service worker. Context routing also
+    // sees the worker's outgoing fetches, unlike routing a single page.
+    let blockedAnalytics = 0;
+    await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
+      blockedAnalytics++;
+      return route.abort();
+    });
+    await context.addInitScript(() => {
+      let lcp = null, shifts = [];
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) lcp = Math.round(entry.startTime);
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver(list => {
+        shifts = shifts.concat(list.getEntries().filter(entry => !entry.hadRecentInput));
+      }).observe({ type: 'layout-shift', buffered: true });
+      window.readSiteCheckMetrics = () => {
+        let cls = 0, sum = 0, start = 0, previous = 0;
+        for (const entry of shifts) {
+          if (!sum || entry.startTime - previous >= 1000 || entry.startTime - start >= 5000) {
+            start = entry.startTime;
+            sum = 0;
+          }
+          previous = entry.startTime;
+          sum += entry.value;
+          cls = Math.max(cls, sum);
+        }
+        const resources = performance.getEntriesByType('resource');
+        const navigation = performance.getEntriesByType('navigation')[0];
+        return { lcp, cls, documentFirstByteMs: navigation ? Math.round(navigation.responseStart) : null,
+          requests: resources.length, transferredBytes: resources.reduce((size, row) => size + row.transferSize, 0) };
+      };
+    });
+    let failed = false;
+    for (const path of paths) {
+      const page = await context.newPage();
+      const analyticsBefore = blockedAnalytics;
+      try {
+        await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
+        const usefulMs = await page.evaluate(() => Math.round(performance.now()));
+        await page.waitForTimeout(1000);
+        const metrics = await page.evaluate(() => window.readSiteCheckMetrics());
+        console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, usefulMs, ...metrics,
+          blockedAnalytics: blockedAnalytics - analyticsBefore }));
+        console.log(`PASS Pixel 7 ${path}`);
+      } catch (error) {
+        console.log(`FAIL Pixel 7 ${path} (${error.actual ?? error.name})`);
+        failed = true;
+        if ([401, 403, 429].includes(error.actual)) break;
+      } finally { await page.close(); }
+    }
+    return failed;
+  } finally {
+    await context.close();
+  }
+}
+
 async function sitemapExamples(context) {
   const getLocations = async (url) => {
     const response = await context.request.get(url, { timeout, maxRedirects: 0 });
@@ -171,7 +233,8 @@ try {
   const headless = process.env.SITE_CHECK_HEADED !== '1';
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
-    if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
+    const check = process.env.SITE_CHECK_MOBILE_ONLY === 'true' ? mobileGuest : guest;
+    if (await check(browser, devices, extraPaths)) process.exitCode = 1;
   } finally {
     await browser.close();
   }

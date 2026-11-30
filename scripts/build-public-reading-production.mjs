@@ -4,7 +4,7 @@ import { readFile, writeFile, copyFile, mkdir, readdir, rm } from "node:fs/promi
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY_ID } from "../public-reading-deploy/transport.js";
-import { SUPABASE_ANON } from "../src/lib/supabase.js";
+import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
 import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
@@ -180,6 +180,21 @@ await writeFile(resolve(templates, "2029.html"), document);
 // Only with the template: a build without a fresh proof has no guard, and the handler then gives no new Post its article.
 if (articleFirstGuard) await writeFile(resolve(templates, "article-first-guard.json"), JSON.stringify(articleFirstGuard));
 else await rm(resolve(templates, "article-first-guard.json"), { force: true });
+// An explicit hosted build can materialize the existing proven article output
+// from the anonymous reader. The normal offline build never contacts it.
+const fragments = resolve(templates, "article-first");
+await rm(fragments, { recursive: true, force: true });
+if (articleFirstGuard && protectedReview) {
+  try {
+    const { buildArticleFragments2029, readPublicArticleRows2029 } = await import("./lib/article-first-build-fragments.mjs");
+    const result = await buildArticleFragments2029({ directory: fragments, proven: articleFirstProof.posts,
+      rows: readPublicArticleRows2029({ origin: SUPABASE_URL, anon: SUPABASE_ANON }) });
+    console.log(`article-first: ${result.count} cold fragments, ${result.bytes} B`);
+  } catch (error) {
+    await rm(fragments, { recursive: true, force: true });
+    console.warn("article-first: fragment build unavailable; using the existing runtime renderer", error.message);
+  }
+}
 await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });

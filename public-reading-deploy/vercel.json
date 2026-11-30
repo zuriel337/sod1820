@@ -3264,7 +3264,7 @@
   ],
   "functions": {
     "api/public-document.js": {
-      "includeFiles": ".generated/2029.html"
+      "includeFiles": ".generated/{2029.html,article-first-guard.json,article-first/*.html.gz}"
     }
   }
 }

@@ -290,7 +290,7 @@ test('stable Auth alias needs the exact generated Preview platform proof; canoni
 test("an additional review branch is an exact, Preview-only allowlist entry; nothing else is admitted", () => {
   const extra = ADDITIONAL_REVIEW_BRANCHES[0];
   assert.deepEqual([...ADDITIONAL_REVIEW_BRANCHES], ["claude/number-typography-v2-20261111", "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd"]);
-  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337"]);
+  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337"]);
   assert.ok(Object.isFrozen(REVIEW_BRANCHES) && Object.isFrozen(ADDITIONAL_REVIEW_BRANCHES));
   const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: extra };
   const identity = protectedReviewBuildIdentity({ env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha });
@@ -312,6 +312,18 @@ test("an additional review branch is an exact, Preview-only allowlist entry; not
   assert.throws(() => protectedReviewBuildIdentity({ env: { ...fixtureEnv, VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production", VERCEL_GIT_COMMIT_REF: extra },
     sourceSha: sha, sourceDirty: false, requestedSourceSha: sha, reviewTarget: "production" }), /identity_rejected/);
   assert.equal(PRODUCTION_REVIEW_BRANCH, "main");
+});
+
+test("the first-screen branch admits only its exact protected Preview receipt", () => {
+  const ref = "codex/usable-first-screen-337";
+  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: ref, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST };
+  const base = { env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha };
+  const identity = protectedReviewBuildIdentity(base);
+  assert.equal(protectedReviewRuntimeAuthorized(identity, env), true);
+  assert.equal(identity.authHost, undefined);
+  assert.equal(identity.indexingAuthorized, false);
+  assert.throws(() => protectedReviewBuildIdentity({ ...base, env: { ...env, VERCEL_GIT_COMMIT_REF: ref + "-other" } }), /identity_rejected/);
+  assert.throws(() => protectedReviewBuildIdentity({ ...base, env: { ...env, VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production" }, reviewTarget: "production" }), /identity_rejected/);
 });
 
 test("the stable auth callback host stays with the original review branch only", () => {
