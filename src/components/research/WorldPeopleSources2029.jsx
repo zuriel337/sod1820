@@ -17,7 +17,7 @@ import WorldMapShell2029 from "./WorldMapShell2029.jsx";
 import { createCanonicalRelationOpener } from "../../lib/research/worldGraphRelationOpener2029.js";
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
-import { channelUpdateOccurrenceId } from "../../lib/research/worldContributorSourceLocator.js";
+import { channelUpdateOccurrenceId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { mergeZviFindingsIntoWorldProjection } from "../../lib/research/worldZviContentProjection2029.js";
 import { universalFindingId } from "../../lib/research/universalFinding.js";
 import { signedPassageAnchor } from "../../lib/research/contributorSourcePassages.js";
@@ -25,6 +25,8 @@ import { signedPassageAnchor } from "../../lib/research/contributorSourcePassage
 const TREE_RELATION_CACHE = new Map();
 const WORLD_MAP_RELATION_OPENER = createCanonicalRelationOpener();
 const SignedChannelPassage2029 = React.lazy(() => import("./SignedChannelPassage2029.jsx"));
+const WorldChannelOccurrence2029 = React.lazy(() => import("./WorldChannelOccurrence2029.jsx"));
+const ZviGroupTimeline2029 = React.lazy(() => import("./ZviGroupTimeline2029.jsx"));
 
 function MaterialLink({ href, children }) {
   if (!href) return <span>{children}</span>;
@@ -75,7 +77,25 @@ function DocumentedTreeRelations({ target }) {
   </div>;
 }
 
-export default function WorldPeopleSources2029({ index, loading = false, error = null, recentCounts = {}, focusedSourceRef = null }) {
+export default function WorldPeopleSources2029(props) {
+  const { search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  if (params.get("read") === "message") {
+    return <React.Suspense fallback={<p role="status">פותח את הודעת המקור…</p>}>
+      <WorldChannelOccurrence2029 sourceRef={props.focusedSourceRef} at={params.get("at")}
+        focusedFinding={params.get("focusedFinding")} via={params.get("via")} />
+    </React.Suspense>;
+  }
+  if (params.get("source") === "tzvi-opoc" && params.has("at") && hash === "#world-zvi-source-timeline") {
+    return <React.Suspense fallback={<p role="status">פותח את הכרטיס בספריית צבי…</p>}>
+      <ZviGroupTimeline2029 />
+      <Link className="sod29-action" to="/world?view=sources&source=tzvi-opoc#world-contributor-material">לכל ספריית צבי</Link>
+    </React.Suspense>;
+  }
+  return <WorldPeopleSourcesIndex {...props} />;
+}
+
+function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentCounts = {}, focusedSourceRef = null }) {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -300,7 +320,10 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
       <header className="sod29-section-head"><div><div className="sod29-kicker">החומר הציבורי שנבחר</div>
         <h2>{selected.displayName}</h2><p>הקטלוג נטען רק לאחר הבחירה. ממצא מחקר נשאר מחובר ל־source_ref שלו ואינו נספר כמקור נוסף.</p></div>
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
-      {selected.slug === "tzvi-opoc" ? <WorldZviApprovedFindings2029 /> : null}
+      {selected.slug === "tzvi-opoc" ? <>
+        <React.Suspense fallback={null}><ZviGroupTimeline2029 /></React.Suspense>
+        <WorldZviApprovedFindings2029 />
+      </> : null}
       {selectedMaterial.loading ? <p role="status">פותח כתבים, מקורות, צפנים ונושאים…</p> : null}
       {selectedMaterial.data?.researchLoading ? <p role="status">המקורות מוכנים; שאר החומר והקשרים לעץ עדיין נטענים…</p> : null}
       {selectedMaterial.error ? <div role="status"><strong>חלק מהחומר אינו זמין כרגע.</strong><p>לא מוצג 0 במקום נתון שלא התקבל.</p></div> : null}
@@ -308,7 +331,7 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
       {selectedMaterial.data?.partial && !selectedMaterial.data?.researchLoading ? <p role="status">חלק מן הקוראים לא השלימו טעינה; נתון חסר מוצג כ״אין נתון״.</p> : null}
       {selectedMaterial.data ? <>
         {materialWindow.focusState === "filtered_out" ? <p role="status">המקור שבקישור מוסתר במסנן הנוכחי.</p> : null}
-        {materialWindow.focusState === "unavailable" ? <p role="status">{selectedMaterial.data.partial
+        {materialWindow.focusState === "unavailable" && !params.has("at") ? <p role="status">{selectedMaterial.data.partial
           ? "לא ניתן לאמת את המקור שבקישור מתוך המידע שנטען."
           : "המקור שבקישור אינו זמין בתצוגה הציבורית."}</p> : null}
         <p className="sod29-world-source-count">{selectedMaterial.data.researchLoading
@@ -341,6 +364,8 @@ export default function WorldPeopleSources2029({ index, loading = false, error =
             {occurrenceBySourceRef.get(row.sourceRef)?.length > 1 ? <small>{occurrenceBySourceRef.get(row.sourceRef).length} הופעות מדויקות של אותה זהות מקור.</small> : null}
             {row.meta?.sourceRecordCount > 1 ? <small>{row.meta.sourceRecordCount} רשומות מקור נשמרו ללא כפילות מקור.</small> : null}
             <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
+            {row.type === "sources" && selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef)
+              ? <Link to={worldChannelOccurrenceHref(row.sourceRef, { via: "zvi" })}>לקריאה בהודעה המדויקת</Link> : null}
             <WorldZviSourceFindings2029
               sourceRef={row.sourceRef} returnTo={`${location.pathname}${location.search}${location.hash}`}
               scope={selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef) ? "zvi" : "all"}

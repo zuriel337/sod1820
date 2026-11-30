@@ -4,6 +4,7 @@ import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SpatialMethodStage2029 = React.lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
 const relationLabels = {
   mentions: "אזכור", contains: "מכיל", contained_in: "כלול בתוך", related: "קשר כללי",
   equals: "שוויון מתועד", documents: "תיעוד", converges_on: "התכנסות אל", derived_from: "נגזר מתוך",
@@ -59,6 +60,51 @@ export function HeichalGraphRelations2029({ data }) {
   </details>;
 }
 
+function FindingTreeRelations({ nodeId }) {
+  const [state, setState] = useState(null);
+  async function open() {
+    setState({ loading: true });
+    try {
+      const { fetchCanonicalGraphEntityFindings } = await import("../../lib/research/entityGraphFinding.js");
+      const [anchor, ...relations] = await fetchCanonicalGraphEntityFindings(nodeId, { relationLimit: 24, mediaRelationLimit: 8 });
+      setState({ data: anchor?.subject?.type === "number" ? { identity: { nodeId }, graph: { relations } } : null });
+    } catch {
+      setState({ failed: true });
+    }
+  }
+  const allowedRelations = state?.data?.graph?.relations?.length;
+  return <div>
+    {!state?.data ? <button type="button" className="sod29-action" disabled={state?.loading} onClick={open}>קשרים מצומת המספר המתועד</button> : null}
+    {state?.loading ? <p role="status">טוען קשרים מתועדים…</p> : null}
+    {state?.failed ? <p role="status">קריאת הקשרים נכשלה.</p> : null}
+    {state && "data" in state && !allowedRelations ? <p role="status">הקורא הציבורי לא החזיר קשרים לצומת בחלון זה.</p> : null}
+    {allowedRelations ? <HeichalGraphRelations2029 data={state.data} /> : null}
+  </div>;
+}
+
+function FindingSpatialEvidence({ calculation }) {
+  const { expression, method, value } = calculation;
+  const [state, setState] = useState(null);
+  async function open() {
+    setState({ loading: true });
+    try {
+      const { fetchGematriaMethodTrace } = await import("../../lib/research/gematriaTrace.js");
+      const finding = await fetchGematriaMethodTrace(method, expression);
+      setState({ trace: finding?.projection?.dimensions?.trace || null });
+    } catch {
+      setState({ failed: true });
+    }
+  }
+  return <section className="sod29-section" aria-label="המחשת החישוב">
+    <p>{expression} · {method} · {value}</p>
+    {!state || state.failed ? <button type="button" className="sod29-action" onClick={open}>{state?.failed ? "נסה שוב" : "פתח את המחשת החישוב"}</button> : null}
+    {state?.failed ? <p role="status">פירוט החישוב לא נטען.</p> : null}
+    {state && !state.failed ? <React.Suspense fallback={<p role="status">פותח את ההמחשה…</p>}>
+      <SpatialMethodStage2029 expression={expression} methodKey={method} expectedValue={value} trace={state.trace} loading={state.loading} depth="S2" />
+    </React.Suspense> : null}
+  </section>;
+}
+
 export function HeichalSelectedFinding2029({ findingId, onOpen }) {
   const [result, setResult] = useState(null);
   useEffect(() => {
@@ -70,6 +116,7 @@ export function HeichalSelectedFinding2029({ findingId, onOpen }) {
     return () => { active = false; };
   }, [findingId]);
   const finding = result?.findingId === findingId ? result.finding : null;
+  const treeNodeId = finding?.treeMatches?.find(match => match.type === "number" && match.match === "governed_attachment" && uuid.test(match.key))?.key;
   return <section className="sod29-section" aria-label="הממצא שנבחר" data-heichal-finding={findingId}>
     <h3>הממצא שנבחר</h3>
     {result?.findingId !== findingId ? <p role="status">פותח את הממצא לפי המזהה שלו…</p> : null}
@@ -81,12 +128,23 @@ export function HeichalSelectedFinding2029({ findingId, onOpen }) {
       {finding.sourceLabel ? <p>מקור · {finding.sourceLabel}</p> : null}
       <div className="sod29-actions">
         <button type="button" className="sod29-action" onClick={() => onOpen(finding.canonicalFindingHref)}>הממצא בעולם</button>
+        {Number.isSafeInteger(finding.value) && finding.value >= 0 && finding.href
+          ? <button type="button" className="sod29-action" onClick={() => onOpen(finding.href)}>המספר בממצא · {finding.value}</button> : null}
         {finding.sourceHref?.startsWith("/") && !finding.sourceHref.startsWith("//")
           ? <button type="button" className="sod29-action" onClick={() => onOpen(finding.sourceHref)}>פתח את המקור</button>
           : /^https?:\/\//i.test(finding.sourceHref || "")
             ? <a className="sod29-action" href={finding.sourceHref} target="_blank" rel="noreferrer">פתח את המקור</a>
             : <span>כתובת מקור מדויקת חסרה בקורא.</span>}
       </div>
+      {finding.sourceLocatorMissing ? <small>קישור לפוסט זמין. ליחידה שהוזכרה אין עוגן ציבורי מאומת בגרסה הנוכחית.</small> : null}
+      {finding.sourceContributor?.href && finding.sourceContributor.label ? <p>הייחוס במקור · <Link to={finding.sourceContributor.href}>{finding.sourceContributor.label}</Link></p> : null}
+      {finding.linkedTopicRatings?.length ? <details><summary>נושאים שנזכרו בראיות הממצא</summary><ul>
+        {finding.linkedTopicRatings.filter(topic => topic.href).map(topic => <li key={topic.topicId}>
+          <Link to={topic.href}>{topic.title}</Link> · {topic.connectionState === "documented_attachment" ? "חיבור מתועד" : "שיוך שממתין לאימות"}
+        </li>)}
+      </ul></details> : null}
+      {treeNodeId ? <FindingTreeRelations nodeId={treeNodeId} /> : null}
+      {finding.recordedCalculation ? <FindingSpatialEvidence calculation={finding.recordedCalculation} /> : null}
     </> : null}
   </section>;
 }

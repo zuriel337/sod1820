@@ -696,22 +696,24 @@ async function fetchContributorContributions(client, contributorId) {
   );
 }
 
+const CHANNEL_SOURCE_FIELDS = "id,created_at,text,image_url,thumb_url,source,status,credit,channel,link_url,speaker,contributor_id,topics,expires_at";
+
+export async function readChannelSourceOccurrence(client, id) {
+  const { data, error } = await client.from("channel_updates").select(CHANNEL_SOURCE_FIELDS).eq("id", id);
+  if (error) throw error;
+  return Array.isArray(data) ? data.find((row) => row.id === id) || null : null;
+}
+
 async function fetchSourceMessages(client, contributor, aliases, sourceRef = null) {
   const byId = new Map();
   let truncated = false;
-  const fields = "id,created_at,text,image_url,thumb_url,source,status,credit,channel,link_url,speaker,contributor_id,topics,expires_at";
+  const fields = CHANNEL_SOURCE_FIELDS;
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
 
   if (occurrenceId) {
-    const { data, error } = await client
-      .from("channel_updates")
-      .select(fields)
-      .eq("id", occurrenceId);
-    if (error) throw error;
-    const rows = (Array.isArray(data) ? data : []).filter((row) => (
-      clean(row?.contributor_id) === clean(contributor.id)
-      || (!clean(row?.contributor_id) && aliases.some((alias) => [clean(row?.credit), clean(row?.speaker)].includes(alias)))
-    ));
+    const row = await readChannelSourceOccurrence(client, occurrenceId);
+    const rows = row && (clean(row.contributor_id) === clean(contributor.id)
+      || (!clean(row.contributor_id) && aliases.some((alias) => [clean(row.credit), clean(row.speaker)].includes(alias)))) ? [row] : [];
     return { rows, total: rows.length, truncated: false };
   }
 

@@ -4,6 +4,9 @@ import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import "./WorldZviApprovedFindings2029.css";
 
+const HeichalFindingAction = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("../heichal/HeichalFindingAction2029.jsx")) : null;
+
 // The same public finding presentation serves the source, World and number
 // surfaces. Callers decide eligibility; this component never creates relations.
 function groupPublicFindingWording(rows = []) {
@@ -30,6 +33,7 @@ export default function ZviFindingCards2029({
   sourceHrefAllowed = null,
   singleColumn = false,
   groupExactWording = false,
+  exactSourceReturn = null,
 }) {
   const groups = groupExactWording ? groupPublicFindingWording(rows) : rows.map((row) => [row]);
   return <ul className="zvi-research__grid" style={singleColumn ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>{groups.map((members) => {
@@ -50,6 +54,10 @@ export default function ZviFindingCards2029({
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}
       {row.ocrNeedsReview ? <p className="zvi-research__note">סריקת OCR — נדרשת בדיקה מול המקור; אינו ציטוט מאומת.</p> : null}
       {sourceAllowed ? <div className="zvi-research__actions"><Link className="zvi-research__action" to={row.sourceHref}>פתיחת המקור</Link></div> : null}
+      {HeichalFindingAction && exactSourceReturn ? <React.Suspense fallback={null}>
+        <HeichalFindingAction findingId={row.id} title={row.title} sourceRef={row.sourceRef}
+          findingHref={row.findingHref} returnHref={exactSourceReturn(row.id)} />
+      </React.Suspense> : null}
       {members.length > 1 ? <details className="zvi-research__note">
         <summary>{members.length} מופעים באותו נוסח מוצג</summary>
         <ul>{members.map((occurrence, index) => {

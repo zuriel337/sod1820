@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // This is a source-scoped view of the existing public reader. It never creates
 // a graph relation or infers a number from the finding, and loads only on click.
-export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShowMap, scope = 'zvi', onFindingOpen }) {
+export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShowMap, scope = 'zvi', onFindingOpen, exactSourceReturn }) {
   const allSources = scope === 'all';
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
   const publicSource = typeof sourceRef === 'string' && (/^(channel_updates|gallery_images):[0-9a-f-]{36}$/.test(sourceRef)
@@ -85,7 +85,8 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore
       && !state.omittedUnavailable && !state.omittedForReview
       ? <span role="status">לא נמצאו ממצאים ציבוריים במקור שנקרא.</span> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn /> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} showSource={false} singleColumn
+      exactSourceReturn={exactSourceReturn} /> : null}
     {!state.loading && (state.lastPage?.rows.length || 0) > 0 && typeof onShowMap === "function" ? <button className="sod29-action" type="button"
       onClick={() => onShowMap({ sourceRef: exactSource, page: state.lastPage })} style={{ minHeight: 44 }}>
       הצג במפת העולם

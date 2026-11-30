@@ -1,9 +1,9 @@
 import { CONTRIBUTOR_RESEARCH_VIEW_FALLBACK, readContributorResearchView } from "./contributorResearchView.js";
-import { publicPostHref } from "../publicPostUrls.js";
+import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { publicResearchPresentationEligible, projectPublicResearchFinding, researchRowDisplayPolicyOk,
   ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
-import { contributorSourceLocator } from "./worldContributorSourceLocator.js";
+import { contributorSourceLocator, worldChannelOccurrenceHref } from "./worldContributorSourceLocator.js";
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import {
@@ -91,7 +91,8 @@ async function readExactSource(client, sourceRef) {
     if (source && ["gallery_images", "posts"].includes(source.family)) {
       const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }])).get(source.ref);
       if (!admitted) throw new Error("public_finding_source_unavailable");
-      return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref };
+      return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
+        && clean(sourceRef).includes("#") && !admitted.unitHref };
     }
     return { row: null, excludedRefs: [] };
   }
@@ -157,8 +158,20 @@ async function readWorldPublicFindingById(id, publicClient) {
     || source.sourceHref
     || (source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
       && contributorSourceLocator(researchObject.source_ref, { slug: "tzvi-opoc" }).href)
-    || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text);
-  return sourceHref ? { ...finding, sourceHref } : finding;
+    || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
+    || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
+  const detail = researchObject.engine_detail;
+  const recordedCalculation = researchObject.engine_verified === true && detail?.verification_state === "match"
+    && typeof detail.claimed_expression === "string" && detail.claimed_expression.trim()
+    && typeof detail.claimed_method === "string" && detail.claimed_method.trim()
+    && Number.isFinite(researchObject.value) && typeof detail.engine_result === "number" && detail.engine_result === researchObject.value
+    ? { expression: detail.claimed_expression, method: detail.claimed_method, value: researchObject.value } : null;
+  const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
+    ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
+  const attributionLabel = source.row && !source.row.contributor_id
+    ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
+  return { ...finding, attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
 /**
@@ -197,8 +210,8 @@ function exactPublicSource(ref) {
   const value = clean(ref);
   const match = /^(channel_updates|gallery_images):([0-9a-f-]{36})(?:#.*)?$/i.exec(value);
   if (match && UUID.test(match[2])) return { family: match[1].toLowerCase(), id: match[2], ref: `${match[1].toLowerCase()}:${match[2]}` };
-  const post = /^posts:([1-9]\d*)(?:#.*)?$/.exec(value);
-  return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}` } : null;
+  const post = /^posts:([1-9]\d*)(?:#(.*))?$/.exec(value);
+  return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}`, locator: post[2] } : null;
 }
 
 // Re-admit exact sources anonymously using their existing owners. Bot logs and
@@ -236,7 +249,13 @@ async function publicDiscoverySources(client, rows) {
     for (let offset = 0; offset < posts.length; offset += 4) {
       await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
         const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: false, client });
-        if (post?.id === source.id && clean(post.slug)) admitted.set(source.ref, { sourceRef: source.ref, sourceHref: publicPostHref(post) });
+        if (post?.id !== source.id || !clean(post.slug)) return;
+        let unitHref = null;
+        if (source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator)) {
+          const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
+          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = publicPostUnitHref(post, source.locator);
+        }
+        admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
       }));
     }
   }
@@ -355,8 +374,9 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     const source = sources.get(exactPublicSource(row.source_ref)?.ref);
     if (!source) { omittedUnavailable = true; continue; }
     const sourceContributorId = row.source_contributor_id ?? source.contributorId ?? null;
-    const sourceHref = source.sourceHref || (sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
-      && source.sourceRef.startsWith("channel_updates:") ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);
+    const channelSource = source.sourceRef.startsWith("channel_updates:");
+    const sourceHref = source.sourceHref || (channelSource && sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
+      ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);
     const finding = projectPublicResearchFinding(row, { sourceRef: source.sourceRef, sourceHref });
     if (!finding || seen.has(finding.id)) continue;
     seen.add(finding.id);
