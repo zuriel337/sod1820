@@ -32,7 +32,7 @@
   margin-inline: auto;
 }
 .sod29-world-orbit-stage > .sod29-number-material-orbit { grid-area: orbit; min-width: 0; }
-.sod29-orbit-index-button { grid-area: index; justify-self: center; }
+.sod29-orbit-index-actions { grid-area: index; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .sod29-world-orbit-finding {
   position: relative;
   grid-area: finding;

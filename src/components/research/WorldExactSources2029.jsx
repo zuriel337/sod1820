@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { exactSourceGapLabels, worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { readWorldExactSources } from "../../lib/research/worldExactSourceReader2029.js";
+import { saveWorldOrbitReading, worldOrbitSourcePoint } from "../../lib/research/worldOrbitReading2029.js";
 import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 
@@ -45,17 +46,45 @@ function WorldExactSourcePage2029() {
   const result = records?.get(ref);
   const source = result?.source;
   const media = source?.media;
+  const returnTo = params.get("returnTo") || location.state?.returnTo;
+  const resumeOffset = location.state?.worldOrbitReadingOffset;
 
   useEffect(() => {
     if (!result) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [result, location.hash]);
+    const anchor = document.getElementById(location.hash.slice(1));
+    anchor?.scrollIntoView({ block: "start" });
+    if (!anchor || !source || result.state !== "ready") return;
+    const point = worldOrbitSourcePoint(ref, returnTo, resumeOffset);
+    if (!point) return;
+
+    const readOffset = () => Math.max(0, Math.round(-anchor.getBoundingClientRect().top));
+    if (point.offset) window.scrollBy({ top: anchor.getBoundingClientRect().top + point.offset, behavior: "instant" });
+    let offset = readOffset();
+    let timer;
+    const save = () => {
+      window.clearTimeout(timer);
+      timer = undefined;
+      saveWorldOrbitReading({ ...point, offset });
+    };
+    const track = () => {
+      offset = readOffset();
+      timer ??= window.setTimeout(save, 250);
+    };
+    save();
+    window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.removeEventListener("scroll", track);
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, [result, source, ref, returnTo, location.hash, resumeOffset]);
 
   return <section className="sod29-section" id={href?.split("#")[1]} tabIndex={-1}
     data-exact-source-state={result?.state || "loading"} data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
-      <WorldExactReturn2029 href={params.get("returnTo") || location.state?.returnTo} />
+      <WorldExactReturn2029 href={returnTo} />
       <Link className="sod29-action" to="/world?view=sources">מקורות בעולם</Link>
     </div>
     {!href ? <p role="status">מזהה המקור אינו תקין.</p> : !records ? <p role="status">פותח את ההודעה לפי המזהה שלה…</p> : null}

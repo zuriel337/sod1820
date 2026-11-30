@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
-import { NUMBER_MATERIAL_LABELS, worldOrbitReturnHref } from "../../lib/research/numberWorldMaterial2029.js";
+import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial2029.js";
 import { WORLD_LANDING_VIEW } from "../../lib/research/worldLandingNavigation.js";
+import { readWorldOrbitReading, saveWorldOrbitReading, worldOrbitFindingPoint, worldOrbitReadingLink } from "../../lib/research/worldOrbitReading2029.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
 
@@ -53,6 +54,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   const location = useLocation();
   const navigate = useNavigate();
   const [random] = useState(pickFinding);
+  const [lastReading, setLastReading] = useState(readWorldOrbitReading);
   const params = new URLSearchParams(location.search);
   const requested = params.get("orbit");
   const chosen = representatives.find((entry) => entry.id === requested) || representatives.find((entry) => entry.id === random);
@@ -86,33 +88,47 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
 
   if (!showFindings) return children;
   const anchor = anchorFor(chosen.id);
-  const returnTo = inSeries ? `/world?${paneSearch(kind || (related ? "related" : null))}#${anchor}` : worldOrbitReturnHref(chosen.id);
+  const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : null))}#${anchor}`;
   const sourceRef = `channel_updates:${chosen.sourceId}`;
+  const resumeFinding = representatives.find((entry) => entry.id === lastReading?.orbit);
+  const resume = resumeFinding && worldOrbitReadingLink(lastReading);
+  const rememberFinding = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    const row = link?.closest('[id^="world-number-material-"]');
+    const point = worldOrbitFindingPoint(link?.getAttribute("href"), row ? sliceReturn.replace(`#${anchor}`, `#${row.id}`) : sliceReturn);
+    if (!point) return;
+    saveWorldOrbitReading(point);
+    setLastReading(point);
+  };
   return <><div className="sod29-world-orbit-stage">
     <article id={anchor} className="sod29-world-orbit-finding">
-      <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo })}`}>{chosen.title}</Link></h2>
+      <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h2>
       <p>{chosen.explanation}</p>
       <small>צבי (OPOC)</small>
       <ContentCardDate2029 label="נוסף למחקר" value={chosen.date} />
       <div className="sod29-orbit-finding-actions">
-        <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(sourceRef)} state={{ returnTo }}>הודעת המקור</Link>
+        <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
         <button className="sod29-orbit-finding-source" type="button" aria-expanded={related} aria-controls="world-orbit-results"
           onClick={() => selectPane(related ? null : "related")}>{chosen.batchKey ? "עוד מהאצווה" : "עוד מההודעה"}</button>
       </div>
     </article>
     <NumberMaterialOrbit2029 value={chosen.value} active={kind} data={material?.data} featured onKindSelect={selectPane}
       returnToNumber={`/number/${chosen.value}#number-world-public`} orbit={chosen.id} />
-    <button type="button" className="sod29-action sod29-orbit-index-button" aria-expanded={searchOpen}
-      aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
+    <div className="sod29-orbit-index-actions">
+      <button type="button" className="sod29-action" aria-expanded={searchOpen}
+        aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
+      {resume ? <Link className="sod29-action" to={resume.href} state={resume.state}>המשך קריאה · <bdi>{resumeFinding.value}</bdi></Link> : null}
+    </div>
   </div>
-  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related}>
+  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related} onClickCapture={rememberFinding}>
     {kind ? <React.Suspense fallback={<p role="status">פותח את החומר של {chosen.value}…</p>}>
       <NumberItems key={`${chosen.id}-${kind}`} inline value={chosen.value} orbit={chosen.id} kind={kind} state={material} retry={retry} />
     </React.Suspense> : null}
     {related ? <React.Suspense fallback={<p role="status">פותח ממצאים נוספים…</p>}>
       <RelatedFindings key={chosen.id} autoOpen scope="all" omitFinding={chosen.id}
         sourceRef={chosen.batchKey ? undefined : sourceRef} batchKey={chosen.batchKey}
-        returnTo={`/world?${paneSearch("related")}#${anchor}`} />
+        returnTo={sliceReturn} />
     </React.Suspense> : null}
   </div></>;
 }
