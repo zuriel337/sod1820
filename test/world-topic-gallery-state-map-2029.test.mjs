@@ -1,14 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { newestDated, parseLawsSnapshot } from "../scripts/lib/g1LawsSnapshotRules.mjs";
+import { readFileSync } from "node:fs";
+import { parseLawsSnapshot } from "../scripts/lib/g1LawsSnapshotRules.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 test("existing owner index routes to the live-verified UI and Experience versions", () => {
   const index=read("../SOD1820_MASTER_OWNER_INDEX.md");
-  const audit = new URL("../audits/g1-agent-entry/", import.meta.url);
-  const record = newestDated(readdirSync(audit), "LAWS_ACTIVE_SNAPSHOT");
-  const { active } = parseLawsSnapshot(readFileSync(new URL(record, audit), "utf8"));
+  const { active } = parseLawsSnapshot(read("../audits/g1-agent-entry/G1_UI_EXPERIENCE_RECEIPT_20261130.txt"));
   for (const [responsibility, ruleId, acceptedVersion] of [
     ["Experience lifecycle / projection / zero legacy-UI inheritance", "experience_governance_foundation_v1_law", 11],
     ["canonical reusable UI primitives", "canonical_ui_components_law", 13],

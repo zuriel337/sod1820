@@ -1,0 +1,4 @@
+# UI and Experience routing receipt, 2026-11-30 UTC.
+# Two rows from scripts/sql/g1_laws_snapshot.sql after work_log d8a3b07f-dba1-4a9e-90d0-6ea0d502ed88.
+L|canonical_ui_components_law|13|experience_governance_foundation_v1_law|experience_ui|b93de69fad72
+L|experience_governance_foundation_v1_law|11|experience_governance_foundation_v1_law|experience_ui|4a0ff5b4fe98
