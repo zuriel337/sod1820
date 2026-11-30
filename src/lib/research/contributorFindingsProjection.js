@@ -492,6 +492,10 @@ export function buildContributorFindingsProjection({
     ...normalizeWorldAllResearchRow(row, "contribution"),
     convergenceSlug: clean(row.convergence_slug) || null,
     researchState: clean(row.research_state) || null,
+    // The community message as written (its body) and its place in its thread, for an exact link to it in the community.
+    parentId: clean(row.parent_id) || null,
+    origin: clean(row.origin) || null,
+    body: typeof row.body === "string" ? row.body : null,
   })).filter(Boolean);
 
   const exactTopicLinks = contributionRows
@@ -701,7 +705,7 @@ async function fetchContributorContributions(client, contributorId) {
   return paged((start, end, first) => client
     .from("research_contributions")
     .select(
-      "id,created_at,author_contributor_id,author_name,intent,origin,research_state,status,target_type,target_id,title,body,gematria_claim,image_url,media,convergence_slug",
+      "id,created_at,parent_id,author_contributor_id,author_name,intent,origin,research_state,status,target_type,target_id,title,body,gematria_claim,image_url,media,convergence_slug",
       first ? { count: "exact" } : undefined
     )
     .eq("author_contributor_id", contributorId)

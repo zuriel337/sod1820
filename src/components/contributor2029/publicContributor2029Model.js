@@ -57,6 +57,18 @@ function publicResearch(row) {
     && row?.meta?.ext?.personal_scope?.scope !== "person_only";
 }
 
+const COMMUNITY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** The community's own address of one message (the same form as communityMessageShareUrl): a root opens its thread; a reply opens its
+ * parent's thread focused on the reply. null when an id is not a message id. */
+export function communityMessageHref2029(id, parentId = null) {
+  const own = typeof id === "string" && COMMUNITY_ID.test(id) ? id.toLowerCase() : null;
+  if (!own) return null;
+  const parent = typeof parentId === "string" && COMMUNITY_ID.test(parentId) ? parentId.toLowerCase() : null;
+  const params = new URLSearchParams({ thread: parent || own });
+  if (parent) { params.set("reply", own); params.set("path", `${parent},${own}`); }
+  return `/community/chat?${params}`;
+}
+
 export function buildPublicContributorView(projection, identity) {
   if (!projection || projection.mode !== "public_view" || !identity?.id
     || projection.contributor?.id !== identity.id) throw new Error("public_contributor_contract");
@@ -121,9 +133,13 @@ export function buildPublicContributorView(projection, identity) {
     if (!published.has(row.status)) continue;
     const community = ["community_2029", "openweb"].includes(row.source);
     // The reader does not carry a Post identity: a contribution never becomes an article.
+    // A community message is shown as the community shows it (its body, through the community renderer) and opens at its exact place
+    // in the community thread (ZURIEL 30.11.2026: one tree). A reply opens its parent's thread focused on the reply.
+    const communityHref = community ? communityMessageHref2029(row.sourceId, row.parentId) : null;
     items.push({ id: row.id, type: community ? "community" : "sources", label: community ? "הודעה בקהילה" : "תרומה",
       title: text(row.statement) || "תרומה ללא כותרת",
-      summary: text(row.secondary), date: row.createdAt, href: safePublicUrl(row.href),
+      communityBody: community && typeof row.body === "string" && row.body.trim() ? row.body : null,
+      summary: text(row.secondary), date: row.createdAt, href: communityHref || safePublicUrl(row.href),
       linkLabel: row.convergenceSlug ? "פתיחת הנושא המקושר" : "פתיחת המקור המקושר",
       media: Boolean(safePublicUrl(row.mediaUrl)), mediaUrl: safePublicUrl(row.mediaUrl),
       reason: "תרומה המשויכת לכותב באמצעות זהותו הרשומה." });

@@ -11,6 +11,7 @@ import { writerProfileSchema2029 } from "../lib/research/contributorProfileAddre
 import { applySeo, setJsonLd, removeJsonLd, SITE_URL } from "../lib/seo.js";
 import "./publicContributor2029.css";
 import ContributorCommunityActivity2029 from "../components/contributor2029/ContributorCommunityActivity2029.jsx";
+import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import PublicSourceCatalog2029 from "../components/contributor2029/PublicSourceCatalog2029.jsx";
 import ContributorPersonMedallion2029 from "../components/contributor2029/ContributorPersonMedallion2029.jsx";
 import { contributorPersonView2029 } from "../components/contributor2029/contributorPersonView2029.js";
@@ -113,7 +114,13 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           const date = bilingualDateLabel(item.date);
           return <article className="pc-item" key={item.id} ref={expanded ? selectedRef : null} tabIndex={-1}>
             <div className="pc-item-meta"><span>{item.label || TYPE_LABELS[item.type]}</span>{date ? <time dateTime={item.date}>{recordTimePrefix(item)}{date}</time> : <span>תאריך לא זמין</span>}</div>
-            <h3>{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>
+            {item.communityBody
+              // A community message, exactly as the community shows it (same renderer, type and media previews), with a way into its thread.
+              ? <div className="pc-community-message">
+                  <CommunityMessageContent text={item.communityBody} />
+                  {item.href ? <Link className="pc-community-open" to={item.href} onClick={() => reading.recordOpen(item)}>לפתיחת ההודעה בקהילה ←</Link> : null}
+                </div>
+              : <h3>{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>}
             <p className="pc-reason">{item.reason}</p>
             {item.sourceOnly ? <p className="pc-source-state">מקור ללא ממצאים משויכים.</p> : null}
             {item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
