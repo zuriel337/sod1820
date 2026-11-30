@@ -99,6 +99,7 @@ export default function Stats2029Page() {
   const human = d?.totals?.human || {}, unknown = d?.totals?.unknown || {};
   // A number a person typed or computed is never listed: the server sends only a total behind a fixed mask (an older server answer, a list, is ignored).
   const computedTotal = d?.computed && !Array.isArray(d.computed) && Number.isSafeInteger(d.computed.events) ? d.computed.events : 0;
+  const visitorFloor = d?.threshold?.floor_unit === "distinct_visitor";
   const crawlers = d?.crawlers;
   const added = d?.added || {};
   const sections = (d?.sections || []).filter(x => SECTIONS[x.section]);
@@ -180,10 +181,10 @@ export default function Stats2029Page() {
             {/* One count of number-page opens, whatever address or site generation served them (ZURIEL 29.11.2026). */}
             <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" />
           </div>
-          {d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
+          {!visitorFloor && d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
         </section> : null}
         <OpenActivity2029 />
-        <p className="stats29-note">כל רשימה מציגה רק פריטים שעברו 10 פעולות מ־5 ביקורים לפחות (וערך היסטורי רק מ־30 חישובים), כדי ששום פריט לא יצביע על אדם אחד. מספרים הם פעולות, לא אנשים; חיפושים פרטיים אינם מוצגים לעולם.
+        <p className="stats29-note">רשימות הפופולריות מציגות פריטים עם 10 פעולות לפחות ו־{visitorFloor ? "5 מבקרים נפרדים" : "5 ביקורים"} לפחות. הספירות מתארות פעולות.
           {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) + "." : ""}</p>
       </> : null}
     </main>
