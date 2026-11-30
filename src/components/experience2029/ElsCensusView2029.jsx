@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { publicStorageMedia } from "../../lib/mediaEgressGuard.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import {
   censusDecisionRequirement, censusQuality, censusState, cipherAuditLabels, cipherCensusDecisions, cipherCensusStates,
@@ -30,15 +31,13 @@ function Field({ label, children, inGrid = false }) {
 function ArchivedMatrix({ url }) {
   const [open, setOpen] = useState(false);
   if (!url) return null;
-  let safe;
-  try {
-    safe = new URL(url, "https://sod1820.co.il");
-    if (safe.protocol !== "https:" || !["sod1820.co.il", "www.sod1820.co.il", "linswmnnkjxvweumprav.supabase.co",
-      "linswmnnkjxvweumprav.storage.supabase.co"].includes(safe.host)) return null;
-  } catch { return null; }
+  const media = publicStorageMedia(url);
+  const localCard = /^\/cipher-cards\/[a-f0-9-]+\.png$/i.test(url) ? url : null;
+  const src = media?.kind === "image" ? media.href : localCard;
+  if (!src) return null;
   return <details onToggle={e => setOpen(e.currentTarget.open)}>
     <summary className="r29-btn">צילום המטריצה שנשמר</summary>
-    {open ? <img src={safe.href} alt="צילום המטריצה השמורה" loading="lazy" referrerPolicy="no-referrer"
+    {open ? <img src={src} alt="צילום המטריצה השמורה" loading="lazy" referrerPolicy="no-referrer"
       style={{ display: "block", maxInlineSize: "100%", blockSize: "auto" }} /> : null}
   </details>;
 }

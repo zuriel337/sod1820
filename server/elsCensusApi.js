@@ -18,9 +18,11 @@ export function allowedCensusQuery(params) {
 
 const PAGE = 100;
 function historyRow(row) {
+  const time = typeof row.at === "number" && row.at > 0 && row.at < 8640000000000000
+    ? new Date(row.at > 1e12 ? row.at : row.at * 1000) : null;
   return {
     term: typeof row.term === "string" ? row.term : null,
-    at: typeof row.at === "string" ? row.at : null,
+    at: typeof row.at === "string" ? row.at : time && Number.isFinite(+time) ? time.toISOString() : null,
     kind: typeof row.kind === "string" ? row.kind : null,
     scope: ["torah", "tanakh"].includes(row.scope) ? row.scope : null,
     skip: /^\d+$/.test(String(row.skip ?? "")) ? Number(row.skip) : null,

@@ -69,7 +69,7 @@ export default function ElsCensusHistory2029({ request }) {
     </div></div>
     <div className="sod29-grid">
       <label className="r29-field sod29-card">מקור
-        <select className="r29-input" value={source} onChange={e => {
+        <select className="r29-input" aria-label="מקור היסטוריית חיפושים" value={source} onChange={e => {
           setSource(e.target.value); setCursor(null); setLimit(pageSize);
           setState({ rows: [], next: null, error: false, loading: true });
         }}>{Object.entries(sources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
