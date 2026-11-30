@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { expressionOccurrences, boundaryAnchor } from '../../lib/spatial/glyphGeometry.js';
-import { useThemePreset } from '../../lib/themePreset2029.js';
 import { resolveExperienceContext, SPATIAL_LEVEL } from '../../lib/experienceContext.js';
 import './spatialGlyphScene2029.css';
 import NavigationIcon2029 from './NavigationIcon2029.jsx';
@@ -24,7 +23,8 @@ export function GlyphOutline2029({ geometry, className='', painted=false, connec
   </svg>;
 }
 export default function SpatialGlyphScene2029({ expression, selectedIndex, onSelect, expansion=null, children, surface='journey', label='מרחב האותיות' }) {
-  const root=useRef(null), theme=useThemePreset(), sceneId=useId();
+  const root=useRef(null), sceneId=useId();
+  const [theme, setTheme] = useState(null);
   const occurrences=useMemo(()=>expressionOccurrences(expression),[expression]);
   const [localIndex,setLocalIndex]=useState(0),[open,setOpen]=useState(false),[gpu,setGpu]=useState(false),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[reduced,setReduced]=useState(true),[view,setView]=useState('depth');
   const index=Math.min(Math.max(selectedIndex??localIndex,0),Math.max(occurrences.length-1,0));
@@ -33,9 +33,15 @@ export default function SpatialGlyphScene2029({ expression, selectedIndex, onSel
   useEffect(()=>{setOpen(false);},[index]);
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)');
-    const read=()=>setReduced(media.matches || !!root.current?.closest('[data-frame-reduced-motion="true"]') || navigator.connection?.saveData===true);
+    const read=()=>{
+      setReduced(media.matches || !!root.current?.closest('[data-frame-reduced-motion="true"]') || navigator.connection?.saveData===true);
+      setTheme(root.current?.closest('[data-frame-theme-preset]')?.getAttribute('data-frame-theme-preset')
+        ?? document.documentElement.getAttribute('data-theme-2029'));
+    };
     read(); media.addEventListener('change',read);
-    const observer=new MutationObserver(read); observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['data-frame-reduced-motion']});
+    const observer=new MutationObserver(read); observer.observe(document.documentElement,{
+      attributes:true,subtree:true,attributeFilter:['data-frame-reduced-motion','data-frame-theme-preset','data-theme-2029'],
+    });
     return ()=>{media.removeEventListener('change',read);observer.disconnect();};
   },[]);
   useEffect(()=>{
