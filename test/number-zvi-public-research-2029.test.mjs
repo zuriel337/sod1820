@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { createServer } from "vite";
 
@@ -63,9 +63,11 @@ test("all-source navigation accepts exact native gallery and public Post paths o
   }
 });
 
-test("the real number page places the entry inside the existing source section", () => {
-  const markup = renderToStaticMarkup(React.createElement(MemoryRouter, null,
+test("the real number page places the entry inside the existing source section", async () => {
+  const stream = await renderToReadableStream(React.createElement(MemoryRouter, null,
     React.createElement(NumberLivingWorld2029, { root: 224 })));
+  await stream.allReady;
+  const markup = await new Response(stream).text();
   const sourceSection = markup.indexOf('id="number-content-live"');
   const zvi = markup.indexOf('aria-label="ממצאים ציבוריים למספר"');
   const depthGates = markup.indexOf('class="sod29-lw-depth-gates"');
