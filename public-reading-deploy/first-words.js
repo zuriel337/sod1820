@@ -386,18 +386,16 @@ function body(facts) {
 
 // One small style, scoped to the block; colours are inherited from the opening shell (dark, light and parchment themes alike).
 const STYLE = `<style>
-.sod29-first-words{max-inline-size:48rem;margin-inline:auto;padding:0 clamp(16px,4vw,32px) 48px;line-height:1.65;font-size:17px;overflow-wrap:anywhere}
-.sod29-first-words h1{font-size:clamp(24px,5vw,34px);line-height:1.25;font-weight:750;margin:0 0 12px}
-.sod29-first-words h2{font-size:20px;margin:24px 0 8px}
+.sod29-first-words{max-width:46rem;margin:0 auto;padding:0 16px 48px;line-height:1.7;font-size:17px;overflow-wrap:anywhere}
+.sod29-first-words h1{font-size:26px;line-height:1.3;margin:0 0 12px}
+.sod29-first-words h2{font-size:19px;margin:22px 0 8px}
 .sod29-first-words h3{font-size:17px;margin:14px 0 4px}
 .sod29-first-words p{margin:0 0 10px}
-.sod29-first-words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:4px 16px}
+.sod29-first-words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:4px 14px}
 .sod29-first-words ul.w{grid-template-columns:1fr}
 .sod29-first-words li{min-inline-size:0}
 .sod29-first-words a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.sod29-first-words li a{display:inline-flex;align-items:center;min-block-size:44px}
-.sod29-first-words a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.sod29-first-words li span{opacity:.8;font-size:14px}
+.sod29-first-words li span{opacity:.75;font-size:14px}
 </style>`;
 
 // The page's code first replaces the document's opening shell with its own twin of it (Opening2029.jsx, the Suspense fallback) and only then

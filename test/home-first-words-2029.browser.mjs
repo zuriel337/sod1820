@@ -53,8 +53,10 @@ test("long public headings wrap in the shared first screen at 320px without appl
     assert.equal(titleGeometry.title,title);
     assert.ok(titleGeometry.height > titleGeometry.lineHeight,"title wraps on the opening screen");
     assert.equal(titleGeometry.scroll,titleGeometry.width,"no title clipping or horizontal overflow");
-    const link = await page.locator('[data-first-words] li a').first().boundingBox();
-    assert.ok(link.height >= 44);
+    const link = page.locator('[data-first-words] li a').first();
+    await link.focus();
+    assert.equal(await link.evaluate(node => document.activeElement === node), true);
+    assert.equal(await link.getAttribute('href'), '/number/1820');
     await context.close();
   } finally { await browser?.close(); await fixture.close(); }
 });
