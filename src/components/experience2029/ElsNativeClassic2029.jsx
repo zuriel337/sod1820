@@ -19,6 +19,8 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import ElsSavePanel2029 from "./ElsSavePanel2029.jsx";
 import ElsOperationMeter2029 from "./ElsOperationMeter2029.jsx";
 import ElsMatrixShare2029 from "./ElsMatrixShare2029.jsx";
+import CipherMeaning2029 from "./CipherMeaning2029.jsx";
+import { projectSavedCipherMeaning } from "../../lib/research/cipherPresentationReview.js";
 import { useSystemToolDock2029 } from "./SystemToolDock2029.jsx";
 import { projectElsFilm, projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
 import {
@@ -984,7 +986,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const progressivePlan = useMemo(() => projectPresentation(engineState), [engineState]);
   const filmMode = presentation?.mode === "film";
   const presentationPlan = useMemo(() => filmMode ? projectElsFilm(progressivePlan, engineState?.matrix) : progressivePlan, [filmMode, progressivePlan, engineState?.matrix]);
-  const savedQuality = savedMatrixMatchesAxis(matrix, engineState) ? matrix.positions?.quality : null;
+  const savedAxisMatches = savedMatrixMatchesAxis(matrix, engineState);
+  const savedQuality = savedAxisMatches ? matrix.positions?.quality : null;
+  const savedMeaning = useMemo(() => {
+    if (!savedAxisMatches) return null;
+    const savedTerms = new Set((matrix.positions?.findings || []).map(finding => canonicalHebrew(finding.t)));
+    return projectSavedCipherMeaning(matrix, progressivePlan.steps.slice(1).filter(step => savedTerms.has(canonicalHebrew(step.label))));
+  }, [matrix, progressivePlan, savedAxisMatches]);
   const quality = savedQuality || engineState?.provenance?.quality;
   const qualityStars = Number.isInteger(quality?.stars) && quality.stars >= 1 && quality.stars <= 5 ? quality.stars : null;
   const activePresentation = active && !classicOpen && presentation?.key === presentationPlan.key ? presentation : null;
@@ -1705,6 +1713,16 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     else { ++findingsSeqRef.current; setFindingsRequest(null); }
     setOperations((current) => ({ ...current, [kind]: { ...current[kind], status: "cancelled" } }));
   };
+  const presentationActions = <>
+          <button type="button" aria-pressed={!!activePresentation && !filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
+            onClick={() => setPresentation(activePresentation && !filmMode ? null : { key: progressivePlan.key, index: -1, auto: false, seconds: 3 })}>מצב מצלמה</button>
+          <button type="button" aria-pressed={!!activePresentation && filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
+            onClick={() => {
+              if (activePresentation && filmMode) { setPresentation(null); return; }
+              const film = projectElsFilm(progressivePlan, engineState?.matrix);
+              setPresentation({ mode: "film", key: film.key, index: -1, auto: true, seconds: 0.15 });
+            }}>סרט אות אחר אות</button>
+  </>;
   const advancedCrossActive = matrixActive && !["regular", "cross-simple"].includes(engineState?.search?.mode);
   const changeWindowSize = (size) => {
     setWindowSize(size);
@@ -1902,6 +1920,27 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           {Number.isFinite(quality.rarity) ? <> · נדירות שמורה <bdi>1:{quality.rarity}</bdi></> : null}
           <small>הערכת המנוע</small>
         </p> : null}
+        {matrixActive && savedAxisMatches && !classicOpen && !fullscreen && !cameraFullscreen ? <section className="els29-saved-cipher-layers" aria-label="שכבות הצופן השמור">
+          <div className="els29-saved-cipher-actions">{presentationActions}</div>
+          <CipherMeaning2029 context={savedMeaning} />
+          <details onToggle={event => {
+            if (event.currentTarget.open && !(lensResult?.target?.savedSource && lensResult.target.hitId === engineState.axis.hitId)) {
+              requestLens("verse-context", { hitId: engineState.axis.hitId, positionsOnly: true, savedSource: true }, { revealTool: false });
+            }
+          }}>
+            <summary>פסוקי המקור של הציר</summary>
+            {lensResult?.target?.hitId === engineState.axis.hitId && lensResult?.target?.savedSource ? <SourceLens
+              lensResult={lensResult} onHighlightVerse={highlightVerse} verseHighlight={verseHighlight} /> :
+              lensPending ? <p role="status">טוען פסוקים…</p> : <p>פתחו את השכבה שוב כדי לקרוא את פסוקי הציר הנוכחי.</p>}
+          </details>
+          <details>
+            <summary>ממצאים וקישורי מחקר</summary>
+            {progressivePlan.steps.slice(1).map((step, index) => <button key={step.label} type="button"
+              onClick={() => setPresentation({ key: progressivePlan.key, index: index + 1, auto: false, seconds: 3 })}>{step.label}</button>)}
+            <p><a href={"/gematria?q=" + encodeURIComponent(matrix.search_term)}>גימטריה של ציר הצופן</a>
+              {matrix.visibility === "public" && matrix.slug ? <> · <a href={"/codes/" + encodeURIComponent(matrix.slug)}>לפרסום הצופן בספרייה</a></> : null}</p>
+          </details>
+        </section> : null}
         <footer className="els29-native-bottom-controls" role="group" aria-label="תצוגת המטריצה">
           {researchProfile ? <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
             ref={surfaceSizeTrigger} aria-label="גודל משטח המחקר" aria-expanded={surfaceSizeOpen} aria-controls="els29-surface-size"
@@ -1950,14 +1989,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <button type="button" aria-label="ניקוד במטריצה" aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
             title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button>
           <button type="button" aria-label="הדגש פסוק במטריצה" aria-pressed={verseRead} disabled={!matrixActive} onClick={toggleVerseRead}>הדגש פסוק</button>
-          <button type="button" aria-pressed={!!activePresentation && !filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
-            onClick={() => setPresentation(activePresentation && !filmMode ? null : { key: progressivePlan.key, index: -1, auto: false, seconds: 3 })}>מצב מצלמה</button>
-          <button type="button" aria-pressed={!!activePresentation && filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
-            onClick={() => {
-              if (activePresentation && filmMode) { setPresentation(null); return; }
-              const film = projectElsFilm(progressivePlan, engineState?.matrix);
-              setPresentation({ mode: "film", key: film.key, index: -1, auto: true, seconds: 0.15 });
-            }}>סרט אות אחר אות</button>
+          {!savedAxisMatches || fullscreen ? presentationActions : null}
           {verseRead ? <small role="status">{verseHighlight ? `${verseHighlight.ref} — המילים מודגשות לסירוגין בתכלת ובכתום.` : "געו באות במטריצה כדי להדגיש את הפסוק שלה."}</small> : null}
           {engineState?.ui?.heat ? <small>מפת החום מציגה צפיפות סביב האותיות המסומנות.</small> : null}
           {engineState?.ui?.niqqud && activeScope === "tanakh" ? <small>הניקוד קיים לתורה בלבד; בשאר התנ״ך האותיות נשארות ללא ניקוד.</small> : null}
