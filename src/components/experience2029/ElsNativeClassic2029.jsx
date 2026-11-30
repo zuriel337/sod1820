@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useMatrixDrag } from "./useMatrixDrag.js";
 import { foldOptionsFor } from "../../lib/elsSplitMatrix.js";
 import { fitCellPx, fitWindow, freeCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
+import { savedMatrixMatchesAxis } from "../../lib/elsSavedMatrix.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { parseElsHitKey, buildJourneyPromotion } from "../../lib/elsJourney.js";
 import { buildElsRazielMatrixContext } from "../../lib/research/elsRazielMatrixContext.js";
@@ -19,7 +20,7 @@ import ElsSavePanel2029 from "./ElsSavePanel2029.jsx";
 import ElsOperationMeter2029 from "./ElsOperationMeter2029.jsx";
 import ElsMatrixShare2029 from "./ElsMatrixShare2029.jsx";
 import { useSystemToolDock2029 } from "./SystemToolDock2029.jsx";
-import { projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
+import { projectElsFilm, projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
 import {
   ELS_CIPHER_DISCOVERY_PLAN_CONTRACT,
   projectElsGuidedOccurrenceCoverage,
@@ -980,7 +981,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
-  const presentationPlan = useMemo(() => projectPresentation(engineState), [engineState]);
+  const progressivePlan = useMemo(() => projectPresentation(engineState), [engineState]);
+  const filmMode = presentation?.mode === "film";
+  const presentationPlan = useMemo(() => filmMode ? projectElsFilm(progressivePlan, engineState?.matrix) : progressivePlan, [filmMode, progressivePlan, engineState?.matrix]);
+  const savedQuality = savedMatrixMatchesAxis(matrix, engineState) ? matrix.positions?.quality : null;
+  const quality = savedQuality || engineState?.provenance?.quality;
+  const qualityStars = Number.isInteger(quality?.stars) && quality.stars >= 1 && quality.stars <= 5 ? quality.stars : null;
   const activePresentation = active && !classicOpen && presentation?.key === presentationPlan.key ? presentation : null;
   useEffect(() => {
     if (presentation && (!activePresentation || presentation.index >= presentationPlan.steps.length - 1)) {
@@ -1891,6 +1897,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <MatrixSnapshot state={displayState} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={activePresentation} presentationPlan={presentationPlan} readingView={readingView}
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
+        {matrixActive && !classicOpen && !activePresentation && qualityStars !== null ? <p className="els29-native-quality-summary" aria-label="איכות הצופן">
+          <strong>איכות הצופן</strong> · <bdi>{qualityStars}/5</bdi> כוכבים
+          {Number.isFinite(quality.rarity) ? <> · נדירות שמורה <bdi>1:{quality.rarity}</bdi></> : null}
+          <small>הערכת המנוע</small>
+        </p> : null}
         <footer className="els29-native-bottom-controls" role="group" aria-label="תצוגת המטריצה">
           {researchProfile ? <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
             ref={surfaceSizeTrigger} aria-label="גודל משטח המחקר" aria-expanded={surfaceSizeOpen} aria-controls="els29-surface-size"
@@ -1939,8 +1950,14 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <button type="button" aria-label="ניקוד במטריצה" aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
             title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button>
           <button type="button" aria-label="הדגש פסוק במטריצה" aria-pressed={verseRead} disabled={!matrixActive} onClick={toggleVerseRead}>הדגש פסוק</button>
-          <button type="button" aria-pressed={!!activePresentation} disabled={!matrixActive || searchPending || !presentationPlan.steps.length}
-            onClick={() => setPresentation(activePresentation ? null : { key: presentationPlan.key, index: -1, auto: false, seconds: 3 })}>מצב מצלמה</button>
+          <button type="button" aria-pressed={!!activePresentation && !filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
+            onClick={() => setPresentation(activePresentation && !filmMode ? null : { key: progressivePlan.key, index: -1, auto: false, seconds: 3 })}>מצב מצלמה</button>
+          <button type="button" aria-pressed={!!activePresentation && filmMode} disabled={!matrixActive || searchPending || !progressivePlan.steps.length}
+            onClick={() => {
+              if (activePresentation && filmMode) { setPresentation(null); return; }
+              const film = projectElsFilm(progressivePlan, engineState?.matrix);
+              setPresentation({ mode: "film", key: film.key, index: -1, auto: true, seconds: 0.15 });
+            }}>סרט אות אחר אות</button>
           {verseRead ? <small role="status">{verseHighlight ? `${verseHighlight.ref} — המילים מודגשות לסירוגין בתכלת ובכתום.` : "געו באות במטריצה כדי להדגיש את הפסוק שלה."}</small> : null}
           {engineState?.ui?.heat ? <small>מפת החום מציגה צפיפות סביב האותיות המסומנות.</small> : null}
           {engineState?.ui?.niqqud && activeScope === "tanakh" ? <small>הניקוד קיים לתורה בלבד; בשאר התנ״ך האותיות נשארות ללא ניקוד.</small> : null}
@@ -1972,8 +1989,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <div>
             <button type="button" disabled={activePresentation.index < 0} onClick={() => setPresentation((current) => ({ ...current, index: current.index - 1, auto: false }))}>הקודם</button>
             <button type="button" disabled={activePresentation.index >= presentationPlan.steps.length - 1} onClick={() => setPresentation((current) => ({ ...current, index: current.index + 1, auto: false }))}>הבא</button>
-            <label>שניות לכל ממצא <select aria-label="שניות לכל ממצא" value={activePresentation.seconds} onChange={(event) => setPresentation((current) => ({ ...current, seconds: Number(event.target.value) }))}>
-              {[1, 2, 3, 5, 10].map((seconds) => <option key={seconds} value={seconds}>{seconds}</option>)}
+            <label>{filmMode ? "שניות לכל אות" : "שניות לכל ממצא"} <select aria-label={filmMode ? "שניות לכל אות" : "שניות לכל ממצא"} value={activePresentation.seconds} onChange={(event) => setPresentation((current) => ({ ...current, seconds: Number(event.target.value) }))}>
+              {(filmMode ? [0.08, 0.15, 0.3, 0.6] : [1, 2, 3, 5, 10]).map((seconds) => <option key={seconds} value={seconds}>{seconds}</option>)}
             </select></label>
             <button type="button" aria-pressed={activePresentation.auto} onClick={() => setPresentation((current) => ({ ...current, auto: !current.auto,
               index: current.index >= presentationPlan.steps.length - 1 ? -1 : current.index }))}>{activePresentation.auto ? "השהה הצגה" : "הצגה אוטומטית"}</button>

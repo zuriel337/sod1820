@@ -23,7 +23,13 @@ test("public cipher query always requires canonical published/public and omits p
   assert.equal(list.pageSize, 48); assert.equal(list.offset, 0);
   assert.equal(list.or.length, 1);
   assert.ok(!list.or[0].includes("(secret)"));
-  assert.doesNotMatch(list.select, /positions|engine_detail|owner_user_id|self_published/);
+  assert.doesNotMatch(list.select, /(?:^|,)positions(?:,|$)|engine_detail|owner_user_id|self_published|findings/);
+  assert.match(list.select, /quality_stars:positions->quality->stars/);
+  assert.match(list.select, /saved_shape:positions->>shapeUrl/);
+  assert.deepEqual(list.order.slice(0, 2), [["positions->quality->stars", false, false], ["positions->quality->score", false, false]]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "rarity" }).order[0], ["positions->quality->rarity", false, false]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "anchor", anchor: "583" }).or, ["primary_number.eq.583,anchor_numbers.cs.{583}"]);
+  assert.equal(publicLibraryQuery2029({ anchor: "583,0" }), null);
   const detail = publicLibraryQuery2029({ kind: "codes", slug: "published-cipher" });
   assert.equal(detail.eq.slug, "published-cipher");
   assert.equal(detail.limit, 2);

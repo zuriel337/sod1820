@@ -17,6 +17,8 @@ export function projectPresentation(state) {
   const steps = [], earliest = new Map();
   if (state?.status !== "ok" || state?.verification?.state !== "MATCH") return { steps, earliest, key: "" };
   const main = (state.matrix?.marks || []).filter((mark) => mark.type === "main").map((mark) => Number(mark.i));
+  if (state.axis?.direction === "back") main.sort((a, b) => b - a);
+  else main.sort((a, b) => a - b);
   if (main.length) steps.push({ label: state.termRaw || state.term, indices: main });
   for (const finding of state.findings || []) {
     const indices = new Set();
@@ -30,4 +32,19 @@ export function projectPresentation(state) {
   }
   steps.forEach((step, order) => step.indices.forEach((index) => { if (!earliest.has(index)) earliest.set(index, order); }));
   return { steps, earliest, key: JSON.stringify([state.scope, state.axis?.hitId, steps]) };
+}
+
+// The film is the same sequence of already admitted marks, advancing one cell
+// at a time. An intersection stays lit after the first word that reveals it.
+export function projectElsFilm(presentation, matrix) {
+  const visible = matrix ? new Set([...(matrix.marks || []), ...(matrix.sourceMarks || [])].map(mark => mark.i)) : null;
+  const steps = [], earliest = new Map();
+  for (const word of presentation.steps) {
+    for (const index of word.indices) {
+      if (earliest.has(index) || visible && !visible.has(index)) continue;
+      earliest.set(index, steps.length);
+      steps.push({ label: word.label, indices: [index] });
+    }
+  }
+  return { steps, earliest, key: `${presentation.key}:film` };
 }

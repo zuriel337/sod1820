@@ -2822,6 +2822,28 @@ test('native presentation: verse words alternate from either entry and camera re
  });
 });
 
+test('native film reveals one admitted letter at a time and holds when paused',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+  await withNative({width:390,height:850},async page=>{
+    await activate(page,'סרט אות אחר אות');
+    const presenter=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    await presenter.getByRole('button',{name:'השהה הצגה',exact:true}).click();
+    while(await presenter.getByRole('button',{name:'הקודם',exact:true}).isEnabled()){
+      await presenter.getByRole('button',{name:'הקודם',exact:true}).click();
+    }
+    const marks=page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text');
+    assert.equal(await marks.count(),0);
+    await presenter.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),1);
+    await page.waitForTimeout(300);
+    assert.equal(await marks.count(),1);
+    await presenter.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),2);
+    await presenter.getByRole('button',{name:'סיים הצגה',exact:true}).click();
+    assert.equal(await presenter.count(),0);
+  },{mobile:true,researchProfile:false});
+});
+
 test('guided discovery inspects at most four exact occurrences, keeps raw runs advanced and fits 320px',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:240000},async()=>{
   for(const width of [320,1440])await withNative({width,height:900},async page=>{

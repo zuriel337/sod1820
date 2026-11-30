@@ -54,3 +54,7 @@ export function cipherTier(row) {
   if (row.visibility === "public" && row.self_published) return { key: "page", label: "בדף שלי (ציבורי)" };
   return { key: "private", label: "פרטי" };
 }
+
+export function cipherAnchorNumber(value) {
+  return /^\d{1,10}$/.test(String(value)) && Number(value) > 0 && Number(value) <= 2147483647 ? Number(value) : null;
+}
