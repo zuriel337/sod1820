@@ -71,7 +71,7 @@ async function mobileGuest(browser, devices, paths) {
   assert.ok(paths.length > 0, 'Mobile measurement needs specific public paths');
   // Live spot checks use the existing external runner. Block analytics from
   // the test context so these visits do not become a field sample on our site.
-  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' });
+  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL', serviceWorkers: 'block' });
   try {
     await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => route.abort());
     await context.addInitScript(() => {
@@ -94,7 +94,9 @@ async function mobileGuest(browser, devices, paths) {
           cls = Math.max(cls, sum);
         }
         const resources = performance.getEntriesByType('resource');
-        return { lcp, cls, requests: resources.length, transferredBytes: resources.reduce((size, row) => size + row.transferSize, 0) };
+        const navigation = performance.getEntriesByType('navigation')[0];
+        return { lcp, cls, documentFirstByteMs: navigation ? Math.round(navigation.responseStart) : null,
+          requests: resources.length, transferredBytes: resources.reduce((size, row) => size + row.transferSize, 0) };
       };
     });
     let failed = false;

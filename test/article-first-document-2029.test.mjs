@@ -268,9 +268,11 @@ test("with the originals' real widths, the cover and the article offer only smal
   const widths = set => set.split(", ").map(entry => entry.split(" ")[1]);
   const coverImage = doc.querySelector("[data-ssr-cover] img");
   assert.deepEqual(widths(coverImage.getAttribute("srcset")), ["480w", "768w", "1070w"]);
+  assert.equal(coverImage.getAttribute("sizes"), "(max-width: 760px) 76px, 88px");
   assert.equal(coverImage.getAttribute("srcset").split(", ").at(-1), `${cover} 1070w`, "the widest candidate is the original itself");
   const body = doc.querySelector('[data-ssr-body] img');
   assert.deepEqual(widths(body.getAttribute("srcset")), ["480w", "768w", "1070w"]);
+  assert.match(body.getAttribute("sizes"), /100vw - 68px/);
   // the page adopts it: its own pipeline with the widths the document carries gives exactly the same article (and without them it would not)
   globalThis.document = window.document;
   try {
