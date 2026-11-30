@@ -4,8 +4,7 @@
    copied from the live frame at each breakpoint (bar 64 · crown 100/84/72 · arc 320x62 / 250x54 / 220x48 · reserve below the bar 68/58/52), so
    the bar, the crown and the first line of content do not move when the real frame replaces it.
    No temporary navigation bar, no skeleton cards, no spinner, no SDK or pre-guard data request. The only motion is the "alive" breathing of the gold line,
-   which starts after 1s of waiting (a fast load never sees it) and ends when the real frame replaces this markup.
-   The three public links stay available for keyboard and screen-reader users only: visually hidden until one of them has focus. */
+   which starts after 1s of waiting (a fast load never sees it) and ends when the real frame replaces this markup. */
 .sod29-opening{
   --o-bar:64px;--o-crown:100px;--o-top:6px;--o-slot:150px;--o-dip-w:320px;--o-dip-h:62px;--o-reserve:68px;
   --o-gold:#F9BA3F;--o-glass:rgb(16 20 29 / .72);--o-gap:calc(var(--o-dip-w) - 6px);
@@ -29,11 +28,21 @@ html[data-theme-2029="parchment"] .sod29-opening{background-color:#F4EDDE;backgr
 .sod29-opening-dip .line{fill:none;stroke:var(--o-gold);stroke-width:2px;stroke-linecap:butt;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .sod29-opening-crown img{position:absolute;left:50%;inset-block-start:var(--o-top);inline-size:var(--o-crown);block-size:var(--o-crown);max-inline-size:none;transform:translateX(-50%);z-index:3;display:block;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 0 9px rgb(0 0 0 / .6)) drop-shadow(0 3px 6px rgb(0 0 0 / .45))}
 
-/* links for keyboard / screen reader: present in the document and in the tab order, invisible until focused, then a compact dark pill below the arc, never over the crown (no layout) */
-.sod29-opening-nav{position:absolute;inset-block-start:calc(var(--o-bar) + var(--o-dip-h) + 6px);inset-inline-start:12px;z-index:6;display:flex;gap:4px;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sod29-opening-nav:focus-within{inline-size:auto;block-size:auto;max-inline-size:calc(100% - 24px);overflow:visible;clip-path:none;padding:2px 6px;border:1px solid rgb(212 175 55 / .38);border-radius:14px;background:#17120E;color:#F5F5F0}
-.sod29-opening-nav a{display:inline-flex;align-items:center;min-block-size:44px;padding:4px 12px;border-radius:10px;color:inherit;font-size:16px;text-decoration:none}
-.sod29-opening-nav a:focus-visible{outline:2px solid #69ded7;outline-offset:-2px}
+/* Only public actions, independent of bootstrap. The user's active control
+   survives the first React paint and hands over on blur. */
+.sod29-opening-actions{display:none;position:absolute;inset:9px 12px auto;z-index:51;justify-content:space-between;pointer-events:none;color:#F5F5F0}
+body:has(#root>.sod29-opening)>.sod29-opening-actions,.sod29-opening-actions:focus-within{display:flex}
+.sod29-opening-actions details{pointer-events:auto}
+.sod29-opening-actions summary,.sod29-opening-actions a,.sod29-opening-actions button{display:grid;place-items:center;min-block-size:44px;min-inline-size:44px;padding-inline:8px;border:1px solid transparent;border-radius:10px;color:inherit;text-decoration:none;background:none;cursor:pointer}
+.sod29-opening-actions summary{list-style:none;color:#F9BA3F;font-size:24px}
+.sod29-opening-actions summary::-webkit-details-marker{display:none}
+.sod29-opening-actions :is(nav,form){position:absolute;inset-block-start:48px;max-inline-size:100%;padding:8px;border:1px solid #6b5030;border-radius:14px;background:#17120E}
+.sod29-opening-actions nav{inset-inline-start:0}
+.sod29-opening-actions form{inset-inline-end:0;inline-size:260px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.sod29-opening-actions details:not([open]) form{display:none}
+.sod29-opening-actions label{grid-column:1/-1;padding-inline:4px}
+.sod29-opening-actions input{min-inline-size:0;min-block-size:44px;padding:4px 8px;background:#24201c;color:inherit;border:1px solid #6b5030;border-radius:8px;font:inherit}
+.sod29-opening-actions :focus-visible{outline:2px solid #69ded7;outline-offset:-2px}
 .sod29-opening-status{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* alive indicator (Operation Visibility Law: a waiting screen is never frozen): after 1s the bar's gold line and the arc breathe together, an honest

@@ -400,9 +400,9 @@ const STYLE = `<style>
 
 // The page's code first replaces the document's opening shell with its own twin of it (Opening2029.jsx, the Suspense fallback) and only then
 // with the page. Without this, the words showed, vanished into a bare shell and then the page came (protected Preview, 20.11.2026). This small
-// script, carried only by a document that has words, moves the same words node into the twin shell while it is the only thing in the root, and
-// stops for good the moment anything else is there, so the words never appear over another page. It adds nothing to the code every page loads.
-export const FIRST_WORDS_KEEPER = '<script>(function(){var r=document.getElementById("root"),w=document.querySelector("[data-first-words]");if(!r||!w||!window.MutationObserver)return;var s=w.previousElementSibling,o=new MutationObserver(function(){var c=r.firstElementChild;if(!c)return;if(r.childElementCount!==1||!c.classList.contains("sod29-opening")){o.disconnect();return}if(!c.contains(w)){if(s&&s.tagName==="STYLE")c.appendChild(s);c.appendChild(w)}});o.observe(r,{childList:true})})()</script>';
+// script moves the same words node into the twin or the Home frame's explicit
+// empty slot. The first real body discards it for good.
+export const FIRST_WORDS_KEEPER = '<script>(function(){var r=document.getElementById("root"),w=document.querySelector("[data-first-words]");if(!r||!w||!window.MutationObserver)return;var s=w.previousElementSibling,o=new MutationObserver(function(){if(!r.firstElementChild)return;var c=r.querySelector("[data-first-words-slot]"),d=c||r.querySelector(":scope > .sod29-opening");if(!d){o.disconnect();return}if(!d.contains(w)){if(s&&s.tagName==="STYLE")d.appendChild(s);if(c)w.setAttribute("role","presentation");else w.removeAttribute("role");d.appendChild(w)}});o.observe(r,{childList:true,subtree:true})})()</script>';
 
 export function firstWordsHtml2029(facts) {
   try {

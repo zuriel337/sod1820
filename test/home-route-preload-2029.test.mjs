@@ -24,6 +24,15 @@ test("the build lists the Home's static graph beyond the entry (scripts and thei
   assert.equal(homePreloadComment({}), "", "no graph: no list (the build then stops)");
 });
 
+test("Home frame JavaScript and styles are hinted before Home-specific assets", () => {
+  const frame = "src/components/experience2029/HomeFrame2029.jsx";
+  const home = { ...manifest["src/pages/Home2029Page.jsx"], imports: ["_react.js", "_now.js", frame] };
+  const comment = homePreloadComment({ ...manifest, "src/pages/Home2029Page.jsx": home,
+    [frame]: { file: "assets/HomeFrame2029-a.js", imports: ["_Shell.js"] } });
+  assert.ok(comment.indexOf("Sod2029Shell-b.css") < comment.indexOf("Home2029Page-a.css"));
+  assert.ok(comment.indexOf("HomeFrame2029-a.js") < comment.indexOf("Home2029Page-a.js"));
+});
+
 test("the document handler gives the hints to the Home only; every other document loses the list", () => {
   const html = `<head><link rel="modulepreload" crossorigin href="/assets/2029-entry.js">${homePreloadComment(manifest)}</head>`;
   const home = withRoutePreloads2029(html, { path: "/", status: 200 });

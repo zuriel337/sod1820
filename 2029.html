@@ -79,9 +79,22 @@
   <body>
     <div id="root"><div class="sod29-opening" dir="rtl" aria-busy="true">
       <header class="sod29-opening-bar"><a href="/2029" class="sod29-opening-crown" aria-label="SOD1820 · בית"><svg class="sod29-opening-dip" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="arc" d="M0 0H320C276 0 250 62 160 62S44 0 0 0Z"></path><path class="line" d="M0 0C44 0 70 62 160 62S276 0 320 0"></path></svg><img src="/brand/2029/canonical-lockup-128.webp" width="128" height="128" alt="" /></a></header>
-      <nav class="sod29-opening-nav" aria-label="ניווט בזמן פתיחת העמוד"><a href="/2029">בית</a><a href="/world">העולם</a><a href="/2029/posts">פוסטים</a></nav>
       <span class="sod29-opening-status" role="status">פותח את העמוד</span>
     </div></div>
+    <div class="sod29-opening-actions" dir="rtl">
+      <details name="opening-tools">
+        <summary aria-label="פתח ניווט"><span aria-hidden="true">☰</span></summary>
+        <nav aria-label="ניווט בזמן פתיחת העמוד"><a href="/2029">בית</a><a href="/world">העולם</a><a href="/2029/posts">פוסטים</a><a href="/gematria">גימטריה</a><a href="/community/chat">קהילה</a></nav>
+      </details>
+      <details name="opening-tools">
+        <summary aria-label="חיפוש בפוסטים"><span aria-hidden="true">⌕</span></summary>
+        <form action="/2029/posts" role="search" aria-label="חיפוש בפוסטים">
+          <label for="opening-post-search">חיפוש בפוסטים</label>
+          <input id="opening-post-search" type="search" name="q" maxlength="120" required />
+          <button type="submit">חיפוש</button>
+        </form>
+      </details>
+    </div>
     <script type="module" src="/src/main2029.jsx"></script>
   </body>
 </html>

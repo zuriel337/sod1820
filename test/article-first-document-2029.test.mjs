@@ -5,9 +5,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 import { publicReadingDocumentHandler } from "../public-reading-deploy/api/public-document.js";
-import { withArticleFirst2029, loadArticleFirstRenderer, _resetArticleFirstForTests, _resetWarmedForTests, postImageCopiesOf2029 } from "../public-reading-deploy/api/article-first.js";
+import { withArticleFirst2029, withColdArticleFirst2029, loadArticleFirstRenderer, _resetArticleFirstForTests, _resetWarmedForTests, postImageCopiesOf2029 } from "../public-reading-deploy/api/article-first.js";
+import { buildArticleFragments2029 } from "../scripts/lib/article-first-build-fragments.mjs";
+import { readArticleFragment2029 } from "../public-reading-deploy/article-first-fragments.js";
 import { postArticleSourceHtmlFromRow2029, postArticleSourceKey2029, postArticleProofKey2029 } from "../src/lib/research/postArticlePipeline2029.js";
 import { postClassification2029 } from "../src/lib/research/postClassification2029.js";
 import { documentArticleBodyMatches } from "../src/lib/research/postArticleAdoption2029.js";
@@ -27,7 +33,7 @@ function response() {
   return { headers: new Map(), code: null, body: "", setHeader(k, v) { this.headers.set(k.toLowerCase(), String(v)); }, status(c) { this.code = c; return this; }, send(v) { this.body = String(v); return this; } };
 }
 const req = path => ({ method: "GET", headers: { host: "sod1820.co.il" }, url: path, query: { ...Object.fromEntries(new URL(path, SITE).searchParams), path: new URL(path, SITE).pathname } });
-async function serve(path, { rows, outage = false, proven, guard }) {
+async function serve(path, { rows, outage = false, proven, guard, readFragment }) {
   const original = globalThis.fetch;
   globalThis.fetch = async url => {
     if (outage) throw new TypeError("synthetic outage");
@@ -37,11 +43,47 @@ async function serve(path, { rows, outage = false, proven, guard }) {
   try {
     const res = response();
     await publicReadingDocumentHandler({ authorized: () => true, indexable: origin => origin === SITE, readDocument: async () => TEMPLATE,
-      articleFirst: (html, options) => withArticleFirst2029(html, { ...options, proven, ...(guard !== undefined ? { guard } : {}) }) })(req(path), res);
+      articleFirst(html, options) {
+        const input = { ...options, proven, ...(guard !== undefined ? { guard } : {}) };
+        return readFragment ? withColdArticleFirst2029(html, input, readFragment) : withArticleFirst2029(html, input);
+      } })(req(path), res);
     return res;
   } finally { globalThis.fetch = original; }
 }
 const articleOf = html => new JSDOM(html).window.document.getElementById("sod29-ssr-article");
+
+test("the first request can serve the proven build fragment but hidden, unavailable and changed rows cannot reuse it", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "sod-cold-article-"));
+  const post = row();
+  const proven = provenFor(post);
+  let reads = 0;
+  const readFragment = async file => {
+    reads++;
+    return readArticleFragment2029(file, pathToFileURL(directory + "/"));
+  };
+  try {
+    const built = await buildArticleFragments2029({ directory, proven, rows: [post, row({ tags: ["טיוטה"] })] });
+    assert.equal(built.count, 1);
+    assert.ok(built.bytes > 0);
+    _resetArticleFirstForTests();
+    const cold = await serve(PATH, { rows: [post], proven, readFragment });
+    assert.equal(cold.code, 200);
+    assert.equal(cold.headers.get("x-sod-article-first"), "served");
+    assert.match(articleOf(cold.body).querySelector("[data-ssr-body]").textContent, /פסקה ראשונה/);
+    assert.equal(reads, 1);
+    assert.equal((await serve(PATH, { rows: [post], outage: true, proven, readFragment })).code, 503);
+    assert.equal((await serve(PATH, { rows: [row({ tags: ["טיוטה"] })], proven, readFragment })).code, 404);
+    assert.equal(articleOf((await serve(`${PATH}?unit=one`, { rows: [post], proven, readFragment })).body), null);
+    assert.equal(reads, 1, "nothing looks up build bytes without the current admission");
+    const edited = await serve(PATH, { rows: [row({ title: "כותרת חדשה" })], proven, readFragment });
+    assert.equal(edited.headers.get("x-sod-article-first"), "warming");
+    assert.equal(articleOf(edited.body), null);
+    assert.equal(reads, 2, "changed metadata names a different artifact file");
+    await loadArticleFirstRenderer();
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
 
 test("a render can be reused for the same admitted input, but a changed title or path is rendered anew", async () => {
   _resetArticleFirstForTests();

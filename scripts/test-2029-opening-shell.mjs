@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Royal opening shell contract: the static twin in 2029.html and the React fallback (Opening2029.jsx) are the same markup, share one stylesheet,
-// copy the real System Frame's closed-bar dimensions, and carry no temporary navigation bar / skeleton / spinner.
+// copy the real System Frame's closed-bar dimensions and keep the document's native controls outside the app root.
 // Run:  node --test scripts/test-2029-opening-shell.mjs   (needs `esbuild` and `react-dom` from node_modules; no browser, no network)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -31,8 +31,8 @@ async function renderReactTwin() {
 const normalize = markup => markup.replace(/<link rel="preload"[^>]*>/g, "").replace(/<!--.*?-->/g, "").replace(/\s*\/>/g, ">").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
 function staticTwin() {
   const start = html.indexOf('<div id="root">');
-  const end = html.indexOf('<script type="module" src="/src/main2029.jsx">');
-  assert.ok(start > 0 && end > start, "2029.html keeps its #root + entry script");
+  const end = html.indexOf('<div class="sod29-opening-actions"');
+  assert.ok(start > 0 && end > start, "2029.html keeps its #root and the native controls after it");
   const block = html.slice(start + '<div id="root">'.length, end).trim().replace(/<\/div>$/, "").trim(); // drop the #root closing tag
   return block;
 }
@@ -44,17 +44,16 @@ test("static HTML twin and React fallback render the same markup", async () => {
   assert.equal(stat, react);
 });
 
-test("contract: class, aria-busy, status, crown link, hidden links", () => {
+test("contract: class, aria-busy, status and crown link", () => {
   const stat = normalize(staticTwin());
   assert.match(stat, /^<div class="sod29-opening" dir="rtl" aria-busy="true">/);
   assert.match(stat, /<span class="sod29-opening-status" role="status">פותח את העמוד<\/span>/);
   assert.match(stat, /<a href="\/2029" class="sod29-opening-crown" aria-label="SOD1820 · בית">/);
-  assert.match(stat, /<nav class="sod29-opening-nav" aria-label="ניווט בזמן פתיחת העמוד"><a href="\/2029">בית<\/a><a href="\/world">העולם<\/a><a href="\/2029\/posts">פוסטים<\/a><\/nav>/);
   assert.equal((stat.match(/<img /g) || []).length, 1, "the crown is the only image");
   assert.match(stat, /<img src="\/brand\/2029\/canonical-lockup-128\.webp" width="128" height="128" alt="">/);
 });
 
-test("no temporary navigation bar, skeleton or spinner; the only motion is the delayed breathing line", () => {
+test("no skeleton or spinner; the only motion is the delayed breathing line", () => {
   const stat = staticTwin();
   for (const retired of ["sod29-opening-header", "sod29-opening-identity", "sod29-opening-content", "sod29-opening-card", "sod29-opening-row", "סוד 1820"]) assert.equal(stat.includes(retired), false, retired);
   const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -64,9 +63,14 @@ test("no temporary navigation bar, skeleton or spinner; the only motion is the d
   assert.match(code, /\.sod29-opening-bar::after,\.sod29-opening-dip \.line\{animation:o-breathe 2\.4s ease-in-out 1s infinite\}/);
   assert.match(code, /@keyframes o-breathe\{0%,100%\{opacity:1\}50%\{opacity:\.42\}\}/);
   assert.match(code, /prefers-reduced-motion:reduce\)\{\.sod29-opening-bar::after,\.sod29-opening-dip \.line\{animation:none\}/);
-  // the links exist for keyboard / screen readers only: hidden until focus, never a visible bar
-  assert.match(css, /\.sod29-opening-nav\{[^}]*clip-path:inset\(50%\)/);
-  assert.match(css, /\.sod29-opening-nav:focus-within\{[^}]*clip-path:none/);
+});
+
+test("document actions use existing public navigation and catalogue search, with a focus-preserving handoff", () => {
+  assert.doesNotMatch(staticTwin(), /opening-actions|opening-post-search/);
+  assert.match(html, /<nav aria-label="ניווט בזמן פתיחת העמוד"><a href="\/2029">בית<\/a><a href="\/world">העולם<\/a><a href="\/2029\/posts">פוסטים<\/a>/);
+  assert.match(html, /<form action="\/2029\/posts" role="search"[^>]*>[\s\S]*?type="search" name="q"/);
+  assert.match(css, /\.sod29-opening-actions\{display:none;position:absolute/);
+  assert.match(css, /body:has\(#root>\.sod29-opening\)>\.sod29-opening-actions,\.sod29-opening-actions:focus-within\{display:flex\}/);
 });
 
 test("React fallback keeps no theme hook or inline style: one stylesheet decides, so HTML and React cannot drift", () => {

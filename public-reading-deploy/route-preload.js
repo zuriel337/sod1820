@@ -44,20 +44,24 @@ const ROUTES = [
 const blockPattern = mark => new RegExp(`<!--${mark} ([\\s\\S]*?) -->`);
 
 /** Build side: a route page's static graph beyond the entry, as preload links inside one inert comment (empty string when the graph is unknown). */
-export function routePreloadComment(manifest, { page, mark }) {
+export function routePreloadComment(manifest, { page, mark, frame }) {
   const closure = (key, seen = new Set()) => { if (seen.has(key) || !manifest?.[key]) return seen; seen.add(key); for (const next of manifest[key].imports || []) closure(next, seen); return seen; };
   const entryKey = Object.keys(manifest || {}).find(key => manifest[key]?.isEntry && /(^|\/)2029\.html$/.test(key));
   if (!entryKey || !manifest[page]) return "";
   const entry = closure(entryKey);
   const keys = [...closure(page)].filter(key => !entry.has(key));
-  const scripts = keys.map(key => `/${manifest[key].file}`).filter(href => ASSET.test(href));
-  const styles = [...new Set(keys.flatMap(key => manifest[key].css || []).map(file => `/${file}`))].filter(href => ASSET.test(href));
-  if (!scripts.length) return "";
-  // Applied by the hint loader above (same URLs, CORS mode "anonymous" like the app's own loader, styles before scripts).
-  return `<!--${mark} <script>__sodHints(${hintList([...styles, ...scripts])})</script> -->`;
+  const frameKeys = frame ? closure(frame) : new Set();
+  const assets = selected => [
+    ...selected.flatMap(key => manifest[key].css || []).map(file => `/${file}`),
+    ...selected.map(key => `/${manifest[key].file}`),
+  ].filter(href => ASSET.test(href));
+  const ordered = [...new Set([...assets(keys.filter(key => frameKeys.has(key))), ...assets(keys.filter(key => !frameKeys.has(key)))])];
+  if (!ordered.length) return "";
+  // The Home's actual frame and its styles get first place in the route's hint list.
+  return `<!--${mark} <script>__sodHints(${hintList(ordered)})</script> -->`;
 }
 /** Build side: the Home's graph (unchanged name and output). */
-export function homePreloadComment(manifest, { page = "src/pages/Home2029Page.jsx" } = {}) { return routePreloadComment(manifest, { page, mark: HOME_PRELOAD_MARK }); }
+export function homePreloadComment(manifest, { page = "src/pages/Home2029Page.jsx" } = {}) { return routePreloadComment(manifest, { page, mark: HOME_PRELOAD_MARK, frame: "src/components/experience2029/HomeFrame2029.jsx" }); }
 /** Build side: the calculator's graph. */
 export function calculatorPreloadComment(manifest) { return routePreloadComment(manifest, { page: "src/pages/CalculatorPro2029Page.jsx", mark: CALCULATOR_PRELOAD_MARK }); }
 

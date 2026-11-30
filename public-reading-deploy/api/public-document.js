@@ -4,7 +4,7 @@ import deploymentConfig from "../vercel.json" with { type: "json" };
 import ogHandler from "../../api/og.js";
 import { LEGACY_UPLOAD_PREFIX, LEGACY_UPLOAD_CDN_SECONDS, legacyUploadTarget } from "../legacy-upload-redirect.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
-import { withArticleFirst2029 } from "./article-first.js";
+import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
 import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized } from "../authorization.js";
@@ -159,7 +159,7 @@ function readBuiltDocument() {
 // uses only the exact generated protected-review receipt; no request selects it.
 export function publicReadingDocumentHandler({ authorized = deploymentAuthorized, indexable = publicIndexingAllowed,
   readDocument = readBuiltDocument,
-  metadataHandler = ogHandler, articleFirst = withArticleFirst2029,
+  metadataHandler = ogHandler, articleFirst = withColdArticleFirst2029,
   // A caller that replaces the metadata owner (a local synthetic test seam) gets no live reader unless it names one.
   firstWords = metadataHandler === ogHandler ? firstWordsFacts2029 : async () => null } = {}) {
   return async (req, res) => {
@@ -274,7 +274,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const temporarilyClosed = state === "closed" && publicTemporarilyClosed(path, search);
       const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
-      const firstDocument = articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
+      const firstDocument = await articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
       res.setHeader("X-Sod-Article-First", firstDocument.state);
       // Only a page that is answered 200 and is not a Post document gets first words; any failure leaves the document as it is today.
       const words = status === 200 && !closed && !admittedPost ? withFirstWords2029(firstDocument.html, firstWordsHtml2029(admittedWords || await Promise.race([wordsRead, new Promise(resolve => setTimeout(resolve, firstWordsGraceMs2029(metadataPath), null))]) || numberWordsInFlight2029(metadataPath, search) || firstWordsStaticFacts2029(metadataPath))) : { html: firstDocument.html, state: "not-eligible" };

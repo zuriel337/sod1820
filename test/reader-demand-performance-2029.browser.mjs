@@ -54,7 +54,9 @@ function labSend(res,status,headers,bytes){if(!globalThis.__royalLabSlow){res.wr
  }
  if(process.env.ROYAL_DEBUG)fs.writeFileSync('/workspace/scratch/royal-fixture-debug.mjs',source);
  const {startFixture}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
- const serverFields=/const SEL = 'select=([^']+)&limit=1'/.exec(fs.readFileSync(path.join(root,'api/og.js'),'utf8'))[1].split(',');
+ const legacyServerSelect=/const SEL = 'select=([^']+)&limit=1'/.exec(fs.readFileSync(path.join(root,'api/og.js'),'utf8'))?.[1];
+ const {POST_DOCUMENT_SELECT}=await import(pathToFileURL(path.join(root,'src/lib/postReaderColumns.js')));
+ const serverFields=(POST_DOCUMENT_SELECT ?? legacyServerSelect).split(',');
  const {withRoutePreloads2029}=await import(pathToFileURL(path.join(root,'public-reading-deploy/route-preload.js')));
  const {withArticleFirst2029,loadArticleFirstRenderer}=await import(pathToFileURL(path.join(root,'public-reading-deploy/api/article-first.js')));await loadArticleFirstRenderer();
  const rules=JSON.parse(fs.readFileSync(path.join(root,'public-reading-deploy/vercel.json'))).headers;

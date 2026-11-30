@@ -3,12 +3,13 @@
 //   - the answer is a 200 for the Post's own public address (an imported Post's original address, a site Post's /post/ address), no query;
 //   - the Post is on the proven list for its exact stored source (postArticleFirstPolicy2029.js), or it is a Post written on the site after the
 //     list was made and its article names nothing that a first-paint rule left out of this build depends on (the build's guard);
-//   - the server DOM is already loaded in this instance. A cold instance answers on the existing fallback path and loads it in the background.
+//   - the server DOM is loaded, or the deployment contains the exact proven article fragment from this renderer.
 // Any failure leaves the document exactly as today. The page adopts the article's nodes (Post2029Page) and never renders it twice.
 import { POST_ARTICLE_DOCUMENT_STYLE, POST_ARTICLE_THEME_SCRIPT, postArticleDocumentHtml2029 } from "../../src/lib/research/postArticleDocument2029.js";
 import { postArticleFirstProven2029, postArticleFirstNewPost2029 } from "../../src/lib/research/postArticleFirstPolicy2029.js";
 import { readFile } from "node:fs/promises";
 import { publicPostUrl } from "../../src/lib/publicPostUrls.js";
+import { articleFragmentFile2029, readArticleFragment2029 } from "../article-first-fragments.js";
 
 import provenList from "../article-first-proven.json" with { type: "json" };
 import imageFacts from "../article-image-facts.json" with { type: "json" };
@@ -78,9 +79,28 @@ function ownOriginalAddress(post, path) {
 // inert template (it is useful only to an article-first document).
 const TEMPLATE = /<template id="sod29-article-first-css">([\s\S]*?)<\/template>/;
 export function withArticleFirst2029(html, options) {
+  return applyArticleFirst(html, options, null);
+}
+
+// One disk lookup for a proven row on a cold instance. The first response can
+// carry exactly what the existing renderer would have emitted. The hot path
+// does not read any fragments, and a cache miss uses the existing fallback.
+export async function withColdArticleFirst2029(html, options, readFragment = readArticleFragment2029) {
+  const { path, search, status, post, proven = PROVEN } = options;
+  let fragment = null;
+  try {
+    if (!renderer && status === 200 && post && !search && TEMPLATE.test(html)
+      && ownOriginalAddress(post, path) && postArticleFirstProven2029(post, proven)) {
+      fragment = await readFragment(articleFragmentFile2029(post, path));
+    }
+  } catch { /* a failed fragment read changes neither eligibility nor the fallback */ }
+  return applyArticleFirst(html, options, fragment);
+}
+
+function applyArticleFirst(html, options, fragment) {
   const plain = typeof html === "string" ? html.replace(TEMPLATE, "") : html;
   // Never throws: whatever goes wrong here, the answer is today's document (the handler would otherwise turn an error into a 503).
-  try { const out = articleFirstDocument(html, options); return out.state === "served" || out.state === "served-new" ? out : { html: plain, state: out.state }; } catch { return { html: plain, state: "failed" }; }
+  try { const out = articleFirstDocument(html, options, fragment); return out.state === "served" || out.state === "served-new" ? out : { html: plain, state: out.state }; } catch { return { html: plain, state: "failed" }; }
 }
 // A cold instance loads the server DOM after it has answered. On Vercel a promise handed to the request context's waitUntil (the contract the
 // @vercel/functions helper reads) keeps the function alive until it settles; elsewhere the load simply continues in the process. Whether the
@@ -111,18 +131,18 @@ async function warmPostImageCopies(article, fetchImpl = globalThis.fetch) {
   await Promise.all(fresh.map(url => fetchImpl(url, { headers: { accept: WARM_ACCEPT } }).then(response => response.arrayBuffer()).catch(() => null)));
 }
 export function _resetWarmedForTests() { WARMED.clear(); }
-function articleFirstDocument(html, { path, search = "", status, post, proven = PROVEN, facts = IMAGE_FACTS, load = loadArticleFirstRenderer, guard, warm }) {
+function articleFirstDocument(html, { path, search = "", status, post, proven = PROVEN, facts = IMAGE_FACTS, load = loadArticleFirstRenderer, guard, warm }, fragment) {
   if (status !== 200 || !post || search || !ownOriginalAddress(post, path)) return { html, state: "not-eligible" };
   // No template: this build was made without a fresh proof (or without the article path); nothing is loaded.
   const template = TEMPLATE.exec(html);
   if (!template) return { html, state: "off" };
   const newPost = postArticleFirstNewPost2029(post, proven);
   if (!newPost && !postArticleFirstProven2029(post, proven)) return { html, state: "not-proven" };
-  if (!renderer) { keepAlive(load().catch(() => {})); return { html, state: "warming" }; }
+  if (!renderer && !fragment) { keepAlive(load().catch(() => {})); return { html, state: "warming" }; }
   const newGuard = guard === undefined ? loadedGuard : articleFirstGuardFromJson(guard);
   if (newPost && !newGuard) return { html, state: "not-proven" };
   let article;
-  try { article = renderer.render(post, path, facts); } catch { return { html, state: "failed" }; }
+  try { article = fragment || renderer.render(post, path, facts); } catch { return { html, state: "failed" }; }
   // A Post without a proof: only when no left-out first-paint rule could apply to it (the page still adopts it only if it is exactly its own).
   if (newPost && renderer.namesGuarded(article, newGuard)) return { html, state: "new-guarded" };
   const critical = (/<style data-sod-article-first-critical>[\s\S]*?<\/style>/.exec(template[1]) || [""])[0];
