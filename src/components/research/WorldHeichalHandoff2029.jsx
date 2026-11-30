@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 
-export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, returnAnchor = null, labelAction = "המשך עם החומר להיכל" }) {
+export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, returnAnchor = null, labelAction = "המשך עם החומר להיכל", className = "sod29-action" }) {
   const { isAdmin, loading } = useAuth();
   const research = useResearch();
   const location = useLocation();
@@ -34,5 +34,5 @@ export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, re
     navigate("/heichal?from=world");
   };
 
-  return <button className="sod29-action" id={anchor} type="button" onClick={open}>{labelAction}</button>;
+  return <button className={className} id={anchor} type="button" onClick={open}>{labelAction}</button>;
 }

@@ -12,6 +12,7 @@ import { openBarShare } from "../../lib/share/barShare2029.js";
 import { makeEntity } from "../../lib/research/entity.js";
 import WatchButton from "../WatchButton.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
+import "../experience2029/royal2029.css";
 import "./worldReaderActions2029.css";
 
 const Compare = lazy(() => import("../gematria2029/CalculatorCompare2029.jsx"));
@@ -90,41 +91,44 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
 
   const phraseSupported = input.hebrewApplicable || input.englishApplicable;
   const calculatorParams = { q: label, ...(method ? { m: method } : {}) };
-  return <dialog ref={dialog} className="sod29-world-reader-sheet" aria-labelledby="world-reader-title"
+  return <dialog ref={dialog} className="r29 sod29-world-reader-sheet" aria-labelledby="world-reader-title"
     data-panel-kind="reader-actions" onClose={onClose} onClick={(event) => { if (event.target === dialog.current) onClose(); }}>
-    <div className="sod29-world-reader-sheet-inner">
-      <header className="sod29-frame-panel-head">
-        <strong id="world-reader-title">{label}</strong><button type="button" onClick={onClose} aria-label="סגור" autoFocus>×</button>
+    <div className="r29-sheet">
+      <header className="sod29-world-reader-heading">
+        <h2 id="world-reader-title">{label}</h2>
+        <button className="r29-btn is-quiet is-icon" type="button" onClick={onClose} aria-label="סגור" autoFocus>×</button>
       </header>
       {method && numberHref ? <small>{method} · {resultValue}</small> : null}
       {compare ? <Suspense fallback={<p role="status">פותח השוואה…</p>}>
         <Compare selectionA={{ expression, methodKey: method, methodLabel: method, resultValue }} onClose={() => setCompare(false)} />
-      </Suspense> : <div className="sod29-panel-actions-grid">
-        {tools.number && phraseSupported && allowed(calculator) ? <button type="button" className="sod29-action primary"
+      </Suspense> : <div className="r29-btn-group">
+        {tools.number && phraseSupported && allowed(calculator) ? <button type="button" className="r29-btn is-primary"
           onClick={() => go(address("/gematria", calculatorParams), "gematria")}>מחשבון גימטריה</button> : null}
-        {numberHref && allowed(number) ? <><button type="button" className="sod29-action" onClick={() => go(numberHref, "number")}>דף המספר {resultValue}</button>
-          <button type="button" className="sod29-action" onClick={() => { remember("number"); onClose(); shell.openNumber({ ...target, locator: href.hash }); }}>כלי המספר</button></> : null}
-        <button type="button" className="sod29-action" onClick={() => go(search("findings", { findingQuery: label }), "world")}>חיפוש בעולם</button>
-        <button type="button" className="sod29-action" onClick={() => go(search("connections", { topicQuery: label }), "world")}>נושאים והתכנסויות</button>
-        {tools.els && input.hebrewApplicable && !input.englishApplicable && allowed(els) ? <button type="button" className="sod29-action"
+        {numberHref && allowed(number) ? <><button type="button" className="r29-btn is-quiet" onClick={() => go(numberHref, "number")}>דף המספר {resultValue}</button>
+          <button type="button" className="r29-btn is-quiet" onClick={() => { remember("number"); onClose(); shell.openNumber({ ...target, locator: href.hash }); }}>כלי המספר</button></> : null}
+        <button type="button" className="r29-btn is-quiet" onClick={() => go(search("findings", { findingQuery: label }), "world")}>חיפוש בעולם</button>
+        <button type="button" className="r29-btn is-quiet" onClick={() => go(search("connections", { topicQuery: label }), "world")}>נושאים והתכנסויות</button>
+        {tools.els && input.hebrewApplicable && !input.englishApplicable && allowed(els) ? <button type="button" className="r29-btn is-quiet"
           onClick={() => go(address("/code", { term: expression }), "els", { ...selection, term: expression })}>צופן תנ״כי</button> : null}
-        {sourceHref ? <button type="button" className="sod29-action" onClick={openSource}>מקור מדויק</button>
-          : tools.books && allowed(books) ? <button type="button" className="sod29-action" onClick={() => go(tools.books.href, "sources")}>ספרים ומקורות</button> : null}
-        {phraseSupported ? <button type="button" className="sod29-action"
+        {sourceHref ? <button type="button" className="r29-btn is-quiet" onClick={openSource}>מקור מדויק</button>
+          : tools.books && allowed(books) ? <button type="button" className="r29-btn is-quiet" onClick={() => go(tools.books.href, "sources")}>ספרים ומקורות</button> : null}
+        {phraseSupported ? <button type="button" className="r29-btn is-quiet"
           onClick={() => go(search("explore", { kind: "languages", languageQuery: label }), "world")}>חיפוש בגשרי שפה</button> : null}
-        {phraseSupported && method && numberHref && allowed(calculator) ? <button type="button" className="sod29-action" onClick={() => setCompare(true)}>השוואה</button> : null}
-        {shell.razielLocked === false ? <button type="button" className="sod29-action" onClick={() => {
+        {phraseSupported && method && numberHref && allowed(calculator) ? <button type="button" className="r29-btn is-quiet" onClick={() => setCompare(true)}>השוואה</button> : null}
+        {shell.razielLocked === false ? <button type="button" className="r29-btn is-quiet" onClick={() => {
           onClose(); shell.openRaziel({ readingFocus: { ...selection, title: label, href: origin } });
         }}>רזיאל</button> : null}
         {isAdmin && !loading && findingId ? <WorldHeichalHandoff2029 id={findingId} type="research_object" label={label}
-          sourceRef={sourceRef} returnAnchor={locator} /> : null}
-        {user && !loading && research.saveItem ? <button type="button" className="sod29-action" onClick={() => save("save")}>שמירה</button> : null}
-        {user && !loading && research.addToResearch ? <button type="button" className="sod29-action" onClick={() => save("add")}>הוספה למחקר</button> : null}
-        {user && !loading && followTopic ? <WatchButton topic={followTopic} source="world:linked_topic" compact noPush label="מעקב אחרי הנושא" /> : null}
-        {sourceRef || findingId || pinned ? <button type="button" className="sod29-action" onClick={() => {
+          sourceRef={sourceRef} returnAnchor={locator} className="r29-btn is-quiet" /> : null}
+        {user && !loading && research.saveItem ? <button type="button" className="r29-btn is-quiet" onClick={() => save("save")}>שמירה</button> : null}
+        {user && !loading && research.addToResearch ? <button type="button" className="r29-btn is-quiet" onClick={() => save("add")}>הוספה למחקר</button> : null}
+        {sourceRef || findingId || pinned ? <button type="button" className="r29-btn is-quiet" onClick={() => {
           onClose(); openBarShare({ url: publicPageShareUrl(originAddress), title: label, type: "page", label: "המקור" });
         }}>שיתוף</button> : null}
       </div>}
+      {!compare && user && !loading && followTopic ? <div className="r29-check-group">
+        <WatchButton topic={followTopic} source="world:linked_topic" variant="check2029" noPush label="מעקב אחרי הנושא" />
+      </div> : null}
       {feedback ? <p role="status">{feedback}</p> : null}
     </div>
   </dialog>;

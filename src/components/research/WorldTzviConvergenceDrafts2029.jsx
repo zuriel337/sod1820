@@ -1,8 +1,11 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { numberPageHref } from "../../lib/research/numberPageAddress.js";
+import "../experience2029/royal2029.css";
+import "./worldTzviConvergenceDrafts2029.css";
 
 // Exact citations selected from the public finding reader and its channel
 // sources. This review does not contribute rows to the topic catalog or tree.
@@ -53,12 +56,14 @@ const drafts = [
 
 const rootAnchor = "world-convergence-drafts";
 const draftAnchor = (value) => `world-convergence-draft-${value}`;
+const evidenceAnchor = (value, finding) => `${draftAnchor(value)}-evidence-${finding}`;
 const researchHref = (anchor) => `/world?view=connections#${anchor}`;
 
 export default function WorldTzviConvergenceDrafts2029() {
   const location = useLocation();
   const anchor = location.hash.slice(1);
-  const draft = drafts.find(({ value }) => draftAnchor(value) === anchor);
+  const draft = drafts.find(({ value, evidence }) => draftAnchor(value) === anchor
+    || evidence.some(({ finding }) => evidenceAnchor(value, finding) === anchor));
   const focusSection = anchor === rootAnchor || Boolean(draft);
   useEffect(() => {
     if (!focusSection) return undefined;
@@ -87,28 +92,43 @@ export default function WorldTzviConvergenceDrafts2029() {
 
 function ResearchArticle({ draft: { value, title, focus, scope, dependency, next, evidence } }) {
   const id = draftAnchor(value);
-  const returnTo = researchHref(id);
   const lead = evidence[0];
 
-  return <article id={id} tabIndex={-1} className="sod29-card sod29-world-reading-target sod29-world-research-article" aria-labelledby={`${id}-title`}>
-    <Link className="sod29-action" to={researchHref(rootAnchor)}>חזרה לשלושת המחקרים</Link>
+  return <article id={id} tabIndex={-1} className="r29 r29-hall sod29-world-reading-target sod29-world-research-article" aria-labelledby={`${id}-title`}>
+    <div className="sod29-world-draft-nav"><Link className="r29-btn is-quiet" to={researchHref(rootAnchor)}>חזרה לשלושת המחקרים</Link></div>
     <header>
-      <span className="sod29-chip">צבי (OPOC) · טיוטה להתכנסות</span>
+      <span className="r29-badge" data-tone="sky">צבי (OPOC) · טיוטה להתכנסות</span>
       <h4 id={`${id}-title`}>{title}</h4>
+      <div className="r29-rule" aria-hidden="true">◆</div>
       <p>{focus}</p>
       <WorldHeichalHandoff2029 id={lead.finding} type="research_object" label={lead.phrase}
-        sourceRef={`channel_updates:${lead.message}`} returnAnchor={id} labelAction="המשך בהיכל עם הממצא הראשון" />
+        sourceRef={`channel_updates:${lead.message}`} returnAnchor={id} className="r29-btn is-quiet"
+        labelAction="המשך בהיכל עם הממצא הראשון" />
     </header>
-    <h5>מה המנוע אימת</h5>
-    <ul className="sod29-world-draft-evidence">{evidence.map(({ phrase, method, finding, message, at }) => <li key={finding}>
-      <strong>{phrase}</strong>
-      <div>{method} · {value}</div>
-      <ContentCardDate2029 label="הודעת המקור נקלטה" value={at} />
-      <div className="sod29-actions">
-        <Link className="sod29-action" to={`/world?${new URLSearchParams({ finding, returnTo })}`}>פתח ממצא</Link>
-        <Link className="sod29-action" to={`/world?${new URLSearchParams({ view: "sources", source: "tzvi-opoc", browse: "sources", message, returnTo })}`}>פתח הודעת מקור</Link>
-      </div>
-    </li>)}</ul>
+    <div className="sod29-world-draft-tools-heading">
+      <h5>מה המנוע אימת</h5>
+      <p id={`${id}-tools-hint`} className="r29-hint">לחצו על ביטוי לקבלת כלים. אפשר גם לסמן מילים בטקסט וללחוץ על ״פעולות״.</p>
+    </div>
+    <ul className="sod29-world-draft-evidence">{evidence.map(({ phrase, method, finding, message, at }) => {
+      const rowId = evidenceAnchor(value, finding);
+      const returnTo = researchHref(rowId);
+      const sourceHref = `/world?${new URLSearchParams({ view: "sources", source: "tzvi-opoc", browse: "sources", message, returnTo })}`;
+      return <li key={finding} id={rowId} tabIndex={-1} className="r29-card sod29-world-reading-target"
+        data-world-reader-source={`channel_updates:${message}`} data-world-reader-href={sourceHref} data-world-reader-finding={finding}>
+        <div className="sod29-world-draft-equation">
+          <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-describedby={`${id}-tools-hint`}
+            data-world-reader-term={phrase} data-world-reader-expression={phrase} data-world-reader-method={method} data-world-reader-value={value}>
+            <span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name="tools" /></span><span>{phrase}</span>
+          </button>
+          <div>{method} · <bdi>{value}</bdi></div>
+        </div>
+        <ContentCardDate2029 label="הודעת המקור נקלטה" value={at} />
+        <div className="r29-btn-group sod29-world-draft-actions" role="group" aria-label={`מקורות וממצאים עבור ${phrase}`}>
+          <Link className="r29-btn is-primary" to={`/world?${new URLSearchParams({ finding, returnTo })}`}>פתח ממצא</Link>
+          <Link className="r29-btn is-quiet" to={sourceHref}>פתח הודעת מקור</Link>
+        </div>
+      </li>;
+    })}</ul>
     <h5>מה חסר להתכנסות</h5>
     <p>{next}</p>
     <p className="sod29-muted">אישור התכנסות דורש חמש שכבות ראיה בלתי תלויות.</p>
@@ -117,8 +137,8 @@ function ResearchArticle({ draft: { value, title, focus, scope, dependency, next
       <p>{dependency}</p>
       <p>{scope}</p>
     </details>
-    <div className="sod29-actions">
-      <Link className="sod29-action" to={numberPageHref(value)}>עיון בדף המספר {value}</Link>
+    <div className="sod29-world-draft-nav">
+      <Link className="r29-btn is-quiet" to={numberPageHref(value)}>עיון בדף המספר {value}</Link>
     </div>
   </article>;
 }

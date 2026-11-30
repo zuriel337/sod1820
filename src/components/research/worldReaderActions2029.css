@@ -1,20 +1,29 @@
 .sod29-world-reader-sheet {
-  box-sizing: border-box;
-  inline-size: min(34rem, calc(100% - 24px));
-  max-block-size: min(78dvh, 40rem);
+  inline-size: min(400px, calc(100% - 24px));
+  max-block-size: none;
   padding: 0;
-  overflow: auto;
-  border: 1px solid var(--s29-line-strong);
-  border-radius: 20px;
-  background: var(--s29-panel);
-  color: var(--s29-ink);
-  box-shadow: 0 16px 48px rgb(0 0 0 / .35);
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
-.sod29-world-reader-sheet::backdrop { background: rgb(0 0 0 / .36); }
-.sod29-world-reader-sheet-inner { display: grid; gap: 12px; padding: 16px; }
-.sod29-world-reader-sheet .sod29-frame-panel-head { padding: 0; overflow-wrap: anywhere; }
-.sod29-world-reader-sheet .sod29-panel-actions-grid { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sod29-world-reader-sheet button { min-block-size: 44px; }
+
+.sod29-world-reader-sheet::backdrop { background: color-mix(in srgb, var(--s29-page) 55%, transparent); }
+
+.sod29-world-reader-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.sod29-world-reader-heading h2 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 17px;
+  color: var(--r29-azure);
+}
+
 @media (max-width: 740px) {
   .sod29-world-reader-sheet { margin-block: auto calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
