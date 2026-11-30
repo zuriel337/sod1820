@@ -3,3 +3,4 @@
 # Checked in CI (technical): the line is well formed, the reference has the work_log:<uuid> form, the rule is in the newest snapshot,
 # no rule is approved twice. NOT checkable in CI (human gate): that the referenced work_log row is ZURIEL's approval of exactly this
 # change. A reviewer (Codex) checks that against the live work_log; the database proposal (enforcement-proof) checks the row exists.
+D|SOD1820_DESIGN_CONTRACT_V2.md|work_log:b8deccd4-9638-48c0-aec3-2b74ea7e50b0|2026-11-30
