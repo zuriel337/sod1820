@@ -44,22 +44,21 @@ export default function ElsCensusHistory2029({ request }) {
   const [cursor, setCursor] = useState(null);
   const [fileStatus, setFileStatus] = useState("");
   const [retry, setRetry] = useState(0);
-  const isArchive = localSources.includes(source);
-  const local = isArchive && Boolean(archive);
+  const local = localSources.includes(source);
   useEffect(() => {
     if (local) return undefined;
     const controller = new AbortController();
     setState(previous => ({ ...previous, loading: true, error: false }));
     const params = new URLSearchParams({ source });
-    if (source === "visitors" || isArchive) params.set("offset", cursor ?? "0");
+    if (source === "visitors") params.set("offset", cursor ?? "0");
     if (source === "search_log" && cursor) params.set("before", cursor);
     request(params, controller.signal).then(
       data => !controller.signal.aborted && setState(previous => ({ rows: cursor == null ? data.rows : [...previous.rows, ...data.rows],
-        next: data.next, snapshotAt: data.snapshot_at, loading: false, error: false })),
+        next: data.next, loading: false, error: false })),
       () => !controller.signal.aborted && setState(previous => ({ ...previous, loading: false, error: true })),
     );
     return () => controller.abort();
-  }, [source, cursor, local, isArchive, request, retry]);
+  }, [source, cursor, local, request, retry]);
 
   const rows = local ? archive?.[source] || [] : state.rows;
   const shown = useMemo(() => rows.filter(row => !query.trim() || (row.term || "").includes(query.trim())), [rows, query]);
@@ -92,9 +91,9 @@ export default function ElsCensusHistory2029({ request }) {
       </label>
     </div>
     {fileStatus ? <p role="status">{fileStatus}</p> : null}
-    {isArchive && state.snapshotAt && !local ? <p className="sod29-muted">צילום ארכיון מ־{formatDate(state.snapshotAt)}</p> : null}
+    {local && !archive ? <p>למקור הזה נדרש קובץ ההיסטוריה הפרטי המשלים. הקובץ נפתח בדפדפן בלבד.</p> : null}
     {!local && state.loading ? <CanonicalProgress compact title="טוען היסטוריית צפנים" phase="קריאת המקור שנבחר" /> : null}
-    {!local && state.error ? <p role="alert">{isArchive ? "המקור אינו זמין דרך השרת. אפשר לטעון קובץ היסטוריה פרטי." : "מקור ההיסטוריה לא זמין כרגע."} <button type="button" className="r29-btn" onClick={() => setRetry(value => value + 1)}>טעינה מחדש</button></p> : null}
+    {!local && state.error ? <p role="alert">מקור ההיסטוריה לא זמין כרגע. <button type="button" className="r29-btn" onClick={() => setRetry(value => value + 1)}>טעינה מחדש</button></p> : null}
     <div className="sod29-list">{shown.slice(0, limit).map((row, index) => <div className="sod29-row" key={index}>
       <div><strong><bdi>{row.term || "המונח לא נשמר"}</bdi></strong>
         <small>{[formatDate(row.at), names[row.kind], ({ torah: "תורה", tanakh: "תנ״ך" })[row.scope],

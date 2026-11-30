@@ -1,8 +1,7 @@
 import { buildCipherReport, diagnoseSecondary } from "./elsCensusMath.js";
 import { censusFields } from "../src/lib/elsCensusReview.js";
 
-export const censusArchiveSources = ["archive_events", "archive_operations", "archive_research"];
-export const censusHistorySources = ["visitors", "search_log", "my_history", ...censusArchiveSources];
+const censusHistorySources = ["visitors", "search_log", "my_history"];
 
 export function allowedCensusQuery(params) {
   if (params.size === 0) return true;
@@ -10,7 +9,7 @@ export function allowedCensusQuery(params) {
       [...params.keys()].some(key => params.getAll(key).length !== 1)) return false;
   const source = params.get("source");
   if (!censusHistorySources.includes(source)) return false;
-  if (source === "visitors" || censusArchiveSources.includes(source)) return params.size === 2 && /^\d{1,6}$/.test(params.get("offset") || "");
+  if (source === "visitors") return params.size === 2 && /^\d{1,6}$/.test(params.get("offset") || "");
   if (source === "search_log") return params.size === 1 || params.size === 2
     && /^\d{4}-\d{2}-\d{2}[T ].{3,35}$/.test(params.get("before") || "")
     && Number.isFinite(Date.parse(params.get("before")));
@@ -28,7 +27,7 @@ function historyRow(row) {
   };
 }
 
-export function createElsCensusHandler({ database, apiKey, fetchImpl = fetch, compute = buildCipherReport, loadArchive = () => null }) {
+export function createElsCensusHandler({ database, apiKey, fetchImpl = fetch, compute = buildCipherReport }) {
   return async (req, res) => {
     const query = new URL(req.url, "https://localhost").searchParams;
     if (!allowedCensusQuery(query)) return res.status(400).json({ error: "invalid_request" });
@@ -47,14 +46,6 @@ export function createElsCensusHandler({ database, apiKey, fetchImpl = fetch, co
     };
     try {
       const source = query.get("source");
-      if (censusArchiveSources.includes(source)) {
-        const archive = loadArchive();
-        const rows = archive?.version === 1 ? archive.sources?.[source] : null;
-        if (!Array.isArray(rows)) return res.status(404).json({ error: "archive_unavailable" });
-        const offset = Number(query.get("offset"));
-        return res.json({ rows: rows.slice(offset, offset + PAGE).map(historyRow),
-          next: rows.length > offset + PAGE ? offset + PAGE : null, snapshot_at: archive.measured_at || null });
-      }
       if (source === "visitors") {
         const offset = Number(query.get("offset"));
         const rows = await read("visitor_events", {
