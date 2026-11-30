@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
@@ -215,7 +215,9 @@ function EntitySection({ section }) {
   return <section className="sod29-world-kind-section" aria-label={section.label}>
     <header><div><h3>{section.label}</h3>{section.description ? <p>{section.description}</p> : null}</div><span>{section.cards.length} מוצגים{section.hasMore ? " · יש עוד" : ""}</span></header>
     {section.cards.length ? <div className="sod29-world-kind-card-grid">{section.cards.map((card) => <Link
-      key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}>
+      key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}
+      id={card.facet === "number" ? `world-index-number-${section.key}-${card.refId}` : undefined}
+      data-world-reader-term={card.facet === "number" ? card.refId : undefined}>
       <small>{card.kicker || section.label}</small><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בעולם ←</span>
       {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ContentCardDate2029 label="תאריך התיעוד" />}
     </Link>)}</div> : <p className="sod29-muted">אין כרגע פריטים ציבוריים בסוג הזה.</p>}
@@ -236,12 +238,18 @@ function CipherShelf({ rows, hasMore }) {
   </section>;
 }
 
-function LanguageShelf({ projection }) {
+const foldLanguage = (value) => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function LanguageShelf({ projection, query }) {
   if (!projection) return null;
+  const match = foldLanguage(query);
+  const rows = match ? projection.rows.filter((row) => [row.hebrew, row.foreignWord].some((word) => foldLanguage(word).includes(match))) : projection.rows;
   return <section className="sod29-world-kind-section" aria-label="גשרי שפה">
-    <header><div><h3>גשרי שפה</h3><p>מילה, תרגום או תעתיק, מקור וחישוב הם שכבות נפרדות.</p></div><span>{projection.counts.total} קישורים</span></header>
-    <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>
-    <div className="sod29-world-kind-card-grid">{projection.rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
+    <header><div><h3>{match ? `גשרי שפה · ${query}` : "גשרי שפה"}</h3><p>מילה, תרגום או תעתיק, מקור וחישוב הם שכבות נפרדות.</p></div><span>{rows.length} קישורים</span></header>
+    {match ? <div className="sod29-actions"><Link className="sod29-action" to="/world?view=explore&kind=languages">כל גשרי השפה</Link>
+      {!rows.length ? <p role="status">לא נמצאו קישורים לביטוי בגשרי השפה הציבוריים שנטענו.</p> : null}</div>
+      : <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>}
+    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
       <small>{languageStateLabel(row)} · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
       <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : " · מקור תרגום חסר"}</p>
       {row.gematriaHebrew != null ? <span>ערך שמור: {row.gematriaHebrew}{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
@@ -273,6 +281,8 @@ function TimeShelf({ sections }) {
 }
 
 export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NUMBERS, onKindChange }) {
+  const location = useLocation();
+  const languageQuery = kind === WORLD_KNOWLEDGE_KIND.LANGUAGES ? new URLSearchParams(location.search).get("languageQuery")?.trim().slice(0, 120) : null;
   const [state, setState] = useState({ kind: null, loading: true, data: null, error: null });
   useEffect(() => {
     let alive = true;
@@ -285,7 +295,7 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
 
   const option = WORLD_KNOWLEDGE_OPTIONS.find((item) => item.key === kind) || WORLD_KNOWLEDGE_OPTIONS[0];
   const data = state.kind === kind ? state.data : null;
-  const sections = data?.sections || [];
+  const sections = languageQuery ? [] : data?.sections || [];
   const openingSections = kind === WORLD_KNOWLEDGE_KIND.NUMBERS
     ? sections.filter((section) => section.key === "selected-numbers")
     : [];
@@ -303,7 +313,7 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
     {kind === WORLD_KNOWLEDGE_KIND.NUMBERS && data?.multiValue ? <ZviMultiValueShelf projection={data.multiValue} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.TIME ? <TimeShelf sections={remainingSections} /> : remainingSections.map((section) => <EntitySection key={section.key} section={section} />)}
     {kind === WORLD_KNOWLEDGE_KIND.CIPHERS && data ? <CipherShelf rows={data.ciphers} hasMore={data.hasMore} /> : null}
-    {kind === WORLD_KNOWLEDGE_KIND.LANGUAGES && data ? <LanguageShelf projection={data.language} /> : null}
+    {kind === WORLD_KNOWLEDGE_KIND.LANGUAGES && data ? <LanguageShelf projection={data.language} query={languageQuery} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.MEDIA && data ? <MediaShelf items={data.media} hasMore={data.hasMore} access={data.access} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.SPATIAL && data?.spatial ? <SpatialShelf projection={data.spatial} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.BOOKS && data ? <div className="sod29-actions"><Link className="sod29-action" to="/books">למרחב הספרים והמקורות</Link></div> : null}

@@ -2,6 +2,7 @@ import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../componen
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
+import WorldReadingSelection2029 from "../components/research/WorldReadingSelection2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
@@ -653,7 +654,9 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       <h2>הממצא הציבורי</h2>
       <p>הממצא נקרא מן ההקרנה הציבורית בלבד. חוזק, איכות ראיות, אימות ופרסום נשארים מדדים נפרדים ואינם ציון אמת.</p></div></div>
     <article className="sod29-world-all-research-row" id={findingAnchor} tabIndex={-1}
-      data-world-public-finding={finding.sourceId}>
+      data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
+      data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={finding.sourceHref}
+      data-world-reader-topic={linkedFollow?.topic}>
       <div className="sod29-world-all-research-row-head">
         <div className="sod29-world-all-research-tags">
           <span>{finding.typeLabel || RESEARCH_KIND_LABELS_HE[finding.kind] || "ממצא מחקר"}</span>
@@ -721,9 +724,10 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         {occurrenceCount > 1 ? <small>{occurrenceCount} הופעות מקור נשמרו באשכול אחד; הן אינן נספרות כמקורות עצמאיים.</small> : null}
         <div className="sod29-actions">
           {finding.sourceHref ? <a className="sod29-action primary" href={finding.sourceHref} target="_blank" rel="noreferrer">פתח מקור ↗</a> : null}
-          {finding.href?.startsWith("/") ? <Link className="sod29-action" to={finding.href}>פתח את מספר הממצא ←</Link> : null}
+          {finding.href?.startsWith("/") ? <Link className="sod29-action" to={finding.href} data-world-reader-term={finding.value}>פתח את מספר הממצא ←</Link> : null}
           {(finding.documentedNumbers || []).filter((value) => finding.href !== `/number/${value}`).map((value) => (
-            <Link className="sod29-action" key={value} to={`/number/${value}#number-world-public`}>דף המספר {value}</Link>
+            <Link className="sod29-action" key={value} to={`/number/${value}#number-world-public`}
+              data-world-reader-term={value}>דף המספר {value}</Link>
           ))}
           <WorldHeichalHandoff2029 id={finding.sourceId} type="research_object"
             label={finding.statement} sourceRef={finding.sourceRef || sourceRefs[0]} />
@@ -2009,6 +2013,7 @@ function AnchoredWorld({ research, shell, subject, context }) {
 
     {data ? <div
       className="sod29-world-native-projection"
+      data-world-reader-private={adminMode || undefined}
       data-world-density={density}
       data-experience-surface={WORLD_EXPERIENCE.surface}
       data-experience-question={WORLD_EXPERIENCE.experience.question}
@@ -2483,6 +2488,7 @@ export default function World2029Page() {
       status="עולם · גילוי"
     >
       <WorldBody />
+      <WorldReadingSelection2029 />
     </Sod2029Shell>
   );
 }

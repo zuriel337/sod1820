@@ -131,6 +131,7 @@ export default function WorldPublicUpdates2029({
           {externalVideoLinksFromText(`${item.summary || ""} ${item.fullText || ""}`, 1).map(link =>
             <ExternalVideoFacade2029 key={link.key} link={link} title={item.label} context={groupSourceAnchor(item) ? `מקור · טרם נבדק${item.creator ? ` · ${item.creator}` : ""}` : item.creator ? `מקור · ${item.creator}` : ""} />)}
           {groupSourceAnchor(item) ? <details className="sod29-world-group-source" id={groupSourceAnchor(item)}
+            data-world-reader-source={item.sourceRef} data-world-reader-href={item.href}
             onToggle={(event) => { if (event.currentTarget.open) onOpen?.(item, { inline: true }); }}
             open={selectedSourceHash === `#${groupSourceAnchor(item)}` || undefined}>
             <summary>קריאת הודעת המקור</summary>

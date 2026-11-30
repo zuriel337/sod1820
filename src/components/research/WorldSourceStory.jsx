@@ -48,7 +48,10 @@ function CalculationDepth({ witness, openNumber }) {
   return <details className="sod29-discovery-depth" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>לפתוח את החישובים והשיטות <span>{verified.length}/{witness.calculations.length}</span></summary>
     {witness.calculations.map((entry) => <section key={`${entry.expression}:${entry.method}`} data-discovery-method={entry.method}>
-      <h4>{entry.expression} <span>· {label(entry.method)}</span></h4>
+      <h4>{entry.verified ? <button className="sod29-action" type="button" data-world-reader-term={entry.expression}
+        data-world-reader-expression={entry.expression} data-world-reader-method={entry.method}
+        data-world-reader-value={entry.verified.value} aria-haspopup="dialog">{entry.expression}</button> : entry.expression}
+        <span> · {label(entry.method)}</span></h4>
       {entry.verified ? <>
         <p>תוצאה <b>{entry.verified.value}</b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
         {open ? <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}>

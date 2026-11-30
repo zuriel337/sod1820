@@ -51,7 +51,8 @@ function WorldExactSourcePage2029() {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [result, location.hash]);
 
-  return <section className="sod29-section" id={href?.split("#")[1]} data-exact-source-state={result?.state || "loading"}>
+  return <section className="sod29-section" id={href?.split("#")[1]} tabIndex={-1}
+    data-exact-source-state={result?.state || "loading"} data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
       <WorldExactReturn2029 href={params.get("returnTo") || location.state?.returnTo} />
