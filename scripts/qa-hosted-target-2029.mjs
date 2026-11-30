@@ -141,10 +141,12 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
     && (!qaUuid.test(exercise.peerId) || exercise.peerId === account.id))) throw new Error("qa_exercise_configuration_invalid");
   if (exercise?.userActions && exercise.userActions !== true
     && !qaUuid.test(exercise.userActions.readReply || "")) throw new Error("qa_user_actions_configuration_invalid");
+  if (exercise?.researchNumber !== undefined && !/^[1-9][0-9]{9,10}$/.test(exercise.researchNumber))
+    throw new Error("qa_research_number_invalid");
   const issued = new Set();
   const proxy = createHostedQaRouting({ targets, anon, fetchImpl });
   const evidence = { login: false, userRead: false };
-  let bearer, messageReserved, seedReserved, replyReserved, researchReserved, notesState = "unverified";
+  let bearer, messageReserved, seedReserved, replyReserved, researchReserved, researchRevision, notesState = "unverified";
   const refuse = () => ({ status: 405, body: '{"error":"qa_account_route_refused"}' });
   const qaRequest = (path, { method = "GET", authorization, payload, headers = {} }) => fetchImpl(origin + path, {
     method, redirect: "error", headers: { apikey: key, authorization, ...headers,
@@ -178,12 +180,21 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
       && payload.p_target_type === "home" && payload.p_target_id === "community" && payload.p_parent_id === QA_COMMUNITY_THREAD
       && payload.p_title === null && payload.p_gematria_claim === null && payload.p_image_url === null
       && (payload.p_author_name === null || typeof payload.p_author_name === "string" && payload.p_author_name.length <= 100);
+    const researchRead = exercise.userActions && exercise.researchNumber && path === rest + "rpc/research_state_snapshot_v1"
+      && method === "POST" && search === "" && fields("p_expected_user_id") && payload.p_expected_user_id === account.id;
+    const researchWrite = exercise.userActions === true && exercise.researchNumber
+      && path === rest + "rpc/research_state_apply_ops_v1" && method === "POST" && search === "" && !researchReserved
+      && fields("p_expected_user_id", "p_ops", "p_batch_id", "p_expected_revision") && payload.p_expected_user_id === account.id
+      && Number.isSafeInteger(researchRevision) && payload.p_expected_revision === researchRevision
+      && qaUuid.test(payload.p_batch_id) && isResearchSave(payload.p_ops);
     const notes = exercise.notes === true && path === rest + "user_notes";
     const notesRead = notes && method === "GET" && own && select === "content" && query("user_id", "select");
     if (communityReply) {
       replyReserved = true;
       // The QA writer takes the public display label from its signed-in profile.
       payload.p_author_name = null;
+    } else if (researchWrite) {
+      researchReserved = true;
     } else if (notes && method === "POST" && query("on_conflict", "select") && params.get("on_conflict") === "user_id"
       && select === "user_id,content,updated_at" && fields("user_id", "content", "updated_at")
       && payload.user_id === account.id && timestamp(payload.updated_at)
@@ -204,7 +215,7 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
       && params.get("link") === "eq." + notificationLink() && params.get("read_at") === "is.null"
       && select === "id,read_at" && fields("read_at") && timestamp(payload.read_at)) {
       headers = { prefer: "return=representation" };
-    } else if (!profile && !notesRead) return refuse();
+    } else if (!profile && !notesRead && !researchRead) return refuse();
 
     const response = await qaRequest(path + search, { method, authorization, headers, payload });
     if (!response.ok) return { status: response.status, body: '{"error":"qa_upstream_request_failed"}' };
@@ -222,6 +233,15 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
     if (communityReply) {
       if (!qaUuid.test(data)) return refuse();
       evidence.replyId = data;
+    }
+    if (researchRead) {
+      if (!Number.isSafeInteger(data?.revision) || !Array.isArray(data.saved)) return refuse();
+      researchRevision = data.revision;
+    }
+    if (researchWrite) {
+      if (data?.ok !== true || data.replayed || data.batch_id !== payload.p_batch_id
+        || data.applied_revision !== payload.p_expected_revision + 1 || data.applied !== payload.p_ops.length) return refuse();
+      evidence.researchSaved = true;
     }
     let result = data;
     if (path === rest + "rpc/dm_inbox" && Array.isArray(data)) {
@@ -310,21 +330,26 @@ export function createHostedQaAccountRouting({ targets, anon, account, exercise,
     return data;
   }
 
-  async function saveResearchItem(batch) {
-    if (exercise?.userActions !== true || researchReserved || !qaUuid.test(batch)) throw new Error("qa_research_save_refused");
-    researchReserved = true;
-    const state = await researchState();
-    if (state.saved.some(item => item.title === exercise.marker)) throw new Error("qa_research_item_already_present");
-    const itemRef = BigInt("0x" + exercise.marker.slice(6)).toString();
-    const response = await qaRequest("/rest/v1/rpc/research_state_apply_ops_v1", {
-      method: "POST", authorization: bearer, payload: { p_expected_user_id: account.id, p_expected_revision: state.revision,
-        p_batch_id: batch, p_ops: [{ kind: "item_upsert", op_id: batch, bucket: "library",
-          entity: { id: itemRef, type: "number", title: exercise.marker } }] },
-    });
-    if (!response.ok) throw new Error("qa_research_save_status_" + response.status);
-    const receipt = await response.json();
-    if (receipt?.ok !== true || receipt.replayed || receipt.applied !== 1 || receipt.batch_id !== batch) throw new Error("qa_research_receipt_invalid");
+  function isResearchSave(ops) {
+    if (!Array.isArray(ops) || ops.length !== 2) return false;
+    const [save, history] = ops;
+    if (save?.kind !== "item_upsert" || save.bucket !== "library"
+      || history?.kind !== "history_add" || !qaUuid.test(save.op_id)
+      || !qaUuid.test(history.op_id) || save.op_id === history.op_id) return false;
+    if (Object.keys(save).sort().join(",") !== "bucket,entity,kind,op_id"
+      || Object.keys(history).sort().join(",") !== "entity,kind,op_id") return false;
+    const number = exercise.researchNumber;
+    function exactEntity(entity, isHistory) {
+      return entity?.type === "number" && entity.id === "number:" + number
+        && String(entity.ref) === number && entity.title === number && entity.link === "/number/" + number
+        && Number.isSafeInteger(entity.addedAt)
+        && Object.keys(entity).sort().join(",") === (isHistory ? "addedAt,id,link,metadata,ref,t,title,type" : "addedAt,id,link,metadata,ref,title,type")
+        && (!isHistory || Number.isSafeInteger(entity.t))
+        && entity.metadata?.method === "רגיל" && String(entity.metadata?.value) === number
+        && Object.keys(entity.metadata).sort().join(",") === "method,value";
+    }
+    return exactEntity(save.entity, false) && exactEntity(history.entity, true);
   }
 
-  return { handle, evidence, notificationReceipt, seedEmptyConversation, researchState, saveResearchItem };
+  return { handle, evidence, notificationReceipt, seedEmptyConversation, researchState };
 }
