@@ -12,6 +12,7 @@ import { isWorldPublicContributor } from "./worldPublicPeopleIndex.js";
 import { contributorSourceLocator } from "./worldContributorSourceLocator.js";
 import { buildPublicWorldContentProjectionV1 } from "./publicWorldContentProjectionV1.js";
 import { adaptLegacyTopicsV1, adaptPublicSourceRowsV1 } from "./publicWorldContentAdaptersV1.js";
+import { projectPublicCipher2029 } from "./publicLibraryContinuity2029.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 export const WORLD_SOURCE_ITEMS_PAGE_SIZE = 12;
@@ -262,11 +263,11 @@ export function buildWorldContributorPublicMaterial({ identity, findings, source
     href: publicPostHref(row), mediaUrl: row.thumb_url || row.image_url,
   }));
   for (const row of publications?.ciphers?.rows || []) {
-    if (row.status !== "published" || row.visibility !== "public") continue;
+    const cipher = projectPublicCipher2029(row);
+    if (!cipher) continue;
     put(item({
-      id: `els:${row.id}`, sourceRef: `els_records:${row.id}`, type: "ciphers", label: "צופן ELS ציבורי",
-      title: row.title || row.search_term, date: row.created_at,
-      href: row.slug ? `/codes/${encodeURIComponent(row.slug)}` : null, mediaUrl: row.image_url,
+      id: `els:${cipher.id}`, sourceRef: cipher.sourceRef, type: "ciphers", label: "צופן ELS ציבורי",
+      title: cipher.title, date: cipher.createdAt, href: cipher.href, mediaUrl: cipher.image,
     }));
   }
   for (const row of publications?.insights?.rows || []) {

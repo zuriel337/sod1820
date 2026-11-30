@@ -38,6 +38,18 @@ test("census labels missing identity without inventing a result", () => {
   assert.equal(results[0].preview, null);
 });
 
+test("malformed historical findings and scopes do not interrupt the census", () => {
+  const { results } = buildCipherReport([
+    { id: "legacy", search_term: "תורה", scope: "torah", direction: "back", skip_distance: 50,
+      positions: { findings: [null, { t: "אמת", sh: "20_1_50" }, { t: "תורה", sh: ["1_1_99999999999999"] }] } },
+    { id: "unknown", search_term: "תורה", scope: "constructor", skip_distance: 50,
+      engine_detail: { golden_scan_v1: { exact_intersections: [null, { intersections: [{ pos0: 20 }] }] } } },
+  ]);
+  assert.deepEqual(results[0].findings.map(finding => finding.state), ["bad_coordinates", "bad_coordinates", "bad_coordinates"]);
+  assert.equal(results[1].anchor.state, "missing_identity");
+  assert.equal(results[1].patch, null);
+});
+
 test("withholding removes both public projections and preserves owner and matrix", () => {
   const row = { id: "fixture", visibility: "public", status: "published", self_published: true, owner_user_id: "owner",
     created_at: "2026-11-30T01:02:03Z", positions: { quality: { score: 70, rarity: 21 } }, anchor_numbers: [337,1820],

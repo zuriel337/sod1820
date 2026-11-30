@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
-import { getMatrixLibraryPage } from "../../lib/elsMatrices.js";
+import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
+import { fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
 import { fetchExplorerFacetPage } from "../../lib/research/explorerFacets.js";
@@ -79,8 +80,8 @@ async function fetchKind(kind) {
     return { sections: [], ciphers: [], media: [], spatial, contentProjection: spatial.contentProjection, hasMore: false };
   }
   if (kind === WORLD_KNOWLEDGE_KIND.CIPHERS) {
-    const page = await getMatrixLibraryPage({ view: "public", pageSize: 12 });
-    const ciphers = page.rows || [];
+    const page = await fetchPublicLibrary2029({ limit: 12 });
+    const ciphers = page.items;
     return { sections: [], ciphers, media: [], contentProjection: buildPublicCipherContentProjection(ciphers), hasMore: Boolean(page.more) };
   }
   if (kind === WORLD_KNOWLEDGE_KIND.MEDIA) {
@@ -220,13 +221,13 @@ function EntitySection({ section }) {
 
 function CipherShelf({ rows, hasMore }) {
   return <section className="sod29-world-kind-section" aria-label="צפנים שפורסמו">
-    <header><div><h3>צפנים שפורסמו</h3><p>העולם מציג את הצופן כפריט ידע. החיפוש והבדיקה עצמם נשארים בכלי הצופן.</p></div><span>{rows.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
-    <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
-      className="sod29-world-kind-card" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>
-      <small>צופן שפורסם</small><strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
-      <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
-      <span>איכות: אין נתון בתצוגה · לפתוח צופן ←</span>
-    </Link>)}</div>
+    <header><h3>צפנים שפורסמו</h3><span>{rows.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
+    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id}
+      className="sod29-world-kind-card" data-public-source-ref={row.sourceRef}>
+      <strong><Link to={row.href}>{row.title}</Link></strong>
+      <p>{row.skip ? `דילוג ${row.skip}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
+      <Link className="sod29-action" to={savedMatrixWorkspaceHref(row)}>פתיחת מטריצה</Link>
+    </article>)}</div>
     <div className="sod29-actions"><Link className="sod29-action" to="/codes">לספריית הצפנים</Link><Link className="sod29-action primary" to="/code">לכלי הצופן</Link></div>
   </section>;
 }

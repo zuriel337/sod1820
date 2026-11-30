@@ -712,7 +712,7 @@ export default function NumberLivingWorld2029({
       <NumberZviPublicResearch2029 value={root} />
       <div className="sod29-lw-depth-gates">
         {onOpenCipher ? <>
-          <button type="button" onClick={() => onOpenCipher("els_saved_from_number")}><span>ELS / צפנים</span><strong>פתח ספריית צפנים שמורים</strong><small>פריטים מורשים בלבד</small></button>
+          <button type="button" onClick={() => onOpenCipher("els_saved_from_number")}><span>ELS / צפנים</span><strong>פתח צפנים הקשורים למספר</strong><small>לפי עוגנים שמורים בספרייה</small></button>
           <button type="button" onClick={() => onOpenCipher("els_new_from_number")}><span>ELS / חקירה</span><strong>פתח חיפוש חדש</strong><small>חיפוש מתחיל רק בפעולה מפורשת</small></button>
         </> : null}
         {onOpenHeichal ? <button type="button" onClick={() => onOpenHeichal({ kind: "spatial_from_number", root })}><span>3D / מרחב</span><strong>פתח רק אם המבנה מוסיף הבנה</strong><small>נטען רק כשפותחים</small></button> : <p>מחקר בהיכל מתוכנן לשלב עתידי.</p>}

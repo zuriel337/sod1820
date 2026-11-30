@@ -1,3 +1,5 @@
+import { cipherPublicationTier } from "./elsSavedMatrix.js";
+
 export const cipherCensusDecisions = {
   private: "פרטי",
   page: "ציבורי בדף החוקר",
@@ -39,9 +41,8 @@ export async function loadCipherCensus(client, principal, signal) {
 }
 
 export function censusState(row) {
-  if (row.visibility === "public" && row.status === "published") return "library";
-  if (row.visibility === "public" && row.self_published)
-    return row.status === "pending" ? "pending" : "page";
+  const tier = cipherPublicationTier(row);
+  if (tier !== "private") return tier === "requested" ? "pending" : tier;
   if (row.status === "hidden") return "hidden";
   return row.status === "draft" ? "draft" : "private";
 }

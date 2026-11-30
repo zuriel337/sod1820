@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, writeFileSync, existsSync, rmSync, chmodSync
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { hasExactSavedMatrix, savedMatrixMatchesAxis, savedMatrixToItem } from '../src/lib/elsSavedMatrix.js';
+import { canonicalElsCorpusIds, hasExactSavedMatrix, savedMatrixMatchesAxis, savedMatrixToItem } from '../src/lib/elsSavedMatrix.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -51,18 +51,22 @@ const canRun = PG && spawnSync('sh', ['-c', 'command -v psql'], { encoding: 'utf
 test('CI: executable SQL gate must not be skipped', () => { if (process.env.ELS_REQUIRE_EXECUTABLE) assert.ok(canRun, 'ELS_REQUIRE_EXECUTABLE=1 but PostgreSQL is missing'); });
 
 test('saved record projection preserves zero/backward anchors and marks historical records without inventing identity', () => {
-  const row={id:'one',search_term:'תורה',scope:'torah',skip_distance:2,direction:'back',start_index:0,corpus_id:'corpus',positions:{findings:[{t:'אור',color:'#FF5D6C',sh:['2_1_3'],sourceShown:['1_-1_40']}],searchWindow:{ctxR:1,windowColumns:40},view:{findingRadius:5}}};
+  const corpus = canonicalElsCorpusIds.torah;
+  const occurrence = `els:${corpus}:תורה:2:-1:6`;
+  const row={id:'one',search_term:'תורה',scope:'torah',skip_distance:2,direction:'back',start_index:6,corpus_id:corpus,positions:{findings:[{t:'אור',color:'#FF5D6C',sh:['2_1_3'],sourceShown:['1_-1_40']}],searchWindow:{ctxR:1,windowColumns:40},view:{findingRadius:5}}};
   assert.equal(hasExactSavedMatrix(row),true);
+  assert.equal(hasExactSavedMatrix({ ...row, start_index:0, direction:'fwd' }),true);
+  assert.equal(hasExactSavedMatrix({ ...row, start_index:0 }),false);
   const item=savedMatrixToItem(row);
-  assert.equal(item.start,0);assert.equal(item.dir,-1);assert.equal(item.corpusId,'corpus');
+  assert.equal(item.start,6);assert.equal(item.dir,-1);assert.equal(item.corpusId,corpus);
   assert.deepEqual(item.words,row.positions.findings);assert.deepEqual(item.view,row.positions.view);
-  assert.equal(item.occurrenceId,'els:corpus:תורה:2:-1:0','the exact occurrence with its corpus, in the engine\'s occurrence_id form');
+  assert.equal(item.occurrenceId,occurrence,'the exact occurrence with its corpus, in the engine\'s occurrence_id form');
   // An older engine state (hitId + the corpus of its verification) and a state with the engine's own occurrence_id.
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_0'}}),true);
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_0',occurrence_id:'els:corpus:תורה:2:-1:0'}}),true);
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_1'}}),false);
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'other-corpus'},axis:{hitId:'2_-1_0'}}),false,'the same coordinates in another corpus are another occurrence');
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH'},axis:{hitId:'2_-1_0'}}),false,'no corpus, no identity');
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:corpus},axis:{hitId:'2_-1_6'}}),true);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:corpus},axis:{hitId:'2_-1_6',occurrence_id:occurrence}}),true);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:corpus},axis:{hitId:'2_-1_1'}}),false);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'other-corpus'},axis:{hitId:'2_-1_6'}}),false,'the same coordinates in another corpus are another occurrence');
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH'},axis:{hitId:'2_-1_6'}}),false,'no corpus, no identity');
   const historical={...row,start_index:null,direction:'down'};
   assert.equal(hasExactSavedMatrix(historical),false);assert.equal(savedMatrixToItem(historical).start,null);assert.equal(savedMatrixToItem(historical).dir,null);
 });

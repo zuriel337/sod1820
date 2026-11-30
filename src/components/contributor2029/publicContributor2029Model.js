@@ -1,12 +1,12 @@
 // Page-local presentation over the canonical readers. No persistence or attribution inference.
 import { automaticContributorSlug2029 } from "../../lib/research/contributorProfileAddress2029.js";
 import { publicPostHref } from "../../lib/publicPostUrls.js";
+import { projectPublicCipher2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { normalizeWorldAllResearchRow } from "../../lib/research/worldAllResearchProjection.js";
 import { orderResearchByPublicStatusTier, researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
 import { safePublicUrl, approvedReturnHref } from "./contributorLinkPolicy2029.js";
 import {
-  isOwnSubmittedCipher,
   contributorPublicationRecordTime,
   contributorPublicationRecordTimeKind,
 } from "../../lib/research/contributorPublicationCatalog.js";
@@ -206,13 +206,13 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
     });
   }
   for (const row of catalogue.ciphers?.rows || []) {
-    const submitted = isOwnSubmittedCipher(row, identity?.user_id);
-    if (!row.slug || (!submitted && ((row.status !== "published" && row.self_published !== true) || row.visibility !== "public"))) continue;
-    const mediaUrl = safePublicUrl(row.image_url);
-    put({ id: `els:${row.id}`, sourceRef: `els_records:${row.id}`,
+    const cipher = projectPublicCipher2029(row, { detail: true });
+    if (!cipher) continue;
+    const mediaUrl = cipher.image;
+    put({ id: `els:${cipher.id}`, sourceRef: cipher.sourceRef,
       type: row.attributionBasis === "source_author_credit" ? "findings" : "sources",
       label: row.attributionBasis === "source_author_credit" ? "צופן שמור" : "צופן שהועלה",
-      title: text(row.title || row.search_term), date: row.created_at, href: submitted ? `/code?record=${encodeURIComponent(row.id)}` : `/codes/${encodeURIComponent(row.slug)}`,
+      title: cipher.title, date: cipher.createdAt, href: cipher.href,
       media: Boolean(mediaUrl), mediaUrl, strength: null, quality: null, value: null, verification: null,
       reason: row.attributionBasis === "source_author_credit"
         ? "צופן עם קרדיט מחבר מפורש במקור; חשבון המעלה עשוי להיות שונה. פרסום אינו אימות."

@@ -10,13 +10,11 @@ const clean = (value) => value == null ? "" : String(value).trim();
 
 export function buildPublicCipherContentProjection(rows = []) {
   const sources = list(rows).flatMap((row) => {
-    const id = clean(row?.id);
-    if (!id) return [];
-    const slug = clean(row?.slug);
+    if (row?.sourceKind !== "published_saved_cipher" || row.sourceRef !== `els_records:${row.id}` || !row.href) return [];
     return [{
-      sourceRef: `els_records:${id}`,
-      title: clean(row?.title) || clean(row?.search_term) || "צופן ללא כותרת",
-      sourceHref: slug ? `/codes/${encodeURIComponent(slug)}` : null,
+      sourceRef: row.sourceRef,
+      title: row.title,
+      sourceHref: row.href,
       publisher: { key: "els", label: "צפני ELS" },
     }];
   });

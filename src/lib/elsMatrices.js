@@ -1,6 +1,7 @@
 // 🖼️ מטריצות-דילוג שמורות (els_records) — עדשת-לקוח על הטבלה הקיימת. שיתופיות ולשיתוף.
 // קריאה ציבורית למאושרות (status=published). כתיבה/אישור דרך RPC (SECURITY DEFINER).
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
+import { centralCipherPublication, publicCipherTierFilter, publicCipherVisibility } from "./elsSavedMatrix.js";
 
 const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
@@ -18,7 +19,7 @@ export async function getMatrixLibraryPage({ view = "public", userId, query = ""
   const reviewView = view === "review";
   let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id");
   if (view === "mine") request = request.eq("owner_user_id", userId);
-  else if (!reviewView) request = request.eq("status", "published").eq("visibility", "public");
+  else if (!reviewView) request = request.match(centralCipherPublication);
   // Remove PostgREST filter syntax, while retaining Hebrew terms and normal titles.
   const words = String(query).replace(/[%,()."\\]/g, " ").trim().slice(0, 120);
   if (words) request = request.or(`search_term.ilike.%${words}%,title.ilike.%${words}%`);
@@ -39,7 +40,7 @@ export async function getSavedMatrices(limit = 100) {
   if (!supabase) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published").eq("visibility", "public")
+      .match(centralCipherPublication)
       .order("created_at", { ascending: false }).limit(limit);
     return data || [];
   } catch { return []; }
@@ -51,7 +52,7 @@ export async function getSystemCiphers(limit = 20) {
   if (!supabase) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published").not("source", "in", "(community,research)")
+      .match(centralCipherPublication).not("source", "in", "(community,research)")
       .not("home_hidden", "is", true)   // 🙈 צופן שאדמין הסתיר מ«עדכונים אחרונים» בבית
       .order("created_at", { ascending: false }).limit(limit);
     return data || [];
@@ -63,7 +64,7 @@ export async function getResearchMatrices(limit = 100) {
   if (!supabase) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published").eq("visibility", "public").eq("source", "research")
+      .match(centralCipherPublication).eq("source", "research")
       .order("importance", { ascending: false }).order("created_at", { ascending: false }).limit(limit);
     return data || [];
   } catch { return []; }
@@ -117,7 +118,7 @@ export async function getCiphersForNumber(n, limit = 12) {
   if (!supabase || !Number.isFinite(num) || num <= 0) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published")
+      .match(centralCipherPublication)
       .or(`primary_number.eq.${num},anchor_numbers.cs.{${num}}`)
       .order("created_at", { ascending: false }).limit(limit);
     return data || [];
@@ -165,7 +166,7 @@ export async function getMatricesByOwner(uid, limit = 200) {
   try {
     const { data } = await supabase.from("els_records").select(COLS + ",status")
       .eq("owner_user_id", uid)
-      .or("self_published.eq.true,status.eq.published")
+      .match(publicCipherVisibility).or(publicCipherTierFilter)
       .order("created_at", { ascending: false }).limit(limit);
     return data || [];
   } catch { return []; }

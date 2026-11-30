@@ -11,6 +11,7 @@ import { applySeo } from "../lib/seo.js";
 import ShareActions from "../components/ShareActions.jsx";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { BookCard, PreparationStatus } from "../components/books2029/BooksLibraryCards2029.jsx";
+import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./publicLibraryContinuity2029.css";
 
 const RESEARCH_PATH = `/codes/${encodeURIComponent("מחקר")}`;
@@ -29,15 +30,15 @@ function returnHref(kind, collection, location) {
   return rootHref(kind, collection);
 }
 
-function usePublicReading(kind, slug, collection, query, offset) {
+function usePublicReading(kind, slug, collection, query, anchor, offset) {
   const [attempt, setAttempt] = useState(0), abortRef = useRef(null);
-  const key = JSON.stringify([kind, slug, collection, query, offset, attempt]);
+  const key = JSON.stringify([kind, slug, collection, query, anchor, offset, attempt]);
   const [state, setState] = useState({ key: null, status: "loading", value: null });
   useEffect(() => {
     const abort = new AbortController(); abortRef.current = abort;
     setState({ key, status: "loading", value: null });
     let read = slug ? fetchPublicLibraryItem2029(kind, slug, { signal: abort.signal })
-      : fetchPublicLibrary2029({ kind, collection, q: query, offset, signal: abort.signal });
+      : fetchPublicLibrary2029({ kind, collection, q: query, anchor, offset, signal: abort.signal });
     if (kind === "books") read = Promise.all([read, fetch("/book-data/books.preparation.json", {signal:abort.signal})
       .then(response=>response.ok?response.json():null).catch(()=>null)])
       .then(([value,preparation])=>value?{...value,preparation:preparation?.schema === "books-preparation-projection.v1" ? preparation.books : {}}:null);
@@ -144,9 +145,10 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
   const selectedCollection = researchCollection ? "research" : "published";
   const slug = researchCollection ? null : routeSlug || null;
   const query = slug ? "" : params.get("q") || "", page = Math.max(0, Math.min(4166, Math.trunc(Number(params.get("page")) || 1) - 1));
+  const anchor = kind === "codes" && !slug ? params.get("anchor") : null;
   const [draft, setDraft] = useState(query);
   useEffect(() => setDraft(query), [query]);
-  const data = usePublicReading(kind, slug, selectedCollection, query, page * 24);
+  const data = usePublicReading(kind, slug, selectedCollection, query, anchor, page * 24);
   const item = slug && data.status === "ready" ? data.value : null;
   const title = kind === "books" ? "ספרים ומקורות" : researchCollection ? "פרסומי מחקר בצפנים" : "ספריית הצפנים";
   const href = rootHref(kind, selectedCollection);
@@ -183,6 +185,7 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
     <main className="public-library29" dir="rtl" data-experience-capability={kind === "books" ? "public-book-library" : "public-cipher-library"}>
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
+      {anchor != null ? <p>{cipherAnchorNumber(anchor) == null ? "מספר העוגן אינו תקין." : <>מספר עוגן שמור <bdi>{cipherAnchorNumber(anchor)}</bdi></>} <Link to={href}>לכל הצפנים באוסף</Link></p> : null}
       {kind === "codes" ? <SectionPulseSlot2029 section="els" /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
       {data.status === "loading" ? <FrameState kind="loading" title={slug ? "פותח את המקור" : "טוען את הספרייה"} progress={{ onCancel: data.cancel }}>בודק זמינות לקריאה ציבורית.</FrameState>
@@ -192,7 +195,7 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
               : <FrameState kind="empty" title="הפריט אינו זמין לציבור בכתובת הזאת"><Link className="sod29-action" to={href}>חזרה ל{title}</Link></FrameState>
               : <>
                 {data.value?.items.length ? <div className={kind === "books" ? "sod29-book-grid" : "public-library29-grid"}>{data.value.items.map(row => <LibraryCard key={row.id} item={row} preparation={data.value.preparation?.[row.slug]} returnTo={location.pathname + location.search + location.hash} />)}</div>
-                  : <FrameState kind="empty" title={query ? "לא נמצאו פרסומים לחיפוש הזה" : page ? "אין פרסומים נוספים בעמוד הזה" : "אין כרגע פרסומים זמינים בספרייה הזאת"}>{query ? "אפשר לנסות שם או מילה אחרת." : "הספרייה מציגה מקורות הזמינים לקריאה ציבורית."}</FrameState>}
+                  : <FrameState kind="empty" title={anchor != null ? "לא נמצאו צפנים ציבוריים עם העוגן הזה" : query ? "לא נמצאו פרסומים לחיפוש הזה" : page ? "אין פרסומים נוספים בעמוד הזה" : "אין כרגע פרסומים זמינים בספרייה הזאת"}>{query ? "אפשר לנסות שם או מילה אחרת." : null}</FrameState>}
                 {page > 0 || data.value?.more ? <nav className="public-library29-pagination" aria-label="דפי הספרייה">{page > 0 ? <Link className="sod29-action" rel="prev" to={pageHref(page - 1)}>→ הקודם</Link> : null}<span>עמוד <bdi>{page + 1}</bdi></span>{data.value?.more ? <Link className="sod29-action" rel="next" to={pageHref(page + 1)}>הבא ←</Link> : null}</nav> : null}
               </>}
       {kind === "books" && !slug && data.status !== "loading" ? <section className="sod29-section" aria-labelledby="public-books29-tanakh-title"><h2 id="public-books29-tanakh-title">ספרי התנ״ך — בהכנה</h2><p>כ״ד ספרי התנ״ך יקבלו כאן מקום לקריאה לפי ספר, פרק ופסוק. הקריאה בהם מתוך הספרייה עדיין אינה זמינה.</p></section>:null}

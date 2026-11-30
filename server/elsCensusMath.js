@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fitWindow } from "../src/lib/elsMatrixZoom.js";
+import { canonicalElsCorpusIds as corpusId } from "../src/lib/elsSavedMatrix.js";
 import { extractElsVectorGeometry } from "../src/lib/research/els2029VectorGeometry.js";
 
 const template = readFileSync(new URL("../tools/els/els-code.template.html", import.meta.url), "utf8");
@@ -14,10 +15,10 @@ const cumulative = lengths.reduce((starts, length) => (starts.push(starts.at(-1)
 const references = chapters.flatMap((book, b) => book.flatMap((count, c) =>
   Array.from({ length: count }, (_, v) => ({ book: meta.books[b], chapter: c + 1, verse: v + 1 }))));
 if (references.length !== lengths.length || cumulative.at(-1) !== letters.length) throw new Error("אינדקס הפסוקים סותר את קורפוס האותיות");
-const stream = { torah: letters.slice(0, meta.torahLetters), tanakh: letters };
 const digest = (type, value) => createHash(type).update(value).digest("hex");
-const corpus = digest("sha256", letters);
-const corpusId = { torah: corpus.slice(0, 16), tanakh: corpus };
+if (letters.length !== meta.totalLetters || digest("sha256", letters) !== corpusId.tanakh)
+  throw new Error("קורפוס האותיות סותר את מזהה הקורפוס הקנוני");
+const stream = { torah: letters.slice(0, meta.torahLetters), tanakh: letters };
 
 function canonicalFunction(name) {
   const start = template.indexOf(`  function ${name}(`);
@@ -44,7 +45,9 @@ const engineFor = new Function("T", "lengths", "cumulative", `
 const engine = Object.fromEntries(Object.entries(stream).map(([scope, text]) => [scope, engineFor(text, lengths, cumulative)]));
 
 const int = Number.isSafeInteger;
-const knownDirection = direction => ({ fwd: 1, back: -1 })[direction] ?? null;
+const array = value => Array.isArray(value) ? value : [];
+const knownDirection = direction => direction === "fwd" ? 1 : direction === "back" ? -1 : null;
+const runtimeFor = scope => Object.hasOwn(engine, scope) ? engine[scope] : null;
 function anchorGeometry(hit, window, scope) {
   const rows = hit.positions.map(p => Math.floor(p / hit.skip));
   return engine[scope].researchGeometry(hit.skip, hit.start % hit.skip,
@@ -53,28 +56,38 @@ function anchorGeometry(hit, window, scope) {
 
 export function explicitCoordinates(row) {
   const candidates = [];
-  for (const [termIndex, finding] of (row.positions?.findings || []).entries()) {
-    const keys = [...(finding.sh || []), ...(finding.sourceShown || [])];
+  for (const [termIndex, finding] of array(row.positions?.findings).entries()) {
+    if (typeof finding?.t !== "string" || [finding.sh, finding.sourceShown].some(keys => keys != null && !Array.isArray(keys))) {
+      candidates.push({ termIndex, state: "bad_coordinates" });
+      continue;
+    }
+    const keys = [...array(finding.sh), ...array(finding.sourceShown)];
     if (!keys.length) candidates.push({ termIndex, term: finding.t, state: "no_coordinates" });
     for (const key of new Set(keys)) {
-      const match = /^(\d+)_(-?1)_(\d+)$/.exec(key);
-      if (!match) candidates.push({ termIndex, term: finding.t, key, state: "bad_coordinates" });
+      const match = typeof key === "string" && /^(\d+)_(-?1)_(\d+)$/.exec(key);
+      if (!match || !validCoordinates(+match[1], +match[2], +match[3]))
+        candidates.push({ termIndex, term: finding.t, state: "bad_coordinates" });
       else candidates.push({ termIndex, term: finding.t, key, skip: +match[1], dir: +match[2], start: +match[3] });
     }
   }
   const add = (value, path) => {
     if (!value || typeof value !== "object") return;
-    if (typeof value.term === "string" && [value.start0, value.skip, value.dir].every(int)) {
+    if (typeof value.term === "string" && validCoordinates(value.skip, value.dir, value.start0)) {
       candidates.push({ path, term: value.term, key: `${value.skip}_${value.dir}_${value.start0}`, skip: value.skip,
         dir: value.dir, start: value.start0, statedPositions: value.positions,
         statedColumn: value.col0 ?? value.main_col });
-    } else if (typeof value.source_sequence === "string" && value.skip === 1 && int(value.start0)) {
+    } else if (typeof value.source_sequence === "string" && value.skip === 1 && validCoordinates(1, 1, value.start0)) {
       candidates.push({ path, term: value.source_sequence, key: `1_1_${value.start0}`, skip: 1, dir: 1, start: value.start0 });
     }
     for (const [key, child] of Object.entries(value)) add(child, `${path}.${key}`);
   };
   for (const key of ["golden_scan_v1", "golden_parallel_v1"]) add(row.engine_detail?.[key], key);
   return candidates;
+}
+
+function validCoordinates(skip, dir, start) {
+  return int(skip) && skip >= 1 && skip < meta.totalLetters
+    && [1, -1].includes(dir) && int(start) && start >= 0 && start < meta.totalLetters;
 }
 
 function geometryWindow(row) {
@@ -87,7 +100,7 @@ function geometryWindow(row) {
 function consistentGeometry(hit, row) {
   const g = geometryWindow(row);
   if (!g) return g;
-  const window = row.positions.searchWindow;
+  const window = row.positions?.searchWindow;
   if (g.S !== hit.skip || g.ctxR < 1 || g.ctxR > 8) return false;
   if (window && (window.ctxR !== g.ctxR || !int(window.windowColumns) || window.windowColumns < 1 || window.windowColumns > 80)) return false;
   const actual = anchorGeometry(hit, { ctxR: g.ctxR, windowColumns: window?.windowColumns || 80 }, row.scope);
@@ -95,7 +108,7 @@ function consistentGeometry(hit, row) {
 }
 
 export function decideAnchor(row) {
-  const runtime = engine[row.scope], text = stream[row.scope];
+  const runtime = runtimeFor(row.scope), text = stream[row.scope];
   if (!runtime || !int(row.skip_distance) || row.skip_distance < 2 || typeof row.search_term !== "string")
     return { state: "missing_identity" };
   const normalized = runtime.norm(row.search_term);
@@ -114,7 +127,7 @@ export function decideAnchor(row) {
   const explicit = row.engine_detail?.golden_parallel_v1?.axis ?? row.engine_detail?.golden_scan_v1?.axis;
   const identityConflict = explicit && (
     explicit.skip !== row.skip_distance || explicit.start0 !== row.start_index ||
-    runtime.norm(explicit.term) !== normalized || direction !== null && direction !== explicit.dir
+    typeof explicit.term !== "string" || runtime.norm(explicit.term) !== normalized || direction !== null && direction !== explicit.dir
   ) || row.corpus_id != null && row.corpus_id !== corpusId[row.scope] ||
     row.term_norm != null && row.term_norm !== normalized;
   if (identityConflict) return {
@@ -130,7 +143,7 @@ export function decideAnchor(row) {
 }
 
 export function inspectRow(row, anchor, claims, checks) {
-  const runtime = engine[row.scope];
+  const runtime = runtimeFor(row.scope);
   if (anchor.replayCandidate) anchor.replayCandidateMatches = checks.get(`${row.id}/axis`) === true;
   if (anchor.hit && checks.get(`${row.id}/axis`) !== true)
     throw new Error(`אי־התאמה בין חישוב הדילוג לאימות הקנוני: ${row.id}`);
@@ -149,8 +162,11 @@ export function inspectRow(row, anchor, claims, checks) {
   const geometry = !anchor.hit || g === null ? "unavailable" : consistentGeometry(anchor.hit, row) ? "matches" : "conflict";
   const valid = verifiedClaims.filter(hit => ["match", "source_match"].includes(hit.state));
   const savedWindow = g && geometry === "matches" ? g : null;
-  const previewWindow = anchor.hit ? savedWindow || anchorGeometry(anchor.hit,
-    { ctxR: row.positions.searchWindow?.ctxR || 3, windowColumns: row.positions.searchWindow?.windowColumns || 80 }, row.scope) : null;
+  const { ctxR, windowColumns } = row.positions?.searchWindow || {};
+  const previewWindow = anchor.hit ? savedWindow || anchorGeometry(anchor.hit, {
+    ctxR: int(ctxR) && ctxR >= 1 && ctxR <= 8 ? ctxR : 3,
+    windowColumns: int(windowColumns) && windowColumns >= 1 && windowColumns <= 80 ? windowColumns : 80,
+  }, row.scope) : null;
   const outOfWindow = geometry === "matches" ? valid.filter(hit => hit.positions.some(index => {
     const r = Math.floor(index / g.S), c = index % g.S;
     return r < g.r0 || r > g.r1 || c < g.c0 || c >= g.c0 + g.cw;
@@ -201,22 +217,24 @@ function matrixPreview(window, scope, axis, findings) {
 }
 
 function inspectSavedCrossings(row, lines) {
-  const runtime = engine[row.scope];
+  const runtime = runtimeFor(row.scope);
+  if (!runtime) return [];
   const scan = row.engine_detail?.golden_scan_v1;
   const parallel = row.engine_detail?.golden_parallel_v1;
   const scopes = [];
-  for (const region of scan?.exact_intersections || [])
-    for (const crossing of region.intersections || []) scopes.push({ ...crossing, region });
+  for (const region of array(scan?.exact_intersections))
+    for (const crossing of array(region?.intersections)) if (crossing && int(crossing.pos0)) scopes.push({ ...crossing, region });
   if (parallel?.transversal?.exact_intersection)
     scopes.push({ ...parallel.transversal.exact_intersection, transversal: parallel.transversal });
   return scopes.map(crossing => {
-    const axis = runtime.norm(crossing.axis || crossing.with);
+    const normalize = value => typeof value === "string" ? runtime.norm(value) : "";
+    const axis = normalize(crossing.axis || crossing.with);
     const p = crossing.pos0;
     const onAxis = lines.some(line => runtime.norm(line.term) === axis && line.positions.includes(p));
     const across = crossing.region ? lines.some(line => line.start === crossing.region.start0 &&
-      runtime.norm(line.term) === runtime.norm(crossing.region.source_sequence) && line.positions.includes(p))
+      runtime.norm(line.term) === normalize(crossing.region.source_sequence) && line.positions.includes(p))
       : lines.some(line => line.start === crossing.transversal.start0 &&
-        runtime.norm(line.term) === runtime.norm(crossing.transversal.term) && line.positions.includes(p));
+        runtime.norm(line.term) === normalize(crossing.transversal.term) && line.positions.includes(p));
     const lattice = p % row.skip_distance === crossing.col0 &&
       (crossing.row0 == null || Math.floor(p / row.skip_distance) === crossing.row0);
     return { position: p, axis, state: onAxis && across && lattice ? "match" : "unconfirmed" };
@@ -237,7 +255,7 @@ export const canonicalCorpusDigest = Object.fromEntries(Object.entries(stream).m
 export { corpusId };
 
 function findExact(scope, term, hit) {
-  const runtime = engine[scope];
+  const runtime = runtimeFor(scope);
   if (!runtime || typeof term !== "string" || ![1,-1].includes(hit.dir) || !int(hit.skip) || hit.skip < 2 || !int(hit.start)) return false;
   const length = runtime.norm(term).length;
   if (length < 2) return false;
@@ -262,13 +280,16 @@ export function buildCipherReport(rows, externalChecks) {
     const hit = result.anchor.hit;
     return hit ? [row.scope, engine[row.scope].norm(row.search_term), hit.skip, hit.dir, hit.start].join(":") : null;
   });
-  const possibleDuplicates = duplicateGroups(rows, results, row =>
-    engine[row.scope] && [row.scope, engine[row.scope].norm(row.search_term), row.skip_distance].join(":"));
+  const possibleDuplicates = duplicateGroups(rows, results, row => {
+    const runtime = runtimeFor(row.scope);
+    const term = runtime && typeof row.search_term === "string" ? runtime.norm(row.search_term) : "";
+    return term.length >= 2 && int(row.skip_distance) ? [row.scope, term, row.skip_distance].join(":") : null;
+  });
   return { results: [...results.values()], exactDuplicates, possibleDuplicates };
 }
 
 export function diagnoseSecondary(row, hit) {
-  const runtime = engine[row.scope], text = stream[row.scope];
+  const runtime = runtimeFor(row.scope), text = stream[row.scope];
   if (!runtime || !hit.positions?.length) return { reason: "identity_missing", alternatives: [] };
   const expected = runtime.norm(hit.term);
   const observed = hit.positions.map(position => text[position] || "·").join("");
