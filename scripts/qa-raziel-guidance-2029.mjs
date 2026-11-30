@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { publicPostHref } from "../src/lib/publicPostUrls.js";
 import { startFixture } from "../test/helpers/authBrowserFixture.mjs";
 
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -100,7 +101,7 @@ try {
       const opened = context.waitForEvent("page", { timeout: 12_000 });
       await guide.getByRole("link", { name: "פתח את המקור" }).click();
       const sourcePage = await opened;
-      await sourcePage.waitForURL(fixture.origin + "/post/" + source.slug);
+      await sourcePage.waitForURL(fixture.origin + publicPostHref(source));
       await sourcePage.close();
       await guide.getByText("המקור נפתח", { exact: true }).waitFor();
       console.log("PASS", name, "gematria, cipher practice, World → finding → source");
