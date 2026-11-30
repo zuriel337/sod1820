@@ -1,14 +1,6 @@
 # SOD1820 — Claude Runtime Adapter
 
-## Legacy פרש — קרא ראשון (החלטת ZURIEL, 5.11.2026)
-
-1. **Legacy retired — אינו מוצר פעיל.** אין ריצת Legacy, אין יעד build של Legacy ואין שער Legacy lock (הוחלף ב־`scripts/test-legacy-retired.mjs`). ההחלטה סופית. הסרת קוד ה־Legacy מהעץ הפעיל הושלמה ומוזגה ל־`main` (PR #1239, קומיט `a5ef82cce`, 5.11.2026); ענף ההסרה הישן אינו מקור אמת ואין להחיות, למזג או להמשיך אותו. אם נראה קוד Legacy פעיל ב־`main` — מדווחים לצוריאל כסתירה; לא משחזרים ולא ״משלימים הסרה״ מענף ישן. שאריות מתועדות שממתינות להחלטת צוריאל (REMOVAL.md, ״שאריות והחלטות פתוחות״) אינן סתירה.
-2. **מערכת 2029 היא המוצר הפעיל** (`src/App2029.jsx`, `src/main2029.jsx`, `2029.html`; פרסום דרך `public-reading-deploy`). מצב חי נקרא מ־Vercel (alias ← deployment ← `sourceSha`) ומ־`origin/main` בזמן הפעולה, לא ממסמך.
-3. **אין לשחזר Legacy** כ־runtime, route, UI, build target, rollback worker או compatibility layer. כתובת שאינה מוכרת מסתיימת ב־404 של 2029.
-4. **היסטוריית Git היא מנגנון השחזור** של קוד Legacy (`git show <sha>:<path>`; ראו [REMOVAL.md](docs/reviews/2029-legacy-removal-20261105/REMOVAL.md)); אין צורך להחזיק מוצר Legacy חי לשם rollback, והפריסה `dpl_BFpwZGiYL3Qpdy9nCuGKGb9Xmko2` (Legacy) אינה יעד חזרה. חזרה תפעולית בפרודקשן היא לפריסת 2029 קודמת, באישור מפורש; היא אינה שחזור מסד או מדיה.
-5. **אין למחוק תשתיות משותפות** ש־2029 או מסוף הניהול החדש עדיין צריכים: Supabase (functions, RPC, RLS, Storage, TUS), `AuthContext` ו־`isAdmin`, `/2029/control`, `/2029/me/*`, `researchViewerProjection.js`, `useUniversalWorkspace.js`, ספריות העלאת המדיה, `docs/admin-command-blue-slice-v1.md` ו־`docs/reviews/admin-full-access-auth-20261103/`. גם נתוני ארכיון ושדות כמו `legacy_id` נשארים: שם שמכיל "legacy" אינו הוכחה לקוד Legacy.
-6. **מסמכים ישנים הם היסטוריים.** מסמך שמציג Legacy כפעיל, כיעד חזרה או כשער חובה הוא תצלום היסטורי ולא מקור אמת; ראו הבאנרים בראש מסמכי `docs/reviews/2029-legacy-*`. אין למחוק אותם.
-7. **כל שינוי בפרודקשן דורש אישור מפורש של ZURIEL** לקומיט ולפריסה מדויקים: merge ל־`main`, פרסום, שינוי alias, Preview מוגן, שינוי DB או דגל. מיזוג קוד אינו פריסה.
+2029 היא המערכת הפעילה. מתחילים ב־§0. לשאלת קריאה מספיקים בעל ההחלטה והסעיף הרלוונטי. כללי שימור Legacy והיסטוריית המעבר נמצאים ליד נוהל הפריסה.
 
 ## 0. משמעת סשן — פתיחה, ענפים ישנים, כפילות, Production ודוח מסירה (ZURIEL, 7.11.2026)
 
@@ -16,12 +8,12 @@
 
 ### 0.1 פתיחת סשן — לפני כל עבודת קוד, כתיבה או קביעת מצב
 
-1. קוראים את `CLAUDE.md` ואת ההוראות הרלוונטיות למשימה בלבד (ניתוב: `SOD1820_MASTER_OWNER_INDEX.md`; Codex: גם `AGENTS.md`), לפי תקציב הקריאה ב־§3. את היומן (`work_log_current`) בודקים בתחילת כל סשן לפי §10 ו־0.3. Doc37 (״מסמך 37״) הוא `project_codex.id=37` ב־Supabase ואינו קובץ בריפו (מוזכר ב־`SOD1820_MASTER_STATE.md` וב־`SOD1820_MASTER_ROADMAP.md`): קוראים רק את הסעיף הרלוונטי למשימה, ורק כשהיא נוגעת בו; סעיפיו (12.xx) הם רשומות מתוארכות: תכנון והחלטות שבהם נקראים לפי תאריכם (החלטה מאוחרת גוברת), אך אינם הוכחת מצב חי ואינם הרשאת מיזוג או פרסום (מצב חי: Vercel ו־`origin/main`; הרשאה: 0.4).
+1. מזהים את ההחלטה הנדרשת ומאתרים את בעליה ב־[מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md). מאמתים את חוק התחום ב־`public.nodes` לפי `type=rule`, ‏`is_active=true`, מזהה וגרסה פעילה אחרונה. קוראים את הסעיף הנוגע להחלטה ואת התלויות הדרושות לו (§3). פסקת ניתוב בגוף החוזה מציינת באיזו משימה נדרש בעל תחום נוסף. Codex מתחיל ב־AGENTS.md. בתחילת הסשן קוראים ביומן העדכני רק רשומות הנוגעות לתחום ולהקצאות הפעילות (§0.3). Doc37 (״מסמך 37״) הוא `project_codex.id=37` ב־Supabase ואינו קובץ בריפו (מוזכר ב־`SOD1820_MASTER_STATE.md` וב־`SOD1820_MASTER_ROADMAP.md`): קוראים רק את הסעיף הרלוונטי למשימה, ורק כשהיא נוגעת בו; סעיפיו (12.xx) הם רשומות מתוארכות: תכנון והחלטות שבהם נקראים לפי תאריכם (החלטה מאוחרת גוברת), אך אינם הוכחת מצב חי ואינם הרשאת מיזוג או פרסום (מצב חי: Vercel ו־`origin/main`; הרשאה: 0.4).
 2. מזהים את המאגר הנכון (שם המאגר וה־remote) לפני כל קריאה או כתיבה.
 3. `git fetch origin --prune`, ואז רושמים: ה־SHA של `origin/main`, הענף הנוכחי וה־HEAD שלו, מצב ה־working tree (הפקודות ב־§9), PRs פתוחים בתחום המשימה ומצב ה־CI של ה־SHA הרלוונטי. בשאלה קריאה־בלבד שאינה נוגעת במצב — מספיקה קריאת הקובץ הרלוונטי (§3).
 4. **ה־SHA המאושר** הוא `origin/main` כפי שנקרא בפעולה, אלא אם צוריאל קבע SHA אחר בסשן הנוכחי; זהו בסיס עבודה בלבד, ואישור למיזוג או לפריסה ניתן לקומיט מדויק לפי 0.4. לא קובעים בסיס מזיכרון של סשן קודם, מסיכום, משם ענף או מ־PR ישן. מצב פריסה חי נקרא מ־Vercel (וקוד מ־`origin/main`): `main` אינו הוכחת פריסה (ראו ״מצב חי וכללי שחרור״ למטה).
 5. הוראה מפורשת של צוריאל על SHA עדיפה על הנחות שנשענות על ענף ישן, אך עדיין בודקים שהיא קיימת, שהיא מתאימה למשימה ושאין בה סיכון (למשל שאינה דורסת עבודה של כותב אחר או אישור שכבר נצרך); אם לא — מדווחים לפני ביצוע.
-6. סתירה בין הוראות, יומן, ענף או SHA — **עוצרים ומדווחים; לא מנחשים**; עד להכרעה פועלים לפי הכלל המגביל יותר.
+6. סתירה בין הוראות, יומן, ענף או SHA — **עוצרים ומדווחים לצוריאל**; עד להכרעה פועלים לפי הכלל המגביל יותר.
 
 ### 0.2 ענפים, PRs וסשנים ישנים
 
@@ -33,14 +25,14 @@
 
 ### 0.3 מניעת עבודה כפולה
 
-- לפני התחלה בודקים ביומן אם המשימה כבר הושלמה, ואם סשן אחר עובד באותו תחום (יומן, PRs פתוחים, ענפים פעילים). אם אי אפשר לקרוא את היומן — מדווחים `COORDINATION_UNVERIFIED` ואין טוענים שהתיאום נבדק.
+- לפני התחלה, ושוב לפני כתיבה, בודקים ב־`work_log_current` אם המשימה כבר הושלמה, ואם סשן אחר עובד באותו תחום (יומן, PRs פתוחים, ענפים פעילים). אם אי אפשר לקרוא את היומן — מדווחים `COORDINATION_UNVERIFIED` ואין טוענים שהתיאום נבדק.
 - משתמשים בסיכום מאומת קיים (כזה שמצוין בו SHA וראיה) במקום למפות מחדש; מאמתים רק את מה שהשתנה מאז.
 - לא פותחים מחדש משימה שהושלמה בלי ממצא חדש.
 - כותב אחד לכל תחום רגיש וקובץ משותף (**ONE SCOPE — ONE ACTIVE WRITER**, §10). עבודה מקבילה מתואמת דרך היומן והדיווח לצוריאל, בלי מנגנון חדש.
 
 ### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
 
-אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן כל שינוי שמונה בכלל 7 שבראש הקובץ (כולל Preview מוגן ודגלים).
+אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן כל שינוי שמונה בכלל 7 בסעיף ״Legacy פרש — שימור ושחרור״ (כולל Preview מוגן ודגלים).
 
 - בדיקות קריאה בלבד מותרות כשהן נחוצות, ואינן היתר לשינוי.
 - אישור שנצרך, אישור היסטורי (למשל המיזוג של `MAIN_2029_LIVE_STATE_RECONCILIATION_20261104`, שנצרך ב־PR #1191) ואישור מסשן אחר אינם מתחדשים; אישור אינו מורחב לפעולה אחרת.
@@ -48,7 +40,7 @@
 
 ### 0.5 דוח מסירה חובה בסוף כל משימה
 
-הדוח נמסר לצוריאל בשיחה (ואינו מחליף את שדות ה־handoff ב־§10): החוזה שחל (מזהה · גרסה · סעיף, §1) · מה בוצע ומה לא בוצע · מאגר, ענף ו־SHA (בסיס וראש) · קבצים שהשתנו · קומיטים · בדיקות ותוצאות CI (לפי SHA; הרצה מקומית נפרדת מ־CI) · מצב ה־PR · האם Production שונה (כן/לא, ואם כן — מה) · חסמים, סיכונים והחלטות ממתינות · צעד הבא מומלץ.
+הדוח נמסר TO=ZURIEL בשיחה. במסירה חומרית שומרים את שדות היומן שב־§10. הדוח מציין את החוזה שחל (מזהה · גרסה · סעיף, §1) · מה בוצע ומה לא בוצע · מאגר, ענף ו־SHA (בסיס וראש) · קבצים שהשתנו · קומיטים · בדיקות ותוצאות CI (לפי SHA; הרצה מקומית נפרדת מ־CI) · מצב ה־PR · האם Production שונה (כן/לא, ואם כן — מה) · חסמים, סיכונים והחלטות ממתינות · צעד הבא מומלץ.
 
 אין לכתוב ״הושלם״, ״עבר״, ״מוזג״, ״נפרס״ או ״אומת״ בלי ראיה. מציינים במפורש מה לא בוצע ומה לא נבדק, ומשתמשים בסולם המצבים של §12 (DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED).
 
@@ -139,6 +131,16 @@
 4. **דפי מספר נפתחים רק כשיש בהם חומר** (החלטת צוריאל, 24.11.2026). דף מספר נפתח מעצמו כשנכנס אליו חומר. דף ריק אינו "תוכן ציבורי" לעניין סעיף 1.
 5. **השרשרת נבדקת מקצה לקצה:** קליטה, כותרת, דף, תצוגת שיתוף, sitemap ו־robots. שינוי שסוגר תוכן ציבורי, או משאיר פריט חדש בלי כותרת, אינו נחשב גמור.
 
+## Legacy פרש — שימור ושחרור (החלטת ZURIEL, 5.11.2026)
+
+1. **Legacy retired — אינו מוצר פעיל.** אין ריצת Legacy, אין יעד build של Legacy ואין שער Legacy lock (הוחלף ב־`scripts/test-legacy-retired.mjs`). ההחלטה סופית. הסרת קוד ה־Legacy מהעץ הפעיל הושלמה ומוזגה ל־`main` (PR #1239, קומיט `a5ef82cce`, 5.11.2026); ענף ההסרה הישן אינו מקור אמת ואין להחיות, למזג או להמשיך אותו. אם נראה קוד Legacy פעיל ב־`main` — מדווחים לצוריאל כסתירה; לא משחזרים ולא ״משלימים הסרה״ מענף ישן. שאריות מתועדות שממתינות להחלטת צוריאל (REMOVAL.md, ״שאריות והחלטות פתוחות״) אינן סתירה.
+2. **מערכת 2029 היא המוצר הפעיל** (`src/App2029.jsx`, `src/main2029.jsx`, `2029.html`; פרסום דרך `public-reading-deploy`). מצב חי נקרא מ־Vercel (alias ← deployment ← `sourceSha`) ומ־`origin/main` בזמן הפעולה, לא ממסמך.
+3. **אין לשחזר Legacy** כ־runtime, route, UI, build target, rollback worker או compatibility layer. כתובת שאינה מוכרת מסתיימת ב־404 של 2029.
+4. **היסטוריית Git היא מנגנון השחזור** של קוד Legacy (`git show <sha>:<path>`; ראו [REMOVAL.md](docs/reviews/2029-legacy-removal-20261105/REMOVAL.md)); אין צורך להחזיק מוצר Legacy חי לשם rollback, והפריסה `dpl_BFpwZGiYL3Qpdy9nCuGKGb9Xmko2` (Legacy) אינה יעד חזרה. חזרה תפעולית בפרודקשן היא לפריסת 2029 קודמת, באישור מפורש; היא אינה שחזור מסד או מדיה.
+5. **אין למחוק תשתיות משותפות** ש־2029 או מסוף הניהול החדש עדיין צריכים: Supabase (functions, RPC, RLS, Storage, TUS), `AuthContext` ו־`isAdmin`, `/2029/control`, `/2029/me/*`, `researchViewerProjection.js`, `useUniversalWorkspace.js`, ספריות העלאת המדיה, `docs/admin-command-blue-slice-v1.md` ו־`docs/reviews/admin-full-access-auth-20261103/`. גם נתוני ארכיון ושדות כמו `legacy_id` נשארים: שם שמכיל "legacy" אינו הוכחה לקוד Legacy.
+6. **מסמכים ישנים הם היסטוריים.** מסמך שמציג Legacy כפעיל, כיעד חזרה או כשער חובה הוא תצלום היסטורי ולא מקור אמת; ראו הבאנרים בראש מסמכי `docs/reviews/2029-legacy-*`. אין למחוק אותם.
+7. **כל שינוי בפרודקשן דורש אישור מפורש של ZURIEL** לקומיט ולפריסה מדויקים: merge ל־`main`, פרסום, שינוי alias, Preview מוגן, שינוי DB או דגל. מיזוג קוד אינו פריסה.
+
 ## נוהל פריסה ל־Production מסשן ענן — בלי CLI, בלי טוקן (אומת 6.11.2026, `be9b173` / `dpl_HcoHSTtpq6uv6CYkAkrTda8R2H13`)
 
 מיזוג ל־`main` אינו יוצר פריסה. ב־Vercel (פרויקט `sod1820`) מוגדר Ignored Build Step ישן (`main → exit 0`) שמבטל כל בנייה של `main`: גם redeploy, גם `gitSource` רגיל וגם `forceNew` מתבטלים בתוך שניות (`errorLink: ignored-build-step`). מי שמכריז "פרוס" לפני שבדק `readyState` כמה שניות אחרי היצירה טועה. הנוהל המאושר, באישור מפורש של ZURIEL לקומיט ולפריסה מדויקים:
@@ -152,7 +154,7 @@
 
 **אימות מקור הפריסות (ביקורת SOD1820, 6.11.2026 — נקרא מ־Vercel ומ־GitHub, לא ממסמך):** כל פריסות ה־Production של 5–6.11 (11 פריסות, האחרונות `be9b173`, `42ff151`, `1f08639`) נוצרו **ידנית "via Vercel MCP"** תחת חשבון `zuriel337` לפי הנוהל שלמעלה — לא מ־Git Integration ולא מ־workflow ב־GitHub. הוכחה: (א) יומן האירועים של Vercel (`list_user_events`) מציג לכל פריסה "You deployed … (via Vercel MCP)"; (ב) יומן הבנייה של `dpl_7Hn7…` מריץ את פקודת ה־Ignored Build Step של אותה בקשה: `if [ "$VERCEL_ENV" = "production" ] && [ "$VERCEL_GIT_COMMIT_SHA" = "<sha מדויק>" ]; then exit 1; elif [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 0; else exit 1; fi` — כלומר בנייה מותרת רק ל־SHA המדויק שבבקשה, וכל בנייה אחרת של `main` נדלגת; (ג) `git.deploymentEnabled=false` בשני השורשים; (ד) workflow `legacy-production-lock` ו־`post-deploy-canary` אינם מפרסמים — הראשון רץ ב־push והשני ב־`deployment_status`. **ההגנה אינה פגומה והנוהל מדויק.** מה שנצפה כ"שתי פריסות Production אוטומטיות" היה סשן אחר שביצע את הנוהל מיד אחרי מיזוג (פריסה כ־60–90 שניות אחרי ה־push). לפיכך: (1) שני אישורים נפרדים נשארים נדרשים — מיזוג ופריסה; סשן שממזג אינו מפרסם; (2) אחרי כל מיזוג קוראים שוב את ה־alias (`get_alias`) לפני דיווח "פרוס/לא פרוס", כי סשן מקביל עשוי לפרסם ברגע זה; (3) פריסה שנוצרה בלי שורת הפקודה הזו ביומן הבנייה (או בלי "via Vercel MCP" באירועים) היא חריגה ויש לדווח עליה; (4) `ssoProtection=all_except_custom_domains`: כתובות `*.vercel.app` של פריסות מוגנות והדומיינים הציבוריים פתוחים — כמצופה. שינוי מנגנון הפריסה לא בוצע ואינו מוצע לפני החלטה של ZURIEL.
 
-## הוראה מחייבת — מדווחים לצוריאל בלבד (v17, 14.10.2026)
+## דיווח לצוריאל בלבד · inter_agent_coordination_law v18
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
 החוק הפעיל `inter_agent_coordination_law v18` (נושא את כלל הדיווח של v17 ללא שינוי) מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
@@ -171,14 +173,7 @@ The 4.11.2026 approved 2029 cutover replaced this lock, and Legacy itself is ret
 
 ## 1. Task start — pointers, not a rule dump
 
-For every substantial task:
-
-1. Parse the natural-language request into intent / capability / domain. Use an existing Task Profile only when it helps routing.
-2. Resolve the **current canonical owner** from `SOD1820_MASTER_OWNER_INDEX.md` and the live owner/rule infrastructure: read the governing law live from `nodes` where `type='rule' AND is_active=true` (latest active `rule_version` per `rule_id`, the relevant section in full; `rules_active` alone is not proof a law is active, Owner Index “Active-rule selection”), publication contracts (`publishing_conventions` and its children) and measurement (`traffic_intelligence_law`) included. Every PR and handoff cites it (id · version · section). A missing contract or a conflict is reported before any new mechanism (§7, §0.1 item 6) — ZURIEL 24.11.2026.
-3. Load only that owner plus the **smallest direct dependency set** required by the task.
-4. Read recent **relevant** `work_log` / assignments for the active scope.
-5. Verify against the live source appropriate to the claim: canonical Supabase, `origin/main`, and Production only when UI/live behavior matters.
-6. Execute, verify, and leave a handoff when the work is material.
+In a PR or handoff cite the governing law by id, version and section. Publication uses `publishing_conventions` and its relevant child. Measurement uses `traffic_intelligence_law`. Load only that owner plus the **smallest direct dependency set** required by the task. If authority is missing or conflicts, use §0.1 and §7.
 
 Do **not** automatically read all rules, all `project_codex`, full Master State, full Roadmap, `AGENT_HANDOFF.md`, broad branch history, or unrelated contracts. Load them only when the resolved task genuinely requires them or when reconciling DRIFT/provenance.
 
@@ -270,40 +265,13 @@ For Gematria / numeric verification, use canonical registered engines/functions/
 
 ## 9. Claude-specific live mechanics
 
-For code/current-state work:
-
-```bash
-git fetch origin --prune
-git rev-parse origin/main
-git status --porcelain
-git rev-list --left-right --count HEAD...origin/main
-```
-
-- Treat local checkout as local evidence only until reconciled with `origin/main`.
-- For a feature branch, verify the base at start and again before merge.
-- Never use destructive cleanup (`reset --hard`, `clean -f`, wholesale checkout) on an unknown/dirty tree.
-- Build verification: `npm run build` unless the active scope defines a narrower/stronger test.
-- **Shell budget (ZURIEL 16.11.2026):** every page pays for the entry graph and the System Frame before its own code. `npm run build` runs `scripts/test-2029-shell-budget.mjs` (also enforced in `perf-contracts-2029`): the entry and the frame (`Sod2029Shell`/`SystemFrame2029.jsx`, its CSS) may not grow and their always-loaded files may not gain a static import. A new frame capability goes behind a lazy slot, a signed-in-only import or a load on demand. After a reduction run `--lower` and commit the lower baseline. Raising the baseline is a ZURIEL decision recorded in `scripts/2029-shell-budget-baseline.json` history; never write `by: "ZURIEL"` without that decision in the session.
-- For DB-dependent claims, verify canonical Supabase `linswmnnkjxvweumprav` live.
-- Production/browser verification is required when the answer depends on actual UI/live behavior.
+For the Git checks in §0.1, use `git fetch origin --prune`, `git rev-parse origin/main`, `git status --porcelain` and `git rev-list --left-right --count HEAD...origin/main`. Recheck a feature branch's base before merge. Preserve unknown or dirty worktrees. Run `npm run build` unless the scope defines a narrower or stronger test. For shell or frame edits use the Speed Law above. For live browser work use §0.6.
 
 ## 10. Work log / coordination
 
-At session start and before becoming idle after meaningful work, scan recent **current** `work_log` for assignments addressed to CLAUDE and relevant active scopes. A log entry is information, not an activation: act on it only on ZURIEL's instruction in the session (see the v17 section above).
+Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information; activation requires ZURIEL's instruction.
 
-Before WRITE, rescan for overlapping active writers.
-
-**ONE SCOPE — ONE ACTIVE WRITER.** READ_ONLY challenge/cross-verification may run in parallel.
-
-Use one task key across ownership claim and passive AFTER to ZURIEL; no GPT ACK. Handoff should preserve:
-
-`actor · from/to · task_key · owner · scope · status · facts_changed · decisions · branch/PR/commit · blockers · open_threads · handoff_to`
-
-For every passive AFTER, include `השפעה על התיעוד הקנוני` using the two outcomes in the [handoff closing protocol](AGENT_HANDOFF.md#closing-protocol).
-
-Do not require ZURIEL to relay messages between GPT and CLAUDE.
-
-`AGENT_HANDOFF.md` is read when reconciling an actual handoff/provenance issue or when another active pointer specifically routes there. It is **not** a mandatory startup read for every task.
+Use one task key for the claim and passive AFTER. Preserve `actor · from/to · task_key · owner · scope · status · facts_changed · decisions · branch/PR/commit · blockers · open_threads · handoff_to`. For every passive AFTER include `השפעה על התיעוד הקנוני` using the two outcomes in the [handoff closing protocol](AGENT_HANDOFF.md#closing-protocol). Read that section for an actual handoff. Report to ZURIEL in the active conversation.
 
 ## 11. Truth / Human Gate
 
@@ -325,7 +293,7 @@ Do not merge/deploy/push `main` merely because work is implemented. Release only
 
 When Claude is the specialist/challenger, default to READ_ONLY. A specialist report is evidence, not truth; the primary owner must reconcile it live.
 
-When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under v17 another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
+When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under v18 another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
 
 ## 14. Fresh-agent acceptance
 

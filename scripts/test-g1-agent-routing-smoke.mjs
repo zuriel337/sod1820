@@ -70,6 +70,27 @@ test('fresh adapter: L1 default, minimal owner reads, history is fail-closed', (
   assert.match(index, /rules_active.*without filtering \x60is_active\x60/);
 });
 
+test('337 entry: short read route, fail-closed write, release and passive reporting', () => {
+  const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+  const start = adapter.slice(adapter.indexOf('### 0.1 '), adapter.indexOf('### 0.2 '));
+  const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
+  assert.match(start, /SOD1820_MASTER_OWNER_INDEX\.md/);
+  assert.match(start, /public\.nodes/);
+  assert.match(start, /work_log_current|ביומן העדכני/);
+  assert.doesNotMatch(start, /dpl_[A-Za-z0-9]+/);
+  assert.ok(adapter.indexOf('## Legacy פרש') > adapter.indexOf('### 0.6 '));
+  for (const text of [codex, adapter]) {
+    assert.match(text, /COORDINATION_UNVERIFIED/);
+    assert.match(text, /TO=ZURIEL/);
+    assert.match(text, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
+    assert.match(text, /אין להמתין ל-ACK מ-GPT/);
+  }
+  assert.match(codex, /SOD1820_MASTER_OWNER_INDEX\.md/);
+  assert.match(codex, /work_log_current/);
+  assert.match(release, /merge.*deployment.*DB/s);
+  assert.match(release, /מפורש.*מדויקים/s);
+});
+
 // Deliberately not marked PASS here: a real fresh GPT/CLAUDE session must independently
 // read the live DB owner + relevant work_log, claim exclusive WRITE if applicable,
 // declare PRIMARY/BUILDER/REVIEWER/ACCEPTANCE, and provide AFTER provenance.
