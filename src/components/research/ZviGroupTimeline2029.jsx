@@ -128,6 +128,9 @@ export default function ZviGroupTimeline2029({ recentItems = NO_RECENT }) {
               {item.fullText ? <p><GroupMessageText text={item.fullText} /></p> : null}
               <small>דברי צבי · הודעת מקור</small>
               {href ? <Link className="sod29-action" to={href}>פתח את הודעת המקור</Link> : null}
+              {item.occurrences?.length > 1 ? <ul aria-label="הופעות המקור מהקורא הציבורי">{item.occurrences.map(occurrence =>
+                <li key={occurrence.sourceRef}><Link to={worldChannelOccurrenceHref(occurrence.sourceRef, { at: occurrence.at, via: "zvi" })}>
+                  הופעה מ־{bilingualDateLabel(occurrence.at)}</Link></li>)}</ul> : null}
             </details>
           </li>;
         })}

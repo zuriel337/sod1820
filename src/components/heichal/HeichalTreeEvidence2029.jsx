@@ -5,6 +5,7 @@ import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const SpatialMethodStage2029 = React.lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
+const ZviFindingOccurrences2029 = React.lazy(() => import("../research/ZviFindingOccurrences2029.jsx"));
 const relationLabels = {
   mentions: "אזכור", contains: "מכיל", contained_in: "כלול בתוך", related: "קשר כללי",
   equals: "שוויון מתועד", documents: "תיעוד", converges_on: "התכנסות אל", derived_from: "נגזר מתוך",
@@ -51,6 +52,10 @@ export function HeichalGraphRelations2029({ data }) {
           <div><strong>{relation.from?.label} ← {relation.to?.label}</strong>
             <small>{label}</small>
             {finding.provenance?.createdAt ? <small>נוסף לעץ · {bilingualDateLabel(finding.provenance.createdAt)}</small> : null}
+            {finding.projection?.dimensions?.sourceOccurrences?.length > 1 ? <details>
+              <summary>רשומות של אותו קשר</summary>
+              <ul>{finding.projection.dimensions.sourceOccurrences.map(ref => <li key={ref}><code dir="ltr">{ref}</code></li>)}</ul>
+            </details> : null}
           </div>
           {href ? <Link className="sod29-action" to={href}>פתח {target.label}</Link> : null}
         </li>;
@@ -60,13 +65,13 @@ export function HeichalGraphRelations2029({ data }) {
   </details>;
 }
 
-function FindingTreeRelations({ nodeId }) {
+function FindingTreeRelations({ nodeId, retainZviRepeats }) {
   const [state, setState] = useState(null);
   async function open() {
     setState({ loading: true });
     try {
       const { fetchCanonicalGraphEntityFindings } = await import("../../lib/research/entityGraphFinding.js");
-      const [anchor, ...relations] = await fetchCanonicalGraphEntityFindings(nodeId, { relationLimit: 24, mediaRelationLimit: 8 });
+      const [anchor, ...relations] = await fetchCanonicalGraphEntityFindings(nodeId, { relationLimit: 24, mediaRelationLimit: 8, retainZviRepeats });
       setState({ data: anchor?.subject?.type === "number" ? { identity: { nodeId }, graph: { relations } } : null });
     } catch {
       setState({ failed: true });
@@ -138,12 +143,16 @@ export function HeichalSelectedFinding2029({ findingId, onOpen }) {
       </div>
       {finding.sourceLocatorMissing ? <small>קישור לפוסט זמין. ליחידה שהוזכרה אין עוגן ציבורי מאומת בגרסה הנוכחית.</small> : null}
       {finding.sourceContributor?.href && finding.sourceContributor.label ? <p>הייחוס במקור · <Link to={finding.sourceContributor.href}>{finding.sourceContributor.label}</Link></p> : null}
+      {finding.zviCluster ? <React.Suspense fallback={null}>
+        <ZviFindingOccurrences2029 findingId={findingId} members={[{ id: findingId, sourceRef: finding.sourceRef,
+          sourceHref: finding.sourceHref, findingHref: finding.canonicalFindingHref, createdAt: finding.createdAt }]} />
+      </React.Suspense> : null}
       {finding.linkedTopicRatings?.length ? <details><summary>נושאים שנזכרו בראיות הממצא</summary><ul>
         {finding.linkedTopicRatings.filter(topic => topic.href).map(topic => <li key={topic.topicId}>
           <Link to={topic.href}>{topic.title}</Link> · {topic.connectionState === "documented_attachment" ? "חיבור מתועד" : "שיוך שממתין לאימות"}
         </li>)}
       </ul></details> : null}
-      {treeNodeId ? <FindingTreeRelations nodeId={treeNodeId} /> : null}
+      {treeNodeId ? <FindingTreeRelations nodeId={treeNodeId} retainZviRepeats={!!finding.sourceContributor} /> : null}
       {finding.recordedCalculation ? <FindingSpatialEvidence calculation={finding.recordedCalculation} /> : null}
     </> : null}
   </section>;

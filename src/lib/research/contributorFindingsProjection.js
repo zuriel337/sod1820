@@ -6,7 +6,7 @@ import { getPublicResearchClient, PROJECTOR_MODE } from "./researchViewMode.js";
 import { fetchTopicCardList } from "./topicConvergence.js";
 import { researchObjectToUniversalFinding } from "./researchObjectFinding.js";
 import { normalizeWorldAllResearchRow } from "./worldAllResearchProjection.js";
-import { clusterWorldResearchRows } from "./worldFindingClusters.js";
+import { clusterWorldResearchRows, documentedClaimPartition } from "./worldFindingClusters.js";
 import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
 
@@ -268,6 +268,7 @@ export function deduplicateContributorSourceGroups(sourceGroups = [], { preserve
   const groups = Array.isArray(sourceGroups) ? sourceGroups.filter(Boolean) : [];
   const originalGroupByRef = new Map(groups.map((group) => [group.sourceRef, group]));
   const groupByFindingId = new Map();
+  const claimsById = new Map();
   const normalizedRows = [];
 
   for (const group of groups) {
@@ -277,10 +278,12 @@ export function deduplicateContributorSourceGroups(sourceGroups = [], { preserve
       groupByFindingId.set(id, group);
       const normalized = normalizeWorldAllResearchRow(row, "research_object");
       if (normalized) normalizedRows.push(normalized);
+      if (preserveSourceGroups) claimsById.set(id, documentedClaimPartition(row));
     }
   }
 
-  const duplicateProjection = clusterWorldResearchRows(normalizedRows);
+  const duplicateProjection = clusterWorldResearchRows(normalizedRows,
+    preserveSourceGroups ? { partitionKey: row => claimsById.get(row.sourceId) } : undefined);
   const suppressedIds = new Set();
   const auditByCanonicalGroup = new Map();
   const targetGroupsBySuppressedGroup = new Map();
@@ -659,8 +662,8 @@ async function fetchResearchObjects(client, contributorId, aliases, sourceRef = 
   const fields = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,evidence,status,promoted_node_id,parent_id,meta,privacy_scope";
   const contributorFilter = [
     `source_contributor_id.eq.${clean(contributorId)}`,
-    `contributor.in.(${aliases.map(postgrestQuoted).join(",")})`,
-  ].join(",");
+    aliases.length ? `contributor.in.(${aliases.map(postgrestQuoted).join(",")})` : null,
+  ].filter(Boolean).join(",");
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
   const exactSourceRef = occurrenceId ? `channel_updates:${occurrenceId}` : null;
   const fullscan = fullscanResearchIdForOccurrence(exactSourceRef);
@@ -725,7 +728,7 @@ async function fetchSourceMessages(client, contributor, aliases, sourceRef = nul
     .eq("contributor_id", contributor.id)
     .order("created_at", { ascending: false })
     .range(start, end), { concurrency: 3 });
-  const aliasPromises = ["credit", "speaker"].map((column) => paged((start, end, first) => client
+  const aliasPromises = (aliases.length ? ["credit", "speaker"] : []).map((column) => paged((start, end, first) => client
       .from("channel_updates")
       .select(fields, first ? { count: "exact" } : undefined)
       .in(column, aliases)
@@ -803,7 +806,8 @@ export async function fetchContributorFindingsProjection(slug, {
   const client = mode === PROJECTOR_MODE.ADMIN_ALL ? sessionClient : publicClient();
   const contributor = await fetchContributor(client, slug);
   if (!contributor) return null;
-  const aliases = uniq([contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
+  const isZvi = contributor.id === ZVI_SOURCE_CONTRIBUTOR_ID;
+  const aliases = isZvi ? [] : uniq([contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
   const focusedOccurrenceId = channelUpdateOccurrenceId(sourceRef);
   const focusedSourceRef = focusedOccurrenceId ? `channel_updates:${focusedOccurrenceId}` : null;
   // The source library is a reading surface, not the all-research review table. It reads the

@@ -6,6 +6,7 @@ import { publicResearchPresentationEligible, projectPublicResearchFinding, resea
 import { contributorSourceLocator, worldChannelOccurrenceHref } from "./worldContributorSourceLocator.js";
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+import { documentedClaimPartition } from "./worldFindingClusters.js";
 import {
   buildWorldAllResearchProjection,
   findWorldPublicResearchFinding,
@@ -48,7 +49,7 @@ function channelUpdateId(sourceRef) {
   return match && match[1] ? match[1] : null;
 }
 
-function documentedTopicTargets(row) {
+export function documentedTopicTargets(row) {
   const matches = Array.isArray(row?.meta?.ext?.wa_channel_intake?.tree_matches)
     ? row.meta.ext.wa_channel_intake.tree_matches
     : [];
@@ -171,6 +172,7 @@ async function readWorldPublicFindingById(id, publicClient) {
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
   return { ...finding, attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
@@ -202,7 +204,7 @@ export function clearWorldPublicFindingCache() {
   findingPromiseCache.clear();
 }
 
-const DISCOVERY_FIELDS = "id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value";
+const DISCOVERY_FIELDS = "id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value,terms,relates";
 // research_objects has no source join; the contributor is resolved only from the admitted live source.
 const DISCOVERY_TABLE_FIELDS = DISCOVERY_FIELDS.replace(",source_contributor_id", "");
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/;
@@ -290,11 +292,13 @@ export async function admitPublicCandidateRows(client, rows) {
  */
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
-  groupByExactText = false,
+  groupByExactText = false, exactStatement = null,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
-  const scope = JSON.stringify([value, q, source?.ref || null, contributorId]);
+  const scopeParts = [value, q, source?.ref || null, contributorId];
+  if (exactStatement != null) scopeParts.push(exactStatement);
+  const scope = JSON.stringify(scopeParts);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
   if (!client || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50
@@ -302,6 +306,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     || q.length > 160 || /[\u0000-\u001f]/.test(q)
     || (sourceRef != null && (!source || source.ref !== sourceRef))
     || (contributorId != null && !UUID.test(contributorId))
+    || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
+      || !exactStatement.trim() || exactStatement.length > 1500))
     || !["verified", "candidate"].includes(phase)
     || (cursor && cursor.scope !== scope)
     || (cursor && tierStart && phase !== "candidate")
@@ -322,6 +328,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       if (!fromView) request = request.or("meta->ext->personal_scope->>scope.is.null,meta->ext->personal_scope->>scope.neq.person_only");
       if (value != null) request = request.eq("value", value);
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
+      if (exactStatement != null) request = request.eq("statement", exactStatement);
       // User text is a literal substring, never an interpolated PostgREST .or().
       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
@@ -364,6 +371,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       || !String(row.value).trim() || Number(row.value) !== value)) return null;
     if (q && !clean(row.statement).replace(/\s+/g, " ").toLocaleLowerCase("he").includes(q.toLocaleLowerCase("he"))) return null;
     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
+    if (exactStatement != null && row.statement !== exactStatement) return null;
     return await publicResearchPresentationEligible(row) ? row : null;
   }))).filter(Boolean);
   const sources = await publicDiscoverySources(client, checked);
@@ -377,7 +385,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     const channelSource = source.sourceRef.startsWith("channel_updates:");
     const sourceHref = source.sourceHref || (channelSource && sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
       ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);
-    const finding = projectPublicResearchFinding(row, { sourceRef: source.sourceRef, sourceHref });
+    const finding = projectPublicResearchFinding({ ...row, source_contributor_id: source.contributorId }, { sourceRef: source.sourceRef, sourceHref });
     if (!finding || seen.has(finding.id)) continue;
     seen.add(finding.id);
     const exactTextFingerprint = groupByExactText ? await exactDisplayedTextFingerprint(row.statement) : null;
@@ -395,4 +403,26 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     coverage: { scope: "existing-public-finding-view", sourceFamilies: ["channel_updates", "gallery_images", "posts"],
       exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || checked.length < page.length },
   });
+}
+
+export async function fetchZviFindingOccurrences(findingId) {
+  const current = await fetchWorldPublicFindingById(findingId);
+  if (!current?.zviCluster) return { rows: [], complete: false };
+  const numeric = Number.isSafeInteger(current.value) && current.value >= 0;
+  if (!numeric && (!current.originalStatement || current.originalStatement.length > 1500)) return { rows: [], complete: false };
+  const scope = { contributorId: ZVI_SOURCE_CONTRIBUTOR_ID, pageSize: 50,
+    ...(numeric ? { value: current.value } : { exactStatement: current.originalStatement }) };
+  const rows = [];
+  let cursor = null;
+  let complete = true;
+  for (let page = 0; page < 20; page += 1) {
+    const result = await fetchWorldPublicFindingsPage({ ...scope, cursor });
+    rows.push(...result.rows.filter(row => row.zviCluster === current.zviCluster));
+    complete = !result.hasMore;
+    if (complete) break;
+    cursor = result.nextCursor;
+  }
+  // Exact wording is a search bound for non-numeric material. Similar wording
+  // that was not returned by the query is never counted as proven absent.
+  return { rows, complete: complete && numeric };
 }

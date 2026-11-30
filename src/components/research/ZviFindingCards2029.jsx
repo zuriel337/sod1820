@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
+import ZviFindingOccurrences2029 from "./ZviFindingOccurrences2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
 
 const HeichalFindingAction = import.meta.env.VITE_HEICHAL_REVIEW === "true"
@@ -9,7 +10,7 @@ const HeichalFindingAction = import.meta.env.VITE_HEICHAL_REVIEW === "true"
 
 // The same public finding presentation serves the source, World and number
 // surfaces. Callers decide eligibility; this component never creates relations.
-function groupPublicFindingWording(rows = []) {
+function groupPublicFindingWording(rows = [], groupExactWording) {
   const groups = new Map(), seen = new Set();
   for (const row of Array.isArray(rows) ? rows : []) {
     if (!row?.id || seen.has(row.id)) continue;
@@ -17,7 +18,8 @@ function groupPublicFindingWording(rows = []) {
     // Same wording groups only within one governance tier: a "טרם אומת" occurrence is never
     // shown under a verified headline (or the reverse).
     const tier = researchPublicStatusPresentation(row.publicationState ?? row.status)?.tier ?? 0;
-    const key = row.exactTextFingerprint ? `${row.exactTextFingerprint}:${tier}` : `finding:${row.id}`;
+    const key = row.zviCluster ? `zvi:${row.zviCluster}` : !row.zviSource && groupExactWording && row.exactTextFingerprint
+      ? `${row.exactTextFingerprint}:${tier}` : `finding:${row.id}`;
     const members = groups.get(key) || [];
     members.push(row);
     groups.set(key, members);
@@ -35,7 +37,7 @@ export default function ZviFindingCards2029({
   groupExactWording = false,
   exactSourceReturn = null,
 }) {
-  const groups = groupExactWording ? groupPublicFindingWording(rows) : rows.map((row) => [row]);
+  const groups = groupPublicFindingWording(rows, groupExactWording);
   return <ul className="zvi-research__grid" style={singleColumn ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>{groups.map((members) => {
     const row = members[0];
     const publication = row.publicationState ?? row.status;
@@ -58,7 +60,8 @@ export default function ZviFindingCards2029({
         <HeichalFindingAction findingId={row.id} title={row.title} sourceRef={row.sourceRef}
           findingHref={row.findingHref} returnHref={exactSourceReturn(row.id)} />
       </React.Suspense> : null}
-      {members.length > 1 ? <details className="zvi-research__note">
+      {row.zviCluster ? <ZviFindingOccurrences2029 findingId={row.id} members={members} returnTo={returnTo} sourceAllowed={sourceHrefAllowed} />
+        : members.length > 1 ? <details className="zvi-research__note">
         <summary>{members.length} מופעים באותו נוסח מוצג</summary>
         <ul>{members.map((occurrence, index) => {
           const allowed = showSource && occurrence.sourceHref

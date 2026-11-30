@@ -15,7 +15,7 @@ import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission 
 // after the server proved the sender and approved the writer (waGroupMedia.js; SQL group_source_media_v1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
-import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
+import { buildWriterIndex, resolveWriterContributorId, requiresManualTzviResearch, TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID } from "../_shared/waWriterIdentity.js";
 import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
 import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
 import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
@@ -283,7 +283,16 @@ async function ingestSource(
       if (blockNames.length && blockNames.some((bn) => senderName.includes(bn))) continue;
     }
 
-    const { data: dup } = await sb.from("channel_updates").select("id,image_url,created_at,channel").eq("ext_msg_id", msgId).maybeSingle();
+    const isBotApi = outgoing && !!m.sendByApi;
+    const rawCredit = isBotApi ? BOT_CREDIT
+      : outgoing ? (outgoingContributor || brandCredit) : (useSenderName ? (senderName || brandCredit) : brandCredit);
+    const aliasContributorId = resolveWriterContributorId(rawCredit, writerIndex, { isBotApi });
+    const { data: dup, error: dedupError } = await sb.from("channel_updates")
+      .select("id,image_url,created_at,channel").eq("ext_msg_id", msgId).maybeSingle();
+    if (dedupError && requiresManualTzviResearch(aliasContributorId, rawCredit, writerIndex)) {
+      trace.push({ msgId, step: "existing-occurrence-read-failed", channel: src.channel });
+      return { ingested: n, recoveryPending, recoveryBlocked: true, historyOk: false };
+    }
     if (dup && !targeted) continue;
 
     const mime = m.mimeType || m.fileMessageData?.mimeType || "";
@@ -369,16 +378,11 @@ async function ingestSource(
 
     if (!bodyText && !imageUrl) continue;
     const text = bodyText || (isVid ? "🎬 עדכון וידאו" : isAud ? "🎧 הקלטה" : "📷 עדכון");
-    const isBotApi = outgoing && !!m.sendByApi;
-    const rawCredit = isBotApi
-      ? BOT_CREDIT
-      : (outgoing
-        ? (outgoingContributor || brandCredit)
-        : (useSenderName ? (senderName || brandCredit) : brandCredit));
     const credit = isBotApi ? rawCredit : canonicalCredit(rawCredit, aliasMap);
     const source = isBotApi ? "ai" : "auto";
-    // Stable writer id only on an unambiguous human alias hit; bot/API, ambiguous and unmatched stay null.
-    const contributorId = resolveWriterContributorId(rawCredit, writerIndex, { isBotApi });
+    // Tzvi's stable identity is bound by the existing sender proof below.
+    // A matching credit alone can hold automation, but cannot bind this author.
+    const contributorId = aliasContributorId === TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID ? null : aliasContributorId;
 
     const ins = await sb.from("channel_updates").insert({
       channel: src.channel,

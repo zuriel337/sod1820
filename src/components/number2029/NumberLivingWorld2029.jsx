@@ -16,13 +16,13 @@ import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
 import SurfaceMapBar2029 from "../experience2029/SurfaceMapBar2029.jsx";
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
-import NumberZviPublicResearch2029 from "./NumberZviPublicResearch2029.jsx";
 import { publicNumberSourceCards } from "../../lib/research/numberSourceCards.js";
 import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
-import ZviFindingCards2029 from "../research/ZviFindingCards2029.jsx";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./numberLivingWorld2029.css";
 
+const NumberZviPublicResearch2029 = React.lazy(() => import("./NumberZviPublicResearch2029.jsx"));
+const ZviFindingCards2029 = React.lazy(() => import("../research/ZviFindingCards2029.jsx"));
 const clean = (value) => value == null ? "" : String(value).trim();
 const publicDiscovery = (item) => ![
   item?.label, item?.title, item?.summary, item?.sourceLabel,
@@ -248,6 +248,7 @@ export default function NumberLivingWorld2029({
   const [expressionLimit, setExpressionLimit] = useState(30);
   const [showAllSources, setShowAllSources] = useState(false);
   const [sourceLimit, setSourceLimit] = useState(24);
+  const [openedSourceFindings, setOpenedSourceFindings] = useState(null);
   const [mediaLimit, setMediaLimit] = useState(4);
   const [timelineSteps, setTimelineSteps] = useState(0);
   const [showAllVerses, setShowAllVerses] = useState(false);
@@ -697,10 +698,14 @@ export default function NumberLivingWorld2029({
             if (!onOpenPublicSource || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !row.href.startsWith("/")) return;
             event.preventDefault();onOpenPublicSource(row);
           }}>פתח מקור</a> : <span className="sod29-lw-source-unlinked">ללא קישור ציבורי למקור</span>}
-          {row.findings.length > 1 ? <details className="sod29-lw-source-findings">
+          {row.findings.length > 1 ? <details className="sod29-lw-source-findings" onToggle={(event) => {
+            if (event.currentTarget.open) setOpenedSourceFindings(current => ({ ...current, [row.sourceRef]: true }));
+          }}>
             <summary>כל הממצאים באותו מקור ({row.findings.length})</summary>
-            <ZviFindingCards2029 rows={row.findings} singleColumn
-              returnTo={typeof window === "undefined" ? null : numberReadingReturnHref(window.location)} />
+            {openedSourceFindings?.[row.sourceRef] ? <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>
+              <ZviFindingCards2029 rows={row.findings} singleColumn
+                returnTo={typeof window === "undefined" ? null : numberReadingReturnHref(window.location)} />
+            </React.Suspense> : null}
           </details> : null}
         </article>)}
         {sourceStatus === "idle" || sourceStatus === "loading" ? <p role="status">טוען פרטי מקורות ציבוריים…</p> : null}
@@ -709,7 +714,7 @@ export default function NumberLivingWorld2029({
       </div>
       {/* This entry is inert until its explicit button is pressed; keep it
           available even before the separate approach-admitted source read. */}
-      <NumberZviPublicResearch2029 value={root} />
+      <React.Suspense fallback={null}><NumberZviPublicResearch2029 value={root} /></React.Suspense>
       <div className="sod29-lw-depth-gates">
         {onOpenCipher ? <>
           <button type="button" onClick={() => onOpenCipher("els_saved_from_number")}><span>ELS / צפנים</span><strong>פתח צפנים הקשורים למספר</strong><small>לפי עוגנים שמורים בספרייה</small></button>

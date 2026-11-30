@@ -55,6 +55,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
       {[["recent", "כתבים אחרונים"], ["all", "כל הכתבים"], ["media", "תמונות וגלריה"], ["topics", "נושאים מפורשים"], ["community", "כתיבה בקהילה"]].map(([key, label]) =>
         <button type="button" key={key} aria-pressed={selection.section === key} onClick={() => change("section", key)}>{label}</button>)}
       <Link className="pc-open pc-world" to={view.worldHref}>הממצאים של {view.profile.name} בעולם ↗</Link>
+      {view.communityAuthorKey === "c66f0464-0928-490e-be9b-66d8a87e7fc8" && selection.section === "media"
+        ? <Link className="pc-open pc-world" to="/world?view=sources&source=tzvi-opoc&media=1#zvi-corpus-media">תמונה אחת וכל הופעותיה בעולם</Link> : null}
     </nav>
     {selection.section === "community" ? <section aria-labelledby="writer-community-title">
       <h2 id="writer-community-title">כתיבה בקהילה</h2>

@@ -5,6 +5,13 @@
 
 const clean = (v) => String(v || "").trim();
 
+export const TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID = "c66f0464-0928-490e-be9b-66d8a87e7fc8";
+
+export function requiresManualTzviResearch(contributorId, credit, writerIndex) {
+  if (contributorId) return contributorId === TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID;
+  return writerIndex.get(clean(credit))?.has(TZVI_MANUAL_RESEARCH_CONTRIBUTOR_ID) === true;
+}
+
 // rows: contributors { id, display_name, wa_names }. Returns Map<alias, Set<contributor_id>>.
 // An alias is any wa_names entry; display_name is also a key (contributors.display_name is not unique).
 export function buildWriterIndex(rows) {

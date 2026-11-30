@@ -27,6 +27,9 @@ const WORLD_MAP_RELATION_OPENER = createCanonicalRelationOpener();
 const SignedChannelPassage2029 = React.lazy(() => import("./SignedChannelPassage2029.jsx"));
 const WorldChannelOccurrence2029 = React.lazy(() => import("./WorldChannelOccurrence2029.jsx"));
 const ZviGroupTimeline2029 = React.lazy(() => import("./ZviGroupTimeline2029.jsx"));
+const ZviMedia2029 = React.lazy(() => import("./ZviMedia2029.jsx"));
+const ZviCorpusReview2029 = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("./ZviCorpusReview2029.jsx")) : null;
 
 function MaterialLink({ href, children }) {
   if (!href) return <span>{children}</span>;
@@ -107,6 +110,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
   const selected = index?.bySlug?.[source] || null;
   const [query, setQuery] = useState(() => params.get("q") || "");
   const [filter, setFilter] = useState("all");
+  const [showZviMedia, setShowZviMedia] = useState(() => params.get("media") === "1");
   const [peopleLimit, setPeopleLimit] = useState(WORLD_PEOPLE_PAGE_SIZE);
   const [itemLimit, setItemLimit] = useState(WORLD_SOURCE_ITEMS_PAGE_SIZE);
   const [material, setMaterial] = useState({ slug: null, loading: false, data: null, error: null });
@@ -323,6 +327,13 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
       {selected.slug === "tzvi-opoc" ? <>
         <React.Suspense fallback={null}><ZviGroupTimeline2029 /></React.Suspense>
         <WorldZviApprovedFindings2029 />
+        <details className="sod29-section" id="zvi-corpus-media" open={showZviMedia} onToggle={event => setShowZviMedia(event.currentTarget.open)}>
+          <summary>מדיה והופעות מקור</summary>
+          {showZviMedia && selectedMaterial.data ? <React.Suspense fallback={<p role="status">פותח את המדיה…</p>}>
+            <ZviMedia2029 items={selectedMaterial.data.items} />
+          </React.Suspense> : null}
+        </details>
+        {ZviCorpusReview2029 ? <React.Suspense fallback={null}><ZviCorpusReview2029 /></React.Suspense> : null}
       </> : null}
       {selectedMaterial.loading ? <p role="status">פותח כתבים, מקורות, צפנים ונושאים…</p> : null}
       {selectedMaterial.data?.researchLoading ? <p role="status">המקורות מוכנים; שאר החומר והקשרים לעץ עדיין נטענים…</p> : null}

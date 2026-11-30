@@ -1192,3 +1192,7 @@ The 2029 foundation is “ready for open-ended growth” when all are true:
 12. release/rollback/recovery are verified rather than inferred.
 
 Literal “100% future-proof” cannot be guaranteed because unknown future capabilities will exist. The architectural target is instead: **unknown future capability can attach without redesigning the tree.**
+
+### 337 · קורפוס צבי ואיחוד לפי ראיה · 30.11.2026
+
+החתך הנוכחי מוגבל לצבי. קוראי העולם, ההיכל, דף הכותב ודף המספר שומרים את זהות המקור ואת כל הופעותיו. איחוד תצוגתי מבוסס על ראיה מתאימה לכל משפחה. הוא אינו משנה את העץ או את הרשאות המקור. התקדמות נמדדת לפי כיסוי הקורא לפני ואחרי, ובנפרד לפי שיוכים שהוכחו ואימות שחזור מבודד. תיקוני מוצר בשלב הבא תלויים בחבילת אישור מדויקת. [מפת הקבלה של העץ האחד](reviews/heichal-one-tree-337-20261130.md#צבי--איחוד-תצוגתי-וקבלת-תיקון-מבודד)

@@ -1,7 +1,6 @@
 import CommunityHistorySeal2029 from "../components/community2029/CommunityHistorySeal2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import ContributorFindingsLens from "../components/research/ContributorFindingsLens.jsx";
 import { loadPublicContributor2029 } from "../components/contributor2029/loadPublicContributor2029.js";
 import { loadCommunityPerson2029 } from "../components/contributor2029/loadCommunityPerson2029.js";
 import { readContributorLocation, SECTIONS, selectContributorItems } from "../components/contributor2029/publicContributor2029Model.js";
@@ -21,6 +20,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
 
 const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
+const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
 const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
 const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
 
@@ -125,9 +125,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
             <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
             <div className="pc-item-actions">{reading.actions(item)}</div>
             {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
-              {item.group ? <ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+              {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
                 sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
-                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} />
+                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
                 : item.summary ? <p className="pc-body">{item.summary}</p> : null}
               {item.mediaUrl ? /\.(mp4|webm|mov|m4v)([?#]|$)/i.test(item.mediaUrl)
                 ? <video src={item.mediaUrl} controls preload="none" aria-label="סרטון מתוך המקור" />

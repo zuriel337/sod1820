@@ -212,7 +212,8 @@ test("Tzvi finding deduplication does not hide a distinct source image", () => {
   const sourceMessages = ["one", "two"].map(id => ({ ...SOURCE, id, text: "📷 עדכון",
     image_url: `storage-object:${id}`, publicMedia: { kind: "image", url: `https://example.com/${id}.jpg` } }));
   const researchObjects = ["one", "two"].map((id, index) => ({ ...RESEARCH_ROW, id,
-    statement: index ? "אור = 207" : "אור=207", source_ref: `channel_updates:${id}` }));
+    statement: index ? "אור = 207" : "אור=207", source_ref: `channel_updates:${id}`,
+    engine_detail: { claimed_method: "רגיל", verification_state: "match" } }));
   const projection = buildContributorFindingsProjection({ contributor, sourceMessages, researchObjects });
   assert.equal(projection.counts.duplicateFindingsHidden, 1);
   assert.equal(projection.counts.duplicateSourceGroupsHidden, 0);
