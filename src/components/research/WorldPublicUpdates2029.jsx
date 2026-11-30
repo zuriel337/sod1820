@@ -103,12 +103,12 @@ export default function WorldPublicUpdates2029({
         onClick={() => { setFilter(key); setLimit(initialLimit); }}>{label}</button>)}
     </div>
     {loading ? <FrameState kind="loading" title="העדכונים הציבוריים נטענים" /> : null}
-    {error ? <p role="status">העדכונים הציבוריים אינם זמינים כרגע.</p> : null}
+    {error ? <p role="status">{activity.length ? "העדכונים החדשים לא נטענו. מוצג החומר שכבר התקבל." : "העדכונים הציבוריים אינם זמינים כרגע."}</p> : null}
     {availability?.state !== "connected" && availability?.message
       ? <p className="sod29-world-update-note" role="status">{availability.message}</p>
       : null}
     {!loading && !error && !visible.length ? <p role="status">אין עדכונים זמינים במסנן הזה.</p> : null}
-    {!loading && !error && visible.length ? <>
+    {!loading && visible.length ? <>
       <p className="sod29-world-update-count">מוצגים {visible.length} מתוך {filtered.length} עדכונים ציבוריים</p>
       <div className="sod29-world-update-grid">
         {visible.map(({ item, activity: state }) => <article key={item.id}>

@@ -1,5 +1,4 @@
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
-import WorldPublicUpdates2029 from '../components/research/WorldPublicUpdates2029.jsx';
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
@@ -10,7 +9,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
-import TopicConvergenceContent from "../components/research/TopicConvergenceContent.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { EXPERIENCE_SURFACE, resolveExperienceContext } from "../lib/experienceContext.js";
@@ -54,7 +52,7 @@ import {
 import { RESEARCH_OPERATION_LABELS_HE, methodComponentStateLabelHe, sourceMethodStateLabelHe } from "../lib/research/researchFacetProjection.js";
 import { researchSourceOccurrenceKey } from "../lib/research/sourceBundleProjection.js";
 import { canonicalMediaPublicLabel, canonicalResearchPublicLabel, formatTanakhRef, formatVerseGematriaSuffix } from "../lib/presentation/canonicalPresentation.js";
-import { fetchWorldPublicPeopleIndex } from "../lib/research/worldPublicPeopleIndex.js";
+import { readWorldPublicPeopleIndex } from "../lib/research/worldPublicPeopleIndex.js";
 import { worldFindingPublicShare, worldFindingFollowTarget } from "../lib/research/worldFindingShare.js";
 import ShareActions from "../components/ShareActions.jsx";
 import WatchButton from "../components/WatchButton.jsx";
@@ -94,6 +92,8 @@ const ZviGroupTimeline2029 = React.lazy(() => import("../components/research/Zvi
 const WorldExactSources2029 = React.lazy(() => import("../components/research/WorldExactSources2029.jsx"));
 const WorldNumberMaterial2029 = React.lazy(() => import("../components/research/NumberWorldMaterial2029.jsx"));
 const WorldFlightStory2029 = React.lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
+const WorldPublicUpdates2029 = React.lazy(() => import("../components/research/WorldPublicUpdates2029.jsx"));
+const TopicConvergenceContent = React.lazy(() => import("../components/research/TopicConvergenceContent.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
 const WorldPublicSourceSubjects2029 = React.lazy(() => import("../components/research/WorldPublicSourceSubjects2029.jsx"));
 // This reader (including its spatial calculation stage) is used only by an
@@ -110,6 +110,21 @@ const CONVERGENCES_LABEL = canonicalResearchPublicLabel("convergence", { plural:
 const ALL_CONVERGENCES_PAGE_SIZE = 24;
 const WORLD_878_JOURNEY_LOCKED = GOLDEN_WORLD_JOURNEY_878.locked === true;
 const renderFlightPublicationDate = (value) => <ContentCardDate2029 label="פורסם באתר" value={value} />;
+
+function useWorldSectionActivation(enabled) {
+  const ref = useRef(null);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (!enabled || entered || !ref.current) return;
+    if (typeof IntersectionObserver === "undefined") { setEntered(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setEntered(true); }
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [enabled, entered]);
+  return [ref, entered];
+}
 
 function WorldFlightStorySlot({ research, shell, requested = false }) {
   const slot = useRef(null);
@@ -737,6 +752,11 @@ function LiveWorldLanding({ research, shell, context }) {
   const [knowledgeKind, setKnowledgeKind] = useState(() => resolveWorldKnowledgeKind(location.search));
   const [orbitMenuOpen, setOrbitMenuOpen] = useState(false);
   const orbitMenuRef = useRef(null);
+  const onStart = activeView === WORLD_LANDING_VIEW.START;
+  const [topicsSection, topicsEntered] = useWorldSectionActivation(onStart);
+  const [updatesSection, updatesEntered] = useWorldSectionActivation(onStart);
+  const wantsStartTopics = onStart && topicsEntered;
+  const wantsUpdates = activeView === WORLD_LANDING_VIEW.LIVE || (onStart && (updatesEntered || location.hash === "#world-public-updates"));
   const focusedPublicFindingId = useMemo(
     () => resolveWorldFindingId(location),
     [location.hash, location.search],
@@ -860,13 +880,13 @@ function LiveWorldLanding({ research, shell, context }) {
 
   const contributorPromise = () => {
     if (!landingRequests.current.contributors) {
-      landingRequests.current.contributors = fetchWorldPublicPeopleIndex();
+      landingRequests.current.contributors = readWorldPublicPeopleIndex();
     }
     return landingRequests.current.contributors;
   };
 
   useEffect(() => {
-    if (!inventoryOpen && ![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE, WORLD_LANDING_VIEW.SOURCES, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return;
+    if (!inventoryOpen && !wantsStartTopics && !wantsUpdates && ![WORLD_LANDING_VIEW.SOURCES, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return;
     let alive = true;
     setLanding((prev) => prev.contributors || prev.contributorLoading
       ? prev : { ...prev, contributorLoading: true, contributorError: null });
@@ -877,10 +897,10 @@ function LiveWorldLanding({ research, shell, context }) {
         if (alive) setLanding((prev) => ({ ...prev, contributorLoading: false, contributors: null, contributorError }));
       });
     return () => { alive = false; };
-  }, [activeView, inventoryOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeView, inventoryOpen, wantsStartTopics, wantsUpdates]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE].includes(activeView)) return;
+    if (!wantsUpdates) return;
     let alive = true;
     setLanding((prev) => prev.discovery || prev.discoveryLoading
       ? prev : { ...prev, discoveryLoading: true, discoveryError: null });
@@ -898,7 +918,12 @@ function LiveWorldLanding({ research, shell, context }) {
         if (alive) setLanding((prev) => ({ ...prev, discoveryLoading: false, discovery: null, discoveryError }));
       });
     return () => { alive = false; };
-  }, [activeView]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wantsUpdates]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (location.hash !== "#world-public-updates" || !wantsUpdates) return;
+    document.getElementById("world-public-updates")?.scrollIntoView({ block: "start" });
+  }, [location.hash, wantsUpdates, landing.discoveryLoading]);
 
   useEffect(() => {
     if (activeView !== WORLD_LANDING_VIEW.JOURNEY) return;
@@ -916,13 +941,16 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [activeView]);
 
   useEffect(() => {
-    if (landing.discoveryLoading || !landing.discovery || ![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.LIVE].includes(activeView)) return;
+    if (landing.discoveryLoading || !landing.discovery || !wantsUpdates) return;
     return watchWorldDiscoveryStream({
       limit: 24, publicPeople: landing.contributors?.people || [], includeResearch: true, immediate: false,
-      onResult: (discovery) => setLanding((prev) => ({ ...prev, discovery, discoveryError: null })),
-      onError: (discoveryError) => setLanding((prev) => ({ ...prev, discovery: null, discoveryError })),
+      onResult: (discovery) => {
+        landingRequests.current.discovery = Promise.resolve(discovery);
+        setLanding((prev) => ({ ...prev, discovery, discoveryError: null }));
+      },
+      onError: (discoveryError) => setLanding((prev) => ({ ...prev, discoveryError })),
     });
-  }, [activeView, landing.discoveryLoading, landing.discovery, landing.contributors]);
+  }, [wantsUpdates, landing.discoveryLoading, Boolean(landing.discovery), landing.contributors]); // keep the timer across refreshes
 
   useEffect(() => {
     let alive = true;
@@ -935,7 +963,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
   useEffect(() => {
     let alive = true;
-    if (![WORLD_LANDING_VIEW.START, WORLD_LANDING_VIEW.CONNECTIONS].includes(activeView)) return () => { alive = false; };
+    if (!wantsStartTopics && activeView !== WORLD_LANDING_VIEW.CONNECTIONS) return () => { alive = false; };
     const timer = setTimeout(async () => {
       setAllConvergences((prev) => ({ ...prev, loading: true, loadingMore: false, cards: [], error: null }));
       try {
@@ -960,7 +988,7 @@ function LiveWorldLanding({ research, shell, context }) {
       }
     }, allQuery ? 260 : 0);
     return () => { alive = false; clearTimeout(timer); };
-  }, [activeView, allQuery, allCreator]);
+  }, [activeView, allQuery, allCreator, wantsStartTopics]);
 
   const loadMoreConvergences = async () => {
     if (allConvergences.loading || allConvergences.loadingMore || !allConvergences.hasMore) return;
@@ -1349,26 +1377,27 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {activeView === WORLD_LANDING_VIEW.START ? <>
       <WorldWeeklyConnection2029 />
-      <section className="sod29-section sod29-world-featured-connections" aria-label="נושאים ותוצרים">
+      <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים">
         <div className="sod29-section-head"><h2>נושאים ותוצרים</h2></div>
-        {allConvergences.loading ? <p role="status">טוען נושאים…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))}
+        {wantsStartTopics ? (allConvergences.loading ? <p role="status">טוען נושאים…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))) : null}
         {allConvergences.error ? <p role="status">הנושאים אינם זמינים כרגע.</p> : null}
-        <React.Suspense fallback={null}>
+        {wantsStartTopics ? <React.Suspense fallback={null}>
           <WorldPublicFindingList scope="all" autoOpen compact />
-        </React.Suspense>
+        </React.Suspense> : null}
       </section>
-      <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
+      <div ref={updatesSection}><React.Suspense fallback={<p role="status">טוען עדכונים…</p>}>{wantsUpdates ? <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
         selectedSourceHash={location.hash} initialLimit={8} onOpen={openDiscoveryItem} />
+        : <section id="world-public-updates" className="sod29-world-public-updates sod29-world-deferred"><h2>חדש בעולם</h2></section>}</React.Suspense></div>
       <WorldFlightStorySlot research={research} shell={shell} requested={location.hash === "#world-plane-story"} />
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.LIVE ? <>
-      <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
+      <React.Suspense fallback={<p role="status">טוען עדכונים…</p>}><WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
-        selectedSourceHash={location.hash} initialLimit={12} onOpen={openDiscoveryItem} />
+        selectedSourceHash={location.hash} initialLimit={12} onOpen={openDiscoveryItem} /></React.Suspense>
       <React.Suspense fallback={null}><ZviGroupTimeline2029 recentItems={landing.discovery?.items || []} /></React.Suspense>
     </> : null}
 
@@ -1454,7 +1483,9 @@ function LiveWorldLanding({ research, shell, context }) {
         <button className="sod29-action" type="button" onClick={() => setTopicDetail({ loading: false, card: null, finding: null, error: null })}>סגור</button></div>
       {topicNumbers.length ? <div className="sod29-actions" style={{ marginBottom: 16 }}>
         {topicNumbers.map((value) => <button key={value} className="sod29-action primary" type="button" onClick={() => openTopicNumber(value)}>פתח את {value} בעולם</button>)}</div> : null}
-      <TopicConvergenceContent finding={topicDetail.finding} palette={palette} />
+      <React.Suspense fallback={<p role="status">פותח את פרטי ההתכנסות…</p>}>
+        <TopicConvergenceContent finding={topicDetail.finding} palette={palette} />
+      </React.Suspense>
     </section> : null}
   </>;
 
@@ -1512,17 +1543,7 @@ function AnchoredWorld({ research, shell, subject, context }) {
     setGematriaQuery("");
     fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 80, researchLimit: 120, topicLimit: 40, mediaLimit: 40,
       allowUnstoredNumber: subject.type === "number", parallelNumberReads: subject.type === "number" })
-      .then(async (data) => {
-        if (!alive) return;
-        let prominenceInputs = null;
-        let prominenceError = null;
-        try {
-          prominenceInputs = data ? await fetchWorldProminenceInputs(data) : null;
-        } catch (error) {
-          prominenceError = error;
-        }
-        if (alive) setState({ loading: false, data, prominenceInputs, prominenceError, error: null });
-      })
+      .then((data) => { if (alive) setState({ loading: false, data, prominenceInputs: null, prominenceError: null, error: null }); })
       .catch((error) => alive && setState({ loading: false, data: null, prominenceInputs: null, prominenceError: null, error }));
     return () => { alive = false; };
   }, [key, subject.id, subject.type]);
@@ -1558,6 +1579,17 @@ function AnchoredWorld({ research, shell, subject, context }) {
   }, [goldenJourneyRelevant, subject.id]);
 
   const data = state.data;
+
+  useEffect(() => {
+    if (!data || activeLane !== "overview" || state.prominenceInputs || state.prominenceError) return;
+    let active = true;
+    fetchWorldProminenceInputs(data).then((prominenceInputs) => {
+      if (active) setState((previous) => previous.data === data ? { ...previous, prominenceInputs } : previous);
+    }).catch((prominenceError) => {
+      if (active) setState((previous) => previous.data === data ? { ...previous, prominenceError } : previous);
+    });
+    return () => { active = false; };
+  }, [activeLane, data, state.prominenceInputs, state.prominenceError]);
 
   useEffect(() => {
     if (!adminMode || !isAdmin || !data?.identity) return undefined;

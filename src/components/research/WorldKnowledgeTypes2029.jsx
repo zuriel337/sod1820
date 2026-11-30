@@ -200,13 +200,15 @@ function SpatialShelf({ projection }) {
 }
 
 function loadKind(kind) {
-  if (KIND_REQUEST_CACHE.has(kind)) return KIND_REQUEST_CACHE.get(kind);
-  const request = fetchKind(kind).catch((error) => {
-    KIND_REQUEST_CACHE.delete(kind);
+  const prior = KIND_REQUEST_CACHE.get(kind);
+  if (prior && Date.now() - prior.at < 60000) return prior.request;
+  const entry = { at: Date.now(), request: null };
+  entry.request = fetchKind(kind).catch((error) => {
+    if (KIND_REQUEST_CACHE.get(kind) === entry) KIND_REQUEST_CACHE.delete(kind);
     throw error;
   });
-  KIND_REQUEST_CACHE.set(kind, request);
-  return request;
+  KIND_REQUEST_CACHE.set(kind, entry);
+  return entry.request;
 }
 
 function EntitySection({ section }) {

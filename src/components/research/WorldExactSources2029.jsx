@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
@@ -14,17 +14,25 @@ function useExactSources(refs, admin) {
   const key = refs.join("|");
   const [state, setState] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const seen = useRef({ admin, attempt, rows: new Map() });
   useEffect(() => {
     let active = true;
     const requested = key ? key.split("|") : [];
-    readWorldExactSources(requested, { adminClient: admin ? supabase : null })
-      .then((rows) => { if (active) setState({ key, rows }); })
+    if (seen.current.admin !== admin || seen.current.attempt !== attempt) seen.current = { admin, attempt, rows: new Map() };
+    const cached = seen.current.rows;
+    const missing = requested.filter((ref) => !cached.has(ref) || Date.now() - cached.get(ref).at > 30000);
+    readWorldExactSources(missing, { adminClient: admin ? supabase : null })
+      .then((rows) => {
+        if (!active) return;
+        rows.forEach((data, ref) => cached.set(ref, { data, at: Date.now() }));
+        setState({ key, admin, rows: new Map(requested.filter((ref) => cached.has(ref)).map((ref) => [ref, cached.get(ref).data])) });
+      })
       .catch(() => {
-        if (active) setState({ key, rows: new Map(requested.map((ref) => [ref, { state: "read_failed" }])) });
+        if (active) setState({ key, admin, rows: new Map(requested.map((ref) => [ref, { state: "read_failed" }])) });
       });
     return () => { active = false; };
   }, [key, admin, attempt]);
-  return [state?.key === key ? state.rows : null, () => { setState(null); setAttempt((value) => value + 1); }];
+  return [state?.key === key && state.admin === admin ? state.rows : null, () => { setState(null); setAttempt((value) => value + 1); }];
 }
 
 function WorldExactSourcePage2029() {

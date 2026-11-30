@@ -323,11 +323,11 @@ export async function admitPublicCandidateRows(client, rows) {
  */
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
-  groupByExactText = false, numberMaterial = false,
+  groupByExactText = false, numberMaterial = false, batchKey = null,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
-  const scope = JSON.stringify([value, q, source?.ref || null, contributorId, numberMaterial]);
+  const scope = JSON.stringify([value, q, source?.ref || null, contributorId, numberMaterial, batchKey]);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
   if (!client || (numberMaterial && value == null) || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50
@@ -335,6 +335,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     || q.length > 160 || /[\u0000-\u001f]/.test(q)
     || (sourceRef != null && (!source || source.ref !== sourceRef))
     || (contributorId != null && !UUID.test(contributorId))
+    || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
     || !["verified", "candidate"].includes(phase)
     || (cursor && cursor.scope !== scope)
     || (cursor && tierStart && phase !== "candidate")
@@ -362,6 +363,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
         request = request.or(clauses.join(","));
       } else if (value != null) request = request.eq("value", value);
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
+      if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
       // User text is a literal substring, never an interpolated PostgREST .or().
       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
@@ -388,7 +390,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     page = verified.slice(0, pageSize);
     if (verified.length > pageSize) nextCursor = { ...tierCursor(page), scope, phase: "verified" };
   }
-  if (!nextCursor && page.length <= pageSize) {
+  if (!batchKey && !nextCursor && page.length <= pageSize) {
     const remaining = pageSize - page.length;
     const startCursor = phase === "candidate" && !tierStart ? cursor : null;
     const candidates = await readTier("candidate", startCursor, remaining);
@@ -403,6 +405,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     if (value != null && !storedPublicFindingNumberMatch(row, value, numberMaterial)) return null;
     if (q && !clean(row.statement).replace(/\s+/g, " ").toLocaleLowerCase("he").includes(q.toLocaleLowerCase("he"))) return null;
     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
+    if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
     return await publicResearchPresentationEligible(row) ? row : null;
   }))).filter(Boolean);
   const sources = await publicDiscoverySources(client, checked, numberMaterial);

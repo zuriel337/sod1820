@@ -101,27 +101,14 @@ export default function WorldNumberMaterial2029() {
 
 function Reading({ value, kind, researcher }) {
   const location = useLocation();
-  const { isAdmin } = useAuth();
   const [state, retry] = useNumberWorldMaterial(value);
   const data = state?.data;
-  const [limit, setLimit] = useState(PAGE_SIZE);
-  const path = location.pathname + location.search;
   const params = new URLSearchParams(location.search);
   const numberPage = `/number/${value}#${numberWorldReturnAnchor(kind, researcher)}`;
   const returnToNumber = safeNumberWorldReturn(params.get("returnTo"), value) || numberPage;
-  const returnTo = (row) => `${path}#${rowAnchor(row)}`;
   const orbit = params.get("orbit");
   const orbitReturn = worldOrbitReturnHref(orbit);
-  const items = restrict(data, kind, researcher);
   const activePerson = data?.people.find((person) => person.slug === researcher);
-  const ordinary = kind === "topics" ? restrict(data, "ordinaryTopics", researcher) : [];
-  const imprecise = kind === "sources" ? restrict(data, "imprecisePosts", researcher) : [];
-  useEffect(() => {
-    if (!data) return;
-    const index = items.findIndex((row) => returnTo(row).endsWith(location.hash) && location.hash !== `#${WORLD_NUMBER_ANCHOR}`);
-    if (index >= limit) { setLimit(Math.ceil((index + 1) / PAGE_SIZE) * PAGE_SIZE); return; }
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [data, limit, location.hash]); // restore the observed item after its page renders
   return <section className="sod29-section" id={WORLD_NUMBER_ANCHOR} aria-label="חתך מספר בעולם">
     <header className="sod29-section-head"><div><h2>{value} בעולם · {NUMBER_MATERIAL_LABELS[kind]}</h2>
       {activePerson ? <p>מקור החומר או השיוך המתועד · {activePerson.displayName}</p> : null}</div>
@@ -133,6 +120,29 @@ function Reading({ value, kind, researcher }) {
       {orbitReturn ? <Link className="sod29-action" to={orbitReturn}>חזרה לממצא בעיגול</Link> : null}
       {researcher ? <Link className="sod29-action" to={numberWorldHref({ value, kind, returnTo: returnToNumber, orbit })}>כל החוקרים</Link> : null}
     </div>
+    <NumberWorldItems2029 key={kind} value={value} kind={kind} researcher={researcher} orbit={orbit} state={state} retry={retry} />
+  </section>;
+}
+
+export function NumberWorldItems2029({ value, kind, researcher = "", orbit, state, retry, inline = false }) {
+  const location = useLocation();
+  const { isAdmin } = useAuth();
+  const data = state?.data;
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const path = location.pathname + location.search;
+  const returnTo = (row) => `${path}#${rowAnchor(row)}`;
+  const items = restrict(data, kind, researcher);
+  const ordinary = kind === "topics" ? restrict(data, "ordinaryTopics", researcher) : [];
+  const imprecise = kind === "sources" ? restrict(data, "imprecisePosts", researcher) : [];
+  useEffect(() => {
+    if (!data) return;
+    const index = items.findIndex((row) => returnTo(row).endsWith(location.hash) && location.hash !== `#${WORLD_NUMBER_ANCHOR}`);
+    if (index >= limit) { setLimit(Math.ceil((index + 1) / PAGE_SIZE) * PAGE_SIZE); return; }
+    if (inline && !location.hash.startsWith(`#${WORLD_NUMBER_ANCHOR}-`)) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [data, limit, location.hash]); // restore the observed item after its page renders
+  return <section id="world-number-items" aria-label={NUMBER_MATERIAL_LABELS[kind]}>
+    {inline ? <h2>{NUMBER_MATERIAL_LABELS[kind]} · {value}</h2> : null}
     <ReadStatus state={state} retry={retry} admin={isAdmin} />
     {data ? <>
       {!items.length && !ordinary.length && !imprecise.length && !uncertain(data, kind) ? <p>אין פריטים ציבוריים בחתך הזה.</p> : null}

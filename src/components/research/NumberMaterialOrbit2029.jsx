@@ -25,7 +25,7 @@ export const uncertain = (data, kind) => data.failures.includes(kind)
   || (["people", "media", "sources"].includes(kind) && data.failures.includes("findings"))
   || (kind === "people" && data.failures.includes("topics"));
 
-export default function NumberMaterialOrbit2029({ value, active, researcher = "", data, returnToNumber, orbit, featured = false }) {
+export default function NumberMaterialOrbit2029({ value, active, researcher = "", data, returnToNumber, orbit, featured = false, onKindSelect }) {
   const navigate = useNavigate();
   const items = Object.entries(NUMBER_MATERIAL_LABELS).map(([kind, label]) => {
     const mainCount = restrict(data, kind, researcher).length;
@@ -45,6 +45,7 @@ export default function NumberMaterialOrbit2029({ value, active, researcher = ""
     <ResearchOrbit2029 home={{ label: `פתח את דף המספר ${value}`, displayLabel: String(value), numeric: true }}
       items={items} onSelect={({ kind }) => {
         if (!kind) navigate(returnToNumber);
+        else if (onKindSelect) onKindSelect(kind);
         else if (kind !== active) navigate(numberWorldHref({ value, kind, researcher, returnTo: returnToNumber, orbit }));
       }} />
   </nav>;

@@ -58,8 +58,13 @@
 }
 .sod29-world-orbit-finding h2 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
 .sod29-world-orbit-finding h2 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
+.sod29-world-orbit-finding p { margin: 0; color: var(--s29-ink-soft); font-size: 14px; line-height: 1.5; }
 .sod29-world-orbit-finding small { color: var(--s29-ink-soft); font-size: 11px; line-height: 1.45; }
 .sod29-orbit-finding-source { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--s29-accent-text); font-size: 13px; }
+.sod29-orbit-finding-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.sod29-orbit-finding-actions button { border: 0; padding: 0; background: none; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.sod29-world-orbit-results:not([hidden]) { border-block-start: 1px solid var(--s29-line); margin-block-start: 12px; padding-block-start: 12px; }
+.sod29-world-deferred { min-block-size: 145px; }
 .sod29-world-orbit-finding a:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
 
 @media (max-width: 740px) {
@@ -70,8 +75,8 @@
   }
   .sod29-world-orbit-stage .sod29-research-orbit { width: min(100%, 17rem); }
   .sod29-world-orbit-finding {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title source" "author source" "date source";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "explanation" "author" "date" "source";
     align-items: center;
     column-gap: 8px;
   }
@@ -84,9 +89,10 @@
     border-inline-start: 1px solid var(--s29-line-strong);
   }
   .sod29-world-orbit-finding h2 { grid-area: title; }
+  .sod29-world-orbit-finding p { grid-area: explanation; }
   .sod29-world-orbit-finding small:not(.sod29-muted) { grid-area: author; }
   .sod29-world-orbit-finding small.sod29-muted { grid-area: date; }
-  .sod29-orbit-finding-source { grid-area: source; }
+  .sod29-orbit-finding-actions { grid-area: source; }
 }
 
 [data-world-story-entry] { margin-block-start: var(--w29-gap); }

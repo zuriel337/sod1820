@@ -1,6 +1,6 @@
 import { fetchWorldPublicFindingsPage } from "./worldPublicFindingReader.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
-import { fetchWorldPublicPeopleIndex } from "./worldPublicPeopleIndex.js";
+import { readWorldPublicPeopleIndex } from "./worldPublicPeopleIndex.js";
 import { fetchPublicWorldMediaPage, readPublicTopicCardsForNumber } from "./entityHubProjection.js";
 import { gallerySourceHref2029 } from "./topicSourceContext.js";
 import { worldExactSourceHref } from "./worldExactSource2029.js";
@@ -86,7 +86,7 @@ function combine(findings, media, topics, publicPeople) {
 async function load(value, client) {
   const keys = ["findings", "media", "topics", "people"];
   const results = await Promise.allSettled([
-    readFindings(client, value), readMedia(client, value), readTopics(client, value), fetchWorldPublicPeopleIndex({ client }),
+    readFindings(client, value), readMedia(client, value), readTopics(client, value), readWorldPublicPeopleIndex(client),
   ]);
   const [findings, media, topics, people] = results.map((result) => result.value);
   const failures = keys.filter((_, index) => results[index].status === "rejected");
@@ -99,13 +99,24 @@ async function load(value, client) {
   };
 }
 
-// Reuse a just-read number on a transition from its page into World. A
-// different number or a reload goes through the same anonymous readers again.
-let recent;
+// Keep a small per-public-client cache across transitions in the World.
+const recent = new WeakMap();
 export function readNumberWorldMaterial(value, { client = getPublicResearchClient(), refresh = false } = {}) {
   if (!Number.isSafeInteger(value) || value < 0) return Promise.reject(new Error("invalid_world_number"));
-  if (!refresh && recent?.value === value && recent.client === client && Date.now() - recent.at < 15000) return recent.promise;
-  const promise = load(value, client);
-  recent = { value, client, at: Date.now(), promise };
-  return promise;
+  if (!recent.has(client)) recent.set(client, new Map());
+  const entries = recent.get(client);
+  const prior = entries.get(value);
+  if (!refresh && prior && Date.now() - prior.at < 30000) return prior.promise;
+  const entry = { at: Date.now(), promise: null };
+  entry.promise = load(value, client).then((result) => {
+    if (result.failures.length && entries.get(value) === entry) entries.delete(value);
+    return result;
+  }).catch((error) => {
+    if (entries.get(value) === entry) entries.delete(value);
+    throw error;
+  });
+  entries.delete(value);
+  if (entries.size >= 6) entries.delete(entries.keys().next().value);
+  entries.set(value, entry);
+  return entry.promise;
 }
