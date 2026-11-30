@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { startFixture } from "../test/helpers/authBrowserFixture.mjs";
-import { createHostedQaRouting, createHostedQaAccountRouting } from "./qa-hosted-target-2029.mjs";
+import { createHostedQaRouting, createHostedQaAccountRouting, QA_COMMUNITY_THREAD } from "./qa-hosted-target-2029.mjs";
 
 const ACCEPTANCE_HEAD = "17be24b76ba8bb44b7122ac26b05edf8f48da8d3";
 const browserRequestUrl = "https://linswmnnkjxvweumprav.supabase.co/auth/v1/settings";
@@ -282,4 +282,34 @@ export async function verifyHostedQaAccounts({ env = process.env, fetchImpl, rep
     await notes(session);
     report("PASS hosted QA private notes persisted after reload and were cleared");
   });
+}
+
+
+export async function verifyHostedQaUserActions({ env = process.env, fetchImpl, report = () => {} } = {}) {
+  const account = qaAccount(env), peer = qaAccount(env, "PEER_");
+  assert.notEqual(account.id, peer.id, "distinct QA identities required");
+  const marker = "QA337-" + randomUUID().replaceAll("-", "");
+  const replyId = await withQaAccount({ env, fetchImpl, account, exercise: { marker, userActions: true } }, async ({ page, router, origin }) => {
+    await router.researchState();
+    await page.goto(origin + "/community/chat?thread=" + QA_COMMUNITY_THREAD);
+    await page.locator("#message-" + QA_COMMUNITY_THREAD).getByRole("button", { name: "השב", exact: true }).click();
+    await page.locator("#community-live-draft").fill(marker);
+    await page.getByRole("button", { name: "פרסום", exact: true }).click();
+    await page.getByText("ההודעה פורסמה.", { exact: true }).waitFor();
+    assert.ok(router.evidence.replyId, "expected a persisted Community reply");
+    await router.saveResearchItem(randomUUID());
+    await page.reload();
+    const state = await router.researchState();
+    assert.equal(state.saved.filter(item => item.title === marker).length, 1, "expected one saved research item after reload");
+    return router.evidence.replyId;
+  });
+  await withQaAccount({ env, fetchImpl, account: peer, exercise: { marker, userActions: { readReply: replyId } } }, async ({ page, router, origin }) => {
+    const query = new URLSearchParams({ thread: QA_COMMUNITY_THREAD, reply: replyId, path: QA_COMMUNITY_THREAD + "," + replyId });
+    await page.goto(origin + "/community/chat?" + query);
+    await page.getByText(marker, { exact: true }).waitFor();
+    const state = await router.researchState();
+    assert.ok(!state.saved.some(item => item.title === marker), "private research item was visible to the peer");
+  });
+  report("PASS hosted QA Community reply under the seeded thread, visible to the peer");
+  report("PASS hosted QA research RPC save, reload and account isolation");
 }
