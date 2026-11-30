@@ -28,7 +28,7 @@ async function query(sql) {
 async function transaction(op) {
   const entry=read(op+'.sql');
   assert.ok(entry.includes('\\set ON_ERROR_STOP on') && entry.includes('\\ir versions.sql'));
-  const sql=entry.replace('\\set ON_ERROR_STOP on','').replace('\\ir versions.sql',()=>read('versions.sql'));
+  const sql=entry.replace('\\set ON_ERROR_STOP on','').replace(/^\\ir ([a-z]+[.]sql)$/gm,(_,file)=>read(file));
   // -j treats semicolon + two newlines as an input delimiter even inside a dollar-quoted function.
   // Whitespace-only lines prevent premature submission of the DO block.
   return backend(sql.replace(/;\n\n/g,';\n \n'));
@@ -83,6 +83,18 @@ try {
   await db.exec('insert into public.nodes select * from jsonb_populate_recordset(null::public.nodes,'+jsonLiteral(fixture.rows)+')');
   await db.exec('insert into public.project_codex select jsonb_array_elements_text('+jsonLiteral(fixture.codex)+')');
   await db.exec(fixture.guard);
+  // Prove the lock and time bounds at write time using only the disposable database.
+  await db.exec(`create function public.check_package_lock() returns trigger language plpgsql as $$
+    begin
+      if current_setting('sod337.batch',true) in ('a','b') and (
+        current_setting('lock_timeout') <> '2s' or current_setting('statement_timeout') <> '15s' or
+        not exists (select from pg_locks where relation='public.nodes'::regclass and granted
+          and pid=pg_backend_pid() and mode='ShareRowExclusiveLock'))
+      then raise exception 'package wrote without the bounded lock'; end if;
+      return null;
+    end $$;
+    create trigger fixture_lock after insert or update on public.nodes
+    for each statement execute function public.check_package_lock()`);
   for(const t of fixture.triggers) await db.exec(t);
   for(const v of ['rules_active','rules_dependency_tree']) await db.exec('create view public.'+v+' as '+fixture.views[v]);
   console.log((await query('select version() as version'))[0].version);
@@ -102,6 +114,8 @@ try {
   await db.exec("delete from public.project_codex where slug='gematria_engine'");
   await refused(apply,/codex entry .* does not exist/);
   await db.exec("insert into public.project_codex values ('gematria_engine')");
+  const applyB=()=>transaction('apply-second'), undoB=()=>transaction('rollback-second');
+  await refused(applyB,/target owner or version drift|missing exact package predecessor/);
   await apply();
   const after=await active(), v1=await activeView(), snap1=await snapshot();
   assert.equal(after.length,base.length);
@@ -148,22 +162,74 @@ try {
   await db.exec("update public.nodes set depends_on=depends_on||array['test_drift'] where is_active and rule_id='truth_axes_foundation_law'");
   await refused(undo,/rollback requires exact applied/);
   await db.exec("update public.nodes set depends_on=array_remove(depends_on,'test_drift') where is_active and rule_id='truth_axes_foundation_law'");
+  // Run with --first-only to check the original short rollback path as well.
+  const joint=!process.argv.includes('--first-only');
+  const group=new Set(remaining.filter(r=>r.stage<4).map(r=>r.source));
+  const overlap=new Set([...group].filter(name=>expected.has(name)));
+  assert.equal(group.size,8);
+  assert.equal(overlap.size,4);
+  let beforeUndoA=snap1;
+  if(joint) {
+    await refused(undoB,/rollback requires exact applied/);
+    // A return path to the source one hop beyond the pinned entitlement owner.
+    await db.exec("update public.nodes set depends_on=array_append(depends_on,'raziel_routing_law') where rule_id='site_flags_lock_law' and is_active");
+    await refused(applyB,/new dependency cycle/);
+    await db.exec("update public.nodes set depends_on=array_remove(depends_on,'raziel_routing_law') where rule_id='site_flags_lock_law' and is_active");
+    // Preserve the null-vs-empty distinction if the fixture had no dependencies.
+    const flags=after.find(r=>r.rule_id==='site_flags_lock_law').body;
+    if(flags.depends_on===null) await db.exec("update public.nodes set depends_on=null where rule_id='site_flags_lock_law' and is_active");
+    await applyB();
+    const bRows=await active(), snapB=await snapshot(), viewB=await activeView();
+    assert.deepEqual(viewB,preview);
+    const stillLinked=remaining.filter(r=>viewB.find(v=>v.family===r.source).deps.includes(r.from));
+    assert.deepEqual(stillLinked,remaining.filter(r=>r.stage===4));
+    assert.deepEqual(cyclePairs(viewB),cycles);
+    assert.deepEqual(compareLawsSnapshots(summary(snap1),summary(snapB)),[]);
+    assert.equal((await history()).length,oldHistory.length+13);
+    for(let i=0;i<after.length;i++) {
+      const a=after[i].body,b=bRows[i].body;
+      if(!group.has(a.rule_id)){assert.deepEqual(b,a);continue;}
+      assert.equal(b.rule_version,a.rule_version+1);
+      assert.equal(b.supersedes_version,a.rule_version);
+      assert.ok(b.description.startsWith(a.description+'\n\n'));
+      assert.deepEqual(unchangedPayload({...b,description:a.description}),unchangedPayload(a));
+    }
+    await refused(undo,/rollback requires exact applied/);
+    await refused(applyB,/apply requires exact original/);
+    await db.exec("update public.nodes set depends_on=array_append(depends_on,'test_drift') where rule_id='raziel_full_answer_and_route_law' and is_active");
+    await refused(undoB,/rollback requires exact applied/);
+    await db.exec("update public.nodes set depends_on=array_remove(depends_on,'test_drift') where rule_id='raziel_full_answer_and_route_law' and is_active");
+    await undoB();
+    const restored=await active();
+    assert.deepEqual(await activeView(),v1);
+    beforeUndoA=await snapshot();
+    assert.deepEqual(compareLawsSnapshots(summary(snapB),summary(beforeUndoA)),[]);
+    for(let i=0;i<after.length;i++){
+      const a=after[i].body,b=restored[i].body;
+      if(!group.has(a.rule_id)){assert.deepEqual(b,a);continue;}
+      assert.equal(b.rule_version,a.rule_version+2);
+      assert.equal(b.supersedes_version,a.rule_version+1);
+      assert.deepEqual(unchangedPayload(b),unchangedPayload(a));
+    }
+    await refused(undoB,/rollback requires exact applied/);
+  }
   await undo();
   const back=await active(), finalHistory=await history();
-  assert.deepEqual(compareLawsSnapshots(summary(snap1),summary(await snapshot())),[]);
+  assert.deepEqual(compareLawsSnapshots(summary(beforeUndoA),summary(await snapshot())),[]);
   assert.deepEqual(await activeView(),v0);
   assert.deepEqual(cyclePairs(await activeView()),cycles);
-  assert.equal(finalHistory.length,oldHistory.length+10);
+  assert.equal(finalHistory.length,oldHistory.length+(joint?26:10));
   for(let i=0;i<base.length;i++){
     const a=base[i].body,b=back[i].body;
-    if(!expected.has(a.rule_id)){assert.deepEqual(a,b);continue;}
+    const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0);
+    if(!delta){assert.deepEqual(a,b);continue;}
     assert.deepEqual(unchangedPayload(b),unchangedPayload(a));
     assert.deepEqual(b.depends_on,a.depends_on);
-    assert.equal(b.rule_version,a.rule_version+2); assert.equal(b.supersedes_version,a.rule_version+1);
+    assert.equal(b.rule_version,a.rule_version+delta); assert.equal(b.supersedes_version,b.rule_version-1);
   }
   for(const {body:original} of oldHistory) {
     const saved=finalHistory.find(r=>r.body.id===original.id).body;
-    if(expected.has(original.rule_id) && original.is_active) {
+    if((expected.has(original.rule_id) || (joint&&group.has(original.rule_id))) && original.is_active) {
       const restored=structuredClone(saved);
       assert.equal(restored.is_active,false); restored.is_active=true;
       assert.ok(restored.metadata.rule_guard.deactivated_in_xact); delete restored.metadata.rule_guard;
@@ -171,11 +237,10 @@ try {
     } else assert.deepEqual(saved,original);
   }
   await refused(undo,/rollback requires exact applied/);
-  console.log('PASS',JSON.stringify({active:base.length,changed:expected.size,historicalRowsAdded:10,
+  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:joint?26:10,secondFamilies:joint?group.size:0,
     cyclicOrderedPairs:cycles.length,retiredEdgesBefore:5,retiredEdgesAfter:0,remaining:13,
-    furtherEdgesRehearsed:11,held:2,
-    scopedG1RetiredBefore:snap0.filter(r=>r.line.startsWith('R|')).map(r=>r.line),
-    scopedG1RetiredAfter:snap1.filter(r=>r.line.startsWith('R|')).map(r=>r.line)}));
+    furtherEdgesRehearsed:11,secondApplied:joint?11:0,held:2,
+    guardedLockAtWrite:true}));
  } finally {
   rmSync(work,{recursive:true,force:true});
 }

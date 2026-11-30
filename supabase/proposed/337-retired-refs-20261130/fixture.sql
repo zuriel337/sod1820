@@ -1,17 +1,44 @@
 -- Read-only export for the isolated rehearsal. It contains contract data only.
 -- Save the single "fixture" JSON value locally. Keep this export outside Git.
-with selected as (
- select n.*, n.rule_id in ('cross_vs_convergence_criteria','gematria_auto_registry_law',
-   'research_object_identity_invariant_law','truth_axes_foundation_law','engine_governance_registry_authority_law',
-   'unified_graph_law','gematria_methods_catalog','reality_graph_law','canonical_methods_registry_law') as exact
- from public.nodes n where n.type='rule' and n.rule_id is not null
+with evidence(family,keep_history) as (values
+  ('ai_analyze_contract',false),
+  ('ai_quota_law',true),
+  ('big_number',false),
+  ('canonical_methods_registry_law',false),
+  ('convergence_explanation_law',true),
+  ('convergence_single_trigger',true),
+  ('cross_vs_convergence_criteria',false),
+  ('engine_governance_registry_authority_law',false),
+  ('essence_appendix',true),
+  ('everything_additive_law',true),
+  ('featured_cross_insight_law',true),
+  ('foundation_closure_protocol_law',false),
+  ('gematria_auto_registry_law',false),
+  ('gematria_methods_catalog',true),
+  ('messiah_frequency_in_every_person_law',true),
+  ('never_silent_metatron_law',true),
+  ('platform_tiers_law',false),
+  ('raziel_full_answer_and_route_law',false),
+  ('raziel_routing_law',false),
+  ('reality_graph_law',false),
+  ('research_gold_hints_law',false),
+  ('research_object_identity_invariant_law',false),
+  ('research_strategy_layer_law',false),
+  ('research_two_pass_law',true),
+  ('shitat_haechad_alef_law',false),
+  ('truth_axes_foundation_law',false),
+  ('unified_graph_law',true)
+), selected as (
+ select n.*, e.family is not null as exact from public.nodes n
+ left join evidence e on e.family=n.rule_id
+ where n.type='rule' and n.rule_id is not null and (n.is_active or e.keep_history)
 )
 select jsonb_build_object(
  'rows',(select jsonb_agg(case when exact then to_jsonb(s)-'exact' else jsonb_build_object(
    'type','rule','id',id,'label',rule_id,'rule_id',rule_id,'rule_version',rule_version,'is_active',is_active,
    'depends_on',depends_on,'metadata',jsonb_build_object('owner_routing',metadata->'owner_routing',
    'compaction_v1',metadata->'compaction_v1')) end order by rule_id,rule_version)
-   from selected s where is_active or (exact and rule_id in ('unified_graph_law','gematria_methods_catalog'))),
+   from selected s),
  'guard',(select pg_get_functiondef('public.fn_rule_compaction_integrity_guard_v1()'::regprocedure)),
  'triggers',(select jsonb_agg(pg_get_triggerdef(oid) order by tgname) from pg_trigger
    where tgrelid='public.nodes'::regclass and tgfoid='public.fn_rule_compaction_integrity_guard_v1()'::regprocedure),

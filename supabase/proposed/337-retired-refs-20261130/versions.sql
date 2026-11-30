@@ -1,13 +1,12 @@
--- Shared by apply.sql and rollback.sql. Must run in their single transaction.
-set local timezone = 'UTC';
-set local lock_timeout = '2s';
-set local statement_timeout = '15s';
+-- Same guarded history-preserving transition for both packages and both directions.
 lock table public.nodes in share row exclusive mode;
 
 do $package$
 declare
   operation constant text := current_setting('sod337.operation');
-  graph constant text := 'reality_graph_law';
+  batch constant text := current_setting('sod337.batch');
+  prefix constant text := case batch when 'a' then '337-retired-refs-20261130/'
+                                      when 'b' then '337-retired-refs-20261130/b/' end;
   prior public.nodes%rowtype;
   origin public.nodes%rowtype;
   proposed public.nodes%rowtype;
@@ -16,8 +15,12 @@ declare
   apply_id uuid;
   next_deps text[];
   baseline jsonb;
+  from_b integer := 0;
 begin
-  if operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
+  if prefix is null or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
+  if (select count(*) from pg_temp.ref_changes) <> (case when batch='a' then 5 else 8 end)
+     or (select count(*) from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k)
+       <> (case when batch='a' then 5 else 11 end) then raise exception 'incomplete package'; end if;
   if not exists (
     select 1 from pg_trigger t join pg_proc f on f.oid=t.tgfoid
     where t.tgrelid='public.nodes'::regclass and t.tgname='trg_rule_compaction_integrity_guard_v1'
@@ -26,72 +29,69 @@ begin
       and md5(f.prosrc)='4403bbdea96dae3901f290f68a92ed28'
   ) then raise exception 'expected active contract guard'; end if;
   if exists (
-    select 1 from (values
-      ('reality_graph_law',8,'acfd7ddb465e92f4a9c84fc1c308062d'),
-      ('canonical_methods_registry_law',6,'adbed114eb0baedddb2218fd5c460dac')
-    ) as target(rule_id,v,digest)
-    where not exists (select 1 from public.nodes n where n.type='rule' and n.is_active
-      and n.rule_id=target.rule_id and n.rule_version=target.v
-      and n.metadata#>>'{owner_routing,canonical_owner}'=n.rule_id and md5(to_jsonb(n)::text)=target.digest)
+    select from pg_temp.ref_targets t where not exists (
+      select from public.nodes n where n.id=t.id and n.rule_id=t.family and n.type='rule' and n.is_active
+      and md5((case when t.ignore_created then to_jsonb(n)-'created_at' else to_jsonb(n) end)::text)=t.digest)
   ) then raise exception 'target owner or version drift'; end if;
-  if (select count(distinct rule_id) from public.nodes where type='rule'
-      and rule_id in ('unified_graph_law','gematria_methods_catalog')) <> 2
-    or exists (select 1 from public.nodes where type='rule' and is_active
-      and rule_id in ('unified_graph_law','gematria_methods_catalog'))
-    then raise exception 'retirement drift'; end if;
+  if exists (
+    select from pg_temp.ref_changes c cross join lateral jsonb_object_keys(c.replacements) old(family)
+    where not exists (select from public.nodes n where n.type='rule' and n.rule_id=old.family)
+       or exists (select from public.nodes n where n.type='rule' and n.rule_id=old.family and n.is_active)
+  ) then raise exception 'retirement drift'; end if;
 
-  for item in select * from (values
-      ('cross_vs_convergence_criteria', 4, 'ced6283d-595c-4f07-abfa-1b8518f973e0'::uuid, 'cfacc2dd25b9e19cd544e0f1903c4d32', 'reality_graph_law', 'בעת ספירת ראיות להתכנסות, זהות הישות והקשר נלקחת מחוק גרף המציאות (reality_graph_law). הופעה נוספת של אותה ישות במשטח אחר אינה ראיה עצמאית.'),
-      ('engine_governance_registry_authority_law', 1, 'ca3796f7-1b12-44ca-a3fd-f1bf3cfabb08'::uuid, '616b65c1e1f47fa611ec41636a363800', 'engine_governance_registry_authority_law', 'זהות השיטה ושלב מחזור החיים נבדקים ב־public.gematria_methods לפי canonical_methods_registry_law. רישום שיטה כשלעצמו אינו אישור לסריקה.'),
-      ('gematria_auto_registry_law', 2, '737e53d8-0464-4058-b7f2-9753a2940b22'::uuid, '76c226ba654f879bcba8aa5f7910995c', 'project_codex.gematria_engine', 'בקליטת גימטריה, זהות הצומת והקשרים נקבעת לפי reality_graph_law. אימות הערך במנוע והחלטת פרסום נשארים בשערים הקיימים.'),
-      ('research_object_identity_invariant_law', 2, 'e9cf65c7-49e4-4f59-b3d2-cc4960456b3e'::uuid, 'd6109fbb8a4622839a3530aca4bfc332', 'docs/research-studio-v1-contract.md', 'לצורך קישור ממצא לגרף, reality_graph_law קובע את זהות הישות. מפתח המקור והטענה הקנוניים נשמרים כפי שהוגדרו בחוזה זה.'),
-      ('truth_axes_foundation_law', 3, 'af98045a-9ec8-4d7b-a1e9-d6ab93cacef1'::uuid, '595c5515631c99c996784b22bc38bac6', 'truth_axes_foundation_law', 'בעת הקרנת טענה למשטחים שונים, reality_graph_law קובע את זהות הישות המשותפת. זהות משותפת כשלעצמה אינה משנה אימות, ממשל או הרשאת פרסום.')
-  ) as b(family,v,origin_id,digest,owner,routing_clause)
-  loop
-    select * into strict origin from public.nodes where id=item.origin_id;
-    -- Reconstruct the original active bytes. Retirement may add only the guard's transaction mark.
-    baseline := (to_jsonb(origin) || jsonb_build_object('is_active',true,'metadata',origin.metadata - 'rule_guard'));
-    if md5(baseline::text) <> item.digest
+  for item in select * from pg_temp.ref_changes order by seq loop
+    select * into origin from public.nodes where id=item.origin_id;
+    if not found then raise exception 'missing exact package predecessor: %',item.family; end if;
+    baseline := to_jsonb(origin) || jsonb_build_object('is_active',true,'metadata',origin.metadata-'rule_guard');
+    if item.ignore_created then baseline := baseline-'created_at'; end if;
+    if md5(baseline::text) <> item.digest or origin.rule_id is distinct from item.family
+       or origin.rule_version is distinct from item.v
        or origin.metadata#>>'{owner_routing,canonical_owner}' is distinct from item.owner
        or origin.metadata#>>'{compaction_v1,canonical_owner}' is distinct from item.owner
        then raise exception 'source or owner drift: %',item.family; end if;
-    select * into strict prior from public.nodes where type='rule' and is_active and rule_id=item.family;
-    if exists (select 1 from public.nodes where type='rule' and rule_id=item.family and rule_version>prior.rule_version)
+    select * into strict prior from public.nodes where type='rule' and rule_id=item.family and is_active;
+    if exists (select from public.nodes where type='rule' and rule_id=item.family and rule_version>prior.rule_version)
       then raise exception 'newer history: %',item.family; end if;
-    if item.family='engine_governance_registry_authority_law' then
-      next_deps := array_remove(origin.depends_on,'gematria_methods_catalog');
-    else
-      next_deps := array_replace(origin.depends_on,'unified_graph_law',graph);
-    end if;
-    apply_id := md5('337-retired-refs-20261130/apply/'||item.family)::uuid;
+    if exists (select from jsonb_object_keys(item.replacements) k where
+      (select count(*) from unnest(origin.depends_on) d where d=k)<>1)
+      then raise exception 'incorrect source dependencies: %',item.family; end if;
+    select array(select dest from (
+      select ord,case when item.replacements ? dep then item.replacements->>dep else dep end as dest
+      from unnest(origin.depends_on) with ordinality u(dep,ord)
+    ) routed where dest is not null order by ord) into next_deps;
+    if cardinality(next_deps)<>(select count(distinct dep) from unnest(next_deps) dep) then
+      raise exception 'duplicate dependency: %',item.family; end if;
+    apply_id := md5(prefix||'apply/'||item.family)::uuid;
     if operation='apply' then
-      if prior.id<>origin.id or md5(to_jsonb(prior)::text)<>item.digest then
+      if prior.id<>origin.id or prior.metadata ? 'rule_guard' then
         raise exception 'apply requires exact original: %',item.family; end if;
-      -- A new edge source -> graph closes a cycle iff graph already reaches source.
-      -- The only added target is this one graph root. Removal cannot create a cycle.
-      if item.family<>'engine_governance_registry_authority_law' and exists (
-        with recursive reachable(rule_id) as (
-          values(graph) union
-          select d from reachable r join public.nodes n on n.rule_id=r.rule_id and n.type='rule' and n.is_active
-          cross join lateral unnest(n.depends_on) d
-        ) select 1 from reachable where rule_id=item.family
-      ) then raise exception 'new cycle: %',item.family; end if;
     else
       expected := origin;
       expected.id := apply_id;
+      expected.rule_version := item.v+1;
+      expected.supersedes_version := item.v;
+      -- B rollback restored A content in a later version. Accept only this exact lineage and payload.
+      if batch='a' and item.followed_by_b and prior.id=md5('337-retired-refs-20261130/b/rollback/'||item.family)::uuid then
+        if not exists (select from public.nodes where id=apply_id and rule_id=item.family
+              and rule_version=item.v+1 and supersedes_version=item.v and not is_active) or
+           not exists (select from public.nodes where id=md5('337-retired-refs-20261130/b/apply/'||item.family)::uuid
+              and rule_id=item.family and rule_version=item.v+2 and supersedes_version=item.v+1 and not is_active) then
+          raise exception 'missing intermediate version: %',item.family; end if;
+        expected.id := prior.id;
+        expected.rule_version := item.v+3;
+        expected.supersedes_version := item.v+2;
+        from_b := from_b+1;
+      end if;
       expected.is_active := true;
       expected.metadata := expected.metadata-'rule_guard';
       expected.depends_on := next_deps;
       expected.description := origin.description || E'\n\n' || item.routing_clause;
-      expected.rule_version := item.v+1;
-      expected.supersedes_version := item.v;
       expected.created_at := prior.created_at;
       if to_jsonb(prior) is distinct from to_jsonb(expected) then
         raise exception 'rollback requires exact applied version: %',item.family; end if;
     end if;
     proposed := prior;
-    proposed.id := case when operation='apply' then apply_id
-      else md5('337-retired-refs-20261130/rollback/'||item.family)::uuid end;
+    proposed.id := md5(prefix||operation||'/'||item.family)::uuid;
     proposed.created_at := transaction_timestamp();
     proposed.rule_version := prior.rule_version+1;
     proposed.supersedes_version := prior.rule_version;
@@ -105,9 +105,22 @@ begin
     if to_jsonb(expected) is distinct from to_jsonb(proposed) then
       raise exception 'unexpected write transformation: %',item.family; end if;
   end loop;
-  if operation='apply' and exists (
-    select 1 from public.nodes where type='rule' and is_active
-      and depends_on && array['unified_graph_law','gematria_methods_catalog']
-  ) then raise exception 'unexpected active reader of a retired target'; end if;
+  if from_b not in (0,4) then raise exception 'partial B rollback'; end if;
+  if operation='apply' then
+    if exists (select from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k
+      join public.nodes n on n.type='rule' and n.is_active and k=any(n.depends_on))
+      then raise exception 'unexpected active reader of a retired target'; end if;
+    -- Test newly added edges against the final active graph, including interactions within this transaction.
+    if exists (
+      with recursive added(src,dst) as (
+        select c.family,r.value from pg_temp.ref_changes c cross join lateral jsonb_each_text(c.replacements) r
+        where r.value is not null
+      ), reach(src,dst) as (
+        select * from added union
+        select r.src,d from reach r join public.nodes n on n.rule_id=r.dst and n.type='rule' and n.is_active
+        cross join lateral unnest(n.depends_on) d
+      ) select from reach where src=dst
+    ) then raise exception 'new dependency cycle'; end if;
+  end if;
 end
 $package$;
