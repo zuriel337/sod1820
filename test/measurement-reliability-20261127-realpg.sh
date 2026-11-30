@@ -136,7 +136,7 @@ check "$(Q -c "select md5(pg_get_functiondef('$IE'::regprocedure))")" "$S0" '01 
 Q <<'SQL'
 create role anon nologin;
 create role authenticated nologin;
-create table public.feedback(id uuid default gen_random_uuid(), detail text);
+create table public.feedback(id uuid default gen_random_uuid(), context text, verdict text, detail text, created_at timestamptz default now());
 insert into public.feedback(detail) values ('existing support report');
 insert into public.events(session_id,event_type,surface,props) values
   ('r1','issue_report','issue_report',jsonb_build_object('message',repeat('אב🙂',500))),
