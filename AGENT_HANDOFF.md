@@ -1,5 +1,8 @@
 # SOD1820 — AGENT HANDOFF
 
+Work, ChatGPT, Codex and Claude use the [site-check procedure](docs/site-check-2029.md) when asked to test the site or accept a visual change. It routes to the existing GitHub guest and isolated QA runs and the relevant Design V2 checks.
+
+
 ## הוראה מחייבת — מדווחים לצוריאל בלבד (v17, 14.10.2026)
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
