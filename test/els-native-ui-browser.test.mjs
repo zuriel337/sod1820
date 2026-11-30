@@ -4203,6 +4203,10 @@ test('the verified axis opens canonical gematria in the same Research tools on p
         assert.ok(Math.abs((Math.max(...row.map(r=>r.right))+Math.min(...row.map(r=>r.x)))/2-geometry.center)<=2);
       }
       assert.ok(await target.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'));
+      assert.ok(await target.evaluate(el=>{
+        const s=getComputedStyle(el);
+        return s.getPropertyValue('--s29-brand-gold').trim() && s.borderTopStyle==='solid' && parseFloat(s.borderTopWidth)>=1;
+      }),`${width}/${theme}: Royal boundary and active frame palette`);
       const ratio=await target.evaluate(el=>{
         const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
         const ancestors=[]; for(let e=el;e;e=e.parentElement)ancestors.push(e);
@@ -4235,7 +4239,7 @@ test('the verified axis opens canonical gematria in the same Research tools on p
     assert.equal(await first.count(),0);
     assert.deepEqual(await identity(page),before);
     assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0);
-  },{realHost:true,loadGolden:true,localOnly:true});
+  },{realHost:true,loadGolden:true,localOnly:true,fullFrame:true,mobile:width<981});
 });
 
 test('owner 18.11: vowels among the display options under "עוד", in Classic, Research and fullscreen, in step with the status-row button',
