@@ -1,5 +1,7 @@
 # SOD1820 — Roadmap Projection Reconciliation · 2026-08-29
 
+תיעוד התאמה מאוגוסט. סדר העבודה הפעיל נמצא במאסטר. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 Status: NAVIGATION RECONCILIATION CANDIDATE · docs-only · Human Gate required for merge.
 
 ## Superseding navigation
