@@ -58,11 +58,17 @@ export async function loadPublicContributorCard2029(slug, { client = getPublicRe
 }
 
 // Identity lookup only. Content is always read once by the existing projection reader.
+// The first screen reads the newest FIRST_SCREEN_CONTRIBUTIONS contributions of each list (ZURIEL 30.11.2026: a writer with thousands of
+// community messages opened in 12 s); complete: true reads them all, on demand (more rows, oldest first).
+export const FIRST_SCREEN_CONTRIBUTIONS = 100;
 export async function loadPublicContributor2029(slug, {
   publicClient = getPublicResearchClient, projectionReader = fetchContributorFindingsProjection,
   catalogReader = fetchContributorSourceCatalogProjection,
   publicationReader = fetchContributorPublicationCatalog,
+  complete = true,
 } = {}) {
+  const firstScreen = complete ? {} : { contributionsLimit: FIRST_SCREEN_CONTRIBUTIONS };
+  const firstScreenFamilies = complete ? {} : { familyLimits: { contributions: FIRST_SCREEN_CONTRIBUTIONS } };
   const client = publicClient();
   const identity = await readPublicContributorIdentity(slug, client);
   if (!identity) return null;
@@ -97,7 +103,8 @@ export async function loadPublicContributor2029(slug, {
     // Approved Topics reach this page through the publication catalogue's anonymous "topics" family (topic_cards_public).
     // The session Topic reader is not used here, so it is not a missing read: it no longer marks every writer page partial.
     topicsReader: async () => [],
-  }), publicationReader(identity, { client, includeDossierSubmissions: true, families: [...CONTRIBUTOR_PUBLICATION_FAMILIES, "signedPassages", "gematria"] })]);
+    ...firstScreen,
+  }), publicationReader(identity, { client, includeDossierSubmissions: true, families: [...CONTRIBUTOR_PUBLICATION_FAMILIES, "signedPassages", "gematria"], ...firstScreenFamilies })]);
   if (!projection) return null;
   const view = buildPublicContributorView(projection, identity);
   return withPublicContributorPerson2029(appendContributorPublicationCatalog({ ...view, profile: { ...view.profile, avatar: avatarUrl },

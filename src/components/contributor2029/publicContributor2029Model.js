@@ -162,6 +162,7 @@ export function buildPublicContributorView(projection, identity) {
     // counting it as one marked every other writer page partial and hid its section counts.
     partial: Object.values(availability).some((v) => v !== "ok" && v !== "not_applicable")
       || Object.entries(projection.loadState || {}).some(([key, value]) => key.endsWith("Truncated") && value === true),
+    deferred: projection.loadState?.contributionsDeferred === true,
     unattributed,
   };
 }
@@ -274,5 +275,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
   }
   return { ...view, items: [...items.values()], publicationCoverage: Object.fromEntries(Object.entries(catalogue)
     .map(([key, value]) => [key, { count: value.complete ? value.rows.length : null, complete: value.complete, availability: value.availability }])),
-    partial: view.partial || Object.values(catalogue).some((value) => !value.complete) };
+    // A family read only up to the first screen (deferred: the rest is read on demand) is not missing information.
+    partial: view.partial || Object.values(catalogue).some((value) => !value.complete && !value.deferred),
+    deferred: view.deferred === true || Object.values(catalogue).some((value) => value.deferred === true) };
 }

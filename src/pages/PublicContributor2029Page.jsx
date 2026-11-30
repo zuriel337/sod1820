@@ -31,7 +31,7 @@ export function PublicContributor2029View(props) {
   return props.view?.kind === "source_catalog" ? <PublicSourceCatalog2029 view={props.view} onRetry={props.onRetry} onCommunityReply={props.onCommunityReply} avatarAction={avatarAction} /> : <GeneralContributor2029View {...props} avatarAction={avatarAction} />;
 }
 
-function GeneralContributor2029View({ view, loading = false, error = false, onRetry, onCommunityReply, avatarAction }) {
+function GeneralContributor2029View({ view, loading = false, error = false, onRetry, onCommunityReply, avatarAction, onLoadAll, loadingAll = false }) {
   const P = use2029Palette();
   const reading = useContributorReading2029(view, onRetry);
   const person = useMemo(() => view ? contributorPersonView2029(view.personProjection, { overview: reading.overview, name: view.profile.name }) : null,
@@ -46,6 +46,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const [limit, setLimit] = useState(12);
   const selectedRef = useRef(null);
   useEffect(() => { setLimit(12); }, [context.section, selection.sort]);
+  // The first screen holds the newest contributions only; sorting by oldest needs all of them, so they are read now (on demand).
+  useEffect(() => { if (view?.deferred && selection.sort === "oldest") onLoadAll?.(); }, [view?.deferred, selection.sort, onLoadAll]);
   useEffect(() => {
     if (context.item && view) {
       selectedRef.current?.scrollIntoView({ block: "nearest" });
@@ -93,7 +95,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
         {sections.map(([key, label]) => {
           // A count is shown only when it is fully known: complete data and a section whose rows are all in the loaded view.
-          const known = !view.partial && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
+          const known = !view.partial && !view.deferred && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
           return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{known ? <bdi className="pc-count">{known}</bdi> : null}</button>;
         })}
       </nav>
@@ -152,7 +154,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           </article>;
         })}
       </div>}
-      {!activityFilter && shown.length < selection.rows.length ? <button className="pc-more" type="button" onClick={() => setLimit((value) => value + 12)}>הצגת חומרים נוספים</button> : null}
+      {!activityFilter && (shown.length < selection.rows.length || view.deferred) ? <button className="pc-more" type="button" disabled={loadingAll} aria-busy={loadingAll}
+        onClick={() => { setLimit((value) => value + 12); if (view.deferred && shown.length + 12 >= selection.rows.length) onLoadAll?.(); }}>
+        {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null}
       {!activityFilter && context.item && selectedIndex < 0 ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null}
     </>}
   </section>;
@@ -167,11 +171,22 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
   useEffect(() => {
     let current = true;
     setState({ key: slug, loading: true, view: null, error: false });
-    const load = communityAuthorKey ? loadCommunityPerson2029 : loadPublicContributor2029;
+    // First screen: the newest contributions only (the rest on demand, below).
+    const load = communityAuthorKey ? loadCommunityPerson2029 : (key) => loadPublicContributor2029(key, { complete: false });
     load(slug).then((view) => current && setState({ key: slug, loading: false, view, error: false }))
       .catch(() => current && setState({ key: slug, loading: false, view: null, error: true }));
     return () => { current = false; };
   }, [slug, communityAuthorKey, attempt]);
+  // On demand: the complete lists, read once, replacing the first-screen view in place (the reader's position is kept).
+  const [loadingAll, setLoadingAll] = useState(false);
+  const loadAll = React.useCallback(() => {
+    if (loadingAll || communityAuthorKey || !state.view?.deferred || state.key !== slug) return;
+    setLoadingAll(true);
+    loadPublicContributor2029(slug, { complete: true })
+      .then((view) => { if (view) setState((prev) => prev.key === slug ? { ...prev, view } : prev); })
+      .catch(() => {})
+      .finally(() => setLoadingAll(false));
+  }, [loadingAll, communityAuthorKey, state.view?.deferred, state.key, slug]);
   const active = state.key === slug ? state : { loading: true, view: null, error: false };
   useEffect(() => {
     if (active.loading) return;
@@ -191,5 +206,5 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
   return <PublicContributor2029View {...active} view={active.view ? { ...active.view, entryReturnHref,
     ...(active.view.publicActions === false && communityOwnProfileHref
       ? { publicLinks: [{ href: communityOwnProfileHref, label: "עריכת הפרופיל שלי" }] } : {}) } : null}
-    onCommunityReply={onCommunityReply} onRetry={() => setAttempt((value) => value + 1)} />;
+    onCommunityReply={onCommunityReply} onRetry={() => setAttempt((value) => value + 1)} onLoadAll={loadAll} loadingAll={loadingAll} />;
 }

@@ -89,7 +89,7 @@ export function isOwnSubmittedCipher(row, userId) {
 }
 
 export async function fetchContributorPublicationCatalog(identity, { client, attributionReader = fetchContributorAuthorAttribution,
-  families = CONTRIBUTOR_PUBLICATION_FAMILIES, includeDossierSubmissions = false, previewLimit, signal } = {}) {
+  families = CONTRIBUTOR_PUBLICATION_FAMILIES, includeDossierSubmissions = false, previewLimit, signal, familyLimits = {} } = {}) {
   if (!client || !identity?.id) throw new Error("anonymous_catalogue_identity_required");
   // One shared, bounded inventory resolves registered aliases and collisions for
   // every name-based family, including callers from World that only carry an ID.
@@ -152,9 +152,15 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
       .eq("status", "approved").order("approved_at", { ascending: false }).order("slug", { ascending: false })
       .range(offset, offset + size - 1), previewLimit, signal);
     },
-    contributions: () => pages((offset, size) => client.rpc("writer_public_contributions_page_v1", {
-      p_contributor_id: identity.id, p_limit: size, p_offset: offset,
-    }, { get: true }), previewLimit, signal), // Existing STABLE public reader; no Preview write exemption.
+    // The writer page's first screen reads one page (familyLimits.contributions, at most 200); the rest is read on demand.
+    contributions: async () => {
+      const limit = Number.isInteger(familyLimits.contributions) && familyLimits.contributions > 0 && familyLimits.contributions <= 200
+        ? familyLimits.contributions : previewLimit;
+      const result = await pages((offset, size) => client.rpc("writer_public_contributions_page_v1", {
+        p_contributor_id: identity.id, p_limit: size, p_offset: offset,
+      }, { get: true }), limit, signal); // Existing STABLE public reader; no Preview write exemption.
+      return limit && limit !== previewLimit && !result.complete ? { ...result, deferred: true } : result;
+    },
     // The writer's public gematria discoveries from the canonical writer reader (writer_public_material_v1, kind "gematria"):
     // verified + published + publicly eligible words whose credit resolves to exactly this writer, each phrase counted once,
     // identity "phrase = value (method)" from the engine. Keyset pages (time, key), so a new public word appears on the next read.
