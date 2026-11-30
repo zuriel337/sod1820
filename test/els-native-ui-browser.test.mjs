@@ -1194,6 +1194,11 @@ const realHostStubs = {
   '../lib/contributions.js': `export const addContribution=async()=>{};`,
   '../lib/supabase.js': `export const supabase={storage:{from:()=>({upload:async()=>{window.__publicUploads=(window.__publicUploads||0)+1;return {error:null};},getPublicUrl:name=>({data:{publicUrl:'https://fixture.invalid/gallery/'+name}})})},
     rpc:async(name,payload)=>{
+      if(name==='gematria_method_trace'){
+        (window.__axisTraceCalls||=[]).push(payload);
+        return {data:{input:payload.p_phrase,method_key:payload.p_method_key,result:1020,
+          verification:{parity:true,trace_value:1020,canonical_value:1020}}};
+      }
       (window.__updateCalls||=[]).push({name,...structuredClone(payload)});
       const row=(window.__savedRows||[]).find(row=>row.id===payload.p_id);
       if(name!=='update_els_matrix'||window.__updateFails||!row||window.__fixtureTier==='anon'||(window.__fixtureTier!=='admin'&&(row.owner_user_id!=='fixture-owner'||row.status==='published')))return {error:{message:'update denied'}};
@@ -1235,6 +1240,7 @@ async function withNative(viewport, run, options = {}) {
     resolveId(id, importer) {
       if (id === 'els-native-fixture') return '\0els-native-fixture';
       if (importer?.endsWith('/ElsAdvancedSearch2029.jsx') && id.endsWith('/ResearchProvider.jsx')) return '\0els-frame-research';
+      if (importer?.endsWith('/gematriaTrace.js') && id==='../supabase.js') return '\0els-host-stub:../lib/supabase.js';
       if (importer?.endsWith('/ElsAdvancedSearch2029.jsx') && id.endsWith('/supabase.js')) return '\0els-host-stub:../lib/supabase.js';
       if (fullFrame && id.endsWith('/ResearchProvider.jsx')) return '\0els-frame-research';
       if (fullFrame && id.endsWith('/MaintenanceLock.jsx')) return '\0els-frame-open-flags';
@@ -4157,9 +4163,9 @@ test('Columbia folded window scrolls in both directions, expands in place and su
   },{realHost:true,loadGolden:false});
 });
 
-test('the verified axis opens local gematria in the same Research tools on page and fullscreen',
+test('the verified axis opens canonical gematria in the same Research tools on page and fullscreen',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
-  await withNative({width:390,height:900},async page=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
     const before=await identity(page);
     const first=page.getByRole('button',{name:'פתח פעולות לציר',exact:true});
     await first.press('Enter');
@@ -4169,6 +4175,19 @@ test('the verified axis opens local gematria in the same Research tools on page 
     assert.equal(await panel.locator('dd').textContent(),'1020');
     assert.ok((await panel.getByRole('link',{name:'דף המספר 1020',exact:true}).getAttribute('href')).endsWith('/number/1020'));
     assert.equal(await panel.getByRole('link',{name:'חישוב הביטוי בשיטות נוספות',exact:true}).getAttribute('target'),'_blank');
+    assert.equal(await panel.locator('dt').textContent(),'גימטריה · רגיל');
+    const calls=await page.evaluate(()=>window.__axisTraceCalls);
+    assert.ok(calls.some(r=>r.p_method_key==='רגיל' && r.p_phrase.trim()));
+    for(const theme of ['light','parchment','dark']){
+      await page.evaluate(t=>window.__setThemePreset(t),theme);
+      const actions=panel.locator('.els29-axis-actions');
+      const target=actions.getByRole('link',{name:'דף המספר 1020'});
+      await target.focus();
+      assert.equal(await target.evaluate(el=>document.activeElement===el),true);
+      const box=await target.boundingBox();
+      assert.ok(box && box.width>0 && box.height>0 && box.x>=0 && box.x+box.width<=width,`${width}/${theme}: number action fits`);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
     await page.getByRole('button',{name:'מסך מלא',exact:true}).first().click();
     await page.locator('.els29-native-classic.is-fullscreen').waitFor();
     assert.equal(await panel.isVisible(),true,'fullscreen preserves the open view');

@@ -49,7 +49,8 @@ test('release_gate: Foundation + canonical release owner + coordination', () => 
   pointsTo('Release authorization', 'deploy_on_request');
   const coordinationRows = index.split('\n').filter(line => line.startsWith('| task routing / owner creation / one-writer / handoff / fresh-agent entry /'));
   assert.equal(coordinationRows.length, 1, 'one current coordination owner row');
-  assert.match(coordinationRows[0], /`inter_agent_coordination_law` \*\*v18 ACTIVE/);
+  assert.match(coordinationRows[0], /`inter_agent_coordination_law`/);
+  assert.ok(currentLaws.active.find(law => law.rule_id === 'inter_agent_coordination_law')?.version >= 18);
   assert.match(adapter, /ONE SCOPE — ONE ACTIVE WRITER/);
   assert.match(adapter, /Do not merge\/deploy\/push/);
   assert.match(adapter, /passive work_log records with to_actor=ZURIEL/);
@@ -92,6 +93,26 @@ test('337 entry: short read route, fail-closed write, release and passive report
   assert.match(codex, /work_log_current/);
   assert.match(release, /merge.*deployment.*DB/s);
   assert.match(release, /מפורש.*מדויקים/s);
+});
+
+test('337 active routes resolve by identity and keep release and transcription boundaries', () => {
+  const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
+  assert.doesNotMatch(adapter, /rule 7|כלל 7/i);
+  assert.match(release, /Preview מוגן נדרש אישור נפרד כל עוד החריג/);
+  assert.match(release, /וכן שינוי דגל/);
+  for (const name of ['AGENTS.md', 'CLAUDE.md', 'AGENT_HANDOFF.md', '.claude/commands/check-site.md']) {
+    assert.ok(readFileSync(resolve(root,name),'utf8').includes('docs/site-check-2029.md'), name);
+  }
+  assert.match(release, /deploy_on_request/);
+  assert.match(release, /video_transcription_law/);
+  assert.match(adapter, /video_transcription_law` הפעיל.{0,120}§2א/);
+  for (const id of ['traffic_intelligence_law', 'video_transcription_law', 'research_intake_foundation_contract_law']) {
+    const row = index.split('\n').find(line => line.startsWith('|') && line.includes('`' + id + '`'));
+    assert.ok(row);
+    assert.doesNotMatch(row, /\bv[0-9]+ ACTIVE/);
+  }
+  pointsTo('protected brand identity, spelling and artwork', 'sod1820_canonical_identity_law');
+  pointsTo('world classification colors', 'worlds_color_law');
 });
 
 test('retired lock evidence is preserved at the on-demand destination', () => {
@@ -309,7 +330,8 @@ test('applied evidence matches approved successor bodies, lineage and explicit a
     assert.equal(g1_routing_amendment.human_gate_approval, applied.approval_work_log_id);
     assert.equal(g1_routing_amendment.approved_sha, applied.approved_packet_sha);
   }
-  const currentVersion = Number(ownerRow('Experience lifecycle / projection / zero legacy-UI inheritance').match(/\*\*v(\d+) ACTIVE/)?.[1]);
+  pointsTo('Experience lifecycle / projection / zero legacy-UI inheritance', 'experience_governance_foundation_v1_law');
+  const currentVersion = currentLaws.active.find(law => law.rule_id === 'experience_governance_foundation_v1_law')?.version;
   assert.ok(Number.isInteger(currentVersion) && currentVersion >= applied.active_versions.experience_governance_foundation_v1_law,
     'current owner cannot regress below the accepted historical successor');
 });

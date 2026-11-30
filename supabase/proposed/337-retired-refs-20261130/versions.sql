@@ -16,12 +16,16 @@ declare
   next_deps text[];
   baseline jsonb;
   installed public.nodes%rowtype;
+  edited_body text;
+  edited_metadata jsonb;
+  edit record;
+  approval text;
   marker record;
 begin
-  if batch not in ('a','b','c','d') or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
-  if (select count(*) from pg_temp.ref_changes) <> (case batch when 'a' then 5 when 'b' then 8 when 'c' then 2 else 5 end)
+  if batch not in ('a','b','c','d','e') or operation not in ('apply','rollback') then raise exception 'unknown operation'; end if;
+  if (select count(*) from pg_temp.ref_changes) <> (case batch when 'a' then 5 when 'b' then 8 when 'c' then 2 when 'd' then 5 else 8 end)
      or (select count(*) from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k)
-       <> (case batch when 'a' then 5 when 'b' then 11 when 'c' then 2 else 9 end) then raise exception 'incomplete package'; end if;
+       <> (case batch when 'a' then 5 when 'b' then 11 when 'c' then 2 when 'd' then 9 else 2 end) then raise exception 'incomplete package'; end if;
   if not exists (
     select 1 from pg_trigger t join pg_proc f on f.oid=t.tgfoid
     where t.tgrelid='public.nodes'::regclass and t.tgname='trg_rule_compaction_integrity_guard_v1'
@@ -30,7 +34,7 @@ begin
       and md5(f.prosrc)='4403bbdea96dae3901f290f68a92ed28'
   ) then raise exception 'expected active contract guard'; end if;
   for marker in select * from (values
-    ('b','research_gold_hints_law'),('c','big_number'),('d','experience_governance_foundation_v1_law')
+    ('b','research_gold_hints_law'),('c','big_number'),('d','experience_governance_foundation_v1_law'),('e','brand_spelling_law')
   ) m(stage,family) loop
     if marker.stage>batch and operation='rollback' and exists (
       select from public.nodes where id=md5('337-retired-refs-20261130/'||marker.stage||'/apply/'||marker.family)::uuid
@@ -87,7 +91,37 @@ begin
     ) routed where dest is not null order by ord) into next_deps;
     if cardinality(next_deps)<>(select count(distinct dep) from unnest(next_deps) dep) then
       raise exception 'duplicate dependency: %',item.family; end if;
+    edited_metadata := origin.metadata-'rule_guard';
+    edited_body := origin.description || E'\n\n' || item.routing_clause;
+    if batch='e' then
+      if origin.depends_on is null then next_deps := null; end if;
+      edited_body := origin.description;
+      for edit in select * from jsonb_each_text(item.text_edits) loop
+        if cardinality(string_to_array(edited_body,edit.key)) <> 2 then
+          raise exception 'ambiguous or missing contract text: %',item.family;
+        end if;
+        edited_body := replace(edited_body,edit.key,edit.value);
+      end loop;
+      if item.routing_clause<>'' then edited_body := edited_body || E'\n\n' || item.routing_clause; end if;
+      if item.new_owner is not null then
+        edited_metadata := jsonb_set(jsonb_set(edited_metadata,'{owner_routing,canonical_owner}',to_jsonb(item.new_owner)),
+                                     '{compaction_v1,canonical_owner}',to_jsonb(item.new_owner));
+      end if;
+    end if;
     apply_id := md5(prefix||'apply/'||item.family)::uuid;
+    if batch='e' then
+      if item.new_owner is not null then
+        approval := nullif(current_setting('sod337.owner_approval',true),'');
+        if approval is null then raise exception 'missing owner change approval for %',operation; end if;
+        edited_metadata := jsonb_set(edited_metadata,'{owner_routing,resolution}','"SUPERSEDE_EXISTING"');
+        if operation='apply' then
+          edited_metadata := jsonb_set(edited_metadata,'{owner_routing,human_gate}',to_jsonb(approval));
+        else
+          select jsonb_set(edited_metadata,'{owner_routing,human_gate}',n.metadata#>'{owner_routing,human_gate}') into strict edited_metadata from public.nodes n where n.id=apply_id;
+          if edited_metadata#>>'{owner_routing,human_gate}'=approval then raise exception 'rollback requires its own owner approval'; end if;
+        end if;
+      end if;
+    end if;
     if operation='apply' then
       if prior.id<>origin.id or prior.metadata ? 'rule_guard' then
         raise exception 'apply requires exact original: %',item.family; end if;
@@ -101,9 +135,9 @@ begin
          or not pg_temp.ref_restored(apply_id,prior.id,batch) then
         raise exception 'rollback requires exact applied version: %',item.family; end if;
       expected.is_active := true;
-      expected.metadata := expected.metadata-'rule_guard';
+      expected.metadata := edited_metadata;
       expected.depends_on := next_deps;
-      expected.description := origin.description || E'\n\n' || item.routing_clause;
+      expected.description := edited_body;
       expected.created_at := installed.created_at;
       installed.is_active := true;
       installed.metadata := installed.metadata-'rule_guard';
@@ -116,23 +150,29 @@ begin
     proposed.rule_version := prior.rule_version+1;
     proposed.supersedes_version := prior.rule_version;
     proposed.depends_on := case when operation='apply' then next_deps else origin.depends_on end;
-    proposed.description := case when operation='apply' then origin.description || E'\n\n' || item.routing_clause
+    proposed.description := case when operation='apply' then edited_body
       else origin.description end;
-    proposed.metadata := proposed.metadata-'rule_guard';
+    proposed.metadata := case when operation='apply' then edited_metadata else origin.metadata-'rule_guard' end;
+    if batch='e' and operation='rollback' then
+      if item.new_owner is not null then
+        proposed.metadata := jsonb_set(jsonb_set(proposed.metadata,'{owner_routing,resolution}','"SUPERSEDE_EXISTING"'),
+                                       '{owner_routing,human_gate}',to_jsonb(approval));
+      end if;
+    end if;
     update public.nodes set is_active=false where id=prior.id and is_active;
     if not found then raise exception 'active predecessor disappeared: %',item.family; end if;
     insert into public.nodes select (proposed).* returning * into expected;
     if to_jsonb(expected) is distinct from to_jsonb(proposed) then
       raise exception 'unexpected write transformation: %',item.family; end if;
   end loop;
-  if batch='d' and operation='apply' and exists (
+  if batch in ('d','e') and operation='apply' and exists (
     with recursive edges(src,dst) as (select n.rule_id,d from public.nodes n, lateral unnest(n.depends_on) d
       where n.type='rule' and n.is_active), reach(src,dst) as (select * from edges union
       select r.src,e.dst from reach r join edges e on e.src=r.dst)
     select from reach where src=dst
   ) then raise exception 'remaining hard dependency cycle'; end if;
   if operation='apply' then
-    if batch<>'d' and exists (select from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k
+    if batch in ('a','b','c') and exists (select from pg_temp.ref_changes c, lateral jsonb_object_keys(c.replacements) k
       join public.nodes n on n.type='rule' and n.is_active and k=any(n.depends_on))
       then raise exception 'unexpected active reader of a retired target'; end if;
     -- Test newly added edges against the final active graph, including interactions within this transaction.

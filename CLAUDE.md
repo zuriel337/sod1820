@@ -31,8 +31,9 @@
 
 ### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
 
-אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן כל שינוי שמונה בכלל 7 בסעיף ״Legacy פרש — שימור ושחרור״ (כולל Preview מוגן ודגלים).
+אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור נפרד כל עוד החריג לפריוויו מבודד אינו פעיל ב־`deploy_on_request`. רק לאחר אישור והחלת החריג מקיימים את תנאיו. איסור פריסה במשימה מחייב תמיד.
 
+- בתמלול בצ׳אט ישיר עם צוריאל, בעל ההרשאה לפעולות התוכן התחומות הוא `video_transcription_law` הפעיל (§2א). איסור מפורש במשימה גובר. מיזוג, פריסה, מיגרציה, הרשאות ומחיקה נשארים בשער זה.
 - בדיקות קריאה בלבד מותרות כשהן נחוצות, ואינן היתר לשינוי.
 - אישור שנצרך, אישור היסטורי (למשל המיזוג של `MAIN_2029_LIVE_STATE_RECONCILIATION_20261104`, שנצרך ב־PR #1191) ואישור מסשן אחר אינם מתחדשים; אישור אינו מורחב לפעולה אחרת.
 - זמינות של כלי אינה אישור: רשימת ההיתרים ב־`.claude/settings.json` קובעת אילו כלים אינם מבקשים אישור טכני בלבד, ואינה אישור של צוריאל לשינוי.
@@ -51,7 +52,7 @@
 2. **זיהוי מקור החסימה.** שורת `[agent-proxy] … connect_rejected, HTTP 403` בסוף פלט הפקודה = הפרוקסי של הסביבה, לא האתר. כשהפרוקסי כבר מעביר (`200 Connection Established`), `403 Access denied` עם `server: Vercel` הוא האתר עצמו: `BAD_BOT` ב־`middleware-core.js` חוסם כל לקוח אוטומטי בכוונה, ולכן בדיקה חיה רצה רק ב־GitHub (`/check-site`), לא ממכולת הסוכן (נבדק 29.11.2026). בקריאה של 26.11.2026 ב־Vercel Firewall: `bot_protection` ו־`ai_bots` במצב `log` בלבד, ללא כללים מותאמים וללא חסימת IP. אין לבטל, להחליש או לעקוף הגנת בוטים, אין לזייף User-Agent ואין לשנות Firewall, מהירות או SEO כדי להקל על בדיקה.
 3. **ברירת מחדל קריאה בלבד.** אורח, ללא התחברות, בדפדפן רגיל; כשהסביבה חסומה — על runner של GitHub (`/check-site`). נייד נבדק באמולציה בשם מכשיר (ללא `deviceScaleFactor` ידני) וגם ב־390px, מחשב ב־1440px. אמולציה אינה מכשיר אמיתי; מדווחים בדיוק מה נבדק ואיפה.
 4. **התחברות וכתיבה.** ברירת המחדל היא סביבה מבודדת וחד־פעמית (`site-qa-2029.yml`): Supabase מקומי וחשבונות סינתטיים שנוצרים בזמן ההרצה, בלי סוד, בלי סיסמה ובלי קוד בשיחה, ושום בקשה אינה מגיעה לייצור. כתיבה בייצור (שמירת צופן, מחיקה, פרסום) מחייבת אישור נפרד של צוריאל לפעולה ולקומיט המדויקים (0.4), בחשבון בדיקה ייעודי ובמסירת הסיסמה רק דרך `request_credential`: רשומה אחת, פרטית כשאפשר. מחיקת רשומת הבדיקה היא פעולה נפרדת שדורשת אישור משלה; מתעדים מזהה, שעה ותוצאת קריאה חוזרת.
-5. **פקודה אחת: "בדוק את האתר"** (ZURIEL, 26.11.2026): נוהל יחיד ב־[docs/site-check-2029.md](docs/site-check-2029.md) (`/check-site`: בדיקת אורח ב־GitHub Actions וריצה מבודדת מקצה לקצה, ודוח מרוכז אחד). אין סיסמה, קוד כניסה או סוד בשיחה; אין עקיפת 403 והחלשת הגנה.
+5. **פקודה אחת: "בדוק את האתר"** (ZURIEL, 26.11.2026): לשינוי חזותי ולבדיקת אתר פותחים את הנוהל ומסירת הראיות של Design V2. נוהל יחיד ב־[docs/site-check-2029.md](docs/site-check-2029.md) (`/check-site`: בדיקת אורח ב־GitHub Actions וריצה מבודדת מקצה לקצה, ודוח מרוכז אחד). אין סיסמה, קוד כניסה או סוד בשיחה; אין עקיפת 403 והחלשת הגנה.
 6. **קבלה.** PASS של CI או של בדיקת fixture אינו הוכחת שימוש. קבלה = שמירה, רענון, פתיחה מחדש ושחזור בדפדפן מול האתר החי, בנייד ובמחשב, בשני מצבי הפרטיות. אחרת הסטטוס הוא UNVERIFIED.
 
 ## מצב חי וכללי שחרור — 2029 (יישור ZURIEL, ‏4.11.2026)
@@ -114,7 +115,7 @@
 1. **התוכן הציבורי פתוח לאינדוקס.** פוסט, דף מספר עם חומר, ביטוי, נושא, כותב, ממצא, צופן, גלריה, סרטון, אור הגאולה וערוצים ציבוריים מקבלים `index`, נכנסים ל־sitemap ומקבלים כותרת ותיאור משלהם.
 2. **כותרת חסרה משלימים, לא סוגרים.** פריט ציבורי בלי כותרת אינו נשאר מחוץ לגוגל. האוטומציה משלימה לו כותרת לפי הסדר:
    1. כותרת המקור (כותרת קיימת, כותרת YouTube הרשמית, הכיתוב, ‏og:title של קישור).
-   2. בלי מקור: כותרת שה־AI גוזר ממה שהמדיה מראה (תמונה או תמונה ממוזערת). תמלול מאודיו כפוף ל־`video_transcription_law` (§2: המקור מטקסט או מכתוביות, לא מאודיו) ואינו רץ אוטומטית בלי החלטת צוריאל על החוזה.
+   2. בלי מקור: כותרת שה־AI גוזר ממה שהמדיה מראה (תמונה או תמונה ממוזערת). לתמלול פונים ל־`video_transcription_law` הפעיל, סעיפי מקור השמע והרשאת התמלול (§2 ו־§2א). בסשן ישיר עם צוריאל פועלים בתחום ההרשאה המפורש שם. לאוטומציה שצורכת טוקנים חיצוניים חל הסייג שבחוזה.
 
    `noindex` הוא מצב ביניים עד ההשלמה. פריט שנשאר בו יותר מיום הוא באג.
    כותרת ותיאור שה־AI גוזר הם מטא־דאטה להצגה בלבד. הם אינם ממצא, טענה או החלטה (§11).
@@ -144,10 +145,10 @@
 
 לפני דיווח על פריסה קוראים מחדש את ה־alias גם אחרי מיזוג. מאמתים את מקור הבנייה ביומן Vercel ואת הגבלת הבנייה ל־SHA המדויק. מאמתים באירועים ״via Vercel MCP״ וביומן הבנייה את פקודת הסינון ל־SHA. מקור חריג מדווח לצוריאל. בודקים הגנת כתובות פריסה ופתיחות הדומיינים הציבוריים לפי ההגדרה המאושרת `ssoProtection=all_except_custom_domains`. דוגמת הבקשה המקושרת היא ראיה בלבד. אישורי מיזוג ופריסה נפרדים.
 
-## דיווח לצוריאל בלבד · inter_agent_coordination_law v18
+## דיווח לצוריאל בלבד · inter_agent_coordination_law
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
-החוק הפעיל `inter_agent_coordination_law v18` (נושא את כלל הדיווח של v17 ללא שינוי) מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
+החוק הפעיל `inter_agent_coordination_law` מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
 All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. Do not automatically activate another agent to satisfy a reporting requirement; new activation requires explicit user instruction.
 **ONE FILE / SCOPE — ONE ACTIVE WRITER remains mandatory.** Read relevant current ownership before editing; use isolated branches/worktrees. Do not overwrite overlapping work or treat branch isolation as ownership transfer. A real conflict is reported to ZURIEL; independent work continues. Record scope, exact base/head, files, outcome and tests in one bounded BEFORE/AFTER batch. No per-step message chatter.
 
@@ -245,13 +246,13 @@ Keep states distinct:
 
 `DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`
 
-Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization (such as `תעלה`) for the exact commit and deployment presented (rule 7, 0.4), and re-run release gates immediately before the action.
+Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization (such as `תעלה`) for the exact commit and deployment presented (§0.4; active `deploy_on_request`), and re-run release gates immediately before the action.
 
 ## 13. Specialist escalation
 
 When Claude is the specialist/challenger, default to READ_ONLY. A specialist report is evidence, not truth; the primary owner must reconcile it live.
 
-When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under v18 another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
+When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under the active coordination law another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
 
 ## 14. Fresh-agent acceptance
 

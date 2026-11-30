@@ -25,13 +25,13 @@ async function query(sql) {
     sql.trim().replace(/;$/,'')+") t;");
   return JSON.parse(Buffer.from(out.match(/hex_result = "([a-f0-9]+)"/)[1],'hex').toString('utf8'));
 }
-async function transaction(op) {
+async function transaction(op, approval='') {
   const entry=read(op+'.sql');
   assert.ok(entry.includes('\\set ON_ERROR_STOP on') && entry.includes('\\ir versions.sql'));
   const sql=entry.replace('\\set ON_ERROR_STOP on','').replace(/^\\ir ([a-z]+[.]sql)$/gm,(_,file)=>read(file));
   // -j treats semicolon + two newlines as an input delimiter even inside a dollar-quoted function.
   // Whitespace-only lines prevent premature submission of the DO block.
-  return backend(sql.replace(/;\n\n/g,';\n \n'));
+  return backend((approval ? "set sod337.owner_approval='"+approval+"';\n" : '')+sql.replace(/;\n\n/g,';\n \n'));
 }
 const apply=()=>transaction('apply'), undo=()=>transaction('rollback');
 const snapshot = () => query(read('../../../scripts/sql/g1_laws_snapshot.sql'));
@@ -59,6 +59,16 @@ function cyclePairs(rows) {
 }
 function unchangedPayload(row) {
   const {id, rule_version, supersedes_version, created_at, is_active, depends_on, ...fields}=row;
+  if (row.id && row.metadata?.owner_routing?.human_gate==='work_log:00000000-0000-4000-8000-000000000002') {
+    // Only the five restored ownership decisions must carry a new approval, validated by the live guard.
+    assert.ok(['brand_spelling_law','logo_integrity_law','canonical_colors_law','sod1820_canonical_identity_law','worlds_color_law'].includes(row.rule_id));
+    assert.equal(row.metadata.owner_routing.resolution,'SUPERSEDE_EXISTING');
+    const original=fixture.rows.find(r=>r.rule_id===row.rule_id && r.is_active).metadata.owner_routing;
+    fields.metadata=structuredClone(fields.metadata);
+    delete fields.metadata.owner_routing.human_gate;
+    fields.metadata.owner_routing.resolution=original.resolution;
+    if(original.human_gate) fields.metadata.owner_routing.human_gate=original.human_gate;
+  }
   return fields;
 }
 async function refused(fn, pattern) {
@@ -77,16 +87,17 @@ try {
     hebrew_date text,axis_theme text,gallery_id uuid,identity_key text);
     create unique index rule_v on public.nodes(rule_id,rule_version) where type='rule' and rule_id is not null;
     create unique index active_rule on public.nodes(rule_id) where type='rule' and is_active and rule_id is not null;
-    create table public.project_codex (slug text primary key);
+    create table public.project_codex (slug text primary key, id bigint unique, body text);
     create table public.work_log (id uuid primary key,topic text,what_we_did text);`);
   const jsonLiteral=value=>"convert_from(decode('"+Buffer.from(JSON.stringify(value)).toString('hex')+"','hex'),'UTF8')::jsonb";
   await db.exec('insert into public.nodes select * from jsonb_populate_recordset(null::public.nodes,'+jsonLiteral(fixture.rows)+')');
-  await db.exec('insert into public.project_codex select jsonb_array_elements_text('+jsonLiteral(fixture.codex)+')');
+  await db.exec('insert into public.project_codex(slug) select jsonb_array_elements_text('+jsonLiteral(fixture.codex)+')');
+  if (fixture.pointers) await db.exec('insert into public.project_codex(id,slug,body) select id,slug,body from jsonb_to_recordset('+jsonLiteral(fixture.pointers)+') as p(id bigint,slug text,body text)');
   await db.exec(fixture.guard);
   // Prove the lock and time bounds at write time using only the disposable database.
   await db.exec(`create function public.check_package_lock() returns trigger language plpgsql as $$
     begin
-      if current_setting('sod337.batch',true) in ('a','b','c','d') and (
+      if current_setting('sod337.batch',true) in ('a','b','c','d','e') and (
         current_setting('lock_timeout') <> '2s' or current_setting('statement_timeout') <> '15s' or
         not exists (select from pg_locks where relation='public.nodes'::regclass and granted
           and pid=pg_backend_pid() and mode='ShareRowExclusiveLock'))
@@ -177,6 +188,9 @@ try {
     ['research_strategy_layer_law',['research_workspace_law']],
     ['platform_tiers_law',['raziel_companion_layer_law']],['raziel_routing_law',['system_suggestions_law']]
   ]);
+  const acceptance=runCycles && process.argv.includes('--acceptance');
+  const eFamilies=new Set(['deploy_on_request','ai_analyze_contract','brand_spelling_law','logo_integrity_law','canonical_colors_law','sod1820_canonical_identity_law','worlds_color_law','legacy_content_protocol']);
+  const eDelta=name=>acceptance && eFamilies.has(name)?2:0;
   const extra=name=>(close && cDeps.has(name)) || (runCycles && dDeps.has(name))?2:0;
   const applyC=()=>transaction('apply-third'), undoC=()=>transaction('rollback-third');
   const applyD=()=>transaction('apply-cycles'), undoD=()=>transaction('rollback-cycles');
@@ -254,10 +268,71 @@ try {
         assert.deepEqual(cyclePairs(await activeView()),[]);
         assert.deepEqual(compareLawsSnapshots(summary(snapC),summary(snapD)),[]);
         await refused(undoC,/rollback requires exact applied order/);
+        let beforeUndoD=snapD;
+        if(acceptance) {
+          const pointers=()=>query("select id,slug,body from public.project_codex where id in (1,9) order by id");
+          const originals=await pointers();
+          assert.equal(originals.length,2);
+          const gateA='00000000-0000-4000-8000-000000000001', gateR='00000000-0000-4000-8000-000000000002';
+          await db.exec("insert into public.work_log values ('"+gateA+"','ISOLATED apply','"+[...eFamilies].join(' ')+"'),('"+gateR+"','ISOLATED rollback','"+[...eFamilies].join(' ')+"')");
+          const applyE=()=>transaction('apply-acceptance','work_log:'+gateA);
+          const undoE=()=>transaction('rollback-acceptance','work_log:'+gateR);
+          await refused(()=>transaction('apply-acceptance'),/missing owner change approval/);
+          const unrelatedGate='00000000-0000-4000-8000-000000000003';
+          await db.exec("insert into public.work_log values ('"+unrelatedGate+"','ISOLATED unrelated','design only')");
+          await refused(()=>transaction('apply-acceptance','work_log:'+unrelatedGate),/release-policy decision missing/);
+          assert.deepEqual(await pointers(),originals);
+          // A later codex drift must undo all eight node transitions and the earlier pointer update.
+          await db.exec("update public.project_codex set body=body||'!' where id=9");
+          const drift=await pointers();
+          await refused(applyE,/codex pointer drift/);
+          assert.deepEqual(await pointers(),drift);
+          await db.exec("update public.project_codex set body=left(body,-1) where id=9");
+          await applyE();
+          const eRows=await active(), installed=await pointers(),snapE=await snapshot();
+          assert.deepEqual(compareLawsSnapshots(summary(snapD),summary(snapE)),[]);
+          assert.equal(eRows.length,dRows.length);
+          assert.deepEqual(cyclePairs(await activeView()),[]);
+          const byId=id=>eRows.find(r=>r.rule_id===id).body;
+          for(const [i,{body}] of eRows.entries()){
+            const old=dRows[i].body;
+            if(!eFamilies.has(body.rule_id)){assert.deepEqual(body,old); continue;}
+            assert.equal(body.rule_version,old.rule_version+1);
+            assert.equal(body.supersedes_version,old.rule_version);
+            assert.doesNotMatch(JSON.stringify([body.description, body.depends_on, body.metadata.compaction_v1.canonical_owner]), /SOD1820_DESIGN_CONTRACT_V1\.md|research_intake_foundation_contract_law@13|src\/lib\/supabase\.js/);
+            assert.equal(body.metadata.compaction_v1.canonical_owner,body.metadata.owner_routing.canonical_owner);
+          }
+          for(const id of ['sod1820_canonical_identity_law','worlds_color_law','canonical_colors_law'])
+            assert.equal(byId(id).metadata.compaction_v1.canonical_owner,'SOD1820_DESIGN_CONTRACT_V2.md');
+          for(const id of ['brand_spelling_law','logo_integrity_law'])
+            assert.equal(byId(id).metadata.compaction_v1.canonical_owner,'sod1820_canonical_identity_law');
+          assert.deepEqual(byId('legacy_content_protocol').depends_on,['research_intake_foundation_contract_law']);
+          assert.match(byId('ai_analyze_contract').description,/getAiAnalysis ב-src\/lib\/supabaseApi2029\.js/);
+          assert.match(installed[0].body,/Public web-product visual language.*SOD1820_DESIGN_CONTRACT_V2/);
+          assert.match(installed[1].body,/active deploy_on_request and CLAUDE\.md §0\.4/);
+          assert.match(installed[0].body,/Work \/ ChatGPT \/ Codex \/ Claude:.*docs\/site-check-2029\.md/);
+          const releaseLaw=byId('deploy_on_request').description;
+          for(const text of ['§10 — פריוויו מוגן','ועד שתי יצירות למשימה','אין גישה למסד','איסור פריסה במשימה','דורשים אישור מפורש לפי §1']) assert.ok(releaseLaw.includes(text));
+          await refused(undoD,/rollback requires exact applied order/);
+          await refused(applyE,/apply requires exact original|newer history/);
+          await db.exec("update public.project_codex set body=body||'!' where id=9");
+          const rollbackDrift=await pointers();
+          await refused(undoE,/codex pointer drift/);
+          assert.deepEqual(await pointers(),rollbackDrift);
+          await db.exec("update public.project_codex set body=left(body,-1) where id=9");
+          await undoE();
+          beforeUndoD=await snapshot();
+          assert.deepEqual(compareLawsSnapshots(summary(snapE),summary(beforeUndoD)),[]);
+          assert.deepEqual(await pointers(),originals);
+          assert.deepEqual(await activeView(),dRows.map(r=>({family:r.rule_id,deps:r.body.depends_on})));
+          for(const [i,{body}] of (await active()).entries()){
+            assert.deepEqual(unchangedPayload(body),unchangedPayload(dRows[i].body));
+          }
+        }
         await undoD();
         assert.deepEqual(await activeView(),cView);
         snapUndoD=await snapshot();
-        assert.deepEqual(compareLawsSnapshots(summary(snapD),summary(snapUndoD)),[]);
+        assert.deepEqual(compareLawsSnapshots(summary(beforeUndoD),summary(snapUndoD)),[]);
       }
       await undoC();
       assert.deepEqual(await activeView(),viewB);
@@ -271,7 +346,7 @@ try {
     assert.deepEqual(compareLawsSnapshots(summary(beforeUndoB),summary(beforeUndoA)),[]);
     for(let i=0;i<after.length;i++){
       const a=after[i].body,b=restored[i].body;
-      const delta=(group.has(a.rule_id)?2:0)+extra(a.rule_id);
+      const delta=(group.has(a.rule_id)?2:0)+extra(a.rule_id)+eDelta(a.rule_id);
       if(!delta){assert.deepEqual(b,a);continue;}
       assert.equal(b.rule_version,a.rule_version+delta);
       assert.equal(b.supersedes_version,b.rule_version-1);
@@ -284,10 +359,10 @@ try {
   assert.deepEqual(compareLawsSnapshots(summary(beforeUndoA),summary(await snapshot())),[]);
   assert.deepEqual(await activeView(),v0);
   assert.deepEqual(cyclePairs(await activeView()),cycles);
-  assert.equal(finalHistory.length,oldHistory.length+(runCycles?40:close?30:joint?26:10));
+  assert.equal(finalHistory.length,oldHistory.length+(acceptance?56:runCycles?40:close?30:joint?26:10));
   for(let i=0;i<base.length;i++){
     const a=base[i].body,b=back[i].body;
-    const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0)+extra(a.rule_id);
+    const delta=(expected.has(a.rule_id)?2:0)+(joint&&group.has(a.rule_id)?2:0)+extra(a.rule_id)+eDelta(a.rule_id);
     if(!delta){assert.deepEqual(a,b);continue;}
     assert.deepEqual(unchangedPayload(b),unchangedPayload(a));
     assert.deepEqual(b.depends_on,a.depends_on);
@@ -295,7 +370,7 @@ try {
   }
   for(const {body:original} of oldHistory) {
     const saved=finalHistory.find(r=>r.body.id===original.id).body;
-    if((expected.has(original.rule_id) || (joint&&group.has(original.rule_id)) || extra(original.rule_id)) && original.is_active) {
+    if((expected.has(original.rule_id) || (joint&&group.has(original.rule_id)) || extra(original.rule_id) || eDelta(original.rule_id)) && original.is_active) {
       const restored=structuredClone(saved);
       assert.equal(restored.is_active,false); restored.is_active=true;
       assert.ok(restored.metadata.rule_guard.deactivated_in_xact); delete restored.metadata.rule_guard;
@@ -303,11 +378,11 @@ try {
     } else assert.deepEqual(saved,original);
   }
   await refused(undo,/rollback requires exact applied/);
-  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:runCycles?40:close?30:joint?26:10,secondFamilies:joint?group.size:0,
+  console.log('PASS',JSON.stringify({active:base.length,firstFamilies:expected.size,historicalRowsAdded:acceptance?56:runCycles?40:close?30:joint?26:10,secondFamilies:joint?group.size:0,
     scopedRetiredEdgesAtBaseline:18,scopedRetiredEdgesAtLastApply:close?0:joint?2:13,
     cyclePairsAtBaseline:cycles.length,cyclePairsAtLastApply:runCycles?0:cycles.length,
     sourceLocatorsVerified:close?2:0,conditionalReferences:runCycles?9:0,
-    guardedLockAtWrite:true}));
+    acceptanceRules:acceptance?8:0, codexPointers:acceptance?2:0, guardedLockAtWrite:true}));
  } finally {
   rmSync(work,{recursive:true,force:true});
 }

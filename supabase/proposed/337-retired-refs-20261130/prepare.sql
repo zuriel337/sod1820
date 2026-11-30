@@ -27,6 +27,8 @@ declare
   saved jsonb[] := '{}';
   step text;
   depth integer;
+  restored jsonb;
+  original_routing jsonb;
 begin
   if start_id=tip_id then return true; end if;
   select * into strict first_row from public.nodes where id=start_id;
@@ -37,15 +39,25 @@ begin
       and rule_version>first_row.rule_version and rule_version<=last_row.rule_version order by rule_version loop
     if entry.supersedes_version is distinct from previous.rule_version or entry.rule_version<>previous.rule_version+1 then return false; end if;
     depth := cardinality(chain);
-    select b into step from unnest(array['b','c','d']) b where b>package
+    select b into step from unnest(array['b','c','d','e']) b where b>package
       and entry.id=md5('337-retired-refs-20261130/'||b||'/apply/'||entry.rule_id)::uuid;
     if found then
       if depth>0 and step<=chain[depth] then return false; end if;
       chain := array_append(chain,step);
       saved := array_append(saved,pg_temp.ref_payload(previous));
     else
-      if depth=0 or entry.id<>md5('337-retired-refs-20261130/'||chain[depth]||'/rollback/'||entry.rule_id)::uuid
-        or pg_temp.ref_payload(entry) is distinct from saved[depth] then return false; end if;
+      if depth=0 or entry.id<>md5('337-retired-refs-20261130/'||chain[depth]||'/rollback/'||entry.rule_id)::uuid then return false; end if;
+      restored := pg_temp.ref_payload(entry);
+      if chain[depth]='e' and entry.metadata#>>'{owner_routing,canonical_owner}' is distinct from previous.metadata#>>'{owner_routing,canonical_owner}' then
+        -- The guard requires a fresh, linked Human Gate for a reverse owner change.
+        if entry.metadata#>>'{owner_routing,resolution}' is distinct from 'SUPERSEDE_EXISTING'
+           or nullif(entry.metadata#>>'{owner_routing,human_gate}','') is null then return false; end if;
+        original_routing := saved[depth]#>'{metadata,owner_routing}';
+        restored := jsonb_set(restored,'{metadata,owner_routing}',
+          ((restored#>'{metadata,owner_routing}')-'resolution'-'human_gate') ||
+          jsonb_strip_nulls(jsonb_build_object('resolution',original_routing->'resolution','human_gate',original_routing->'human_gate')));
+      end if;
+      if restored is distinct from saved[depth] then return false; end if;
       chain := chain[1:depth-1];
       saved := saved[1:depth-1];
     end if;
