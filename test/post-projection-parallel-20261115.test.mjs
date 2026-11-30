@@ -36,7 +36,7 @@ function reader({ rpc = async () => ({ data: 631 }), topic = async () => ({ data
     from: table => {
       const query = { table };
       for (const method of ['select', 'eq', 'limit', 'maybeSingle', 'abortSignal']) query[method] = (...args) => { query[method + 'Args'] = args; return query; };
-      query.then = (yes, no) => { calls.push({ name: 'topic', table, slug: query.eqArgs?.[1] }); return Promise.resolve(topic(query)).then(yes, no); };
+      query.then = (yes, no) => { calls.push({ name: 'topic', table }); return Promise.resolve(topic(query)).then(yes, no); };
       return query;
     },
   };
@@ -90,23 +90,29 @@ test('FZ topic and six governed traces overlap; the full projection still waits 
   assert.ok(result.experience.connections.filter(x => x.kind === 'post').every(x => !x.href), 'related sources still require admission');
 });
 
-test('the flight checks independent destinations while its optional 363 topic is pending', async () => {
-  const primary = deferred();
-  const related = [];
-  const r = reader({
-    topic: query => query.eqArgs[1] === 'gapfill-363' ? primary.promise : { data: null },
-    readRelated: async slug => { related.push(slug); return null; },
-  });
+test('the public flight source is readable before any optional topic or pack reads start', async () => {
+  const topic = deferred(), pack = deferred(), painted = deferred();
+  const r = reader({ topic: () => topic.promise, pack: () => pack.promise });
   const row = fz();
-  const pending = r.read(row.slug, { readPost: async () => row });
+  let readable;
+  const pending = r.read(row.slug, { readPost: async () => row, onReadable: value => {
+    readable = value;
+    return painted.promise;
+  } });
   await tick();
-  assert.ok(related.length > 0);
-  assert.equal(r.calls.filter(call => call.slug === 'gapfill-718').length, 1);
-  primary.resolve({ data: { slug: 'gapfill-363', title: 'קשר ציבורי' } });
-  const result = await pending;
-  assert.equal(result.experience.connections.find(connection => connection.id === 'topic-363')?.href, '/topic/gapfill-363');
-  assert.equal(r.calls.filter(call => call.slug === 'gapfill-363').length, 2);
-  assert.equal(r.calls.filter(call => call.slug === 'gapfill-718').length, 1);
+  assert.equal(readable.sourcePost, row);
+  assert.equal(readable.post.content, row.content);
+  assert.equal(readable.experience.connections.length, 0);
+  assert.equal(readable.contextPack, null);
+  assert.ok(readable.experience.media);
+  assert.equal(r.calls.length, 0);
+  painted.resolve();
+  topic.resolve({ data: null });
+  pack.resolve({ rows: [] });
+  const complete = await pending;
+  assert.equal(complete.post.content, readable.post.content);
+  assert.equal(complete.sourcePost, readable.sourcePost);
+  assert.ok(complete.contextPack);
 });
 
 test('a rejected early pack is observed immediately and still rejects the eventual projection', async () => {
