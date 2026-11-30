@@ -15,6 +15,7 @@ const bundle = await build({
       <Axis state={{ verification:{state:match?"MATCH":"UNKNOWN"}, axis:{skip:3}, term, termRaw:term }}
         pending={pending} onSource={()=>{}} />);
   ` },
+  loader: { ".css": "empty" }, // Layout is covered by the native Chromium suite.
   format: "iife", bundle: true, write: false, define: { "import.meta.env": "{}" },
   plugins: [{ name: "isolated-rpc", setup(builder) {
     builder.onResolve({ filter: /^\.\.\/supabase\.js$/ }, () => ({ path: "transport", namespace: "fixture" }));

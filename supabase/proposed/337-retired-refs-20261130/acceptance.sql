@@ -11,7 +11,7 @@ insert into pg_temp.ref_changes (family,v,origin_id,digest,ignore_created,owner,
   ('deploy_on_request', 4, '0092c6c7-18a3-4ec9-9d2c-78a23e3f4185', 'ec91ef8985c2be49afb2bed2309b9cbb', false, 'deploy_on_request', '{}', '§10 — פריוויו מוגן לצורך בדיקת שינוי. אחרי אימוץ סעיף זה, בקשת פיתוח או בדיקה מצוריאל מאפשרת לסוכן שהוקצה למשימה ליצור פריוויו בלי אישור נפרד לכל יצירה, רק כשכל התנאים מתקיימים יחד:
 1. אותו פרויקט, ענף מבודד בבעלות מאומתת וקומיט מדויק שנבדק. יעד Preview בלבד. אין מיזוג, קידום, שיוך דומיין ציבורי, שינוי הגדרות או הפעלת תהליך שכותב לייצור.
 2. לפני יצירה מאמתים שהגישה מוגבלת לבעלי גישה מורשים, ושגם הבנייה וגם זמן הריצה מבודדים. משתמשים בנתונים סינתטיים או ציבוריים מאומתים ובשירותי בדיקה קיימים בלבד. אין גישה למסד, לחשבונות, ל־Storage או לסודות של ייצור ואין שליחת מידע פרטי, הודעות או אירועי מדידה חיים. הגנת כניסה לבדה אינה ראיית בידוד.
-3. בודקים פריסות קיימות לפי פרויקט, ענף, SHA ותצורה. משתמשים שוב במועמד מתאים שכבר מוכן, וממתינים למועמד שכבר נבנה. הגבול הוא בנייה אחת במקביל ועד שתי יצירות למשימה ב־24 שעות, בכפוף למכסה זמינה ומאומתת. בנייה שנכשלה נספרת. אין ניסיון חוזר אוטומטי או רכישת מכסה.
+3. בודקים פריסות קיימות לפי פרויקט, ענף, SHA ותצורה. משתמשים שוב במועמד מתאים שכבר מוכן, וממתינים למועמד שכבר נבנה. הגבול הוא בנייה אחת במקביל בכל הפרויקט, כולל כל הענפים, המשימות והסוכנים. משתמשים בחריג רק אם קיימת הוכחה לאכיפה אטומית משותפת לכל יוצרי הבניות ולספירה של עד שתי יצירות למשימה בחלון נע של 24 שעות. בדיקת רשימה לפני יצירה לבדה אינה מונעת מרוץ. אם אין הוכחה, משתמשים בבדיקה המבודדת הקיימת ועוצרים יצירה. בנייה שנכשלה נספרת. אין ניסיון חוזר אוטומטי או רכישת מכסה.
 4. לאחר הבנייה מאמתים יעד, מקור, READY והגנה על נתיב התצוגה מכל כתובת שמשמשת לבדיקה. אין קישור עוקף, אסימון שיתוף, הורדת הגנות בוטים או פתיחה לציבור. חריגה, תקציב או בידוד שאינם ניתנים לאימות עוצרים את היצירה. פונים תחילה לבדיקה המקומית או ל־QA המבודד הקיים.
 5. מיזוג, פריסה חיה, רולבק, alias, שינוי מסד, הרשאות, דגל או הגדרת אבטחה דורשים אישור מפורש לפי §1. הוראת עצירה או איסור פריסה במשימה גוברים גם על פריוויו. מדווחים לצוריאל את הקומיט, היעד, הראיות ותוצאת הבדיקה.', null, '{"flag or protected Preview (exact statement/version)": "flag (exact statement/version). A protected Preview is governed only by §10; outside its conditions hold for a separate decision"}');
 
@@ -22,14 +22,33 @@ insert into pg_temp.codex_pointers values
 - Work / ChatGPT / Codex / Claude: for a site check or visual change open docs/site-check-2029.md in the current repository. Follow the guest and isolated QA routes, and the relevant Design V2 acceptance cases.', 'fd0ac4629412ea51965cf9213fda18e2', '82cb954a4107f5c0b5b41b493d9d70b0'),
   (9, 'branches_deploy', 'A Preview deployment is created only as an explicitly approved, bounded action (CLAUDE.md rule 7: a protected Preview requires ZURIEL''s explicit approval), from an exact approved artifact head, never as production (`target=null`). Verify before sharing: source artifact known; Preview target; `READY`; requested route returns HTTP 200. Generate/share a protected Preview URL when Deployment Protection is enabled. Never merge or promote a preview carrier branch.', 'Protected Preview follows the active deploy_on_request and CLAUDE.md §0.4. Until the isolated Preview exception is active, obtain explicit approval for each creation. With the exception active, verify its scope, protection, isolation and quota before creating anything. Use the existing project, protected address and exact reviewed artifact. Keep custom domains unchanged. Never create or distribute an access-bypass link.', '8d87b8459f2fec3c25f9bf7cea443d3b', 'f1abe7e5bf1bd4769d867cbb2fd0a932');
 
--- Preparing the routing edits does not authorize a release-policy change.
+-- Canonical human_gate stays work_log:<uuid>. Bind its explicit owner decision to
+-- this complete ordered change set. An approved draft does not authorize a transition.
+create function pg_temp.ref_e_fingerprint() returns text language sql stable as $$
+  select encode(sha256(convert_to(jsonb_build_array(
+    (select jsonb_agg(to_jsonb(r) order by family) from pg_temp.ref_changes r),
+    (select jsonb_agg(to_jsonb(p) order by slug) from pg_temp.codex_pointers p)
+  )::text,'UTF8')), 'hex')
+$$;
 do $decision$
-declare approval text := nullif(current_setting('sod337.owner_approval',true),'');
+declare
+  approval text := nullif(current_setting('sod337.owner_approval',true),'');
+  direction text := current_setting('sod337.operation');
+  fingerprint text := pg_temp.ref_e_fingerprint();
+  verb text := case direction when 'apply' then 'החלה' when 'rollback' then 'חזרה' end;
 begin
   if approval is null then raise exception 'missing owner change approval'; end if;
-  if approval !~ '^work_log:[0-9a-f-]{36}$' or not exists (
-    select from public.work_log w where w.id=substr(approval,10)::uuid
+  if approval !~ '^work_log:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception 'invalid owner decision reference';
+  end if;
+  if verb is null or not exists (
+    select from public.work_log_current w where w.id=substr(approval,10)::uuid
+      and w.from_actor='ZURIEL' and w.task_key='337-retired-refs-20261130'
+      and w.release_authorization_state='EXPLICIT_AUTHORIZED_BY_ZURIEL'
+      and w.archived is not true and w.superseded_by_id is null
+      and w.assignment_scope='337/E/'||direction||'/'||fingerprint
+      and w.dispatch_context->>'authorized_phrase'='אני מאשר '||verb||' במסד של חבילה ה׳ '||fingerprint||' בלבד'
       and position('deploy_on_request' in concat_ws(' ',w.topic,w.what_we_did))>0
-  ) then raise exception 'release-policy decision missing from the approval record'; end if;
+  ) then raise exception 'missing exact owner decision for 337/E/%/%',direction,fingerprint; end if;
 end
 $decision$;

@@ -1281,7 +1281,7 @@ async function withNative(viewport, run, options = {}) {
     await server.listen();
     browser = await pw.chromium.launch({ headless: true, executablePath });
     const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-    if(readingIndicator)await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    if(readingIndicator || options.localOnly)await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     if(telemetry){
       page.__elsTelemetry=[];
       await page.route('**/*',route=>{
@@ -4165,7 +4165,7 @@ test('Columbia folded window scrolls in both directions, expands in place and su
 
 test('the verified axis opens canonical gematria in the same Research tools on page and fullscreen',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
-  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+  for(const width of [320,390,1440]) await withNative({width,height:900},async page=>{
     const before=await identity(page);
     const first=page.getByRole('button',{name:'פתח פעולות לציר',exact:true});
     await first.press('Enter');
@@ -4180,13 +4180,50 @@ test('the verified axis opens canonical gematria in the same Research tools on p
     assert.ok(calls.some(r=>r.p_method_key==='רגיל' && r.p_phrase.trim()));
     for(const theme of ['light','parchment','dark']){
       await page.evaluate(t=>window.__setThemePreset(t),theme);
-      const actions=panel.locator('.els29-axis-actions');
+      await page.waitForFunction(t=>document.documentElement.getAttribute('data-theme-2029')===t,theme);
+      const actions=panel.locator('.r29-btn-group');
+      const expression=actions.getByRole('link',{name:'חישוב הביטוי בשיטות נוספות'});
       const target=actions.getByRole('link',{name:'דף המספר 1020'});
-      await target.focus();
-      assert.equal(await target.evaluate(el=>document.activeElement===el),true);
-      const box=await target.boundingBox();
-      assert.ok(box && box.width>0 && box.height>0 && box.x>=0 && box.x+box.width<=width,`${width}/${theme}: number action fits`);
+      await expression.focus();
+      await page.keyboard.press('Tab');
+      assert.ok(await target.evaluate(el=>document.activeElement===el && el.matches(':focus-visible')));
+      const geometry=await actions.evaluate(el=>{
+        const frame=el.getBoundingClientRect();
+        const rows=new Map();
+        for(const btn of el.children){
+          const r=btn.getBoundingClientRect(),y=Math.round(r.top);
+          const row=rows.get(y)||[]; row.push({x:r.left,right:r.right,w:r.width,h:r.height}); rows.set(y,row);
+        }
+        return {center:frame.left+frame.width/2,rows:[...rows.values()],direction:getComputedStyle(el).direction};
+      });
+      assert.equal(geometry.direction,'rtl');
+      for(const row of geometry.rows){
+        assert.ok(row.every(r=>r.w>=44 && r.h>=44 && r.x>=0 && r.right<=width+1));
+        assert.ok(Math.max(...row.map(r=>r.w))-Math.min(...row.map(r=>r.w))<=2);
+        assert.ok(Math.abs((Math.max(...row.map(r=>r.right))+Math.min(...row.map(r=>r.x)))/2-geometry.center)<=2);
+      }
+      assert.ok(await target.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'));
+      const ratio=await target.evaluate(el=>{
+        const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+        const ancestors=[]; for(let e=el;e;e=e.parentElement)ancestors.push(e);
+        ctx.fillStyle='white';ctx.fillRect(0,0,1,1);
+        for(const e of ancestors.reverse()){
+          ctx.fillStyle=getComputedStyle(e).backgroundColor;ctx.fillRect(0,0,1,1);
+        }
+        const luminance=()=>{
+          const [r,g,b]=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>{
+            const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+          });return .2126*r+.7152*g+.0722*b;
+        };
+        const bg=luminance();ctx.fillStyle=getComputedStyle(el).color;ctx.fillRect(0,0,1,1);
+        const fg=luminance();return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+      });
+      assert.ok(ratio>=4.5,`${width}/${theme}: action text contrast ${ratio}`);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      if(process.env.ELS_PANEL_SCREENSHOTS){
+        mkdirSync(process.env.ELS_PANEL_SCREENSHOTS,{recursive:true});
+        await panel.screenshot({path:join(process.env.ELS_PANEL_SCREENSHOTS,`axis-${width}-${theme}.png`)});
+      }
     }
     await page.getByRole('button',{name:'מסך מלא',exact:true}).first().click();
     await page.locator('.els29-native-classic.is-fullscreen').waitFor();
@@ -4198,7 +4235,7 @@ test('the verified axis opens canonical gematria in the same Research tools on p
     assert.equal(await first.count(),0);
     assert.deepEqual(await identity(page),before);
     assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0);
-  },{realHost:true,loadGolden:true});
+  },{realHost:true,loadGolden:true,localOnly:true});
 });
 
 test('owner 18.11: vowels among the display options under "עוד", in Classic, Research and fullscreen, in step with the status-row button',

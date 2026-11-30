@@ -88,7 +88,10 @@ try {
     create unique index rule_v on public.nodes(rule_id,rule_version) where type='rule' and rule_id is not null;
     create unique index active_rule on public.nodes(rule_id) where type='rule' and is_active and rule_id is not null;
     create table public.project_codex (slug text primary key, id bigint unique, body text);
-    create table public.work_log (id uuid primary key,topic text,what_we_did text);`);
+    create table public.work_log (id uuid primary key,topic text,what_we_did text,from_actor text,
+      task_key text,release_authorization_state text,archived boolean,superseded_by_id uuid,
+      assignment_scope text,dispatch_context jsonb);
+    create view public.work_log_current as select * from public.work_log where archived is not true and superseded_by_id is null;`);
   const jsonLiteral=value=>"convert_from(decode('"+Buffer.from(JSON.stringify(value)).toString('hex')+"','hex'),'UTF8')::jsonb";
   await db.exec('insert into public.nodes select * from jsonb_populate_recordset(null::public.nodes,'+jsonLiteral(fixture.rows)+')');
   await db.exec('insert into public.project_codex(slug) select jsonb_array_elements_text('+jsonLiteral(fixture.codex)+')');
@@ -274,14 +277,34 @@ try {
           const originals=await pointers();
           assert.equal(originals.length,2);
           const gateA='00000000-0000-4000-8000-000000000001', gateR='00000000-0000-4000-8000-000000000002';
-          await db.exec("insert into public.work_log values ('"+gateA+"','ISOLATED apply','"+[...eFamilies].join(' ')+"'),('"+gateR+"','ISOLATED rollback','"+[...eFamilies].join(' ')+"')");
           const applyE=()=>transaction('apply-acceptance','work_log:'+gateA);
           const undoE=()=>transaction('rollback-acceptance','work_log:'+gateR);
           await refused(()=>transaction('apply-acceptance'),/missing owner change approval/);
-          const unrelatedGate='00000000-0000-4000-8000-000000000003';
-          await db.exec("insert into public.work_log values ('"+unrelatedGate+"','ISOLATED unrelated','design only')");
-          await refused(()=>transaction('apply-acceptance','work_log:'+unrelatedGate),/release-policy decision missing/);
-          assert.deepEqual(await pointers(),originals);
+          let fingerprint;
+          try { await applyE(); } catch (err) {
+            fingerprint=String(err).match(/missing exact owner decision for 337\/E\/apply\/([a-f0-9]{64})/)?.[1];
+          }
+          assert.ok(fingerprint,'the refusal identifies the exact package for independent owner review');
+          console.log('337/E SHA256',fingerprint);
+          const scope=op=>'337/E/'+op+'/'+fingerprint;
+          const phrase=op=>'אני מאשר '+(op==='apply'?'החלה':'חזרה')+' במסד של חבילה ה׳ '+fingerprint+' בלבד';
+          for(const [id,op] of [[gateA,'apply'],[gateR,'rollback']]){
+            await db.exec("insert into public.work_log values ('"+id+"','ISOLATED','"+
+              [...eFamilies].join(' ')+"','ZURIEL','337-retired-refs-20261130','EXPLICIT_AUTHORIZED_BY_ZURIEL',false,null,'"+
+              scope(op)+"',jsonb_build_object('authorized_phrase','"+phrase(op)+"'))");
+          }
+          for(const edit of ["from_actor='GPT'","archived=true","superseded_by_id='"+gateR+"'",
+              "task_key='other'", "release_authorization_state='PREVIEW_ONLY_AUTHORIZED'",
+              "assignment_scope='"+scope('rollback')+"'", "assignment_scope='"+scope('apply')+"0'",
+              "dispatch_context=jsonb_build_object('authorized_phrase','מאשר נוסח בלבד ללא החלה')"]){
+            await db.exec("update public.work_log set "+edit+" where id='"+gateA+"'");
+            await refused(applyE,/missing exact owner decision/);
+            assert.deepEqual(await pointers(),originals);
+            await db.exec("update public.work_log set from_actor='ZURIEL',archived=false,superseded_by_id=null,"+
+              "task_key='337-retired-refs-20261130',release_authorization_state='EXPLICIT_AUTHORIZED_BY_ZURIEL',"+
+              "assignment_scope='"+scope('apply')+"',dispatch_context=jsonb_build_object('authorized_phrase','"+phrase('apply')+"') where id='"+gateA+"'");
+          }
+          await refused(()=>transaction('apply-acceptance','work_log:'+gateR),/missing exact owner decision/);
           // A later codex drift must undo all eight node transitions and the earlier pointer update.
           await db.exec("update public.project_codex set body=body||'!' where id=9");
           const drift=await pointers();
@@ -312,7 +335,7 @@ try {
           assert.match(installed[1].body,/active deploy_on_request and CLAUDE\.md §0\.4/);
           assert.match(installed[0].body,/Work \/ ChatGPT \/ Codex \/ Claude:.*docs\/site-check-2029\.md/);
           const releaseLaw=byId('deploy_on_request').description;
-          for(const text of ['§10 — פריוויו מוגן','ועד שתי יצירות למשימה','אין גישה למסד','איסור פריסה במשימה','דורשים אישור מפורש לפי §1']) assert.ok(releaseLaw.includes(text));
+          for(const text of ['§10 — פריוויו מוגן','בנייה אחת במקביל בכל הפרויקט','עד שתי יצירות למשימה בחלון נע של 24 שעות','אכיפה אטומית','בדיקת רשימה לפני יצירה לבדה אינה מונעת מרוץ','אין גישה למסד','איסור פריסה במשימה','דורשים אישור מפורש לפי §1']) assert.ok(releaseLaw.includes(text));
           await refused(undoD,/rollback requires exact applied order/);
           await refused(applyE,/apply requires exact original|newer history/);
           await db.exec("update public.project_codex set body=body||'!' where id=9");
