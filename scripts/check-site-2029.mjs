@@ -71,9 +71,15 @@ async function mobileGuest(browser, devices, paths) {
   assert.ok(paths.length > 0, 'Mobile measurement needs specific public paths');
   // Live spot checks use the existing external runner. Block analytics from
   // the test context so these visits do not become a field sample on our site.
-  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL', serviceWorkers: 'block' });
+  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' });
   try {
-    await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => route.abort());
+    // The public bootstrap needs its service worker. Context routing also
+    // sees the worker's outgoing fetches, unlike routing a single page.
+    let blockedAnalytics = 0;
+    await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
+      blockedAnalytics++;
+      return route.abort();
+    });
     await context.addInitScript(() => {
       let lcp = null, shifts = [];
       new PerformanceObserver(list => {
@@ -102,12 +108,14 @@ async function mobileGuest(browser, devices, paths) {
     let failed = false;
     for (const path of paths) {
       const page = await context.newPage();
+      const analyticsBefore = blockedAnalytics;
       try {
         await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
         const usefulMs = await page.evaluate(() => Math.round(performance.now()));
         await page.waitForTimeout(1000);
         const metrics = await page.evaluate(() => window.readSiteCheckMetrics());
-        console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, usefulMs, ...metrics }));
+        console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, usefulMs, ...metrics,
+          blockedAnalytics: blockedAnalytics - analyticsBefore }));
         console.log(`PASS Pixel 7 ${path}`);
       } catch (error) {
         console.log(`FAIL Pixel 7 ${path} (${error.actual ?? error.name})`);
