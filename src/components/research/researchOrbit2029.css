@@ -75,6 +75,12 @@
   background: var(--s29-panel-grad);
   font-size: clamp(15px, 4vw, 18px);
 }
+.sod29-research-orbit button[data-orbit-number] {
+  color: var(--s29-accent-text);
+  font: 700 clamp(21px, 5vw, 31px)/1 var(--s29-font-numeric);
+}
+.sod29-research-orbit button[data-orbit-available] { border-color: var(--orbit-trace); }
+.sod29-research-orbit button[data-orbit-available] small { color: var(--s29-accent-text); }
 
 .sod29-research-orbit button:is([aria-pressed="true"],[aria-expanded="true"]) {
   border-color: var(--s29-accent-text);

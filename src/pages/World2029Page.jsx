@@ -1232,7 +1232,8 @@ function LiveWorldLanding({ research, shell, context }) {
   </React.Suspense>;
   return <>
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
-      <WorldOrbitFindings2029 showFindings={activeView === WORLD_LANDING_VIEW.START}>
+      <WorldOrbitFindings2029 showFindings={activeView === WORLD_LANDING_VIEW.START}
+        searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>
         <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
           items={orbitChoices}
           onSelect={({ view, kind }) => view ? openLandingView(view, { kind, jump: true }) : setOrbitMenuOpen((open) => !open)} />
@@ -1271,6 +1272,10 @@ function LiveWorldLanding({ research, shell, context }) {
         </details>
         <details className="sod29-world-filter-drawer">
           <summary>עוד דרכי עיון</summary>
+          {activeView === WORLD_LANDING_VIEW.START ? <div className="sod29-actions">
+            {WORLD_LANDING_ENTRIES.map(({ view, kind, label }) => <button key={kind || view} className="sod29-action" type="button"
+              onClick={() => openLandingView(view, { kind, jump: true })}>{label}</button>)}
+          </div> : null}
           <WorldFilterGroup2029 label="סוג ידע">
             <div className="sod29-actions">
               {WORLD_MORE_ENTRIES.map(([kind, label]) => <button key={kind} className="sod29-action" type="button"
@@ -1505,7 +1510,8 @@ function AnchoredWorld({ research, shell, subject, context }) {
     setGematriaMethodFilter("all");
     setGematriaTypeFilter("all");
     setGematriaQuery("");
-    fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 80, researchLimit: 120, topicLimit: 40, mediaLimit: 40 })
+    fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 80, researchLimit: 120, topicLimit: 40, mediaLimit: 40,
+      allowUnstoredNumber: subject.type === "number", parallelNumberReads: subject.type === "number" })
       .then(async (data) => {
         if (!alive) return;
         let prominenceInputs = null;
@@ -1978,9 +1984,16 @@ function AnchoredWorld({ research, shell, subject, context }) {
     >
       <section className="sod29-section sod29-world-orientation" id="world-anchor-orbit" aria-label={`עיון סביב ${subject.label || subject.id}`}>
         <ResearchOrbit2029
-          home={{ key: "overview", label: "כללי", displayLabel: subject.type === "number" ? subject.id : "כללי", current: activeLane === "overview" }}
-          items={WORLD_LANES.slice(1).map((lane) => ({ ...lane, current: activeLane === lane.key, count: laneCounts[lane.key] }))}
-          onSelect={({ key }) => openLane(key)} />
+          home={subject.type === "number"
+            ? { key: "number-page", label: `פתח את דף המספר ${subject.id}`, displayLabel: subject.id, numeric: true }
+            : { key: "overview", label: "כללי", displayLabel: "כללי", current: activeLane === "overview" }}
+          items={WORLD_LANES.slice(1).map((lane) => ({
+            ...lane, current: activeLane === lane.key, count: laneCounts[lane.key], available: laneCounts[lane.key] > 0,
+          }))}
+          onSelect={({ key }) => key === "number-page" ? openNumberPage() : openLane(key)} />
+        {subject.type === "number" && activeLane !== "overview" ? <div className="sod29-actions">
+          <button className="sod29-action" type="button" onClick={() => openLane("overview")}>תמונת המצב של {subject.id}</button>
+        </div> : null}
       </section>
       <StoryTreeSequence2029 anchorNodeId={data.identity.nodeId} anchorLabel={data.identity.label} research={research} />
       {anchorProfile ? <section className="sod29-section sod29-world-anchor-profile" aria-label={`פרופיל עוגן ${data.identity.label}`}>

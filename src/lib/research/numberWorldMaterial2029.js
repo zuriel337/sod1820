@@ -17,11 +17,17 @@ export function numberWorldScope(search) {
   return { value: Number(raw), kind, researcher };
 }
 
-export function numberWorldHref({ value, kind, researcher = "", returnTo }) {
+export function numberWorldHref({ value, kind, researcher = "", returnTo, orbit }) {
   const params = new URLSearchParams({ view: "number-material", number: value, kind });
   if (researcher) params.set("researcher", researcher);
   if (returnTo) params.set("returnTo", returnTo);
+  if (worldOrbitReturnHref(orbit)) params.set("orbit", orbit);
   return `/world?${params}#${WORLD_NUMBER_ANCHOR}`;
+}
+
+export function worldOrbitReturnHref(id) {
+  return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id || "")
+    ? `/world?orbit=${id}#world-orbit-finding-${id}` : null;
 }
 
 export function numberWorldFocus(hash) {

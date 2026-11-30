@@ -91,11 +91,15 @@ test("stored claims and exact numeric targets work without treating arbitrary en
 });
 
 test("a Number to World link carries an exact number, type and researcher with a same-number return", async () => {
-  const { numberWorldScope, numberWorldHref, safeNumberWorldReturn } = await server.ssrLoadModule("/src/lib/research/numberWorldMaterial2029.js");
+  const { numberWorldScope, numberWorldHref, safeNumberWorldReturn, worldOrbitReturnHref } =
+    await server.ssrLoadModule("/src/lib/research/numberWorldMaterial2029.js");
   const returnTo = "/number/1820#number-world-public-sources--tzvi-opoc";
-  const result = new URL(numberWorldHref({ value: 1820, kind: "sources", researcher: "tzvi-opoc", returnTo }), "https://example.test");
+  const orbit = "c2eaec59-0a50-4ab6-93ab-6597e4423266";
+  const result = new URL(numberWorldHref({ value: 1820, kind: "sources", researcher: "tzvi-opoc", returnTo, orbit }), "https://example.test");
   assert.deepEqual(numberWorldScope(result.search), { value: 1820, kind: "sources", researcher: "tzvi-opoc" });
   assert.equal(safeNumberWorldReturn(result.searchParams.get("returnTo"), 1820), returnTo);
+  assert.equal(worldOrbitReturnHref(result.searchParams.get("orbit")), `/world?orbit=${orbit}#world-orbit-finding-${orbit}`);
+  assert.equal(worldOrbitReturnHref("//other.example"), null);
   for (const href of ["//elsewhere.test/number/1820#number-deep-view", "/number/233#number-deep-view", "/number/1820#unrelated"]) {
     assert.equal(safeNumberWorldReturn(href, 1820), null);
   }

@@ -4,37 +4,16 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
 import {
   NUMBER_MATERIAL_LABELS, NUMBER_WORLD_ANCHOR, WORLD_NUMBER_ANCHOR, numberWorldFocus,
-  numberWorldHref, numberWorldReturnAnchor, numberWorldScope, safeNumberWorldReturn,
+  numberWorldHref, numberWorldReturnAnchor, numberWorldScope, safeNumberWorldReturn, worldOrbitReturnHref,
 } from "../../lib/research/numberWorldMaterial2029.js";
 import ContentCardDate2029, { renderFindingCardDate } from "./ContentCardDate2029.jsx";
 import ZviFindingCards2029 from "./ZviFindingCards2029.jsx";
+import NumberMaterialOrbit2029, { restrict, uncertain, useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
 
 const previewOpen = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 const PAGE_SIZE = 8;
 const keys = Object.keys(NUMBER_MATERIAL_LABELS);
 const rowAnchor = (row) => `${WORLD_NUMBER_ANCHOR}-${String(row.id).replace(":", "-")}`;
-
-function useMaterial(value, enabled = true) {
-  const [state, setState] = useState(null);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!enabled || value == null) return;
-    let active = true;
-    import("../../lib/research/numberWorldMaterialReader.js")
-      .then(({ readNumberWorldMaterial }) => readNumberWorldMaterial(value, { refresh: attempt > 0 }))
-      .then((data) => { if (active) setState({ value, data }); })
-      .catch(() => { if (active) setState({ value, error: true }); });
-    return () => { active = false; };
-  }, [value, enabled, attempt]);
-  return [state?.value === value ? state : null, () => { setState(null); setAttempt((number) => number + 1); }];
-}
-
-const restrict = (data, key, slug) => (data?.[key] || []).filter((row) => !slug || (
-  key === "people" ? row.slug === slug : row.researcher === slug
-));
-const uncertain = (data, kind) => data.failures.includes(kind)
-  || (["people", "media", "sources"].includes(kind) && data.failures.includes("findings"))
-  || (kind === "people" && data.failures.includes("topics"));
 
 function ReadStatus({ state, retry, admin }) {
   if (!state) return <p role="status">טוען חומר ציבורי לפי המספר…</p>;
@@ -61,7 +40,7 @@ export function NumberWorldSummary2029({ value }) {
   const [chosen, setChosen] = useState(null);
   const researcher = chosen ?? focus?.researcher ?? "";
   const section = useRef(null);
-  const [state, retry] = useMaterial(value, opened || Boolean(focus));
+  const [state, retry] = useNumberWorldMaterial(value, opened || Boolean(focus));
   const data = state?.data;
 
   useEffect(() => {
@@ -123,7 +102,7 @@ export default function WorldNumberMaterial2029() {
 function Reading({ value, kind, researcher }) {
   const location = useLocation();
   const { isAdmin } = useAuth();
-  const [state, retry] = useMaterial(value);
+  const [state, retry] = useNumberWorldMaterial(value);
   const data = state?.data;
   const [limit, setLimit] = useState(PAGE_SIZE);
   const path = location.pathname + location.search;
@@ -131,6 +110,8 @@ function Reading({ value, kind, researcher }) {
   const numberPage = `/number/${value}#${numberWorldReturnAnchor(kind, researcher)}`;
   const returnToNumber = safeNumberWorldReturn(params.get("returnTo"), value) || numberPage;
   const returnTo = (row) => `${path}#${rowAnchor(row)}`;
+  const orbit = params.get("orbit");
+  const orbitReturn = worldOrbitReturnHref(orbit);
   const items = restrict(data, kind, researcher);
   const activePerson = data?.people.find((person) => person.slug === researcher);
   const ordinary = kind === "topics" ? restrict(data, "ordinaryTopics", researcher) : [];
@@ -146,16 +127,14 @@ function Reading({ value, kind, researcher }) {
       {activePerson ? <p>מקור החומר או השיוך המתועד · {activePerson.displayName}</p> : null}</div>
       <Link className="sod29-action" to={returnToNumber}>חזרה לדף {value}</Link>
     </header>
+    <NumberMaterialOrbit2029 value={value} active={kind} researcher={researcher}
+      data={data} returnToNumber={returnToNumber} orbit={orbit} />
+    <div className="sod29-actions">
+      {orbitReturn ? <Link className="sod29-action" to={orbitReturn}>חזרה לממצא בעיגול</Link> : null}
+      {researcher ? <Link className="sod29-action" to={numberWorldHref({ value, kind, returnTo: returnToNumber, orbit })}>כל החוקרים</Link> : null}
+    </div>
     <ReadStatus state={state} retry={retry} admin={isAdmin} />
     {data ? <>
-      <nav className="sod29-actions" aria-label="סוג החומר">{keys.map((key) => {
-        const count = restrict(data, key, researcher).length;
-        if (!count && key !== kind && !(key === "topics" && restrict(data, "ordinaryTopics", researcher).length)) return null;
-        return <Link key={key} aria-current={key === kind ? "page" : undefined} className="sod29-action"
-          to={numberWorldHref({ value, kind: key, researcher, returnTo: returnToNumber })}>
-          {NUMBER_MATERIAL_LABELS[key]} · {uncertain(data, key) ? `לפחות ${count}` : count}</Link>;
-      })}
-      {researcher ? <Link className="sod29-action" to={numberWorldHref({ value, kind, returnTo: returnToNumber })}>כל החוקרים</Link> : null}</nav>
       {!items.length && !ordinary.length && !imprecise.length && !uncertain(data, kind) ? <p>אין פריטים ציבוריים בחתך הזה.</p> : null}
       {items.length > 0 && kind === "findings" ? <ZviFindingCards2029 rows={items.slice(0, limit)} claimedNumber={value}
         returnTo={returnTo} itemId={rowAnchor} renderDate={renderFindingCardDate} /> : null}
@@ -164,7 +143,7 @@ function Reading({ value, kind, researcher }) {
         <Link to={person.href}>דף החוקר</Link>
         <div className="sod29-actions">{keys.filter((key) => key !== "people").map((key) => {
           const count = restrict(data, key, person.slug).length;
-          return count ? <Link key={key} className="sod29-action" to={numberWorldHref({ value, kind: key, researcher: person.slug,
+          return count ? <Link key={key} className="sod29-action" to={numberWorldHref({ value, kind: key, researcher: person.slug, orbit,
             returnTo: `/number/${value}#${numberWorldReturnAnchor(key, person.slug)}` })}>
             {NUMBER_MATERIAL_LABELS[key]} · {uncertain(data, key) ? `לפחות ${count}` : count}</Link> : null;
         })}</div>
@@ -195,7 +174,7 @@ function MaterialItems({ items, returnTo }) {
 export function NumberWorldEvidence2029({ value }) {
   const location = useLocation();
   const { isAdmin } = useAuth();
-  const [state, retry] = useMaterial(value);
+  const [state, retry] = useNumberWorldMaterial(value);
   const data = state?.data;
   const returnTo = numberReadingReturnHref({ ...location, hash: "#number-deep-view" });
   const materials = (kind) => numberWorldHref({ value, kind, returnTo });

@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
+import { worldOrbitReturnHref } from "../../lib/research/numberWorldMaterial2029.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
 
 // Editorial captions for existing public findings. The actual findings and
 // messages always open in their canonical readers, which read them by ID.
@@ -25,14 +27,24 @@ function pickFinding() {
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
-export default function WorldOrbitFindings2029({ children, showFindings }) {
+export default function WorldOrbitFindings2029({ children, showFindings, onSearch, searchOpen }) {
   const location = useLocation();
   const [random] = useState(pickFinding);
+  const [near, setNear] = useState(false);
+  const stage = useRef(null);
   const requested = new URLSearchParams(location.search).get("orbit");
-  const requestedIndex = selections.findIndex((entry) => entry.id === requested);
-  const firstIndex = requestedIndex < 0 ? selections.findIndex((entry) => entry.id === random) : requestedIndex;
-  const chosen = selections[firstIndex];
-  const other = selections[(firstIndex + 1) % selections.length];
+  const chosen = selections.find((entry) => entry.id === requested) || selections.find((entry) => entry.id === random);
+  const [material] = useNumberWorldMaterial(chosen.value, showFindings && near);
+
+  useEffect(() => {
+    if (!showFindings || near || !stage.current) return;
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setNear(true); }
+    }, { rootMargin: "150px" });
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, [showFindings, near]);
 
   useEffect(() => {
     if (!showFindings) return;
@@ -43,22 +55,20 @@ export default function WorldOrbitFindings2029({ children, showFindings }) {
     card?.querySelector("a")?.focus({ preventScroll: true });
   }, [chosen.id, location.hash, showFindings]);
 
-  function card(entry) {
-    const anchor = anchorFor(entry.id);
-    const returnTo = `/world?orbit=${chosen.id}#${anchor}`;
-    return <article id={anchor} key={entry.id} className="sod29-world-orbit-finding">
-      <bdi className="sod29-orbit-finding-value">{entry.value}</bdi>
-      <h2><Link to={`/world?${new URLSearchParams({ finding: entry.id, returnTo })}`}>{entry.title}</Link></h2>
+  if (!showFindings) return children;
+  const anchor = anchorFor(chosen.id);
+  const returnTo = worldOrbitReturnHref(chosen.id);
+  return <div className="sod29-world-orbit-stage" ref={stage}>
+    <article id={anchor} className="sod29-world-orbit-finding">
+      <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo })}`}>{chosen.title}</Link></h2>
       <small>צבי (OPOC)</small>
-      <ContentCardDate2029 label="נוסף למחקר" value={entry.date} />
-      <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(`channel_updates:${entry.sourceId}`)}
+      <ContentCardDate2029 label="נוסף למחקר" value={chosen.date} />
+      <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(`channel_updates:${chosen.sourceId}`)}
         state={{ returnTo }}>הודעת המקור</Link>
-    </article>;
-  }
-
-  return <div className={showFindings ? "sod29-world-orbit-stage" : undefined}>
-    {showFindings ? card(chosen) : null}
-    {children}
-    {showFindings ? card(other) : null}
+    </article>
+    <NumberMaterialOrbit2029 value={chosen.value} data={material?.data} featured
+      returnToNumber={`/number/${chosen.value}#number-world-public`} orbit={chosen.id} />
+    <button type="button" className="sod29-action sod29-orbit-index-button" aria-expanded={searchOpen}
+      aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
   </div>;
 }
