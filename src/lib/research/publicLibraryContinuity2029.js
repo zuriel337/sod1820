@@ -18,6 +18,9 @@ export const CIPHER_LIBRARY_SORT_2029 = Object.freeze({
 export function cipherLibrarySort2029(value) {
   return Object.hasOwn(CIPHER_LIBRARY_SORT_2029, value) ? value : "quality";
 }
+export function cipherSourceLabel(type) {
+  return type === "system" ? "צופן המערכת" : type === "researcher" ? "צופן חוקר" : null;
+}
 
 const BOOK_FIELDS = "id,type,label,description,identity_key,is_active,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers";
 const clean = value => typeof value === "string" ? value.trim() : "";
@@ -42,6 +45,7 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
     ilike: !exactSlug && term ? { label: `%${term}%` } : {},
     order: [["label", true], ["id", true]], offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
+  const latest = !exactSlug && collection === "latest";
   const primaryAnchor = anchor == null ? null : cipherAnchorNumber(anchor);
   if (anchor != null && primaryAnchor == null) return null;
   const filters = [];
@@ -52,8 +56,10 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
     // (self_published, no approval). Both are public and indexable; lists and collections stay the central library only. A private row never matches.
     eq: exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
+    ...(latest ? { not: [["home_hidden", "is", true]] } : {}),
     or: exactSlug ? ["status.eq.published,self_published.eq.true"] : filters,
-    order: [...(exactSlug ? [] : CIPHER_LIBRARY_SORT_2029[cipherLibrarySort2029(sort)]), ["created_at", false], ["id", false]], offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
+    order: [...(exactSlug || latest ? [] : CIPHER_LIBRARY_SORT_2029[cipherLibrarySort2029(sort)]), ["created_at", false, false], ["id", false]],
+    offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
 }
 
@@ -63,6 +69,7 @@ export async function readPublicLibraryRows2029(spec, { signal } = {}) {
   let query = getPublicResearchClient().from(spec.table).select(spec.select);
   for (const [field, value] of Object.entries(spec.eq || {})) query = query.eq(field, value);
   for (const [field, value] of Object.entries(spec.ilike || {})) query = query.ilike(field, value);
+  for (const [field, operator, value] of spec.not || []) query = query.not(field, operator, value);
   for (const value of spec.or || []) query = query.or(value);
   for (const [field, ascending, nullsFirst] of spec.order || []) query = query.order(field, { ascending, nullsFirst });
   query = query.range(spec.offset, spec.offset + spec.limit - 1);

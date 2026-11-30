@@ -695,7 +695,6 @@ function SystemFrame2029Body({
   eyebrow,
   description,
   children,
-  status = "2029 · BUILD",
   wide = false,
   surface = "home",
   orientationCopy = null,
@@ -1673,7 +1672,7 @@ function SystemFrame2029Body({
             tabIndex={-1}
           >
             <div className="sod29-mobile-drawer-head">
-              <div className="sod29-mobile-drawer-identity"><small>SOD1820</small><strong>{title || "2029"}</strong></div>
+              <div className="sod29-mobile-drawer-identity"><small>SOD1820</small><strong>{title || BRAND_LOCKUP_2029.alt}</strong></div>
               <button className="sod29-mobile-close" data-autofocus type="button" onClick={() => closeMobileNav(true)} aria-label="סגור ניווט">
                 <span aria-hidden="true">×</span>
               </button>

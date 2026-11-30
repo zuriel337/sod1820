@@ -1103,7 +1103,7 @@ function LiveWorldLanding({ research, shell, context }) {
     : (!landing.journeyLoading && (landing.journey || lastJourney || landing.journeyError) ? <section className="sod29-section sod29-world-journey-section" aria-label="מסעות בעולם">
       <div className="sod29-section-head">
         <div>
-          <div className="sod29-kicker">המסע הראשון של 2029</div>
+          <div className="sod29-kicker">המסע הראשון</div>
           <h2>מסע 878</h2>
           <div className="sod29-muted">מסע הוא תנועה בתוך העולם: עוגן, התכנסות, שביל ותחנה. הוא לא קובע מסקנה; הוא שומר את סדר התחנות ומציג מסלולי המשך.</div>
         </div>

@@ -17,6 +17,8 @@ const HomeRealityRiver2029 = lazy(() => import("../components/research/RealityRi
 const RealityRiver2029 = lazy(() => import("../components/research/RealityRiver2029.jsx").then(module => ({ default: module.RealityRiver2029 })));
 const RealityStreamFollow2029 = lazy(() => import("../components/research/RealityStreamFollow2029.jsx"));
 import HomeComposition2029 from "../components/experience2029/HomeComposition2029.jsx";
+import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
+import { HOME_SECTIONS_2029 } from "../lib/research/homeSections2029.js";
 import ElsRotatingMatrixCard2029 from "../components/experience2029/ElsRotatingMatrixCard2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../lib/publicLaunch2029.js";
@@ -605,6 +607,8 @@ function HomeBody({ primaryReader = null } = {}) {
         </div>
       </div>
     </section>
+
+    {HOME_SECTIONS_2029.ciphers ? <LatestCipherRowSlot2029 layoutReady={!homeState.loading} /> : null}
 
     <HomeMiniGematria onOpenCalculator={openCalculator} />
 

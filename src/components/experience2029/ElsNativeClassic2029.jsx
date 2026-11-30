@@ -1687,7 +1687,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       : operations.search.status === "error" ? "הממצא הקודם · החיפוש החדש לא הושלם"
         : operations.search.status === "cancelled" ? "הממצא הקודם · החיפוש החדש בוטל"
           : "הממצא הקודם · לא נמצאה תוצאה בחיפוש החדש"
-    : matrixActive ? "מטריצה פעילה" : "ELS 2029");
+    : matrixActive ? "מטריצה פעילה" : "הצופן התנ״כי");
   // keepPartial (ZURIEL 18.11.2026): stop the search and work with what it already found. The engine finishes the request with the
   // verified occurrences or meetings it holds; when it holds none it cancels as before and the earlier matrix stays.
   const cancelOperation = (kind, { keepPartial = false } = {}) => {

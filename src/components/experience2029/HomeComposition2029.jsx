@@ -2,10 +2,11 @@
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
 import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import LatestCipherRowSlot2029 from "./LatestCipherRowSlot2029.jsx";
 import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
-import { getLatestPostCards, getTzofonStories, getHomeVideos } from "../../lib/supabase.js";
+import { getLatestPostCards, getHomeVideos } from "../../lib/supabase.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
 import { getHomeLaunchPostCards, getHomeStandalonePostCards, HOME_STANDALONE_LIMIT } from "../../lib/research/homeLaunchPosts2029.js";
@@ -66,7 +67,7 @@ function titleNumber(title, tags) {
 }
 
 function useHomeCompositionData({ includeWorld = true, primaryReader = null } = {}) {
-  const [state, setState] = useState({ loading: true, posts: [], postsError: false, ciphers: [], notable: [], notableLoading: includeWorld, notableError: null });
+  const [state, setState] = useState({ loading: true, posts: [], postsError: false, notable: [], notableLoading: includeWorld, notableError: null });
   useEffect(() => {
     let live = true;
     const controller = new AbortController();
@@ -85,11 +86,6 @@ function useHomeCompositionData({ includeWorld = true, primaryReader = null } = 
     }).catch(() => update({ loading: false, posts: [], postsError: true }));
     return () => { live = false; controller.abort(); };
   }, [primaryReader]);
-  useEffect(() => {
-    let live = true;
-    getTzofonStories({ limit: 6 }).then(ciphers => { if (live) setState(current => ({ ...current, ciphers: ciphers || [] })); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
   useEffect(() => {
     if (!includeWorld) return undefined;
     let live = true;
@@ -572,7 +568,7 @@ export default function HomeComposition2029({
   const adminViewer = isAdmin === true && Boolean(user?.id);
   useEffect(() => { if (summaryAdmitted) onSummaryApproach?.(true); }, [summaryAdmitted, onSummaryApproach]);
   const data = { ...primary, ...deferred };
-  // Items already shown by the lead, the videos strip or the cipher strip are not repeated in the standalone strip.
+  // Posts already shown by the lead or the videos strip are not repeated in the standalone strip.
   const seriesState = useHomeSeries();
   const featured = useHomeFeaturedPost();
   const feed = useContext(SystemFeedContext2029);
@@ -588,10 +584,9 @@ export default function HomeComposition2029({
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
     ...data.posts.map(post => post.slug), ...(data.videos || []).map(video => video.slug),
-    ...(HOME_SECTIONS_2029.ciphers ? (data.ciphers || []).map(cipher => postAddressSlug(cipher.link_url)) : []),
     ...updates.models.flatMap(entry => (entry.models || [entry.model]).map(model => model.href ? postAddressSlug(model.href) : null)),
     featured.post?.slug,
-  ].filter(Boolean).map(String)), [data.posts, data.videos, data.ciphers, updates.models, featured.post]);
+  ].filter(Boolean).map(String)), [data.posts, data.videos, updates.models, featured.post]);
   useEffect(() => { if (worldAdmitted) onWorldApproach?.(true); }, [worldAdmitted, onWorldApproach]);
   const now = projection?.temporalNow || null;
   const people = projection?.worldPreview?.people || [];
@@ -632,19 +627,7 @@ export default function HomeComposition2029({
 
     {elsEntry ? <Reveal id="els-entry">{elsEntry}</Reveal> : null}
 
-    {HOME_SECTIONS_2029.ciphers ? <Section label="הצפנים האחרונים בתורה">
-      <div className="h29-strips">
-        <div className="h29-strip k29-rv">
-          <div className="h29-sec-h"><h2><img className="h29-sec-logo" src="/els-logo.png" width="28" height="28" alt="" loading="lazy" decoding="async" />הצפנים האחרונים בתורה</h2><Link to="/2029/posts?category=צפונות%20בתורה">כל פרסומי הצופן ←</Link></div>
-          <div className="h29-strip-row">
-            {data.ciphers.map((cipher) => <Link key={cipher.id} className="h29-tile" to={postHref(cipher.link_url)}>
-              <Media src={cipher.thumb_url} fallback="✦" /><span>{clean(cipher.text)}</span>
-            </Link>)}
-            {!data.loading && !data.ciphers.length ? <p className="h29-empty">אין צפנים להצגה כרגע.</p> : null}
-          </div>
-        </div>
-      </div>
-    </Section> : null}
+    {HOME_SECTIONS_2029.ciphers ? <LatestCipherRowSlot2029 layoutReady={!primary.loading} /> : null}
 
     <HomeFlagshipRegion state={seriesState} />
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
