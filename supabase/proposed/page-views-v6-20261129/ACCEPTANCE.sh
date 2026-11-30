@@ -170,6 +170,34 @@ if [ -f "$DIR/../measurement-reliability-20261127/02-classifier-activity-proof.s
   check "$(ex E1_post_open_close c.clean_classification)$(ex E4_active_researcher c.clean_classification)" unknownhuman 'with #1589 02: classification still reads the new fn_human_entrances (E1 unknown, E4 human)'
   check "$(ex E2_one_page_compute "concat_ws(',',h.page_views,h.activity_evidence,h.engaged)")" '1,t,t' 'with #1589 02: activity measure unchanged (E2)'
 else echo "FAIL Part 3: missing #1589 proposal"; exit 1; fi
+echo "=== Last legacy day: release window is included exactly once ==="
+check "$(snap_td)" "$TD0" 'the existing pre-cutover summaries remain unchanged'
+Q <<'SQL' >/dev/null
+insert into public.traffic_daily(day,entrances,engaged,bounces,views,visitors,searches,bots,suspected,updated_at)
+values(current_date-1,1,0,1,1,1,0,0,0,date_trunc('day',now())-interval '45 minutes');
+select t.pv('final_existing','/post/1','/post/:item',date_trunc('day',now())-interval '45 minutes 1 second');
+select t.pv('final_release_start','/post/1','/post/:item',date_trunc('day',now())-interval '45 minutes');
+select t.post('final_during_release',42,date_trunc('day',now())-interval '30 minutes');
+select t.pv('final_crossing','/post/1','/post/:item',date_trunc('day',now())-interval '1 microsecond');
+select t.pv('final_crossing','/post/2','/post/:item',date_trunc('day',now()));
+select t.pv('first_new_day','/post/1','/post/:item',date_trunc('day',now()));
+insert into public.events(session_id,ts,surface,event_type,is_bot)
+values('final_bot',date_trunc('day',now())-interval '20 minutes','page','view',true);
+SQL
+check "$(ex first_new_day 'h.definition_version')" page_views_v6_20261129 'a fresh session starting exactly at cutover is v6'
+check "$(ex final_crossing 'h.definition_version')" v13_legacy 'a session that crosses midnight remains outside v6'
+Q -c "select public.refresh_traffic_daily_range_v1($R)" >/dev/null
+check "$(Q -c "select concat_ws(',',entrances,engaged,bounces,views,visitors,searches,bots,suspected)
+  from public.traffic_daily where day=current_date-1")" '4,1,3,5,4,0,1,0' 'last legacy day includes the entire 45-minute interval and excludes post-cutover views'
+check "$(Q -c "select updated_at>=date_trunc('day',now()) and page_views is null and moved_page is null and activity is null
+  from public.traffic_daily where day=current_date-1")" t 'the finalized row remains legacy with no v6 totals'
+TD_FINAL=$(snap_td)
+FINAL_ROW=$(Q -c "select to_jsonb(d) from public.traffic_daily d where day=current_date-1")
+Q -c "select public.refresh_traffic_daily_range_v1($R)" >/dev/null
+check "$(Q -c "select to_jsonb(d) from public.traffic_daily d where day=current_date-1")" "$FINAL_ROW" 'another refresh leaves the complete row and its timestamp frozen'
+check "$(Q -c "select md5(string_agg(concat_ws('|',day,entrances,engaged,bounces,views,visitors,searches,bots,suspected),';' order by day))
+  from public.traffic_daily where day < current_date-1")" "$TD0" 'older legacy rows retain their original totals'
+
 Q <<'SQL' >/dev/null
 select t.pv('retention_1','/post/a','/post/:item',now()-interval '15 minutes');
 select t.pv('retention_1','/post/b','/post/:item',now()-interval '14 minutes');
@@ -211,6 +239,7 @@ warm=$(Q -F '|' -v from="$day" -v to="$next_day" -f "$DIR/READING-FLOW-REPORT.sq
 check "$warm" "$volume" 'warm report returns exactly the cold result'
 check "$(Q -c "select max(hit_count) from public.analytics_cache where producer='fn_ti_reading_flow_2029'")" 1 'warm reopening uses the existing cache'
 echo "Warm report elapsed: $(( $(date +%s%3N) - started )) ms"
+
 snap_new() { Q -c "select md5(string_agg(concat_ws('|',day,page_views,moved_page,activity),';' order by day)) from public.traffic_daily where page_views is not null"; }
 set_snapshot=$(snap_new)
 test -n "$set_snapshot"
@@ -220,5 +249,5 @@ F ROLLBACK.sql
 check "$(snap_new)" "$set_snapshot" 'rollback after cutover preserves every measured v6 summary'
 Q -c "select public.refresh_traffic_daily_range_v1(current_date,current_date)" >/dev/null
 check "$(snap_new)" "$set_snapshot" 'restored legacy refresh leaves preserved v6 summaries frozen'
-check "$(snap_td)" "$TD0" 'pre-cutover daily history remains unchanged'
+check "$(snap_td)" "$TD_FINAL" 'pre-cutover daily history, including the completed final day, survives rollback'
 echo "ALL $pass PASS"

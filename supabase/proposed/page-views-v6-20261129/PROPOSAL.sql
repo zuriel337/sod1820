@@ -11,8 +11,8 @@
 --                           or an engagement_version 2 event with engaged_ms > 0)        — "פעילות", also on a single page
 --   * engaged (ZURIEL option ב) = moved_page OR activity_evidence;  bounce = page_views <= 1 AND NOT activity_evidence.
 --   * views stays as before (every event_type='view'), for compatibility.
--- What does NOT change: sessions before :cutover are computed by the exact v13 formula (so the hourly 7-day refresh rewrites
--- historical traffic_daily rows with the same values), the human/bot/unknown classification (fn_ti_clean_classification untouched),
+-- What does NOT change: sessions before :cutover are computed by the v13 formula. The hourly refresh completes the final legacy
+-- day once after the boundary; already-recorded earlier days stay frozen. The human/bot/unknown classification (fn_ti_clean_classification untouched),
 -- the entrance definition, suspected thresholds, /stats (research_pulse_2029 already counts page/view only), GA4, blocking.
 --
 -- Review the same future UTC midnight in this file and #1589 step 02 before approving either.
@@ -193,22 +193,32 @@ CREATE OR REPLACE FUNCTION public.refresh_traffic_daily_range_v1(p_from date, p_
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
+ SET timezone TO 'UTC'
 AS $function$
 declare
+  cutover constant timestamptz := @@CUTOVER@@::timestamptz;
+  cutover_day constant date := cutover::date;
+  last_legacy_day constant date := cutover_day - 1;
+  finalize_legacy_day boolean;
   n int;
 begin
   if p_from is null or p_to is null or p_from > p_to then
     raise exception 'invalid traffic refresh range';
   end if;
 
-  -- page_views_v6 (29.11.2026): page_views / moved_page / activity are written only for days at or after the cutover day;
-  -- earlier days get NULL in the new columns. Existing historical rows stay untouched.
+  -- The existing hourly job runs at :25 UTC. Its first run after midnight completes
+  -- this one legacy day; updated_at is the existing marker that the row was sealed.
+  finalize_legacy_day := last_legacy_day between p_from and p_to
+    and now() >= cutover + interval '25 minutes'
+    and not exists (select 1 from public.traffic_daily d
+      where d.day = last_legacy_day and d.updated_at >= cutover);
+
   insert into public.traffic_daily(day,entrances,engaged,bounces,views,visitors,searches,bots,suspected,page_views,moved_page,activity,updated_at)
   select agg.d, agg.entrances, agg.engaged, agg.bounces, agg.views, agg.visitors, agg.searches,
          coalesce(bt.bots,0), agg.suspected,
-         case when agg.d >= (@@CUTOVER@@::timestamptz)::date then agg.page_views end,
-         case when agg.d >= (@@CUTOVER@@::timestamptz)::date then agg.moved_page end,
-         case when agg.d >= (@@CUTOVER@@::timestamptz)::date then agg.activity end,
+         case when agg.d >= cutover_day then agg.page_views end,
+         case when agg.d >= cutover_day then agg.moved_page end,
+         case when agg.d >= cutover_day then agg.activity end,
          now()
   from (
     select h.day d,
@@ -222,9 +232,19 @@ begin
       coalesce(sum(h.page_views) filter (where not h.suspected_bot),0) page_views,
       count(*) filter (where h.moved_page and not h.suspected_bot) moved_page,
       count(*) filter (where h.activity_evidence and not h.suspected_bot) activity
-    from public.fn_human_entrances(p_from-1,p_to+1) h
-    where h.day between p_from and p_to
-      and (h.day < (@@CUTOVER@@::timestamptz)::date or h.definition_version='page_views_v6_20261129')
+    from (
+      select regular.*
+      from public.fn_human_entrances(p_from-1,p_to+1) regular
+      where regular.day between p_from and p_to
+        and (regular.day <> last_legacy_day or now() < cutover)
+        and (regular.day < cutover_day or regular.definition_version='page_views_v6_20261129')
+      union all
+      -- Keep the preceding date for visits that arrived earlier, with no event
+      -- at or after the cutover available to the legacy session calculation.
+      select final.*
+      from public.fn_human_entrances(last_legacy_day-1,last_legacy_day) final
+      where finalize_legacy_day and final.day = last_legacy_day
+    ) h
     group by h.day
   ) agg
   left join (
@@ -238,7 +258,9 @@ begin
     views=excluded.views, visitors=excluded.visitors, searches=excluded.searches,
     bots=excluded.bots, suspected=excluded.suspected,
     page_views=excluded.page_views, moved_page=excluded.moved_page, activity=excluded.activity, updated_at=now()
-  where traffic_daily.day >= (@@CUTOVER@@::timestamptz)::date;
+  where traffic_daily.day >= cutover_day
+     or (finalize_legacy_day and traffic_daily.day = last_legacy_day
+         and (traffic_daily.updated_at is null or traffic_daily.updated_at < cutover));
 
   get diagnostics n=row_count;
   return n;
