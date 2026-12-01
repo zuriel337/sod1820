@@ -32,10 +32,10 @@ function proposedDbSpec() {
   const reasonSuffix = failureReasonProposal.match(/new_els constant text := left\(old_els, -2\) \|\| '([^']+)';/)[1];
   const nextSpec = JSON.parse(JSON.stringify(previousEls).slice(0, -3) + reasonSuffix + "}");
   assert.deepEqual(nextSpec, { els: { ...siteSpec.els, fields: { ...siteSpec.els.fields, reason: "token" } } });
-  return { ...siteSpec, ...nextSpec };
+  return siteSpec;
 }
 
-test("client and proposed ingest_event spec are identical, family by family", () => {
+test("client matches the deployed ingest_event spec, family by family", () => {
   const client = readingActionSpec(), db = proposedDbSpec();
   assert.deepEqual(Object.keys(client).sort(), Object.keys(db).sort());
   for (const [family, spec] of Object.entries(client)) assert.deepEqual(spec, db[family], family);

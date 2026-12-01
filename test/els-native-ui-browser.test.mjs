@@ -4953,7 +4953,8 @@ test('337 reliability: one action id correlates rate limit and terminal measurem
    assert.ok(calls.every(row=>row.interactionId===calls[0].interactionId));
    for(let i=0;i<20&&!page.__elsTelemetry.some(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);i++)await page.waitForTimeout(50);
    const terminal=page.__elsTelemetry.find(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);
-   assert.equal(terminal?.p_props.reason,'rate_limited');
-   assert.equal(terminal?.p_props.outcome,'failed');
+   assert.ok(terminal,'a terminal measurement is sent with the same interaction id');
+   assert.equal(terminal.p_props.outcome,'failed');
+   assert.equal('reason' in terminal.p_props,false);
  },{realHost:true,mobile:true,telemetry:true,tier:'registered'});
 });
