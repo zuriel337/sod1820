@@ -12,19 +12,17 @@ import { groupRowToWorldUpdate } from "../src/lib/research/worldGroupSource.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const source = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-const components = source.slice(source.indexOf("function HomePinnedLead"), source.indexOf("// \"פוסטים אחרונים\": the newest public Posts"));
+const components = source.slice(source.indexOf("function HomeOpening"), source.indexOf("// \"פוסטים אחרונים\": the newest public Posts"));
 const outfile = resolve(`.test-home-live-updates-${process.pid}.mjs`);
 await build({ stdin: { contents: `
   import React, { useEffect } from 'react';
-  import { homeMapLeadMember2029, homeMapLeadFace2029 } from './src/lib/research/homeMapLead2029.js';
-  import { pinCoverSet, PIN_COVER_SIZES } from './src/components/experience2029/homePinnedCover2029.js';
   import NavigationIcon2029 from './src/components/experience2029/NavigationIcon2029.jsx';
   import BuildingSignupNote2029 from './src/components/experience2029/BuildingSignupNote2029.jsx';
   import { recordTimeLabel } from './src/lib/relativeTime2029.js';
   import { HOME_FIRST_WORDS } from './src/lib/homePublicWords2029.js';
   import { Link } from 'react-router-dom';
   ${components}
-  export { HomeOpening, HomeEntryBand, HomePinnedLead, BuildingSignupNote2029 };
+  export { HomeOpening, HomeEntryBand, BuildingSignupNote2029 };
   export { default as Latest, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"],
@@ -33,7 +31,7 @@ await build({ stdin: { contents: `
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
   } }] });
-const { HomeOpening, HomeEntryBand, HomePinnedLead, Latest, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
+const { HomeOpening, HomeEntryBand, Latest, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
 
 const NOW = Date.now();
@@ -50,7 +48,6 @@ const ids = root => entries(root).map(node => node.props["data-home-update-item"
 const mount = async node => { let root; await act(async () => { root = Renderer.create(node); }); return root; };
 const render = (items, props = {}, feed = {}) => mount(React.createElement(SystemFeedContext2029.Provider,
   { value: { loading: false, items, ...feed } }, React.createElement(Latest, props)));
-const renderTop = ({ catalogItems }) => mount(React.createElement(HomePinnedLead, { catalogItems }));
 
 test("Home and Post share ten unique public occurrences, one chronology and the same dates", async () => {
   const items = [gallery(2), group(1), ...Array.from({ length: 15 }, (_, i) => post(i + 1, i + 3))];
@@ -104,7 +101,7 @@ test("opening, shared updates, complete editorial gates, bottom statistics and o
   assert.equal(opening.root.findByType("input").props.name, "q");
   await act(async () => opening.unmount());
   const body = source.slice(source.indexOf('data-experience-capability="home-composition"'));
-  const order = ["<HomeOpening", "<PostLatestUpdates2029 home", "<HomePinnedLead", "<HomeFlagshipRegion", 'title="אוצר המלוכה"',
+  const order = ["<HomeOpening", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", 'title="אוצר המלוכה"',
     "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "<HomeOtherSeries", '<Reveal id="story"',
     '<Reveal id="arrivals"', '<Section title="אור הגאולה"', '<Section title="שביעי באוקטובר"', 'data-home-pulse-statistics', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
   assert.ok(order.every((found, i) => found > (order[i - 1] || 0)), order.join(","));
@@ -142,28 +139,14 @@ test("the construction note and its sign-up button are ONE shared component with
   await act(async () => { root.unmount(); });
 });
 
-test("the editorial flagship keeps the catalog's newest member, drawn with its own cover copies; with nothing known yet the card keeps the same boxes", async () => {
-  const cover = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/image/cover-9.jpg";
-  const catalogItems = [{ id: "9", title: "פוסט 9", href: "/post/p-9", publishedAt: iso(5), coverUrl: cover, imageUrl: null }, { id: "8", title: "פוסט 8", href: "/post/p-8", publishedAt: iso(50), coverUrl: null, imageUrl: null }];
-  let root = await renderTop({ feed: { loading: true, expandedRows: [] }, catalogItems });
-  let lead = root.root.findAll(node => node.props["data-home-pinned-lead"])[0];
-  assert.equal(lead.props["data-home-pinned-lead"], "catalog");
-  const image = lead.findAllByType("img")[0];
-  assert.equal(image.props.src, cover); assert.equal(image.props.loading, "lazy"); assert.equal(image.props.fetchpriority, undefined);
-  assert.match(image.props.srcSet, /render\/image\/public\/.*width=480&quality=80&resize=contain 480w, .*width=768&quality=80&resize=contain 768w$/, "two of the Post's own copy widths, at its quality");
-  assert.equal(image.props.width, "1280"); assert.equal(image.props.height, "720");
-  await act(async () => { root.unmount(); });
-  root = await renderTop({ feed: { loading: true, expandedRows: [] }, catalogItems: [] });
-  lead = root.root.findAll(node => node.props["data-home-pinned-lead"])[0];
-  assert.equal(lead.props["data-home-pinned-lead"], "loading");
-  const box = lead.findAll(node => node.props.role === "status")[0];
-  for (const part of ["h29-pinlead-media", "h29-pinlead-badge r29-badge is-pinned", "h29-pinlead-title", "h29-pinlead-meta", "h29-pinlead-cta r29-btn is-primary"]) {
-    assert.equal(box.findAll(node => node.props.className === part).length, 1, `${part}: the same box while loading`);
-  }
-  assert.match(box.findAll(node => node.props.className === "h29-pinlead-title")[0].children.join(""), /טוען/);
-  await act(async () => { root.unmount(); });
+test("Reality Map has a standalone section and receives no placement priority", async () => {
+  const map = { ...post(9, 50, { tags: ["מפת המציאות"] }), pinned: true };
+  const home = await render([map, post(8, 1)], { home: true });
+  assert.deepEqual(ids(home), ["post:8", "post:9"]);
+  assert.doesNotMatch(source, /HomePinnedLead|data-home-pinned|h29-pinlead/);
+  assert.match(source, /<HomeFlagshipRegion state=\{seriesState\}/);
+  await act(async () => home.unmount());
 });
-
 
 test("equal public timestamps have a stable identity order. A published Zvi post passes while the raw group message stays in Now", () => {
   const zvi = post(7, 4, { author: "צבי אופוק" });

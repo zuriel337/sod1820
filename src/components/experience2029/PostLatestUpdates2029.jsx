@@ -122,7 +122,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     <header className="rc29-head h29-live-head"><span className="rc29-medal r29-medal" aria-hidden="true"><NavigationIcon2029 name="now" size={18} /></span>
       <h2>עדכונים אחרונים</h2></header>
     <ul className="h29-live-list rc29-list" aria-label="עדכונים אחרונים">
-      {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model} updates={feed} timeMode="relative" media={media} />)}
+      {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
     {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
     {!loading && !expanded && models.length > first

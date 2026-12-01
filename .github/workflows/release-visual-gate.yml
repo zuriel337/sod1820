@@ -206,6 +206,8 @@ jobs:
               await expect(opening.getByRole('search')).toBeVisible();
               await expect(opening.locator('form')).toHaveAttribute('action', '/2029/posts');
               await expect(home.locator('[data-home-royal-opening] + [data-home-top-updates="live"]')).toHaveCount(1);
+              await expect(home.locator('[data-home-pinned-lead], [data-home-pinned-post]')).toHaveCount(0);
+              await expect(home.locator('[data-home-top-updates] + [data-home-flagship]')).toHaveCount(1);
               const updates = home.locator('[data-home-top-updates="live"] [data-home-update-item]');
               await expect(updates).toHaveCount(10, { timeout: 30_000 });
               const rows = await updates.evaluateAll(nodes => nodes.map(node => {
@@ -222,8 +224,6 @@ jobs:
               await expect(home.locator('[data-now-pulse]')).toHaveCount(0);
               // Current Home contract (HomeComposition2029, ZURIEL 8.11.2026, PLAN37 HOME-03 addendum): the closed, illustration-only
               // "updates preview" card is gone by design (the live strip reads the shared "עכשיו" feed). Both former markers must be absent.
-              // The note describes upcoming sections and keeps the newsletter action originally moved from the entrance band
-              // to the top of the Home (HomeBuildingNote, before the pinned מפת המציאות lead): exactly one note, visible; the old tile is gone.
               await expect(home.locator('[data-home-entry-band="true"]')).toHaveCount(1, { timeout: 30_000 });
               await expect(home.locator('[data-home-top-updates="public-closed"]')).toHaveCount(0);
               await expect(home.locator('[data-home-updates-preview="illustration"]')).toHaveCount(0);
@@ -236,6 +236,9 @@ jobs:
               await expect(buildingNote).not.toContainText('הדף בבנייה');
               await expect(buildingNote.getByRole('button', { name: 'הרשמה לעדכונים' })).toBeVisible();
               await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(0);
+              const ciphers = home.locator('[data-latest-ciphers]');
+              await expect(ciphers).toHaveCount(1);
+              await expect(ciphers.getByRole('link', { name: 'לספריית הצפנים' })).toHaveAttribute('href', '/codes');
               await expect(home.locator('[data-home-public-series="true"]')).toHaveCount(1);
               await expect(home.locator('[data-home-public-series="true"] .h29-series-card:not(.h29-skel)').first()).toBeVisible({ timeout: 30_000 });
               await expect(home.locator('[data-home-launch-notice="gradual-opening"]')).toHaveCount(0);

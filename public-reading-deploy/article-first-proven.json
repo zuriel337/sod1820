@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-01T19:21:06.818Z",
- "base": "f13c15998f79d55f83684932afa3eaf7a4a3c27c",
- "fingerprint": "1fe08e111b27fe1c7ead",
+ "generated": "2026-12-01T20:01:38.554Z",
+ "base": "b035214c157188c4d47edb0a335254a45dda21a3",
+ "fingerprint": "cf05900c3f36dd3257b1",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
@@ -38,9 +38,9 @@
  ],
  "note": "Posts (imported or written on the site) whose exact stored source (and voice) was proven to give the browser's article on the server (scripts/build-article-first-proofs.mjs). Keyed by post id; the value is the proof key (postArticleProofKey2029). Valid only for the pipeline code and server DOM of `fingerprint` (scripts/lib/article-first-fingerprint.mjs).",
  "counts": {
-  "read": 1330,
-  "candidates": 1306,
-  "proven": 1306,
+  "read": 1331,
+  "candidates": 1307,
+  "proven": 1307,
   "differ": 0
  },
  "differ": [],
@@ -1350,6 +1350,7 @@
   "5148": "bfc54c41:2925:unspecified",
   "5149": "eed318b8:3642:unspecified",
   "5150": "197656f5:3516:unspecified",
-  "5152": "c98856b0:3723:unspecified"
+  "5152": "c98856b0:3723:unspecified",
+  "5153": "9cdb03dc:3905:unspecified"
  }
 }

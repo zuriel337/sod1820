@@ -390,7 +390,7 @@ jobs:
           test/world-topic-gallery-state-map-2029.test.mjs
           test/world-gallery-entry-follow-chain-2029.test.mjs
           test/world-one-tree-preview-2029.test.mjs
-      - name: Now centre and speed centre contracts (ZURIEL 11.11.2026 — the pinned central message of at most 72 hours, the Home centre first and the featured card before the plane story; ZURIEL 17.11.2026 — the Home's top is the construction note, the pinned מפת המציאות lead and a short three-row "עכשיו" without a source picker, and the Home's own code is fetched with its document; the speed centre in /2029/control, its honest states, the real refresh and the account boundary; the mounted tests use react-test-renderer from the calculator step above)
+      - name: Shared Now and Home feeds, the Compact Royal Home, and speed centre contracts
         run: >
           node --test
           test/now-publications-2029.test.mjs
@@ -405,6 +405,7 @@ jobs:
           test/stats-no-jump-2029.test.mjs
           test/stats-recent-meter-2029.test.mjs
           test/home-pinned-lead-early-2029.test.mjs
+          src/lib/research/publicLibraryContinuity2029.test.js
           test/home-featured-post-2029.test.mjs
           test/speed-centre-2029.test.mjs
           test/operational-metrics-2029.test.mjs
