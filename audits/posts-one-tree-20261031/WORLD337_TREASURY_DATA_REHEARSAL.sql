@@ -1,6 +1,10 @@
 -- 337 | בדיקת חיבור של שלוש רשומות מקור לעץ הקיים. הרצה מקומית בלבד.
--- ההרצה מסתיימת ב־ROLLBACK. אין בה קידום ממצא או שינוי שער פרסום.
+-- ההרצה מסתיימת ב־ROLLBACK. האצווה משתמשת בזהויות הגרף wp ו-gw.
+-- רשומות הביטויים נקראות לאימות בלבד, כדי לשמור על פלט הבדים הקיים.
 begin isolation level serializable;
+set local lock_timeout = '3s';
+set local statement_timeout = '15s';
+lock table public.nodes, public.edges in share row exclusive mode;
 
 create temp table batch337_posts (
   post_id integer primary key,
@@ -71,6 +75,13 @@ declare
   node_count_before bigint;
   edge_count_before bigint;
 begin
+  -- Serialize reviewed inputs through commit without modifying their rows.
+  perform 1 from public.posts p join batch337_posts b on b.post_id=p.id order by p.id for share of p;
+  perform 1 from public.gematria_words g join batch337_words b on b.word_id=g.id order by g.id for share of g;
+  perform 1 from public.gematria_methods m where m.method_key in (
+    select c.method from batch337_calculations c
+  ) order by m.method_key for share of m;
+
   -- Validate the complete fixed manifest before the first graph write.
   if exists (
     select 1
@@ -107,6 +118,7 @@ begin
         or n.metadata->>'post_wp_id'=item.wp_id::text or n.label=item.title);
     if prior_count>1 or (found_id is not null and not exists (
       select 1 from public.nodes n where n.id=found_id and n.is_active and n.identity_key=identity
+        and public.fn_graph_space_is_public(n.metadata)
         and n.metadata->>'post_id'=item.post_id::text and n.metadata->>'slug'=item.slug
     )) then raise exception '337: conflicting post node (%)',item.post_id; end if;
     if found_id is null then
@@ -124,6 +136,7 @@ begin
     from public.nodes n where n.type='entity' and (n.identity_key=identity or n.label=item.phrase);
     if prior_count>1 or (found_id is not null and not exists (
       select 1 from public.nodes n where n.id=found_id and n.is_active and n.identity_key=identity and n.label=item.phrase
+        and public.fn_graph_space_is_public(n.metadata)
     )) or (item.prior_node is not null and item.prior_node is distinct from found_id)
     then raise exception '337: conflicting expression node (%)',item.word_id; end if;
     if found_id is null then
@@ -132,7 +145,6 @@ begin
           'source','world_337_batch_03'));
     end if;
     update batch337_words set node_id=found_id where word_id=item.word_id;
-    update public.gematria_words set node_id=found_id where id=item.word_id and node_id is null;
   end loop;
 
   for item in select value from batch337_numbers order by value loop
@@ -141,6 +153,7 @@ begin
     if prior_count>1 or (found_id is not null and not exists (
       select 1 from public.nodes n where n.id=found_id and n.is_active
         and n.label=item.value::text and coalesce(n.metadata->>'value',n.label)=item.value::text
+        and public.fn_graph_space_is_public(n.metadata)
     )) then raise exception '337: conflicting number node (%)',item.value; end if;
     if found_id is null then
       found_id := public.get_or_create_entity_node('number',item.value::text,
@@ -156,7 +169,8 @@ begin
     if prior_count>1 or exists (
       select 1 from public.edges e where e.relation_type='equals' and
         ((e.from_node=item.number_node and e.to_node=item.word_node) or (e.from_node=item.word_node and e.to_node=item.number_node))
-        and coalesce(e.metadata->>'method_key',item.method)<>item.method
+        and (coalesce(e.metadata->>'method_key',item.method)<>item.method
+          or not public.fn_graph_space_is_public(e.metadata))
     ) then raise exception '337: conflicting equals edge (%)',item.value; end if;
     if prior_count=0 then
       perform public.upsert_edge(item.number_node,item.word_node,'equals',
@@ -180,6 +194,7 @@ begin
     if prior_count>1 or (prior_count=1 and not exists (
       select 1 from public.edges e where e.relation_type='documents' and e.from_node=item.post_node
         and e.to_node=item.number_node and e.metadata @> item.proof
+        and public.fn_graph_space_is_public(e.metadata)
     )) then raise exception '337: source edge needs reconciliation (% / %)',item.post_id,item.value; end if;
     if prior_count=0 then
       perform public.upsert_edge(item.post_node,item.number_node,'documents',item.proof);
