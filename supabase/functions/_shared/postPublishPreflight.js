@@ -476,6 +476,8 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
   const result = { task_key: "POST_PUBLISHING_2029_CHAIN_V1", kind, ok: state === "READY", state, blockers, continuations, bundle: null };
   if (state !== "READY") return result;
   result.research_attachments = postResearchAttachments(facts.research_intake);
+  result.reviewed_sources = [...facts.research_intake.source_refs];
+  result.reviewed_families = [...POST_RESEARCH_FAMILIES];
 
   // Bundle = exact arguments for the existing writer public.sys_save_post (service-only). Publication != Canonical:
   // no verified / verify_level / canonical flag is set here; ai_touched is only what the caller declared.
@@ -501,10 +503,20 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
 export function preflightReceipt(result, { assignment_id = null, checked_at, saved_post_ref = null, graph_read_back = [] } = {}) {
   const attachments = result.research_attachments ?? [];
   const evidence = Array.isArray(graph_read_back) ? graph_read_back : [];
-  const missing = attachments.filter(item => !/^posts:[1-9]\d*$/.test(saved_post_ref || "") || !evidence.some(row =>
-    EDGE_REF.test(s(row.ref)) && row.post_ref === saved_post_ref && row.post_anchor === item.post_anchor
+  const boundPost = /^posts:[1-9]\d*$/.test(saved_post_ref || "");
+  const links = attachments.map(item => boundPost && evidence.find(row =>
+    EDGE_REF.test(s(row?.ref)) && row.post_ref === saved_post_ref && row.post_anchor === item.post_anchor
     && row.target_ref === item.target_ref && row.source_ref === item.source_ref && row.locator === item.locator
     && row.identity === item.identity));
+  const missing = attachments.filter((_, index) => !links[index]);
+  const args = result.bundle?.args;
+  const id = boundPost ? saved_post_ref.slice("posts:".length) : null;
+  const writeProof = result.state === "READY" && args && assignment_id && id && String(args.p_id) === id && !missing.length
+    ? { schema: "post_write.v1", post_id: id, slug: args.p_slug, title: args.p_title, excerpt: args.p_excerpt,
+      author: args.p_author, source: args.p_source, body_sha256: createHash("sha256").update(args.p_content).digest("hex"), cover_url: args.p_image_url,
+      reviewed_sources: result.reviewed_sources, reviewed_families: result.reviewed_families,
+      occurrences: attachments.map((item, index) => ({ ...item, edge_ref: links[index].ref })) }
+    : null;
   return {
     task_key: result.task_key, assignment_id, state: result.state, checked_at: checked_at || null,
     blocker_codes: result.blockers.map((b) => b.code),
@@ -513,5 +525,6 @@ export function preflightReceipt(result, { assignment_id = null, checked_at, sav
       state: result.state !== "READY" ? "REVIEW_PENDING" : missing.length ? "GRAPH_READBACK_REQUIRED" : "COVERED",
       missing,
     },
+    post_write: writeProof,
   };
 }

@@ -130,6 +130,14 @@ const blocked = (i, f, code) => { const r = run(i, f); assert.equal(r.state, "BL
     source_ref: source, locator: item.locator, identity: item.identity };
   assert.equal(preflightReceipt(r, { saved_post_ref: "posts:6380", graph_read_back: [{ ...proof, post_anchor: "#other" }] }).research_connections.state, "GRAPH_READBACK_REQUIRED");
   assert.equal(preflightReceipt(r, { saved_post_ref: "posts:6380", graph_read_back: [proof] }).research_connections.state, "COVERED");
+  assert.equal(preflightReceipt(r, { assignment_id: "existing-review", saved_post_ref: "posts:6380", graph_read_back: [proof] }).post_write, null,
+    "the public write proof requires an allocated draft id");
+  const fromDraft = run({ ...i, update_post_id: 6380 }, { ...f, research_intake: research });
+  const ready = preflightReceipt(fromDraft, { assignment_id: "existing-review", saved_post_ref: "posts:6380", graph_read_back: [proof] });
+  assert.equal(ready.post_write.post_id, "6380");
+  assert.equal(ready.post_write.occurrences[0].edge_ref, edge);
+  assert.deepEqual(ready.post_write.reviewed_families, POST_RESEARCH_FAMILIES);
+  assert.equal(preflightReceipt(fromDraft, { saved_post_ref: "posts:6380", graph_read_back: [proof] }).post_write, null);
 }
 blocked(intentOf(), factsOf({ media: { poster: { public_url: posterUrl, mime: "image/jpeg" } } }), "SOURCE_VIDEO_REQUIRED");
 blocked(intentOf({ content: `<video src="https://media.descriptusercontent.com/v/x.mp4"></video>${fx.intent.source_attribution.credit_text}` }), factsOf(), "RAW_EXTERNAL_MEDIA_IDENTITY");
