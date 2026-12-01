@@ -3,6 +3,8 @@ import RoyalTile2029 from "./RoyalTile2029.jsx";
 import ShareActions from "../ShareActions.jsx";
 import RoyalRow2029 from "./RoyalRow2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import { useFeatureState } from "../MaintenanceLock.jsx";
+import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import "./royal2029.css";
 import "./personalArea2029.css";
 import { pageOwnShareTitle } from "../../lib/share.js";
@@ -81,6 +83,10 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
   // A page's own share item (barShare2029.js) names its link `url`; the bar's page link names it `href`.
   const share = given && { ...given, href: given.href || given.url };
   const [candidate] = useState(reviewCandidate);
+  const hasAdminHeichal = adminDestinations.some(item => item.id === "heichal");
+  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: !shareOnly && (PUBLIC_READING_RELEASE || hasAdminHeichal), readPublic: true });
+  const showPublicHeichal = PUBLIC_READING_RELEASE && !hasAdminHeichal && !heichal.loading && heichal.publicState === "open";
+  const destinations = adminDestinations.filter(item => item.id !== "heichal" || (!heichal.loading && heichal.allowed));
   // Design V2 §14 (ZURIEL 19.11.2026, preview): the Personal Area's components (Royal 2029 layer) — centered section headings with the
   // diamond rule, the shared royal rows, royal-blue primary actions — and one ShareActions in its royal presentation.
   const heading = (id, text) => <h3 id={id} className="pa29-h is-centered"><span className="r29-rule" aria-hidden="true">◆</span>{text}<span className="r29-rule" aria-hidden="true">◆</span></h3>;
@@ -93,6 +99,7 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
           {/* ZURIEL 19.11.2026: gimatria is a direct shortcut here (it left the bar for "שיתוף"); its own lock_number state, never "כלים". */}
           {onNumber ? <RoyalRow2029 icon="number" title="גימטריה" hint="מספר, ביטוי ושיטות חישוב" state={numberLocked ? "locked" : "live"} reason="נעולה כרגע" kind="site" onPress={onNumber} data={{ "data-royal-tile": "number" }} /> : null}
           <RoyalRow2029 icon="search" title="חיפוש" hint="בכל האתר" kind="site" onPress={onSearch} data={{ "data-royal-tile": "search" }} />
+          {showPublicHeichal ? <RoyalRow2029 icon="heichal" title="היכל" hint="סביבת המחקר" kind="site" onPress={() => onDestination({ href: "/heichal" })} data={{ "data-royal-tile": "heichal" }} /> : null}
           {/* Closed · בבנייה comes from the frame's useFeatureState (site_flags), never from a local flag; the row opens the closed notice. */}
           <RoyalRow2029 icon="action" title="פעולות" hint={actionsBuilding ? "סגור · בבנייה" : context ? "על מה שמוצג כאן" : "על העמוד הזה"} kind="site" onPress={onAction} data={{ "data-royal-tile": "actions" }} />
           <RoyalRow2029 icon="tools" title="כלים" hint={toolsBuilding ? "סגור · בבנייה" : "כלי המחקר לעמוד"} kind="site" onPress={onTools} data={{ "data-royal-tile": "tools" }} />
@@ -106,10 +113,10 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
             kind="site" onPress={onPersonal} data={{ "data-royal-tile": "personal" }} />
         </div>
       </section>
-      {adminDestinations.length ? <section className="pa29-group" data-more-section="admin" aria-labelledby="sod29-more-admin">
-        {heading("sod29-more-admin", "בבנייה · פתוח למנהל בלבד")}
+      {destinations.length ? <section className="pa29-group" data-more-section="admin" aria-labelledby="sod29-more-admin">
+        {heading("sod29-more-admin", "תפריט מנהל")}
         <div className="pa29-cards">
-          {adminDestinations.map(item => <RoyalRow2029 key={item.id} icon="layers" title={item.label} hint="יעד סגור לציבור" kind="site" onPress={() => onDestination(item)} data={{ "data-royal-tile": `admin-${item.id}` }} />)}
+          {destinations.map(item => <RoyalRow2029 key={item.id} icon="layers" title={item.label} hint={item.id === "heichal" ? "סביבת המחקר" : "יעד סגור לציבור"} kind="site" onPress={() => onDestination(item)} data={{ "data-royal-tile": `admin-${item.id}` }} />)}
         </div>
       </section> : null}
       <MoreInstall2029 />

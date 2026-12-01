@@ -14,10 +14,10 @@ test('one release scope opens only the approved readers; closed aliases cannot e
  assert.equal(publicReadingPath('/code'),'public');assert.equal(publicReadingPath('/els'),'continuation');
  for(const path of ['/journey','/2029/journey','/raziel','/2029/raziel','/admin'])assert.equal(publicReadingPath(path),'closed',path);
 
- for (const path of ['/research','/heichal','/היכל']) {
-   assert.equal(publicReadingContinuation(path), '/findings');
-   assert.equal(publicReadingPath(path, {search:'?mode=workspace'}), 'closed');
- }
+ assert.equal(publicReadingContinuation('/research'), '/findings');
+ assert.equal(publicReadingPath('/research', {search:'?mode=workspace'}), 'closed');
+ for (const path of ['/heichal','/היכל']) assert.equal(publicReadingPath(path, {search:'?mode=workspace'}), 'account');
+ assert.notEqual(publicReadingPath('/heichal/subpage'), 'account');
  // Existing-account continuation was explicitly accepted after this test was
  // authored. It must remain a private account destination, never a public read.
  assert.equal(publicReadingPath('/2029/me'),'continuation');

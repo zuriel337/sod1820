@@ -211,7 +211,7 @@ function ActiveResearchEnvironment() {
   const worldHandoff = isAdmin
     && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
   const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
-  const actionsLocked = worldHandoff || publicReadingActionsLocked(isAdmin);
+  const actionsLocked = publicReadingActionsLocked(isAdmin);
   const [state, setState] = useState({ readKey: null, data: null, error: null });
   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
   const key = subject ? `${subject.type}:${subject.id}` : null;
@@ -423,7 +423,7 @@ function ActiveResearchEnvironment() {
 
 export default function Heichal2029Page() {
   const research = useResearch();
-  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal" }); }, []);
+  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal", noindex: true }); }, []);
   const hasContext = Boolean(research.context?.subject);
   return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">{hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
 }
