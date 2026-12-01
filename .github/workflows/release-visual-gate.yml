@@ -142,11 +142,11 @@ jobs:
             if (!egress) throw new Error('release_visual_egress_guard_missing');
             try { await egress.finish(testInfo); } finally { await egress.dispose(); }
           });
+          const PATH = '/entity-hub-preview/number/1237';
           const { captureGuestEvidence } = require('../tests/fixtures/check-site-visual-receipt.cjs');
           const capture = (page, options) => captureGuestEvidence(
             page, egressByContext.get(page.context()), options, 'test-results/release-visual/captures'
           );
-          const PATH = '/entity-hub-preview/number/1237';
           const widths = [320, 360, 390, 1440];
           // The document may reserve native scrollbar space at both edges to center the crown.
           // Measure the native gutter in this browser independently of the page's content width.
