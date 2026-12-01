@@ -150,7 +150,7 @@ jobs:
             if (fixtureEvidence) egressByContext.get(context).useSyntheticPublicReads();
           });
           const capture = (page, options) => captureGuestEvidence(
-            page, egressByContext.get(page.context()), options, captureDir
+            page, egressByContext.get(page.context()), { ...options, synthetic: fixtureEvidence }, captureDir
           );
           const widths = [320, 360, 390, 1440];
           // The document may reserve native scrollbar space at both edges to center the crown.
@@ -463,7 +463,7 @@ jobs:
             await expect(page.locator('.sod29-number-drawer2029')).toHaveCount(0);
           });
 
-          async function assertPost2029ContextualFlow(page, width) {
+          async function openSyntheticPost(page, width) {
             const height = width < 600 ? 844 : 1000;
             const postPath = '/post/bennett-melach-631-78';
             // The real Bennett row is a private draft (tag טיוטה): anonymous readers cannot read it, and its text must not
@@ -502,6 +502,11 @@ jobs:
             const post = page.locator('[data-experience-surface="post-reading"]');
             await expect(post).toBeVisible({ timeout: 30_000 });
 
+            return { postPath, post, readTraceCount: () => traceRequests };
+          }
+
+          async function assertPost2029ContextualFlow(page, width) {
+            const { postPath, post, readTraceCount } = await openSyntheticPost(page, width);
             // Clean post (ZURIEL 25.11.2026): the context rail, its page map and the companion are hidden on every post;
             // reading stays first and the number flow below (focus, lazy trace, exact back) is unchanged.
             await expect(page.locator('.sod29-surface-context-rail')).toBeHidden();
@@ -513,7 +518,7 @@ jobs:
             for (const expression of ['נפתלי בנט', 'הבחירות', 'מלך ישראל']) {
               await expect(focusSource.locator(`[data-contextual-number-focus="true"][data-expression="${expression}"]`).first()).toBeVisible();
             }
-            expect(traceRequests).toBe(0);
+            expect(readTraceCount()).toBe(0);
             await expect(page.locator('[data-experience-capability="contextual-sidecar"]')).toHaveCount(0);
 
             const bennettFocus = focusSource.locator('[data-contextual-number-focus="true"][data-expression="נפתלי בנט"]').first();
@@ -562,7 +567,7 @@ jobs:
             await calculation.click();
             await expect(drawer.locator('[data-experience-capability="spatial-method-stage"][data-method-key="רגיל"]')).toBeVisible({ timeout: 20_000 });
             await expect(page.locator('[data-experience-capability="spatial-method-stage"]')).toHaveCount(1);
-            expect(traceRequests).toBeGreaterThan(0);
+            expect(readTraceCount()).toBeGreaterThan(0);
 
             await drawer.locator('[data-experience-action="number-result-preview"]').click();
             await expect(drawer).toHaveAttribute('data-contextual-number-mode', 'number');
@@ -611,6 +616,26 @@ jobs:
           test('Post 2029 Bennett fixture uses canonical desktop left Sidecar with lazy trace and exact back at 1440px', async ({ page }) => {
             await assertPost2029ContextualFlow(page, 1440);
           });
+
+          if (fixtureEvidence) {
+            for (const width of [390, 1440]) {
+              test(`isolated visual handoff of the public post at ${width}px`, async ({ page }) => {
+                const { post, postPath } = await openSyntheticPost(page, width);
+                await expect(post.getByRole('heading', { level: 1 })).toContainText('בנט והמלח');
+                await expect(post.locator('.sod29-reading-source')).toContainText('טקסט בדיקה סינתטי');
+                const toggle = post.locator('summary').filter({ hasText: 'פרטי הפוסט' }).first();
+                await expect(toggle).toBeVisible();
+                const details = toggle.locator('..');
+                await expect(details).toHaveJSProperty('open', false);
+                await capture(page, { file: `post-details-initial-${width}.png`, surface: postPath, action: 'פתיחת הפוסט הסינתטי' });
+                await toggle.click();
+                await expect(details).toHaveJSProperty('open', true);
+                await capture(page, { file: `post-details-opened-${width}.png`, surface: postPath, action: 'פתיחת פרטי הפוסט' });
+                await toggle.click();
+                await expect(details).toHaveJSProperty('open', false);
+              });
+            }
+          }
 
           test('reduced motion removes ambient animation', async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -991,8 +1016,9 @@ jobs:
             name="post-2029-contextual-$width"
             if [ "$(jq -r .status "$dir/$name.json")" = withheld-external-content ]; then
               CHECK_SITE_VISUAL_FIXTURE=1 npx playwright test .release-gate/release-visual.spec.cjs \
-                --grep "Post 2029 Bennett fixture uses .* at ${width}px" --output=.release-gate/fixture-output --reporter=line
-              test -s "$dir/fixture/$name.png"
+                --grep "isolated visual handoff of the public post at ${width}px" --output=.release-gate/fixture-output --reporter=line
+              test -s "$dir/fixture/post-details-initial-$width.png"
+              test -s "$dir/fixture/post-details-opened-$width.png"
             fi
           done
 
