@@ -122,6 +122,18 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   await context.route(/.*/, async (route) => {
     const request = route.request();
     const decision = verdictOf(request);
+    const permitted = decision.verdict === 'read' || (decision.verdict === 'local' && SAFE_METHODS.has(request.method()));
+    if (!permitted) {
+      denied.set(request, decision.why || 'local_non_read'); // BEFORE any await: from here on this request can only be fulfilled, never sent
+      try {
+        await route.fulfill({
+          status: 403, contentType: 'application/json',
+          headers: { 'cache-control': 'no-store', [READONLY_MARKER]: DENIED, [REASON_HEADER]: String(decision.why) },
+          body: JSON.stringify({ error: 'release_visual_egress_denied', reason: decision.why }),
+        });
+      } catch { /* the page cancelled the request while it was paused here: it never left the browser */ }
+      return undefined;
+    }
     // Page-level synthetic fixtures fulfill before this route. A forwarded read can
     // bring real content into this context, including other tabs and later screenshots.
     if (decision.verdict === 'read' &&
@@ -133,16 +145,7 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
       }
       externalContent = true;
     }
-    if (decision.verdict === 'read' || (decision.verdict === 'local' && SAFE_METHODS.has(request.method()))) return route.fallback();
-    denied.set(request, decision.why || 'local_non_read'); // BEFORE any await: from here on this request can only be fulfilled, never sent
-    try {
-      await route.fulfill({
-        status: 403, contentType: 'application/json',
-        headers: { 'cache-control': 'no-store', [READONLY_MARKER]: DENIED, [REASON_HEADER]: String(decision.why) },
-        body: JSON.stringify({ error: 'release_visual_egress_denied', reason: decision.why }),
-      });
-    } catch { /* the page cancelled the request while it was paused here: it never left the browser */ }
-    return undefined;
+    return route.fallback();
   });
   await context.routeWebSocket(/.*/, (socket) => { sockets.push(socket.url().replace(/\?.*$/, '?…')); socket.close({ code: 1008, reason: 'release_visual_websocket_denied' }); });
   await context.addInitScript(() => { navigator.sendBeacon = () => false; });
