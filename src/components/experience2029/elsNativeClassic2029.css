@@ -966,10 +966,10 @@
   .els29-native-classic.is-fullscreen .els29-native-layout .els29-native-panel-wrap,.els29-native-classic.is-fullscreen .els29-native-layout.is-panel-pinned .els29-native-panel-wrap{top:63px;inset-inline:8px;width:auto}
   .els29-native-classic.is-fullscreen .els29-native-layout>.els29-native-stage-column{grid-row:2}
   .els29-native-classic.is-fullscreen .els29-native-structure-entry.is-fs-open:not([hidden]){inset-inline:8px;width:auto}
-  .els29-native-classic.is-fullscreen .els29-native-controls{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;padding:6px;overflow-x:auto}
+  .els29-native-classic.is-fullscreen .els29-native-controls{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;padding:2px 6px;overflow-x:auto}
   .els29-native-classic.is-fullscreen :is(.els29-native-occ-controls,.els29-native-view-controls){flex:0 0 auto;flex-wrap:nowrap}
   .els29-native-classic.is-fullscreen .els29-native-view-controls button:last-child{flex:0 1 auto}
-  .els29-native-classic.is-fullscreen .els29-native-side-rail{padding:4px 8px;gap:6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
+  .els29-native-classic.is-fullscreen .els29-native-side-rail{padding:2px 8px;gap:6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
   .els29-native-classic.is-fullscreen .els29-native-side-rail :is(small,hr){display:none}
   .els29-native-classic.is-fullscreen .els29-native-side-rail button{flex:none}
 }
@@ -1041,7 +1041,7 @@
  .els29-native-classic.is-fullscreen .els29-native-stage:has(.els29-matrix-presentation-controls){grid-template-rows:auto auto minmax(0,1fr)}
 }
 @media(max-width:700px){
- .els29-native-classic.is-fullscreen .els29-matrix-presentation-controls:not(:has(.els29-native-presenter)){flex-wrap:nowrap;overflow-x:auto}
+ .els29-native-classic.is-fullscreen .els29-matrix-presentation-controls:not(:has(.els29-native-presenter)){flex-wrap:nowrap;overflow-x:auto;padding-block:2px}
  .els29-native-classic.is-fullscreen .els29-matrix-presentation-controls:not(:has(.els29-native-presenter)) button{flex:none;white-space:nowrap}
 }
 .els29-matrix-presentation-controls .els29-native-presenter{width:100%;min-width:0;padding:6px 2px}
