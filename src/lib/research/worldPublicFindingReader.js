@@ -511,3 +511,11 @@ export async function fetchZviFindingOccurrences(findingId, { publicClient = get
   return { rows, related, numberLink: await numberLinkRequest,
     topics: (current.linkedTopicRatings || []).filter(topic => topic.href), complete: complete && numeric };
 }
+
+// The World section index counts the verified public tier through this documented reader (public-content contract,
+// docs/reviews/public-content-20261113/scope.json): the same view, privacy scope and verified statuses as the list above.
+export function countVerifiedPublicFindings2029(client, signal = null) {
+  const request = client.from(CONTRIBUTOR_RESEARCH_VIEW_FALLBACK).select("id", { head: true, count: "exact" })
+    .eq("privacy_scope", "public").in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES);
+  return signal ? request.abortSignal(signal) : request;
+}

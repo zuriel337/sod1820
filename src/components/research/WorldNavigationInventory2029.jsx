@@ -7,8 +7,7 @@ import { WORLD_SOURCE_CORPORA } from "../../lib/research/worldSourceCorpus.js";
 import { fetchWorldPublicCategoryInventory } from "../../lib/research/worldSourceDepth.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { fetchWorldPublicPeopleIndex } from "../../lib/research/worldPublicPeopleIndex.js";
-import { CONTRIBUTOR_RESEARCH_VIEW_FALLBACK } from "../../lib/research/contributorResearchView.js";
-import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../../lib/research/researchObjectPresentation.js";
+import { countVerifiedPublicFindings2029 } from "../../lib/research/worldPublicFindingReader.js";
 import { publicPostOnlyFilter } from "../../lib/research/publicPostBoundary.js";
 import "./worldPublicSourceSubjects2029.css";
 
@@ -42,7 +41,7 @@ async function countPublicFamilies(signal) {
     media: count("gallery_images").eq("published", 1).eq("min_tier", 0)
       .or("curator_hidden.is.null,curator_hidden.eq.false").not("image_url", "is", null),
     topics: count("topic_cards_public"),
-    findings: count(CONTRIBUTOR_RESEARCH_VIEW_FALLBACK).eq("privacy_scope", "public").in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES),
+    findings: countVerifiedPublicFindings2029(client, signal),
     candidates: count("research_objects").eq("privacy_scope", "public").eq("status", "candidate")
       .or("meta->ext->personal_scope->>scope.is.null,meta->ext->personal_scope->>scope.neq.person_only"),
     numbers: nodes("number"), events: nodes("event"), books: nodes("book"),
