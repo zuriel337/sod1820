@@ -571,7 +571,7 @@ export default function HomeComposition2029({
     {activity}
 
     {elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
-      link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? <Suspense fallback={null}>{elsEntry}</Suspense> : null}</Section> : null}
+      link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
     {HOME_SECTIONS_2029.ciphers ? <Section label="הצפנים האחרונים בתורה" admissionRef={ciphersRef}>
       <div className="h29-strips">

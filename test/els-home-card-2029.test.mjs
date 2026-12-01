@@ -92,7 +92,7 @@ test("/code keeps the existing cipher inside the canonical framed feature gate",
 
 test("integration is one optional slot and one callsite; hero, posts and stream are untouched", () => {
   assert.equal((composition.match(/elsEntry/g) || []).length, 3); // prop name, truthiness check, rendered child
-  assert.match(composition, /elsEntry \? <Section title="הצופן התנ״כי"[^]*?to="\/codes"[^]*?elsAdmitted \? <Suspense[^]*?\{elsEntry\}<\/Suspense>/);
+  assert.match(composition, /elsEntry \? <Section title="הצופן התנ״כי"[^]*?to="\/codes"[^]*?elsAdmitted \? elsEntry : null/);
   // ZURIEL 17.11.2026: the pinned reality-map lead and live updates precede ELS. ZURIEL 25.11.2026 (D1-D11): the live updates now OPEN the Home, before the lead.
   const els = composition.indexOf("elsEntry ? <Section");
   const ciphers = composition.indexOf('<Section label="הצפנים האחרונים בתורה"');

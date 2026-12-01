@@ -17,7 +17,8 @@ const HomeRealityRiver2029 = lazy(() => import("../components/research/RealityRi
 const RealityRiver2029 = lazy(() => import("../components/research/RealityRiver2029.jsx").then(module => ({ default: module.RealityRiver2029 })));
 const RealityStreamFollow2029 = lazy(() => import("../components/research/RealityStreamFollow2029.jsx"));
 import HomeComposition2029 from "../components/experience2029/HomeComposition2029.jsx";
-const ElsRotatingMatrixCard2029 = lazy(() => import("../components/experience2029/ElsRotatingMatrixCard2029.jsx"));
+// This precomputed display shares the existing Home route chunk. Its effects only mount on approach.
+import ElsRotatingMatrixCard2029 from "../components/experience2029/ElsRotatingMatrixCard2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../lib/publicLaunch2029.js";
 function TemporalTreasures({ item }) {
