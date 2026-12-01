@@ -25,7 +25,6 @@ function UnitLink({ row, selected, primary = false }) {
 }
 
 function UnitEvidence({ row, selected }) {
-  const location = useLocation();
   const evidence = row.evidence;
   if (!evidence) return null;
   return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.key}`}
@@ -36,9 +35,9 @@ function UnitEvidence({ row, selected }) {
     {evidence.phrase ? <div><RoyalResearchMark>{evidence.phrase}</RoyalResearchMark> · מתוך היחידה</div> : null}
     {evidence.pending ? <div><RoyalResearchCalculation {...evidence.pending} pending /></div> : null}
     {evidence.sources?.length ? <details open={selected === row.key || undefined}><summary>מקורות היחידה · {evidence.sources.length}</summary>
-      <ul>{evidence.sources.map(([href, label]) => <li key={href}>{href.startsWith("/")
-        ? <Link to={href} state={{ mapWorldUnit: row.key, mapWorldSearch: location.search }}>{label}</Link>
-        : <a href={href} target="_blank" rel="noreferrer">{label}</a>}</li>)}</ul>
+      <ul>{evidence.sources.map(([href, label]) => <li key={href}>
+        <a href={href} target="_blank" rel="noreferrer" aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>
+      </li>)}</ul>
     </details> : null}
   </div>;
 }
