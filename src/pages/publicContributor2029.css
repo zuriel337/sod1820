@@ -148,3 +148,7 @@
 .pc-discovery-history ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .pc-discovery-history li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
 .pc-discovery-history time{color:var(--pc-muted);font-size:.85rem;min-width:9ch}
+/* A community message inside the writer's list, as the community shows it (ZURIEL 30.11.2026): the community body type, then a way into its thread. */
+.pc-community-message{margin:4px 0 6px}
+.pc-community-message .sod29-community-body{margin:6px 0 4px}
+.pc-community-open{display:inline-flex;max-width:100%;align-items:center;min-height:32px;color:var(--pc-accent);text-underline-offset:3px}

@@ -11,6 +11,7 @@ import { writerProfileSchema2029 } from "../lib/research/contributorProfileAddre
 import { applySeo, setJsonLd, removeJsonLd, SITE_URL } from "../lib/seo.js";
 import "./publicContributor2029.css";
 import ContributorCommunityActivity2029 from "../components/contributor2029/ContributorCommunityActivity2029.jsx";
+import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import PublicSourceCatalog2029 from "../components/contributor2029/PublicSourceCatalog2029.jsx";
 import ContributorPersonMedallion2029 from "../components/contributor2029/ContributorPersonMedallion2029.jsx";
 import { contributorPersonView2029 } from "../components/contributor2029/contributorPersonView2029.js";
@@ -30,7 +31,7 @@ export function PublicContributor2029View(props) {
   return props.view?.kind === "source_catalog" ? <PublicSourceCatalog2029 view={props.view} onRetry={props.onRetry} onCommunityReply={props.onCommunityReply} avatarAction={avatarAction} /> : <GeneralContributor2029View {...props} avatarAction={avatarAction} />;
 }
 
-function GeneralContributor2029View({ view, loading = false, error = false, onRetry, onCommunityReply, avatarAction }) {
+function GeneralContributor2029View({ view, loading = false, error = false, onRetry, onCommunityReply, avatarAction, onLoadAll, loadingAll = false }) {
   const P = use2029Palette();
   const reading = useContributorReading2029(view, onRetry);
   const person = useMemo(() => view ? contributorPersonView2029(view.personProjection, { overview: reading.overview, name: view.profile.name }) : null,
@@ -45,6 +46,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const [limit, setLimit] = useState(12);
   const selectedRef = useRef(null);
   useEffect(() => { setLimit(12); }, [context.section, selection.sort]);
+  // The first screen holds the newest contributions only; sorting by oldest needs all of them, so they are read now (on demand).
+  useEffect(() => { if (view?.deferred && selection.sort === "oldest") onLoadAll?.(); }, [view?.deferred, selection.sort, onLoadAll]);
   useEffect(() => {
     if (context.item && view) {
       selectedRef.current?.scrollIntoView({ block: "nearest" });
@@ -92,7 +95,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
         {sections.map(([key, label]) => {
           // A count is shown only when it is fully known: complete data and a section whose rows are all in the loaded view.
-          const known = !view.partial && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
+          const known = !view.partial && !view.deferred && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
           return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{known ? <bdi className="pc-count">{known}</bdi> : null}</button>;
         })}
       </nav>
@@ -113,7 +116,13 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           const date = bilingualDateLabel(item.date);
           return <article className="pc-item" key={item.id} ref={expanded ? selectedRef : null} tabIndex={-1}>
             <div className="pc-item-meta"><span>{item.label || TYPE_LABELS[item.type]}</span>{date ? <time dateTime={item.date}>{recordTimePrefix(item)}{date}</time> : <span>תאריך לא זמין</span>}</div>
-            <h3>{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>
+            {item.communityBody
+              // A community message, exactly as the community shows it (same renderer, type and media previews), with a way into its thread.
+              ? <div className="pc-community-message">
+                  <CommunityMessageContent text={item.communityBody} />
+                  {item.href ? <Link className="pc-community-open" to={item.href} onClick={() => reading.recordOpen(item)}>לפתיחת ההודעה בקהילה ←</Link> : null}
+                </div>
+              : <h3>{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>}
             <p className="pc-reason">{item.reason}</p>
             {item.sourceOnly ? <p className="pc-source-state">מקור ללא ממצאים משויכים.</p> : null}
             {item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
@@ -145,7 +154,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           </article>;
         })}
       </div>}
-      {!activityFilter && shown.length < selection.rows.length ? <button className="pc-more" type="button" onClick={() => setLimit((value) => value + 12)}>הצגת חומרים נוספים</button> : null}
+      {!activityFilter && (shown.length < selection.rows.length || view.deferred) ? <button className="pc-more" type="button" disabled={loadingAll} aria-busy={loadingAll}
+        onClick={() => { setLimit((value) => value + 12); if (view.deferred && shown.length + 12 >= selection.rows.length) onLoadAll?.(); }}>
+        {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null}
       {!activityFilter && context.item && selectedIndex < 0 ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null}
     </>}
   </section>;
@@ -160,11 +171,22 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
   useEffect(() => {
     let current = true;
     setState({ key: slug, loading: true, view: null, error: false });
-    const load = communityAuthorKey ? loadCommunityPerson2029 : loadPublicContributor2029;
+    // First screen: the newest contributions only (the rest on demand, below).
+    const load = communityAuthorKey ? loadCommunityPerson2029 : (key) => loadPublicContributor2029(key, { complete: false });
     load(slug).then((view) => current && setState({ key: slug, loading: false, view, error: false }))
       .catch(() => current && setState({ key: slug, loading: false, view: null, error: true }));
     return () => { current = false; };
   }, [slug, communityAuthorKey, attempt]);
+  // On demand: the complete lists, read once, replacing the first-screen view in place (the reader's position is kept).
+  const [loadingAll, setLoadingAll] = useState(false);
+  const loadAll = React.useCallback(() => {
+    if (loadingAll || communityAuthorKey || !state.view?.deferred || state.key !== slug) return;
+    setLoadingAll(true);
+    loadPublicContributor2029(slug, { complete: true })
+      .then((view) => { if (view) setState((prev) => prev.key === slug ? { ...prev, view } : prev); })
+      .catch(() => {})
+      .finally(() => setLoadingAll(false));
+  }, [loadingAll, communityAuthorKey, state.view?.deferred, state.key, slug]);
   const active = state.key === slug ? state : { loading: true, view: null, error: false };
   useEffect(() => {
     if (active.loading) return;
@@ -184,5 +206,5 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
   return <PublicContributor2029View {...active} view={active.view ? { ...active.view, entryReturnHref,
     ...(active.view.publicActions === false && communityOwnProfileHref
       ? { publicLinks: [{ href: communityOwnProfileHref, label: "עריכת הפרופיל שלי" }] } : {}) } : null}
-    onCommunityReply={onCommunityReply} onRetry={() => setAttempt((value) => value + 1)} />;
+    onCommunityReply={onCommunityReply} onRetry={() => setAttempt((value) => value + 1)} onLoadAll={loadAll} loadingAll={loadingAll} />;
 }
