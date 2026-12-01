@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { preflightPost, preflightReceipt, STORAGE_PUBLIC_PREFIX } from "../supabase/functions/_shared/postPublishPreflight.js";
+import { preflightPost, preflightReceipt, POST_RESEARCH_FAMILIES, STORAGE_PUBLIC_PREFIX } from "../supabase/functions/_shared/postPublishPreflight.js";
 import { findPendingPosters, posterPathForOriginal } from "../supabase/functions/_shared/mediaPosterLane.js";
 import { transcribeBlob, normalizeLanguage } from "../supabase/functions/_shared/sttTranscribe.js";
 import { isUniqueViolation, planOriginal, resolveSourceLanguage, sttOriginalRow, translationTargets } from "../supabase/functions/_shared/videoTranscriptPolicy.js";
@@ -16,6 +17,17 @@ const sv = fx.source_video;
 
 const videoUrl = PUB + sv.planned_storage_path;
 const posterUrl = PUB + sv.planned_poster_path;
+const coverPair = (url) => ({
+  review_ref: "test:review",
+  reading: { public_url: url, read_back: { ok: true, mime: "image/jpeg", size: 300_000 } },
+  thumbnail: { public_url: url.replace(/[^/]+$/, "preview.jpg"), read_back: { ok: true, mime: "image/jpeg", size: 40_000 } },
+});
+const textCover = coverPair(PUB + "sod1820/2029/image/2026/10/11111111-2222-4333-8444-555555555555/derivatives/reading.jpg");
+const reviewOf = (content) => ({
+  body_sha256: createHash("sha256").update(content.trim()).digest("hex"),
+  source_refs: ["source_documents:golden"],
+  families: Object.fromEntries(POST_RESEARCH_FAMILIES.map(family => [family, { status: "reviewed", basis: "fixture", occurrences: [] }])),
+});
 const intentOf = (over = {}) => ({
   ...fx.intent,
   release_authorized: true, release_authorization_state: "ZURIEL_HUMAN_GATE_RELEASE", // governance guard input, NOT a security boundary
@@ -28,6 +40,7 @@ const factsOf = (over = {}) => ({
   media: {
     video: { public_url: videoUrl, storage_path: sv.planned_storage_path, asset_id: sv.planned_asset_id, read_back: { ok: true, mime: "video/mp4", size: sv.original_size } },
     poster: { public_url: posterUrl, mime: "image/jpeg" },
+    cover: coverPair(posterUrl),
   },
   transcripts: [
     { lang: "en", is_original: true },
@@ -38,7 +51,7 @@ const factsOf = (over = {}) => ({
   ],
   ...over,
 });
-const run = (i, f) => preflightPost({ intent: i, facts: f, supabaseUrl: SB });
+const run = (i, f) => preflightPost({ intent: i, facts: { research_intake: reviewOf(i.content), ...f }, supabaseUrl: SB });
 const codes = (r) => [...r.blockers.map((b) => b.code), ...r.continuations.map((c) => c.code)];
 
 // 1. Golden: everything verified -> READY bundle for the EXISTING sys_save_post writer; nothing published.
@@ -67,6 +80,41 @@ const codes = (r) => [...r.blockers.map((b) => b.code), ...r.continuations.map((
 
 // 3. Blockers.
 const blocked = (i, f, code) => { const r = run(i, f); assert.equal(r.state, "BLOCKED", code); assert.equal(r.bundle, null); assert.ok(codes(r).includes(code), `${code} in ${codes(r)}`); };
+{
+  const i = intentOf({ kind: "text", content: '<p id="claim">רמז</p>', language_policy: {}, source_attribution: null });
+  const f = factsOf({ media: { cover: textCover }, transcripts: [] });
+  const target = "node:11111111-2222-4333-8444-555555555555";
+  const edge = "edge:11111111-2222-4333-8444-555555555556";
+  const source = "source_documents:golden";
+  const item = { identity: "verse-claim", decision: "attach_after_publication", source_ref: source,
+    locator: "#paragraph-1", credit: "fixture", post_anchor: "#claim", target_ref: target, verification_ref: "scripture:1" };
+  const research = reviewOf(i.content);
+  research.families.verse.occurrences.push(item);
+  research.read_back = { target_refs: [target] };
+  assert.ok(codes(run(i, { ...f, research_intake: null })).includes("POST_RESEARCH_REVIEW_REQUIRED"));
+  blocked({ ...i, content: "<p>שינוי</p>" }, { ...f, research_intake: research }, "POST_RESEARCH_REVIEW_STALE");
+  const pendingFamily = structuredClone(research);
+  delete pendingFamily.families.cipher;
+  blocked(i, { ...f, research_intake: pendingFamily }, "POST_RESEARCH_FAMILY_UNREVIEWED");
+  blocked(i, { ...f, research_intake: { ...research, read_back: {} } }, "POST_RESEARCH_TARGET_UNVERIFIED");
+  const duplicate = structuredClone(research);
+  duplicate.families.verse.occurrences.push(item);
+  blocked(i, { ...f, research_intake: duplicate }, "POST_RESEARCH_DUPLICATE_OCCURRENCE");
+  const linked = structuredClone(research);
+  Object.assign(linked.families.verse.occurrences[0], { decision: "linked", link_ref: edge });
+  linked.read_back.links = [{ ref: edge, target_ref: target, source_ref: source, locator: "#other" }];
+  blocked(i, { ...f, research_intake: linked }, "POST_RESEARCH_LINK_NOT_FOUND");
+  const badCover = structuredClone(f.media.cover);
+  badCover.thumbnail.public_url = badCover.thumbnail.public_url.replace("11111111-", "22222222-");
+  blocked(i, { ...f, research_intake: research, media: { cover: badCover } }, "POST_COVER_REPRESENTATIONS_INVALID");
+  const r = run(i, { ...f, research_intake: research });
+  assert.equal(r.state, "READY");
+  assert.equal(preflightReceipt(r).research_connections.state, "GRAPH_READBACK_REQUIRED");
+  const proof = { ref: edge, post_ref: "posts:6380", post_anchor: "#claim", target_ref: target,
+    source_ref: source, locator: item.locator, identity: item.identity };
+  assert.equal(preflightReceipt(r, { saved_post_ref: "posts:6380", graph_read_back: [{ ...proof, post_anchor: "#other" }] }).research_connections.state, "GRAPH_READBACK_REQUIRED");
+  assert.equal(preflightReceipt(r, { saved_post_ref: "posts:6380", graph_read_back: [proof] }).research_connections.state, "COVERED");
+}
 blocked(intentOf(), factsOf({ media: { poster: { public_url: posterUrl, mime: "image/jpeg" } } }), "SOURCE_VIDEO_REQUIRED");
 blocked(intentOf({ content: `<video src="https://media.descriptusercontent.com/v/x.mp4"></video>${fx.intent.source_attribution.credit_text}` }), factsOf(), "RAW_EXTERNAL_MEDIA_IDENTITY");
 blocked(intentOf({ content: `<iframe src="https://www.tiktok.com/embed/1"></iframe><video src="${videoUrl}"></video>${fx.intent.source_attribution.credit_text}` }), factsOf(), "RAW_EXTERNAL_MEDIA_IDENTITY");
@@ -108,7 +156,7 @@ blocked(intentOf(), factsOf({ transcripts: [{ lang: "", is_original: true }] }),
     language_policy: {},
     content: `<${tag} src="${src}"></${tag}><p>${fx.intent.source_attribution.credit_text}</p>`,
   });
-  const textFacts = factsOf({ media: null, transcripts: [] });
+  const textFacts = factsOf({ media: { cover: textCover }, transcripts: [] });
   for (const src of [original, original + "#t=18.5,97.6665"]) {
     const r = run(audioPost(src), textFacts);
     assert.equal(r.state, "READY", JSON.stringify(r.blockers));
@@ -352,7 +400,10 @@ blocked(intentOf(), factsOf({ transcripts: [{ lang: "", is_original: true }] }),
   blocked(intentOf({ kind: "text" }), factsOf(), "KIND_DOWNGRADE_DETECTED");
   blocked(intentOf({ kind: "text", content: `<video src="https://evil.example/v.mp4"></video>` }), factsOf({ media: {} }), "SOURCE_VIDEO_REQUIRED");
   blocked(intentOf({ kind: "text", content: `<img src="${PUB}sod1820/2029/image/2026/10/${sv.planned_asset_id}/a.png">` }), factsOf({ media: {} }), "SOURCE_IMAGE_REQUIRED");
-  blocked(intentOf({ kind: "text", content: "<p>x</p>", image_url: posterUrl }), factsOf({ media: {} }), "SOURCE_IMAGE_REQUIRED");
+  const textWithCover = run(intentOf({ kind: "text", content: "<p>x</p>", language_policy: {}, source_attribution: null, image_url: textCover.reading.public_url }),
+    factsOf({ media: { cover: textCover }, transcripts: [] }));
+  assert.equal(textWithCover.kind, "text");
+  assert.equal(textWithCover.state, "READY");
   assert.equal(run(intentOf({ kind: "text" }), factsOf()).kind, "video");
 }
 
@@ -366,16 +417,18 @@ blocked(intentOf(), factsOf({ transcripts: [{ lang: "", is_original: true }] }),
     release_authorized: true, release_authorization_state: "ZURIEL_HUMAN_GATE_RELEASE",
     content: `<p>טקסט</p><img src="${PUB + imgPath()}" alt="">`, ...over,
   });
-  const iFacts = (image, over = {}) => ({ taxonomy: { categories: new Set(), tags: new Set() }, existing_slugs: new Set(), media: { image }, transcripts: [], ...over });
+  const iFacts = (image, over = {}) => ({ taxonomy: { categories: new Set(), tags: new Set() }, existing_slugs: new Set(),
+    media: { image, cover: image && /\.(jpg|png)$/.test(image.public_url) ? coverPair(image.public_url) : null }, transcripts: [], ...over });
   const ok = run(iIntent(), iFacts(imgFact()));
   assert.equal(ok.state, "READY", JSON.stringify(ok)); assert.equal(ok.kind, "image");
   assert.equal(ok.bundle.args.p_image_url, PUB + imgPath(), "exact canonical media-bucket URL, no query/hash");
   assert.equal(ok.bundle.writer, "public.sys_save_post"); assert.equal(ok.bundle.release, "NOT_PUBLISHED_BUNDLE_ONLY");
   assert.equal(run(iIntent({ image_url: PUB + imgPath() }), iFacts(imgFact())).state, "READY");
   assert.equal(run(iIntent({ content: "<p>x</p>" }), iFacts(imgFact("cover.png", "image/png"))).bundle.args.p_image_url, PUB + imgPath("cover.png"));
-  // text-only post may omit image entirely
+  // The cover is required even when the Post is text-only.
   const t = run({ ...iIntent({ kind: "text", content: "<p>טקסט</p>" }) }, iFacts(undefined, { media: {} }));
-  assert.equal(t.state, "READY"); assert.equal(t.kind, "text"); assert.equal(t.bundle.args.p_image_url, null);
+  assert.equal(t.state, "CONTINUATION"); assert.equal(t.kind, "text"); assert.equal(t.bundle, null);
+  assert.ok(codes(t).includes("POST_COVER_REQUIRED"));
   const cb = (i, f, code) => blocked(i, f, code);
   cb(iIntent(), iFacts(undefined, { media: {} }), "SOURCE_IMAGE_REQUIRED");
   cb(iIntent(), iFacts(imgFact("cover.jpg", "image/jpeg", { asset_id: "nope" })), "MEDIA_NOT_CANONICAL");

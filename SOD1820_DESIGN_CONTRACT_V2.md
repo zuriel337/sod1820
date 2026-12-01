@@ -398,6 +398,18 @@ A 2029 visual-foundation change must prove:
 9. Personal Area, My Page, Messages and My Research are checked as a shared visual family at 320px, 390px, 768px and 1440px, with screenshots or browser geometry proving no unexplained opposite-side dead field or narrow right-hand column.
 10. content is visible before entry (§8.3): on every public surface it touches, at desktop and phone width, an image shows its real loaded preview, a video shows a thumbnail/poster, a research card shows its text and source without a click, every listed item opens, and a public research finding that has not passed the Human Gate shows «טרם אומת» — proven by `scripts/test-content-visible-before-entry-e2e.mjs` (and its unit companions), never by inspection alone.
 
+<a id="visual-quality-floor"></a>
+
+### 12.1 רצפת איכות חזותית ומניעת נסיגה · החלטת ZURIEL · 1.12.2026
+
+הדרישה חלה על כל משטחי 2029, על תוכן שמשנה תצוגה ועל כל מי שמכין שינוי. מסירת הקבלה הקיימת משווה את המועמד לייחוס המאושר של משפחת המסכים באותה ערכה, באותו רוחב ובאותו מצב פעולה. מתעדים מקור, גרסה, מסלול, מצב וצילומים. כשאין ייחוס מקובל למשפחה, מביאים לבעל התחום מועמד לכיול ושומרים אותו במעמד מועמד עד להכרעה.
+
+המועמד שומר על ההיררכיה, ההמחשות, העיטור, הסימטריה והקומפקטיות שמקלים על גילוי וקריאה. החלטות על קומפוזיציה, קיבוץ, קצב והצגת הסיפור נתונות לעורכים בהתאם לתוכן. רכיבים, צבעי תפקיד, טיפוגרפיה, סרגלים ופעולות באים משפת Royal הקנונית. הצבע שומר על משמעות האימות והנגישות.
+
+שער הקבלה בודק תפקוד, חפיפות, מרווחי עיטור, ניגודיות, סדר המחשות ותקינות מדיה. בהשוואת הצילומים מקבלים גם את ההיררכיה, העושר, המעבר לעומק והקריאות. בדיקות המהירות, הפוקוס ודרישות משטח נוספות ממשיכות בשעריהן. צילומי ייחוס שקיבלו אישור נשמרים דרך [מסירת הצילום הקיימת](docs/site-check-2029.md#visual-handoff) ומקושרים ביומן.
+
+האזור האישי הוא הייחוס לשפת Royal לפי §14.1. ״שינה, שפה וסימטריה״ (5151) הוא מקרה הכיול לעושר המחקרי בפוסטים. חפיפות וניגודיות לא תקינים מסומנים בתצלום הייחוס כליקויים לתיקון. בבית, בעולם, בצפנים ובמספרים בוחרים את הייחוס דרך קבלת משפחת המסכים הקיימת.
+
 ## 13. Action adjacency — a control and the text beside it · Human Gate ZURIEL · 5.11.2026
 
 Defect class: a button followed directly by a link or text ("הרשמה לעדכוני האתר" then "פרטיות") rendered with no
