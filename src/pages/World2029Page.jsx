@@ -1452,7 +1452,7 @@ function LiveWorldLanding({ research, shell, context }) {
             onClick={loadMoreConvergences}>{allConvergences.loadingMore ? "טוען עוד…" : "טען עוד"}</button> : null}
         </div>
         <details><summary>על הנושאים והחיבורים</summary>
-          <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת מפגש בין כמה מסלולים. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
+          <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת כמה מסלולים שנפגשים באותה נקודה. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
         </details>
       </section>
       <WorldDiscoveryDoors />

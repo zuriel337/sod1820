@@ -351,7 +351,7 @@ function ActiveResearchEnvironment() {
             <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>קריאת המקור בעולם</button>
           </article> : null}
           {findingId ? <HeichalSelectedFinding2029 key={findingId} findingId={findingId} onOpen={shell.go} /> : null}
-          {entityPending ? <FrameState kind="loading" title="מרכיב את משטח המחקר">קורא קשרים, ממצאים ומקורות סביב העוגן שנבחר.</FrameState> : null}
+          {entityPending ? <FrameState kind="loading" title="מרכיב את משטח המחקר" progress={{ phase: "מחבר את העוגן לנתוני המחקר", steps: [{ id: "anchor", label: "העוגן הפעיל נשמר", state: "done" }, { id: "projection", label: "קורא את ה־projection: קשרים, ממצאים ומקורות", state: "active" }], engagement: [{ id: "continuity", title: "העוגן לא הולך לאיבוד", detail: "אפשר להמשיך מאותה נקודה גם כשהעומק עוד נטען." }, { id: "truth", title: "אין תוכן מומצא בזמן ההמתנה", detail: "רק חומר שהגיע מה־owners הקנוניים יופיע בתוצאה." }] }}>קורא קשרים, ממצאים ומקורות סביב העוגן שנבחר.</FrameState> : null}
           {readKey && !entityPending && state.error ? <div className="sod29-state error">קריאת העוגן מן העץ נכשלה.</div> : null}
           {!worldSource && !findingId && !entityPending && !(readKey && state.error) && !data ? <div className="sod29-state warn">לא נמצאה זהות עץ זמינה לעוגן שנבחר.</div> : null}
           {data ? <>
