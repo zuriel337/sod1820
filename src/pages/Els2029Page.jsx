@@ -445,7 +445,8 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const exactPublicPage = directSavedOpen && !library && !guidedProfile && savedRecord.row?.status === "published"
     && savedRecord.row?.visibility === "public" && hasExactSavedMatrix(presentationMatrix);
   const compactWorkspace = compactLayoutRequested && exactPublicPage;
-  const unifiedWorkspace = compactWorkspace && reviewLayout === "research-flow";
+  const unifiedWorkspace = compactLayoutRequested && reviewLayout === "research-flow"
+    && !library && !guidedProfile && (!directSavedOpen || exactPublicPage);
   const matrixFirst = compactWorkspace || (import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" && params.get("layout") === "matrix-first"
     && exactPublicPage && !researchProfile);
   const normalLayoutParams = new URLSearchParams(params);
@@ -460,7 +461,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {!library ? <ElsModeHelp2029 profile={matrixProfile} /> : null}
   </>;
   const recentCiphers = <ElsRecentCiphers2029 onOpen={openCipher} onLibrary={showLibrary} workspaceMode={workspaceMode}
-    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace} workspaceHref={workspaceHref} />;
+    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedWorkspace} workspaceHref={workspaceHref} />;
   const compactProfiles = compactWorkspace ? <ElsMatrixProfileSwitch compact profile={matrixProfile} onChange={setMatrixProfile}
     allowed={[ELS_MATRIX_PROFILE.CLASSIC, ELS_MATRIX_PROFILE.RESEARCH]} /> : null;
   const recordDetails = savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">

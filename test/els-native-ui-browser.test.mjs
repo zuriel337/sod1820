@@ -1401,7 +1401,7 @@ const restoreResearch=item=>setResearchLoad({...item,researchNonce:crypto.random
 const [researchProbe,setResearchProbe]=React.useState(window.__fixtureInitialProbe||null),pendingProbe=React.useRef(window.__fixtureInitialProbe?.requestId??null);
 window.__probeResearch=request=>{pendingProbe.current=request?.requestId??null;setResearchProbe(request);};
 const palette=resolve2029Palette(useThemePreset(),'research_lab');
-const fields={page:'pageBg',panel:'card','panel-soft':'cardSoft',line:'border','line-strong':'borderStrong',accent:'accent','accent-text':'accentText','accent-secondary':'accentSecondary',ink:'ink',muted:'inkSoft','focus-ring':'focusRing','on-accent':'onAccent','accent-btn':'accentBtn','warm-accent':'warmAccent'};
+const fields={page:'pageBg',panel:'card','panel-soft':'cardSoft',line:'border','line-strong':'borderStrong',accent:'accent','accent-text':'accentText','accent-secondary':'accentSecondary',ink:'ink',muted:'inkSoft','focus-ring':'focusRing','on-accent':'onAccent','accent-btn':'accentBtn','warm-accent':'warmAccent','brand-gold':'brandGold','brand-sapphire':'brandSapphire',discovery:'accentDiscovery'};
 const style={fontFamily:'Arial',color:palette.ink,background:palette.pageBg,minHeight:'100vh',padding:12};
 for(const [key,value] of Object.entries(fields))style['--s29-'+key]=palette[value];
 for(const [key,value] of Object.entries({micro:14,small:15,body:16,ui:15,lead:20,title:24}))style['--s29-type-'+key]=value+'px';
@@ -4764,8 +4764,8 @@ test('the published back-reading cipher uses the spaced title without inventing 
  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
 });
 
-test('unified saved cipher launches discovery once and opens one full-width inspector below the same matrix', { skip: !canRun, timeout: 100000 }, async () => {
-  for (const width of [390, 1440]) await withNative({ width, height: 900 }, async page => {
+test('unified saved cipher keeps its Royal search above the matrix and discovery below it', { skip: !canRun, timeout: 150000 }, async () => {
+  for (const width of [320, 390, 1440]) await withNative({ width, height: 900 }, async page => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       window.__fixtureMatrixFirst = true;
@@ -4787,10 +4787,29 @@ test('unified saved cipher launches discovery once and opens one full-width insp
     });
     await page.evaluate(() => { window.__unifiedFrame = document.querySelector('iframe'); });
     assert.equal(await page.evaluate(() => (window.__lensRuns || []).length), 0);
-    if (process.env.ELS_PANEL_SCREENSHOTS) {
-      await discover.scrollIntoViewIfNeeded();
-      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `unified-cipher-${width}.png`) });
+    const search = page.locator('#els29-query');
+    const draft = search.getByRole('textbox', { name: 'מילה או ביטוי' });
+    const scopeOptions = search.getByText('אפשרויות חיפוש', { exact: true });
+    const initialRequests = await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length);
+    for (const theme of ['light', 'parchment', 'dark']) {
+      await page.evaluate(preset => window.__setThemePreset(preset), theme);
+      const [input, action, grid] = await Promise.all([draft.boundingBox(), search.getByRole('button', { name: 'חפש בתורה' }).boundingBox(), viewport.boundingBox()]);
+      assert.ok(input.y + input.height < grid.y);
+      assert.ok(input.height >= 44 && action.height >= 44);
+      assert.ok(Math.abs(input.y - action.y) <= 2, 'the input and submit share a line');
+      assert.ok(await search.evaluate(node => getComputedStyle(node).backgroundImage.includes('radial-gradient')));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     }
+    if (process.env.ELS_PANEL_SCREENSHOTS) {
+      await search.evaluate(node => node.scrollIntoView({ block: 'start' }));
+      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `royal-search-${width}.png`) });
+    }
+    await draft.fill('שלום');
+    await scopeOptions.click();
+    await search.getByRole('button', { name: 'כל התנ״ך', exact: true }).click();
+    await scopeOptions.click();
+    assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
+    assert.equal(await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length), initialRequests);
     await discover.click();
     const panel = page.getByRole('region', { name: 'גילוי וקשרים במטריצה' });
     await panel.waitFor();
@@ -4815,5 +4834,12 @@ test('unified saved cipher launches discovery once and opens one full-width insp
     assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
     assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width === 390 });
+    assert.equal(await draft.inputValue(), 'שלום');
+    await page.evaluate(() => { window.__fixtureHoldOps = ['page']; });
+    await search.getByRole('button', { name: 'חפש בתנ״ך', exact: true }).click();
+    await page.waitForFunction(count => (window.__hostLog || []).filter(row => row.type === 'native-search').length === count + 1, initialRequests);
+    const request = await page.evaluate(() => window.__hostLog.findLast(row => row.type === 'native-search').request);
+    assert.equal(request.term, 'שלום');
+    assert.equal(request.scope, 'tanakh');
+  }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width < 981 });
 });

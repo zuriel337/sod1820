@@ -30,6 +30,7 @@ import {
   projectElsGuidedOccurrenceCoverage,
   projectElsGuidedSourceContext,
 } from "../../lib/research/elsAutomaticResearchPlan.js";
+import "./royal2029.css";
 import "./elsNativeClassic2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
@@ -1508,6 +1509,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   }, [matrix?.id]);
 
   const activeScope = engineState?.scope === "tanakh" ? "tanakh" : "torah";
+  const [draftScope, setDraftScope] = useState(null);
+  const queryScope = unifiedWorkspace ? draftScope ?? activeScope : activeScope;
+  useEffect(() => { if (matrix?.id) setDraftScope(null); }, [matrix?.id]);
 
   const resetReadContext = ({ preserveGuidedSource = false } = {}) => {
     if (!preserveGuidedSource) {
@@ -1639,10 +1643,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       return;
     }
     logSearch(term, null, "els");
-    requestSearch("regular", { term, scope: activeScope });
+    requestSearch("regular", { term, scope: queryScope });
   };
 
   const switchScope = (scope) => {
+    if (unifiedWorkspace) { setDraftScope(scope); return; }
     if (crossSearchOpen) { submitCross(scope); return; }
     const term = clean(query) || clean(engineState?.termRaw || engineState?.term);
     if (term.length < 2) {
@@ -1652,7 +1657,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     requestSearch("regular", { term, scope });
   };
 
-  const submitCross = (scope = activeScope) => {
+  const submitCross = (scope = queryScope) => {
     const axis = clean(query) || clean(engineState?.termRaw || engineState?.term);
     const term = clean(crossTerm);
     const third = clean(crossThirdTerm);
@@ -2012,6 +2017,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   useEffect(() => {
     if (!active || classicOpen || !canAutoTour || !playbackVisible || document.hidden
       || !cameraAxis || handledCameraAxis.current === cameraAxis || (!compactWorkspace && progressivePlan.steps.length < 2)
+      || (unifiedWorkspace && queryRef.current?.contains(document.activeElement))
       || (presentation && !activePresentation)) return;
     handledCameraAxis.current = cameraAxis;
     if (activePresentation) return;
@@ -2077,25 +2083,54 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const openingAnchors = openingPoster && Array.isArray(matrix?.anchor_numbers)
     ? matrix.anchor_numbers.filter(number => Number.isSafeInteger(number) && number > 0).slice(0, 3) : [];
 
-  const searchForm = <div id="els29-query" ref={queryRef} className={`els29-native-query${fsQueryOpen ? " is-fs-open" : ""}`} aria-label="חיפוש ELS" hidden={guidedProfile}>
-      <div className="els29-native-search-mode" role="group" aria-label="סוג החיפוש">
-        <span><strong>חיפוש חדש</strong></span>
-        {researchProfile ? <><button type="button" aria-pressed={!crossSearchOpen && !advancedSearchOpen} onClick={() => { if (crossSearchOpen && ["cross", "cross-three", "cross-three-continue", "cross-continue"].includes(operations.search?.searchKind)) cancelOperation("search"); setCrossOpen(false); setAdvancedSelected(false); setAdvancedOpen(false); }}>חיפוש רגיל</button>
+  const searchModeControls = <div className="els29-native-search-mode" role="group" aria-label="סוג החיפוש">
+        {!unifiedWorkspace ? <span><strong>חיפוש חדש</strong></span> : null}
+        {researchProfile || unifiedWorkspace ? <><button type="button" aria-pressed={!crossSearchOpen && !advancedSearchOpen} onClick={() => { if (crossSearchOpen && ["cross", "cross-three", "cross-three-continue", "cross-continue"].includes(operations.search?.searchKind)) cancelOperation("search"); setCrossOpen(false); setAdvancedSelected(false); setAdvancedOpen(false); }}>חיפוש רגיל</button>
         <button type="button" aria-pressed={crossSearchOpen && !advancedSearchOpen} aria-expanded={crossSearchOpen && !advancedSearchOpen}
-          onClick={() => { setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); }}>הצלבה בין צירים</button>
+          onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); }}>הצלבה בין צירים</button>
         {advancedSearch ? <button type="button" aria-pressed={advancedSearchOpen} aria-controls="els29-advanced-search"
-          onClick={() => { setAdvancedSelected(true); setAdvancedOpen(true); requestAnimationFrame(() => document.getElementById("els29-advanced-search")?.scrollIntoView({block:"start",behavior:"smooth"})); }}>חיפוש מתקדם</button> : !verified || !user?.id || user?.is_anonymous === true ? <a className="sod29-action" href="/login?returnTo=%2Fcode%3Fmode%3Dresearch" aria-label="התחברו או הירשמו לחיפוש מתקדם">🔒 חיפוש מתקדם · לרשומים</a> : null}</> : null}
+          onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(true); setAdvancedOpen(true); if (!unifiedWorkspace) requestAnimationFrame(() => document.getElementById("els29-advanced-search")?.scrollIntoView({block:"start",behavior:"smooth"})); }}>חיפוש מתקדם</button> : !verified || !user?.id || user?.is_anonymous === true ? <a className="sod29-action" href="/login?returnTo=%2Fcode%3Fmode%3Dresearch" aria-label="התחברו או הירשמו לחיפוש מתקדם">🔒 חיפוש מתקדם · לרשומים</a> : null}</> : null}
+      </div>;
+  const scopeControls = <div className="els29-native-scope" aria-label="היקף החיפוש">
+    <button type="button" className={queryScope === "torah" ? "is-active" : ""} aria-pressed={queryScope === "torah"} onClick={() => switchScope("torah")}>תורה</button>
+    <button type="button" className={queryScope === "tanakh" ? "is-active" : ""} aria-pressed={queryScope === "tanakh"} onClick={() => switchScope("tanakh")}>כל התנ״ך</button>
+  </div>;
+  const searchCoach = researchProfile && !crossSearchOpen && (clean(query).split(/\s+/).length > 1 || clean(query).replace(/[^א-ת]/g, "").length >= 7) ? <div className="els29-native-search-coach" role="note">
+    <span>אפשר לחפש את הביטוי בשלמותו, או לבדוק מפגש בין שתי מילים קצרות.</span>
+    <button type="button" onClick={() => {
+      const [first, ...rest] = clean(query).split(/\s+/);
+      if (rest.length) { setQuery(first); setCrossTerm(rest.join(" ")); }
+      setCrossOpen(true);
+    }}>{clean(query).split(/\s+/).length > 1 ? "פצל והצלב" : "פתח חיפוש מוצלב"}</button>
+  </div> : null;
+  const advancedSearchPanel = researchProfile && !guidedProfile && advancedSearch ? <section className={`els29-advanced-below${advancedSearchOpen ? " is-expanded" : ""}`} aria-label={unifiedWorkspace ? "חיפוש מתקדם" : "חיפוש מורחב מתחת למטריצה"} hidden={unifiedWorkspace && !advancedSearchOpen}>
+      <button type="button" className="r29-btn" aria-expanded={advancedSearchOpen} aria-controls="els29-advanced-search" onClick={() => { setAdvancedSelected(true); setAdvancedOpen(value => !value); }}>חיפוש מורחב</button>
+      <p role="status">{advancedSummary || "חיפוש צירים ומטריצות לפי מונח וטווח דילוגים · ללא AI"}</p>
+      <div id="els29-advanced-search" hidden={!advancedSearchOpen} data-els-research-tools="advanced-search-v1">
+        {React.isValidElement(advancedSearch) ? React.cloneElement(advancedSearch, { active: researchProfile && !guidedProfile && advancedSelected, onSummaryChange: setAdvancedSummary,
+          searchDraft: { term: query, scope: queryScope },
+          activeAxis: matrixActive ? { term: engineState?.termRaw || engineState?.term, scope: activeScope } : null,
+          onChooseCross: () => { setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); },
+        }) : advancedSearch}
       </div>
-      <form className="els29-native-basic-form" onSubmit={submit} hidden={advancedSearchOpen}>
+    </section> : null;
+  const searchForm = <div id="els29-query" ref={queryRef}
+      className={`els29-native-query${fsQueryOpen ? " is-fs-open" : ""}${unifiedWorkspace ? " r29 r29-hall els29-royal-query" : ""}`}
+      aria-label={unifiedWorkspace ? "חיפוש צופן חדש" : "חיפוש ELS"} hidden={guidedProfile || (unifiedWorkspace && presentationView)}>
+      {!unifiedWorkspace ? searchModeControls : null}
+      <form className="els29-native-basic-form" onSubmit={submit} hidden={advancedSearchOpen} data-cross-search={crossSearchOpen || undefined}>
       <div className="els29-native-query-terms">
-      <label>
-        <span>{crossSearchOpen ? "מונח ראשון" : "מונח"}</span>
+      <label className={unifiedWorkspace ? "r29-field" : undefined}>
+        <span>{crossSearchOpen ? "מונח ראשון" : unifiedWorkspace ? "מילה או ביטוי" : "מונח"}</span>
         <input
+          className={unifiedWorkspace ? "r29-input" : undefined}
           value={query}
+          onFocus={unifiedWorkspace ? pauseCamera : undefined}
           onChange={(event) => { markDraft(true); setQuery(event.target.value); }}
           maxLength={40}
-          placeholder="למשל: משיח"
+          placeholder={unifiedWorkspace ? "חפש שם, מילה או ביטוי" : "למשל: משיח"}
           autoComplete="off"
+          enterKeyHint={unifiedWorkspace ? "search" : undefined}
         />
       </label>
       {crossSearchOpen ? <div className="els29-native-cross-row" data-els-native-cross="simple">
@@ -2122,30 +2157,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         <small id="els29-third-help">{thirdRequired && clean(crossThirdTerm) ? "יוצגו רק מפגשים שבהם נמצאו ואומתו כל שלושת המונחים." : "שני המונחים הראשונים נדרשים. השלישי ייבדק סביב הזוגות; זוג יישאר בתוצאות גם בלעדיו."}</small>
         </div>
       </div> : null}
-      {researchProfile && !crossSearchOpen && (clean(query).split(/\s+/).length > 1 || clean(query).replace(/[^א-ת]/g, "").length >= 7) ? <div className="els29-native-search-coach" role="note">
-        <span>אפשר לחפש את הביטוי בשלמותו, או לבדוק מפגש בין שתי מילים קצרות.</span>
-        <button type="button" onClick={() => {
-          const [first, ...rest] = clean(query).split(/\s+/);
-          if (rest.length) { setQuery(first); setCrossTerm(rest.join(" ")); }
-          setCrossOpen(true);
-        }}>{clean(query).split(/\s+/).length > 1 ? "פצל והצלב" : "פתח חיפוש מוצלב"}</button>
-      </div> : null}
+      {!unifiedWorkspace ? searchCoach : null}
       </div>
       <div className="els29-native-query-options">
-      <div className="els29-native-scope" aria-label="היקף החיפוש">
-        <button
-          type="button"
-          className={activeScope === "torah" ? "is-active" : ""}
-          aria-pressed={activeScope === "torah"}
-          onClick={() => switchScope("torah")}
-        >תורה</button>
-        <button
-          type="button"
-          className={activeScope === "tanakh" ? "is-active" : ""}
-          aria-pressed={activeScope === "tanakh"}
-          onClick={() => switchScope("tanakh")}
-        >כל התנ״ך</button>
-      </div>
+      {!unifiedWorkspace ? scopeControls : null}
       {crossSearchOpen ? <>
         <label className="els29-native-cross-distance">
           <span>מרווח מרבי בין אותיות הממצא <output>{crossLetterGap === 0 ? "בלי רווח" : `עד ${crossLetterGap} תאים`}</output></span>
@@ -2164,11 +2179,20 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </label>
       </> : null}
       <div className="els29-native-query-actions">
-        <button className="els29-native-search" type="submit" disabled={searchPending && !draftDirty}>{searchPending && !draftDirty ? "מחפש…" : crossSearchOpen ? "חפש הצלבה" : "חפש"}</button>
+        <button className={unifiedWorkspace ? "r29-btn is-primary" : "els29-native-search"} type="submit" disabled={searchPending && !draftDirty}>
+          {unifiedWorkspace ? <NavigationIcon2029 name="search" /> : null}
+          {searchPending && !draftDirty ? "מחפש…" : crossSearchOpen ? "חפש הצלבה" : !unifiedWorkspace ? "חפש" : queryScope === "torah" ? "חפש בתורה" : "חפש בתנ״ך"}
+        </button>
       </div>
       </div>
       </form>
-
+      {unifiedWorkspace ? <details className="els29-royal-query-options">
+        <summary>אפשרויות חיפוש</summary>
+        {scopeControls}
+        {searchModeControls}
+        {searchCoach}
+      </details> : null}
+      {unifiedWorkspace ? advancedSearchPanel : null}
     </div>;
   const matrixHeader = <div className="els29-native-stage-head">
             <div>
@@ -2238,10 +2262,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
               {matrix.visibility === "public" && matrix.slug ? <> · <a href={"/codes/" + encodeURIComponent(matrix.slug)}>לפרסום הצופן בספרייה</a></> : null}</p>
           </details>
         </section> : null;
-  return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
+  return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " r29 is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
     style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark }}>
-    {!matrixFirst || fullscreen ? searchForm : null}
+    {!matrixFirst || fullscreen || unifiedWorkspace ? searchForm : null}
 
     <ElsOperationMeter2029 phase={!active || (compactWorkspace && buildingMatrix) ? null
       : !engineReady ? "פותח את המטריצה והמנוע הקנוני…"
@@ -2285,9 +2309,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             if (presentationView && event.key === "Escape") { event.preventDefault(); closePresentation(); return; }
             if (event.key === "Escape" || event.target.closest(".els29-native-matrix-scroll")) pauseCamera();
           }}>
-          {matrixFirst && !fullscreen && !cameraFullscreen ? <header className="els29-matrix-first-title">
+          {matrixFirst && !fullscreen && !cameraFullscreen ? <header className={`els29-matrix-first-title${unifiedWorkspace ? " r29-hall els29-royal-title" : ""}`}>
+            {unifiedWorkspace ? <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="els" /></span> : null}
             <h1>{matrixActive && !savedAxisMatches ? engineState.termRaw || engineState.term : matrix?.title || matrix?.search_term}</h1>
-            <span>דילוג <bdi>{matrixActive ? engineState.axis?.skip : matrix?.skip_distance}</bdi></span>
+            <span className={unifiedWorkspace ? "r29-chip" : undefined}>דילוג <bdi>{matrixActive ? engineState.axis?.skip : matrix?.skip_distance}</bdi></span>
             {compactWorkspace && !unifiedWorkspace && !presentationView ? <div className="els29-compact-actions">
               {compactProfiles}
               <button ref={watchButton} type="button" className="sod29-action primary" disabled={!cameraAvailable}
@@ -2374,12 +2399,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           {Number.isFinite(quality.rarity) ? <> · נדירות שמורה <bdi>1:{quality.rarity}</bdi></> : null}
           <small>הערכת המנוע</small>
         </p> : null}
-        {unifiedWorkspace && !presentationView && !fullscreen && !cameraFullscreen ? <div className="els29-unified-actions" role="group" aria-label="פעולות הצופן">
-          <button type="button" className="sod29-action primary" disabled={!matrixActive || !presentationReady || matrixBusy || !!lexiconPhase}
-            onClick={startUnifiedDiscovery}>גלה במטריצה</button>
-          <button ref={watchButton} type="button" className="sod29-action" disabled={!cameraAvailable}
-            onClick={() => { pauseCamera(); beginWords(); }}>צפה בצופן</button>
-          <button type="button" className="sod29-action" aria-expanded={researchWorkspace}
+        {unifiedWorkspace && (matrixActive || buildingMatrix) && !presentationView && !fullscreen && !cameraFullscreen ? <div className="els29-unified-actions r29-card" role="group" aria-label="פעולות הצופן">
+          <button type="button" className="r29-btn is-primary" disabled={!matrixActive || !presentationReady || matrixBusy || !!lexiconPhase}
+            onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" />גלה במטריצה</button>
+          <button ref={watchButton} type="button" className="r29-btn is-gold" disabled={!cameraAvailable}
+            onClick={() => { pauseCamera(); beginWords(); }}><NavigationIcon2029 name="video" />צפה בצופן</button>
+          <button type="button" className="r29-btn is-quiet" aria-expanded={researchWorkspace}
             onClick={event => {
               pauseCamera();
               setQuickDiscovery(null);
@@ -2490,7 +2515,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </div>
         <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}`} hidden={classicOpen || presentationView || (discoveryView && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
         <ContextualInspector2029 hidden={!researchToolsOpen} id="els29-discovery-panel" className="els29-native-context-panel els29-discovery-inspector" ariaLabel="חלונית גילוי">
-          <header className="els29-native-panel-head"><strong>{unifiedWorkspace ? "מחקר הצופן" : "גילוי · כלי המחקר"}</strong>
+          <header className={`els29-native-panel-head${unifiedWorkspace ? " r29-card els29-royal-research-head" : ""}`} data-tone={unifiedWorkspace ? "teal" : undefined}><strong>{unifiedWorkspace ? "מחקר הצופן" : "גילוי · כלי המחקר"}</strong>
             <button type="button" aria-label="סגור גילוי" onClick={() => { setResearchToolsOpen(false); toolRailRef.current?.querySelector('[data-tool-action="discovery"]')?.focus(); }}>×</button>
           </header>
         <section ref={researchToolsRef} hidden={!researchWorkspace || !researchToolsOpen} className="els29-native-structure-entry els29-discovery-panel" aria-label="כלי מחקר במטריצה">
@@ -2618,7 +2643,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         {unifiedWorkspace && !presentationView ? savedCipherLayers : null}
       </>
 
-      {matrixFirst && !fullscreen ? <details className="els29-matrix-first-tools els29-matrix-first-search" hidden={discoveryView && !compactWorkspace}><summary>חיפוש חדש</summary>{searchForm}</details> : null}
+      {matrixFirst && !fullscreen && !unifiedWorkspace ? <details className="els29-matrix-first-tools els29-matrix-first-search" hidden={discoveryView && !compactWorkspace}><summary>חיפוש חדש</summary>{searchForm}</details> : null}
       <div className={classicOpen ? "els29-classic-fallback is-open" : "els29-classic-fallback"}>
         <TzofenEmbed
           seed={engineSeed || undefined}
@@ -2663,16 +2688,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
     </div>
 
-    {researchProfile && !guidedProfile && advancedSearch ? <section className={`els29-advanced-below${advancedSearchOpen ? " is-expanded" : ""}`} aria-label="חיפוש מורחב מתחת למטריצה">
-      <button type="button" className="r29-btn" aria-expanded={advancedSearchOpen} aria-controls="els29-advanced-search" onClick={() => { setAdvancedSelected(true); setAdvancedOpen(value => !value); }}>חיפוש מורחב</button>
-      <p role="status">{advancedSummary || "חיפוש צירים ומטריצות לפי מונח וטווח דילוגים · ללא AI"}</p>
-      <div id="els29-advanced-search" hidden={!advancedSearchOpen} data-els-research-tools="advanced-search-v1">
-        {React.isValidElement(advancedSearch) ? React.cloneElement(advancedSearch, { active: researchProfile && !guidedProfile && advancedSelected, onSummaryChange: setAdvancedSummary,
-          searchDraft: { term: query, scope: activeScope },
-          activeAxis: matrixActive ? { term: engineState?.termRaw || engineState?.term, scope: activeScope } : null,
-          onChooseCross: () => { setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); },
-        }) : advancedSearch}
-      </div>
-    </section> : null}
+    {!unifiedWorkspace ? advancedSearchPanel : null}
   </section>;
 }
