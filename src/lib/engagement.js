@@ -35,6 +35,13 @@ import { getSodId, appContext, sessionId } from "./identity.js";
 import { isBot } from "./events.js";
 
 export const ENGAGEMENT_VERSION = 2;
+// Version 2 starts at the shared measurement cutover, the same instant the SQL classifier and page views v6 are applied with
+// (docs/reviews/measurement-closure-20261127/HANDOVER.md). Before it the client keeps version 1, so this code can go live early
+// without mixing definitions on the last legacy day. Each page decides once, when it starts; the server classifies every
+// session by its own timestamp (ingest_event now()), and acceptance measures any device-clock deviation from server time.
+export const ENGAGEMENT_LEGACY_VERSION = 1;
+export const ENGAGEMENT_CUTOVER_MS = Date.UTC(2026, 11, 3);
+export const engagementVersionAt = t => (t >= ENGAGEMENT_CUTOVER_MS ? ENGAGEMENT_VERSION : ENGAGEMENT_LEGACY_VERSION);
 export const IDLE_THRESHOLD_MS = 20000;
 const TICK_MS = 1000;
 const SCROLL_THROTTLE_MS = 200;
@@ -42,10 +49,12 @@ const RPC_URL = `${SUPABASE_URL}/rest/v1/rpc/ingest_event?apikey=${SUPABASE_ANON
 
 // ── ליבה טהורה, נטולת-דפדפן (ניתנת-לבדיקה ב-Node בלי DOM) ───────────────────
 // לא נוגעת ב-document/window/navigator — כל הזמן מוזרק דרך now().
-export function createEngagementState({ now = Date.now, idleThresholdMs = IDLE_THRESHOLD_MS } = {}) {
+export function createEngagementState({ now = Date.now, idleThresholdMs = IDLE_THRESHOLD_MS, version = engagementVersionAt(now()) } = {}) {
   let visibleMs = 0, engagedMs = 0, maxScrollPct = 0;
   // גרסה 2: אין פעילות עד שנרשמה פעילות אמיתית ראשונה (null), ולכן אין זיכוי של חלון ה-idle הראשון.
   let lastActivityAt = null;
+  // גרסה 1 (לפני החיתוך בלבד): ההגדרה הקודמת כפי שהייתה, היצירה נחשבת פעילות.
+  if (version === ENGAGEMENT_LEGACY_VERSION) lastActivityAt = now();
   let visible = true;
   let flushed = false;
   return {
@@ -74,6 +83,7 @@ export function createEngagementState({ now = Date.now, idleThresholdMs = IDLE_T
       return this.snapshot();
     },
     get isFlushed() { return flushed; },
+    version,
   };
 }
 
@@ -168,7 +178,7 @@ export function createPageEngagementTracker(path, deps = {}) {
       p_props: {
         ...snap,
         flush_reason: reason,
-        engagement_version: ENGAGEMENT_VERSION,
+        engagement_version: state.version,
         idle_threshold_ms: idleThresholdMs,
       },
     };

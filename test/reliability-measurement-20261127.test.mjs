@@ -53,6 +53,11 @@ test("the client emits engagement version 2 and sends issue reports to the suppo
   const eng = readFileSync(new URL("../src/lib/engagement.js", import.meta.url), "utf8");
   assert.match(eng, /ENGAGEMENT_VERSION = 2/);
   assert.match(eng, /lastActivityAt = null/);
+  // ZURIEL 1.12.2026: the client is released apart from the SQL window and switches by itself at the documented cutover.
+  assert.match(eng, /ENGAGEMENT_CUTOVER_MS = Date\.UTC\(2026, 11, 3\)/);
+  const handover = readFileSync(new URL("../docs/reviews/measurement-closure-20261127/HANDOVER.md", import.meta.url), "utf8");
+  assert.ok(handover.includes("**3.12.2026 ב־00:00 UTC, 02:00 בישראל**"), "the handover cutover is the client switch");
+  assert.ok(handover.includes("`ENGAGEMENT_CUTOVER_MS` (3.12.2026 ב־00:00 UTC"), "the release order names the client switch");
 });
 
 test("a number a person typed or computed is never collected nor listed: fixed mask and a cumulative count only (ZURIEL 27.11.2026)", async () => {
