@@ -259,13 +259,13 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
   const details = article.locator('.sod29-post-details');
   await details.locator(':scope > summary').click();
   assert.equal(await details.evaluate(node => node.open), true, 'Post details open');
-  if (research) {
+  const visibleValues = research ? await stack.locator('.research-front-number[data-gem]').evaluateAll(links =>
+    [...new Set(links.map(link => link.dataset.gem))]) : [];
+  if (visibleValues.length) {
     const connections = details.locator('#post-public-connections[aria-busy="false"]');
     await connections.waitFor();
     const more = connections.getByRole('button', { name: /^עוד \d+$/ });
     if (await more.count()) await more.click();
-    const visibleValues = await stack.locator('.research-front-number[data-gem]').evaluateAll(links =>
-      [...new Set(links.map(link => link.dataset.gem))]);
     const numberLinks = await connections.locator('a[href]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
     for (const value of visibleValues) assert.ok(numberLinks.includes(`/number/${value}`), `Post details number ${value}`);
   }
