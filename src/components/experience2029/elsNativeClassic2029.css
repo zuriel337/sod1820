@@ -1051,14 +1051,24 @@
 .els29-compact-actions .els29-profile-switch{display:flex;flex:0 0 auto;gap:4px;padding:0;margin:0;flex-wrap:nowrap}
 .els29-compact-actions .sod29-action{min-height:44px;padding:4px 9px;font-size:var(--s29-type-small);white-space:nowrap}
 .els29-compact-actions .sod29-action.primary span{color:inherit}
-.is-compact-workspace .els29-matrix-entry-pattern::before{content:"";position:absolute;inset-block:9%;inset-inline-start:50%;inline-size:2px;background:var(--els29-axis);opacity:.65;transform-origin:top;animation:els29-loading-axis 1.45s ease-in-out infinite}
-@keyframes els29-loading-axis{0%{transform:scaleY(0);opacity:.25}70%,100%{transform:scaleY(1);opacity:.7}}
+.is-compact-workspace .els29-matrix-entry-pattern{background-image:radial-gradient(circle at center,color-mix(in srgb,var(--els29-letter-ink) 20%,transparent) 1.5px,transparent 2px)}
+.is-compact-workspace .els29-matrix-entry-pattern span{position:absolute;top:var(--trace-y);left:var(--trace-x);z-index:1;border-radius:3px;opacity:.8;background:var(--els29-axis);box-shadow:0 0 12px color-mix(in srgb,currentColor 40%,transparent);animation:els29-trace-column 3.4s ease-in-out infinite both}
+.is-compact-workspace .els29-matrix-entry-pattern span:nth-child(1){--trace-x:21%;--trace-y:10%;width:2px;height:34%;transform-origin:top}
+.is-compact-workspace .els29-matrix-entry-pattern span:nth-child(2){--trace-x:42%;--trace-y:25%;width:49%;height:2px;transform-origin:right;background:var(--s29-accent);animation-name:els29-trace-row;animation-delay:.38s}
+.is-compact-workspace .els29-matrix-entry-pattern span:nth-child(3){--trace-x:79%;--trace-y:60%;width:2px;height:30%;transform-origin:top;animation-delay:.75s}
+.is-compact-workspace .els29-matrix-entry-pattern span:nth-child(4){--trace-x:9%;--trace-y:76%;width:46%;height:2px;transform-origin:left;background:var(--s29-accent);animation-name:els29-trace-row;animation-delay:1.1s}
+@supports(top:round(nearest,10%,26px)){
+ .is-compact-workspace .els29-matrix-entry-pattern span{top:calc(round(nearest,calc(var(--trace-y) - 13px),26px) + 13px);left:calc(round(nearest,calc(var(--trace-x) - 13px),26px) + 13px)}
+}
+@keyframes els29-trace-column{0%{transform:scaleY(0);opacity:0}27%,76%{transform:scaleY(1);opacity:.8}100%{transform:scaleY(1);opacity:0}}
+@keyframes els29-trace-row{0%{transform:scaleX(0);opacity:0}27%,76%{transform:scaleX(1);opacity:.8}100%{transform:scaleX(1);opacity:0}}
+.is-compact-workspace .els29-compact-word{margin:0 auto 0 4px;align-self:center;min-width:0;color:var(--s29-ink);font-size:var(--s29-type-small);overflow-wrap:anywhere}
 .is-compact-workspace [data-matrix-entry="revealing"] .is-axis{animation:els29-loaded-mark .23s .16s ease-out both}
 .is-compact-workspace [data-matrix-entry="revealing"] :is(.is-finding,.is-source-text):not(.is-axis){animation:els29-loaded-mark .22s .38s ease-out both}
 @keyframes els29-loaded-mark{from{opacity:0}to{opacity:1}}
 @media(max-width:620px){.els29-compact-actions{flex-basis:100%;margin:0}}
-@media(prefers-reduced-motion:reduce){.is-compact-workspace .els29-matrix-entry-pattern::before,.is-compact-workspace [data-matrix-entry="revealing"] .els29-native-cell{animation:none}}
-[data-frame-reduced-motion="true"] .is-compact-workspace .els29-matrix-entry-pattern::before{animation:none}
+@media(prefers-reduced-motion:reduce){.is-compact-workspace .els29-matrix-entry-pattern span,.is-compact-workspace [data-matrix-entry="revealing"] .els29-native-cell{animation:none}}
+[data-frame-reduced-motion="true"] .is-compact-workspace .els29-matrix-entry-pattern span{animation:none}
 .is-cipher-presenting :is(.els29-saved-cipher-layers,.els29-native-quality-summary,.els29-matrix-first-tools,.els29-manual-selection,.els29-native-side-rail){display:none}
 .is-matrix-first .els29-native-stage:has(.els29-matrix-first-title){grid-template-rows:auto auto minmax(0,1fr)}
 .is-matrix-first .els29-matrix-presentation-controls{gap:4px}

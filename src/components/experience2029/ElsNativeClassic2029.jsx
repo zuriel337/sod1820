@@ -1077,6 +1077,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const filmMode = presentation?.mode === "film";
   const tourMode = presentation?.mode === "tour";
   const meetingMode = presentation?.mode === "meeting";
+  const wordsMode = presentation?.mode === "words";
   const cameraAxis = engineState?.axis?.hitId ? `${matrix?.id || ""}:${engineState.scope}:${engineState.axis.hitId}` : null;
   const presentationPlan = useMemo(() => meetingMode && meetingPlan ? meetingPlan
     : filmMode ? projectElsFilm(progressivePlan, engineState?.matrix) : progressivePlan,
@@ -1135,7 +1136,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   }, [paintPlan, playbackVisible, savedLoadKey, firstReveal, reducedCameraMotion]);
   const presentationReady = !matrixFirst || Boolean(paintPlan && paintedPlan === paintPlan);
   const activePresentation = active && !classicOpen && presentationReady && presentation?.key === presentationPlan.key ? presentation : null;
-  const presentationView = compactWorkspace && Boolean(activePresentation) && (filmMode || meetingMode);
+  const presentationView = compactWorkspace && Boolean(activePresentation) && (filmMode || meetingMode || wordsMode);
   const meetingPhase = meetingMode && activePresentation ? presentationPlan.steps[activePresentation.index]?.phase : null;
   const waitingForMeeting = discoveryView && meetingPlan && !reducedCameraMotion && !activePresentation
     && handledCameraAxis.current !== cameraAxis;
@@ -1145,9 +1146,14 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const view = cameraViewport();
     view?.scrollTo({ left: view.scrollLeft, top: view.scrollTop, behavior: "instant" });
   };
+  const rememberPresentationView = () => {
+    if (!compactWorkspace || presentationReturn.current) return;
+    const view = cameraViewport();
+    if (view) presentationReturn.current = { axis: cameraAxis, left: view.scrollLeft, top: view.scrollTop, pageTop: window.scrollY };
+  };
   const pauseCamera = () => {
     if (cameraAxis) handledCameraAxis.current = cameraAxis;
-    if (tourMode) stopCameraMove();
+    if (tourMode || wordsMode) stopCameraMove();
     setPresentation(current => current?.mode === "meeting" ? null : current?.auto ? { ...current, auto: false } : current);
   };
   useLayoutEffect(() => {
@@ -1191,23 +1197,23 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       setPresentation((current) => !activePresentation ? null : current?.auto ? { ...current, auto: false } : current);
     }
     if (!activePresentation?.auto || reducedCameraMotion || !playbackVisible || activePresentation.index >= presentationPlan.steps.length - 1) {
-      if (tourMode && (!activePresentation || !playbackVisible || reducedCameraMotion)) stopCameraMove();
+      if ((tourMode || wordsMode) && (!activePresentation || !playbackVisible || reducedCameraMotion)) stopCameraMove();
       return;
     }
     const seconds = currentFrameSeconds ?? (matrixFirst && tourMode && activePresentation.index === 0 ? 1.2 : activePresentation.seconds);
     const timer = setTimeout(() => setPresentation(current => current === activePresentation
       ? { ...current, index: Math.min(current.index + 1, presentationPlan.steps.length - 1) } : current), seconds * 1000);
     return () => clearTimeout(timer);
-  }, [activePresentation, presentationPlan.key, presentationPlan.steps.length, currentFrameSeconds, reducedCameraMotion, playbackVisible, tourMode, matrixFirst]);
+  }, [activePresentation, presentationPlan.key, presentationPlan.steps.length, currentFrameSeconds, reducedCameraMotion, playbackVisible, tourMode, wordsMode, matrixFirst]);
   const frameIndex = activePresentation?.index ?? -1;
   useEffect(() => {
     if (frameIndex < 0 || !playbackVisible || document.hidden) return;
     const openingFrame = tourMode && frameIndex === 0 && Number.isInteger(openingIntersection);
     focusElsPresentationStep(cameraViewport(), openingFrame ? { indices: [openingIntersection] } : presentationPlan.steps[frameIndex], {
-      smooth: tourMode && !reducedCameraMotion,
+      smooth: (tourMode || wordsMode) && !reducedCameraMotion,
       nearest: filmMode,
     });
-  }, [frameIndex, presentationPlan.key, filmMode, tourMode, openingIntersection]);
+  }, [frameIndex, presentationPlan.key, filmMode, tourMode, wordsMode, openingIntersection]);
   useEffect(() => {
     if (!activePresentation && document.fullscreenElement === cameraStageRef.current) document.exitFullscreen?.().catch(() => {});
   }, [Boolean(activePresentation)]);
@@ -1922,11 +1928,15 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const cameraAvailable = matrixActive && presentationReady && progressivePlan.steps.length > 0;
   useEffect(() => { handledCameraAxis.current = null; }, [cameraAxis]);
   const canAutoTour = cameraAvailable && !projectedOption && !searchPending && !engineState?.ui?.selMode
-    && (!compactWorkspace || meetingPreview)
+    && (!compactWorkspace || (savedAxisMatches && discoveryView && !fullscreen && !cameraFullscreen))
     && (!guidedProfile || guidedMatrixOpen);
+  const beginWords = () => {
+    rememberPresentationView();
+    setPresentation({ mode: "words", key: progressivePlan.key, index: 0, auto: !reducedCameraMotion, seconds: 2.4 });
+  };
   useEffect(() => {
     if (!active || classicOpen || !canAutoTour || !playbackVisible || document.hidden
-      || !cameraAxis || handledCameraAxis.current === cameraAxis || progressivePlan.steps.length < 2
+      || !cameraAxis || handledCameraAxis.current === cameraAxis || (!compactWorkspace && progressivePlan.steps.length < 2)
       || (presentation && !activePresentation)) return;
     handledCameraAxis.current = cameraAxis;
     if (activePresentation) return;
@@ -1935,9 +1945,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       return;
     }
     if (reducedCameraMotion) return;
+    if (compactWorkspace) { beginWords(); return; }
     // Same player, existing marks. Keep every color visible during the camera tour.
     setPresentation({ mode: "tour", key: progressivePlan.key, index: 0, auto: true, seconds: 6 });
-  }, [active, classicOpen, canAutoTour, playbackVisible, cameraAxis, progressivePlan.key, progressivePlan.steps.length, meetingPlan, discoveryView, reducedCameraMotion, presentation, activePresentation]);
+  }, [active, classicOpen, canAutoTour, playbackVisible, cameraAxis, progressivePlan.key, progressivePlan.steps.length, meetingPlan, discoveryView, reducedCameraMotion, presentation, activePresentation, compactWorkspace]);
   const startVisibleTour = () => {
     pauseCamera();
     if (meetingPlan) {
@@ -1958,10 +1969,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       }}>הצגה מדורגת</button>;
   const startFilm = () => {
     if (!cameraAvailable || searchPending) return;
-    if (compactWorkspace) {
-      const view = cameraViewport();
-      if (view) presentationReturn.current = { axis: cameraAxis, left: view.scrollLeft, top: view.scrollTop, pageTop: window.scrollY };
-    }
+    rememberPresentationView();
     pauseCamera();
     const film = projectElsFilm(progressivePlan, engineState?.matrix);
     setPresentation({ mode: "film", key: film.key, index: matrixFirst ? 0 : -1, auto: !reducedCameraMotion, seconds: 0.15 });
@@ -2176,7 +2184,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             <span>דילוג <bdi>{matrixActive ? engineState.axis?.skip : matrix?.skip_distance}</bdi></span>
             {compactWorkspace && !presentationView ? <div className="els29-compact-actions">
               {compactProfiles}
-              <button ref={watchButton} type="button" className="sod29-action primary" disabled={!cameraAvailable} onClick={startFilm}>צפה בצופן</button>
+              <button ref={watchButton} type="button" className="sod29-action primary" disabled={!cameraAvailable}
+                onClick={() => { pauseCamera(); beginWords(); }}>צפה בצופן</button>
             </div> : null}
           </header> : <>{matrixHeader}{matrixControls}</>}
           {(compactWorkspace ? presentationView || activePresentation : matrixFirst || cameraAvailable) ? <div className="els29-matrix-presentation-controls" role="group" aria-label="מצלמה והצגת המטריצה">
@@ -2190,6 +2199,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 {activePresentation.auto ? "עצור" : "המשך"}
               </button>}
               {endPresentation}
+              {wordsMode ? <p className="els29-compact-word" role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
+                {presentationPlan.steps[activePresentation.index]?.label}
+              </p> : null}
             </> : null}
             {matrixFirst && !compactWorkspace && !fullscreen && !cameraFullscreen ? <div className="els29-matrix-view-actions">
               <button type="button" className="els29-watch-cipher" disabled={!cameraAvailable} onClick={startFilm}>צפה בצופן</button>
@@ -2223,7 +2235,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </section> : null}
           </div> : null}
           {buildingMatrix ? <div className="els29-matrix-entry-loading" role="status">
-            <div aria-hidden="true" className="els29-matrix-entry-pattern" />
+            <div aria-hidden="true" className="els29-matrix-entry-pattern">
+              {compactWorkspace ? <><span /><span /><span /><span /></> : null}
+            </div>
             <strong>{loadPhase || "טוען את המטריצה…"}</strong>
           </div> : sideRail ? <div className="els29-native-matrix-with-rail">
             <MatrixSideRail active={matrixActive && !searchPending} fullscreen={fullscreen} onFullscreen={toggleFullscreen}

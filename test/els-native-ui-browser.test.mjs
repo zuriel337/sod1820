@@ -1050,6 +1050,57 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
  });
 
+test('compact opening draws separate traces and starts the saved words only when visible',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.evaluate(()=>{
+      window.__fixtureCompactWorkspace=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}]},
+      });
+    });
+    const stage=page.locator('.els29-native-stage');
+    const traces=stage.locator('.els29-matrix-entry-pattern');
+    await traces.locator('span').nth(3).waitFor({state:'attached'});
+    const spans=await traces.locator('span').evaluateAll(nodes=>nodes.map(e=>({
+      x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,origin:getComputedStyle(e).transformOrigin,
+    })));
+    assert.equal(spans.length,4);
+    assert.equal(spans.filter(s=>s.h>s.w).length,2);
+    for(const a of spans.filter(s=>s.h>s.w)) for(const b of spans.filter(s=>s.w>s.h))
+      assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,'loading lines are disjoint');
+    const shots=process.env.ELS_COMPACT_AUTO_CAPTURE_DIR;
+    if(shots) await page.screenshot({path:join(shots,'els-337-compact-loading-traces-390.png'),animations:'disabled'});
+    await page.waitForFunction(()=>typeof window.__releaseSavedLoad==='function');
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__releaseSavedLoad();
+    });
+    const grid=stage.locator('.els29-native-matrix-scroll');
+    await grid.waitFor({state:'attached'});
+    assert.equal(await grid.getAttribute('data-matrix-entry'),'waiting');
+    const back=stage.getByRole('button',{name:'חזרה לצופן',exact:true});
+    assert.equal(await back.count(),0);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await stage.locator('[data-matrix-entry="revealing"]').waitFor();
+    assert.equal(await back.count(),0);
+    const word=stage.locator('.els29-compact-word');
+    await word.filter({hasText:'משיח טבת עשירי'}).waitFor();
+    assert.equal(await grid.locator('.is-source-text:not(.is-axis)').count(),0);
+    await word.filter({hasText:'נשבעתינאמיהוה'}).waitFor();
+    assert.ok(await grid.locator('.is-source-text').count()>0);
+    if(shots) await page.screenshot({path:join(shots,'els-337-compact-autoplay-390.png')});
+    await back.click();
+    await stage.getByRole('button',{name:'רגיל',exact:true}).waitFor();
+    assert.equal(await back.count(),0);
+    assert.equal(await page.locator('iframe').count(),1);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true,holdSavedLoad:true});
+ });
+
 test('compact saved workspace restores the controls, scale and position after the film',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   for(const width of [390,1440]) await withNative({width,height:900},async page=>{
