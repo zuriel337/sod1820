@@ -1038,3 +1038,26 @@
 .els29-matrix-presentation-controls .els29-native-presenter{width:100%;min-width:0;padding:6px 2px}
 .els29-matrix-presentation-controls .els29-native-presenter p{margin:0 0 6px}
 .els29-matrix-presentation-controls .els29-native-presenter small{margin-top:5px}
+
+.els29-matrix-first-surface.sod29-section{margin:0;padding:0;border:0;background:transparent}
+.sod29-focus-stage:has(> .els29-matrix-first-surface){padding:0;background:transparent;border:0}
+.els29-matrix-first-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:10px 12px}
+.els29-matrix-first-title h1{margin:0;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25}
+.els29-matrix-first-title span{color:var(--s29-muted);white-space:nowrap}
+.is-matrix-first .els29-native-stage:has(.els29-matrix-first-title){grid-template-rows:auto auto minmax(0,1fr)}
+.is-matrix-first .els29-matrix-presentation-controls{gap:4px}
+.is-matrix-first .els29-native-presenter{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:auto;flex:1 1 auto;padding:0;border:0;background:transparent}
+.is-matrix-first .els29-native-presenter p{margin:0;padding-inline:4px;font-size:var(--s29-type-micro)}
+.is-matrix-first .els29-native-presenter>div{gap:4px}
+.is-matrix-first .els29-native-presenter button{padding:4px 7px}
+.els29-matrix-first-tools,.els29-matrix-first-followup>details{min-width:0;overflow-wrap:anywhere;border:1px solid var(--s29-line);border-radius:12px;padding:0 10px}
+.els29-matrix-first-tools>summary,.els29-matrix-first-followup summary{cursor:pointer;min-height:44px;padding-block:9px}
+.els29-matrix-first-tool-buttons,.els29-matrix-first-followup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.els29-matrix-first-followup{display:grid;margin-block:12px;justify-items:start}
+.els29-matrix-first-followup>details{width:100%}
+.els29-matrix-first-search{grid-column:1/-1}
+@media(max-width:620px){
+ .is-matrix-first .els29-native-stage.is-auto-sized .els29-native-matrix-scroll{max-block-size:clamp(220px,51dvh,460px)}
+ .is-matrix-first .els29-native-presenter{flex-basis:220px}
+ .is-matrix-first .els29-native-presenter p{order:1;flex-basis:100%;margin:0}
+}

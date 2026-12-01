@@ -85,3 +85,21 @@ export function focusElsPresentationStep(view, step, { smooth = false, nearest =
   }
   return true;
 }
+
+// Prefer the longest displayed secondary finding sharing a cell with the axis.
+export function elsOpeningIntersection(plan) {
+  const [axis, ...findings] = plan.steps;
+  if (!axis) return null;
+  const axisIndices = new Set(axis.indices);
+  let intersection = null;
+  let longest = 0;
+  for (const finding of findings) {
+    if (finding.label.length <= longest) continue;
+    const shared = finding.indices.find(index => axisIndices.has(index));
+    if (shared !== undefined) {
+      intersection = shared;
+      longest = finding.label.length;
+    }
+  }
+  return intersection;
+}
