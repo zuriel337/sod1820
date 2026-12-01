@@ -30,6 +30,7 @@ import {
   orderWorldRelations,
   worldRelationCounterpart,
   worldRelationFacets,
+  worldHasAnyMaterial,
   buildWorldSourceStory,
   worldSourceStoryContext,
   WORLD_SOURCE_STORY_ANCHOR,
@@ -1549,8 +1550,16 @@ function AnchoredWorld({ research, shell, subject, context }) {
     setGematriaTypeFilter("all");
     setGematriaQuery("");
     fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 80, researchLimit: 120, topicLimit: 40, mediaLimit: 40,
-      allowUnstoredNumber: subject.type === "number", parallelNumberReads: subject.type === "number" })
-      .then((data) => { if (alive) setState({ loading: false, data, prominenceInputs: null, prominenceError: null, error: null }); })
+      allowUnstoredNumber: subject.type === "number", parallelNumberReads: subject.type === "number", includeZeroScale: false })
+      .then((projection) => {
+        if (!alive) return;
+        // A number can have documented material before it has a graph node.
+        // The placeholder identity alone cannot make an unknown number available.
+        const hasMaterial = projection?.identity?.nodeId || worldHasAnyMaterial(projection)
+          || projection?.gematria?.families?.length || projection?.topics?.findings?.length
+          || projection?.media?.items?.length || projection?.anchorProfile?.finding;
+        setState({ loading: false, data: hasMaterial ? projection : null, prominenceInputs: null, prominenceError: null, error: null });
+      })
       .catch((error) => alive && setState({ loading: false, data: null, prominenceInputs: null, prominenceError: null, error }));
     return () => { alive = false; };
   }, [key, subject.id, subject.type]);

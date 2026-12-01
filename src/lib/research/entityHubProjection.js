@@ -1152,6 +1152,7 @@ export async function fetchEntityHubProjection({
   topicLimit = 12,
   numberResearchLenses = null,
   numberLookupLimit = 500,
+  includeZeroScale = true,
   includeMedia = true,
   mediaLimit = 8,
   includeScriptureDiscovery = true,
@@ -1195,7 +1196,7 @@ export async function fetchEntityHubProjection({
       bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true })),
       worlds: settled(fetchNumberWorlds(number)),
       signatures: settled(fetchNumberSignatures(number)),
-      zeroScale: settled(fetchZeroScale(number)),
+      zeroScale: includeZeroScale ? settled(fetchZeroScale(number)) : null,
       anchor: settled(fetchNumberAnchorProfile(number)),
       research: settled(fetchResearchObjectsForEntity(
         { id: null, type: "number", label: String(number), identity_key: String(number) },
@@ -1257,7 +1258,7 @@ export async function fetchEntityHubProjection({
       familiesRead,
       early ? early.worlds : fetchNumberWorlds(number),
       early ? early.signatures : fetchNumberSignatures(number),
-      early ? early.zeroScale : fetchZeroScale(number),
+      early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number) : null,
       early ? early.anchor : fetchNumberAnchorProfile(number),
     ]);
   };
