@@ -5,7 +5,7 @@
 //
 // ADMIN_CENTER_DESIGN_337 (ZURIEL 1.12.2026, second pass): every family has its own identity (a glyph of the existing icon library and an
 // existing Royal hue, adminTree2029.js GATES) and Raziel has a presence of his own. Two genuinely different alternatives over the same
-// data and the same Royal family (royal2029.css): א׳ "היכל המלכות" (data-adm-look="hall") and ב׳ "לוח הפיקוד החי" (data-adm-look="live").
+// data and the same Royal family (royal2029.css). ZURIEL chose א׳ "היכל המלכות" on 1.12.2026; ב׳ "לוח הפיקוד החי" stays in Git history (b9d5ef35).
 // Every action is .r29-btn, every choice .r29-chip, every pressable card .r29-card / .r29-hall — the page stylesheet lays out and tints only.
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -14,7 +14,6 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import { useAuth } from "../lib/AuthContext.jsx";
 import { CAPABILITIES, DECISION_COUNT, DORMANT_COUNT, GATES, LAYERS, adminHref, gateById, readAdminLocation } from "../lib/admin2029/adminTree2029.js";
 import { FRONT_READS, frontTiles, readAdminFront } from "../lib/admin2029/adminFront2029.js";
-import { adminLook } from "../lib/admin2029/adminLook2029.js";
 import "../components/experience2029/royal2029.css";
 import "./adminCenter2029.css";
 
@@ -77,7 +76,6 @@ function AdminCenterBody({ auth }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { gate, layer } = readAdminLocation(location.search);
-  const [look] = useState(() => adminLook({ search: location.search }));
   const [front, setFront] = useState({ loading: true, data: null, done: 0 });
   const [refresh, setRefresh] = useState(0);
   const version = useRef(0);
@@ -118,7 +116,7 @@ function AdminCenterBody({ auth }) {
     symbol={<NavigationIcon2029 name="kingdom" />}
     wide
   >
-    <div className="adm29 r29" dir="rtl" data-admin-center="true" data-adm-look={look} data-admin-layer={layer} data-admin-gate={gate || ""}>
+    <div className="adm29 r29" dir="rtl" data-admin-center="true" data-adm-look="hall" data-admin-layer={layer} data-admin-gate={gate || ""}>
       {front.loading ? <ReadingStrip label="קורא את תמונת המצב" done={front.done} total={FRONT_READS.length} /> : null}
 
       <nav className="adm29-layers" aria-label="שכבות מרכז הניהול">
@@ -128,13 +126,13 @@ function AdminCenterBody({ auth }) {
         </button>)}
       </nav>
 
-      {layer === "front" ? (look === "live" ? <FrontLive {...shared} /> : <FrontHall {...shared} />) : null}
+      {layer === "front" ? <FrontHall {...shared} /> : null}
 
-      {layer === "gates" && !activeGate ? <GateGrid look={look} tiles={tiles} onGate={id => go({ gate: id })} /> : null}
+      {layer === "gates" && !activeGate ? <GateGrid tiles={tiles} onGate={id => go({ gate: id })} /> : null}
 
       {layer === "gates" && activeGate ? <section className="adm29-gate" aria-labelledby="adm29-gate-title" data-admin-gate-open={activeGate.id} data-adm-family={activeGate.id}>
         <header className="adm29-gate-head r29-hall" data-adm-family={activeGate.id}>
-          <Medal family={activeGate.id} size={look === "live" ? 44 : 56} />
+          <Medal family={activeGate.id} size={56} />
           <div className="adm29-gate-title">
             <span className="adm29-kicker">{activeGate.motto}</span>
             <h2 id="adm29-gate-title">{activeGate.label}</h2>
@@ -156,7 +154,7 @@ function AdminCenterBody({ auth }) {
   </Sod2029Shell>;
 }
 
-// The families as a row of choices: every gate one tap away from any gate (both looks).
+// The families as a row of choices: every gate one tap away from any gate.
 function FamilyStrip({ active = null, onGate, badges = {} }) {
   return <nav className="adm29-families" aria-label="תחומי הניהול">
     {GATES.map(row => <button key={row.id} type="button" className="r29-chip adm29-family-chip" data-adm-family={row.id} aria-pressed={active === row.id}
@@ -213,7 +211,7 @@ function FrontHall({ tiles, front, onGate, onRefresh, onAsk, name }) {
     <RazielOracle onAsk={onAsk} />
 
     <h3 className="adm29-section-title"><span className="r29-rule" aria-hidden="true">◆</span>שערי הממלכה</h3>
-    <GateGrid look="hall" tiles={tiles} onGate={onGate} />
+    <GateGrid tiles={tiles} onGate={onGate} />
   </section>;
 }
 const PLACEHOLDER = ["now", "today", "registered", "mail", "inbox", "approvals", "anomalies"].map((id, i) => ({ id, gate: ["analytics", "analytics", "users", "mail", "inbox", "inbox", "health"][i], label: "", note: "" }));
@@ -232,76 +230,17 @@ function RazielOracle({ onAsk }) {
   </section>;
 }
 
-// ── ב׳ · לוח הפיקוד החי ──────────────────────────────────────────────────────────────────────────────────────────
-function FrontLive({ tiles, front, onGate, onRefresh, onAsk, name }) {
-  const byId = Object.fromEntries((tiles || []).map(tile => [tile.id, tile]));
-  const unread = front.data ? FRONT_READS.filter(key => !front.data[key]?.ok) : [];
-  const readAt = front.data?.readAt ? new Date(front.data.readAt).toLocaleTimeString("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" }) : null;
-  const today = byId.today;
-  const series = today?.series || [];
-  const max = Math.max(1, ...series.map(row => row.value || 0));
-  return <section className="adm29-front adm29-live" aria-label="תמונת מצב" data-admin-front="live">
-    <header className="adm29-livehead">
-      <div>
-        <span className="adm29-kicker">{todayLabel()}</span>
-        <h2>{name ? `שלום, ${name}` : "תמונת מצב"}</h2>
-      </div>
-      <span className="adm29-pulse" data-adm-family="analytics"><i aria-hidden="true" />{front.loading ? "קורא…" : readAt ? `חי · נקרא ב־${readAt}` : "חי"}</span>
-      <button type="button" className="r29-btn is-quiet" onClick={onRefresh} disabled={front.loading} data-admin-refresh="true">{front.loading ? "קורא…" : "רענן"}</button>
-    </header>
-
-    <FamilyStrip onGate={onGate} badges={badgesFrom(tiles)} />
-
-    <div className="adm29-bento">
-      <button type="button" className="r29-card adm29-bento-hero" data-adm-family="analytics" onClick={() => onGate("analytics")} data-admin-tile="today">
-        <span className="adm29-bento-top"><Medal family="analytics" size={36} /><span>{today?.label || "כניסות היום"}</span>
-          {/* No percent change: today is partial and yesterday is whole, so a delta would mislead. */}
-          <b className="r29-badge adm29-partial">היום · עד עכשיו</b></span>
-        <span className="adm29-tile-value adm29-hero-value" dir="ltr">{tiles ? fmt(today?.value) : "…"}</span>
-        <span className="adm29-tile-note">{tiles ? today?.note : "קורא"}</span>
-        <span className="adm29-spark" aria-hidden="true">{series.map(row => <i key={row.day} className={row.day === series.at(-1)?.day ? "is-today" : ""} style={{ blockSize: `${Math.max(4, Math.round(((row.value || 0) / max) * 100))}%` }} />)}</span>
-      </button>
-      {["now", "approvals", "inbox", "mail", "registered", "anomalies"].map(id => {
-        const tile = byId[id] || PLACEHOLDER.find(row => row.id === id);
-        return <button type="button" key={id} className={`r29-card adm29-bento-card${tile.attention ? " is-open" : ""}`} data-adm-family={tile.gate}
-          onClick={() => onGate(tile.gate)} data-admin-tile={id}>
-          <span className="adm29-bento-top"><Medal family={tile.gate} size={30} /><span>{tile.label || "…"}</span>{id === "now" ? <i className="adm29-ping" aria-hidden="true" /> : null}</span>
-          <span className="adm29-tile-value" dir="ltr">{tiles ? fmt(tile.value) : "…"}</span>
-          <span className="adm29-tile-note">{tiles ? tile.note : "קורא"}</span>
-        </button>;
-      })}
-      <RazielDock onAsk={onAsk} />
-    </div>
-    {unread.length ? <p className="sod29-muted" data-admin-unread={unread.join(",")}>לא נקראו בקריאה הזו: {unread.length} מקורות. נתון שלא נקרא מוצג כ־"—" ולא כאפס.</p> : null}
-
-    <h3 className="adm29-section-title">שערי ניהול</h3>
-    <GateGrid look="live" tiles={tiles} onGate={onGate} />
-  </section>;
-}
-
-// Raziel's own presence: the companion dock (ב׳) — his orb, a question line and three starting questions.
-function RazielDock({ onAsk }) {
-  const [q, setQ] = useState("");
-  return <form className="adm29-dock r29-card is-open" data-adm-family="raziel" aria-label="רזיאל" data-admin-raziel-presence="dock" onSubmit={e => { e.preventDefault(); onAsk(q.trim()); }}>
-    <span className="adm29-dock-orb" aria-hidden="true"><Medal family="raziel" size={44} /></span>
-    <div className="adm29-dock-text"><strong>רזיאל</strong><small>שאלו על מצב האתר. קורא וממליץ בלבד.</small></div>
-    <input className="r29-input adm29-dock-input" value={q} onChange={e => setQ(e.target.value)} placeholder="מה הכי דחוף היום?" aria-label="שאלה לרזיאל" />
-    <button type="submit" className="r29-btn is-primary" data-admin-ask-raziel="true">שאל</button>
-    <div className="adm29-dock-prompts">{RAZIEL_PROMPTS.map(p => <button key={p} type="button" className="r29-chip" data-adm-family="raziel" onClick={() => onAsk(p)}>{p}</button>)}</div>
-  </form>;
-}
-
-// ── The gates (both looks; the look decides the composition) ───────────────────────────────────────────────────────
-function GateGrid({ look, tiles, onGate }) {
+// ── The gates: halls ───────────────────────────────────────────────────────
+function GateGrid({ tiles, onGate }) {
   const badges = badgesFrom(tiles);
-  return <div className={`adm29-gates is-${look}`} role="list">
+  return <div className="adm29-gates is-hall" role="list">
     {GATES.map(row => {
       const caps = CAPABILITIES[row.id] || [];
       const live = caps.filter(cap => cap.state === "connected" || cap.state === "linked").length;
       const stat = gateStat(tiles, row.id);
-      return <button type="button" role="listitem" key={row.id} className={look === "live" ? "r29-card adm29-gate-card" : "r29-hall adm29-gate-card"}
+      return <button type="button" role="listitem" key={row.id} className="r29-hall adm29-gate-card"
         data-adm-family={row.id} onClick={() => onGate(row.id)} data-admin-gate-card={row.id}>
-        <Medal family={row.id} size={look === "live" ? 40 : 52} />
+        <Medal family={row.id} size={52} />
         <span className="adm29-gate-text">
           <span className="adm29-gate-name">{row.label}</span>
           <span className="adm29-gate-motto">{row.motto}</span>
