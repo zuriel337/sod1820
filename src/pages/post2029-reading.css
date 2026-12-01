@@ -1723,6 +1723,10 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;width:100%!important;object-fit:cover!important;border-radius:50%}
 @media(max-width:760px){.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
 .sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{inline-size:76px;block-size:76px;width:76px;height:76px}}
+/* A compact source opening leads directly into the authored timeline on mobile. */
+@media(max-width:760px){
+  .sod29-reading-post:has(.sod29-reading-source > .research-post-intro + [data-reading-timeline]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{display:none}
+}
 /* The frame's own ring above a Post is replaced by the medallion inside the opening (one medallion, not two). */
 .sod29-root.surface-post .sod29-page-intro .sod29-hero-visual{display:none}
 /* Clean Post (ZURIEL 25.11.2026): no side context column and no "how it works" slot around a Post (the Hall's calm). Elections and Bennett too (ZURIEL 25.11.2026). */

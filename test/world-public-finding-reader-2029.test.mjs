@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
 
 import { fetchWorldPublicFindingById, fetchWorldPublicFindingsPage } from "../src/lib/research/worldPublicFindingReader.js";
 
@@ -62,6 +63,33 @@ function finding(extra = {}) {
     ...extra,
   };
 }
+
+test("an exact public finding opens its authored Post unit only when the stored anchor is unambiguous", async () => {
+  const dom = new JSDOM("");
+  const previousDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  const sourceRef = "posts:6011#unit-source";
+  const post = {
+    id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
+    home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
+  };
+  const unit = '<section id="unit-source" data-sod-unit="unit-source">מקור</section>';
+  try {
+    for (const [html, exact] of [[unit, true], [unit + unit, false], ['<p id="unit-source">מקור</p>', false]]) {
+      const { client, calls } = clientFor({
+        research_objects: { data: finding({ source_ref: sourceRef }) },
+        posts: { data: { ...post, content: `<div data-sod-update-stack data-reading-timeline>${html}</div>` } },
+      });
+      const projected = await fetchWorldPublicFindingById("finding-1", { publicClient: () => client, cache: false });
+      assert.equal(projected.sourceHref, "/post/sample-source" + (exact ? "?unit=unit-source#unit-source" : ""));
+      assert.equal(projected.sourceLocatorMissing, !exact);
+      assert.match(calls.find(call => call.table === "posts").select, /\bcontent\b/);
+    }
+  } finally {
+    globalThis.document = previousDocument;
+    dom.window.close();
+  }
+});
 
 test("canonical Tzvi sources use the existing exact occurrence route without an external URL", async () => {
   const sourceId = "00000000-0000-4000-8000-000000000001";

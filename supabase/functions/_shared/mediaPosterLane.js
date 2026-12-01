@@ -13,6 +13,8 @@ const ORIGINAL_NAME_RE = /^original\.(mp4|mov|webm|m4v)$/i;
 export const IMAGE_ROOT = "sod1820/2029/image";
 export const IMAGE_PATH_RE = new RegExp(`^${IMAGE_ROOT}/(\\d{4})/(0[1-9]|1[0-2])/(${UUID})/([A-Za-z0-9][A-Za-z0-9._-]*)$`, "i");
 export const isCanonicalImagePath = (p) => IMAGE_PATH_RE.test(String(p || ""));
+const AUDIO_ORIGINAL_PATH_RE = new RegExp(`^sod1820/2029/audio/\\d{4}/(0[1-9]|1[0-2])/${UUID}/original\\.ogg$`);
+export const isCanonicalAudioOriginalPath = (p) => AUDIO_ORIGINAL_PATH_RE.test(String(p || ""));
 // Any canonical 2029 media object (video original/derivative or image) a post body may reference.
 export const MEDIA_2029_REF_RE = new RegExp(`^sod1820/2029/(video|image)/\\d{4}/(0[1-9]|1[0-2])/${UUID}/[A-Za-z0-9][A-Za-z0-9._/-]*$`, "i");
 export const isCanonical2029MediaPath = (p) => MEDIA_2029_REF_RE.test(String(p || ""));
