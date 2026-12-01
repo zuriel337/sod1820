@@ -14,6 +14,7 @@
 import { canonicalMediaPath, isCanonical2029MediaPath, isCanonicalAudioOriginalPath, isCanonicalImagePath, isCanonicalVideoOriginalPath, posterPathForOriginal } from "./mediaPosterLane.js";
 import { TRANSLATE_CANON_LANGS } from "./videoTranscriptPolicy.js";
 import { seriesTitleViolation } from "../../../src/lib/research/contentSeriesTitle2029.js";
+import { publicMediaTimeRange } from "../../../src/lib/mediaEgressGuard.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RASTER_POSTER_MIMES = new Set(["image/jpeg", "image/png"]);
@@ -154,10 +155,8 @@ function isCanonicalAudioSource({ tag, attr, url }, supabaseUrl) {
   const [source, fragment, extra] = url.split("#");
   if (extra !== undefined || !isCanonicalAudioOriginalPath(canonicalMediaPath(source, supabaseUrl))) return false;
   if (fragment === undefined) return true;
-  const range = /^t=(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(fragment);
-  if (!range) return false;
-  const start = Number(range[1]), end = Number(range[2]);
-  return Number.isFinite(start) && Number.isFinite(end) && end > start;
+  const range = publicMediaTimeRange("#" + fragment);
+  return range !== null && range.end !== null;
 }
 
 // Every media-bearing reference in the body must be a canonical 2029 media-bucket object. Returns blockers.
