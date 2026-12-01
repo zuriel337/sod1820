@@ -80,7 +80,7 @@ export default function MapUnitTimeline2029({ children }) {
     const frame = requestAnimationFrame(() => {
       const link = document.getElementById("map-choice-" + selected);
       link?.focus({ preventScroll: true });
-      link?.closest("[data-map-post]")?.scrollIntoView({ block: "start", behavior: "instant" });
+      link?.scrollIntoView({ block: "center", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
   }, [entries, selected]);
