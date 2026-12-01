@@ -4524,7 +4524,86 @@
             "cold": { "content_assertion_ms": 1259, "ttfb_ms": 284, "fcp_ms": null, "lcp_ms": null, "cls": 0, "resource_entries": 194, "reported_transfer_bytes": 904155 },
             "return": { "content_assertion_ms": 2478, "ttfb_ms": 57, "fcp_ms": 3208, "lcp_ms": 3208, "lcp_element": "img", "cls": 0, "resource_entries": 200, "reported_transfer_bytes": 904155 },
             "request_attribution": "Each visit had 32 Supabase Resource Timing entries, including two Discovery Center RPCs (S-65), one research pulse, one World arrivals, one video-media reader, four convergence meter calls and one blocked analytics attempt. Each also had 126 script entries with 638419 reported transfer bytes. These counts establish demand without scroll. They do not establish serial blocking or the exact cold LCP element.",
-            "status": "Baseline only. Candidate, paired after measurement and Lighthouse Mobile 100/100 are pending visual selection and implementation. Keep all existing gates.",
+            "status": "Production baseline. See the independent matched local candidate below; a live after-measurement and Lighthouse Mobile 100/100 are still open.",
+            "royal_home_branch_acceptance_20261201": {
+              "source": "875bd4835df55f81b64b3b2077775eb42f00efc9 on codex/337-home-mobile-speed; baseline artifact Git 4e00f2f78906fc63bb306229b91304cfbbf92086, not the separately measured live release.",
+              "conditions": "Two matched local public-reading production artifacts with native browser cache and service worker, actual public anonymous content, no scrolling. Chromium Pixel 7, 150 ms / 1.6 Mbps / CPU x4. Three alternating cold browser profiles and three returns using the same browser profile. Milliseconds and request counts are medians. FirstUpdates is the first shared/recent-updates row after paint. Cold means a fresh browser profile, not a cold Vercel instance.",
+              "cold": {
+                "before": {
+                  "ttfb": 16,
+                  "fcp": 692,
+                  "lcp": 1032,
+                  "cls": 0,
+                  "firstUpdates": 9662,
+                  "requests": 200,
+                  "supabase": 31,
+                  "gallery": 2,
+                  "video": 0,
+                  "research": 5
+                },
+                "after": {
+                  "ttfb": 20,
+                  "fcp": 676,
+                  "lcp": 824,
+                  "cls": 0,
+                  "firstUpdates": 6426,
+                  "requests": 115,
+                  "supabase": 13,
+                  "gallery": 1,
+                  "video": 0,
+                  "research": 1
+                }
+              },
+              "return": {
+                "before": {
+                  "ttfb": 16,
+                  "fcp": 496,
+                  "lcp": 496,
+                  "cls": 0,
+                  "firstUpdates": 7229,
+                  "requests": 199,
+                  "supabase": 31,
+                  "gallery": 2,
+                  "video": 0,
+                  "research": 5
+                },
+                "after": {
+                  "ttfb": 14,
+                  "fcp": 300,
+                  "lcp": 300,
+                  "cls": 0,
+                  "firstUpdates": 2404,
+                  "requests": 115,
+                  "supabase": 13,
+                  "gallery": 1,
+                  "video": 0,
+                  "research": 1
+                }
+              },
+              "lighthouse_12_8_2": {
+                "conditions": "Default mobile simulation, one local navigation per artifact, performance category; no budgets changed.",
+                "before": {
+                  "fcp_ms": 914,
+                  "lcp_ms": 1514,
+                  "tbt_ms": 2489,
+                  "speed_index_ms": 6969,
+                  "mobile_performance": 65,
+                  "cls": 0,
+                  "requests": 209
+                },
+                "after": {
+                  "fcp_ms": 907,
+                  "lcp_ms": 1507,
+                  "tbt_ms": 1318,
+                  "speed_index_ms": 2926,
+                  "mobile_performance": 75,
+                  "cls": 0,
+                  "requests": 118
+                }
+              },
+              "visual_acceptance": "Existing guarded Release Visual Gate Home test passed on Chromium 140 (320/390/1440 and one theme per size). Separate public artifact acceptance passed the full 3x3 and exact photo focus jump, Post footer lazy admission and paths to Or HaGeula and statistics. Video requests begin on activation. 140 focused tests passed. Article-first proof: 1306/1306 eligible public articles matched.",
+              "remaining": "Mobile 100/100 remains open. Total blocking time is the largest lab score gap in the shared entry. Live after-measurement awaits an approved deployment. No public approval/revision timestamp exists in els_records; dated cipher Posts are eligible and the dedicated library remains available."
+            },
             "royal_home_followup": {
               "direction": "ZURIEL follow-up 2026-12-01: compact Royal opening and search, immediately followed by at least 10 eligible Site Updates when available. Include public ciphers, Mah Kore HaBora chapters and Reality Stream photos. Plan 37 HOME-01/03 and the later clarification supersede priority for edited Posts: newest eligible public publication or proven material update first, with a stable ID tie-break. No pins or type priority in Site Updates or the Reality Stream. Preserve the standalone flagship and curated sections. Now owns live activity and full threads. A (compact Palace) is the preferred illustration.",
               "existing_owners": "HomeComposition2029 and PostLatestUpdates2029 already use NowRow2029 and Now models. Extend that existing path to one list and public projection for both surfaces. Preserve PostLatestUpdates2029's public-only gate, exclusion of the current post, and toolOnApproach2029 admission. Reuse the frame's feed/reader and the existing anonymous read-sharing boundaries; do not introduce a second feed reader or polling. PR #1631 owns the parallel hide-5150 rule in nowPublications2029.js; recheck before runtime edits.",
@@ -6391,6 +6470,7 @@
         "live_evidence": null,
         "measurement": "Home + /stats page views in the last 24 h: 106 views from 65 sessions (of 6,307 page views): about 65 x 1.36 s = 1.5 DB-minutes a day today. Cost grows linearly with visitors and with crawlers that execute JS; every home visit pays it even when the home document itself is a CDN HIT (S-49).",
         "home_live_recheck_20261201": "One call to each RPC in both no-scroll Home visits on source a2c37f21, verified in guest Site check 46712917260. See S-59 for the paired visit conditions and numbers.",
+        "home_337_branch": "875bd483 moves the unchanged Discovery Center readers under the bottom statistics hall and mounts them on approach. The public artifact Home screenshots cover the bottom region and the no-scroll check; there are no new readers, cache tables or RPC changes. The /stats route keeps its existing readers and counters.",
         "guard": null,
         "open": "RECOMMENDATIONS ONLY (none implemented, each needs its own approval): (1) Serve stats through the existing analytics_cache_get_v1 pattern of the sitewide-statistics package (a producer refreshes it; readers do one indexed read) - the stats totals change slowly. (2) Give the feed a short shared cache (60-300 s) at the edge or in the same cache table, with the featured-discovery change (D3) purging it, so a hidden or removed discovery disappears within the same bound as S-47. (3) Do not start the two RPCs on the home page before the section nears the viewport (the section is already lazy-loaded; load on approach, as toolOnApproach2029 does for posts). Keep: identical content for users and crawlers, privacy floor (only public writers), no new engine, no budget raise. After-measurement: same method, per protocol_9bf41e6.",
         "next_owner": "ZURIEL decision; speed session implements; discovery-center owner for the SQL side",
