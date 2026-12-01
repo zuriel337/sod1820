@@ -6551,6 +6551,12 @@
         "title_he": "עלויות הקריאה של מרכז הגילויים (בית ו־/stats) — נמדד, לא שונה",
         "problem": "The merged Discovery Center (#1568) calls two anonymous RPCs from every visitor's browser on the home page and /stats. Measured read-only as role anon on 26.11.2026 (rolled-back transaction).",
         "surface": "home, /stats (client RPC discovery_center_feed_v1, discovery_center_stats_v1)",
+        "home_world_activity_337_20261201": {
+          "scope": "Extend discovery_center_feed_v1 with world_activity for the existing Home approach slot and the existing /stats block. The same admitted event set produces the list and the calendar periods. No new endpoint, query before approach, or cache. Home renders the first five and opens the remaining bounded results on demand.",
+          "privacy": "The existing feed signature includes exact admitted activity inputs and the Jerusalem calendar date. Removing an input's source eligibility changes the signature before a cached response can be returned. The activity is refreshed at the existing feed TTL when the open tab is visible.",
+          "acceptance": "Pixel 7, all 3 presets, public evidence replayed through the SQL candidate. Zero new discovery RPCs before approach, one shared feed across Home to /stats and one refresh after the TTL when visible. Locked shell budgets unchanged at 17 eager JS files. In isolated PostgreSQL 17 with a 12k research / 7.2k edge fixture, one client with 120 reader calls measured 2.49 ms before and 6.43 ms after. These timings do not measure production.",
+          "status": "Branch and isolated acceptance. The proposed exact SQL change needs its own production approval. The approved protected Preview from db4716c8 is separate."
+        },
         "source": {
           "task_keys": [
             "WORK_PUBLIC_DISCOVERY_20261122"
