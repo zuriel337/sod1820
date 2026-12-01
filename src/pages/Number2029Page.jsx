@@ -22,13 +22,13 @@ import { runNumberMathProfile } from "../lib/research/numberMathProfileFinding.j
 import { fetchNumberSystemMethods } from "../lib/research/numberSystemMethods.js";
 import {
   buildNumberCoreProjection,
+  documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
   methodProfileEntry,
+  phraseOf,
 } from "../lib/research/numberCoreProjection.js";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
-import NumberDeepView2029 from "../components/number2029/NumberDeepView2029.jsx";
-import NumberLivingWorld2029 from "../components/number2029/NumberLivingWorld2029.jsx";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../lib/research/journeySourceReturn.js";
 import { applySeo } from "../lib/seo.js";
@@ -44,6 +44,8 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import "./number2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
+const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
+const NumberLivingWorld2029 = React.lazy(() => import("../components/number2029/NumberLivingWorld2029.jsx"));
 
 const GOLDEN_878_JOURNEY_ID = GOLDEN_WORLD_JOURNEY_878.id;
 const GOLDEN_878_JOURNEY_OPEN = GOLDEN_WORLD_JOURNEY_878.locked !== true;
@@ -102,11 +104,6 @@ function worldSnapshotKindLabel(item) {
   return type || "חיבור";
 }
 
-function phraseOf(item) {
-  if (typeof item === "string") return clean(item);
-  return clean(item?.phrase || item?.label);
-}
-
 function methodKey(group) {
   return clean(group?.registry?.method_key || group?.method_key || group?.method);
 }
@@ -153,18 +150,6 @@ function sourceDetail(row) {
 }
 
 
-
-function anchorExpression(fact, root, families) {
-  const text = clean(fact);
-  if (!text || !text.includes("=")) return "";
-  const candidate = clean(text.split("=").slice(1).join("="))
-    .replace(new RegExp(`^${root}\\s*`), "")
-    .replace(/\([^)]*\)\s*$/, "")
-    .trim();
-  // An anchor explanation is prose, never an expression or calculation input.
-  return (families || []).some((group) => (group?.phrases || []).some((row) => phraseOf(row) === candidate))
-    ? candidate : "";
-}
 
 function expressionItems(families) {
   const seen = new Set();
@@ -240,7 +225,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   const navigate = useNavigate();
   const shell = use2029Shell();
   const research = useResearch();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
@@ -430,7 +415,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   const mediaItems = Array.isArray(data?.media?.items) ? data.media.items : [];
   const surface = data?.surface || {};
   const anchorRow = data?.anchorProfile?.row || null;
-  const anchorPhrase = anchorExpression(anchorRow?.fact, root, families);
+  const anchorPhrase = documentedNumberAnchorExpression(anchorRow?.fact, root, families);
 
   const initialVerseGematriaRows = Array.isArray(data?.journeys?.numberKnowledgeJourney?.sources)
     ? data.journeys.numberKnowledgeJourney.sources.filter((source) => source?.type === "verse")
@@ -1252,6 +1237,12 @@ function NumberPageBody({ resolvedAddress = null }) {
     navigate(nextHref);
   };
 
+  useEffect(() => {
+    if (!data || location.hash !== "#number-deep-view") return;
+    document.getElementById("number-deep-view")?.scrollIntoView({ block: "start" });
+    setDeepRequested(true);
+  }, [data, location.hash]);
+
   if (!Number.isInteger(root) || root < 0) {
     return <FrameState kind="error" title="המספר לא תקין">הדוגמה הזאת מקבלת כרגע מספר שלם בלבד.</FrameState>;
   }
@@ -1396,7 +1387,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         החישוב זמין למעלה. המקורות, המדיה והקשרים יופיעו כאן כשקריאתם תושלם.
         {materialStatus === "failed" ? <button type="button" className="sod29-action" onClick={() => { NUMBER_PAGE_PROJECTION_CACHE.delete(`${readerIdentity}:${root}`); setProjectionAttempt(n => n + 1); }}>ניסיון נוסף</button> : null}
       </FrameState>
-    </section> : <NumberLivingWorld2029
+    </section> : <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את המקורות והחיבורים…</p></section>}><NumberLivingWorld2029
       root={root}
       focusSection={urlFocus.legacySection || null}
       data={data}
@@ -1454,15 +1445,14 @@ function NumberPageBody({ resolvedAddress = null }) {
         expression: activeExpression || null,
         method: selectedMethodProfile?.methodKey || selectedMethodKey || null,
       })}
-    />}
+    /></React.Suspense>}
 
-    <div ref={deepSentinelRef} aria-hidden="true" style={{ height: 1 }} />
-    {deepRequested && deepViewModel ? <NumberDeepView2029
-      model={deepViewModel}
-      onRazielAction={askRaziel}
-    /> : deepRequested && deepViewInputState.loading ? <section className="sod29-section sod29-number-deep-view" id="number-deep-view" aria-busy="true">
-      <div className="sod29-number-core2029-note">טוען את מפת המחקר כשמגיעים אליה…</div>
-    </section> : null}
+    <div ref={deepSentinelRef} id="number-deep-view" style={{ scrollMarginTop: 100 }}>
+      {deepRequested ? <React.Suspense fallback={<p role="status">פותח את מפת המחקר…</p>}>
+        <NumberDeepView2029 key={root} value={root} enabled model={deepViewModel} relations={relations}
+          nodeId={data?.identity?.nodeId} isAdmin={isAdmin} onRazielAction={askRaziel} />
+      </React.Suspense> : null}
+    </div>
 
   </div>;
 }

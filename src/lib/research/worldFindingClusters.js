@@ -62,6 +62,25 @@ function duplicatePartitionKey(row) {
   ]);
 }
 
+// A writer-specific lens can require finer proof without changing the existing
+// World partition. Source identity is checked by its caller, never by a byline.
+export function documentedClaimPartition(row) {
+  const statement = clean(row?.statement);
+  const claim = normalizeResearchClaimForDuplicateCluster(statement);
+  if (!claim) return null;
+  const kind = normalizedDimension(row.kind);
+  const role = clean(row.meta?.ext?.presentation?.statement_role);
+  const detail = row.engine_detail || {};
+  const method = clean(detail.claimed_method || detail.method_key || detail.method);
+  if (kind === "equality" && !method) return null;
+  const terms = Array.isArray(row.terms) ? row.terms : [];
+  const relates = Array.isArray(row.relates) ? row.relates : [];
+  return JSON.stringify([claim, kind, role, numericIdentity(row.value),
+    normalizedDimension(row.privacy_scope), normalizedDimension(row.status), row.engine_verified === true,
+    clean(detail.verification_state), method, clean(detail.claimed_expression), clean(detail.engine_result),
+    clean(row.contributor), terms, relates, clean(row.meta?.ext?.presentation?.variants?.he?.context_line)]);
+}
+
 function canonicalTextLength(row) {
   return codePointLength(row?.originalStatement || row?.statement);
 }
@@ -154,13 +173,13 @@ function mergeExactDuplicateGroup(partitionKey, members) {
  * duplicates inside the same truth/access/governance partition become one World
  * card. Every underlying occurrence and source reference remains attached.
  */
-export function clusterWorldResearchRows(rows = []) {
+export function clusterWorldResearchRows(rows = [], { partitionKey = duplicatePartitionKey } = {}) {
   const input = Array.isArray(rows) ? rows.filter(Boolean) : [];
   const partitions = new Map();
   const passthrough = [];
 
   for (const row of input) {
-    const key = duplicatePartitionKey(row);
+    const key = partitionKey(row);
     if (!key) {
       passthrough.push(row);
       continue;

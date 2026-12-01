@@ -166,6 +166,16 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
   const seriesHref = nowSeriesHref(model);
   const fullHref = model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
+  async function openSource() {
+    let href = fullHref;
+    if (model.item.sourceKind === "group_message" && model.item.arrivalAt) {
+      try {
+        const { worldChannelOccurrenceHref } = await import("../../lib/research/worldContributorSourceLocator.js");
+        href = worldChannelOccurrenceHref(model.item.sourceRef, { at: model.item.arrivalAt, via: "now" }) || href;
+      } catch { /* The existing public anchor remains available. */ }
+    }
+    open(href)();
+  }
   return <div className="sod29-nowpub-detail">
     {model.video && model.mediaHref ? <VideoOnDemand model={model} autoStart={autoPlay} playbackEntry={playbackEntry} />
       : model.audio && model.mediaHref ? <audio ref={audioRef} className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
@@ -184,7 +194,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     <ThreadReplies model={model} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     <div className="sod29-nowpub-actions">
-      {fullHref ? <button type="button" className="sod29-action primary" onClick={open(fullHref)}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
+      {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}

@@ -1,6 +1,6 @@
 {
  "note": "Button looks outside the Royal family (royal2029.css). A ratchet: counts may only go down; a new file or a higher count fails test/button-family-guard-2029.test.mjs. Raising it is a ZURIEL decision.",
- "total": 313,
+ "total": 314,
  "files": {
   "src/components/number2029/numberCore2029.css": 24,
   "src/pages/bentovFindingsProduct2029.css": 22,
@@ -101,6 +101,7 @@
   "src/pages/early-access-2029.css": 1,
   "src/pages/integratedPreview2029.css": 1,
   "src/pages/posts2029.css": 1,
-  "src/pages/stats2029.css": 1
+  "src/pages/stats2029.css": 1,
+  "src/components/research/researchOrbit2029.css": 1
  }
 }

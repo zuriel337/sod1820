@@ -1,0 +1,93 @@
+import React, { lazy, Suspense, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+
+const Actions = lazy(() => import("./WorldReaderActions2029.jsx"));
+
+function textTarget(label, element, end = element) {
+  if (!label || label.length > 120 || !/[\p{L}\d]/u.test(label)) return null;
+  const number = /^\d+$/.test(label) && Number.isSafeInteger(Number(label));
+  const source = element.closest("[data-world-reader-source]");
+  const carrier = source?.contains(end) ? source : null;
+  const known = element.closest("[data-world-reader-expression]");
+  const exact = known?.dataset.worldReaderExpression === label;
+  const value = number ? Number(label) : exact && known.dataset.worldReaderValue ? Number(known.dataset.worldReaderValue) : null;
+  return {
+    id: number ? String(value) : label, label, type: number ? "number" : "phrase",
+    expression: number ? null : label, resultValue: value,
+    method: exact ? known.dataset.worldReaderMethod : null,
+    locator: (element.closest("[id]")?.id || carrier?.id) ?? null,
+    sourceRef: carrier?.dataset.worldReaderSource || null,
+    sourceHref: carrier?.dataset.worldReaderHref || null,
+    findingId: carrier?.dataset.worldReaderFinding || null,
+    followTopic: carrier?.dataset.worldReaderTopic || null,
+  };
+}
+
+const elementOf = (node) => node?.nodeType === 1 ? node : node?.parentElement;
+
+export default function WorldReadingSelection2029() {
+  const location = useLocation();
+  const [selection, setSelection] = useState(null);
+  const [opened, setOpened] = useState(null);
+  useEffect(() => {
+    function readSelection() {
+      const active = window.getSelection();
+      const start = elementOf(active?.anchorNode);
+      const end = elementOf(active?.focusNode);
+      const main = start?.closest(".sod29-main");
+      const excluded = "input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=dialog],#world-all-research,[data-world-reader-private]";
+      const label = !active?.isCollapsed && main?.contains(end) && !start.closest(excluded) && !end.closest(excluded)
+        ? active.toString().trim() : "";
+      const target = label ? textTarget(label, start, end) : null;
+      setSelection(target ? { target, route: location.key } : null);
+    }
+    function openTerm(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const term = event.target.closest?.("[data-world-reader-term]");
+      if (!term?.closest(".sod29-main")) return;
+      const target = textTarget(term.dataset.worldReaderTerm, term);
+      if (!target) return;
+      event.preventDefault();
+      setOpened({ target, trigger: term, route: location.key });
+    }
+    document.addEventListener("selectionchange", readSelection);
+    document.addEventListener("click", openTerm, true);
+    return () => {
+      document.removeEventListener("selectionchange", readSelection);
+      document.removeEventListener("click", openTerm, true);
+    };
+  }, [location.key]);
+
+  useEffect(() => {
+    const locator = location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null;
+    if (!locator) return;
+    let frame;
+    const reveal = () => {
+      const item = document.getElementById(locator);
+      if (!item?.getClientRects().length) return;
+      observer.disconnect();
+      frame = requestAnimationFrame(() => {
+        item.scrollIntoView({ block: "center" });
+        item.focus({ preventScroll: true });
+      });
+    };
+    const observer = new MutationObserver(reveal);
+    observer.observe(document.querySelector(".sod29-main") || document.body, { childList: true, subtree: true });
+    reveal();
+    const timeout = setTimeout(() => observer.disconnect(), 5000);
+    return () => { observer.disconnect(); clearTimeout(timeout); cancelAnimationFrame(frame); };
+  }, [location.key, location.state]);
+
+  const current = opened?.route === location.key ? opened : null;
+  const picked = selection?.route === location.key ? selection.target : null;
+  return <>
+    {picked && !current ? <button className="sod29-selection-cue" type="button" aria-haspopup="dialog"
+      onPointerDown={(event) => event.preventDefault()}
+      onClick={(event) => setOpened({ target: picked, trigger: event.currentTarget, route: location.key })}>
+      <small>בחרת</small><strong>{picked.label}</strong><span>פעולות</span>
+    </button> : null}
+    {current ? <Suspense fallback={<p role="status" className="sod29-selection-cue">פותח פעולות…</p>}>
+      <Actions {...current} onClose={() => setOpened(null)} />
+    </Suspense> : null}
+  </>;
+}

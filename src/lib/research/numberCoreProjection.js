@@ -9,6 +9,19 @@ export function phraseOf(item) {
   return clean(item?.phrase || item?.label);
 }
 
+export function documentedNumberAnchorExpression(fact, root, families) {
+  const text = clean(fact);
+  if (!text.includes("=")) return "";
+  const candidate = clean(text.split("=").slice(1).join("="))
+    .replace(new RegExp(`^${root}\\s*`), "")
+    .replace(/\([^)]*\)\s*$/, "")
+    .trim();
+  // The anchor description is editorial prose. Use it as input only when
+  // its candidate is already a phrase in the number's documented families.
+  return (families || []).some((group) => (group?.phrases || []).some((row) => phraseOf(row) === candidate))
+    ? candidate : "";
+}
+
 export function methodKey(group) {
   return clean(group?.registry?.method_key || group?.method_key || group?.method);
 }
