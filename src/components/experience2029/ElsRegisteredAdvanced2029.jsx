@@ -3,9 +3,9 @@ import { supabase } from "../../lib/supabase.js";
 import { buildElsAdvancedLoadItem, buildElsAdvancedPageRequest, buildElsAdvancedSelection, projectElsAdvancedPage } from "../../lib/research/elsAdvancedPage.js";
 import { verifyEls2029Selection } from "../../lib/research/els2029ReplayClient.js";
 
-// Registered-user bounded search, using the EXISTING canonical ELS server and matrix.
+// Bounded search through the existing canonical ELS server and matrix.
 // Guided, variant generation, AI and background research are intentionally not included.
-export default function ElsRegisteredAdvanced2029({ active = true, searchDraft = null, onLoad, onSummaryChange }) {
+export default function ElsRegisteredAdvanced2029({ active = true, searchDraft = null, onLoad, onSummaryChange, publicSearch = false }) {
   const [term, setTerm] = useState("");
   const [scope, setScope] = useState("torah");
   const [min, setMin] = useState("2");
@@ -21,7 +21,7 @@ export default function ElsRegisteredAdvanced2029({ active = true, searchDraft =
   useEffect(() => {
     if (!active) { seqRef.current++; cancelRef.current?.abort(); cancelRef.current = null; setBusy(false); setOpening(""); }
   }, [active]);
-  useEffect(() => { onSummaryChange?.(`חיפוש רשומים · ${term || "הזינו מונח"} · דילוגים ${min}–${max}`); }, [onSummaryChange, term, min, max]);
+  useEffect(() => { onSummaryChange?.(`${term || "הזינו מונח"} · דילוגים ${min}–${max}`); }, [onSummaryChange, term, min, max]);
   const change = (setter, value) => {
     seqRef.current++; cancelRef.current?.abort(); setBusy(false); setPages([]); setCursor(null); setNotice(""); setter(value);
   };
@@ -39,7 +39,7 @@ export default function ElsRegisteredAdvanced2029({ active = true, searchDraft =
     if (!more) { setPages([]); setCursor(null); }
     try {
       const response = await supabase.functions.invoke("els-search-bridge", {
-        body: { ...built.request, access_mode: "registered_range_v1" }, signal: controller.signal,
+        body: publicSearch ? built.request : { ...built.request, access_mode: "registered_range_v1" }, signal: controller.signal,
       });
       if (sequence !== seqRef.current) return;
       const page = projectElsAdvancedPage(response);
@@ -78,9 +78,9 @@ export default function ElsRegisteredAdvanced2029({ active = true, searchDraft =
     } catch { if (sequence === seqRef.current) setNotice("לא ניתן לאמת את המופע כרגע."); }
     finally { if (sequence === seqRef.current) setOpening(""); }
   };
-  return <section className="sod29-section" data-els-registered-advanced="v1" aria-label="חיפוש מתקדם לחשבון רשום">
-    <h3>חיפוש מתקדם לחשבון רשום</h3>
-    <p>בחרו מילה, ספרים וטווח דילוגים. כל בדיקה מוגבלת ל־500; אין כאן סריקת AI או מחקר ברקע.</p>
+  return <section className="sod29-section" data-els-registered-advanced="v1" aria-label="חיפוש מתקדם">
+    <h3>חיפוש מתקדם</h3>
+    <p>בחרו מילה, היקף וטווח דילוגים עד 500.</p>
     <form className="els29-advanced-form" onSubmit={event => { event.preventDefault(); search(false); }}>
       <label>המילה לחיפוש <input value={term} onChange={e=>change(setTerm,e.target.value)} maxLength={80} placeholder="למשל: דוד" required /></label>
       {searchDraft?.term ? <button type="button" className="sod29-action" onClick={()=>{change(setTerm,searchDraft.term);change(setScope,searchDraft.scope === "tanakh" ? "tanakh" : "torah");}}>השתמשו במונח מהחיפוש הרגיל</button> : null}

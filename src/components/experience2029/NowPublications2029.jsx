@@ -17,6 +17,9 @@ import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
 
+const LatestCipherRowSlot = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("./LatestCipherRowSlot2029.jsx")) : null;
+
 // An Or HaGeula video shown in Now is shared to its own canonical item address (the same one its full page uses), through the ONE
 // ShareActions. Only a published Or HaGeula update has that address; other rows are unchanged.
 function SiteNewsHistory() {
@@ -360,6 +363,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   return <section className="sod29-nowpub is-royal r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
     {/* ZURIEL 25.11.2026: «דופק האתר» (one fixed 168h read of the one public reader), above everything else in the window. */}
     <NowPulseLineSlot2029 onOpen={onOpen} />
+    {LatestCipherRowSlot ? <React.Suspense fallback={null}><LatestCipherRowSlot layoutReady={!initialLoading} /></React.Suspense> : null}
     {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} onOpen={onOpen} /> : null}
     <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} />
     {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>

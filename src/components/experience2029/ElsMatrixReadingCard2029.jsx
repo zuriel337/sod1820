@@ -33,6 +33,7 @@ function ReadingResult({ result, axis, projection, onSelectFinding, selectedKey,
     {fixture ? <p role="note">דוגמת בדיקה — לא קריאת AI חיה</p> : live ? <p>קריאת Fable</p> : <p>לא התקבל אישור לקריאת Fable חיה.</p>}
     {result.error || result.reason ? <p>{errors[result.error] || (result.reason === "max_tokens" ? "הקריאה הגיעה לתקרת הפלט בלי תשובה מלאה." : "הפעולה לא הושלמה. הפרטים נשארים בשיחת רזיאל.")}</p> : null}
     {coverage ? <p>נבדק אזור של {coverage.rows?.count} שורות × {coverage.cols?.count} עמודות · {coverage.cells} תאים · {coverage.lines_shown?.total} קווים. האזור שמחוץ לחלון לא נסרק.</p> : null}
+    {number(result.request?.seed_count) ? <p>ממצאים קודמים שאומתו בחלון ונכללו בבקשה · {result.request.seed_count}</p> : null}
     {number(result.timing?.elapsed_ms) ? <p>משך הקריאה: {Math.ceil(result.timing.elapsed_ms / 60000)} דקות</p> : null}
     {result.cost ? <p>עלות שנגרמה לפי שימוש ומחירון: <bdi>${money(result.cost.usd)}</bdi> · <bdi>₪{money(result.cost.ils?.amount)}</bdi> (הערכה)</p> : null}
     {result.state === "PREVIEW" && result.estimate ? <p>תקרת עלות מחושבת: <bdi>${money(result.estimate.upper_bound_usd)}</bdi> · <bdi>₪{money(result.estimate.upper_bound_ils?.amount)}</bdi> (הערכה)</p> : null}
@@ -66,7 +67,7 @@ function ReadingResult({ result, axis, projection, onSelectFinding, selectedKey,
 
 // embedded (ZURIEL 18.11.2026): step 2 of the joint discovery panel in research mode. The same card, session and rules; its verified
 // findings are shown in the joint list instead of here, and a non-admin sees only that the step is coming.
-export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubmit, pending = false, projection, onSelectFinding, selectedKey, overlayVisible, onToggleOverlay, embedded = false }) {
+export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubmit, getReadingSeeds, pending = false, projection, onSelectFinding, selectedKey, overlayVisible, onToggleOverlay, embedded = false }) {
   const mode = elsMatrixReadingMode(reading.mode);
   const session = reading.session;
   const { active, matching, progress, result } = selectElsMatrixReading(session, context?.axis);
@@ -74,17 +75,20 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
   const submitting = useRef(false);
   const axis = context?.axis;
   const available = mode !== "off" && reading.isAdmin === true && !reading.locked && axis?.scope === "torah" && axis.skip >= 15;
+  const window = { rows: ELS_MATRIX_READING_START.rows, cols: ELS_MATRIX_READING_START.cols };
   const reference = isElsReadingJobId(result?.job?.id) ? { jobId: result.job.id } : result?.job?.token ? { jobToken: result.job.token } : null;
   const resume = reference && (result.poll_interrupted || ["RUNNING", "CANCEL_REQUESTED"].includes(result.state) || result.retryable || result.restart_blocked);
   const submit = async (operation = null) => {
     if (!available || pending || session?.busy || submitting.current || (!operation && (result?.tracking_unavailable || result?.restart_blocked)) || typeof onSubmit !== "function") return;
     submitting.current = true; setLocal({ pending: true, error: null });
     try {
-      const outcome = await onSubmit(context, operation || {
+      const options = operation || {
         op: mode === "preview" ? "preview" : "start", cap: 25,
-        window: { rows: ELS_MATRIX_READING_START.rows, cols: ELS_MATRIX_READING_START.cols },
+        window,
         ackUpperBoundUsd: ELS_MATRIX_READING_ACK_UPPER_BOUND_USD,
-      });
+      };
+      const seeds = options.op === "preview" || options.op === "start" ? getReadingSeeds?.() : undefined;
+      const outcome = await onSubmit(context, seeds?.length ? { ...options, seeds } : options);
       setLocal({ pending: false, axis, error: outcome?.ok ? null : errors[outcome?.error] || "לא התקבלה תוצאת סריקה. בדקו את החיבור בשיחת רזיאל." });
     } catch { setLocal({ pending: false, axis, error: "הבקשה לא הושלמה. לא נשלח ניסיון נוסף אוטומטית." }); }
     finally { submitting.current = false; }
@@ -105,6 +109,7 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
   return <section className={`els29-native-workrail els29-matrix-ai-card${embedded ? " is-embedded" : ""}`} aria-label={embedded ? "שלב 2, המשך עם Fable" : "רזיאל ומפת המטריצה"}>
     <strong>{embedded ? "2 · המשך עם Fable" : "✦ נתח את המטריצה עם AI"}</strong>
     {embedded ? <p>Fable יקרא את כל הקווים בחלון 33×41 סביב המופע. מה שהמנוע הקנוני יאמת ייכנס לרשימה המשותפת.</p> : null}
+    {getReadingSeeds ? <p>אם יש ממצאים קודמים בחלון, פייבל יוכל להמשיך מהם וגם לחפש בשאר הקווים.</p> : null}
     {axis ? <p>המופע הנבחר: {axis.term} · דילוג <bdi>{axis.skip}</bdi> · {axis.dir === -1 ? "לאחור" : "קדימה"} · מיקום <bdi>{axis.start}</bdi></p> : <p>בחרו מופע מאומת כדי להתחיל.</p>}
     {mode === "off" ? <p>חיבור הסריקה מוכן בקוד. ההפעלה החיה עדיין כבויה בסביבה הזאת.</p> : <>
       <p>סריקה ניסיונית באותה שיחת רזיאל · עד 25 הצעות.</p>
@@ -115,8 +120,10 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
       </details>
       {!reading.isAdmin ? <p>השלב הניסיוני זמין למנהלים בלבד.</p> : reading.locked ? <p>רזיאל אינו זמין כרגע.</p> : axis && (axis.scope !== "torah" || axis.skip < 15) ? <p>הסריקה הזאת זמינה כרגע בתורה, במטריצה ברוחב 15 ומעלה.</p> : null}
     </>}
+    {reading.protectedReading && mode === "on" && !resume && !result?.restart_blocked && !result?.tracking_unavailable ? <button type="button"
+      disabled={!available || pending || local.pending || local.saving || session?.busy} onClick={() => submit({ op: "preview", cap: 25, window })}>בדוק כיסוי ועלות</button> : null}
     <button type="button" disabled={!available || pending || local.pending || local.saving || session?.busy || Boolean(resume) || result?.tracking_unavailable || result?.restart_blocked} onClick={() => submit()}>
-      {mode === "preview" ? "בדוק כיסוי ועלות" : embedded ? "המשך עם Fable" : "סרוק את המטריצה עם Fable"}
+      {mode === "preview" ? "בדוק כיסוי ועלות" : reading.protectedReading ? "הפעל סריקת פייבל" : embedded ? "המשך עם Fable" : "סרוק את המטריצה עם Fable"}
     </button>
     {active ? <div role="status">
       <p>{matching ? progress?.cancelling ? "ממתינים לאישור ביטול מהספק…" : "קריאת המטריצה מתבצעת…" : "רזיאל קורא כעת מופע אחר. התוצאה תישאר משויכת אליו."}

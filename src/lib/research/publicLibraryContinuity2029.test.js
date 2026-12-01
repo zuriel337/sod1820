@@ -23,20 +23,36 @@ test("public cipher query always requires canonical published/public and omits p
   assert.equal(list.pageSize, 48); assert.equal(list.offset, 0);
   assert.equal(list.or.length, 1);
   assert.ok(!list.or[0].includes("(secret)"));
-  assert.doesNotMatch(list.select, /positions|engine_detail|owner_user_id|self_published/);
+  assert.doesNotMatch(list.select, /(?:^|,)positions(?:,|$)|engine_detail|owner_user_id|self_published|findings/);
+  assert.match(list.select, /quality_stars:positions->quality->stars/);
+  assert.match(list.select, /saved_shape:positions->>shapeUrl/);
+  assert.deepEqual(list.order.slice(0, 2), [["positions->quality->stars", false, false], ["positions->quality->score", false, false]]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "rarity" }).order[0], ["positions->quality->rarity", false, false]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "anchor", anchor: "583" }).or, ["primary_number.eq.583,anchor_numbers.cs.{583}"]);
+  assert.equal(publicLibraryQuery2029({ anchor: "583,0" }), null);
   const detail = publicLibraryQuery2029({ kind: "codes", slug: "published-cipher" });
   assert.equal(detail.eq.slug, "published-cipher");
   assert.equal(detail.limit, 2);
   assert.match(detail.select, /saved_shape:positions->>shapeUrl/);
-  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id|self_published/);
+  assert.match(detail.select, /,self_published,/);
+  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id/);
   assert.deepEqual(publicLibraryQuery2029({ collection: "research" }).eq, { status: "published", visibility: "public", source: "research" });
+});
+
+test("latest ciphers keep the publication and home visibility gates and use only the canonical date", () => {
+  const latest = publicLibraryQuery2029({ kind: "codes", collection: "latest", sort: "quality", limit: 6 });
+  assert.deepEqual(latest.eq, { status: "published", visibility: "public" });
+  assert.deepEqual(latest.not, [["home_hidden", "is", true]]);
+  assert.deepEqual(latest.order, [["created_at", false, false], ["id", false]]);
+  assert.equal(latest.limit, 7);
+  assert.equal(publicLibraryQuery2029({ sort: "date" }).not, undefined);
 });
 
 test("lists never show page-level ciphers; a private, hidden or malformed row never becomes a public continuation", async () => {
   // Lists and collections are the central library only (approved).
   assert.equal(projectPublicCipher2029(cipher({ status: "draft", self_published: true })), null);
   assert.equal(projectPublicCipher2029(cipher({ status: "pending" })), null);
-  for (const invalid of [cipher({ status: "hidden" }), cipher({ visibility: "private" }), cipher({ status: "draft", visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
+  for (const invalid of [cipher({ status: "hidden" }), cipher({ visibility: "private" }), cipher({ status: "draft" }), cipher({ status: "draft", visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
     assert.equal(projectPublicCipher2029(invalid, { detail: true }), null);
     assert.equal(await fetchPublicLibraryItem2029("codes", "published-cipher", { readRows: async () => [invalid] }), null);
   }
@@ -44,7 +60,7 @@ test("lists never show page-level ciphers; a private, hidden or malformed row ne
 });
 
 test("ZURIEL 26.11.2026: a cipher its owner shows on their own page is public on its permanent address (no approval), the central library stays approval-only", async () => {
-  const page = projectPublicCipher2029(cipher({ status: "draft" }), { detail: true });
+  const page = projectPublicCipher2029(cipher({ status: "draft", self_published: true }), { detail: true });
   assert.equal(page.tier, "page");
   assert.equal(page.href, "/codes/published-cipher");
   assert.equal(projectPublicCipher2029(cipher({}), { detail: true }).tier, "library");

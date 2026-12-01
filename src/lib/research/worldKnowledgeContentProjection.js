@@ -17,6 +17,7 @@ export function buildPublicCipherContentProjection(rows = []) {
       sourceRef: `els_records:${id}`,
       title: clean(row?.title) || clean(row?.search_term) || "צופן ללא כותרת",
       sourceHref: slug ? `/codes/${encodeURIComponent(slug)}` : null,
+      publishedAt: row?.createdAt || null,
       publisher: { key: "els", label: "צפני ELS" },
     }];
   });
@@ -26,7 +27,7 @@ export function buildPublicCipherContentProjection(rows = []) {
       occurrenceRef: `public-cipher:${source.sourceRef}`,
       sourceRef: source.sourceRef,
       href: source.sourceHref,
-      times: { occurredAt: null, publishedAt: null, updatedAt: null },
+      times: { occurredAt: null, publishedAt: source.publishedAt, updatedAt: null },
     })),
     seriesCategories: [{ key: "public-ciphers", kind: "category", label: "צפנים ציבוריים", sourceRefs: sources.map((row) => row.sourceRef) }],
     coverage: {

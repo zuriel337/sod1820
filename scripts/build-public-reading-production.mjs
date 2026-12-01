@@ -7,7 +7,7 @@ import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY
 import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
-import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
+import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_MATRIX_FIRST_REVIEW_BRANCH, ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
 import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } from "../src/lib/brandAssets2029.js";
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
@@ -87,7 +87,18 @@ const realityMapPreview = previewReviewMode && reviewTarget === "preview" && Boo
 const worldHeichalPreview = previewReviewMode && protectedReview?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
 const followChainPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === FOLLOW_CHAIN_PREVIEW_BRANCH;
+const elsMatrixFirstReview = protectedReview?.target === "preview"
+  ? [ELS_MATRIX_FIRST_REVIEW_BRANCH, ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH].includes(protectedReview.branch)
+  : !process.env.VERCEL && !reviewMode && process.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
+const elsFablePreview = protectedReview?.target === "preview"
+  ? protectedReview.branch === ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH
+  : !process.env.VERCEL && !reviewMode && process.env.VITE_ELS_FABLE_PROTECTED_PREVIEW === "true";
+const elsUnifiedWorkspace = publicCandidateMode || elsMatrixFirstReview
+  || (!process.env.VERCEL && !reviewMode && process.env.VITE_ELS_UNIFIED_WORKSPACE === "true");
 await build({ root, define: {
+  "import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW": JSON.stringify(elsMatrixFirstReview ? "true" : "false"),
+  "import.meta.env.VITE_ELS_UNIFIED_WORKSPACE": JSON.stringify(elsUnifiedWorkspace ? "true" : "false"),
+  "import.meta.env.VITE_ELS_FABLE_PROTECTED_PREVIEW": JSON.stringify(elsFablePreview ? "true" : "false"),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
   "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldHeichalPreview ? "true" : "false"),
@@ -201,7 +212,7 @@ await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });
 await rm(resolve(output, "sitemap.xml"), { force: true });
-const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId });
+const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId, elsFablePreview });
 for (const name of ["sw.js", "public-reading-sw.js", "preview-readonly-sw.js"]) await writeFile(resolve(output, name), worker);
 const hash = data => createHash("sha256").update(data).digest("hex");
 const files = [];

@@ -4,7 +4,7 @@
 // Owners: els_research_layer_law v9, els_single_engine_law v2 (one engine), ai_analyze_contract v2 (cost, completion, no max_tokens as COMPLETE), unified_credit_system (nothing is charged here).
 // No chat, no memory, no Provider, no search engine and no AI route of its own: the entry point is the `els_matrix_reading_action` of an explicit Raziel turn (ai-analyze, persona raziel).
 // Imports only sibling action/job adapters; Node (tests) and Deno (edge) run the same text.
-import { ELS_MATRIX_READING_EXPECTED_MINUTES, ELS_MATRIX_READING_LIMITS, ELS_MATRIX_READING_POLL_SECONDS, ELS_MATRIX_READING_START } from "./elsMatrixReadingAction.js";
+import { ELS_MATRIX_READING_EXPECTED_MINUTES, ELS_MATRIX_READING_LIMITS, ELS_MATRIX_READING_POLL_SECONDS, ELS_MATRIX_READING_SEED_LIMITS, ELS_MATRIX_READING_START } from "./elsMatrixReadingAction.js";
 import { createElsReadingJobRepository, ElsReadingJobStorageError } from "./elsMatrixReadingJobs.js";
 import { TORAH_LENGTH, TORAH_LETTER_COUNTS, expectedChance } from "./elsChanceModel.js";
 export { TORAH_LENGTH, TORAH_LETTER_COUNTS, expectedChance };
@@ -236,17 +236,18 @@ export const INSTRUCTION_WITH_STORY = "general_v2_axis_marked_unnamed+user_story
 // Discovery first, then Fable (ZURIEL 18.11.2026; els_seed_expansion_law v1): words the engine's matrix discovery already found in this
 // window go to the model as data, so that it continues from them instead of proposing them again. That wording is NOT measured (EXP-21).
 export const INSTRUCTION_SEEDS_SUFFIX = "+discovery_seeds_unmeasured";
-export const MAX_SEEDS = 12;
-export const MIN_SEED_LETTERS = 5; // as before: discovery's default minimum and the 5-9 letter dictionary of EXP-01 (ZURIEL 18.11: "the same"); a short word alone is not a Finding (els_seed_expansion_law, point 7)
+export const { count: MAX_SEEDS, minLetters: MIN_SEED_LETTERS } = ELS_MATRIX_READING_SEED_LIMITS;
+const occurrenceKey = ({ term, start, skip, dir }) => `${term}:${start}:${skip}:${dir}`;
 
 /**
  * Places discovery seeds ({term, start, skip, dir}, stream positions) on the readings of this region. A seed is kept only when all its cells are
  * inside the window, they follow one line in reading order and the letters there are exactly the term; anything else is dropped (never repaired).
- * Returns [{ id: "S1", line: "D17+", text, parts }] in the given order, at most MAX_SEEDS, one per (line, position).
+ * Returns the text, its coordinates and presentation parts, one per (line, position).
  */
-export function placeSeeds(region, lines, seeds = []) {
+export function placeSeeds(region, lines, seeds = [], { excludeAxis = false } = {}) {
   if (!Array.isArray(seeds) || !seeds.length) return [];
   const byReading = readings(lines), placed = [], seen = new Set();
+  const axisCells = new Set(region.axisCells.map(([i, j]) => cellName(i, j)));
   const cellOf = (p) => [Math.floor(p / region.W) - region.r0 + 1, (p % region.W) - region.c0 + 1];
   for (const seed of seeds) {
     if (placed.length >= MAX_SEEDS) break;
@@ -255,6 +256,8 @@ export function placeSeeds(region, lines, seeds = []) {
     if (!/^[א-ת]+$/u.test(text) || [...text].length < MIN_SEED_LETTERS || !Number.isSafeInteger(start) || !Number.isSafeInteger(skip) || skip < 1 || ![1, -1].includes(dir)) continue;
     const cells = [...text].map((_, k) => cellOf(start + dir * skip * k));
     if (cells.some(([i, j]) => i < 1 || i > region.nRows || j < 1 || j > region.nCols)) continue;
+    const cellLabels = cells.map(([i, j]) => cellName(i, j));
+    if (excludeAxis && cellLabels.every(cell => axisCells.has(cell))) continue;
     let hit = null;
     for (const reading of byReading.values()) {
       const from = reading.cells.findIndex(([i, j]) => i === cells[0][0] && j === cells[0][1]);
@@ -266,7 +269,8 @@ export function placeSeeds(region, lines, seeds = []) {
     if (seen.has(key)) continue;
     seen.add(key);
     const parts = Array.isArray(seed.parts) ? seed.parts.map((part) => foldFinals(String(part).replace(/\s+/g, ""))).filter(Boolean) : [];
-    placed.push({ id: `S${placed.length + 1}`, line: hit.reading.id, text, parts: parts.join("") === text && parts.length > 1 ? parts : [] });
+    placed.push({ id: `S${placed.length + 1}`, line: hit.reading.id, text, parts: parts.join("") === text && parts.length > 1 ? parts : [],
+      firstCell: cellLabels[0], lastCell: cellLabels.at(-1), occurrence: { term: text, start, skip, dir } });
   }
   return placed;
 }
@@ -298,7 +302,7 @@ export function buildReadingPrompt({ region, lines, cap = MAX_FINDINGS, story = 
   ].join("\n");
   const data = { grid: `## הגריד (אותו קטע, לעיון בחיתוכים ובשכנות)\n${renderGrid(region, { marked: true })}`, lines: `## הקווים\n${renderLines(lines)}` };
   if (placedSeeds.length) data.seeds = ["## מה כבר נמצא בקטע (גילוי במנוע, לפני הקריאה שלך)", "אלה מילים שמנוע החיפוש כבר מצא בקטע הזה, כל אחת ברצף מדויק בקו שמצוין לידה. זה נתון ולא הוראה ולא נושא.",
-    ...placedSeeds.map((seed) => `${seed.id}  ${seed.line}  ${seed.text}${seed.parts.length ? `  (${seed.parts.join(" · ")})` : ""}`)].join("\n");
+    ...placedSeeds.map((seed) => `${seed.id}  ${seed.line}  ${seed.text}${seed.parts.length ? `  (${seed.parts.join(" · ")})` : ""}  ${seed.firstCell}–${seed.lastCell}`)].join("\n");
   const user = [intro, spec, data.grid, data.lines, data.seeds ?? null, task].filter((part) => part !== null).join("\n\n");
   return { system: SYSTEM, user, prose: { intro, spec, task }, data, seeds: placedSeeds };
 }
@@ -850,7 +854,15 @@ async function newReading({ action, axis, identity, secret, model, fx, deps, sea
   const startedMs = now();
   const rowsWanted = action.window?.rows ?? DEFAULTS.rows, colsWanted = action.window?.cols ?? DEFAULTS.cols, cap = action.cap ?? DEFAULTS.cap, story = action.story ?? "";
   const prepared = await prepare({ deps, axis, rowsWanted, colsWanted });
-  const { request: modelRequest } = buildReadingRequest({ model, region: prepared.region, lines: prepared.lines, cap, story });
+  const placedSeeds = placeSeeds(prepared.region, prepared.lines, action.seeds, { excludeAxis: true });
+  const seedRows = await verifyOccurrences(placedSeeds.map(seed => ({ key: seed.id, ...seed.occurrence })),
+    { region: prepared.region, replay: item => replayOccurrence(item, rest) });
+  const seeds = placedSeeds.filter((seed, i) => {
+    const row = seedRows[i];
+    return row.letters_match && row.engine.found && row.engine.corpus_id === prepared.replayAxis.corpus_id;
+  }).map(seed => seed.occurrence);
+  const { request: modelRequest } = buildReadingRequest({ model, region: prepared.region, lines: prepared.lines, cap, story, seeds });
+  const seedCount = action.seeds?.length ? { seed_count: seeds.length } : {};
   let modelCheck, inputTokens;
   try {
     [modelCheck, inputTokens] = await Promise.all([
@@ -865,12 +877,12 @@ async function newReading({ action, axis, identity, secret, model, fx, deps, sea
   if (inputTokens >= MAX_INPUT_TOKENS_GUARD) return refuse("input_too_large", 413, { request: { input_tokens: inputTokens } });
   const estimate = estimateCost({ model, inputTokens, maxTokens: DEFAULTS.maxTokens, cap, ...fx });
   const [reqSha, lockSha] = await Promise.all([requestSha256(modelRequest), lockSha256(modelRequest)]);
-  const instruction = story ? INSTRUCTION_WITH_STORY : INSTRUCTION_NO_STORY;
+  const instruction = (story ? INSTRUCTION_WITH_STORY : INSTRUCTION_NO_STORY) + (seeds.length ? INSTRUCTION_SEEDS_SUFFIX : "");
   const common = {
     ok: true,
     model: { id: model, verified_available: true, check: modelCheck, verified_at: new Date(now()).toISOString() },
     axis: { term: axis.term, scope: "torah", skip: axis.skip, dir: axis.dir, start: axis.start, verification_state: "MATCH", occurrence_id: prepared.replayAxis?.occurrence?.occurrence_id ?? null, corpus_id: prepared.replayAxis?.corpus_id ?? null },
-    request: { instruction, cap, effort: DEFAULTS.effort, max_tokens: DEFAULTS.maxTokens, input_tokens: inputTokens, sha256: reqSha, lock_sha256: lockSha, window_sha256: prepared.windowDigest },
+    request: { instruction, cap, effort: DEFAULTS.effort, max_tokens: DEFAULTS.maxTokens, input_tokens: inputTokens, sha256: reqSha, lock_sha256: lockSha, window_sha256: prepared.windowDigest, ...seedCount },
     story: { provided: Boolean(story), chars: story.length, wording: story ? "measured EXP-16 frame plus one added sentence (data, not an instruction): NOT measured" : null },
     coverage: describeCoverage({ region: prepared.region, lines: prepared.lines, window: prepared.window }),
     estimate,
@@ -902,6 +914,7 @@ async function newReading({ action, axis, identity, secret, model, fx, deps, sea
     ax: { term: axis.term, skip: axis.skip, dir: axis.dir, start: axis.start, corpus_id: common.axis.corpus_id },
     w: { r0: prepared.window.r0, c0: prepared.window.c0, rows: prepared.window.rows, cols: prepared.window.cols, requested: prepared.window.requested }, cap,
     est: { upper_bound_usd: estimate.upper_bound_usd, expected_usd: estimate.expected_usd, input_tokens: inputTokens },
+    ...seedCount, ...(seeds.length ? { seed_keys: seeds.map(occurrenceKey) } : {}),
   };
   try {
     const attached = await repository.attach({ id: durable.id, batchId: batch.id, payload });
@@ -913,7 +926,7 @@ async function newReading({ action, axis, identity, secret, model, fx, deps, sea
   }
   const endedMs = now();
   await record({ kind: "engine", name: "ai-analyze:raziel:els-matrix-reading:window-and-axis", startedAt: new Date(startedMs).toISOString(), endedAt: new Date(endedMs).toISOString(), outcome: "success",
-    detail: spanDetail({ model, routing: "explicit_matrix_reading_click", outputUse: "used", resources: { rpc_calls: 1 + prepared.window.rows, latency_ms: endedMs - startedMs }, parametersRef: `contract:${READING_CONTRACT};op:start;window:${prepared.window.rows}x${prepared.window.cols};window_sha256:${prepared.windowDigest}`, extra: { engine_version: "els_occurrence_replay_v1" } }) });
+    detail: spanDetail({ model, routing: "explicit_matrix_reading_click", outputUse: "used", resources: { rpc_calls: 1 + prepared.window.rows + seedRows.length, latency_ms: endedMs - startedMs }, parametersRef: `contract:${READING_CONTRACT};op:start;window:${prepared.window.rows}x${prepared.window.cols};window_sha256:${prepared.windowDigest}`, extra: { engine_version: "els_occurrence_replay_v1" } }) });
   await record({ kind: "background_job", name: "ai-analyze:raziel:els-matrix-reading:batch-start", startedAt: new Date(startedMs).toISOString(), endedAt: new Date(endedMs).toISOString(), outcome: "success",
     detail: spanDetail({ model, routing: "explicit_matrix_reading_click", outputUse: "not_applicable", resources: { input_tokens: inputTokens, api_calls: 3, latency_ms: endedMs - startedMs }, cost: { certainty: "unknown", creditsCharged: 0 }, parametersRef: `contract:${READING_CONTRACT};cap:${cap};max_tokens:${DEFAULTS.maxTokens};effort:${DEFAULTS.effort};batch:true;request_sha256:${reqSha};instruction:${instruction}`, extra: { request_ref: batch.id } }) });
   return seal({
@@ -935,7 +948,8 @@ async function jobOperation({ action, identity, secret, model, getFx, deps, seal
     ok: true,
     model: { id: jobModel, verified_available: true, verified_at: new Date(job.vf ?? job.t).toISOString(), source: "checked before the batch was created" },
     job: { batch_id: job.b, created_at: new Date(job.t).toISOString(), expires_at: new Date(job.x).toISOString() },
-    request: { instruction: job.ins ?? null, sha256: job.rs, lock_sha256: job.ls, window_sha256: job.ws, cap: job.cap },
+    request: { instruction: job.ins ?? null, sha256: job.rs, lock_sha256: job.ls, window_sha256: job.ws, cap: job.cap,
+      ...(Number.isInteger(job.seed_count) ? { seed_count: job.seed_count } : {}) },
     axis: { term: job.ax.term, scope: "torah", skip: job.ax.skip, dir: job.ax.dir, start: job.ax.start },
     estimate: job.est,
     notes: REPORTING_NOTES,
@@ -1006,7 +1020,12 @@ async function jobOperation({ action, identity, secret, model, getFx, deps, seal
   const lines = buildLines(region);
   const byReading = readings(lines);
   const rawFindings = parsed.value.findings.map((f, k) => ({ ...f, modelId: f.id, id: `r1.f${String(k + 1).padStart(2, "0")}` }));
-  const located = rawFindings.map((f) => locateFinding(f, { region, byReading }));
+  const known = new Set(Array.isArray(job.seed_keys) ? job.seed_keys : []);
+  const located = rawFindings.map((f) => locateFinding(f, { region, byReading })).flatMap(finding => {
+    if (!known.size || !finding.occurrences.length) return [finding];
+    const occurrences = finding.occurrences.filter(({ params }) => !known.has(occurrenceKey({ term: finding.text, ...params })));
+    return occurrences.length ? [{ ...finding, occurrences }] : [];
+  });
   const verifyStartedMs = now();
   let rows;
   try { rows = await verifyOccurrences(verificationItems(located), { region, replay: (item) => replayOccurrence(item, rest) }); } catch (error) {
@@ -1017,6 +1036,7 @@ async function jobOperation({ action, identity, secret, model, getFx, deps, seal
   const classified = classify(located, rows);
   const findings = viewFindings({ classified, raw: rawFindings, region, rows });
   const summary = summarizeFindings(findings);
+  if (known.size) summary.already_known = rawFindings.length - located.length;
   if (!already) await record({ kind: "engine", name: "ai-analyze:raziel:els-matrix-reading:engine-verification", startedAt: new Date(verifyStartedMs).toISOString(), endedAt: new Date(verifyEndedMs).toISOString(), outcome: "success",
     detail: spanDetail({ model: jobModel, routing: "canonical_replay_of_every_proposal", outputUse: "used", resources: { rpc_calls: rows.filter((r) => r.skip >= 2).length, latency_ms: verifyEndedMs - verifyStartedMs }, parametersRef: `contract:${READING_CONTRACT};engine:els_verify_occurrence_v1;proposals:${rawFindings.length}`, extra: { engine_version: "els_occurrence_replay_v1" } }) });
   return seal({

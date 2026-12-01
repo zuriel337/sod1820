@@ -48,12 +48,13 @@ test('host bridge rejects same-origin spoof: e.source must be the exact iframe c
 function hostMessageHarness(overrides = {}) {
   const toolWindow = { document: {} };
   const sent = [], operations = [], gates = [], legacyGates = [];
+  toolWindow.postMessage = message => sent.push(message);
   const start = src.indexOf('async function onMsg(e)');
   const end = src.indexOf('    window.addEventListener("message", onMsg);', start);
   const context = {
     window: { location: { origin: 'https://els.test' } },
     iframeRef: { current: { contentWindow: toolWindow, get contentDocument() { return toolWindow.document; } } },
-    readyDocumentRef: { current: null }, exactProbeRef: { current: null },
+    readyDocumentRef: { current: null }, exactProbeRef: { current: null }, searchDelivery: { current: null },
     verified: false, experience2029: true,
     onOperation: (message) => operations.push(message),
     onGate: (message) => gates.push(message),
@@ -67,6 +68,8 @@ function hostMessageHarness(overrides = {}) {
   context.messageContextRef = { current: context };
   const probeCallback = src.match(/const sendExactSkipProbe = useCallback\(([\s\S]*?), \[postToTool\]\);/)[1];
   runInNewContext('globalThis.sendExactSkipProbe = ' + probeCallback, context);
+  const sendSearch = src.match(/const sendSearch = useCallback\(([\s\S]*?), \[\]\);/)[1];
+  runInNewContext('globalThis.sendSearch = ' + sendSearch, context);
   runInNewContext(src.slice(start, end) + ';globalThis.handle=onMsg;', context);
   return {
     sent, operations, gates, legacyGates, context, toolWindow,
@@ -192,7 +195,7 @@ console.log('els-host-bridge contract: PASS');
 
 test('deduplicated state still drains verification work selected during an in-flight request', () => {
   const template = readFileSync(new URL('../tools/els/els-code.template.html', import.meta.url), 'utf8');
-  const start = template.indexOf('function emitState()');
+  const start = template.indexOf('function emitState(');
   const end = template.indexOf('// 🧬 G3: כל מופע', start);
   let posted = 0, drains = 0;
   const context = { elsState: () => ({status: 'ok'}), postHost: () => posted++, healGoverned: () => drains++ };
@@ -201,4 +204,6 @@ test('deduplicated state still drains verification work selected during an in-fl
   context.emit();
   assert.equal(posted, 1, 'duplicate projection is not posted twice');
   assert.equal(drains, 2, 'new verification work is not starved by projection deduplication');
+  context.emit(false);
+  assert.equal(drains, 2, 'publishing a verified finding cannot start a second drain');
 });

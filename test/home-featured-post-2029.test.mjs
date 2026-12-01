@@ -77,11 +77,12 @@ test("language (public_language_revelation_geula_law): discovery/hint voice, no 
   for (const path of [HOME_FEATURED_POST_2029.video.src, HOME_FEATURED_POST_2029.video.poster]) assert.ok(existsSync(new URL("../public" + path, import.meta.url)), path);
 });
 
-test("the latest-ciphers area is hidden by a switch (code and tests kept) until ZURIEL handles it", async () => {
+test("Home uses the central library for latest ciphers", async () => {
   const { HOME_SECTIONS_2029 } = await import("../src/lib/research/homeSections2029.js");
-  assert.equal(HOME_SECTIONS_2029.ciphers, false);
+  assert.equal(HOME_SECTIONS_2029.ciphers, true);
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-  assert.match(home, /\{HOME_SECTIONS_2029\.ciphers \? <Section label="הצפנים האחרונים בתורה">/);
+  assert.match(home, /HOME_SECTIONS_2029\.ciphers \? <LatestCipherRowSlot2029/);
+  assert.doesNotMatch(home, /getTzofonStories/);
 });
 
 test("no single stray numbers, and Home shows words only: the numbers live inside the Post (the feed body keeps them)", async () => {

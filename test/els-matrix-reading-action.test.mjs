@@ -40,6 +40,19 @@ test("the story is data: tags, control characters and the quote characters of th
   assert.equal(act({ story: "   " }).story, undefined, "an empty story is simply not there");
 });
 
+test("only preview and start accept bounded occurrence tuples, without extra research data", () => {
+  const seed = { term: "כעסתי", start: 271476, skip: 4545, dir: 1 };
+  assert.deepEqual(act({ seeds: [seed] }).seeds, [seed]);
+  assert.deepEqual(act({ op: "start", ack_upper_bound_usd: 2, seeds: [seed] }).seeds, [seed]);
+  for (const seeds of [Array(13).fill(seed), [{ ...seed, dir: 0 }], [{ ...seed, skip: 1 }],
+    [{ ...seed, term: "אב" }], [{ ...seed, story: "research note" }], [{ ...seed, start: -1 }], null]) {
+    assert.equal(act({ seeds }), null);
+  }
+  assert.equal(act({ op: "status", job_token: token, seeds: [] }), null);
+  assert.equal(act({ op: "cancel", job_token: token, seeds: [seed] }), null);
+  assert.equal(act({ op: "recover", seeds: [] }), null);
+});
+
 test("the engine and the contract share one set of limits and starting values (33x41, cap 60 are a starting point, not a rule)", () => {
   assert.deepEqual([ELS_MATRIX_READING_START.rows, ELS_MATRIX_READING_START.cols, ELS_MATRIX_READING_START.cap], [33, 41, 60]);
   assert.deepEqual([DEFAULTS.rows, DEFAULTS.cols, DEFAULTS.cap], [33, 41, 60]);
