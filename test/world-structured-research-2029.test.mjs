@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { projectStructuredFindingEvidence } from "../src/lib/research/structuredFindingEvidence.js";
+import { verseExcerptWitness } from "../src/lib/research/structuredFindingReaders.js";
+import { projectSpatialFindingEvidence } from "../src/lib/research/spatialFindingEvidence.js";
+
+const publicRow = { privacy_scope: "public", status: "approved", engine_verified: true };
+const sourceHref = "/world?source=public";
+const operand = (phrase, value) => ({ phrase, value, method: "רגיל", ok: true, status: "verified" });
+
+test("compound projection retains order, exact source wording and repeated operands", () => {
+  const raw = "עין+עין+ציצת=130+130+590=850";
+  const row = { ...publicRow, value: 850, engine_detail: { compound: {
+    kind: "phrase-sum-chain", raw, origRaw: "וגם " + raw, result: 850, sum: 850, status: "ENGINE_VERIFIED_COMPOSITE",
+    operands: [operand("עין", 130), operand("עין", 130), operand("ציצת", 590)],
+  } } };
+  const evidence = projectStructuredFindingEvidence(row, { sourceHref });
+  assert.equal(evidence.result, 850);
+  assert.equal(evidence.originalFormula, "וגם " + raw);
+  assert.deepEqual(evidence.steps.map((step) => step.expression), ["עין", "עין", "ציצת"]);
+  assert.equal(evidence.verified, true);
+  assert.deepEqual(projectStructuredFindingEvidence({ ...row, contributor: "שמעון חיימוב" }, { sourceHref }), evidence);
+  assert.equal(projectStructuredFindingEvidence({ ...row, value: 851 }, { sourceHref }).verified, false);
+  assert.equal(projectStructuredFindingEvidence({ ...row, privacy_scope: "private" }, { sourceHref }), null);
+  assert.equal(projectStructuredFindingEvidence(row), null);
+});
+
+test("number multiplication retains source literals without adding a gematria method to them", () => {
+  const evidence = projectStructuredFindingEvidence({ ...publicRow, value: null, engine_detail: { compound: {
+    kind: "number-product-equals-phrase", raw: "21×21 =אמת", a: 21, b: 21, computedTotal: 441,
+    status: "ENGINE_VERIFIED_COMPOSITE", operand: operand("אמת", 441),
+  } } }, { sourceHref });
+  assert.equal(evidence.result, 441);
+  assert.deepEqual(evidence.steps.map((step) => [step.value, step.method]), [[21, null], [21, null], [441, "רגיל"]]);
+});
+
+test("letter evidence depends on structured terms and carries ordered text, separately from numeric equality", () => {
+  const terms = ["ישועת", "ישעות"];
+  const row = { ...publicRow, kind: "relation", statement: terms.join(" ↔ "), terms, relates: terms, value: 786,
+    engine_detail: Object.fromEntries(terms.map((term) => [term, { רגיל: 786 }])) };
+  assert.equal(projectStructuredFindingEvidence(row, { sourceHref }).kind, "anagram");
+  assert.equal(projectStructuredFindingEvidence({ ...row, terms: [terms[0], terms[0]] }, { sourceHref }), null);
+  assert.equal(projectStructuredFindingEvidence({ ...row, status: "candidate" }, { sourceHref }), null);
+  const palindrome = projectStructuredFindingEvidence({ ...publicRow, statement: "משושם הוא פלינדרום",
+    terms: ["משושם"], value: 686, engine_detail: { משושם: { רגיל: 686 } } }, { sourceHref });
+  assert.deepEqual([palindrome.kind, palindrome.expression, palindrome.forward], ["palindrome", "משושם", "משושמ"]);
+});
+
+test("verse identity survives display witness word joins, without substituting the full verse", () => {
+  const verse = verseExcerptWitness({ ref: "שופטים 5:21", text: "נחל קישון גרפםנחל קדומים נחל קישוןתדרכי נפשי עז" }, "נחל קדומים נחל קישון");
+  assert.equal(verse.verseIdentity, "verse:shoftim:5:21");
+  assert.deepEqual([verse.start, verse.end, verse.excerpt], [12, 29, "נחל קדומים נחל קישון"]);
+  assert.equal(verseExcerptWitness({ ref: "שופטים 5:21", text: "נחל נחל" }, "נחל"), null);
+});
+
+test("spatial presentation distinguishes catalog, supported paths and unknown independence", () => {
+  const row = { type: "spatial_model", is_active: true, metadata: { slug: "model",
+    spatial: { operations: [
+      { expression: "612 × 5", result: 3060, verification_status: "CONFIRMED — 2 שורות עצמאיות" },
+      { expression: "510 × 6", result: 3060, verification_status: "UNKNOWN" },
+      { expression: "765 × 4", result: 3060 },
+    ] }, independentPaths: 3 } };
+  const model = projectSpatialFindingEvidence(row);
+  assert.deepEqual([model.catalogCount, model.backedCount, model.pendingCount, model.independentSources], [3, 1, 1, null]);
+  assert.equal(projectSpatialFindingEvidence({ ...row, metadata: { ...row.metadata, space: "private" } }), null);
+});

@@ -1,0 +1,255 @@
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
+import "./worldStructuredFinding2029.css";
+
+const SpatialMethodStage = lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
+const HEBREW_SEQUENCE = /^[א-ת][א-ת\s׳״'"\u05be-]*$/;
+const symbols = { "×": "כפל", "*": "כפל", x: "כפל", X: "כפל", פעמים: "כפל", "÷": "חילוק", "+": "חיבור", "−": "חיסור", "=": "שוויון" };
+
+function Details({ id, label, children, className }) {
+  const { hash } = useLocation();
+  const restore = Boolean(id && (hash === `#${id}` || hash.startsWith(`#${id}-`)));
+  const [open, setOpen] = useState(restore);
+  const summary = useRef(null);
+  useEffect(() => {
+    if (!restore) return undefined;
+    setOpen(true);
+    if (hash !== `#${id}`) return undefined;
+    const frame = requestAnimationFrame(() => {
+      summary.current?.focus({ preventScroll: true });
+      summary.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [restore, hash, id]);
+  return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className={className}>
+    <summary ref={summary} id={id}>{label}</summary>
+    {open ? children : null}
+  </details>;
+}
+
+function LoadEvidence({ read, children }) {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState(null);
+  const loader = useRef(read);
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(loader.current)
+      .then((value) => { if (active) setState({ value }); })
+      .catch(() => { if (active) setState({ error: true }); });
+    return () => { active = false; };
+  }, [attempt]);
+  if (state?.error) return <p role="status">לא ניתן לטעון כרגע.{" "}
+    <button className="sod29-action" type="button" onClick={() => { setState(null); setAttempt((n) => n + 1); }}>נסו שוב</button>
+  </p>;
+  return state ? children(state.value) : <p role="status">טוען את הפרטים…</p>;
+}
+
+function readingHref(location, id) {
+  const params = new URLSearchParams(location.search);
+  params.delete("returnTo");
+  const search = params.toString();
+  return `${location.pathname}${search ? `?${search}` : ""}#${id}`;
+}
+
+function NumberLink({ value, id }) {
+  const location = useLocation();
+  return Number.isSafeInteger(value) && value >= 0
+    ? <Link className="sod29-action" to={`${NUMBER_PAGE_BASE}/${value}`}
+      state={{ structuredFindingReturn: readingHref(location, id) }}>לדף המספר <bdi>{value}</bdi></Link> : null;
+}
+
+function FindingSource({ finding, id }) {
+  const location = useLocation();
+  const occurrence = worldChannelOccurrenceHref(finding.sourceRef, { focusedFinding: finding.sourceId });
+  if (occurrence) return <Link className="sod29-action" to={occurrence} state={{ returnTo: readingHref(location, id) }}>למקור המדויק</Link>;
+  return finding.sourceHref ? <a className="sod29-action" href={finding.sourceHref} target="_blank" rel="noreferrer">למקור המדויק ↗</a> : null;
+}
+
+async function readTrace(step) {
+  const [{ fetchMethodRegistry }, { fetchGematriaMethodTrace }, { getPublicResearchClient }] = await Promise.all([
+    import("../../lib/research/entityHubProjection.js"), import("../../lib/research/gematriaTrace.js"),
+    import("../../lib/research/researchViewMode.js"),
+  ]);
+  const [method] = await fetchMethodRegistry([step.method], { client: getPublicResearchClient() });
+  if (!method) return null;
+  const finding = await fetchGematriaMethodTrace(method.method_key, step.expression, { client: getPublicResearchClient() });
+  return { method: method.method_key, trace: finding?.projection?.dimensions?.trace };
+}
+
+function GematriaStep({ finding, step, id, allowTrace }) {
+  const verified = allowTrace && step.verified !== false && Boolean(step.method);
+  return <Details id={id} label={<>
+    <RoyalResearchMark tone={verified ? "calculation" : "pending"}>{step.expression}{" "}
+      {step.value == null ? "" : <> = <bdi>{step.value}</bdi></>}</RoyalResearchMark>
+    {step.method ? <small> · {step.method}</small> : null}
+  </>}>
+    {verified ? <LoadEvidence read={() => readTrace(step)}>{(item) => item?.trace
+      ? <Suspense fallback={<p role="status">טוען את המחשת השיטה…</p>}>
+        <SpatialMethodStage expression={step.expression} methodKey={item.method} trace={item.trace} expectedValue={step.value} depth="S2" />
+      </Suspense>
+      : <p role="status">אין פירוט שיטה זמין לביטוי הזה.</p>}</LoadEvidence>
+      : <p>שלב שמור · אימות מלא טרם הוצג.</p>}
+    <div className="sod29-actions">
+      {verified ? <NumberLink value={step.value} id={id} /> : null}
+      <FindingSource finding={finding} id={id} />
+    </div>
+  </Details>;
+}
+
+function ArithmeticStep({ finding, expression, value, id, label }) {
+  return <Details id={id} label={label || <><bdi>{expression}</bdi>{value == null ? "" : <> · <bdi>{value}</bdi></>}</>}>
+    <p><bdi>{expression}</bdi>{value == null ? " · לא נשמר ערך מאומת לשלב הזה" : <> · ערך שמור <bdi>{value}</bdi></>}</p>
+    <div className="sod29-actions"><NumberLink value={value} id={id} /><FindingSource finding={finding} id={id} /></div>
+  </Details>;
+}
+
+function RelatedModels({ finding, id }) {
+  const location = useLocation();
+  return <Details id={id} label="מבנים מרחביים מקושרים">
+    <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
+      .then(({ readSpatialModelsForFinding }) => readSpatialModelsForFinding(finding.sourceId))}>{(items) =>
+      items.length ? <ul>{items.map((item) => <li key={item.id}><Link to={item.href}
+        state={{ returnTo: readingHref(location, id) }}>{item.label}</Link></li>)}</ul>
+        : <p>אין הפניה מתועדת למודל מרחבי.</p>}
+    </LoadEvidence>
+  </Details>;
+}
+
+export function WorldSpatialOperationEvidence2029({ slug }) {
+  const id = `spatial-${slug}-operation`;
+  const location = useLocation();
+  return <div className="sod29-world-structured-research" data-structured-family="spatial">
+    <Details id={id} label="מסלולי חישוב וראיות">
+      <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
+        .then(({ readPublicSpatialFindingEvidence }) => readPublicSpatialFindingEvidence(slug))}>{(model) =>
+        model?.operations.length ? <>
+          <p>{model.catalogCount} מסלולים בקטלוג{model.backedCount == null ? "" : ` · ${model.backedCount} מגובים`}
+            {model.pendingCount ? ` · ${model.pendingCount} פתוחים לאימות` : ""}</p>
+          <p>ראיות עצמאיות · אין נתון</p>
+          {model.operations.map((operation, index) => <Details key={index} id={`${id}-${index}`}
+            label={<><bdi>{operation.expression} = {operation.result}</bdi> · {operation.status === "documented"
+              ? "מגובה" : operation.status === "pending" ? "ממתין לאימות" : "מצב לא צוין"}</>}>
+            <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
+              .then(({ readPublicSpatialOperationFindings }) => readPublicSpatialOperationFindings(model, index))}>{(items) =>
+              items.length ? <ul>{items.map((item) => <li key={item.id}><Link to={item.href}
+                state={{ returnTo: readingHref(location, `${id}-${index}`) }}>{item.label}</Link></li>)}</ul>
+                : <p>אין ממצא נגיש שמאמת את הפעולה הזאת בקורא.</p>}
+            </LoadEvidence>
+          </Details>)}
+        </> : <p>לא נמצאו פרטי ראיות במודל הקנוני.</p>}
+      </LoadEvidence>
+    </Details>
+  </div>;
+}
+
+function CompoundEvidence({ finding, evidence, id }) {
+  const operations = [...evidence.formula.matchAll(/פעמים|[×*xX÷+−=]/g)];
+  const operands = new Set(evidence.steps.map((step) => step.value));
+  const visibleNumbers = evidence.verified ? [...new Set((evidence.formula.match(/\d+/g) || []).map(Number))]
+    .filter((value) => Number.isSafeInteger(value) && value !== evidence.result && !operands.has(value)) : [];
+  return <>
+    <p className="sod29-world-structured-formula"><bdi>{evidence.formula}</bdi></p>
+    <p>{evidence.verified ? "חישוב מורכב מאומת במנוע" : "נוסחה שמורה · אימות מלא טרם הוצג"}</p>
+    {evidence.verified ? <NumberLink value={evidence.result} id={id} /> : null}
+    <ol className="sod29-world-structured-steps">{evidence.steps.map((step, index) => <li key={index}>
+      {step.kind === "gematria"
+        ? <GematriaStep finding={finding} step={step} id={`${id}-operand-${index}`} allowTrace={evidence.verified} />
+        : <ArithmeticStep finding={finding} expression={step.expression} value={evidence.verified ? step.value : null} id={`${id}-operand-${index}`} />}
+    </li>)}</ol>
+    {visibleNumbers.length ? <Details id={`${id}-numbers`} label="מספרים בנוסחה">
+      <div className="sod29-actions">{visibleNumbers.map((value) => <NumberLink value={value} id={`${id}-numbers`} key={value} />)}</div>
+    </Details> : null}
+    {operations.map(([symbol], index) => <ArithmeticStep key={index} finding={finding}
+      id={`${id}-operator-${index}`} label={`פעולה ${index + 1} · ${symbols[symbol]} ${symbol}`}
+      expression={evidence.formula} value={evidence.verified && symbol === "=" ? evidence.result : null} />)}
+    {evidence.operationSteps.map(({ expression, value }, index) => <ArithmeticStep key={index} finding={finding}
+      id={`${id}-part-${index}`} label={<>אגף {index + 1} · <bdi>{expression}</bdi></>}
+      expression={expression} value={evidence.verified ? value : null} />)}
+    <RelatedModels finding={finding} id={`${id}-models`} />
+    {evidence.originalFormula !== evidence.formula ? <p>הנוסח השמור במקור · <bdi>{evidence.originalFormula}</bdi></p> : null}
+  </>;
+}
+
+const regularStep = (expression, value) => ({ expression, value, method: "רגיל" });
+
+function LetterTools({ expression }) {
+  const read = (tool) => () => import("../../lib/research/structuredFindingReaders.js")
+    .then(({ readPublicLetterTool }) => readPublicLetterTool(tool, expression));
+  return <>
+    <Details label={`אנגרמות במאגר · ${expression}`}>
+      <LoadEvidence read={read("anagram")}>{(items) => items?.length
+        ? <ul>{items.map((item) => <li key={item.word}><bdi>{item.word}</bdi> · {item.type}</li>)}</ul>
+        : <p>אין תוצאות ציבוריות במאגר האנגרמות לביטוי הזה.</p>}</LoadEvidence>
+    </Details>
+    {/^[א-תךםןףץ]{2,6}$/.test(expression) ? <Details label={`נוטריקון במקרא · ${expression}`}>
+      <LoadEvidence read={read("notarikon")}>{(item) => {
+        const matches = [...(item?.rasheiTevot || []).map((match) => ({ ...match, direction: "ראשי תיבות" })),
+          ...(item?.sofeiTevot || []).map((match) => ({ ...match, direction: "סופי תיבות" }))];
+        return matches.length ? <ul>{matches.map((match, index) => <li key={index}>{match.direction} · {match.ref} · {match.text}</li>)}</ul>
+          : <p>אין תוצאות ציבוריות לנוטריקון הזה.</p>;
+      }}</LoadEvidence>
+    </Details> : null}
+  </>;
+}
+
+function LetterEvidence({ finding, evidence, id }) {
+  const location = useLocation();
+  const expressions = evidence.expressions || [evidence.expression];
+  return <>
+    {evidence.kind === "anagram"
+      ? <p><RoyalResearchMark>{expressions[0]} ↔ {expressions[1]}</RoyalResearchMark> · אותן אותיות בסדר שונה</p>
+      : <p><RoyalResearchMark>{evidence.expression}</RoyalResearchMark> · אחרי נרמול סופיות{" "}
+        <bdi>{evidence.forward}</bdi> ↔ <bdi>{evidence.backward}</bdi></p>}
+    {expressions.map((expression, index) => <div key={expression}>
+      <GematriaStep finding={finding} step={regularStep(expression, evidence.value)} id={`${id}-letter-${index}`} allowTrace />
+      {HEBREW_SEQUENCE.test(expression) ? <LetterTools expression={expression} /> : null}
+    </div>)}
+    {evidence.kind === "anagram" ? <Details id={`${id}-occurrences`} label="הופעות המקור">
+      <LoadEvidence read={() => import("../../lib/research/worldPublicFindingReader.js")
+        .then(({ fetchPublicAnagramOccurrences }) => fetchPublicAnagramOccurrences(evidence))}>{(items) =>
+        items.length > 0 ? <>
+          <p>{items.length} הופעות מקור · עצמאות המקורות לא נקבעה</p>
+          <ul>{items.map((item, index) => <li key={item.id}>
+            <Link to={item.href} state={{ returnTo: readingHref(location, `${id}-occurrences`) }}>למקור {index + 1}</Link>
+          </li>)}</ul>
+        </> : <p>לא נמצאו הופעות נוספות בקורא הציבורי.</p>}
+      </LoadEvidence>
+    </Details> : null}
+  </>;
+}
+
+function ScriptureEvidence({ finding, evidence, id }) {
+  return <>
+    <GematriaStep finding={finding} step={regularStep(evidence.expression, evidence.value)} id={`${id}-excerpt`} allowTrace />
+    <Details id={`${id}-verse`} label="לקריאה בפסוק">
+      <LoadEvidence read={() => import("../../lib/research/structuredFindingReaders.js")
+        .then(({ readStructuredVerse }) => readStructuredVerse(evidence.expression))}>{(verse) =>
+        verse ? <section aria-label={verse.displayRef} data-verse-identity={verse.verseIdentity}>
+          <strong>{verse.displayRef}</strong><p dir="rtl">{verse.before}<mark>{verse.excerpt}</mark>{verse.after}</p>
+          <p>ערך הפסוק השלם ברגיל · {verse.wholeValue ?? "אין נתון"}</p>
+        </section> : <p>הקטע לא אותר במופע יחיד בקורא המקרא.</p>}
+      </LoadEvidence>
+    </Details>
+  </>;
+}
+
+const LABELS = {
+  compound: "נוסחה ושלבי החישוב", anagram: "אנגרמה וראיות", palindrome: "פלינדרום וקריאת האותיות", scripture: "קטע פסוק וחישובו",
+};
+
+export default function WorldStructuredFinding2029({ finding, anchor }) {
+  const evidence = finding.structuredEvidence;
+  if (!evidence) return null;
+  const id = `${anchor}-structured`;
+  return <div className="sod29-world-structured-research" data-structured-family={evidence.kind}>
+    <Details id={id} label={LABELS[evidence.kind]}>
+      {evidence.kind === "compound" ? <CompoundEvidence finding={finding} evidence={evidence} id={id} />
+        : evidence.kind === "scripture" ? <ScriptureEvidence finding={finding} evidence={evidence} id={id} />
+        : <LetterEvidence finding={finding} evidence={evidence} id={id} />}
+      <div className="sod29-actions"><FindingSource finding={finding} id={id} /></div>
+    </Details>
+  </div>;
+}

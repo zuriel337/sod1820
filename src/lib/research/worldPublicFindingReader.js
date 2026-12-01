@@ -15,6 +15,7 @@ import {
   findWorldPublicResearchFinding,
 } from "./worldAllResearchProjection.js";
 
+import { projectStructuredFindingEvidence } from "./structuredFindingEvidence.js";
 import { RESEARCH_PUBLIC_VISIBLE_STATUSES, RESEARCH_VERIFIED_PUBLIC_STATUSES } from "./researchObjectPresentation.js";
 
 // ZURIEL 12.11.2026: an exact public finding is viewable whatever its stored status;
@@ -212,10 +213,42 @@ async function readWorldPublicFindingById(id, publicClient) {
     ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
+  const structuredEvidence = projectStructuredFindingEvidence(researchObject, {
+    sourceHref: source.sourceLocatorMissing ? null : sourceHref,
+    sourceText: source.row?.text,
+  });
   return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(structuredEvidence ? { structuredEvidence } : {}),
     ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
       expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
+}
+
+// Expand only the exact relation already selected, using the same public admission
+// path as the list. A shared expression/value groups appearances, not independent evidence.
+export async function fetchPublicAnagramOccurrences(evidence, {
+  client = getPublicResearchClient(),
+} = {}) {
+  if (evidence?.kind !== "anagram" || evidence.expressions?.length !== 2) return [];
+  const { data, error } = await client.from("research_objects")
+    .select("id,kind,statement,source_ref,terms,relates,value,status,privacy_scope,engine_verified,engine_detail,meta")
+    .eq("kind", "relation").eq("privacy_scope", "public").eq("value", evidence.value)
+    .in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES).contains("terms", evidence.expressions)
+    .order("id").limit(12);
+  if (error) throw error;
+  const matching = (data || []).filter((row) => row.terms?.length === 2 && researchRowDisplayPolicyOk(row));
+  const admitted = await publicDiscoverySources(client, matching, { exactPostReading: true });
+  const occurrences = new Map();
+  for (const row of matching) {
+    const source = exactPublicSource(row.source_ref);
+    if (!source) continue;
+    const entry = admitted.get(postAdmissionKey(source, true));
+    const href = entry?.sourceHref || (entry && source.family === "channel_updates" && worldChannelOccurrenceHref(row.source_ref, { focusedFinding: row.id }));
+    const projected = projectStructuredFindingEvidence(row, { sourceHref: href });
+    if (projected?.kind !== "anagram" || occurrences.has(source.ref)) continue;
+    occurrences.set(source.ref, { id: row.id, href });
+  }
+  return [...occurrences.values()];
 }
 
 /**

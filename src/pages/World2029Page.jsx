@@ -85,6 +85,7 @@ const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.
 const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
 const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
   ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
+const WorldStructuredFinding2029 = React.lazy(() => import("../components/research/WorldStructuredFinding2029.jsx"));
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
 const WorldNavigationInventory2029 = React.lazy(() => import("../components/research/WorldNavigationInventory2029.jsx"));
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
@@ -680,6 +681,9 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         ? <p className="sod29-world-all-research-secondary">{finding.secondary}</p>
         : null}
       {finding.contextLine ? <p className="sod29-world-all-research-secondary">{finding.contextLine}</p> : null}
+      {finding.structuredEvidence ? <React.Suspense fallback={null}>
+        <WorldStructuredFinding2029 key={finding.sourceId} finding={finding} anchor={findingAnchor} />
+      </React.Suspense> : null}
 
       <div className="sod29-world-all-research-meta">
         <span>ייחוס · {finding.attributionLabel || contributor}</span>
@@ -875,6 +879,7 @@ function LiveWorldLanding({ research, shell, context }) {
     if (!publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
     const suffix = encodeURIComponent(String(publicFinding.finding.sourceId));
     const anchor = `finding-${suffix}`;
+    if (publicFinding.finding.structuredEvidence && location.hash.startsWith(`#${anchor}-structured`)) return undefined;
     const handoff = `world-heichal-${suffix}`;
     const frame = window.requestAnimationFrame(() => {
       const action = location.hash === `#${handoff}` ? document.getElementById(handoff) : null;
