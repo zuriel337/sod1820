@@ -1,0 +1,150 @@
+{
+  "source": "6076e40ef08d48fc1969e62649778b90ed6873e6",
+  "review_type": "isolated_guest_browser_with_synthetic_record",
+  "related_preview": "dpl_Ermw8UDXvFLscxsi1GBg1ckAEG2G",
+  "surface": "/code",
+  "record": "ed87c3f7-69a3-4ce9-9b93-a1f1985143a9",
+  "role": "guest",
+  "renderer": "Chromium",
+  "live_capture": false,
+  "assertions": [
+    "matrix rendered with axis and finding markers",
+    "details opened and closed",
+    "active theme matched requested theme"
+  ],
+  "registry": {
+    "id": "els",
+    "component": "ElsNativeClassic2029",
+    "capabilities": [
+      "A04",
+      "A05",
+      "A21",
+      "A22",
+      "A23",
+      "A24"
+    ],
+    "source": "docs/els-capability-register.json"
+  },
+  "files": [
+    {
+      "file": "1440-dark-initial.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "state": "initial",
+      "sha256": "d3b8cc771a565e7b92fd82ae1ff14250d25b93f2a09333c2ab79f6e2a8a1bbbb"
+    },
+    {
+      "file": "1440-dark-opened.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "state": "opened",
+      "sha256": "b310409c9b9a1069c3f3fa4adeea54e230870a1c491367f44989d53f9a363243"
+    },
+    {
+      "file": "1440-light-initial.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "state": "initial",
+      "sha256": "10a6b222327fed6ef9e6e11d4c494aaf3fb355c10be1845d45f3e32391b3ccfd"
+    },
+    {
+      "file": "1440-light-opened.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "state": "opened",
+      "sha256": "1a92fc9eb69f374ef61a3263a4994148941c734a968f0fbb65afe2e06d1f4917"
+    },
+    {
+      "file": "1440-parchment-initial.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "parchment",
+      "state": "initial",
+      "sha256": "c749a957fda08770abedb6716adf3546a3199047b6b6221ad58dff67d14ba95f"
+    },
+    {
+      "file": "1440-parchment-opened.png",
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "parchment",
+      "state": "opened",
+      "sha256": "423627af95b28b6c79eb22cb448704ad27f074969804a7dc18d7b538c5f79da3"
+    },
+    {
+      "file": "390-dark-initial.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "state": "initial",
+      "sha256": "046b3605999ad663ca0b95d65d16413eb621cd5009ed595832274311ca070d53"
+    },
+    {
+      "file": "390-dark-opened.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "state": "opened",
+      "sha256": "3c9dec118b436c0d46cf166fd205bb394395ae607f7185e02a5fe6ddfd3df94c"
+    },
+    {
+      "file": "390-light-initial.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "state": "initial",
+      "sha256": "fb3b5ac9f283ed97f936d79e21ba46cebbf978b8190bb4aaca1f45ef4d580f1d"
+    },
+    {
+      "file": "390-light-opened.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "state": "opened",
+      "sha256": "805297886cc98fbb27f60e4f0e34f40fc3054413a896062b7adb3b0b48bf8c2d"
+    },
+    {
+      "file": "390-parchment-initial.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "parchment",
+      "state": "initial",
+      "sha256": "8817e0edb4a7e088e60e4f3fe1bad20143b328bff5b95e3faa093ddfbd4e702d"
+    },
+    {
+      "file": "390-parchment-opened.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "parchment",
+      "state": "opened",
+      "sha256": "d291df173e88ae2ca276a18729b7240a9be2c4008e509a45bf644d2189307e3d"
+    }
+  ]
+}
