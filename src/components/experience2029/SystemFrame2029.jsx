@@ -61,7 +61,9 @@ const LivingRibbonDetail2029 = React.lazy(() => import("./GlobalLivingRibbon2029
 // ZURIEL 12.11.2026: the header verse line («הנה אנכי שולח לכם את אליה הנביא…») is hidden on every page. One switch: set true to show it again.
 const LIVING_RIBBON_VISIBLE_2029 = false;
 import RazielSessionMount2029, { useOptionalRazielSession2029 } from "./RazielSessionMount2029.jsx";
-const OrGeulaStory2029 = React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx"));
+// The story stages run only in a development build (storyStage is 0 in production), so production does not even declare the lazy import:
+// an unused React.lazy still ships its preload list in the frame every page loads (Speed Law; the frame budget).
+const OrGeulaStory2029 = import.meta.env.DEV ? React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx")) : null;
 const storyStage = import.meta.env.DEV ? Number(import.meta.env.VITE_OR_GEULA_STORY_STAGE || 0) : 0;
 const NowPublications2029 = React.lazy(() => import("./NowPublications2029.jsx"));
 // The research indicator loads only while a research operation exists. LAB_SIMULATED_RESEARCH is set only in a lab build
