@@ -228,7 +228,11 @@ export function nowRowModel(row) {
 // Groups hidden from "עכשיו" (ZURIEL 19.11.2026: «כי לה׳ המלוכה — גימטריות»): no source chip and none of its rows here. Presentation only:
 // the group's rows, admission and the world reader stay as they are, and removing the key restores it.
 export const NOW_HIDDEN_GROUPS = Object.freeze(["ki-la-hamelucha-gematria"]);
-const hiddenInNow = model => typeof model?.sourceKey === "string" && model.sourceKey.startsWith("group:") && NOW_HIDDEN_GROUPS.includes(model.sourceKey.slice(6));
+// Posts kept out of "עכשיו" and "עדכונים אחרונים" only (ZURIEL 1.12.2026: 5150 «הירח — מחסה בנקרת הצור» stays in its category, connections and sources).
+// Presentation only, like NOW_HIDDEN_GROUPS: home_hidden stays false so every other reader keeps the Post; removing the id restores it here.
+export const NOW_HIDDEN_POSTS = Object.freeze([5150]);
+const hiddenPostInNow = model => { const id = Number(/^post:(\d+)$/.exec(String(model?.id || ""))?.[1]); return Number.isSafeInteger(id) && NOW_HIDDEN_POSTS.includes(id); };
+const hiddenInNow = model => hiddenPostInNow(model) || (typeof model?.sourceKey === "string" && model.sourceKey.startsWith("group:") && NOW_HIDDEN_GROUPS.includes(model.sourceKey.slice(6)));
 const sortedNowModels = (rows, now) => list(rows).filter(row => row?.id && row.title)
   .map(nowRowModel).filter(model => !hiddenInNow(model)).map(model => model.pinned && model.pinUntil && !(now < Date.parse(model.pinUntil)) ? { ...model, pinned: false, pinKind: null, pinUntil: null, central: null, dot: null } : model)
   .sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id)));

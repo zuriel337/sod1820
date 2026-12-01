@@ -374,3 +374,14 @@ test("a מימד חמש Post plays inside its opened row in עכשיו (ZURIEL 3
   const feed = readFileSync(new URL("../src/components/experience2029/DimensionFiveFeed2029.jsx", import.meta.url), "utf8");
   assert.match(feed, /export \{ readSeries as readDimensionFiveSeries2029 \}/);
 });
+
+test("a Post kept out of Now (ZURIEL 1.12.2026, 5150) leaves Now and latest updates but stays home-visible elsewhere", async () => {
+  const { NOW_HIDDEN_POSTS } = await import("../src/lib/nowPublications2029.js");
+  assert.deepEqual([...NOW_HIDDEN_POSTS], [5150]);
+  const hidden = postRowToWorldUpdate(post(5150, { slug: "hayareach-nikrat-hatzur-dim5-20261201", date: "2026-11-03T10:00:00Z" }));
+  const kept = postRowToWorldUpdate(post(3));
+  assert.ok(hidden && kept, "the Post itself is still a public world update (home_hidden=false)");
+  const ids = nowModels(rows([hidden, kept])).map(model => model.id);
+  assert.ok(!ids.includes("post:5150"), "5150 is not in Now");
+  assert.ok(ids.includes("post:3"), "other Posts stay");
+});
