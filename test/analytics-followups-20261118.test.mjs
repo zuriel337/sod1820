@@ -9,7 +9,7 @@ const proposal = fs.readFileSync(new URL("../supabase/proposed/20261118210000_an
 const baseline = fs.readFileSync(new URL("../tests/analytics-followups-20261118/baseline-ingest-event.sql", import.meta.url), "utf8");
 const elsProposal = fs.readFileSync(new URL("../supabase/proposed/20261119190000_els_action_telemetry_PROPOSAL.sql", import.meta.url), "utf8");
 
-function proposedDbSpec() {
+function reviewedDbSpec() {
   const live = JSON.parse(baseline.match(/v_spec jsonb := '(\{.*\})'::jsonb;/)[1]);
   const added = proposal.match(/v_new text := '"content":\{[^}]*\{[^}]*\}\},("els":.*?)\}''::jsonb';/)[1];
   const previous = { ...live, ...JSON.parse("{" + added + "}") };
@@ -35,8 +35,8 @@ function proposedDbSpec() {
   return siteSpec;
 }
 
-test("client matches the deployed ingest_event spec, family by family", () => {
-  const client = readingActionSpec(), db = proposedDbSpec();
+test("client matches the reviewed ingest_event baseline, family by family", () => {
+  const client = readingActionSpec(), db = reviewedDbSpec();
   assert.deepEqual(Object.keys(client).sort(), Object.keys(db).sort());
   for (const [family, spec] of Object.entries(client)) assert.deepEqual(spec, db[family], family);
   assert.deepEqual(db.els.events, ["search", "cross_search", "ui_action", "operation_started", "operation_phase", "operation_finished", "cancel_requested"]);

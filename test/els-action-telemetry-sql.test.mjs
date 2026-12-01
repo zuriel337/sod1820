@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { localPgBin, startLocalPg } from './helpers/els-matrix-reading-durable-jobs-local-pg.mjs';
-import { readingActionSpec } from '../src/lib/publicReadingTelemetry2029.js';
+import { readingActionProps, readingActionSpec } from '../src/lib/publicReadingTelemetry2029.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const baseline = read('tests/els-action-telemetry-20261119/baseline-ingest-event.sql');
@@ -84,11 +84,17 @@ test('ELS action proposal: exact live baseline, closed fields, privileges, drift
       await refused(()=>send('click',{operation:'search'},'join'),/unknown action field/);
     });
     const applied = await definition();
-    await t.test('the separate reliability proposal adds the client reason field only',async()=>{
+    await t.test('the released client payload is accepted before the separate reason extension',async()=>{
+      const els = readingActionSpec().els;
+      assert.deepEqual(spec(applied), {...originalSpec,els});
+      const failure = readingActionProps('els','operation_finished',{
+        operation:'search',operation_id:'failure-test-001',outcome:'failed',reason:'rate_limited',
+      });
+      await send('operation_finished',failure);
       await refused(()=>send('operation_finished',{reason:'rate_limited'}),/unknown action field/);
       await db.query(addReason);
       const withReason = await definition();
-      assert.deepEqual(spec(withReason), {...originalSpec,els:readingActionSpec().els});
+      assert.deepEqual(spec(withReason), {...originalSpec,els:{...els,fields:{...els.fields,reason:'token'}}});
       assert.equal(withReason.replace(',"reason":"token"}}', '}}'), applied);
       assert.deepEqual(await permissions(),originalPermissions);
       await send('operation_finished',{operation:'search',outcome:'failed',reason:'rate_limited'});
