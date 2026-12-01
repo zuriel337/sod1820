@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          # The release receipt reads the tested commit and both of its parents (base and head); no wider history.
+          fetch-depth: 2
       - name: Verify Legacy is retired (no Legacy document, rollback worker or catch-all)
         run: node scripts/test-legacy-retired.mjs
       - name: Install the existing locked middleware dependencies
@@ -31,3 +33,14 @@ jobs:
         run: node scripts/test-public-reading-main-release-contract.mjs
       - name: Verify negative cases for the release and retired-branch boundary
         run: node --test test/public-reading-main-release-contract.test.mjs
+      # Release receipt (ZURIEL 1.12.2026): the tested commit, its parents, its tree and every hash manifest this change adds
+      # or edits, verified line by line and written to the run summary and one citable notice. Read-only; no approval changes.
+      - name: Release receipt - tested commit, parents, tree and the hash manifests this change adds or edits
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          node --test test/release-receipt-2029.test.mjs
+          node scripts/release-receipt-2029.mjs
