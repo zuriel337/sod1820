@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { useFeatureState } from "../components/MaintenanceLock.jsx";
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
 import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";
@@ -226,6 +227,9 @@ function NumberPageBody({ resolvedAddress = null }) {
   const shell = use2029Shell();
   const research = useResearch();
   const { user, isAdmin, loading: authLoading } = useAuth();
+  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true });
+  const openHeichal = !PUBLIC_READING_RELEASE || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
+    ? () => shell.go("/heichal") : undefined;
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
@@ -1349,7 +1353,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         rootOpeningState={focusExplicit && focusExpression && focusResult == null
           ? methodProfileState.error ? "failed" : "pending" : "ready"}
         onOpenWorld={() => openWorld()}
-        onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+        onOpenHeichal={openHeichal}
         onOpenMethodLesson={openMethodLesson}
         onOpenJourney={continueJourney}
         journeyLabel={research.context?.dimensions?.journey2029Active ? "המשך במסע" : GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878.rootValue ? "צא למסע 878" : "צא למסע"}
@@ -1419,7 +1423,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       researchState={researchState}
       onOpenWorld={openWorld}
       onOpenCipher={kind => shell.go(kind === "els_saved_from_number" ? "/els?library=public" : "/els")}
-      onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+      onOpenHeichal={openHeichal}
       onRazielAction={askRaziel}
       onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}
       onOpenPublicSource={(source) => {

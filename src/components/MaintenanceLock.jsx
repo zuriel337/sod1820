@@ -189,7 +189,7 @@ export function resolveFeatureState(lock, {
 }
 
 // canonical hook for every feature-controlled surface.
-export function useFeatureState(flag, { requireFlag = false } = {}) {
+export function useFeatureState(flag, { requireFlag = false, active = true, readPublic = false } = {}) {
   const { user, isAdmin, loading: authLoading } = useAuth();
   // Shared public policy only; the canonical resolver below still decides access.
   // A principal or Router navigation change starts a fresh read, even at one URL.
@@ -203,7 +203,8 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
   // includes the history key), "locked" while it was in flight, and closed for good when the flag row did not come back, because requireFlag fails
   // closed even for the administrator. So the one person who can open everything could see Books and the Number page locked while a visitor saw them open.
   const openToEveryone = PUBLIC_READING_RELEASE && publicReadingFeatureLock(flag).enabled === false;
-  const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: (!PUBLIC_READING_RELEASE || isAdmin) && !openToEveryone });
+  const liveHeichal = PUBLIC_READING_RELEASE && flag === "lock_heichal" && (isAdmin || readPublic);
+  const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: active && (!PUBLIC_READING_RELEASE || isAdmin || liveHeichal) && !openToEveryone });
   return useMemo(() => {
     if (openToEveryone) {
       return {
@@ -214,12 +215,15 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
         adminViewAllowed: false,
       };
     }
-    const publicCeiling = PUBLIC_READING_RELEASE && !isAdmin;
+    const publicCeiling = PUBLIC_READING_RELEASE && !isAdmin && !liveHeichal;
     const pendingAdmission = PUBLIC_READING_RELEASE && (authLoading || (!publicCeiling && loading));
-    const resolved = resolveFeatureState(pendingAdmission ? null : publicCeiling ? publicReadingFeatureLock(flag) : lock, {
+    // lock_heichal is an explicit public switch. Even a signed-in member
+    // needs enabled=false; the registered-only mode never opens this workspace.
+    const liveLock = liveHeichal && typeof lock?.enabled === "boolean" ? { ...lock, mode: "all" } : null;
+    const resolved = resolveFeatureState(pendingAdmission ? null : liveHeichal ? liveLock : publicCeiling ? publicReadingFeatureLock(flag) : lock, {
       user: publicCeiling ? null : user,
       isAdmin: !pendingAdmission && !authLoading && isAdmin,
-      requireFlag: pendingAdmission || requireFlag,
+      requireFlag: pendingAdmission || liveHeichal || requireFlag,
       previewBypass: !PUBLIC_READING_RELEASE && unlockedPreview && !(publicFramePreview && previewAdminOnly.has(flag)),
       adminOnly: !PUBLIC_READING_RELEASE && publicFramePreview && previewAdminOnly.has(flag),
     });
@@ -232,13 +236,19 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
       // Unknown required capabilities stay closed; no screen-only bypass.
       adminViewAllowed: false,
     };
-  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone]);
+  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone, liveHeichal]);
 }
 
 // עטיפה ברמת-הראוט. כל לוגיקת access מגיעה מה-resolver הקנוני — אין נוסחה מקומית.
 export default function Locked({ flag, children, requireFlag = false, homeHref = "/", renderBlocked = null, allowAdminView = false }) {
-  const state = useFeatureState(flag, { requireFlag });
+  const state = useFeatureState(flag, { requireFlag, readPublic: flag === "lock_heichal" });
   if (state.loading) return null;
-  if (state.blocked && !(allowAdminView && state.adminViewAllowed)) return renderBlocked ? renderBlocked(state) : <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />;
+  if (state.blocked && !(allowAdminView && state.adminViewAllowed)) {
+    if (renderBlocked) return renderBlocked(state);
+    return <>
+      <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />
+      {PUBLIC_READING_RELEASE && flag === "lock_heichal" ? <p className="sod29-section" dir="rtl"><Link to="/findings">לממצאים שפורסמו</Link></p> : null}
+    </>;
+  }
   return children;
 }

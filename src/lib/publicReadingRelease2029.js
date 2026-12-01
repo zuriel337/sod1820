@@ -85,7 +85,7 @@ function readingEntryQuery(params) {
 }
 
 function publishedFindingsEntry(path, params) {
-  return ["/research", "/heichal", "/היכל"].includes(path) && readingEntryQuery(params);
+  return path === "/research" && readingEntryQuery(params);
 }
 
 export function publicInsightId2029(value) {
@@ -192,7 +192,7 @@ export function publicReadingExternalSourceHref(value) {
 // "back in three days": the page says so and Retry-After is 30 days. /numbers continues at /number (permanent redirect). Personal, payment, mailing and
 // private screens are NOT in this list and stay out of the index.
 export const PUBLIC_TEMPORARILY_CLOSED_PATHS = Object.freeze([
-  "/research", "/heichal", "/היכל", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
+  "/research", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
   "/reality",
 ]);
 export const PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER = 2592000; // 30 days, in seconds: under construction (ZURIEL 18.11.2026)
@@ -269,7 +269,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
   path = addressPath(pathname);
   if (!path || ["/*", "/$1", "/SLUG"].includes(path)) return "missing";
   if (publicReadingContinuation(pathname, search)) return "continuation";
-  if (path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
+  // Serve the existing data-free, noindex account shell. The exact workspace
+  // route mounts only after the canonical feature gate has checked access.
+  if (isHeichalWorkspacePath(path) || path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
   if (/^\/2029\/me\/(?:public-page|page-editor|profile|messages|notifications|progress|research|notes)$/.test(path)) return "account";
   if (isPublicResearchReading2029(path, search)) return "public";
   // Only existing application surfaces; arbitrary /api or unknown paths do not
@@ -292,6 +294,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
 export function publicReadingLinkState2029(href, { isAdmin = false } = {}) {
   const address = String(href || "").split("#")[0];
   const i = address.indexOf("?");
+  // Static link lists have no live flag read. Keep their public projection
+  // closed; the interactive site menu consumes the live canonical state.
+  if (isHeichalWorkspacePath(i < 0 ? address : address.slice(0, i))) return isAdmin === true ? "admin-view" : "closed";
   return i < 0 ? publicReadingPath(address, { isAdmin })
     : publicReadingPath(address.slice(0, i), { isAdmin, search: address.slice(i + 1) });
 }
