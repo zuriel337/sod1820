@@ -57,3 +57,10 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.paths != '' && !inputs.mobile_only }}
+        with:
+          name: published-post-acceptance-${{ github.sha }}
+          path: published-post-acceptance/
+          if-no-files-found: ignore
+          retention-days: 14

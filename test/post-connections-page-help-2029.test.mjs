@@ -6,8 +6,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("Post public connections: the canonical graph for any Post, only when real, lazy, compact", () => {
   const component = read("../src/components/experience2029/PostConnections2029.jsx");
-  assert.match(component, /if \(!rows\.length\) return null/, "nothing when the Post has no real connection");
-  assert.match(component, /aria-label="חיבורים נוספים"/, "the rail's own name for the list");
+  assert.match(component, /if \(loaded && !groups\.length && !loaded\.partial\) return null/, "nothing when the Post has no real connection");
+  assert.match(component, /aria-label="חיבורי הפוסט"/, "public Post connections are labelled");
   assert.match(component, /className="k29-cat"/, "the Post's own chip language");
   assert.match(component, /id=\{postConnectionAnchor2029\(item\)\}/, "each chip has its own address");
   assert.match(component, /import\("\.\.\/\.\.\/lib\/research\/postGraphConnections2029\.js"\)/, "a Post without authored connections reads the canonical graph, through the one reader module");
@@ -20,11 +20,10 @@ test("Post public connections: the canonical graph for any Post, only when real,
   assert.match(reader, /resolvePostExperienceConnections/, "the one access-controlled admission resolver");
   assert.doesNotMatch(reader, /\.(insert|update|upsert|delete|rpc)\(/, "reading only");
   const page = read("../src/pages/Post2029Page.jsx");
-  assert.match(page, /const PostConnections2029 = toolOnApproach2029\(\(\) => import\("\.\.\/components\/experience2029\/PostConnections2029\.jsx"\)/, "loaded when near, never statically");
+  assert.match(page, /const PostConnections2029 = toolOnOpen2029\(\(\) => import\("\.\.\/components\/experience2029\/PostConnections2029\.jsx"\)/, "loaded when opened, never statically");
   assert.doesNotMatch(page, /^import PostConnections2029/m);
   assert.match(page, /publicSurfaceFindingsFromConnections\(experience\.connections\)/, "pilot Posts: the same admitted-links projection the context rail uses");
-  assert.match(page, /!projection\.draft && !projection\.privateStage && !projection\.previewSnapshot\s*\? <PostConnections2029 post=\{projection\.sourcePost\}/, "every public Post, never a draft");
-  assert.match(page, /eager=\{Boolean\(connectionsHashId\)/, "an address that points here loads it at once");
+  assert.match(page, /!projection\.draft && !projection\.privateStage && !projection\.previewSnapshot\s*&& \(postDetailsStartedFor === post\.id \|\| connectionsHashId\) \? <PostConnections2029/, "open for public Posts and exact deep links");
   // The research panels are not back: the disclosure stays admin-only.
   assert.match(page, /isAdmin === true && !bennettTimeline \? <details className="sod29-post-admin-row">/);
 });
@@ -70,6 +69,7 @@ test("ONE page-help action: the same label, box, corner and behaviour on every s
   assert.match(intro, /minHeight: 44/);
   const post = read("../src/pages/post2029-reading.css");
   assert.match(post, /\.sod29-orientation-host\{position:absolute;inset-block-start:13px;inset-inline-end:15px/, "the Hall's corner (14px/16px) inside the Post's 1px border");
+  assert.match(post, /@media\(max-width:760px\)\{\s*\.sod29-reading-post[^\n]*>\.sod29-orientation-host\{\s*position:static/, "mobile reserves a row for the shared help trigger");
   const doc = read("../src/lib/research/postArticleDocument2029.js");
   assert.match(doc, /<span class="sod29-learn-mark-label">מה זה\?<\/span>/, "the first document draws the same label");
   assert.doesNotMatch(doc, /איך זה עובד/, "no second label for the same action");

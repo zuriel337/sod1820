@@ -691,3 +691,113 @@
   border-left: 5px solid currentColor;
   translate: 1px 0;
 }
+
+/* Researcher submissions use the standard timeline, hall and coin. The stored
+   template supplies the source structure and letter equivalences; the reader
+   supplies ink, surfaces and hierarchy for the active theme. */
+.sod29-reading-source :is(.research-post-intro,.research-reading).r29-hall{
+  padding:.55rem clamp(.65rem,3vw,1.25rem);color:var(--s29-ink)
+}
+.sod29-reading-source .research-post-intro.r29-hall{
+  margin-block-end:.75rem;text-align:center
+}
+.sod29-reading-source .research-post-intro :is(.research-post-subtitle,.research-post-byline){
+  color:var(--s29-ink);margin:0;text-align:center
+}
+.sod29-reading-source .research-post-byline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .35rem}
+.sod29-reading-source .research-post-byline a{
+  display:inline-flex;align-items:center;min-block-size:44px
+}
+.sod29-reading-source .research-post-byline time{white-space:nowrap}
+.sod29-reading-source .research-reading{
+  --reading-timeline-line:var(--s29-line-strong);
+  --reading-timeline-gold:var(--s29-warm-accent);
+}
+.sod29-reading-source .research-reading > .research-timeline-stop{
+  position:relative;padding:.7rem clamp(.45rem,2vw,.9rem) .7rem 0;border-inline-start:1px solid var(--reading-timeline-line)
+}
+.sod29-reading-source .research-reading .research-unit-front{
+  display:grid;justify-items:center;gap:.25rem;text-align:center
+}
+.sod29-reading-source .research-reading .research-unit-front > h2[data-sod-role="title"]{
+  margin:0;padding:0;color:var(--s29-ink)!important;text-align:center;line-height:1.3;
+  font-size:clamp(1.1rem,4.9vw,1.5rem)!important
+}
+.sod29-reading-source .research-reading .research-unit-front > h2::before{content:none}
+.sod29-reading-source .research-reading .research-front-numbers{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem
+}
+.sod29-reading-source .research-reading .research-front-number.r29-coin{
+  min-inline-size:3rem;font-variant-numeric:tabular-nums;font-weight:800;
+  color:var(--s29-warm-accent)!important;background:var(--s29-panel);
+  -webkit-text-fill-color:currentColor;text-decoration:none!important
+}
+.sod29-reading-source .research-reading :is(.research-front-hint,.research-source,.research-calculations .reading-calculation-row){
+  background:var(--s29-panel);border:1px solid var(--s29-line);border-radius:var(--r29-radius-sm);
+  color:var(--s29-ink)
+}
+.sod29-reading-source .research-reading .research-front-hint{
+  display:grid;place-items:center;gap:.25rem;margin-block:.5rem;padding:.45rem .35rem
+}
+.sod29-reading-source .research-reading :is(small,figcaption,.research-source-title,.research-pending){
+  color:var(--s29-muted)
+}
+.sod29-reading-source .research-reading :is(.research-letter-rows,.research-calculations){
+  display:grid;justify-items:center;gap:.4rem
+}
+.sod29-reading-source .research-reading .research-letter-row{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem
+}
+.sod29-reading-source .research-reading .research-letter-row b{
+  display:grid;place-items:center;min-inline-size:1.45rem;min-block-size:1.65rem;border-radius:.28rem;
+  color:var(--s29-ink)!important;background:color-mix(in srgb,var(--letter-accent) 23%,var(--s29-panel))
+}
+.sod29-reading-source .research-reading .letter-shade-0{--letter-accent:var(--r29-gold)}
+.sod29-reading-source .research-reading .letter-shade-1{--letter-accent:var(--r29-sapphire)}
+.sod29-reading-source .research-reading .letter-shade-2{--letter-accent:var(--r29-teal)}
+.sod29-reading-source .research-reading .letter-shade-3{--letter-accent:var(--r29-rose)}
+.sod29-reading-source .research-reading .letter-shade-4{--letter-accent:var(--r29-violet)}
+.sod29-reading-source .research-reading .letter-shade-5{--letter-accent:var(--r29-amber)}
+.sod29-reading-source .research-reading :is(.research-digit-swap,.research-letter-removal){
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem
+}
+.sod29-reading-source .research-reading :is(.research-letter-removal strong,.research-time-hint,.research-transcript li > :first-child){
+  color:var(--s29-warm-accent)!important;-webkit-text-fill-color:currentColor
+}
+.sod29-reading-source .research-reading :is([data-map-essence],[data-reading-unit-content] > p,.research-source blockquote){
+  color:var(--s29-ink)!important;text-align:start
+}
+.sod29-reading-source .research-reading [data-reading-unit-content]{
+  border-block-start:1px solid var(--s29-line);margin-block-start:.25rem;padding-block:.45rem
+}
+.sod29-reading-source .research-reading .research-calculations{margin-block:.8rem}
+.sod29-reading-source .research-reading .research-calculations .reading-calculation-row{
+  margin:0;inline-size:min(100%,26rem)
+}
+.sod29-reading-source .research-reading .research-calculations a{
+  flex-wrap:wrap;justify-content:center;align-items:center;white-space:normal;text-align:center;
+  color:var(--r29-azure)!important;-webkit-text-fill-color:currentColor
+}
+.sod29-reading-source .research-reading .research-calculations a b{color:var(--r29-azure)!important}
+.sod29-reading-source .research-reading .research-calculations a strong{color:var(--s29-warm-accent)!important}
+.sod29-reading-source .research-reading .research-source{
+  margin:.8rem 0;padding:.6rem .7rem;overflow-wrap:anywhere
+}
+.sod29-reading-source .research-reading .research-source blockquote{
+  margin:.45rem 0 0;white-space:pre-wrap
+}
+.sod29-reading-source .research-reading audio{display:block;inline-size:100%;margin-block:.45rem}
+.sod29-reading-source .research-reading :is([data-map-depth],.research-transcript) > summary{
+  text-align:center;min-block-size:44px;inline-size:fit-content;margin-inline:auto;align-content:center;
+  cursor:pointer;color:var(--r29-azure)!important
+}
+.sod29-reading-source .research-reading .research-transcript ol{list-style:none;padding:0;margin:.5rem 0 0}
+.sod29-reading-source .research-reading .research-transcript li{
+  display:grid;grid-template-columns:3.35rem minmax(0,1fr);gap:.5rem;padding-block:.4rem;
+  border-block-start:1px solid var(--s29-line);color:var(--s29-ink);text-align:start
+}
+.sod29-reading-source .research-reading .research-transcript button{min-block-size:44px}
+.sod29-reading-source .research-reading .research-time-hint{display:block;font-size:.82rem}
+@media(min-width:530px){
+  .sod29-reading-source .research-reading .research-front-hint .research-letter-rows{grid-auto-flow:column}
+}

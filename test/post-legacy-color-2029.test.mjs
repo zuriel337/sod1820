@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { resolve2029Palette } from "../src/lib/paletteTokens2029.js";
 import { LEGACY_THEMES, parseCssColor, contrastRatio, mixColors, legacyReadingSurface, legacyToneOf, legacyLowThemes, annotateLegacyColors2029, legacyColorRules2029 } from "../src/lib/research/postLegacyColor2029.js";
+import { postReadingHtml2029 } from "../src/lib/research/postArticleCore2029.js";
 
 const css = readFileSync(new URL("../src/pages/post2029-reading.css", import.meta.url), "utf8");
 const block = selector => { const start = css.indexOf(`${selector}{\n  --sod-legacy-red`); assert.ok(start >= 0, selector); return css.slice(start, css.indexOf("}", start)); };
@@ -86,4 +87,32 @@ test("an authored stylesheet colour gets the family's tone only in the themes wh
     ['html:not([data-theme-2029="light"]):not([data-theme-2029="parchment"]) .sod29-reading-source .paginate {color: var(--sod-legacy-blue) !important}']);
   assert.deepEqual(legacyColorRules2029([".sod29-reading-source .t"], "color:#FFFFFF !important; background-color:#030303 !important"), []);
   assert.deepEqual(legacyColorRules2029([".sod29-reading-source .ok"], "color:#555"), ['html:not([data-theme-2029="light"]):not([data-theme-2029="parchment"]) .sod29-reading-source .ok {color: var(--sod-legacy-grey) !important}']);
+});
+
+test("research timeline adopts Royal while unrelated authored styles and exact source anchors survive", () => {
+  const { window } = new JSDOM("");
+  const previousDocument = globalThis.document;
+  globalThis.document = window.document;
+  try {
+    const style = '<style>.research-reading{background:linear-gradient(blue,black)}.historical{background:#000}</style>';
+    const source = '<header class="research-post-intro">מקור</header><div class="research-reading" data-sod-update-stack data-reading-timeline>'
+      + '<div class="research-timeline-stop"><section id="unit" data-sod-unit="unit"><a class="research-front-number" data-gem="180" href="/number/180">180</a>'
+      + '<details data-map-depth><summary>להרחבה</summary><p id="quote" class="historical">ציטוט</p></details></section></div></div>';
+    const rendered = postReadingHtml2029(style + source);
+    const template = window.document.createElement("template");
+    template.innerHTML = rendered;
+    const root = template.content;
+    assert.ok(root.querySelector(".research-reading.r29.r29-hall"));
+    assert.ok(root.querySelector(".research-post-intro.r29.r29-hall"));
+    assert.ok(root.querySelector("[data-update-unit] > #unit[data-reading-timeline-unit]"));
+    assert.equal(root.querySelector(".r29-coin[data-gem]").getAttribute("href"), "/number/180");
+    assert.equal(root.querySelector("#quote").textContent, "ציטוט");
+    assert.match(root.querySelector("style").textContent, /\.historical \{background:#000}/);
+    assert.doesNotMatch(rendered, /linear-gradient/);
+    assert.match(postReadingHtml2029(style + '<p class="research-reading">מורשת</p>'), /linear-gradient/);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    window.close();
+  }
 });
