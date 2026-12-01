@@ -108,6 +108,7 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   const firstSeen = new Map(); // Request -> Date.now() when the context first reported it
   const sockets = [];
   let reads = 0;
+  let externalContent = false;
 
   const verdictOf = (request) => {
     try { return classify(request.url(), request.method(), baseUrl, request.resourceType()); } catch { return { verdict: 'blocked', why: 'unclassifiable_url' }; }
@@ -120,6 +121,12 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   await context.route(/.*/, async (route) => {
     const request = route.request();
     const decision = verdictOf(request);
+    // Page-level synthetic fixtures fulfill before this route. A forwarded read can
+    // bring real content into this context, including other tabs and later screenshots.
+    if (decision.verdict === 'read' &&
+        !(decision.why === 'third_party_allowlist' && ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(decision.host))) {
+      externalContent = true;
+    }
     if (decision.verdict === 'read' || (decision.verdict === 'local' && SAFE_METHODS.has(request.method()))) return route.fallback();
     denied.set(request, decision.why || 'local_non_read'); // BEFORE any await: from here on this request can only be fulfilled, never sent
     try {
@@ -168,6 +175,7 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   };
 
   const api = {
+    usedExternalContent: () => externalContent,
     // Synchronous snapshot. Call settle() first when the last requests may still be in flight.
     summary() {
       const proven = [...watched].filter((request) => denied.has(request));

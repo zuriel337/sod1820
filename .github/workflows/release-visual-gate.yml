@@ -116,7 +116,9 @@ jobs:
           exit 1
 
       - name: Run visual release acceptance
+        id: acceptance
         run: |
+          node --test test/check-site-visual-receipt.test.cjs
           mkdir -p test-results/release-visual .release-gate
           cat > .release-gate/release-visual.spec.cjs <<'EOF'
           const { test, expect } = require('@playwright/test');
@@ -140,6 +142,10 @@ jobs:
             if (!egress) throw new Error('release_visual_egress_guard_missing');
             try { await egress.finish(testInfo); } finally { await egress.dispose(); }
           });
+          const { captureGuestEvidence } = require('../tests/fixtures/check-site-visual-receipt.cjs');
+          const capture = (page, options) => captureGuestEvidence(
+            page, egressByContext.get(page.context()), options, 'test-results/release-visual/captures'
+          );
           const PATH = '/entity-hub-preview/number/1237';
           const widths = [320, 360, 390, 1440];
           // The document may reserve native scrollbar space at both edges to center the crown.
@@ -223,7 +229,10 @@ jobs:
               const widthMetrics = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
               expect(widthMetrics.clientWidth).toBe(width);
               await expectNoHorizontalOverflow(page, widthMetrics.scrollWidth, widthMetrics.clientWidth);
-              await page.screenshot({ path: `test-results/release-visual/home-core-opening-${width}.png`, fullPage: false });
+              await capture(page, {
+                file: `home-core-opening-${width}.png`, surface: '/2029',
+                action: 'חזרה לראש הבית', fullPage: false,
+              });
             }
           });
 
@@ -310,9 +319,9 @@ jobs:
             await researchLink.focus();
             await expect(researchLink).toBeFocused();
 
-            await page.screenshot({
-              path: `test-results/release-visual/${mode}-${width}.png`,
-              fullPage: true,
+            await capture(page, {
+              file: `${mode}-${width}.png`, surface: PATH,
+              action: 'מיקוד מקלדת בקישור המחקר', fullPage: true,
             });
           }
 
@@ -418,9 +427,9 @@ jobs:
             }));
             await expectNoHorizontalOverflow(page, metrics.scrollWidth, metrics.clientWidth);
 
-            await page.screenshot({
-              path: `test-results/release-visual/golden-1237-contextual-${width}.png`,
-              fullPage: false,
+            await capture(page, {
+              file: `golden-1237-contextual-${width}.png`, surface: PATH,
+              action: 'חזרה מתצוגת המספר לחלונית המחקר', fullPage: false,
             });
           }
 
@@ -584,9 +593,9 @@ jobs:
               expect(panelBox.width).toBeLessThanOrEqual(522);
             }
 
-            await page.screenshot({
-              path: `test-results/release-visual/post-2029-contextual-${width}.png`,
-              fullPage: false,
+            await capture(page, {
+              file: `post-2029-contextual-${width}.png`, surface: postPath,
+              action: 'חזרה מהמספר לחלונית הפוסט', fullPage: false,
             });
           }
 
@@ -751,7 +760,10 @@ jobs:
                 scrollWidth: document.documentElement.scrollWidth,
               }));
               await expectNoHorizontalOverflow(page, metrics.scrollWidth, metrics.clientWidth);
-              await page.screenshot({ path: `test-results/release-visual/native-post-equality-${width}.png`, fullPage: false });
+              await capture(page, {
+                file: `native-post-equality-${width}.png`, surface: decodeURIComponent(postPath),
+                action: 'חזרה מהמספר לביטוי בפוסט', fullPage: false,
+              });
               await sidecar.getByRole('button', { name: 'סגור', exact: true }).click();
               await expect(sidecar).toHaveCount(0);
             }
@@ -900,9 +912,9 @@ jobs:
               expect(aiRequests).toEqual([]);
               await page.keyboard.press('Escape');
 
-              await page.screenshot({
-                path: `test-results/release-visual/gematria-viral-${width}.png`,
-                fullPage: true,
+              await capture(page, {
+                file: `gematria-viral-${width}.png`, surface: calculatorPath,
+                action: 'חזרה לתוצאות החישוב לאחר סגירת החלונית', fullPage: true,
               });
 
               const shared = await page.context().newPage();
@@ -966,14 +978,48 @@ jobs:
           EOF
           npx playwright test .release-gate/release-visual.spec.cjs --reporter=line
 
+      - name: Identify the tested visual build
+        if: ${{ !cancelled() }}
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p test-results/release-visual/captures
+          jq -n --arg commit "$(git rev-parse HEAD)" --arg head "$PR_HEAD" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            '{source:"isolated-chromium", deployment:null, commit:$commit, prHead:$head, run:$run}' \
+            > test-results/release-visual/source.json
+
       - name: Upload acceptance screenshots
+        id: visual
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: release-visual-evidence
-          path: test-results/release-visual
+          path: |
+            test-results/release-visual/source.json
+            test-results/release-visual/captures/*.png
+            test-results/release-visual/captures/*.json
+            test-results/release-visual/egress-receipt.ndjson
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Deliver check-site visual evidence
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.visual.outputs.artifact-url }}
+          ACCEPTANCE: ${{ steps.acceptance.outcome }}
+        run: |
+          set -eu
+          dir=test-results/release-visual
+          count=$(find "$dir/captures" -name '*.png' 2>/dev/null | wc -l)
+          withheld=$(find "$dir/captures" -name '*.json' -exec jq -r 'select(.status=="withheld-external-content") | .status' {} + 2>/dev/null | wc -l)
+          {
+            echo '### מסירת ראיות חזותיות של check-site'
+            echo "מקור הצילום הוא Chromium מבודד על הראנר. תוצאת בדיקת הדפדפן: $ACCEPTANCE."
+            echo "קומיט שנבדק: $(git rev-parse HEAD). תמונות למסירה: $count. צילומים שעוכבו עקב קריאת נתונים חיצוניים: $withheld."
+            if [ -n "$ARTIFACT_URL" ]; then echo "[קבצים ומקור הצילום ב־GitHub, ל־14 יום]($ARTIFACT_URL)"; fi
+            if [ "$count" = 0 ]; then echo 'קבלת צפייה פתוחה. אין צילום זמין מהריצה הזאת.'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Show preview server log on failure
         if: failure()
