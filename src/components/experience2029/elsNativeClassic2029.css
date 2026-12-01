@@ -1046,6 +1046,12 @@
 .els29-matrix-first-title span{color:var(--s29-muted);white-space:nowrap}
 .is-matrix-first .els29-native-stage:has(.els29-matrix-first-title){grid-template-rows:auto auto minmax(0,1fr)}
 .is-matrix-first .els29-matrix-presentation-controls{gap:4px}
+.els29-matrix-view-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.els29-matrix-view-actions .els29-watch-cipher{background:var(--s29-panel-soft);border-color:var(--s29-accent)}
+.is-discovery-view .els29-native-layout,.is-discovery-view .els29-native-layout.is-panel-pinned{grid-template-columns:minmax(0,1fr)}
+.is-discovery-view .els29-native-layout>.els29-native-stage-column{grid-row:1}
+.is-discovery-view .els29-matrix-first-search[hidden]{display:none}
+.is-matrix-first.is-research-view .els29-native-stage.is-auto-sized .els29-native-matrix-scroll{max-block-size:clamp(320px,80dvh,980px)}
 .is-matrix-first .els29-native-presenter{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:auto;flex:1 1 auto;padding:0;border:0;background:transparent}
 .is-matrix-first .els29-native-presenter p{margin:0;padding-inline:4px;font-size:var(--s29-type-micro)}
 .is-matrix-first .els29-native-presenter>div{gap:4px}

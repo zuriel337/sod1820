@@ -1050,6 +1050,47 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
  });
 
+test('saved matrix views keep the same grid and wait for painting after finding restoration',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'תשעו',color:0}]},
+      });
+    });
+    const watch=page.getByRole('button',{name:'צפה בצופן',exact:true});
+    const stage=page.locator('.els29-native-stage');
+    const open=page.getByRole('button',{name:'פתח למחקר'});
+    const back=page.getByRole('button',{name:'חזור לגילוי'});
+    const tour=page.getByRole('button',{name:'מצב מצלמה',exact:true});
+    const region=stage.locator('.els29-native-matrix-scroll');
+    await page.waitForFunction(()=>typeof window.__releaseSavedLoad==='function');
+    assert.equal(await stage.getAttribute('aria-busy'),'true');
+    assert.equal(await watch.isDisabled(),true);
+    assert.equal(await region.count(),0);
+    await open.click();
+    assert.equal(await tour.isDisabled(),true);
+    await back.click();
+    await page.evaluate(()=>window.__releaseSavedLoad());
+    await watch.click();
+    const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    await region.evaluate(el=>{el.dataset.retainedGrid='true';});
+    await open.click();
+    await page.getByRole('button',{name:'סימון חופשי',exact:true}).waitFor();
+    await back.click();
+    assert.match(await player.getByRole('status').innerText(),/^2\s*\//);
+    assert.equal(await region.getAttribute('data-retained-grid'),'true');
+    await watch.click();
+    assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true,holdSavedLoad:true});
+ });
+
 test('matrix camera tours the existing marks, yields to manual input and respects motion settings',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   await withNative({width:390,height:844},async page=>{
@@ -1163,7 +1204,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
@@ -1297,7 +1338,7 @@ const frameStubs = {
 };
 
 async function withNative(viewport, run, options = {}) {
-  const { telemetry = false, realHost = false, loadGolden = true, onboarded = true, tier = 'admin', mobile = false, fullFrame = false, leavesMatrix = false, reentrantRender = false, guided = false, matrixAnalysis = false, readingIndicator = false, researchProfile = true, initialProbe = null } = options;
+  const { telemetry = false, realHost = false, loadGolden = true, onboarded = true, tier = 'admin', mobile = false, fullFrame = false, leavesMatrix = false, reentrantRender = false, guided = false, matrixAnalysis = false, readingIndicator = false, researchProfile = true, initialProbe = null, holdSavedLoad = false } = options;
   const fixture = {
     name: 'els-native-browser-fixture', enforce: 'pre',
     transform(code,id){
@@ -1407,6 +1448,19 @@ async function withNative(viewport, run, options = {}) {
       });
     }, { realHost, loadGolden, onboarded, tier, fullFrame, reentrantRender, guided, matrixAnalysis, readingIndicator, researchProfile, initialProbe });
     if (realHost && loadGolden) await page.addInitScript((item) => { window.__fixtureGolden = item; }, golden);
+    if (holdSavedLoad) await page.addInitScript(()=>{
+      if (window !== window.parent) return;
+      window.__fixtureMatrixFirst=true;
+      const holdLoad = event => {
+        if(event.data?.type!=='operation'||event.data.kind!=='load'||event.data.status!=='done') return;
+        event.stopImmediatePropagation();
+        window.removeEventListener('message',holdLoad,true);
+        window.__releaseSavedLoad=()=>window.dispatchEvent(new MessageEvent('message',{
+          data:event.data,origin:event.origin,source:event.source,
+        }));
+      };
+      window.addEventListener('message',holdLoad,true);
+    });
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture`);
     if (loadGolden) {
       await page.waitForFunction((id) => window.__state?.provenance?.editId === id, golden.id, { timeout: 60000 });
