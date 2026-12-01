@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { CAPABILITIES, GATES, LAYERS, STATE, adminHref, readAdminLocation } from "../src/lib/admin2029/adminTree2029.js";
+import { ADMIN_LOOKS, adminLook, normalizeAdminLook } from "../src/lib/admin2029/adminLook2029.js";
 import { cssDeviations } from "../scripts/lib/buttonFamilyScan2029.mjs";
 import { adminDigest, campaignHistory, daysToCover, frontTiles, mailingSummary, rangeBounds, readAdminFront, sendGate, shiftDay, sumRange } from "../src/lib/admin2029/adminFront2029.js";
 
@@ -125,7 +126,11 @@ test("mail: list summary, real campaigns apart from the empty hourly welcome row
   assert.match(gateSources["AdminGateMail2029.jsx"], /useState\("site-updates"\)/, "the default audience is the explicitly consented one");
 });
 
-test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — every family has an existing glyph and an existing Royal hue, no button look of its own", () => {
+test("design: two looks over one system — every family has an existing glyph and an existing Royal hue, no button look of its own", () => {
+  assert.deepEqual(ADMIN_LOOKS, ["hall", "live"]);
+  assert.equal(normalizeAdminLook("א"), "hall"); assert.equal(normalizeAdminLook("b"), "live");
+  const m = new Map(), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  assert.equal(adminLook({ search: "?look=b", store }), "live"); assert.equal(adminLook({ search: "", store }), "live");
   const icons = read("src/components/experience2029/NavigationIcon2029.jsx");
   const royal = read("src/components/experience2029/royal2029.css");
   const css = read("src/pages/adminCenter2029.css");
@@ -137,6 +142,5 @@ test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — e
   assert.equal(new Set(GATES.map(g => g.hue)).size, GATES.length, "each family is distinguishable");
   assert.deepEqual(cssDeviations(css), [], "the admin stylesheet draws no button look (Design V2 §14.4)");
   for (const [file, source] of Object.entries(gateSources)) assert.doesNotMatch(source, /sod29-action|adm29-pill/, `${file}: actions are .r29-btn, choices .r29-chip`);
-  assert.match(page, /data-adm-look="hall"/); assert.match(page, /RazielOracle/);
-  assert.doesNotMatch(page, /FrontLive|RazielDock|adminLook/, "one design: the second alternative is not shipped");
+  assert.match(page, /data-adm-look=\{look\}/); assert.match(page, /RazielOracle/); assert.match(page, /RazielDock/);
 });
