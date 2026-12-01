@@ -1,6 +1,7 @@
 // relative_time_display_law v5: full dates in both calendars. Relative time is an optional addition.
 import { timeAgoHe } from "./format.js";
 import { formatFullContentCardDate } from "./research/contentCardDate2029.js";
+import { formatBilingualDate } from "./research/timeline2029.js";
 
 // A timestamp up to this far ahead of the clock is clock skew between the device and the server ("לפני רגע"); anything later is a
 // future time and must never read as "ago".
@@ -12,11 +13,16 @@ export function relativeTimeLabel(value, missing = "") {
   if (!value) return missing;
   const time = new Date(value).getTime();
   if (!Number.isFinite(time)) return missing;
-  if (time - Date.now() > FUTURE_SKEW_MS) return bilingualDateLabel(value, missing);
+  if (time - Date.now() > FUTURE_SKEW_MS) return timelineDateLabel(value, missing);
   return timeAgoHe(value);
 }
 
-/** Everywhere outside the main Home: Hebrew and Gregorian date together. Missing or invalid input returns `missing`. */
+export function timelineDateLabel(value, missing = "") {
+  const date = formatBilingualDate(value);
+  return date ? `${date.hebrew} · ${date.gregorian}` : missing;
+}
+
+/** Full Hebrew and Gregorian dates. Missing or invalid input returns `missing`. */
 export function bilingualDateLabel(value, missing = "") {
   const date = formatFullContentCardDate(value instanceof Date && Number.isFinite(+value) ? value.toISOString() : value);
   return date ? `${date.hebrew} · ${date.gregorian}` : missing;

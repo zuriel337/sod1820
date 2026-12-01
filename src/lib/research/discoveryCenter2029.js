@@ -8,6 +8,14 @@ import { supabase } from "../supabase.js";
 export const DISCOVERY_FEED_TTL_MS = 60 * 1000;
 export const DISCOVERY_STATS_TTL_MS = 10 * 60 * 1000;
 
+const ACTIVITY_TYPES = Object.freeze({
+  gematria: "גימטריה", anagram: "אנגרמה", symmetry: "סימטריה", language: "קשר שפות", cipher: "צופן", convergence: "התכנסות",
+});
+const ACTIVITY_KINDS = Object.freeze({ discovery: "גילוי חדש", attachment: "חומר היסטורי שחובר לעץ" });
+export const WORLD_ACTIVITY_PERIODS = Object.freeze({ day: "היום", week: "השבוע", month: "החודש", total: "מצטבר" });
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const ACTIVITY_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)$/;
+
 // Content sources are labelled as sources, never as people (ZURIEL 26.11.2026): a source name has no writer page.
 export const CONTENT_SOURCES_2029 = Object.freeze({
   "בדרך לנצח": "מקור תוכן",
@@ -42,6 +50,44 @@ export function readDiscoveryStats() { return cached("stats", DISCOVERY_STATS_TT
 export function forgetDiscoveryReads() { entries.clear(); }
 
 const count = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+
+const activityCounts = row => Object.keys(ACTIVITY_KINDS).every(key => Number.isSafeInteger(row?.[key]) && row[key] >= 0)
+  ? { discovery: row.discovery, attachment: row.attachment } : null;
+const activityTime = value => typeof value === "string" && ACTIVITY_TIME.test(value) && Number.isFinite(Date.parse(value)) ? value : null;
+
+function activityGroups(rows, researchers) {
+  return Array.isArray(rows) ? rows.flatMap(row => {
+    const counts = activityCounts(row);
+    if (!counts || !row?.id || (researchers && !row.label)) return [];
+    return [{ id: row.id, label: row.label || null, at: activityTime(row.at), ...(researchers && row.slug ? { slug: row.slug } : {}), ...counts }];
+  }) : [];
+}
+
+export function discoveryWorldActivity(activity) {
+  if (!Array.isArray(activity?.items) || !activity?.periods) return null;
+  const periods = Object.fromEntries(Object.keys(WORLD_ACTIVITY_PERIODS).flatMap(key => {
+    const period = activity.periods[key], counts = activityCounts(period);
+    return counts ? [[key, { ...counts, researchers: activityGroups(period.researchers, true), batches: activityGroups(period.batches, false) }]] : [];
+  }));
+  const entries = activity.items.flatMap(row => {
+    const at = activityTime(row?.at);
+    if (!at || !UUID.test(row.id) || !UUID.test(row.finding_id) || typeof row.phrase !== "string" || !row.phrase.trim()
+        || !Object.hasOwn(ACTIVITY_TYPES, row.type) || !Object.hasOwn(ACTIVITY_KINDS, row.kind)) return [];
+    const finding = row.finding_id.toLowerCase();
+    return [{ id: row.id, finding, at, sourceAt: activityTime(row.source_at), kind: row.kind, kindLabel: ACTIVITY_KINDS[row.kind],
+      type: row.type, typeLabel: ACTIVITY_TYPES[row.type], phrase: row.phrase,
+      method: typeof row.method === "string" ? row.method : null,
+      value: Number.isSafeInteger(row.value) ? row.value : null, creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
+      href: `/world?finding=${finding}#finding-${finding}` }];
+  }).sort((a, b) => (Date.parse(b.at) - Date.parse(a.at)) || b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+  const identities = new Set();
+  const items = entries.filter(row => {
+    if (identities.has(row.finding)) return false;
+    identities.add(row.finding);
+    return true;
+  });
+  return { items, periods };
+}
 
 /** Totals by type, in the order the surfaces draw them. A type without a real number is left out (never drawn as zero). */
 export function discoveryTotals(stats) {
@@ -81,9 +127,13 @@ export function discoveryGroups(rows) {
 /** The feed as the surfaces use it. Credit is shown only with a public writer (the server sends none otherwise). */
 export function discoveryModel(feed) {
   if (!feed) return null;
+  const worldActivity = discoveryWorldActivity(feed.world_activity);
+  const identity = item => JSON.stringify([item.phrase.trim(), item.method, item.value]);
+  const worldIdentities = new Set(worldActivity?.items.filter(item => item.type === "gematria" && item.method).map(identity));
+  const distinctFromWorld = item => !worldIdentities.has(identity(item));
   const featured = discovery(feed.featured);
   const featuredWith = (Array.isArray(feed.featured_with) ? feed.featured_with : []).map(discovery).filter(Boolean).slice(0, 2);
-  const latest = (Array.isArray(feed.latest_discoveries) ? feed.latest_discoveries : []).map(discovery).filter(Boolean);
+  const latest = (Array.isArray(feed.latest_discoveries) ? feed.latest_discoveries : []).map(discovery).filter(Boolean).filter(distinctFromWorld);
   const contributions = (Array.isArray(feed.latest_contributions) ? feed.latest_contributions : []).filter(row => row && row.excerpt).map(row => ({
     id: String(row.id), excerpt: String(row.excerpt), createdAt: row.created_at || null, authorName: row.author_name || null, authorSlug: row.author_slug || null,
   }));
@@ -91,9 +141,13 @@ export function discoveryModel(feed) {
     slug: row.slug || null, name: String(row.display_name), siteAccount: row.is_site_account === true,
     contributions: count(row.contributions), gematria: count(row.gematria), research: count(row.research),
   }));
-  const groups = discoveryGroups(feed.latest_groups);
-  if (!featured && !latest.length && !groups?.length && !contributions.length && !writers.length) return null;
-  return { featured, featuredWith, latest, groups, contributions, writers };
+  const groups = discoveryGroups(feed.latest_groups)?.flatMap(group => {
+    const members = group.members.filter(distinctFromWorld);
+    if (members.length === group.members.length) return [group];
+    return members.length ? [{ ...group, members, count: members.length, latestAt: members[0].createdAt }] : [];
+  }) ?? null;
+  if (!featured && !latest.length && !groups?.length && !contributions.length && !writers.length && !worldActivity) return null;
+  return { featured, featuredWith, latest, groups, contributions, writers, worldActivity };
 }
 
 /** The writer's page, the number's page: exact links, no search. A source or an unnamed credit has no page. */

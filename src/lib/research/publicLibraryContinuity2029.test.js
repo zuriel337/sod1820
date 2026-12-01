@@ -18,7 +18,7 @@ const book = changes => ({ id: "book-id", type: "book", label: "אהבת תור�
 const boundBook = changes => book({ source_ref_prefixes: ["book:hebrewbooks:5635", "hebrewbooks:5635"], identity_tiers: { digital_object: { mime: "application/pdf", bucket: "gallery", path: "Book/Hebrewbooks_org_5635.pdf" } }, ...changes });
 
 test("public cipher query always requires canonical published/public and omits private/review payloads", () => {
-  const list = publicLibraryQuery2029({ kind: "codes", q: ' תורה%,_(secret)" ', limit: 5000, offset: -1 });
+  const list = publicLibraryQuery2029({ kind: "codes", q: ' תורה%,_(secret)" ', sort: "quality", limit: 5000, offset: -1 });
   assert.deepEqual(list.eq, { status: "published", visibility: "public" });
   assert.equal(list.pageSize, 48); assert.equal(list.offset, 0);
   assert.equal(list.or.length, 1);
@@ -46,6 +46,7 @@ test("latest ciphers keep the publication and home visibility gates and use only
   assert.deepEqual(latest.order, [["created_at", false, false], ["id", false]]);
   assert.equal(latest.limit, 7);
   assert.equal(publicLibraryQuery2029({ sort: "date" }).not, undefined);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "date" }).order, latest.order);
 });
 
 test("lists never show page-level ciphers; a private, hidden or malformed row never becomes a public continuation", async () => {

@@ -39,8 +39,9 @@ function siteUpdateDate(row) {
 }
 
 export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false } = {}) {
-  const rows = Array.isArray(feed?.items)
-    ? feedRows(feed.items, { caps: null, limit: feed.items.length, seen: feed.seen })
+  const items = feed?.siteUpdateItems ?? feed?.items;
+  const rows = Array.isArray(items)
+    ? feedRows(items, { caps: null, limit: items.length, seen: feed.seen })
     : feed?.expandedRows || feed?.rows || [];
   const self = postId == null ? null : `post:${postId}`;
   const eligible = [];
@@ -87,11 +88,11 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
   const postsOnly = home ? homePostsOnly : CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock("lock_world").enabled;
-  const requestDetails = feed?.requestNowDetails;
+  const requestDetails = feed?.requestSiteUpdateDetails;
   useEffect(() => {
     if (!home && !postsOnly) requestDetails?.();
   }, [home, postsOnly, requestDetails]);
-  const waitingForDetails = !postsOnly && requestDetails && (!feed?.nowSources?.requested || feed.nowSources.loading);
+  const waitingForDetails = !postsOnly && requestDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
   const first = POST_LATEST_FIRST;
@@ -115,15 +116,17 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   if (!home && !loading && !models.length) return null;
   const onClickCapture = home ? undefined : event => {
     const row = event.target?.closest?.("[data-home-update-item]");
-    const hit = row && rootRef.current?.contains(row) ? byId.get(row.getAttribute("data-home-update-item")) : null;
-    if (!hit || !event.target.closest("a,button")) return;
-    const target = postLatestTarget2029(hit.model);
-    const postMatch = /^post:([1-9]\d{0,11})$/.exec(hit.model.id);
+    if (!row || !rootRef.current?.contains(row) || !event.target.closest("a,button")) return;
+    const index = shown.findIndex(model => model.id === row.getAttribute("data-home-update-item"));
+    if (index < 0) return;
+    const model = shown[index];
+    const target = postLatestTarget2029(model);
+    const postMatch = /^post:([1-9]\d{0,11})$/.exec(model.id);
     if (target === "post" && postMatch && event.target.closest("a[href]")) {
       registerNavSpec2029();
       emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: Number(postMatch[1]) } });
     }
-    measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: hit.index + 1 });
+    measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: index + 1 });
   };
   const skeleton = Array.from({ length: first }, (_, i) => i === 0
     ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>
@@ -135,7 +138,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     <header className="rc29-head h29-live-head"><span className="rc29-medal r29-medal" aria-hidden="true"><NavigationIcon2029 name="now" size={18} /></span>
       <h2>עדכונים אחרונים</h2></header>
     <ul className="h29-live-list rc29-list" aria-label="עדכונים אחרונים">
-      {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model} updates={feed} timeMode="relative" media={media} />)}
+      {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
     {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
     {!loading && !expanded && models.length > first

@@ -1,7 +1,8 @@
 .cipher-latest { margin-block: 1.25rem; min-inline-size: 0; }
 .cipher-latest-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem .8rem; margin-block-end: .55rem; }
 .cipher-latest-head h2 { margin: 0; color: var(--s29-text); font: 700 clamp(1.1rem, 3.5vw, 1.55rem)/1.35 var(--s29-font-ui); }
-.cipher-latest-head a { color: var(--s29-accent); }
+.cipher-latest-links { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.cipher-latest-head a { color: var(--s29-accent); min-block-size: 44px; display: inline-flex; align-items: center; gap: .25em; }
 .cipher-latest-body { block-size: 246px; }
 .cipher-latest-list {
   display: grid;

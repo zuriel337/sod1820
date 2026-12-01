@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { thumb } from "../../lib/img.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { CIPHER_ACTIVITY_LABELS, cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
@@ -7,8 +8,6 @@ import { cipherMediaPreview } from "./elsCipherMedia2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import "./latestCipherRow2029.css";
 
-const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jerusalem" });
-const shortDateFormat = new Intl.DateTimeFormat("he-IL", { day: "2-digit", month: "2-digit", timeZone: "Asia/Jerusalem" });
 const activityPreview = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
 const unifiedWorkspace = activityPreview || import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true";
 
@@ -61,7 +60,7 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
     {items.map(item => {
       const dated = item.activity?.date || item.createdAt;
       const date = dated && new Date(dated);
-      const dateLabel = unifiedWorkspace ? CIPHER_ACTIVITY_LABELS[item.activity?.kind || "added"] : "";
+      const dateLabel = item.activity ? CIPHER_ACTIVITY_LABELS[item.activity.kind] : "נוצר";
       const source = cipherSourceLabel(item.authorType);
       return <li key={item.id} data-public-source-ref={item.sourceRef}>
         <Link className="cipher-latest-card" to={workspaceHref ? workspaceHref(item, workspaceMode) : unifiedWorkspace ? savedMatrixWorkspaceHref(item, "classic") : item.href}
@@ -78,7 +77,7 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
           </span> : null}
           <span className="cipher-latest-meta">
             {date && Number.isFinite(date.getTime()) ? <span className="cipher-latest-date" data-activity-kind={item.activity?.kind || "added"}>
-              {dateLabel ? <span>{dateLabel}</span> : null}<time dateTime={dated} title={dateFormat.format(date)}>{(compact ? shortDateFormat : dateFormat).format(date)}</time>
+              {dateLabel ? <span>{dateLabel}</span> : null}<time dateTime={dated}>{recordTimeLabel(dated, "relative")}</time>
             </span> : null}
             {source ? <span>{source}</span> : null}
           </span>
