@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { readResearchPulse, pulseUsable, PULSE_WINDOWS, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
-import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { recordTimeLabel, relativeTimeLabel } from "../../lib/relativeTime2029.js";
 import "./nowPulseLine2029.css";
 
 // «דופק האתר» at the top of "עכשיו" (ZURIEL 25.11.2026, reconnecting the 21.11 line). ONE read of the ONE public reader (research_pulse_2029) for a FIXED
@@ -43,7 +43,7 @@ function trendText(t) { return t.dir === "flat" ? "ללא שינוי" : `${ARROW
 // ONE stable default reader. It must NOT be created inside the signature: a new function on every render changes the effect's dependency, so every
 // state change would start the effect again (and, when the read fails, repeat the request without end: found by the Release Visual Gate, 25.11.2026).
 const DEFAULT_READ = () => readResearchPulse(NOW_PULSE_HOURS);
-export default function NowPulseLine2029({ read = DEFAULT_READ, onOpen = null }) {
+export default function NowPulseLine2029({ read = DEFAULT_READ, onOpen = null, fullDates = false }) {
   const [state, setState] = useState({ status: "loading", model: null });
   useEffect(() => {
     let live = true;
@@ -59,7 +59,7 @@ export default function NowPulseLine2029({ read = DEFAULT_READ, onOpen = null })
   if (state.status === "loading") return <div className="nowpulse29 is-loading" aria-hidden="true" />;
   return <nav className="nowpulse29 r29" dir="rtl" aria-label={`דופק האתר · ${NOW_PULSE_WINDOW_LABEL}`} data-now-pulse={empty || state.status === "failed" ? "empty" : "ready"}>
     <span className="nowpulse29-title"><i className="nowpulse29-beat" aria-hidden="true" />דופק<span className="nowpulse29-site"> האתר</span> <small className="nowpulse29-win">· {NOW_PULSE_WINDOW_LABEL}</small>
-      {!empty && state.status !== "failed" && model?.latestAt ? <small className="nowpulse29-last" data-now-pulse-last={model.latestAt}>· פעילות אחרונה {recordTimeLabel(model.latestAt, "relative")}</small> : null}</span>
+      {!empty && state.status !== "failed" && model?.latestAt ? <small className="nowpulse29-last" data-now-pulse-last={model.latestAt}>· פעילות אחרונה {fullDates ? recordTimeLabel(model.latestAt, "relative") : relativeTimeLabel(model.latestAt)}</small> : null}</span>
     {empty || state.status === "failed"
       ? <><span className="nowpulse29-note"><span className="nowpulse29-long">{state.status === "failed" ? "הדופק אינו זמין כרגע" : "אין עדיין נתונים מעל סף הפרטיות"}</span><span className="nowpulse29-short">{state.status === "failed" ? "אינו זמין כרגע" : "אין עדיין נתונים"}</span></span>
         {EMPTY_LINKS.map((l, i) => <a key={l.href} className={`nowpulse29-num nowpulse29-fx${i}`} href={l.href} onClick={go(l.href)} data-now-pulse-fixed="1"><span className="nowpulse29-long">{l.label}</span><span className="nowpulse29-short">{l.short}</span></a>)}</>

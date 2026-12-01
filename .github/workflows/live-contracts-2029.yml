@@ -397,6 +397,8 @@ jobs:
           test/now-writer-pins-2029.test.mjs
           test/gilui-yomi-now-discussion-2029.test.mjs
           test/system-feed-public-sources-2029.test.mjs
+          test/doc37-runtime-admission.test.mjs
+          test/now-pulse-line-2029.test.mjs
           src/lib/community/communityArchive.test.js
           test/now-media-centred-2029.test.mjs
           test/home-live-updates-2029.test.mjs

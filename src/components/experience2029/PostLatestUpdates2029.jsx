@@ -30,8 +30,9 @@ function siteUpdateDate(row) {
 }
 
 export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false } = {}) {
-  const rows = Array.isArray(feed?.items)
-    ? feedRows(feed.items, { caps: null, limit: feed.items.length, seen: feed.seen })
+  const items = feed?.siteUpdateItems ?? feed?.items;
+  const rows = Array.isArray(items)
+    ? feedRows(items, { caps: null, limit: items.length, seen: feed.seen })
     : feed?.expandedRows || feed?.rows || [];
   const self = postId == null ? null : `post:${postId}`;
   const eligible = [];
@@ -78,11 +79,11 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
   const postsOnly = home ? homePostsOnly : CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock("lock_world").enabled;
-  const requestDetails = feed?.requestNowDetails;
+  const requestDetails = feed?.requestSiteUpdateDetails;
   useEffect(() => {
     if (!home && !postsOnly) requestDetails?.();
   }, [home, postsOnly, requestDetails]);
-  const waitingForDetails = !postsOnly && requestDetails && (!feed?.nowSources?.requested || feed.nowSources.loading);
+  const waitingForDetails = !postsOnly && requestDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
   const first = POST_LATEST_FIRST;

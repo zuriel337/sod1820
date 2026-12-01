@@ -598,7 +598,7 @@ export default function HomeComposition2029({
 
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
-      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} /> : null}
+      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
       <div className="h29-quiet">
         {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
         {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}

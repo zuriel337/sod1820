@@ -130,15 +130,17 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
+  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
+    .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+    .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
   const results = await Promise.allSettled([
     ...keys.map(channel => read(api.from("channel_updates")
       .select("id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("created_at", { ascending: false }).limit(12))),
-    read(api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
-      .eq("source", "update").not("image_url", "is", null).eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
-      .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(10)),
+    read(galleryQuery.limit(10)),
   ]);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;

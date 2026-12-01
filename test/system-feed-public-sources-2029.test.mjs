@@ -38,3 +38,19 @@ test('all added reads are bounded GET-style select queries; one failure cannot t
  for(const c of api.calls){assert.equal(c.ops[0][0],'select');assert.ok(c.ops.some(x=>x[0]==='limit'&&x[1]<=12));if(c.table==='posts'){assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]==='home_hidden'&&x[2]===false),'series previews keep the Home visibility rule');continue;}assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]===(c.table==='channel_updates'?'status':'published')));assert.ok(!JSON.stringify(c.ops).includes('metadata'));}
 });
 test('canceling discards every partial result',async()=>{const api=fakeClient({'or-geula':{data:[row],error:null}}),ctl=new AbortController();ctl.abort();await assert.rejects(fetchSystemFeedPublicSources2029({client:api,signal:ctl.signal}),{name:'AbortError'});assert.ok(api.calls.every(c=>c.ops.some(x=>x[0]==='abortSignal'&&x[1]===ctl.signal)));});
+
+test('Now keeps its public gallery and channels while the site list asks for gallery images without channel threads', async () => {
+  const galleryRow = { id: other, source: 'update', published: 1, min_tier: 0, name: 'רשומת גלריה', image_url: null, stream_at: row.created_at };
+  const sources = { 'or-geula': { data: [row] }, gallery_images: { data: [galleryRow] } };
+  const now = fakeClient(sources), site = fakeClient({});
+  const full = await fetchSystemFeedPublicSources2029({ client: now });
+  const bounded = await fetchSystemFeedPublicSources2029({ client: site, siteUpdatesOnly: true });
+  const galleryOps = client => client.calls.find(call => call.table === 'gallery_images').ops;
+  assert.deepEqual(galleryOps(now).filter(([op]) => op === 'order').map(([, column]) => column), ['stream_at', 'created_at']);
+  assert.ok(!galleryOps(now).some(([, column]) => column === 'image_url'));
+  assert.ok(galleryOps(site).some(([op, column, comparator, value]) => op === 'not' && column === 'image_url' && comparator === 'is' && value === null));
+  assert.deepEqual(galleryOps(site).filter(([op]) => op === 'order').map(([, column]) => column), ['stream_at', 'created_at', 'id']);
+  assert.deepEqual(full.items.map(item => item.id), [`channel:${id}`, `gallery:${other}`]);
+  assert.ok(!site.calls.some(call => call.table === 'channel_updates'));
+  assert.deepEqual(bounded.sourceStates.map(state => state.source), ['gallery', 'series-posts']);
+});
