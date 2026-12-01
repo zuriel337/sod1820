@@ -453,6 +453,40 @@ jobs:
           test/post2029-reading-cover.test.mjs
           test/public-reading-public-candidate.test.mjs
           test/shell-supabase-preconnect-2029.test.mjs
+      # Derived files (ZURIEL 1.12.2026): on failure only, regenerate the offline derived files on this merge tree and keep them as
+      # evidence with the one fix command. Nothing is committed or pushed; the job keeps contents: read. A green run skips both steps.
+      - name: Derived files on this merge tree (on failure only; evidence, nothing committed)
+        if: failure()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          out="$RUNNER_TEMP/derived-refresh"; mkdir -p "$out"
+          npm run --silent refresh:derived
+          files="route-legitimacy.js docs/els-capability-register.md docs/site-action-map-2029.json"
+          git diff --binary -- $files > "$out/derived-refresh.patch"
+          for f in $(git diff --name-only -- $files); do mkdir -p "$out/files/$(dirname "$f")"; cp "$f" "$out/files/$f"; done
+          [ -s "$out/derived-refresh.patch" ] || rm -f "$out/derived-refresh.patch"
+          node --test test/article-first-proof-fresh.test.mjs >/dev/null 2>&1; proof=$?
+          {
+            echo '### Derived files'
+            if [ -e "$out/derived-refresh.patch" ]; then
+              echo "Stale on merge tree $(git rev-parse HEAD) (PR head ${PR_HEAD_SHA:-n/a}): $(git diff --name-only -- $files | tr '\n' ' ')"
+              echo 'Fix, one command on the PR branch: `git fetch origin && git merge origin/main && npm run refresh:derived`, then commit (a new commit needs a new approval).'
+              echo "Expected bytes: gh run download $GITHUB_RUN_ID -n derived-refresh"
+            else
+              echo 'No offline derived file differs on this merge tree; the failure is elsewhere.'
+            fi
+            [ "$proof" = 0 ] || echo 'article-first proof is stale (network and pinned Chromium, never on CI): `node scripts/build-article-first-proofs.mjs`'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the derived-file evidence (on failure only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derived-refresh
+          path: ${{ runner.temp }}/derived-refresh
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The SQL behaviour of the security migrations runs on a throwaway PostgreSQL container (never a live database).
   security-sql-contracts:
