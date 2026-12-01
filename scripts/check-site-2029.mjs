@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { access, mkdir } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
 import { acceptPublishedPost } from './lib/published-post-acceptance-2029.mjs';
+import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
 
 const production = 'https://sod1820.co.il';
 const core = [
@@ -134,7 +135,6 @@ async function publishedPostGuest(browser, devices, paths) {
   assert.ok(paths.length && paths.every(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path)),
     'Post acceptance requires explicit published /post/<slug> paths');
   const output = 'published-post-acceptance';
-  await mkdir(output, { recursive: true });
   let failed = false;
   for (const [profile, options] of [
     ['phone-390', devices['iPhone 13']],
@@ -149,14 +149,18 @@ async function publishedPostGuest(browser, devices, paths) {
           route => route.abort());
         for (const [index, path] of paths.entries()) {
           const page = await context.newPage();
+          const screenshot = async action => captureGuestEvidence(page, {
+            file: `${profile}-${theme}-${index + 1}-${action}.png`,
+            action, surface: decodeURIComponent(new URL(path, production).pathname),
+            origin: production, dataSource: 'production-public-post',
+          }, output);
           try {
             await publicPage(page, path);
-            const screenshot = part => page.screenshot({ path: `${output}/${profile}-${theme}-${index + 1}-${part}.png` });
             const result = await acceptPublishedPost(page, { theme, screenshot });
             console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(result)}`);
           } catch (error) {
             failed = true;
-            await page.screenshot({ path: `${output}/${profile}-${theme}-${index + 1}-failure.png` }).catch(() => {});
+            await screenshot('failure').catch(() => {});
             const details = String(error.message || error.name).split("\n")[0];
             console.log(`FAIL Post ${profile} ${theme} ${path} (${details})`);
             if ([401, 403, 429].includes(error.actual)) break;
