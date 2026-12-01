@@ -16,6 +16,7 @@ export const REVIEWED_POST_PASSAGES = Object.freeze({
     { key: "day-358", selector: "h1,h2,h3,h4,h5,h6", witness: "358 = משיח", exact: true },
     { key: "hour-1820", selector: "h1,h2,h3,h4,h5,h6", witness: "1820 זה סוד י-הוה", exact: true },
   ],
+  5038: [{ key: "hashgacha-1020-equation", selector: "p", witness: "1020 = השגחה פרטית", exact: true }],
   5084: [
     { key: "birkat-outer-inner", selector: "p", witness: "המעטפת החיצונית של המשולש (תשע המילים) עולה 1820" },
     { key: "birkat-panim", selector: "p", witness: "וכאן נפתח חיבור: הביטוי «פנים חדשות» שווה אף הוא 898" },
