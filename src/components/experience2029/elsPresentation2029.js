@@ -1,4 +1,5 @@
 import { parseElsHitKey } from "../../lib/elsJourney.js";
+import { elsOccurrenceId, elsStateAxisOccurrenceId, parseElsOccurrenceId } from "../../lib/research/elsOccurrenceIdentity.js";
 
 // Read-only projection of the canonical lens. Never guess a word boundary when
 // the supplied source text and inclusive corpus range disagree.
@@ -32,6 +33,35 @@ export function projectPresentation(state) {
   }
   steps.forEach((step, order) => step.indices.forEach((index) => { if (!earliest.has(index)) earliest.set(index, order); }));
   return { steps, earliest, key: JSON.stringify([state.scope, state.axis?.hitId, steps]) };
+}
+
+// Only an explicitly spaced label that reduces to the exact occurrence can
+// project word boundaries. The word order follows the verified reading direction.
+export function projectElsAxisWords(state, title) {
+  const occurrence = parseElsOccurrenceId(elsStateAxisOccurrenceId(state));
+  if (!occurrence || state?.ui?.hideMain) return [];
+  for (const label of [state.termRaw, title]) {
+    if (elsOccurrenceId({ ...occurrence, term: label }) !== occurrence.occurrenceId) continue;
+    const words = String(label).trim().split(/[\s־]+/u)
+      .map(text => ({ text, length: (text.match(/[א-ת]/gu) || []).length }))
+      .filter(word => word.length);
+    if (words.length < 2) continue;
+    let offset = 0;
+    return words.map(({ text, length }) => ({
+      label: text, axisWord: true,
+      indices: Array.from({ length }, () => occurrence.start + occurrence.dir * occurrence.skip * offset++),
+    }));
+  }
+  return [];
+}
+
+export function projectElsOpeningWords(plan, axisWords, axisKey, findingsPending) {
+  const [axis, ...findings] = plan.steps;
+  if (!axis) return plan;
+  const steps = [axis, ...axisWords, ...(findingsPending ? [] : findings)];
+  const earliest = new Map();
+  steps.forEach((step, n) => step.indices.forEach(index => { if (!earliest.has(index)) earliest.set(index, n); }));
+  return { steps, earliest, key: JSON.stringify([axisKey, axis.label, "words"]) };
 }
 
 // The film is the same sequence of already admitted marks, advancing one cell

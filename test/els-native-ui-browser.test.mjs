@@ -1055,6 +1055,7 @@ test('compact opening draws separate traces and starts the saved words only when
   await withNative({width:390,height:844},async page=>{
     await page.evaluate(()=>{
       window.__fixtureCompactWorkspace=true;
+      window.__fixtureHoldVerification=true;
       window.__openReviewedCipher({
         id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
         title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
@@ -1074,6 +1075,13 @@ test('compact opening draws separate traces and starts the saved words only when
       assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,'loading lines are disjoint');
     const shots=process.env.ELS_COMPACT_AUTO_CAPTURE_DIR;
     if(shots) await page.screenshot({path:join(shots,'els-337-compact-loading-traces-390.png'),animations:'disabled'});
+    await page.waitForFunction(()=>typeof window.__fixtureReleaseVerification==='function');
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__fixtureHoldVerification=false;
+      window.__fixtureReleaseVerification();
+    });
     await page.waitForFunction(()=>typeof window.__releaseSavedLoad==='function');
     await page.evaluate(()=>{
       document.body.style.minHeight='2400px';
@@ -1091,7 +1099,7 @@ test('compact opening draws separate traces and starts the saved words only when
     const word=stage.locator('.els29-compact-word');
     await word.filter({hasText:'משיח טבת עשירי'}).waitFor();
     assert.equal(await grid.locator('.is-source-text:not(.is-axis)').count(),0);
-    await word.filter({hasText:'נשבעתינאמיהוה'}).waitFor();
+    await word.filter({hasText:'נשבעתינאמיהוה'}).waitFor({timeout:18000});
     assert.ok(await grid.locator('.is-source-text').count()>0);
     if(shots) await page.screenshot({path:join(shots,'els-337-compact-autoplay-390.png')});
     await back.click();
@@ -1514,6 +1522,8 @@ const realHostStubs = {
       row.positions=payload.p_positions;if(payload.p_image_url!=null)row.image_url=payload.p_image_url;
       row.description=payload.p_description;row.engine_detail=payload.p_engine_detail;return {error:null};
     },functions:{invoke:async(name,{body,signal})=>{const {op,...payload}=body;
+    if(payload.strategy?.policy==='SAVED_SKIP_REPLAY_V1')window.__savedAxisCandidates=payload.candidates;
+    if(window.__holdSavedFinding&&payload.strategy?.policy==='WINDOW_CANDIDATE_V1')await new Promise(resolve=>{window.__releaseSavedFinding=()=>{window.__holdSavedFinding=false;resolve();};});
     if(window.__fixtureHoldVerification)await new Promise(resolve=>{(window.__fixtureHeld||=[]).push(resolve);window.__fixtureReleaseVerification=()=>window.__fixtureHeld.splice(0).forEach(done=>done());signal?.addEventListener('abort',()=>{window.__fixtureAborts=(window.__fixtureAborts||0)+1;resolve();},{once:true});});
     if(Array.isArray(window.__fixtureHoldOps)&&window.__fixtureHoldOps.includes(op))await new Promise(resolve=>{(window.__fixtureHeldOps||=[]).push(resolve);window.__fixtureReleaseHeld=()=>window.__fixtureHeldOps.splice(0).forEach(done=>done());signal?.addEventListener('abort',resolve,{once:true});});
     if(signal?.aborted)return {data:null,error:{message:'aborted'}};
@@ -1589,7 +1599,7 @@ async function withNative(viewport, run, options = {}) {
     await server.listen();
     browser = await pw.chromium.launch({ headless: true, executablePath });
     const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-    if(readingIndicator)await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    if(readingIndicator||process.env.ELS_OFFLINE==='1')await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     if(telemetry){
       page.__elsTelemetry=[];
       await page.route('**/*',route=>{
@@ -4679,3 +4689,57 @@ async function telemetryBrowserCase(width){
 }
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 390',telemetryBrowserOptions,()=>telemetryBrowserCase(390));
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 1280',telemetryBrowserOptions,()=>telemetryBrowserCase(1280));
+
+test('progressive saved opening paints the spaced verified axis before delayed findings', {skip:!canRun,timeout:90000},async()=>{
+ for(const width of [390,1440])await withNative({width,height:900},async page=>{
+  await page.evaluate(()=>{
+   window.__holdSavedFinding=true;
+   window.__fixtureMatrixFirst=true;
+   window.__fixtureCompactWorkspace=true;
+   window.__openReviewedCipher({id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+    title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+    corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+    positions:{findings:[{t:'אליהו',sh:['1820_1_27914'],color:'#e0851b'}]}});
+  });
+  const phrase=page.getByRole('group',{name:'קריאת הציר הראשי'});
+  await phrase.waitFor();
+  assert.deepEqual(await phrase.getByRole('button').allTextContents(),['משיח','טבת','עשירי']);
+  const stage=page.locator('.els29-native-stage');
+  assert.equal(await stage.locator('.is-axis[data-axis-break]').count(),2);
+  assert.deepEqual(await page.evaluate(()=>window.__savedAxisCandidates),[{skip:1820,dir:1,start:15170}]);
+  await page.waitForFunction(()=>typeof window.__releaseSavedFinding==='function');
+  assert.equal(await page.evaluate(()=>window.__log.some(x=>x.kind==='load'&&x.status==='done')),false);
+  await stage.locator('.els29-compact-word').filter({hasText:'משיח טבת עשירי'}).waitFor();
+  await phrase.getByRole('button',{name:'עשירי',exact:true}).click();
+  assert.equal(await phrase.getByRole('button',{name:'עשירי',exact:true}).getAttribute('aria-pressed'),'true');
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR)await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,`axis-reading-${width}.png`)});
+  await page.evaluate(()=>window.__releaseSavedFinding());
+  await page.waitForFunction(()=>window.__log.some(x=>x.kind==='load'&&x.status==='done'));
+  assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'1820_1_15170');
+  assert.equal(await page.locator('iframe').count(),1);
+ },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+});
+
+test('the published back-reading cipher uses the spaced title without inventing boundaries', {skip:!canRun,timeout:60000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{
+   window.__fixtureMatrixFirst=true;
+   window.__fixtureCompactWorkspace=true;
+   window.__openSavedMatrix({id:'9e193d77-6e62-465b-8a50-0d16fc0eba7f',title:'מי שחקר קודים זכה !!!',
+    search_term:'מישחקרקודימזכה',scope:'torah',skip_distance:7018,corpus_id:'0b022e8eef6f9c16',start_index:204094,direction:'back'});
+  });
+  const phrase=page.getByRole('group',{name:'קריאת הציר הראשי'});
+  await phrase.waitFor();
+  assert.deepEqual(await phrase.getByRole('button').allTextContents(),['מי','שחקר','קודים','זכה']);
+  const breaks=await page.locator('.is-axis[data-axis-break=back]').evaluateAll(cells=>cells.map(cell=>Number(cell.dataset.elsIndex)).sort((a,b)=>b-a));
+  assert.deepEqual(breaks,[190058,161986,126896]);
+  await phrase.getByRole('button',{name:'שחקר',exact:true}).click();
+  assert.equal(await page.locator('.is-axis[data-axis-current=true]').count(),4);
+  assert.equal(await page.getByRole('button',{name:'חזרה לצופן',exact:true}).count(),0);
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR){
+   await phrase.scrollIntoViewIfNeeded();
+   await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'mi-shehakar-mobile.png')});
+  }
+ },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
+});

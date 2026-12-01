@@ -1114,3 +1114,13 @@
  .is-matrix-first .els29-native-presenter{flex-basis:220px}
  .is-matrix-first .els29-native-presenter p{order:1;flex-basis:100%;margin:0}
 }
+
+.els29-axis-phrase{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem;padding-block:.25rem;color:var(--els29-axis)}
+.els29-axis-phrase button{min-height:44px;padding:0 .65em;border:1px solid var(--s29-line);border-radius:8px;color:inherit;background:var(--els29-canvas);font:inherit}
+.els29-axis-phrase button[aria-pressed=true]{border-color:currentColor}
+.is-axis[data-axis-break=fwd]{border-block-start:2px solid var(--els29-mark-ink)}
+.is-axis[data-axis-break=back]{border-block-end:2px solid var(--els29-mark-ink)}
+.is-axis[data-axis-current]{outline:1px solid var(--els29-mark-ink);outline-offset:-3px}
+.is-compact-workspace .els29-native-stage:has(.els29-axis-phrase):not(:has(.els29-matrix-presentation-controls)){grid-template-rows:auto auto minmax(0,1fr)}
+.is-compact-workspace .els29-native-stage:has(.els29-axis-phrase):has(.els29-matrix-presentation-controls){grid-template-rows:auto auto auto minmax(0,1fr)}
+.is-compact-workspace [data-matrix-entry=revealing] .is-axis{animation-delay:var(--els29-axis-delay,.16s)}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectVerseWords, projectPresentation } from '../src/components/experience2029/elsPresentation2029.js';
+import { projectVerseWords, projectPresentation, projectElsAxisWords, projectElsOpeningWords } from '../src/components/experience2029/elsPresentation2029.js';
 
 test('verse words use canonical inclusive positions, niqqud and maqaf without filling mismatches', () => {
  const verse=projectVerseWords({from:10,to:19,text:'בְּרֵאשִׁית־בָּרָא א',ref:'מקור'});
@@ -20,4 +20,19 @@ test('presenter preserves first reveal at overlapping cells and excludes hidden/
  assert.equal(p.earliest.get(12),0);assert.equal(p.earliest.get(13),1);
  assert.equal(p.earliest.has(30),false);assert.equal(p.earliest.has(40),false);
  assert.equal(projectPresentation({...state,verification:{state:'PENDING'}}).steps.length,0);
+});
+
+test('axis words use explicit boundaries and the verified reading direction', () => {
+ const state={status:'ok',scope:'torah',term:'מישחקרקודימזכה',termRaw:'מי שחקר קודים זכה',
+  verification:{state:'MATCH',corpus_id:'0b022e8eef6f9c16'},axis:{hitId:'8_-1_120'}};
+ const words=projectElsAxisWords(state);
+ assert.deepEqual(words.map(word=>word.label),['מי','שחקר','קודים','זכה']);
+ assert.deepEqual(words[1].indices,[104,96,88,80]);
+ assert.deepEqual(projectElsAxisWords({...state,termRaw:state.term},'כותרת אחרת'),[]);
+ assert.deepEqual(projectElsAxisWords({...state,verification:{state:'CANDIDATE'}}),[]);
+ const full={steps:[{label:state.termRaw,indices:words.flatMap(word=>word.indices)},{label:'ממצא',indices:[5]}]};
+ const first=projectElsOpeningWords(full,words,'axis',true), ready=projectElsOpeningWords(full,words,'axis',false);
+ assert.equal(first.key,ready.key);
+ assert.deepEqual(ready.steps.slice(0,-1),first.steps);
+ assert.equal(ready.earliest.get(5),5);
 });

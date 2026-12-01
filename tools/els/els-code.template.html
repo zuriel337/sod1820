@@ -1494,7 +1494,7 @@
     out.vmismatch=mismatch;out.vtrace=vr.traces;out.vstate="VERIFIED";out.corpus_id=vr.corpus_id||CORPUS_ID[sc];
     return out;
   }
-  async function discoverVerified(raw,cap,operation,exactAnchor=null,background=false){
+  async function discoverVerified(raw,cap,operation,exactAnchor=null,background=false,reuseExact=false){
     const scope=st.scope,epoch=_matrixRequestSeq;
     const cancelled=()=>({hits:[],capped:0,t:norm(raw),vstate:"CANCELLED"});
     let candidates;
@@ -1506,9 +1506,16 @@
     if(epoch!==_matrixRequestSeq||operation?.status==="cancelled")return cancelled();
     // Mandatory replay anchor joins the canonical verifier batch even when the
     // bounded discovery sample omitted it. Other occurrences remain navigable.
-    if(exactAnchor&&!candidates.hits.some(h=>hitKey(h)===hitKey(exactAnchor)))candidates.hits.push(exactAnchor);
+    const reuse=reuseExact&&isGov(exactAnchor);
+    if(reuse)candidates.hits=candidates.hits.filter(h=>hitKey(h)!==hitKey(exactAnchor));
+    else if(exactAnchor&&!candidates.hits.some(h=>hitKey(h)===hitKey(exactAnchor)))candidates.hits.push(exactAnchor);
     if(candidates.hits.some(h=>Math.abs(h.skip)>=2))operationStatus(operation,"verifying");
-    return promoteVerified(candidates,scope,operation);
+    const result=await promoteVerified(candidates,scope,operation);
+    if(reuse){
+      result.hits.push(exactAnchor);
+      result.hits.sort((a,b)=>Math.abs(a.skip)-Math.abs(b.skip)||a.start-b.start||b.dir-a.dir);
+    }
+    return result;
   }
   const isGov=h=>!!h&&h.v==="MATCH";
   // Literal source text is inspectable corpus context, never a verified ELS occurrence.
@@ -2063,12 +2070,12 @@
   // חתימה למניעת-שידור-כפול: render() נקרא הרבה; משדרים רק כשהמצב באמת השתנה.
   // (משתנה-עזר לסריאליזציה — אינו state של המנוע ואינו משפיע על שום חישוב.)
   let _stateSig="";
-  function emitState(){try{const s=elsState(),sig=JSON.stringify(s);if(sig!==_stateSig){_stateSig=sig;postHost(s);}}catch(e){}
+  function emitState(verify=true){try{const s=elsState(),sig=JSON.stringify(s);if(sig!==_stateSig){_stateSig=sig;postHost(s);}}catch(e){}
     // Always drain newly selected candidates after an in-flight verification, even when the snapshot is unchanged.
-    try{healGoverned();}catch(e){}}
+    if(verify)try{healGoverned();}catch(e){}}
   // 🧬 G3: כל מופע שהגיע ל-st.res/st.words בלי אימות-שרת (מסלול פנימי שלא עבר promoteVerified) מאומת כאן, ואז
   //    מוצא-שוב את ה-state. h.v נקבע *רק* לפי תשובת ה-verifier הקנוני (MATCH/MISMATCH); כשל-גשר → CANDIDATE (fail closed).
-  let _healBusy=false,_healP=null;
+  let _healBusy=false,_healP=null,_progressiveSavedFindings=null;
   function healGoverned(){if(_healBusy)return _healP;_healP=healRun();return _healP;}
   async function healRun(){
     if(searchUncommitted()||st.res?.scope&&st.res.scope!==st.scope)return;
@@ -2088,6 +2095,7 @@
         const vr=await verifyBatch(j.t,j.hits,j.strategy,operation,scope);
         if(epoch!==_matrixRequestSeq||findingsEpoch!==_nativeFindingsSeq||operation?.status==="cancelled")return;
         j.hits.forEach(h=>{h.v=vr.ok?(vr.verified.has(hitKey(h))?"MATCH":"MISMATCH"):"CANDIDATE";});
+        if(epoch===_progressiveSavedFindings)emitState(false);
       }
     }finally{_healBusy=false;}
     if(st.findingRadius!==null){recolorOnly();if(st._renderNativeList)st._renderNativeList();}
@@ -2813,7 +2821,7 @@
     if(d.type==="load-matrix"&&d.item&&d.item.term){   // 🔗 עמוד-צופן קנוני: טען צופן ספציפי
       // ✏️ קשר-עריכה: צופן קיים נטען → שמירה תעדכן אותו במקום (לא עותק). נמחק בחיפוש-מונח חדש.
       if(!d.item.researchNonce){st.editId=d.item.id||null; st.editTerm=norm(d.item.term||"");}
-      loadMatrix(d.item,0,d.loadKey);
+      loadMatrix(d.item,0,d.loadKey,d.progressiveOpen===true);
     }
     if(d.type==="request-lens"&&searchUncommitted()){
       postHost({type:"lens",lens:d.lens,ok:false,target:d.target||{},reason:"search-pending"});return;
@@ -4427,7 +4435,7 @@
   }
 
   // טעינת מטריצה שמורה (מערכת או משתמש): קובע מילה, קופץ לדילוג השמור, וטוען ההצטלבויות
-  async function loadMatrix(item,filmTimes,loadKey=null){
+  async function loadMatrix(item,filmTimes,loadKey=null,progressiveOpen=false){
     const requestSeq=++_matrixRequestSeq;
     const report=status=>{if(loadKey&&requestSeq===_matrixRequestSeq)postHost({type:"operation",kind:"load",requestId:loadKey,status});};
     const error=reason=>postHost({type:"load-error",term:item.term,reason,requestId:loadKey});
@@ -4436,18 +4444,45 @@
       if(loadKey)await paintOperation();
       if(requestSeq!==_matrixRequestSeq)return;
       report("verifying");
-      const loaded=await restoreMatrix(item,filmTimes,requestSeq,error);
-      if(loaded&&requestSeq===_matrixRequestSeq&&loadKey&&st.words.length){
+      const loaded=await restoreMatrix(item,filmTimes,requestSeq,error,progressiveOpen);
+      if(requestSeq!==_matrixRequestSeq)return;
+      if(loaded&&progressiveOpen){
+        report("axis-ready");
+        if(typeof loaded==="function"){
+          await paintOperation();
+          if(requestSeq!==_matrixRequestSeq)return;
+          _progressiveSavedFindings=requestSeq;
+          loaded();
+        }
+      }
+      if(loaded&&loadKey&&st.words.length){
         report("restoring-findings");
         do{await healGoverned();}while(requestSeq===_matrixRequestSeq&&(_healBusy||st.words.some(w=>selectedHitsOf(w).some(h=>h.skip>=2&&h.v===undefined))));
       }
       report(loaded?"done":"error");
+      if(progressiveOpen&&typeof loaded==="function"){
+        // Preserve occurrence navigation after showing the requested axis. The same search
+        // fills the surrounding list without replacing the selected hit or its findings.
+        const result=st.res,selected=occ();
+        await paintOperation();
+        if(requestSeq!==_matrixRequestSeq||st.res!==result)return;
+        const extra=await discoverVerified(item.term,4000,null,selected,true,true).catch(()=>null);
+        if(!extra||requestSeq!==_matrixRequestSeq||st.res!==result||occ()!==selected||extra.verr)return;
+        const key=hitKey(selected);
+        const hits=extra.hits.map(hit=>hitKey(hit)===key?selected:hit);
+        if(!hits.includes(selected))return;
+        st.res={...extra,hits};
+        st.occ=hits.indexOf(selected);
+        render();
+      }
     }catch(_){
       if(requestSeq!==_matrixRequestSeq)return;
       error("load-failed");report("error");
+    }finally{
+      if(_progressiveSavedFindings===requestSeq)_progressiveSavedFindings=null;
     }
   }
-  async function restoreMatrix(item,filmTimes,requestSeq,loadError){
+  async function restoreMatrix(item,filmTimes,requestSeq,loadError,progressiveOpen){
     _nativeTripleScan=null;
     const prior=item.researchNonce?{zoom:st.zoom,fit:st.fit,verseHL:st.verseHL,scope:st.scope,
       postUrl:st.postUrl,postTitle:st.postTitle,desc:st.desc,author:st.author,
@@ -4485,7 +4520,10 @@
     if(refused){if(failResearch(refused))return;st.res=null;loadError(refused);render();return;}
     const t=norm(item.term);
     const anchor=exact?{skip:item.skip,dir:item.dir,start:item.start,positions:Array.from(t,(_,k)=>item.start+k*item.skip*item.dir)}:null;
-    const discovered=await discoverVerified(item.term,4000,null,anchor,true);
+    const fastOpen=progressiveOpen&&anchor;
+    const discovered=fastOpen
+      ? await promoteVerified({t,hits:[anchor],capped:0,strategy:{policy:"SAVED_SKIP_REPLAY_V1"}},st.scope,null)
+      : await discoverVerified(item.term,4000,null,anchor,true);
     if(requestSeq!==_matrixRequestSeq)return;
     if(prior&&!discovered.hits.some(h=>isGov(h)&&h.skip===item.skip&&h.dir===item.dir&&h.start===item.start)){
       failResearch("anchor-not-found");return;
@@ -4528,7 +4566,13 @@
     st.findingRadius=Number.isFinite(view.findingRadius)&&view.findingRadius>=0?view.findingRadius:null;
     st.zoom=Number.isFinite(view.zoom)?Math.max(.35,Math.min(3,view.zoom)):1;st.fit=view.fit!==false;
     st.heat=view.heat===true;st.niqqud=view.niqqud===true;
-    st.words=(item.words||[]).map((w,i)=>{const t=norm(typeof w==="string"?w:w.t);return{t,color:(typeof w==="object"&&w.color)||PALETTE[i%PALETTE.length],hits:[],total:0,inwin:0,_savedShown:(w&&typeof w==="object"&&Array.isArray(w.sh))?[...w.sh,...(Array.isArray(w.sourceShown)?w.sourceShown:[])]:null};});
+    const restoreWords=()=>{st.words=(item.words||[]).map((w,i)=>{
+      const t=norm(typeof w==="string"?w:w.t);
+      return {t,color:(typeof w==="object"&&w.color)||PALETTE[i%PALETTE.length],hits:[],total:0,inwin:0,
+        _savedShown:w&&typeof w==="object"&&Array.isArray(w.sh)?[...w.sh,...(Array.isArray(w.sourceShown)?w.sourceShown:[])]:null};
+    });};
+    if(fastOpen)st.words=[];
+    else restoreWords();
     updGem();render();
     try{window.scrollTo({top:0,behavior:"smooth"});}catch{}
     // 🎬 כל צופן שנפתח מתנגן כסרט (ברירת-מחדל פעם אחת; ביקור-ראשון = פעמיים). ביטול: filmTimes=0.
@@ -4536,7 +4580,7 @@
     const n=(filmTimes==null?1:filmTimes);
     if(n>0){try{armReveal(n);}catch(e){}}
     try{showSearchStat(st.res,null);}catch(e){}   // 📊 מדדי-הצופן הפתוח (מופעים · דילוג)
-    return true;
+    return fastOpen?()=>{restoreWords();render();}:true;
   }
 
   // ── 🔗 שיתוף · 🖼️ תמונה · 🎬 סרט ──────────────────────────────────────────

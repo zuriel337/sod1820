@@ -192,7 +192,7 @@ console.log('els-host-bridge contract: PASS');
 
 test('deduplicated state still drains verification work selected during an in-flight request', () => {
   const template = readFileSync(new URL('../tools/els/els-code.template.html', import.meta.url), 'utf8');
-  const start = template.indexOf('function emitState()');
+  const start = template.indexOf('function emitState(');
   const end = template.indexOf('// 🧬 G3: כל מופע', start);
   let posted = 0, drains = 0;
   const context = { elsState: () => ({status: 'ok'}), postHost: () => posted++, healGoverned: () => drains++ };
@@ -201,4 +201,6 @@ test('deduplicated state still drains verification work selected during an in-fl
   context.emit();
   assert.equal(posted, 1, 'duplicate projection is not posted twice');
   assert.equal(drains, 2, 'new verification work is not starved by projection deduplication');
+  context.emit(false);
+  assert.equal(drains, 2, 'publishing a verified finding cannot start a second drain');
 });

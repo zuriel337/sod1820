@@ -68,7 +68,7 @@ function rowToItem(m) {
 //    buildJourneyPromotion/buildJourneyRestore ({term,skip,start,dir,hitId,words,scope}) — נשלח לכלי
 //    דרך *אותו* מסלול "load-matrix" הקיים (לא מסלול-טעינה שני), כי הכלי כבר יודע לקרוא את השדות האלה.
 //    onLoadError נקרא כש-loadMatrix בכלי לא מצא את המונח/העוגן המדויק (postMessage type="load-error").
-export default function TzofenEmbed({ seed = "", full = false, matrix = null, fromTopic = null, onQuality = null, onState = null, hiddenBridge = false, engineOnly = false, experience2029 = false, showResearchBusWhenHiddenBridge = false, onGate = null, onOnboardingRequired = null, onOperation = null, lensRequest = null, matrixWindowRequest = null, onLens = null, controlRequest = null, searchRequest = null, cancelRequest = null, findingsRequest = null, findingControlRequest = null, actionRequest = null, saveRequest = null, onSaveResult = null, workspaceRequest = null, onWorkspaceAdded = null, contextRequest = null, journeyLoad = null, onLoadError = null, exactSkipProbe = null, onExactSkipProbeResult = null, formsPreviewRequest = null, onFormsPreviewResult = null, onEngineReady = null }) {
+export default function TzofenEmbed({ seed = "", full = false, matrix = null, fromTopic = null, onQuality = null, onState = null, hiddenBridge = false, engineOnly = false, experience2029 = false, progressiveOpen = false, showResearchBusWhenHiddenBridge = false, onGate = null, onOnboardingRequired = null, onOperation = null, lensRequest = null, matrixWindowRequest = null, onLens = null, controlRequest = null, searchRequest = null, cancelRequest = null, findingsRequest = null, findingControlRequest = null, actionRequest = null, saveRequest = null, onSaveResult = null, workspaceRequest = null, onWorkspaceAdded = null, contextRequest = null, journeyLoad = null, onLoadError = null, exactSkipProbe = null, onExactSkipProbeResult = null, formsPreviewRequest = null, onFormsPreviewResult = null, onEngineReady = null }) {
   const { isAdmin, verified, user } = useAuth();
   const navigate = useNavigate();
   const tier = isAdmin ? "admin" : verified ? "registered" : "anon";
@@ -357,12 +357,12 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   // Keep the listener registered through synchronous Research Bus renders during dispatch.
   // Read current props/callbacks without removing a listener before it receives that same event.
   const messageContextRef = useRef(null);
-  messageContextRef.current = { onEngineReady, verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult };
+  messageContextRef.current = { onEngineReady, verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, progressiveOpen, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult };
 
   // האזנה להודעות הכלי: לחיצת-יד (ready→שולח דרגה) + רישום חיפושים + בקשת-שער + שמירה
   useEffect(() => {
     async function onMsg(e) {
-      const { verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult } = messageContextRef.current;
+      const { verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, progressiveOpen, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult } = messageContextRef.current;
       if (e.origin !== window.location.origin) return;
       // G3: origin alone is not enough — any same-origin window (other tab/iframe/script) could spoof the tool.
       // Accept only messages whose source is this component's own iframe window.
@@ -438,7 +438,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           lastKeyRef.current = elsMatrixLoadKey(matrix);
           journeyKeyRef.current = journeyLoad ? loadKey : null;
           pendingLoadRef.current = loadKey;
-          postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey });
+          postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, progressiveOpen });
         }
         sendExactSkipProbe(exactSkipProbe);
         if (formsPreviewRequest) postToTool({ type: "preview-forms-batch", requestId: formsPreviewRequest.requestId, expressions: formsPreviewRequest.expressions });
@@ -593,8 +593,8 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     const loadKey = journeyKey ? (journeyChanged && journeyKey) : (savedChanged && savedKey);
     if (!loadKey || !readyDocumentRef.current) return;
     pendingLoadRef.current = loadKey;
-    postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey });
-  }, [matrix, journeyLoad, postToTool]);
+    postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, progressiveOpen });
+  }, [matrix, journeyLoad, progressiveOpen, postToTool]);
 
   useEffect(() => {
     if (!exactSkipProbe) { exactProbeRef.current = null; return; }
