@@ -1,5 +1,8 @@
 import { thumb } from "../../lib/img.js";
 
+const publicReview = import.meta.env.VITE_ELS_PUBLIC_MEDIA_REVIEW;
+const reviewedIds = new Set(publicReview?.ids);
+
 // Approved review images already drawn from these public, verified occurrences.
 // Visibility and placement still come exclusively from the library reader.
 const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" ? {
@@ -10,6 +13,10 @@ const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "tr
 
 export function cipherMediaPreview(row, width) {
   if (row?.visibility !== "public") return null;
+  if (row.status === "published" && reviewedIds.has(row.id)) {
+    const size = width <= 320 ? "mini" : "matrix";
+    return `${publicReview.path}/${size}/${row.id}.webp`;
+  }
   const review = row.status === "published" ? reviewedStripImages[row.id] : null;
   return thumb(row.saved_shape || row.positions?.shapeUrl || row.image_url, width) || review || null;
 }

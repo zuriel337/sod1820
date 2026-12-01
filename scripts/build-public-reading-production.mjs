@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFile, writeFile, copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { readFile, writeFile, copyFile, cp, mkdir, readdir, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY_ID } from "../public-reading-deploy/transport.js";
@@ -89,8 +89,25 @@ const followChainPreview = previewReviewMode && reviewTarget === "preview" && Bo
 const elsMatrixFirstReview = protectedReview?.target === "preview"
   ? [ELS_MATRIX_FIRST_REVIEW_BRANCH, ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH].includes(protectedReview.branch)
   : !process.env.VERCEL && !reviewMode && process.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
+// The backfill consists only of images of published records. Its files go into
+// the exact protected preview output (or an explicitly enabled local review).
+const elsPublicMediaReview = elsMatrixFirstReview
+  && (!protectedReview || protectedReview.branch === ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH);
+const elsPublicMediaSource = resolve(root, "review-assets/els-public-media");
+const elsPublicMediaPath = `/assets/els-review-${sha.slice(0, 12)}`;
+let elsPublicMediaIds = [];
+if (elsPublicMediaReview) {
+  const [mini, matrix] = await Promise.all(["mini", "matrix"].map(size => readdir(resolve(elsPublicMediaSource, size))));
+  if (mini.length === 0 || JSON.stringify(mini.sort()) !== JSON.stringify(matrix.sort()))
+    throw new Error("incomplete_els_review_media");
+  elsPublicMediaIds = mini.map(name => {
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.webp$/u.test(name)) throw new Error("invalid_els_review_media_name");
+    return name.slice(0, -5);
+  });
+}
 await build({ root, define: {
   "import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW": JSON.stringify(elsMatrixFirstReview ? "true" : "false"),
+  "import.meta.env.VITE_ELS_PUBLIC_MEDIA_REVIEW": JSON.stringify(elsPublicMediaReview ? { path: elsPublicMediaPath, ids: elsPublicMediaIds } : null),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
   "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode ? "true" : "false"),
@@ -101,6 +118,10 @@ await build({ root, define: {
   ...Object.fromEntries(marketingKeys.map(key => ["import.meta.env." + key, JSON.stringify(marketingEnv[key])])),
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true",
 }, build: { outDir: output, emptyOutDir: true, manifest: true } });
+if (elsPublicMediaReview) {
+  const destination = resolve(output, "." + elsPublicMediaPath);
+  await Promise.all(["mini", "matrix"].map(size => cp(resolve(elsPublicMediaSource, size), resolve(destination, size), { recursive: true })));
+}
 let document = await readFile(resolve(output, "2029.html"), "utf8");
 const entry = document.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/);
 if (!entry) throw new Error("missing_2029_entry");
