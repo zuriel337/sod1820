@@ -1,4 +1,4 @@
-// Date law v5: every record date uses the two complete calendars. Relative age may be added to that pair.
+// Date law v5: full dates on content surfaces. ZURIEL 1.12.2026 keeps the existing Now sheet's relative display.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -37,16 +37,26 @@ test("2029 UI uses the shared record-time formatters instead of direct locale fo
   assert.deepEqual(offenders, [], "use recordTimeLabel or fullContentCardDateLabel, or identify the operational/event exception");
 });
 
-test("UI record rows never use relative-only formatting directly", () => {
-  const offenders = [];
+test("only the Now sheet uses its existing relative-only display", () => {
+  const directFormatters = [], relativeOnly = [];
   for (const dir of DIRS) {
     for (const file of files(dir)) {
       const is2029 = dir !== "src/pages" || /2029/.test(file);
       if (!is2029 || EXEMPT_FILES.has(file)) continue;
-      if (/relativeTimeLabel|timeAgoHe/.test(fs.readFileSync(path.join(ROOT, file), "utf8"))) offenders.push(file);
+      const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+      if (/\btimeAgoHe\b/.test(source)) directFormatters.push(file);
+      if (/\brelativeTimeLabel\b/.test(source)) relativeOnly.push(file);
     }
   }
-  assert.deepEqual(offenders, [], "recordTimeLabel can add relative age alongside the two complete calendars");
+  assert.deepEqual(directFormatters, [], "UI always goes through the shared record-time module");
+  assert.deepEqual(relativeOnly.sort(), [
+    "src/components/experience2029/NowPublications2029.jsx",
+    "src/components/experience2029/NowPulseLine2029.jsx",
+  ]);
+  const frameFile = name => fs.readFileSync(path.join(ROOT, "src/components/experience2029", name), "utf8");
+  assert.match(frameFile("NowPublications2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{onOpen\} \/>/);
+  assert.match(frameFile("NowPulseLine2029.jsx"), /fullDates \? recordTimeLabel\(model\.latestAt, "relative"\) : relativeTimeLabel\(model\.latestAt\)/);
+  assert.match(frameFile("HomeComposition2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{openHref\} fullDates \/>/);
 });
 
 test("shared surfaces preserve both calendars and their intended relative time policy", () => {
