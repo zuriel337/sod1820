@@ -58,7 +58,7 @@ function withoutNestedBlocks(body) {
   }
   return out;
 }
-function scopeCssBlock(css, scope) {
+function scopeCssBlock(css, scope, acceptsSelector) {
   const out = []; let index = 0;
   while (index < css.length) {
     const state = { quote: null }; let end = index, paren = 0;
@@ -81,18 +81,37 @@ function scopeCssBlock(css, scope) {
     if (!prelude) continue;
     if (prelude[0] === "@") {
       const name = (/^@([-\w]+)/.exec(prelude) || [])[1]?.toLowerCase();
-      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
+      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope, acceptsSelector); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
       continue;
     }
     const declarations = withoutNestedBlocks(body).trim();
-    const selectors = postCssSelectors(prelude).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
+    const selectors = postCssSelectors(prelude).filter(acceptsSelector).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
     if (selectors.length && declarations) out.push(`${selectors.join(",")} {${declarations}}`, ...legacyColorRules2029(selectors, declarations));
   }
   return out;
 }
-export function scopePostStyleText2029(text, scope = ".sod29-reading-source") {
+export function scopePostStyleText2029(text, scope = ".sod29-reading-source", acceptsSelector = () => true) {
   const css = String(text || "").replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "").replace(/<!--|-->/g, "");
-  return scopeCssBlock(css, scope).join("\n");
+  return scopeCssBlock(css, scope, acceptsSelector).join("\n");
+}
+
+const RESEARCH_READER_SELECTOR = /(?:^|[^\w-])\.(?:research-[\w-]+|letter-shade-\d+)(?![\w-])/;
+
+// Adopt the researcher template into the same Royal reader on the server and client.
+// Content, selectors outside the template, and source HTML in storage retain their owners.
+function adoptResearchReader(root) {
+  const stack = root.querySelector(".research-reading[data-sod-update-stack][data-reading-timeline]");
+  if (!stack?.querySelector(".research-timeline-stop > [data-sod-unit] > [data-map-depth]")) return false;
+  stack.classList.add("r29", "r29-hall");
+  if (stack.previousElementSibling?.matches(".research-post-intro")) {
+    stack.previousElementSibling.classList.add("r29", "r29-hall");
+  }
+  for (const stop of stack.querySelectorAll(":scope > .research-timeline-stop")) {
+    stop.setAttribute("data-update-unit", "");
+    stop.querySelector(":scope > [data-sod-unit]")?.setAttribute("data-reading-timeline-unit", "");
+  }
+  for (const number of stack.querySelectorAll(".research-front-number[data-gem]")) number.classList.add("r29-coin");
+  return true;
 }
 
 // Presentation containment over the authored source, not an HTML sanitizer or
@@ -163,8 +182,10 @@ export function postReadingHtml2029(html, { videoPosters = null } = {}) {
   }
   // Authored <style> blocks keep their rules, scoped to the reading source, by a portable scoping of the text (below): the same text in every
   // DOM. The browser's CSSOM parses and serializes differently from a server DOM, which removed these blocks on the server (16.11.2026).
+  const royalResearchReader = adoptResearchReader(template.content);
   for (const style of template.content.querySelectorAll("style")) {
-    const scoped = scopePostStyleText2029(style.textContent || "");
+    const scoped = scopePostStyleText2029(style.textContent || "", undefined,
+      royalResearchReader ? (selector) => !RESEARCH_READER_SELECTOR.test(selector) : undefined);
     if (scoped) { style.textContent = scoped; style.setAttribute("data-post-scoped-style", "true"); } else style.remove();
   }
   // Authored colours readable in every theme, the source untouched (postLegacyColor2029.js).

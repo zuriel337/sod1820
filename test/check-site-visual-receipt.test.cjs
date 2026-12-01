@@ -27,3 +27,21 @@ test('the public guest capture masks account fields and omits URL parameters', a
   const png = await readFile(path.join(dir, 'cipher-opened.png'));
   assert.equal(JSON.parse(receipt).sha256, createHash('sha256').update(png).digest('hex'));
 });
+
+test('a live Post receipt is limited to the admitted origin and exact public path', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'check-site-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const page = {
+    url: () => 'https://sod1820.co.il/post/example?unit=one',
+    locator: () => ({ getAttribute: async () => 'light' }),
+    viewportSize: () => ({ width: 390, height: 844 }),
+    screenshot: async () => Buffer.from('public Post view'),
+  };
+  const context = { file: 'post-details.png', surface: '/post/example', action: 'details',
+    origin: 'https://sod1820.co.il', dataSource: 'production-public-post' };
+  await captureGuestEvidence(page, context, dir);
+  const receipt = JSON.parse(await readFile(path.join(dir, 'post-details.json'), 'utf8'));
+  assert.equal(receipt.surface, '/post/example');
+  assert.equal(receipt.dataSource, 'production-public-post');
+  await assert.rejects(captureGuestEvidence(page, { ...context, origin: 'https://another.example' }, dir), /Unexpected capture surface/);
+});
