@@ -1,0 +1,150 @@
+/* PERSONAL_AREA_ROYAL_LOOK_337 (ZURIEL 1.12.2026) — the Personal Area only: the panel "האזור האישי שלי" (.pa29) and the pages /2029/me/* (.wp-layout).
+   Two looks for an owner's choice, ONE system: the same Royal components (royal2029.css) and the same canonical roles (--s29-* resolved per preset by
+   SystemFrame2029). Nothing here is a new colour: every value is a color-mix of existing roles.
+     [data-pa29-look="warm"]      א׳ royal brown + rich gold    (Crown gold, warm accent, warm surfaces)
+     [data-pa29-look="sapphire"]  ב׳ royal sapphire + rich gold (brand sapphire, violet depth, Crown gold)
+   Shared by both (the audit of 1.12.2026): gold headings with a crown sheen, warm secondary text instead of neutral gray, layered light and a double
+   hairline on cards, real Royal buttons (and the font override fixed inside this scope), and a compact opening.
+   Loaded only with the personal area (PersonalHome2029, WriterPersonalViews2029): the shell and the rest of 2029 are untouched. */
+
+:is(.pa29,.wp-layout)[data-pa29-look]{
+  --pa29-gold:var(--s29-brand-gold);
+  --pa29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 84%,var(--s29-ink));
+  --pa29-gold-hi:color-mix(in oklab,var(--s29-brand-gold) 62%,var(--s29-ink));
+  --pa29-sapphire:var(--s29-brand-sapphire);
+  --pa29-violet:var(--s29-accent-secondary);
+  --pa29-amber:var(--s29-warm-accent);
+  /* Secondary text: the canonical ink warmed by Crown gold and set back toward the page — never a neutral gray (measured 6.8–8.0:1 on the card surface in Night, Day and Parchment, 1.12.2026). */
+  --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 78%,var(--s29-brand-gold)) 80%,var(--s29-page));
+  --s29-muted:var(--pa29-muted);
+  /* Night intensity of the Royal layer inside the area: richer than the site default, still quiet. */
+  --r29-wash:14%;--r29-wash-open:24%;--r29-glow:42%;--r29-frame:52%;--r29-hair:34%;
+}
+.pa29[data-pa29-look="warm"],.wp-layout[data-pa29-look="warm"]{
+  --pa29-hue:var(--pa29-gold);
+  --pa29-hue-2:var(--pa29-amber);
+  --pa29-floor:color-mix(in oklab,var(--pa29-amber) 70%,var(--s29-page));
+  --pa29-surface:color-mix(in oklab,var(--pa29-amber) 10%,var(--s29-panel));
+  --pa29-surface-2:color-mix(in oklab,var(--pa29-gold) 6%,var(--s29-panel));
+  --pa29-line:color-mix(in srgb,var(--pa29-gold) 38%,var(--s29-line));
+}
+.pa29[data-pa29-look="sapphire"],.wp-layout[data-pa29-look="sapphire"]{
+  --pa29-hue:var(--pa29-sapphire);
+  --pa29-hue-2:var(--pa29-violet);
+  --pa29-floor:color-mix(in oklab,var(--pa29-sapphire) 80%,var(--s29-page));
+  --pa29-surface:color-mix(in oklab,var(--pa29-sapphire) 22%,var(--s29-panel));
+  --pa29-surface-2:color-mix(in oklab,var(--pa29-sapphire) 11%,var(--s29-panel));
+  --pa29-line:color-mix(in srgb,var(--pa29-sapphire) 62%,var(--s29-line));
+}
+/* Day and Parchment: the same roles, lighter washes, darker gold ink for reading. */
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look]{
+  --r29-wash:8%;--r29-wash-open:14%;--r29-glow:20%;--r29-frame:50%;--r29-hair:34%;
+  --pa29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 72%,var(--s29-ink));
+  --pa29-gold-hi:color-mix(in oklab,var(--s29-brand-gold) 80%,var(--s29-ink));
+  --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 80%,var(--s29-brand-gold)) 84%,var(--s29-page));
+}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look="warm"]{
+  --pa29-surface:color-mix(in oklab,var(--pa29-gold) 7%,var(--s29-panel));--pa29-surface-2:color-mix(in oklab,var(--pa29-amber) 4%,var(--s29-panel))}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look="sapphire"]{
+  --pa29-surface:color-mix(in oklab,var(--pa29-sapphire) 9%,var(--s29-panel));--pa29-surface-2:color-mix(in oklab,var(--pa29-sapphire) 4%,var(--s29-panel))}
+
+/* ── The panel "האזור האישי שלי" ───────────────────────────────────────────────────────────────────────────── */
+.pa29[data-pa29-look],.pa29[data-pa29-look] [data-r29-kind]{--r29-hue:var(--pa29-hue)}
+.pa29[data-pa29-look] .pa29-build{--r29-hue:var(--r29-amber)}
+.pa29[data-pa29-look] .pa29-hall{
+  background:
+    radial-gradient(95% 70% at 50% -18%,color-mix(in srgb,var(--pa29-gold) var(--r29-glow),transparent),transparent 70%),
+    radial-gradient(70% 80% at 105% 15%,color-mix(in srgb,var(--pa29-hue-2) calc(var(--r29-glow) * .8),transparent),transparent 65%),
+    radial-gradient(90% 70% at -5% 115%,color-mix(in srgb,var(--pa29-floor) var(--r29-glow),transparent),transparent 70%),
+    linear-gradient(180deg,var(--pa29-surface),var(--s29-panel))}
+.pa29[data-pa29-look] .pa29-id-text strong,.pa29[data-pa29-look] .pa29-h{color:var(--pa29-gold-ink)}
+.pa29[data-pa29-look] .pa29-id-text strong{font-size:21px}
+.pa29[data-pa29-look] .pa29-h{font-size:16px;font-weight:800;letter-spacing:.02em}
+.pa29[data-pa29-look] .pa29-card,.pa29[data-pa29-look] .pa29-more{
+  background:
+    radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--r29-hue) var(--r29-wash),transparent),transparent 62%),
+    linear-gradient(180deg,var(--pa29-surface-2),var(--s29-panel));
+  border-color:color-mix(in srgb,var(--r29-hue) var(--r29-hair),var(--s29-line));
+  box-shadow:0 10px 24px -18px color-mix(in srgb,var(--s29-page) 90%,transparent),inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 7%,transparent)}
+.pa29[data-pa29-look] .pa29-card-text strong{color:var(--s29-ink)}
+.pa29[data-pa29-look] .pa29-medal{color:var(--pa29-gold-ink)}
+/* The Royal button font (.r29-btn 700 15px) is overridden by the frame reset ".sod29-root button{font:inherit}" (0,1,1 > 0,1,0). Inside this scope it wins again. */
+.pa29[data-pa29-look] .r29-btn{font:700 15px/1 var(--s29-font-ui,inherit)}
+/* A compact build notice: one line with its badge; the report link stays. */
+.pa29[data-pa29-look] .pa29-build{padding:8px 12px;gap:4px 10px}
+.pa29[data-pa29-look] .pa29-build p{font-size:13.5px;line-height:1.45}
+/* The panel window around it (loaded with the personal area only; the frame CSS is untouched). */
+.sod29-frame-panel:has(.pa29[data-pa29-look]) .sod29-frame-panel-head strong{font-family:var(--s29-font-display,inherit);color:color-mix(in oklab,var(--s29-brand-gold) 84%,var(--s29-ink))}
+.sod29-frame-panel:has(.pa29[data-pa29-look]) .sod29-frame-panel-head{border-block-end-color:color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line))}
+.sod29-frame-panel:has(.pa29[data-pa29-look="warm"]) .sod29-frame-panel-body{background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--s29-warm-accent) 10%,transparent),transparent 70%)}
+.sod29-frame-panel:has(.pa29[data-pa29-look="sapphire"]) .sod29-frame-panel-body{background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--s29-brand-sapphire) 16%,transparent),transparent 70%)}
+
+/* ── The pages /2029/me/* ─────────────────────────────────────────────────────────────────────────────────── */
+.wp-layout[data-pa29-look]{gap:14px}
+/* The opening: a lit royal hall holding kicker, gold title, ornament, line and the actions — compact. */
+.wp-layout[data-pa29-look] .wp-head{position:relative;isolation:isolate;gap:6px;padding:16px 14px 14px;border-radius:var(--r29-radius);
+  border:1px solid var(--pa29-line);
+  background:
+    radial-gradient(90% 85% at 50% -25%,color-mix(in srgb,var(--pa29-gold) var(--r29-glow),transparent),transparent 70%),
+    radial-gradient(60% 90% at 102% 20%,color-mix(in srgb,var(--pa29-hue-2) calc(var(--r29-glow) * .7),transparent),transparent 65%),
+    radial-gradient(70% 80% at -4% 110%,color-mix(in srgb,var(--pa29-floor) calc(var(--r29-glow) * .9),transparent),transparent 70%),
+    linear-gradient(180deg,var(--pa29-surface),var(--s29-panel));
+  box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--pa29-gold) 22%,transparent)}
+.wp-layout[data-pa29-look] .wp-head::before{content:"";position:absolute;z-index:-1;inset-inline:16%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pa29-gold) 90%,var(--r29-shine)),transparent)}
+.wp-kicker{display:none}
+.wp-layout[data-pa29-look] .wp-kicker{display:block;font:800 12px/1 var(--s29-font-ui,inherit);letter-spacing:.16em;color:var(--pa29-gold)}
+.wp-ornament{display:none}
+.wp-layout[data-pa29-look] .wp-ornament{display:flex;inline-size:min(220px,60%);font-size:8px;margin-block:-2px 2px}
+.wp-layout[data-pa29-look] .wp-title{font:800 clamp(25px,6.4vw,34px)/1.15 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--pa29-gold-ink);letter-spacing:.005em}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+  .wp-layout[data-pa29-look] .wp-title{background:linear-gradient(180deg,var(--pa29-gold-hi) 0%,var(--pa29-gold) 58%,color-mix(in oklab,var(--pa29-gold) 78%,var(--pa29-amber)) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px color-mix(in srgb,var(--pa29-gold) 28%,transparent))}
+}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .wp-layout[data-pa29-look] .wp-title{filter:none;
+  background:linear-gradient(180deg,var(--pa29-gold-ink),color-mix(in oklab,var(--pa29-gold-ink) 80%,var(--s29-ink)));-webkit-background-clip:text;background-clip:text}
+.wp-layout[data-pa29-look] .wp-head>.wp-muted{font-size:14.5px;line-height:1.45}
+.wp-layout[data-pa29-look] .wp-muted{color:var(--pa29-muted)}
+/* Header actions: one compact row of Royal buttons (.r29-btn is-gold / is-quiet in the markup) instead of two tall blocks — layout only here. */
+.wp-layout[data-pa29-look] .wp-head-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;inline-size:100%;margin-block-start:4px}
+.wp-layout[data-pa29-look] .wp-head-actions>*{flex:1 1 0;min-inline-size:8.5rem;max-inline-size:15rem;min-height:44px}
+/* Module navigation: compact Royal chips that wrap (Dense Row Law), the current one lit in gold. */
+.wp-layout[data-pa29-look] .wp-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wp-layout[data-pa29-look] .wp-nav-link{min-height:44px;padding:0 13px;border-radius:999px;font:650 14px/1.1 var(--s29-font-ui,inherit);color:var(--s29-ink);text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--pa29-hue) 34%,var(--s29-line));background:color-mix(in srgb,var(--pa29-hue) 9%,var(--s29-panel))}
+.wp-layout[data-pa29-look] .wp-nav-link[aria-current=page]{color:var(--pa29-gold-ink);font-weight:800;border-color:color-mix(in srgb,var(--pa29-gold) 80%,transparent);
+  background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--pa29-gold) 26%,var(--s29-panel)),color-mix(in srgb,var(--pa29-gold) 10%,var(--s29-panel)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--pa29-gold) 30%,transparent),0 6px 16px -8px color-mix(in srgb,var(--pa29-gold) 70%,transparent)}
+/* Cards: layered light, a double hairline and a gold sheen — the Royal hall, lighter. */
+.wp-layout[data-pa29-look] .wp-card{position:relative;isolation:isolate;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--pa29-line);
+  background:
+    radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--pa29-hue) var(--r29-wash-open),transparent),transparent 60%),
+    radial-gradient(80% 70% at 0% 110%,color-mix(in srgb,var(--pa29-floor) var(--r29-wash),transparent),transparent 70%),
+    linear-gradient(180deg,var(--pa29-surface-2),var(--s29-panel));
+  box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--pa29-hue) 16%,transparent)}
+.wp-layout[data-pa29-look] .wp-card::before{content:"";position:absolute;z-index:-1;inset-inline:22%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pa29-gold) 80%,transparent),transparent)}
+.wp-layout[data-pa29-look] .wp-h{font:800 21px/1.25 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--pa29-gold-ink)}
+.wp-layout[data-pa29-look] .wp-field{color:var(--pa29-gold-ink)}
+.wp-layout[data-pa29-look] .wp-input{border-radius:12px;border-color:color-mix(in srgb,var(--pa29-gold) 38%,var(--s29-line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pa29-hue) 8%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 30%,var(--s29-panel)))}
+/* Buttons are the Royal family in the markup (.r29-btn is-primary / is-gold / is-quiet, royal2029.css): the main action royal blue (§14.2), the rest gold.
+   The frame reset ".sod29-root button{font:inherit}" (0,1,1) beats .r29-btn's font (0,1,0); inside the area the family's own font wins again. */
+.wp-layout[data-pa29-look] .r29-btn{font:700 15px/1.1 var(--s29-font-ui,inherit);text-decoration:none}
+.wp-layout[data-pa29-look] .r29-btn.is-gold,.wp-layout[data-pa29-look] .r29-btn.is-quiet{color:var(--pa29-gold-ink)}
+@media (hover:hover){.wp-layout[data-pa29-look] .wp-nav-link:hover{filter:brightness(1.07)}}
+.wp-layout[data-pa29-look] .wp-link{color:var(--pa29-gold-ink)}
+.wp-layout[data-pa29-look] .wp-stat{border-color:color-mix(in srgb,var(--pa29-gold) 34%,var(--s29-line));border-radius:14px;
+  background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--pa29-gold) 16%,var(--s29-panel)),color-mix(in srgb,var(--pa29-gold) 5%,var(--s29-panel)) 70%)}
+.wp-layout[data-pa29-look] .wp-stat dd{color:var(--pa29-gold-ink);font-size:20px;font-weight:800}
+.wp-layout[data-pa29-look] .wp-avatar{border:2px solid color-mix(in srgb,var(--pa29-gold) 70%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--s29-panel) 80%,transparent),0 0 0 5px color-mix(in srgb,var(--pa29-hue) 40%,transparent)}
+@media (max-width:620px){
+  .wp-layout[data-pa29-look] .wp-head{padding:14px 12px 12px}
+  .wp-layout[data-pa29-look] .wp-nav{display:flex}
+  .wp-layout[data-pa29-look] .wp-nav-link{padding:0 11px;font-size:13.5px}
+}
+@media (forced-colors:active){
+  .wp-layout[data-pa29-look] .wp-title{background:none;color:CanvasText;filter:none}
+  :is(.pa29,.wp-layout)[data-pa29-look] :is(.wp-head,.wp-card,.wp-nav-link,.pa29-card,.pa29-more){background:Canvas;border:1px solid CanvasText;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){:is(.pa29,.wp-layout)[data-pa29-look] *{transition:none!important}}
