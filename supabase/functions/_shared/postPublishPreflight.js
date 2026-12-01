@@ -11,7 +11,7 @@
 // States: READY | CONTINUATION (a bounded step under an existing owner is still pending) | BLOCKED.
 // A bundle is produced ONLY when READY.
 
-import { canonicalMediaPath, isCanonical2029MediaPath, isCanonicalImagePath, isCanonicalVideoOriginalPath, posterPathForOriginal } from "./mediaPosterLane.js";
+import { canonicalMediaPath, isCanonical2029MediaPath, isCanonicalAudioOriginalPath, isCanonicalImagePath, isCanonicalVideoOriginalPath, posterPathForOriginal } from "./mediaPosterLane.js";
 import { TRANSLATE_CANON_LANGS } from "./videoTranscriptPolicy.js";
 import { seriesTitleViolation } from "../../../src/lib/research/contentSeriesTitle2029.js";
 
@@ -148,6 +148,18 @@ export function scanMediaRefs(html) {
   return { refs, ambiguous };
 }
 
+// A native audio time range selects playback on a canonical original. It is not part of the storage identity.
+function isCanonicalAudioSource({ tag, attr, url }, supabaseUrl) {
+  if (tag !== "audio" || attr !== "src") return false;
+  const [source, fragment, extra] = url.split("#");
+  if (extra !== undefined || !isCanonicalAudioOriginalPath(canonicalMediaPath(source, supabaseUrl))) return false;
+  if (fragment === undefined) return true;
+  const range = /^t=(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(fragment);
+  if (!range) return false;
+  const start = Number(range[1]), end = Number(range[2]);
+  return Number.isFinite(start) && Number.isFinite(end) && end > start;
+}
+
 // Every media-bearing reference in the body must be a canonical 2029 media-bucket object. Returns blockers.
 function mediaRefBlockers(content, supabaseUrl) {
   const out = [];
@@ -155,7 +167,9 @@ function mediaRefBlockers(content, supabaseUrl) {
   for (const a of ambiguous) out.push(block("MEDIA_ATTR_AMBIGUOUS", `<${a.tag} ${a.attr}> cannot be read unambiguously (entity/escape/unterminated); rewrite it as a plain canonical URL`));
   for (const r of refs) {
     const rel = canonicalMediaPath(r.url, supabaseUrl);
-    if (!rel || !isCanonical2029MediaPath(rel)) out.push(block("RAW_EXTERNAL_MEDIA_IDENTITY", `<${r.tag} ${r.attr}> ${r.url}`));
+    if (!isCanonical2029MediaPath(rel) && !isCanonicalAudioSource(r, supabaseUrl)) {
+      out.push(block("RAW_EXTERNAL_MEDIA_IDENTITY", `<${r.tag} ${r.attr}> ${r.url}`));
+    }
   }
   return out;
 }
