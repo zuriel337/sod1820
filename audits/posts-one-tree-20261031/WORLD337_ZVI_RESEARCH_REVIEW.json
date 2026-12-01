@@ -1,0 +1,319 @@
+{
+  "state": "ראיות להמשך המחקר, מחוץ לפעימות ההחלה",
+  "compound": {
+    "reason": "נדרש יעד קנוני למבנה המלא ששומר סדר, שיטה ואופרטורים. אין לשכפל את הטענה כצומת ביטוי רגיל.",
+    "records": [
+      {
+        "shape": "general-chain",
+        "value": 1820,
+        "finding_id": "00cb446b-6071-4d32-ac84-f9beecf46ed5",
+        "finding_source_ref": "channel_updates:8352ac10-83cd-4864-b620-b538c2b55dda#batch6",
+        "source_sha256": "732cfc55aa442ff61defc29b083ff81db0228b41defb271dfc0d8c1e127d7f3d",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 910,
+        "finding_id": "01e5230c-8eba-410a-ba96-bc83dc240e35",
+        "finding_source_ref": "channel_updates:a6805e30-21e0-4315-8f35-70b1bfdb0d14#batch7",
+        "source_sha256": "c7d396e9871c86c1068a44c0edee6931ab9e633e082415bf5f68a831f652ba9b",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 102,
+        "finding_id": "0acf4a26-85a7-46b9-9311-1a156f6a73a6",
+        "finding_source_ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e#batch1",
+        "source_sha256": "ef1cf4932b4ffc3e4f52dda31ca0a19a1fdd1878d471d994a8326f541f3b5b03",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 3060,
+        "finding_id": "1b0ca951-e948-4122-beb9-4ce0133de07b",
+        "finding_source_ref": "channel_updates:012e90b9-fb40-4ca8-9d41-d7c1f220a7f1#batch0",
+        "source_sha256": "2c6428fac363d11b2763119955c211f1b0aedf51058ec039def734924601e70f",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 3060,
+        "finding_id": "1ebe1970-8930-4b82-b44e-7e67df25c490",
+        "finding_source_ref": "channel_updates:1f218e4a-3572-4425-af31-4637544930c5#batch0",
+        "source_sha256": "4d6f25ef45b479a8996390f37b5171b14d6e5c106d940ee41e77196f22b25682",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 3060,
+        "finding_id": "32182b67-c814-469c-8d18-858b2f95bfc1",
+        "finding_source_ref": "channel_updates:64155afc-c205-42a8-8e74-0315ab93cda6#batch11",
+        "source_sha256": "79c757a3ead3835eee929cc70d85cc7a83b9352e23421b6191c98b0ea1dbc889",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 3060,
+        "finding_id": "349071be-0f0d-4fd5-8afa-7e372085931f",
+        "finding_source_ref": "channel_updates:64155afc-c205-42a8-8e74-0315ab93cda6#batch12",
+        "source_sha256": "79c757a3ead3835eee929cc70d85cc7a83b9352e23421b6191c98b0ea1dbc889",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 1020,
+        "finding_id": "378b2e92-86fd-46cb-acbd-2343f196f488",
+        "finding_source_ref": "channel_updates:2b1f0490-7871-4821-972e-52d2dabbe8d8#batch17",
+        "source_sha256": "6b3f7cedcb976b61b2c72c54d046eaecbcfdb8cb8b641380aa3a4114a303e756",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "phrase-sum-chain",
+        "value": 850,
+        "finding_id": "3e1c6e3b-3be7-49fa-8886-b38af5cac51c",
+        "finding_source_ref": "channel_updates:4cebc22a-796c-4882-a79e-f08559799193#batch0",
+        "source_sha256": "ae5bc3593c5b35c34a1b661b8b0857c775cbec71d58b334fcff745820a66f3bf",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 224,
+        "finding_id": "4b23a5f4-be23-4bf8-95e7-6dd70c15202a",
+        "finding_source_ref": "channel_updates:f275572b-bf97-42aa-988e-1487bf006cfb#batch9",
+        "source_sha256": "961b4458666e73f3f89268ca21275c8732cbb621a4f0d7ccf87c76f085e4aa1d",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 612,
+        "finding_id": "5385c7cf-7ea1-40f2-9774-8da50709b527",
+        "finding_source_ref": "channel_updates:aa5276b4-6246-4334-8d96-5e8111ccff0c#batch2",
+        "source_sha256": "5fe28854908515d690fc1cddeeb01bbc2e19c798097ccdc48360af94ee8a94b6",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 3060,
+        "finding_id": "722383a4-9e68-4afb-88b0-d304388386d3",
+        "finding_source_ref": "channel_updates:94be5c72-3042-4c61-8fe7-134ce57b3edc#batch0",
+        "source_sha256": "85a841e172bb2f48c4864bb27db5bdffcacd2958e89f64e1d20e7b5e7f930a67",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 910,
+        "finding_id": "7302d5a7-de53-4d10-9c2c-92869f7b4d86",
+        "finding_source_ref": "channel_updates:66910d3b-28d2-4188-8089-64ec5c12475e#batch8",
+        "source_sha256": "1f5e47760dc613c51212ac42c4771166a3d11828139a6d677db002623114d937",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "two-phrase-product",
+        "value": 441,
+        "finding_id": "7a817fe3-404c-4a68-99c9-661159bbab0d",
+        "finding_source_ref": "channel_updates:4ffb1e5e-a760-47f7-82fc-7281464a6c99#batch1",
+        "source_sha256": "c1d0e732732cabcb22c97b6b238bdf3aa17606abab0413d7d8b51dcd8f77ac8f",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 444,
+        "finding_id": "85b21a53-8399-42a5-a32e-c660de8245a8",
+        "finding_source_ref": "channel_updates:163ce472-6628-48a1-a0f0-438808fb5934#batch4",
+        "source_sha256": "ef7c52101dd22a83fc5b105a90ae7a49303386b41b3414a704b5aab90dcf81d9",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 3060,
+        "finding_id": "9228627d-950f-4ca6-8f8d-92cb9a3fbdaf",
+        "finding_source_ref": "channel_updates:64155afc-c205-42a8-8e74-0315ab93cda6#batch13",
+        "source_sha256": "79c757a3ead3835eee929cc70d85cc7a83b9352e23421b6191c98b0ea1dbc889",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 909,
+        "finding_id": "94902e48-0304-43ba-9df1-ad175fc882cf",
+        "finding_source_ref": "channel_updates:403e1430-68a7-46ce-accd-c3b405c57971#batch1",
+        "source_sha256": "755744c7d79c19315aadeb6a126daea095a3a0289cea06df45390e0c02d1c1b5",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 786,
+        "finding_id": "9b8d22b1-aea6-4e06-8864-491d152f5e05",
+        "finding_source_ref": "channel_updates:450b1e8d-51f1-41bd-a951-cccff24c8277#batch15",
+        "source_sha256": "7c2a8061f8a5360bafe213b776ffed747f075f462471c291e8b627c2f7db556a",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 408,
+        "finding_id": "a688734e-4f97-4278-a111-315e1ee309ef",
+        "finding_source_ref": "channel_updates:5ea1df43-d8fd-41f3-90b3-1e8dff2a155f#batch1",
+        "source_sha256": "87f1ee62c3dd234eea74bdb706c56df28d5b3e402780e0231eb507e385785b55",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 3060,
+        "finding_id": "a7ecbb60-d1a8-4987-9d30-2875639fb70d",
+        "finding_source_ref": "channel_updates:94be5c72-3042-4c61-8fe7-134ce57b3edc#batch1",
+        "source_sha256": "85a841e172bb2f48c4864bb27db5bdffcacd2958e89f64e1d20e7b5e7f930a67",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 620,
+        "finding_id": "b9299d90-061b-4931-b9a9-17b328151d91",
+        "finding_source_ref": "channel_updates:5e743265-4991-4ce3-8cc0-99889994ca06#batch5",
+        "source_sha256": "3983b642968c8a956f878014681f69e53477fcbd1829e38b45b3f1bc79725954",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 1020,
+        "finding_id": "c8077b24-9701-4011-9fc3-4aa7969646f7",
+        "finding_source_ref": "channel_updates:61fd3181-fa9d-45bb-9233-6222c5ef4ac4#batch0",
+        "source_sha256": "e8e6a34d571c771e50af97db5a00bf686cb3405b68ebbd021de167e30944f4b0",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 1154,
+        "finding_id": "ca8e0dbc-05af-427c-8af7-b96991c3eb19",
+        "finding_source_ref": "channel_updates:55f3c637-39fd-495e-bf11-74fcc3e64e9c#batch14",
+        "source_sha256": "7ba7088daef96f8de1323a76741ce8b29ff499b1bdb215bcf4f872db37a977f6",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "quantity-product",
+        "value": 170,
+        "finding_id": "cfb76111-8b5f-4ae3-b274-ade55c02dd7b",
+        "finding_source_ref": "channel_updates:7608f874-dbfc-4b2d-876a-0a8d91c1af60#batch2",
+        "source_sha256": "030ac30c9ec3f312935829b54109accf36a92f2ad935e88d384f5f7c0fd3e42d",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 444,
+        "finding_id": "d1c2db61-8a71-4d53-aa18-00ccc87c8751",
+        "finding_source_ref": "channel_updates:f02de15e-a31d-4fef-b757-af46fa6a220e#batch3",
+        "source_sha256": "6f38143492e5a293800d5014f183f566ba602d5c96242664b56a979e788d6329",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "number-product-equals-phrase",
+        "value": null,
+        "finding_id": "d458296a-a7d2-4095-9b40-c86912ec0362",
+        "finding_source_ref": "channel_updates:2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874#batch1",
+        "source_sha256": "cfd0cd00cec83d963bd43d7a6114b783939e0a971a38a3f18d3dacd660120786",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "two-phrase-product",
+        "value": 504,
+        "finding_id": "ec578071-86a7-44cd-9419-8906bf9cc7a1",
+        "finding_source_ref": "channel_updates:032ab3d5-0157-4dac-bcbd-15bdf385e8ae#batch2",
+        "source_sha256": "90c140989e31345cb2c4c5acf85ad4b412a72fffd64f2c7407a13c949d5a6b47",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 3060,
+        "finding_id": "fc51acec-e94d-4b92-b749-8112eb122507",
+        "finding_source_ref": "channel_updates:64155afc-c205-42a8-8e74-0315ab93cda6#batch10",
+        "source_sha256": "79c757a3ead3835eee929cc70d85cc7a83b9352e23421b6191c98b0ea1dbc889",
+        "credit": "צבי (OPOC)"
+      },
+      {
+        "shape": "general-chain",
+        "value": 188,
+        "finding_id": "ffec0203-8da8-4de3-9805-7cabc24f6113",
+        "finding_source_ref": "channel_updates:7b5724c3-58d5-4b04-b5ae-6f813de1bca8#batch16",
+        "source_sha256": "1928fdf700e197b8eb8125667b2966afec54e66046e793cd848622dd888dce90",
+        "credit": "צבי (OPOC)"
+      }
+    ]
+  },
+  "anagrams": {
+    "reason": "שני זוגות קיימים בשלוש הופעות. חסרים צומתי ביטוי קנוניים לשני צדדי הקשרים, וכן ייצוג מתאים בקשרים המוקלדים.",
+    "groups": [
+      {
+        "terms": [
+          "להגיד בבקר חסדך",
+          "בקרב חסד גלה ידך"
+        ],
+        "occurrences": [
+          {
+            "finding_id": "13a0d027-4d0f-422b-8c79-5c76d6f6c4ba",
+            "finding_source_ref": "channel_updates:aebc588c-3b62-4234-aded-db5b6be22bc6",
+            "source_sha256": "420184bd310712a4accedb833fbebd1f339716022b5c02cb161ad67fc6866b2e",
+            "credit": "OPOC1 OPOC1"
+          },
+          {
+            "finding_id": "f377fda3-da98-4909-b287-03aafc7be6f6",
+            "finding_source_ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+            "source_sha256": "420184bd310712a4accedb833fbebd1f339716022b5c02cb161ad67fc6866b2e",
+            "credit": "OPOC1 OPOC1"
+          }
+        ]
+      },
+      {
+        "terms": [
+          "ישועת",
+          "ישעות"
+        ],
+        "occurrences": [
+          {
+            "finding_id": "d8b929d0-2fa5-4a3b-9504-d541a39b9713",
+            "finding_source_ref": "channel_updates:f10be303-cb8c-4d8b-8f48-d3e57b5a2ca3",
+            "source_sha256": "86547bf3622b4ccd01c6c8502867c8a4001251e9140b0fdc84da15082bff50de",
+            "credit": "צבי (OPOC)"
+          }
+        ]
+      }
+    ]
+  },
+  "symmetry": {
+    "reason": "הפלינדרום הוא תכונה של הביטוי. קשת היפוך ספרות בין מספרים אינה מתארת את הממצא.",
+    "records": [
+      {
+        "finding_id": "02cdd3ae-09d3-4eff-b115-6b7e319a4d1b",
+        "finding_source_ref": "channel_updates:647febde-3049-443c-9a36-751e34722f24",
+        "source_sha256": "c65c3218b1e674292210e11551835fcf244117a1c73f06061eb59157c60dc68b",
+        "credit": "צבי (OPOC)"
+      }
+    ]
+  },
+  "scripture": {
+    "reason": "הביטוי המצוטט הוא קטע מפסוק. יש להבדיל בין קטע המקור לערך הפסוק המלא ולשמור על מזהה הפסוק.",
+    "example": {
+      "verse": {
+        "book": "שופטים",
+        "chapter": 5,
+        "verse": 21,
+        "whole_value": 2870
+      },
+      "quoted_segment_value": 842,
+      "finding_id": "012232a6-f40f-4922-a6e0-883840202dab",
+      "finding_source_ref": "channel_updates:0d581b4b-1493-49cd-ba46-848e701d2e27",
+      "source_sha256": "a43b8a441f4c70038f2e93f68a8b6355c8ca36d53c90a7ccb8779b9422d64d3d",
+      "credit": "צבי (OPOC)"
+    }
+  },
+  "convergence": {
+    "reason": "השגחה פרטית 1020 כבר מחוברת. שלוש קשתות הגרף הקיימות אינן מועמדות לחיבור נוסף.",
+    "topic_slug": "השגחה-פרטית-1020",
+    "node_id": "8a709eca-e729-4364-8de3-63cdadb8648d",
+    "existing_edges": [
+      "29b9e3b6-2edf-4346-83bc-36893b20c30a",
+      "5fdc113a-c220-474a-a30f-9ca91dea04f9",
+      "f68e22f5-33e1-444a-8e83-bef4e58adda2"
+    ]
+  },
+  "language_links": {
+    "reason": "בחתך שנבדק לא נמצא גשר מאומת עם מקור מדויק המשויך לזהות צבי. חיבור מספרי בלי ראיה לשתי השפות אינו גשר."
+  }
+}

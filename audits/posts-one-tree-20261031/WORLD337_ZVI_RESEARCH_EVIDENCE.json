@@ -1,0 +1,1046 @@
+{
+  "scope": {
+    "public_approved_verified_unattached": 2251,
+    "canonical_contributor": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+    "reserved_identities_outside_scope": 217
+  },
+  "anonymous_precision": {
+    "source_messages": 98,
+    "public_calculation_entries": 91,
+    "number_targets": 62,
+    "findings": 166,
+    "source_identity_matches": 166,
+    "finding_routes": [
+      {
+        "id": "01c81c94-faea-439d-b178-d7a9bc82c861",
+        "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A39934b3f-6238-4242-beea-24dc9c7724d6#source-occurrence-39934b3f-6238-4242-beea-24dc9c7724d6",
+        "pass": true
+      },
+      {
+        "id": "0286f458-21b5-4645-a29b-5050a5c70c09",
+        "ref": "channel_updates:2835b05e-e3c8-4d37-baad-47a495ae1b74",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2835b05e-e3c8-4d37-baad-47a495ae1b74#source-occurrence-2835b05e-e3c8-4d37-baad-47a495ae1b74",
+        "pass": true
+      },
+      {
+        "id": "02d7c0ba-9d93-4c19-ac80-8374bd615d1f",
+        "ref": "channel_updates:032ab3d5-0157-4dac-bcbd-15bdf385e8ae",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A032ab3d5-0157-4dac-bcbd-15bdf385e8ae#source-occurrence-032ab3d5-0157-4dac-bcbd-15bdf385e8ae",
+        "pass": true
+      },
+      {
+        "id": "05200fae-e4d1-4b69-bbb5-b0915a5ead27",
+        "ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2afba686-c762-441a-8480-ec611c32bd10#source-occurrence-2afba686-c762-441a-8480-ec611c32bd10",
+        "pass": true
+      },
+      {
+        "id": "061339f8-2d18-4866-9258-78297a41d3ee",
+        "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aad31dad6-b61e-49e9-b279-fa4e3748b1a0#source-occurrence-ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "pass": true
+      },
+      {
+        "id": "07894e08-92e0-440f-ab6b-0b2618ae8849",
+        "ref": "channel_updates:aebc588c-3b62-4234-aded-db5b6be22bc6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aaebc588c-3b62-4234-aded-db5b6be22bc6#source-occurrence-aebc588c-3b62-4234-aded-db5b6be22bc6",
+        "pass": true
+      },
+      {
+        "id": "0a928263-422b-46a7-8516-3ec23de401f9",
+        "ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Abd419c96-4c91-4ef6-b756-154e737843d7#source-occurrence-bd419c96-4c91-4ef6-b756-154e737843d7",
+        "pass": true
+      },
+      {
+        "id": "0ad5e0f0-2cff-481c-a12a-56e9f581c4af",
+        "ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A94f848c6-b011-4982-a7bb-628d7708406c#source-occurrence-94f848c6-b011-4982-a7bb-628d7708406c",
+        "pass": true
+      },
+      {
+        "id": "122acdd4-07fa-43d0-8e15-0e8aea63b7cc",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "14187339-6d38-4d75-94bd-acffa2e27b89",
+        "ref": "channel_updates:ce038093-3d71-4922-954f-7bbbcea9e063",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ace038093-3d71-4922-954f-7bbbcea9e063#source-occurrence-ce038093-3d71-4922-954f-7bbbcea9e063",
+        "pass": true
+      },
+      {
+        "id": "1432e56e-e9cc-4759-a169-a529ef5479d4",
+        "ref": "channel_updates:f234477d-11f6-421c-89cb-51cc0b058f6b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af234477d-11f6-421c-89cb-51cc0b058f6b#source-occurrence-f234477d-11f6-421c-89cb-51cc0b058f6b",
+        "pass": true
+      },
+      {
+        "id": "1b184416-c53a-4a17-8cec-11a020179c57",
+        "ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A352ba406-9b64-41e7-b377-b10352ad9a9c#source-occurrence-352ba406-9b64-41e7-b377-b10352ad9a9c",
+        "pass": true
+      },
+      {
+        "id": "1e96bf2e-3dc4-4d99-9b27-b21b864147c0",
+        "ref": "channel_updates:4040a309-5c86-4cbd-a323-3e0ac38891a2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A4040a309-5c86-4cbd-a323-3e0ac38891a2#source-occurrence-4040a309-5c86-4cbd-a323-3e0ac38891a2",
+        "pass": true
+      },
+      {
+        "id": "20f0efe7-12f3-4fe0-a412-7ae498e187da",
+        "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aedac92e6-50ba-4250-8de9-d79efb8312f6#source-occurrence-edac92e6-50ba-4250-8de9-d79efb8312f6",
+        "pass": true
+      },
+      {
+        "id": "248ea518-7575-4894-9b83-586f313fc0ee",
+        "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47#source-occurrence-88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+        "pass": true
+      },
+      {
+        "id": "273c3330-f25b-48e2-b7b4-7ce07863c46b",
+        "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A786de42e-4f25-4508-bd7e-329a06b72239#source-occurrence-786de42e-4f25-4508-bd7e-329a06b72239",
+        "pass": true
+      },
+      {
+        "id": "274ac014-531d-4443-9689-bcb20341a423",
+        "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Acd3f33d3-967b-4b10-a2a6-31b57491a186#source-occurrence-cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "pass": true
+      },
+      {
+        "id": "295eb49b-0bd3-4c38-8a96-5f050eb602c3",
+        "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2bbfb8bb-82cb-4368-9140-9faefe34da56#source-occurrence-2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "pass": true
+      },
+      {
+        "id": "302bdda8-af77-4ad7-a09e-59635f7280f2",
+        "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af9ffb9b4-8db7-42b5-8066-85e20539745c#source-occurrence-f9ffb9b4-8db7-42b5-8066-85e20539745c",
+        "pass": true
+      },
+      {
+        "id": "31a486ac-231a-438a-8789-ad7724b7e468",
+        "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8b940aab-aeb1-4bad-812b-d36b67b519d9#source-occurrence-8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "pass": true
+      },
+      {
+        "id": "32fa97e6-3441-4b71-a26c-5ed38349047c",
+        "ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Adbd6c84d-f4de-4cda-90cf-95ba4d2fc6df#source-occurrence-dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+        "pass": true
+      },
+      {
+        "id": "34da8116-7213-4637-8975-fc911ff4beda",
+        "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A710925f2-cd75-4155-a4b3-e8a84fa4c3a7#source-occurrence-710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "pass": true
+      },
+      {
+        "id": "35379b4a-dd6e-41c5-8f66-b10d24595292",
+        "ref": "channel_updates:a5398004-94c2-4342-bbd1-3f634d2ae51a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aa5398004-94c2-4342-bbd1-3f634d2ae51a#source-occurrence-a5398004-94c2-4342-bbd1-3f634d2ae51a",
+        "pass": true
+      },
+      {
+        "id": "36592c68-b942-45ef-ae50-be17aeff9825",
+        "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5746815-7b83-466d-9d4f-e75e5bd8c31b#source-occurrence-f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "pass": true
+      },
+      {
+        "id": "36636436-1bda-44a4-8f64-cb2a40e4130b",
+        "ref": "channel_updates:fc4cad9c-645f-48bc-8fab-2ae1eda228df",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Afc4cad9c-645f-48bc-8fab-2ae1eda228df#source-occurrence-fc4cad9c-645f-48bc-8fab-2ae1eda228df",
+        "pass": true
+      },
+      {
+        "id": "37c2454a-2bbf-4ea0-b994-48bb99c45e86",
+        "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Acd3f33d3-967b-4b10-a2a6-31b57491a186#source-occurrence-cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "pass": true
+      },
+      {
+        "id": "38ac8d16-9bee-4292-97c6-b02b0eee8cf6",
+        "ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A0aa06aeb-08c9-479b-8479-1e17a763d9f3#source-occurrence-0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+        "pass": true
+      },
+      {
+        "id": "3c4afd9e-9419-46d7-989a-8c79a005b8c0",
+        "ref": "channel_updates:9018a04d-728b-435a-827f-6f26bd9e63b8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A9018a04d-728b-435a-827f-6f26bd9e63b8#source-occurrence-9018a04d-728b-435a-827f-6f26bd9e63b8",
+        "pass": true
+      },
+      {
+        "id": "3e9e6716-4d41-42b8-bbc9-152473a2b323",
+        "ref": "channel_updates:484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A484c4cc1-9c7d-4dcc-9854-9dae686c4f77#source-occurrence-484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+        "pass": true
+      },
+      {
+        "id": "425f9c26-c6e2-4754-a9fa-4504717fba65",
+        "ref": "channel_updates:1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984#source-occurrence-1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984",
+        "pass": true
+      },
+      {
+        "id": "4343f76c-a9d1-4505-9aa0-01f9411ab1c8",
+        "ref": "channel_updates:22429b5d-6561-4ab7-ac94-cb38aa26305e",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A22429b5d-6561-4ab7-ac94-cb38aa26305e#source-occurrence-22429b5d-6561-4ab7-ac94-cb38aa26305e",
+        "pass": true
+      },
+      {
+        "id": "44720240-66ee-4aa2-bcec-bb5023e8027b",
+        "ref": "channel_updates:4a99dc4d-4efa-4bdf-9313-30250572fc4a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A4a99dc4d-4efa-4bdf-9313-30250572fc4a#source-occurrence-4a99dc4d-4efa-4bdf-9313-30250572fc4a",
+        "pass": true
+      },
+      {
+        "id": "44866656-90fd-4e9f-9cf1-df0c4704a27a",
+        "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1e17536f-8e50-4844-9b47-94a4ae5c5e1b#source-occurrence-1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "pass": true
+      },
+      {
+        "id": "46bb5c65-c05b-4f12-b6ed-56089d229887",
+        "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A5539d957-47a5-4e5b-9d93-1bbb890d6ecd#source-occurrence-5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+        "pass": true
+      },
+      {
+        "id": "46c619a7-4c2a-4ca2-af08-5eb1077c1c0f",
+        "ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1b60a53b-d31c-46d5-b288-9147b4b4ecaf#source-occurrence-1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+        "pass": true
+      },
+      {
+        "id": "48bbf7c4-91a6-4dab-8fa5-1c089b1225dc",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "4a40339b-3ec3-488e-af62-0cf32a51c4ff",
+        "ref": "channel_updates:b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab181917f-aaa5-4c89-9ed2-ffc2cc65fa5f#source-occurrence-b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+        "pass": true
+      },
+      {
+        "id": "4b717e6b-85a1-4436-897e-7697b42551c4",
+        "ref": "channel_updates:22a92da4-5f4b-4eea-9937-4d127d83c8dc",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A22a92da4-5f4b-4eea-9937-4d127d83c8dc#source-occurrence-22a92da4-5f4b-4eea-9937-4d127d83c8dc",
+        "pass": true
+      },
+      {
+        "id": "4bdb7252-49e8-40ec-b7a1-9602c9492937",
+        "ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3#source-occurrence-18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+        "pass": true
+      },
+      {
+        "id": "4d62eb38-9c8f-46f4-b4a0-1797b2174231",
+        "ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ad442dc56-0099-4b60-93e7-cb05c277728f#source-occurrence-d442dc56-0099-4b60-93e7-cb05c277728f",
+        "pass": true
+      },
+      {
+        "id": "4d9195ef-1e4d-4e17-8ca1-d3799e3c1b16",
+        "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1e17536f-8e50-4844-9b47-94a4ae5c5e1b#source-occurrence-1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "pass": true
+      },
+      {
+        "id": "505a2cf8-b97c-4dd7-8383-6cbc1385817b",
+        "ref": "channel_updates:a2d5b645-39b9-499a-b86e-7e4c693bd40a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aa2d5b645-39b9-499a-b86e-7e4c693bd40a#source-occurrence-a2d5b645-39b9-499a-b86e-7e4c693bd40a",
+        "pass": true
+      },
+      {
+        "id": "50651620-9ae6-4642-a4bc-42d43907e872",
+        "ref": "channel_updates:2dd41b55-fdcd-452f-9309-78c0f4333885",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2dd41b55-fdcd-452f-9309-78c0f4333885#source-occurrence-2dd41b55-fdcd-452f-9309-78c0f4333885",
+        "pass": true
+      },
+      {
+        "id": "507137a3-357d-42fd-9ba4-796e44cb48ae",
+        "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8b940aab-aeb1-4bad-812b-d36b67b519d9#source-occurrence-8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "pass": true
+      },
+      {
+        "id": "54125a9a-5a8e-4863-ae48-86c15d4a5eb1",
+        "ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2f58d6be-ba37-40ce-8992-a849193251ec#source-occurrence-2f58d6be-ba37-40ce-8992-a849193251ec",
+        "pass": true
+      },
+      {
+        "id": "54236403-07a0-43bb-b36d-58118543c475",
+        "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1e17536f-8e50-4844-9b47-94a4ae5c5e1b#source-occurrence-1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "pass": true
+      },
+      {
+        "id": "55324446-da75-4f5f-9947-30d5ce59d6cf",
+        "ref": "channel_updates:e40244a0-ed02-43d5-8a1a-a1acc839ed1f",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ae40244a0-ed02-43d5-8a1a-a1acc839ed1f#source-occurrence-e40244a0-ed02-43d5-8a1a-a1acc839ed1f",
+        "pass": true
+      },
+      {
+        "id": "55b2cbbf-ede2-44fb-9087-cfd438d86969",
+        "ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aa48fbfb0-9471-463d-b297-3a0bd58d09bd#source-occurrence-a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+        "pass": true
+      },
+      {
+        "id": "55ef8fc2-a46d-4ad7-8d7e-c00a50271e24",
+        "ref": "channel_updates:73451738-2399-4547-bb2f-6a0a6e89d844",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A73451738-2399-4547-bb2f-6a0a6e89d844#source-occurrence-73451738-2399-4547-bb2f-6a0a6e89d844",
+        "pass": true
+      },
+      {
+        "id": "5606972e-6735-4fef-87cd-39159d406577",
+        "ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A108b4375-84e1-4dea-9f06-f084670f9f29#source-occurrence-108b4375-84e1-4dea-9f06-f084670f9f29",
+        "pass": true
+      },
+      {
+        "id": "56703f20-2f36-4e66-88fc-a371a9b8a203",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "575b1c89-e217-46ba-976e-f7112fbdcafa",
+        "ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A45b6a5be-dc3b-48b3-bee7-2d8e567e9c66#source-occurrence-45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+        "pass": true
+      },
+      {
+        "id": "5840b9ee-f135-4c04-950b-8776fd9f4f57",
+        "ref": "channel_updates:3204a3f7-56ea-48ab-b793-636e6cd64e14",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A3204a3f7-56ea-48ab-b793-636e6cd64e14#source-occurrence-3204a3f7-56ea-48ab-b793-636e6cd64e14",
+        "pass": true
+      },
+      {
+        "id": "585be41f-6e30-4229-ac02-e9545531a23b",
+        "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A710925f2-cd75-4155-a4b3-e8a84fa4c3a7#source-occurrence-710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "pass": true
+      },
+      {
+        "id": "5952d7a2-1dde-44ba-ac05-8a539c87aa02",
+        "ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ac8ed539c-3913-4f15-9d58-1d8efc72c621#source-occurrence-c8ed539c-3913-4f15-9d58-1d8efc72c621",
+        "pass": true
+      },
+      {
+        "id": "59adb011-dea0-4bfa-89cb-503b2827e96a",
+        "ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A352ba406-9b64-41e7-b377-b10352ad9a9c#source-occurrence-352ba406-9b64-41e7-b377-b10352ad9a9c",
+        "pass": true
+      },
+      {
+        "id": "59fad5c4-59c0-4f1d-bf77-e37cb4e95952",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "5cc5da91-e0b9-47e3-b5fe-235501a51cd5",
+        "ref": "channel_updates:8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8ded1ef4-0730-4002-97a3-bb2de3f17ca2#source-occurrence-8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+        "pass": true
+      },
+      {
+        "id": "5ede6519-6c5a-446c-be0b-ca7902ebbd1d",
+        "ref": "channel_updates:5c3c5033-278d-40a3-8bac-bd71d854643c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A5c3c5033-278d-40a3-8bac-bd71d854643c#source-occurrence-5c3c5033-278d-40a3-8bac-bd71d854643c",
+        "pass": true
+      },
+      {
+        "id": "5fbf4262-bd69-415f-bffd-60c0d66f643a",
+        "ref": "channel_updates:b49acf9f-d19c-4b31-918d-46dd2367c9f5",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab49acf9f-d19c-4b31-918d-46dd2367c9f5#source-occurrence-b49acf9f-d19c-4b31-918d-46dd2367c9f5",
+        "pass": true
+      },
+      {
+        "id": "60c15b64-6437-424b-ac65-e5b1200834ae",
+        "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A3b95bf94-4b7b-4c79-941f-3b943b6638d2#source-occurrence-3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "pass": true
+      },
+      {
+        "id": "611ceb53-6be5-40d8-9c59-f28210617baa",
+        "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0#source-occurrence-65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+        "pass": true
+      },
+      {
+        "id": "6301f9ef-d661-4114-a9ec-319155850208",
+        "ref": "channel_updates:8bd89102-8dbb-4957-ab5a-c456fb71ae24",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8bd89102-8dbb-4957-ab5a-c456fb71ae24#source-occurrence-8bd89102-8dbb-4957-ab5a-c456fb71ae24",
+        "pass": true
+      },
+      {
+        "id": "647ecf0f-9ac1-4fc3-b0c4-79ba03a15252",
+        "ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Abd419c96-4c91-4ef6-b756-154e737843d7#source-occurrence-bd419c96-4c91-4ef6-b756-154e737843d7",
+        "pass": true
+      },
+      {
+        "id": "6487bd9b-6b3a-49d2-b1d8-ac8e4457658d",
+        "ref": "channel_updates:a5eb3b6c-2a03-4970-8a6d-333eee7446fd",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aa5eb3b6c-2a03-4970-8a6d-333eee7446fd#source-occurrence-a5eb3b6c-2a03-4970-8a6d-333eee7446fd",
+        "pass": true
+      },
+      {
+        "id": "6569b161-dcb5-4e3a-a4e9-d4519681dc75",
+        "ref": "channel_updates:25d95d1a-cb87-41b0-a00c-0173370946bb",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A25d95d1a-cb87-41b0-a00c-0173370946bb#source-occurrence-25d95d1a-cb87-41b0-a00c-0173370946bb",
+        "pass": true
+      },
+      {
+        "id": "660f285a-6b80-464a-8a79-744802150b23",
+        "ref": "channel_updates:f5dda00f-87c2-46d6-a293-4228b5953ee6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5dda00f-87c2-46d6-a293-4228b5953ee6#source-occurrence-f5dda00f-87c2-46d6-a293-4228b5953ee6",
+        "pass": true
+      },
+      {
+        "id": "662588a0-a484-46d4-90a5-47a0ee6029e2",
+        "ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A079d726a-af08-40d0-bde8-b6ad40a9c274#source-occurrence-079d726a-af08-40d0-bde8-b6ad40a9c274",
+        "pass": true
+      },
+      {
+        "id": "6719cfbf-1cfc-4edc-b533-0716b19d6508",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "68aea78a-50d9-4671-b548-d11873cd8d37",
+        "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5746815-7b83-466d-9d4f-e75e5bd8c31b#source-occurrence-f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "pass": true
+      },
+      {
+        "id": "6a8e39ae-4897-4e4d-b562-6aea916785c3",
+        "ref": "channel_updates:e736710f-9eb0-45bf-9f5d-9b551c3d9834",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ae736710f-9eb0-45bf-9f5d-9b551c3d9834#source-occurrence-e736710f-9eb0-45bf-9f5d-9b551c3d9834",
+        "pass": true
+      },
+      {
+        "id": "6bf789bc-b386-485e-9518-f8985ad36be8",
+        "ref": "channel_updates:9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5#source-occurrence-9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+        "pass": true
+      },
+      {
+        "id": "6c38c5bd-324e-4c45-8627-880b253f4142",
+        "ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ad50965ea-23b4-4fc2-a83e-7c9464d03e9a#source-occurrence-d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+        "pass": true
+      },
+      {
+        "id": "6c497879-a704-4acf-9f80-5275e555be19",
+        "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8176f702-304b-4a80-a7f5-9a9945dfc501#source-occurrence-8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "pass": true
+      },
+      {
+        "id": "6c56fdd3-04a1-4028-a7cf-1c41339ff44a",
+        "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab3e4830c-8fb1-4f82-af5c-ba05cd81262e#source-occurrence-b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "pass": true
+      },
+      {
+        "id": "6c822670-28f3-4b96-9dd1-38604296483c",
+        "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A25eeacc6-9fad-45d1-bbca-a70a4363bcf6#source-occurrence-25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+        "pass": true
+      },
+      {
+        "id": "70afb401-df75-4cf1-a4ca-eab30abbb06d",
+        "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1e17536f-8e50-4844-9b47-94a4ae5c5e1b#source-occurrence-1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "pass": true
+      },
+      {
+        "id": "715b7fee-6cbc-44ff-aaa1-e23c908fdf87",
+        "ref": "channel_updates:94cc1578-6aa6-4df5-8a76-0378f3bbedf8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A94cc1578-6aa6-4df5-8a76-0378f3bbedf8#source-occurrence-94cc1578-6aa6-4df5-8a76-0378f3bbedf8",
+        "pass": true
+      },
+      {
+        "id": "7426fa88-6d89-4ad4-99fd-bc360112bd12",
+        "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab3e4830c-8fb1-4f82-af5c-ba05cd81262e#source-occurrence-b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "pass": true
+      },
+      {
+        "id": "74326506-6920-483c-8d48-9921f4b77227",
+        "ref": "channel_updates:ebf847d4-a6df-4afc-b4c8-dce8ead04f67",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aebf847d4-a6df-4afc-b4c8-dce8ead04f67#source-occurrence-ebf847d4-a6df-4afc-b4c8-dce8ead04f67",
+        "pass": true
+      },
+      {
+        "id": "7489a731-7bd2-4d34-80e2-18cd8c67742c",
+        "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A710925f2-cd75-4155-a4b3-e8a84fa4c3a7#source-occurrence-710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "pass": true
+      },
+      {
+        "id": "773fb04e-852c-4e6d-a424-f69784458fca",
+        "ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8600d6fc-9563-48cc-ab8a-9d48ba7d63d1#source-occurrence-8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+        "pass": true
+      },
+      {
+        "id": "78c8f95e-c928-4fe9-a8e9-3ac9b6b762ea",
+        "ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A88e4fe1e-24d8-4cd7-adab-b07cf5e2276b#source-occurrence-88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+        "pass": true
+      },
+      {
+        "id": "7db916f6-6769-4705-8d31-0c7ff5ab2e14",
+        "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2483333f-5bb3-4feb-98ca-c481156e7df1#source-occurrence-2483333f-5bb3-4feb-98ca-c481156e7df1",
+        "pass": true
+      },
+      {
+        "id": "7ffa0721-1839-4739-9aaf-ede36dd5f539",
+        "ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Adbd6c84d-f4de-4cda-90cf-95ba4d2fc6df#source-occurrence-dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+        "pass": true
+      },
+      {
+        "id": "8017fac0-1ac9-4fc9-8c3d-b739fcdff903",
+        "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A25eeacc6-9fad-45d1-bbca-a70a4363bcf6#source-occurrence-25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+        "pass": true
+      },
+      {
+        "id": "803e8d8f-76f4-4b39-9efc-9e8626d8b120",
+        "ref": "channel_updates:75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3#source-occurrence-75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+        "pass": true
+      },
+      {
+        "id": "83a7c8d0-c959-40db-9dd8-2d8eeb1ca5fe",
+        "ref": "channel_updates:720d8c65-a9ea-4179-9b0b-7c4508674327",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A720d8c65-a9ea-4179-9b0b-7c4508674327#source-occurrence-720d8c65-a9ea-4179-9b0b-7c4508674327",
+        "pass": true
+      },
+      {
+        "id": "86c34390-0a6a-49fa-8592-ad3a74f04199",
+        "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ae720a119-00e7-4e27-8c8a-d8671ae7b474#source-occurrence-e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "pass": true
+      },
+      {
+        "id": "893e5095-0408-4532-a86b-fd5798b9ecb8",
+        "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab551d886-b262-4633-a2e2-75116b5e7db7#source-occurrence-b551d886-b262-4633-a2e2-75116b5e7db7",
+        "pass": true
+      },
+      {
+        "id": "89f4501f-1229-4ee0-b367-0d5c0059fd6b",
+        "ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A6c2ef52b-cf7b-4374-b69e-3cf51c9246a8#source-occurrence-6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+        "pass": true
+      },
+      {
+        "id": "8b867a5d-354a-4f31-9fcc-28b94900241c",
+        "ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A0f11e707-42f1-4696-a8ad-9254bccdfe94#source-occurrence-0f11e707-42f1-4696-a8ad-9254bccdfe94",
+        "pass": true
+      },
+      {
+        "id": "8b9a0f8f-3404-48ca-b576-71f3e7922a6f",
+        "ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece961e9-2c22-4b64-9b53-c093d76645fc#source-occurrence-ece961e9-2c22-4b64-9b53-c093d76645fc",
+        "pass": true
+      },
+      {
+        "id": "8bd81b5e-0711-4703-aae0-12920c38ed02",
+        "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8176f702-304b-4a80-a7f5-9a9945dfc501#source-occurrence-8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "pass": true
+      },
+      {
+        "id": "8dda8d9b-326e-4d4e-b8f9-2274e56e29e7",
+        "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A3b95bf94-4b7b-4c79-941f-3b943b6638d2#source-occurrence-3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "pass": true
+      },
+      {
+        "id": "8ea9b32f-d28b-4b73-a1ae-760bd270c383",
+        "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5746815-7b83-466d-9d4f-e75e5bd8c31b#source-occurrence-f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "pass": true
+      },
+      {
+        "id": "91fce22b-f2c5-4d9e-9b47-b6ae72259c44",
+        "ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A94f421b0-d961-4d19-a643-aee01a74d9a8#source-occurrence-94f421b0-d961-4d19-a643-aee01a74d9a8",
+        "pass": true
+      },
+      {
+        "id": "9343077f-65d9-4008-9837-ce5ea5a3aa10",
+        "ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5f27887-9e0b-4437-97f5-077f9c5c48ce#source-occurrence-f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+        "pass": true
+      },
+      {
+        "id": "951c1a2f-6c1b-4b83-bdee-72d0ed95aed8",
+        "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aad31dad6-b61e-49e9-b279-fa4e3748b1a0#source-occurrence-ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "pass": true
+      },
+      {
+        "id": "9636257d-9fb6-495b-ae00-b1ca7c30683a",
+        "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ae720a119-00e7-4e27-8c8a-d8671ae7b474#source-occurrence-e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "pass": true
+      },
+      {
+        "id": "9895db3b-ad60-4af5-a03b-d035ca592e38",
+        "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5746815-7b83-466d-9d4f-e75e5bd8c31b#source-occurrence-f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "pass": true
+      },
+      {
+        "id": "99a60828-de69-4816-9e9b-d2dc9a1a3a28",
+        "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2bbfb8bb-82cb-4368-9140-9faefe34da56#source-occurrence-2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "pass": true
+      },
+      {
+        "id": "9b81889c-c2bb-4199-adf0-10ddaeb165b1",
+        "ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A079d726a-af08-40d0-bde8-b6ad40a9c274#source-occurrence-079d726a-af08-40d0-bde8-b6ad40a9c274",
+        "pass": true
+      },
+      {
+        "id": "9ba68ac5-5687-46ee-ae34-33a8e666e467",
+        "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2bbfb8bb-82cb-4368-9140-9faefe34da56#source-occurrence-2bbfb8bb-82cb-4368-9140-9faefe34da56",
+        "pass": true
+      },
+      {
+        "id": "9c3ecece-c6be-4a6d-a07f-040f9ef10bab",
+        "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A57579d57-c202-4c0e-9b59-083b6c0f33da#source-occurrence-57579d57-c202-4c0e-9b59-083b6c0f33da",
+        "pass": true
+      },
+      {
+        "id": "9e376ae9-164b-4b28-a29f-dc5718f68e96",
+        "ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ad442dc56-0099-4b60-93e7-cb05c277728f#source-occurrence-d442dc56-0099-4b60-93e7-cb05c277728f",
+        "pass": true
+      },
+      {
+        "id": "a022676a-1177-47ba-bc29-9e410e9c148a",
+        "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A39934b3f-6238-4242-beea-24dc9c7724d6#source-occurrence-39934b3f-6238-4242-beea-24dc9c7724d6",
+        "pass": true
+      },
+      {
+        "id": "a05748d6-ecf1-4717-ad8d-2a66a517d0c5",
+        "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5746815-7b83-466d-9d4f-e75e5bd8c31b#source-occurrence-f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+        "pass": true
+      },
+      {
+        "id": "a0862ab5-305e-4e04-8454-c0d6b8a045a3",
+        "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A39934b3f-6238-4242-beea-24dc9c7724d6#source-occurrence-39934b3f-6238-4242-beea-24dc9c7724d6",
+        "pass": true
+      },
+      {
+        "id": "a213790f-3cc7-46a5-b185-c55d51a79686",
+        "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aad31dad6-b61e-49e9-b279-fa4e3748b1a0#source-occurrence-ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "pass": true
+      },
+      {
+        "id": "a964ec26-2a03-4eb1-a17c-f30b724eb4d4",
+        "ref": "channel_updates:6d27d773-65b0-49ce-b787-e1afce83886b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A6d27d773-65b0-49ce-b787-e1afce83886b#source-occurrence-6d27d773-65b0-49ce-b787-e1afce83886b",
+        "pass": true
+      },
+      {
+        "id": "af6b6a62-d6ab-4cc4-9881-abd5e74b3c68",
+        "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab3e4830c-8fb1-4f82-af5c-ba05cd81262e#source-occurrence-b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+        "pass": true
+      },
+      {
+        "id": "af774d4b-7d19-45e6-9d7e-4e5590350eac",
+        "ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3#source-occurrence-18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+        "pass": true
+      },
+      {
+        "id": "b142fe8a-79e5-4dbb-a412-c6c20e1aba91",
+        "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8b940aab-aeb1-4bad-812b-d36b67b519d9#source-occurrence-8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "pass": true
+      },
+      {
+        "id": "b23d36c3-bdcd-45b1-9a6d-c8d9b36b32b6",
+        "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0#source-occurrence-65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+        "pass": true
+      },
+      {
+        "id": "b4af8709-b13e-4735-8a35-88cc0b633907",
+        "ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2f58d6be-ba37-40ce-8992-a849193251ec#source-occurrence-2f58d6be-ba37-40ce-8992-a849193251ec",
+        "pass": true
+      },
+      {
+        "id": "b60958f3-0283-4fcd-b4b7-7643625182f5",
+        "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aedac92e6-50ba-4250-8de9-d79efb8312f6#source-occurrence-edac92e6-50ba-4250-8de9-d79efb8312f6",
+        "pass": true
+      },
+      {
+        "id": "b71452cb-875f-4c57-a4a3-512a1b5c0d8a",
+        "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ab551d886-b262-4633-a2e2-75116b5e7db7#source-occurrence-b551d886-b262-4633-a2e2-75116b5e7db7",
+        "pass": true
+      },
+      {
+        "id": "b8e4e0e7-0c57-4d77-b03f-fa27c6ed9973",
+        "ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A94f421b0-d961-4d19-a643-aee01a74d9a8#source-occurrence-94f421b0-d961-4d19-a643-aee01a74d9a8",
+        "pass": true
+      },
+      {
+        "id": "ba3fd412-7f68-4a62-8b05-b6ff1252fe67",
+        "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47#source-occurrence-88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+        "pass": true
+      },
+      {
+        "id": "bb314b8a-6915-4ebd-91b5-f8df2c3b4b0a",
+        "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A71662e56-24dd-4a4a-8dea-b615d636b509#source-occurrence-71662e56-24dd-4a4a-8dea-b615d636b509",
+        "pass": true
+      },
+      {
+        "id": "bb86a011-7b01-46f8-b216-4380cb260131",
+        "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1e17536f-8e50-4844-9b47-94a4ae5c5e1b#source-occurrence-1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+        "pass": true
+      },
+      {
+        "id": "bc896e54-4cb8-449d-a991-f458a8587c34",
+        "ref": "channel_updates:281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A281ea3eb-d07e-4170-9c99-b1ca8aab1a74#source-occurrence-281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+        "pass": true
+      },
+      {
+        "id": "bf1ee569-594e-4ba6-998f-05e64e9440a0",
+        "ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1b60a53b-d31c-46d5-b288-9147b4b4ecaf#source-occurrence-1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+        "pass": true
+      },
+      {
+        "id": "c088d5fa-6c45-4a73-b7a7-af53eb5f7b4c",
+        "ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ade4ce23d-f64e-4662-b2de-2d9c70fd077e#source-occurrence-de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+        "pass": true
+      },
+      {
+        "id": "c0b637bc-fbdc-4b79-b5fc-fc6fb5c733b8",
+        "ref": "channel_updates:4ffb1e5e-a760-47f7-82fc-7281464a6c99",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A4ffb1e5e-a760-47f7-82fc-7281464a6c99#source-occurrence-4ffb1e5e-a760-47f7-82fc-7281464a6c99",
+        "pass": true
+      },
+      {
+        "id": "c2ce6980-4efc-434a-afd5-c6757b0d0810",
+        "ref": "channel_updates:c179dc93-c571-4380-82b3-8a0c46b651e2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ac179dc93-c571-4380-82b3-8a0c46b651e2#source-occurrence-c179dc93-c571-4380-82b3-8a0c46b651e2",
+        "pass": true
+      },
+      {
+        "id": "c4d062b9-aff3-47ce-bebf-afcc7fd6d750",
+        "ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a#source-occurrence-7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+        "pass": true
+      },
+      {
+        "id": "c6377f0f-22f1-4fbf-bdd8-99359db768ec",
+        "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A786de42e-4f25-4508-bd7e-329a06b72239#source-occurrence-786de42e-4f25-4508-bd7e-329a06b72239",
+        "pass": true
+      },
+      {
+        "id": "c8a54cc7-8534-44a0-9c38-775a27700fca",
+        "ref": "channel_updates:36c457fa-747b-4f36-8062-1621389e608b",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A36c457fa-747b-4f36-8062-1621389e608b#source-occurrence-36c457fa-747b-4f36-8062-1621389e608b",
+        "pass": true
+      },
+      {
+        "id": "cbb8fbf9-0874-422e-849b-c0280ebeb9d2",
+        "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af9ffb9b4-8db7-42b5-8066-85e20539745c#source-occurrence-f9ffb9b4-8db7-42b5-8066-85e20539745c",
+        "pass": true
+      },
+      {
+        "id": "cde1dde9-2197-4614-b4c4-5a8b1668a218",
+        "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A786de42e-4f25-4508-bd7e-329a06b72239#source-occurrence-786de42e-4f25-4508-bd7e-329a06b72239",
+        "pass": true
+      },
+      {
+        "id": "d08c814f-1e33-466f-b3c2-569c00f2f6df",
+        "ref": "channel_updates:7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8#source-occurrence-7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+        "pass": true
+      },
+      {
+        "id": "d0bba066-8b48-4b8a-9a4a-00b677530bfc",
+        "ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Af5f27887-9e0b-4437-97f5-077f9c5c48ce#source-occurrence-f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+        "pass": true
+      },
+      {
+        "id": "d14af64e-c93c-4ed3-9a7d-df3e577c9451",
+        "ref": "channel_updates:0a75ca3d-775c-4e6e-bdbb-12788302fd56",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A0a75ca3d-775c-4e6e-bdbb-12788302fd56#source-occurrence-0a75ca3d-775c-4e6e-bdbb-12788302fd56",
+        "pass": true
+      },
+      {
+        "id": "d563f0ae-46e1-4141-a9e7-f5f402dce6d8",
+        "ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A94f848c6-b011-4982-a7bb-628d7708406c#source-occurrence-94f848c6-b011-4982-a7bb-628d7708406c",
+        "pass": true
+      },
+      {
+        "id": "d6bbdb97-cce8-4ae1-afc7-668840a95ef9",
+        "ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A108b4375-84e1-4dea-9f06-f084670f9f29#source-occurrence-108b4375-84e1-4dea-9f06-f084670f9f29",
+        "pass": true
+      },
+      {
+        "id": "d7436693-250a-4b7f-be70-42a3f2626751",
+        "ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2afba686-c762-441a-8480-ec611c32bd10#source-occurrence-2afba686-c762-441a-8480-ec611c32bd10",
+        "pass": true
+      },
+      {
+        "id": "d7ad4e7d-add7-49fa-ab87-14f7b52802af",
+        "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A5539d957-47a5-4e5b-9d93-1bbb890d6ecd#source-occurrence-5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+        "pass": true
+      },
+      {
+        "id": "d8bdeb3d-e0ba-49d6-ba71-f259b7bcfa8d",
+        "ref": "channel_updates:1210bf0f-985d-45e6-a925-a8969b874009",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1210bf0f-985d-45e6-a925-a8969b874009#source-occurrence-1210bf0f-985d-45e6-a925-a8969b874009",
+        "pass": true
+      },
+      {
+        "id": "db4f9674-fb09-457c-b3eb-8b5eabfe6cca",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "dc24c298-d788-4009-a7a5-3abeb4f046ab",
+        "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A3b95bf94-4b7b-4c79-941f-3b943b6638d2#source-occurrence-3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "pass": true
+      },
+      {
+        "id": "dc53087d-ae42-46b8-ba28-b4218285cd09",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "dc91fc77-3666-4605-a194-2e28ea3d627f",
+        "ref": "channel_updates:5d529cf6-8413-4d77-a139-76824498c446",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A5d529cf6-8413-4d77-a139-76824498c446#source-occurrence-5d529cf6-8413-4d77-a139-76824498c446",
+        "pass": true
+      },
+      {
+        "id": "def850a5-f5eb-485c-a3c4-45923b16a283",
+        "ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ad50965ea-23b4-4fc2-a83e-7c9464d03e9a#source-occurrence-d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+        "pass": true
+      },
+      {
+        "id": "e1ae6cf0-fe9e-4577-bf93-50805c1f3f7d",
+        "ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A30b16eca-0d76-418c-a247-5b4726d16ea0#source-occurrence-30b16eca-0d76-418c-a247-5b4726d16ea0",
+        "pass": true
+      },
+      {
+        "id": "e2f568e7-257e-4e2e-8d2b-f858cc3c5867",
+        "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A71662e56-24dd-4a4a-8dea-b615d636b509#source-occurrence-71662e56-24dd-4a4a-8dea-b615d636b509",
+        "pass": true
+      },
+      {
+        "id": "e5d2bcb5-4e9b-458d-85f1-579fec6ab5b1",
+        "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8b940aab-aeb1-4bad-812b-d36b67b519d9#source-occurrence-8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "pass": true
+      },
+      {
+        "id": "e675452d-b1e8-439c-9db1-fe62ae619d3b",
+        "ref": "channel_updates:aad1f16d-f62d-4aa2-9c88-c80c82066c35",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aaad1f16d-f62d-4aa2-9c88-c80c82066c35#source-occurrence-aad1f16d-f62d-4aa2-9c88-c80c82066c35",
+        "pass": true
+      },
+      {
+        "id": "e707b2a6-5a48-4799-91aa-1b25fa43b4f6",
+        "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Acd3f33d3-967b-4b10-a2a6-31b57491a186#source-occurrence-cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "pass": true
+      },
+      {
+        "id": "eac4d90a-fd9f-4910-8298-7f8382bebcd9",
+        "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ae720a119-00e7-4e27-8c8a-d8671ae7b474#source-occurrence-e720a119-00e7-4e27-8c8a-d8671ae7b474",
+        "pass": true
+      },
+      {
+        "id": "ed559393-ab06-4256-b520-33fc767068f0",
+        "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8b940aab-aeb1-4bad-812b-d36b67b519d9#source-occurrence-8b940aab-aeb1-4bad-812b-d36b67b519d9",
+        "pass": true
+      },
+      {
+        "id": "ed797e0a-415f-4097-af11-7fb6d87294e1",
+        "ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aa48fbfb0-9471-463d-b297-3a0bd58d09bd#source-occurrence-a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+        "pass": true
+      },
+      {
+        "id": "ee218709-5b53-4ea6-a400-2d41fbfdfebb",
+        "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Acd3f33d3-967b-4b10-a2a6-31b57491a186#source-occurrence-cd3f33d3-967b-4b10-a2a6-31b57491a186",
+        "pass": true
+      },
+      {
+        "id": "f30b4b99-61c4-432a-bf16-a3f9b89183ac",
+        "ref": "channel_updates:1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1011feef-c35f-44b6-9c3d-450e1fc0ca1d#source-occurrence-1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+        "pass": true
+      },
+      {
+        "id": "f515af4d-8049-40d2-bcf0-355e4606b7a0",
+        "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A3b95bf94-4b7b-4c79-941f-3b943b6638d2#source-occurrence-3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+        "pass": true
+      },
+      {
+        "id": "f5667803-be3b-4428-bff0-3766582d9778",
+        "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A2483333f-5bb3-4feb-98ca-c481156e7df1#source-occurrence-2483333f-5bb3-4feb-98ca-c481156e7df1",
+        "pass": true
+      },
+      {
+        "id": "f5f79fdb-7593-4090-a4c7-bd36fe2ff793",
+        "ref": "channel_updates:01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d#source-occurrence-01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+        "pass": true
+      },
+      {
+        "id": "f6c07c78-4a31-4861-9c7e-55cbe6e0cad1",
+        "ref": "channel_updates:1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb#source-occurrence-1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb",
+        "pass": true
+      },
+      {
+        "id": "facc0d00-d49b-4b9a-a32a-606adc9d0858",
+        "ref": "channel_updates:80d1e460-11e1-47a8-8359-c113ca76a836",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A80d1e460-11e1-47a8-8359-c113ca76a836#source-occurrence-80d1e460-11e1-47a8-8359-c113ca76a836",
+        "pass": true
+      },
+      {
+        "id": "fbddbc60-7de5-4e2b-a08b-df680c893b58",
+        "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A710925f2-cd75-4155-a4b3-e8a84fa4c3a7#source-occurrence-710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+        "pass": true
+      },
+      {
+        "id": "fca1918b-0bbc-4472-b962-4d245c9c67a9",
+        "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aad31dad6-b61e-49e9-b279-fa4e3748b1a0#source-occurrence-ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+        "pass": true
+      },
+      {
+        "id": "fd2a5feb-c6c2-409a-ba59-99f62293d360",
+        "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aece7009a-7ba2-4e46-bd2d-fd0677193fa4#source-occurrence-ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+        "pass": true
+      },
+      {
+        "id": "fd2be8f7-474a-47e6-bc60-5ff193a1d8ec",
+        "ref": "channel_updates:d22d3956-9caf-49c9-8c28-70b541f6406c",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Ad22d3956-9caf-49c9-8c28-70b541f6406c#source-occurrence-d22d3956-9caf-49c9-8c28-70b541f6406c",
+        "pass": true
+      },
+      {
+        "id": "fde106f4-349b-40f1-a2cf-75568e21ca11",
+        "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A8176f702-304b-4a80-a7f5-9a9945dfc501#source-occurrence-8176f702-304b-4a80-a7f5-9a9945dfc501",
+        "pass": true
+      },
+      {
+        "id": "ff17dafb-4606-4f29-ae8c-9ac1ecc17113",
+        "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+        "href": "/world?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3A57579d57-c202-4c0e-9b59-083b6c0f33da#source-occurrence-57579d57-c202-4c0e-9b59-083b6c0f33da",
+        "pass": true
+      }
+    ]
+  },
+  "isolated_postgres": {
+    "initial_nodes": 6643,
+    "initial_edges": 7725,
+    "new_edges": 91,
+    "new_nodes": 65,
+    "reused_nodes_unchanged": 26,
+    "source_appearances": 135,
+    "finding_references": 175,
+    "replay_new_rows": 0,
+    "verified_drift_guards": [
+      "source_body",
+      "stored_source_credit",
+      "publication",
+      "receipt",
+      "new_alias",
+      "new_relation_decision",
+      "concurrent_lock"
+    ],
+    "milliseconds_per_batch": [
+      235,
+      209,
+      226,
+      175
+    ],
+    "lock_deadline_observed_milliseconds": 3072,
+    "restored_state_sha256": "b75dc714fc5573a8f0a4186fd254d12e7ca4fbfc375445ad9a8c21bfc8ae7436"
+  },
+  "canonical_function_md5": {
+    "get_or_create_entity_node": "8f8498665952cc837e53e28a55014b1b",
+    "upsert_edge": "d2cecc3e5997f171f8173e4a1622d7fa",
+    "gematria_public_word_eligible": "37daef8c3d317d509cdfd1afad87d12f",
+    "fn_graph_space_is_public": "bc66d489e1a1b76e2afeda49375c70d3"
+  },
+  "product_changes_applied": false
+}

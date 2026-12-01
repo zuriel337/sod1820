@@ -1,0 +1,3553 @@
+{
+  "format": 1,
+  "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+  "source_channel_scope": [
+    "torat-haremez",
+    "main"
+  ],
+  "method": {
+    "key": "רגיל",
+    "version": 1,
+    "column": "ragil"
+  },
+  "frozen_prior_identities": 217,
+  "cohorts": {
+    "world_337_zvi_research_01": [
+      {
+        "phrase": "א",
+        "value": 1,
+        "word_id": "d464c944-c023-4d9a-8c5b-840e6c54d1f9",
+        "entity_id": null,
+        "number_id": "eca34dc2-274d-44ec-a086-ee6df81437a4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "f5667803-be3b-4428-bff0-3766582d9778",
+            "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "base_ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "47a69f408d77a97a3d75e0770d0c86f736a0ad89d584c18ee87a31545a79ece0"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ff2412706d6df739d734f1b6a69b198fbd9360d11aaaf360e187165395cddedd"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "כח",
+        "value": 28,
+        "word_id": "713db4dd-ec9d-4eab-9aeb-c9921f73c862",
+        "entity_id": null,
+        "number_id": "9767712b-7378-4cd2-954a-198b015ca91d",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "248ea518-7575-4894-9b83-586f313fc0ee",
+            "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "base_ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "bb3696b0ca7117ced0f457b970b122924ef5809c942984ad08ce9c3240434d25"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "line": 8,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "90c140989e31345cb2c4c5acf85ad4b412a72fffd64f2c7407a13c949d5a6b47"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אל",
+        "value": 31,
+        "word_id": "e8d60d3a-9f25-4327-b401-346a2a33540d",
+        "entity_id": "af56ba49-21a9-4383-86b8-d0bd4650f2d5",
+        "number_id": "73ec943e-3c59-437f-9b97-2bafb39572f1",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "af6b6a62-d6ab-4cc4-9881-abd5e74b3c68",
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e#batch4",
+            "base_ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "proof": "verification",
+            "partner": null,
+            "sha": "4fc8c014ad5f484cc5c06cfe382c8a2c0eab64927f28889ae34af9e4031f6016"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "line": 12,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "097d0379cbce5b2969c1e3d3efc559a5586359731e0d49939fedbbbefc86c956"
+          }
+        ],
+        "word_link": "af56ba49-21a9-4383-86b8-d0bd4650f2d5"
+      },
+      {
+        "phrase": "חיים",
+        "value": 68,
+        "word_id": "a53b81a2-decf-4705-b8e6-95fc80fa4fa8",
+        "entity_id": "b9af9bcd-a8cb-41a6-b7af-21514e3b2595",
+        "number_id": "d3a5a1ee-0e62-4f1f-b507-f6ab517929dc",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "38ac8d16-9bee-4292-97c6-b02b0eee8cf6",
+            "ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3#batch003:auto-regular",
+            "base_ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+            "proof": "atomic_claim",
+            "partner": null,
+            "sha": "58fdf7cad16c7a6cfd0cee9ddc0100b70da12c118ec731ade0b67479e9d6dcb5"
+          },
+          {
+            "id": "4bdb7252-49e8-40ec-b7a1-9602c9492937",
+            "ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+            "base_ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "cfb5e52c2cc1b83ccc5cb5c211baf34ea5e1f5ff1ffa47a9784e1bb25b3c248b"
+          },
+          {
+            "id": "55324446-da75-4f5f-9947-30d5ce59d6cf",
+            "ref": "channel_updates:e40244a0-ed02-43d5-8a1a-a1acc839ed1f",
+            "base_ref": "channel_updates:e40244a0-ed02-43d5-8a1a-a1acc839ed1f",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "f3e31477e9828978139384ada901a20e7ea425bcc7def20a6864e9fc7a4cd8e0"
+          },
+          {
+            "id": "6487bd9b-6b3a-49d2-b1d8-ac8e4457658d",
+            "ref": "channel_updates:a5eb3b6c-2a03-4970-8a6d-333eee7446fd#batch003:auto-regular",
+            "base_ref": "channel_updates:a5eb3b6c-2a03-4970-8a6d-333eee7446fd",
+            "proof": "atomic_claim",
+            "partner": null,
+            "sha": "df56af7a6d18a8f53f0f7bddb24b086e3fbdb556c934c135a35e5363b2c24b92"
+          },
+          {
+            "id": "6c38c5bd-324e-4c45-8627-880b253f4142",
+            "ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+            "base_ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "e227c3359346e0e327eb3ec36d60848bf356ac433eacd6f1fe560e7e244b6303"
+          },
+          {
+            "id": "8b9a0f8f-3404-48ca-b576-71f3e7922a6f",
+            "ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+            "base_ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "31c3092d622501019d89bb31aafc9e7a4f6c134f40ad9bd580294f50d9f0ed6a"
+          },
+          {
+            "id": "af774d4b-7d19-45e6-9d7e-4e5590350eac",
+            "ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+            "base_ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+            "proof": "stored_pair_operand",
+            "partner": "לולב",
+            "sha": "f9d0c72a1b866d320f4ef1de2a59009786bdf86847134518810a591f22752a5a"
+          },
+          {
+            "id": "def850a5-f5eb-485c-a3c4-45923b16a283",
+            "ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+            "base_ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+            "proof": "stored_pair_operand",
+            "partner": "חכם",
+            "sha": "858024dbca80939c08e91324248521af2a5305973fc66bd136d6008684167940"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+            "line": 5,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "78896407cd3465d14adcba1f50aad32a6cbe9db3ca42f6aecc4eedcf95d12aa0"
+          },
+          {
+            "ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+            "line": 2,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "91d62ee3762b737bbdff61c2ef6664316f45f3021794aa91a019e7016634e752"
+          },
+          {
+            "ref": "channel_updates:a5eb3b6c-2a03-4970-8a6d-333eee7446fd",
+            "line": 4,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "b0aa4689206159cec6908d28a532496db2942d2738e12c84bdd24df516c3690e"
+          },
+          {
+            "ref": "channel_updates:d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "323c46a5eef69caa5a85f7af6aa5b00dce83f43ca21879baa2545b1093369101"
+          },
+          {
+            "ref": "channel_updates:e40244a0-ed02-43d5-8a1a-a1acc839ed1f",
+            "line": 13,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "90f11fc5463b22e91ed53f552728504ce7158157be638d0454cbddb93f10bdbd"
+          },
+          {
+            "ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+            "line": 7,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "4e87d12ff1cff5745172b0a9ba3c5413fcde25326eafbed29197cc1a7cd2d46d"
+          }
+        ],
+        "word_link": "b9af9bcd-a8cb-41a6-b7af-21514e3b2595"
+      },
+      {
+        "phrase": "המן",
+        "value": 95,
+        "word_id": "569c1c77-8db8-40b8-ab1b-477d2bc97593",
+        "entity_id": null,
+        "number_id": "311d65fc-ea4c-4d53-b34a-06b786e8fc96",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "9c3ecece-c6be-4a6d-a07f-040f9ef10bab",
+            "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "base_ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "32656e7b0dc3c85f4ee822c3745a52094d887507b0ccf03806fe43401934c884"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "line": 5,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "513bc0453f627e7cdc423457c620cf01f87bb609340f1a2d0d7f743a672bfa2a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מלכה",
+        "value": 95,
+        "word_id": "bf4e0cc5-ba51-4424-8131-28aaa6fd44b4",
+        "entity_id": null,
+        "number_id": "311d65fc-ea4c-4d53-b34a-06b786e8fc96",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "fd2be8f7-474a-47e6-bc60-5ff193a1d8ec",
+            "ref": "channel_updates:d22d3956-9caf-49c9-8c28-70b541f6406c",
+            "base_ref": "channel_updates:d22d3956-9caf-49c9-8c28-70b541f6406c",
+            "proof": "stored_pair_operand",
+            "partner": "והיה יום אחד",
+            "sha": "28c3b4ba321675526ea7aefab9f18fc0fe51d41892b409d6115ad16603b45227"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:d22d3956-9caf-49c9-8c28-70b541f6406c",
+            "line": 4,
+            "shape": "literal_gematria_label",
+            "credit": "OPOC1 OPOC1",
+            "sha": "8bab3ad0e03bf66b47d7acf2c45843ade773c5947001da2a44279b8d63d1594b"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "סגלה",
+        "value": 98,
+        "word_id": "305b4262-9f1c-4200-af73-fbf863dae91c",
+        "entity_id": null,
+        "number_id": "9d426b9e-3b4e-400c-9fef-eb187cc9edf4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "6569b161-dcb5-4e3a-a4e9-d4519681dc75",
+            "ref": "channel_updates:25d95d1a-cb87-41b0-a00c-0173370946bb",
+            "base_ref": "channel_updates:25d95d1a-cb87-41b0-a00c-0173370946bb",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b3a8bb35d77f7f387a8ed08bfc83da1212769e8c2e6e34f19023f37c9c8aa958"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:25d95d1a-cb87-41b0-a00c-0173370946bb",
+            "line": 4,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e2b2d5195586ca013a1f20f6bffcbd64a6f4c2a959ea6738710a812234c8fae0"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מביא גאולה",
+        "value": 98,
+        "word_id": "f9a09f9b-8285-422d-b060-371d90e7ac95",
+        "entity_id": null,
+        "number_id": "9d426b9e-3b4e-400c-9fef-eb187cc9edf4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "a964ec26-2a03-4eb1-a17c-f30b724eb4d4",
+            "ref": "channel_updates:6d27d773-65b0-49ce-b787-e1afce83886b",
+            "base_ref": "channel_updates:6d27d773-65b0-49ce-b787-e1afce83886b",
+            "proof": "stored_pair_operand",
+            "partner": "עכוב",
+            "sha": "f928db042627609c523489d90571f287dcddab48ea9cf1ed721ab76f5b249a8e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:6d27d773-65b0-49ce-b787-e1afce83886b",
+            "line": 7,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "2c29557a342231bae681071693f1e60b3daf2d1f6f5770506b6b85c30c91e435"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "לכאן",
+        "value": 101,
+        "word_id": "37642c55-e105-441d-8c38-28ed1833ad9e",
+        "entity_id": null,
+        "number_id": "cc5bd66e-be1e-4085-ae58-7dd355b42156",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "f5f79fdb-7593-4090-a4c7-bd36fe2ff793",
+            "ref": "channel_updates:01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+            "base_ref": "channel_updates:01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "5c087f6eddd4c84d9aea9bb1cef3f0b91ce15113323208db0f59e727a0d93f6d"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+            "line": 7,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "066e68f465f0a4323c75a351edb22f37e8c6f68d5c09ba4cd476bb4b8a5014b1"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אמונה",
+        "value": 102,
+        "word_id": "16d3cdac-78c2-44fc-92d9-a790e6cdf3f3",
+        "entity_id": "a400c078-6382-44ba-ac1e-dcd47be33f9c",
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "3c4afd9e-9419-46d7-989a-8c79a005b8c0",
+            "ref": "channel_updates:9018a04d-728b-435a-827f-6f26bd9e63b8",
+            "base_ref": "channel_updates:9018a04d-728b-435a-827f-6f26bd9e63b8",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "126e455a5b0c735c68bdfca3ed466d4aa68fc9d1d29912d092927d252aaa9376"
+          },
+          {
+            "id": "54236403-07a0-43bb-b36d-58118543c475",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "נא נא",
+            "sha": "e2754b8172f79b13c26e5215c8deb38fc9e665b299b784295b9a975901749296"
+          },
+          {
+            "id": "6301f9ef-d661-4114-a9ec-319155850208",
+            "ref": "channel_updates:8bd89102-8dbb-4957-ab5a-c456fb71ae24",
+            "base_ref": "channel_updates:8bd89102-8dbb-4957-ab5a-c456fb71ae24",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "2e737ea7e8f720e2c8912c8321cd5cb37a4e35a734b44df8e6e19b6e9630e038"
+          },
+          {
+            "id": "ff17dafb-4606-4f29-ae8c-9ac1ecc17113",
+            "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "base_ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "5df2fad867e19eb4a97731c60428236ebb25531fd505bc34b58d2c12b338a930"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbc0a8c6a0dae5f6529f1919913ef1559e69e76447b3a05a38adef5be9726140"
+          },
+          {
+            "ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+            "line": 5,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "513bc0453f627e7cdc423457c620cf01f87bb609340f1a2d0d7f743a672bfa2a"
+          },
+          {
+            "ref": "channel_updates:8bd89102-8dbb-4957-ab5a-c456fb71ae24",
+            "line": 11,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "da09fecbb1edc52ac03abfe1bbaece0e99803a5fa8c63f30f72c8d1991c8fc4f"
+          },
+          {
+            "ref": "channel_updates:9018a04d-728b-435a-827f-6f26bd9e63b8",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "9c23b334b8d4ec186019a515c423af6821b597dadaaab04ad1c4cbf393656b0b"
+          }
+        ],
+        "word_link": "a400c078-6382-44ba-ac1e-dcd47be33f9c"
+      },
+      {
+        "phrase": "בלע",
+        "value": 102,
+        "word_id": "2515a53b-0829-4919-97dc-ea35ba6477c3",
+        "entity_id": null,
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "bb86a011-7b01-46f8-b216-4380cb260131",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "נא נא",
+            "sha": "22412ce70a94713a11bd67639b0bf27f66e4e8454b10a623d449116445d3928b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbc0a8c6a0dae5f6529f1919913ef1559e69e76447b3a05a38adef5be9726140"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ללא גבול",
+        "value": 102,
+        "word_id": "4ed03f65-f930-4e99-9c30-27626ab1b655",
+        "entity_id": null,
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "c088d5fa-6c45-4a73-b7a7-af53eb5f7b4c",
+            "ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+            "base_ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "17a9211ed3388e9f641d6df31d43ace603e4f91ee65c6c9dae882ac0ebe032f3"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+            "line": 6,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "ef1cf4932b4ffc3e4f52dda31ca0a19a1fdd1878d471d994a8326f541f3b5b03"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "בנים",
+        "value": 102,
+        "word_id": "53d2680d-910f-4426-b93b-00a07a0222ee",
+        "entity_id": null,
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "4d9195ef-1e4d-4e17-8ca1-d3799e3c1b16",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "נא נא",
+            "sha": "1b795513297847fd771d93b8bbd316c8b9b54decc98c2bcf47b5d226e9794a11"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbc0a8c6a0dae5f6529f1919913ef1559e69e76447b3a05a38adef5be9726140"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "נא נא",
+        "value": 102,
+        "word_id": "8523a288-c697-41aa-964b-24294c6a44d6",
+        "entity_id": null,
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "44866656-90fd-4e9f-9cf1-df0c4704a27a",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "834b3c4bc4cb519621ad64a095b6de4ca2fb00eb6954e108a3d0798c83c5ddb9"
+          },
+          {
+            "id": "4d9195ef-1e4d-4e17-8ca1-d3799e3c1b16",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "בנים",
+            "sha": "1b795513297847fd771d93b8bbd316c8b9b54decc98c2bcf47b5d226e9794a11"
+          },
+          {
+            "id": "54236403-07a0-43bb-b36d-58118543c475",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "אמונה",
+            "sha": "e2754b8172f79b13c26e5215c8deb38fc9e665b299b784295b9a975901749296"
+          },
+          {
+            "id": "70afb401-df75-4cf1-a4ca-eab30abbb06d",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "אומדנא",
+            "sha": "0509deb5bc6055fec62be4fd8fcb7b350a84a2802042337cc74e051288f45cb3"
+          },
+          {
+            "id": "bb86a011-7b01-46f8-b216-4380cb260131",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "בלע",
+            "sha": "22412ce70a94713a11bd67639b0bf27f66e4e8454b10a623d449116445d3928b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbc0a8c6a0dae5f6529f1919913ef1559e69e76447b3a05a38adef5be9726140"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אומדנא",
+        "value": 102,
+        "word_id": "be46ba63-144a-475e-b204-61ddf8f5932c",
+        "entity_id": null,
+        "number_id": "ee87dd51-c017-4a62-9562-69957b9430af",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "70afb401-df75-4cf1-a4ca-eab30abbb06d",
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "base_ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "proof": "stored_pair_operand",
+            "partner": "נא נא",
+            "sha": "0509deb5bc6055fec62be4fd8fcb7b350a84a2802042337cc74e051288f45cb3"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1e17536f-8e50-4844-9b47-94a4ae5c5e1b",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbc0a8c6a0dae5f6529f1919913ef1559e69e76447b3a05a38adef5be9726140"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "יבק",
+        "value": 112,
+        "word_id": "e4feba4b-9e73-43da-8144-fe75dc99168c",
+        "entity_id": null,
+        "number_id": "d7f4d9c9-6441-4002-90f9-c4269d560e5d",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "7db916f6-6769-4705-8d31-0c7ff5ab2e14",
+            "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "base_ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "bb2e2bd783af2e709a06a66438f13ef4bfbd8fb66d57eb503330cb26f3480466"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2483333f-5bb3-4feb-98ca-c481156e7df1",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ff2412706d6df739d734f1b6a69b198fbd9360d11aaaf360e187165395cddedd"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מטוס",
+        "value": 115,
+        "word_id": "e71c3566-70cc-4e8d-9065-ae70926221c5",
+        "entity_id": null,
+        "number_id": "00c479f7-ea26-4c82-8b67-f2d8fa0be735",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "4a40339b-3ec3-488e-af62-0cf32a51c4ff",
+            "ref": "channel_updates:b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+            "base_ref": "channel_updates:b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "a45465e251333c8d4a2ac5a6a8e72ca97bc645dc4ec0f1cbd3230c9f01c11a88"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+            "line": 7,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "f041174ece9fcaea969a8aa35fda70810cf8aae3b95dea8129f96b245bb03328"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מעט",
+        "value": 119,
+        "word_id": "2b5dd043-da65-4c9c-ac21-4a0d729fafe8",
+        "entity_id": null,
+        "number_id": "a42ae06c-dcca-4c56-aa26-39e898bfd407",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "fde106f4-349b-40f1-a2cf-75568e21ca11",
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "base_ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "787a16ffe2054dbca1cb06b470b5d1106e730740b7d35c54e85b5936da685bce"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "0f7e503dab2656ec2554344e52a6bf3018bb19882b009e204c5371f54a9e176f"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אליהו הנביא",
+        "value": 120,
+        "word_id": "23473467-6e8a-4111-a3a9-7c7060bb2827",
+        "entity_id": null,
+        "number_id": "570ddac8-5b15-4f77-92b2-cc477220a2e9",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "c4d062b9-aff3-47ce-bebf-afcc7fd6d750",
+            "ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+            "base_ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "8a0684ed86eccffc38712af6e0f8cf9fef7e5843b026e881008af7f407d59c27"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+            "line": 4,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cd9220ddf356cae7d3b855f80da155621ec5f28d71ef4cdee8f2da5d8c29c99a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "חנניה",
+        "value": 123,
+        "word_id": "07a3be63-6a55-46db-87a2-9f12e56bfe37",
+        "entity_id": null,
+        "number_id": "a1000001-0000-0000-0000-000000000008",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "50651620-9ae6-4642-a4bc-42d43907e872",
+            "ref": "channel_updates:2dd41b55-fdcd-452f-9309-78c0f4333885",
+            "base_ref": "channel_updates:2dd41b55-fdcd-452f-9309-78c0f4333885",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "f4631d97f5f2c27c65da11b8b30a9e9e241cc9673fd0fafd30f0a779a254d2e1"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2dd41b55-fdcd-452f-9309-78c0f4333885",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "e8c630649ef78b25360a0f14e13221a1efe0f6b92057e4ffb7155b2ac2dc6ad3"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מי המבול",
+        "value": 133,
+        "word_id": "35c89967-c259-4ba1-8721-d60392ea910c",
+        "entity_id": null,
+        "number_id": "a1fa8665-0629-466f-93e4-109567a134c6",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "773fb04e-852c-4e6d-a424-f69784458fca",
+            "ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "base_ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "proof": "stored_pair_operand",
+            "partner": "גדעון",
+            "sha": "76738fa900a47bf7677aef62929f418e2da8da393bb4ab591f2f2710a7f74c3b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "line": 5,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "aaa9171c7b01f4427f86e452a18ae91337bcdd1c3b5fc91529ad751cdec45a2a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "גדעון",
+        "value": 133,
+        "word_id": "cb4de7f3-3640-4849-b278-9f1ded1022be",
+        "entity_id": null,
+        "number_id": "a1fa8665-0629-466f-93e4-109567a134c6",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "773fb04e-852c-4e6d-a424-f69784458fca",
+            "ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "base_ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "proof": "stored_pair_operand",
+            "partner": "מי המבול",
+            "sha": "76738fa900a47bf7677aef62929f418e2da8da393bb4ab591f2f2710a7f74c3b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8600d6fc-9563-48cc-ab8a-9d48ba7d63d1",
+            "line": 5,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "aaa9171c7b01f4427f86e452a18ae91337bcdd1c3b5fc91529ad751cdec45a2a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "קול",
+        "value": 136,
+        "word_id": "83420126-a522-40a3-ac3b-ea4abadaac90",
+        "entity_id": null,
+        "number_id": "2f4d0c18-f6da-46ea-8374-4dba56e1b599",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "8017fac0-1ac9-4fc9-8c3d-b739fcdff903",
+            "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "base_ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "dd8bcff20b9f852ce57ecfaa25e96ec4e4855ce4a8c385923de35eaced2cd8c0"
+          },
+          {
+            "id": "cbb8fbf9-0874-422e-849b-c0280ebeb9d2",
+            "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "base_ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "37d9cc8a7211446ef8f2bfb220b6eae6996d20ede99bffac34a10e96a806697d"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "line": 2,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "d095c070b0a46a2be5848410245c4ef17cc7282796812ddc9c517833cc949539"
+          },
+          {
+            "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "line": 2,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "d095c070b0a46a2be5848410245c4ef17cc7282796812ddc9c517833cc949539"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "צום",
+        "value": 136,
+        "word_id": "e49de170-a104-4dd4-b1af-86ca12bc1a34",
+        "entity_id": null,
+        "number_id": "2f4d0c18-f6da-46ea-8374-4dba56e1b599",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "302bdda8-af77-4ad7-a09e-59635f7280f2",
+            "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "base_ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "2b9464a8982f8ef9bbce4228aaeb366d162a3790edb9b408ecab84fe421dd626"
+          },
+          {
+            "id": "6c822670-28f3-4b96-9dd1-38604296483c",
+            "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "base_ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "5324c8b6c19d5d642e5ed49f89e0ad9598202655616c246acdf7db5ef14b896f"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+            "line": 2,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "d095c070b0a46a2be5848410245c4ef17cc7282796812ddc9c517833cc949539"
+          },
+          {
+            "ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+            "line": 2,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "d095c070b0a46a2be5848410245c4ef17cc7282796812ddc9c517833cc949539"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "בלעם",
+        "value": 142,
+        "word_id": "502fff39-d40b-47ca-a336-b83dbb4acfce",
+        "entity_id": null,
+        "number_id": "4ffdc29e-fb7d-4465-96f0-b94f37fbb5bb",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "9343077f-65d9-4008-9837-ce5ea5a3aa10",
+            "ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+            "base_ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "07033e3f7d187447d5757cf01dfcf0b1b6b54a6c41df590b4ff143ea63e9d829"
+          },
+          {
+            "id": "d0bba066-8b48-4b8a-9a4a-00b677530bfc",
+            "ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+            "base_ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+            "proof": "stored_pair_operand",
+            "partner": "ם+ק+ב",
+            "sha": "08e5ff564b13ad6092b9b3f88ff2314455c8419ae2aefc52b4616ca8b2fc4005"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:f5f27887-9e0b-4437-97f5-077f9c5c48ce",
+            "line": 13,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "3cd5232fcd7cab91d9adb457bceb4612b8d13d183ccbff787f84a5ccc56fa4dc"
+          }
+        ],
+        "word_link": null
+      }
+    ],
+    "world_337_zvi_research_02": [
+      {
+        "phrase": "ניסן",
+        "value": 170,
+        "word_id": "27a3adc3-616f-47c4-9a4a-7066711229e8",
+        "entity_id": "9efdc137-38c3-4fcd-acc1-37d0da1c8f1c",
+        "number_id": "6d5adbc1-e506-4bdb-a7f1-0306d0ba8fe2",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "295eb49b-0bd3-4c38-8a96-5f050eb602c3",
+            "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "base_ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "proof": "stored_pair_operand",
+            "partner": "ניסים",
+            "sha": "b8fac8b8286e9f516f1238172fb2bb3345cd9f8e41860757956bfa9ee9a3c4e5"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "line": 8,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "be7c4091252d984958b09364a697b95e056dc18198c70383ad9a251d66177406"
+          }
+        ],
+        "word_link": "9efdc137-38c3-4fcd-acc1-37d0da1c8f1c"
+      },
+      {
+        "phrase": "מקל",
+        "value": 170,
+        "word_id": "f2b7aabd-bc2e-443a-a143-1005bbee6f27",
+        "entity_id": null,
+        "number_id": "6d5adbc1-e506-4bdb-a7f1-0306d0ba8fe2",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "99a60828-de69-4816-9e9b-d2dc9a1a3a28",
+            "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "base_ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "proof": "stored_pair_operand",
+            "partner": "ענן",
+            "sha": "06f30ec4997d95c0aa1cf40d7a4713aa585101b1e3ef67683242ac8674a2cd88"
+          },
+          {
+            "id": "9ba68ac5-5687-46ee-ae34-33a8e666e467",
+            "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "base_ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "proof": "stored_pair_operand",
+            "partner": "ענן",
+            "sha": "752e41a78d1479a4813a48e4f4b05c14738301d120af216a2a5a2ba2f16fad94"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2bbfb8bb-82cb-4368-9140-9faefe34da56",
+            "line": 4,
+            "shape": "literal_pair_operand",
+            "credit": "צבי (OPOC)",
+            "sha": "be7c4091252d984958b09364a697b95e056dc18198c70383ad9a251d66177406"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "עם כלביא",
+        "value": 173,
+        "word_id": "52fe44d9-0d57-4ab6-bfbb-33826a5e88a7",
+        "entity_id": null,
+        "number_id": "d1f0d269-86e7-4b0c-9f0c-28266e015111",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "78c8f95e-c928-4fe9-a8e9-3ac9b6b762ea",
+            "ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+            "base_ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "cb5f9ca4b322c73e10f30e4df0647804f873cb7407b9329b652a1ae1dbf572f4"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+            "line": 14,
+            "shape": "literal_gematria_label",
+            "credit": "OPOC1 OPOC1",
+            "sha": "8efd89c2d53d968d4ce9dc12af895b2b598ee008f20be4f6c2f5c939fdf4c81a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "יעקב",
+        "value": 182,
+        "word_id": "66e8d9be-0dde-4ced-8e0f-4010824e4e3d",
+        "entity_id": "3ebcd40c-926c-47f7-a0e9-6a013b0571c6",
+        "number_id": "2fa46cdf-977a-4b0a-abdd-8fcbb5eb1765",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "1e96bf2e-3dc4-4d99-9b27-b21b864147c0",
+            "ref": "channel_updates:4040a309-5c86-4cbd-a323-3e0ac38891a2",
+            "base_ref": "channel_updates:4040a309-5c86-4cbd-a323-3e0ac38891a2",
+            "proof": "stored_pair_operand",
+            "partner": "במקלי",
+            "sha": "deeab1b6a5d1a3e45b159023f6dc2d5e3f44764c85133d896bb2fc3b871627be"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:4040a309-5c86-4cbd-a323-3e0ac38891a2",
+            "line": 6,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "4a8b15fc339a6e2ed0e67a8206ce6fc0faf4811030f94cd5785909a30aa7295a"
+          }
+        ],
+        "word_link": "3ebcd40c-926c-47f7-a0e9-6a013b0571c6"
+      },
+      {
+        "phrase": "קץ",
+        "value": 190,
+        "word_id": "2b0a04c3-abf8-42cb-b2b5-6d20b328b6cc",
+        "entity_id": "99e52267-0e0d-4162-b67b-026d893abe0b",
+        "number_id": "15162ba3-08b8-42ee-82f8-0f8a87813f3b",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "122acdd4-07fa-43d0-8e15-0e8aea63b7cc",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "814ee4dd69b541eb34afabc607c526d7012c969d45c71e51157ffe4f805ea5ef"
+          },
+          {
+            "id": "48bbf7c4-91a6-4dab-8fa5-1c089b1225dc",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "ופקד",
+            "sha": "a3bdc656f06b59ab5257ba1ea08a99b411c6d30650cfc1110ec45e726d2a6990"
+          },
+          {
+            "id": "56703f20-2f36-4e66-88fc-a371a9b8a203",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4#batch0",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "verification",
+            "partner": null,
+            "sha": "c98283535d4b934cf74f782370a23fb2a7c5eb87013cfabda9f3cc7e628819e8"
+          },
+          {
+            "id": "59fad5c4-59c0-4f1d-bf77-e37cb4e95952",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "בקול אליהו",
+            "sha": "b0f9d0dbf47b325ece9f7ac62a4dcdfa1331de01568b7f3afaf82ae94ebd055f"
+          },
+          {
+            "id": "6719cfbf-1cfc-4edc-b533-0716b19d6508",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "וימס לבבם",
+            "sha": "9c2641df40b03236c0d5ff755042bb48986a891825523b7f3f55d804c6d4a19b"
+          },
+          {
+            "id": "db4f9674-fb09-457c-b3eb-8b5eabfe6cca",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "לעד יכון",
+            "sha": "acf68730e17af480338b3369170de4aac08d7ea5de239a9187fb66069b2e2e8f"
+          },
+          {
+            "id": "dc53087d-ae42-46b8-ba28-b4218285cd09",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "ויעקד",
+            "sha": "6b423dc9bdc47c002be8b47fc3293f13d85b0c79aeb903aa70b67fccf0da23c3"
+          },
+          {
+            "id": "fd2a5feb-c6c2-409a-ba59-99f62293d360",
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "base_ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "proof": "stored_pair_operand",
+            "partner": "ונסלח לו",
+            "sha": "abc14c71ac8039ace9bd2d735b1eea20732d98119ee42bca586a5021d8fa52e1"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:ece7009a-7ba2-4e46-bd2d-fd0677193fa4",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "9cd5241b901bf31257741624762be97413c9b6f05071fd127822ed4d9dbe01d8"
+          }
+        ],
+        "word_link": "99e52267-0e0d-4162-b67b-026d893abe0b"
+      },
+      {
+        "phrase": "עוד מעט",
+        "value": 199,
+        "word_id": "9126e914-1ba4-4285-bce0-4823c4ba6b4a",
+        "entity_id": null,
+        "number_id": "c09cb717-8422-4354-8c76-6182203664f7",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "6c497879-a704-4acf-9f80-5275e555be19",
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "base_ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "597ff0520412fcd4beb60d40aca006bf66051e7ed830ad6575ccb1178d3e4a0c"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "line": 16,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "0f7e503dab2656ec2554344e52a6bf3018bb19882b009e204c5371f54a9e176f"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "צדקה",
+        "value": 199,
+        "word_id": "bbbe1e01-8fe0-4bf4-a286-0eaa44434bf6",
+        "entity_id": "b446fc35-4408-40d7-b6d6-9e9b6bd52293",
+        "number_id": "c09cb717-8422-4354-8c76-6182203664f7",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "8bd81b5e-0711-4703-aae0-12920c38ed02",
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "base_ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "9ec5c72dd5a71396bdfa6c6c1c10830c2d22305be39bfa008eea732749906f6d"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+            "line": 16,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "0f7e503dab2656ec2554344e52a6bf3018bb19882b009e204c5371f54a9e176f"
+          }
+        ],
+        "word_link": "b446fc35-4408-40d7-b6d6-9e9b6bd52293"
+      },
+      {
+        "phrase": "צדיק",
+        "value": 204,
+        "word_id": "28bd2c3e-dad5-4f68-9299-dbe74cb57a18",
+        "entity_id": "4fd0dab9-1d5b-4dea-a190-a75114bd5e1c",
+        "number_id": "4c6bbf1f-3e0c-49df-8798-b9c41caef85c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "37c2454a-2bbf-4ea0-b994-48bb99c45e86",
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "base_ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "aa2b906ac25c369ee13c7a1d0ac493d123ba792cf77ff505fc350b36e872f111"
+          },
+          {
+            "id": "a05748d6-ecf1-4717-ad8d-2a66a517d0c5",
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "base_ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "cffb66d50e287cb7a05a8473ded7c8137bbcfa9e7d8834b4df907e62209204d4"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e772f5d36e2471698f01682d2dac9b28321bc36fac8a9302fbabf31ccffa29d6"
+          },
+          {
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5746f5f076f5c0453f1f33ecdbe828f632715df472ffd3dfccf8e9f6eb3a1fd7"
+          }
+        ],
+        "word_link": "4fd0dab9-1d5b-4dea-a190-a75114bd5e1c"
+      },
+      {
+        "phrase": "דר",
+        "value": 204,
+        "word_id": "7d5ff6ae-2b34-414c-b2b8-7b2854633d10",
+        "entity_id": null,
+        "number_id": "4c6bbf1f-3e0c-49df-8798-b9c41caef85c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "8ea9b32f-d28b-4b73-a1ae-760bd270c383",
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "base_ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3a0ae20dd91f20798fda07ace8ef3f36df2fa68f8ab74c9a7f8e359dc1ff7dcd"
+          },
+          {
+            "id": "ee218709-5b53-4ea6-a400-2d41fbfdfebb",
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "base_ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "890e3396232e1a03a4788380e7e0303c4f48120c12edce270262d86dcea95b1c"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e772f5d36e2471698f01682d2dac9b28321bc36fac8a9302fbabf31ccffa29d6"
+          },
+          {
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5746f5f076f5c0453f1f33ecdbe828f632715df472ffd3dfccf8e9f6eb3a1fd7"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "צמח בן דוד",
+        "value": 204,
+        "word_id": "b707e0ff-3a55-4a22-bf13-181fe7ef7dbb",
+        "entity_id": null,
+        "number_id": "4c6bbf1f-3e0c-49df-8798-b9c41caef85c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "274ac014-531d-4443-9689-bcb20341a423",
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "base_ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c2d762b4f9dc546f56ec38d997aeedf7efe259b3df403fbff931b0aec81e652d"
+          },
+          {
+            "id": "36592c68-b942-45ef-ae50-be17aeff9825",
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "base_ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "9cf4208bf0b16358d576d8a5e3df994366b696ef4dfb9beab422b0a8a472427c"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e772f5d36e2471698f01682d2dac9b28321bc36fac8a9302fbabf31ccffa29d6"
+          },
+          {
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5746f5f076f5c0453f1f33ecdbe828f632715df472ffd3dfccf8e9f6eb3a1fd7"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "בקבק",
+        "value": 204,
+        "word_id": "df706190-7fc6-41c9-b7bd-58812e1a0af8",
+        "entity_id": null,
+        "number_id": "4c6bbf1f-3e0c-49df-8798-b9c41caef85c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "9895db3b-ad60-4af5-a03b-d035ca592e38",
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "base_ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c0434d11c955aeeb9bd98bbfb717f524b5a7e86ef3fd6c598431b568b3b40d59"
+          },
+          {
+            "id": "e707b2a6-5a48-4799-91aa-1b25fa43b4f6",
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "base_ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "1ce7ab77c0cf0aa6d9eb126c530c2de3b9d71a84797b74b6192d366991a36ab3"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:cd3f33d3-967b-4b10-a2a6-31b57491a186",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e772f5d36e2471698f01682d2dac9b28321bc36fac8a9302fbabf31ccffa29d6"
+          },
+          {
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5746f5f076f5c0453f1f33ecdbe828f632715df472ffd3dfccf8e9f6eb3a1fd7"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "בני בליעל",
+        "value": 204,
+        "word_id": "e9f72ed5-0c0e-43a2-866d-0774047ae2b1",
+        "entity_id": null,
+        "number_id": "4c6bbf1f-3e0c-49df-8798-b9c41caef85c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "68aea78a-50d9-4671-b548-d11873cd8d37",
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "base_ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "363d31a7bf1647b83090b185b992f5def172710f39bb260e3b98b52b9e4f6da7"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:f5746815-7b83-466d-9d4f-e75e5bd8c31b",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5746f5f076f5c0453f1f33ecdbe828f632715df472ffd3dfccf8e9f6eb3a1fd7"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מטעמים",
+        "value": 209,
+        "word_id": "3ce757f5-c7af-4561-b561-a713815e404b",
+        "entity_id": null,
+        "number_id": "b7220a7e-4659-4734-9314-4091a19cc130",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "e2f568e7-257e-4e2e-8d2b-f858cc3c5867",
+            "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "base_ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "469ad83f0595a89626662e8439fd89c1e537598dae71e0e414b1811546ad1feb"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "line": 4,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "89ccb33b7c84994269bd8c9a61f49aa2c899b073533e16b37a21f9941d227054"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "רוח",
+        "value": 214,
+        "word_id": "b59acd39-eea4-4493-9534-bde23bb2f3f0",
+        "entity_id": "1b3de154-fc96-4fe9-b69b-d293a71ff90f",
+        "number_id": "9d25ae44-2d40-484a-8626-90ca52cdcf7c",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "0a928263-422b-46a7-8516-3ec23de401f9",
+            "ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+            "base_ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "07712417a0cba385bb81faf8111ba281e8b673b1c23bbd2b1b7f96dd3907e679"
+          },
+          {
+            "id": "4b717e6b-85a1-4436-897e-7697b42551c4",
+            "ref": "channel_updates:22a92da4-5f4b-4eea-9937-4d127d83c8dc",
+            "base_ref": "channel_updates:22a92da4-5f4b-4eea-9937-4d127d83c8dc",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "2ae64a64536e9b4477273154bc0db81ed5f401bcd2258870a945f5efe9e54369"
+          },
+          {
+            "id": "647ecf0f-9ac1-4fc3-b0c4-79ba03a15252",
+            "ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+            "base_ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "cac0592366943d4567e3fe0ad712e7a004b92b89e43880d767ecf4761b48f11c"
+          },
+          {
+            "id": "83a7c8d0-c959-40db-9dd8-2d8eeb1ca5fe",
+            "ref": "channel_updates:720d8c65-a9ea-4179-9b0b-7c4508674327",
+            "base_ref": "channel_updates:720d8c65-a9ea-4179-9b0b-7c4508674327",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "015b4cfa52b44376c83810e9338f903ff6f7f6d8e2a321b0784aeea2293b8b99"
+          },
+          {
+            "id": "e675452d-b1e8-439c-9db1-fe62ae619d3b",
+            "ref": "channel_updates:aad1f16d-f62d-4aa2-9c88-c80c82066c35",
+            "base_ref": "channel_updates:aad1f16d-f62d-4aa2-9c88-c80c82066c35",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "e7e6758d71d5d60c4d2712f9c55c69144402f6c8bd386e3ce08ab328b8c39dc6"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:22a92da4-5f4b-4eea-9937-4d127d83c8dc",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "9c6273d241990422b86f1ffce3b6f767821652e6a598e6ef1290f66547ddb42a"
+          },
+          {
+            "ref": "channel_updates:720d8c65-a9ea-4179-9b0b-7c4508674327",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "cbce4f6e56f524a46f600a1567113bdd927070336118763b9fca608d51fa1964"
+          },
+          {
+            "ref": "channel_updates:aad1f16d-f62d-4aa2-9c88-c80c82066c35",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "9abf91c38a46e61a3e85f6efa1274c6f53cef17653958d1719a33812a9e3c085"
+          },
+          {
+            "ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "c23c4d0ea63af46f02178148927e7df51d7b5d5cc3256a7281d9d7dbccd65486"
+          }
+        ],
+        "word_link": "1b3de154-fc96-4fe9-b69b-d293a71ff90f"
+      },
+      {
+        "phrase": "חטר",
+        "value": 217,
+        "word_id": "ddda42e4-201a-412c-9667-1b14573b25db",
+        "entity_id": null,
+        "number_id": "ebd67360-d606-4db7-9c2e-0dd0597444c8",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "5606972e-6735-4fef-87cd-39159d406577",
+            "ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+            "base_ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b45621391a672e1b4c7408ce163d70fdf5cca5bd4095686fa7ca5a89abb57342"
+          },
+          {
+            "id": "d6bbdb97-cce8-4ae1-afc7-668840a95ef9",
+            "ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+            "base_ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+            "proof": "stored_pair_operand",
+            "partner": "דבורה",
+            "sha": "2b62098cbc88a6b3afd3536ecbbf08ca98eaf26ca1148a8b54e6e79e062f7319"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:108b4375-84e1-4dea-9f06-f084670f9f29",
+            "line": 3,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "3b39b159d1ca5b225472be1cf99465b198967a444bf8180f55dd430c04cae9b4"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ארך",
+        "value": 221,
+        "word_id": "b67e6268-41bf-4d72-b7b7-cf7d7da0d3c2",
+        "entity_id": null,
+        "number_id": "544e1051-1aa1-4aae-8f5c-1ad86389b51d",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "1432e56e-e9cc-4759-a169-a529ef5479d4",
+            "ref": "channel_updates:f234477d-11f6-421c-89cb-51cc0b058f6b",
+            "base_ref": "channel_updates:f234477d-11f6-421c-89cb-51cc0b058f6b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "22f625955a13fc7ce9472df16616a20213cb96a61db8aea44ff5c79989f20064"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:f234477d-11f6-421c-89cb-51cc0b058f6b",
+            "line": 9,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "0b6485de9ad5854158b74f911f50a40b63bfb9c7b3fbee51045c33bd0061211d"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "חסד עליון",
+        "value": 238,
+        "word_id": "8a0433e6-2d26-4a87-b9c6-91d5e3d5d20f",
+        "entity_id": null,
+        "number_id": "8935de02-56d5-4f56-a0d7-bc6694b22582",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "505a2cf8-b97c-4dd7-8383-6cbc1385817b",
+            "ref": "channel_updates:a2d5b645-39b9-499a-b86e-7e4c693bd40a",
+            "base_ref": "channel_updates:a2d5b645-39b9-499a-b86e-7e4c693bd40a",
+            "proof": "stored_pair_operand",
+            "partner": "רחל",
+            "sha": "e141226acf42c4a3784b02468c84b144da11a0b0ebc80326a425ca8eb6d64ea0"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:a2d5b645-39b9-499a-b86e-7e4c693bd40a",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "70cffdabe6a813d5dd65d7cdcc19a7bcdb385a53db35029624be2d5bf82fec77"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "גבריאל",
+        "value": 246,
+        "word_id": "34e1664d-8448-4ab5-88e3-5c5cb0e18d8d",
+        "entity_id": "a4f262e8-4053-4ccb-93c6-e0d6d359348c",
+        "number_id": "7e4b6cc9-3f28-47d2-b240-f504ae0e5825",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "5fbf4262-bd69-415f-bffd-60c0d66f643a",
+            "ref": "channel_updates:b49acf9f-d19c-4b31-918d-46dd2367c9f5",
+            "base_ref": "channel_updates:b49acf9f-d19c-4b31-918d-46dd2367c9f5",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "33f42787835fb9d894f974bdc075650220fa847f6a15ae1f2a635d0649681439"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b49acf9f-d19c-4b31-918d-46dd2367c9f5",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "b74dafe6f8ec8efcd394a566141d6b673df16e61db05dd8fb4d3c187464d8246"
+          }
+        ],
+        "word_link": "a4f262e8-4053-4ccb-93c6-e0d6d359348c"
+      },
+      {
+        "phrase": "אלהי יצחק",
+        "value": 254,
+        "word_id": "0481b39c-4551-4106-9285-4ce3bbcd4188",
+        "entity_id": null,
+        "number_id": "57d0b0d9-639b-4b1b-9223-6ed46bbd9476",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "dc24c298-d788-4009-a7a5-3abeb4f046ab",
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "base_ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "a95388129ba9e810a84946a7c78d1e9eefc28ccd6f2cf8a280b9117aa2b2413b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "b84933abfc774137cc4a96a00684408bf8eb758744d3361f3057fe285bd392b9"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "חזון דניאל במלוי",
+        "value": 254,
+        "word_id": "3ab37ad2-be14-4b5b-8586-c0de50c3b9e0",
+        "entity_id": null,
+        "number_id": "57d0b0d9-639b-4b1b-9223-6ed46bbd9476",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "60c15b64-6437-424b-ac65-e5b1200834ae",
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "base_ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "90e0df41961c91c713ca8a38bab558adf1522af61134f083ff7d74b0e424ecae"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "b84933abfc774137cc4a96a00684408bf8eb758744d3361f3057fe285bd392b9"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ככר זהב",
+        "value": 254,
+        "word_id": "43f6761c-860d-4c2c-b268-df273c7430c1",
+        "entity_id": null,
+        "number_id": "57d0b0d9-639b-4b1b-9223-6ed46bbd9476",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "8dda8d9b-326e-4d4e-b8f9-2274e56e29e7",
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "base_ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3f291265c859f80bef9529dbb32fc95e46870657f95c0fa0cb63a7006b97797d"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "b84933abfc774137cc4a96a00684408bf8eb758744d3361f3057fe285bd392b9"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "הוא עבדך הנאמן",
+        "value": 254,
+        "word_id": "e58d8e77-e598-42ec-a667-c79af926d2e1",
+        "entity_id": null,
+        "number_id": "57d0b0d9-639b-4b1b-9223-6ed46bbd9476",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "f515af4d-8049-40d2-bcf0-355e4606b7a0",
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "base_ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "a11e0fb736a024371cb67ceac60b797f0afa5c7adbf3429f7e9280514bd0023e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:3b95bf94-4b7b-4c79-941f-3b943b6638d2",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "b84933abfc774137cc4a96a00684408bf8eb758744d3361f3057fe285bd392b9"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "כרם",
+        "value": 260,
+        "word_id": "b38e9d88-3682-402f-ba2a-7fcd1c1653ac",
+        "entity_id": null,
+        "number_id": "903806de-09e1-4f53-bca1-81ba2a4625b5",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "55b2cbbf-ede2-44fb-9087-cfd438d86969",
+            "ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd#batch1",
+            "base_ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+            "proof": "verification",
+            "partner": null,
+            "sha": "bd4618affc1b9efb78b7fe0536913f6f692ae2e079ed50f3028244c829606104"
+          },
+          {
+            "id": "ed797e0a-415f-4097-af11-7fb6d87294e1",
+            "ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+            "base_ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "627bdb6cd2ca17cda8737a1fcdc9eb737f2daa0438fc86f43b770085a19404cd"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:a48fbfb0-9471-463d-b297-3a0bd58d09bd",
+            "line": 23,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "e5495b5e1e83b330b0016c190fdd04a305541b6db6a5209cd605f3887416dc67"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "חברון",
+        "value": 266,
+        "word_id": "109c31ba-4ea5-4a7f-a641-518549399e79",
+        "entity_id": "670a75cc-1e11-46fa-bd68-baa870979004",
+        "number_id": "2e7864ff-9c49-4169-850d-e6ac44df8396",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "02d7c0ba-9d93-4c19-ac80-8374bd615d1f",
+            "ref": "channel_updates:032ab3d5-0157-4dac-bcbd-15bdf385e8ae#batch1",
+            "base_ref": "channel_updates:032ab3d5-0157-4dac-bcbd-15bdf385e8ae",
+            "proof": "verification",
+            "partner": null,
+            "sha": "e86e001af1965cc866f5b778b4ddce492c388be599036c8a5a7afb859c811919"
+          },
+          {
+            "id": "ba3fd412-7f68-4a62-8b05-b6ff1252fe67",
+            "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "base_ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "0b5da89d06d82d995040a716a28df71524ab51b0f9c203329b5dfad9fc00f01a"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:032ab3d5-0157-4dac-bcbd-15bdf385e8ae",
+            "line": 6,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "90c140989e31345cb2c4c5acf85ad4b412a72fffd64f2c7407a13c949d5a6b47"
+          },
+          {
+            "ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+            "line": 6,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "90c140989e31345cb2c4c5acf85ad4b412a72fffd64f2c7407a13c949d5a6b47"
+          }
+        ],
+        "word_link": "670a75cc-1e11-46fa-bd68-baa870979004"
+      },
+      {
+        "phrase": "כפרה",
+        "value": 305,
+        "word_id": "780688e3-fe5e-433c-8073-e0c456086781",
+        "entity_id": "1c77c480-51aa-4631-a368-95585dc34d52",
+        "number_id": "ed4ee018-e484-4a23-b84c-e9d032700a6d",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "01c81c94-faea-439d-b178-d7a9bc82c861",
+            "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "base_ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "proof": "stored_pair_operand",
+            "partner": "רחל מבכה",
+            "sha": "470335259520b78afa81ca4781199aad9bef52d73a501e2b90b4698578f45089"
+          },
+          {
+            "id": "4343f76c-a9d1-4505-9aa0-01f9411ab1c8",
+            "ref": "channel_updates:22429b5d-6561-4ab7-ac94-cb38aa26305e",
+            "base_ref": "channel_updates:22429b5d-6561-4ab7-ac94-cb38aa26305e",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "813d6ee0b68051d8cfa6dd305a22d93fd15b17236ade3ee636119b67c96bad9b"
+          },
+          {
+            "id": "5cc5da91-e0b9-47e3-b5fe-235501a51cd5",
+            "ref": "channel_updates:8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+            "base_ref": "channel_updates:8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "d6e544164df5df345ffa3a214589133c17db3263602ff163a18a9d8187d6cd5e"
+          },
+          {
+            "id": "a022676a-1177-47ba-bc29-9e410e9c148a",
+            "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6#batch1",
+            "base_ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "proof": "verification",
+            "partner": null,
+            "sha": "b960f84a210336eba9622f298168df31f15f3a1f6ab79a72ff9f7687ec80123d"
+          },
+          {
+            "id": "a0862ab5-305e-4e04-8454-c0d6b8a045a3",
+            "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "base_ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3d004f270f6d470aad89accd9dd3e89a65813f7b2b065dc2413fcf3fd62f33fa"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:22429b5d-6561-4ab7-ac94-cb38aa26305e",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "34e13bf663ba456b517a857776aaa2be0a13d154e469054aaa296663f6940e6b"
+          },
+          {
+            "ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "34e13bf663ba456b517a857776aaa2be0a13d154e469054aaa296663f6940e6b"
+          },
+          {
+            "ref": "channel_updates:8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "34e13bf663ba456b517a857776aaa2be0a13d154e469054aaa296663f6940e6b"
+          }
+        ],
+        "word_link": "1c77c480-51aa-4631-a368-95585dc34d52"
+      }
+    ],
+    "world_337_zvi_research_03": [
+      {
+        "phrase": "ריפוי",
+        "value": 306,
+        "word_id": "adcfa590-4390-4a27-bc09-b1e79a71eccb",
+        "entity_id": "0798fcb8-4b51-482d-9eff-26d25b752ecd",
+        "number_id": "3a06e519-ce0e-4721-a4de-9df893e017a5",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "611ceb53-6be5-40d8-9c59-f28210617baa",
+            "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "base_ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "50dc1b3790fbb89306f5e0e758c7c220c295401b52d5be9e1f30c7b05c2ddee1"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5672eb50e362977bdd208c91b1eb7e988488805a333d2ff92b25d2761cee9573"
+          }
+        ],
+        "word_link": "0798fcb8-4b51-482d-9eff-26d25b752ecd"
+      },
+      {
+        "phrase": "דבש",
+        "value": 306,
+        "word_id": "c62ff5a1-2542-4247-9155-5a061cb9ca43",
+        "entity_id": null,
+        "number_id": "3a06e519-ce0e-4721-a4de-9df893e017a5",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "b23d36c3-bdcd-45b1-9a6d-c8d9b36b32b6",
+            "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "base_ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b87b8bab5f5b56977875643699398c00c7f3d7594dc47a0c3b73da3e3da2e497"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5672eb50e362977bdd208c91b1eb7e988488805a333d2ff92b25d2761cee9573"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "קרח",
+        "value": 308,
+        "word_id": "d4ce49d9-3bb4-4332-9f4c-37bac98560a7",
+        "entity_id": null,
+        "number_id": "624a480e-b1f5-462e-8bc8-3df5c0bfdfed",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "b60958f3-0283-4fcd-b4b7-7643625182f5",
+            "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "base_ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "4bfbd3f3c701edb3005f8652dd502677ce715089ea0a5a415bb7ac8fec0c7f50"
+          },
+          {
+            "id": "cde1dde9-2197-4614-b4c4-5a8b1668a218",
+            "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "base_ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "proof": "stored_pair_operand",
+            "partner": "שוב",
+            "sha": "17c0663dce20f2c95cef03b8d412d007b83b5eaf91ffc446e4fd3499dbe74cb6"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "line": 8,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "d9f78fd9cca3f73227763ee00454e0813120a083b7d84281ebf4e1faebd5604b"
+          },
+          {
+            "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "line": 8,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "d9f78fd9cca3f73227763ee00454e0813120a083b7d84281ebf4e1faebd5604b"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אפרים",
+        "value": 331,
+        "word_id": "f01d965b-5ef7-4e34-a385-c9d775ebedbc",
+        "entity_id": null,
+        "number_id": "e309cbae-eaa7-49ca-b1be-552dce5d8c83",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "7426fa88-6d89-4ad4-99fd-bc360112bd12",
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e#batch7",
+            "base_ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "proof": "verification",
+            "partner": null,
+            "sha": "6ce9b66b879bab452a9862b5b778fad4455c161d0ff6d42297a6bc0e1ef70c51"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "line": 8,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "097d0379cbce5b2969c1e3d3efc559a5586359731e0d49939fedbbbefc86c956"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "שילה",
+        "value": 345,
+        "word_id": "7d615ccd-c73a-4676-a01c-5f4c2bb3308e",
+        "entity_id": null,
+        "number_id": "a5c9602d-ace7-4272-b829-faeae9849fdf",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "d7ad4e7d-add7-49fa-ab87-14f7b52802af",
+            "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "base_ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "proof": "stored_pair_operand",
+            "partner": "משה",
+            "sha": "088714a871b6bfbfd0f2b6fa191b97c9a08a013affd7d1a39a519c2d077aa108"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "a4851bc41c717d040b5ca177d51a7d4d35fe6e83b921e4c15f83ec68592e60be"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "משה",
+        "value": 345,
+        "word_id": "88c9e344-3736-41b1-97bb-407c10fbb2e0",
+        "entity_id": "499c4db6-ff67-4bb6-9dde-bcbd6218ad34",
+        "number_id": "a5c9602d-ace7-4272-b829-faeae9849fdf",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "1b184416-c53a-4a17-8cec-11a020179c57",
+            "ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+            "base_ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+            "proof": "stored_pair_operand",
+            "partner": "שילה",
+            "sha": "46510cb0e3eaea7b85703ecb54aa55098b4277c98ce598362813bfff358a3e8b"
+          },
+          {
+            "id": "3e9e6716-4d41-42b8-bbc9-152473a2b323",
+            "ref": "channel_updates:484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+            "base_ref": "channel_updates:484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "73fc10bc90a4190805e6dcf9a9f93af6f7209a4fbd79e02f3e997f1ae2930fcb"
+          },
+          {
+            "id": "46bb5c65-c05b-4f12-b6ed-56089d229887",
+            "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "base_ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "proof": "stored_pair_operand",
+            "partner": "בטרם יבוא חבל לה",
+            "sha": "58ff0ebd1305d08af945e5d83babc74b0879569d0c330363af87cf09e91dfb60"
+          },
+          {
+            "id": "59adb011-dea0-4bfa-89cb-503b2827e96a",
+            "ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+            "base_ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+            "proof": "stored_pair_operand",
+            "partner": "שילה",
+            "sha": "05963f48900aee50868465d563cfa2006e074646f4ed3739acd202dfa2044a81"
+          },
+          {
+            "id": "d7ad4e7d-add7-49fa-ab87-14f7b52802af",
+            "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "base_ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "proof": "stored_pair_operand",
+            "partner": "שילה",
+            "sha": "088714a871b6bfbfd0f2b6fa191b97c9a08a013affd7d1a39a519c2d077aa108"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:352ba406-9b64-41e7-b377-b10352ad9a9c",
+            "line": 7,
+            "shape": "literal_gematria_label",
+            "credit": "OPOC1 OPOC1",
+            "sha": "c3e71e2d464320238cc732235864657e1e738885df1461501c24ce96c1ba1590"
+          },
+          {
+            "ref": "channel_updates:484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "03ef5657008b28b592cd237c21d5a18b1244a97cfc8adb7748942cd94511d76b"
+          },
+          {
+            "ref": "channel_updates:5539d957-47a5-4e5b-9d93-1bbb890d6ecd",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "a4851bc41c717d040b5ca177d51a7d4d35fe6e83b921e4c15f83ec68592e60be"
+          }
+        ],
+        "word_link": "499c4db6-ff67-4bb6-9dde-bcbd6218ad34"
+      },
+      {
+        "phrase": "השטן",
+        "value": 364,
+        "word_id": "e8acba88-ecea-41cd-b2ed-c2133ebe07de",
+        "entity_id": null,
+        "number_id": "ecd28f59-1ae8-4e77-85a6-bc70a41e5d1a",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "660f285a-6b80-464a-8a79-744802150b23",
+            "ref": "channel_updates:f5dda00f-87c2-46d6-a293-4228b5953ee6#batch0",
+            "base_ref": "channel_updates:f5dda00f-87c2-46d6-a293-4228b5953ee6",
+            "proof": "verification",
+            "partner": null,
+            "sha": "32b1f8f58754b28377658ee1a6dbba2e98bb4c74e163c3a0002b4a51940b42f5"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:f5dda00f-87c2-46d6-a293-4228b5953ee6",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "b586fd8e72f4be591bead212e76f0212eceab24d54649896a44f0ba7ef6e6b5e"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "דרך לא סלולה",
+        "value": 386,
+        "word_id": "6db928c1-fd5d-4c43-9af5-8d859cd993ab",
+        "entity_id": null,
+        "number_id": "caa11e30-9e57-4547-a75b-d2cf1bc879f4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "46c619a7-4c2a-4ca2-af08-5eb1077c1c0f",
+            "ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+            "base_ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+            "proof": "stored_pair_operand",
+            "partner": "ציפור",
+            "sha": "0da6c7c3f29aa03bc15881829c4c84138b441aec61014be54e3fe0c00c5cde9f"
+          },
+          {
+            "id": "bf1ee569-594e-4ba6-998f-05e64e9440a0",
+            "ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+            "base_ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+            "proof": "stored_pair_operand",
+            "partner": "ציפור",
+            "sha": "23aae24ebc0f61c4ab43fcf4a6d2adfee7b8b496ddb5e6ef2b4da295403c4438"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1b60a53b-d31c-46d5-b288-9147b4b4ecaf",
+            "line": 3,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "7ebc9ca7564f0a59a4dfa3e724d217b543f5ce8f9dff544d1d497b1ed5dbde4c"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "תוכחה",
+        "value": 439,
+        "word_id": "35511279-81ff-4dd3-94c0-cd47cb77934d",
+        "entity_id": null,
+        "number_id": "40d44380-11a4-482c-8685-3730c06333eb",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "d8bdeb3d-e0ba-49d6-ba71-f259b7bcfa8d",
+            "ref": "channel_updates:1210bf0f-985d-45e6-a925-a8969b874009",
+            "base_ref": "channel_updates:1210bf0f-985d-45e6-a925-a8969b874009",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "579bc2ba987faec576b4429760310b9ce4eddca548f5e48b6661540f039e163a"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1210bf0f-985d-45e6-a925-a8969b874009",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "27581adda150d98a580f2cbee9c185b5add6646ad2a7bb4fec15e47e629a9eea"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אמת",
+        "value": 441,
+        "word_id": "b95fdc0f-22e9-4777-89db-7946ab4a1d7f",
+        "entity_id": "32e66abc-4567-48ee-b6e0-00140a44551a",
+        "number_id": "81abe9ce-ad29-408b-b988-1b669b8e440e",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "c0b637bc-fbdc-4b79-b5fc-fc6fb5c733b8",
+            "ref": "channel_updates:4ffb1e5e-a760-47f7-82fc-7281464a6c99#batch0",
+            "base_ref": "channel_updates:4ffb1e5e-a760-47f7-82fc-7281464a6c99",
+            "proof": "verification",
+            "partner": null,
+            "sha": "d340a8455416f55d175e9672f1843d91969e5cc95406e7b817b6288c369c123b"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:4ffb1e5e-a760-47f7-82fc-7281464a6c99",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "c1d0e732732cabcb22c97b6b238bdf3aa17606abab0413d7d8b51dcd8f77ac8f"
+          }
+        ],
+        "word_link": "32e66abc-4567-48ee-b6e0-00140a44551a"
+      },
+      {
+        "phrase": "מלך משיח",
+        "value": 448,
+        "word_id": "27a43d87-45c8-4515-a671-99742f458cb9",
+        "entity_id": null,
+        "number_id": "b4589b3e-b1ac-474c-86f4-69a8b41e4787",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "893e5095-0408-4532-a86b-fd5798b9ecb8",
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "base_ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "proof": "stored_pair_operand",
+            "partner": "סודך משיח",
+            "sha": "4174a3dc1983a3542ae0fdde7168a106849f191830110fc0a633d429bffaba6e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "43ee8ce810b3088b0bf5bb1f1fc452c284d11032b7b973a34d2c83b73e52c621"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "אבן ישפה",
+        "value": 448,
+        "word_id": "446840fb-f083-4675-b5b0-e20394ba8f1f",
+        "entity_id": null,
+        "number_id": "b4589b3e-b1ac-474c-86f4-69a8b41e4787",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "b71452cb-875f-4c57-a4a3-512a1b5c0d8a",
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "base_ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "proof": "stored_pair_operand",
+            "partner": "חתם",
+            "sha": "a7eb898b75ff52b8beed9cf0715978a01e63ff340ab64d45c2190c51764f54ee"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "line": 6,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "43ee8ce810b3088b0bf5bb1f1fc452c284d11032b7b973a34d2c83b73e52c621"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "חתם",
+        "value": 448,
+        "word_id": "9d32f6fe-8971-4cab-894a-abfd574387a4",
+        "entity_id": null,
+        "number_id": "b4589b3e-b1ac-474c-86f4-69a8b41e4787",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "b71452cb-875f-4c57-a4a3-512a1b5c0d8a",
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "base_ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "proof": "stored_pair_operand",
+            "partner": "אבן ישפה",
+            "sha": "a7eb898b75ff52b8beed9cf0715978a01e63ff340ab64d45c2190c51764f54ee"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "line": 6,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "43ee8ce810b3088b0bf5bb1f1fc452c284d11032b7b973a34d2c83b73e52c621"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ויושיעום",
+        "value": 448,
+        "word_id": "d5801d96-36a1-4cb5-9b05-24adaf6b62aa",
+        "entity_id": null,
+        "number_id": "b4589b3e-b1ac-474c-86f4-69a8b41e4787",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "5952d7a2-1dde-44ba-ac05-8a539c87aa02",
+            "ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+            "base_ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b50dbe2731c434a27f95948bf9d4e7c14c2b1de6357f55af0519d28c0a4136cd"
+          },
+          {
+            "id": "8b867a5d-354a-4f31-9fcc-28b94900241c",
+            "ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+            "base_ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c19e1ec07b264bb99f9356ce59acd356ff533ab5b900aa6cff1332a1ff787b63"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+            "line": 7,
+            "shape": "literal_gematria_label",
+            "credit": "צבי (OPOC)",
+            "sha": "0ea7ba3426d296b8062bdd3533580c1be0e0cf82b8c1c27e889115fcfeb8f500"
+          },
+          {
+            "ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+            "line": 6,
+            "shape": "literal_gematria_label",
+            "credit": "OPOC1 OPOC1",
+            "sha": "2939afbfa0763c6da0806f15ff6327b56b3137e4f6b4b5c0661fc5c5edb90e5b"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "סודך משיח",
+        "value": 448,
+        "word_id": "e4103720-4c98-440f-acb7-3a686dc1cb1a",
+        "entity_id": null,
+        "number_id": "b4589b3e-b1ac-474c-86f4-69a8b41e4787",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "893e5095-0408-4532-a86b-fd5798b9ecb8",
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "base_ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "proof": "stored_pair_operand",
+            "partner": "מלך משיח",
+            "sha": "4174a3dc1983a3542ae0fdde7168a106849f191830110fc0a633d429bffaba6e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:b551d886-b262-4633-a2e2-75116b5e7db7",
+            "line": 3,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "43ee8ce810b3088b0bf5bb1f1fc452c284d11032b7b973a34d2c83b73e52c621"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "שמעון",
+        "value": 466,
+        "word_id": "ad0d1006-1c40-40ee-ba95-090e123c20ce",
+        "entity_id": "339545c7-fcb0-4b59-9bfb-cfe8202b9f96",
+        "number_id": "36e84fad-e1bc-4e98-917f-a5ac8d09d1b4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "4d62eb38-9c8f-46f4-b4a0-1797b2174231",
+            "ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f#batch1",
+            "base_ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+            "proof": "verification",
+            "partner": null,
+            "sha": "c847406871444d11f9b45fd786c61de9274bae42b98dbe117ed68b25c0424b60"
+          },
+          {
+            "id": "5ede6519-6c5a-446c-be0b-ca7902ebbd1d",
+            "ref": "channel_updates:5c3c5033-278d-40a3-8bac-bd71d854643c",
+            "base_ref": "channel_updates:5c3c5033-278d-40a3-8bac-bd71d854643c",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "41a8d82fb20943f2620578f43b520dba81711775042640337d54937a7cd158be"
+          },
+          {
+            "id": "9e376ae9-164b-4b28-a29f-dc5718f68e96",
+            "ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+            "base_ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "4a7c312117b696a121780764c53de4529b034bd34ebbabb9e481de87f78184af"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:5c3c5033-278d-40a3-8bac-bd71d854643c",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "57f84dae133acf3f8b0bdb0952984fdec049b4ebbe17819e8dad7186741c5540"
+          },
+          {
+            "ref": "channel_updates:d442dc56-0099-4b60-93e7-cb05c277728f",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "c9419a23aa5587e5b39a0e33cfaae2db9f71bd76e83682b5848c96f2ca41a507"
+          }
+        ],
+        "word_link": "339545c7-fcb0-4b59-9bfb-cfe8202b9f96"
+      },
+      {
+        "phrase": "תמים",
+        "value": 490,
+        "word_id": "d8f1a102-0a4e-47ed-926a-a016ac7f8aee",
+        "entity_id": null,
+        "number_id": "30e76d57-4299-47fc-9f8b-0b9212004da4",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "05200fae-e4d1-4b69-bbb5-b0915a5ead27",
+            "ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10#batch0",
+            "base_ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+            "proof": "verification",
+            "partner": null,
+            "sha": "3d393e1ef7d97f9e8b2e2dbe1049b8ed59b03b60d747888f2f22919680524ae7"
+          },
+          {
+            "id": "425f9c26-c6e2-4754-a9fa-4504717fba65",
+            "ref": "channel_updates:1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984",
+            "base_ref": "channel_updates:1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "edda227929f2dc4ce00400dee942e02e9d5a7c8b8fe0af9721245bb703963082"
+          },
+          {
+            "id": "d7436693-250a-4b7f-be70-42a3f2626751",
+            "ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+            "base_ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "a879511cc14cf8501c87a5e5366bffd2014c1aa78596dbf093a3786f967101d0"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1d0f8037-c1a6-4dd0-b75f-d42ae1ebb984",
+            "line": 19,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "48becbfef33b3a7879486383a4ccca29b340899d567e497500e24b2bd1fd3651"
+          },
+          {
+            "ref": "channel_updates:2afba686-c762-441a-8480-ec611c32bd10",
+            "line": 19,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "48becbfef33b3a7879486383a4ccca29b340899d567e497500e24b2bd1fd3651"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "לויתן",
+        "value": 496,
+        "word_id": "279a040a-f892-4a61-b40c-77f7e4a41d34",
+        "entity_id": null,
+        "number_id": "52d022d8-9826-47c5-8285-50636886aced",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "89f4501f-1229-4ee0-b367-0d5c0059fd6b",
+            "ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "base_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "proof": "stored_pair_operand",
+            "partner": "מלכות",
+            "sha": "b14922ae585f55ecaa9e8c59a0ecc3919b43a3cb89fdd8c3c3c2b621846e87a5"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "line": 21,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "f54488cdf146e92f3dbac9ba18c71ca78b9053ff6a9ca42b3a48a3778cad4684"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "מלכות",
+        "value": 496,
+        "word_id": "c2aa1afc-c6da-48fb-b0f0-d3dfc26f61e7",
+        "entity_id": "dfb2f3b1-28d1-4307-a3d3-21df2c52910f",
+        "number_id": "52d022d8-9826-47c5-8285-50636886aced",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "89f4501f-1229-4ee0-b367-0d5c0059fd6b",
+            "ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "base_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "proof": "stored_pair_operand",
+            "partner": "לויתן",
+            "sha": "b14922ae585f55ecaa9e8c59a0ecc3919b43a3cb89fdd8c3c3c2b621846e87a5"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "f54488cdf146e92f3dbac9ba18c71ca78b9053ff6a9ca42b3a48a3778cad4684"
+          }
+        ],
+        "word_link": "dfb2f3b1-28d1-4307-a3d3-21df2c52910f"
+      },
+      {
+        "phrase": "היסח הדעת",
+        "value": 562,
+        "word_id": "69ba9831-b56b-40ea-a541-4326ee310311",
+        "entity_id": null,
+        "number_id": "a7eb411a-e0d4-485c-a3ff-9257643484f7",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "07894e08-92e0-440f-ab6b-0b2618ae8849",
+            "ref": "channel_updates:aebc588c-3b62-4234-aded-db5b6be22bc6",
+            "base_ref": "channel_updates:aebc588c-3b62-4234-aded-db5b6be22bc6",
+            "proof": "stored_pair_operand",
+            "partner": "נחית בחסדך",
+            "sha": "d9df1c7fc073fc506404ea3f19725e67fd6a8f27dbc54c601dbb49117355da2d"
+          },
+          {
+            "id": "575b1c89-e217-46ba-976e-f7112fbdcafa",
+            "ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+            "base_ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "298ccdeaab5bf140372941712596c1827844122b690a90fb0afb3bf40f57516f"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "420184bd310712a4accedb833fbebd1f339716022b5c02cb161ad67fc6866b2e"
+          },
+          {
+            "ref": "channel_updates:aebc588c-3b62-4234-aded-db5b6be22bc6",
+            "line": 4,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "420184bd310712a4accedb833fbebd1f339716022b5c02cb161ad67fc6866b2e"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "צפת",
+        "value": 570,
+        "word_id": "101e37df-376c-4a8a-a3e3-6afe6520e723",
+        "entity_id": "bdd772ef-3a97-4dc9-a288-87de7b46710e",
+        "number_id": "8f62877e-8698-4d33-be7e-a16e6a16cd2e",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "31a486ac-231a-438a-8789-ad7724b7e468",
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "base_ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3f82982760d7a1b59e7e22316c913f779b538ab25dfd64a6335ddc88b78edce2"
+          },
+          {
+            "id": "507137a3-357d-42fd-9ba4-796e44cb48ae",
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "base_ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "proof": "stored_pair_operand",
+            "partner": "היתה עלי יד י-הוה",
+            "sha": "636fa09c252880c986ee18f78f28b1760d89689aaa15bed4965569d7ce5499fe"
+          },
+          {
+            "id": "b142fe8a-79e5-4dbb-a412-c6c20e1aba91",
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "base_ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "proof": "stored_pair_operand",
+            "partner": "תנצל",
+            "sha": "2b062cd54e2fa42dfd65a47246408d7ac7c1739a0fd94d1ad75860b6a548d488"
+          },
+          {
+            "id": "e5d2bcb5-4e9b-458d-85f1-579fec6ab5b1",
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "base_ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "proof": "stored_pair_operand",
+            "partner": "יפרח בימיו צדיק",
+            "sha": "88d2c648afe586f0d6d7b69959aa96709807560cc6d2b0b3cb06951dd095ceab"
+          },
+          {
+            "id": "ed559393-ab06-4256-b520-33fc767068f0",
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "base_ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "proof": "stored_pair_operand",
+            "partner": "עשר",
+            "sha": "30cfc6030d5045ab02d14765bb18cbaf0621e3ac558d98dab0af5584b1bc4acc"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:8b940aab-aeb1-4bad-812b-d36b67b519d9",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "701b985e40a7afe2039152bd08ed69d4a7259789fe7ddc861cf36540b4793594"
+          }
+        ],
+        "word_link": "bdd772ef-3a97-4dc9-a288-87de7b46710e"
+      },
+      {
+        "phrase": "שופר",
+        "value": 586,
+        "word_id": "37fb816f-9411-413f-8c23-fac11efb2f72",
+        "entity_id": null,
+        "number_id": "c4d485ea-db86-4bf6-ad16-535eb20b73d5",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "35379b4a-dd6e-41c5-8f66-b10d24595292",
+            "ref": "channel_updates:a5398004-94c2-4342-bbd1-3f634d2ae51a",
+            "base_ref": "channel_updates:a5398004-94c2-4342-bbd1-3f634d2ae51a",
+            "proof": "stored_pair_operand",
+            "partner": "ותענני",
+            "sha": "ab9cc40a43d3176d89b7f1c3aeced14a16a8b1dedadbee9c3cd95d6672517abf"
+          },
+          {
+            "id": "d14af64e-c93c-4ed3-9a7d-df3e577c9451",
+            "ref": "channel_updates:0a75ca3d-775c-4e6e-bdbb-12788302fd56",
+            "base_ref": "channel_updates:0a75ca3d-775c-4e6e-bdbb-12788302fd56",
+            "proof": "stored_pair_operand",
+            "partner": "ותענני",
+            "sha": "07e6304e3fc2664d90f076822e27a0b0de81a2cc3f6606ec13e671f09977332c"
+          },
+          {
+            "id": "facc0d00-d49b-4b9a-a32a-606adc9d0858",
+            "ref": "channel_updates:80d1e460-11e1-47a8-8359-c113ca76a836",
+            "base_ref": "channel_updates:80d1e460-11e1-47a8-8359-c113ca76a836",
+            "proof": "stored_pair_operand",
+            "partner": "ותענני",
+            "sha": "e422358ca4aae960945a001d55622d7b636f703284eccdfcd8d312b241b86dc8"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:0a75ca3d-775c-4e6e-bdbb-12788302fd56",
+            "line": 14,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "4c32c6b06f5703248080a3c15848f24b7464c737d24ce1a0a9f0c2b7c7a89400"
+          },
+          {
+            "ref": "channel_updates:80d1e460-11e1-47a8-8359-c113ca76a836",
+            "line": 14,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "4c32c6b06f5703248080a3c15848f24b7464c737d24ce1a0a9f0c2b7c7a89400"
+          },
+          {
+            "ref": "channel_updates:a5398004-94c2-4342-bbd1-3f634d2ae51a",
+            "line": 14,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "4c32c6b06f5703248080a3c15848f24b7464c737d24ce1a0a9f0c2b7c7a89400"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ברית",
+        "value": 612,
+        "word_id": "968f8810-5d12-4e9f-93e2-6c4caf7d0f73",
+        "entity_id": "2d840d0b-df91-4e96-9b0b-fa684eb12128",
+        "number_id": "59ee03b6-ba2e-4842-93a9-349e65340d9c",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "54125a9a-5a8e-4863-ae48-86c15d4a5eb1",
+            "ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+            "base_ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "01a9793222571e2565ac6e213a398df7c54cba6faac9c92eb00cc484fbe37261"
+          },
+          {
+            "id": "b4af8709-b13e-4735-8a35-88cc0b633907",
+            "ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec#batch1",
+            "base_ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+            "proof": "verification",
+            "partner": null,
+            "sha": "70fe28ad47e3b9b914c7e57c3df844e48e2ff87721ab3061a2ac8d2e94031351"
+          },
+          {
+            "id": "f30b4b99-61c4-432a-bf16-a3f9b89183ac",
+            "ref": "channel_updates:1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+            "base_ref": "channel_updates:1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3ef52c1df3709a646ded8f41d20f815e9c084c99a3b9842bcb8dc6c6f19708a1"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+            "line": 5,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "0ff78eb991f11f69ea4ee29417998615f2c2a51fe0029716c1d964b2448f8bd6"
+          },
+          {
+            "ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+            "line": 13,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "1b636ee9f409244758432a7fd077119c6df5de6e75ac1d24aa5d2a7928d4eeb2"
+          }
+        ],
+        "word_link": "2d840d0b-df91-4e96-9b0b-fa684eb12128"
+      },
+      {
+        "phrase": "עמדת לעד",
+        "value": 618,
+        "word_id": "0a558a70-f8ff-4dc8-b4f0-2a77be04f44b",
+        "entity_id": null,
+        "number_id": "622c238b-9a18-4464-b3ba-f02d8392cf91",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "32fa97e6-3441-4b71-a26c-5ed38349047c",
+            "ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+            "base_ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "cb4348b0d907ba32b9fdf1f9d7b7cc540f55174a24040e5e5897bc0304488829"
+          },
+          {
+            "id": "7ffa0721-1839-4739-9aaf-ede36dd5f539",
+            "ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+            "base_ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+            "proof": "stored_pair_operand",
+            "partner": "מ\"ב מסעות",
+            "sha": "a275a14035fa8594d6af9c8ea738d6516c343532dfbf990d81c35e98d6d66dad"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:dbd6c84d-f4de-4cda-90cf-95ba4d2fc6df",
+            "line": 8,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "d9a138fa0b78f67d7ccde4fd050fe1a342872f8a7ce32fa8abd5bd6c26a05b0a"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "כתר",
+        "value": 620,
+        "word_id": "d8eb83c0-b7a7-4972-bc07-016b077a4e86",
+        "entity_id": "1c4f3c3b-e63a-44cd-a04c-6295f1e83450",
+        "number_id": "acf58e09-87a5-47f7-896e-f24e66f0c9c7",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "6bf789bc-b386-485e-9518-f8985ad36be8",
+            "ref": "channel_updates:9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+            "base_ref": "channel_updates:9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b0a7c69939af329bf080aac299af7898b4e02fc3a0c826f541a4e20998e7d5fd"
+          },
+          {
+            "id": "6c56fdd3-04a1-4028-a7cf-1c41339ff44a",
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e#batch5",
+            "base_ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "proof": "verification",
+            "partner": null,
+            "sha": "be4de43895c3537e4ec8f75c443361eb733149a326bbe460e81d65bd522dffd0"
+          },
+          {
+            "id": "d08c814f-1e33-466f-b3c2-569c00f2f6df",
+            "ref": "channel_updates:7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+            "base_ref": "channel_updates:7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "08bef9857977a12f65df72ebfc94050ce78d4925d597fd467839d47874493a7b"
+          },
+          {
+            "id": "e1ae6cf0-fe9e-4577-bf93-50805c1f3f7d",
+            "ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+            "base_ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c93d134617a69af2f9b708a9d8f4623de157a46549098f55aa8cc25a90e46e44"
+          },
+          {
+            "id": "f6c07c78-4a31-4861-9c7e-55cbe6e0cad1",
+            "ref": "channel_updates:1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb",
+            "base_ref": "channel_updates:1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "19be8ea180f2d2094eb273912e32e398840d46a87173fba6a11e457d0e703b58"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:1baeeec2-eef1-4d4c-a87a-f8ef62bb25bb",
+            "line": 11,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "d9f899839315f1f673b32835a9fcddb36fc09fd9167829253cb196d9c6509c16"
+          },
+          {
+            "ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "OPOC1 OPOC1",
+            "sha": "299af139574f9d359afb8f9d4acd921a271e8c1bbd274f80296394784def8f85"
+          },
+          {
+            "ref": "channel_updates:7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "34c72cf4ab501c6d230d22448aec495998a6e46cea3889839b0f2e1c1da41782"
+          },
+          {
+            "ref": "channel_updates:9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+            "line": 25,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "b9622661a084c819fc599b8a37b976eb5b8539999ec54a143007242bfadc5cdc"
+          },
+          {
+            "ref": "channel_updates:b3e4830c-8fb1-4f82-af5c-ba05cd81262e",
+            "line": 12,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "097d0379cbce5b2969c1e3d3efc559a5586359731e0d49939fedbbbefc86c956"
+          }
+        ],
+        "word_link": "1c4f3c3b-e63a-44cd-a04c-6295f1e83450"
+      }
+    ],
+    "world_337_zvi_research_04": [
+      {
+        "phrase": "עטרה ליושנה",
+        "value": 685,
+        "word_id": "7a34c802-5534-4cfa-83d5-565d7661417c",
+        "entity_id": null,
+        "number_id": "86ea972a-fe1d-4350-8968-ba0c518124de",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "0286f458-21b5-4645-a29b-5050a5c70c09",
+            "ref": "channel_updates:2835b05e-e3c8-4d37-baad-47a495ae1b74",
+            "base_ref": "channel_updates:2835b05e-e3c8-4d37-baad-47a495ae1b74",
+            "proof": "stored_pair_operand",
+            "partner": "הגיע זמן גאולתכם",
+            "sha": "e7e86f568b7e00c904f432e2f040c0a24c643854cead2b354479a686850e9b31"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:2835b05e-e3c8-4d37-baad-47a495ae1b74",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "143f30b79fb0fa66b6d72343f4e9a7cb95ec4cd8dd0decf1cc20e1541ed8cfb9"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "שבת",
+        "value": 702,
+        "word_id": "9b0e487a-1eb0-4371-ba9d-d9243def1234",
+        "entity_id": "1215df2c-bbc7-484a-afe9-50290cec8d81",
+        "number_id": "29fb150d-78f8-4077-a436-bb2a30f6f36a",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "662588a0-a484-46d4-90a5-47a0ee6029e2",
+            "ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+            "base_ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+            "proof": "stored_pair_operand",
+            "partner": "סוכריות",
+            "sha": "2a1ce81d37d6bb1ce9521ca9ed130bf02cc5d9008f1a80c06e5fa435d5043dcb"
+          },
+          {
+            "id": "86c34390-0a6a-49fa-8592-ad3a74f04199",
+            "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "base_ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "proof": "stored_pair_operand",
+            "partner": "שופר י-ה-ו-ה מלך",
+            "sha": "8c66a7a28598a838367ef272758dbafecc1746ebc5f71a6fe1bcee6ac1ff021a"
+          },
+          {
+            "id": "91fce22b-f2c5-4d9e-9b47-b6ae72259c44",
+            "ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+            "base_ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+            "proof": "stored_pair_operand",
+            "partner": "שופר י-ה-ו-ה מלך",
+            "sha": "3a0a7d1934a6a250fa5d33bbd5abb910cbdeaae63211a7c87709f418e2d02885"
+          },
+          {
+            "id": "9636257d-9fb6-495b-ae00-b1ca7c30683a",
+            "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "base_ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "proof": "stored_pair_operand",
+            "partner": "א+שופר חזק",
+            "sha": "aa63e2bcba151e53168b99c6afae2b31d1a67816af2886235c3ac6bfae3ba1f4"
+          },
+          {
+            "id": "9b81889c-c2bb-4199-adf0-10ddaeb165b1",
+            "ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+            "base_ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "04dfc00e086d01016d6a675f3a94070d726a927aa3656e9972b8eda09eb47a68"
+          },
+          {
+            "id": "b8e4e0e7-0c57-4d77-b03f-fa27c6ed9973",
+            "ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+            "base_ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+            "proof": "stored_pair_operand",
+            "partner": "א+שופר חזק",
+            "sha": "b98fc42e6869df68b5cc0ca4ebfda180198d50d501195e067f7773aff8e8d88f"
+          },
+          {
+            "id": "dc91fc77-3666-4605-a194-2e28ea3d627f",
+            "ref": "channel_updates:5d529cf6-8413-4d77-a139-76824498c446#batch3",
+            "base_ref": "channel_updates:5d529cf6-8413-4d77-a139-76824498c446",
+            "proof": "verification",
+            "partner": null,
+            "sha": "c8d956f7cb2c8e2ce4c44fb6d4599632f7b02d9b3d3e5f4aa8d510d88bafeec8"
+          },
+          {
+            "id": "eac4d90a-fd9f-4910-8298-7f8382bebcd9",
+            "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "base_ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "proof": "stored_pair_operand",
+            "partner": "ועתיק יומין",
+            "sha": "fec4b16a0d4af03607861af3cfcb150d7b67bcb052da6cbbac81e231c7a36154"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:079d726a-af08-40d0-bde8-b6ad40a9c274",
+            "line": 17,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "e5399dc6b3d59c025e47972de1722c26db89b2df33c84619725689b67a55260f"
+          },
+          {
+            "ref": "channel_updates:5d529cf6-8413-4d77-a139-76824498c446",
+            "line": 8,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "4ef80c489f2ee36c5480fd538624d746667d698e5260fb6d42e46d1d83561a21"
+          },
+          {
+            "ref": "channel_updates:94f421b0-d961-4d19-a643-aee01a74d9a8",
+            "line": 6,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "b02a275a5ba70f042e7ca897615251e5731008ed73810237a927d0c9782244a9"
+          },
+          {
+            "ref": "channel_updates:e720a119-00e7-4e27-8c8a-d8671ae7b474",
+            "line": 6,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "b02a275a5ba70f042e7ca897615251e5731008ed73810237a927d0c9782244a9"
+          }
+        ],
+        "word_link": "1215df2c-bbc7-484a-afe9-50290cec8d81"
+      },
+      {
+        "phrase": "תשובה",
+        "value": 713,
+        "word_id": "b151493a-90f7-4ff3-a481-d3082ae45283",
+        "entity_id": "6a337375-edf1-4337-a0ed-43a84f6d7ab3",
+        "number_id": "083b5735-7a3b-458d-b9e9-5a0202b486da",
+        "visibility_tier": 1,
+        "findings": [
+          {
+            "id": "20f0efe7-12f3-4fe0-a412-7ae498e187da",
+            "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "base_ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "44b5e9915aea5d5d71e3d7d8a3460b2d86860718229fb8559629e6260c25c539"
+          },
+          {
+            "id": "273c3330-f25b-48e2-b7b4-7ce07863c46b",
+            "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "base_ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "proof": "stored_pair_operand",
+            "partner": "שוב מחרון אפך",
+            "sha": "46cd210d26b6c5c2540f983ec00d5618cb2a6f302f702585906ce335555dd859"
+          },
+          {
+            "id": "c6377f0f-22f1-4fbf-bdd8-99359db768ec",
+            "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "base_ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "proof": "stored_pair_operand",
+            "partner": "שוב מחרון אפך",
+            "sha": "370ca2c92e7777280e5ee7de8b192b86900b4324cb2051230af80616a19f4d1e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:786de42e-4f25-4508-bd7e-329a06b72239",
+            "line": 5,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "d9f78fd9cca3f73227763ee00454e0813120a083b7d84281ebf4e1faebd5604b"
+          },
+          {
+            "ref": "channel_updates:edac92e6-50ba-4250-8de9-d79efb8312f6",
+            "line": 5,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "d9f78fd9cca3f73227763ee00454e0813120a083b7d84281ebf4e1faebd5604b"
+          }
+        ],
+        "word_link": "6a337375-edf1-4337-a0ed-43a84f6d7ab3"
+      },
+      {
+        "phrase": "ותלכנה בדרך",
+        "value": 737,
+        "word_id": "087a6216-00b3-45bf-b366-3d72fab00ea7",
+        "entity_id": null,
+        "number_id": "673e5753-7599-4b5d-9381-d7a9bfbc2a5d",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "14187339-6d38-4d75-94bd-acffa2e27b89",
+            "ref": "channel_updates:ce038093-3d71-4922-954f-7bbbcea9e063",
+            "base_ref": "channel_updates:ce038093-3d71-4922-954f-7bbbcea9e063",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "3266977ca667dcfbb6cdb1a16c7b7b8b1d782597e7fca0be2636edef9c19de84"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:ce038093-3d71-4922-954f-7bbbcea9e063",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "431a873f7f839167bf39c68788395ebabd0c188b74a13cacf261bb822318e49b"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "קטנתי מכל החסדים",
+        "value": 786,
+        "word_id": "2a2a1757-a26f-47ce-8672-9fcd79fd010e",
+        "entity_id": null,
+        "number_id": "20addd29-41db-4cc2-9a70-5c41d65bfb65",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "36636436-1bda-44a4-8f64-cb2a40e4130b",
+            "ref": "channel_updates:fc4cad9c-645f-48bc-8fab-2ae1eda228df#batch1",
+            "base_ref": "channel_updates:fc4cad9c-645f-48bc-8fab-2ae1eda228df",
+            "proof": "verification",
+            "partner": null,
+            "sha": "e39c6eb25797aa095d3b7f808b25cbe4372dd6d29db864e0d54f4ef2ffdfba50"
+          },
+          {
+            "id": "803e8d8f-76f4-4b39-9efc-9e8626d8b120",
+            "ref": "channel_updates:75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+            "base_ref": "channel_updates:75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "aa1f4eb3f4a5e1e580520c72d19e7df9697856c43e7329f8bef97ddd8eaf5044"
+          },
+          {
+            "id": "bc896e54-4cb8-449d-a991-f458a8587c34",
+            "ref": "channel_updates:281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+            "base_ref": "channel_updates:281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+            "proof": "stored_pair_operand",
+            "partner": "תשפ\"ו",
+            "sha": "70722ef31ab79e2936f597eacc7881e8fd2bf60b25867bb8efc2d04d832c500f"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+            "line": 10,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "ec7ccd0f585e2de54087c062bcad0bbfd8a5f6ef8bfb194f19e799f406f7f17e"
+          },
+          {
+            "ref": "channel_updates:75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+            "line": 9,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "dcc97e2ea74f920d8e8bdede7feb3b9df6dd9aabc09638523e70a014d1e3b14f"
+          },
+          {
+            "ref": "channel_updates:fc4cad9c-645f-48bc-8fab-2ae1eda228df",
+            "line": 10,
+            "shape": "literal_equality_chain",
+            "credit": "צבי (OPOC)",
+            "sha": "ec7ccd0f585e2de54087c062bcad0bbfd8a5f6ef8bfb194f19e799f406f7f17e"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "כתר עליון",
+        "value": 786,
+        "word_id": "c30feadc-1461-475f-915e-bbf6d6cce0f1",
+        "entity_id": null,
+        "number_id": "20addd29-41db-4cc2-9a70-5c41d65bfb65",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "5840b9ee-f135-4c04-950b-8776fd9f4f57",
+            "ref": "channel_updates:3204a3f7-56ea-48ab-b793-636e6cd64e14",
+            "base_ref": "channel_updates:3204a3f7-56ea-48ab-b793-636e6cd64e14",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "bb004376668ebc942f63e6cdcc6ace6e314e3cb2dd2656155165df17da9264cc"
+          },
+          {
+            "id": "715b7fee-6cbc-44ff-aaa1-e23c908fdf87",
+            "ref": "channel_updates:94cc1578-6aa6-4df5-8a76-0378f3bbedf8",
+            "base_ref": "channel_updates:94cc1578-6aa6-4df5-8a76-0378f3bbedf8",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "5f98a346bfdd1a23014a6875c2752856d369132e63de9f0d6e20a48f6762d265"
+          },
+          {
+            "id": "c8a54cc7-8534-44a0-9c38-775a27700fca",
+            "ref": "channel_updates:36c457fa-747b-4f36-8062-1621389e608b",
+            "base_ref": "channel_updates:36c457fa-747b-4f36-8062-1621389e608b",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "f0faa5652508457d29e18ce4ee08d2b2a754304c65b7f6354bd84c7d1cdd0e15"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:3204a3f7-56ea-48ab-b793-636e6cd64e14",
+            "line": 14,
+            "shape": "literal_gematria_label",
+            "credit": "OPOC1 OPOC1",
+            "sha": "b3cea5f525441009daede3e210a83bef1d5bc51124a64d09a14fbfa65368bcd8"
+          },
+          {
+            "ref": "channel_updates:36c457fa-747b-4f36-8062-1621389e608b",
+            "line": 9,
+            "shape": "explicit_operand_value",
+            "credit": "צבי (OPOC)",
+            "sha": "4ad99d97dd966100e78540a9637dab3469b8c95a7dd924216c77a612d97177bb"
+          },
+          {
+            "ref": "channel_updates:94cc1578-6aa6-4df5-8a76-0378f3bbedf8",
+            "line": 3,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "be59d927c491a52a5c73df66379dd74b04d4e2037aed2e4f79be4ed0c0b846fe"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "ראש השנה",
+        "value": 861,
+        "word_id": "cbdab04a-56cc-46c0-8b99-ac8480ea1e5a",
+        "entity_id": "b2907d75-95f4-474e-92a9-723819f4df4d",
+        "number_id": "26cada57-26fe-4a6e-abed-d4f3f85ac5cb",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "44720240-66ee-4aa2-bcec-bb5023e8027b",
+            "ref": "channel_updates:4a99dc4d-4efa-4bdf-9313-30250572fc4a",
+            "base_ref": "channel_updates:4a99dc4d-4efa-4bdf-9313-30250572fc4a",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "b0b749388f349de02a5f0f90a58c38157d6ec4b45d531cf7bf8d4cbb1ed8d580"
+          },
+          {
+            "id": "55ef8fc2-a46d-4ad7-8d7e-c00a50271e24",
+            "ref": "channel_updates:73451738-2399-4547-bb2f-6a0a6e89d844",
+            "base_ref": "channel_updates:73451738-2399-4547-bb2f-6a0a6e89d844",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c0858d793bd59c9a3fafb687502bc91f657e5b1d619a9c99c50766e9ed76b1eb"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:4a99dc4d-4efa-4bdf-9313-30250572fc4a",
+            "line": 1,
+            "shape": "literal_gematria_label",
+            "credit": "צבי (OPOC)",
+            "sha": "fba10598c2d66fff820c7415f7c781dd08ff7823563ef1514c6dcbd2702cc61f"
+          },
+          {
+            "ref": "channel_updates:73451738-2399-4547-bb2f-6a0a6e89d844",
+            "line": 1,
+            "shape": "literal_gematria_label",
+            "credit": "צבי (OPOC)",
+            "sha": "fba10598c2d66fff820c7415f7c781dd08ff7823563ef1514c6dcbd2702cc61f"
+          }
+        ],
+        "word_link": "b2907d75-95f4-474e-92a9-723819f4df4d"
+      },
+      {
+        "phrase": "שחרות",
+        "value": 914,
+        "word_id": "ab8c4776-d640-479f-9f34-49cbaa1bfa3b",
+        "entity_id": null,
+        "number_id": "34ba7e08-90a4-489b-8aa1-383a98ec5b97",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "061339f8-2d18-4866-9258-78297a41d3ee",
+            "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "base_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "proof": "stored_pair_operand",
+            "partner": "לאיש אשר אלה לו",
+            "sha": "3c5397e847a12d726c23512387bf748cd8924f2510b24b864ba4e7792e19d259"
+          },
+          {
+            "id": "951c1a2f-6c1b-4b83-bdee-72d0ed95aed8",
+            "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "base_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "proof": "stored_pair_operand",
+            "partner": "לאיש אשר אלה לו",
+            "sha": "920e862ec3c513dac89c48318b9cb7808dea31a770602eea014bac93c2328e39"
+          },
+          {
+            "id": "a213790f-3cc7-46a5-b185-c55d51a79686",
+            "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "base_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c95a12195a31d3d468a227614ee811fb721519f42f0bb18118d43a78cbabea47"
+          },
+          {
+            "id": "fca1918b-0bbc-4472-b962-4d245c9c67a9",
+            "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "base_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "bb2b1ca1453bae73091b06f936859da4198a40d4081ca01751094b238ec9711e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+            "line": 9,
+            "lineEnd": 10,
+            "shape": "literal_two_lines",
+            "credit": "OPOC1 OPOC1",
+            "sha": "5d465ab9c6f48b5512dd67ae05f8e245c1f6b1f4f226a2335c95bf9ef6af8dfc"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "תושיענו בקרוב",
+        "value": 1152,
+        "word_id": "174bdc90-eb21-48a1-ba34-350a9c089f1f",
+        "entity_id": "9705e8f6-c3a1-4f92-9e4f-978668b496f6",
+        "number_id": "8849a541-a612-44e9-a48c-b2c4b426fca9",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "7489a731-7bd2-4d34-80e2-18cd8c67742c",
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "base_ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "19031bd785cb540f4b9a14729af034e85727b104ac350da32dcbd64eb1ff12b7"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ba360bddf2e27f6d39c5e521ca0bc1e5b5cc4189f5297974a6a9051864ef3669"
+          }
+        ],
+        "word_link": "9705e8f6-c3a1-4f92-9e4f-978668b496f6"
+      },
+      {
+        "phrase": "כתנות עור",
+        "value": 1152,
+        "word_id": "6b04ca12-ee4d-4cd8-b960-2417ae2982a4",
+        "entity_id": null,
+        "number_id": "8849a541-a612-44e9-a48c-b2c4b426fca9",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "34da8116-7213-4637-8975-fc911ff4beda",
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "base_ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "119781097ae8a88d7d1c38c42b00fb0652f74b65070c629f60063cb267d5d353"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ba360bddf2e27f6d39c5e521ca0bc1e5b5cc4189f5297974a6a9051864ef3669"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "רישא דלא ידע ולא אתידע",
+        "value": 1152,
+        "word_id": "7830ef84-55ea-4160-8af1-9b7ec321e3db",
+        "entity_id": "83d5873c-d04e-4048-b6de-5c37e32b74fa",
+        "number_id": "8849a541-a612-44e9-a48c-b2c4b426fca9",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "585be41f-6e30-4229-ac02-e9545531a23b",
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "base_ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "d3c61f58f9a99c84f1a53b5e382be635c1d9bb91939abe1c197d5cc395958001"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ba360bddf2e27f6d39c5e521ca0bc1e5b5cc4189f5297974a6a9051864ef3669"
+          }
+        ],
+        "word_link": "83d5873c-d04e-4048-b6de-5c37e32b74fa"
+      },
+      {
+        "phrase": "יכירו וידעו כל יושבי תבל",
+        "value": 1152,
+        "word_id": "9feacbbd-f115-4ac3-afe0-50f7c51b5b82",
+        "entity_id": "206e32c5-0932-49f6-934b-1dea5625a72d",
+        "number_id": "8849a541-a612-44e9-a48c-b2c4b426fca9",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "fbddbc60-7de5-4e2b-a08b-df680c893b58",
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "base_ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "4415b18f73756ff54b7e43dc5c8505973ebe07eecd7cc5336a75d68c1d32218e"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:710925f2-cd75-4155-a4b3-e8a84fa4c3a7",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "ba360bddf2e27f6d39c5e521ca0bc1e5b5cc4189f5297974a6a9051864ef3669"
+          }
+        ],
+        "word_link": "206e32c5-0932-49f6-934b-1dea5625a72d"
+      },
+      {
+        "phrase": "הדעת טוב ורע לא תאכל",
+        "value": 1254,
+        "word_id": "42438fbb-59ac-4cf7-96a7-52bfe943b574",
+        "entity_id": null,
+        "number_id": "416d148f-1903-4c5a-b304-94b01741dcae",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "bb314b8a-6915-4ebd-91b5-f8df2c3b4b0a",
+            "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "base_ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "9bcbffac508ef14f6de3a7506f06b6186419d4e6076f81e20f4f3bb5d0720d84"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:71662e56-24dd-4a4a-8dea-b615d636b509",
+            "line": 5,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "89ccb33b7c84994269bd8c9a61f49aa2c899b073533e16b37a21f9941d227054"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "גאלתנו האמיתית",
+        "value": 1356,
+        "word_id": "e1d26266-963c-4541-8d73-06c49494e43e",
+        "entity_id": null,
+        "number_id": "d1dc2727-0e1c-441c-8a8b-310ff135ea99",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "6a8e39ae-4897-4e4d-b562-6aea916785c3",
+            "ref": "channel_updates:e736710f-9eb0-45bf-9f5d-9b551c3d9834",
+            "base_ref": "channel_updates:e736710f-9eb0-45bf-9f5d-9b551c3d9834",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "c4ec2512f9a7a1f0d63101add2ae173b9ec02531c3ffe5eff50a23446802f731"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:e736710f-9eb0-45bf-9f5d-9b551c3d9834",
+            "line": 1,
+            "shape": "literal_equality_chain",
+            "credit": "OPOC1 OPOC1",
+            "sha": "577433f6e83aaa57437627bdd1265c62b50f95059e67c79aa857c2a2a0802b68"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "הכנסת ספר תורה",
+        "value": 1486,
+        "word_id": "d255fc0a-f911-4d30-bbcd-44794186cbed",
+        "entity_id": null,
+        "number_id": "55be2699-22fe-487e-8e02-21474ce9815e",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "74326506-6920-483c-8d48-9921f4b77227",
+            "ref": "channel_updates:ebf847d4-a6df-4afc-b4c8-dce8ead04f67",
+            "base_ref": "channel_updates:ebf847d4-a6df-4afc-b4c8-dce8ead04f67",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "e90885aeb3171f8bfe3ee8e944e17234a8109f09887a77ecf170ef14ef5ec70b"
+          },
+          {
+            "id": "c2ce6980-4efc-434a-afd5-c6757b0d0810",
+            "ref": "channel_updates:c179dc93-c571-4380-82b3-8a0c46b651e2",
+            "base_ref": "channel_updates:c179dc93-c571-4380-82b3-8a0c46b651e2",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "a4eef34ac2fe6bee3e35e4c1c3370c3425e4d26aed18ffd93e5bd8427b5ceb8f"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:c179dc93-c571-4380-82b3-8a0c46b651e2",
+            "line": 13,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "e99c691acb3cfead26ca88a1f14536477f425d03b0f9099c5fabf7617d9b0ba3"
+          },
+          {
+            "ref": "channel_updates:ebf847d4-a6df-4afc-b4c8-dce8ead04f67",
+            "line": 5,
+            "shape": "literal_atomic",
+            "credit": "צבי (OPOC)",
+            "sha": "26e1a699d08a8f87b2fc7f1b2e468129e475689c74aa0a712188745db3bee141"
+          }
+        ],
+        "word_link": null
+      },
+      {
+        "phrase": "הישועה בימינו עשרה בטבת",
+        "value": 1502,
+        "word_id": "c3880ca5-bedc-4ee8-bef1-b0fe33ef660d",
+        "entity_id": null,
+        "number_id": "bd27fecd-1806-4226-8781-68228348edf6",
+        "visibility_tier": 3,
+        "findings": [
+          {
+            "id": "0ad5e0f0-2cff-481c-a12a-56e9f581c4af",
+            "ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+            "base_ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+            "proof": "stored_pair_operand",
+            "partner": "המהות של השם צבי וגם אמונה היא נא נא",
+            "sha": "a5249dea091374125396cf18d5cabc4da5c506c0934634c6ced30990d9eb8947"
+          },
+          {
+            "id": "d563f0ae-46e1-4141-a9e7-f5f402dce6d8",
+            "ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+            "base_ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+            "proof": "stored_exact_ragil",
+            "partner": null,
+            "sha": "e8775eb1c3af9a95e5d5e1e71a1d55b9721ae3e1d49d778ffb0b340ac5851f5f"
+          }
+        ],
+        "sources": [
+          {
+            "ref": "channel_updates:94f848c6-b011-4982-a7bb-628d7708406c",
+            "line": 1,
+            "shape": "literal_atomic",
+            "credit": "OPOC1 OPOC1",
+            "sha": "d0c951b526a0f91328f05575702f7ed3d47e1afded9ad88975e2de3a181b907b"
+          }
+        ],
+        "word_link": null
+      }
+    ]
+  }
+}
