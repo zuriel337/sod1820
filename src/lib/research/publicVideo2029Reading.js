@@ -5,6 +5,7 @@ import { publicPostHref } from "../publicPostUrls.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 import { isMeaningfulTitle } from "../orGeulaSourceTitle2029.js";
+import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 
 const clean = value => stripHtml(String(value || "")).trim();
 const validTime = value => Number.isFinite(Date.parse(value || ""));
@@ -119,6 +120,7 @@ export async function fetchPublicVideo2029(assetId, { readRows = readPublicVideo
     // A channel video without a source title stays readable, but is not offered for indexing.
     first_seen_at: sourceTime, google_indexable: asset.google_indexable === true && (kind !== "channel_update" || isMeaningfulTitle(title)),
     credit, author,
+    worldSourceRef: kind === "channel_update" && !worldPreviewMaterialExclusion(source, "source_message") ? `channel_updates:${id}` : null,
     sourceRef: `${kind}:${id}`, uses_generic_page: true };
 }
 

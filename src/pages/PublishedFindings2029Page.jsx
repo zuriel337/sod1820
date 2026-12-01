@@ -2,13 +2,13 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import React, { lazy, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
-import WorldZviApprovedFindings2029 from "../components/research/WorldZviApprovedFindings2029.jsx";
 import { PUBLISHED_FINDINGS_READING } from "../lib/publishedFindingsReading2029.js";
 import { applySeo } from "../lib/seo.js";
 
 import { requestedPublicInsight2029 } from "../lib/publicInsightReading2029.js";
 
 const PublicInsight2029 = lazy(() => import("./PublicInsight2029.jsx"));
+const WorldZviApprovedFindings2029 = lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
 
 export default function PublishedFindings2029Page() {
   const { search } = useLocation();
@@ -34,6 +34,8 @@ function FindingsIndex({ search }) {
         <Link to="/codes/מחקר">צפני מחקר שפורסמו</Link>
       </nav>
     </section>
-    <WorldZviApprovedFindings2029 scope="all" autoOpen />
+    <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>
+      <WorldZviApprovedFindings2029 scope="all" autoOpen />
+    </React.Suspense>
   </Sod2029Shell>;
 }

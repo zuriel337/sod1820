@@ -1,3 +1,4 @@
+import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -9,7 +10,7 @@ import {
   canonicalSourceSubjectCards,
 } from "../../lib/research/worldPublicSourceSubjects2029.js";
 import { searchCorpusContentPage, WORLD_SOURCE_CORPORA } from "../../lib/research/worldSourceCorpus.js";
-import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { fetchElectionWorldContentProjection } from "../../lib/research/worldElectionContentProjection.js";
 import { buildWorldUnifiedPublicContentLanding } from "../../lib/research/worldUnifiedPublicContentLanding.js";
 import { CANONICAL_PUBLIC_UI_COPY } from "../../lib/presentation/canonicalPresentation.js";
@@ -32,7 +33,7 @@ function mergeById(previous, next, idOf) {
   return [...unique.values()];
 }
 
-export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
+export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filterTarget }) {
   const anchor = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -180,12 +181,13 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
   };
   const card = (item) => item.type === "source_message" ? <article key={item.id} className="sod29-world-source-subject-item">
     <span className="sod29-world-source-subject-kind">הודעת מקור · {item.creator}</span>
+    <ContentCardDate2029 label="נקלט" value={item.at} />
     <details><summary>{item.title}</summary><p>{item.fullText}</p>
       {item.fullText.length >= 1200 ? <p>הודעה זו מוצגת כאן באופן חלקי.</p> : null}
       {item.occurrences.length > 1 ? <p>{item.occurrences.length} הופעות בנוסח המוצג</p> : null}
       <ul>{item.occurrences.map((occurrence) => <li key={occurrence.ref}>
         {occurrence.href ? <Link to={occurrence.href}>פתיחת המקור</Link> : <span>ההודעה מוצגת כאן</span>}
-        {occurrence.at ? ` · ${bilingualDateLabel(occurrence.at)}` : ""}
+        {" · "}<ContentCardDate2029 label="נקלט" value={occurrence.at} />
       </li>)}</ul>
     </details>
   </article> : <Link key={item.id} className="sod29-world-source-subject-item" to={item.href}>
@@ -193,6 +195,8 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
       {item.type === "approved_topic" ? (item.origin === "zvi" ? "נושא קיים · צבי" : "נושא קיים") : "מקור לקריאה · סוד החשמל"}
     </span>
     <strong>{item.title}</strong>
+    <ContentCardDate2029 label={item.dateLabel} value={item.at} />
+    {item.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={item.occurredAt} /> : null}
     {item.description ? <span className="sod29-world-source-subject-desc">{item.description}</span> : null}
     {item.values?.length ? <span className="sod29-world-source-subject-meta">
       מספרים: {item.values.slice(0, 5).join(" · ")}
@@ -205,40 +209,26 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
 
   return <div ref={anchor} id="world-public-content-map" className="sod29-world-source-subject-index"
     aria-label="נושאים ומקורות מתוך עץ המציאות" data-world-public-source-subjects>
-    <div className="sod29-world-source-subject-head">
-      <div>
-        <h3>מפת החומר הציבורי</h3>
-        <p>נושאים, מקורות וקטעים ממקומות שונים נפגשים כאן. כל מקור נשאר נגיש עם הייחוס שלו.</p>
-      </div>
-      {!state.loading && !state.error ? <div className="sod29-world-source-subject-counts" aria-label="מלאי הנושאים והמקורות">
-        <span className="sod29-world-source-subject-count">{landing.people.total ?? "אין נתון"} אנשים ציבוריים</span>
-        <span className="sod29-world-source-subject-count">{landingSection("sources")?.total ?? "אין נתון"} מקורות שנטענו בעדשה זו</span>
-        <span className="sod29-world-source-subject-count">{landingSection("series")?.total ?? "אין נתון"} סדרות וקטגוריות</span>
-        <span className="sod29-world-source-subject-count">{state.totals.allTopics ?? "אין נתון"} נושאים קיימים בעץ</span>
-      </div> : null}
-    </div>
-    <div className="sod29-world-source-subject-filters" role="group" aria-label="בחירה לפי מקור">
-      {[["all", "הכול"], ["zvi", "צבי"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
-        <button key={key} type="button" aria-pressed={origin === key}
-          onClick={() => selectOrigin(key)}>{label}</button>)}
-    </div>
-    {peopleIndex?.people?.length ? <label className="sod29-world-source-subject-search">
-      <span>חומר לפי כותב</span>
-      <select value={origin.startsWith("writer:") ? origin : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
-        <option value="">כל הכותבים</option>
-        {peopleIndex.people.map((person) => <option key={person.slug} value={`writer:${person.slug}`}>{person.displayName}</option>)}
-      </select>
-    </label> : null}
-    <div className="sod29-world-source-subject-origin-links">
-      <Link to="/world?source=tzvi-opoc#world-contributor-material">כל דברי המקור של צבי ←</Link>
-      <Link to="/world?source=sod-hashmal#world-corpus-sod-hashmal">ספריית סוד החשמל המלאה ←</Link>
-    </div>
-    <label className="sod29-world-source-subject-search">
-      <span>חיפוש לפי נושא, מקור או מספר</span>
-      <input type="search" value={query} maxLength={160} onChange={(e) => changeQuery(e.target.value)}
-        placeholder={CANONICAL_PUBLIC_UI_COPY.search.subjectSourceNumber} />
-    </label>
+    <div className="sod29-world-source-subject-head"><h3>{query.trim() ? "תוצאות חיפוש של נושאים ומקורות" : "נושאים ומקורות ציבוריים"}</h3></div>
+    <WorldFilterGroup2029 target={filterTarget} label="חיפוש וסינון חוקרים ומקורות">
+      <label>קבוצת מקור <select value={origin.startsWith("writer:") ? "all" : origin} onChange={(event) => selectOrigin(event.target.value)}>
+        {[["all", "הכול"], ["zvi", "נושאים נבחרים של צבי"], ["topic", "נושאים אחרים"], ["hashmal", "סוד החשמל"]].map(([key, label]) =>
+          <option value={key} key={key}>{label}</option>)}
+      </select></label>
+      {peopleIndex?.people?.length ? <label className="sod29-world-source-subject-search">
+        <span>חומר לפי כותב</span>
+        <select value={origin.startsWith("writer:") ? origin : ""} onChange={(event) => selectOrigin(event.target.value || "all")}>
+          <option value="">כל הכותבים</option>
+          {peopleIndex.people.map((person) => <option key={person.slug} value={`writer:${person.slug}`}>{person.displayName}</option>)}
+        </select>
+      </label> : null}
+      <label className="sod29-world-source-subject-search">
+        <span>חיפוש לפי נושא, מקור או מספר</span>
+        <input type="search" value={query} maxLength={160} onChange={(e) => changeQuery(e.target.value)}
+          placeholder={CANONICAL_PUBLIC_UI_COPY.search.subjectSourceNumber} />
+      </label>
 
+    </WorldFilterGroup2029>
     {state.loading || !armed ? <p role="status">טוען נושאים ומקורות ציבוריים…</p> : null}
     {state.error ? <p role="status">הנושאים והמקורות אינם זמינים כרגע. <button type="button"
       onClick={() => setVersion((v) => v + 1)}>נסה שוב</button></p> : null}
@@ -248,9 +238,7 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
       ? <p role="status">ספריית סוד החשמל אינה זמינה כרגע.</p> : null}
     {state.incomplete && !state.loading ? <p role="status">חלק מהחומר אינו כלול בחלון הנוכחי. ספריית המקור נשארת זמינה.</p> : null}
 
-    <section className="sod29-world-source-subject-group" aria-label="נושאים ומקורות">
-      <h4>נושאים ומקורות</h4>
-      <p>תוצאה יכולה להיות נושא, קטע או מקור לקריאה. חיפוש באותו נושא אינו יוצר קשר מאומת מעצמו.</p>
+    <section aria-label="כרטיסי נושאים ומקורות">
       <div className="sod29-world-source-subject-list">{results.slice(0, visibleItems).map(card)}</div>
       {!state.loading && !state.error && !search.loading && !search.errors && !queryPending && !results.length
         ? <p>לא נמצאו פריטים בחומר שנטען.</p> : null}
@@ -261,24 +249,34 @@ export default function WorldPublicSourceSubjects2029({ peopleIndex = null }) {
       {search.term === settledQuery && search.errors ? <p role="status">חלק מהמקורות לא נטענו. <button type="button" onClick={() => setSearchVersion((n) => n + 1)}>נסה שוב</button></p> : null}
       {search.term === settledQuery && !search.loading && (search.corpusMore || search.groupMore) ? <button type="button"
         className="sod29-world-source-subject-more" onClick={loadMoreSearch}>חיפוש בהמשך המקורות</button> : null}
-      {settledQuery.length >= 2 ? <p>החיפוש בודק את הנושאים שנטענו, מקורות סוד החשמל והודעות ציבוריות בחלון שנבדק. ייתכן שיש חומר נוסף.</p> : null}
     </section>
     {settledQuery.length >= 2 && settledQuery === query.trim().replace(/\s+/g, " ")
       && (origin === "all" || selectedWriter?.id) ? <React.Suspense fallback={<p role="status">מחפש קטעים…</p>}>
       <WorldZviApprovedFindings2029 key={`world-search:${settledQuery}:${selectedWriter?.id || "all"}`}
         scope="all" query={settledQuery} contributorId={selectedWriter?.id || null} autoOpen />
     </React.Suspense> : null}
-    {!election.loading && !election.error && election.summary ? <section className="sod29-world-source-subject-group" id="world-elections-content" aria-label="חתך בחירות בישראל">
-      <h4>חתך עץ · בחירות בישראל</h4>
-      <p>שני מחזורי הבחירות ממופים לאותו חוזה ציבורי: מקור, הופעה, חישוב מנוע, נגזרת מערכת ופרשנות נשארים שכבות נפרדות. זהו מיפוי בבדיקה אנושית, לא החלטת עץ חדשה.</p>
+    {!election.loading && !election.error && election.summary ? <details className="sod29-world-source-subject-group" id="world-elections-content"
+      open={location.hash === "#world-elections-content" || undefined}>
+      <summary>בחירות בישראל</summary>
+      <p>החתך מציג שני מחזורי בחירות ומבחין בין מקור, הופעה, חישוב מנוע, נגזרת מערכת ופרשנות. המיפוי בבדיקה אנושית.</p>
       <div className="sod29-world-source-subject-meta">{election.summary.cycles.join(" · ")}</div>
       <div className="sod29-world-source-subject-meta">{election.summary.sources} מקורות · {election.summary.sourceFacts} עובדות מקור · {election.summary.engineCalculations} חישובי מנוע · {election.summary.systemDerivations} נגזרות מערכת · {election.summary.interpretations} פרשנויות</div>
       <p className="sod29-world-source-subject-desc">נקודת החדשות 1,456 נשמרת כתמונת דיווח של 70% ספירה; הנגזרת ל־456 נשארת יישום מתועד של שיטת האחד והאפס, ואינה תוצאת בחירות או שוויון עצמאי.</p>
       <p className="sod29-world-source-subject-desc">{election.summary.galleryPublicCount} תמונות גלריה עברו דרך הקורא הציבורי הקיים. קשרים מוצעים אינם מוצגים כקשרי עץ עד לאסמכתת edge או החלטה ממשלית מתועדת.</p>
-    </section> : null}
+    </details> : null}
     {election.error ? <p role="status">חתך הבחירות אינו זמין כרגע; מפת המקורות האחרת נשארת זמינה.</p> : null}
-    {!state.loading && !state.error ? <p className="sod29-world-source-subject-footer">
-      מוצגים {Math.min(visibleItems, results.length)} מתוך {results.length} פריטים שנטענו בחיפוש.
-    </p> : null}
+    {!state.loading && !state.error ? <details><summary>כיסוי הנושאים והמקורות</summary>
+      <p className="sod29-world-source-subject-footer">
+        מוצגים {Math.min(visibleItems, results.length)} מתוך {results.length} פריטים שנטענו.
+        {settledQuery.length >= 2 ? " החיפוש כולל את הנושאים שנטענו, מקורות סוד החשמל והודעות ציבוריות בחלון שנבדק. ייתכן שיש חומר נוסף." : ""}
+      </p>
+      <p className="sod29-world-source-subject-footer">קשרים מאומתים מצוינים בפריטים עצמם.</p>
+      <div className="sod29-world-source-subject-counts" aria-label="מלאי הנושאים והמקורות">
+        <span className="sod29-world-source-subject-count">{landing.people.total ?? "אין נתון"} אנשים ציבוריים</span>
+        <span className="sod29-world-source-subject-count">{landingSection("sources")?.total ?? "אין נתון"} מקורות שנטענו</span>
+        <span className="sod29-world-source-subject-count">{landingSection("series")?.total ?? "אין נתון"} סדרות וקטגוריות</span>
+        <span className="sod29-world-source-subject-count">{state.totals.allTopics ?? "אין נתון"} נושאים קיימים בעץ</span>
+      </div>
+    </details> : null}
   </div>;
 }

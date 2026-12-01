@@ -6,7 +6,7 @@ import { getPublicResearchClient, PROJECTOR_MODE } from "./researchViewMode.js";
 import { fetchTopicCardList } from "./topicConvergence.js";
 import { researchObjectToUniversalFinding } from "./researchObjectFinding.js";
 import { normalizeWorldAllResearchRow } from "./worldAllResearchProjection.js";
-import { clusterWorldResearchRows } from "./worldFindingClusters.js";
+import { clusterWorldResearchRows, documentedClaimPartition } from "./worldFindingClusters.js";
 import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
 
@@ -21,6 +21,7 @@ export const CONTRIBUTOR_LOAD_PROFILE = Object.freeze({
 const MAX_EXPLICIT_MEDIA_GAP_MS = 10 * 60 * 1000;
 const MAX_STRUCTURED_MEDIA_GAP_MS = 5 * 60 * 1000;
 const SOURCE_IMAGE_REFERENCE_RE = /\[Image\s+\d+\.(?:jpe?g|png|webp)\]/iu;
+const SOURCE_FIELDS = "id,created_at,text,image_url,thumb_url,source,status,credit,channel,link_url,speaker,contributor_id,topics,expires_at";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 // Missing values are unknown, not the number zero. Preserve explicit zero.
@@ -268,6 +269,7 @@ export function deduplicateContributorSourceGroups(sourceGroups = [], { preserve
   const groups = Array.isArray(sourceGroups) ? sourceGroups.filter(Boolean) : [];
   const originalGroupByRef = new Map(groups.map((group) => [group.sourceRef, group]));
   const groupByFindingId = new Map();
+  const claimsById = new Map();
   const normalizedRows = [];
 
   for (const group of groups) {
@@ -277,10 +279,12 @@ export function deduplicateContributorSourceGroups(sourceGroups = [], { preserve
       groupByFindingId.set(id, group);
       const normalized = normalizeWorldAllResearchRow(row, "research_object");
       if (normalized) normalizedRows.push(normalized);
+      if (preserveSourceGroups) claimsById.set(id, documentedClaimPartition(row));
     }
   }
 
-  const duplicateProjection = clusterWorldResearchRows(normalizedRows);
+  const duplicateProjection = clusterWorldResearchRows(normalizedRows,
+    preserveSourceGroups ? { partitionKey: row => claimsById.get(row.sourceId) } : undefined);
   const suppressedIds = new Set();
   const auditByCanonicalGroup = new Map();
   const targetGroupsBySuppressedGroup = new Map();
@@ -710,19 +714,25 @@ async function fetchContributorContributions(client, contributorId) {
   );
 }
 
+export async function readChannelSourceOccurrences(client, ids) {
+  if (!ids.length) return [];
+  const query = client.from("channel_updates").select(SOURCE_FIELDS);
+  const { data, error } = await (ids.length === 1 ? query.eq("id", ids[0]) : query.in("id", ids));
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+export async function readChannelSourceOccurrence(client, id) {
+  return (await readChannelSourceOccurrences(client, [id])).find(row => row.id === id) || null;
+}
+
 async function fetchSourceMessages(client, contributor, aliases, sourceRef = null) {
   const byId = new Map();
   let truncated = false;
-  const fields = "id,created_at,text,image_url,thumb_url,source,status,credit,channel,link_url,speaker,contributor_id,topics,expires_at";
   const occurrenceId = channelUpdateOccurrenceId(sourceRef);
 
   if (occurrenceId) {
-    const { data, error } = await client
-      .from("channel_updates")
-      .select(fields)
-      .eq("id", occurrenceId);
-    if (error) throw error;
-    const rows = (Array.isArray(data) ? data : []).filter((row) => (
+    const rows = (await readChannelSourceOccurrences(client, [occurrenceId])).filter((row) => (
       clean(row?.contributor_id) === clean(contributor.id)
       || (!clean(row?.contributor_id) && aliases.some((alias) => [clean(row?.credit), clean(row?.speaker)].includes(alias)))
     ));
@@ -733,13 +743,13 @@ async function fetchSourceMessages(client, contributor, aliases, sourceRef = nul
   // has not yet been bound to any contributor; an alias can never override another stable identity.
   const canonicalPromise = paged((start, end, first) => client
     .from("channel_updates")
-    .select(fields, first ? { count: "exact" } : undefined)
+    .select(SOURCE_FIELDS, first ? { count: "exact" } : undefined)
     .eq("contributor_id", contributor.id)
     .order("created_at", { ascending: false })
     .range(start, end), { concurrency: 3 });
   const aliasPromises = (aliases.length ? ["credit", "speaker"] : []).map((column) => paged((start, end, first) => client
       .from("channel_updates")
-      .select(fields, first ? { count: "exact" } : undefined)
+      .select(SOURCE_FIELDS, first ? { count: "exact" } : undefined)
       .in(column, aliases)
       .is("contributor_id", null)
       .order("created_at", { ascending: false })
@@ -815,8 +825,9 @@ export async function fetchContributorFindingsProjection(slug, {
   const client = mode === PROJECTOR_MODE.ADMIN_ALL ? sessionClient : publicClient();
   const contributor = await fetchContributor(client, slug);
   if (!contributor) return null;
+  const isZvi = contributor.id === ZVI_SOURCE_CONTRIBUTOR_ID;
   // Only names that identify this person alone; a shared display name never pulls in someone else's material.
-  const aliases = await uniqueContributorAliases(client, contributor,
+  const aliases = isZvi ? [] : await uniqueContributorAliases(client, contributor,
     [contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
   const focusedOccurrenceId = channelUpdateOccurrenceId(sourceRef);
   const focusedSourceRef = focusedOccurrenceId ? `channel_updates:${focusedOccurrenceId}` : null;

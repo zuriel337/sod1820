@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { compactMapUnitHtml, mapUnitReading } from "../src/lib/research/mapUnitReading2029.js";
+import { compactMapUnitHtml, mapUnitReading, mapWorldHref } from "../src/lib/research/mapUnitReading2029.js";
 
 test("the two curated links use the published unit ids in both directions", () => {
   for (const [id, other] of [[5107, 5113], [5113, 5107]]) {
@@ -10,6 +10,14 @@ test("the two curated links use the published unit ids in both directions", () =
     assert.equal(unit.href, "/post/" + dest.slug + "?unit=" + dest.key + "#" + dest.key);
     assert.equal(mapUnitReading(id, dest.key), null);
   }
+});
+
+test("returning to a card keeps its active World orbit and drops unrelated parameters", () => {
+  const orbit = "a79afbf4-0b2d-416e-a695-162da2158fbd";
+  assert.equal(mapWorldHref("source-region-flight-1073", `?orbit=${orbit}&material=sources&selected=another&view=live`),
+    `/world?view=reality-map&selected=source-region-flight-1073&orbit=${orbit}&material=sources`);
+  assert.equal(mapWorldHref("source-region-flight-1073", "?orbit=bogus&material=sources"),
+    "/world?view=reality-map&selected=source-region-flight-1073");
 });
 
 test("collapse retains source anchors, citations and media, once and in order", () => {

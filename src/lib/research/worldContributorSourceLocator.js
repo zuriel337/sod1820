@@ -18,6 +18,16 @@ export function sourceOccurrenceElementId(sourceRef) {
   return id ? `source-occurrence-${id}` : null;
 }
 
+export function worldChannelOccurrenceHref(sourceRef, { at = null, focusedFinding = null, via = null } = {}) {
+  const id = channelUpdateOccurrenceId(sourceRef);
+  if (!id) return null;
+  const params = new URLSearchParams({ view: "sources", read: "message", sourceRef: `channel_updates:${id}` });
+  if (typeof at === "string" && Number.isFinite(Date.parse(at))) params.set("at", new Date(at).toISOString());
+  if (UUID_PATTERN.test(focusedFinding || "")) params.set("focusedFinding", focusedFinding);
+  if (["zvi", "now", "home"].includes(via)) params.set("via", via);
+  return `/world?${params}#${params.has("focusedFinding") ? `source-finding-${focusedFinding}` : sourceOccurrenceElementId(sourceRef)}`;
+}
+
 export function contributorSourceLocator(sourceRef, { slug } = {}) {
   const ref = clean(sourceRef);
   const libraryHref = contributorSourceLibraryHref(slug);

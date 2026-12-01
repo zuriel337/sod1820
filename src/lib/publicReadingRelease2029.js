@@ -40,6 +40,11 @@ function addressPath(pathname) {
   } catch { return null; }
 }
 
+export function isHeichalWorkspacePath(pathname) {
+  const path = addressPath(pathname);
+  return path === "/heichal" || path === "/היכל";
+}
+
 // ZURIEL 5.11: old taxonomy addresses that still arrive from Google and from old links. Exact names only, never similarity:
 // the old "סרט" category is the video category; the old "סוד האותיות" category is today's "סוד האותיות והמספרים"; a tag whose label
 // has a quote (") lost it in the old address (a label with "?" cannot be addressed at all and stays 404); "ארי נווה" is the tag "אריק נווה". Names with no counterpart are left as 404.

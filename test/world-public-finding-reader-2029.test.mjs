@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { fetchWorldPublicFindingById } from "../src/lib/research/worldPublicFindingReader.js";
+import { fetchWorldPublicFindingById, fetchWorldPublicFindingsPage } from "../src/lib/research/worldPublicFindingReader.js";
 
 function clientFor(tables) {
   const calls = [];
@@ -15,6 +15,7 @@ function clientFor(tables) {
         eq(column, value) { call.filters.push(["eq", column, value]); return builder; },
         in(column, value) { call.filters.push(["in", column, value]); return builder; },
         or(value) { call.filters.push(["or", value]); return builder; },
+        order() { return builder; },
         limit(value) { call.limit = value; return builder; },
         maybeSingle() { return Promise.resolve(result); },
         then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); },
@@ -24,6 +25,27 @@ function clientFor(tables) {
   };
   return { client, calls };
 }
+
+test("a batch opens public verified findings across its documented sources without reading other batches", async () => {
+  const batchKey = "TZVI_SCOPE_B01";
+  const a = "00000000-0000-4000-8000-000000000011", b = "00000000-0000-4000-8000-000000000012";
+  const row = (id, sourceId, taskKey, extra = {}) => finding({
+    id: `00000000-0000-4000-8000-${id}`, source_ref: `channel_updates:${sourceId}`,
+    meta: { ext: { presentation: { statement_role: "research_statement" }, corpus_batch: { task_key: taskKey } } },
+    ...extra,
+  });
+  const { client, calls } = clientFor({
+    world_contributor_research_v1: { data: [
+      row("000000000021", a, batchKey), row("000000000022", b, batchKey),
+      row("000000000023", b, "UNRELATED"), row("000000000024", b, batchKey, { privacy_scope: "private" }),
+    ] },
+    channel_updates: { data: [a, b].map((id) => ({ id, status: "live" })) },
+  });
+  const page = await fetchWorldPublicFindingsPage({ client, batchKey, pageSize: 8 });
+  assert.deepEqual(page.rows.map((record) => record.sourceRef), [a, b].map((id) => `channel_updates:${id}`));
+  assert.ok(calls[0].filters.some(([op, column, value]) => op === "eq" && column === "meta->ext->corpus_batch->>task_key" && value === batchKey));
+  assert.deepEqual(calls.map((call) => call.table), ["world_contributor_research_v1", "channel_updates"]);
+});
 
 function finding(extra = {}) {
   return {

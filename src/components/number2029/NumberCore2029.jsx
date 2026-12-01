@@ -6,9 +6,10 @@ import { worldColor } from "../../lib/worlds.js";
 import CurationMark2029 from "../experience2029/CurationMark2029.jsx";
 import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
-import NumberAiAnalysis2029 from "./NumberAiAnalysis2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
+
+const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
 // The embedded Number window inherits the same semantic palette as its Frame.
 const TABS = Object.freeze([
@@ -710,7 +711,9 @@ export default function NumberCore2029({
           onClose={() => setShowCalculation(false)}
         /> : null}
 
-        {showAiAnalysis ? <NumberAiAnalysis2029 projection={projection} /> : null}
+        {showAiAnalysis ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
+          <NumberAiAnalysis2029 projection={projection} />
+        </React.Suspense> : null}
 
         <footer className="sod29-number-v10-stage-actions">
           <button type="button" onClick={() => onRazielAction?.("next_research_step", {

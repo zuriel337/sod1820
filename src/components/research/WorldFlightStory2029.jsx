@@ -21,7 +21,7 @@ const directions = [
 
 /** Bounded Home/World invitation to an existing public Post reader. No content copy,
  * new source identity, publication decision or automatic Research Path start. */
-export default function WorldFlightStory2029({ surface = 'world', research, shell }) {
+export default function WorldFlightStory2029({ surface = 'world', research, shell, renderPublicationDate }) {
   const location = useLocation(), navigate = useNavigate();
   const [state, setState] = useState({ loading: true, projection: null });
   const [attempt, setAttempt] = useState(0);
@@ -116,7 +116,9 @@ export default function WorldFlightStory2029({ surface = 'world', research, shel
         {!home ? <p className="sod29-flight-lead" data-source-interpretation="zuriel-787">
           <strong>787 · השנה, החג וההודיה.</strong> לפי קריאת המערכת, המפגש בין השנה המסוימת, ״ושמחת בחגך״ ונוסח ההודיה מאיר את סיפור ההצלה בכמה רבדים. זו קריאה פרשנית של החיבור, ולא עדות שהברכה נאמרה בטיסה.
         </p> : null}
-        <div className="sod29-flight-meta"><PostCategories2029 categories={post.categories} /><span>FZ1073</span>{date ? <span>פורסם באתר · {date}</span> : null}</div>
+        <div className="sod29-flight-meta"><PostCategories2029 categories={post.categories} /><span>FZ1073</span>
+          {renderPublicationDate ? renderPublicationDate(post.date) : date ? <span>פורסם באתר · {date}</span> : null}
+        </div>
         <div className="sod29-actions"><button className="sod29-action primary" onClick={home ? openWorld : openPost}>
           {home ? 'לגלות את החיבורים ב־World' : 'לקריאת פוסט המטוס'} <span aria-hidden="true">←</span>
         </button></div>

@@ -5,6 +5,8 @@ import { entityFromPost } from "./entity.js";
 import { postActionTarget2029, postActionUnits2029 } from "./postActionTarget2029.js";
 import { communityShareDraft } from "../community/communityShareHandoff.js";
 import { loadCommunityDraft } from "../community/communityDraft.js";
+import { JSDOM } from "jsdom";
+import { FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
 
 const elections = { id: 5107, slug: "sharshar-elections-redemption-hints-draft", title: "בחירות", source: "ai" };
 const bennett = { id: 5113, slug: "bennett-melach-631-78", title: "בנט", source: "ai" };
@@ -62,4 +64,16 @@ test("a community draft retains the exact captured unit and distinguishes the po
   assert.equal(communityShareDraft({ auth, storage, href: post.url }).ok, true);
   assert.equal(communityShareDraft({ auth, storage, href: captured.url }).kept, true);
   assert.equal(loadCommunityDraft(storage, "user:reader").value.body, `${captured.url}\n${post.url}`);
+});
+
+test("the flight unit uses the existing unique reading-region anchor without requiring a source update", () => {
+  const flight = { id: FZ1073_POST_ID, slug: FZ1073_SLUG, source: "ai", wp_id: 37044 };
+  const heading = `<h2 id="${FZ1073_FLIGHT_UNIT}" data-reading-region="flight-1073">FZ 1073</h2>`;
+  const units = postActionUnits2029(flight, JSDOM.fragment(heading));
+  assert.deepEqual(units.map(unit => unit.id), [FZ1073_FLIGHT_UNIT]);
+  assert.equal(postActionTarget2029({ post: flight }, units, FZ1073_FLIGHT_UNIT).href,
+    `/post/${FZ1073_SLUG}?unit=${FZ1073_FLIGHT_UNIT}#${FZ1073_FLIGHT_UNIT}`);
+  assert.deepEqual(postActionUnits2029(flight, JSDOM.fragment(heading + heading)), []);
+  assert.deepEqual(postActionUnits2029(flight, JSDOM.fragment(heading.replace(">FZ 1073", ">פרק אחר"))), []);
+  assert.deepEqual(postActionUnits2029({ ...flight, slug: "other" }, JSDOM.fragment(heading)), []);
 });

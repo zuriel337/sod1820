@@ -1,5 +1,6 @@
 import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import NumberCore2029 from "./NumberCore2029.jsx";
 import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
 import { CALCULATOR_INPUT_KIND, classifyCalculatorInput, filterProfileRowsForInput } from "../../lib/research/calculator2029Input.js";
@@ -14,9 +15,9 @@ import {
   phraseOf,
 } from "../../lib/research/numberCoreProjection.js";
 import { getAllValuePhrases, langLinksList } from "../../lib/supabaseApi2029.js";
-import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressionFocus } from "../../lib/research/numberExpressionFocus.js";
 import "./numberDrawer2029.css";
-import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
 const NUMBER_METHOD_RESULT_CACHE = new Map();
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
@@ -56,15 +57,20 @@ export default function NumberDrawer2029({
   go,
   openRaziel,
 } = {}) {
+  const location = useLocation();
   const targetNumber = target?.type === "number" ? traceNumber(target?.id) : null;
+  const sameNumberPage = targetNumber != null && isNumberPagePath(location.pathname)
+    && traceNumber(location.pathname.replace(/\/$/, "").split("/").at(-1)) === targetNumber;
+  const pageFocus = sameNumberPage ? parseNumberExpressionFocus(location.search) : null;
   // A contextual Learn/Inspect handoff may carry an already-selected phrase + method + result.
   // These values seed selection/navigation only; NumberDrawer still fetches the canonical
   // method profile and trace before rendering calculation truth.
   const targetResultRoot = traceNumber(target?.resultValue ?? target?.number);
-  const targetMethodKey = clean(target?.method || target?.methodKey);
+  const targetMethodKey = clean(target?.method || target?.methodKey || pageFocus?.method);
   const contextRoot = context?.subject?.type === "number" ? traceNumber(context.subject.id) : null;
   const contextExpression = clean(context?.selection?.expression);
-  const initialExpression = target?.type === "phrase" ? clean(target.expression || target.label || target.id) : (targetNumber != null ? "" : contextExpression);
+  const requestedExpression = clean(target?.expression) || (target?.type === "phrase" ? clean(target.label || target.id) : clean(pageFocus?.expression));
+  const initialExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
   const initialMethodKey = targetMethodKey || clean(context?.selection?.method);
   const initialRoot = targetNumber ?? targetResultRoot ?? contextRoot;
 
@@ -103,7 +109,7 @@ export default function NumberDrawer2029({
     }
     const nextRoot = targetNumber ?? targetResultRoot ?? contextRoot;
     setRoot(nextRoot);
-    const nextExpression = target?.type === "phrase" ? clean(target.expression || target.label || target.id) : (targetNumber != null ? "" : clean(context?.selection?.expression));
+    const nextExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
     const nextMethodKey = targetMethodKey || clean(context?.selection?.method);
     setExpression(nextExpression);
     setInput(nextExpression || (nextRoot != null ? String(nextRoot) : ""));
@@ -126,8 +132,9 @@ export default function NumberDrawer2029({
     targetNumber,
     targetResultRoot,
     targetMethodKey,
+    requestedExpression,
     contextRoot,
-    context?.selection?.expression,
+    contextExpression,
     context?.selection?.method,
   ]);
 
@@ -582,23 +589,32 @@ export default function NumberDrawer2029({
   };
 
   const openWorld = () => {
-    if (!Number.isSafeInteger(root)) return;
-    const current = context || {};
+    const focused = surfaceMode === "focus" && Boolean(clean(expression));
+    const value = (focused ? traceNumber(selectedProfile?.computedValue) : null) ?? traceNumber(root);
+    if (value == null) return;
+    const current = research?.context || context || {};
+    const method = focused ? selectedProfile?.methodKey || clean(selectedMethodKey) || null : null;
     const selection = {
-      entityId: String(root),
+      entityId: String(value),
       entityType: "number",
-      expression: clean(expression) || null,
-      method: selectedProfile?.methodKey || null,
-      resultValue: selectedProfile?.computedValue ?? null,
+      expression: focused ? clean(expression) : null,
+      method,
+      resultValue: focused ? traceNumber(selectedProfile?.computedValue) : null,
     };
+    if (selection.expression && selection.expression === current.selection?.expression) {
+      selection.locator = current.selection.locator;
+      selection.sourceRef = current.selection.sourceRef;
+    }
+    const subjectHref = numberExpressionFocusHref(value, selection);
     research?.setResearchContext?.({
-      subject: { id: String(root), type: "number", label: String(root), href: `${NUMBER_PAGE_BASE}/${root}` },
+      subject: { id: String(value), type: "number", label: String(value), href: subjectHref },
       selection,
       lens: "world",
-      dimensions: { ...(current.dimensions || {}), numberHome: `${NUMBER_PAGE_BASE}/${root}` },
+      journey: current.journey || null,
+      dimensions: { ...(current.dimensions || {}), numberHome: subjectHref, expressionFocusExplicit: focused },
       returnTo: {
-        href: current?.subject?.href || `${NUMBER_PAGE_BASE}/${root}`,
-        label: current?.subject?.label || `דף ${root}`,
+        href: numberReadingReturnHref(location) || current.subject?.href || subjectHref,
+        label: "חזרה למקום הקריאה",
         subject: current?.subject || null,
         selection: current?.selection || null,
         lens: current?.lens || null,
@@ -606,7 +622,7 @@ export default function NumberDrawer2029({
         journey: current?.journey || null,
       },
     });
-    go?.("/world", { preserve: false });
+    go?.("/world?focus=context", { preserve: false, state: { sodResearchIntent: "continue" } });
   };
 
   // A plain page has no selected subject. Its deliberate local calculation is

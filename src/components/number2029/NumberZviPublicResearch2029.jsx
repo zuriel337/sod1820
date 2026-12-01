@@ -59,7 +59,16 @@ export function validSourceHref(href) {
  * A source-value lens on the existing public research, not a tree or engine.
  * The reader validates exact number, source, publication and review status.
  */
-export default function NumberZviPublicResearch2029({
+const NumberWorldSummary = React.lazy(() => import("../research/NumberWorldMaterial2029.jsx")
+  .then((module) => ({ default: module.NumberWorldSummary2029 })));
+
+export default function NumberZviPublicResearch2029({ unified = false, ...props }) {
+  return unified
+    ? <React.Suspense fallback={<h3>המספר בעולם</h3>}><NumberWorldSummary key={props.value} value={props.value} /></React.Suspense>
+    : <NumberPublicFindings {...props} />;
+}
+
+function NumberPublicFindings({
   value,
   reader = defaultReader,
   clientFactory = getPublicResearchClient,

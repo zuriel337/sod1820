@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { fetchZviApprovedFindingsPage, fetchZviReviewedFindingsPage } from "../../lib/research/worldZviApprovedFindings2029.js";
 import ZviFindingCards2029 from "./ZviFindingCards2029.jsx";
+import { renderFindingCardDate } from "./ContentCardDate2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
-import { fetchWorldPublicFindingsPage } from "../../lib/research/worldPublicFindingReader.js";
 
 // Each list has its own cursor, retry state and explicit visitor action.
 function useFindingPages(fetchPage, autoOpen = false) {
@@ -42,7 +42,7 @@ function useFindingPages(fetchPage, autoOpen = false) {
   return { state, load };
 }
 
-function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLabel, groupExactWording = false }) {
+function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLabel, groupExactWording = false, emptyLabel = "לא נמצאו ממצאים ציבוריים מאושרים במקורות אלו." }) {
   return <>
     {!state.opened ? <button className="sod29-action zvi-research__button" type="button" onClick={load}>{initialLabel}</button> : null}
     {state.loading ? <p className="zvi-research__status" role="status">{loadingLabel}</p> : null}
@@ -50,39 +50,56 @@ function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLa
     {state.omittedUnavailable ? <p className="zvi-research__status">חלק מהחומר או מקורותיו אינם זמינים בתצוגה הציבורית.</p> : null}
     {state.omittedForReview ? <p className="zvi-research__status">חלק מהחומר ממתין לעיון.</p> : null}
     {state.opened && !state.loading && !state.error && !state.rows.length && !state.hasMore && !state.omittedUnavailable && !state.omittedForReview
-      ? <p className="zvi-research__status">לא נמצאו ממצאים ציבוריים מאושרים במקורות אלו.</p> : null}
-    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording} /> : null}
+      ? <p className="zvi-research__status">{emptyLabel}</p> : null}
+    {state.rows.length ? <ZviFindingCards2029 rows={state.rows} returnTo={returnTo} groupExactWording={groupExactWording}
+      renderDate={returnTo.split(/[?#]/, 1)[0] === "/world" ? renderFindingCardDate : undefined} /> : null}
     {state.opened && !state.loading && (state.hasMore || state.error)
       ? <button className="sod29-action zvi-research__button" type="button" onClick={load}>{state.error ? "נסה שוב" : moreLabel}</button> : null}
   </>;
 }
 
 // Opening one list does not trigger the other or create a graph relation.
-export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null }) {
+export default function WorldZviApprovedFindings2029({ scope = "zvi", query = "", autoOpen = false, contributorId = null, compact = false, tier = "" }) {
   const location = useLocation();
   const allSources = scope === "all";
   const numericQuery = /^(0|[1-9]\d*)$/.test(query) && Number.isSafeInteger(Number(query)) ? Number(query) : null;
-  const publicReader = useCallback((options) => fetchWorldPublicFindingsPage({ ...options,
-    value: numericQuery, query: numericQuery == null ? query : "", contributorId, groupByExactText: true }), [query, numericQuery, contributorId]);
+  const textQuery = numericQuery == null ? query.trim().replace(/\s+/g, " ") : "";
+  const publicReader = useCallback(async (options) => {
+    const { fetchWorldPublicFindingsPage } = await import("../../lib/research/worldPublicFindingReader.js");
+    return fetchWorldPublicFindingsPage({ ...options,
+    cursor: options.cursor || (tier === "candidate" ? { phase: "candidate", start: true,
+      scope: JSON.stringify([numericQuery, textQuery, null, contributorId]) } : null),
+    value: numericQuery, query: textQuery, contributorId, pageSize: compact ? 4 : 25, groupByExactText: true });
+  }, [textQuery, numericQuery, contributorId, compact, tier]);
   const main = useFindingPages(allSources ? publicReader : fetchZviApprovedFindingsPage, allSources && autoOpen);
   const reviewed = useFindingPages(fetchZviReviewedFindingsPage);
+  const unassigned = useFindingPages(options => fetchZviApprovedFindingsPage({ ...options, withoutTopic: true }));
+  const shownClaims = new Set(main.state.rows.map(row => row.zviCluster || row.id));
+  const reviewedRows = reviewed.state.rows.filter(row => !shownClaims.has(row.zviCluster || row.id));
   const returnTo = `${location.pathname}${location.search}${location.hash}`;
   return <section className="zvi-research" aria-label={allSources ? "ממצאים בכל המקורות" : "ממצאים הקשורים למקורות צבי"} dir="rtl">
-    <header className="zvi-research__header">
-      <span className="zvi-research__eyebrow">{allSources ? "מתוך המקורות" : "ספריית המחקר"}</span>
-      <h3 className="zvi-research__title">{allSources ? "קטעים מכל המקורות" : "ממצאים הקשורים למקורות צבי"}</h3>
-      <p className="zvi-research__intro">ממצאים, שאלות ורעיונות מתוך המקורות הציבוריים. אפשר לפתוח כל ממצא ולהגיע למקור המדויק שלו.</p>
-      <p className="zvi-research__coverage">רשימה חלקית של חומר ציבורי מאושר שעבר סינון; יתר החומר ממתין לעיון. ייחוס המקור אינו קובע מי כתב כל ממצא; מצב הבדיקה מוצג בממצא עצמו.</p>
-      {allSources ? <p className="zvi-research__coverage">{query ? `${numericQuery == null ? "חיפוש בטקסט הממצאים" : "חיפוש לפי מספר שמור"}: ${query}` : "חיפוש ללא הגבלה לכותב מסוים."} הכיסוי הוא ממצאים ציבוריים שסווגו להצגה ומקורם זמין; תוצאות מספריות אינן קשר ישיר לטופיק.</p>
-        : <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a>}
-    </header>
+    {compact ? <h3 className="zvi-research__title">ממצאים מתוך המקורות</h3> : <header className="zvi-research__header">
+      <h3 className="zvi-research__title">{allSources ? (tier === "candidate" ? "ממצאים שטרם אומתו" : "ממצאים מכל המקורות") : "ממצאים הקשורים למקורות צבי"}</h3>
+      {query ? <p className="zvi-research__coverage">{numericQuery == null ? "חיפוש בטקסט" : "חיפוש לפי מספר שמור"} · {query}</p> : null}
+      {!allSources ? <a className="zvi-research__action" href="#zvi-reviewed-research">לחומר נוסף שנבדק ↓</a> : null}
+    </header>}
     <FindingList {...main} returnTo={returnTo} initialLabel={allSources ? "פתיחת קטעים" : "הצגת הממצאים המאושרים"} moreLabel="עוד ממצאים" loadingLabel="טוען ממצאים…" groupExactWording={allSources} />
+    {!allSources ? <details className="zvi-research__note">
+      <summary>ממצאים ללא נושא ציבורי מקושר</summary>
+      <FindingList {...unassigned} returnTo={returnTo} initialLabel="פתח את הממצאים ללא נושא" moreLabel="בדוק את העמוד הבא"
+        loadingLabel="בודק את קשרי הנושאים…" emptyLabel="לא נמצאו ממצאים מתאימים בחלון שנקרא." />
+    </details> : null}
     {!allSources ? <section id="zvi-reviewed-research" className="zvi-research" aria-label="חומר נוסף שנבדק">
       <header className="zvi-research__header">
         <h3 className="zvi-research__title">חומר נוסף שנבדק</h3>
-        <p className="zvi-research__coverage">הפריטים נבדקו לצורך סיווג כתוכן מחקרי. בדיקה זו אינה אימות במנוע; סקירת חומר נוסף עדיין נמשכת.</p>
+        <details><summary>מה נבדק?</summary>
+          <p className="zvi-research__coverage">הפריטים נבדקו לצורך סיווג כתוכן מחקרי. אימות במנוע מופיע בנפרד. סקירת חומר נוסף עדיין נמשכת.</p>
+        </details>
       </header>
-      <FindingList {...reviewed} returnTo={returnTo} initialLabel="חומר נוסף שנבדק" moreLabel="עוד חומר שנבדק" loadingLabel="טוען חומר נוסף…" />
+      <FindingList {...reviewed} state={{ ...reviewed.state, rows: reviewedRows }} returnTo={returnTo} initialLabel="חומר נוסף שנבדק" moreLabel="עוד חומר שנבדק" loadingLabel="טוען חומר נוסף…" />
     </section> : null}
+    {!compact ? <details><summary>כיסוי הממצאים והייחוס</summary>
+      <p className="zvi-research__coverage">מוצג חומר ציבורי שסווג להצגה ומקורו זמין. מצב הבדיקה וייחוס הממצא מופיעים בכרטיס. ייחוס מחבר המקור נשמר בנפרד. התאמה למספר בחיפוש מציינת ערך שמור.</p>
+    </details> : null}
   </section>;
 }
