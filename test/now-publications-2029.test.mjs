@@ -264,7 +264,7 @@ test("Now plays public storage audio from the shared media rule; a version key k
     assert.ok(!item || !item.mediaHref, `${url} is not admitted as public media`);
   }
   const source = readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8");
-  assert.match(source, /model\.audio && model\.mediaHref \? <audio className="sod29-nowpub-audio" src=\{model\.mediaHref\} controls preload="none"/);
+  assert.match(source, /model\.audio && model\.mediaHref \? <audio ref=\{audioRef\} className="sod29-nowpub-audio" src=\{model\.mediaHref\} controls preload="none"/);
 });
 
 // ── "עכשיו · המרכז" (ZURIEL 11.11.2026): one pin of at most 72 hours, one source picker by a stable key ─────────────────────────────
@@ -368,9 +368,10 @@ test("a מימד חמש Post plays inside its opened row in עכשיו (ZURIEL 3
   const now = readFileSync(new URL("../src/components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8");
   assert.match(now, /model\.inlineSeriesPostId \? <NowDimensionFive2029 postId=\{model\.inlineSeriesPostId\}/);
   const inline = readFileSync(new URL("../src/components/experience2029/NowDimensionFive2029.jsx", import.meta.url), "utf8");
-  assert.match(inline, /import\("\.\/DimensionFiveFeed2029\.jsx"\)\.then\(module => module\.readDimensionFiveSeries2029\(\)\)/, "the player's own reader, loaded only on request");
-  assert.doesNotMatch(inline, /^import .*DimensionFiveFeed2029/m, "no static import of the player chunk");
+  assert.match(inline, /import\("\.\.\/\.\.\/lib\/research\/dimensionFiveSeries2029\.js"\)\.then\(module => module\.readDimensionFiveSeries2029\(\)\)/, "the series' one reader, loaded only on request");
+  assert.doesNotMatch(inline, /DimensionFiveFeed2029\.jsx"/, "the row never loads the full player or the frame");
+  assert.doesNotMatch(inline, /^import .*dimensionFiveSeries2029/m, "no static import of the reader");
   assert.match(inline, /role="status"[^>]*>טוען את הסרטון[^<]*\{seconds\} שנ׳/, "live loading stage with elapsed seconds");
   const feed = readFileSync(new URL("../src/components/experience2029/DimensionFiveFeed2029.jsx", import.meta.url), "utf8");
-  assert.match(feed, /export \{ readSeries as readDimensionFiveSeries2029 \}/);
+  assert.match(feed, /export \{ dimensionFiveItem2029, dimensionFivePlayable2029, readDimensionFiveSeries2029 \} from "\.\.\/\.\.\/lib\/research\/dimensionFiveSeries2029\.js"/, "the player uses the same reader");
 });

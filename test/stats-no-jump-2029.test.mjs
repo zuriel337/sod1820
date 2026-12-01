@@ -34,6 +34,13 @@ test("the discovery block is not waited for and its content stays crawlable and 
   for (const part of ["DiscoveryTotals", "DiscoveryFeatured", "DiscoveryLatest", "DiscoveryContributions", "DiscoveryWriters"]) assert.ok(page.includes(`<${part}`), part);
 });
 
+test("the cumulative open-activity section (#1589) cannot push rows: it is mounted after every other block and draws nothing until its first answer", () => {
+  const comp = read("src/components/experience2029/OpenActivity2029.jsx");
+  assert.ok(page.indexOf("<OpenActivity2029 />") > page.indexOf('id="stats29-since"'), "mounted below the sections, the discoveries and the history");
+  assert.ok(page.indexOf("<OpenActivity2029 />") > page.indexOf("stats29-dc-slot"));
+  assert.match(comp, /if \(state\.loading && !answered\.current\) return null/, "no loading block above or between the rows on the first read");
+});
+
 test("a late discovery answer that changes the slot's height does not move the row the reader is on (keepReadingPlace), and the window line is reserved (no 24 px push of the buttons)", () => {
   const keeper = read("src/lib/keepReadingPlace2029.js");
   assert.match(page, /import \{ keepReadingPlace \} from "\.\.\/lib\/keepReadingPlace2029\.js"/);

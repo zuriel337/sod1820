@@ -65,8 +65,12 @@ test("the player measures lazily and never blocks: dynamic import, fire-and-forg
   assert.match(mod, /PROVIDERS = new Set\(\["youtube", "vimeo"\]\)/);
 });
 
-test("the exact database entry text (the consolidated ingest_event package carries this literal)", () => {
-  const v = readingVideoSpec().video_2029;
-  assert.equal(`"video_2029":{"events":${JSON.stringify(v.events)},"fields":${JSON.stringify(v.fields)}}`,
-    '"video_2029":{"events":["play_requested","player_ready","embed_refused","watch_opened"],"fields":{"provider":"token","code":"int","wait_s":"int"}}');
+test("the exact database entry agrees with the approved-base and proposed playback entries", () => {
+  const sql = readFileSync(new URL("../supabase/proposed/measurement-allowlist-20261127/READING-FLOW.sql", import.meta.url), "utf8");
+  const spec = name => JSON.parse("{" + sql.split(name + " text := $q$")[1].split("$q$")[0] + "}").video_2029;
+  assert.deepEqual(spec("old_video"), {
+    events: ["play_requested", "player_ready", "embed_refused", "watch_opened"],
+    fields: { provider: "token", code: "int", wait_s: "int" },
+  });
+  assert.deepEqual(readingVideoSpec().video_2029, spec("new_video"));
 });

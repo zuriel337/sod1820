@@ -73,12 +73,14 @@ test("end of a Post: while the feed answers, ten fixed rows hold the place and s
   await act(async () => { empty.unmount(); });
 });
 
-test("end of a Post: a click on a row is measured with its kind and position only; a Post row is the move to the next Post", async () => {
+test("end of a Post: the click keeps historical position and reports a separate canonical destination intent", async () => {
   globalThis.__emits = [];
   const root = await mount(feedOf(5), 9);
   const link = rows(root)[2].findByType("a");
   await act(async () => { root.root.findByType("section").props.onClickCapture({ target: { closest: sel => sel === "[data-home-update-item]" ? { getAttribute: () => rows(root)[2].props["data-home-update-item"] } : link } }); });
-  const [click] = globalThis.__emits;
+  const [intent, click] = globalThis.__emits;
+  assert.deepEqual(intent, { surface: "nav_2029", eventType: "post_link_intent", props: { from_surface: "post_latest", target_post_id: 3 } });
+  assert.equal(globalThis.__emits.length, 2);
   assert.equal(click.eventType, "post_latest_next_post");
   assert.deepEqual(click.props, { entry_surface: "post", action_id: "latest_updates", target_surface: "post", step_index: 3 });
   await act(async () => { root.unmount(); });

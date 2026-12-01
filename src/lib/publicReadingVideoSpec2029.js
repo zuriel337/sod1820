@@ -6,7 +6,7 @@
 // Self-contained: serialized into the request worker by toString().
 import { registerMeasurementFamilies2029 } from "./measurementFamilies2029.js";
 export function readingVideoSpec() {
-  return { video_2029: { events: ["play_requested", "player_ready", "embed_refused", "watch_opened"], fields: { provider: "token", code: "int", wait_s: "int" } } };
+  return { video_2029: { events: ["play_requested", "player_ready", "embed_refused", "watch_opened", "playback_summary"], fields: { provider: "token", code: "int", wait_s: "int", played_ms: "int", entry_surface: "token" } } };
 }
 
 // Called by the player module on its first use. Idempotent; it joins the one family list without replacing any family.
