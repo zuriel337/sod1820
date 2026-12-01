@@ -9,6 +9,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const baseline = read('tests/els-action-telemetry-20261119/baseline-ingest-event.sql');
 const apply = read('supabase/proposed/20261119190000_els_action_telemetry_PROPOSAL.sql');
 const rollback = read('supabase/proposed/ROLLBACK_20261119190000_els_action_telemetry.sql');
+const addReason = read('supabase/proposed/els-reliability-337/measurement.sql');
 const signature = 'public.ingest_event(text,text,text,text,text,text,text,text,text,text,smallint,jsonb,jsonb,boolean)';
 const quote = value => "'" + String(value).replaceAll("'", "''") + "'";
 const originalHash = '897f442aaa8f75a2f1f2dd332ad92c0a';
@@ -57,7 +58,7 @@ test('ELS action proposal: exact live baseline, closed fields, privileges, drift
       const oldValue = apply.match(/v_old text := '([^']+)';/)[1];
       const newValue = apply.match(/v_new text := '([^']+)';/)[1];
       assert.equal(after, before.replace(oldValue,newValue));
-      assert.deepEqual(spec(after), {...originalSpec,els:readingActionSpec().els});
+      assert.deepEqual(spec(after), {...originalSpec,...JSON.parse('{' + newValue + '}')});
       assert.deepEqual(await permissions(),originalPermissions);
     });
     for(const event of ['search','cross_search','ui_action','operation_started','operation_phase','operation_finished','cancel_requested']) {
@@ -83,6 +84,19 @@ test('ELS action proposal: exact live baseline, closed fields, privileges, drift
       await refused(()=>send('click',{operation:'search'},'join'),/unknown action field/);
     });
     const applied = await definition();
+    await t.test('the separate reliability proposal adds the client reason field only',async()=>{
+      await refused(()=>send('operation_finished',{reason:'rate_limited'}),/unknown action field/);
+      await db.query(addReason);
+      const withReason = await definition();
+      assert.deepEqual(spec(withReason), {...originalSpec,els:readingActionSpec().els});
+      assert.equal(withReason.replace(',"reason":"token"}}', '}}'), applied);
+      assert.deepEqual(await permissions(),originalPermissions);
+      await send('operation_finished',{operation:'search',outcome:'failed',reason:'rate_limited'});
+      await refused(()=>send('operation_finished',{reason:'private search phrase'}),/invalid action token/);
+      await db.query(addReason);
+      assert.equal(await definition(),withReason);
+      await db.query(applied);
+    });
     await t.test('second apply is a no-op only on the exact expected definition',async()=>{
       await db.query(apply);assert.equal(await definition(),applied);
       await db.query(applied.replace('v_person uuid;','v_person uuid; -- unrelated drift'));

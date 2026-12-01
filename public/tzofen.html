@@ -4520,8 +4520,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         const result=st.res,selected=occ();
         await paintOperation();
         if(requestSeq!==_matrixRequestSeq||st.res!==result)return;
-        const extra=await discoverVerified(item.term,4000,null,selected,true,true).catch(()=>null);
-        if(!extra||requestSeq!==_matrixRequestSeq||st.res!==result||occ()!==selected||extra.verr)return;
+        const extra=await discoverVerified(item.term,4000,operation,selected,true,true).catch(()=>null);
+        if(!extra||requestSeq!==_matrixRequestSeq||st.res!==result||occ()!==selected||extra.vstate!=="VERIFIED")return;
         const key=hitKey(selected);
         const hits=extra.hits.map(hit=>hitKey(hit)===key?selected:hit);
         if(!hits.includes(selected))return;
