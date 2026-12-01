@@ -21,6 +21,7 @@ export function cipherLibrarySort2029(value) {
 export function cipherSourceLabel(type) {
   return type === "system" ? "צופן המערכת" : type === "researcher" ? "צופן חוקר" : null;
 }
+export const CIPHER_ACTIVITY_LABELS = Object.freeze({ added: "נוסף", updated: "עודכן", contribution: "תרומה" });
 
 const BOOK_FIELDS = "id,type,label,description,identity_key,is_active,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers";
 const clean = value => typeof value === "string" ? value.trim() : "";
@@ -106,6 +107,13 @@ export function projectPublicCipher2029(row, { detail = false } = {}) {
     authorType: row.source === "admin" ? "system" : ["community", "research"].includes(row.source) ? "researcher" : null,
     exactLocator: exact ? { corpusId: row.corpus_id, startIndex: row.start_index, skip: row.skip_distance, direction: row.direction } : null,
   };
+  if (Object.hasOwn(CIPHER_ACTIVITY_LABELS, row.activity_kind) && row.activity_at) {
+    result.activity = {
+      kind: row.activity_kind,
+      date: row.activity_kind === "contribution" ? row.contributed_at || row.activity_at : row.activity_at,
+      approvedAt: row.activity_kind === "contribution" ? row.contribution_approved_at || null : null,
+    };
+  }
   if (detail) {
     // These are saved calculation annotations, never additional independent sources.
     const seen = new Set();
@@ -180,7 +188,17 @@ async function rowsFor(spec, options) {
 export async function fetchPublicLibrary2029(options = {}) {
   const spec = publicLibraryQuery2029(options);
   if (!spec) throw new Error("invalid_public_library_query");
-  const rows = await rowsFor(spec, options), page = rows.slice(0, spec.pageSize), seen = new Set();
+  const activity = options.kind === "codes" && options.collection === "latest" && !options.slug
+    && (options.activity ?? import.meta.env?.VITE_ELS_MATRIX_FIRST_REVIEW === "true");
+  let rows;
+  if (activity) {
+    // The protected build can read the current schema before the separately approved migration.
+    const current = { ...spec, table: "els_public_cipher_activity_v1", select: "*", not: [], order: [["activity_at", false, false], ["id", false]] };
+    try { rows = await rowsFor(current, options); }
+    catch (error) { if (!["42P01", "PGRST205"].includes(error?.code)) throw error; }
+  }
+  rows ??= await rowsFor(spec, options);
+  const page = rows.slice(0, spec.pageSize), seen = new Set();
   const items = page.flatMap(row => {
     const item = options.kind === "books" ? projectPublicBook2029(row) : projectPublicCipher2029(row);
     if (!item || seen.has(item.id) || options.kind !== "books" && options.collection === "research" && item.sourceCollection !== "research") return [];

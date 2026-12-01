@@ -10,7 +10,7 @@ export default function LatestCipherRowSlot2029({ layoutReady = true, library = 
   const [ref, approached] = useApproach2029(true, { layoutReady });
   return <section ref={ref} className="cipher-latest" aria-labelledby={heading} data-latest-ciphers="">
     <header className="cipher-latest-head">
-      <h2 id={heading}>הצפנים האחרונים שנוספו</h2>
+      <h2 id={heading}>{import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו"}</h2>
       {library ? null : <Link to="/codes">לספריית הצפנים <span aria-hidden="true">←</span></Link>}
     </header>
     <div className="cipher-latest-body">

@@ -34,10 +34,11 @@ export function projectPresentation(state) {
   return { steps, earliest, key: JSON.stringify([state.scope, state.axis?.hitId, steps]) };
 }
 
-export function projectElsOpeningWords(plan, axisWords, axisKey, findingsPending) {
+export function projectElsOpeningWords(plan, axisWords, axisKey, findingsPending, repeatAxis = false) {
   const [axis, ...findings] = plan.steps;
   if (!axis) return plan;
-  const steps = [axis, ...axisWords, ...(findingsPending ? [] : findings)];
+  const secondPass = repeatAxis && axisWords.length ? [...axisWords, axis] : [];
+  const steps = [axis, ...axisWords, ...secondPass, ...(findingsPending ? [] : findings)];
   const earliest = new Map();
   steps.forEach((step, n) => step.indices.forEach(index => { if (!earliest.has(index)) earliest.set(index, n); }));
   return { steps, earliest, key: JSON.stringify([axisKey, axis.label, "words"]) };

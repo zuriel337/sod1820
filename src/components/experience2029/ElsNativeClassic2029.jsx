@@ -66,7 +66,7 @@ const scopeLabel = (scope) => scope === "tanakh" ? "כל התנ״ך" : "תורה
 const directionLabel = (direction) => direction === "back" ? "אחורה" : direction === "fwd" ? "קדימה" : "—";
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFinding, visible, classicGlyphs, verseHighlight, presentation, presentationPlan, readingView, onZoomChange, readingFindings = [], selectedReading, readingFocus, openingIntersection, axisWords = [], axisReadingWord, entry, research = false, layoutMode = false }) {
+function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFinding, visible, classicGlyphs, verseHighlight, presentation, presentationPlan, readingView, onZoomChange, readingFindings = [], selectedReading, readingFocus, openingIntersection, axisWords = [], axisReadingWord, uniformAxis = false, entry, research = false, layoutMode = false }) {
   const palette = use2029Palette("research_lab");
   const matrix = state?.matrix;
   const manualSelection = useMemo(() => new Set(state?.ui?.selCells || []), [state?.ui?.selCells]);
@@ -404,7 +404,7 @@ function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFin
                 onLetterClick?.({ index, letter, mark });
               }}
               style={{
-                ...(axisWordCell ? { "--els29-word-color": axisWordCell.tone, "--els29-axis-delay": `${150 + 280 * axisWordCell.offset / Math.max(1, state.axis.length - 1)}ms` } : {}),
+                ...(axisWordCell ? { "--els29-word-color": uniformAxis ? "var(--els29-axis)" : axisWordCell.tone, "--els29-axis-delay": `${150 + 280 * axisWordCell.offset / Math.max(1, state.axis.length - 1)}ms` } : {}),
                 ...(readingMark ? { "--els29-reading-color": readingMark.color } : {}),
                 ...(verseParity != null ? { "--els29-verse-color": palette.matrix.findings[verseParity === 0 ? 1 : 4].color } : {}),
                 ...(["finding", "source"].includes(mark?.type) && mark?.color ? { "--els29-mark": mark.color } : {}),
@@ -956,8 +956,6 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
   </div>;
 }
 
-const READING_ACCENTS = ["var(--r29-gold)", "var(--r29-teal)", "var(--r29-violet)"];
-
 export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
   const { user, isAdmin, verified } = useAuth();
@@ -1120,8 +1118,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const savedLoadComplete = Boolean(savedLoadKey && completedLoadKey === savedLoadKey);
   const progressiveLoading = compactWorkspace && Boolean(savedLoadKey && operations.load?.requestId === savedLoadKey
     && ["axis-ready", "restoring-findings"].includes(operations.load.status));
-  const wordsPlan = useMemo(() => projectElsOpeningWords(progressivePlan, axisWords, cameraAxis, progressiveLoading),
-    [progressivePlan, axisWords, cameraAxis, progressiveLoading]);
+  const wordsPlan = useMemo(() => projectElsOpeningWords(progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace && !reducedCameraMotion),
+    [progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace, reducedCameraMotion]);
   const presentationPlan = useMemo(() => meetingMode && meetingPlan ? meetingPlan
     : filmMode ? projectElsFilm(progressivePlan, engineState?.matrix) : wordsMode ? wordsPlan : progressivePlan,
   [meetingMode, meetingPlan, filmMode, wordsMode, wordsPlan, progressivePlan, engineState?.matrix]);
@@ -1184,7 +1182,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const meetingPhase = meetingMode && activePresentation ? presentationPlan.steps[activePresentation.index]?.phase : null;
   const waitingForMeeting = discoveryView && meetingPlan && !reducedCameraMotion && !activePresentation
     && handledCameraAxis.current !== cameraAxis;
-  const currentFrameSeconds = presentationPlan.steps[activePresentation?.index]?.seconds;
+  const currentStep = presentationPlan.steps[activePresentation?.index];
+  const currentFrameSeconds = currentStep?.seconds ?? (unifiedWorkspace && wordsMode && (currentStep?.axisWord || activePresentation?.index === 0) ? 1.3 : undefined);
   const revealPresentation = tourMode ? null : activePresentation;
   const stopCameraMove = () => {
     const view = cameraViewport();
@@ -1256,8 +1255,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const activeWordFrame = wordsMode ? presentationPlan.steps[frameIndex] : null;
   const axisReadingWord = activeWordFrame?.axisWord ? activeWordFrame
     : focusedAxisWord?.axis === cameraAxis ? axisWords[focusedAxisWord.index] : null;
-  const readingOrdinal = axisWords.indexOf(axisReadingWord);
-  const readingAccent = unifiedWorkspace && readingOrdinal >= 0 ? READING_ACCENTS[readingOrdinal % READING_ACCENTS.length] : undefined;
   useEffect(() => {
     if (frameIndex < 0 || !playbackVisible || document.hidden) return;
     const openingFrame = tourMode && frameIndex === 0 && Number.isInteger(openingIntersection);
@@ -2136,14 +2133,14 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const searchModeControls = <div className="els29-native-search-mode" role="group" aria-label="סוג החיפוש">
         {!unifiedWorkspace ? <span><strong>חיפוש חדש</strong></span> : null}
         {researchProfile || unifiedWorkspace ? <><button type="button" className="r29-btn is-quiet" aria-pressed={!crossSearchOpen && !advancedSearchOpen} onClick={() => { if (crossSearchOpen && ["cross", "cross-three", "cross-three-continue", "cross-continue"].includes(operations.search?.searchKind)) cancelOperation("search"); setCrossOpen(false); setAdvancedSelected(false); setAdvancedOpen(false); }}>חיפוש רגיל</button>
-        <button type="button" className="r29-btn is-quiet" aria-pressed={crossSearchOpen && !advancedSearchOpen} aria-expanded={crossSearchOpen && !advancedSearchOpen}
-          onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); }}>הצלבה בין צירים</button>
+        <button type="button" className="r29-btn is-quiet" aria-label="הצלבה בין צירים" aria-pressed={crossSearchOpen && !advancedSearchOpen} aria-expanded={crossSearchOpen && !advancedSearchOpen}
+          onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); }}>{unifiedWorkspace ? "הצלבה" : "הצלבה בין צירים"}</button>
         {advancedSearch ? <button type="button" className="r29-btn is-quiet" aria-pressed={advancedSearchOpen} aria-controls="els29-advanced-search"
           onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(true); setAdvancedOpen(true); if (!unifiedWorkspace) requestAnimationFrame(() => document.getElementById("els29-advanced-search")?.scrollIntoView({block:"start",behavior:"smooth"})); }}>חיפוש מתקדם</button> : !verified || !user?.id || user?.is_anonymous === true ? <a className="sod29-action" href="/login?returnTo=%2Fcode%3Fmode%3Dresearch" aria-label="התחברו או הירשמו לחיפוש מתקדם">🔒 חיפוש מתקדם · לרשומים</a> : null}</> : null}
       </div>;
-  const scopeControls = <div className="els29-native-scope" aria-label="היקף החיפוש">
-    <button type="button" className={queryScope === "torah" ? "is-active" : ""} aria-pressed={queryScope === "torah"} onClick={() => switchScope("torah")}>תורה</button>
-    <button type="button" className={queryScope === "tanakh" ? "is-active" : ""} aria-pressed={queryScope === "tanakh"} onClick={() => switchScope("tanakh")}>כל התנ״ך</button>
+  const scopeControls = <div className="els29-native-scope" role="group" aria-label="היקף החיפוש">
+    <button type="button" className={`${unifiedWorkspace ? "r29-btn is-quiet " : ""}${queryScope === "torah" ? "is-active" : ""}`} aria-pressed={queryScope === "torah"} onClick={() => switchScope("torah")}>תורה</button>
+    <button type="button" className={`${unifiedWorkspace ? "r29-btn is-quiet " : ""}${queryScope === "tanakh" ? "is-active" : ""}`} aria-pressed={queryScope === "tanakh"} onClick={() => switchScope("tanakh")}>כל התנ״ך</button>
   </div>;
   const searchCoach = researchProfile && !crossSearchOpen && (clean(query).split(/\s+/).length > 1 || clean(query).replace(/[^א-ת]/g, "").length >= 7) ? <div className="els29-native-search-coach" role="note">
     <span>אפשר לחפש את הביטוי בשלמותו, או לבדוק מפגש בין שתי מילים קצרות.</span>
@@ -2154,8 +2151,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     }}>{clean(query).split(/\s+/).length > 1 ? "פצל והצלב" : "פתח חיפוש מוצלב"}</button>
   </div> : null;
   const advancedSearchPanel = researchProfile && !guidedProfile && advancedSearch ? <section className={`els29-advanced-below${advancedSearchOpen ? " is-expanded" : ""}`} aria-label={unifiedWorkspace ? "חיפוש מתקדם" : "חיפוש מורחב מתחת למטריצה"} hidden={unifiedWorkspace && !advancedSearchOpen}>
-      <button type="button" className="r29-btn" aria-expanded={advancedSearchOpen} aria-controls="els29-advanced-search" onClick={() => { setAdvancedSelected(true); setAdvancedOpen(value => !value); }}>חיפוש מורחב</button>
-      <p role="status">{advancedSummary || "חיפוש צירים ומטריצות לפי מונח וטווח דילוגים · ללא AI"}</p>
+      {!unifiedWorkspace ? <><button type="button" className="r29-btn" aria-expanded={advancedSearchOpen} aria-controls="els29-advanced-search" onClick={() => { setAdvancedSelected(true); setAdvancedOpen(value => !value); }}>חיפוש מורחב</button>
+      <p role="status">{advancedSummary || "חיפוש צירים ומטריצות לפי מונח וטווח דילוגים · ללא AI"}</p></> : null}
       <div id="els29-advanced-search" hidden={!advancedSearchOpen} data-els-research-tools="advanced-search-v1">
         {React.isValidElement(advancedSearch) ? React.cloneElement(advancedSearch, { active: researchProfile && !guidedProfile && advancedSelected, onSummaryChange: setAdvancedSummary,
           searchDraft: { term: query, scope: queryScope },
@@ -2238,7 +2235,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </form>
       {unifiedWorkspace ? <details className="els29-royal-query-options">
         <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
-        {scopeControls}
+        {!advancedSearchOpen ? scopeControls : null}
         {searchModeControls}
         {searchCoach}
       </details> : null}
@@ -2305,7 +2302,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       aria-label={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"} title={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}>
       <NavigationIcon2029 name={cameraFullscreen ? "back" : "expand"} size={18} />
     </button> : null}
-    {wordsMode ? <p className="els29-compact-word" data-reading-accent={readingAccent ? "true" : undefined} role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
+    {wordsMode ? <p className="els29-compact-word" data-reading-accent={activeWordFrame?.axisWord ? "true" : undefined} role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
       {presentationPlan.steps[activePresentation.index]?.label}
     </p> : null}
   </> : null;
@@ -2337,7 +2334,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </section> : null;
   return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " r29 is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
-    style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark, "--els29-reading-accent": readingAccent }}>
+    style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark }}>
     {!matrixFirst || fullscreen || unifiedWorkspace ? searchForm : null}
 
     <ElsOperationMeter2029 phase={!active || (compactWorkspace && buildingMatrix) ? null
@@ -2450,11 +2447,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             {sideRail ? <MatrixSideRail active={matrixActive && !searchPending} fullscreen={fullscreen} onFullscreen={toggleFullscreen}
               fold={{ options: foldOptionList, option: foldOption }} onFold={width => { setDistantFinding(null); setFoldWidth(width); }} /> : null}
             <div className="els29-native-matrix-with-rail-body">
-            {projectedMatrix || <MatrixSnapshot research={sideRail} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} layoutMode={fullscreen} state={displayState} onZoomChange={zoom => requestControl(sideRail ? "zoom-pinch" : "zoom-set", zoom)} onLetterClick={matrixActive && (sideRail || !discoveryView) ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={revealPresentation} presentationPlan={presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
+            {projectedMatrix || <MatrixSnapshot research={sideRail} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} uniformAxis={unifiedWorkspace} layoutMode={fullscreen} state={displayState} onZoomChange={zoom => requestControl(sideRail ? "zoom-pinch" : "zoom-set", zoom)} onLetterClick={matrixActive && (sideRail || !discoveryView) ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={revealPresentation} presentationPlan={presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
               readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
             </div>
           </div> : projectedMatrix ||
-          <MatrixSnapshot state={displayState} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive && !discoveryView ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={waitingForMeeting ? { mode: "meeting", index: -1 } : revealPresentation} presentationPlan={waitingForMeeting ? meetingPlan : presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
+          <MatrixSnapshot state={displayState} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} uniformAxis={unifiedWorkspace} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive && !discoveryView ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={waitingForMeeting ? { mode: "meeting", index: -1 } : revealPresentation} presentationPlan={waitingForMeeting ? meetingPlan : presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
         {inlinePlayer ? <div className="els29-matrix-presentation-controls els29-inline-player" role="group" aria-label="מצלמה והצגת המטריצה"

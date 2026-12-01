@@ -5,6 +5,7 @@ import { deleteMyMatrix, getMatrixLibraryPage, getMyStrongCiphers, renameMyMatri
 import { cipherTier, hasExactSavedMatrix, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import LatestCipherRow2029 from "./LatestCipherRow2029.jsx";
 import "./elsSavedLibrary2029.css";
 
 const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", year: "numeric" });
@@ -149,7 +150,7 @@ function LibraryStatus({ data, personal, query }) {
   return null;
 }
 
-export function ElsRecentCiphers2029({ onOpen, onLibrary, workspaceMode, collapseSignal = 0, revision = 0, enabled = true, strip = false, workspaceHref }) {
+export function ElsRecentCiphers2029({ onOpen, onLibrary, workspaceMode, collapseSignal = 0, revision = 0, enabled = true, strip = false, activityStrip = false, workspaceHref }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(() => {
     const review = import.meta.env.VITE_INTEGRATED_PREVIEW === "true"
@@ -157,18 +158,21 @@ export function ElsRecentCiphers2029({ onOpen, onLibrary, workspaceMode, collaps
     return !review && !window.matchMedia("(max-width:600px)").matches;
   });
   const view = user && !strip ? "mine" : "public";
-  const data = useCipherLibrary({ view, pageSize: 4, enabled: enabled && (strip || open), revision });
+  const data = useCipherLibrary({ view, pageSize: 4, enabled: enabled && !activityStrip && (strip || open), revision });
   useEffect(() => { if (collapseSignal) setOpen(false); }, [collapseSignal]);
-  return <section className={`els29-recent${strip ? " is-latest-strip" : ""}`} aria-label={strip ? "הצפנים האחרונים שנוספו" : "תיקיית הצפנים"}>
+  const stripTitle = activityStrip ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו";
+  return <section className={`els29-recent${strip ? " is-latest-strip" : ""}`} aria-label={strip ? stripTitle : "תיקיית הצפנים"}>
     <div className="els29-recent-head">
-      {strip ? <h2>הצפנים האחרונים שנוספו</h2> : <button type="button" className="els29-recent-toggle" aria-expanded={open} aria-controls="els29-recent-ciphers" onClick={() => setOpen(value => !value)}>
+      {strip ? <h2>{stripTitle}</h2> : <button type="button" className="els29-recent-toggle" aria-expanded={open} aria-controls="els29-recent-ciphers" onClick={() => setOpen(value => !value)}>
         <NavigationIcon2029 name="books" /><span><strong>תיקיית הצפנים</strong><small>{user ? "השמירות האחרונות שלי" : "מהצפנים שפורסמו לאחרונה"}</small></span><span className="els29-recent-chevron" aria-hidden="true">⌄</span>
       </button>}
       <button type="button" className="sod29-action" onClick={() => onLibrary(view)}>לכל הצפנים <span aria-hidden="true">←</span></button>
     </div>
     <div id="els29-recent-ciphers" hidden={!(strip || open)}>
-      <LibraryStatus data={data} personal={view === "mine"} />
-      <div className="els29-recent-grid">{enabled && data.rows.map(row => <CipherCard key={row.id} row={row} personal={view === "mine"} compact strip={strip} onOpen={onOpen} workspaceMode={workspaceMode} workspaceHref={workspaceHref} />)}</div>
+      {activityStrip ? enabled ? <LatestCipherRow2029 compact revision={revision} onOpen={onOpen} workspaceMode={workspaceMode} workspaceHref={workspaceHref} /> : null : <>
+        <LibraryStatus data={data} personal={view === "mine"} />
+        <div className="els29-recent-grid">{enabled && data.rows.map(row => <CipherCard key={row.id} row={row} personal={view === "mine"} compact strip={strip} onOpen={onOpen} workspaceMode={workspaceMode} workspaceHref={workspaceHref} />)}</div>
+      </>}
     </div>
   </section>;
 }

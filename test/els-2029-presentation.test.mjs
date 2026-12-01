@@ -36,4 +36,7 @@ test('axis words use explicit boundaries and the verified reading direction', ()
  assert.equal(first.key,ready.key);
  assert.deepEqual(ready.steps.slice(0,-1),first.steps);
  assert.equal(ready.earliest.get(5),5);
+ const repeated=projectElsOpeningWords(full,words,'axis',false,true);
+ assert.deepEqual(repeated.steps,[full.steps[0],...words,...words,full.steps[0],full.steps[1]]);
+ assert.equal(repeated.earliest.get(5),10);
 });

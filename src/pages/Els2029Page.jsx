@@ -461,7 +461,8 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {!library ? <ElsModeHelp2029 profile={matrixProfile} /> : null}
   </>;
   const recentCiphers = <ElsRecentCiphers2029 onOpen={openCipher} onLibrary={showLibrary} workspaceMode={workspaceMode}
-    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedLayoutRequested} workspaceHref={workspaceHref} />;
+    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedLayoutRequested}
+    activityStrip={unifiedLayoutRequested} workspaceHref={workspaceHref} />;
   const compactProfiles = compactWorkspace ? <ElsMatrixProfileSwitch compact profile={matrixProfile} onChange={setMatrixProfile}
     allowed={[ELS_MATRIX_PROFILE.CLASSIC, ELS_MATRIX_PROFILE.RESEARCH]} /> : null;
   const recordDetails = savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
@@ -552,7 +553,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
             <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />
           </React.Suspense> : null}
           unifiedReturn={unifiedWorkspace && location.state?.sodEntryArrival === "exact_return" ? research.context?.dimensions : null}
-          advancedSearch={registeredAdvanced && !isAdmin ? <ElsRegisteredAdvanced2029 key={user.id}
+          advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029 key={user?.id || "guest"} publicSearch={!registeredAdvanced}
             onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
             researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}
             exactStatus={exactStatus} onExactSkip={requestExactSkip} deriveCanonicalForms={deriveCanonicalForms} onPlanSummary={setAutomaticSummary}

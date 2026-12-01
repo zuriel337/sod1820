@@ -4836,15 +4836,20 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     await player.waitFor();
     assert.equal(await draft.isVisible(), true);
     assert.equal(await page.evaluate(() => document.fullscreenElement), null);
-    const colors = new Set();
+    const scale = node => {
+      const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor, style.fontWeight, style.borderTopWidth, style.borderBottomWidth];
+    };
+    assert.equal(new Set(await viewport.locator('.is-axis').evaluateAll(cells => cells.map(cell => getComputedStyle(cell).backgroundColor))).size, 1);
     for (const word of ['משיח', 'טבת', 'עשירי']) {
       await player.getByRole('button', { name: 'הבא', exact: true }).click();
       await player.locator('[data-reading-accent]').getByText(word, { exact: true }).waitFor();
       const cells = viewport.locator('[data-axis-current=true]');
       assert.equal(await cells.count(), word.length);
-      colors.add(await cells.first().evaluate(node => getComputedStyle(node).backgroundColor));
+      const [ink, fill, weight, top, bottom] = await cells.last().evaluate(scale);
+      const [normalInk, normalFill, normalWeight, normalTop, normalBottom] = await viewport.locator('.is-axis:not([data-axis-current]):not([data-axis-break])').first().evaluate(scale);
+      assert.deepEqual([ink, fill, weight, top, bottom], [normalFill, normalInk, normalWeight, normalTop, normalBottom]);
     }
-    assert.equal(colors.size, 3, 'each admitted word uses a distinct reading color');
     const full = player.getByRole('button', { name: 'מסך מלא', exact: true });
     if (width === 390) await page.evaluate(() => {
       document.querySelector('.els29-native-stage-column').requestFullscreen = undefined;
