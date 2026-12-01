@@ -1796,6 +1796,10 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-post-details-body .post-connections .k29-cat{
   white-space:normal;line-height:1.4;max-inline-size:100%;min-inline-size:44px
 }
+.sod29-post-details-body .post-connection-finding{
+  box-sizing:border-box;display:flex;align-items:center;min-block-size:44px;inline-size:100%;
+  margin-block:3px;padding:.55rem .8rem;text-align:start;text-decoration:none;overflow-wrap:anywhere
+}
 .sod29-post-comments>details>summary{display:flex;align-items:center;min-block-size:44px}
 
 /* Page help sits where the Hall puts it (ZURIEL 26.11.2026): the inline-end corner of the opening, 14px from the top and 16px from the side, the same quiet "? מה זה?". */

@@ -8,7 +8,7 @@ test("Post public connections: the canonical graph for any Post, only when real,
   const component = read("../src/components/experience2029/PostConnections2029.jsx");
   assert.match(component, /if \(loaded && !groups\.length && !loaded\.partial\) return null/, "nothing when the Post has no real connection");
   assert.match(component, /aria-label="חיבורי הפוסט"/, "public Post connections are labelled");
-  assert.match(component, /className="k29-cat"/, "the Post's own chip language");
+  assert.match(component, /"r29-card post-connection-finding" : "k29-cat"/, "Royal cards and Post chips are shared");
   assert.match(component, /id=\{postConnectionAnchor2029\(item\)\}/, "each chip has its own address");
   assert.match(component, /import\("\.\.\/\.\.\/lib\/research\/postGraphConnections2029\.js"\)/, "a Post without authored connections reads the canonical graph, through the one reader module");
   assert.doesNotMatch(component, /supabase|fetch\(/, "no read of its own in the component");

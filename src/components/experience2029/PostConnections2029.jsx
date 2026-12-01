@@ -45,7 +45,8 @@ export default function PostConnections2029({ post = null, findings = [], onOpen
     {groups.map(group => <div key={group.label} className="post-connections-group">
       <span className="post-connections-kicker">{group.label}</span>
       <div className="k29-cats post-connections-list">
-        {(expanded ? group.rows : group.rows.slice(0, POST_CONNECTIONS_VISIBLE_2029)).map(item => <a key={item.id} id={postConnectionAnchor2029(item)} className="k29-cat" href={item.href}
+        {(expanded ? group.rows : group.rows.slice(0, POST_CONNECTIONS_VISIBLE_2029)).map(item => <a key={item.id} id={postConnectionAnchor2029(item)}
+          className={item.kind === "ממצא" ? "r29-card post-connection-finding" : "k29-cat"} href={item.href}
         title={item.reason || undefined} data-post-connection={item.id} onClick={event => onOpen?.(event, item.href, item)}>
           {item.label}{item.value ? <b>{item.value}</b> : null}
         </a>)}

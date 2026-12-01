@@ -791,6 +791,11 @@
   text-align:center;min-block-size:44px;inline-size:fit-content;margin-inline:auto;align-content:center;
   cursor:pointer;color:var(--r29-azure)!important
 }
+.sod29-reading-source .research-reading [data-map-depth] > summary{list-style:none}
+.sod29-reading-source .research-reading [data-map-depth] > summary::-webkit-details-marker{display:none}
+.sod29-reading-source .research-reading [data-map-depth][open] > summary > span[aria-hidden="true"]{
+  display:inline-block;transform:rotate(180deg)
+}
 .sod29-reading-source .research-reading .research-transcript ol{list-style:none;padding:0;margin:.5rem 0 0}
 .sod29-reading-source .research-reading .research-transcript li{
   display:grid;grid-template-columns:3.35rem minmax(0,1fr);gap:.5rem;padding-block:.4rem;
