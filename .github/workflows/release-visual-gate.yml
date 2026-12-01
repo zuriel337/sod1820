@@ -236,7 +236,10 @@ jobs:
               await expect(buildingNote).not.toContainText('הדף בבנייה');
               await expect(buildingNote.getByRole('button', { name: 'הרשמה לעדכונים' })).toBeVisible();
               await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(0);
-              const ciphers = home.locator('[data-latest-ciphers]');
+              const shelf = home.locator('.h29-cipher-slot');
+              await expect(shelf.locator('[data-latest-ciphers]')).toHaveCount(0);
+              await shelf.scrollIntoViewIfNeeded();
+              const ciphers = shelf.locator('[data-latest-ciphers]');
               await expect(ciphers).toHaveCount(1);
               await expect(ciphers.getByRole('link', { name: 'לספריית הצפנים' })).toHaveAttribute('href', '/codes');
               await expect(home.locator('[data-home-public-series="true"]')).toHaveCount(1);

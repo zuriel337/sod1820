@@ -24,14 +24,15 @@ const stubs = { name: "stubs", setup(b) {
   b.onResolve({ filter: /Sod2029Shell\.jsx$/ }, () => ({ path: "shell", namespace: "stub" }));
   b.onResolve({ filter: /SeriesBell2029\.jsx$/ }, () => ({ path: "bell", namespace: "stub" }));
   b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ resolveDir: process.cwd(), loader: "jsx", contents: {
-    router: "import React from 'react'; export const Link = ({to, ...p}) => React.createElement('a', {...p, href: to}); export const useNavigate = () => to => { globalThis.__navigated = to; };",
+    router: "import React from 'react'; export const Link = ({to, ...p}) => React.createElement('a', {...p, href: to}); export const useNavigate = () => to => { globalThis.__navigated = to; }; export const useLocation = () => ({ pathname: '/', search: '', hash: '' });",
     events: "export const emit = (surface, eventType, opts) => { (globalThis.__emits ||= []).push({ surface, eventType, props: opts?.props }); };",
     shell: "import React from 'react'; export const FrameState = ({ kind, title }) => React.createElement('div', { role: 'status', 'data-kind': kind }, title);",
     bell: "export default function SeriesBell2029() { return null; }",
   }[args.path] }));
 } };
 await build({ stdin: { contents: `
-  export { default as PostLatestUpdates2029, postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_FIRST_NARROW, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { PostLatestUpdates2029 } from './src/components/experience2029/NowPublications2029.jsx';
+  export { postLatestModels2029, postLatestTarget2029, POST_LATEST_FIRST, POST_LATEST_FIRST_NARROW, POST_LATEST_ALL } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
   export { dimensionFivePlayable2029 } from './src/components/experience2029/DimensionFiveFeed2029.jsx';
   export { HomeUpdateItem } from './src/components/experience2029/NowRow2029.jsx';

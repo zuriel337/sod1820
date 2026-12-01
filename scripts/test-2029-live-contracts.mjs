@@ -32,7 +32,7 @@ test("public sitemap never lists the retired /numbers entry, whatever the conver
   } finally { globalThis.fetch = previousFetch; }
 });
 
-test("2029 surfaces do not link to the unopened Heichal entry; context actions never deepen into it", () => {
+test("public 2029 context actions stay closed to Heichal, and Number uses verified admin admission", () => {
   const frame = read("src/components/experience2029/SystemFrame2029.jsx");
   const topic = read("src/pages/Topic2029Page.jsx");
   const books = read("src/pages/Books2029Page.jsx");
@@ -46,7 +46,9 @@ test("2029 surfaces do not link to the unopened Heichal entry; context actions n
     assert.equal(source.includes('go?.("/heichal"'), false, `${name} must not navigate to unopened Heichal 2029`);
   }
   // Number b2531763 explicitly wired the existing Heichal action, alongside distinct saved-ELS and new-ELS destinations.
-  assert.match(number, /onOpenHeichal=\{PUBLIC_READING_RELEASE \? undefined : \(\) => shell\.go\("\/heichal"\)/);
+  assert.match(number, /useFeatureState\("lock_heichal", \{ requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true \}\)/);
+  assert.match(number, /const openHeichal = !PUBLIC_READING_RELEASE \|\| \(isAdmin === true && !authLoading && !heichal.loading && heichal.allowed\)[\s\S]*?\? \(\) => shell\.go\("\/heichal"\) : undefined;/);
+  assert.match(number, /onOpenHeichal=\{openHeichal\}/);
   assert.match(number, /kind === "els_saved_from_number" \? "\/els\?library=public" : "\/els"/);
   assert.equal(frame.includes('{ to: "/heichal", label: "היכל"'), true, "2029 Global Chrome must expose canonical Heichal navigation");
   assert.equal(contextual.includes('label: "◇ העמק בהיכל"'), false, "context actions must not expose Heichal");

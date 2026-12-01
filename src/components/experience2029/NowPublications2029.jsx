@@ -1,3 +1,6 @@
+import { emit } from "../../lib/events.js";
+import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
+import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
@@ -443,6 +446,13 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
 
 // "עדכונים אחרונים" at the end of a Post is a compact view of this window (the same models, the order of "הכול"), so it travels with it: the Post
 // loads it from here, and the row it shares with the Home stays in the chunk the Home and "עכשיו" already share (no new chunk, entry unchanged).
-export { default as PostLatestUpdates2029 } from "./PostLatestUpdates2029.jsx";
+function reportPostLinkIntent(postId) {
+  registerNavSpec2029();
+  emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: postId } });
+}
+
+export function PostLatestUpdates2029(props) {
+  return <LatestUpdates {...props} onPostLinkIntent={reportPostLinkIntent} />;
+}
 
 export { RowDetail as NowRowDetail2029 };

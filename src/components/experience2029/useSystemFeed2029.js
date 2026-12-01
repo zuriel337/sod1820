@@ -35,6 +35,12 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     return afterReadableContent2029(window.location.pathname, () => setContentShown(true));
   }, [waiting]);
   const enabled = frameEnabled && !waiting;
+  // The compact Home strip lists public publications. Group arrivals are used by the open Now panel.
+  const deferGroups = !afterContent && homeStrip;
+  const includeGroups = useRef(true);
+  includeGroups.current = !deferGroups || nowOpen;
+  const refreshStream = useRef(null);
+  useEffect(() => { if (deferGroups && nowOpen) refreshStream.current?.(); }, [deferGroups, nowOpen]);
   const [state, setState] = useState({ loading: true, items: [], error: false, unavailableSources: [], groupArrivals: null });
   const [seen, setSeen] = useState(readSeen);
   const [strongIds, setStrongIds] = useState({});
@@ -95,7 +101,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     Promise.all([import("../../lib/research/worldDiscoveryStream.js"), loadSystemFeedHelpers2029()]).then(([{ watchWorldDiscoveryStream }]) => {
       if (!live) return;
       stop = watchWorldDiscoveryStream({
-        limit: 40, includeResearch: false,
+        limit: 40, includeResearch: false, includeGroups: () => includeGroups.current,
         onResult: (result) => {
           if (!live) return;
           // Share the public stream's availability with BOTH the desktop left rail and
@@ -111,8 +117,9 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
         },
         onError: () => { if (live) setState((current) => ({ ...current, loading: false, error: current.items.length === 0 })); },
       });
+      refreshStream.current = stop.refresh;
     }).catch(() => { if (live) setState({ loading: false, items: [], error: true }); });
-    return () => { live = false; stop?.(); };
+    return () => { live = false; refreshStream.current = null; stop?.(); };
   }, [enabled, refreshNowDetails]);
 
   useEffect(() => {

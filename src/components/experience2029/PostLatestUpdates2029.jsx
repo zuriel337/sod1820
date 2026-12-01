@@ -1,4 +1,3 @@
-import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 // "עדכונים אחרונים" at the end of a Post (ZURIEL 29.11.2026, 337: restoring the reading flow). The old site ended every Post with the
 // same "עדכונים אחרונים" list as its Home (LatestUpdatesPanel over LatestUpdatesRail, 623b8d38a^): the 10 newest updates, newest first,
 // with "פתח עוד" up to 20, measured as an impression (at least half of it on screen for one second) and as clicks. Here it is the 2029
@@ -83,7 +82,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
 
 const measure = (eventType, props) => emit("entry_2029", eventType, { props: { entry_surface: "post", action_id: "latest_updates", ...props } });
 
-export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, media, onOpenNow, children }) {
+export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, media, onOpenNow, onPostLinkIntent, children }) {
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
@@ -122,10 +121,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     const model = shown[index];
     const target = postLatestTarget2029(model);
     const postMatch = /^post:([1-9]\d{0,11})$/.exec(model.id);
-    if (target === "post" && postMatch && event.target.closest("a[href]")) {
-      registerNavSpec2029();
-      emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: Number(postMatch[1]) } });
-    }
+    if (target === "post" && postMatch && event.target.closest("a[href]")) onPostLinkIntent?.(Number(postMatch[1]));
     measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: index + 1 });
   };
   const skeleton = Array.from({ length: first }, (_, i) => i === 0

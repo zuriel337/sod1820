@@ -599,3 +599,5 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
   background: var(--s29-panel); color: var(--s29-ink); text-shadow: none;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--s29-ink) 20%, transparent);
 }
+
+.h29-cipher-slot { min-block-size: 320px; display: flow-root; }

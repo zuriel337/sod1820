@@ -95,7 +95,11 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const initial = ["צופן שהתווסף אחר כך", "צופן ותיק"];
       await page.goto(origin + "/2029");
       await page.locator("[data-home-royal-opening]").waitFor();
-      assert.equal(await page.locator(".h29 > [data-latest-ciphers]").count(), 1);
+      const shelf = page.locator(".h29-cipher-slot");
+      assert.deepEqual(latestReads(), [], "the opening keeps the cipher reader deferred");
+      await shelf.scrollIntoViewIfNeeded();
+      await row.waitFor();
+      assert.equal(await page.locator(".h29-cipher-slot [data-latest-ciphers]").count(), 1);
       await row.getByRole("heading", { name: releaseSurfaces ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו", exact: true }).waitFor();
       const before = await row.boundingBox();
       if (before.y >= options.viewport.height + 256) assert.deepEqual(latestReads(), [], "reading follows approach");
@@ -130,8 +134,9 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await waitForName(newest.title);
       assert.deepEqual(await names(), [newest.title, ...initial]);
       await page.goto(origin + "/2029");
-      await row.scrollIntoViewIfNeeded();
+      await shelf.scrollIntoViewIfNeeded();
       await waitForName(newest.title);
+      await row.scrollIntoViewIfNeeded();
       assert.deepEqual(await names(), [newest.title, ...initial]);
       assert.equal((await dates())[0], newest.created_at);
       assert.doesNotMatch(await page.locator("body").innerText(), /(?:ELS|מערכת|גרסת)\s+2029|2029\s*·\s*BUILD/);

@@ -2,7 +2,6 @@
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
 import React, { lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
-import LatestCipherRowSlot2029 from "./LatestCipherRowSlot2029.jsx";
 import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
@@ -15,6 +14,7 @@ import { stripHtml } from "../../lib/format.js";
 import { levelNumbers } from "../../lib/ratings2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 // The notable convergences sit far below the opening screen: their rating marks load with them (ZURIEL 17.11.2026, Speed Law).
+const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
 const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 // "עולם הגילויים והתרומות" (ZURIEL 26.11.2026): a permanent section after the latest updates and the reality map; its code and its two readers load after the primary posts painted (Speed Law).
 const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
@@ -443,6 +443,7 @@ export default function HomeComposition2029({
   const [heroRef, heroAdmitted] = useApproach2029(topReady);
   const [notableRef, notableAdmitted] = useApproach2029(topReady && !corePublic && worldOpen);
   const [elsRef, elsAdmitted] = useApproach2029(topReady);
+  const [cipherShelfRef, cipherShelfAdmitted] = useApproach2029(topReady);
   const primary = useHomeCompositionData({ includeWorld: !corePublic && worldOpen, primaryReader, heroAdmitted, notableAdmitted });
   const [discoveryRef, discoveryAdmitted] = useApproach2029(topReady);
   const [streamVideoRef, streamVideoAdmitted] = useApproach2029(topReady);
@@ -505,7 +506,9 @@ export default function HomeComposition2029({
     {elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
-    {HOME_SECTIONS_2029.ciphers ? <LatestCipherRowSlot2029 layoutReady={topReady} showLogo /> : null}
+    {HOME_SECTIONS_2029.ciphers ? <div ref={cipherShelfRef} className="h29-cipher-slot">
+      {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
+    </div> : null}
 
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
 
