@@ -115,6 +115,28 @@ test('both adapters require the shared infrastructure inventory at one active au
   }
 });
 
+test('337: both adapters route continued work to one checked capability and preservation gate', () => {
+  const gateFile = 'docs/system-map-gate.md';
+  const gate = readFileSync(resolve(root, gateFile), 'utf8');
+  for (const file of ['AGENTS.md', 'CLAUDE.md']) {
+    const text = readFileSync(resolve(root, file), 'utf8');
+    assert.ok(text.split('\n').some(line =>
+      line.includes('הוראת המשך') && line.includes('לפני כתיבה') &&
+      line.includes(`(${gateFile}#capability-check)`)), file);
+  }
+  assert.ok(gate.includes('<a id="capability-check"></a>'));
+  for (const name of ['EXTEND_EXISTING', 'work_log_current', 'עוצרים כתיבה', 'לפני ואחרי', 'מימוש עתידי']) {
+    assert.ok(gate.includes(name), name);
+  }
+  const sources = ['site-action-map-2029.json', 'els-capability-register.json', '2029-implementation-dependency-plan-v1.md',
+    '../SOD1820_MASTER_OWNER_INDEX.md', '../src/lib/systemSelfModel2029.js', '../supabase/functions/_shared/siteLinkRegistry.js', 'site-check-2029.md'];
+  for (const path of sources) {
+    assert.ok(gate.includes(`](${path})`) && existsSync(resolve(root, 'docs', path)), path);
+  }
+  assert.equal(JSON.parse(readFileSync(resolve(root, 'docs/site-action-map-2029.json'), 'utf8')).capability_evidence,
+    gateFile + '#capability-check');
+});
+
 test('337 active routes resolve by identity and keep release and transcription boundaries', () => {
   const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
   assert.doesNotMatch(adapter, /rule 7|כלל 7/i);
@@ -915,11 +937,29 @@ function resolveBase() {
   for (const c of candidates) { try { git('cat-file', '-e', c + '^{commit}'); return c; } catch { /* missing */ } }
   return null;
 }
+// A regenerated audit and an unchanged row count can both hide a removed historical ID.
+function missingCapabilityIds(previous, current) {
+  const ids = new Set(current.capabilities.map(item => item.id));
+  return previous.capabilities.map(item => item.id).filter(id => !ids.has(id));
+}
+
+test('G1 preservation: replacing an existing capability with a new ID fails even at equal count', () => {
+  const registry = (...ids) => ({capabilities: ids.map(id => ({id}))});
+  assert.deepEqual(missingCapabilityIds(registry('A21', 'A22'), registry('A21', 'X99')), ['A22']);
+  assert.deepEqual(missingCapabilityIds(registry('A21', 'A22'), registry('A22', 'A21', 'X99')), []);
+});
+
 test('REAL base vs head: dated records never edited in place, the contract baseline only shrinks, new contract files routed, registered contracts changed only with a record, laws snapshots compared', (t) => {
   const base = resolveBase();
   if (!base) { if (IN_CI) assert.fail('G1: no base commit (G1_BASE_SHA) in CI; the base-vs-head checks cannot run'); t.skip('no base commit locally'); return; }
   const changed = git('diff', '--name-status', base, 'HEAD').split('\n').filter(Boolean).map(l => { const [st, ...rest] = l.split('\t'); return { st, path: rest[rest.length - 1] }; });
   const violations = [];
+  const register = 'docs/els-capability-register.json';
+  if (changed.some(item => item.path === register)) {
+    const previous = JSON.parse(git('show', base + ':' + register));
+    const current = JSON.parse(readFileSync(resolve(root, register), 'utf8'));
+    for (const id of missingCapabilityIds(previous, current)) violations.push('Missing prior capability ID: ' + id);
+  }
   // dated records (audits/g1-agent-entry/G1_*_YYYYMMDD.*) may be added, never modified or deleted
   for (const c of changed) if (/^audits\/g1-agent-entry\/G1_.*_\d{8}\.(txt|json)$/.test(c.path) && c.st !== 'A') violations.push(c.path + ': dated record ' + (c.st === 'D' ? 'deleted' : 'edited in place') + '; write a new dated file instead');
   // the frozen contract baseline may only shrink
