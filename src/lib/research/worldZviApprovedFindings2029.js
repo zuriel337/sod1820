@@ -4,6 +4,7 @@ import { ZVI_REVIEWED_FINDINGS } from "./zviReviewedFindings2029.js";
 import { universalFindingId } from "./universalFinding.js";
 import { researchPublicStatusPresentation, resolveResearchObjectPresentation } from "./researchObjectPresentation.js";
 import { fullscanResearchIdForOccurrence, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
+import { documentedClaimPartition } from "./worldFindingClusters.js";
 
 // This reader is bounded to the existing public contributor view. The source
 // contributor is provenance, not a claim that the source owner authored a row.
@@ -80,6 +81,7 @@ function project(row, { reviewed = false, contributorId = ZVI_SOURCE_CONTRIBUTOR
     row?.meta?.ext?.ocr_used, row?.meta?.ocr_used];
   const statement = text(row.statement);
   const chars = Array.from(statement);
+  const zviCluster = row.source_contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID ? documentedClaimPartition(row) : null;
   return Object.freeze({
     id: text(row.id),
     sourceRef: admittedSourceRef || (sourceId && source.exact ? `channel_updates:${sourceId}` : null),
@@ -105,6 +107,7 @@ function project(row, { reviewed = false, contributorId = ZVI_SOURCE_CONTRIBUTOR
       || ocrFlags.some((flag) => flag === true || text(flag).toLowerCase() === "true"),
     findingHref: `/world?${new URLSearchParams({ finding: text(row.id) })}`,
     sourceHref: admittedSourceRef ? admittedSourceHref : (source.exact ? source.href : null),
+    ...(row.source_contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID ? { zviSource: true, zviCluster } : {}),
   });
 }
 
@@ -166,7 +169,7 @@ export async function fetchZviReviewedFindingsPage({
     || new Set(ids).size !== ids.length) throw new Error("invalid_review_manifest");
   if (!entries.length) return Object.freeze({ rows: [], nextCursor: null, hasMore: false, omittedUnavailable: false, omittedForReview: false });
   const result = await client.from("world_contributor_research_v1")
-    .select("id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id")
+    .select("id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value,terms,relates")
     .in("id", ids).eq("source_contributor_id", ZVI_SOURCE_CONTRIBUTOR_ID)
     .eq("privacy_scope", "public").in("status", ["approved", "canonical"]);
   if (result.error || !Array.isArray(result.data)) throw result.error || new Error("reviewed_findings_unavailable");
@@ -191,11 +194,26 @@ export async function fetchZviReviewedFindingsPage({
 }
 
 /** One page, requested by the visitor; no writes, model calls or graph changes. */
-export async function fetchZviApprovedFindingsPage({ client, cursor = null, pageSize = ZVI_APPROVED_PAGE_SIZE } = {}) {
+const topicRequests = new WeakMap();
+
+function readPublicTopics(client) {
+  const previous = topicRequests.get(client);
+  if (previous && Date.now() - previous.at < 300000) return previous.request;
+  const request = Promise.resolve(client.from("topic_cards_public").select("id,slug,node_id").eq("status", "approved").limit(1000))
+    .then(({ data, error }) => {
+      if (error || !Array.isArray(data) || data.length >= 1000) throw error || new Error("public_topic_index_incomplete");
+      return data;
+    });
+  topicRequests.set(client, { at: Date.now(), request });
+  request.catch(() => { if (topicRequests.get(client)?.request === request) topicRequests.delete(client); });
+  return request;
+}
+
+export async function fetchZviApprovedFindingsPage({ client, cursor = null, pageSize = ZVI_APPROVED_PAGE_SIZE, withoutTopic = false } = {}) {
   if (!client || (cursor && (!UUID.test(text(cursor.id)) || !TIMESTAMP.test(text(cursor.createdAt))))
       || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50) throw new Error("invalid_public_findings_page");
   let query = client.from("world_contributor_research_v1")
-    .select("id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id")
+    .select("id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value,terms,relates")
     .eq("source_contributor_id", ZVI_SOURCE_CONTRIBUTOR_ID)
     .eq("privacy_scope", "public").in("status", ["approved", "canonical"])
     .or("meta->ext->presentation->>statement_role.in.(research_statement,research_analysis,extraction_observation),and(status.eq.canonical,promoted_node_id.not.is.null,engine_verified.eq.true,engine_detail->>verification_state.eq.match)")
@@ -211,7 +229,18 @@ export async function fetchZviApprovedFindingsPage({ client, cursor = null, page
   const vetted = page.filter((row) => project(row) && !worldPreviewMaterialExclusion(row, "research_object"));
   const liveIds = await livePublicSourceIds(client, vetted);
   const eligible = vetted.filter((row) => liveIds.has(channelUpdateOccurrenceId(row?.source_ref)));
-  const visible = eligible.map(project).filter(Boolean);
+  let filtered = eligible;
+  if (withoutTopic && eligible.length) {
+    const [topics, { documentedTopicTargets }] = await Promise.all([readPublicTopics(client), import("./worldPublicFindingReader.js")]);
+    const ids = new Set(topics.map(row => row.id)), slugs = new Set(topics.map(row => row.slug));
+    const nodes = new Set(topics.map(row => row.node_id).filter(Boolean));
+    filtered = eligible.filter(row => {
+      const targets = documentedTopicTargets(row);
+      return !targets.ids.some(id => ids.has(id)) && !targets.slugs.some(slug => slugs.has(slug))
+        && !targets.nodeIds.some(id => nodes.has(id));
+    });
+  }
+  const visible = filtered.map(row => project(row)).filter(Boolean);
   const last = page.at(-1);
   const nextCursor = data.length > pageSize ? { id: text(last?.id), createdAt: text(last?.created_at) } : null;
   if (nextCursor && (!UUID.test(nextCursor.id) || !TIMESTAMP.test(nextCursor.createdAt))) throw new Error("public_findings_cursor_unavailable");

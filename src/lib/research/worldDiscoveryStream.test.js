@@ -186,8 +186,12 @@ test("new public World uses the composed story and sources without a feature tog
   assert.match(world, /<WorldFlightStory2029 research=\{research\} shell=\{shell\}/);
   assert.match(world, /<WorldPublicUpdates2029 loading=\{landing\.discoveryLoading\}/);
   assert.doesNotMatch(world, /<SourceArrivalList2029/);
-  assert.match(world, /!\[WORLD_LANDING_VIEW\.START, WORLD_LANDING_VIEW\.LIVE\]\.includes\(activeView\)/,
+  // World/Tzvi release (337, 1.12.2026): the stream loads only where it renders, now on approach: the "חדש בעולם" view, or the
+  // start view once the reader reaches its updates section (or its anchor). The live watch follows the same condition.
+  assert.match(world, /const wantsUpdates = activeView === WORLD_LANDING_VIEW\.LIVE \|\| \(onStart && \(updatesEntered \|\| location\.hash === "#world-public-updates"\)\);/,
     "the discovery stream must load only in the two views that render it");
+  assert.match(world, /if \(!wantsUpdates\) return;\s*let alive = true;\s*setLanding\(\(prev\) => prev\.discovery \|\| prev\.discoveryLoading/);
+  assert.match(world, /if \(landing\.discoveryLoading \|\| !landing\.discovery \|\| !wantsUpdates\) return;\s*return watchWorldDiscoveryStream\(/);
   assert.match(reader, /\.order\("modified", \{ ascending: false, nullsFirst: false \}\)/);
   assert.match(flight, /data-source-interpretation="zuriel-787"/);
 });

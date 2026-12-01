@@ -57,6 +57,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
       {[["recent", "כתבים אחרונים"], ["all", "כל הכתבים"], ["media", "תמונות וגלריה"], ["topics", "נושאים מפורשים"], ["community", "כתיבה בקהילה"]].map(([key, label]) =>
         <button type="button" key={key} aria-pressed={selection.section === key} onClick={() => change("section", key)}>{label}</button>)}
       <Link className="pc-open pc-world" to={view.worldHref}>הממצאים של {view.profile.name} בעולם ↗</Link>
+      {view.communityAuthorKey === "c66f0464-0928-490e-be9b-66d8a87e7fc8" && selection.section === "media"
+        ? <Link className="pc-open pc-world" to="/world?view=sources&source=tzvi-opoc&media=1#zvi-corpus-media">תמונה אחת וכל הופעותיה בעולם</Link> : null}
     </nav>
     {selection.section === "community" ? <section aria-labelledby="writer-community-title">
       <h2 id="writer-community-title">כתיבה בקהילה</h2>
@@ -70,7 +72,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
       {selection.section !== "recent" ? <div className="pc-filters" role="group" aria-label="סוג חומר המקור">
         {CATALOG_FORMATS.map(([key, label]) => <button key={key} type="button" aria-pressed={selection.format === key} onClick={() => change("format", key)}>{label}</button>)}
       </div> : null}
-      {!view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
+      {view.opening ? <p className="pc-notice" role="status">שאר מקורות הכותב נטענים…</p> : null}
+      {!view.opening && !view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
         {onRetry ? <button className="pc-more" type="button" onClick={onRetry}>ניסיון נוסף</button> : null}</div> : null}
       {view.catalog.truncated ? <p className="pc-notice" role="status">זהו חלק מקטלוג המקורות; חלק מהחומר עדיין לא נטען.</p> : null}
       {!selection.rows.length && view.catalog.sourcesAvailable ? <p className="pc-notice" role="status">אין כרגע פרסומי מקור ציבוריים במסנן הזה.</p> : null}

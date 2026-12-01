@@ -1,10 +1,10 @@
 import { contributorHref } from "../../lib/supabase.js";
-import { CONTRIBUTOR_LOAD_PROFILE, fetchContributorFindingsProjection } from "../../lib/research/contributorFindingsProjection.js";
+import { CONTRIBUTOR_LOAD_PROFILE, buildContributorFindingsProjection, fetchContributorFindingsProjection } from "../../lib/research/contributorFindingsProjection.js";
 import { CONTRIBUTOR_PUBLICATION_FAMILIES, fetchContributorPublicationCatalog, isOwnSubmittedCipher } from "../../lib/research/contributorPublicationCatalog.js";
 import { getPublicResearchClient, PROJECTOR_MODE } from "../../lib/research/researchViewMode.js";
 import { appendContributorPublicationCatalog, buildPublicContributorView, publicContributorAvatar } from "./publicContributor2029Model.js";
 import { displayAvatarUrl } from "../../lib/avatar.js";
-import { fetchContributorSourceCatalogProjection } from "../../lib/research/contributorSourceCatalogProjection.js";
+import { buildContributorSourceCatalogProjection, fetchContributorSourceCatalogProjection } from "../../lib/research/contributorSourceCatalogProjection.js";
 import { appendSourceCatalogWritings2029, publicSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import { withPublicContributorPerson2029 } from "./publicContributorPerson2029.js";
 import { writerDiscoveryView2029 } from "./writerDiscoveries2029.js";
@@ -66,6 +66,7 @@ export async function loadPublicContributor2029(slug, {
   catalogReader = fetchContributorSourceCatalogProjection,
   publicationReader = fetchContributorPublicationCatalog,
   complete = true,
+  onOpening = null,
 } = {}) {
   const firstScreen = complete ? {} : { contributionsLimit: FIRST_SCREEN_CONTRIBUTIONS };
   const firstScreenFamilies = complete ? {} : { familyLimits: { contributions: FIRST_SCREEN_CONTRIBUTIONS } };
@@ -73,6 +74,36 @@ export async function loadPublicContributor2029(slug, {
   const identity = await readPublicContributorIdentity(slug, client);
   if (!identity) return null;
   const avatarUrl = publicContributorPortrait(identity);
+  if (onOpening) {
+    const profile = buildPublicContributorView({ mode: PROJECTOR_MODE.PUBLIC_VIEW, contributor: identity, sourceGroups: [], availability: {} }, identity);
+    const canonicalHref = contributorHref(identity);
+    const frame = { ...profile, profile: { ...profile.profile, avatar: avatarUrl }, canonicalHref, partial: true };
+    const initial = identity.slug === "tzvi-opoc"
+      ? publicSourceCatalog2029({ contributor: identity, items: [], recentItems: [] }, { profile: frame.profile, canonicalHref })
+      : frame;
+    const makeOpening = (view) => withPublicContributorPerson2029({ ...view, opening: true }, { kind: identity.kind });
+    onOpening(makeOpening(initial));
+    if (identity.slug === "tzvi-opoc") {
+      Promise.resolve(client.from("channel_updates")
+        .select("id,created_at,text,image_url,thumb_url,source,status,credit,channel,link_url,speaker,contributor_id,topics,expires_at")
+        .eq("contributor_id", identity.id).eq("status", "live")
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .order("created_at", { ascending: false }).order("id").limit(10))
+        .then(({ data, error }) => {
+          if (error || !data?.length) return;
+          const projection = buildContributorFindingsProjection({ contributor: identity, sourceMessages: data });
+          const catalog = buildContributorSourceCatalogProjection({ ...projection,
+            loadState: { sourceMessagesTruncated: true, researchObjectsDeferred: true } });
+          const preview = publicSourceCatalog2029(catalog, { profile: frame.profile, canonicalHref });
+          if (preview.catalog.items.length) onOpening(makeOpening(preview));
+        }).catch(() => {});
+    } else {
+      publicationReader(identity, { client, families: ["posts"], previewLimit: 6 }).then((catalogue) => {
+        const preview = appendContributorPublicationCatalog(frame, catalogue, identity);
+        if (preview.items.length) onOpening(makeOpening(preview));
+      }).catch(() => {});
+    }
+  }
   if (identity.slug === "tzvi-opoc") {
     let publicProjection = null;
     const [catalog, publications] = await Promise.all([catalogReader("tzvi-opoc", {

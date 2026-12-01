@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { canonicalGraphRelationTitle } from "../../lib/presentation/canonicalPresentation.js";
 import "./numberDeepView2029.css";
+
+const PublicNumberEvidence = React.lazy(() => import("../research/NumberWorldMaterial2029.jsx")
+  .then((module) => ({ default: module.NumberWorldEvidence2029 })));
+const reviewOpen = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 
 function truthLabel(cluster) {
   const text = ((cluster?.truthClass || "") + " " + (cluster?.why || "")).toLowerCase();
@@ -55,22 +61,20 @@ function EvidenceStrip({ evidence }) {
   );
 }
 
-export default function NumberDeepView2029({ model, onOpenHeichal, onRazielAction } = {}) {
-  const [showSecondary, setShowSecondary] = useState(false);
-  const [showDeep, setShowDeep] = useState(false);
+export default function NumberDeepView2029({ model, value, enabled, relations = [], nodeId, isAdmin, onOpenHeichal, onRazielAction } = {}) {
+  const [showSecondary, setShowSecondary] = useState(reviewOpen);
+  const [showDeep, setShowDeep] = useState(reviewOpen);
+  const [graphLimit, setGraphLimit] = useState(6);
   const relationRows = useMemo(() => Object.entries(model?.frozenRelationCounts || {}), [model?.frozenRelationCounts]);
 
-  if (!model) return null;
-
   return (
-    <section className="sod29-section sod29-number-deep-view" id="number-deep-view" data-number-deep-view="v1" data-contract-available={model.contractAvailable ? "true" : "false"}>
+    <section className="sod29-section sod29-number-deep-view" data-number-deep-view="v1" data-contract-available={model?.contractAvailable ? "true" : "false"}>
       <header className="sod29-number-deep-head">
         <div>
-          <div className="sod29-kicker">RESEARCH MAP · DEPENDENCY AWARE</div>
-          <h2>מפת המחקר של {model.root}</h2>
-          <p>קודם המבנים העצמאיים, אחר כך הקשרים המשניים, ורק בעומק כל ההתאמות הגולמיות. זו הקרנת מחקר — לא ציון אמת.</p>
+          <h2>מפת המחקר של {value}</h2>
+          <p className="sod29-muted">זו הקרנת מחקר — לא ציון אמת.</p>
         </div>
-        {onOpenHeichal ? <button
+        {model && onOpenHeichal ? <button
           type="button"
           className="sod29-action primary"
           onClick={() => onOpenHeichal({
@@ -82,12 +86,27 @@ export default function NumberDeepView2029({ model, onOpenHeichal, onRazielActio
         >◇ פתח בהיכל</button> : null}
       </header>
 
-      <EvidenceStrip evidence={model.evidence} />
+      {enabled ? <React.Suspense fallback={<p role="status">פותח את הממצאים הציבוריים…</p>}>
+        <PublicNumberEvidence value={value} />
+      </React.Suspense> : <p role="status">הממצאים והמקורות נטענים כשמגיעים למפה.</p>}
 
-      {model.contractAvailable ? (
+      {enabled && relations.length ? <details open={reviewOpen || undefined}>
+        <summary>קשרים מתועדים בעץ ({relations.length} נקראו בדף)</summary>
+        <ul>{relations.slice(0, graphLimit).map((relation, index) => {
+          const endpoint = relation.from?.nodeId === nodeId ? relation.to : relation.from;
+          const title = canonicalGraphRelationTitle(relation, { anchorId: nodeId });
+          return <li key={relation.id || index}>{endpoint?.href?.startsWith("/")
+            ? <Link to={endpoint.href}>{title}</Link> : title}</li>;
+        })}</ul>
+        {relations.length > graphLimit ? <button type="button" className="sod29-action" onClick={() => setGraphLimit((count) => count + 6)}>עוד קשרים</button> : null}
+      </details> : null}
+
+      {model?.evidence?.available ? <EvidenceStrip evidence={model.evidence} /> : null}
+
+      {model?.contractAvailable ? (
         <>
           <div className="sod29-number-deep-tier-head">
-            <div><span>S2 · PRIMARY</span><strong>מה באמת מוביל את המחקר</strong></div>
+            <div><strong>המבנים המובילים במחקר</strong></div>
             <small>{model.primary.length} מבנים רלוונטיים למספר הזה</small>
           </div>
 
@@ -102,7 +121,7 @@ export default function NumberDeepView2029({ model, onOpenHeichal, onRazielActio
           {model.secondary.length ? (
             <div className="sod29-number-deep-disclosure">
               <button type="button" aria-expanded={showSecondary} onClick={() => setShowSecondary((value) => !value)}>
-                <span>S3 · קשרים משניים עם בקרות</span>
+                <span>קשרים משניים עם בקרות</span>
                 <strong>{showSecondary ? "סגור" : "פתח " + model.secondary.length + " מבנים"}</strong>
               </button>
               {showSecondary ? (
@@ -115,7 +134,7 @@ export default function NumberDeepView2029({ model, onOpenHeichal, onRazielActio
 
           <div className="sod29-number-deep-disclosure">
             <button type="button" aria-expanded={showDeep} onClick={() => setShowDeep((value) => !value)}>
-              <span>DEEP / TRACE · למה זה נספר ככה?</span>
+              <span>איך נספרו הראיות?</span>
               <strong>{showDeep ? "סגור עומק" : "פתח בקרות ותלויות"}</strong>
             </button>
 
@@ -165,9 +184,12 @@ export default function NumberDeepView2029({ model, onOpenHeichal, onRazielActio
             ) : null}
           </div>
         </>
-      ) : (
-        <div className="sod29-deep-access-note">חוזה המחקר העמוק אינו קריא בהרשאה הנוכחית. ספירת האמינות נשארת גלויה אם היא ציבורית, אבל תוכן מחקר פרטי אינו מוקרן לדף.</div>
-      )}
+      ) : null}
+      {enabled && isAdmin && (!model?.contractAvailable || !model?.evidence?.available) ? <details open={reviewOpen || undefined}>
+        <summary>פערי כיסוי לביקורת מנהל</summary>
+        {!model?.contractAvailable ? <p>חסר מידע בקורא הציבורי · לא התקבל מבנה עומק מתועד למספר הזה.</p> : null}
+        {!model?.evidence?.available ? <p>הרשאה מכוונת · מדד התלות בין השיטות אינו זמין לקריאה מהדפדפן.</p> : null}
+      </details> : null}
     </section>
   );
 }

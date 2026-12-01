@@ -12,8 +12,10 @@ test("World public copy is neutral and no longer addresses the visitor directly"
   for (const phrase of ["אותך", "מה אתה רוצה", "שביקשת", "שפתחת", "שעברת", "בחירתך", "הגעת לסוף"]) {
     assert.doesNotMatch(world, new RegExp(phrase));
   }
-  assert.match(world, /מפת הידע של SOD1820/);
-  assert.match(world, /שכבות המידע/);
+  // World/Tzvi release (337, 1.12.2026): the approved World names its sections by content (flight story, topics and outputs, new in the World).
+  assert.match(world, /<h2>סיפור המטוס<\/h2>/);
+  assert.match(world, /<h2>נושאים ותוצרים<\/h2>/);
+  assert.match(world, /<h2>חדש בעולם<\/h2>/);
   assert.doesNotMatch(world, /מבט כללי|המבט הנוכחי/);
 });
 

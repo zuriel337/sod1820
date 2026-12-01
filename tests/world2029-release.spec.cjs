@@ -135,7 +135,15 @@ test.beforeEach(async ({ context, page }) => {
     }]),
   }));
 });
-test.afterEach(async ({ context }) => disposePublicReadOnlyEgress(context));
+test.afterEach(async ({ context }) => {
+  // Close guarded pages before disposing their read-only proxy. A late read
+  // must not outlive the context that owns it or bypass the egress guard.
+  try {
+    await context.close();
+  } finally {
+    await disposePublicReadOnlyEgress(context);
+  }
+});
 
 async function openLaunchFlagForAcceptance(page, key) {
   await page.route('**/rest/v1/site_flags*', async (route) => route.fulfill({
@@ -261,17 +269,50 @@ async function openNumberCapabilityFromIsland(page) {
 }
 
 async function selectWorldLane(page, label) {
-  const lane = page.locator('.sod29-world-lane').filter({ hasText: label }).first();
+  const lane = page.locator('#world-anchor-orbit').getByRole('button', { name: new RegExp(`^${label}(?:\\s|$)`) });
   await expect(lane).toBeVisible();
   await lane.click();
   await expect(lane).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#world-anchor-lane-content')).toBeFocused();
 }
 
+// World/Tzvi release (337, 1.12.2026): the approved World offers its views as orbit choices in "עיון בעולם"; the
+// journeys stay one step further, under the orbit menu's "עוד דרכי עיון". The views and their addresses are unchanged.
 async function selectWorldLandingView(page, label) {
-  const entries = page.getByRole('navigation', { name: 'דרכים לגלות את העולם' });
-  const entry = entries.getByRole('button', { name: new RegExp(`^${label}`) });
+  const orbit = page.getByRole('navigation', { name: 'עיון בעולם' });
+  await expect(orbit).toBeVisible({ timeout: 30_000 });
+  const direct = orbit.locator('.sod29-research-orbit li button').filter({ hasText: new RegExp(`^${label}`) });
+  if (await direct.count()) {
+    await expect(direct.first()).toBeVisible();
+    await direct.first().click();
+    return;
+  }
+  const home = orbit.getByRole('button', { name: 'חיפוש ואינדקס בעולם' });
+  if ((await home.getAttribute('aria-expanded')) !== 'true') await home.click();
+  const more = page.locator('#world-orbit-menu details').filter({ has: page.locator('summary', { hasText: 'עוד דרכי עיון' }) });
+  if (await more.getAttribute('open') === null) await more.locator('summary').click();
+  const entry = more.getByRole('button', { name: new RegExp(`^${label}`) }).first();
   await expect(entry).toBeVisible();
   await entry.click();
+}
+
+// The updates section loads on approach; bring it into view before reading it.
+async function openWorldUpdates(page) {
+  await page.locator('#world-public-updates').scrollIntoViewIfNeeded({ timeout: 30_000 });
+  const updates = page.getByRole('region', { name: 'עדכונים ציבוריים אחרונים' });
+  await expect(updates).toBeVisible({ timeout: 30_000 });
+  return updates;
+}
+
+async function openWorldViewFilters(page) {
+  const filters = page.locator('#world-reading details').filter({
+    has: page.locator('summary', { hasText: 'מסננים בתצוגה זו' }),
+  });
+  const summary = filters.locator('summary');
+  await expect(summary).toBeVisible();
+  if (await filters.getAttribute('open') === null) await summary.click();
+  await expect(filters).toHaveAttribute('open', '');
+  return filters;
 }
 
 test('direct /world opens public composed World with aircraft story, real arrivals and source navigation', async ({ page }) => {
@@ -279,9 +320,9 @@ test('direct /world opens public composed World with aircraft story, real arriva
   await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'העולם', exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'כניסה לעולם' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('heading', { name: 'לאן ממשיכים מכאן?' })).toBeVisible();
-  const updates=page.getByRole('region',{name:'עדכונים ציבוריים אחרונים'});
+  await expect(page.getByRole('navigation', { name: 'עיון בעולם' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'סיפור המטוס', exact: true })).toBeVisible();
+  const updates=await openWorldUpdates(page);
   await expect(updates.getByRole('heading',{name:'חדש בעולם'})).toBeVisible({timeout:30000});
   const sourceFilter=updates.getByRole('group',{name:'סינון העדכונים הציבוריים'}).getByRole('button',{name:'מקורות',exact:true});
   await sourceFilter.click();
@@ -289,17 +330,20 @@ test('direct /world opens public composed World with aircraft story, real arriva
   await expect(updates.locator('article').first()).toBeVisible({timeout:30000});
 
   await selectWorldLandingView(page, 'נושאים וחיבורים');
-  await expect(page).toHaveURL(`${BASE}/world?view=connections`);
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=connections(?:#world-reading)?$`));
+  await expect(page.locator('#world-all-convergences')).toBeVisible({ timeout: 30_000 });
+  // The approved landing keeps the complete story in its own reading section.
+  await page.getByRole('link', { name: 'סיפור המטוס', exact: true }).click();
+  await expect(page).toHaveURL(`${BASE}/world#world-plane-story`);
   await expect(page.getByRole('heading', { name: 'לאן סיפור המטוס מוביל?' })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-source-interpretation="zuriel-787"]')).toContainText('787');
-  await expect(page.locator('#world-all-convergences')).toBeVisible({ timeout: 30_000 });
 
-  await selectWorldLandingView(page, 'אנשים ומקורות');
-  await expect(page).toHaveURL(`${BASE}/world?view=sources`);
+  await selectWorldLandingView(page, 'חוקרים ומקורות');
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=sources(?:#world-reading)?$`));
   await expect(page.getByRole('region', { name: 'כל האנשים הציבוריים בעולם' })).toBeVisible({ timeout: 30_000 });
 
   await selectWorldLandingView(page, 'מסעות');
-  await expect(page).toHaveURL(`${BASE}/world?view=journey`);
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=journey(?:#world-reading)?$`));
   await expect(page.locator('#world-journey-entry')).toBeVisible({ timeout: 30_000 });
   await assertNoHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/release-visual/world-landing-390.png', fullPage: true });
@@ -310,14 +354,15 @@ test('public World catalog remains searchable and paginated inside the new compo
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
   await selectWorldLandingView(page, 'נושאים וחיבורים');
-  await expect(page).toHaveURL(`${BASE}/world?view=connections`);
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=connections(?:#world-reading)?$`));
   const catalog = page.locator('#world-all-convergences');
   await expect(catalog).toBeVisible({ timeout: 30_000 });
-  await expect(catalog.getByRole('heading', { name: 'לראות מה נפגש סביב רעיון.' })).toBeVisible();
+  await expect(catalog.getByRole('heading', { name: 'נושאים וחיבורים', exact: true })).toBeVisible();
   await expect(catalog.getByText(/כרטיסים ציבוריים/)).toBeVisible({ timeout: 30_000 });
   const cards = catalog.locator('.sod29-world-catalog-card');
   expect(await cards.count()).toBeGreaterThan(0);
-  const search = catalog.getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' });
+  const filters = await openWorldViewFilters(page);
+  const search = filters.getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' });
   await search.fill('888');
   await expect(catalog.locator('a[href="/topic/888-yeshua"]')).toBeVisible({ timeout: 30_000 });
   await search.fill('');
@@ -829,9 +874,9 @@ for (const width of MOBILE_WIDTHS) {
   test(`Public World story and source entry remain usable and overflow-free at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.sod29-world-overview')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: 'לאן ממשיכים מכאן?' })).toBeVisible();
-    await expect(page.getByRole('region',{name:'עדכונים ציבוריים אחרונים'})).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('navigation', { name: 'עיון בעולם' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'סיפור המטוס', exact: true })).toBeVisible();
+    await openWorldUpdates(page);
     await selectWorldLandingView(page, 'נושאים וחיבורים');
     await expect(page.locator('#world-all-convergences')).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -843,7 +888,7 @@ for (const width of [...MOBILE_WIDTHS, 1440]) {
   test(`RICH live World 1820 is truthful and overflow-free at ${width}px`, async ({ page }) => {
     const projection = await openWorldAnchor(page, 1820, width);
     await expect(projection).toHaveAttribute('data-world-density', 'rich');
-    await expect(page.getByRole('heading', { name: 'שכבות המידע' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'עיון סביב 1820', exact: true })).toBeVisible();
     await selectWorldLane(page, 'מקורות');
     await expect(page.getByText('מאיפה החומר מגיע')).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -851,7 +896,7 @@ for (const width of [...MOBILE_WIDTHS, 1440]) {
   });
 }
 
-test('RICH 1820 presents one anchor header before profile and exploration lanes', async ({ page }) => {
+test('RICH 1820 presents one anchor header before the approved orbit and profile', async ({ page }) => {
   await openWorldAnchor(page, 1820, 390);
 
   await expect(page.locator('.sod29-world-anchor-intro h2')).toHaveText('1820');
@@ -867,7 +912,7 @@ test('RICH 1820 presents one anchor header before profile and exploration lanes'
       if (node.classList.contains('sod29-world-anchor-profile')) return 'profile';
       return 'orientation';
     }));
-  expect(hierarchy).toEqual(['anchor', 'profile', 'orientation']);
+  expect(hierarchy).toEqual(['anchor', 'orientation', 'profile']);
   await assertNoHorizontalOverflow(page);
 });
 
@@ -994,10 +1039,10 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'חיפוש' })).toHaveCount(0);
 
-  // Inspect/share acceptance must use an entity projection that remains owned by
-  // generic Inspect. Number/phrase targets now have their own native Number drawer.
-  await selectWorldLane(page, 'מקורות');
-  const inspect = page.locator('.sod29-world-source-row button').filter({ hasText: 'בדוק' }).first();
+  // Source rows now open the precise reader directly. Published media still
+  // enters the shared generic Inspect; number/phrase targets have their own drawer.
+  await selectWorldLane(page, 'תמונות');
+  const inspect = page.locator('.sod29-world-media-card').getByRole('button', { name: 'בדוק', exact: true }).first();
   await expect(inspect).toBeVisible();
   await inspect.focus();
   await page.keyboard.press('Enter');
@@ -1066,6 +1111,7 @@ test('unavailable identity is not silently replaced by another anchor', async ({
   await page.goto(`${BASE}${WORLD}?focus=context`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('אין חומר זמין לנקודה הזאת')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: '999999999', exact: true })).toBeVisible();
+  await expect(page.locator('.sod29-world-native-projection')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/release-visual/world-unavailable-390.png', fullPage: true });
 });
 
@@ -1074,7 +1120,7 @@ test('reduced motion preserves the same World meaning and controls', async ({ pa
   const projection = await openWorldAnchor(page, 1820, 390);
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   await expect(projection).toHaveAttribute('data-experience-question', 'מה מתחבר?');
-  await page.getByRole('button', { name: /קשרים/ }).first().click();
+  await selectWorldLane(page, 'קשרים');
   await expect(page.getByText('מה מחובר לכאן')).toBeVisible();
   await expect(page.locator('.sod29-world-native-projection button').filter({ hasText: 'העמק' }).first()).toBeVisible();
   await assertNoHorizontalOverflow(page);
@@ -1108,9 +1154,11 @@ for (const preset of ['light', 'parchment', 'dark']) {
   for (const width of [390, 1440]) {
     test(`source projector ${preset} ${width}: source-first writer and full Hashmal reading`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.addInitScript((value) => localStorage.setItem('sod-theme', value), preset);
+      await page.addInitScript((value) => localStorage.setItem('sod2029:theme-preset', value), preset);
       const groupResponse = page.waitForResponse((response) => response.url().includes('/rpc/world_group_source_arrivals_v2'), { timeout: 30_000 });
       await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme-2029', preset);
+      await openWorldUpdates(page);
       const response = await groupResponse;
       expect(response.ok(), 'sanitized group reader is reachable').toBe(true);
       expect(response.headers()['x-sod-acceptance-fixture'] || null).toBe(PRE_CUTOVER_FIXTURE ? 'pre-cutover' : null);
@@ -1121,12 +1169,13 @@ for (const preset of ['light', 'parchment', 'dark']) {
         expect(row.proof_basis).toBe('verified_phone_unique');
         expect(Object.keys(row).sort()).toEqual(['body', 'contributor_name', 'contributor_slug', 'created_at', 'group_proof', 'id', 'proof_basis']);
       }
-      await selectWorldLandingView(page, 'אנשים ומקורות');
+      await selectWorldLandingView(page, 'חוקרים ומקורות');
       const people = page.getByRole('region', { name: 'כל האנשים הציבוריים בעולם' });
       await expect(people).toBeVisible({ timeout: 30_000 });
       // The approved unified search owns q for both content and the existing
       // people/source index. The former second local textbox is not a renderer.
-      const unifiedSearch = page.locator('[data-world-public-source-subjects]').getByRole('searchbox', { name: 'חיפוש לפי נושא, מקור או מספר', exact: true });
+      const filters = await openWorldViewFilters(page);
+      const unifiedSearch = filters.getByRole('searchbox', { name: 'חיפוש לפי נושא, מקור או מספר', exact: true });
       await expect(unifiedSearch).toBeVisible();
       await unifiedSearch.fill('יניב לוי');
       await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('יניב לוי');
@@ -1157,7 +1206,7 @@ for (const preset of ['light', 'parchment', 'dark']) {
       await expect(corpus.locator('[data-experience-capability="corpus-full-source"]')).not.toBeEmpty();
       await assertNoHorizontalOverflow(page);
       await corpus.screenshot({ path: `test-results/release-visual/hashmal-projector-${preset}-${width}.png` });
-      await selectWorldLandingView(page, 'מה חדש');
+      await selectWorldLandingView(page, 'חדש בעולם');
       const updates=page.getByRole('region',{name:'עדכונים ציבוריים אחרונים'});
       const sourceFilter=updates.getByRole('group',{name:'סינון העדכונים הציבוריים'}).getByRole('button',{name:'מקורות',exact:true});
       await sourceFilter.click();

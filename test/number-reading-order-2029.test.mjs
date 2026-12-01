@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultNumberReadingExpression,numberConnectionLocator} from '../src/lib/research/numberReadingOrder.js';
+import { documentedNumberAnchorExpression } from '../src/lib/research/numberCoreProjection.js';
+
+test('drawer and page only choose anchor expressions already known in the number families', () => {
+  const families = [{ phrases: [{ phrase: 'דמעות משיח' }, 'משיח'] }];
+  assert.equal(documentedNumberAnchorExpression('878 = דמעות משיח (רגיל)', 878, families), 'דמעות משיח');
+  assert.equal(documentedNumberAnchorExpression('878 = מילוי משיח = דמעות משיח', 878, families), '');
+  assert.equal(documentedNumberAnchorExpression('878 = דמעות משיח', 878, []), '');
+});
 
 test('default reading inherits server order without sorting by a fact, title, score or curatorial badge',()=>{
  const rows=[{phrase:'Human first',lead_rank:1},{phrase:'Human second',lead_rank:2}];

@@ -1,7 +1,6 @@
 import CommunityHistorySeal2029 from "../components/community2029/CommunityHistorySeal2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import ContributorFindingsLens from "../components/research/ContributorFindingsLens.jsx";
 import { loadPublicContributor2029 } from "../components/contributor2029/loadPublicContributor2029.js";
 import { loadCommunityPerson2029 } from "../components/contributor2029/loadCommunityPerson2029.js";
 import { readContributorLocation, SECTIONS, selectContributorItems } from "../components/contributor2029/publicContributor2029Model.js";
@@ -23,6 +22,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
 
 const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
+const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
 const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
 const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
 
@@ -90,7 +90,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
-      {view.partial ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
+      {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+      {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
         {sections.map(([key, label]) => {
@@ -108,7 +109,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       </div>
       {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey}
         filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
-      {activityFilter ? null : !selection.rows.length ? <p className="pc-notice" role="status">{!view.items.length
+      {activityFilter ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
         ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
         : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
         {shown.map((item) => {
@@ -136,9 +137,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
             <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
             <div className="pc-item-actions">{reading.actions(item)}</div>
             {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
-              {item.group ? <ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+              {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
                 sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
-                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} />
+                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
                 : item.summary ? <p className="pc-body">{item.summary}</p> : null}
               {item.mediaUrl ? /\.(mp4|webm|mov|m4v)([?#]|$)/i.test(item.mediaUrl)
                 ? <video src={item.mediaUrl} controls preload="none" aria-label="סרטון מתוך המקור" />
@@ -171,10 +172,21 @@ export default function PublicContributor2029Page({ communityAuthorKey = null, e
   useEffect(() => {
     let current = true;
     setState({ key: slug, loading: true, view: null, error: false });
-    // First screen: the newest contributions only (the rest on demand, below).
-    const load = communityAuthorKey ? loadCommunityPerson2029 : (key) => loadPublicContributor2029(key, { complete: false });
-    load(slug).then((view) => current && setState({ key: slug, loading: false, view, error: false }))
-      .catch(() => current && setState({ key: slug, loading: false, view: null, error: true }));
+    // First screen: the newest contributions only (the rest on demand, below), shown in stages while it reads (onOpening).
+    const load = communityAuthorKey ? loadCommunityPerson2029 : loadPublicContributor2029;
+    let finished = false;
+    const onOpening = (view) => {
+      if (current && !finished) setState({ key: slug, loading: false, view, error: false });
+    };
+    load(slug, communityAuthorKey ? undefined : { complete: false, onOpening }).then((view) => {
+      finished = true;
+      if (current) setState({ key: slug, loading: false, view, error: false });
+    }).catch(() => {
+      finished = true;
+      if (current) setState((previous) => previous.key === slug && previous.view
+        ? { ...previous, view: { ...previous.view, opening: false, partial: true } }
+        : { key: slug, loading: false, view: null, error: true });
+    });
     return () => { current = false; };
   }, [slug, communityAuthorKey, attempt]);
   // On demand: the complete lists, read once, replacing the first-screen view in place (the reader's position is kept).
