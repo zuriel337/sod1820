@@ -18,11 +18,9 @@ const sample = { status: "ok", scope: "torah", termRaw: AXIS.term, verification:
   geometry: { S: AXIS.skip }, matrix: { S: AXIS.skip, r0: 40, c0: 3300, cw: 60, rows: Array(30).fill("א".repeat(60)) } };
 const context = buildElsRazielMatrixContext(sample);
 
-function serverFor(w, { role = "admin", counter = { calls: 0, ops: [] }, onCall = () => {}, signedPreview = false } = {}) {
+function serverFor(w, { role = "admin", counter = { calls: 0, ops: [] }, onCall = () => {} } = {}) {
   const options = (body) => ({
     bearer: USER_JWT, verifiedUid: UID, role, allowed: true, elsVerifyStatus: "match", body,
-    ...(signedPreview ? { previewIdentity: { token: "signed.preview.fixture", verified: true },
-      previewVerifier: async (token, { userRef }) => token === "signed.preview.fixture" && userRef === UID } : {}),
     envOverrides: { ELS_MATRIX_READING_ENABLED: "1", ELS_MATRIX_READING_JOB_SECRET: "e2e-secret" },
     extraRoute: async ({ url, init }) => {
       const handled = (url.origin === FIXTURE && /\/rest\/v1\/(torah_stream|api_pricing|ai_token_log|rpc\/(els_verify_occurrence_v1|els_matrix_reading_job_))/.test(url.pathname)) || url.origin === "https://api.anthropic.com";
@@ -170,50 +168,6 @@ test("a non-admin, an inactive layer and a preview are answered in the thread wi
   assert.match(preview.text, /לא הופעל מודל/);
   assert.deepEqual(admin.ops, ["preview"]);
   assert.equal(w2.calls.filter((c) => c.url.endsWith("/messages/batches") && c.method === "POST").length, 0);
-}));
-
-test("the existing route verifies prior discoveries and keeps only additional occurrences after a seeded reading", withTimers(async () => {
-  const w = world({ sb: FIXTURE });
-  const counter = serverFor(w, { signedPreview: true, onCall: c => { if (c.ops.includes("status")) w.state.batchState = "ended"; } });
-  const known = { term: "לילהב", start: 303288, skip: 4545, dir: -1 };
-  const repeated = { term: "כעסתי", start: 271476, skip: 4545, dir: 1 };
-  const outside = { ...repeated, start: 100 };
-  const falseLetters = { ...repeated, term: "אבגדה" };
-  const { findings, observations } = JSON.parse(savedAnswer.summary.text);
-  const outsideNew = findings.find(f => f.text === "לאהבת");
-  const duplicate = findings.find(f => f.text === repeated.term);
-  const extended = { ...findings.find(f => f.text === "לילהבית"), kind: "extension", from_finding: "S1" };
-  w.state.result = { type: "succeeded", message: message({ text: JSON.stringify({ findings: [duplicate, extended, outsideNew], observations }) }) };
-  const options = { cap: 25, window: { rows: 23, cols: 41 }, seeds: [known, repeated, repeated, outside, falseLetters] };
-  // Admit the exact prefix through the recorded engine fixture, not through model output.
-  const fetchOriginal = w.fetchImpl;
-  w.fetchImpl = async (url, init) => {
-    const request = init?.body && JSON.parse(init.body);
-    if (url.endsWith("/rpc/els_verify_occurrence_v1") && request?.p_term === known.term && request?.p_start === known.start) {
-      return new Response(JSON.stringify({ verification_state: "MATCH", status: "OK", corpus_id: AXIS.corpusId }));
-    }
-    return fetchOriginal(url, init);
-  };
-  const preview = turn({ ...options, op: "preview" });
-  const quote = await drive(preview.promise);
-  assert.equal(quote.response.elsMatrixReading.request.seed_count, 2);
-  assert.equal(w.calls.filter(c => c.url.endsWith("/messages/batches")).length, 0);
-  const reading = turn(options);
-  await drive(reading.promise);
-  const result = reading.session.state.thread.find(m => m.role === "raziel").elsMatrixReading;
-  assert.equal(result.state, "COMPLETE");
-  assert.equal(result.request.seed_count, 2);
-  assert.equal(result.request.sha256, quote.response.elsMatrixReading.request.sha256);
-  assert.equal(result.summary.already_known, 1);
-  assert.deepEqual(result.findings.map(f => [f.text, f.verification.state]), [["לילהבית", "ENGINE_VERIFIED"], ["לאהבת", "ENGINE_VERIFIED"]]);
-  const starts = w.calls.filter(c => c.url.endsWith("/messages/batches"));
-  assert.equal(starts.length, 1);
-  const prompt = starts[0].body.requests[0].params.messages[0].content;
-  assert.match(prompt, /S1 {2}C04- {2}לילהב {2}R\d+C\d+–R\d+C\d+/);
-  assert.match(prompt, /S2 {2}C07\+ {2}כעסתי/);
-  assert.doesNotMatch(prompt, /אבגדה/);
-  assert.match(prompt, /כל הקטע פתוח/);
-  assert.deepEqual(counter.ops, ["preview", "start", "status"]);
 }));
 
 test("an older ai-analyze that ignores the action never has its ordinary answer shown as a reading", withTimers(async () => {

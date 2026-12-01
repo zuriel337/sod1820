@@ -95,7 +95,7 @@ test("integration is one optional slot and one callsite; hero, posts and stream 
   assert.match(composition, /\{elsEntry \? <Reveal id="els-entry">\{elsEntry\}<\/Reveal> : null\}/);
   // ZURIEL 17.11.2026: the pinned reality-map lead and live updates precede ELS. ZURIEL 25.11.2026 (D1-D11): the live updates now OPEN the Home, before the lead.
   const els = composition.indexOf("elsEntry ? <Reveal");
-  const ciphers = composition.indexOf('<Section label="הצפנים האחרונים בתורה">');
+  const ciphers = composition.indexOf('<LatestCipherRowSlot2029 layoutReady={!primary.loading} />');
   const lead = composition.indexOf("<HomePinnedLead");
   const updates = composition.indexOf("<HomeLiveUpdates");
   assert.ok(updates > composition.indexOf(`data-experience-capability="home-composition"`) && updates < lead && lead < els && els < ciphers);
@@ -103,6 +103,7 @@ test("integration is one optional slot and one callsite; hero, posts and stream 
   assert.ok(composition.indexOf("<HomeFlagshipRegion") < composition.indexOf("<HomeOtherSeries"));
   assert.ok(composition.indexOf("<HomeOtherSeries") < composition.indexOf("<HomeFeaturedPost2029"));
   assert.ok(els < composition.indexOf(`<Reveal id="story"`));
+  assert.equal((composition.match(/<LatestCipherRowSlot2029 /g) || []).length, 1);
   assert.match(home, /elsEntry=\{<ElsRotatingMatrixCard2029 \/>\}/);
   assert.equal((home.match(/ElsRotatingMatrixCard2029/g) || []).length, 3); // import (name + path) and one callsite
 });

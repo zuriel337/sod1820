@@ -25,7 +25,6 @@ import {resolve2029Palette} from '/src/lib/palette2029.js';
 import '/src/components/experience2029/elsNativeClassic2029.css';
 const source={status:'ok',scope:'torah',term:'קולומביה',termRaw:'קולומביה',verification:{state:'MATCH',corpus_id:'0b022e8eef6f9c16'},axis:{hitId:'4545_1_248765',skip:4545,direction:'fwd',start:248765,length:8,occurrence_id:'els:0b022e8eef6f9c16:קולומביה:4545:1:248765'},geometry:{S:4545,cw:60},matrix:{S:4545,r0:40,c0:3300,cw:60,rows:Array(30).fill('א'.repeat(60))},findings:[{t:'חללנהל',color:'#112233',shown:['1514_1_254827']}],ui:{windowSize:'legacy',windowRequested:'legacy',ctxR:3,zoom:1.3,fit:false}};
 const context=buildElsRazielMatrixContext(source);
-const seeds=[{term:'כעסתי',start:271476,skip:4545,dir:1}];
 const returnSnapshot=captureElsResearchReturn(source,{kind:'row-spacing',width:1515,rowGap:2,r0:161,r1:189,c0:245,c1:365});
 window.__expectedReturn=returnSnapshot;
 window.__requests=[];window.__cancels=0;window.__context=context;
@@ -38,7 +37,7 @@ function Fixture(){const session=useRazielSession2029();window.__session=session
  window.__selectOther=()=>setCtx({...context,axis:{...context.axis,start:248766,hitId:'4545_1_248766'}});window.__selectOriginal=()=>setCtx(context);
  window.__setMode=setMode;window.__setAdmin=setAdmin;window.__setVisible=setVisible;window.__setTheme=setTheme;
  const p=resolve2029Palette(theme,'research_lab'); const style={'--s29-panel':p.card,'--s29-panel-soft':p.cardSoft,'--s29-line':p.border,'--s29-ink':p.ink,'--s29-accent':p.accent,'--s29-type-small':'15px',background:p.pageBg,color:p.ink,minHeight:'100vh',padding:12,fontFamily:'Arial',fontSize:18};
- return React.createElement('main',{style,'data-theme':theme},visible?React.createElement(Card,{context:ctx,reading:{mode,isAdmin:admin,session,onCancel:session.cancelActiveTurn},getReadingSeeds:()=>seeds,onSubmit:(context,options)=>session.submitElsMatrixReading({...options,context,returnSnapshot})}):React.createElement('p',null,'דף אחר באותו אתר'));}
+ return React.createElement('main',{style,'data-theme':theme},visible?React.createElement(Card,{context:ctx,reading:{mode,isAdmin:admin,session,onCancel:session.cancelActiveTurn},onSubmit:(context,options)=>session.submitElsMatrixReading({...options,context,returnSnapshot})}):React.createElement('p',null,'דף אחר באותו אתר'));}
 createRoot(document.getElementById('root')).render(React.createElement(RazielSessionProvider2029,{transport},React.createElement(Fixture)));`;
 
 function plugin() {
@@ -85,7 +84,6 @@ test("matrix reading card: one explicit session turn, cancellation, occurrence i
     await page.waitForFunction(()=>window.__requests.length===1);
     const action=await page.evaluate(()=>window.__requests[0].elsMatrixReadingAction);
     assert.deepEqual(action.window,{rows:33,cols:41});assert.equal(action.cap,25);assert.equal(action.op,"start");
-    assert.deepEqual(action.seeds,[{term:"כעסתי",start:271476,skip:4545,dir:1}]);
     await page.getByText("קריאת המטריצה מתבצעת…",{exact:false}).waitFor();
     assert.equal(await start.isDisabled(),true);
     await page.evaluate(()=>window.__selectOther());await page.getByText("רזיאל קורא כעת מופע אחר.",{exact:false}).waitFor();
@@ -113,10 +111,7 @@ test("matrix reading card: one explicit session turn, cancellation, occurrence i
     assert.equal(await page.getByText("אסורלהציג").count(),0,"incomplete output never displays findings");
     await page.evaluate(()=>window.__setMode("preview"));await page.getByRole("button",{name:"בדוק כיסוי ועלות"}).click();
     await page.waitForFunction(()=>window.__requests.length===3);assert.equal(await page.evaluate(()=>window.__requests[2].elsMatrixReadingAction.op),"preview");
-    assert.deepEqual(await page.evaluate(()=>window.__requests[2].elsMatrixReadingAction.seeds),action.seeds);
-    await page.evaluate(result=>window.__finish(result),{...samples.preview,request:{...samples.preview.request,seed_count:1}});
-    await page.getByText("כיסוי ועלות לפני סריקה",{exact:true}).waitFor();
-    await page.getByText("ממצאים קודמים שאומתו בחלון ונכללו בבקשה · 1",{exact:true}).waitFor();
+    await page.evaluate(result=>window.__finish(result),samples.preview);await page.getByText("כיסוי ועלות לפני סריקה",{exact:true}).waitFor();
     await page.evaluate(()=>window.__setMode('on'));await start.click();await page.waitForFunction(()=>window.__requests.length===4);
     await page.evaluate(result=>window.__finish(result),samples.complete);
     await page.getByRole('button',{name:'שמור את השיחה והתוצאה',exact:true}).click();

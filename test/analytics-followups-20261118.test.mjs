@@ -26,7 +26,13 @@ function proposedDbSpec() {
   const { activity_2029, ...unchanged } = siteSpec;
   assert.deepEqual(unchanged, prior, "site activity must preserve every pre-existing family exactly");
   assert.ok(activity_2029, "site activity is an explicit extension of the existing ingest owner");
-  return siteSpec;
+  const failureReasonProposal = fs.readFileSync(new URL("../supabase/proposed/els-reliability-337/measurement.sql", import.meta.url), "utf8");
+  const previousEls = JSON.parse("{" + failureReasonProposal.match(/old_els constant text := '([^']+)';/)[1] + "}");
+  assert.deepEqual(previousEls, { els: siteSpec.els });
+  const reasonSuffix = failureReasonProposal.match(/new_els constant text := left\(old_els, -2\) \|\| '([^']+)';/)[1];
+  const nextSpec = JSON.parse(JSON.stringify(previousEls).slice(0, -3) + reasonSuffix + "}");
+  assert.deepEqual(nextSpec, { els: { ...siteSpec.els, fields: { ...siteSpec.els.fields, reason: "token" } } });
+  return { ...siteSpec, ...nextSpec };
 }
 
 test("client and proposed ingest_event spec are identical, family by family", () => {

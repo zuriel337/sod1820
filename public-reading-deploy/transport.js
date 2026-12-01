@@ -640,12 +640,6 @@ function installPublicReadingWorker(policy) {
     if (url.origin === self.location.origin && url.pathname === "/api/contributor-self") {
       event.respondWith(adminFetch(req).catch(() => denied())); return;
     }
-    if (policy.elsFablePreview && url.origin === self.location.origin && url.pathname === "/api/preview-raziel"
-      && req.method === "POST" && !url.search) {
-      // The existing same-origin adapter checks the Preview receipt, caller's admin role and closed matrix action.
-      event.respondWith(fetch(new Request(req, { cache: "no-store", credentials: "same-origin", redirect: "error" })).catch(() => denied()));
-      return;
-    }
     if (!safeMethods.has(req.method)) { event.respondWith(Promise.resolve(denied())); return; }
     if (url.origin === self.location.origin) {
       // The raw engine page is an internal iframe document. A top-level navigation to it (a search-engine result, a shared link)
@@ -669,10 +663,10 @@ function installPublicReadingWorker(policy) {
   });
 }
 
-export function buildPublicReadingWorker(sourceSha, { anonKey = "", gaId = "", elsFablePreview = false } = {}) {
+export function buildPublicReadingWorker(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
   return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
-    sourceSha, anonKey, elsFablePreview: elsFablePreview === true, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
+    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
 }
 
 // One deadline covers register, install, ready, controller and policy handshake.

@@ -20,7 +20,6 @@ export function buildElsMatrixReadingSubmission({
   window: readingWindow = undefined,
   cap = undefined,
   story = undefined,
-  seeds = undefined,
   ackUpperBoundUsd = ELS_MATRIX_READING_ACK_UPPER_BOUND_USD,
   jobToken = null,
   jobId = null,
@@ -41,7 +40,6 @@ export function buildElsMatrixReadingSubmission({
       window: readingWindow,
       cap,
       story,
-      seeds,
       ...(op === "preview" ? {} : { ack_upper_bound_usd: ackUpperBoundUsd, request_id: requestId ?? globalThis.crypto?.randomUUID?.() }),
     });
   if (!action || (action.op === "start" && !action.request_id)) return { ok: false, error: "reading_action_invalid" };

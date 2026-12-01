@@ -1,31 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { elsLexiconWindowKey } from "../src/lib/research/elsLexiconResearch.js";
-import { collectElsDiscoveryReadingSeeds, projectElsDiscoveryStructures, compatibleElsDiscoveryRuns, prepareElsStructureAdditions, prepareElsStructureRestore } from "../src/lib/research/elsDiscoveryStructureSources.js";
+import { projectElsDiscoveryStructures, compatibleElsDiscoveryRuns, prepareElsStructureAdditions, prepareElsStructureRestore } from "../src/lib/research/elsDiscoveryStructureSources.js";
 import { buildSavedElsDiscovery, readSavedElsDiscovery } from "../src/lib/research/elsSavedDiscovery.js";
 
 import { state, fixtures } from "./fixtures/els-discovery-structures.mjs";
-
-test("the reading uses only current discovery runs and in-window verified selections, once per exact occurrence", () => {
-  const s = state(), runs = fixtures(s);
-  s.findings = [{
-    t: "להבהתמכ", hits: [
-      { hitId: "100_1_512", selected: true, verified: true },
-      { hitId: "100_1_519", selected: true, verified: false },
-      { hitId: "100_1_570", selected: true, verified: true },
-    ],
-  }, {
-    t: s.term, hits: [{ hitId: s.axis.hitId, selected: true, verified: true }],
-  }];
-  const stale = structuredClone(runs.words);
-  stale.data.origin.corpusId = "old-torah";
-  assert.deepEqual(collectElsDiscoveryReadingSeeds(s, { stale, ...runs }), [
-    { term: "להבהתמכ", start: 512, skip: 100, dir: 1 },
-    { term: "חללנהל", start: 511, skip: 101, dir: 1 },
-  ]);
-  assert.deepEqual(collectElsDiscoveryReadingSeeds({ ...s, findings: [] }, { stale }), []);
-  assert.deepEqual(collectElsDiscoveryReadingSeeds({ ...s, scope: "tanakh" }, runs), []);
-});
 
 test("cross-run structures deduplicate canonical occurrences, retain provenance and never sum coverage", () => {
   const s = state(), runs = fixtures(s), view = projectElsDiscoveryStructures(s, runs);
