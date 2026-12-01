@@ -23,6 +23,9 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { useFeatureState } from "../MaintenanceLock.jsx";
 import FeatureClosedNotice2029 from "./FeatureClosedNotice2029.jsx";
 import { PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
+// ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
+// workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
+const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 import { adminOpenClosedDestinations } from "./adminOpenDestinations2029.js";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
@@ -728,7 +731,7 @@ function SystemFrame2029Body({
   const booksLocked = booksFeature.loading || booksFeature.blocked;
   const numberLocked = numberFeature.loading || numberFeature.blocked;
   const worldLocked = worldFeature.loading || worldFeature.blocked;
-  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).map((item) => item.to === "/heichal" ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE } : item);
+  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).map((item) => item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE } : item);
   const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
   const [navOpen, setNavOpen] = useState(false);
 

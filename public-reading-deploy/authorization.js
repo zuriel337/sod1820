@@ -1,5 +1,5 @@
 import { PROTECTED_REVIEW_BUILD } from "./.generated/protected-review-build.js";
-import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized } from "./review-admission.js";
+import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized, WORLD_HEICHAL_PREVIEW_BRANCH } from "./review-admission.js";
 import { PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
 export { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION, CANONICAL_ORIGIN,
   PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
@@ -13,6 +13,12 @@ export function deploymentAuthorized() {
   const env = typeof process === "undefined" ? undefined : process?.env;
   return protectedReviewRuntimeAuthorized(PROTECTED_REVIEW_BUILD, env)
     || publicCandidateRuntimeAuthorized(PROTECTED_REVIEW_BUILD, env);
+}
+// ZURIEL 1.12.2026 (337): the admin Heichal shell is served only by the authorized protected World/Heichal review build;
+// Production keeps the existing closed (503) answer for /heichal until a separate approval.
+export function worldHeichalReviewBuild() {
+  return deploymentAuthorized() && PROTECTED_REVIEW_BUILD?.mode !== "public-production-candidate"
+    && PROTECTED_REVIEW_BUILD?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
 }
 export function protectedReviewOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.mode !== "public-production-candidate"

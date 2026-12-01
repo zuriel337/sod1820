@@ -255,7 +255,8 @@ test("search and filters cover people, titles and numbers with stable pagination
 });
 
 test("World presents canonical source identities, exact occurrences and only verified source links", () => {
-  assert.match(worldPeopleSurface, /זהויות מקור נפרדות/);
+  // World/Tzvi release (337, 1.12.2026): the approved copy counts "מקורות נפרדים" (each source once) beside the exact occurrences.
+  assert.match(worldPeopleSurface, /מקורות נפרדים · \{publicContent\.metrics\.occurrences\} הופעות מדויקות\. כל מקור נספר פעם אחת/);
   assert.match(worldPeopleSurface, /הופעות מדויקות/);
   assert.match(worldPeopleSurface, /sourceByRef\.get\(row\.sourceRef\)\?\.sourceHref \|\| row\.href/);
   assert.match(worldPeopleSurface, /loading="lazy"/);

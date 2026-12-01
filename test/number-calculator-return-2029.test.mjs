@@ -49,5 +49,6 @@ test("the shared component returns when the origin matches, links otherwise, and
 
 test("the World page's calculation action uses the same component (back to the number page when it came from there, open otherwise)", () => {
   const world = fs.readFileSync("src/pages/World2029Page.jsx", "utf8");
-  assert.match(world, /<ContextReturnAction2029[\s\S]*?returnLabel="חזרה לחישוב"[\s\S]*?openLabel="פתח את החישוב"/);
+  // World/Tzvi release (337, 1.12.2026): the return label names the real return place; from a number page it is still "חזרה לחישוב".
+  assert.match(world, /<ContextReturnAction2029[\s\S]*?returnLabel=\{\/\^\(\\\/2029\)\?\\\/number\\\/\/\.test\(context\?\.returnTo\?\.href \|\| ""\) \? "חזרה לחישוב" : "חזרה למקום הקריאה"\}[\s\S]*?openLabel="פתח את החישוב"/);
 });

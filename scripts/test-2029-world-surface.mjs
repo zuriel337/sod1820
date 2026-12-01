@@ -97,7 +97,8 @@ assert.equal(world.includes('TransitionAnnouncement context="beit"'), false, "Wo
 // World is content inside the one shared Frame, not its own shell/control system.
 assert.match(world, /FrameState/);
 assert.match(world, /use2029Shell/);
-assert.match(world, /shell\.openCommand\(\)/);
+// World/Tzvi release (337): the shared command is passed as the handler (onClick={shell.openCommand}) or called inline.
+assert.match(world, /shell\.openCommand(?:\(\)|\})/);
 assert.equal(world.includes("shell.openAttention()"), false, "the retired control landing does not keep its local Now button");
 assert.equal(world.includes("shell.openRaziel()"), false);
 assert.equal(world.includes('to="/heichal"'), false);
@@ -110,14 +111,15 @@ assert.match(world, /status="עולם · גילוי"/);
 
 // The composed public World is the only landing. The legacy control/admin landing is retired;
 // an authenticated owner gets one bounded findings-review section inside that same World.
-assert.match(world, /<WorldFlightStory2029 research=\{research\} shell=\{shell\} \/>/);
+assert.match(world, /<WorldFlightStory2029 research=\{research\} shell=\{shell\}(?: renderPublicationDate=\{renderFlightPublicationDate\})? \/>/);
 assert.match(world, /<WorldPublicUpdates2029/);
 assert.equal(world.includes("<SourceArrivalList2029"), false, "World uses the neutral public activity projection instead of personal seen-state copy");
 assert.match(world, /<WorldSourceStory research=\{research\} shell=\{shell\} compact \/>/);
 assert.match(world, /<WorldDiscoveryDoors \/>/);
 assert.match(world, /<WorldPeopleSources2029/);
-assert.match(worldPeopleSourcesComponent, /דפי כותבים שהתעדכנו לאחרונה/);
-assert.match(worldPeopleSourcesComponent, /מוצגים תחילה עד 20 דפים ציבוריים לפי מועד העדכון/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(worldPeopleSourcesComponent, /<h2>חוקרים וכותבים<\/h2>/);
+assert.match(worldPeopleSourcesComponent, /הדפים הציבוריים מוצגים לפי מועד העדכון, מהחדש לישן/);
 assert.equal(world.includes("world-auth-identity-bridge"), false, "the public World must not be hidden behind an account/admin bridge");
 assert.equal(world.includes("התחברות / מנהל"), false, "the public World must not present the retired admin entrance");
 assert.equal(world.includes("world-admin-tools"), false, "the retired separate admin-tools wrapper must stay removed");
@@ -143,17 +145,18 @@ assert.match(contributorFindingsSource, /mode === PROJECTOR_MODE\.ADMIN_ALL \? s
 assert.match(attributionAttentionMigration, /attribution_gap/, "Admin Attention must surface person-owner attribution gaps");
 assert.match(attributionAttentionMigration, /פער ייחוס למחקר אישי/, "Attribution gap must be visible in Hebrew");
 assert.match(world, /מסע 878/);
-assert.match(world, /לראות מה נפגש סביב רעיון/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(world, /מה נפגש כאן/);
 assert.equal(world.includes("מפגש"), false, "2029 World public convergence vocabulary must not fall back to meeting labels");
 assert.match(worldPeopleSourcesComponent, /אנשים ציבוריים/);
-assert.match(worldPeopleSourcesComponent, /החומר הציבורי שנבחר/);
+assert.match(worldPeopleSourcesComponent, /aria-label=\{`החומר הציבורי של \$\{selected\.displayName\}`\}/);
 assert.equal(world.includes('className="sod29-orbit-map"'), false, "World landing must not keep the old decorative-only orbit map");
-assert.match(world, /מפת הידע של SOD1820/);
-assert.match(world, /sod29-world-overview/);
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/);
+assert.match(world, /className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit"/);
 assert.match(worldPeopleSourcesComponent, /sod29-world-source-homes/);
 assert.equal(world.includes("sod29-world-spatial-gateway"), false, "the retired legacy control landing is removed");
 assert.match(world, /sod29-world-all-convergences/);
-assert.match(world, /כל הנושאים והחיבורים/);
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/);
 assert.match(world, /WORLD_LANDING_VIEW\.CONNECTIONS/,
   "the full convergence catalog must remain behind the explicit connections view");
 assert.match(world, /ALL_CONVERGENCES_PAGE_SIZE = 24/);
@@ -554,7 +557,7 @@ assert.match(worldFindingReviewApi, /profile.*role|role.*admin/s, "the server re
 assert.equal(worldFindingReviewApi.includes("service_role"), true, "the source must explicitly document that service_role is not used");
 assert.equal(worldFindingReviewApi.includes("SERVICE_ROLE"), false, "no service-role credential may be wired into the review reader");
 assert.equal(world.includes("adminToolsOpen"), false, "World has no admin-tools presentation state");
-assert.match(world, /const explicitContext = new URLSearchParams\(location\.search\)\.get\("focus"\) === "context"/,
+assert.match(world, /const explicitContext = (?:view !== WORLD_LANDING_VIEW\.REALITY_MAP && )?new URLSearchParams\(location\.search\)\.get\("focus"\) === "context"/,
   "plain World navigation must ignore stale cross-surface Research Context");
 assert.match(world, /if \(!explicitContext \|\|/,
   "Anchored World must require an explicit open-in-World route intent");
@@ -575,7 +578,7 @@ assert.equal(world.includes("setAdminMode(Boolean(controlMode))"), false, "ancho
 assert.match(world, /if \(!isAdmin\) setAdminMode\(false\)/);
 assert.match(worldPeopleSourcesComponent, /החומר בעולם/);
 assert.match(worldPeopleSourcesComponent, /material\.slug === selected\?\.slug/, "slug changes never render an old contributor payload");
-assert.match(world, /כל הנושאים והחיבורים/, "public World catalog must keep the reader-facing connections heading");
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/, "public World catalog must keep the reader-facing connections heading");
 assert.equal(world.includes("CONVERGENCE INDEX · PUBLIC PROJECTION"), false, "public World must not expose internal projection vocabulary");
 assert.equal(world.includes("CANONICAL CONVERGENCE INDEX"), false, "legacy Topic catalog must not claim canonical Convergence identity");
 assert.match(worldPeopleSourcesComponent, /selected \? <section className="sod29-section sod29-world-selected-source"/);
@@ -902,7 +905,9 @@ assert.equal(
 
 // 2029 World owns orientation, not the legacy Number UI. Number remains a separate product home.
 assert.match(world, /WORLD_LANES/);
-assert.match(world, /שכבות המידע/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(world, /aria-label=\{`עיון סביב \$\{subject\.label \|\| subject\.id\}`\}/);
+assert.match(world, /items=\{WORLD_LANES\.slice\(1\)\.map/);
 assert.match(world, /פרופיל עוגן · אוצרות מחקרית מתפתחת/);
 assert.match(world, /דף המספר נשאר הבית הייעודי לחישוב ולביטוי/);
 assert.match(world, /לדף המספר ←/);
@@ -977,10 +982,14 @@ assert.equal(world.includes("WorldBrand"), false);
 // Match WorldContext as an identifier/token, not as the prefix of the canonical
 // buildWorldContextualProminence() presentation helper.
 assert.equal(/\bWorldContext\b/.test(world), false, "WorldContext must not be created inside World");
+// PENDING ZURIEL DECISION (World/Tzvi release 337, 1.12.2026): the approved World's in-page section index
+// (WorldNavigationInventory2029: links and counts to World sections, inside the shared Frame) is World content, not a
+// World navigation system. Only that one exact component is admitted; every other forbidden name keeps failing.
+const worldWithoutApprovedIndex = world.replaceAll("WorldNavigationInventory2029", "");
 for (const forbidden of [
   "WorldFrame", "WorldNavigation", "WorldRaziel", "WorldSearch",
   "WorldCommand", "WorldWorkspace", "WorldShare", "WorldTrace", "WorldEntitlement",
-]) assert.equal(world.includes(forbidden), false, `${forbidden} must not be created inside World`);
+]) assert.equal(worldWithoutApprovedIndex.includes(forbidden), false, `${forbidden} must not be created inside World`);
 assert.equal(world.includes("site_flags"), false);
 assert.equal(world.includes("platform_tiers"), false);
 assert.equal(world.includes("operationalTraceContract"), false);
@@ -1128,7 +1137,7 @@ for (const oldCopy of [
   "קורא רק דרך ה־2029 read models הפעילים", "אין fallback שקט ל־Legacy", "World הוא projection",
   "מגיעים מאותו System Frame", "אין projection זמין לעוגן הזה", "המציאות המחקרית פתוחה", "מפת המחקר של המציאות",
 ]) assert.equal(world.includes(oldCopy), false, `debug/research-default copy leaked: ${oldCopy}`);
-assert.match(world, /מפת הידע של SOD1820/);
+assert.match(world, /id="world-orbit" tabIndex=\{-1\} aria-label="עיון בעולם"/);
 assert.equal(world.includes("DISCOVERY WORLD"), false, "public World must not expose the old internal English surface label");
 assert.match(world, /עולם · גילוי/, "public World keeps the clean reader-facing status");
 

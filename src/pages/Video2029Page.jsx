@@ -1,6 +1,6 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import React, { useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import { Player } from "./VideoAssetPage.jsx";
 import { fetchPublicVideo2029 } from "../lib/research/publicVideo2029Reading.js";
@@ -8,6 +8,7 @@ import { applySeo, clearUnifiedVideoJsonLd, setUnifiedVideoJsonLd } from "../lib
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 
 export default function Video2029Page() {
+  const navigate = useNavigate();
   const { assetId } = useParams();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ key: null, loading: true, asset: null, error: false });
@@ -29,6 +30,11 @@ export default function Video2029Page() {
     return () => clearUnifiedVideoJsonLd();
   }, [asset, assetId, loading, state.error]);
   if (asset?.redirectHref) return <Navigate replace to={asset.redirectHref} />;
+  async function openSource() {
+    const { worldChannelOccurrenceHref } = await import("../lib/research/worldContributorSourceLocator.js");
+    const href = worldChannelOccurrenceHref(asset.worldSourceRef);
+    if (href) navigate(href, { state: { videoReturn: `/video/${assetId}` } });
+  }
   return <Sod2029Shell
     surface="world"
     symbol={<NavigationIcon2029 name="video" />}
@@ -43,6 +49,7 @@ export default function Video2029Page() {
         : <article>
           <p>{asset.credit ? `מקור: ${asset.credit}` : "מקור ציבורי"}{asset.author ? ` · דובר: ${asset.author}` : ""} · {bilingualDateLabel(asset.first_seen_at, "תאריך לא צוין")}</p>
           <Player key={assetId} asset={asset} poster={asset.thumb_url || "/logo.png"} />
+          {asset.worldSourceRef ? <button type="button" className="sod29-action" onClick={openSource}>להודעת המקור בעולם</button> : null}
         </article>}
       <Link to="/world">לעולם</Link>
     </main>

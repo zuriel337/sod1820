@@ -144,6 +144,10 @@ async function screenHarness(path, expose, overrides={}) {
   useResearch:()=>({context:{subject:{id:'1820',type:'number',label:'1820'}},addToResearch:()=>calls.push('write'),saveItem:()=>calls.push('write')}),
   use2029Shell:()=>({openRaziel:()=>calls.push('model'),returnExact:()=>{},razielLocked:true}),
   useFeatureState:()=>({blocked:true}),supabase:{functions:{invoke:()=>calls.push('invoke')}},getVisitorId:()=>calls.push('visitor'),
+  useLocation:()=>({pathname:'/heichal',search:'',hash:'',state:null}),
+  // World/Tzvi release (337): the Heichal page reads its tree evidence through HeichalTreeEvidence2029 (a number subject has no finding id).
+  heichalFindingId:()=>null,heichalEntityRequest:c=>c?.subject?.type==='number'?{type:'number',key:c.subject.id}:null,
+  HeichalGraphRelations2029:'relations',HeichalSelectedFinding2029:'selected-finding',
   Link:'a',FrameState:'state',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',...overrides};
  let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
