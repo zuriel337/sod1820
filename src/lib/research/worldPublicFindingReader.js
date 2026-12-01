@@ -136,7 +136,7 @@ async function readExactSource(client, sourceRef) {
   if (!id) {
     const source = exactPublicSource(sourceRef);
     if (source && ["gallery_images", "posts"].includes(source.family)) {
-      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }])).get(source.ref);
+      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], false, Boolean(source.locator))).get(source.ref);
       if (!admitted) throw new Error("public_finding_source_unavailable");
       return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
         && clean(sourceRef).includes("#") && !admitted.unitHref };
@@ -260,7 +260,7 @@ function exactPublicSource(ref) {
 
 // Re-admit exact sources anonymously using their existing owners. Bot logs and
 // unknown families do NOT become public merely because a finding is approved.
-async function publicDiscoverySources(client, rows, numberMaterial = false) {
+async function publicDiscoverySources(client, rows, numberMaterial = false, verifyPostUnit = false) {
   const sources = new Map(rows.map((row) => exactPublicSource(row.source_ref)).filter(Boolean).map((source) => [source.ref, source]));
   const admitted = new Map();
   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
@@ -298,12 +298,19 @@ async function publicDiscoverySources(client, rows, numberMaterial = false) {
     // Bound concurrency as well as page size; no source-content/engine requests.
     for (let offset = 0; offset < posts.length; offset += 4) {
       await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
-        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: false, client });
+        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: verifyPostUnit, client });
         if (post?.id !== source.id || !clean(post.slug)) return;
         let unitHref = null;
         if (source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator)) {
           const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
           if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = publicPostUnitHref(post, source.locator);
+          else if (verifyPostUnit) {
+            // A newly published, authored unit can be a source without being a
+            // certified timeline update. Check its exact section in the public
+            // article on demand; the post-only fallback remains safe.
+            const { locateUnitFragment } = await import("./unitFragmentSavePlan2029.js");
+            if (locateUnitFragment(post.content, source.locator).ok) unitHref = publicPostUnitHref(post, source.locator);
+          }
         }
         admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
       }));
@@ -341,12 +348,14 @@ export async function admitPublicCandidateRows(client, rows) {
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
   groupByExactText = false, numberMaterial = false, batchKey = null, exactStatement = null, includeZviWording = false,
+  verifiedPostUnitsOnly = false,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
   const scopeParts = [value, q, source?.ref || null, contributorId];
   if (numberMaterial || batchKey) scopeParts.push(numberMaterial, batchKey);
   if (exactStatement != null) scopeParts.push(exactStatement);
+  if (verifiedPostUnitsOnly) scopeParts.push("verified-post-units");
   const scope = JSON.stringify(scopeParts);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
@@ -356,6 +365,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     || (sourceRef != null && (!source || source.ref !== sourceRef))
     || (contributorId != null && !UUID.test(contributorId))
     || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
+    || (verifiedPostUnitsOnly && (phase !== "verified" || pageSize > 8 || numberMaterial))
     || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
       || !exactStatement.trim() || exactStatement.length > 1500))
     || !["verified", "candidate"].includes(phase)
@@ -387,6 +397,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
       if (exactStatement != null) request = request.eq("statement", exactStatement);
+      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
+        .eq("engine_verified", true).not("promoted_node_id", "is", null);
       // User text is a literal substring, never an interpolated PostgREST .or().
       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
@@ -413,7 +425,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     page = verified.slice(0, pageSize);
     if (verified.length > pageSize) nextCursor = { ...tierCursor(page), scope, phase: "verified" };
   }
-  if (!batchKey && !nextCursor && page.length <= pageSize) {
+  if (!verifiedPostUnitsOnly && !batchKey && !nextCursor && page.length <= pageSize) {
     const remaining = pageSize - page.length;
     const startCursor = phase === "candidate" && !tierStart ? cursor : null;
     const candidates = await readTier("candidate", startCursor, remaining);
@@ -430,16 +442,27 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
     if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
     if (exactStatement != null && row.statement !== exactStatement) return null;
+    if (verifiedPostUnitsOnly) {
+      const exact = exactPublicSource(row.source_ref);
+      if (row.engine_verified !== true || exact?.family !== "posts"
+        || !publicPostUnitHref("/", exact.locator) || !UUID.test(clean(row.promoted_node_id))) return null;
+    }
     return await publicResearchPresentationEligible(row) ? row : null;
   }))).filter(Boolean);
-  const sources = await publicDiscoverySources(client, checked, numberMaterial);
+  const sources = verifiedPostUnitsOnly ? null : await publicDiscoverySources(client, checked, numberMaterial);
   const rows = [];
   const seen = new Set();
   let omittedUnavailable = false;
   let unsupportedSourceRefs = 0;
   let unavailableSourceRows = 0;
   for (const row of checked) {
-    const source = sources.get(exactPublicSource(row.source_ref)?.ref);
+    const ref = exactPublicSource(row.source_ref)?.ref;
+    // Keep each authored unit occurrence distinct, even when several findings
+    // cite the same article. A post without the exact section cannot lead here.
+    const source = verifiedPostUnitsOnly
+      ? (await publicDiscoverySources(client, [row], false, true)).get(ref)
+      : sources.get(ref);
+    if (verifiedPostUnitsOnly && !source?.unitHref) continue;
     if (!source) {
       omittedUnavailable = true;
       if (exactPublicSource(row.source_ref)) unavailableSourceRows += 1;
@@ -459,7 +482,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       ...(includeZviWording && contributorId === ZVI_SOURCE_CONTRIBUTOR_ID && finding.zviSource
         ? { wordingReview: { id: row.id, statement: row.statement, kind: row.kind, value: row.value } } : {}),
       sourceOccurrenceRef: clean(row.source_ref),
-      sourceRoutePrecision: source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
+      sourceRoutePrecision: source.unitHref ? "exact_post_unit" : source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
         : source.sourceRef.startsWith("gallery_images:") ? "exact_gallery_occurrence"
           : sourceHref ? "exact_channel_occurrence" : "finding_details_only",
       ...(numberMaterial ? { sourceContributorId: source.contributorId || null,

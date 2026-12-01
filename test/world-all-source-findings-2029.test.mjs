@@ -39,6 +39,8 @@ function backend(rows, { sources = [{ id: sourceId, status: "live", channel: "pu
       eq(key, value) { filters.push(["eq", key, value]); return this; },
       in(key, values) { filters.push(["in", key, values]); return this; },
       ilike(key, value) { filters.push(["ilike", key, value]); return this; },
+      like(key, value) { filters.push(["like", key, value]); return this; },
+      not(key, operator, value) { assert.equal(operator, "is"); filters.push(["not", key, value]); return this; },
       or(value) { filters.push(["or", value]); return this; },
       order() { return this; }, limit(value) { cap = value; call.limit = value; return this; },
       maybeSingle() { call.single = true; return this; },
@@ -48,6 +50,8 @@ function backend(rows, { sources = [{ id: sourceId, status: "live", channel: "pu
         if (!faulty || table !== "world_contributor_research_v1") for (const [operation, key, value] of filters) {
           if (operation === "eq") result = result.filter((row) => row[key] === value);
           if (operation === "in") result = result.filter((row) => value.includes(row[key]));
+          if (operation === "like" && value === "posts:%#%") result = result.filter((row) => /^posts:.*#/.test(row[key]));
+          if (operation === "not") result = result.filter((row) => (row[key] ?? null) !== value);
           if (operation === "ilike") {
             const literal = value.slice(1, -1).replace(/\\([\\%_*])/g, "$1");
             result = result.filter((row) => String(row[key] || "").toLowerCase().includes(literal.toLowerCase()));
@@ -101,6 +105,36 @@ test("a later admitted finding appears through number and exact source on re-rea
   rows[0].privacy_scope = 'public';
   rows[0].value = null;
   assert.equal((await byNumber()).rows.length, 0, 'missing value never inherits zero');
+});
+
+test("on-demand post findings admit only exact verified public units from the tree, including future posts by any author", async () => {
+  const meta = { ext: { presentation: { statement_role: "research_statement" } } };
+  const postFinding = (n, source_ref, extra = {}) => finding(n, { source_ref,
+    engine_verified: true, promoted_node_id: id(n + 100), meta, ...extra });
+  const posts = [{ id: 29, slug: "future-writer-post", title: "פוסט חוקר", source: "sod1820", tags: [],
+    content: '<section id="exact-one"><h2>יחידה ראשונה</h2></section><section id="exact-two"><h2>יחידה שנייה</h2></section>' },
+  { id: 31, slug: "draft-post", title: "טיוטה", source: "sod1820", tags: ["טיוטה"],
+    content: '<section id="exact-one">יחידה</section>' }];
+  const { client, calls } = backend([
+    postFinding(1, "posts:29#exact-one"), postFinding(2, "posts:29#exact-two"),
+    postFinding(3, "posts:29#missing"), postFinding(4, "posts:31#exact-one"),
+    postFinding(5, "posts:29#exact-one", { privacy_scope: "private" }),
+    postFinding(6, "posts:29#exact-one", { status: "candidate" }),
+    postFinding(7, "posts:29#exact-one", { engine_verified: false }),
+    postFinding(8, "posts:29#exact-one", { promoted_node_id: null }),
+  ], { posts });
+  const result = await fetchWorldPublicFindingsPage({ client, verifiedPostUnitsOnly: true, pageSize: 4 });
+  assert.deepEqual(result.rows.map(({ id, sourceHref, sourceRoutePrecision }) => ({ id, sourceHref, sourceRoutePrecision })), [
+    { id: id(2), sourceHref: "/post/future-writer-post?unit=exact-two#exact-two", sourceRoutePrecision: "exact_post_unit" },
+    { id: id(1), sourceHref: "/post/future-writer-post?unit=exact-one#exact-one", sourceRoutePrecision: "exact_post_unit" },
+  ]);
+  assert.equal(calls.filter(call => call.table === "research_objects").length, 0, "no fallback to candidate scope");
+  const exact = await fetchWorldPublicFindingById(id(2), { publicClient: () => client, cache: false });
+  assert.equal(exact.sourceHref, result.rows[0].sourceHref);
+  assert.equal(exact.sourceLocatorMissing, false);
+  posts[0].content = '<section id="exact-one">יחידה</section>';
+  const fresh = await fetchWorldPublicFindingsPage({ client, verifiedPostUnitsOnly: true, pageSize: 4 });
+  assert.deepEqual(fresh.rows.map(row => row.id), [id(1)], "a removed unit loses its place on the front");
 });
 
 test("all-source number lookup admits different and unassigned contributors without changing identity", async () => {

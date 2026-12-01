@@ -14,40 +14,55 @@ const RelatedFindings = React.lazy(() => import("./WorldZviSourceFindings2029.js
 // Editorial captions for existing public findings. The actual findings and
 // messages always open in their canonical readers, which read them by ID.
 const selections = [
-  { id: "a79afbf4-0b2d-416e-a695-162da2158fbd", sourceId: "95371cd2-d212-4341-afd1-995fecf84e88",
-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות",
-    explanation: "״הר הזיתים״ ו״מחזוריות״ נותנים אותו ערך בגימטריה, 677.", value: 677, date: "2026-10-22T00:37:27.485372Z" },
   { id: "c8dc9f5a-8449-4bca-ac0f-21bf631699d7", sourceId: "30ec9595-ad4e-48e9-8121-3227357bdd18",
-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677",
+    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677", type: "פסוק", lines: ["דמינו אלהים חסדך בקרב היכלך"],
     explanation: "הפסוק ״דמינו אלהים חסדך בקרב היכלך״ נותן 677.", value: 677, date: "2026-10-21T09:23:24.821897Z" },
+  { id: "a79afbf4-0b2d-416e-a695-162da2158fbd", sourceId: "95371cd2-d212-4341-afd1-995fecf84e88",
+    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות", type: "הצלבה", lines: ["הר הזיתים", "מחזוריות"],
+    explanation: "״הר הזיתים״ ו״מחזוריות״ נותנים אותו ערך בגימטריה, 677.", value: 677, date: "2026-10-22T00:37:27.485372Z" },
   { id: "c2eaec59-0a50-4ab6-93ab-6597e4423266", sourceId: "bc0aa8ce-30fc-4a22-b42d-113a456f5e58",
-    title: "שתי דרכים להגיע ל־1820", explanation: "הערך של ״שרית״ פעמיים שווה למכפלת הערכים של ״סוד״ ו״י־הוה״.",
+    title: "שתי דרכים להגיע ל־1820", type: "סימטריה חשבונית", lines: ["שרית + שרית", "סוד × י־הוה"], explanation: "הערך של ״שרית״ פעמיים שווה למכפלת הערכים של ״סוד״ ו״י־הוה״.",
     value: 1820, date: "2026-10-21T22:27:35.321475Z" },
+  { id: "42ee7d01-16be-4469-963c-a7c9a332e678", sourceId: "bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
+    title: "כפרת ופרכת", type: "אנגרמה", lines: ["כפרת", "פרכת"],
+    explanation: "אותן ארבע אותיות בשני סדרים. שני הביטויים באותה הודעה, ובשניהם ״ועשית״ משלים לערך 1486.",
+    value: 1486, date: "2026-09-01T11:12:41Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "abdf6745-6aeb-4d18-a7c9-022b7c5c8747", sourceId: "2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874",
-    title: "אמת ושבעים ואחד", explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
+    title: "אמת ושבעים ואחד", type: "השוואת ביטויים", lines: ["אמת", "שבעים ואחד"], explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
     value: 441, date: "2026-10-21T21:53:32.641421Z" },
   { id: "bc6c3827-688f-4e68-82df-d6beb824093a", sourceId: "448c54d8-94fe-4428-9039-c9b2fbfd2725",
-    title: "אחות קטנה ואליך ישברו", explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
+    title: "אחות קטנה ואליך ישברו", type: "פיוט ומקרא", lines: ["אחות קטנה", "אליך ישברו"], explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
     value: 579, date: "2026-09-19T23:12:29.187274Z" },
 ];
 function featuredRepresentatives(entries) {
-  const messages = new Set(), batches = new Set();
-  return entries.filter(({ sourceId, batchKey }) => {
-    if (messages.has(sourceId) || (batchKey && batches.has(batchKey))) return false;
+  const messages = new Set(), batches = new Set(), types = new Set();
+  return entries.filter(({ sourceId, batchKey, type }) => {
+    if (messages.has(sourceId) || (batchKey && batches.has(batchKey)) || types.has(type)) return false;
     messages.add(sourceId);
     if (batchKey) batches.add(batchKey);
+    types.add(type);
     return true;
   });
 }
-const representatives = featuredRepresentatives(selections);
 const storageKey = "sod29.world.orbitFinding";
 const anchorFor = (id) => `world-orbit-finding-${id}`;
 
 function pickFinding() {
   let previous;
   try { previous = sessionStorage.getItem(storageKey); } catch { /* storage is optional */ }
-  const pool = representatives.filter((entry) => entry.id !== previous);
+  const pool = selections.filter((entry) => entry.id !== previous);
   return pool[Math.floor(Math.random() * pool.length)].id;
+}
+
+function FindingEvidence({ finding }) {
+  return <div className="sod29-treasury-evidence" data-kind={finding.type}>
+    {finding.lines.map((line, i) => <React.Fragment key={line}>
+      {i ? <span aria-hidden="true">{finding.type === "אנגרמה" ? "⇄" : "="}</span> : null}
+      {finding.type === "אנגרמה"
+        ? <span className="sod29-treasury-letters" aria-label={line}>{Array.from(line, letter => <b key={letter} aria-hidden="true">{letter}</b>)}</span>
+        : <b>{line}</b>}
+    </React.Fragment>)}
+  </div>;
 }
 
 export default function WorldOrbitFindings2029({ children, showFindings, onSearch, searchOpen }) {
@@ -55,16 +70,19 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   const navigate = useNavigate();
   const [random] = useState(pickFinding);
   const [lastReading, setLastReading] = useState(readWorldOrbitReading);
+  const [postFindings, setPostFindings] = useState(null);
+  const [postRetry, setPostRetry] = useState(0);
   const params = new URLSearchParams(location.search);
   const requested = params.get("orbit");
-  const chosen = representatives.find((entry) => entry.id === requested) || representatives.find((entry) => entry.id === random);
+  const chosen = selections.find((entry) => entry.id === requested) || selections.find((entry) => entry.id === random);
   const pane = params.get("material");
   const kind = Object.hasOwn(NUMBER_MATERIAL_LABELS, pane) ? pane : null;
   const related = pane === "related";
+  const posts = pane === "posts";
   const inSeries = params.get("view") === WORLD_LANDING_VIEW.REALITY_MAP;
   const [material, retry] = useNumberWorldMaterial(chosen.value, showFindings && Boolean(kind));
-  const paneSearch = (next) => {
-    const search = new URLSearchParams({ orbit: chosen.id });
+  const paneSearch = (next, orbit = chosen.id) => {
+    const search = new URLSearchParams({ orbit });
     if (inSeries) {
       search.set("view", WORLD_LANDING_VIEW.REALITY_MAP);
       const selected = params.get("selected");
@@ -86,11 +104,29 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     card?.querySelector("a")?.focus({ preventScroll: true });
   }, [chosen.id, location.hash, showFindings]);
 
+  useEffect(() => {
+    if (!showFindings || !posts) return;
+    let active = true;
+    setPostFindings(null);
+    import("../../lib/research/worldPublicFindingReader.js")
+      .then(({ fetchWorldPublicFindingsPage }) => fetchWorldPublicFindingsPage({ pageSize: 4, verifiedPostUnitsOnly: true }))
+      .then(({ rows }) => { if (active) setPostFindings({ rows }); })
+      .catch(() => { if (active) setPostFindings({ error: true }); });
+    return () => { active = false; };
+  }, [posts, showFindings, postRetry]);
+
+  useEffect(() => {
+    if (!posts || !postFindings?.rows?.length || !location.hash.startsWith("#world-post-unit-")) return;
+    const row = document.getElementById(location.hash.slice(1));
+    row?.scrollIntoView({ block: "center" });
+    row?.focus({ preventScroll: true });
+  }, [posts, postFindings, location.hash]);
+
   if (!showFindings) return children;
   const anchor = anchorFor(chosen.id);
-  const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : null))}#${anchor}`;
+  const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : posts ? "posts" : null))}#${anchor}`;
   const sourceRef = `channel_updates:${chosen.sourceId}`;
-  const resumeFinding = representatives.find((entry) => entry.id === lastReading?.orbit);
+  const resumeFinding = selections.find((entry) => entry.id === lastReading?.orbit);
   const resume = resumeFinding && worldOrbitReadingLink(lastReading);
   const rememberFinding = (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -101,12 +137,15 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     saveWorldOrbitReading(point);
     setLastReading(point);
   };
-  return <><div className="sod29-world-orbit-stage">
+  const otherFindings = featuredRepresentatives([chosen, ...selections]).slice(1, 4);
+  return <><h2 className="sod29-treasury-title">אוצר המלוכה</h2><div className="sod29-world-orbit-stage">
     <article id={anchor} className="sod29-world-orbit-finding">
+      <span className="sod29-treasury-kind">{chosen.type}</span>
       <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h2>
+      <FindingEvidence finding={chosen} />
       <p>{chosen.explanation}</p>
       <small>צבי (OPOC)</small>
-      <ContentCardDate2029 label="נוסף למחקר" value={chosen.date} />
+      <ContentCardDate2029 label={chosen.dateLabel || "נוסף למחקר"} value={chosen.date} />
       <div className="sod29-orbit-finding-actions">
         <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
         <button className="sod29-orbit-finding-source" type="button" aria-expanded={related} aria-controls="world-orbit-results"
@@ -118,10 +157,11 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     <div className="sod29-orbit-index-actions">
       <button type="button" className="sod29-action" aria-expanded={searchOpen}
         aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
+      <button type="button" className="sod29-action" aria-expanded={posts} aria-controls="world-orbit-results" onClick={() => selectPane(posts ? null : "posts")}>ממצאים מעובדים מפוסטים</button>
       {resume ? <Link className="sod29-action" to={resume.href} state={resume.state}>המשך קריאה · <bdi>{resumeFinding.value}</bdi></Link> : null}
     </div>
   </div>
-  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related} onClickCapture={rememberFinding}>
+  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related && !posts} onClickCapture={rememberFinding}>
     {kind ? <React.Suspense fallback={<p role="status">פותח את החומר של {chosen.value}…</p>}>
       <NumberItems key={`${chosen.id}-${kind}`} inline value={chosen.value} orbit={chosen.id} kind={kind} state={material} retry={retry} />
     </React.Suspense> : null}
@@ -130,5 +170,26 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
         sourceRef={chosen.batchKey ? undefined : sourceRef} batchKey={chosen.batchKey}
         returnTo={sliceReturn} />
     </React.Suspense> : null}
-  </div></>;
+    {posts ? <section className="sod29-treasury-posts" aria-label="ממצאים מיחידות פוסט">
+      {postFindings === null ? <p role="status">טוען ממצאים מפוסטים…</p> : null}
+      {postFindings?.error ? <p role="status">קריאת הממצאים נכשלה. <button type="button" className="r29-btn is-quiet" onClick={() => setPostRetry(attempt => attempt + 1)}>ניסיון חוזר</button></p> : null}
+      {postFindings?.rows?.length === 0 ? <p>אין כרגע ממצאים מאומתים עם קישור ליחידת פוסט.</p> : null}
+      {postFindings?.rows?.length ? <ul>{postFindings.rows.map(row => {
+        const anchor = `world-post-unit-${row.id}`;
+        const returnTo = `/world?${paneSearch("posts")}#${anchor}`;
+        return <li key={row.id}>
+          <Link to={`/world?${new URLSearchParams({ finding: row.id, returnTo })}`} id={anchor}>{row.title}</Link>
+          {row.contributor ? <small>{row.contributor}</small> : null}
+          <Link className="sod29-orbit-finding-source" to={row.sourceHref}>יחידת המקור</Link>
+        </li>;
+      })}</ul> : null}
+    </section> : null}
+  </div>
+  <section className="sod29-treasury-picks" aria-label="עוד באוצר המלוכה">
+    {otherFindings.map(finding => <Link key={finding.id} className="sod29-treasury-pick"
+      to={`/world?${paneSearch(null, finding.id)}#${anchorFor(finding.id)}`} preventScrollReset>
+      <bdi>{finding.value}</bdi><span className="sod29-treasury-kind">{finding.type}</span><strong>{finding.title}</strong>
+    </Link>)}
+  </section>
+  </>;
 }
