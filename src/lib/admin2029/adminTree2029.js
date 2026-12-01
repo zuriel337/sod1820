@@ -31,12 +31,12 @@ export const LAYERS = Object.freeze([
 // status colour (success / warning / danger stay canonical status only). PROPOSAL FOR APPROVAL: if adopted, this mapping belongs in the
 // shared Royal kind registry (royal2029.css "Hue by kind"), not in a page.
 export const GATES = Object.freeze([
-  { id: "analytics", label: "אנליטיקס", short: "אנליטיקס", icon: "graph", hue: "azure", motto: "מי בא, מאיפה ומה עשה", freeze: "Analytics & Growth", owner: "traffic_intelligence_law" },
-  { id: "mail", label: "רשימת תפוצה ודיוור", short: "דיוור", icon: "mail", hue: "rose", motto: "המכתבים של הממלכה", freeze: "Analytics & Growth", owner: "subscription_funnel_law" },
+  { id: "analytics", label: "אנליטיקס", short: "אנליטיקס", icon: "graph", hue: "rose", motto: "מי בא, מאיפה ומה עשה", freeze: "Analytics & Growth", owner: "traffic_intelligence_law" },
+  { id: "mail", label: "רשימת תפוצה ודיוור", short: "דיוור", icon: "mail", hue: "gold", motto: "המכתבים של הממלכה", freeze: "Analytics & Growth", owner: "subscription_funnel_law" },
   { id: "users", label: "משתמשים וקהילה", short: "משתמשים", icon: "community", hue: "teal", motto: "האנשים שבאו להישאר", freeze: "Overview", owner: "person_foundation_contract_law" },
   { id: "inbox", label: "הודעות ואישורים", short: "הודעות", icon: "conversation", hue: "amber", motto: "מה מחכה להכרעתך", freeze: "Overview", owner: "system_suggestions_law" },
-  { id: "content", label: "ניהול תוכן", short: "תוכן", icon: "posts", hue: "gold", motto: "הפוסטים, הבית והעדכונים", freeze: "Knowledge/Content links", owner: "publishing_conventions" },
-  { id: "raziel", label: "רזיאל ומטטרון", short: "רזיאל", icon: "raziel", hue: "violet", motto: "התבונה שמחברת הכול", freeze: "AI Agents & Tasks", owner: "raziel_routing_law" },
+  { id: "content", label: "ניהול תוכן", short: "תוכן", icon: "posts", hue: "azure", motto: "הפוסטים, הבית והעדכונים", freeze: "Knowledge/Content links", owner: "publishing_conventions" },
+  { id: "raziel", label: "רזיאל ומטטרון", short: "רזיאל", icon: "raziel", hue: "raziel", motto: "התבונה שמחברת הכול", freeze: "AI Agents & Tasks", owner: "raziel_routing_law" },
   { id: "health", label: "בריאות האתר", short: "בריאות", icon: "signal", hue: "sapphire", motto: "דופק, מהירות וזמינות", freeze: "Platform & Media", owner: "system_suggestions_law" },
   { id: "settings", label: "הגדרות ותשתיות", short: "תשתיות", icon: "settings", hue: "violet-deep", motto: "המנגנונים שמתחת לרצפה", freeze: "Release & Security", owner: "site_flags_lock_law" },
 ]);

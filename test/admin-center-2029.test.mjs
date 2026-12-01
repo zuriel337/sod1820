@@ -129,11 +129,19 @@ test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — e
   const icons = read("src/components/experience2029/NavigationIcon2029.jsx");
   const royal = read("src/components/experience2029/royal2029.css");
   const css = read("src/pages/adminCenter2029.css");
+  const frame = read("src/components/experience2029/SystemFrame2029.jsx");
   for (const g of GATES) {
     assert.match(icons, new RegExp(`\\b${g.icon}\\b`), `${g.id}: glyph from the existing icon library`);
-    assert.match(royal, new RegExp(`--r29-${g.hue}:`), `${g.id}: hue is an existing Royal role`);
-    assert.match(css, new RegExp(`\\[data-adm-family="${g.id}"\\]\\{--r29-hue:var\\(--r29-${g.hue}\\)\\}`));
+    // Raziel keeps the site's own Raziel tokens (set by SystemFrame2029); every other family takes an existing Royal role.
+    const token = g.hue === "raziel" ? "--s29-raziel-violet" : `--r29-${g.hue}`;
+    assert.match(g.hue === "raziel" ? frame : royal, new RegExp(`${token}["']?:`), `${g.id}: hue is an existing canonical token`);
+    assert.match(css, new RegExp(`\\[data-adm-family="${g.id}"\\]\\{--r29-hue:var\\(${token}\\)\\}`));
   }
+  // Reconciled with the site's one mapping (royal2029.css "Hue by kind"): a family that has a site meaning uses that meaning's hue.
+  const byId = Object.fromEntries(GATES.map(g => [g.id, g.hue]));
+  assert.deepEqual([byId.content, byId.mail, byId.users, byId.inbox, byId.raziel], ["azure", "gold", "teal", "amber", "raziel"]);
+  assert.match(royal, /\[data-r29-kind="post"\][^{]*\{--r29-hue:var\(--r29-azure\)/, "content = post (azure) in the site mapping");
+  assert.doesNotMatch(css, /var\(--r29-violet\)/, "Raziel surfaces use the Raziel tokens, not the generic violet role");
   assert.equal(new Set(GATES.map(g => g.hue)).size, GATES.length, "each family is distinguishable");
   assert.deepEqual(cssDeviations(css), [], "the admin stylesheet draws no button look (Design V2 §14.4)");
   for (const [file, source] of Object.entries(gateSources)) assert.doesNotMatch(source, /sod29-action|adm29-pill/, `${file}: actions are .r29-btn, choices .r29-chip`);
