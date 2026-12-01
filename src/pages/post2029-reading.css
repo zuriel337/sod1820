@@ -1816,6 +1816,24 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{
     position:static;inline-size:min(100%,520px);box-sizing:border-box;margin-inline:auto
   }
+  /* The authored timeline can start sooner when its closed disclosures share one row. */
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
+    display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;column-gap:10px
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
+    grid-column:1 / -1;order:0
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
+    grid-column:1;grid-row:4
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
+    grid-column:2;grid-row:4
+  }
+}
+@media(max-width:360px){
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-grid>.sod29-reading-cover{
+    inline-size:60px;block-size:60px;width:60px;height:60px
+  }
 }
 
 /* Public connections: one compact row before the continue-reading line, in the Post's own chip language. Every chip is a 44px target and the rows touch without overlapping:

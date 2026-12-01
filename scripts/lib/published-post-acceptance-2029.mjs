@@ -172,26 +172,76 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
   await title.waitFor({ timeout: 18000 });
   await help.waitFor({ timeout: 18000 });
   assert.equal(await page.locator('html').getAttribute('data-theme-2029'), theme, 'reader theme');
+  const cover = article.locator('.sod29-reading-hero .sod29-reading-cover img');
+  const coverCount = await cover.count();
+  assert.ok(coverCount <= 1, 'the opening has at most one reading cover');
+  if (coverCount) {
+    await cover.scrollIntoViewIfNeeded();
+    await cover.evaluate(image => image.decode());
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   const geometry = await article.evaluate((element) => {
     const box = selector => element.querySelector(selector).getBoundingClientRect();
     const heading = box('h1');
     const trigger = box('.sod29-orientation-host .sod29-learn-mark-trigger');
+    const details = box('.sod29-post-details > summary');
+    const hero = box('.sod29-reading-hero');
+    const overlap = (a, b) => Math.min(a.right, b.right) > Math.max(a.left, b.left)
+      && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top);
+    const cover = element.querySelector('.sod29-reading-hero .sod29-reading-cover img');
+    const bars = [...document.querySelectorAll('.sod29-header, .sod29-command-island.is-single-command-bar')];
     return {
-      overlap: Math.min(heading.right, trigger.right) > Math.max(heading.left, trigger.left)
-        && Math.min(heading.bottom, trigger.bottom) > Math.max(heading.top, trigger.top),
+      overlap: overlap(heading, trigger),
+      detailsOverlap: overlap(heading, details) || overlap(details, trigger),
+      barsOverlap: bars.some(bar => [heading, trigger, details].some(control => overlap(bar.getBoundingClientRect(), control))),
       overflow: document.documentElement.scrollWidth > innerWidth,
       triggerHeight: trigger.height,
       triggerWidth: trigger.width,
+      detailsHeight: details.height,
+      openingHeight: Math.round(hero.height),
+      cover: cover ? { width: cover.naturalWidth, height: cover.naturalHeight,
+        displayedWidth: Math.round(cover.getBoundingClientRect().width),
+        inOpening: cover.getBoundingClientRect().left >= hero.left && cover.getBoundingClientRect().right <= hero.right } : null,
     };
   });
+  await screenshot('opening');
   const stack = article.locator('.research-reading[data-reading-timeline]');
   const research = Boolean(await stack.count());
-  const samples = research ? await readResearchContrast(stack)
+  const inventory = research ? await stack.locator('[data-sod-unit]').evaluateAll(units => units.map(unit => {
+    const front = unit.querySelector('.research-unit-front');
+    const heading = front?.querySelector('h2[data-sod-role="title"]');
+    const ornament = heading && getComputedStyle(heading, '::before');
+    const art = unit.querySelector('.research-front-hint');
+    const essence = unit.querySelector('[data-map-essence]');
+    const depth = unit.querySelector('details[data-map-depth]');
+    return { anchor: unit.id, titleCentered: heading && getComputedStyle(heading).textAlign === 'center',
+      hasOrnament: Boolean(ornament && !['none', 'normal'].includes(ornament.content)),
+      ornamentClear: ornament && parseFloat(getComputedStyle(heading).paddingBlockStart) >= parseFloat(ornament.lineHeight),
+      coins: [...unit.querySelectorAll('.research-front-number')].map(link =>
+        ({ value: link.dataset.gem, royal: link.classList.contains('r29-coin'), url: new URL(link.href).pathname })),
+      art: art ? { letters: art.querySelectorAll('.research-letter-row b').length,
+        beforeText: Boolean(essence && art.compareDocumentPosition(essence) & Node.DOCUMENT_POSITION_FOLLOWING) } : null,
+      disclosure: Boolean(depth?.querySelector(':scope > summary')),
+    };
+  })) : [];
+  const adopted = research && await stack.evaluate(node => node.classList.contains('r29-hall'));
+  const bodySamples = research ? await readResearchContrast(stack)
     : await readContrast(article, ['h1', '.sod29-reading-source p']);
+  const samples = [...bodySamples, ...await readContrast(article, ['.sod29-learn-mark-label', '.sod29-post-details-label'])];
   const problems = [
     geometry.overlap && 'the help trigger overlaps the Post title',
+    geometry.detailsOverlap && 'Post details overlaps a title or a control',
+    geometry.barsOverlap && 'a frame bar overlaps the Post opening controls',
     geometry.overflow && 'horizontal page overflow',
     Math.min(geometry.triggerHeight, geometry.triggerWidth) < 44 && 'help touch target',
+    geometry.detailsHeight < 44 && 'Post details touch target',
+    geometry.cover && (!geometry.cover.inOpening || !geometry.cover.displayedWidth || !geometry.cover.width) && 'reading cover is clipped or unavailable',
+    ...(adopted ? inventory.flatMap(unit => [
+      (!unit.titleCentered || !unit.hasOrnament || !unit.ornamentClear) && `${unit.anchor}: title or ornament`,
+      unit.coins.some(coin => !coin.royal || coin.url !== `/number/${coin.value}`) && `${unit.anchor}: canonical gold number link`,
+      unit.art && !unit.art.beforeText && `${unit.anchor}: illustration follows the explanation`,
+      !unit.disclosure && `${unit.anchor}: unit expansion missing`,
+    ]) : []),
     ...samples.filter(sample => sample.ratio < 4.5).map(sample => `${sample.selector} contrast ${sample.ratio.toFixed(2)}`),
   ].filter(Boolean);
   assert.equal(problems.length, 0, problems.join(' · '));
@@ -228,7 +278,7 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
     await depth.locator(':scope > summary').scrollIntoViewIfNeeded();
     await screenshot('expanded-unit');
   }
-  return { ...geometry, samples };
+  return { ...geometry, samples, inventory };
 }
 
 async function readResearchContrast(stack) {
@@ -237,7 +287,8 @@ async function readResearchContrast(stack) {
   const summary = depth.locator(':scope > summary');
   if (!await depth.evaluate(node => node.open)) await summary.click();
   const samples = await readContrast(unit, ['h2', '[data-map-essence]', '[data-reading-unit-content] > p', '.research-front-number bdi',
-    '.research-letter-row b', '.research-calculations a b', '.research-calculations a strong']);
+    ...Array.from({ length: 6 }, (_, index) => `.research-letter-row .letter-shade-${index}`),
+    '.research-calculations a b', '.research-calculations a strong']);
   assert.ok(samples.length >= 4, 'representative Post body elements');
   return samples;
 }
