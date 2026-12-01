@@ -48,12 +48,13 @@ test('host bridge rejects same-origin spoof: e.source must be the exact iframe c
 function hostMessageHarness(overrides = {}) {
   const toolWindow = { document: {} };
   const sent = [], operations = [], gates = [], legacyGates = [];
+  toolWindow.postMessage = message => sent.push(message);
   const start = src.indexOf('async function onMsg(e)');
   const end = src.indexOf('    window.addEventListener("message", onMsg);', start);
   const context = {
     window: { location: { origin: 'https://els.test' } },
     iframeRef: { current: { contentWindow: toolWindow, get contentDocument() { return toolWindow.document; } } },
-    readyDocumentRef: { current: null }, exactProbeRef: { current: null },
+    readyDocumentRef: { current: null }, exactProbeRef: { current: null }, searchDelivery: { current: null },
     verified: false, experience2029: true,
     onOperation: (message) => operations.push(message),
     onGate: (message) => gates.push(message),
@@ -67,6 +68,8 @@ function hostMessageHarness(overrides = {}) {
   context.messageContextRef = { current: context };
   const probeCallback = src.match(/const sendExactSkipProbe = useCallback\(([\s\S]*?), \[postToTool\]\);/)[1];
   runInNewContext('globalThis.sendExactSkipProbe = ' + probeCallback, context);
+  const sendSearch = src.match(/const sendSearch = useCallback\(([\s\S]*?), \[\]\);/)[1];
+  runInNewContext('globalThis.sendSearch = ' + sendSearch, context);
   runInNewContext(src.slice(start, end) + ';globalThis.handle=onMsg;', context);
   return {
     sent, operations, gates, legacyGates, context, toolWindow,

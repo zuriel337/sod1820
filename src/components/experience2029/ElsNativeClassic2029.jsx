@@ -1,9 +1,10 @@
+import { clearElsDraft, readElsDraft, writeElsDraft } from "../../lib/research/elsLocalRecovery.js";
 import { startElsTelemetry, captureElsUi } from "../../lib/research/elsTelemetryRuntime2029.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMatrixDrag } from "./useMatrixDrag.js";
 import { foldOptionsFor } from "../../lib/elsSplitMatrix.js";
 import { fitCellPx, fitWindow, freeCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
-import { elsMatrixLoadKey, savedMatrixMatchesAxis } from "../../lib/elsSavedMatrix.js";
+import { elsMatrixLoadKey, savedMatrixMatchesAxis, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { parseElsHitKey, buildJourneyPromotion } from "../../lib/elsJourney.js";
 import { buildElsRazielMatrixContext } from "../../lib/research/elsRazielMatrixContext.js";
@@ -943,7 +944,7 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
 
 export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null }) {
   const palette = use2029Palette("research_lab");
-  const { user, isAdmin, verified } = useAuth();
+  const { user, isAdmin, verified, loading: authLoading } = useAuth();
   const [query, setQuery] = useState(clean(initialSeed));
   // The iframe source stays stable after mount. User-initiated searches travel through native-search,
   // so changing a term/scope never creates a second engine instance or remounts the canonical one.
@@ -956,6 +957,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const projection = projectElsReadingFindings(readingPending ? null : readingResult, readingContext?.axis, engineState?.matrix);
     return { ...projection, findings: projection.findings.map((finding, i) => ({ ...finding, color: palette.matrix.findings[i % palette.matrix.findings.length].color })) };
   }, [readingResult, readingPending, readingContext, engineState?.matrix, palette]);
+  const [draftRestore, setDraftRestore] = useState(null);
+  const restoredDraft = draftRestore?.owner === (user?.is_anonymous ? null : user?.id ?? null) && draftRestore?.record === (matrix?.id ?? null) ? draftRestore : null;
+  const journeyTarget = restoredDraft?.item ?? (researchLoad?.researchCommand === true ? null : researchLoad);
   const [readingDisplay, setReadingDisplay] = useState(null);
   const researchWorkspace = researchProfile && !guidedProfile;
   const readingOverlayVisible = researchWorkspace && !!readingProjection.findings.length && !(readingDisplay?.result === readingResult && readingDisplay.hidden);
@@ -970,11 +974,21 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const telemetryOperations = useRef({});
   const telemetrySource = () => ({mode:guidedProfile?'guided':researchProfile?'research':'classic',scope:engineStateRef.current?.scope,isAdmin});
   const beginTelemetry = (kind,requestId,source={}) => {
-    telemetryOperations.current[kind]?.tracker.update('tracking_stopped');
+    telemetryOperations.current[kind]?.tracker.update('tracking_stopped',{reason:'superseded'});
     const tracker=startElsTelemetry(kind,{...telemetrySource(),...source});
     telemetryOperations.current[kind]={requestId,tracker};return tracker;
   };
-  useEffect(()=>()=>{for(const value of Object.values(telemetryOperations.current))value.tracker.update('tracking_stopped');telemetryOperations.current={};},[user?.id]);
+  useEffect(() => {
+    const finish = (event) => {
+      if (event?.persisted) return;
+      for (const value of Object.values(telemetryOperations.current)) {
+        value.tracker.update("tracking_stopped", { reason: "page_departed", keepalive: true });
+      }
+      telemetryOperations.current = {};
+    };
+    window.addEventListener("pagehide", finish);
+    return () => { window.removeEventListener("pagehide", finish); finish(); };
+  }, [user?.id]);
   const [classicOpen, setClassicOpen] = useState(false);
   useEffect(() => { if (researchProfile) setClassicOpen(false); }, [researchProfile]);
   const [activeTool, setActiveTool] = useState(() => !matrixFirst && window.matchMedia("(min-width:981px)").matches ? "findings" : null);
@@ -1093,7 +1107,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const cameraViewport = () => cameraStageRef.current?.querySelector(".els29-native-matrix-scroll");
   const matrixBusy = ["opening", "verifying", "restoring-findings"].includes(operations.load?.status)
     || [operations.search, operations.findings].some(operation => ["searching", "verifying"].includes(operation?.status));
-  const savedLoadKey = matrixFirst ? elsMatrixLoadKey(matrix, researchLoad?.researchCommand === true ? null : researchLoad) : null;
+  const savedLoadKey = matrixFirst ? elsMatrixLoadKey(matrix, journeyTarget) : null;
   const savedLoadComplete = Boolean(savedLoadKey && completedLoadKey === savedLoadKey);
   const paintPlan = matrixFirst && active && !classicOpen && !loadError && !matrixBusy && savedLoadComplete
     && engineState?.status === "ok" ? progressivePlan.key : null;
@@ -1449,6 +1463,47 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const [crossRadius, setCrossRadius] = useState(18);
   const [crossLetterGap, setCrossLetterGap] = useState(0);
   const [windowSize, setWindowSize] = useState("small");
+  const draftOwner = user?.is_anonymous ? null : user?.id ?? null;
+  const draftRecord = matrix?.id ?? null;
+  const allowGuestDraft = draftRecord === null || matrix?.visibility === "public";
+  const draftContext = JSON.stringify([draftOwner, draftRecord]);
+  const [allowedDraftContext, setAllowedDraftContext] = useState(null);
+  const draftOptIn = allowedDraftContext === draftContext && !authLoading;
+  const [draftOffer, setDraftOffer] = useState(null);
+  const [draftForm, setDraftForm] = useState(null);
+  const [draftWarning, setDraftWarning] = useState(false);
+  const draftTarget = `/code?mode=${researchProfile ? "research" : "classic"}${draftRecord ? `&record=${encodeURIComponent(draftRecord)}` : ""}`;
+  useEffect(() => {
+    setAllowedDraftContext(null); setDraftRestore(null); setDraftForm(null); setDraftWarning(false);
+    setDraftOffer(authLoading ? null : readElsDraft(() => window.sessionStorage, draftOwner, draftRecord, allowGuestDraft));
+  }, [authLoading, draftOwner, draftRecord, allowGuestDraft]);
+  useEffect(() => {
+    if (!draftOptIn || draftOffer || (draftRestore?.item && completedLoadKey !== elsMatrixLoadKey(null, draftRestore.item))) return;
+    const form = draftForm?.hitId === engineState?.axis?.hitId ? draftForm : null;
+    const success = writeElsDraft(() => window.sessionStorage, { owner: draftOwner, record: draftRecord },
+      engineState, { query, crossTerm, crossThirdTerm, crossOpen, thirdRequired, crossRadius, crossLetterGap, windowSize },
+      { classicGlyphs, heightExpanded, shortSkipView }, form);
+    setDraftWarning(!success);
+  }, [draftOptIn, draftOffer, draftRestore, completedLoadKey, draftOwner, draftRecord, draftForm, engineState, query, crossTerm,
+    crossThirdTerm, crossOpen, thirdRequired, crossRadius, crossLetterGap, windowSize, classicGlyphs, heightExpanded, shortSkipView]);
+  const restoreLocalDraft = () => {
+    if (!draftOffer) return;
+    const { input, item, view, form } = draftOffer;
+    setDraftRestore({ item: item && { ...item, researchNonce: "local-recovery" }, form, owner: draftOwner, record: draftRecord });
+    if (input) {
+      markDraft(true); setQuery(input.query || ""); setCrossTerm(input.crossTerm || ""); setCrossThirdTerm(input.crossThirdTerm || "");
+      setCrossOpen(input.crossOpen === true); setThirdRequired(input.thirdRequired === true); setCrossRadius(input.crossRadius ?? 18);
+      setCrossLetterGap(input.crossLetterGap ?? 0); setWindowSize(input.windowSize ?? "small");
+    }
+    setClassicGlyphs(view?.classicGlyphs === true); setHeightExpanded(view?.heightExpanded === true);
+    setShortSkipView(view?.shortSkipView === "columns" ? "columns" : "reading");
+    setDraftForm(form); setDraftOffer(null); setAllowedDraftContext(draftContext);
+    if (item) { setResearchOpen(true); setActiveTool("research"); }
+  };
+  const discardLocalDraft = () => {
+    clearElsDraft(() => window.sessionStorage, draftOwner, draftRecord, allowGuestDraft);
+    setAllowedDraftContext(null); setDraftOffer(null); setDraftWarning(false);
+  };
   const crossRadiusDraftRef = useRef({ edited: false, revision: 0, submitted: null });
   const [lensRequest, setLensRequest] = useState(null);
   const lensRequestRef = useRef(null);
@@ -1501,7 +1556,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
 
   // origin: "user" for a search the person asked for; "command" for one started by a research load. The page drops older loads and
   // opens a new subject only for the first.
+  const pendingSearchKey = useRef(null);
   const requestSearch = (kind, payload = {}, origin = "user") => {
+    const key = JSON.stringify([kind, payload, windowSize]);
+    if (pendingSearchKey.current?.key === key) return;
+    pendingSearchKey.current = { key, seq: searchSeqRef.current + 1 };
     lastSearchKindRef.current = kind;
     markDraft(false);
     setFsQueryOpen(false);
@@ -1514,10 +1573,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     resetGuidedRun();
     ++findingsSeqRef.current;
     const seq = ++searchSeqRef.current;
-    beginTelemetry("search",seq,{scope:payload.scope||engineStateRef.current?.scope});
+    const tracker = beginTelemetry("search",seq,{scope:payload.scope||engineStateRef.current?.scope});
     setOperations({ search: { kind: "search", searchKind: kind, requestId: seq, status: "searching", startedAt: Date.now(), previousAxis: engineStateRef.current?.axis?.hitId, payload }, findings: null });
     setActiveTool("results");
-    setSearchRequest({ kind, windowSize, ...payload, seq });
+    setSearchRequest({ kind, windowSize, ...payload, seq, interactionId: tracker.operationId });
   };
 
   useEffect(() => {
@@ -1562,17 +1621,17 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const membershipChanged = findings.length !== previousTerms.length || findings.some((finding) => !previousTerms.includes(finding.t));
     if (membershipChanged && !preserveRead) resetReadContext();
     const seq = ++findingsSeqRef.current;
-    if (membershipChanged || pending || foldSearch) beginTelemetry("findings",seq);
+    const tracker = membershipChanged || pending || foldSearch ? beginTelemetry("findings",seq) : null;
     if (membershipChanged || pending || foldSearch) setOperations((current) => ({ ...current, findings: { kind: "findings", requestId: seq, status: "searching", startedAt: Date.now() } }));
-    setFindingsRequest({ findings, seq, foldSearch });
+    setFindingsRequest({ findings, seq, foldSearch, interactionId: tracker?.operationId });
     return seq;
   };
 
   const handleOperation = (operation) => {
     const kind = operation?.kind;
-    if(kind==='load'&&operation.status==='opening'&&telemetryOperations.current.load?.requestId!==operation.requestId)beginTelemetry('load',operation.requestId);
+    if(kind==='load'&&operation.status==='opening'&&telemetryOperations.current.load?.requestId!==operation.requestId)beginTelemetry('load',operation.requestId,{interactionId:operation.interactionId});
     const observed=telemetryOperations.current[kind];
-    if(observed?.requestId===operation.requestId)observed.tracker.update(operation.status,{partial:operation.partial});
+    if(observed?.requestId===operation.requestId)observed.tracker.update(operation.status,{partial:operation.partial,count:operation.found,reason:operation.reason});
     if (kind === "load") {
       if (operation.status === "opening") {
         setLoadError(null); setNotice(""); setDistantFinding(null);
@@ -1593,12 +1652,23 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       ? "לא נמצא מפגש בין המונחים בסריקה הזאת. אפשר להגדיל את החלון או את המרחק, או לשנות מונח ולחפש שוב."
       : "לא נמצאו מופעים בסריקה הזאת. אפשר לשנות את המונח ולנסות שוב.");
     if (kind === "search" && ["done", "empty", "error", "cancelled"].includes(operation.status)) {
+      if (pendingSearchKey.current?.seq === operation.requestId) pendingSearchKey.current = null;
       openTool("results");
       requestAnimationFrame(() => {
         if (window.matchMedia("(max-width:980px)").matches) panelRef.current?.querySelector("#els29-context-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
       });
     }
   };
+
+  useEffect(() => {
+    if (engineReady || !searchRequest) return;
+    const timer = setTimeout(() => {
+      setSearchRequest(null);
+      handleOperation({ kind: "search", requestId: searchRequest.seq, status: "error", reason: "timeout",
+        message: "כלי החיפוש לא נטען בזמן. אפשר לנסות שוב." });
+    }, 20000);
+    return () => clearTimeout(timer);
+  }, [engineReady, searchRequest]);
 
   const submit = (event) => {
     event?.preventDefault?.();
@@ -2148,6 +2218,17 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       : researchWorkspace && readingActive ? readingPending ? "Fable סורק את המטריצה…" : "Fable סורק מופע אחר…"
       : lensPending ? "טוען מקור והקשר…" : null} />
     <SearchProgress operation={operations.search} onCancel={() => cancelOperation("search", { keepPartial: operations.search?.found > 0 })} />
+    {!classicOpen && !presentationView ? <div className="els29-local-draft">
+      {draftOffer ? <div role="group" aria-label="שחזור טיוטת מחקר">
+        <span>יש טיוטת מחקר מהכרטיסייה הזאת.</span>
+        <button type="button" onClick={restoreLocalDraft}>שחזר טיוטה</button>
+        <button type="button" onClick={discardLocalDraft}>מחק טיוטה</button>
+      </div> : <label><input type="checkbox" checked={draftOptIn}
+        onChange={event => event.target.checked ? setAllowedDraftContext(draftContext) : discardLocalDraft()} />
+        שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות
+      </label>}
+      {draftWarning ? <p role="status">לא ניתן לשמור טיוטה בכרטיסייה. אפשר להמשיך לעבוד ולשמור את הצופן בחשבון.</p> : null}
+    </div> : null}
     {notice ? <div className="els29-native-notice" role="status">{notice}{accountRequired ? <> · <a href="/login">כניסה לחשבון</a></> : null}</div> : null}
 
     {guidedProfile ? <section className="els29-guided-result-overview" aria-label="מצב חבילת הגילוי">
@@ -2250,6 +2331,14 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <MatrixSnapshot state={displayState} entry={matrixEntry} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive && !discoveryView ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={waitingForMeeting ? { mode: "meeting", index: -1 } : revealPresentation} presentationPlan={waitingForMeeting ? meetingPlan : presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
+        {matrixActive && !classicOpen && !presentationView && !fullscreen && !cameraFullscreen ? <div className="r29 els29-matrix-save">
+          {saveResult?.ok && saveResult.axisHitId === engineState.axis.hitId ? <>
+            <span role="status">הצופן נשמר</span>
+            <a className="r29-btn is-quiet" href={savedMatrixWorkspaceHref(saveResult.row || { id: saveResult.id })}>פתח מחדש</a>
+          </> : null}
+          <button type="button" className="r29-btn is-primary" disabled={savePending || searchPending || ["searching", "verifying"].includes(operations.findings?.status)}
+            onClick={event => { pauseCamera(); setResearchOpen(true); openTool("research", event.currentTarget); }}>שמירת הצופן</button>
+        </div> : null}
         {matrixActive && !classicOpen && (!revealPresentation || meetingPhase === "overview") && qualityStars !== null ? <p className="els29-native-quality-summary" aria-label="איכות הצופן">
           <strong>איכות הצופן</strong> · <bdi>{qualityStars}/5</bdi> כוכבים
           {Number.isFinite(quality.rarity) ? <> · נדירות שמורה <bdi>1:{quality.rarity}</bdi></> : null}
@@ -2466,10 +2555,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           guidedSourceContext={guidedSourceContext} guidedSourcePendingItemId={guidedSourcePendingItemId}
           onHighlightVerse={highlightVerse} verseHighlight={verseHighlight}
           onSelect={requestControl} onRetry={() => requestSearch(operations.search?.searchKind || "regular", operations.search?.payload || { term: query, scope: activeScope })} />
-        <ElsSavePanel2029 visible={activeTool === "research"} state={engineState} matrix={matrix} user={user}
+        <ElsSavePanel2029 visible={activeTool === "research"} state={engineState} matrix={matrix} user={draftOwner ? user : null}
+          loginHref={`/login?returnTo=${encodeURIComponent(draftTarget)}`} restoredForm={restoredDraft?.form} onDraftChange={setDraftForm}
           pending={savePending} busy={searchPending || ["searching", "verifying"].includes(operations.findings?.status)} result={saveResult}
           onSave={requestSave} onWorkspace={publicClassic ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
-          onAccount={() => { setAccountRequired(true);setNotice("שמירה פרטית זמינה לאחר התחברות לחשבון."); }} />
+          />
         <FindingsRail
           readingCount={researchWorkspace ? readingProjection.findings.length : 0}
           onHighlightVerse={highlightVerse} verseHighlight={verseHighlight}
@@ -2505,7 +2595,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         <TzofenEmbed
           seed={engineSeed || undefined}
           matrix={matrix}
-          journeyLoad={researchLoad?.researchCommand === true ? null : researchLoad}
+          journeyLoad={journeyTarget}
           exactSkipProbe={researchProbe}
           onExactSkipProbeResult={onResearchProbeResult}
           formsPreviewRequest={formsPreviewRequest}
@@ -2518,7 +2608,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           onState={handleEngineState}
           onEngineReady={() => setEngineReady(true)}
           onOperation={handleOperation}
-          onGate={() => { setClassicOpen(false); setOperations({ search: null, findings: null }); setAccountRequired(true); setNotice("פעולה זו זמינה דרך החשבון באתר."); }}
+          onGate={() => { pendingSearchKey.current = null; setClassicOpen(false); setOperations({ search: null, findings: null }); setAccountRequired(true); setNotice("פעולה זו זמינה דרך החשבון באתר."); }}
           onOnboardingRequired={() => { setClassicOpen(false); setNotice("התחילו במילה קצרה, ואז בדקו את המקור והמילים שסביבה."); }}
           lensRequest={lensRequest}
           matrixWindowRequest={projectedOption ? foldRequest : null}
@@ -2530,8 +2620,16 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           findingControlRequest={findingControlRequest}
           contextRequest={contextRequest}
           saveRequest={saveRequest}
-          onSaveResult={(result) => { if (result.requestId !== saveRequest?.seq) return;telemetryOperations.current.save?.tracker.update(result.ok?"done":"error");setSavePending(false);setSaveResult(result);if (result.ok) onSaved?.(result.row); }}
-          onLoadError={(error) => { setLoadError(error); if (researchLoad) onResearchLoadError?.(error); setNotice(error?.reason === "corpus-mismatch"
+          onSaveResult={(result) => { if (result.requestId !== saveRequest?.seq) return;telemetryOperations.current.save?.tracker.update(result.ok?"done":"error",{reason:result.error});setSavePending(false);setSaveResult({ ...result, axisHitId: saveRequest.axisHitId });if (result.ok) onSaved?.(result.row); }}
+          onLoadError={(error) => {
+            if (restoredDraft?.item) {
+              setAllowedDraftContext(null);
+              setDraftRestore(null);
+              setDraftOffer(readElsDraft(() => window.sessionStorage, draftOwner, draftRecord, allowGuestDraft));
+              setNotice("אימות הטיוטה לא הושלם. היא נשארה בכרטיסייה ואפשר לנסות שוב.");
+              return;
+            }
+            setLoadError(error); if (researchLoad) onResearchLoadError?.(error); setNotice(error?.reason === "corpus-mismatch"
             ? "המופע השמור שייך לקורפוס אחר (תורה או תנ״ך) מזה שנפתח, ולכן לא שוחזר. שום מופע אחר לא הוצג במקומו."
             : error?.reason === "occurrence-mismatch"
               ? "מזהה המופע השמור סותר את המיקום שלו, ולכן לא שוחזר. שום מופע אחר לא הוצג במקומו."

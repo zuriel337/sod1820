@@ -1518,6 +1518,8 @@ const realHostStubs = {
     if(Array.isArray(window.__fixtureHoldOps)&&window.__fixtureHoldOps.includes(op))await new Promise(resolve=>{(window.__fixtureHeldOps||=[]).push(resolve);window.__fixtureReleaseHeld=()=>window.__fixtureHeldOps.splice(0).forEach(done=>done());signal?.addEventListener('abort',resolve,{once:true});});
     if(signal?.aborted)return {data:null,error:{message:'aborted'}};
     if(window.__fixtureVerificationDelay)await new Promise(resolve=>setTimeout(resolve,window.__fixtureVerificationDelay));
+    (window.__bridgeCalls||=[]).push({op,interactionId:payload.interaction_id});
+    if(window.__fixtureRateLimited)return {data:null,error:{context:new Response('{"error":"rate_limited"}',{status:429})}};
     const response=await fetch('/oracle',{method:'POST',body:JSON.stringify({op,payload,denied:window.__fixtureVerificationDenied})}).then(result=>result.json());return response.ok?{data:response,error:null}:{data:null,error:{message:response.error}};}}};`,
   '../lib/img.js': `export const thumb=(value)=>value;`,
   '../lib/research/useUniversalWorkspace.js': `const workspace={upsertFinding:()=>{}};export const useUniversalWorkspace=()=>workspace;`,
@@ -1589,7 +1591,7 @@ async function withNative(viewport, run, options = {}) {
     await server.listen();
     browser = await pw.chromium.launch({ headless: true, executablePath });
     const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-    if(readingIndicator)await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    if(readingIndicator||process.env.ELS_OFFLINE==='1')await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     if(telemetry){
       page.__elsTelemetry=[];
       await page.route('**/*',route=>{
@@ -1620,7 +1622,7 @@ async function withNative(viewport, run, options = {}) {
       window.__fixtureResearchProfile=researchProfile;
       if (onboarded) localStorage.setItem('tzofen_onboarded_v1', '1');
       window.__fixtureLoadGolden = loadGolden;
-      window.__fixtureTier = tier;
+      window.__fixtureTier = sessionStorage.getItem('fixture-tier-after-login') || tier;
       if (!realHost) return;
       if (window === window.parent) {
         window.__mounts = 0;
@@ -4679,3 +4681,75 @@ async function telemetryBrowserCase(width){
 }
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 390',telemetryBrowserOptions,()=>telemetryBrowserCase(390));
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 1280',telemetryBrowserOptions,()=>telemetryBrowserCase(1280));
+
+test('337 reliability: consent, guest return, member retry, reload and private receipt on mobile',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+   const consent=page.getByLabel('שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות');
+   const saveAction=page.getByRole('button',{name:'שמירת הצופן',exact:true});
+   const restore=page.getByRole('button',{name:'שחזר טיוטה',exact:true});
+   const note=page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true});
+   const shot=async name=>{
+     if(process.env.ELS_SCREENSHOT_DIR)await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,name)});
+   };
+   await saveAction.waitFor();
+   assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(key=>key.startsWith('sod1820:els-recovery:'))),false);
+   await consent.check();
+   const axis=await page.evaluate(()=>window.__state.axis.hitId);
+   await saveAction.scrollIntoViewIfNeeded();
+   assert.ok((await saveAction.boundingBox()).height>=44);
+   await shot('els-337-matrix-save-mobile.png');
+   await saveAction.click();
+   const login=page.getByRole('link',{name:'היכנסו לחשבון כדי לשמור'});
+   assert.equal(new URL(await login.getAttribute('href'),page.url()).searchParams.get('returnTo'),'/code?mode=research');
+   assert.equal(await note.count(),0);
+   await page.evaluate(()=>sessionStorage.setItem('fixture-tier-after-login','registered'));
+   await page.reload();
+   await restore.waitFor();
+   await restore.scrollIntoViewIfNeeded();
+   await shot('els-337-recovery-mobile.png');
+   await restore.click();
+   await page.waitForFunction(id=>window.__state?.verification?.state==='MATCH'&&window.__state?.axis?.hitId===id,axis);
+   await saveAction.click();
+   const text='ממצא בדיקה מבודדת לשחזור לאחר רענון.';
+   await note.fill(text);
+   await page.evaluate(()=>window.__saveFails=true);
+   await activate(page,'שמירת צופן');
+   await page.locator('.els29-native-save-result [role=alert]').waitFor();
+   assert.equal(await note.inputValue(),text);
+   await page.reload();
+   await restore.click();
+   await page.waitForFunction(id=>window.__state?.axis?.hitId===id,axis);
+   await saveAction.click();
+   await note.waitFor();
+   await page.waitForFunction(expected=>document.querySelector('.els29-native-save textarea')?.value===expected,text);
+   await activate(page,'שמירת צופן');
+   await page.locator('.els29-native-save-result [data-state=success]').waitFor();
+   const reopen=page.getByRole('link',{name:'פתח מחדש',exact:true});
+   assert.match(await reopen.getAttribute('href'),/^\/code\?/);
+   await reopen.scrollIntoViewIfNeeded();
+   await shot('els-337-receipt-mobile.png');
+   assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
+   assert.equal(await page.evaluate(()=>window.__publicUploads||0),0);
+ },{realHost:true,mobile:true,tier:'anon'});
+});
+
+test('337 reliability: one action id correlates rate limit and terminal measurement and retains the prior matrix',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+   const previous=await page.evaluate(()=>window.__state.axis.hitId);
+   await page.evaluate(()=>{window.__bridgeCalls=[];window.__fixtureRateLimited=true;});
+   await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('יהוה');
+   await activate(page,'חפש');
+   await page.waitForFunction(()=>window.__operation?.status==='error');
+   assert.equal(await page.evaluate(()=>window.__state.axis.hitId),previous);
+   await page.locator('.els29-native-notice').filter({hasText:'הגעתם למגבלת הבקשות.'}).waitFor();
+   const calls=await page.evaluate(()=>window.__bridgeCalls);
+   assert.ok(calls.length>=1);
+   assert.ok(calls.every(row=>row.interactionId===calls[0].interactionId));
+   for(let i=0;i<20&&!page.__elsTelemetry.some(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);i++)await page.waitForTimeout(50);
+   const terminal=page.__elsTelemetry.find(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);
+   assert.equal(terminal?.p_props.reason,'rate_limited');
+   assert.equal(terminal?.p_props.outcome,'failed');
+ },{realHost:true,mobile:true,telemetry:true,tier:'registered'});
+});

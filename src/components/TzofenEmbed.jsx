@@ -8,7 +8,7 @@ import { elsMatrixLoadKey, savedMatrixToItem, savedMatrixMatchesAxis } from "../
 import { addContribution } from "../lib/contributions.js";
 import { supabase } from "../lib/supabase.js";
 import { thumb } from "../lib/img.js";
-import { newInteractionId } from "../lib/research/interactionCorrelation.js";
+import { newInteractionId, safeInteractionId } from "../lib/research/interactionCorrelation.js";
 import SubscribeGate from "./SubscribeGate.jsx";
 import { useUniversalWorkspace } from "../lib/research/useUniversalWorkspace.js";
 import { elsStateToUniversalFindings } from "../lib/research/universalFinding.js";
@@ -75,6 +75,14 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   const iframeRef = useRef(null);
   const readyDocumentRef = useRef(null);
   const exactProbeRef = useRef(null);
+  const searchDelivery = useRef(null);
+  const sendSearch = useCallback((request) => {
+    if (!request?.kind || !readyDocumentRef.current || readyDocumentRef.current !== iframeRef.current?.contentDocument) return;
+    if (searchDelivery.current === request) return;
+    searchDelivery.current = request;
+    iframeRef.current?.contentWindow?.postMessage(
+      { source: "sod-host", type: "native-search", request, requestId: request.seq }, window.location.origin);
+  }, []);
   const engineRequestsRef = useRef(new Map());
   useEffect(() => () => { for (const controller of engineRequestsRef.current.values()) controller.abort(); engineRequestsRef.current.clear(); }, []);
   const lastKeyRef = useRef(null);   // זהות-הצופן שנטענה לאחרונה — מונע טעינה-חוזרת מיותרת (סרט חוזר) על שינויי-שדה
@@ -390,18 +398,23 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           if (requestId) postToTool({ type: "engine-result", requestId, ok: false, error: "invalid_request" });
           return;
         }
+        if (engineRequestsRef.current.has(requestId)) return;
         const controller = new AbortController();
-        engineRequestsRef.current.get(requestId)?.abort();
         engineRequestsRef.current.set(requestId, controller);
         try {
           const payload = d.payload && typeof d.payload === "object" ? d.payload : {};
           const { data, error } = await supabase.functions.invoke("els-search-bridge", {
-            body: { op, ...payload, interaction_id: newInteractionId() },
+            body: { ...payload, op, interaction_id: safeInteractionId(d.interactionId) || newInteractionId() },
             signal: controller.signal,
           });
           if (controller.signal.aborted) return;
           if (error) {
-            postToTool({ type: "engine-result", requestId, ok: false, error: "bridge_error" });
+            const response = error.context;
+            const status = response?.status;
+            const failure = await response?.json?.().catch(() => null);
+            const reason = status === 429 ? "rate_limited" : failure?.error === "backend_timeout" ? "backend_timeout"
+              : status >= 500 ? "backend_error" : status === 403 ? "auth_required" : status ? "invalid_request" : "network_error";
+            if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: reason });
             return;
           }
           postToTool({
@@ -413,7 +426,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
             rate: data?.rate ?? null,
           });
         } catch {
-          if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: "bridge_error" });
+          if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: "network_error" });
         } finally {
           if (engineRequestsRef.current.get(requestId) === controller) engineRequestsRef.current.delete(requestId);
         }
@@ -438,7 +451,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           lastKeyRef.current = elsMatrixLoadKey(matrix);
           journeyKeyRef.current = journeyLoad ? loadKey : null;
           pendingLoadRef.current = loadKey;
-          postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey });
+          postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, interactionId: newInteractionId() });
         }
         sendExactSkipProbe(exactSkipProbe);
         if (formsPreviewRequest) postToTool({ type: "preview-forms-batch", requestId: formsPreviewRequest.requestId, expressions: formsPreviewRequest.expressions });
@@ -446,8 +459,8 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         //    אחרת ה-postMessage הראשון היה עלול לרדת לפני שהמנוע רשם את המאזין שלו (אותו מרוץ-טעינה).
         if (matrixWindowRequest) postToTool({ type: "request-lens", lens: "matrix-window", target: matrixWindowRequest });
         if (lensRequest) postToTool({ type: "request-lens", lens: lensRequest.lens, target: lensRequest.target || {} });
-        if (searchRequest?.kind) postToTool({ type: "native-search", request: searchRequest, requestId: searchRequest.seq });
-        if (Array.isArray(findingsRequest?.findings)) postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch });
+        sendSearch(searchRequest);
+        if (Array.isArray(findingsRequest?.findings)) postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch, interactionId: findingsRequest.interactionId });
         return;
       }
       if (d.type === "state") {
@@ -563,15 +576,14 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   // 🔎 Native Classic search requests stay separate from presentation controls.
   // The iframe remains the only search executor and reuses its canonical auth/gate/ranking paths.
   useEffect(() => {
-    if (!searchRequest?.kind) return;
-    postToTool({ type: "native-search", request: searchRequest, requestId: searchRequest.seq });
-  }, [searchRequest, postToTool]);
+    sendSearch(searchRequest);
+  }, [searchRequest, sendSearch]);
 
   // 🎯 Native findings edits reuse the existing update-findings path.
   // The tool normalizes, bounds, recomputes, recolors and emits the resulting governed state.
   useEffect(() => {
     if (!Array.isArray(findingsRequest?.findings)) return;
-    postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch });
+    postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch, interactionId: findingsRequest.interactionId });
   }, [findingsRequest, postToTool]);
 
   // A native save is sent once for its explicit user action.
@@ -593,7 +605,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     const loadKey = journeyKey ? (journeyChanged && journeyKey) : (savedChanged && savedKey);
     if (!loadKey || !readyDocumentRef.current) return;
     pendingLoadRef.current = loadKey;
-    postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey });
+    postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, interactionId: newInteractionId() });
   }, [matrix, journeyLoad, postToTool]);
 
   useEffect(() => {
