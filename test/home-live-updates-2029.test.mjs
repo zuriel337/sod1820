@@ -142,7 +142,7 @@ test("loading reserves rows; nothing to show or no feed renders nothing: no empt
 
 test("Home order (ZURIEL 25.11.2026): 'עדכונים אחרונים' first, then the flagship lead, then ELS, latest ciphers, flagship region, entrances, other series; the end is statistics then the newsletter", () => {
   const body = source.slice(source.indexOf(`data-experience-capability="home-composition"`));
-  const order = ["<HomeLiveUpdates", "<HomePinnedLead", "elsEntry ? <Reveal", '<Section label="הצפנים האחרונים בתורה">', "<HomeFlagshipRegion", "<HomeEntryBand", "<HomeOtherSeries", "<HomeFeaturedPost2029", '<Reveal id="story"'].map(marker => body.indexOf(marker));
+  const order = ["<HomeLiveUpdates", "<HomePinnedLead", "elsEntry ? <Reveal", "<LatestCipherRowSlot2029", "<HomeFlagshipRegion", "<HomeEntryBand", "<HomeOtherSeries", "<HomeFeaturedPost2029", '<Reveal id="story"'].map(marker => body.indexOf(marker));
   assert.ok(order.every(index => index > 0) && order.every((index, i) => i === 0 || index > order[i - 1]), order.join(","));
   assert.ok(body.indexOf('data-home-newsletter="end"') > body.indexOf('aria-label="דופק ומצב בנייה"'), "newsletter after the statistics line, last");
   assert.equal((source.match(/<NewsletterSignup2029 \/>/g) || []).length, 1, "one newsletter component, only at the end");

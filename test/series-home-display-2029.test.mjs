@@ -74,6 +74,8 @@ test("option C helper: one row per family from the family's own category, 'soon'
 
 test("the Biblical-cipher logo (approved 8.11.2026, version 3) sits in the ciphers header only", async () => {
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-  assert.equal((home.match(/src="\/els-logo\.png"/g) || []).length, 1);
-  assert.match(home, /<h2><img className="h29-sec-logo" src="\/els-logo\.png"[^>]*alt=""[^>]*\/>הצפנים האחרונים בתורה<\/h2>/);
+  const shelf = await readFile(new URL("../src/components/experience2029/LatestCipherRowSlot2029.jsx", import.meta.url), "utf8");
+  assert.match(home, /<LatestCipherRowSlot2029[^>]+showLogo/);
+  assert.equal((shelf.match(/src="\/els-logo\.png"/g) || []).length, 1);
+  assert.match(shelf, /<h2 id=\{heading\}>\{showLogo \? <img className="h29-sec-logo" src="\/els-logo\.png"[^>]*alt=""[^>]*\/>[^\n]*הצפנים האחרונים[^\n]*<\/h2>/);
 });

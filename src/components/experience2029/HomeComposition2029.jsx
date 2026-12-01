@@ -627,7 +627,7 @@ export default function HomeComposition2029({
 
     {elsEntry ? <Reveal id="els-entry">{elsEntry}</Reveal> : null}
 
-    {HOME_SECTIONS_2029.ciphers ? <LatestCipherRowSlot2029 layoutReady={!primary.loading} /> : null}
+    {HOME_SECTIONS_2029.ciphers ? <LatestCipherRowSlot2029 layoutReady={!primary.loading} showLogo /> : null}
 
     <HomeFlagshipRegion state={seriesState} />
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
