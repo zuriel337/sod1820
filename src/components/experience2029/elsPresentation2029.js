@@ -103,3 +103,57 @@ export function elsOpeningIntersection(plan) {
   }
   return intersection;
 }
+
+// Replay a single shown occurrence. A word can have several hits in the grid;
+// merging them would make their apparent crossing and reading order ambiguous.
+export function projectElsMeeting(presentation, state) {
+  const main = presentation.steps[0];
+  const matrix = state?.matrix;
+  if (!main || main.indices.length < 2 || !matrix?.S) return null;
+  const visible = new Set([...(matrix.marks || []), ...(matrix.sourceMarks || [])].map(mark => Number(mark.i)));
+  const axis = new Set(main.indices);
+  const direction = indices => {
+    const [a, b] = indices;
+    return [Math.floor(b / matrix.S) - Math.floor(a / matrix.S), b % matrix.S - a % matrix.S];
+  };
+  const [axisRow, axisCol] = direction(main.indices);
+  let meeting = null;
+  for (const finding of state.findings || []) {
+    const length = Array.from(finding.t || "").length;
+    if (length < 2 || length <= (meeting?.indices.length || 0)) continue;
+    for (const hit of [...(finding.hits || []), ...(finding.sourceHits || [])]) {
+      if (!hit.shown || hit.withinRadius === false || !(hit.verified || hit.kind === "source-sequence")) continue;
+      const anchor = parseElsHitKey(hit.hitId);
+      if (!anchor) continue;
+      const indices = Array.from({ length }, (_, i) => anchor.start + anchor.dir * anchor.skip * i);
+      if (!indices.every(index => visible.has(index))) continue;
+      const crossings = indices.filter(index => axis.has(index));
+      const [row, col] = direction(indices);
+      if (crossings.length !== 1 || axisRow * col === axisCol * row) continue;
+      meeting = { index: crossings[0], label: finding.t, color: finding.color, indices };
+      break;
+    }
+  }
+  if (!meeting) return null;
+
+  const approach = indices => {
+    const at = indices.indexOf(meeting.index);
+    const before = indices.slice(0, at), after = indices.slice(at + 1).reverse();
+    return before.length >= after.length ? before : after;
+  };
+  const paths = [approach(main.indices), approach(meeting.indices)];
+  const approachFrames = 5;
+  const earliest = new Map();
+  for (const path of paths) {
+    path.forEach((index, i) => earliest.set(index, Math.floor(i * approachFrames / path.length)));
+  }
+  const combined = [...new Set([...main.indices, ...meeting.indices])];
+  combined.forEach(index => { if (!earliest.has(index)) earliest.set(index, approachFrames); });
+  const steps = [
+    ...Array.from({ length: approachFrames }, () => ({ phase: "approach", indices: [meeting.index], seconds: .24 })),
+    { phase: "meeting", indices: [meeting.index], seconds: 1.45 },
+    { phase: "overview", indices: combined },
+  ];
+  return { key: `${presentation.key}:meeting`, steps, earliest, crossing: meeting.index,
+    axisLabel: main.label, findingLabel: meeting.label, findingColor: meeting.color };
+}

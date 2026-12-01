@@ -1048,6 +1048,14 @@
 .is-matrix-first .els29-matrix-presentation-controls{gap:4px}
 .els29-matrix-view-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .els29-matrix-view-actions .els29-watch-cipher{background:var(--s29-panel-soft);border-color:var(--s29-accent)}
+.els29-meeting-legend{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:3px 6px;color:var(--els29-letter-ink);font-size:var(--s29-type-small)}
+.els29-meeting-legend span{display:inline-flex;align-items:center;gap:5px}
+.els29-meeting-legend span::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:var(--els29-meeting-color)}
+.els29-native-cell.is-meeting-cell{outline:2px solid var(--els29-mark-ink);outline-offset:-2px}
+[data-meeting-phase="overview"] .els29-native-matrix{zoom:.8;animation:els29-meeting-overview .32s ease-out both}
+@keyframes els29-meeting-overview{from{opacity:.68}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){[data-meeting-phase="overview"] .els29-native-matrix{animation:none}}
+[data-frame-reduced-motion="true"] [data-meeting-phase="overview"] .els29-native-matrix{animation:none}
 .els29-matrix-entry-loading{position:relative;display:grid;place-items:center;min-block-size:clamp(220px,64dvh,720px);overflow:hidden;background:var(--els29-canvas);color:var(--els29-letter-ink)}
 .els29-matrix-entry-loading strong{z-index:1;padding:9px 14px;border-radius:9px;background:var(--els29-canvas);border:1px solid var(--s29-line)}
 .els29-matrix-entry-pattern{position:absolute;inset:0;background:radial-gradient(circle closest-side,color-mix(in srgb,var(--els29-letter-ink) 22%,transparent) 80%,transparent) center/26px 26px}

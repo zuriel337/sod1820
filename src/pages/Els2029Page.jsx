@@ -438,6 +438,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     && hasExactSavedMatrix(presentationMatrix);
   const normalLayoutParams = new URLSearchParams(params);
   normalLayoutParams.delete("layout");
+  normalLayoutParams.delete("intro");
   const workspaceTools = <>
     {!library ? <ElsConstructionNotice2029 /> : null}
     {!library ? <nav className="els29-mode-selector" aria-label="מצבי הצופן התנ״כי">
@@ -525,7 +526,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
           active={!library && (!guidedProfile || researchLoad?.guidedDiscovery === true || directSavedOpen)}
           advancedSearchRequestKey={location.state?.elsResearchReturnTaskId && location.state.elsResearchReturnTaskId === research.elsResearchOperation?.task?.id ? location.key : null}
           researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
-          publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst}
+          publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst} meetingPreview={matrixFirst && params.get("intro") === "meeting"}
           advancedSearch={registeredAdvanced && !isAdmin ? <ElsRegisteredAdvanced2029 key={user.id}
             onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
             researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}

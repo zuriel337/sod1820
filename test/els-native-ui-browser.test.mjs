@@ -1050,6 +1050,49 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
  });
 
+test('meeting preview reveals the exact shared cell, then widens the same grid',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;
+      window.__fixtureMeetingPreview=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}],quality:{stars:5}},
+      });
+    });
+    const grid=page.locator('.els29-native-matrix-scroll');
+    await page.locator('[data-meeting-phase="approach"]').waitFor();
+    const first=await grid.locator('[data-els-index="27910"]').boundingBox();
+    assert.equal(await grid.locator('[data-els-index="27910"].is-axis').count(),0);
+    await page.locator('[data-meeting-phase="meeting"]').waitFor();
+    const meet=grid.locator('.is-meeting-cell');
+    assert.equal(await meet.getAttribute('data-els-index'),'27910');
+    assert.equal(await meet.innerText(),'ע');
+    const legend=page.getByRole('group',{name:'הביטויים במפגש'});
+    assert.match(await legend.innerText(),/משיח טבת עשירי[\s\S]*נשבעתינאמיהוה/);
+    const shots=process.env.ELS_MEETING_CAPTURE_DIR;
+    if(shots) await page.screenshot({path:join(shots,`els-337-meeting-${width}.png`)});
+    await page.locator('[data-meeting-phase="overview"]').waitFor();
+    const wide=await grid.locator('[data-els-index="27910"]').boundingBox();
+    assert.ok(wide.width<first.width&&wide.height<first.height,'overview scales the same indexed matrix');
+    assert.equal(await grid.locator('.is-meeting-cell').count(),0);
+    if(shots) await page.screenshot({path:join(shots,`els-337-meeting-overview-${width}.png`)});
+    await page.getByRole('button',{name:'הצג מפגש',exact:true}).click();
+    await page.locator('[data-meeting-phase="approach"]').waitFor();
+    await page.getByRole('button',{name:'עצור תנועה',exact:true}).click();
+    assert.equal(await grid.getAttribute('data-meeting-phase'),null);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.getByRole('button',{name:'הצג מפגש',exact:true}).click();
+    await page.locator('[data-meeting-phase="overview"]').waitFor();
+    await page.getByRole('button',{name:'פתח למחקר'}).click();
+    assert.equal(await grid.getAttribute('data-meeting-phase'),null);
+    assert.equal(await page.locator('iframe').count(),1);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
 test('saved matrix views keep the same grid and wait for painting after finding restoration',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   await withNative({width:390,height:844},async page=>{
@@ -1254,7 +1297,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
