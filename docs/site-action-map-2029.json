@@ -1,6 +1,7 @@
 {
- "as_of": "2026-11-26",
- "source": "src/App2029.jsx + import graph (depth 3) + tests index; static analysis, nothing executed",
+ "as_of": "2026-11-30",
+ "capability_evidence": "docs/system-map-gate.md#capability-check",
+ "source": "src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed",
  "routes": [
   {
    "path": "/2029",
@@ -8,12 +9,18 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "HomeEntry2029",
     "Community2029Page",
-    "Home2029Page"
+    "Home2029Page",
+    "Opening2029",
+    "HomeFrame2029"
    ],
    "files": [
+    "src/lib/research/homeLaunchPosts2029.js",
     "src/pages/Community2029Page.jsx",
-    "src/pages/Home2029Page.jsx"
+    "src/pages/Home2029Page.jsx",
+    "src/components/experience2029/Opening2029.jsx",
+    "src/components/experience2029/HomeFrame2029.jsx"
    ],
    "rpcs": [
     "add_contribution",
@@ -104,6 +111,7 @@
     "&#8250;",
     "631",
     "78",
+    "SOD1820 · בית",
     "×",
     "אימוג׳ים",
     "אימות חשבון",
@@ -117,6 +125,7 @@
     "העתק קישור",
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
+    "הצג הכול",
     "הקודם",
     "השהיית תנועת המטריצה",
     "התראות",
@@ -131,7 +140,6 @@
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מלח",
     "מלך ישראל",
-    "מעבר להודעה",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -173,6 +181,8 @@
    ],
    "tests": [
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
+    "test/auth-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
     "test/content-first-2029.test.mjs",
     "test/date-display-rule-2029.test.mjs",
     "test/doc37-series-layout-stability.test.mjs",
@@ -181,21 +191,206 @@
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
     "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/functional-preview-oauth.test.mjs",
-    "test/home-atmosphere-preload-2029.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
    "path": "/",
    "section": "home",
-   "role": "guest",
+   "role": "guest+member+admin-actions",
    "guards": [],
-   "components": [],
-   "files": [],
-   "rpcs": [],
-   "writes": [],
-   "buttons": [],
+   "components": [
+    "PublicContributorFrame2029",
+    "FollowCenterPreview2029Page",
+    "PublicPostAddress2029Page",
+    "HomeEntry2029",
+    "Community2029Page",
+    "Home2029Page",
+    "Opening2029",
+    "HomeFrame2029"
+   ],
+   "files": [
+    "src/components/experience2029/Sod2029Shell.jsx",
+    "src/pages/FollowCenterPreview2029Page.jsx",
+    "src/pages/PublicPostAddress2029Page.jsx",
+    "src/lib/research/homeLaunchPosts2029.js",
+    "src/pages/Community2029Page.jsx",
+    "src/pages/Home2029Page.jsx",
+    "src/components/experience2029/Opening2029.jsx",
+    "src/components/experience2029/HomeFrame2029.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "add_guest_community_message",
+    "admin_all_contributions",
+    "admin_boost_reaction",
+    "admin_research_feed",
+    "admin_set_home_featured_discovery_v1",
+    "ai_signal",
+    "award_share_credit",
+    "canonical_follow_subject",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_guest_review",
+    "community_guest_unreviewed",
+    "community_presence_online",
+    "community_presence_ping",
+    "community_reply_counts",
+    "community_staff_user_ids_v1",
+    "community_thread_updates",
+    "community_tree_hint_set",
+    "community_tree_hints_by_number",
+    "community_tree_hints_list",
+    "contributors_claim_legacy",
+    "convergence_meter",
+    "convergences_for_author",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
+    "dm_inbox",
+    "fn_method_profile",
+    "fn_method_value",
+    "fn_number_lookup",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
+    "fn_zero_scale",
+    "gematria_api",
+    "gematria_method_trace",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "posts_by_number_strict",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "toggle_contribution_reaction",
+    "watch_toggle"
+   ],
+   "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
+    "page_views.insert",
+    "posts.update",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "research_leads.insert",
+    "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "user_notifications.update",
+    "users.update"
+   ],
+   "buttons": [
+    "&#8249;",
+    "&#8250;",
+    "631",
+    "78",
+    "SOD1820 · בית",
+    "×",
+    "אימוג׳ים",
+    "אימות זהות",
+    "אימות חשבון",
+    "בדוק את החישובים במנוע הקנוני",
+    "בדיקה חדשה במנוע",
+    "ביטול",
+    "ביטול מעקב",
+    "ביטול ↶",
+    "הבא",
+    "הבחירות",
+    "הדגשה",
+    "החזר את המקורות למקומם",
+    "החלפת התוכן",
+    "החלפת תמונת הפרופיל שלי",
+    "הנוסח המאושר",
+    "העתק מסמך",
+    "העתק קישור",
+    "הפעל התראות",
+    "הפעלת התראות בדפדפן",
+    "הצג הכול",
+    "הקודם",
+    "השהיית תנועת המטריצה",
+    "התחברות",
+    "התראות",
+    "זיהוי מספרים וביטויים",
+    "חזרה ליחידה ↺",
+    "חזרה לשיחה",
+    "חפש",
+    "טען שיטות מהמנוע",
+    "לכל השיחות",
+    "למקור ולהקשר",
+    "לנסות שוב",
+    "מה המדדים האלה אומרים?",
+    "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
+    "מחיקת הטיוטה המקומית",
+    "מלח",
+    "מלך ישראל",
+    "מעקב ייפתח בהמשך",
+    "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "ניסיון נוסף",
+    "ניקוי הסינון",
+    "ניקוי טקסט העריכה",
+    "ניקוי עיצוב",
+    "נסו שוב",
+    "נפתלי בנט",
+    "סגור",
+    "סגור תמונה",
+    "סגירה",
+    "סגירת החלפת התמונה",
+    "סגירת חלון חיבור החשבון הישן",
+    "סגירת טופס ההתחברות",
+    "סגירת כרטיס הכותב",
+    "סטטיסטיקה",
+    "סנכרון מחדש ושמירה",
+    "עריכת יחידה",
+    "פינוי ושמירה",
+    "פתח את החיבור בעולם ←",
+    "פתח את העולם ←",
+    "פתח את הפוסט ←",
+    "פתח בדף המספר",
+    "פתח בעולם ←",
+    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני",
+    "פתיחת התמונה המצורפת",
+    "צבע זהב",
+    "צבע כחול",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "קו תחתון",
+    "רגיל",
+    "רענון מהמקור",
+    "שיתוף",
+    "שלח לרזיאל",
+    "שמירת טיוטה מקומית",
+    "שתף"
+   ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
     "test/adsense-gating-2029.test.mjs",
@@ -269,13 +464,13 @@
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
+    "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
-    "test/measurement-visit-once-2029.browser.mjs",
-    "test/post-document-freshness.test.mjs"
+    "test/measurement-visit-once-2029.browser.mjs"
    ]
   },
   {
@@ -341,7 +536,8 @@
     "test/posts-public-reading-seo.test.mjs",
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
-    "test/public-url-exceptions-2029.test.mjs"
+    "test/public-url-exceptions-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -392,6 +588,7 @@
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
+    "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
     "test/public-canonical-parity-repair.test.mjs",
     "test/public-launch-seo-gates.test.mjs",
@@ -487,6 +684,7 @@
     "נסה שוב את השיטות",
     "סגור פירוט שיטה",
     "סגירה",
+    "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
@@ -639,12 +837,14 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "GematriaEntry2029",
     "Calculator2029Page",
     "CalculatorPro2029Page"
    ],
    "files": [
-    "src/pages/Calculator2029Page.jsx",
-    "src/pages/CalculatorPro2029Page.jsx"
+    "src/pages/CalculatorPro2029Page.jsx",
+    "src/lib/research/calculator2029Viral.js",
+    "src/pages/Calculator2029Page.jsx"
    ],
    "rpcs": [
     "ai_signal",
@@ -710,6 +910,7 @@
     "סגור השוואה",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -722,10 +923,10 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
+    "test/edge-security-probe-20261126.test.mjs",
     "test/finding-share-preview-2029.test.mjs",
     "test/first-words-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/home-pinned-lead-early-2029.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -874,7 +1075,6 @@
     "העתק קישור",
     "חזרה לשיחה",
     "לכל השיחות",
-    "מעבר להודעה",
     "ניסיון נוסף",
     "ניקוי הסינון",
     "ניקוי עיצוב",
@@ -905,7 +1105,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/story-2029-measurement.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -1024,6 +1224,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1042,6 +1243,7 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "test/writer-public-documents-20261122.test.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
@@ -1065,6 +1267,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1104,6 +1307,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1121,7 +1325,8 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
-    "test/public-menu-sections-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -1143,6 +1348,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1185,6 +1391,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1202,6 +1409,129 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs"
+   ]
+  },
+  {
+   "path": "/משיח-בשנת-התשעו",
+   "section": "other",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicContinuity2029Page"
+   ],
+   "files": [
+    "src/pages/PublicContinuity2029Page.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "ai_signal",
+    "award_share_credit",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
+    "ingest_event",
+    "notification_prefs_guest_get_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert"
+   ],
+   "buttons": [
+    "העתק קישור",
+    "חיפוש",
+    "ניסיון נוסף",
+    "שתף",
+    "שתף כתמונה"
+   ],
+   "tests": [
+    "test/or-geula-video-share-2029.test.mjs",
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/public-continuity-closure-2029.test.mjs",
+    "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-production-artifact.test.mjs"
+   ]
+  },
+  {
+   "path": "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+   "section": "other",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicContinuity2029Page"
+   ],
+   "files": [
+    "src/pages/PublicContinuity2029Page.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "ai_signal",
+    "award_share_credit",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
+    "ingest_event",
+    "notification_prefs_guest_get_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert"
+   ],
+   "buttons": [
+    "העתק קישור",
+    "חיפוש",
+    "ניסיון נוסף",
+    "שתף",
+    "שתף כתמונה"
+   ],
+   "tests": [
+    "test/measurement-hebrew-path-20261118.test.mjs",
+    "test/or-geula-video-share-2029.test.mjs",
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/public-menu-sections-2029.test.mjs"
+   ]
+  },
+  {
+   "path": "/הוכחות-לאמיתות-התורה-משמים",
+   "section": "other",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicContinuity2029Page"
+   ],
+   "files": [
+    "src/pages/PublicContinuity2029Page.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "ai_signal",
+    "award_share_credit",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
+    "ingest_event",
+    "notification_prefs_guest_get_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert"
+   ],
+   "buttons": [
+    "העתק קישור",
+    "חיפוש",
+    "ניסיון נוסף",
+    "שתף",
+    "שתף כתמונה"
+   ],
+   "tests": [
+    "test/or-geula-video-share-2029.test.mjs",
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/public-menu-sections-2029.test.mjs"
    ]
   },
   {
@@ -1223,6 +1553,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1238,10 +1569,14 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
+    "test/raziel-site-links.test.mjs",
+    "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "test/story-2029-measurement.test.mjs",
     "test/system-feed-public-sources-2029.test.mjs"
    ]
@@ -1265,6 +1600,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1303,6 +1639,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
    "writes": [
@@ -1325,6 +1662,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "test/story-2029-measurement.test.mjs"
    ]
   },
@@ -1379,6 +1717,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
   },
@@ -1429,46 +1768,444 @@
    ]
   },
   {
+   "path": "/privacy",
+   "section": "services",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicServices2029Page"
+   ],
+   "files": [
+    "src/pages/PublicServices2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "התראות",
+    "פתיחה",
+    "🔔 או קבלו התראות מיידיות בדפדפן"
+   ],
+   "tests": [
+    "test/content-first-2029.browser.mjs",
+    "test/content-first-2029.test.mjs",
+    "test/footer-2029.test.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/measurement-page-view-once-2029.test.mjs",
+    "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/public-frame-context-2029.browser.cjs",
+    "test/public-reading-middleware-entry.test.mjs",
+    "test/public-reading-production-artifact.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/raziel-site-links.test.mjs",
+    "test/research-reading-admission-2029.test.mjs"
+   ]
+  },
+  {
+   "path": "/unsubscribe",
+   "section": "services",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicServices2029Page"
+   ],
+   "files": [
+    "src/pages/PublicServices2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "התראות",
+    "פתיחה",
+    "🔔 או קבלו התראות מיידיות בדפדפן"
+   ],
+   "tests": [
+    "test/final-preparation-newsletter-invite.browser.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/public-frame-access-2029.test.mjs",
+    "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-middleware-entry.test.mjs",
+    "test/public-reading-observability.test.mjs",
+    "test/public-reading-production-artifact.browser.mjs",
+    "test/public-reading-production-artifact.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/security-probe-log-20261126.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
+   ]
+  },
+  {
+   "path": "/updates",
+   "section": "services",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicServices2029Page"
+   ],
+   "files": [
+    "src/pages/PublicServices2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "התראות",
+    "פתיחה",
+    "🔔 או קבלו התראות מיידיות בדפדפן"
+   ],
+   "tests": [
+    "test/final-preparation-newsletter-invite.browser.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/public-frame-context-2029.browser.cjs",
+    "test/public-reading-production-artifact.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/raziel-site-links.test.mjs",
+    "test/route-legitimacy-service-pages-2029.test.mjs",
+    "test/site-action-routes-2029.test.mjs",
+    "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-one-tree-unified-search-2029.browser.test.mjs"
+   ]
+  },
+  {
+   "path": "/map",
+   "section": "services",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "PublicServices2029Page"
+   ],
+   "files": [
+    "src/pages/PublicServices2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "התראות",
+    "פתיחה",
+    "🔔 או קבלו התראות מיידיות בדפדפן"
+   ],
+   "tests": [
+    "test/footer-2029.test.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/measurement-visit-once-2029.browser.mjs",
+    "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/public-frame-context-2029.browser.cjs",
+    "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-release-2029.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/raziel-site-links.test.mjs",
+    "test/site-action-routes-2029.test.mjs",
+    "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
+   ]
+  },
+  {
    "path": "/:slug",
    "section": "other",
-   "role": "guest",
+   "role": "guest+member+admin-actions",
    "guards": [],
-   "components": [],
-   "files": [],
-   "rpcs": [],
-   "writes": [],
-   "buttons": [],
+   "components": [
+    "PublicPostAddress2029Page",
+    "Opening2029"
+   ],
+   "files": [
+    "src/pages/PublicPostAddress2029Page.jsx",
+    "src/components/experience2029/Opening2029.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "admin_research_feed",
+    "ai_signal",
+    "award_share_credit",
+    "canonical_follow_subject",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
+    "fn_method_profile",
+    "fn_method_value",
+    "gematria_method_trace",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "watch_toggle"
+   ],
+   "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
+    "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
+    "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "&#8249;",
+    "&#8250;",
+    "631",
+    "78",
+    "SOD1820 · בית",
+    "בדוק את החישובים במנוע הקנוני",
+    "בדיקה חדשה במנוע",
+    "ביטול",
+    "ביטול מעקב",
+    "ביטול ↶",
+    "הבא",
+    "הבחירות",
+    "החזר את המקורות למקומם",
+    "החלפת התוכן",
+    "הנוסח המאושר",
+    "העתק מסמך",
+    "העתק קישור",
+    "הפעל התראות",
+    "הצג הכול",
+    "הקודם",
+    "זיהוי מספרים וביטויים",
+    "חזרה ליחידה ↺",
+    "חפש",
+    "טען שיטות מהמנוע",
+    "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
+    "מחיקת הטיוטה המקומית",
+    "מלח",
+    "מלך ישראל",
+    "מעקב ייפתח בהמשך",
+    "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "ניסיון נוסף",
+    "ניקוי טקסט העריכה",
+    "נסו שוב",
+    "נפתלי בנט",
+    "סגור",
+    "סגור תמונה",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "עריכת יחידה",
+    "פינוי ושמירה",
+    "פתח בדף המספר",
+    "רגיל",
+    "רענון מהמקור",
+    "שיתוף",
+    "שלח לרזיאל",
+    "שמירת טיוטה מקומית",
+    "שתף",
+    "שתף כתמונה",
+    "← כל הפוסט",
+    "✕",
+    "✕ סגירה"
+   ],
    "tests": [
+    "test/post-root-address-entry-20261115.test.mjs",
     "test/public-launch-candidate-2029.test.mjs"
    ]
   },
   {
    "path": "/2029/preview",
    "section": "other",
-   "role": "guest",
+   "role": "guest+member+admin-actions",
    "guards": [],
-   "components": [],
-   "files": [],
-   "rpcs": [],
-   "writes": [],
+   "components": [
+    "IntegratedPreview2029Page"
+   ],
+   "files": [
+    "src/pages/IntegratedPreview2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "fn_method_profile",
+    "notification_prefs_guest_get_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert"
+   ],
    "buttons": [],
    "tests": []
   },
   {
    "path": "/2029/preview/follow-center",
    "section": "other",
-   "role": "guest",
+   "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "PublicContributorFrame2029"
+    "PublicContributorFrame2029",
+    "FollowCenterPreview2029Page"
    ],
    "files": [
-    "src/components/experience2029/Sod2029Shell.jsx"
+    "src/components/experience2029/Sod2029Shell.jsx",
+    "src/pages/FollowCenterPreview2029Page.jsx"
    ],
-   "rpcs": [],
-   "writes": [],
-   "buttons": [],
-   "tests": []
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "dm_inbox",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "push_subscription_delete_v1",
+    "push_subscription_upsert_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "watch_toggle"
+   ],
+   "writes": [
+    "page_views.insert",
+    "push_subscriptions.delete",
+    "push_subscriptions.upsert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "user_notifications.update",
+    "users.update"
+   ],
+   "buttons": [
+    "אימות זהות",
+    "אימות חשבון",
+    "ביטול מעקב",
+    "הפעל התראות",
+    "הפעלת התראות בדפדפן",
+    "התחברות",
+    "מעקב ייפתח בהמשך",
+    "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "ניסיון נוסף",
+    "נסו שוב"
+   ],
+   "tests": [
+    "test/follow-center-visual-2029.browser.py",
+    "test/site-action-routes-2029.test.mjs"
+   ]
   },
   {
    "path": "/2029/home-preview",
@@ -1557,7 +2294,8 @@
    ],
    "buttons": [],
    "tests": [
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -1593,13 +2331,21 @@
   {
    "path": "/2029/kingdom",
    "section": "other",
-   "role": "guest",
+   "role": "guest+member+admin-actions",
    "guards": [],
-   "components": [],
-   "files": [],
+   "components": [
+    "Kingdom2029Page"
+   ],
+   "files": [
+    "src/pages/Kingdom2029Page.jsx"
+   ],
    "rpcs": [],
    "writes": [],
-   "buttons": [],
+   "buttons": [
+    "בדיקת התשובה",
+    "המשך הגילוי",
+    "סגירת משוב הגילוי"
+   ],
    "tests": [
     "test/kingdom-beit-midrash-learning-route-2029.test.mjs",
     "test/public-reading-release-2029.test.mjs",
@@ -1613,12 +2359,14 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "GematriaEntry2029",
     "Calculator2029Page",
     "CalculatorPro2029Page"
    ],
    "files": [
-    "src/pages/Calculator2029Page.jsx",
-    "src/pages/CalculatorPro2029Page.jsx"
+    "src/pages/CalculatorPro2029Page.jsx",
+    "src/lib/research/calculator2029Viral.js",
+    "src/pages/Calculator2029Page.jsx"
    ],
    "rpcs": [
     "ai_signal",
@@ -1684,6 +2432,7 @@
     "סגור השוואה",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -1694,12 +2443,12 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
+    "test/method-structure-2029.test.mjs",
     "test/number-calculator-return-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
-    "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/public-calculator-canonical-compatibility.test.mjs"
    ]
   },
   {
@@ -1776,6 +2525,7 @@
     "סגור השוואה",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
     "✦ רזיאל · תסביר לי"
    ],
    "tests": [
@@ -1784,6 +2534,7 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -1867,12 +2618,14 @@
    ],
    "tests": [
     "test/calculator-search-wording-2029.test.mjs",
+    "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -1920,8 +2673,12 @@
     "תלת־ממד"
    ],
    "tests": [
+    "test/edge-security-probe-20261126.test.mjs",
+    "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/stats-no-jump-2029.test.mjs",
+    "test/stats-recent-meter-2029.test.mjs",
     "test/weekly-trend-2029.test.mjs"
    ]
   },
@@ -1953,7 +2710,103 @@
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
+   ]
+  },
+  {
+   "path": "/beit-midrash",
+   "section": "books",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "BeitMidrash2029Page"
+   ],
+   "files": [
+    "src/pages/BeitMidrash2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "fn_method_profile",
+    "gematria_method_trace",
+    "ingest_event",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "נסו שוב",
+    "תלת־ממד"
+   ],
+   "tests": [
+    "test/beit-midrash-learning-projection-2029.test.mjs",
+    "test/beit-midrash-methods-study-2029.test.mjs",
+    "test/beit-midrash-world-study-browser.test.mjs",
+    "test/beit-midrash-world-study-ui-2029.test.mjs",
+    "test/central-els-hint-media-world-2029.browser.test.mjs",
+    "test/footer-2029.test.mjs",
+    "test/home-live-updates-2029.test.mjs",
+    "test/post-one-tree-measures-2029.browser.test.mjs",
+    "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-admin-admission.test.mjs",
+    "test/site-action-routes-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
+   ]
+  },
+  {
+   "path": "/beit-midrash/:method",
+   "section": "books",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "BeitMidrash2029Page"
+   ],
+   "files": [
+    "src/pages/BeitMidrash2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "fn_method_profile",
+    "gematria_method_trace",
+    "ingest_event",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "נסו שוב",
+    "תלת־ממד"
+   ],
+   "tests": [
+    "test/beit-midrash-methods-study-2029.test.mjs",
+    "test/beit-midrash-world-study-ui-2029.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -2018,7 +2871,8 @@
     "research_state_snapshot_v1",
     "watch_toggle",
     "world_gematria_lexical_lookup_v1",
-    "writer_public_contributions_page_v1"
+    "writer_public_contributions_page_v1",
+    "writer_public_material_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -2305,11 +3159,11 @@
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/footer-2029.test.mjs",
+    "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
+    "test/home-first-words-2029.browser.mjs",
     "test/home-loading-admission-2029.browser.mjs",
-    "test/home-pinned-lead-early-2029.test.mjs",
-    "test/home-standalone-card-2029.test.mjs",
-    "test/post2029-living-tree-infra.test.mjs"
+    "test/home-pinned-lead-early-2029.test.mjs"
    ]
   },
   {
@@ -2385,12 +3239,14 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "GematriaEntry2029",
     "Calculator2029Page",
     "CalculatorPro2029Page"
    ],
    "files": [
-    "src/pages/Calculator2029Page.jsx",
-    "src/pages/CalculatorPro2029Page.jsx"
+    "src/pages/CalculatorPro2029Page.jsx",
+    "src/lib/research/calculator2029Viral.js",
+    "src/pages/Calculator2029Page.jsx"
    ],
    "rpcs": [
     "ai_signal",
@@ -2456,6 +3312,7 @@
     "סגור השוואה",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -2470,8 +3327,8 @@
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-occurrence-identity.test.mjs",
     "test/footer-2029.test.mjs",
-    "test/legacy-routes-served-as-notice-2029.test.mjs",
-    "test/method-lens-no-refetch-loop-2029.browser.test.mjs"
+    "test/home-route-preload-2029.test.mjs",
+    "test/legacy-routes-served-as-notice-2029.test.mjs"
    ]
   },
   {
@@ -2505,7 +3362,8 @@
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -2540,6 +3398,7 @@
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "test/system-feed-public-sources-2029.test.mjs"
    ]
   },
@@ -2577,6 +3436,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs",
     "test/system-feed-public-sources-2029.test.mjs"
    ]
   },
@@ -2649,7 +3509,8 @@
     "test/gallery-shared-reading-position-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -2696,7 +3557,8 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -2742,7 +3604,8 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -2892,7 +3755,8 @@
     "toggle_contribution_reaction",
     "watch_toggle",
     "world_gematria_lexical_lookup_v1",
-    "writer_public_contributions_page_v1"
+    "writer_public_contributions_page_v1",
+    "writer_public_material_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -2937,7 +3801,6 @@
     "העתק קישור",
     "הפעל התראות",
     "חזרה לשיחה",
-    "מעבר להודעה",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -2947,6 +3810,7 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
     "פתיחת התמונה המצורפת",
     "צבע זהב",
@@ -2960,17 +3824,17 @@
    ],
    "tests": [
     "test/article-first-new-post-2029.browser.mjs",
+    "test/auth-2029.browser.py",
+    "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
+    "test/community-card-cold-entry-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-single-emblem-2029.browser.mjs",
-    "test/community1187-loading.browser.cjs",
-    "test/first-words-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/gilui-yomi-now-discussion-2029.test.mjs",
-    "test/home-atmosphere-preload-2029.test.mjs",
-    "test/home-pinned-lead-early-2029.test.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs"
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-legacy-image-previews.browser.py",
+    "test/community-message-share-2029.browser.py"
    ]
   },
   {
@@ -2986,16 +3850,16 @@
     }
    ],
    "components": [
-    "LifeJourney2029Page",
     "Locked",
     "PublicContributorFrame2029",
-    "FeatureClosedNotice"
+    "FeatureClosedNotice",
+    "LifeJourney2029Page"
    ],
    "files": [
-    "src/pages/LifeJourney2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
     "src/components/experience2029/Sod2029Shell.jsx",
-    "src/components/experience2029/FeatureClosedNotice2029.jsx"
+    "src/components/experience2029/FeatureClosedNotice2029.jsx",
+    "src/pages/LifeJourney2029Page.jsx"
    ],
    "rpcs": [
     "ai_signal",
@@ -3103,10 +3967,12 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "Post2029Page"
+    "Post2029Page",
+    "Opening2029"
    ],
    "files": [
-    "src/pages/Post2029Page.jsx"
+    "src/pages/Post2029Page.jsx",
+    "src/components/experience2029/Opening2029.jsx"
    ],
    "rpcs": [
     "add_contribution",
@@ -3180,6 +4046,8 @@
     "&#8250;",
     "631",
     "78",
+    "SOD1820 · בית",
+    "×",
     "אימות חשבון",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
@@ -3195,7 +4063,9 @@
     "העתק קישור",
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
+    "הצג הכול",
     "הקודם",
+    "התראות",
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חפש",
@@ -3213,6 +4083,8 @@
     "סגור",
     "סגור תמונה",
     "סגירה",
+    "סטטיסטיקה",
+    "סנכרון מחדש ושמירה",
     "עריכת יחידה",
     "פינוי ושמירה",
     "פתח בדף המספר",
@@ -3226,7 +4098,10 @@
     "תלת־ממד",
     "← כל הפוסט",
     "✕",
-    "✕ סגירה"
+    "✕ סגירה",
+    "📖 לפוסט המלא",
+    "🔔 או קבלו התראות מיידיות בדפדפן",
+    "🔗"
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
@@ -3330,7 +4205,9 @@
     "חידוש הטעינה",
     "ניסיון טעינה נוסף",
     "סגור — בהכנה",
+    "סנכרון מחדש ושמירה",
     "עבור",
+    "פינוי ושמירה",
     "פתח",
     "שתף",
     "שתף כתמונה"
@@ -3417,7 +4294,9 @@
     "חידוש הטעינה",
     "ניסיון טעינה נוסף",
     "סגור — בהכנה",
+    "סנכרון מחדש ושמירה",
     "עבור",
+    "פינוי ושמירה",
     "פתח",
     "שתף",
     "שתף כתמונה"
@@ -3450,16 +4329,16 @@
     }
    ],
    "components": [
-    "Els2029Page",
     "Locked",
     "PublicContributorFrame2029",
-    "FeatureClosedNotice"
+    "FeatureClosedNotice",
+    "Els2029Page"
    ],
    "files": [
-    "src/pages/Els2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
     "src/components/experience2029/Sod2029Shell.jsx",
-    "src/components/experience2029/FeatureClosedNotice2029.jsx"
+    "src/components/experience2029/FeatureClosedNotice2029.jsx",
+    "src/pages/Els2029Page.jsx"
    ],
    "rpcs": [
     "add_contribution",
@@ -3564,6 +4443,7 @@
    "tests": [
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
+    "test/edge-security-probe-20261126.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
@@ -3572,103 +4452,32 @@
     "test/els-2029-visual-representation.test.mjs",
     "test/els-action-telemetry-sql.test.mjs",
     "test/els-background-research.browser.test.mjs",
-    "test/els-capability-register.test.mjs",
-    "test/els-guided-discovery.test.mjs"
+    "test/els-capability-register.test.mjs"
    ]
   },
   {
    "path": "/els",
    "section": "ciphers",
-   "role": "guest+member+admin-actions",
+   "role": "guest",
    "guards": [],
-   "components": [
-    "Calculator2029Page",
-    "CalculatorPro2029Page"
-   ],
-   "files": [
-    "src/pages/Calculator2029Page.jsx",
-    "src/pages/CalculatorPro2029Page.jsx"
-   ],
-   "rpcs": [
-    "ai_signal",
-    "award_share_credit",
-    "claim_daily_credit",
-    "claim_my_founding_grants",
-    "claim_research_lead",
-    "claim_wa_activity_credits",
-    "fn_method_profile",
-    "fn_number_lookup",
-    "fn_relation_candidate",
-    "fn_research_path_append_v1",
-    "fn_research_path_fork_v1",
-    "fn_research_path_resume_v1",
-    "gematria_method_trace",
-    "ingest_event",
-    "link_identity",
-    "link_visitor_identity",
-    "log_search_2029",
-    "notification_prefs_guest_get_v1",
-    "record_referral",
-    "research_pulse_2029",
-    "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
-   ],
-   "writes": [
-    "channel_updates.insert",
-    "channel_updates.update",
-    "chat_messages.insert",
-    "contact_messages.insert",
-    "contact_messages.update",
-    "gallery_images.delete",
-    "gallery_images.update",
-    "hint_set_members.delete",
-    "hint_set_members.insert",
-    "hint_set_members.update",
-    "hint_sets.insert",
-    "hint_sets.update",
-    "inbound_emails.update",
-    "notification_prefs.upsert",
-    "number_sets.delete",
-    "number_sets.insert",
-    "number_sets.update",
-    "owner_note_requests.insert",
-    "page_views.insert",
-    "posts.update",
-    "research_leads.insert",
-    "subscribers.insert",
-    "topic_cards.insert",
-    "topic_cards.update",
-    "trail_members.delete",
-    "trail_members.insert",
-    "trails.insert",
-    "trails.update",
-    "user_activity.insert",
-    "user_notes.upsert",
-    "users.update"
-   ],
-   "buttons": [
-    "×",
-    "העתק קישור",
-    "מה מסתתר בשם שלך?",
-    "סגור השוואה",
-    "שתף",
-    "שתף כתמונה",
-    "✦ רזיאל · תסביר לי",
-    "✦ שאל את רזיאל"
-   ],
+   "components": [],
+   "files": [],
+   "rpcs": [],
+   "writes": [],
+   "buttons": [],
    "tests": [
     "test/auth-contract-2029.test.mjs",
     "test/auth-storage-resilience-2029.test.mjs",
-    "test/calculator-search-wording-2029.test.mjs",
-    "test/community-calculator-continuity-2029.test.mjs",
-    "test/community-calculator-equals-2029.test.mjs",
-    "test/community-calculator-google-20261116.test.mjs",
-    "test/community-calculator-runtime-2029.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-raziel-context.test.mjs",
     "test/final-preparation-newsletter-invite.browser.mjs",
+    "test/footer-2029.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
-    "test/method-lens-no-refetch-loop-2029.browser.test.mjs"
+    "test/nav-open-under-construction-2029.test.mjs",
+    "test/public-frame-access-2029.test.mjs",
+    "test/public-reading-admin-admission.test.mjs",
+    "test/public-reading-observability.test.mjs",
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   {
@@ -3704,7 +4513,8 @@
     "test/public-reading-release-2029.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/research-reading-admission-2029.test.mjs"
+    "test/research-reading-admission-2029.test.mjs",
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -4107,7 +4917,8 @@
     "toggle_contribution_reaction",
     "watch_toggle",
     "world_gematria_lexical_lookup_v1",
-    "writer_public_contributions_page_v1"
+    "writer_public_contributions_page_v1",
+    "writer_public_material_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -4128,7 +4939,6 @@
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
     "חזרה לשיחה",
-    "מעבר להודעה",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -4320,6 +5130,7 @@
     "סגור פירוט שיטה",
     "סגור תמונה",
     "סגירה",
+    "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
@@ -4343,7 +5154,7 @@
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
     "test/life-journey-2029-chain.test.mjs",
-    "test/nav-open-under-construction-2029.test.mjs"
+    "test/method-structure-2029.test.mjs"
    ]
   },
   {
@@ -4398,17 +5209,30 @@
    "role": "admin",
    "guards": [],
    "components": [
+    "ControlPlane2029Page",
     "Books2029Page",
-    "ControlPlane2029Page"
+    "SeferYetzirahWorld2029Page",
+    "AhavatTorahSystem2029Page",
+    "DaatTevunotTree2029Page",
+    "BooksLibraryJourney2029Page",
+    "BentovFindingsProduct2029Page",
+    "BookPublicationReview2029Page"
    ],
    "files": [
+    "src/pages/ControlPlane2029Page.jsx",
     "src/pages/Books2029Page.jsx",
-    "src/pages/ControlPlane2029Page.jsx"
+    "src/pages/SeferYetzirahWorld2029Page.jsx",
+    "src/pages/AhavatTorahSystem2029Page.jsx",
+    "src/pages/DaatTevunotTree2029Page.jsx",
+    "src/pages/BooksLibraryJourney2029Page.jsx",
+    "src/pages/BentovFindingsProduct2029Page.jsx",
+    "src/pages/BookPublicationReview2029Page.jsx"
    ],
    "rpcs": [
     "admin_2029_analytics",
     "admin_op_trace_list_v1",
     "admin_op_trace_v1",
+    "admin_research_review",
     "admin_search_wall_2029",
     "admin_suggestions_list",
     "admin_system_health",
@@ -4423,10 +5247,12 @@
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
+    "gematria_api",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
+    "rd_is_admin",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -4465,7 +5291,24 @@
     "users.update"
    ],
    "buttons": [
+    "אפס הדמיה",
+    "אפס הכול",
+    "הוסף למחקר",
+    "הורד את טבלת הפרשה",
+    "הורד את שתי קריאות המקור",
+    "החל אישור 33/33 בתצוגה",
+    "הממצא הבא",
+    "הממצא הקודם",
+    "הצג מוצר מלא 33/33",
+    "התבוננו בפסקת המקור",
+    "התרחק מהמבנה",
+    "חזרה למבנה הנבחר",
+    "נסה שוב",
+    "סגור תלת־ממד",
     "סגור — בהכנה",
+    "סנכרון מחדש ושמירה",
+    "עבור",
+    "פינוי ושמירה",
     "פתח"
    ],
    "tests": [
@@ -4474,13 +5317,13 @@
     "test/ahavat-centered-actions-2029.browser.test.mjs",
     "test/ahavat-compact-source-return-2029.browser.test.mjs",
     "test/ahavat-controlled-source-2029.browser.test.mjs",
+    "test/ahavat-controlled-source-2029.test.mjs",
     "test/ahavat-count-spatial-source-2029.browser.test.mjs",
     "test/ahavat-letter-continuous-study-2029.browser.test.mjs",
+    "test/ahavat-letter-continuous-study-2029.test.mjs",
     "test/ahavat-letter-guided-exploration-2029.browser.test.mjs",
-    "test/ahavat-letter-source-comparison-2029.browser.test.mjs",
-    "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
-    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs",
-    "test/ahavat-parasha-letter-atlas-2029.browser.test.mjs"
+    "test/ahavat-letter-guided-exploration-2029.test.mjs",
+    "test/ahavat-letter-source-comparison-2029.browser.test.mjs"
    ]
   },
   {
@@ -4526,6 +5369,7 @@
     "🔔 או קבלו התראות מיידיות בדפדפן"
    ],
    "tests": [
+    "test/admitted-numbers-2029.test.mjs",
     "test/ahavat-count-spatial-source-2029.browser.test.mjs",
     "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
     "test/ahavat-torah-book-completion-native-2029.browser.test.mjs",
@@ -4535,9 +5379,8 @@
     "test/article-first-critical-css-2029.test.mjs",
     "test/books-wide-dual-experience-2029.browser.test.mjs",
     "test/central-els-hint-media-world-2029.browser.test.mjs",
-    "test/ci-workflow-references-exist.test.mjs",
-    "test/els-background-research.browser.test.mjs",
-    "test/els-home-card-2029.browser.mjs"
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py"
    ]
   }
  ],
@@ -4545,6 +5388,7 @@
   "add_contribution": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/community",
@@ -4553,11 +5397,15 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/:slug",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -4571,13 +5419,20 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-actions-reply-inline-2029.browser.mjs",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/personal-replies-community-2029.browser.py",
+    "test/post-comment-transport-2029.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   "add_guest_community_message": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -4590,6 +5445,7 @@
   "admin_all_contributions": {
    "routes": [
     "/2029",
+    "/",
     "/2029/home-preview",
     "/stats",
     "/world"
@@ -4599,6 +5455,7 @@
   "admin_boost_reaction": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -4608,6 +5465,8 @@
   "admin_research_feed": {
    "routes": [
     "/2029",
+    "/",
+    "/:slug",
     "/world",
     "/topic/:slug",
     "/post/:slug"
@@ -4619,6 +5478,7 @@
   "admin_set_home_featured_discovery_v1": {
    "routes": [
     "/2029",
+    "/",
     "/stats"
    ],
    "tests": [
@@ -4628,6 +5488,7 @@
   "ai_signal": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4643,11 +5504,21 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview",
+    "/2029/preview/follow-center",
     "/2029/home-preview",
     "/melech-hamisparim/718",
     "/early-access",
@@ -4656,6 +5527,8 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -4676,7 +5549,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/findings",
     "/heichal",
     "/היכל",
@@ -4694,6 +5566,7 @@
   "award_share_credit": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4709,11 +5582,20 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/melech-hamisparim/718",
     "/early-access",
     "/2029/gematria",
@@ -4735,7 +5617,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -4752,10 +5633,12 @@
   "canonical_follow_subject": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/tag/:slug",
     "/category/:slug",
+    "/:slug",
     "/world",
     "/2029/posts",
     "/posts",
@@ -4777,6 +5660,7 @@
   "claim_daily_credit": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4787,10 +5671,18 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -4806,7 +5698,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -4821,12 +5712,14 @@
    "tests": [
     "test/doc37-admin-preview-transport.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-observability.test.mjs"
+    "test/public-reading-observability.test.mjs",
+    "test/raziel-guest-value-journey-2029.browser.py"
    ]
   },
   "claim_my_founding_grants": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4837,10 +5730,18 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -4856,7 +5757,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -4868,11 +5768,14 @@
     "/2029/control",
     "*"
    ],
-   "tests": []
+   "tests": [
+    "test/raziel-guest-value-journey-2029.browser.py"
+   ]
   },
   "claim_research_lead": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4881,10 +5784,18 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -4898,7 +5809,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -4910,11 +5820,20 @@
     "/2029/control",
     "*"
    ],
-   "tests": []
+   "tests": [
+    "test/community-message-actions-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/follow-category-series-alignment.browser.py",
+    "test/follow-center-data-2029.browser.py",
+    "test/personal-replies-community-2029.browser.py",
+    "test/raziel-guest-value-journey-2029.browser.py",
+    "test/raziel-workspace-completion-2029.browser.py"
+   ]
   },
   "claim_wa_activity_credits": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -4925,10 +5844,18 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -4944,7 +5871,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -4956,11 +5882,14 @@
     "/2029/control",
     "*"
    ],
-   "tests": []
+   "tests": [
+    "test/raziel-guest-value-journey-2029.browser.py"
+   ]
   },
   "community_claimed_contributors": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/community",
@@ -4969,11 +5898,15 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/:slug",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -4990,6 +5923,7 @@
   "community_feed_page_v2": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/community",
@@ -4998,11 +5932,15 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/:slug",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -5015,6 +5953,7 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/final-preparation-hosted.browser.mjs",
@@ -5026,6 +5965,7 @@
   "community_guest_review": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5037,6 +5977,7 @@
   "community_guest_unreviewed": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5048,6 +5989,7 @@
   "community_presence_online": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5059,6 +6001,7 @@
   "community_presence_ping": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5070,6 +6013,7 @@
   "community_reply_counts": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/community",
@@ -5078,11 +6022,15 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/:slug",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -5095,19 +6043,26 @@
     "/community/researcher/:slug"
    ],
    "tests": [
-    "test/community1187-loading.browser.cjs",
-    "test/final-preparation-hosted.browser.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/auth-2029.browser.py",
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-actions-reply-inline-2029.browser.mjs",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-message-share-2029.browser.py"
    ]
   },
   "community_staff_user_ids_v1": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-staff-chip-2029.test.mjs"
@@ -5116,6 +6071,7 @@
   "community_thread_updates": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/community",
@@ -5124,11 +6080,15 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/:slug",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -5141,15 +6101,20 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/community-legacy-image-previews.browser.py",
+    "test/community-reading-continuity.browser.py",
+    "test/community-recent-time.browser.py"
    ]
   },
   "community_tree_hint_set": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5161,6 +6126,7 @@
   "community_tree_hints_by_number": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5172,6 +6138,7 @@
   "community_tree_hints_list": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
@@ -5183,22 +6150,28 @@
   "contributors_claim_legacy": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
    ],
-   "tests": []
+   "tests": [
+    "test/community-legacy-claim-2029.browser.py"
+   ]
   },
   "convergence_meter": {
    "routes": [
     "/2029",
+    "/",
     "/community/calculator",
     "/world",
     "/topic/:slug"
    ],
    "tests": [
+    "test/contact-back-contrast-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/final-preparation-hosted.browser.mjs",
+    "test/follow-center-visual-2029.browser.py",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -5208,6 +6181,7 @@
   "convergences_for_author": {
    "routes": [
     "/2029",
+    "/",
     "/2029/home-preview",
     "/stats",
     "/world"
@@ -5217,6 +6191,7 @@
   "discovery_center_feed_v1": {
    "routes": [
     "/2029",
+    "/",
     "/stats"
    ],
    "tests": [
@@ -5226,6 +6201,7 @@
   "discovery_center_stats_v1": {
    "routes": [
     "/2029",
+    "/",
     "/stats"
    ],
    "tests": [
@@ -5235,13 +6211,18 @@
   "fn_method_profile": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gallery",
     "/gematria",
     "/community/calculator",
+    "/:slug",
+    "/2029/preview",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/research",
@@ -5251,7 +6232,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5262,19 +6242,21 @@
     "/2029/control"
    ],
    "tests": [
+    "test/auth-2029.browser.py",
     "test/calculator-idle-tiles-2029.browser.cjs",
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/number-connections-route-2029.browser.cjs",
-    "test/number-fullpage-acceptance-2029.browser.cjs",
-    "test/number-progressive-material-2029.browser.cjs",
-    "test/number-root-profile-race-2029.browser.cjs"
+    "test/number-connections-route-2029.browser.cjs"
    ]
   },
   "fn_method_value": {
    "routes": [
     "/2029",
+    "/",
+    "/:slug",
     "/2029/home-preview",
     "/melech-hamisparim/718",
     "/stats",
@@ -5283,19 +6265,20 @@
     "/post/:slug"
    ],
    "tests": [
+    "test/auth-2029.browser.py",
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-message-actions-2029.browser.py",
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
-    "test/post-speed-page-analytics.browser.mjs",
-    "test/reality-river-integrated-preview.browser.mjs",
-    "test/release-visual-egress-guard.browser.mjs",
-    "test/spatial-letter-anatomy-v1.test.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/personal-replies-community-2029.browser.py"
    ]
   },
   "fn_number_lookup": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gallery",
     "/gematria",
@@ -5308,7 +6291,6 @@
     "/research",
     "/reality",
     "/2029/journey",
-    "/els",
     "/findings",
     "/heichal",
     "/היכל",
@@ -5322,12 +6304,13 @@
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
     "test/number-projection-shared-reads-2029.test.mjs",
-    "test/reality-river-integrated-preview.browser.mjs"
+    "test/public-context-labels-2029.browser.py"
    ]
   },
   "fn_research_path_append_v1": {
    "routes": [
     "/2029",
+    "/",
     "/gallery",
     "/gematria",
     "/community/calculator",
@@ -5341,7 +6324,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5359,6 +6341,7 @@
   "fn_research_path_fork_v1": {
    "routes": [
     "/2029",
+    "/",
     "/gallery",
     "/gematria",
     "/community/calculator",
@@ -5372,7 +6355,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5387,6 +6369,7 @@
   "fn_research_path_resume_v1": {
    "routes": [
     "/2029",
+    "/",
     "/gallery",
     "/gematria",
     "/community/calculator",
@@ -5400,7 +6383,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5412,18 +6394,19 @@
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
-    "test/doc37-research-reading-access.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs",
-    "test/raziel-interview-pilot.test.mjs",
-    "test/raziel-personal-area-companion-seam.test.mjs",
-    "test/raziel-personal-companion-server-acceptance.test.mjs",
-    "test/raziel-quota-trace.test.mjs",
-    "test/raziel-view-mode.test.mjs"
+    "test/auth-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/contact-back-contrast-2029.browser.py"
    ]
   },
   "fn_zero_scale": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gallery",
     "/world",
@@ -5441,13 +6424,14 @@
     "test/number-parallel-projection-2029.test.mjs",
     "test/number-projection-shared-reads-2029.test.mjs",
     "test/one-tree-branch-contract-2029.test.mjs",
-    "test/reality-river-integrated-preview.browser.mjs",
-    "test/supabase-client-read-dedupe.test.mjs"
+    "test/public-context-labels-2029.browser.py",
+    "test/reality-river-integrated-preview.browser.mjs"
    ]
   },
   "gematria_api": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gallery",
     "/world",
@@ -5457,7 +6441,8 @@
     "/code",
     "/heichal",
     "/היכל",
-    "/2029/number/:value"
+    "/2029/number/:value",
+    "/2029/control"
    ],
    "tests": [
     "test/canonical-gematria-live-shape.test.mjs",
@@ -5473,17 +6458,20 @@
   "gematria_method_trace": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gematria",
     "/community/calculator",
+    "/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/research",
     "/post/:slug",
-    "/els",
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key"
    ],
@@ -5495,180 +6483,13 @@
     "test/number-root-profile-race-2029.browser.cjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/post-projection-parallel-20261115.test.mjs",
-    "test/public-source-invitation-2029.test.mjs"
+    "test/public-context-labels-2029.browser.py"
    ]
   },
   "ingest_event": {
    "routes": [
     "/2029",
-    "/post",
-    "/verified",
-    "/number",
-    "/number/:value",
-    "/gallery",
-    "/gematria",
-    "/tag/:slug",
-    "/category/:slug",
-    "/community",
-    "/community/calculator",
-    "/codes",
-    "/codes/:slug",
-    "/2029/home-preview",
-    "/melech-hamisparim/718",
-    "/early-access",
-    "/2029/gematria",
-    "/2029/gematria/viral",
-    "/2029/calculator",
-    "/stats",
-    "/start",
-    "/world",
-    "/topic/:slug",
-    "/2029/posts",
-    "/posts",
-    "/research",
-    "/timeline",
-    "/broadcasts",
-    "/archive",
-    "/reality",
-    "/cross",
-    "/languages",
-    "/login",
-    "/auth/callback",
-    "/community/chat",
-    "/2029/journey",
-    "/post/:slug",
-    "/video/:assetId",
-    "/books",
-    "/book/:slug",
-    "/code",
-    "/els",
-    "/heichal",
-    "/היכל",
-    "/community/researcher/me",
-    "/2029/me/:module",
-    "/community/researcher/:slug",
-    "/researcher/:slug",
-    "/2029/number/:value",
-    "/entity-hub-preview/:type/:key",
-    "/2029/control",
-    "*"
-   ],
-   "tests": [
-    "test/auth-contract-2029.test.mjs",
-    "test/community1187-loading.browser.cjs",
-    "test/doc37-closed-side-effects.test.mjs",
-    "test/els-action-telemetry-sql.test.mjs",
-    "test/els-native-ui-browser.test.mjs",
-    "test/home-loading-admission-2029.browser.mjs",
-    "test/home-source-intent-2029.browser.mjs",
-    "test/m0d-world-candidate-visible.browser.mjs"
-   ]
-  },
-  "link_identity": {
-   "routes": [
-    "/2029",
-    "/post",
-    "/verified",
-    "/number",
-    "/number/:value",
-    "/gallery",
-    "/gematria",
-    "/community",
-    "/community/calculator",
-    "/codes",
-    "/codes/:slug",
-    "/melech-hamisparim/718",
-    "/early-access",
-    "/2029/gematria",
-    "/2029/gematria/viral",
-    "/2029/calculator",
-    "/stats",
-    "/start",
-    "/world",
-    "/topic/:slug",
-    "/2029/posts",
-    "/posts",
-    "/research",
-    "/login",
-    "/auth/callback",
-    "/community/chat",
-    "/2029/journey",
-    "/post/:slug",
-    "/books",
-    "/book/:slug",
-    "/code",
-    "/els",
-    "/heichal",
-    "/היכל",
-    "/community/researcher/me",
-    "/2029/me/:module",
-    "/community/researcher/:slug",
-    "/researcher/:slug",
-    "/2029/number/:value",
-    "/entity-hub-preview/:type/:key",
-    "/2029/control",
-    "*"
-   ],
-   "tests": [
-    "test/community1187-loading.browser.cjs",
-    "test/home-loading-admission-2029.browser.mjs",
-    "test/home-source-intent-2029.browser.mjs",
-    "test/m0d-world-candidate-visible.browser.mjs",
-    "test/public-reading-observability.test.mjs",
-    "test/release-visual-egress-guard.browser.mjs",
-    "test/release-visual-egress-guard.test.mjs",
-    "test/supabase-client-read-dedupe.test.mjs"
-   ]
-  },
-  "link_visitor_identity": {
-   "routes": [
-    "/2029",
-    "/post",
-    "/verified",
-    "/number",
-    "/number/:value",
-    "/gallery",
-    "/gematria",
-    "/tag/:slug",
-    "/category/:slug",
-    "/community",
-    "/community/calculator",
-    "/2029/gematria",
-    "/2029/gematria/viral",
-    "/2029/calculator",
-    "/stats",
-    "/world",
-    "/topic/:slug",
-    "/2029/posts",
-    "/posts",
-    "/research",
-    "/cross",
-    "/languages",
-    "/login",
-    "/auth/callback",
-    "/community/chat",
-    "/2029/journey",
-    "/post/:slug",
-    "/books",
-    "/book/:slug",
-    "/code",
-    "/els",
-    "/heichal",
-    "/היכל",
-    "/community/researcher/me",
-    "/2029/me/:module",
-    "/community/researcher/:slug",
-    "/researcher/:slug",
-    "/2029/number/:value",
-    "/entity-hub-preview/:type/:key",
-    "/2029/control",
-    "*"
-   ],
-   "tests": []
-  },
-  "notification_prefs_guest_get_v1": {
-   "routes": [
-    "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -5684,11 +6505,20 @@
     "/community/comments",
     "/forum",
     "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
     "/or-geula",
     "/or-geula/video/:id",
     "/contact",
     "/codes",
     "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/home-preview",
     "/melech-hamisparim/718",
     "/early-access",
@@ -5697,6 +6527,8 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -5717,7 +6549,210 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
+    "/heichal",
+    "/היכל",
+    "/community/researcher/me",
+    "/2029/me/:module",
+    "/community/researcher/:slug",
+    "/researcher/:slug",
+    "/2029/number/:value",
+    "/entity-hub-preview/:type/:key",
+    "/2029/control",
+    "*"
+   ],
+   "tests": [
+    "test/auth-contract-2029.test.mjs",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-message-share-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/community-visible-counts-2029.browser.py",
+    "test/community1187-loading.browser.cjs"
+   ]
+  },
+  "link_identity": {
+   "routes": [
+    "/2029",
+    "/",
+    "/post",
+    "/verified",
+    "/number",
+    "/number/:value",
+    "/gallery",
+    "/gematria",
+    "/community",
+    "/community/calculator",
+    "/codes",
+    "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
+    "/melech-hamisparim/718",
+    "/early-access",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/start",
+    "/world",
+    "/topic/:slug",
+    "/2029/posts",
+    "/posts",
+    "/research",
+    "/login",
+    "/auth/callback",
+    "/community/chat",
+    "/2029/journey",
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/code",
+    "/heichal",
+    "/היכל",
+    "/community/researcher/me",
+    "/2029/me/:module",
+    "/community/researcher/:slug",
+    "/researcher/:slug",
+    "/2029/number/:value",
+    "/entity-hub-preview/:type/:key",
+    "/2029/control",
+    "*"
+   ],
+   "tests": [
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-message-share-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/community-visible-counts-2029.browser.py",
+    "test/community1187-loading.browser.cjs",
+    "test/contact-back-contrast-2029.browser.py"
+   ]
+  },
+  "link_visitor_identity": {
+   "routes": [
+    "/2029",
+    "/",
+    "/post",
+    "/verified",
+    "/number",
+    "/number/:value",
+    "/gallery",
+    "/gematria",
+    "/tag/:slug",
+    "/category/:slug",
+    "/community",
+    "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
+    "/world",
+    "/topic/:slug",
+    "/2029/posts",
+    "/posts",
+    "/research",
+    "/cross",
+    "/languages",
+    "/login",
+    "/auth/callback",
+    "/community/chat",
+    "/2029/journey",
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/code",
+    "/heichal",
+    "/היכל",
+    "/community/researcher/me",
+    "/2029/me/:module",
+    "/community/researcher/:slug",
+    "/researcher/:slug",
+    "/2029/number/:value",
+    "/entity-hub-preview/:type/:key",
+    "/2029/control",
+    "*"
+   ],
+   "tests": [
+    "test/raziel-guest-value-journey-2029.browser.py"
+   ]
+  },
+  "notification_prefs_guest_get_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/post",
+    "/verified",
+    "/number",
+    "/number/:value",
+    "/gallery",
+    "/gematria",
+    "/tag/:slug",
+    "/category/:slug",
+    "/community",
+    "/community/calculator",
+    "/community/researchers",
+    "/members",
+    "/community/comments",
+    "/forum",
+    "/forum/:id",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה",
+    "/הוכחות-לאמיתות-התורה-משמים",
+    "/or-geula",
+    "/or-geula/video/:id",
+    "/contact",
+    "/codes",
+    "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview",
+    "/2029/preview/follow-center",
+    "/2029/home-preview",
+    "/melech-hamisparim/718",
+    "/early-access",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/start",
+    "/beit-midrash",
+    "/beit-midrash/:method",
+    "/world",
+    "/topic/:slug",
+    "/2029/posts",
+    "/posts",
+    "/research",
+    "/timeline",
+    "/broadcasts",
+    "/archive",
+    "/reality",
+    "/cross",
+    "/languages",
+    "/login",
+    "/auth/callback",
+    "/community/chat",
+    "/2029/journey",
+    "/post/:slug",
+    "/video/:assetId",
+    "/books",
+    "/book/:slug",
+    "/code",
     "/findings",
     "/heichal",
     "/היכל",
@@ -5731,13 +6766,20 @@
     "*"
    ],
    "tests": [
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-message-actions-2029.browser.py",
     "test/community1187-loading.browser.cjs",
-    "test/notification-prefs-guest-member-split.test.mjs"
+    "test/follow-center-data-2029.browser.py",
+    "test/notification-prefs-guest-member-split.test.mjs",
+    "test/personal-replies-community-2029.browser.py"
    ]
   },
   "posts_by_number_strict": {
    "routes": [
     "/2029",
+    "/",
     "/number/:value",
     "/gallery",
     "/community/calculator",
@@ -5754,15 +6796,16 @@
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/number-parallel-projection-2029.test.mjs",
+    "test/number-phrase-document-reads-2029.test.mjs",
     "test/number-projection-shared-reads-2029.test.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-2029-hosted-readonly.browser.mjs"
    ]
   },
   "record_referral": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -5773,10 +6816,18 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -5792,7 +6843,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5809,6 +6859,7 @@
   "research_state_apply_ops_v1": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -5817,10 +6868,18 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -5834,7 +6893,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5850,12 +6908,14 @@
     "test/doc37-admin-preview-transport.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/raziel-workspace-completion-2029.browser.py",
     "tests/personal-save-full-store-2029.spec.cjs"
    ]
   },
   "research_state_snapshot_v1": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/number",
@@ -5864,10 +6924,18 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -5881,7 +6949,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/heichal",
     "/היכל",
     "/community/researcher/me",
@@ -5894,36 +6961,43 @@
     "*"
    ],
    "tests": [
-    "test/els-raziel-guided-planning.test.mjs",
-    "test/personal-continuity-2029.test.mjs",
-    "test/raziel-personal-area-companion-seam.test.mjs",
-    "test/raziel-personal-companion-server-acceptance.test.mjs",
-    "test/raziel-quota-trace.test.mjs",
-    "test/raziel-view-mode.test.mjs",
-    "tests/personal-save-full-store-2029.spec.cjs"
+    "test/auth-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-draft-reply-bell.browser.py",
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/community-reading-continuity.browser.py"
    ]
   },
   "toggle_contribution_reaction": {
    "routes": [
     "/2029",
+    "/",
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
     "test/community-dislike-20261115.browser.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/writer-community-reuse-2029.browser.py"
    ]
   },
   "watch_toggle": {
    "routes": [
     "/2029",
+    "/",
     "/post",
     "/verified",
     "/gallery",
     "/tag/:slug",
     "/category/:slug",
     "/community",
+    "/:slug",
+    "/2029/preview/follow-center",
     "/world",
     "/2029/posts",
     "/posts",
@@ -5937,13 +7011,43 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/follow-category-series-alignment.browser.py",
+    "test/follow-center-data-2029.browser.py",
     "test/personal-continuity-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/personal-replies-community-2029.browser.py",
+    "test/public-contributor-actions-2029.browser.py",
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/writer-follow-safety-2029.browser.py",
+    "test/writer-personal-chain-2029.browser.py"
+   ]
+  },
+  "dm_inbox": {
+   "routes": [
+    "/",
+    "/2029/preview/follow-center",
+    "/community/researcher/me",
+    "/2029/me/:module"
+   ],
+   "tests": [
+    "test/community-message-actions-2029.browser.py",
+    "test/community-reading-continuity.browser.py",
+    "test/follow-center-data-2029.browser.py",
+    "test/personal-attention-badge-2029.test.mjs",
+    "test/personal-continuity-2029.test.mjs",
+    "test/personal-replies-community-2029.browser.py",
+    "test/qa-prod-definitions.test.mjs",
+    "test/writer-personal-chain-2029.browser.py"
    ]
   },
   "push_subscription_delete_v1": {
    "routes": [
+    "/",
     "/number",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/2029/preview/follow-center",
     "/world",
     "*"
    ],
@@ -5956,7 +7060,13 @@
   },
   "push_subscription_upsert_v1": {
    "routes": [
+    "/",
     "/number",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
+    "/2029/preview/follow-center",
     "/world",
     "*"
    ],
@@ -5997,10 +7107,10 @@
     "test/home-loading-preview-continuity-2029.test.mjs",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
+    "test/number-phrase-document-reads-2029.test.mjs",
     "test/number-progressive-material-2029.browser.cjs",
     "test/public-canonical-parity-repair.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/public-world-loading-2029.browser.cjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   "is_phrase_indexable": {
@@ -6013,10 +7123,10 @@
     "test/home-loading-preview-continuity-2029.test.mjs",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
+    "test/number-phrase-document-reads-2029.test.mjs",
     "test/number-progressive-material-2029.browser.cjs",
     "test/public-canonical-parity-repair.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   "lang_links_list": {
@@ -6046,7 +7156,6 @@
     "/2029/calculator",
     "/research",
     "/code",
-    "/els",
     "/2029/number/:value"
    ],
    "tests": [
@@ -6119,7 +7228,6 @@
     "/research",
     "/2029/journey",
     "/post/:slug",
-    "/els",
     "/2029/number/:value"
    ],
    "tests": [
@@ -6139,7 +7247,6 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/els",
     "/2029/number/:value"
    ],
    "tests": [
@@ -6178,6 +7285,7 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/public-contributor-2029-loader.browser.py",
     "test/tzvi-media7-fullscan2-20261119.browser.mjs"
    ]
   },
@@ -6188,10 +7296,24 @@
     "/community/researcher/:slug"
    ],
    "tests": [
-    "test/home-loading-admission-2029.browser.mjs",
-    "test/home-source-intent-2029.browser.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/unified-performance-2029.browser.mjs"
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-message-actions-2029.browser.py",
+    "test/community-message-share-2029.browser.py",
+    "test/community-person-unification-2029.browser.py",
+    "test/community-visible-counts-2029.browser.py",
+    "test/contact-back-contrast-2029.browser.py"
+   ]
+  },
+  "writer_public_material_v1": {
+   "routes": [
+    "/world",
+    "/community/chat",
+    "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/writer-discovery-continuity-2029.test.mjs"
    ]
   },
   "els_search_v1": {
@@ -6216,6 +7338,7 @@
     "/2029/journey"
    ],
    "tests": [
+    "test/auth-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
@@ -6246,12 +7369,14 @@
     "/2029/journey"
    ],
    "tests": [
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-publish-media-reactions-2029.browser.py",
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/personal-self-preview-loading.browser.py",
     "test/public-launch-candidate-2029.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/public-reading-release-2029.test.mjs",
-    "test/raziel-safe-actions-preview.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   "fn_list_family": {
@@ -6259,14 +7384,14 @@
     "/2029/journey"
    ],
    "tests": [
-    "test/community1187-loading.browser.cjs",
-    "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/home-loading-admission-2029.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/home-source-intent-2029.browser.mjs",
-    "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "test/unified-performance-2029.browser.mjs"
+    "test/auth-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-draft-reply-bell.browser.py",
+    "test/community-legacy-claim-2029.browser.py",
+    "test/community-message-share-2029.browser.py",
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/community-reading-continuity.browser.py",
+    "test/community-recent-time.browser.py"
    ]
   },
   "fn_list_my_family_claims": {
@@ -6430,19 +7555,6 @@
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
-  "dm_inbox": {
-   "routes": [
-    "/community/researcher/me",
-    "/2029/me/:module"
-   ],
-   "tests": [
-    "test/personal-attention-badge-2029.test.mjs",
-    "test/personal-continuity-2029.test.mjs",
-    "test/qa-prod-definitions.test.mjs",
-    "tests/personal-attention-badge-2029.spec.cjs",
-    "tests/personal-attention-transport-2029.spec.cjs"
-   ]
-  },
   "dm_send": {
    "routes": [
     "/community/researcher/me",
@@ -6450,7 +7562,10 @@
    ],
    "tests": [
     "test/personal-continuity-2029.test.mjs",
-    "test/qa-prod-definitions.test.mjs"
+    "test/personal-replies-community-2029.browser.py",
+    "test/public-reading-contributor-interactions-writable.test.mjs",
+    "test/qa-prod-definitions.test.mjs",
+    "test/writer-personal-chain-2029.browser.py"
    ]
   },
   "dm_thread": {
@@ -6461,6 +7576,7 @@
    "tests": [
     "test/personal-continuity-2029.test.mjs",
     "test/qa-prod-definitions.test.mjs",
+    "test/writer-personal-chain-2029.browser.py",
     "tests/personal-attention-badge-2029.spec.cjs",
     "tests/personal-attention-transport-2029.spec.cjs"
    ]
@@ -6478,7 +7594,11 @@
     "/2029/me/:module"
    ],
    "tests": [
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/community-message-actions-2029.browser.py",
+    "test/community-reading-continuity.browser.py",
+    "test/personal-replies-community-2029.browser.py",
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/writer-personal-chain-2029.browser.py"
    ]
   },
   "update_my_page_config": {
@@ -6486,7 +7606,9 @@
     "/community/researcher/me",
     "/2029/me/:module"
    ],
-   "tests": []
+   "tests": [
+    "test/writer-personal-chain-2029.browser.py"
+   ]
   },
   "admin_2029_analytics": {
    "routes": [
@@ -6505,6 +7627,17 @@
     "/2029/control"
    ],
    "tests": []
+  },
+  "admin_research_review": {
+   "routes": [
+    "/2029/control"
+   ],
+   "tests": [
+    "test/raziel-interview-pilot.test.mjs",
+    "test/revelation-gallery-review-batch-2029.test.mjs",
+    "test/world-corpus-residual-audit-2029.test.mjs",
+    "test/world-pending-batch-safety-2029.test.mjs"
+   ]
   },
   "admin_search_wall_2029": {
    "routes": [
@@ -6534,64 +7667,86 @@
     "/2029/control"
    ],
    "tests": []
+  },
+  "rd_is_admin": {
+   "routes": [
+    "/2029/control"
+   ],
+   "tests": [
+    "test/admin-system-health-contract.test.mjs",
+    "test/admin-system-health-media-v2-contract.test.mjs",
+    "test/auth-2029.browser.py",
+    "test/central-shell-alignment-2029.browser.py",
+    "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-draft-reply-bell.browser.py",
+    "test/community-legacy-claim-2029.browser.py"
+   ]
   }
  },
  "summary": {
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 49,
-   "tableWrites": 31,
-   "buttonLabels": 70
+   "rpcs": 52,
+   "tableWrites": 34,
+   "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 32,
    "tableWrites": 31,
-   "buttonLabels": 119
+   "buttonLabels": 128
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 36,
    "tableWrites": 33,
-   "buttonLabels": 75
+   "buttonLabels": 81
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 48,
+   "rpcs": 49,
    "tableWrites": 33,
    "buttonLabels": 118
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 46,
+   "rpcs": 47,
    "tableWrites": 31,
-   "buttonLabels": 118
+   "buttonLabels": 116
+  },
+  "other": {
+   "routes": 11,
+   "routesWithAnyTest": 10,
+   "rpcs": 51,
+   "tableWrites": 36,
+   "buttonLabels": 101
   },
   "services": {
-   "routes": 5,
-   "routesWithAnyTest": 5,
-   "rpcs": 26,
-   "tableWrites": 5,
-   "buttonLabels": 7
+   "routes": 9,
+   "routesWithAnyTest": 9,
+   "rpcs": 28,
+   "tableWrites": 7,
+   "buttonLabels": 19
   },
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 38,
-   "tableWrites": 31,
-   "buttonLabels": 88
+   "rpcs": 35,
+   "tableWrites": 5,
+   "buttonLabels": 80
   },
-  "other": {
-   "routes": 8,
-   "routesWithAnyTest": 6,
-   "rpcs": 42,
-   "tableWrites": 35,
-   "buttonLabels": 22
+  "books": {
+   "routes": 5,
+   "routesWithAnyTest": 4,
+   "rpcs": 24,
+   "tableWrites": 5,
+   "buttonLabels": 30
   },
   "auth": {
    "routes": 2,
@@ -6599,13 +7754,6 @@
    "rpcs": 13,
    "tableWrites": 5,
    "buttonLabels": 3
-  },
-  "books": {
-   "routes": 3,
-   "routesWithAnyTest": 2,
-   "rpcs": 23,
-   "tableWrites": 5,
-   "buttonLabels": 22
   },
   "personal": {
    "routes": 2,
@@ -6617,9 +7765,9 @@
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 24,
+   "rpcs": 27,
    "tableWrites": 31,
-   "buttonLabels": 2
+   "buttonLabels": 19
   }
  },
  "caveat": "Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end."

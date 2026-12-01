@@ -1,5 +1,7 @@
 # 2029 Research Human Presentation / i18n Projection v1
 
+תוכנית משנה להיטל שפה והצגת מחקר. הרחבה לשפה מקבלת את אותן זכאויות ומקורות. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 Status: branch-only implementation note. **Not a new owner, Translation Store, Presentation Store, registry, graph or truth system.**
 
 Canonical owners consumed: `content_translation_law v4`, `experience_governance_foundation_v1_law v6`, `research_intake_foundation_contract_law v11`, `truth_axes_foundation_law v3`, `reality_graph_law v8`, `research_strategy_layer_law v15`, `research_workspace_law v3`.

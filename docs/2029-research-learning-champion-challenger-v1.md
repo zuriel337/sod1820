@@ -1,5 +1,7 @@
 # SOD1820 — Research Learning Champion / Challenger V1
 
+תוכנית משנה ללמידה ולכיול. החלפת גרסה תלויה בראיות השוואה ובאישור. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Status:** STACKED FOUNDATION BUILD · NOT MERGED · NOT DEPLOYED  
 **Parent program:** Research Synthesis / Calibration 2029  
 **Owner verdict:** **EXTEND_EXISTING**

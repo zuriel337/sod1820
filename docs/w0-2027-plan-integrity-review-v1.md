@@ -1,5 +1,7 @@
 # SOD1820 — W0 2027 PLAN INTEGRITY REVIEW / CONTINUATION CHECKPOINT
 
+ראיית W0 מתוארכת. ההמלצות והתרחישים משמשים בבדיקת התחום שאליו הם שייכים. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 Date: 2026-09-09
 Status: AUTHOR SELF-REVIEW · AUDIT/RECOMMENDATIONS ONLY · W0 NOT CLOSED · NO PRODUCT IMPLEMENTATION · NO MERGE/DEPLOY
 Primary reviewer: GPT. Human Gate: ZURIEL.

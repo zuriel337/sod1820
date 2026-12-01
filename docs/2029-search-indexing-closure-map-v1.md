@@ -1,5 +1,7 @@
 # SOD1820 — Search / Indexing Closure Map 2029 v1
 
+מפת בדיקת נתיבים ואינדוקס. הסימונים LIVE_VERIFY ו־RESIDUAL הם גבולות הראיה בתאריך הרשומה. קבלת מצב נוכחי דורשת ראיה עדכנית לאותה כתובת. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Date:** 2026-09-28  
 **Owner posture:** EXTEND_EXISTING — no new SEO registry/system.  
 **Canonical owners:** `api/sitemap.js`, `src/lib/seo.js`, 2029 route owners, canonical indexability projections, `route-legitimacy.js`, edge crawler policy and Vercel routing.

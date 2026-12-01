@@ -2,11 +2,11 @@
 description: "בדוק את האתר" / "בדוק את האתר מקצה לקצה" — one command: the guest check on a GitHub runner plus the isolated end-to-end run (synthetic accounts, throwaway local backend), one consolidated report in Hebrew. No passwords, codes or secrets; no production write.
 ---
 
-Run the guest check and the isolated end-to-end run, then report to ZURIEL in Hebrew only. Neither run logs in to production, saves to production, asks for a password or a login code, or changes or bypasses a protection. The procedure, its limits and the coverage map are in `docs/site-check-2029.md`; this is its single entry point.
+Run the guest check and the isolated end-to-end run, then report to ZURIEL in Hebrew only. Neither run logs in to production, saves to production, asks for a password or a login code, or changes or bypasses a protection. The procedure, its limits and the coverage map are in `docs/site-check-2029.md`; for a visual change, complete its [visual handoff](../../docs/site-check-2029.md#visual-handoff).
 
 Do not try the live site from the agent container, even in the `sod1820` cloud environment where its domains are allowed: the site's own edge (`BAD_BOT` in `middleware-core.js`) answers every automated client 403 by design. That is not a fault to work around; the runner is the only place this check runs.
 
-In a cloud session `gh` may only search, so use the GitHub MCP tools (load them with ToolSearch: `actions_run_trigger`, `actions_list`, `get_job_logs`). Where `gh` works, the `gh api` forms below are equivalent.
+Use your own authenticated GitHub connection. When it exposes workflow dispatch, use the GitHub MCP tools (load them with ToolSearch: `actions_run_trigger`, `actions_list`, `get_job_logs`). Where `gh` works, the `gh api` forms below are equivalent.
 
 1. Start both on the runner:
    MCP: `actions_run_trigger` with `method: run_workflow`, `workflow_id: site-check-2029.yml`, `ref: main` (and the same for `site-qa-2029.yml`).

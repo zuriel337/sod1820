@@ -1,5 +1,7 @@
 # ELS Guided Discovery — ספר העבודה v1
 
+מפרט מסע ELS בתוכנית הראשית. שלבי העבודה והראיות כאן ייבדקו כאשר תינתן משימת המימוש המתאימה. [סדר העבודה במאסטר](../../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Status:** active staged program.
 
 **Central base:** `18848029f3a32cba1a45a3035344ed56eb01415b`.
