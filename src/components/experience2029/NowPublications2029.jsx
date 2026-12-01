@@ -446,6 +446,21 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
 
 // "עדכונים אחרונים" at the end of a Post is a compact view of this window (the same models, the order of "הכול"), so it travels with it: the Post
 // loads it from here, and the row it shares with the Home stays in the chunk the Home and "עכשיו" already share (no new chunk, entry unchanged).
+// Typed "Now": what is happening in the world, for me, and what Raziel can continue.
+// Each tab opens an existing frame surface; no data is invented here.
+export function NowTabs2029({ task, onWorld, onMe, onRaziel, razielLocked = false }) {
+  const tabs = [
+    { id: "world", label: "בעולם", hint: "מה חדש בעולם", on: onWorld, pressed: true },
+    { id: "me", label: task ? task.status === "RUNNING" ? "סורק" : "תוצאות" : "בשבילי", hint: task ? `${task.phase} · ${task.origin.term}` : "העדכונים והמסלול שלי", on: onMe, pressed: false },
+    { id: "rz", label: razielLocked ? "רזיאל · נעול" : "רזיאל מציע", hint: razielLocked ? "רזיאל נעול זמנית" : "המשך עם רזיאל", on: onRaziel, pressed: false, disabled: razielLocked },
+  ];
+  return <div className="sod29-now" role="group" aria-label="עכשיו">
+    {tabs.map((tab) => <button key={tab.id} type="button" className={`sod29-now-tab is-${tab.id}`} aria-pressed={tab.pressed} aria-label={`עכשיו · ${tab.label}`} title={tab.hint} onClick={tab.on} disabled={tab.disabled}>
+      <span className="sod29-now-dot" aria-hidden="true" /><span className="sod29-now-label">{tab.label}</span>
+    </button>)}
+  </div>;
+}
+
 function reportPostLinkIntent(postId) {
   registerNavSpec2029();
   emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: postId } });
