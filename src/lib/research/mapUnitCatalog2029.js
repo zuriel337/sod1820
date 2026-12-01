@@ -7,6 +7,7 @@ import { orderedSourceUpdates, PROVEN_POST_SOURCE_UPDATES } from "./postSourceUp
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { FZ1073_FLIGHT_REGION, FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
+import { mapUnitEvidenceInput, readMapUnitEvidence } from "./worldMapUnitEvidence2029.js";
 
 const fields = "id,title,slug,tags,categories,source,link,wp_id,image_url,thumb_url,date";
 
@@ -54,7 +55,11 @@ export async function readMapTimeline(signal, { all = false } = {}) {
     const counts = new Map();
     for (const node of source.querySelectorAll("[id]")) counts.set(node.id, (counts.get(node.id) || 0) + 1);
     const aliases = Number(id) === mapLeadId && counts.get(sharsharId) === 1 ? sharsharSourceIds : [];
-    return proofs.filter(proof => counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => mapRow(data, proof));
+    return proofs.filter(proof => counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => {
+      const row = mapRow(data, proof);
+      return row && { ...row, evidenceInput: mapUnitEvidenceInput(row.key, source.getElementById(row.key)) };
+    });
   }));
-  return orderedSourceUpdates(entries.flat().filter(Boolean));
+  const rows = orderedSourceUpdates(entries.flat().filter(Boolean));
+  return all ? readMapUnitEvidence(client, rows, signal).catch(() => rows) : rows;
 }

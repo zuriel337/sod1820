@@ -6,6 +6,7 @@ import { channelUpdateOccurrenceId, contributorSourceLocator, sourceOccurrenceEl
 import { approvedReturnHref } from "../contributor2029/contributorLinkPolicy2029.js";
 import { GroupMessageText, GroupSourceBadge, GroupSourceCreator, GroupSourceMedia } from "./GroupSourceMeta2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
+import RoyalResearchText from "./RoyalResearchText2029.jsx";
 
 const HeichalFindingAction = React.lazy(() => import("../heichal/HeichalFindingAction2029.jsx"));
 
@@ -35,9 +36,12 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
   useEffect(() => { if (state) return focusReading(anchor.current); }, [state]);
 
   const finding = state?.finding;
-  return <section id={`source-finding-${findingId}`} ref={anchor} tabIndex={-1} className="sod29-section">
+  return <section id={`source-finding-${findingId}`} ref={anchor} tabIndex={-1} className="sod29-section"
+    data-world-reader-source={sourceRef} data-world-reader-href={returnHref} data-world-reader-finding={findingId}>
     {finding ? <>
-      <h3>{finding.statement}</h3><p>{finding.statusLabel} · {finding.attributionLabel || "ייחוס לא צוין"}</p>
+      <h3><RoyalResearchText text={finding.statement} terms={finding.displayTerms}
+        calculations={finding.displayCalculations} /></h3>
+      <p>{finding.statusLabel} · {finding.attributionLabel || "ייחוס לא צוין"}</p>
       <div className="sod29-actions">
         <Link className="sod29-action" to={finding.canonicalFindingHref} state={{ returnTo: returnHref }}>לממצא המלא</Link>
         {HeichalFindingAction ? <React.Suspense fallback={null}><HeichalFindingAction findingId={findingId}

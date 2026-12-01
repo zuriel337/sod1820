@@ -10,6 +10,7 @@ import {
   resolveWorldKnowledgeKind,
   worldLandingViewLocation,
 } from "../src/lib/research/worldLandingNavigation.js";
+import { mapUnitEvidenceInput, readMapUnitEvidence } from "../src/lib/research/worldMapUnitEvidence2029.js";
 
 const worldPageSource = readFileSync(new URL("../src/pages/World2029Page.jsx", import.meta.url), "utf8");
 
@@ -68,4 +69,27 @@ test("public focused finding uses only the public World reader and keeps exact r
   assert.match(worldPageSource, /canReturnToBeitMidrash[\s\S]*shell\.returnExact\(\)/);
   assert.doesNotMatch(landing, /fetchWorldFindingReviewPage|admin_convergence_candidates|research_candidates/);
   assert.match(landing, /activeView === WORLD_LANDING_VIEW\.ADMIN \? \(isAdmin/);
+});
+
+test("map units reuse a verified spelling and method without copying a finding between occurrences", async () => {
+  const bind = (id, textContent) => ({ key: id, evidenceInput: mapUnitEvidenceInput(id, { localName: "section", textContent }) });
+  const yaniv = "yamin-smol-2026-5787-1237-1158";
+  assert.equal(bind(yaniv, "מאת: שחר. ימין ושמאול תפרצי 2026").evidenceInput, null);
+  const first = bind("bennett-salt-covenant-unity-20261119", "ברית מלח. מלח = 78");
+  const second = bind("bennett-israel-78", "שנות עצמאות. מלח = 78");
+  const record = { id: first.evidenceInput.claims[0][0], phrase: "מלח", ragil: 78,
+    is_verified: true, is_published: true, is_encrypted: false };
+  const table = {
+    select: () => table, in: (column, ids) => {
+      assert.equal(column, "id");
+      assert.deepEqual(ids, [record.id]);
+      return table;
+    }, eq: () => table, or: () => table, abortSignal: async () => ({ data: [record] }),
+  };
+  const client = { from: name => { assert.equal(name, "gematria_words"); return table; } };
+  const rows = await readMapUnitEvidence(client, [first, second]);
+  assert.deepEqual(rows.map(row => row.evidence.calculations.map(calc => calc.id)), [[record.id], [record.id]]);
+  assert.notEqual(rows[0].key, rows[1].key);
+  record.is_published = false;
+  assert.deepEqual((await readMapUnitEvidence(client, [first]))[0].evidence.calculations, []);
 });

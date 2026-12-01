@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
+import { RoyalResearchMark } from './RoyalResearchText2029.jsx';
 import { WORLD_DISCOVERY_READINGS, REVIEWED_SOURCE_WITNESSES, DISCOVERY_TOPIC_SLUGS,
   discoveryLocation, discoveryHref, discoveryDocumentedTimeline, fetchWorldDiscovery, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
 import '../../pages/topic2029.css';
@@ -50,10 +51,11 @@ function CalculationDepth({ witness, openNumber }) {
     {witness.calculations.map((entry) => <section key={`${entry.expression}:${entry.method}`} data-discovery-method={entry.method}>
       <h4>{entry.verified ? <button className="sod29-action" type="button" data-world-reader-term={entry.expression}
         data-world-reader-expression={entry.expression} data-world-reader-method={entry.method}
-        data-world-reader-value={entry.verified.value} aria-haspopup="dialog">{entry.expression}</button> : entry.expression}
+        data-world-reader-value={entry.verified.value} aria-haspopup="dialog"><RoyalResearchMark tone="calculation">{entry.expression}</RoyalResearchMark></button>
+        : <RoyalResearchMark tone="pending">{entry.expression}</RoyalResearchMark>}
         <span> · {label(entry.method)}</span></h4>
       {entry.verified ? <>
-        <p>תוצאה <b>{entry.verified.value}</b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
+        <p>תוצאה <RoyalResearchMark tone="calculation">{entry.verified.value}</RoyalResearchMark> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
         {open ? <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}>
           <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
             expectedValue={entry.verified.value} depth="S2" />
@@ -183,8 +185,10 @@ export default function WorldSourceStory({ research, shell, topicSlug = null }) 
           </div>)}
           <div className="sod29-discovery-calculations">{witness.calculations.slice(0, 2).map((c) => c.verified ? <button
             key={`${c.expression}:${c.method}`} onClick={() => openNumber(c.verified)} data-open-calculation={c.expression}>
-            <span>{c.expression}</span><small>{label(c.method)}</small><b>{c.verified.value}</b>
-          </button> : <p key={c.expression} role="status">{c.expression} · {label(c.method)}: אין חישוב מאומת זמין</p>)}</div>
+            <RoyalResearchMark tone="calculation">{c.expression}</RoyalResearchMark><small>{label(c.method)}</small>
+            <b data-world-research-tone="calculation">{c.verified.value}</b>
+          </button> : <p key={`${c.expression}:${c.method}`} role="status"><RoyalResearchMark tone="pending">{c.expression}</RoyalResearchMark>
+            {" · "}{label(c.method)}: אין חישוב מאומת זמין</p>)}</div>
           {witness.boundary ? <p className="sod29-discovery-boundary">{witness.boundary}</p> : null}
           <CalculationDepth witness={witness} openNumber={openNumber} />
           {witness.topicLinks.length ? <div className="sod29-discovery-topics" aria-label="הבתים הקיימים של הקשר">{witness.topicLinks.filter((t) => t.slug !== topicSlug).map((t) => <button

@@ -5,6 +5,7 @@ import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial20
 import { WORLD_LANDING_VIEW } from "../../lib/research/worldLandingNavigation.js";
 import { readWorldOrbitReading, saveWorldOrbitReading, worldOrbitFindingPoint, worldOrbitReadingLink } from "../../lib/research/worldOrbitReading2029.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
 
 const NumberItems = React.lazy(() => import("./NumberWorldMaterial2029.jsx")
@@ -27,11 +28,11 @@ const selections = [
     title: "שלושה ביטויים בגימטריה 685", type: "השוואת ביטויים",
     lines: ["את אליה הנביא לפני", "הגיע זמן גאולתכם", "עטרה ליושנה"],
     explanation: "שלושת הביטויים מופיעים בהודעה אחת. לכל אחד נשמר חישוב של 685 בשיטה הרגילה.",
-    value: 685, date: "2026-08-23T10:34:19Z", dateLabel: "הודעת המקור נקלטה" },
+    value: 685, method: "רגיל", date: "2026-08-23T10:34:19Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "def850a5-f5eb-485c-a3c4-45923b16a283", sourceId: "d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
     title: "חיים וחכם בשתי שיטות", type: "השוואת שיטות", lines: ["חיים", "חכם"],
     explanation: "לשני הביטויים נשמרו אותם ערכים בשתי שיטות. ברגיל 68, במסתתר 32. ההודעה מציגה את הערך 68.",
-    value: 68, date: "2026-08-17T13:51:14Z", dateLabel: "הודעת המקור נקלטה" },
+    value: 68, method: "רגיל", date: "2026-08-17T13:51:14Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "42ee7d01-16be-4469-963c-a7c9a332e678", sourceId: "bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
     title: "כפרת ופרכת", type: "אנגרמה", lines: ["כפרת", "פרכת"],
     explanation: "אותן ארבע אותיות בשני סדרים. שני הביטויים באותה הודעה, ובשניהם ״ועשית״ משלים לערך 1486.",
@@ -68,8 +69,9 @@ function FindingEvidence({ finding }) {
     {finding.lines.map((line, i) => <React.Fragment key={line}>
       {i ? <span aria-hidden="true">{finding.type === "אנגרמה" ? "⇄" : "="}</span> : null}
       {finding.type === "אנגרמה"
-        ? <span className="sod29-treasury-letters" aria-label={line}>{Array.from(line, letter => <b key={letter} aria-hidden="true">{letter}</b>)}</span>
-        : <b>{line}</b>}
+        ? <span className="sod29-treasury-letters" data-world-research-tone="phrase" aria-label={line}>{Array.from(line, letter => <b key={letter} aria-hidden="true">{letter}</b>)}</span>
+        : finding.method ? <RoyalResearchCalculation expression={line} method={finding.method} value={finding.value}>{line}</RoyalResearchCalculation>
+          : <RoyalResearchMark>{line}</RoyalResearchMark>}
     </React.Fragment>)}
   </div>;
 }
@@ -148,7 +150,8 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   };
   const otherFindings = featuredRepresentatives([chosen, ...selections]).slice(1, 4);
   return <><h2 className="sod29-treasury-title">אוצר המלוכה</h2><div className="sod29-world-orbit-stage">
-    <article id={anchor} className="sod29-world-orbit-finding">
+    <article id={anchor} className="sod29-world-orbit-finding" data-world-reader-source={sourceRef}
+      data-world-reader-href={worldExactSourceHref(sourceRef)} data-world-reader-finding={chosen.id}>
       <span className="sod29-treasury-kind">{chosen.type}</span>
       <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h2>
       <FindingEvidence finding={chosen} />

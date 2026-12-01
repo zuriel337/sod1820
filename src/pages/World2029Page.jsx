@@ -63,6 +63,7 @@ import { humanContentTitle } from "../lib/presentation/contentTitle.js";
 import { applySeo } from "../lib/seo.js";
 import "./world2029-human.css";
 import "./worldComposition2029.css";
+import RoyalResearchText from "../components/research/RoyalResearchText2029.jsx";
 import { levelNumbers } from "../lib/ratings2029.js";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
 import { fullContentCardDateLabel as bilingualDateLabel } from "../lib/research/contentCardDate2029.js";
@@ -675,9 +676,11 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
 
       {finding.statusLabel ? <span className={`sod29-research-status${finding.humanGateVerified ? "" : " is-unverified"}`}
         data-public-research-status={finding.status}>{finding.statusLabel}</span> : null}
-      <strong>{finding.statement || "ממצא מחקר"}</strong>
+      <strong><RoyalResearchText text={finding.statement || "ממצא מחקר"} terms={finding.displayTerms}
+        calculations={finding.displayCalculations} /></strong>
       {finding.secondary && finding.secondary !== finding.statement
-        ? <p className="sod29-world-all-research-secondary">{finding.secondary}</p>
+        ? <p className="sod29-world-all-research-secondary"><RoyalResearchText text={finding.secondary}
+          terms={finding.displayTerms} calculations={finding.displayCalculations} /></p>
         : null}
       {finding.contextLine ? <p className="sod29-world-all-research-secondary">{finding.contextLine}</p> : null}
 

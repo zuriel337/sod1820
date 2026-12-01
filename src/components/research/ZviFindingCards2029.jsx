@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import ZviFindingOccurrences2029 from "./ZviFindingOccurrences2029.jsx";
+import RoyalResearchText from "./RoyalResearchText2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
 
 const HeichalFindingAction = React.lazy(() => import("../heichal/HeichalFindingAction2029.jsx"));
@@ -53,7 +54,9 @@ export default function ZviFindingCards2029({
         {claimedNumber != null ? <span>מספר המופיע בממצא: {claimedNumber}</span> : null}
       </div>
       <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
-      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
+      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>
+        <RoyalResearchText text={row.title || "ממצא ציבורי"} terms={row.displayTerms} />{row.summaryTruncated ? "…" : ""}
+      </Link>
       {renderDate?.(row.createdAt)}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}

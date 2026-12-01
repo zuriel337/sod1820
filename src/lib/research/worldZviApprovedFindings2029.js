@@ -81,6 +81,7 @@ function project(row, { reviewed = false, contributorId = ZVI_SOURCE_CONTRIBUTOR
     row?.meta?.ext?.ocr_used, row?.meta?.ocr_used];
   const statement = text(row.statement);
   const chars = Array.from(statement);
+  const title = chars.slice(0, 240).join("") || (governance.verified ? "ממצא ציבורי מאושר" : "ממצא ציבורי");
   const zviCluster = row.source_contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID ? documentedClaimPartition(row) : null;
   return Object.freeze({
     id: text(row.id),
@@ -94,7 +95,9 @@ function project(row, { reviewed = false, contributorId = ZVI_SOURCE_CONTRIBUTOR
     publicationState: text(row.status).toLowerCase(),
     // This DTO does not carry enough scoped truth evidence to certify a state.
     verificationState: null,
-    title: chars.slice(0, 240).join("") || (governance.verified ? "ממצא ציבורי מאושר" : "ממצא ציבורי"),
+    title,
+    displayTerms: (Array.isArray(row.terms) ? row.terms : []).filter(term =>
+      typeof term === "string" && /\p{L}/u.test(term) && title.includes(term)).slice(0, 12),
     summaryTruncated: chars.length > 240,
     contributor: text(row.contributor) || null,
     kindLabel: KIND_LABELS[text(row.kind).toLowerCase()] || "ממצא מחקר",

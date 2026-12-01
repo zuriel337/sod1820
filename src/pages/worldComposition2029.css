@@ -565,3 +565,26 @@
 .sod29-world-corpus-review img { max-width: 100%; max-height: 300px; object-fit: contain; }
 .sod29-world-review-filters { margin-block: 12px; }
 .sod29-world-review-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sod29-root.surface-world [data-world-research-tone="phrase"] {
+  color: var(--r29-azure, var(--s29-accent-text));
+  font-weight: 700;
+}
+.sod29-root.surface-world [data-world-research-tone="calculation"] {
+  color: var(--r29-gold, var(--s29-brand-gold));
+  font-weight: 750;
+}
+.sod29-root.surface-world :is(a, button)[data-world-research-tone="calculation"] {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.sod29-root.surface-world [data-world-research-tone="pending"] {
+  color: var(--s29-ink);
+  text-decoration: underline dashed;
+  text-underline-offset: .23em;
+}
+.sod29-root.surface-world .map29-unit-calculations {
+  display: grid;
+  gap: .35rem;
+  margin-block: .4rem;
+  color: var(--s29-ink);
+}

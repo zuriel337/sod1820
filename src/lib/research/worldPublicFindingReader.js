@@ -28,6 +28,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const findingPromiseCache = new Map();
 const clean = (value) => value == null ? "" : String(value).trim();
 
+function findingDisplayCalculations(row, finding, recorded, visibleText) {
+  const detail = row.engine_detail || {};
+  const visible = phrase => typeof phrase === "string" && phrase.trim() &&
+    visibleText.some(text => text.includes(phrase));
+  if (finding.verification === "match" && row.engine_verified === true) {
+    if (recorded) return [recorded];
+    if (detail.verified_via === "same-line source support + gematria_api" && detail.method === "ragil"
+      && Number.isSafeInteger(row.value) && Array.isArray(detail.claims)) {
+      return detail.claims.filter(claim => claim?.value === row.value && visible(claim.expression)
+        && sourceContainsFindingExpression(claim.source_line, claim.expression)
+        && sourceContainsFindingExpression(claim.source_line, String(claim.value)))
+        .slice(0, 8).map(({ expression, value }) => ({ expression, value, method: "רגיל" }));
+    }
+  }
+  if (finding.verification !== "match" && visible(detail.claimed_expression) &&
+    clean(detail.claimed_method) && Number.isSafeInteger(row.value)) {
+    return [{ expression: detail.claimed_expression, method: detail.claimed_method, value: row.value, pending: true,
+      reviewLabel: finding.verification === "mismatch" ? "לא תאם בבדיקה" : "ממתין לאימות" }];
+  }
+  return [];
+}
+
 async function exactDisplayedTextFingerprint(value) {
   const text = clean(value).replace(/\s+/g, " ");
   if (!text || !globalThis.crypto?.subtle || typeof TextEncoder === "undefined") return null;
@@ -208,11 +230,16 @@ async function readWorldPublicFindingById(id, publicClient) {
     || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
     || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
   const recordedCalculation = recordedFindingCalculation(researchObject);
+  const visibleText = [finding.statement, finding.secondary].filter(Boolean);
+  const displayTerms = (Array.isArray(researchObject.terms) ? researchObject.terms : [])
+    .filter(term => typeof term === "string" && /\p{L}/u.test(term) &&
+    visibleText.some(text => text.includes(term))).slice(0, 12);
+  const displayCalculations = findingDisplayCalculations(researchObject, finding, recordedCalculation, visibleText);
   const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
     ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
-  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+  return { ...finding, displayTerms, displayCalculations, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
     ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
       expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
