@@ -100,7 +100,24 @@ function DiscoveryGroups({ groups, model, mode, admin, onChanged }) {
       {groups.map(group => {
         const href = numberHref(group.value);
         const writer = writerHref(group.creditSlug);
-        return <li key={`${group.value}:${group.creditSlug || ""}`} className={group.anchor ? "dc29-anchor" : undefined}>
+        // An anchor number shows every phrase added to it, open, not a count (ZURIEL 30.11.2026); the number page holds the rest of its gematria.
+        if (group.anchor) return <li key={`${group.value}:${group.creditSlug || ""}`} className="dc29-anchor" data-dc-anchor-open="true">
+          <div className="dc29-anchor-head">
+            {href ? <Link className="dc29-n" to={href}>{fmt(group.value)}</Link> : <b className="dc29-n">{fmt(group.value)}</b>}
+            <span className="dc29-anchor-mark">מספר עוגן</span>
+            <small>{group.creditName ? <Credit name={group.creditName} slug={group.creditSlug} /> : null}{group.creditName && group.latestAt ? " · " : ""}{dateOf(group.latestAt, mode)}</small>
+          </div>
+          <ul className="dc29-members">
+            {group.members.map(item => <li key={item.id}>
+              <span className="dc29-t">{item.phrase}{item.method !== "רגיל" ? <i className="dc29-m"> · שיטת {item.methodLabel}</i> : null}</span>
+              <small>{dateOf(item.createdAt, mode)}</small>
+              {admin && !(model.featured?.id === item.id && model.featured.method === item.method) ? <ChooseFeatured item={item} model={model} onDone={onChanged} /> : null}
+            </li>)}
+          </ul>
+          {group.total > group.count && href ? <Link className="dc29-more" to={href}>כל {fmt(group.total)} הגימטריות של {group.creditName || "הכותב"} במספר {fmt(group.value)}</Link> : null}
+          {writer ? <Link className="dc29-more" to={`${writer}#pc-discoveries-title`}>כל היסטוריית הגילויים של {group.creditName}</Link> : null}
+        </li>;
+        return <li key={`${group.value}:${group.creditSlug || ""}`}>
           <details>
             <summary>
               {href ? <Link className="dc29-n" to={href} onClick={event => event.stopPropagation()}>{fmt(group.value)}</Link> : <b className="dc29-n">{fmt(group.value)}</b>}

@@ -492,6 +492,10 @@ export function buildContributorFindingsProjection({
     ...normalizeWorldAllResearchRow(row, "contribution"),
     convergenceSlug: clean(row.convergence_slug) || null,
     researchState: clean(row.research_state) || null,
+    // The community message as written (its body) and its place in its thread, for an exact link to it in the community.
+    parentId: clean(row.parent_id) || null,
+    origin: clean(row.origin) || null,
+    body: typeof row.body === "string" ? row.body : null,
   })).filter(Boolean);
 
   const exactTopicLinks = contributionRows
@@ -697,17 +701,21 @@ async function fetchResearchObjects(client, contributorId, aliases, sourceRef = 
   return { rows: result.rows, total: result.total, truncated: result.truncated };
 }
 
-async function fetchContributorContributions(client, contributorId) {
-  return paged((start, end, first) => client
+// limit: the first screen reads only the newest rows; the rest is read on demand by the same reader without a limit.
+async function fetchContributorContributions(client, contributorId, limit = null) {
+  const bounded = Number.isInteger(limit) && limit > 0;
+  const result = await paged((start, end, first) => client
     .from("research_contributions")
     .select(
-      "id,created_at,author_contributor_id,author_name,intent,origin,research_state,status,target_type,target_id,title,body,gematria_claim,image_url,media,convergence_slug",
+      "id,created_at,parent_id,author_contributor_id,author_name,intent,origin,research_state,status,target_type,target_id,title,body,gematria_claim,image_url,media,convergence_slug",
       first ? { count: "exact" } : undefined
     )
     .eq("author_contributor_id", contributorId)
     .order("created_at", { ascending: false })
     .range(start, end)
-  );
+  , bounded ? { pageSize: Math.min(PAGE, limit), max: limit } : undefined);
+  // A bounded read that stops at the limit is DEFERRED (more can be read on demand), not truncated.
+  return bounded ? { ...result, deferred: result.truncated, truncated: false } : result;
 }
 
 async function fetchSourceMessages(client, contributor, aliases, sourceRef = null) {
@@ -811,6 +819,7 @@ export async function fetchContributorFindingsProjection(slug, {
   sourceRef = null,
   loadProfile = CONTRIBUTOR_LOAD_PROFILE.FULL,
   onSourcesReady = null,
+  contributionsLimit = null,
 } = {}) {
   const client = mode === PROJECTOR_MODE.ADMIN_ALL ? sessionClient : publicClient();
   const contributor = await fetchContributor(client, slug);
@@ -832,7 +841,7 @@ export async function fetchContributorFindingsProjection(slug, {
   })]);
   const [sources, contributions, topics] = await Promise.allSettled([
     fetchSourceMessages(client, contributor, aliases, focusedSourceRef),
-    focusedSourceRef ? Promise.resolve({ rows: [], total: 0, truncated: false }) : fetchContributorContributions(client, contributor.id),
+    focusedSourceRef ? Promise.resolve({ rows: [], total: 0, truncated: false }) : fetchContributorContributions(client, contributor.id, contributionsLimit),
     focusedSourceRef ? Promise.resolve([]) : topicsReader(aliases),
   ]);
   if (sourceLibraryTreeOnly && typeof onSourcesReady === "function") {
@@ -904,6 +913,7 @@ export async function fetchContributorFindingsProjection(slug, {
       researchObjectsTreeOnly: sourceLibraryTreeOnly,
       contributionsTotal: contributionValue.total,
       contributionsTruncated: contributionValue.truncated,
+      contributionsDeferred: contributionValue.deferred === true,
       sourceMessagesLoaded: sourceValue.rows.length,
       sourceMessagesTruncated: sourceValue.truncated,
       topicsLoaded: topicRows.length,
