@@ -1205,14 +1205,18 @@
 .is-unified-workspace .els29-unified-actions{padding:10px}
 .is-unified-workspace .els29-unified-actions .r29-btn{min-height:44px}
 .is-unified-workspace .els29-royal-research-head{border-radius:12px 12px 0 0}
-.els29-unified-heading{display:flex;align-items:center;gap:8px;padding:2px 8px 7px}
-.els29-unified-heading>.r29-medal{--r29-medal:32px}
-.els29-unified-heading>h1{margin:0;font-size:clamp(1.1rem,3vw,1.45rem);line-height:1.25}
+.els29-native-stage[data-saved-matrix-entry]{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 8px)}
+.els29-native-stage[data-saved-matrix-entry]:focus{outline:none}
 .els29-unified-opening .is-latest-strip .els29-library-card>a{min-height:45px}
 .els29-unified-opening .is-latest-strip .els29-library-card.is-compact .els29-library-preview{flex-basis:54px}
 .els29-unified-opening .is-latest-strip .els29-library-card.is-compact :is(.els29-library-preview img,.els29-library-placeholder){height:37px}
 .els29-inline-player{align-items:center;gap:6px}
 .els29-inline-player>.r29-btn.is-icon{margin-inline-start:auto;padding:0}
+.is-unified-workspace .is-axis[data-axis-current]{background:color-mix(in srgb,var(--els29-reading-accent,var(--els29-word-color)) 55%,#fff);color:var(--els29-mark-ink);outline:2px solid var(--els29-mark-ink);outline-offset:-3px}
+.is-unified-workspace .els29-axis-phrase [aria-pressed=true],.is-unified-workspace .els29-compact-word[data-reading-accent]{
+  color:var(--s29-ink);background:color-mix(in srgb,var(--els29-reading-accent) 24%,var(--s29-panel));border-color:var(--els29-reading-accent);font-weight:750
+}
+.is-unified-workspace .els29-compact-word[data-reading-accent]{border-inline-start:3px solid var(--els29-reading-accent);padding-inline:6px}
 .is-unified-workspace .els29-native-stage-column:is(:fullscreen,.is-camera-viewport) .els29-native-stage{grid-template-rows:minmax(0,1fr)}
 .is-unified-workspace .els29-native-stage-column:is(:fullscreen,.is-camera-viewport) :is(.els29-axis-phrase,.els29-unified-actions,.els29-native-side-rail){display:none}
 @media(max-width:620px){

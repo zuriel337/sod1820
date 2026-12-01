@@ -956,7 +956,9 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
   </div>;
 }
 
-export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
+const READING_ACCENTS = ["var(--r29-gold)", "var(--r29-teal)", "var(--r29-violet)"];
+
+export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
   const { user, isAdmin, verified } = useAuth();
   const [query, setQuery] = useState(clean(initialSeed));
@@ -1039,6 +1041,19 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const handledCameraAxis = useRef(null);
   const cameraStageRef = useRef(null);
+  const openedMatrix = useRef(null);
+  useLayoutEffect(() => {
+    if (!active || !matrixOpenKey || openedMatrix.current === matrixOpenKey) return undefined;
+    // Let the route frame restore its scroll before aligning this exact saved entry.
+    const frame = requestAnimationFrame(() => {
+      const stage = cameraStageRef.current?.querySelector(".els29-native-stage");
+      if (!stage?.getClientRects().length) return;
+      openedMatrix.current = matrixOpenKey;
+      stage.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, matrixOpenKey]);
   const [cameraNativeFullscreen, setCameraNativeFullscreen] = useState(false);
   const [cameraFullscreenFallback, setCameraFullscreenFallback] = useState(false);
   const cameraFullscreen = cameraNativeFullscreen || cameraFullscreenFallback;
@@ -1241,6 +1256,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const activeWordFrame = wordsMode ? presentationPlan.steps[frameIndex] : null;
   const axisReadingWord = activeWordFrame?.axisWord ? activeWordFrame
     : focusedAxisWord?.axis === cameraAxis ? axisWords[focusedAxisWord.index] : null;
+  const readingOrdinal = axisWords.indexOf(axisReadingWord);
+  const readingAccent = unifiedWorkspace && readingOrdinal >= 0 ? READING_ACCENTS[readingOrdinal % READING_ACCENTS.length] : undefined;
   useEffect(() => {
     if (frameIndex < 0 || !playbackVisible || document.hidden) return;
     const openingFrame = tourMode && frameIndex === 0 && Number.isInteger(openingIntersection);
@@ -2288,7 +2305,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       aria-label={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"} title={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}>
       <NavigationIcon2029 name={cameraFullscreen ? "back" : "expand"} size={18} />
     </button> : null}
-    {wordsMode ? <p className="els29-compact-word" role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
+    {wordsMode ? <p className="els29-compact-word" data-reading-accent={readingAccent ? "true" : undefined} role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
       {presentationPlan.steps[activePresentation.index]?.label}
     </p> : null}
   </> : null;
@@ -2320,7 +2337,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </section> : null;
   return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " r29 is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
-    style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark }}>
+    style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark, "--els29-reading-accent": readingAccent }}>
     {!matrixFirst || fullscreen || unifiedWorkspace ? searchForm : null}
 
     <ElsOperationMeter2029 phase={!active || (compactWorkspace && buildingMatrix) ? null
@@ -2359,6 +2376,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           role={cameraFullscreenFallback ? "dialog" : undefined} aria-modal={cameraFullscreenFallback || undefined} aria-label={cameraFullscreenFallback ? "מטריצה במסך מלא" : undefined}
           hidden={classicOpen || (guidedProfile && !guidedMatrixOpen)}>
         <main className={`els29-native-stage${(matrixActive || buildingMatrix || progressiveLoading) && !heightExpandedInView && !surfaceHeight && !fullscreen && !cameraFullscreen ? " is-auto-sized" : ""}`}
+          data-saved-matrix-entry={matrixOpenKey ? "true" : undefined} tabIndex={matrixOpenKey ? -1 : undefined} aria-label={matrixOpenKey ? "מטריצת הצופן" : undefined}
           hidden={classicOpen} aria-busy={searchPending || !!loadPhase || buildingMatrix}
           onPointerDownCapture={event => { if (event.target.closest(".els29-native-matrix-scroll")) pauseCamera(); }}
           onWheelCapture={event => { if (event.target.closest(".els29-native-matrix-scroll")) pauseCamera(); }}

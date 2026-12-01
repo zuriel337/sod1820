@@ -1414,7 +1414,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,matrixOpenKey:window.__fixtureMatrixArrival ? matrix?.id : null,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
@@ -4771,6 +4771,7 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
       window.__fixtureMatrixFirst = true;
       window.__fixtureCompactWorkspace = true;
       window.__fixtureUnifiedWorkspace = true;
+      window.__fixtureMatrixArrival = true;
       window.__openReviewedCipher({
         id: 'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9', visibility: 'public', status: 'published',
         title: 'משיח טבת עשירי', search_term: 'משיח טבת עשירי', scope: 'torah', skip_distance: 1820,
@@ -4780,6 +4781,7 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     });
     const discover = page.getByRole('button', { name: 'גלה במטריצה', exact: true });
     const viewport = page.locator('.els29-native-matrix-scroll');
+    await page.waitForFunction(() => document.activeElement?.dataset.savedMatrixEntry === 'true');
     await viewport.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => {
       const button = [...document.querySelectorAll('.els29-unified-actions button')].find(node => node.textContent === 'גלה במטריצה');
@@ -4834,6 +4836,15 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     await player.waitFor();
     assert.equal(await draft.isVisible(), true);
     assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    const colors = new Set();
+    for (const word of ['משיח', 'טבת', 'עשירי']) {
+      await player.getByRole('button', { name: 'הבא', exact: true }).click();
+      await player.locator('[data-reading-accent]').getByText(word, { exact: true }).waitFor();
+      const cells = viewport.locator('[data-axis-current=true]');
+      assert.equal(await cells.count(), word.length);
+      colors.add(await cells.first().evaluate(node => getComputedStyle(node).backgroundColor));
+    }
+    assert.equal(colors.size, 3, 'each admitted word uses a distinct reading color');
     const full = player.getByRole('button', { name: 'מסך מלא', exact: true });
     if (width === 390) await page.evaluate(() => {
       document.querySelector('.els29-native-stage-column').requestFullscreen = undefined;

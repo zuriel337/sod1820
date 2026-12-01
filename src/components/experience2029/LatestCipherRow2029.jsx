@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { thumb } from "../../lib/img.js";
+import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 
@@ -54,7 +55,8 @@ export default function LatestCipherRow2029() {
       const date = item.createdAt && new Date(item.createdAt);
       const source = cipherSourceLabel(item.authorType);
       return <li key={item.id}>
-        <Link className="cipher-latest-card" to={item.href} state={pathname === "/codes" ? { publicLibraryReturn: pathname + search + hash } : undefined}>
+        <Link className="cipher-latest-card" to={import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" ? savedMatrixWorkspaceHref(item, "classic") : item.href}
+          state={pathname === "/codes" ? { publicLibraryReturn: pathname + search + hash } : undefined}>
           <div className="cipher-latest-image"><CipherThumbnail item={item} /></div>
           <strong>{item.title}</strong>
           <span className="cipher-latest-meta">

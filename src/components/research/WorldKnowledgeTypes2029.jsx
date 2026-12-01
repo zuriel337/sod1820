@@ -7,6 +7,7 @@ import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
 import { fetchExplorerFacetPage } from "../../lib/research/explorerFacets.js";
 import { WORLD_KNOWLEDGE_KIND } from "../../lib/research/worldLandingNavigation.js";
+import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { buildPublicCipherContentProjection, buildPublicLanguageContentProjection, buildPublicMediaContentProjection } from "../../lib/research/worldKnowledgeContentProjection.js";
 import { fetchWorldLanguageTriageProjection } from "../../lib/research/worldLanguageTriageProjection.js";
 import { fetchWorldPublicBookContent } from "../../lib/research/worldBookContentProjection.js";
@@ -222,7 +223,8 @@ function CipherShelf({ rows, hasMore }) {
   return <section className="sod29-world-kind-section" aria-label="צפנים שפורסמו">
     <header><div><h3>צפנים שפורסמו</h3><p>העולם מציג את הצופן כפריט ידע. החיפוש והבדיקה עצמם נשארים בכלי הצופן.</p></div><span>{rows.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
-      className="sod29-world-kind-card" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>
+      className="sod29-world-kind-card" to={import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true"
+        ? savedMatrixWorkspaceHref(row, "classic") : `/codes/${encodeURIComponent(row.slug || row.id)}`}>
       <small>צופן שפורסם</small><strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
       <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
       <span>איכות: אין נתון בתצוגה · לפתוח צופן ←</span>
