@@ -4,9 +4,15 @@
 
 ## זיהוי המשטח
 
-[הפריוויו שנמצא בענף העולם המקורי](https://sod1820-ox4x8e08g-sod1820-s-projects.vercel.app/world) שויך ב־Vercel ל־`7e2c2a3213165a62d41266afea825233eee5df1e`. בראש זה קיימים סיפור המטוס, העיגול, האינדקס והניווט המאוחד. `6cc9dce6` חיבר לעולם את העיגול, האינדקס והמעבר להיכל. בחירת המשתמש בין סשני העולם נבדקת מול הקישור שקיבל.
+[הפריוויו שנמצא בענף העולם המקורי](https://sod1820-ox4x8e08g-sod1820-s-projects.vercel.app/world) שויך ב־Vercel ל־`7e2c2a3213165a62d41266afea825233eee5df1e`. בראש זה קיימים סיפור המטוס, העיגול, האינדקס והניווט המאוחד. `6cc9dce6` חיבר לעולם את העיגול, האינדקס והמעבר להיכל. ב־1.12 אישר בעל האתר במפורש שזה העולם שבחר לפי הפריוויו הזה. ראש הענף נבדק שוב מול GitHub.
 
 [מסירת האטלס](https://github.com/zuriel337/sod1820/blob/cf42ab8aac5f06cb6d98e20c2351b4496c5f547c/review/atlas337/handoff/HANDOFF.md) מיועדת לבחירת רכיבים. חוזרים לקוראי המוצר ולא מעבירים את שרת ההדגמה, קטלוג המנהל או גיבויי הפריוויו לציבור. [מסירת ההיכל וצבי](https://github.com/zuriel337/sod1820/blob/253c1fa9eebf3cf17f8d23a5ffa33e052cbf0d77/docs/reviews/heichal-one-tree-337-20261130.md) משמרת מקורות, הופעות ומדיה ואת הגנת הממצאים הפרטיים. ה־SQL המוצע ל־11 הודעות והתלויות של 52 ממצאים פרטיים כפוף להכרעה נפרדת.
+
+## פרטיות לפני קבלת העולם הציבורי
+
+במקור הנבחר `WorldCorpusReview2029.jsx` מייבא את `worldIntakeReviewStates.json` לשם הצגה וסינון לפי שלב. הקובץ מכיל מזהי הודעות ומצב קליטה מספרי. בהצלבה בקריאה בלבד ב־1.12 נמצאו כל 1,361 המזהים ב־`channel_updates`. לפי התנאי של מדיניות `cu_public_read`, 1,267 היו בעלי סטטוס חי ותוקף מתאים. 94 לא עמדו בתנאי זה. הספירה מתארת את הזכאות דרך הטבלה במועד הבדיקה. היא אינה קובעת שאותה הודעה מעולם לא פורסמה דרך מקור מורשה אחר.
+
+במועמד המאוחד יש לשמר את מסנן השלבים באמצעות נתונים הנלווים למקורות שקורא השרת הקיים התיר בפועל. קובץ מצבים מלא ברכיב הדפדפן ועותק סטטי שסונן פעם אחת אינם מתאימים לשינויי זכאות או לפקיעת תוקף. בדיקת הקבלה תבדוק גם את תוצר הבנייה הציבורי וגם את תגובת הקורא אחרי שלילת זכאות. גופי הודעות ומזהי הרשומות לא הועתקו למסירה.
 
 ## בדיקת שילוב וסדר שחרור
 
@@ -141,7 +147,7 @@
 | `gpt/world-unified-content-index-composition-20261028` | `010c8a2746eb06cd06f595286659941a6af1149c` | שימור · מחוץ להרכבה | `api/world-corpus-triage-audit.js`, `api/world-finding-medium-match-continuation.js`, `api/world-finding-review.js` |
 | `gpt/world-unified-content-tree-election-preview-20261028` | `989b8edae7af64755adfa9b530206efd3528e937` | שימור · מחוץ להרכבה | `api/world-corpus-triage-audit.js`, `api/world-finding-medium-match-continuation.js`, `api/world-finding-review.js` |
 | `gpt/world-unified-public-content-projection-v1-20261028` | `03b7ca41518115cb5269d09a622cf40e7802970e` | שימור · מחוץ להרכבה | `src/lib/research/publicWorldContentAdaptersV1.js`, `src/lib/research/publicWorldContentProjectionV1.js` |
-| `gpt/world-unified-review-337` | `7e2c2a3213165a62d41266afea825233eee5df1e` | עולם מקורי · ממתין לזיהוי הפריוויו | `src/components/number2029/NumberLivingWorld2029.jsx`, `src/components/number2029/NumberZviPublicResearch2029.jsx`, `src/components/research/NumberMaterialOrbit2029.jsx` |
+| `gpt/world-unified-review-337` | `7e2c2a3213165a62d41266afea825233eee5df1e` | עולם נבחר · הפריוויו זוהה ואושר | `src/components/number2029/NumberLivingWorld2029.jsx`, `src/components/number2029/NumberZviPublicResearch2029.jsx`, `src/components/research/NumberMaterialOrbit2029.jsx` |
 | `gpt/world-unified-source-catalog-20261026` | `59152a989c16c94fee8a2a012ee7df359a549b26` | שימור · מחוץ להרכבה | `api/world-finding-review.js`, `api/world-finding-triage-snapshot.js`, `src/components/number2029/NumberLivingWorld2029.jsx` |
 | `gpt/world-v1` | `c8e4537880782194c5a426830738b3f4e3883c00` | שימור · מחוץ להרכבה | `src/lib/research/worldDiscoveryStream.js`, `src/lib/research/worldRecentMovement.js` |
 | `gpt/world-writings-continuation-20261026` | `b1d71ce5f9d2fe37aff3822047316ed390f78a12` | שימור · מחוץ להרכבה | `api/world-finding-review.js`, `api/world-finding-triage-snapshot.js`, `src/components/number2029/NumberLivingWorld2029.jsx` |
