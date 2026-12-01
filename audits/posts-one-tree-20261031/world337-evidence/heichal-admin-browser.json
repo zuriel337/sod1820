@@ -1,0 +1,62 @@
+[
+  {
+    "role": "guest",
+    "state": "locked",
+    "width": 390,
+    "admitted": false,
+    "usedMenu": false,
+    "exactReturn": false,
+    "workspaceChunkLoaded": false,
+    "modelCalls": 0
+  },
+  {
+    "role": "member",
+    "state": "locked",
+    "width": 1440,
+    "admitted": false,
+    "usedMenu": false,
+    "exactReturn": false,
+    "workspaceChunkLoaded": false,
+    "modelCalls": 0
+  },
+  {
+    "role": "admin",
+    "state": "missing",
+    "width": 390,
+    "admitted": false,
+    "usedMenu": false,
+    "exactReturn": false,
+    "workspaceChunkLoaded": false,
+    "modelCalls": 0
+  },
+  {
+    "role": "guest",
+    "state": "open",
+    "width": 390,
+    "admitted": true,
+    "usedMenu": true,
+    "exactReturn": false,
+    "workspaceChunkLoaded": true,
+    "modelCalls": 0
+  },
+  {
+    "role": "admin",
+    "state": "locked",
+    "width": 390,
+    "admitted": true,
+    "usedMenu": true,
+    "exactReturn": true,
+    "workspaceChunkLoaded": true,
+    "modelCalls": 0
+  },
+  {
+    "role": "admin",
+    "state": "locked",
+    "width": 1440,
+    "admitted": true,
+    "usedMenu": true,
+    "exactReturn": true,
+    "workspaceChunkLoaded": true,
+    "modelCalls": 0
+  }
+]
