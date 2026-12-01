@@ -17,6 +17,7 @@ import {
 } from "../../lib/research/numberCoreProjection.js";
 import { getAllValuePhrases, langLinksList } from "../../lib/supabaseApi2029.js";
 import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressionFocus } from "../../lib/research/numberExpressionFocus.js";
+import { defaultNumberReadingExpression } from "../../lib/research/numberReadingOrder.js";
 import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
@@ -27,9 +28,7 @@ const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_
 const isRegularMethodIdentity = (value) => normalizedMethodName(value) === "רגיל";
 const numberContextSignature = (root, expression, methodKey) => `${root ?? ""}|${clean(expression)}|${clean(methodKey)}`;
 
-function defaultExpression(data, root, contextExpression) {
-  const fromContext = clean(contextExpression);
-  if (fromContext) return fromContext;
+function fallbackExpression(data, root) {
   const families = Array.isArray(data?.gematria?.families) ? data.gematria.families : [];
   const anchor = documentedNumberAnchorExpression(data?.anchorProfile?.row?.fact, root, families);
   if (anchor) return anchor;
@@ -85,7 +84,7 @@ export default function NumberDrawer2029({
   const [traceState, setTraceState] = useState({ loading: false, finding: null, error: null });
   const [methodResultState, setMethodResultState] = useState({ loading: false, data: null, error: null, key: null });
   const [languageBridgeState, setLanguageBridgeState] = useState({ loading: false, rows: [] });
-  const [regularPhraseState, setRegularPhraseState] = useState({ loading: false, rows: [] });
+  const [regularPhraseState, setRegularPhraseState] = useState({ root: null, loading: false, rows: [] });
   const [hiddenCrossState, setHiddenCrossState] = useState({ loading: false, rows: [] });
   const internalContextSignatureRef = useRef(null);
   const modeRef = useRef(null);
@@ -130,11 +129,11 @@ export default function NumberDrawer2029({
 
   useEffect(() => {
     if (!Number.isSafeInteger(root)) {
-      setDataState({ loading: false, data: null, error: null });
+      setDataState({ key: null, loading: false, data: null, error: null });
       return undefined;
     }
     let alive = true;
-    setDataState({ loading: true, data: null, error: null });
+    setDataState({ key: root, loading: true, data: null, error: null });
     fetchEntityHubProjection({
       type: "number",
       key: String(root),
@@ -143,32 +142,40 @@ export default function NumberDrawer2029({
       topicLimit: 12,
     }).then((data) => {
       if (!alive) return;
-      setDataState({ loading: false, data, error: null });
-      if (!expression) {
-        const nextExpression = defaultExpression(data, root, contextExpression);
-        if (nextExpression) {
-          setExpression(nextExpression);
-          setInput(nextExpression);
-        }
-      }
+      setDataState({ key: root, loading: false, data, error: null });
     }).catch((error) => {
-      if (alive) setDataState({ loading: false, data: null, error });
+      if (alive) setDataState({ key: root, loading: false, data: null, error });
     });
     return () => { alive = false; };
-  }, [root]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [root]);
 
   useEffect(() => {
     if (!Number.isSafeInteger(root) || root < 1) {
-      setRegularPhraseState({ loading: false, rows: [] });
+      setRegularPhraseState({ root, loading: false, rows: [] });
       return undefined;
     }
     let alive = true;
-    setRegularPhraseState({ loading: true, rows: [] });
+    setRegularPhraseState({ root, loading: true, rows: [] });
     getAllValuePhrases(root, 500)
-      .then((rows) => { if (alive) setRegularPhraseState({ loading: false, rows: Array.isArray(rows) ? rows : [] }); })
-      .catch(() => { if (alive) setRegularPhraseState({ loading: false, rows: [] }); });
+      .then((rows) => { if (alive) setRegularPhraseState({ root, loading: false, rows: Array.isArray(rows) ? rows : [] }); })
+      .catch(() => { if (alive) setRegularPhraseState({ root, loading: false, rows: [] }); });
     return () => { alive = false; };
   }, [root]);
+
+  useEffect(() => {
+    if (expression || !Number.isSafeInteger(root) || regularPhraseState.root !== root) return;
+    // Exact, public expressions can arrive before the deeper graph projection.
+    // Opening the core methods must not depend on that projection succeeding.
+    const next = (contextRoot === root && contextExpression) || defaultNumberReadingExpression({
+      rows: regularPhraseState.rows,
+      loading: regularPhraseState.loading,
+      fallback: dataState.key === root ? fallbackExpression(dataState.data, root) : "",
+    });
+    if (next) {
+      setExpression(next);
+      setInput((draft) => !draft || draft === String(root) ? next : draft);
+    }
+  }, [root, expression, contextRoot, contextExpression, regularPhraseState, dataState.key, dataState.data]);
 
   useEffect(() => {
     const expr = clean(expression);
