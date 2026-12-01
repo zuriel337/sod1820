@@ -4789,14 +4789,15 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     assert.equal(await page.evaluate(() => (window.__lensRuns || []).length), 0);
     const search = page.locator('#els29-query');
     const draft = search.getByRole('textbox', { name: 'מילה או ביטוי' });
-    const scopeOptions = search.getByText('אפשרויות חיפוש', { exact: true });
+    const scopeOptions = search.getByLabel('אפשרויות חיפוש', { exact: true });
     const initialRequests = await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length);
     for (const theme of ['light', 'parchment', 'dark']) {
       await page.evaluate(preset => window.__setThemePreset(preset), theme);
-      const [input, action, grid] = await Promise.all([draft.boundingBox(), search.getByRole('button', { name: 'חפש בתורה' }).boundingBox(), viewport.boundingBox()]);
+      const [input, action, grid, options] = await Promise.all([draft.boundingBox(), search.getByRole('button', { name: 'חפש בתורה' }).boundingBox(), viewport.boundingBox(), scopeOptions.boundingBox()]);
       assert.ok(input.y + input.height < grid.y);
       assert.ok(input.height >= 44 && action.height >= 44);
       assert.ok(Math.abs(input.y - action.y) <= 2, 'the input and submit share a line');
+      assert.ok(options.height >= 44 && options.width >= 44 && Math.abs(input.y - options.y) <= 4, 'search options share a compact row');
       assert.ok(await search.evaluate(node => getComputedStyle(node).backgroundImage.includes('radial-gradient')));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     }
@@ -4829,7 +4830,22 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     await page.getByRole('button', { name: 'חזור לצפייה', exact: true }).click();
     await viewport.scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
+    const player = page.locator('.els29-inline-player');
+    await player.waitFor();
+    assert.equal(await draft.isVisible(), true);
+    assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    const full = player.getByRole('button', { name: 'מסך מלא', exact: true });
+    if (width === 390) await page.evaluate(() => {
+      document.querySelector('.els29-native-stage-column').requestFullscreen = undefined;
+    });
+    await full.click();
+    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement || document.querySelector('[aria-modal=true].is-camera-viewport'))), true);
+    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).click();
+    await full.waitFor();
+    assert.equal(await draft.isVisible(), true);
     await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'פתח למחקר', exact: true }).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__unifiedFrame === document.querySelector('iframe')), true);
     assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
     assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);

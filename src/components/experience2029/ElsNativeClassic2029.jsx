@@ -1039,7 +1039,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const handledCameraAxis = useRef(null);
   const cameraStageRef = useRef(null);
-  const [cameraFullscreen, setCameraFullscreen] = useState(false);
+  const [cameraNativeFullscreen, setCameraNativeFullscreen] = useState(false);
+  const [cameraFullscreenFallback, setCameraFullscreenFallback] = useState(false);
+  const cameraFullscreen = cameraNativeFullscreen || cameraFullscreenFallback;
   const [guidedMatrixOpen, setGuidedMatrixOpen] = useState(false);
   const [lexiconVisited, setLexiconVisited] = useState(researchWorkspace && !unifiedWorkspace);
   const [discoveryOpen, setResearchToolsOpen] = useState(true);
@@ -1081,7 +1083,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const [splitResponse, setSplitResponse] = useState(null);
   const [splitRelation, setSplitRelation] = useState(null);
   useEffect(() => {
-    const sync = () => setCameraFullscreen(document.fullscreenElement === cameraStageRef.current);
+    const sync = () => setCameraNativeFullscreen(document.fullscreenElement === cameraStageRef.current);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
@@ -1131,12 +1133,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (!matrixFirst || !paintPlan) return undefined;
     const view = cameraViewport();
     if (!view || typeof IntersectionObserver === "undefined") return undefined;
+    const threshold = unifiedWorkspace ? .2 : .5;
     const observer = new IntersectionObserver(([entry]) => {
-      setMatrixInView(entry.isIntersecting && entry.intersectionRatio >= .5);
-    }, { threshold: .5 });
+      setMatrixInView(entry.isIntersecting && entry.intersectionRatio >= threshold);
+    }, { threshold });
     observer.observe(view);
     return () => { observer.disconnect(); setMatrixInView(false); };
-  }, [matrixFirst, Boolean(paintPlan), savedLoadKey, researchProfile]);
+  }, [matrixFirst, Boolean(paintPlan), savedLoadKey, researchProfile, unifiedWorkspace]);
   useEffect(() => {
     if (!paintPlan || !playbackVisible) return undefined;
     let paintFrame, revealTimer;
@@ -1188,9 +1191,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     presentationReturn.current = null;
     if (saved.axis !== cameraAxis) return;
     cameraViewport()?.scrollTo({ left: saved.left, top: saved.top, behavior: "instant" });
-    window.scrollTo({ top: saved.pageTop, behavior: "instant" });
-    watchButton.current?.focus({ preventScroll: true });
-  }, [presentationView, cameraAxis]);
+    if (!unifiedWorkspace) {
+      window.scrollTo({ top: saved.pageTop, behavior: "instant" });
+      watchButton.current?.focus({ preventScroll: true });
+    }
+  }, [presentationView, cameraAxis, unifiedWorkspace]);
   useEffect(() => {
     const stage = cameraStageRef.current?.querySelector(".els29-native-stage");
     if (!stage) return undefined;
@@ -1245,14 +1250,42 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     });
   }, [frameIndex, presentationPlan.key, filmMode, tourMode, wordsMode, openingIntersection]);
   useEffect(() => {
-    if (!activePresentation && document.fullscreenElement === cameraStageRef.current) document.exitFullscreen?.().catch(() => {});
-  }, [Boolean(activePresentation)]);
+    if (activePresentation) return;
+    if (cameraFullscreenFallback) setCameraFullscreenFallback(false);
+    if (cameraStageRef.current && document.fullscreenElement === cameraStageRef.current) document.exitFullscreen?.().catch(() => {});
+  }, [Boolean(activePresentation), cameraFullscreenFallback]);
+  useEffect(() => {
+    if (!cameraFullscreenFallback) return undefined;
+    const previousOverflow = document.documentElement.style.overflow;
+    const stage = cameraStageRef.current;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = event => {
+      if (event.key === "Escape") { event.preventDefault(); setCameraFullscreenFallback(false); return; }
+      if (event.key !== "Tab") return;
+      const controls = [...stage.querySelectorAll('button:not([disabled]),[tabindex="0"]')].filter(node => node.getClientRects().length);
+      const current = document.activeElement;
+      if (!controls.includes(current) || current === controls.at(event.shiftKey ? 0 : -1)) {
+        event.preventDefault();
+        controls.at(event.shiftKey ? -1 : 0)?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = previousOverflow;
+    };
+  }, [cameraFullscreenFallback]);
   const toggleCameraFullscreen = async () => {
+    if (cameraFullscreenFallback) { setCameraFullscreenFallback(false); return; }
+    if (document.fullscreenElement === cameraStageRef.current) {
+      await document.exitFullscreen?.().catch(() => {});
+      return;
+    }
     try {
-      if (document.fullscreenElement === cameraStageRef.current) await document.exitFullscreen();
-      else if (cameraStageRef.current?.requestFullscreen) await cameraStageRef.current.requestFullscreen();
-      else setNotice("מסך מלא אינו זמין בדפדפן הזה; אפשר להמשיך בהצגה בתוך העמוד.");
-    } catch { setNotice("מסך מלא אינו זמין כרגע; אפשר להמשיך בהצגה בתוך העמוד."); }
+      if (cameraStageRef.current?.requestFullscreen) { await cameraStageRef.current.requestFullscreen(); return; }
+    } catch { /* On mobile, keep the same matrix in the viewport instead. */ }
+    if (unifiedWorkspace) setCameraFullscreenFallback(true);
+    else setNotice("מסך מלא אינו זמין כרגע; אפשר להמשיך בהצגה בתוך העמוד.");
   };
   // Fullscreen for the whole ELS surface (matrix, search windows and tool panels). The browser's fullscreen is used when it exists;
   // phones that do not offer it (iOS Safari) get the same layout as a fixed full-viewport surface.
@@ -2000,7 +2033,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     }
   }, [unifiedReturn, savedAxisMatches, savedLoadComplete, engineState?.ui?.fit, engineState?.ui?.zoom]);
   const startUnifiedDiscovery = event => {
-    pauseCamera();
+    closePresentation();
     onResearchProfileChange?.(true);
     setResearchView("discovery");
     openTool("discovery", event.currentTarget);
@@ -2038,12 +2071,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     }
     setPresentation({ mode: "tour", key: progressivePlan.key, index: 0, manual: true, auto: !reducedCameraMotion, seconds: 6 });
   };
-  const tourAction = <button type="button" aria-pressed={!!activePresentation && tourMode} disabled={!cameraAvailable || searchPending}
+  const tourAction = <button type="button" className="r29-btn is-quiet" aria-pressed={!!activePresentation && tourMode} disabled={!cameraAvailable || searchPending}
       onClick={() => {
         pauseCamera();
         setPresentation(activePresentation && tourMode ? null : { mode: "tour", key: progressivePlan.key, index: 0, auto: false, seconds: 6 });
       }}>מצב מצלמה</button>;
-  const stepAction = <button type="button" aria-pressed={!!activePresentation && !filmMode && !tourMode} disabled={!cameraAvailable || searchPending}
+  const stepAction = <button type="button" className="r29-btn is-quiet" aria-pressed={!!activePresentation && !filmMode && !tourMode} disabled={!cameraAvailable || searchPending}
       onClick={() => {
         pauseCamera();
         setPresentation(activePresentation && !filmMode && !tourMode ? null : { key: progressivePlan.key, index: -1, auto: false, seconds: 3 });
@@ -2055,7 +2088,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const film = projectElsFilm(progressivePlan, engineState?.matrix);
     setPresentation({ mode: "film", key: film.key, index: matrixFirst ? 0 : -1, auto: !reducedCameraMotion, seconds: 0.15 });
   };
-  const filmAction = <button type="button" aria-pressed={!!activePresentation && filmMode} disabled={!cameraAvailable || searchPending}
+  const filmAction = <button type="button" className="r29-btn is-quiet" aria-pressed={!!activePresentation && filmMode} disabled={!cameraAvailable || searchPending}
       onClick={() => {
         if (activePresentation && filmMode) { pauseCamera(); setPresentation(null); return; }
         startFilm();
@@ -2085,10 +2118,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
 
   const searchModeControls = <div className="els29-native-search-mode" role="group" aria-label="סוג החיפוש">
         {!unifiedWorkspace ? <span><strong>חיפוש חדש</strong></span> : null}
-        {researchProfile || unifiedWorkspace ? <><button type="button" aria-pressed={!crossSearchOpen && !advancedSearchOpen} onClick={() => { if (crossSearchOpen && ["cross", "cross-three", "cross-three-continue", "cross-continue"].includes(operations.search?.searchKind)) cancelOperation("search"); setCrossOpen(false); setAdvancedSelected(false); setAdvancedOpen(false); }}>חיפוש רגיל</button>
-        <button type="button" aria-pressed={crossSearchOpen && !advancedSearchOpen} aria-expanded={crossSearchOpen && !advancedSearchOpen}
+        {researchProfile || unifiedWorkspace ? <><button type="button" className="r29-btn is-quiet" aria-pressed={!crossSearchOpen && !advancedSearchOpen} onClick={() => { if (crossSearchOpen && ["cross", "cross-three", "cross-three-continue", "cross-continue"].includes(operations.search?.searchKind)) cancelOperation("search"); setCrossOpen(false); setAdvancedSelected(false); setAdvancedOpen(false); }}>חיפוש רגיל</button>
+        <button type="button" className="r29-btn is-quiet" aria-pressed={crossSearchOpen && !advancedSearchOpen} aria-expanded={crossSearchOpen && !advancedSearchOpen}
           onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(false); setAdvancedOpen(false); setCrossOpen(true); }}>הצלבה בין צירים</button>
-        {advancedSearch ? <button type="button" aria-pressed={advancedSearchOpen} aria-controls="els29-advanced-search"
+        {advancedSearch ? <button type="button" className="r29-btn is-quiet" aria-pressed={advancedSearchOpen} aria-controls="els29-advanced-search"
           onClick={() => { if (unifiedWorkspace) onResearchProfileChange?.(true); setAdvancedSelected(true); setAdvancedOpen(true); if (!unifiedWorkspace) requestAnimationFrame(() => document.getElementById("els29-advanced-search")?.scrollIntoView({block:"start",behavior:"smooth"})); }}>חיפוש מתקדם</button> : !verified || !user?.id || user?.is_anonymous === true ? <a className="sod29-action" href="/login?returnTo=%2Fcode%3Fmode%3Dresearch" aria-label="התחברו או הירשמו לחיפוש מתקדם">🔒 חיפוש מתקדם · לרשומים</a> : null}</> : null}
       </div>;
   const scopeControls = <div className="els29-native-scope" aria-label="היקף החיפוש">
@@ -2116,7 +2149,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     </section> : null;
   const searchForm = <div id="els29-query" ref={queryRef}
       className={`els29-native-query${fsQueryOpen ? " is-fs-open" : ""}${unifiedWorkspace ? " r29 r29-hall els29-royal-query" : ""}`}
-      aria-label={unifiedWorkspace ? "חיפוש צופן חדש" : "חיפוש ELS"} hidden={guidedProfile || (unifiedWorkspace && presentationView)}>
+      aria-label={unifiedWorkspace ? "חיפוש צופן חדש" : "חיפוש ELS"} hidden={guidedProfile}>
       {!unifiedWorkspace ? searchModeControls : null}
       <form className="els29-native-basic-form" onSubmit={submit} hidden={advancedSearchOpen} data-cross-search={crossSearchOpen || undefined}>
       <div className="els29-native-query-terms">
@@ -2187,7 +2220,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
       </form>
       {unifiedWorkspace ? <details className="els29-royal-query-options">
-        <summary>אפשרויות חיפוש</summary>
+        <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
         {scopeControls}
         {searchModeControls}
         {searchCoach}
@@ -2236,8 +2269,31 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
               {(filmMode ? [0.08, 0.15, 0.3, 0.6] : tourMode ? [4, 6, 10] : [1, 2, 3, 5, 10]).map((seconds) => <option key={seconds} value={seconds}>{seconds}</option>)}
             </select></label> : null;
   const closePresentation = () => { pauseCamera(); setPresentation(null); };
-  const endPresentation = <button type="button" onClick={closePresentation}>{presentationView ? "חזרה לצופן" : "סיים הצגה"}</button>;
-  const playerOptions = <><button type="button" onClick={toggleCameraFullscreen}>{cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}</button>{endPresentation}</>;
+  const endPresentation = <button type="button" className="r29-btn is-quiet" onClick={() => {
+    closePresentation();
+    if (unifiedWorkspace && !cameraFullscreen) watchButton.current?.focus({ preventScroll: true });
+  }}>{presentationView ? "חזרה לצופן" : "סיים הצגה"}</button>;
+  const playerOptions = <><button type="button" className="r29-btn is-quiet" onClick={toggleCameraFullscreen}>{cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}</button>{endPresentation}</>;
+  const compactPlayer = presentationView ? <>
+    {reducedCameraMotion ? <>
+      <button type="button" className="r29-btn is-quiet" disabled={activePresentation.index <= 0} onClick={() => setPresentation(current => ({ ...current, index: current.index - 1 }))}>הקודם</button>
+      <button type="button" className="r29-btn is-quiet" disabled={activePresentation.index >= presentationPlan.steps.length - 1}
+        onClick={() => setPresentation(current => ({ ...current, index: current.index + 1 }))}>הבא</button>
+    </> : <button type="button" className="r29-btn is-quiet" onClick={() => activePresentation.auto ? pauseCamera()
+      : setPresentation(current => ({ ...current, auto: true, index: current.index >= presentationPlan.steps.length - 1 ? 0 : current.index }))}>
+      {activePresentation.auto ? "עצור" : "המשך"}
+    </button>}
+    {endPresentation}
+    {unifiedWorkspace ? <button type="button" className="r29-btn is-icon is-quiet" onClick={toggleCameraFullscreen}
+      aria-label={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"} title={cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}>
+      <NavigationIcon2029 name={cameraFullscreen ? "back" : "expand"} size={18} />
+    </button> : null}
+    {wordsMode ? <p className="els29-compact-word" role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
+      {presentationPlan.steps[activePresentation.index]?.label}
+    </p> : null}
+  </> : null;
+  const inlinePlayer = unifiedWorkspace && presentationView;
+  const MatrixTitle = unifiedWorkspace ? "h2" : "h1";
   const matrixShare = <ElsMatrixShare2029 state={engineState}
     title={savedAxisMatches ? matrix?.title : undefined} axisReading={savedAxisMatches ? matrix?.positions?.axisReading : undefined} disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)} />;
 
@@ -2299,49 +2355,38 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
 
     <div className={`els29-native-layout${classicOpen ? " is-classic-open" : ""}${panelPinned ? " is-panel-pinned" : ""}${hasSystemDock ? " has-system-dock" : ""}`}>
       <>
-        <div ref={cameraStageRef} className="els29-native-stage-column" data-els-guided-matrix="exact-v1" hidden={classicOpen || (guidedProfile && !guidedMatrixOpen)}>
+        <div ref={cameraStageRef} className={`els29-native-stage-column${cameraFullscreenFallback ? " is-camera-viewport" : ""}`} data-els-guided-matrix="exact-v1"
+          role={cameraFullscreenFallback ? "dialog" : undefined} aria-modal={cameraFullscreenFallback || undefined} aria-label={cameraFullscreenFallback ? "מטריצה במסך מלא" : undefined}
+          hidden={classicOpen || (guidedProfile && !guidedMatrixOpen)}>
         <main className={`els29-native-stage${(matrixActive || buildingMatrix || progressiveLoading) && !heightExpandedInView && !surfaceHeight && !fullscreen && !cameraFullscreen ? " is-auto-sized" : ""}`}
           hidden={classicOpen} aria-busy={searchPending || !!loadPhase || buildingMatrix}
           onPointerDownCapture={event => { if (event.target.closest(".els29-native-matrix-scroll")) pauseCamera(); }}
           onWheelCapture={event => { if (event.target.closest(".els29-native-matrix-scroll")) pauseCamera(); }}
           onClickCapture={event => { if (!event.target.closest(".els29-matrix-presentation-controls")) pauseCamera(); }}
           onKeyDownCapture={event => {
-            if (presentationView && event.key === "Escape") { event.preventDefault(); closePresentation(); return; }
+            if (presentationView && event.key === "Escape" && !cameraFullscreen) { event.preventDefault(); closePresentation(); return; }
             if (event.key === "Escape" || event.target.closest(".els29-native-matrix-scroll")) pauseCamera();
           }}>
           {matrixFirst && !fullscreen && !cameraFullscreen ? <header className={`els29-matrix-first-title${unifiedWorkspace ? " r29-hall els29-royal-title" : ""}`}>
             {unifiedWorkspace ? <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="els" /></span> : null}
-            <h1>{matrixActive && !savedAxisMatches ? engineState.termRaw || engineState.term : matrix?.title || matrix?.search_term}</h1>
+            <MatrixTitle>{matrixActive && !savedAxisMatches ? engineState.termRaw || engineState.term : matrix?.title || matrix?.search_term}</MatrixTitle>
             <span className={unifiedWorkspace ? "r29-chip" : undefined}>דילוג <bdi>{matrixActive ? engineState.axis?.skip : matrix?.skip_distance}</bdi></span>
             {compactWorkspace && !unifiedWorkspace && !presentationView ? <div className="els29-compact-actions">
               {compactProfiles}
               <button ref={watchButton} type="button" className="sod29-action primary" disabled={!cameraAvailable}
                 onClick={() => { pauseCamera(); beginWords(); }}>צפה בצופן</button>
             </div> : null}
-          </header> : <>{matrixHeader}{matrixControls}</>}
-          {(compactWorkspace ? presentationView || activePresentation : matrixFirst || cameraAvailable) ? <div className="els29-matrix-presentation-controls" role="group" aria-label="מצלמה והצגת המטריצה">
-            {presentationView ? <>
-              {reducedCameraMotion ? <>
-                <button type="button" disabled={activePresentation.index <= 0} onClick={() => setPresentation(current => ({ ...current, index: current.index - 1 }))}>הקודם</button>
-                <button type="button" disabled={activePresentation.index >= presentationPlan.steps.length - 1}
-                  onClick={() => setPresentation(current => ({ ...current, index: current.index + 1 }))}>הבא</button>
-              </> : <button type="button" onClick={() => activePresentation.auto ? pauseCamera()
-                : setPresentation(current => ({ ...current, auto: true, index: current.index >= presentationPlan.steps.length - 1 ? 0 : current.index }))}>
-                {activePresentation.auto ? "עצור" : "המשך"}
-              </button>}
-              {endPresentation}
-              {wordsMode ? <p className="els29-compact-word" role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
-                {presentationPlan.steps[activePresentation.index]?.label}
-              </p> : null}
-            </> : null}
+          </header> : cameraFullscreen && unifiedWorkspace ? null : <>{matrixHeader}{matrixControls}</>}
+          {!inlinePlayer && (compactWorkspace ? activePresentation : matrixFirst || cameraAvailable) ? <div className="els29-matrix-presentation-controls" role="group" aria-label="מצלמה והצגת המטריצה">
+            {compactPlayer}
             {matrixFirst && !compactWorkspace && !fullscreen && !cameraFullscreen ? <div className="els29-matrix-view-actions">
-              <button type="button" className="els29-watch-cipher" disabled={!cameraAvailable} onClick={startFilm}>צפה בצופן</button>
-              <button type="button" aria-expanded={researchOpen} aria-controls="els29-saved-research-tools"
+              <button type="button" className="els29-watch-cipher r29-btn is-quiet" disabled={!cameraAvailable} onClick={startFilm}>צפה בצופן</button>
+              <button type="button" className="r29-btn is-quiet" aria-expanded={researchOpen} aria-controls="els29-saved-research-tools"
                 onClick={() => { if (meetingMode) pauseCamera(); setResearchOpen(open => !open); }}>{researchOpen ? "חזור לגילוי" : "פתח למחקר"}</button>
               {discoveryView && (tourMode || meetingMode) && activePresentation?.auto
-                ? <button type="button" onClick={pauseCamera}>עצור תנועה</button> : null}
+                ? <button type="button" className="r29-btn is-quiet" onClick={pauseCamera}>עצור תנועה</button> : null}
               {discoveryView && !((tourMode || meetingMode) && activePresentation?.auto) && !activePresentation?.manual
-                ? <button type="button" disabled={!cameraAvailable || progressivePlan.steps.length < 2}
+                ? <button type="button" className="r29-btn is-quiet" disabled={!cameraAvailable || progressivePlan.steps.length < 2}
                   onClick={startVisibleTour}>{meetingPlan ? "הצג מפגש" : "סיור במטריצה"}</button> : null}
             </div> : null}
             {meetingPhase ? <div className="els29-meeting-legend" role="group" aria-label="הביטויים במפגש">
@@ -2366,7 +2411,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </section> : null}
           </div> : null}
           {compactWorkspace && axisVisible && axisWords.length > 0 ? <div className="els29-axis-phrase" role="group" aria-label="קריאת הציר הראשי" dir="rtl">
-            {axisWords.map((word, index) => <button type="button" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
+            {axisWords.map((word, index) => <button type="button" className="r29-btn is-quiet" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
               onClick={() => {
                 pauseCamera();
                 if (wordsMode) setPresentation(current => current && ({ ...current, index: index + 1, auto: false }));
@@ -2394,23 +2439,25 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <MatrixSnapshot state={displayState} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive && !discoveryView ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={waitingForMeeting ? { mode: "meeting", index: -1 } : revealPresentation} presentationPlan={waitingForMeeting ? meetingPlan : presentationPlan} openingIntersection={openingIntersection} readingView={readingView}
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
+        {inlinePlayer ? <div className="els29-matrix-presentation-controls els29-inline-player" role="group" aria-label="מצלמה והצגת המטריצה"
+          onKeyDown={event => { if (event.key === "Escape" && !cameraFullscreen) closePresentation(); }}>{compactPlayer}</div> : null}
         {matrixActive && !classicOpen && (!revealPresentation || meetingPhase === "overview") && qualityStars !== null ? <p className="els29-native-quality-summary" aria-label="איכות הצופן">
           <strong>איכות הצופן</strong> · <bdi>{qualityStars}/5</bdi> כוכבים
           {Number.isFinite(quality.rarity) ? <> · נדירות שמורה <bdi>1:{quality.rarity}</bdi></> : null}
           <small>הערכת המנוע</small>
         </p> : null}
-        {unifiedWorkspace && (matrixActive || buildingMatrix) && !presentationView && !fullscreen && !cameraFullscreen ? <div className="els29-unified-actions r29-card" role="group" aria-label="פעולות הצופן">
+        {unifiedWorkspace && (matrixActive || buildingMatrix) && !fullscreen && !cameraFullscreen ? <div className="els29-unified-actions r29-card" role="group" aria-label="פעולות הצופן">
           <button type="button" className="r29-btn is-primary" disabled={!matrixActive || !presentationReady || matrixBusy || !!lexiconPhase}
             onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" />גלה במטריצה</button>
           <button ref={watchButton} type="button" className="r29-btn is-gold" disabled={!cameraAvailable}
             onClick={() => { pauseCamera(); beginWords(); }}><NavigationIcon2029 name="video" />צפה בצופן</button>
           <button type="button" className="r29-btn is-quiet" aria-expanded={researchWorkspace}
             onClick={event => {
-              pauseCamera();
+              closePresentation();
               setQuickDiscovery(null);
               onResearchProfileChange?.(!researchWorkspace);
               if (!researchWorkspace) openTool("discovery", event.currentTarget);
-            }}>{researchWorkspace ? "חזור לצפייה" : "עוד כלים"}</button>
+            }}>{researchWorkspace ? "חזור לצפייה" : "פתח למחקר"}</button>
         </div> : null}
         {!unifiedWorkspace ? savedCipherLayers : null}
         {matrixFirst && !fullscreen && !cameraFullscreen ? unifiedWorkspace
