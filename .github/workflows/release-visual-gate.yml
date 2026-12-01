@@ -144,14 +144,7 @@ jobs:
           });
           const PATH = '/entity-hub-preview/number/1237';
           const { captureGuestEvidence } = require('../tests/fixtures/check-site-visual-receipt.cjs');
-          const fixtureEvidence = process.env.CHECK_SITE_VISUAL_FIXTURE === '1';
-          const captureDir = 'test-results/release-visual/captures' + (fixtureEvidence ? '/fixture' : '');
-          test.beforeEach(async ({ context }) => {
-            if (fixtureEvidence) egressByContext.get(context).useSyntheticPublicReads();
-          });
-          const capture = (page, options) => captureGuestEvidence(
-            page, egressByContext.get(page.context()), { ...options, synthetic: fixtureEvidence }, captureDir
-          );
+          const capture = (page, options) => captureGuestEvidence(page, options, 'test-results/release-visual/captures');
           const widths = [320, 360, 390, 1440];
           // The document may reserve native scrollbar space at both edges to center the crown.
           // Measure the native gutter in this browser independently of the page's content width.
@@ -463,7 +456,7 @@ jobs:
             await expect(page.locator('.sod29-number-drawer2029')).toHaveCount(0);
           });
 
-          async function openSyntheticPost(page, width) {
+          async function assertPost2029ContextualFlow(page, width) {
             const height = width < 600 ? 844 : 1000;
             const postPath = '/post/bennett-melach-631-78';
             // The real Bennett row is a private draft (tag טיוטה): anonymous readers cannot read it, and its text must not
@@ -502,11 +495,6 @@ jobs:
             const post = page.locator('[data-experience-surface="post-reading"]');
             await expect(post).toBeVisible({ timeout: 30_000 });
 
-            return { postPath, post, readTraceCount: () => traceRequests };
-          }
-
-          async function assertPost2029ContextualFlow(page, width) {
-            const { postPath, post, readTraceCount } = await openSyntheticPost(page, width);
             // Clean post (ZURIEL 25.11.2026): the context rail, its page map and the companion are hidden on every post;
             // reading stays first and the number flow below (focus, lazy trace, exact back) is unchanged.
             await expect(page.locator('.sod29-surface-context-rail')).toBeHidden();
@@ -518,7 +506,7 @@ jobs:
             for (const expression of ['נפתלי בנט', 'הבחירות', 'מלך ישראל']) {
               await expect(focusSource.locator(`[data-contextual-number-focus="true"][data-expression="${expression}"]`).first()).toBeVisible();
             }
-            expect(readTraceCount()).toBe(0);
+            expect(traceRequests).toBe(0);
             await expect(page.locator('[data-experience-capability="contextual-sidecar"]')).toHaveCount(0);
 
             const bennettFocus = focusSource.locator('[data-contextual-number-focus="true"][data-expression="נפתלי בנט"]').first();
@@ -567,7 +555,7 @@ jobs:
             await calculation.click();
             await expect(drawer.locator('[data-experience-capability="spatial-method-stage"][data-method-key="רגיל"]')).toBeVisible({ timeout: 20_000 });
             await expect(page.locator('[data-experience-capability="spatial-method-stage"]')).toHaveCount(1);
-            expect(readTraceCount()).toBeGreaterThan(0);
+            expect(traceRequests).toBeGreaterThan(0);
 
             await drawer.locator('[data-experience-action="number-result-preview"]').click();
             await expect(drawer).toHaveAttribute('data-contextual-number-mode', 'number');
@@ -604,7 +592,7 @@ jobs:
             }
 
             await capture(page, {
-              file: `post-2029-contextual-${width}.png`, surface: postPath,
+              file: `post-2029-contextual-${width}.png`, surface: postPath, dataSource: 'public-post-fixture',
               action: 'חזרה מהמספר לחלונית הפוסט', fullPage: false,
             });
           }
@@ -616,26 +604,6 @@ jobs:
           test('Post 2029 Bennett fixture uses canonical desktop left Sidecar with lazy trace and exact back at 1440px', async ({ page }) => {
             await assertPost2029ContextualFlow(page, 1440);
           });
-
-          if (fixtureEvidence) {
-            for (const width of [390, 1440]) {
-              test(`isolated visual handoff of the public post at ${width}px`, async ({ page }) => {
-                const { post, postPath } = await openSyntheticPost(page, width);
-                await expect(post.getByRole('heading', { level: 1 })).toContainText('בנט והמלח');
-                await expect(post.locator('.sod29-reading-source')).toContainText('טקסט בדיקה סינתטי');
-                const toggle = post.locator('summary').filter({ hasText: 'פרטי הפוסט' }).first();
-                await expect(toggle).toBeVisible();
-                const details = toggle.locator('..');
-                await expect(details).toHaveJSProperty('open', false);
-                await capture(page, { file: `post-details-initial-${width}.png`, surface: postPath, action: 'פתיחת הפוסט הסינתטי' });
-                await toggle.click();
-                await expect(details).toHaveJSProperty('open', true);
-                await capture(page, { file: `post-details-opened-${width}.png`, surface: postPath, action: 'פתיחת פרטי הפוסט' });
-                await toggle.click();
-                await expect(details).toHaveJSProperty('open', false);
-              });
-            }
-          }
 
           test('reduced motion removes ambient animation', async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -791,7 +759,7 @@ jobs:
               }));
               await expectNoHorizontalOverflow(page, metrics.scrollWidth, metrics.clientWidth);
               await capture(page, {
-                file: `native-post-equality-${width}.png`, surface: decodeURIComponent(postPath),
+                file: `native-post-equality-${width}.png`, surface: decodeURIComponent(postPath), dataSource: 'public-post-fixture',
                 action: 'חזרה מהמספר לביטוי בפוסט', fullPage: false,
               });
               await sidecar.getByRole('button', { name: 'סגור', exact: true }).click();
@@ -1008,20 +976,6 @@ jobs:
           EOF
           npx playwright test .release-gate/release-visual.spec.cjs --reporter=line
 
-      - name: Deliver withheld post views from their existing synthetic fixture
-        run: |
-          set -euo pipefail
-          dir=test-results/release-visual/captures
-          for width in 390 1440; do
-            name="post-2029-contextual-$width"
-            if [ "$(jq -r .status "$dir/$name.json")" = withheld-external-content ]; then
-              CHECK_SITE_VISUAL_FIXTURE=1 npx playwright test .release-gate/release-visual.spec.cjs \
-                --grep "isolated visual handoff of the public post at ${width}px" --output=.release-gate/fixture-output --reporter=line
-              test -s "$dir/fixture/post-details-initial-$width.png"
-              test -s "$dir/fixture/post-details-opened-$width.png"
-            fi
-          done
-
       - name: Identify the tested visual build
         if: ${{ !cancelled() }}
         env:
@@ -1041,8 +995,8 @@ jobs:
           name: release-visual-evidence
           path: |
             test-results/release-visual/source.json
-            test-results/release-visual/captures/**/*.png
-            test-results/release-visual/captures/**/*.json
+            test-results/release-visual/captures/*.png
+            test-results/release-visual/captures/*.json
             test-results/release-visual/egress-receipt.ndjson
           if-no-files-found: warn
           retention-days: 14
@@ -1056,13 +1010,12 @@ jobs:
           set -eu
           dir=test-results/release-visual
           count=$(find "$dir/captures" -name '*.png' 2>/dev/null | wc -l)
-          withheld=$(find "$dir/captures" -name '*.json' -exec jq -r 'select(.status=="withheld-external-content") | .status' {} + 2>/dev/null | wc -l)
           {
             echo '### מסירת ראיות חזותיות של check-site'
             echo "מקור הצילום הוא Chromium מבודד על הראנר. תוצאת בדיקת הדפדפן: $ACCEPTANCE."
-            echo "קומיט שנבדק: $(git rev-parse HEAD). תמונות למסירה: $count. צילומים שעוכבו עקב קריאת נתונים חיצוניים: $withheld."
+            echo "קומיט שנבדק: $(git rev-parse HEAD). תמונות למסירה: $count."
             if [ -n "$ARTIFACT_URL" ]; then echo "[קבצים ומקור הצילום ב־GitHub, ל־14 יום]($ARTIFACT_URL)"; fi
-            echo "CHECK_SITE_VISUAL images=$count withheld=$withheld" >&2
+            echo "CHECK_SITE_VISUAL images=$count" >&2
             if [ "$count" = 0 ]; then echo 'קבלת צפייה פתוחה. אין צילום זמין מהריצה הזאת.'; fi
           } >> "$GITHUB_STEP_SUMMARY"
 

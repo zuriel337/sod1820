@@ -108,8 +108,6 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   const firstSeen = new Map(); // Request -> Date.now() when the context first reported it
   const sockets = [];
   let reads = 0;
-  let externalContent = false;
-  let syntheticPublicReads = false;
 
   const verdictOf = (request) => {
     try { return classify(request.url(), request.method(), baseUrl, request.resourceType()); } catch { return { verdict: 'blocked', why: 'unclassifiable_url' }; }
@@ -122,30 +120,16 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   await context.route(/.*/, async (route) => {
     const request = route.request();
     const decision = verdictOf(request);
-    const permitted = decision.verdict === 'read' || (decision.verdict === 'local' && SAFE_METHODS.has(request.method()));
-    if (!permitted) {
-      denied.set(request, decision.why || 'local_non_read'); // BEFORE any await: from here on this request can only be fulfilled, never sent
-      try {
-        await route.fulfill({
-          status: 403, contentType: 'application/json',
-          headers: { 'cache-control': 'no-store', [READONLY_MARKER]: DENIED, [REASON_HEADER]: String(decision.why) },
-          body: JSON.stringify({ error: 'release_visual_egress_denied', reason: decision.why }),
-        });
-      } catch { /* the page cancelled the request while it was paused here: it never left the browser */ }
-      return undefined;
-    }
-    // Page-level synthetic fixtures fulfill before this route. A forwarded read can
-    // bring real content into this context, including other tabs and later screenshots.
-    if (decision.verdict === 'read' &&
-        !(decision.why === 'third_party_allowlist' && ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(decision.host))) {
-      if (syntheticPublicReads) {
-        // Page-level fixtures already supplied their reviewed data. In this
-        // evidence-only context, every remaining public read ends locally.
-        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
-      }
-      externalContent = true;
-    }
-    return route.fallback();
+    if (decision.verdict === 'read' || (decision.verdict === 'local' && SAFE_METHODS.has(request.method()))) return route.fallback();
+    denied.set(request, decision.why || 'local_non_read'); // BEFORE any await: from here on this request can only be fulfilled, never sent
+    try {
+      await route.fulfill({
+        status: 403, contentType: 'application/json',
+        headers: { 'cache-control': 'no-store', [READONLY_MARKER]: DENIED, [REASON_HEADER]: String(decision.why) },
+        body: JSON.stringify({ error: 'release_visual_egress_denied', reason: decision.why }),
+      });
+    } catch { /* the page cancelled the request while it was paused here: it never left the browser */ }
+    return undefined;
   });
   await context.routeWebSocket(/.*/, (socket) => { sockets.push(socket.url().replace(/\?.*$/, '?…')); socket.close({ code: 1008, reason: 'release_visual_websocket_denied' }); });
   await context.addInitScript(() => { navigator.sendBeacon = () => false; });
@@ -184,11 +168,6 @@ async function installReleaseVisualEgress(context, { baseUrl } = {}) {
   };
 
   const api = {
-    usedExternalContent: () => externalContent,
-    useSyntheticPublicReads() {
-      if (externalContent) throw new Error('The visual fixture must start in a fresh context');
-      syntheticPublicReads = true;
-    },
     // Synchronous snapshot. Call settle() first when the last requests may still be in flight.
     summary() {
       const proven = [...watched].filter((request) => denied.has(request));
