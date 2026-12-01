@@ -613,6 +613,10 @@
 .sod29-root.surface-world [data-world-research-front] .sod29-world-source-locator { text-align: center; }
 .sod29-root.surface-world [data-world-research-front].map29-post-card header { justify-content: center; }
 .sod29-root.surface-world [data-world-research-front] .sod29-world-spatial-layers { text-align: start; }
+.sod29-root.surface-world :is(.sod29-world-public-finding, article.sod29-section[data-exact-source]) { overflow: clip; }
+.sod29-root.surface-world :is([data-world-public-finding], [id^="source-finding-"], [id^="source-occurrence-"])[data-world-research-front] {
+  scroll-margin-block-start: calc(var(--s29-bar-h, 68px) + 16px);
+}
 .sod29-root.surface-world .sod29-world-public-finding article > header h2 {
   margin: 0 auto 8px;
   font: 650 clamp(18px, 3vw, 25px)/1.45 var(--s29-font-ui);

@@ -92,6 +92,11 @@ async function balanced(row) {
   expect(shift).toBeLessThanOrEqual(2);
 }
 
+async function belowHeader(card) {
+  await expect.poll(() => card.evaluate(el => el.getBoundingClientRect().top
+    - document.querySelector(".sod29-header").getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+}
+
 const captureDir = process.env.WORLD_ROYAL_CAPTURES;
 async function capture(card, name, preset, width) {
   if (!captureDir || ![390, 1440].includes(width)) return;
@@ -138,6 +143,7 @@ for (const preset of ["light", "parchment", "dark"]) for (const width of [320, 3
     await orbitCard.getByRole("link", { name: "הודעת המקור", exact: true }).click();
     const source = page.locator(`[data-exact-source-state="ready"][data-world-reader-source="channel_updates:${sourceId}"]`);
     await centered(source);
+    await belowHeader(source);
     await expect(source.locator(".sod29-world-source-prose")).toHaveCSS("text-align", "start");
     await expect(source.locator(".sod29-world-source-prose")).toContainText(publicSource.text);
     await expect(source.locator('.sod29-world-source-prose [data-world-research-tone]')).toHaveCount(0);
@@ -154,6 +160,7 @@ for (const preset of ["light", "parchment", "dark"]) for (const width of [320, 3
     await view("/world?finding=" + findingId);
     const detail = page.locator("[data-world-public-finding]");
     await centered(detail);
+    await belowHeader(detail);
     await expect(detail.locator("h2")).toHaveText(publicFinding.statement);
     await expect(detail.locator("h2 a[data-world-research-tone=calculation]")).toBeVisible();
     await expect(detail.getByLabel("מדדי ממצא נפרדים")).toBeHidden();
