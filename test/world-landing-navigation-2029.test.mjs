@@ -106,3 +106,34 @@ test("map documentary units keep only evidence links still present in the exact 
   assert.deepEqual(row.evidence.calculations, []);
   assert.equal(row.evidence.pending, null);
 });
+
+test("reviewed plain passages reuse the Post reader's source snapshot anchors and reject ambiguity", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { reviewedMapUnits } = await import("../src/lib/research/worldMapUnitEvidence2029.js");
+  const { collectPostLegacyOccurrences2029 } = await import("../src/lib/research/post2029ReadingProjection.js");
+  const { document } = new JSDOM().window;
+  const first = "<h4>358 = משיח</h4>";
+  const second = "<h4>1820 זה סוד י-הוה</h4>";
+  const post = { id: 92, slug: "source-post", source: "wordpress", content: first + second };
+  const [row] = await reviewedMapUnits(post, document);
+  assert.match(row.href, /^\/source-post#post-passage-[a-f0-9]{64}-day-358$/);
+  const rendered = document.createElement("div");
+  rendered.innerHTML = post.content;
+  await collectPostLegacyOccurrences2029(post, rendered);
+  assert.equal(rendered.querySelector(`[id="${row.sourceLocator}"]`).textContent, "358 = משיח");
+  assert.equal(row.evidenceInput.sources.length, 1);
+  assert.deepEqual(await reviewedMapUnits({ ...post, content: first + first + second }, document), []);
+  assert.deepEqual(await reviewedMapUnits({ ...post, source: "gpt-draft" }, document), []);
+  const [revised] = await reviewedMapUnits({ ...post, content: first + second + "<p>גרסה נוספת</p>" }, document);
+  assert.notEqual(revised.href, row.href);
+});
+
+test("a source snapshot locator takes precedence over the last reading region of that post", async () => {
+  const { resolvePostReadingRegion } = await import("../src/lib/research/post2029ReadingProjection.js");
+  const projection = { post: { id: 5018 }, regions: [{ id: "post-story" }] };
+  const context = { subject: { type: "post", id: 5018 }, selection: { locator: "#source-region-post-story" } };
+  const digest = "a".repeat(64);
+  assert.equal(resolvePostReadingRegion(projection, context), "post-story");
+  assert.equal(resolvePostReadingRegion(projection, context, `#post-legacy-${digest}-69`), null);
+  assert.equal(resolvePostReadingRegion(projection, context, `#post-passage-${digest}-day-358`), null);
+});

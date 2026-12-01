@@ -1,4 +1,5 @@
 import { sourceContainsFindingExpression } from "./zviFindingEvidence.js";
+import { publicPostHref } from "../publicPostUrls.js";
 
 const salt = ["d2222d88-26d0-41cc-9c88-05b3a222ac2e", "מלח", "רגיל", "ragil", 78];
 // Exact public source occurrences already admitted by mapUnitCatalog. Each
@@ -34,9 +35,15 @@ const units = {
 export function mapUnitEvidenceInput(key, section) {
   const evidence = Object.hasOwn(units, key) && units[key];
   if (!evidence || section?.localName !== "section") return null;
-  const sourceText = section.textContent.replace(/\s+/gu, " ");
-  const mentions = phrase => phrase && sourceContainsFindingExpression(sourceText, phrase);
-  const credit = evidence.credit && sourceText.includes(`מאת: ${evidence.credit}`) ? evidence.credit : null;
+  return evidenceInput(evidence, section.textContent, section);
+}
+
+function evidenceInput(evidence, text, section) {
+  const sourceText = text.replace(/\s+/gu, " ");
+  const mentions = phrase => phrase && (sourceContainsFindingExpression(sourceText, phrase)
+    || [...(section.querySelectorAll?.("[data-gem]") || [])].some(node => node.dataset.gem === phrase
+      && node.textContent.trim() === phrase && !node.closest("[hidden],[aria-hidden='true']")));
+  const credit = evidence.credit && sourceText.includes(evidence.creditWitness || `מאת: ${evidence.credit}`) ? evidence.credit : null;
   if (evidence.credit && !credit) return null;
   const claims = (evidence.claims || []).filter(([, expression, , , value]) => mentions(expression) && mentions(String(value)));
   const sources = evidence.sources ? new Set([...section.querySelectorAll("a[href]")].map(link => link.getAttribute("href"))) : null;
@@ -46,10 +53,103 @@ export function mapUnitEvidenceInput(key, section) {
     pending, sources: (evidence.sources || []).filter(([href]) => sources.has(href)) };
 }
 
+const regular = (id, expression, value) => [id, expression, "רגיל", "ragil", value];
+const mashiach = "534f0035-0617-4036-9a57-f58692b3164e";
+const mafteach = "589ecc76-8930-4529-bb9c-ed9d33830a51";
+const reviewed = {
+  5112: [
+    { region: "flight-1073", evidenceRegion: "visual-363", label: "מספר הטיסה · 1073", related: ["visual-363", "פסוק וחישובים בחלק הקודם"],
+      claims: [regular("27c835c7-4d1d-496b-a3c3-f4ed46c4c12a", "ולמות לא נתנני", 1073)],
+      pending: { expression: "אשר בשמים ממעל", value: 1073 } },
+    { region: "visual-363", label: "הצילום ליד המטוס · 363", claims: [regular("9bc7ffdf-ee82-4014-90e6-f5a5889d8167", "המשיח", 363)] },
+    { region: "october-718", label: "ציר 718", credit: "סלי עלמה מור", creditWitness: "רמז מאת סלי עלמה מור",
+      claims: [regular("54321d8f-08b0-4e7c-aba8-3d9aa9761071", "שביעי באוקטובר", 718)] },
+    { region: "trust-axis", label: "ציר הביטחון · 75, 750 ו־7500", claims: [regular("2e8b185e-bf33-4c6a-aca7-c87e37c8b393", "בטחון", 75),
+      regular("52c24b0c-3e42-4ca9-8e36-ad9ef924dcbc", "הנה עין יהוה אל יראיו למיחלים לחסדו", 750)] },
+    { region: "smit-machchhar", label: "קפטן סמיט מאצ׳הר", claims: [regular("bc5a897b-4086-4e2e-9717-2e5791d8b479", "מאצ׳הר", 336)],
+      pending: { expression: "סמיט מאצ׳הר", value: 455 } },
+  ],
+  5018: [
+    { key: "bereshit-86", label: "בראשית באנגלית · 86", mark: "Bereshit", witness: "באנגלית מחשבים בפשטות:", phrase: "Bereshit = 86" },
+    { key: "mafteach-lagan", label: "מפתח לגן · 611, 1258 ו־3148", mark: "מפתח לגן", witness: "ישר מהמחשבון:", claims: [
+      regular(mafteach, "מפתח לגן", 611), regular("20e03df2-8f40-41c1-ab91-a06a1e991f53", "תורה", 611),
+      [mafteach, "מפתח לגן", "מילוי", "miluy", 1258], regular("d80a6754-6491-40ee-b0c5-cdd76bac4f57", "תורת הרמז", 1258),
+      ["d80a6754-6491-40ee-b0c5-cdd76bac4f57", "תורת הרמז", "מילוי דמילוי", "miluy_demiluy", 3148],
+      ["c38edc6e-86e4-4af1-9818-4555dc33d934", "הישועה תתגלה", "מילוי דמילוי", "miluy_demiluy", 3148],
+    ] },
+    { key: "olam-hafuch-878", label: "עולם הפוך ראיתי · 878", mark: "עולם הפוך ראיתי", witness: "«עולם הפוך ראיתי» = 878", claims: [
+      regular("4a56171b-881f-4d91-b5ed-25ceb711b621", "עולם הפוך ראיתי", 878), [mashiach, "משיח", "מילוי", "miluy", 878],
+    ] },
+  ],
+  5084: [{ key: "birkat-outer-inner", label: "ברכת כהנים · מעטפת 1820 ופנים 898", passage: true,
+    related: ["birkat-panim", "פנים חדשות · 898"], claims: [regular("f78fc374-31a9-492c-b1fc-820d49c460ea", "פנים חדשות", 898)] }],
+  5003: [{ key: "matrix-506", label: "משוואת הגאולה של 506", mark: "כבוד יהוה יתגלה", witness: "כבוד יהוה יתגלה = 506 (רגיל) · אני גואלך = 506 (מילוי בלבד)",
+    claims: [regular("1794418b-c15c-41db-890c-5d586de016b8", "כבוד יהוה יתגלה", 506)], pending: { expression: "אני גואלך", method: "מילוי בלבד", value: 506 } }],
+  5004: [{ key: "squid-456", label: "משחקי הדיונון · פרצוף 456", mark: "פרצוף", witness: "💎 גאולה = 45 (רגיל) · 56 (מסתתר) · פרצוף = 456",
+    claims: [regular("c7da8959-5b85-44ce-bbf7-85b53fb1e1fa", "פרצוף", 456)] }],
+  92: [{ key: "day-358", label: "צירי היום והשעה · 358 ו־18:20", passage: true, related: ["hour-1820", "הקטע על 1820"], claims: [regular(mashiach, "משיח", 358)] }],
+};
+
+export const reviewedMapPostIds = Object.keys(reviewed).map(Number);
+
+// Resolve the same presentation anchors the authoritative Post reader creates.
+// This is a read-time projection. No source_ref, finding, or graph edge is written.
+export async function reviewedMapUnits(post, doc) {
+  const specs = reviewed[post.id];
+  if (!specs) return [];
+  const { post2029ReadingInternals: reader, collectPostLegacyOccurrences2029 } = await import("./post2029ReadingProjection.js");
+  if (post.id === 5112) {
+    const projected = new DOMParser().parseFromString(reader.markFz1073RegionHeadings(post.content), "text/html");
+    const headings = [...projected.querySelectorAll("[data-source-heading='true']")];
+    const captain = reader.buildFz1073Experience(post).connections.find(connection => connection.id === "topic-india-source");
+    const regions = new Map(reader.FZ1073_REGIONS.flatMap(({ id, heading }) => {
+      const match = headings.filter(node => node.textContent.trim() === heading);
+      if (match.length !== 1) return [];
+      const next = headings[headings.indexOf(match[0]) + 1];
+      const range = projected.createRange();
+      range.setStartBefore(match[0]);
+      if (next) range.setEndBefore(next);
+      else range.setEnd(projected.body, projected.body.childNodes.length);
+      return [[id, range.cloneContents()]];
+    }));
+    return specs.flatMap(spec => {
+      const body = regions.get(spec.evidenceRegion || spec.region);
+      const key = `source-region-${spec.region}`;
+      if (!regions.has(spec.region) || !body) return [];
+      const proof = evidenceInput(spec, body.textContent, body);
+      if (!proof) return [];
+      if (spec.related && regions.has(spec.related[0])) proof.sources.push([publicPostHref(post, { hash: `source-region-${spec.related[0]}` }), spec.related[1]]);
+      if (spec.region === "smit-machchhar" && captain?.href) proof.sources.push([captain.href, captain.label]);
+      const evidenceLocator = spec.evidenceRegion ? `source-region-${spec.evidenceRegion}` : null;
+      return [{ key, sourceLocator: key, label: spec.label, href: publicPostHref(post, { hash: key }), evidenceInput: proof,
+        evidenceLocator, evidenceHref: evidenceLocator && publicPostHref(post, { hash: evidenceLocator }), companionReading: true }];
+    });
+  }
+
+  const root = doc.createElement("div");
+  root.innerHTML = reader.markLegacyEqualityLines(post.content);
+  const occurrences = await collectPostLegacyOccurrences2029(post, root);
+  const byId = new Map([...root.querySelectorAll("[id]")].map(node => [node.id, node]));
+  const passages = new Map([...root.querySelectorAll("[data-post-reviewed-passage]")].map(node => [node.dataset.postReviewedPassage, node]));
+  return specs.flatMap(spec => {
+    const candidates = spec.passage ? [passages.get(spec.key)].filter(Boolean)
+      : occurrences.filter(item => item.expression === spec.mark && item.locator)
+        .map(item => byId.get(item.locator.slice(1))).filter(node =>
+          node?.closest("p,li,td,figcaption,div")?.textContent.replace(/\s+/gu, " ").trim().startsWith(spec.witness));
+    if (candidates.length !== 1) return [];
+    const target = candidates[0];
+    const block = spec.passage ? target : target.closest("p,li,td,figcaption,div");
+    const related = spec.related && passages.get(spec.related[0]);
+    const proof = evidenceInput(spec, block.textContent + (related ? `\n${related.textContent}` : ""), block);
+    if (related) proof.sources.push([publicPostHref(post, { hash: related.id }), spec.related[1]]);
+    return [{ key: spec.key, sourceLocator: target.id, label: spec.label, href: publicPostHref(post, { hash: target.id }), evidenceInput: proof, companionReading: true }];
+  });
+}
+
 export async function readMapUnitEvidence(client, rows, signal) {
   const ids = [...new Set(rows.flatMap(row => row.evidenceInput?.claims.map(([id]) => id) || []))];
   const result = ids.length ? await client.from("gematria_words")
-    .select("id,phrase,ragil,miluy,ribua,is_verified,is_published,is_encrypted")
+    .select("id,phrase,ragil,miluy,ribua,miluy_demiluy,is_verified,is_published,is_encrypted")
     .in("id", ids).eq("is_verified", true).eq("is_published", true)
     .or("is_encrypted.is.null,is_encrypted.eq.false").abortSignal(signal) : null;
   const stored = new Map((result?.error ? [] : result?.data || []).map(row => [row.id, row]));

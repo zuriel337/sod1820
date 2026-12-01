@@ -17,19 +17,23 @@ function UnitDate({ row }) {
 
 function UnitLink({ row, selected, primary = false }) {
   const location = useLocation();
-  return <Link className={primary ? "r29-btn is-primary" : undefined} id={"map-choice-" + row.key}
-    to={row.href} aria-current={selected === row.key ? "true" : undefined}
+  const props = { className: primary ? "r29-btn is-primary" : undefined, id: "map-choice-" + row.key,
+    "aria-current": selected === row.key ? "true" : undefined };
+  const label = primary ? "פתיחת היחידה" : row.label;
+  if (row.companionReading) return <a {...props} href={row.href} target="_blank" rel="noreferrer"
+    aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>;
+  return <Link {...props} to={row.href}
     state={{ mapWorldUnit: row.key, mapWorldSearch: location.search }}>
-    {primary ? "פתיחת היחידה" : row.label}
+    {label}
   </Link>;
 }
 
 function UnitEvidence({ row, selected }) {
   const evidence = row.evidence;
   if (!evidence) return null;
-  return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.key}`}
-    data-world-reader-href={row.href} data-world-research-front={evidence.calculations.length ? "calculation" : "source"}>
-    {evidence.calculations.map(calculation => <div key={calculation.id}>
+  return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.evidenceLocator || row.sourceLocator || row.key}`}
+    data-world-reader-href={row.evidenceHref || row.href} data-world-research-front={evidence.calculations.length ? "calculation" : "source"}>
+    {evidence.calculations.map(calculation => <div key={`${calculation.id}:${calculation.method}`}>
       <RoyalResearchCalculation {...calculation} /> · {calculation.method}{evidence.credit ? ` · ${evidence.credit}` : ""}
     </div>)}
     {evidence.phrase ? <div><RoyalResearchMark>{evidence.phrase}</RoyalResearchMark> · מתוך היחידה</div> : null}
@@ -101,7 +105,7 @@ export default function MapUnitTimeline2029({ children }) {
     const frame = requestAnimationFrame(() => {
       const link = document.getElementById("map-choice-" + selected);
       link?.focus({ preventScroll: true });
-      link?.closest("[data-map-post]")?.scrollIntoView({ block: "start", behavior: "instant" });
+      link?.scrollIntoView({ block: "center", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
   }, [entries, selected]);
