@@ -4,6 +4,7 @@ import { addedDateLabel } from "../../lib/research/postSourceUpdates2029.js";
 import { mapLeadId, mapTimelinePostIds, mapUnitReading, mapWorldHref } from "../../lib/research/mapUnitReading2029.js";
 import { readMapTimeline } from "../../lib/research/mapUnitCatalog2029.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "../experience2029/royal2029.css";
 import "./mapUnitTimeline2029.css";
 
@@ -16,11 +17,33 @@ function UnitDate({ row }) {
 
 function UnitLink({ row, selected, primary = false }) {
   const location = useLocation();
-  return <Link className={primary ? "r29-btn is-primary" : undefined} id={"map-choice-" + row.key}
-    to={row.href} aria-current={selected === row.key ? "true" : undefined}
+  const props = { className: primary ? "r29-btn is-primary" : undefined, id: "map-choice-" + row.key,
+    "aria-current": selected === row.key ? "true" : undefined };
+  const label = primary ? "פתיחת היחידה" : row.label;
+  if (row.companionReading) return <a {...props} href={row.href} target="_blank" rel="noreferrer"
+    aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>;
+  return <Link {...props} to={row.href}
     state={{ mapWorldUnit: row.key, mapWorldSearch: location.search }}>
-    {primary ? "פתיחת היחידה" : row.label}
+    {label}
   </Link>;
+}
+
+function UnitEvidence({ row, selected }) {
+  const evidence = row.evidence;
+  if (!evidence) return null;
+  return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.evidenceLocator || row.sourceLocator || row.key}`}
+    data-world-reader-href={row.evidenceHref || row.href} data-world-research-front={evidence.calculations.length ? "calculation" : "source"}>
+    {evidence.calculations.map(calculation => <div key={`${calculation.id}:${calculation.method}`}>
+      <RoyalResearchCalculation {...calculation} /> · {calculation.method}{evidence.credit ? ` · ${evidence.credit}` : ""}
+    </div>)}
+    {evidence.phrase ? <div><RoyalResearchMark>{evidence.phrase}</RoyalResearchMark> · מתוך היחידה</div> : null}
+    {evidence.pending ? <div><RoyalResearchCalculation {...evidence.pending} pending /></div> : null}
+    {evidence.sources?.length ? <details open={selected === row.key || undefined}><summary>מקורות היחידה · {evidence.sources.length}</summary>
+      <ul>{evidence.sources.map(([href, label]) => <li key={href}>
+        <a href={href} target="_blank" rel="noreferrer" aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>
+      </li>)}</ul>
+    </details> : null}
+  </div>;
 }
 
 function PostCard({ lead, rows, entries, selected }) {
@@ -28,7 +51,7 @@ function PostCard({ lead, rows, entries, selected }) {
   const remaining = rows.filter((row) => row !== lead);
   const related = entries.find((row) => row.postId === lead.relatedPostId && row.key === lead.relatedKey);
   return <li className="r29-card map29-post-card" data-map-post={lead.postId} data-map-choice={lead.key}
-    data-selected={rows.some((row) => row.key === selected) || undefined}>
+    data-selected={rows.some((row) => row.key === selected) || undefined} data-world-research-front>
     <header>
       {lead.cover ? <img src={lead.cover} width={44} height={44} loading="lazy" decoding="async" alt="" /> : null}
       <div>
@@ -38,6 +61,7 @@ function PostCard({ lead, rows, entries, selected }) {
     </header>
     <div className="map29-main-unit">
       <h4>{lead.label}</h4>
+      <UnitEvidence row={lead} selected={selected} />
       {lead.essence ? <p>{lead.essence}</p> : null}
       <UnitDate row={lead} />
       {lead.eventDate ? <p><ContentCardDate2029 label={lead.eventLabel || "האירוע"} value={lead.eventDate} /></p> : null}
@@ -48,6 +72,7 @@ function PostCard({ lead, rows, entries, selected }) {
       <ul className="map29-other-units">{remaining.map((row) => <li key={row.key} data-map-choice={row.key}>
         <UnitLink row={row} selected={selected} />
         <UnitDate row={row} />
+        <UnitEvidence row={row} selected={selected} />
       </li>)}</ul>
     </details> : null}
     {related && lead.postId !== mapLeadId ? <details>

@@ -7,6 +7,8 @@ const origin = "https://world.invalid";
 const uuid = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const materialAnchor = new RegExp(`^#world-number-material-(?:(?:channel_updates|gallery_images)-)?${uuid}$`, "i");
 
+const postUnitAnchor = new RegExp(`^#world-post-unit-${uuid}$`, "i");
+
 function worldUrl(href) {
   if (typeof href !== "string" || !href.startsWith("/world?") || /[\\\u0000-\u0020]/.test(href)) return null;
   try {
@@ -21,10 +23,10 @@ function readingOrigin(href) {
   const fallback = worldOrbitReturnHref(orbit);
   if (!fallback) return null;
   const anchor = fallback.slice(fallback.indexOf("#"));
-  if (url.hash !== anchor && !materialAnchor.test(url.hash)) return null;
   const material = url.searchParams.get("material");
+  if (url.hash !== anchor && !materialAnchor.test(url.hash) && !(material === "posts" && postUnitAnchor.test(url.hash))) return null;
   const params = new URLSearchParams({ orbit });
-  if (material === "related" || Object.hasOwn(NUMBER_MATERIAL_LABELS, material)) params.set("material", material);
+  if (material === "related" || material === "posts" || Object.hasOwn(NUMBER_MATERIAL_LABELS, material)) params.set("material", material);
   if (url.searchParams.get("view") === WORLD_LANDING_VIEW.REALITY_MAP) {
     params.set("view", WORLD_LANDING_VIEW.REALITY_MAP);
     const selected = url.searchParams.get("selected");
