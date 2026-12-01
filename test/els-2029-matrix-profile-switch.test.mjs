@@ -60,8 +60,9 @@ test("ELS 2029 public release: Classic and Research are open, Guided, AI scan an
   assert.match(page, /return ELS_MATRIX_PROFILE\.RESEARCH;\n  \}\);/);
   assert.match(page, /<ElsRecentCiphers2029 onOpen=\{openCipher\}/);
   assert.match(page, /const library = params\.get\("library"\)/);
-  // The public mode stays visible, with a registered-only advanced tool and preserved admin tool.
-  assert.ok(page.includes("advancedSearch={registeredAdvanced && !isAdmin ? <ElsRegisteredAdvanced2029"));
+  // The unified preview also offers the bounded public search; admins retain the full tool.
+  assert.ok(page.includes("advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029"));
+  assert.ok(page.includes("publicSearch={!registeredAdvanced}"));
   assert.ok(page.includes(": !isAdmin ? null : <ElsAdvancedSearch2029"));
   assert.ok(page.includes("const registeredAdvanced = Boolean(verified && user?.id && user?.is_anonymous !== true)"));
   const replayEffect = page.slice(page.indexOf("if (elsState.loading || elsState.blocked || !replayKey)"), page.indexOf("const replayProjection"));
@@ -75,7 +76,7 @@ test("ELS 2029 public release: Classic and Research are open, Guided, AI scan an
   assert.match(native, /<ElsSavePanel2029 visible=\{activeTool === "research"\}/);
   assert.match(native, /onWorkspace=\{publicClassic \? undefined :/);
   assert.doesNotMatch(native, /id: "ai"|els29-ai-inspector/);
-  assert.match(native, /readingExtension=\{!publicClassic && \(matrixReading \|\| onRazielMatrix\) \? <section className="els29-reading-extension" hidden=\{!readingExtensionOpen\}/);
+  assert.match(native, /readingExtension=\{!publicClassic && \(matrixReading \|\| onRazielMatrix\) \? getReadingSeeds => <section className="els29-reading-extension" hidden=\{!readingExtensionOpen\}/);
   assert.match(native, /const \[readingExtensionOpen, setReadingExtensionOpen\] = useState\(false\)/);
   assert.match(native, /readingExtensionVisited \? <React\.Suspense/);
   assert.equal((native.match(/<ElsMatrixReadingCard2029 /g) || []).length, 1);

@@ -42,7 +42,7 @@ test('Preview proxy verifies the actual caller then forwards one unchanged canon
 });
 test('protected cipher preview forwards only the bounded Fable action of a verified administrator',async()=>{
  const matrix={contract:'els_matrix_presentation_context_v1',axis:{term:'משיח',scope:'torah',skip:1820,dir:1,start:15170,hitId:'1820_1_15170',corpusId:'0b022e8eef6f9c16'},matrix:{width:1820,rowStart:8,colStart:600,rows:['משיח']}};
- const action={id:'els_matrix_reading_v1',op:'preview',cap:25,window:{rows:33,cols:41}};
+ const action={id:'els_matrix_reading_v1',op:'preview',cap:25,window:{rows:33,cols:41},seeds:[{term:'כעסתי',start:271476,skip:4545,dir:1}]};
  const req={method:'POST',headers:{host:'preview.vercel.app',origin:'https://preview.vercel.app',authorization:'Bearer a.b.c','x-vercel-oidc-token':'signed.platform.proof'},body:{...body,els_matrix_context:matrix,els_matrix_reading_action:action}};
  const calls=[];let admin=false,admitted=true;
  const handler=previewRazielHandler({env,admit:()=>admitted,verifyAdmin:async()=>admin,acceptBody:isPreviewMatrixReading,fetchImpl:async(...args)=>{calls.push(args);return new Response(JSON.stringify({ok:true}));}});
@@ -57,6 +57,9 @@ test('protected cipher preview forwards only the bounded Fable action of a verif
  const ordinary=response();await handler({...req,body},ordinary);assert.equal(ordinary.code,400);
  admitted=false;
  const wrongBuild=response();await handler(req,wrongBuild);assert.equal(wrongBuild.code,404);assert.equal(calls.length,1);
+ const direct=await runAiAnalyze({bearer:USER_JWT,verifiedUid:UID,role:'admin',body:{...req.body,research_contract:'public-number-research-run-v1'}});
+ assert.equal(direct.status,403);assert.equal(direct.result.error,'els_discovery_continuation_preview_only');
+ assert.equal(direct.calls.some(c=>c.name==='els_verify_occurrence_v1'||c.url.startsWith('https://api.anthropic.com')),false);
 });
 test('complete Edge handler keeps user budget and cost gates when signed Preview availability is accepted',async()=>{
  const token=await sign();const previewVerifier=(raw,options)=>verifyFunctionalPreviewIdentity(raw,{...options,verifyToken});

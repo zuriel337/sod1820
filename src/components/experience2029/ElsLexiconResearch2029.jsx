@@ -6,7 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { elsLexiconWindowKey, ELS_LEXICON_PRESETS, expandElsLexiconPlan, filterElsForwardSource } from "../../lib/research/elsLexiconResearch.js";
 import { elsStructureView, inspectElsStructures, isElsStructureMemberMarked, verifiedElsStructureCards, ELS_DISCOVERY_GROUP_LABELS } from "../../lib/research/elsStructureInspection.js";
-import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore } from "../../lib/research/elsDiscoveryStructureSources.js";
+import { collectElsDiscoveryReadingSeeds, projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore } from "../../lib/research/elsDiscoveryStructureSources.js";
 import ElsJointDiscovery2029 from "./ElsJointDiscovery2029.jsx";
 import ElsStructureResearch2029 from "./ElsStructureResearch2029.jsx";
 import ElsSavedDiscovery2029 from "./ElsSavedDiscovery2029.jsx";
@@ -56,6 +56,7 @@ export default function ElsLexiconResearch2029({
   const queue = useRef([]);
   const scanState = scanWindow === undefined ? state : scanWindow ? { ...state, geometry: scanWindow.geometry } : null;
   const key = elsLexiconWindowKey(scanState);
+  const renderReadingExtension = () => readingExtension?.(() => collectElsDiscoveryReadingSeeds(scanState, runs));
   const cancel = (message = "המעקב הופסק ונשלחה בקשת ביטול למנוע. תוצאות מאוחרות לא יצורפו; אפשר להתחיל שוב בלחיצה.") => {
     queue.current = [];
     if (!active.current) return;
@@ -267,7 +268,7 @@ export default function ElsLexiconResearch2029({
       {!compactWorkflow ? onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>הרחב עם Fable</button> : onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null : null}
     </div>
     {!compactWorkflow && onOpenFable && onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null}
-    {!compactWorkflow ? readingExtension : null}
+    {!compactWorkflow ? renderReadingExtension() : null}
     <details className="els29-discovery-settings"><summary>פרטי הסריקה</summary>
       {key ? <p><bdi>{state.term}</bdi> · {state.scope === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{state.axis.skip}</bdi> · רווח שורות <bdi>{scanWindow?.rowGap ?? 0}</bdi> · רוחב <bdi>{scanState.geometry.S}</bdi></p> : null}
       <section aria-label="תמונת מצב המחקר">
@@ -338,7 +339,7 @@ export default function ElsLexiconResearch2029({
         {onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>המשך עם פייבל</button> : null}
         <details><summary>אפשרויות גילוי</summary>{discoveryOptions}</details>
       </div> : null}
-      {view !== "continuation" ? readingExtension : null}
+      {view !== "continuation" ? renderReadingExtension() : null}
     </> : <>{discoveryOptions}{viewNavigation}</>}
     <div hidden={view !== "discovery"} id="els29-discovery-view">
     <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p>

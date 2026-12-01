@@ -2606,11 +2606,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 onFindWords={event => { openTool("findings", event.currentTarget, true); }}
                 projection={projectedOption ? null : readingProjection} onShow={showReadingFinding} selectedKey={selectedReading?.key}
                 onOpenFable={!publicClassic && (matrixReading || onRazielMatrix) ? () => { setReadingExtensionVisited(true); setReadingExtensionOpen(value => !value); } : null}
-                readingExtension={!publicClassic && (matrixReading || onRazielMatrix) ? <section className="els29-reading-extension" hidden={!readingExtensionOpen} aria-label="אפשרויות Fable">
+                readingExtension={!publicClassic && (matrixReading || onRazielMatrix) ? getReadingSeeds => <section className="els29-reading-extension" hidden={!readingExtensionOpen} aria-label="אפשרויות Fable">
                   <button type="button" className="r29-btn" onClick={() => setReadingExtensionOpen(false)}>סגור אפשרויות Fable</button>
                   {projectedOption ? <p>Fable זמין כרגע בחלון הציר הראשי. אפשר לסרוק את החלון המוצג באמצעות הגילוי המקומי.</p>
                     : readingExtensionVisited ? <React.Suspense fallback={<p role="status">טוען אפשרויות סריקה…</p>}>
                     {matrixReading ? <ElsMatrixReadingCard2029 embedded context={readingContext} reading={matrixReading} pending={searchPending || Boolean(lexiconPhase)} onSubmit={submitReading}
+                      getReadingSeeds={matrixReading.protectedReading ? getReadingSeeds : undefined}
                       projection={readingProjection} overlayVisible={readingOverlayVisible}
                       onToggleOverlay={() => setReadingDisplay({ result: readingResult, hidden: readingOverlayVisible })} />
                       : <button type="button" disabled={!readingContext || searchPending || Boolean(lexiconPhase)}

@@ -20,6 +20,7 @@ export const ELS_MATRIX_READING_LIMITS = Object.freeze({
   tokenMax: 6000,
 });
 export const ELS_MATRIX_READING_START = Object.freeze({ rows: 33, cols: 41, cap: 60 });
+export const ELS_MATRIX_READING_SEED_LIMITS = Object.freeze({ count: 12, minLetters: 5, maxLetters: 24 });
 
 /**
  * A ceiling the card can show BEFORE the one click and send as the acknowledged upper bound: every window the limits allow stays below it
@@ -34,7 +35,12 @@ export const ELS_MATRIX_READING_POLL_SECONDS = 20;
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const isInt = (value) => Number.isSafeInteger(value);
-const KEYS = new Set(["id", "op", "window", "cap", "story", "ack_upper_bound_usd", "job_token", "job_id", "request_id"]);
+const KEYS = new Set(["id", "op", "window", "cap", "story", "seeds", "ack_upper_bound_usd", "job_token", "job_id", "request_id"]);
+const SEED_KEYS = new Set(["term", "start", "skip", "dir"]);
+const validSeed = (seed) => isObject(seed) && Object.keys(seed).every(key => SEED_KEYS.has(key))
+  && typeof seed.term === "string" && /^[א-ת]+$/u.test(seed.term)
+  && seed.term.length >= ELS_MATRIX_READING_SEED_LIMITS.minLetters && seed.term.length <= ELS_MATRIX_READING_SEED_LIMITS.maxLetters
+  && isInt(seed.start) && seed.start >= 0 && isInt(seed.skip) && seed.skip >= 2 && [1, -1].includes(seed.dir);
 
 /** The story is background text from the person, shown to the model as data. Control characters, tags and the quote characters of the prompt frame are removed. */
 export function cleanElsMatrixReadingStory(value) {
@@ -49,8 +55,8 @@ export function cleanElsMatrixReadingStory(value) {
 
 /**
  * The closed action envelope. Returns null for anything outside the contract (unknown keys, wrong types, out-of-range values) so the caller can refuse the whole request.
- *   preview  window? cap? story?                         reads the stream and the engine, counts tokens, runs NO model
- *   start    request_id window? cap? story? ack_upper_bound_usd  one explicit run; server requires idempotency UUID and acknowledged bound
+ *   preview  window? cap? story? seeds?                  reads the stream and the engine, counts tokens, runs NO model
+ *   start    request_id window? cap? story? seeds? ack_upper_bound_usd  one explicit run; server requires idempotency UUID and acknowledged bound
  *   status   job_id OR registered legacy job_token        collects, verifies and reports; starts nothing
  *   cancel   job_id OR registered legacy job_token        asks the provider to cancel the batch
  *   recover  no extra fields                             retrieves this owner's latest exact occurrence job; starts nothing
@@ -63,6 +69,7 @@ export function normalizeElsMatrixReadingAction(value) {
   if (value.op === "recover") return Object.keys(value).every(key => key === "id" || key === "op")
     ? { id: ELS_MATRIX_READING_ACTION, op: "recover" } : null;
   if (value.op === "status" || value.op === "cancel") {
+    if (Object.hasOwn(value, "seeds")) return null;
     if (["window", "cap", "story", "ack_upper_bound_usd", "request_id"].some((key) => value[key] != null)) return null;
     if (value.job_id != null) return isElsReadingJobId(value.job_id) && value.job_token == null
       ? { id: ELS_MATRIX_READING_ACTION, op: value.op, job_id: value.job_id.toLowerCase() } : null;
@@ -91,6 +98,10 @@ export function normalizeElsMatrixReadingAction(value) {
     const story = cleanElsMatrixReadingStory(value.story);
     if (story.length > limits.storyMax) return null;
     if (story) out.story = story;
+  }
+  if (value.seeds !== undefined) {
+    if (!Array.isArray(value.seeds) || value.seeds.length > ELS_MATRIX_READING_SEED_LIMITS.count || !Array.from(value.seeds).every(validSeed)) return null;
+    if (value.seeds.length) out.seeds = value.seeds.map(({ term, start, skip, dir }) => ({ term, start, skip, dir }));
   }
   if (value.op === "start") {
     const ack = value.ack_upper_bound_usd;

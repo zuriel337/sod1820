@@ -2794,6 +2794,9 @@ Deno.serve(async (req: Request) => {
         req.headers.get("x-sod-preview-identity"),
         { userRef: identity.startsWith("u:") ? identity.slice(2) : null },
       );
+      if (rMatrixReading?.seeds?.length && (!functionalPreviewIdentity || tier !== "admin")) {
+        return rzJson({ analysis: null, error: "els_discovery_continuation_preview_only" }, 403);
+      }
       // Website launch availability applies to every site Raziel path, including
       // deterministic answers and advanced mode. The verified WhatsApp adapter
       // has its own channel owner and is outside this site-only launch gate.

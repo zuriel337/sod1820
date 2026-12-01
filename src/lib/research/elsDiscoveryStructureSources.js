@@ -2,6 +2,9 @@ import { captureElsResearchReturn, elsResearchSnapshotMatches, elsResearchReturn
 import { elsOccurrenceId } from "./elsOccurrenceIdentity.js";
 import { elsLexiconWindowKey, isElsLexiconCandidate, filterElsForwardSource, prepareElsLexiconAdditions } from "./elsLexiconResearch.js";
 import { groupElsLexiconDiscoveries, selectElsStructureCandidates } from "./elsStructureInspection.js";
+import { ELS_MATRIX_READING_SEED_LIMITS as seedLimits } from "../../../supabase/functions/_shared/elsMatrixReadingAction.js";
+import { selectWindow } from "../../../supabase/functions/_shared/elsMatrixReading.js";
+import { parseElsHitKey } from "../elsJourney.js";
 
 // Projections over the existing in-page runs and explicitly opened library items.
 // No persistence, search, scoring, new occurrence identity or merged coverage claim.
@@ -34,6 +37,41 @@ function validCandidate(item, data, corpusLetters) {
     && item.positions.every((p, i) => Number.isSafeInteger(p) && p >= 0 && p < corpusLetters
       && p === item.start + i * item.skip * item.dir && Math.floor(p / box.S) >= box.r0 && Math.floor(p / box.S) <= box.r1
       && p % box.S >= box.c0 && p % box.S <= box.c1);
+}
+
+export function collectElsDiscoveryReadingSeeds(state, runs) {
+  if (state?.scope !== "torah" || state.verification?.state !== "MATCH" || !state.term) return [];
+  const axis = parseElsHitKey(state.axis?.hitId);
+  if (!axis) return [];
+  let window;
+  try { window = selectWindow({ axis: { ...axis, term: state.term } }); } catch { return []; }
+  const { width, r0, r1, c0, c1 } = window;
+  const axisCells = new Set(Array.from(state.term, (_, i) => axis.start + axis.skip * axis.dir * i));
+  const seeds = new Map();
+  const add = ({ term, start, skip, dir }) => {
+    if (seeds.size >= seedLimits.count || typeof term !== "string" || !/^[א-ת]+$/u.test(term)
+      || term.length < seedLimits.minLetters || term.length > seedLimits.maxLetters || Math.abs(skip - width) > 1) return;
+    const positions = Array.from(term, (_, i) => start + skip * dir * i);
+    if (positions.every(p => axisCells.has(p)) || positions.some(p => {
+      const row = Math.floor(p / width), col = p % width;
+      return row < r0 || row > r1 || col < c0 || col > c1;
+    })) return;
+    const key = elsOccurrenceId({ term, start, skip, dir, corpusId: state.verification.corpus_id });
+    if (key && !seeds.has(key)) seeds.set(key, { term, start, skip, dir });
+  };
+  for (const finding of state.findings || []) for (const hit of finding.hits || []) {
+    if (hit.selected && hit.verified) {
+      const anchor = parseElsHitKey(hit.hitId);
+      if (anchor) add({ ...anchor, term: finding.t });
+    }
+  }
+  for (const { run } of compatibleElsDiscoveryRuns(state, runs)) {
+    for (const item of run.data.items) {
+      if (seeds.size >= seedLimits.count) break;
+      if (validCandidate(item, run.data, state.corpusLetters)) add(item);
+    }
+  }
+  return [...seeds.values()];
 }
 
 export function projectElsDiscoveryStructures(state, runs, { excludedIds = [], hideForwardSource = false } = {}) {
