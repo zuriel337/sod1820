@@ -87,7 +87,7 @@ export default function ResearchProvider({ children }) {
 function PrincipalResearchProvider({ children, userId, disabled, personalLocked, isAdmin }) {
   const { pathname, search, hash } = useLocation();
   const workspaceActive = isResearchWorkspace2029(pathname, {
-    heichalResearch: !PUBLIC_READING_RELEASE,
+    heichalResearch: !PUBLIC_READING_RELEASE || import.meta.env.VITE_HEICHAL_REVIEW === "true" && isAdmin,
   });
   const workspace = useRef(workspaceActive);
   workspace.current = workspaceActive;

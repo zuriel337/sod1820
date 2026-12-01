@@ -37,6 +37,8 @@ import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.j
 
 const clean = (value) => String(value ?? "").trim();
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
+const CipherAnchors2029 = import.meta.env?.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherAnchors2029 }))) : null;
 
 function StateRow({ label, value, state = "ready" }) {
   return <div className="sod29-state" data-state={state}>
@@ -245,10 +247,12 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     if (directSavedOpen) setMatrixProfile(savedProfile);
   }, [cipherSlug, recordId, directSavedOpen, savedProfile]);
   const workspaceMode = matrixProfile === ELS_MATRIX_PROFILE.RESEARCH ? "research" : "classic";
-  const compactLayoutRequested = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" && params.get("layout") === "compact";
+  const reviewLayout = params.get("layout");
+  const compactLayoutRequested = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true"
+    && ["compact", "research-flow"].includes(reviewLayout);
   const workspaceHref = (row, mode = workspaceMode) => {
     const href = savedMatrixWorkspaceHref(row, mode);
-    return compactLayoutRequested && href.includes("?") ? href + "&layout=compact" : href;
+    return compactLayoutRequested && href.includes("?") ? href + "&layout=" + reviewLayout : href;
   };
   const openCipher = row => {
     setOpenRevision(value => value + 1);
@@ -441,6 +445,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const exactPublicPage = directSavedOpen && !library && !guidedProfile && savedRecord.row?.status === "published"
     && savedRecord.row?.visibility === "public" && hasExactSavedMatrix(presentationMatrix);
   const compactWorkspace = compactLayoutRequested && exactPublicPage;
+  const unifiedWorkspace = compactWorkspace && reviewLayout === "research-flow";
   const matrixFirst = compactWorkspace || (import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" && params.get("layout") === "matrix-first"
     && exactPublicPage && !researchProfile);
   const normalLayoutParams = new URLSearchParams(params);
@@ -538,7 +543,12 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
           advancedSearchRequestKey={location.state?.elsResearchReturnTaskId && location.state.elsResearchReturnTaskId === research.elsResearchOperation?.task?.id ? location.key : null}
           researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
           publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst} meetingPreview={matrixFirst && !compactWorkspace && params.get("intro") === "meeting"}
-          compactWorkspace={compactWorkspace} compactProfiles={compactProfiles}
+          compactWorkspace={compactWorkspace} compactProfiles={compactProfiles} unifiedWorkspace={unifiedWorkspace}
+          onResearchProfileChange={value => setMatrixProfile(value ? ELS_MATRIX_PROFILE.RESEARCH : ELS_MATRIX_PROFILE.CLASSIC)}
+          researchContinuation={unifiedWorkspace && CipherAnchors2029 ? captureReturn => <React.Suspense fallback={<p role="status">טוען את העוגנים…</p>}>
+            <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />
+          </React.Suspense> : null}
+          unifiedReturn={unifiedWorkspace && location.state?.sodEntryArrival === "exact_return" ? research.context?.dimensions : null}
           advancedSearch={registeredAdvanced && !isAdmin ? <ElsRegisteredAdvanced2029 key={user.id}
             onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
             researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}

@@ -2284,6 +2284,9 @@ function WorldBody() {
   return <AnchoredWorld research={research} shell={shell} subject={subject} context={context} />;
 }
 
+const CipherWorldContinuation2029 = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+  ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherWorldContinuation2029 }))) : null;
+
 export default function World2029Page() {
   useEffect(() => {
     applySeo({
@@ -2302,6 +2305,7 @@ export default function World2029Page() {
       description="רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."
       status="עולם · גילוי"
     >
+      {CipherWorldContinuation2029 ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
     </Sod2029Shell>
   );

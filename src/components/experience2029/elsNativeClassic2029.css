@@ -1131,3 +1131,40 @@
 [data-saved-poster] strong{align-self:end;margin:0 0 .5rem}
 
 .els29-poster-anchors{display:block;color:var(--s29-muted);font-weight:400}
+
+.els29-unified-actions{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+  padding:8px 0;min-width:0
+}
+.els29-unified-actions .sod29-action{min-height:44px}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-layout{
+  grid-template-columns:minmax(0,1fr);row-gap:8px
+}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-stage-column{grid-area:1 / 1}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail{
+  display:flex;flex-direction:column;gap:4px
+}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail-body{order:-1}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-side-rail{
+  display:flex;flex-wrap:wrap;justify-content:center;min-width:0;align-items:center
+}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-toolstrip{
+  grid-area:2 / 1;position:static;display:flex;flex-wrap:wrap;
+  justify-content:center;max-width:none
+}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-toolstrip > button{min-width:65px}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-layout .els29-native-panel-wrap{
+  grid-area:3 / 1;position:static;inset:auto;width:100%;display:grid;grid-template-columns:minmax(0,1fr)
+}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-layout .els29-native-panel-wrap[hidden],
+.is-unified-workspace:not(.is-fullscreen) .els29-native-toolstrip[hidden]{display:none}
+.is-unified-workspace:not(.is-fullscreen) .els29-native-panel-wrap .els29-native-context-panel{
+  height:auto;min-height:0;max-height:none;overflow:visible;box-shadow:none
+}
+.is-unified-workspace .els29-discovery-inspector .els29-discovery-panel{overflow:visible}
+.is-unified-workspace .els29-saved-cipher-layers{grid-area:4 / 1}
+.is-unified-workspace .els29-matrix-first-search{grid-area:5 / 1}
+.is-unified-workspace .els29-native-bottom-controls{margin-block:4px}
+.els29-unified-discovery-options{display:flex;flex-wrap:wrap;gap:8px;align-items:start}
+.els29-unified-discovery-options:has(details[open]) details{flex-basis:100%}
+.els29-unified-discovery-options summary{padding:.55rem;min-height:44px;cursor:pointer}

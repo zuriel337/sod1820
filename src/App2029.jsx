@@ -19,7 +19,7 @@ import ErrorBoundary2029 from "./components/experience2029/ErrorBoundary2029.jsx
 const CalculatorPro2029Page = lazy(() => import("./pages/CalculatorPro2029Page.jsx"));
 import Locked from "./components/MaintenanceLock.jsx";
 import FeatureClosedNotice from "./components/experience2029/FeatureClosedNotice2029.jsx";
-import { PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
 
 // The first Post's code is prepared by the Home itself, after its own top is readable (Home2029Page.jsx; ZURIEL 17.11.2026). It still starts
 // before a click, without starting any Post data read.
@@ -389,9 +389,15 @@ function FramedGate2029({ flag, surface, title, children }) {
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
-  const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
-  const state = PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
+  const heichalReview = import.meta.env.VITE_HEICHAL_REVIEW === "true"
+    && isHeichalWorkspacePath(location.pathname);
+  const continuation = PUBLIC_READING_RELEASE && !heichalReview ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
+  const state = heichalReview ? !loading && isAdmin === true ? "admin-view" : "closed"
+    : PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
   if (continuation) return <Navigate replace to={continuation} />;
+  if (heichalReview && state === "closed") return loading ? <Loading2029 /> : <PublicContinuity2029Page kind="status"
+    title="היכל · פריוויו מוגן" description="סביבת המחקר זמינה בחשבון מנהל."
+    links={[[`/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}`, "כניסה לחשבון מנהל"]]} />;
   const capability = PUBLIC_READING_RELEASE ? publicReadingCapability(location.pathname, location.search) : null;
   if (state === "closed" && capability) return <PublicContinuity2029Page kind="status" {...capability}
     links={capability.links.map(([href, label]) => [href === '/login' ? `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}` : href, label])} />;
@@ -406,6 +412,14 @@ function PublicReadingBoundary({ children }) {
   </div>;
   return children;
 }
+
+function HeichalReviewEntry2029() {
+  const { isAdmin, loading } = useAuth();
+  return !loading && isAdmin === true ? <Heichal2029Page /> : null;
+}
+
+const heichalEntry = import.meta.env.VITE_HEICHAL_REVIEW === "true" ? <HeichalReviewEntry2029 />
+  : <Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>;
 
 export default function App2029() {
   return (
@@ -492,8 +506,8 @@ export default function App2029() {
               <Route path="/code" element={<FramedGate2029 flag="lock_els" surface="els" title="הצופן התנ״כי"><Els2029Page /></FramedGate2029>} />
               <Route path="/els" element={<ElsAddressAlias2029 />} />
               {PUBLIC_READING_RELEASE && <Route path="/findings" element={<PublishedFindings2029Page />} />}
-              <Route path="/heichal" element={<Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>} />
-              <Route path="/היכל" element={<Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>} />
+              <Route path="/heichal" element={heichalEntry} />
+              <Route path="/היכל" element={heichalEntry} />
               <Route path="/community/researcher/me" element={<PublicContributorFrame2029 surface="community" title="הדף שלי" introVariant="none"><WriterMe2029Redirect /></PublicContributorFrame2029>} />
               <Route path="/2029/me/:module" element={<PublicContributorFrame2029 surface="community" title="האזור האישי" introVariant="none"><WriterPersonal2029Page /></PublicContributorFrame2029>} />
               <Route path="/community/researcher/:slug" element={<PublicContributorFrame2029 surface="community" title="דף כותב" introVariant="none"><PublicContributor2029Page /></PublicContributorFrame2029>} />

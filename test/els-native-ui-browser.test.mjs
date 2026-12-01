@@ -1414,7 +1414,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
@@ -4762,4 +4762,58 @@ test('the published back-reading cipher uses the spaced title without inventing 
    await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'mi-shehakar-mobile.png')});
   }
  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
+});
+
+test('unified saved cipher launches discovery once and opens one full-width inspector below the same matrix', { skip: !canRun, timeout: 100000 }, async () => {
+  for (const width of [390, 1440]) await withNative({ width, height: 900 }, async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      window.__fixtureMatrixFirst = true;
+      window.__fixtureCompactWorkspace = true;
+      window.__fixtureUnifiedWorkspace = true;
+      window.__openReviewedCipher({
+        id: 'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9', visibility: 'public', status: 'published',
+        title: 'משיח טבת עשירי', search_term: 'משיח טבת עשירי', scope: 'torah', skip_distance: 1820,
+        corpus_id: '0b022e8eef6f9c16', start_index: 15170, direction: 'fwd',
+        positions: { findings: [{ t: 'אליהו', sh: ['1820_1_27914'], color: '#e0851b' }] },
+      });
+    });
+    const discover = page.getByRole('button', { name: 'גלה במטריצה', exact: true });
+    const viewport = page.locator('.els29-native-matrix-scroll');
+    await viewport.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const button = [...document.querySelectorAll('.els29-unified-actions button')].find(node => node.textContent === 'גלה במטריצה');
+      return button && !button.disabled;
+    });
+    await page.evaluate(() => { window.__unifiedFrame = document.querySelector('iframe'); });
+    assert.equal(await page.evaluate(() => (window.__lensRuns || []).length), 0);
+    if (process.env.ELS_PANEL_SCREENSHOTS) {
+      await discover.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `unified-cipher-${width}.png`) });
+    }
+    await discover.click();
+    const panel = page.getByRole('region', { name: 'גילוי וקשרים במטריצה' });
+    await panel.waitFor();
+    await page.waitForFunction(() => window.__lensRuns?.length === 1 && window.__lens?.ok && !window.__lens.pending);
+    const [gridBounds, panelBounds] = await Promise.all([viewport.boundingBox(), panel.boundingBox()]);
+    assert.ok(panelBounds.y >= gridBounds.y + gridBounds.height - 1);
+    assert.ok(panelBounds.width >= gridBounds.width - 24);
+    await researchView(page, 'מבנים').click();
+    await researchView(page, 'גילוי').click();
+    assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
+    if (process.env.ELS_PANEL_SCREENSHOTS) {
+      await panel.locator('.els29-research-views').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `unified-research-${width}.png`) });
+    }
+    await page.getByRole('button', { name: 'סריקה וממצאים', exact: true }).click();
+    assert.equal(await page.getByRole('complementary', { name: 'חלונית גילוי' }).isVisible(), false);
+    await page.getByRole('button', { name: 'חזור לצפייה', exact: true }).click();
+    await viewport.scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
+    await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).click();
+    assert.equal(await page.evaluate(() => window.__unifiedFrame === document.querySelector('iframe')), true);
+    assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
+    assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width === 390 });
 });

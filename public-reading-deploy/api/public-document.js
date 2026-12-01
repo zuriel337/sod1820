@@ -3,11 +3,11 @@ import { readFile } from "node:fs/promises";
 import deploymentConfig from "../vercel.json" with { type: "json" };
 import ogHandler from "../../api/og.js";
 import { LEGACY_UPLOAD_PREFIX, LEGACY_UPLOAD_CDN_SECONDS, legacyUploadTarget } from "../legacy-upload-redirect.js";
-import { PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
-import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized } from "../authorization.js";
+import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, protectedHeichalReview, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized } from "../authorization.js";
 
 export function requestOrigin(req) {
   const host = req.headers?.host;
@@ -223,14 +223,16 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
     }
     try {
       const search = originalDocument ? originalSearch : new URLSearchParams(Object.entries(query).filter(([key]) => key !== "path")).toString();
+      const heichalReview = isHeichalWorkspacePath(path) && protectedHeichalReview(origin);
       const continuation = sourceDocumentContinuation(path, search) || legacyArchiveContinuation2029(path, search)
-        || publicReadingContinuation(path, search) || retiredCollectionContinuation(path, search);
+        || (!heichalReview && publicReadingContinuation(path, search)) || retiredCollectionContinuation(path, search);
       if (continuation) {
         const target = new URL(continuation, origin);
         res.setHeader("Location", target.pathname + target.search + target.hash);
         return res.status(308).send("");
       }
-      const state = publicReadingPath(path, { search });
+      // Reuse the protected Heichal shell without admitting private data to the document.
+      const state = heichalReview ? "closed" : publicReadingPath(path, { search });
       const closed = ["closed", "missing", "service-closed"].includes(state);
       let metadata = "", metadataLocation = null, status = state === "missing" ? 404 : 200;
       // Closed and unknown addresses never invoke unrelated/private readers.
@@ -271,7 +273,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       }
       if (status >= 500) throw new Error("public_source_unavailable");
       // A feature area closed only until it reopens soon is answered 503 + Retry-After and keeps its indexable state.
-      const temporarilyClosed = state === "closed" && publicTemporarilyClosed(path, search);
+      const temporarilyClosed = state === "closed" && !heichalReview && publicTemporarilyClosed(path, search);
       const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
       const firstDocument = await articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });

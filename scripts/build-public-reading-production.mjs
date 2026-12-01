@@ -107,6 +107,7 @@ if (elsPublicMediaReview) {
 }
 await build({ root, define: {
   "import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW": JSON.stringify(elsMatrixFirstReview ? "true" : "false"),
+  "import.meta.env.VITE_HEICHAL_REVIEW": JSON.stringify(elsPublicMediaReview ? "true" : "false"),
   "import.meta.env.VITE_ELS_PUBLIC_MEDIA_REVIEW": JSON.stringify(elsPublicMediaReview ? { path: elsPublicMediaPath, ids: elsPublicMediaIds } : null),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
