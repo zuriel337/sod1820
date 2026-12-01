@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from '../scripts/lib/published-post-acceptance-2029.mjs';
+import { acceptPublishedPostSources, comparePublishedPostFloor, parsePublishedPostSources, watchPostAudio } from '../scripts/lib/published-post-acceptance-2029.mjs';
 
 const path = '/post/source-fixture';
 const asset = '/storage/v1/object/public/media/fixture/tone.wav';
@@ -20,6 +20,17 @@ test('publishing gate accepts only reviewed manifests bound to a checked Post', 
   assert.throws(() => parsePublishedPostSources(JSON.stringify({ [path]: {
     ...manifest, sources: [...manifest.sources, ...manifest.sources],
   } }), [path]), /Duplicate source anchor/);
+});
+
+test('the accepted visual reference preserves existing rich details and permits new units', () => {
+  const reference = { reference: 'accepted-unit', cover: true, units: [{ anchor: 'first', letters: 4, coins: ['180'] }] };
+  const candidate = { anchor: 'first', titleCentered: true, hasOrnament: true, ornamentClear: true, disclosure: true,
+    art: { letters: 5, beforeText: true }, coins: [{ value: '180', royal: true, url: '/number/180' }] };
+  assert.deepEqual(comparePublishedPostFloor({ cover: {}, inventory: [candidate, { anchor: 'new' }] }, reference), []);
+  assert.match(comparePublishedPostFloor({ cover: null, inventory: [{ ...candidate, art: null, coins: [] }] }, reference).join(' '), /cover.*illustration.*number/);
+  const input = { ...manifest, visual: reference, connections: { findings: ['09ca71ca-c862-4381-81d8-788d6eac200d'], numbers: ['180'] } };
+  assert.deepEqual(parsePublishedPostSources(JSON.stringify({ [path]: input }), [path]).get(path), input);
+  assert.throws(() => parsePublishedPostSources(JSON.stringify({ [path]: { ...input, connections: { findings: ['fake'], numbers: [] } } }), [path]), /Invalid public graph projections/);
 });
 
 function wav() {

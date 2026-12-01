@@ -157,8 +157,8 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
           }, output);
           try {
             await publicPage(page, path);
-            const visual = await acceptPublishedPost(page, { theme, screenshot }).catch(error => error);
             const expected = sourceExpectations.get(new URL(path, production).pathname);
+            const visual = await acceptPublishedPost(page, { theme, screenshot, expected }).catch(error => error);
             const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
             console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
             assert.ok(!sources.issues.length && !(visual instanceof Error),

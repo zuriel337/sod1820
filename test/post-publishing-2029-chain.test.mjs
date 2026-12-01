@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { preflightPost, preflightReceipt, POST_RESEARCH_FAMILIES, STORAGE_PUBLIC_PREFIX } from "../supabase/functions/_shared/postPublishPreflight.js";
+import { preflightPost, preflightReceipt, POST_RESEARCH_FAMILIES, POST_VISUAL_THEMES, POST_VISUAL_WIDTHS, STORAGE_PUBLIC_PREFIX } from "../supabase/functions/_shared/postPublishPreflight.js";
 import { findPendingPosters, posterPathForOriginal } from "../supabase/functions/_shared/mediaPosterLane.js";
 import { transcribeBlob, normalizeLanguage } from "../supabase/functions/_shared/sttTranscribe.js";
 import { isUniqueViolation, planOriginal, resolveSourceLanguage, sttOriginalRow, translationTargets } from "../supabase/functions/_shared/videoTranscriptPolicy.js";
@@ -26,7 +26,14 @@ const textCover = coverPair(PUB + "sod1820/2029/image/2026/10/11111111-2222-4333
 const reviewOf = (content) => ({
   body_sha256: createHash("sha256").update(content.trim()).digest("hex"),
   source_refs: ["source_documents:golden"],
+  source_reviews: { "source_documents:golden": { status: "reviewed", basis: "fixture" } },
   families: Object.fromEntries(POST_RESEARCH_FAMILIES.map(family => [family, { status: "reviewed", basis: "fixture", occurrences: [] }])),
+});
+const visualOf = (content, url) => ({
+  body_sha256: reviewOf(content).body_sha256, cover_url: url,
+  approved_reference: "reference:record", comparison_review: "review:record", decision: "preserved",
+  pairs: POST_VISUAL_WIDTHS.flatMap(width => POST_VISUAL_THEMES.map(theme =>
+    ({ width, theme, passed: true, reference_sha256: "a".repeat(64), candidate_sha256: "b".repeat(64) }))),
 });
 const intentOf = (over = {}) => ({
   ...fx.intent,
@@ -51,7 +58,8 @@ const factsOf = (over = {}) => ({
   ],
   ...over,
 });
-const run = (i, f) => preflightPost({ intent: i, facts: { research_intake: reviewOf(i.content), ...f }, supabaseUrl: SB });
+const run = (i, f) => preflightPost({ intent: i, facts: { research_intake: reviewOf(i.content),
+  visual_acceptance: visualOf(i.content, f.media?.cover?.reading?.public_url), ...f }, supabaseUrl: SB });
 const codes = (r) => [...r.blockers.map((b) => b.code), ...r.continuations.map((c) => c.code)];
 
 // 1. Golden: everything verified -> READY bundle for the EXISTING sys_save_post writer; nothing published.
@@ -94,12 +102,16 @@ const blocked = (i, f, code) => { const r = run(i, f); assert.equal(r.state, "BL
   assert.ok(codes(run(i, { ...f, research_intake: null })).includes("POST_RESEARCH_REVIEW_REQUIRED"));
   blocked({ ...i, content: "<p>שינוי</p>" }, { ...f, research_intake: research }, "POST_RESEARCH_REVIEW_STALE");
   const pendingFamily = structuredClone(research);
-  delete pendingFamily.families.cipher;
+  delete pendingFamily.families.number;
   blocked(i, { ...f, research_intake: pendingFamily }, "POST_RESEARCH_FAMILY_UNREVIEWED");
+  blocked(i, { ...f, research_intake: { ...research, source_reviews: {} } }, "POST_RESEARCH_SOURCE_UNREVIEWED");
   blocked(i, { ...f, research_intake: { ...research, read_back: {} } }, "POST_RESEARCH_TARGET_UNVERIFIED");
   const duplicate = structuredClone(research);
   duplicate.families.verse.occurrences.push(item);
   blocked(i, { ...f, research_intake: duplicate }, "POST_RESEARCH_DUPLICATE_OCCURRENCE");
+  const sameOccurrenceAcrossFamilies = structuredClone(research);
+  sameOccurrenceAcrossFamilies.families.topic.occurrences.push(item);
+  assert.equal(run(i, { ...f, research_intake: sameOccurrenceAcrossFamilies }).research_attachments.length, 1);
   const linked = structuredClone(research);
   Object.assign(linked.families.verse.occurrences[0], { decision: "linked", link_ref: edge });
   linked.read_back.links = [{ ref: edge, target_ref: target, source_ref: source, locator: "#other" }];
@@ -107,6 +119,10 @@ const blocked = (i, f, code) => { const r = run(i, f); assert.equal(r.state, "BL
   const badCover = structuredClone(f.media.cover);
   badCover.thumbnail.public_url = badCover.thumbnail.public_url.replace("11111111-", "22222222-");
   blocked(i, { ...f, research_intake: research, media: { cover: badCover } }, "POST_COVER_REPRESENTATIONS_INVALID");
+  const visual = visualOf(i.content, textCover.reading.public_url);
+  blocked(i, { ...f, visual_acceptance: null }, "POST_VISUAL_REVIEW_REQUIRED");
+  blocked(i, { ...f, visual_acceptance: { ...visual, cover_url: posterUrl } }, "POST_VISUAL_REVIEW_STALE");
+  blocked(i, { ...f, visual_acceptance: { ...visual, pairs: visual.pairs.slice(1) } }, "POST_VISUAL_MATRIX_INCOMPLETE");
   const r = run(i, { ...f, research_intake: research });
   assert.equal(r.state, "READY");
   assert.equal(preflightReceipt(r).research_connections.state, "GRAPH_READBACK_REQUIRED");

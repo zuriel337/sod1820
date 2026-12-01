@@ -8,6 +8,8 @@ const digestPattern = /^[a-f0-9]{64}$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
 const assetPattern = /^\/storage\/v1\/object\/public\/(?:media|gallery|magar)\/[a-zA-Z0-9/_.-]+$/;
 const sha256 = value => createHash('sha256').update(value).digest('hex');
+const numberPattern = /^\d+$/;
+const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 export function parsePublishedPostSources(raw, paths) {
   if (!raw) return new Map();
@@ -28,6 +30,23 @@ export function parsePublishedPostSources(raw, paths) {
       assert.ok(typeof anchor === 'string' && anchorPattern.test(anchor) && assetPattern.test(asset) && !asset.includes('//'), 'Invalid public player identity');
       assert.ok(Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start, 'Invalid playback boundaries');
       assert.ok(full === undefined || full === true && start === 0, 'Invalid full-player boundary');
+    }
+    if (entry.visual !== undefined) {
+      const { reference, cover, units } = entry.visual;
+      assert.ok(typeof reference === 'string' && reference.trim() && cover === true && Array.isArray(units), 'Visual acceptance needs an approved reference and a cover');
+      assert.equal(new Set(units.map(unit => unit.anchor)).size, units.length, 'Duplicate reference unit');
+      for (const unit of units) {
+        assert.ok(anchorPattern.test(unit.anchor) && Number.isSafeInteger(unit.letters) && unit.letters >= 0
+          && (unit.illustration === undefined || typeof unit.illustration === 'boolean')
+          && Array.isArray(unit.coins) && unit.coins.every(value => typeof value === 'string' && numberPattern.test(value)), 'Invalid reference unit');
+      }
+    }
+    if (entry.connections !== undefined) {
+      const { findings, numbers } = entry.connections;
+      assert.ok(Array.isArray(findings) && findings.every(id => typeof id === 'string' && uuidPattern.test(id))
+        && Array.isArray(numbers) && numbers.every(value => typeof value === 'string' && numberPattern.test(value)), 'Invalid public graph projections');
+      assert.equal(new Set(findings).size, findings.length, 'Duplicate public finding');
+      assert.equal(new Set(numbers).size, numbers.length, 'Duplicate graph number');
     }
   }
   return new Map(Object.entries(manifest));
@@ -165,7 +184,26 @@ export async function acceptPublishedPostSources(page, { expected, audioRequests
   return { observed, reviewedSources, playback, issues };
 }
 
-export async function acceptPublishedPost(page, { theme, screenshot = async () => {} }) {
+export function comparePublishedPostFloor({ cover, inventory }, reference) {
+  if (!reference) return [];
+  const problems = [];
+  if (reference.cover && !cover) problems.push('the verified reading cover is missing');
+  for (const prior of reference.units) {
+    const current = inventory.find(unit => unit.anchor === prior.anchor);
+    if (!current) { problems.push(`${prior.anchor}: reference unit is missing`); continue; }
+    if (!current.titleCentered || !current.hasOrnament || !current.ornamentClear || !current.disclosure) {
+      problems.push(`${prior.anchor}: reference title, ornament or expansion regressed`);
+    }
+    if ((prior.illustration || prior.letters > 0) && (!current.art?.beforeText || current.art.letters < prior.letters)) {
+      problems.push(`${prior.anchor}: reference letter illustration regressed`);
+    }
+    const currentCoins = new Set(current.coins.filter(coin => coin.royal && coin.url === `/number/${coin.value}`).map(coin => coin.value));
+    if (prior.coins.some(value => !currentCoins.has(value))) problems.push(`${prior.anchor}: reference gold number links regressed`);
+  }
+  return problems;
+}
+
+export async function acceptPublishedPost(page, { theme, screenshot = async () => {}, expected }) {
   const article = page.locator('article.sod29-reading-post:has(.sod29-reading-source[data-public-post-id])');
   const title = article.getByRole('heading', { level: 1 });
   const help = article.locator('.sod29-orientation-host .sod29-learn-mark-trigger');
@@ -236,6 +274,7 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
     Math.min(geometry.triggerHeight, geometry.triggerWidth) < 44 && 'help touch target',
     geometry.detailsHeight < 44 && 'Post details touch target',
     geometry.cover && (!geometry.cover.inOpening || !geometry.cover.displayedWidth || !geometry.cover.width) && 'reading cover is clipped or unavailable',
+    ...comparePublishedPostFloor({ cover: geometry.cover, inventory }, expected?.visual),
     ...(adopted ? inventory.flatMap(unit => [
       (!unit.titleCentered || !unit.hasOrnament || !unit.ornamentClear) && `${unit.anchor}: title or ornament`,
       unit.coins.some(coin => !coin.royal || coin.url !== `/number/${coin.value}`) && `${unit.anchor}: canonical gold number link`,
@@ -261,13 +300,20 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
   assert.equal(await details.evaluate(node => node.open), true, 'Post details open');
   const visibleValues = research ? await stack.locator('.research-front-number[data-gem]').evaluateAll(links =>
     [...new Set(links.map(link => link.dataset.gem))]) : [];
-  if (visibleValues.length) {
+  const expectedConnections = expected?.connections;
+  const expectedFindings = (expectedConnections?.findings || []).map(id => `finding-${id}`);
+  const graphNumbers = expectedConnections?.numbers || [];
+  if (visibleValues.length || expectedFindings.length || graphNumbers.length) {
     const connections = details.locator('#post-public-connections[aria-busy="false"]');
     await connections.waitFor();
     const more = connections.getByRole('button', { name: /^עוד \d+$/ });
     if (await more.count()) await more.click();
-    const numberLinks = await connections.locator('a[href]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
-    for (const value of visibleValues) assert.ok(numberLinks.includes(`/number/${value}`), `Post details number ${value}`);
+    const links = await connections.locator('a[href]').evaluateAll(items => items.map(link => ({
+      path: new URL(link.href).pathname, id: link.dataset.postConnection, fromGraph: link.title.startsWith('קשר בגרף המציאות ·'),
+    })));
+    for (const value of visibleValues) assert.ok(links.some(link => link.path === `/number/${value}`), `Post details number ${value}`);
+    for (const id of expectedFindings) assert.ok(links.some(link => link.id === id), `Post details public finding ${id}`);
+    for (const value of graphNumbers) assert.ok(links.some(link => link.path === `/number/${value}` && link.fromGraph), `Post details graph number ${value}`);
   }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'open details stay within the viewport');
   await screenshot('details');
@@ -282,14 +328,22 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
 }
 
 async function readResearchContrast(stack) {
-  const unit = stack.locator('[data-sod-unit]').first();
-  const depth = unit.locator('details[data-map-depth]').first();
-  const summary = depth.locator(':scope > summary');
-  if (!await depth.evaluate(node => node.open)) await summary.click();
-  const samples = await readContrast(unit, ['h2', '[data-map-essence]', '[data-reading-unit-content] > p', '.research-front-number bdi',
+  const selectors = ['h2', '[data-map-essence]', '[data-reading-unit-content] > p', '.research-front-number bdi',
     ...Array.from({ length: 6 }, (_, index) => `.research-letter-row .letter-shade-${index}`),
-    '.research-calculations a b', '.research-calculations a strong']);
-  assert.ok(samples.length >= 4, 'representative Post body elements');
+    '.research-calculations a b', '.research-calculations a strong'];
+  const units = await stack.locator('[data-sod-unit]').all();
+  const samples = [];
+  for (const [index, unit] of units.entries()) {
+    const depth = unit.locator('details[data-map-depth]').first();
+    const summary = depth.locator(':scope > summary');
+    const wasOpen = await depth.evaluate(node => node.open);
+    if (!wasOpen) await summary.click();
+    const anchor = await unit.getAttribute('id');
+    const ownSamples = await readContrast(unit, selectors);
+    assert.ok(ownSamples.length >= 2 && (index > 0 || ownSamples.length >= 4), `${anchor}: representative Post body elements`);
+    samples.push(...ownSamples.map(sample => ({ ...sample, anchor })));
+    if (!wasOpen && index > 0) await summary.click();
+  }
   return samples;
 }
 

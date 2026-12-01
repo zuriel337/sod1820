@@ -189,8 +189,11 @@ const block = (code, detail) => ({ code, detail });
 const cont = (code, owner, action, detail) => ({ code, owner, action, detail });
 
 export const POST_RESEARCH_FAMILIES = Object.freeze([
-  "gematria", "anagram", "symmetry", "language", "verse", "cipher", "person", "event", "topic", "finding",
+  "gematria", "anagram", "symmetry", "language", "number", "verse", "cipher", "person", "event", "topic", "finding",
 ]);
+export const POST_VISUAL_WIDTHS = Object.freeze([320, 390, 1440]);
+export const POST_VISUAL_THEMES = Object.freeze(["light", "parchment", "dark"]);
+const SHA256 = /^[a-f0-9]{64}$/;
 const SOURCE_REF = /^[a-z][a-z0-9_]*:[^#\s]+$/;
 const SOURCE_LOCATOR = /^#[\p{L}\p{N}_.:+-]+$/u;
 const TARGET_REF = /^(?:node|research_objects):[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -206,8 +209,13 @@ function postResearchBlockers(content, review) {
     blockers.push(block("POST_RESEARCH_REVIEW_STALE", "research review must match the exact saved Markdown/HTML body"));
   }
   const sources = new Set(Array.isArray(review.source_refs) ? review.source_refs : []);
-  if (!sources.size || [...sources].some(ref => typeof ref !== "string" || !SOURCE_REF.test(ref))) {
+  if (!sources.size || sources.size !== review.source_refs.length || [...sources].some(ref => typeof ref !== "string" || !SOURCE_REF.test(ref))) {
     blockers.push(block("POST_RESEARCH_SOURCE_REQUIRED", "source-native references required"));
+  }
+  const sourceReviews = review.source_reviews;
+  if (!sourceReviews || Object.keys(sourceReviews).length !== sources.size || [...sources].some(ref =>
+    sourceReviews[ref]?.status !== "reviewed" || !s(sourceReviews[ref]?.basis))) {
+    blockers.push(block("POST_RESEARCH_SOURCE_UNREVIEWED", "the exact sources used in the Post must each have complete evidence"));
   }
   const existingTargets = new Set(Array.isArray(review.read_back?.target_refs) ? review.read_back.target_refs : []);
   const existingLinks = Array.isArray(review.read_back?.links) ? review.read_back.links : [];
@@ -249,10 +257,33 @@ function postResearchBlockers(content, review) {
 }
 
 function postResearchAttachments(review) {
-  return POST_RESEARCH_FAMILIES.flatMap(family =>
+  const attachments = POST_RESEARCH_FAMILIES.flatMap(family =>
     review.families[family].occurrences.filter(item => item.decision === "attach_after_publication" || item.decision === "linked")
       .map(item => ({ family, source_ref: item.source_ref, locator: item.locator, post_anchor: item.post_anchor,
         target_ref: item.target_ref, identity: item.identity })));
+  const byOccurrence = new Map();
+  for (const item of attachments) {
+    const key = JSON.stringify([item.source_ref, item.locator, item.post_anchor, item.target_ref, item.identity]);
+    if (!byOccurrence.has(key)) byOccurrence.set(key, item);
+  }
+  return [...byOccurrence.values()];
+}
+
+function postVisualBlocker(body, coverUrl, review) {
+  if (!review || !s(review.approved_reference) || !s(review.comparison_review) || !["preserved", "improved"].includes(review.decision)) {
+    return block("POST_VISUAL_REVIEW_REQUIRED", "an approved family reference and an explicit comparison are required");
+  }
+  if (review.body_sha256 !== createHash("sha256").update(body).digest("hex") || review.cover_url !== coverUrl) {
+    return block("POST_VISUAL_REVIEW_STALE", "the visual review must match the exact Post body and cover");
+  }
+  const pairs = Array.isArray(review.pairs) ? review.pairs : [];
+  const expected = POST_VISUAL_WIDTHS.flatMap(width => POST_VISUAL_THEMES.map(theme => `${width}:${theme}`));
+  const observed = new Set(pairs.filter(item => item?.passed === true && SHA256.test(item.reference_sha256)
+    && SHA256.test(item.candidate_sha256)).map(item => `${item.width}:${item.theme}`));
+  if (pairs.length !== expected.length || expected.some(profile => !observed.has(profile))) {
+    return block("POST_VISUAL_MATRIX_INCOMPLETE", "the existing visual gate must pass all nine width and theme pairs with comparison captures");
+  }
+  return null;
 }
 
 const mediaFolder = (path) => path?.slice(0, path.lastIndexOf("/"));
@@ -330,6 +361,10 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
   else if (cover.status === "invalid") blockers.push(block("POST_COVER_REPRESENTATIONS_INVALID", "verified raster reading and writer-resolvable thumbnail must belong to the same media folder"));
   else if (cover.status === "unreviewed") continuations.push(cont("POST_COVER_REVIEW_PENDING", "publishing_conventions", "review_cover", "verify relevance, rights, credit and display"));
   const verifiedCoverUrl = cover.status === "verified" ? prefixUrl + cover.reading : "";
+  if (content && verifiedCoverUrl) {
+    const visualProblem = postVisualBlocker(content, verifiedCoverUrl, facts.visual_acceptance);
+    if (visualProblem) blockers.push(visualProblem);
+  }
   const dimensionFive = CONTENT_SERIES_2029.find(series => series.key === "dimension-five");
   const hasSeriesCover = facts.media?.cover?.role === "editorial" && dimensionFive && contentSeriesAdmits(intent, dimensionFive);
   if (imageUrl && verifiedCoverUrl && imageUrl !== verifiedCoverUrl) blockers.push(block("POST_COVER_URL_MISMATCH", "post cover must be the verified reading representation"));
