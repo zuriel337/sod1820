@@ -37,6 +37,12 @@
    "access": "WRITES public.nodes: refuses unless the active traffic_intelligence_law is v12 (supersedes v11, story_2029_v1, text = exact v11 text md5 525452c0… + update) and no later version exists, and unless ingest_event minus the story_2029 entry is md5 1b0f1f4b…; deactivates v12 and inserts v13 (exact v11 text + withdrawal note, v11 metadata minus rule_guard + story_2029_withdrawn_v1, supersedes_version 12); restores ingest_event and re-checks md5 1b0f1f4b…. Reviewed 25.11.2026 (#1545); REVIEW ONLY, not applied.",
    "effect_of_cl16": "CL-16 is live (function md5 90b5917b…). Reactivating the retired v11 would be a REVIVAL (refused without owner_routing.resolution and an approval reference), so the rollback is a forward SUPERSESSION v12 -> v13 in one transaction. Verified on a throwaway PostgreSQL 16 with the CL-16 AFTER body, the exact live v11 text and metadata and the exact live ingest_event (tests/sql/traffic-v12-story-20261124): apply v12 OK, second apply refused, rollback OK (v12 inactive and stamped, v13 active, ingest_event back to 1b0f1f4b…), second rollback refused, re-apply of v12 after rollback refused.",
    "order_against_cl16": "runs after CL-16 (already live) and only after the v12 migration"
+  },
+  {
+   "file": "supabase/proposed/337-post-publication-write-gate-REVIEW_ONLY.sql",
+   "access": "SELECT and row-share locks only on existing nodes during an approved Post write. The file changes the existing posts trigger and its function only. Reviewed 1.12.2026, 337, review only.",
+   "effect_of_cl16": "No writes to rule rows, rule metadata, or graph data. CL-16 changes neither the Post identity predicate nor the public graph read predicate. Transaction locks may serialize with concurrent DDL without changing either result.",
+   "order_against_cl16": "free"
   }
  ]
 }
