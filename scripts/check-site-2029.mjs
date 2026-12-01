@@ -157,7 +157,8 @@ async function publishedPostGuest(browser, devices, paths) {
           } catch (error) {
             failed = true;
             await page.screenshot({ path: `${output}/${profile}-${theme}-${index + 1}-failure.png` }).catch(() => {});
-            console.log(`FAIL Post ${profile} ${theme} ${path} (${error.actual ?? error.message})`);
+            const details = String(error.message || error.name).split("\n")[0];
+            console.log(`FAIL Post ${profile} ${theme} ${path} (${details})`);
             if ([401, 403, 429].includes(error.actual)) break;
           } finally {
             await page.close();
