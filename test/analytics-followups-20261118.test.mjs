@@ -9,7 +9,7 @@ const proposal = fs.readFileSync(new URL("../supabase/proposed/20261118210000_an
 const baseline = fs.readFileSync(new URL("../tests/analytics-followups-20261118/baseline-ingest-event.sql", import.meta.url), "utf8");
 const elsProposal = fs.readFileSync(new URL("../supabase/proposed/20261119190000_els_action_telemetry_PROPOSAL.sql", import.meta.url), "utf8");
 
-function proposedDbSpec() {
+function reviewedDbSpec() {
   const live = JSON.parse(baseline.match(/v_spec jsonb := '(\{.*\})'::jsonb;/)[1]);
   const added = proposal.match(/v_new text := '"content":\{[^}]*\{[^}]*\}\},("els":.*?)\}''::jsonb';/)[1];
   const previous = { ...live, ...JSON.parse("{" + added + "}") };
@@ -26,11 +26,17 @@ function proposedDbSpec() {
   const { activity_2029, ...unchanged } = siteSpec;
   assert.deepEqual(unchanged, prior, "site activity must preserve every pre-existing family exactly");
   assert.ok(activity_2029, "site activity is an explicit extension of the existing ingest owner");
+  const failureReasonProposal = fs.readFileSync(new URL("../supabase/proposed/els-reliability-337/measurement.sql", import.meta.url), "utf8");
+  const previousEls = JSON.parse("{" + failureReasonProposal.match(/old_els constant text := '([^']+)';/)[1] + "}");
+  assert.deepEqual(previousEls, { els: siteSpec.els });
+  const reasonSuffix = failureReasonProposal.match(/new_els constant text := left\(old_els, -2\) \|\| '([^']+)';/)[1];
+  const nextSpec = JSON.parse(JSON.stringify(previousEls).slice(0, -3) + reasonSuffix + "}");
+  assert.deepEqual(nextSpec, { els: { ...siteSpec.els, fields: { ...siteSpec.els.fields, reason: "token" } } });
   return siteSpec;
 }
 
-test("client and proposed ingest_event spec are identical, family by family", () => {
-  const client = readingActionSpec(), db = proposedDbSpec();
+test("client matches the reviewed ingest_event baseline, family by family", () => {
+  const client = readingActionSpec(), db = reviewedDbSpec();
   assert.deepEqual(Object.keys(client).sort(), Object.keys(db).sort());
   for (const [family, spec] of Object.entries(client)) assert.deepEqual(spec, db[family], family);
   assert.deepEqual(db.els.events, ["search", "cross_search", "ui_action", "operation_started", "operation_phase", "operation_finished", "cancel_requested"]);

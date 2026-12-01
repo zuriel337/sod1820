@@ -185,7 +185,7 @@ export default function Stats2029Page() {
         </section> : null}
         <OpenActivity2029 />
         <p className="stats29-note">רשימות הפופולריות מציגות פריטים עם 10 פעולות לפחות ו־{visitorFloor ? "5 מבקרים נפרדים" : "5 ביקורים"} לפחות. הספירות מתארות פעולות.
-          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) + "." : ""}</p>
+          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) /* date-rule-exempt: operational snapshot clock */ + "." : ""}</p>
       </> : null}
     </main>
   </Sod2029Shell>;

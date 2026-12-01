@@ -398,6 +398,20 @@ A 2029 visual-foundation change must prove:
 9. Personal Area, My Page, Messages and My Research are checked as a shared visual family at 320px, 390px, 768px and 1440px, with screenshots or browser geometry proving no unexplained opposite-side dead field or narrow right-hand column.
 10. content is visible before entry (§8.3): on every public surface it touches, at desktop and phone width, an image shows its real loaded preview, a video shows a thumbnail/poster, a research card shows its text and source without a click, every listed item opens, and a public research finding that has not passed the Human Gate shows «טרם אומת» — proven by `scripts/test-content-visible-before-entry-e2e.mjs` (and its unit companions), never by inspection alone.
 
+<a id="visual-quality-floor"></a>
+
+### 12.1 רצפת איכות חזותית ומניעת נסיגה · החלטת ZURIEL · 1.12.2026
+
+הדרישה חלה על כל משטחי 2029, על תוכן שמשנה תצוגה ועל כל מי שמכין שינוי. מסירת הקבלה הקיימת משווה את המועמד לייחוס המאושר של משפחת המסכים באותה ערכה, באותו רוחב ובאותו מצב פעולה. מתעדים מקור, גרסה, מסלול, מצב וצילומים. כשאין ייחוס מקובל למשפחה, מביאים לבעל התחום מועמד לכיול ושומרים אותו במעמד מועמד עד להכרעה.
+
+המועמד שומר על ההיררכיה, ההמחשות, העיטור, הסימטריה והקומפקטיות שמקלים על גילוי וקריאה. החלטות על קומפוזיציה, קיבוץ, קצב והצגת הסיפור נתונות לעורכים בהתאם לתוכן. רכיבים, צבעי תפקיד, טיפוגרפיה, סרגלים ופעולות באים משפת Royal הקנונית. הצבע שומר על משמעות האימות והנגישות.
+
+שער הקבלה בודק תפקוד, חפיפות, מרווחי עיטור, ניגודיות, סדר המחשות ותקינות מדיה. בהשוואת הצילומים מקבלים גם את ההיררכיה, העושר, המעבר לעומק והקריאות. בדיקות המהירות, הפוקוס ודרישות משטח נוספות ממשיכות בשעריהן. צילומי ייחוס שקיבלו אישור נשמרים דרך [מסירת הצילום הקיימת](docs/site-check-2029.md#visual-handoff) ומקושרים ביומן.
+
+הקבלה נסגרת כשההשוואה קובעת שהאיכות נשמרה או השתפרה ומציינת את הראיה ששימשה להחלטה. בשינוי לפריט קיים נבחנים גם היחידות וההמחשות שהפריט כבר מציג. בפריט חדש הייחוס המשפחתי קובע את איכות הקריאה; סוגי ההמחשות, אופן הסידור ומספר היחידות באים מן התוכן. קבלת פוסט משייכת את ההשוואה לגוף ולשער שנבדקו בפועל.
+
+האזור האישי הוא הייחוס לשפת Royal לפי §14.1. ״שינה, שפה וסימטריה״ (5151) הוא מקרה הכיול לעושר המחקרי בפוסטים. חפיפות וניגודיות לא תקינים מסומנים בתצלום הייחוס כליקויים לתיקון. בבית, בעולם, בצפנים ובמספרים בוחרים את הייחוס דרך קבלת משפחת המסכים הקיימת.
+
 ## 13. Action adjacency — a control and the text beside it · Human Gate ZURIEL · 5.11.2026
 
 Defect class: a button followed directly by a link or text ("הרשמה לעדכוני האתר" then "פרטיות") rendered with no
@@ -772,6 +786,10 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 **Acceptance for any surface that adopts it** (extends §12): the three presets (Day / Parchment / Night) at 320 / 390 / 1440, RTL, text ≥ 4.5:1, touch targets ≥ 44px, `prefers-reduced-motion`, forced-colors fallback (already in `royal2029.css`), no new hard-coded colour outside the palette, unchanged import cost and shell budget, LCP/CLS measured before and after between identical builds. Status colours keep their meanings; gold never signals verification, quality or success (§14.2).
 
 **First adopter (on a branch):** the Home "עדכונים אחרונים" area and the "עכשיו" panel (`docs/reviews/home-now-unified-20261125/`), built on the existing Royal components only, without the interior recipe (D), which awaits approval.
+
+**#337 compact Knowledge Palace · Human Gate ZURIEL · 1.12.2026.** The Home uses the existing Royal hall and medallion for its compact opening, followed immediately by the shared recent-publications list. Its warm surfaces use the gold ornament and its primary search action uses royal blue, as in A. The site pulse and statistics use a compact Royal hall near the bottom. The shared update rows keep the 76 px density with the complete Hebrew date, Gregorian date and relative age visible. Day, Parchment and Night use the existing palette, typography, frame, controls and focus treatments. The existing Design V2 acceptance in this section applies to the implemented Home.
+
+> CHANGE-RECORD: 01.12.2026 · #337 · The approved compact Knowledge Palace from `8354fb9e` is incorporated into the cipher release candidate. The existing Home cipher section reads the canonical saved-cipher shelf.
 
 ### 14.13 Forms, dialogs and action feedback in the one Royal layer · Human Gate ZURIEL · 25.11.2026
 

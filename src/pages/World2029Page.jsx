@@ -2480,7 +2480,11 @@ function WorldBody() {
   return <AnchoredWorld research={research} shell={shell} subject={subject} context={context} />;
 }
 
+const CipherWorldContinuation2029 = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherWorldContinuation2029 }))) : null;
+
 export default function World2029Page() {
+  const { search } = useLocation();
   useEffect(() => {
     applySeo({
       title: `העולם · ${WORLD_EXPERIENCE.brand.canonicalLatinIdentity}`,
@@ -2498,6 +2502,7 @@ export default function World2029Page() {
       description="רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."
       status="עולם · גילוי"
     >
+      {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
       <WorldReadingSelection2029 />
     </Sod2029Shell>

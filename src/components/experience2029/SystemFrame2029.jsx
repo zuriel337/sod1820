@@ -26,7 +26,6 @@ import { PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadi
 // ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
 // workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
 const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
-import { adminOpenClosedDestinations } from "./adminOpenDestinations2029.js";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 import { makeEntity } from "../../lib/research/entity.js";
@@ -66,6 +65,7 @@ import RazielSessionMount2029, { useOptionalRazielSession2029 } from "./RazielSe
 const OrGeulaStory2029 = import.meta.env.DEV ? React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx")) : null;
 const storyStage = import.meta.env.DEV ? Number(import.meta.env.VITE_OR_GEULA_STORY_STAGE || 0) : 0;
 const NowPublications2029 = React.lazy(() => import("./NowPublications2029.jsx"));
+const NowTabs2029 = React.lazy(() => import("./NowPublications2029.jsx").then(module => ({ default: module.NowTabs2029 })));
 // The research indicator loads only while a research operation exists. LAB_SIMULATED_RESEARCH is set only in a lab build
 // (VITE_LAB_SIMULATED_RESEARCH=1) to show a marked, simulated operation; a normal build drops it entirely.
 const ResearchActivity2029 = React.lazy(() => import("./ResearchActivity2029.jsx"));
@@ -456,22 +456,6 @@ function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction }) {
   );
 }
 
-// Typed "Now": what is happening in the world, for me, and what Raziel can continue.
-// Each tab opens an existing frame surface; no data is invented here.
-function NowTabs2029({ activeKind, onWorld, onMe, onRaziel, razielLocked = false }) {
-  const task = useResearch().elsResearchOperation?.task;
-  const tabs = [
-    { id: "world", label: "בעולם", hint: "מה חדש בעולם", on: onWorld, pressed: activeKind === TRANSIENT.ATTENTION },
-    { id: "me", label: task ? task.status === "RUNNING" ? "סורק" : "תוצאות" : "בשבילי", hint: task ? `${task.phase} · ${task.origin.term}` : "העדכונים והמסלול שלי", on: onMe, pressed: activeKind === TRANSIENT.WORKSPACE },
-    { id: "rz", label: razielLocked ? "רזיאל · נעול" : "רזיאל מציע", hint: razielLocked ? "רזיאל נעול זמנית" : "המשך עם רזיאל", on: onRaziel, pressed: activeKind === TRANSIENT.RAZIEL, disabled: razielLocked },
-  ];
-  return <div className="sod29-now" role="group" aria-label="עכשיו">
-    {tabs.map((tab) => <button key={tab.id} type="button" className={`sod29-now-tab is-${tab.id}`} aria-pressed={tab.pressed} aria-label={`עכשיו · ${tab.label}`} title={tab.hint} onClick={tab.on} disabled={tab.disabled}>
-      <span className="sod29-now-dot" aria-hidden="true" /><span className="sod29-now-label">{tab.label}</span>
-    </button>)}
-  </div>;
-}
-
 // The ELS reading line of the orb title is read from its module once Raziel is open to this viewer (today the administrator);
 // a visitor's locked orb never loads it (shell weight 3/8). Until it arrives the orb shows its plain title, as with no reading.
 let selectElsMatrixReadingActivity2029 = null;
@@ -702,7 +686,6 @@ function SystemFrame2029Body({
   eyebrow,
   description,
   children,
-  status = "2029 · BUILD",
   wide = false,
   surface = "home",
   orientationCopy = null,
@@ -1474,7 +1457,7 @@ function SystemFrame2029Body({
       onNavigate={closeTransient}
       onNeedHelp={openIssueReport}
     /></PanelShell>;
-    if (transientKind === TRANSIENT.ATTENTION) return <PanelShell {...common} activity={expansionActivity} panelKind="now" expansion="now" icon="◉" kicker="פרסומי האתר" title="עכשיו">{storyStage >= 1 && !worldLocked ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry="now" onOpen={go} /></React.Suspense> : null}<NowTabs2029 activeKind={transientKind} onWorld={openAttention} onMe={openWorkspace} onRaziel={() => openRaziel()} razielLocked={razielLocked} />{transient?.payload?.ribbonDetail ? <LivingRibbonDetail2029 detail={transient.payload.ribbonDetail} onOpen={go} feed={feed} /> : corePublicViewer ? worldLocked
+    if (transientKind === TRANSIENT.ATTENTION) return <PanelShell {...common} activity={expansionActivity} panelKind="now" expansion="now" icon="◉" kicker="פרסומי האתר" title="עכשיו">{storyStage >= 1 && !worldLocked ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry="now" onOpen={go} /></React.Suspense> : null}<NowTabs2029 task={researchTask} onWorld={openAttention} onMe={openWorkspace} onRaziel={() => openRaziel()} razielLocked={razielLocked} />{transient?.payload?.ribbonDetail ? <LivingRibbonDetail2029 detail={transient.payload.ribbonDetail} onOpen={go} feed={feed} /> : corePublicViewer ? worldLocked
       ? <FrameState kind="gated" title="העולם ייפתח בהמשך">כעת אפשר לקרוא פוסטים, לחקור ELS ולהשתמש במחשבון הגימטריה.</FrameState>
       : <FrameState title="העולם פתוח"><Link to="/world" onClick={closeTransient}>למקורות ולחיבורים בעולם ←</Link></FrameState>
       : <AttentionProjection context={pageContext} onWorkspace={() => openTransient(TRANSIENT.WORKSPACE)} onOpen={go} feed={feed} timeMode={recordTimeMode} />}</PanelShell>;
@@ -1488,7 +1471,7 @@ function SystemFrame2029Body({
           personal={{ signedIn: Boolean(user), name: profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
           onPersonal={openWorkspace}
           onNumber={openGimatria} numberLocked={numberLocked}
-          adminDestinations={adminOpenClosedDestinations(isAdmin)} onDestination={(item) => { setTransient(null); go(item.href); }}
+          isAdmin={isAdmin} onDestination={(item) => { setTransient(null); go(item.href); }}
           toolDockReturn={activeToolDock ? () => { setTransient(null); setSystemDockMode(false); } : null}
           share={transient?.payload?.item || (shareHref ? { href: shareHref, type: surface === "post" ? "post" : "page", surface } : null)} />
       </PanelShell>;
@@ -1685,7 +1668,7 @@ function SystemFrame2029Body({
             tabIndex={-1}
           >
             <div className="sod29-mobile-drawer-head">
-              <div className="sod29-mobile-drawer-identity"><small>SOD1820</small><strong>{title || "2029"}</strong></div>
+              <div className="sod29-mobile-drawer-identity"><small>SOD1820</small><strong>{title || BRAND_LOCKUP_2029.alt}</strong></div>
               <button className="sod29-mobile-close" data-autofocus type="button" onClick={() => closeMobileNav(true)} aria-label="סגור ניווט">
                 <span aria-hidden="true">×</span>
               </button>

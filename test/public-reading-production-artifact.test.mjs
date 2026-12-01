@@ -94,7 +94,7 @@ test("Production document uses canonical owner, preserves old/native/encoded/wp 
   });
 });
 
-test("the published findings reader is independent of the unbuilt Heichal and future research workspace", async () => {
+test("Heichal direct entries serve a noindex shell without reading research or replacing published findings", async () => {
   await withFetch(async () => { throw Error("published findings introduction and future notices must not query research"); }, async () => {
     const handler = publicReadingDocumentHandler({ authorized: () => true, indexable: () => true, readDocument: async () => read("public-reading-deploy/.generated/2029.html") });
     const findings = response(); await handler(req("/findings"), findings);
@@ -102,12 +102,17 @@ test("the published findings reader is independent of the unbuilt Heichal and fu
     assert.equal(findings.headers.get("x-sod-first-words"), "served");
     assert.match(findings.body, /data-first-words="findings"><h1>ממצאים שפורסמו/);
     assert.match(findings.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/findings"/);
-    for (const path of ["/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research", "/research?mode=research"]) {
+    for (const path of ["/heichal", "/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research"]) {
       const res = response(); await handler(req(path), res);
-      assert.equal(res.code, 503, path);
-      assert.match(res.body, /טרם נבנו|לשלב עתידי/);
+      assert.equal(res.code, 200, path);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      assert.match(res.headers.get("x-robots-tag"), /noindex/);
+      assert.equal(res.headers.get("x-sod-first-words"), "none");
+      assert.equal(res.headers.get("location"), undefined);
       assert.doesNotMatch(res.body, /data-first-words="findings"/);
     }
+    const research = response(); await handler(req("/research?mode=research"), research);
+    assert.equal(research.code, 503);
   });
 });
 
@@ -144,8 +149,6 @@ test("bare research routes read admitted publications and keep their exact canon
       assert.ok(res.body.includes('rel="canonical" href="' + SITE + canonical + '"'));
     }
     for (const [path, target] of [
-      ["/heichal", "/findings"],
-      [encodeURI("/היכל"), "/findings"],
       ["/research", "/findings"],
       ["/research?utm_source=google", "/findings?utm_source=google"],
       ["/research?tool=gematria&value=533", "/gematria?tool=gematria&value=533"],
@@ -379,7 +382,7 @@ test('public cipher documents reuse the admitted record and preserve page links 
     const page = response();
     await handler(req('/codes?page=2'), page);
     assert.equal(calls.length, 2);
-    assert.equal(calls[1].get('order'), 'created_at.desc,id.desc');
+    assert.equal(calls[1].get('order'), 'positions->quality->stars.desc.nullslast,positions->quality->score.desc.nullslast,created_at.desc.nullslast,id.desc');
     assert.match(page.body, /href="\/codes\/research-result"/);
     assert.match(page.body, /rel="prev" href="\/codes"/);
     assert.match(page.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/codes\?page=2"/);

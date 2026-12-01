@@ -36,8 +36,8 @@ const result = await build({
   } }],
 });
 const server = createServer((req,res) => {
-  if (req.url === "/bundle.js") { res.setHeader("content-type","text/javascript"); res.end(result.outputFiles[0].text); }
-  else { res.setHeader("content-type","text/html"); res.end('<meta name="viewport" content="width=device-width, initial-scale=1"><main></main><script src="/bundle.js"></script>'); }
+  if (req.url === "/bundle.js") { res.setHeader("content-type","text/javascript; charset=utf-8"); res.end(result.outputFiles[0].text); }
+  else { res.setHeader("content-type","text/html; charset=utf-8"); res.end('<meta name="viewport" content="width=device-width, initial-scale=1"><main></main><script src="/bundle.js"></script>'); }
 });
 await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
 let browser;
@@ -57,7 +57,11 @@ try {
     const before = mediaRequests;
     await shortcut.tap();
     const dialog = page.getByRole("dialog");
-    await dialog.getByText("פריט בדיקה",{exact:true}).waitFor();
+    // The fixture runs without the production fonts. Check the native dialog
+    // and its exact title independently of glyph metrics, then use real touch and audio.
+    await dialog.waitFor();
+    assert.equal(await dialog.evaluate(node => node.open), true);
+    assert.equal(await dialog.locator("header strong").textContent(), "פריט בדיקה");
     assert.equal(mediaRequests,before,"the shared player must not preload the media");
     const audio = dialog.locator("audio");
     await audio.evaluate(node => node.play());

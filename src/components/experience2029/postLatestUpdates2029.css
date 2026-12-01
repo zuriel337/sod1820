@@ -8,3 +8,14 @@
 /* a wide screen: two columns, so six updates take three short rows (Dense Row Law: no wide row that is mostly empty) */
 @media (min-width: 761px){.sod29-post-latest .h29-live-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}}
 .sod29-post-latest img.h29-live-thumb{display:block}
+
+:is(.sod29-home-latest, .sod29-post-latest).h29-live.is-compact .h29-live-item { block-size: 76px; }
+.h29-live.is-compact :is(a, button, .r29-card) .rc29-rt { gap: 1px; }
+:is(.sod29-home-latest, .sod29-post-latest).h29-live.is-compact .h29-live-item strong { line-height: 1.2; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-item > .r29-card { padding-block: 4px; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-meta { font-size: 11.5px; line-height: 1.25; letter-spacing: 0; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-meta time { display: block; white-space: normal; unicode-bidi: plaintext; }
+.sod29-home-latest .h29-live-list { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {
+  .sod29-home-latest .h29-live-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+}

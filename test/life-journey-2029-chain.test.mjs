@@ -42,7 +42,7 @@ test("Life Journey 2029 extends the existing Person owner and unified entry", ()
   const hints = read("src/components/experience2029/LifeJourneyHints2029.jsx");
   const hintExplanation = read("src/lib/research/lifeJourneyHintEvidenceExplanation.js");
   const home = read("src/pages/Home2029Page.jsx");
-  const maintenanceLock = read("src/components/MaintenanceLock.jsx");
+  const maintenanceLock = read("src/lib/featureState.js");
   const css = read("src/components/person-journey.css");
   const vercel = JSON.parse(read("vercel.json"));
   const packageJson = JSON.parse(read("package.json"));

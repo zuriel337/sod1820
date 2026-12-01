@@ -1,3 +1,4 @@
+import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -5,11 +6,12 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import BookSourceReader2029 from "../components/books2029/BookSourceReader2029.jsx";
-import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
+import { cipherLibrarySort2029, cipherSourceLabel, fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
 import { publicBookReadingLocation2029 } from "../lib/research/bookPublicReadingLocation2029.js";
 import { applySeo } from "../lib/seo.js";
 import ShareActions from "../components/ShareActions.jsx";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { thumb } from "../lib/img.js";
 import { BookCard, PreparationStatus } from "../components/books2029/BooksLibraryCards2029.jsx";
 import "./publicLibraryContinuity2029.css";
 
@@ -29,15 +31,15 @@ function returnHref(kind, collection, location) {
   return rootHref(kind, collection);
 }
 
-function usePublicReading(kind, slug, collection, query, offset) {
+function usePublicReading(kind, slug, collection, query, offset, sort, anchor) {
   const [attempt, setAttempt] = useState(0), abortRef = useRef(null);
-  const key = JSON.stringify([kind, slug, collection, query, offset, attempt]);
+  const key = JSON.stringify([kind, slug, collection, query, offset, sort, anchor, attempt]);
   const [state, setState] = useState({ key: null, status: "loading", value: null });
   useEffect(() => {
     const abort = new AbortController(); abortRef.current = abort;
     setState({ key, status: "loading", value: null });
     let read = slug ? fetchPublicLibraryItem2029(kind, slug, { signal: abort.signal })
-      : fetchPublicLibrary2029({ kind, collection, q: query, offset, signal: abort.signal });
+      : fetchPublicLibrary2029({ kind, collection, q: query, offset, sort, anchor, signal: abort.signal });
     if (kind === "books") read = Promise.all([read, fetch("/book-data/books.preparation.json", {signal:abort.signal})
       .then(response=>response.ok?response.json():null).catch(()=>null)])
       .then(([value,preparation])=>value?{...value,preparation:preparation?.schema === "books-preparation-projection.v1" ? preparation.books : {}}:null);
@@ -54,12 +56,13 @@ function usePublicReading(kind, slug, collection, query, offset) {
   };
 }
 
-function PublicationImage({ src, title, source = false }) {
-  const [failed, setFailed] = useState(null);
-  if (!src || failed === src) return source
+function PublicationImage({ src, title, source = false, thumbnail = false }) {
+  const [failed, setFailed] = useState([]);
+  const displayed = [thumbnail ? thumb(src, 540) : null, src].find(url => url && !failed.includes(url));
+  if (!displayed) return source
     ? <FrameState kind="unavailable" title="תמונת המטריצה אינה זמינה לקריאה"><p>אפשר לקרוא את הפרסום ואת מראה־המקום השמור בהמשך העמוד.</p></FrameState>
     : <div className="public-library29-card-symbol" aria-hidden="true"><NavigationIcon2029 name="els" /></div>;
-  return <img src={src} alt={source ? `תמונת המטריצה שפורסמה: ${title}` : ""} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(src)} />;
+  return <img src={displayed} alt={source ? `תמונת המטריצה שפורסמה: ${title}` : ""} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(previous => [...previous, displayed])} />;
 }
 
 function LibraryCard({ item, returnTo, preparation }) {
@@ -71,12 +74,15 @@ function LibraryCard({ item, returnTo, preparation }) {
     <Link to={item.href} state={{ publicLibraryReturn: returnTo }}>
       <div className="public-library29-card-art">{item.kind === "books"
         ? <div className="public-library29-book-cover" aria-hidden="true"><NavigationIcon2029 name="books" /><span>{item.title}</span></div>
-        : <PublicationImage src={item.image} title={item.title} />}</div>
+        : <PublicationImage src={item.matrixImage || item.image} title={item.title} thumbnail />}</div>
       <div className="public-library29-card-copy">
-        <span className="public-library29-eyebrow">{item.kind === "books" ? "ספר ומקור" : "צופן שפורסם"}</span>
+        <span className="public-library29-eyebrow">{cipherSourceLabel(item.authorType) || "צופן שפורסם"}</span>
         <h2>{item.title}</h2>
         {item.description ? <p>{item.description}</p> : null}
-        {item.kind === "codes" ? <div className="public-library29-meta"><span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף לא צוין"}</span>{item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}</div> : null}
+        {item.kind === "codes" ? <div className="public-library29-meta"><span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף לא צוין"}</span>{item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
+          {item.quality ? <span>איכות שמורה <bdi>{item.quality.stars}/5</bdi></span> : null}
+          {item.quality?.rarity ? <span>נדירות <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</span> : null}
+          {item.primaryAnchor ? <span>עוגן <bdi>{item.primaryAnchor}</bdi></span> : null}</div> : null}
         <span className="public-library29-open">{item.kind === "books" && !["source_bound", "ready"].includes(item.readerState) ? "פרטי הספר וזמינות המקור" : "פתיחה לקריאה"}<span aria-hidden="true"> ←</span></span>
       </div>
     </Link>
@@ -98,6 +104,9 @@ function PublicCipher({ item }) {
     </header>
     {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} source /><figcaption>תמונת המטריצה שנשמרה עם הפרסום.</figcaption></figure>
       : <FrameState kind="unavailable" title="תצוגת המטריצה השמורה אינה זמינה"><p>הפרסום זמין לקריאה. לא נשמרה עבורו תמונת מטריצה ציבורית שניתן לפתוח כאן.</p></FrameState>}
+    {item.quality ? <p className="public-library29-quality"><strong>איכות הצופן</strong> · <bdi>{item.quality.stars}/5</bdi> כוכבים
+      {item.quality.rarity ? <> · נדירות שמורה <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</> : null}
+      {" · הערכת המנוע"}</p> : null}
     <section className="public-library29-prose" id="description"><h3>הטקסט שפורסם עם הצופן</h3>{item.description ? <p>{item.description}</p> : <p>לא צורף לפרסום טקסט הסבר.</p>}</section>
     {item.annotations?.length ? <section className="public-library29-prose" id="findings"><span className="public-library29-eyebrow">סימונים נלווים לפרסום</span><h3>המילים שסומנו במטריצה</h3><p>אלו סימונים מתוך אותו פרסום. הקשר והמשמעות שלהם דורשים עיון; הם אינם מקורות עצמאיים נוספים.</p><ul className="public-library29-terms">{item.annotations.map(annotation => <li key={annotation.term}>{annotation.term}</li>)}</ul></section> : null}
     <details className="public-library29-locator"><summary>פרטי המקור ומראה־המקום</summary><dl><div><dt>מזהה הפרסום</dt><dd><bdi>{item.sourceRef}</bdi></dd></div>
@@ -110,7 +119,11 @@ function PublicCipher({ item }) {
     </section>
     <section className="public-library29-capability" data-experience-capability="cipher-classic-search">
       <h3>הצופן התנ״כי</h3>
-      <Link className="sod29-action" to={`/code?mode=classic&record=${encodeURIComponent(item.id)}`}>פתיחת הצופן השמור בכלי הקלאסי</Link>
+      <div className="sod29-actions">
+        <Link className="sod29-action" to={`/code?mode=classic&record=${encodeURIComponent(item.id)}`}>פתיחת המטריצה האינטראקטיבית</Link>
+        {item.term ? <Link className="sod29-action" to={`/gematria?q=${encodeURIComponent(item.term)}`}>גימטריה של ציר הצופן</Link> : null}
+        {item.primaryAnchor ? <Link className="sod29-action" to={`/number/${item.primaryAnchor}`}>מספר עוגן <bdi>{item.primaryAnchor}</bdi></Link> : null}
+      </div>
     </section>
     {hash === "#cipher-research" ? <section id="cipher-research" className="public-library29-capability" data-experience-capability="cipher-discussion-unavailable"><h3>הדיון המקושר לצופן</h3><p>הדיון סביב הפרסום אינו זמין בקורא הציבורי הזה כרגע. טקסט הצופן ומראה־המקום השמור שלו זמינים באותו עמוד.</p><a className="sod29-action" href="#description">לטקסט הפרסום</a></section> : null}
   </article>;
@@ -148,7 +161,10 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
   const query = slug ? "" : params.get("q") || "", page = Math.max(0, Math.min(4166, Math.trunc(Number(params.get("page")) || 1) - 1));
   const [draft, setDraft] = useState(query);
   useEffect(() => setDraft(query), [query]);
-  const data = usePublicReading(kind, slug, selectedCollection, query, page * 24);
+  const cipherList = kind === "codes" && !slug;
+  const sort = cipherList ? cipherLibrarySort2029(params.get("sort")) : "date";
+  const anchor = cipherList ? params.get("anchor") : null;
+  const data = usePublicReading(kind, slug, selectedCollection, query, page * 24, sort, anchor);
   const item = slug && data.status === "ready" ? data.value : null;
   const title = kind === "books" ? "ספרים ומקורות" : researchCollection ? "פרסומי מחקר בצפנים" : "ספריית הצפנים";
   const href = rootHref(kind, selectedCollection);
@@ -186,7 +202,19 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
       {kind === "codes" ? <SectionPulseSlot2029 section="els" /> : null}
+      {cipherList && !researchCollection ? <LatestCipherRowSlot2029 layoutReady={data.status !== "loading"} library /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
+      {cipherList ? <label className="public-library29-sort">מיון הספרייה
+        <select value={sort} onChange={event => {
+          const next = new URLSearchParams(params);
+          if (event.target.value === "quality") next.delete("sort"); else next.set("sort", event.target.value);
+          next.delete("page");
+          setParams(next);
+        }}>
+          <option value="quality">איכות שמורה</option><option value="rarity">נדירות שמורה</option>
+          <option value="date">תאריך</option><option value="anchor">מספר עוגן</option>
+        </select>
+      </label> : null}
       {data.status === "loading" ? <FrameState kind="loading" title={slug ? "פותח את המקור" : "טוען את הספרייה"} progress={{ onCancel: data.cancel }}>בודק זמינות לקריאה ציבורית.</FrameState>
         : data.status === "failed" ? <FrameState kind="error" title="הטעינה לא הושלמה"><p>המקור לא נטען. אפשר לנסות שוב.</p><button className="sod29-action" type="button" onClick={data.retry}>ניסיון טעינה נוסף</button></FrameState>
           : data.status === "canceled" ? <FrameState title="הטעינה בוטלה"><button className="sod29-action" type="button" onClick={data.retry}>חידוש הטעינה</button></FrameState>

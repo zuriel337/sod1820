@@ -21,7 +21,15 @@ async function sha256(value: string) {
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function serviceRpc(name: string, args: Record<string, unknown>) {
+class ElsRpcError extends Error {
+  readonly timedOut: boolean;
+  constructor(timedOut: boolean) {
+    super(timedOut ? "backend_timeout" : "backend_error");
+    this.timedOut = timedOut;
+  }
+}
+
+async function serviceRpc(name: string, args: Record<string, unknown>, signal?: AbortSignal) {
   if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("server_config");
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -31,8 +39,12 @@ async function serviceRpc(name: string, args: Record<string, unknown>) {
       "content-type": "application/json",
     },
     body: JSON.stringify(args),
+    signal,
   });
-  if (!r.ok) throw new Error(`rpc_${name}_${r.status}`);
+  if (!r.ok) {
+    const failure = await r.json().catch(() => null);
+    throw new ElsRpcError(failure?.code === "57014");
+  }
   return await r.json();
 }
 
@@ -243,10 +255,14 @@ Deno.serve(async (req: Request) => {
     if (op !== "page" || term.length > 80 || registeredSkipMin == null || registeredSkipMin < 2 || registeredSkipMax == null || registeredSkipMax < registeredSkipMin || registeredSkipMax > 500
       || registeredPageSize == null || registeredPageSize < 1 || registeredPageSize > 20) return json({ error: "advanced_budget_exceeded" }, 400);
   }
+  const interactionId = safeInteractionId(body?.interaction_id);
+  const traceEarlyFailure = (reason: string) => {
+    if (interactionId) console.warn(JSON.stringify({ event: "els_bridge_rejected", interaction_id: interactionId, op, reason }));
+  };
   let rate;
   try { rate = await rateLimit(req, userId, op); }
-  catch { return json({ error: "rate_limit_backend" }, 503); }
-  if (rate?.allowed !== true) return json({ error: "rate_limited", rate }, 429);
+  catch { traceEarlyFailure("rate_limit_backend"); return json({ error: "rate_limit_backend" }, 503); }
+  if (rate?.allowed !== true) { traceEarlyFailure("rate_limited"); return json({ error: "rate_limited", rate }, 429); }
 
   // verify_batch: validate shape/caps before spending a trace; the trace input hash binds the FULL
   // normalized term/scope/corpus_id/candidate list/strategy (not just a count).
@@ -280,9 +296,9 @@ Deno.serve(async (req: Request) => {
     after_start: body?.after_start ?? null,
     after_dir: body?.after_dir ?? null,
   }));
-  const trace = await traceBegin(userId ? "user" : "anon", op, inputHash, safeInteractionId(body?.interaction_id));
+  const trace = await traceBegin(userId ? "user" : "anon", op, inputHash, interactionId);
   // Fail closed: the gate decision must be witnessed by a server-issued trace root.
-  if (!trace) return json({ error: "trace_unavailable" }, 503);
+  if (!trace) { traceEarlyFailure("trace_unavailable"); return json({ error: "trace_unavailable" }, 503); }
 
   try {
     // ── Server capability gate: MUST run before any canonical ELS engine RPC ─────────────────
@@ -331,7 +347,7 @@ Deno.serve(async (req: Request) => {
       const result = await serviceRpc("els_verify_batch_v1", {
         p_term: term, p_scope: scope, p_corpus_id: batchCorpusId,
         p_candidates: batchCandidates, p_strategy: batchStrategy,
-      });
+      }, req.signal);
       const endedAt = new Date().toISOString();
       await traceSpan(trace, "els_verify_batch_v1", startedAt, endedAt, "success", {
         capability: "els:verify_batch",
@@ -419,7 +435,8 @@ Deno.serve(async (req: Request) => {
     await traceFinish(trace, "success");
     return json({ result, trace_id: trace?.traceId || null, rate });
   } catch (error) {
-    await traceFinish(trace, "failed_with_reason", "backend_error");
-    return json({ error: "backend_error", detail: String(error).slice(0, 120), trace_id: trace?.traceId || null }, 503);
+    const reason = req.signal.aborted ? "cancelled" : error instanceof ElsRpcError && error.timedOut ? "backend_timeout" : "backend_error";
+    await traceFinish(trace, "failed_with_reason", reason);
+    return json({ error: reason, trace_id: trace.traceId }, 503);
   }
 });
