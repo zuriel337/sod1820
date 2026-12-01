@@ -17,7 +17,7 @@ function delta(now, before) {
   const pct = Math.round((now - before) / before * 100);
   return (pct > 0 ? '+' : '') + pct + '%';
 }
-const when = value => value ? new Date(value).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' }) : 'אין בחלון';
+const when = value => value ? new Date(value).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' }) : 'אין בחלון'; // date-rule-exempt: operational clock or editor time of day
 
 export default function SiteActivity2029({ data, unavailable = false }) {
   // Journeys (owner decision): NOT_LAUNCHED -> "0 · טרם הושק"; launched but no measurement -> UNKNOWN, never 0.

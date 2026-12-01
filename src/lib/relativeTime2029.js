@@ -1,10 +1,6 @@
-// Record-time display rule (ZURIEL, 15.8.2026, narrowed 11.10.2026 and 22.10.2026): relative time ("לפני X") is used
-// only on the main Home surface. Everywhere else (World, archive, posts, researcher and the other surfaces) a time of record is
-// shown as the Hebrew and the Gregorian date together, like the timeline ("כ״ו בסיוון · 22.06.2026").
-// Exception (ZURIEL 8.11.2026): the "Now" window shows relative time too, in the same Home style, through recordTimeLabel(.., "relative").
-// Event/content dates (when something happened in the world) are data and keep the bilingual date everywhere.
+// relative_time_display_law v5: full dates in both calendars. Relative time is an optional addition.
 import { timeAgoHe } from "./format.js";
-import { formatBilingualDate } from "./research/timeline2029.js";
+import { formatFullContentCardDate } from "./research/contentCardDate2029.js";
 
 // A timestamp up to this far ahead of the clock is clock skew between the device and the server ("לפני רגע"); anything later is a
 // future time and must never read as "ago".
@@ -22,11 +18,18 @@ export function relativeTimeLabel(value, missing = "") {
 
 /** Everywhere outside the main Home: Hebrew and Gregorian date together. Missing or invalid input returns `missing`. */
 export function bilingualDateLabel(value, missing = "") {
-  const date = formatBilingualDate(value);
+  const date = formatFullContentCardDate(value instanceof Date && Number.isFinite(+value) ? value.toISOString() : value);
   return date ? `${date.hebrew} · ${date.gregorian}` : missing;
 }
 
-/** One entry point for shared components: mode "relative" (main Home) or "bilingual" (all other surfaces). */
+/** Full calendars are always visible. A civil date can express age in days without assigning a publication hour. */
 export function recordTimeLabel(value, mode = "bilingual", missing = "") {
-  return mode === "bilingual" ? bilingualDateLabel(value, missing) : relativeTimeLabel(value, missing);
+  const full = bilingualDateLabel(value);
+  if (!full || mode === "bilingual") return full || missing;
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    const localDay = formatFullContentCardDate(new Date(Date.now()).toISOString()).gregorian.split(".").reverse().join("-");
+    const days = (Date.parse(localDay) - Date.parse(value.trim())) / 86400000;
+    return days < 0 ? full : `${full} · ${days ? timeAgoHe(Date.now() - days * 86400000) : "היום"}`;
+  }
+  return new Date(value).getTime() > Date.now() ? full : `${full} · ${relativeTimeLabel(value)}`;
 }

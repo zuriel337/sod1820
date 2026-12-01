@@ -379,7 +379,7 @@ test('public cipher documents reuse the admitted record and preserve page links 
     const page = response();
     await handler(req('/codes?page=2'), page);
     assert.equal(calls.length, 2);
-    assert.equal(calls[1].get('order'), 'created_at.desc,id.desc');
+    assert.equal(calls[1].get('order'), 'positions->quality->stars.desc.nullslast,positions->quality->score.desc.nullslast,created_at.desc.nullslast,id.desc');
     assert.match(page.body, /href="\/codes\/research-result"/);
     assert.match(page.body, /rel="prev" href="\/codes"/);
     assert.match(page.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/codes\?page=2"/);

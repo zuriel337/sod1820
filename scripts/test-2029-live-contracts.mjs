@@ -69,7 +69,8 @@ test("ELS 2029 stays the active build surface: no launch countdown, exact saved/
     assert.equal(actual, mask ? "" : "זרע מדויק", `matrix/return guard mask ${mask}`);
   }
   assert.equal(seed({ row: null }, null, { present: false }, {}, "זרע מדויק"), "זרע מדויק");
-  assert.match(els2029, /matrix=\{savedRecord\.row \|\| legacyMatrix\}/);
+  assert.match(els2029, /reviewedCipherMatrix\(savedRecord\.row\)/);
+  assert.match(els2029, /matrix=\{presentationMatrix \|\| legacyMatrix\}/);
   assert.doesNotMatch(els2029, /<CodePage\b|<ElsWorkAreaPage\b/);
 });
 

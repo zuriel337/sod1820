@@ -55,10 +55,10 @@ test("Home and the feed's details share ONE read: both call the default public r
 
 test("the feed hook reuses Home-loaded details (under a minute old) only for the first Now opening; retry, polling and reopening re-read", async () => {
   const hook = await readFile(new URL("../src/components/experience2029/useSystemFeed2029.js", import.meta.url), "utf8");
-  assert.match(hook, /if \(!force && detailsFromHome\.current && Date\.now\(\) - detailsAt\.current < DETAILS_FRESH_MS\)/);
+  assert.match(hook, /if \(!force && detailsFromHome\.current && \(detailsWereFull\.current \|\| !full\) && Date\.now\(\) - detailsAt\.current < DETAILS_FRESH_MS\)/);
   assert.match(hook, /useEffect\(\(\) => \{ if \(!nowOpen\) return undefined; return \(\) => \{ detailsFromHome\.current = false; \}; \}, \[nowOpen\]\);/, "closing Now consumes the reuse");
   assert.match(hook, /const refreshNowDetails = useCallback\(\(\) => loadNowDetails\(true\)/);
-  assert.match(hook, /const requestNowDetails = useCallback\(\(\) => loadNowDetails\(false\)/);
+  assert.match(hook, /const requestNowDetails = useCallback\(\(\) => loadNowDetails\(false, true\)/);
   assert.match(hook, /if \(enabled && \(nowOpen \|\| homeStrip\)\) loadNowDetails\(false\);/);
 });
 
@@ -74,6 +74,8 @@ test("option C helper: one row per family from the family's own category, 'soon'
 
 test("the Biblical-cipher logo (approved 8.11.2026, version 3) sits in the ciphers header only", async () => {
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-  assert.equal((home.match(/src="\/els-logo\.png"/g) || []).length, 1);
-  assert.match(home, /<h2><img className="h29-sec-logo" src="\/els-logo\.png"[^>]*alt=""[^>]*\/>הצפנים האחרונים בתורה<\/h2>/);
+  const shelf = await readFile(new URL("../src/components/experience2029/LatestCipherRowSlot2029.jsx", import.meta.url), "utf8");
+  assert.match(home, /<LatestCipherRowSlot2029[^>]+showLogo/);
+  assert.equal((shelf.match(/src="\/els-logo\.png"/g) || []).length, 1);
+  assert.match(shelf, /<h2 id=\{heading\}>\{showLogo \? <img className="h29-sec-logo" src="\/els-logo\.png"[^>]*alt=""[^>]*\/>[^\n]*הצפנים האחרונים[^\n]*<\/h2>/);
 });

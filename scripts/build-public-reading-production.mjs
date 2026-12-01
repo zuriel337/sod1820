@@ -87,7 +87,10 @@ const realityMapPreview = previewReviewMode && reviewTarget === "preview" && Boo
 const worldHeichalPreview = previewReviewMode && protectedReview?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
 const followChainPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === FOLLOW_CHAIN_PREVIEW_BRANCH;
+const elsUnifiedWorkspace = publicCandidateMode
+  || (!process.env.VERCEL && !reviewMode && process.env.VITE_ELS_UNIFIED_WORKSPACE === "true");
 await build({ root, define: {
+  "import.meta.env.VITE_ELS_UNIFIED_WORKSPACE": JSON.stringify(elsUnifiedWorkspace ? "true" : "false"),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
   "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldHeichalPreview ? "true" : "false"),

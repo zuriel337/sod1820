@@ -52,8 +52,8 @@ test("end of a Post: the newest updates from the frame's feed, compact, the Post
   globalThis.__emits = [];
   const root = await mount(feedOf(30), 1);
   const first = rows(root).map(node => node.props["data-home-update-item"]);
-  assert.equal(first.length, M.POST_LATEST_FIRST_NARROW, "compact: four rows on a phone (six in two columns on a wide screen)");
-  assert.deepEqual([M.POST_LATEST_FIRST, M.POST_LATEST_FIRST_NARROW], [6, 4]);
+  assert.equal(first.length, M.POST_LATEST_FIRST_NARROW, "ten rows at both widths");
+  assert.deepEqual([M.POST_LATEST_FIRST, M.POST_LATEST_FIRST_NARROW], [10, 10]);
   assert.ok(!first.includes("post:1"), "the Post being read is not in its own list");
   assert.equal(first[0], "post:2", "newest first");
   const more = root.root.find(node => node.type === "button" && node.props["data-post-latest-more"] === "true");
@@ -129,13 +129,13 @@ test("wiring: loaded on approach after the comments, and in the footer on demand
   assert.ok(page.indexOf("<PostComments2029 ") < page.indexOf("<PostLatestUpdates2029 "), "after the comments, at the end of the Post");
   const home = await read("src/components/experience2029/HomeComposition2029.jsx");
   const shared = await read("src/components/experience2029/NowRow2029.jsx");
-  assert.match(home, /import \{ HomeUpdateItem \} from "\.\/NowRow2029\.jsx";/);
-  assert.doesNotMatch(shared, /lib\/img\.js|homeLeadImageGate/, "the shared row brings no image helper into the chunk the Home and \"עכשיו\" share");
+  assert.match(home, /<PostLatestUpdates2029 home /);
+  assert.doesNotMatch(shared, /lib\/img\.js|homeLeadImageGate/, "shared row retains its small import graph");
   assert.match(shared, /export function HomeUpdateItem\(/);
-  assert.doesNotMatch(home, /function HomeUpdateItem\(/, "one row");
-  assert.match(home, /<HomeUpdateItem [^>]*timeMode="relative" media=\{rowMedia\} \/>/, "relative time on the main Home only");
+  assert.doesNotMatch(home, /function HomeUpdateItem\(/);
   const end = await read("src/components/experience2029/PostLatestUpdates2029.jsx");
-  assert.match(end, /timeMode="bilingual"/, "the end of a Post shows dates");
+  assert.match(end, /timeMode="relative"/, "both calendars with additional relative time on both surfaces");
+  assert.match(end, /if \(!home && !postsOnly\) requestDetails\?\.\(\)/);
   assert.match(end, /CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock\("lock_world"\)\.enabled/, "the Home's rule: Posts only while the world is closed to the public");
   assert.doesNotMatch(end, /import[^;\n]*MaintenanceLock/, "the frame's feature resolver is not pulled into the Post's code (it split the entry graph)");
   const row = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
@@ -146,13 +146,13 @@ test("wiring: loaded on approach after the comments, and in the footer on demand
   assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
 });
 
-test("end of a Post: a run of unverified rows from one busy source is one row (as \"עכשיו\" folds it), so the Posts are not buried", async () => {
+test("end of a Post: unverified rows remain outside the shared recent-publication list", async () => {
   const { groupRowToWorldUpdate } = await import("../src/lib/research/worldGroupSource.js");
   const group = (n, h) => groupRowToWorldUpdate({ id: `20000000-0000-4000-8000-00000000000${n}`, body: `הודעה ${n}`, created_at: iso(h), contributor_slug: "tzvi-opoc", contributor_name: "צבי", group_proof: true, proof_basis: "verified_phone_unique" });
   const items = [group(1, 0.1), group(2, 0.2), group(3, 0.3), group(4, 0.4), ...[1, 2, 3].map(i => postRowToWorldUpdate(post(i, i)))].filter(Boolean);
   const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40, group: 40 } }) };
   const ids = M.postLatestModels2029(feed, 99).map(model => model.id);
-  assert.equal(ids.filter(id => id.startsWith("group:")).length, 1, "four messages of one source in a row: one row, its newest");
+  assert.equal(ids.filter(id => id.startsWith("group:")).length, 0, "group messages are available in Now");
   assert.deepEqual(ids.filter(id => id.startsWith("post:")), ["post:1", "post:2", "post:3"]);
 });
 
@@ -162,15 +162,15 @@ test("end of a Post: while the world is closed to the public, Posts only (the Ho
     postRowToWorldUpdate(post(1, 1))].filter(Boolean);
   const feed = { loading: false, expandedRows: feedRows(items, { now: NOW, limit: 160, caps: { post: 40, group: 40 } }) };
   assert.deepEqual(M.postLatestModels2029(feed, 9, { postsOnly: true }).map(model => model.id), ["post:1"]);
-  assert.equal(M.postLatestModels2029(feed, 9).length, 2);
+  assert.equal(M.postLatestModels2029(feed, 9).length, 1);
 });
 
-test("the shared row shows a date by default and the relative time only when the Home asks for it", async () => {
+test("the shared row always shows full Hebrew and Gregorian dates with optional additional relative time", async () => {
   const model = { id: "post:1", title: "פוסט", typeLabel: "פוסט", byline: [], at: iso(30), href: "/post/x", row: {} };
   let root; await act(async () => { root = Renderer.create(React.createElement(M.HomeUpdateItem, { model, updates: {} })); });
-  assert.doesNotMatch(root.root.findByType("time").children.join(""), /לפני/);
+  assert.match(root.root.findByType("time").children.join(""), /ה׳[^ ]+ · \d{2}\.\d{2}\.\d{4}$/);
   await act(async () => { root.update(React.createElement(M.HomeUpdateItem, { model, updates: {}, timeMode: "relative" })); });
-  assert.match(root.root.findByType("time").children.join(""), /לפני/);
+  assert.match(root.root.findByType("time").children.join(""), /ה׳[^ ]+ · \d{2}\.\d{2}\.\d{4} · לפני/);
   await act(async () => { root.unmount(); });
 });
 

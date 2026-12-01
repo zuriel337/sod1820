@@ -47,7 +47,7 @@ export default function ActivityPulse2029({ reader = readResearchPulse, adaptive
         </div> : <p>עדיין אין מספיק פעילות מדודה להצגת מגמות בטווח הזה.</p>}
         <small className="activity29-note">{d.state==='stale' ? 'המדידה אינה עדכנית · ' : ''}
           נתונים מצרפיים בלבד · פעולות אינן מספר אנשים · <a className="activity29-more" href="/stats">כל הסטטיסטיקות</a>
-          {d.computed_at && Number.isFinite(Date.parse(d.computed_at)) ? ' · עודכן '+new Date(d.computed_at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}) : ''}
+          {d.computed_at && Number.isFinite(Date.parse(d.computed_at)) ? ' · עודכן '+new Date(d.computed_at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}) /* date-rule-exempt: operational snapshot clock */ : ''}
         </small>
       </>}
   </section>;

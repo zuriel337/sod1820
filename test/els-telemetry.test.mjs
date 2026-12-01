@@ -23,7 +23,12 @@ test('client and proposed SQL allowlists match; private fields are projected out
  const props=readingActionProps('els','operation_started',fields);
  assert.deepEqual(props,{action_version:1,scope:'torah',operation:'fable',operation_id:'operation-1'});
  const sql=readFileSync(new URL('../supabase/proposed/20261119190000_els_action_telemetry_PROPOSAL.sql',import.meta.url),'utf8');
- assert.ok(sql.includes('"els":'+JSON.stringify(readingActionSpec().els)));
+ const spec = readingActionSpec().els;
+ const { reason, ...baseline } = spec.fields;
+ assert.ok(sql.includes('"els":'+JSON.stringify({...spec,fields:baseline})));
+ const candidate=readFileSync(new URL('../supabase/proposed/els-reliability-337/measurement.sql',import.meta.url),'utf8');
+ assert.ok(candidate.includes('"els":'+JSON.stringify({...spec,fields:baseline})));
+ assert.ok(candidate.includes(`,"reason":"${reason}"`));
  assert.equal(readingActionBody({p_sod_id:null,p_session_id:null,p_path:'/code',p_app_context:'chrome',p_surface:'els',p_event_type:'operation_started',p_is_bot:false,p_props:props}),true);
 });
 test('Fable reports partial, failure, confirmed cancellation and stopped tracking without extra provider requests',async()=>{
@@ -40,4 +45,16 @@ test('telemetry failures cannot prevent tools running',()=>{
 test('blocked identity storage cannot break an operation',()=>{
  const tracker=createElsOperationTelemetry('search',{}, {capture:()=>{throw Error('storage denied')},send:()=>assert.fail('must not send')});
  assert.doesNotThrow(()=>{tracker.update('done');tracker.cancel()});
+});
+
+test('a terminal event uses the same interaction id, with a categorical reason and keepalive on departure',()=>{
+ const events=[];
+ const id='a2437812-4f87-4a5d-80d7-4cc4145a8f40';
+ const tracker=createElsOperationTelemetry('search',{}, {id:()=>id, capture:()=>({}),
+  send:(_context,event,props,options)=>events.push({event,props,options})});
+ tracker.update('tracking_stopped',{reason:'page_departed',keepalive:true});
+ assert.equal(tracker.operationId,id);
+ assert.ok(events.every(event=>event.props.operation_id===id));
+ assert.equal(events[1].props.reason,'page_departed');
+ assert.equal(events[1].options.keepalive,true);
 });

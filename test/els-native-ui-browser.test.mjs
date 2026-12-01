@@ -242,8 +242,9 @@ test('matrix toolbar is compact, preserves every display action and clears the r
   assert.ok(Math.abs(await stageHeight(page)-regularHeight)<=1);
   assert.ok((await controls.boundingBox()).height<90,'closed controls are not a wall of buttons');
   await more.click();assert.equal(await more.getAttribute('aria-expanded'),'true');
-  for(const name of ['התאם מטריצה למסך','מפת חום','סימון הציר הראשי','אותיות קלאסיות','הדגש פסוק במטריצה','מצב מצלמה'])
+  for(const name of ['התאם מטריצה למסך','מפת חום','סימון הציר הראשי','אותיות קלאסיות','הדגש פסוק במטריצה'])
    assert.equal(await options.getByRole('button',{name,exact:true}).isVisible(),true,name+' remains available');
+  assert.ok(await page.getByRole('group',{name:'מצלמה והצגת המטריצה'}).getByRole('button',{name:'מצב מצלמה',exact:true}).isVisible());
   const wasFit=await options.getByRole('button',{name:'התאם מטריצה למסך',exact:true}).getAttribute('aria-pressed');
   await options.getByRole('button',{name:'התאם מטריצה למסך',exact:true}).click();
   await page.waitForFunction(v=>String(!!window.__state.ui.fit)!==v,wasFit);
@@ -400,6 +401,7 @@ test('matrix share: explicit, private-safe and exact canonical replay across all
    assert.equal(await page.evaluate(()=>window.__copiedMatrix),url);
    await share.getByRole('button',{name:'שתף דרך המכשיר',exact:true}).click();
    assert.equal(await page.evaluate(()=>window.__sharedMatrix.url),url);
+   assert.match(await page.evaluate(()=>window.__sharedMatrix.text),/חפשו את שמכם בתורה/);
    assert.equal(await page.evaluate(()=>window.__saveCalls?.length||0),0,'no record save or publication');
    assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0,'no AI submission');
    assert.equal(page.__elsDynamicLexiconRequests.length,0);
@@ -1022,6 +1024,322 @@ test('completed phrase has no redundant skip continuation in Classic or Research
   },{realHost:true});
  });
 
+test('saved cipher presentation keeps one engine, opens only axis verses and plays inline on mobile',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.evaluate(()=>window.__openReviewedCipher({
+      id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+      title:'משיח טבת עשירי',search_term:'משיח טבת עשירי', scope:'torah',skip_distance:1820,
+      corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+      positions:{findings:[{t:'תשעו',color:0}],quality:{stars:5}},
+    }));
+    const layers=page.getByRole('region',{name:'שכבות הצופן השמור'});
+    await layers.getByRole('link',{name:'1820',exact:true}).waitFor({timeout:45000});
+    await layers.getByText('משיח זה תדר',{exact:true}).waitFor();
+    assert.equal(await layers.locator('.els29-native-source-list').count(),0);
+    await layers.getByText('פסוקי המקור של הציר',{exact:true}).click();
+    const source=layers.locator('.els29-native-source-list');
+    await source.getByRole('button').first().waitFor();
+    assert.equal(await source.getByRole('button').count(),12);
+    assert.match(await source.textContent(),/בראשית/);
+    await page.getByRole('button',{name:'סרט אות אחר אות',exact:true}).click();
+    const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    await player.getByRole('button',{name:'השהה הצגה'}).waitFor();
+    await player.getByRole('button',{name:'השהה הצגה'}).click();
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
+test('compact opening draws separate traces and starts the saved words only when visible',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.evaluate(()=>{
+      window.__fixtureCompactWorkspace=true;
+      window.__fixtureHoldVerification=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}]},
+      });
+    });
+    const stage=page.locator('.els29-native-stage');
+    const traces=stage.locator('.els29-matrix-entry-pattern');
+    await traces.locator('span').nth(3).waitFor({state:'attached'});
+    const spans=await traces.locator('span').evaluateAll(nodes=>nodes.map(e=>({
+      x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,origin:getComputedStyle(e).transformOrigin,
+    })));
+    assert.equal(spans.length,4);
+    assert.equal(spans.filter(s=>s.h>s.w).length,2);
+    for(const a of spans.filter(s=>s.h>s.w)) for(const b of spans.filter(s=>s.w>s.h))
+      assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,'loading lines are disjoint');
+    const shots=process.env.ELS_COMPACT_AUTO_CAPTURE_DIR;
+    if(shots) await page.screenshot({path:join(shots,'els-337-compact-loading-traces-390.png'),animations:'disabled'});
+    await page.waitForFunction(()=>typeof window.__fixtureReleaseVerification==='function');
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__fixtureHoldVerification=false;
+      window.__fixtureReleaseVerification();
+    });
+    await page.waitForFunction(()=>typeof window.__releaseSavedLoad==='function');
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__releaseSavedLoad();
+    });
+    const grid=stage.locator('.els29-native-matrix-scroll');
+    await grid.waitFor({state:'attached'});
+    assert.equal(await grid.getAttribute('data-matrix-entry'),'waiting');
+    const back=stage.getByRole('button',{name:'חזרה לצופן',exact:true});
+    assert.equal(await back.count(),0);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await stage.locator('[data-matrix-entry="revealing"]').waitFor();
+    assert.equal(await back.count(),0);
+    const word=stage.locator('.els29-compact-word');
+    await word.filter({hasText:'משיח טבת עשירי'}).waitFor();
+    assert.equal(await grid.locator('.is-source-text:not(.is-axis)').count(),0);
+    await word.filter({hasText:'נשבעתינאמיהוה'}).waitFor({timeout:18000});
+    assert.ok(await grid.locator('.is-source-text').count()>0);
+    if(shots) await page.screenshot({path:join(shots,'els-337-compact-autoplay-390.png')});
+    await back.click();
+    await stage.getByRole('button',{name:'רגיל',exact:true}).waitFor();
+    assert.equal(await back.count(),0);
+    assert.equal(await page.locator('iframe').count(),1);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true,holdSavedLoad:true});
+ });
+
+test('compact saved workspace restores the controls, scale and position after the film',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;
+      window.__fixtureCompactWorkspace=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}]},
+      });
+    });
+    const grid=page.locator('.els29-native-matrix-scroll');
+    const stage=page.locator('.els29-native-stage');
+    const actions=stage.locator('.els29-compact-actions');
+    const watch=actions.getByRole('button',{name:'צפה בצופן',exact:true});
+    const standard=actions.getByRole('button',{name:'רגיל',exact:true});
+    const research=actions.getByRole('button',{name:'מחקר',exact:true});
+    await standard.waitFor();
+    assert.equal(await standard.getAttribute('aria-pressed'),'true');
+    await research.click();
+    await page.getByRole('button',{name:'סימון חופשי',exact:true}).waitFor();
+    await stage.locator('[data-matrix-entry="ready"]').waitFor();
+    await page.getByRole('button',{name:'הגדל מטריצה',exact:true}).click();
+    await page.waitForFunction(()=>window.__state?.ui.zoom>1);
+    await standard.click();
+    await watch.scrollIntoViewIfNeeded();
+    const view=await grid.evaluate(el=>{
+      el.dataset.retainedNode='yes';
+      el.scrollTo({left:420,top:200,behavior:'instant'});
+      return {x:el.scrollLeft,y:el.scrollTop};
+    });
+    const zoom=await page.evaluate(()=>window.__state.ui.zoom);
+    const hostLoads=await page.evaluate(()=>window.__hostLog.filter(item=>item.type==='load-matrix').length);
+    await watch.click();
+    const back=stage.getByRole('button',{name:'חזרה לצופן',exact:true});
+    await back.waitFor();
+    assert.equal(await actions.count(),0);
+    await stage.getByRole('button',{name:'הבא',exact:true}).click();
+    await back.click();
+    await watch.waitFor();
+    assert.equal(await grid.getAttribute('data-retained-node'),'yes');
+    assert.deepEqual(await grid.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop})),view);
+    assert.equal(await page.evaluate(()=>window.__state.ui.zoom),zoom);
+    assert.equal(await page.evaluate(()=>window.__hostLog.filter(item=>item.type==='load-matrix').length),hostLoads);
+    await page.getByRole('button',{name:'עוד אפשרויות תצוגה',exact:true}).click();
+    await page.getByRole('button',{name:'מסך מלא',exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
+test('meeting preview reveals the exact shared cell, then widens the same grid',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;
+      window.__fixtureMeetingPreview=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}],quality:{stars:5}},
+      });
+    });
+    const grid=page.locator('.els29-native-matrix-scroll');
+    await page.locator('[data-meeting-phase="approach"]').waitFor();
+    const first=await grid.locator('[data-els-index="27910"]').boundingBox();
+    assert.equal(await grid.locator('[data-els-index="27910"].is-axis').count(),0);
+    await page.locator('[data-meeting-phase="meeting"]').waitFor();
+    const meet=grid.locator('.is-meeting-cell');
+    assert.equal(await meet.getAttribute('data-els-index'),'27910');
+    assert.equal(await meet.innerText(),'ע');
+    const legend=page.getByRole('group',{name:'הביטויים במפגש'});
+    assert.match(await legend.innerText(),/משיח טבת עשירי[\s\S]*נשבעתינאמיהוה/);
+    const shots=process.env.ELS_MEETING_CAPTURE_DIR;
+    if(shots) await page.screenshot({path:join(shots,`els-337-meeting-${width}.png`)});
+    await page.locator('[data-meeting-phase="overview"]').waitFor();
+    const wide=await grid.locator('[data-els-index="27910"]').boundingBox();
+    assert.ok(wide.width<first.width&&wide.height<first.height,'overview scales the same indexed matrix');
+    assert.equal(await grid.locator('.is-meeting-cell').count(),0);
+    if(shots) await page.screenshot({path:join(shots,`els-337-meeting-overview-${width}.png`)});
+    await page.getByRole('button',{name:'הצג מפגש',exact:true}).click();
+    await page.locator('[data-meeting-phase="approach"]').waitFor();
+    await page.getByRole('button',{name:'עצור תנועה',exact:true}).click();
+    assert.equal(await grid.getAttribute('data-meeting-phase'),null);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.getByRole('button',{name:'הצג מפגש',exact:true}).click();
+    await page.locator('[data-meeting-phase="overview"]').waitFor();
+    await page.getByRole('button',{name:'פתח למחקר'}).click();
+    assert.equal(await grid.getAttribute('data-meeting-phase'),null);
+    assert.equal(await page.locator('iframe').count(),1);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
+test('saved matrix views keep the same grid and wait for painting after finding restoration',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.evaluate(()=>{
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'תשעו',color:0}]},
+      });
+    });
+    const watch=page.getByRole('button',{name:'צפה בצופן',exact:true});
+    const stage=page.locator('.els29-native-stage');
+    const open=page.getByRole('button',{name:'פתח למחקר'});
+    const back=page.getByRole('button',{name:'חזור לגילוי'});
+    const tour=page.getByRole('button',{name:'מצב מצלמה',exact:true});
+    const region=stage.locator('.els29-native-matrix-scroll');
+    await page.waitForFunction(()=>typeof window.__releaseSavedLoad==='function');
+    assert.equal(await stage.getAttribute('aria-busy'),'true');
+    assert.equal(await watch.isDisabled(),true);
+    assert.equal(await region.count(),0);
+    await stage.locator('.els29-matrix-entry-loading').waitFor();
+    await open.click();
+    assert.equal(await tour.isDisabled(),true);
+    await back.click();
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__releaseSavedLoad();
+    });
+    await region.waitFor({state:'attached'});
+    assert.equal(await region.getAttribute('data-matrix-entry'),'waiting');
+    assert.equal(await watch.isDisabled(),true);
+    assert.equal(await page.getByRole('button',{name:'עצור תנועה',exact:true}).count(),0);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await stage.locator('[data-matrix-entry="revealing"]').waitFor();
+    assert.equal(await watch.isDisabled(),true);
+    await stage.locator('[data-matrix-entry="ready"]').waitFor();
+    await page.getByRole('button',{name:'עצור תנועה',exact:true}).waitFor();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await watch.click();
+    const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    await region.evaluate(el=>{el.dataset.retainedGrid='true';});
+    await open.click();
+    await page.getByRole('button',{name:'סימון חופשי',exact:true}).waitFor();
+    await back.click();
+    assert.match(await player.getByRole('status').innerText(),/^2\s*\//);
+    assert.equal(await region.getAttribute('data-retained-grid'),'true');
+    await watch.click();
+    assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
+    await player.getByRole('button',{name:'סיים הצגה'}).click();
+    const anchor=await region.evaluate(el=>{
+      el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;
+      el.scrollTop=(el.scrollHeight-el.clientHeight)/2;
+      const box=el.getBoundingClientRect();
+      const cell=[...el.querySelectorAll('[data-els-index]')].find(node=>{
+        const r=node.getBoundingClientRect();
+        return r.x>box.x+90&&r.x<box.x+150&&r.y>box.y+90&&r.y<box.y+160;
+      });
+      const rect=cell.getBoundingClientRect();
+      return {id:cell.dataset.elsIndex,x:rect.x+rect.width/2,y:rect.y+rect.height/2,left:el.scrollLeft};
+    });
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.ok(await region.evaluate(el=>el.scrollLeft)<anchor.left,'right moves the matrix content right');
+    await page.keyboard.press('ArrowLeft');
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    const {x,y}=anchor, dx=23, dy=19;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-36,y},{x:x+36,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx-56,y:y+dy},{x:x+dx+56,y:y+dy}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.__state?.ui?.zoom>1);
+    await stage.locator('.els29-native-matrix-scroll:not(.is-pinching)').waitFor();
+    const held=await region.locator(`[data-els-index="${anchor.id}"]`).boundingBox();
+    assert.ok(Math.abs(held.x+held.width/2-x-dx)<5&&Math.abs(held.y+held.height/2-y-dy)<5,
+      'the same letter stays under the moving midpoint after the engine confirms the zoom');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+dx-56,y:y+dy},{x:x+dx+56,y:y+dy}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-36,y},{x:x+36,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.__state?.ui?.zoom<1.1);
+    await stage.locator('.els29-native-matrix-scroll:not(.is-pinching)').waitFor();
+    const restored=await region.locator(`[data-els-index="${anchor.id}"]`).boundingBox();
+    assert.ok(Math.abs(restored.x+restored.width/2-x)<5&&Math.abs(restored.y+restored.height/2-y)<5,
+      'pinching back out returns the same letter to the original midpoint');
+    await cdp.detach();
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true,holdSavedLoad:true});
+ });
+
+test('matrix camera tours the existing marks, yields to manual input and respects motion settings',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.evaluate(()=>window.__openReviewedCipher({
+      id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+      title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+      corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
+      positions:{findings:[{t:'תשעו',color:0}]},
+    }));
+    const stage=page.locator('.els29-native-stage');
+    await stage.waitFor();
+    await stage.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const controls=stage.getByRole('group',{name:'מצלמה והצגת המטריצה'});
+    const stop=controls.getByRole('button',{name:'עצור תנועה'});
+    await stop.waitFor({timeout:25000});
+    const matrix=stage.locator('.els29-native-matrix-scroll');
+    const marks=matrix.locator('.is-axis,.is-finding,.is-source-text');
+    const original=await marks.count();
+    assert.ok(original>12);
+    const before=await identity(page);
+    const commands=await page.evaluate(()=>window.__hostLog.length);
+    const player=controls.getByRole('region',{name:'מצב מצלמה'});
+    await player.getByRole('combobox',{name:'שניות לכל ממצא'}).selectOption('4');
+    await player.getByRole('status').filter({hasText:'תשעו'}).waitFor({timeout:9000});
+    assert.equal(await marks.count(),original);
+    assert.equal(await page.evaluate(()=>window.__hostLog.length),commands,'camera frames never query the engine');
+    assert.deepEqual(await identity(page),before);
+    await player.getByRole('button',{name:'הצגה אוטומטית',exact:true}).click();
+    await stop.waitFor();
+    await matrix.dispatchEvent('pointerdown',{pointerType:'touch'});
+    await stop.waitFor({state:'hidden'});
+    await player.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),original);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await player.locator('button:disabled').filter({hasText:'הצגה אוטומטית'}).waitFor();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await player.locator('button:enabled').filter({hasText:'הצגה אוטומטית'}).waitFor();
+    assert.equal(await player.getByRole('button',{name:'הבא',exact:true}).isEnabled(),true);
+    assert.equal(await matrix.evaluate(el=>getComputedStyle(el.querySelector('.els29-native-cell')).fontSize),'17px');
+    assert.ok(await matrix.evaluate(el=>el.scrollHeight>el.clientHeight));
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
+ });
+
 const host = `import React,{useRef,useEffect} from 'react';
 export default function Host(props){
  const frame=useRef(null),latest=useRef(props),ready=useRef(false);latest.current=props;
@@ -1058,6 +1376,8 @@ export default function Host(props){
 const entry = `import React from 'react';import {flushSync} from 'react-dom';import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import Native from '/src/components/experience2029/ElsNativeClassic2029.jsx';
+import ProfileSwitch from '/src/components/experience2029/ElsMatrixProfileSwitch.jsx';
+import {reviewedCipherMatrix} from '/src/lib/research/cipherPresentationReview.js';
 import Advanced from '/src/components/experience2029/ElsAdvancedSearch2029.jsx';
 import '/src/components/experience2029/els2029-research.css';
 import {resolve2029Palette,use2029Palette} from '/src/lib/palette2029.js';
@@ -1071,14 +1391,17 @@ window.__setThemePreset=setThemePreset;
 window.__findingColors={findingColorChoices,projectFindingColor,nextFindingColor,resolve2029Palette};
 function Fixture(){
 const [,forceRender]=React.useState(0);window.__forceParentRender=()=>flushSync(()=>forceRender(n=>n+1));
-const [matrix,setMatrix]=React.useState(null);window.__openSavedMatrix=setMatrix;window.__fixtureMatrix=matrix;
+const [compactProfile,setCompactProfile]=React.useState('CLASSIC');
+const compactWorkspace=!!window.__fixtureCompactWorkspace;
+const compactProfiles=compactWorkspace?React.createElement(ProfileSwitch,{compact:true,profile:compactProfile,onChange:setCompactProfile,allowed:['CLASSIC','RESEARCH']}):null;
+const [matrix,setMatrix]=React.useState(null);window.__openSavedMatrix=setMatrix;window.__openReviewedCipher=row=>setMatrix(reviewedCipherMatrix(row));window.__fixtureMatrix=matrix;
 const [matrixReading,setMatrixReading]=React.useState(null);window.__setMatrixReading=setMatrixReading;
 const [researchLoad,setResearchLoad]=React.useState(null);window.__loadResearch=setResearchLoad;
 const restoreResearch=item=>setResearchLoad({...item,researchNonce:crypto.randomUUID()});
 const [researchProbe,setResearchProbe]=React.useState(window.__fixtureInitialProbe||null),pendingProbe=React.useRef(window.__fixtureInitialProbe?.requestId??null);
 window.__probeResearch=request=>{pendingProbe.current=request?.requestId??null;setResearchProbe(request);};
 const palette=resolve2029Palette(useThemePreset(),'research_lab');
-const fields={page:'pageBg',panel:'card','panel-soft':'cardSoft',line:'border','line-strong':'borderStrong',accent:'accent','accent-text':'accentText','accent-secondary':'accentSecondary',ink:'ink',muted:'inkSoft','focus-ring':'focusRing','on-accent':'onAccent','accent-btn':'accentBtn','warm-accent':'warmAccent'};
+const fields={page:'pageBg',panel:'card','panel-soft':'cardSoft',line:'border','line-strong':'borderStrong',accent:'accent','accent-text':'accentText','accent-secondary':'accentSecondary',ink:'ink',muted:'inkSoft','focus-ring':'focusRing','on-accent':'onAccent','accent-btn':'accentBtn','warm-accent':'warmAccent','brand-gold':'brandGold','brand-sapphire':'brandSapphire',discovery:'accentDiscovery'};
 const style={fontFamily:'Arial',color:palette.ink,background:palette.pageBg,minHeight:'100vh',padding:12};
 for(const [key,value] of Object.entries(fields))style['--s29-'+key]=palette[value];
 for(const [key,value] of Object.entries({micro:14,small:15,body:16,ui:15,lead:20,title:24}))style['--s29-type-'+key]=value+'px';
@@ -1091,7 +1414,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,matrixOpenKey:window.__fixtureMatrixArrival ? matrix?.id : null,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
@@ -1200,10 +1523,14 @@ const realHostStubs = {
       row.positions=payload.p_positions;if(payload.p_image_url!=null)row.image_url=payload.p_image_url;
       row.description=payload.p_description;row.engine_detail=payload.p_engine_detail;return {error:null};
     },functions:{invoke:async(name,{body,signal})=>{const {op,...payload}=body;
+    if(payload.strategy?.policy==='SAVED_SKIP_REPLAY_V1')window.__savedAxisCandidates=payload.candidates;
+    if(window.__holdSavedFinding&&payload.strategy?.policy==='WINDOW_CANDIDATE_V1')await new Promise(resolve=>{window.__releaseSavedFinding=()=>{window.__holdSavedFinding=false;resolve();};});
     if(window.__fixtureHoldVerification)await new Promise(resolve=>{(window.__fixtureHeld||=[]).push(resolve);window.__fixtureReleaseVerification=()=>window.__fixtureHeld.splice(0).forEach(done=>done());signal?.addEventListener('abort',()=>{window.__fixtureAborts=(window.__fixtureAborts||0)+1;resolve();},{once:true});});
     if(Array.isArray(window.__fixtureHoldOps)&&window.__fixtureHoldOps.includes(op))await new Promise(resolve=>{(window.__fixtureHeldOps||=[]).push(resolve);window.__fixtureReleaseHeld=()=>window.__fixtureHeldOps.splice(0).forEach(done=>done());signal?.addEventListener('abort',resolve,{once:true});});
     if(signal?.aborted)return {data:null,error:{message:'aborted'}};
     if(window.__fixtureVerificationDelay)await new Promise(resolve=>setTimeout(resolve,window.__fixtureVerificationDelay));
+    (window.__bridgeCalls||=[]).push({op,interactionId:payload.interaction_id});
+    if(window.__fixtureRateLimited)return {data:null,error:{context:new Response('{"error":"rate_limited"}',{status:429})}};
     const response=await fetch('/oracle',{method:'POST',body:JSON.stringify({op,payload,denied:window.__fixtureVerificationDenied})}).then(result=>result.json());return response.ok?{data:response,error:null}:{data:null,error:{message:response.error}};}}};`,
   '../lib/img.js': `export const thumb=(value)=>value;`,
   '../lib/research/useUniversalWorkspace.js': `const workspace={upsertFinding:()=>{}};export const useUniversalWorkspace=()=>workspace;`,
@@ -1225,7 +1552,7 @@ const frameStubs = {
 };
 
 async function withNative(viewport, run, options = {}) {
-  const { telemetry = false, realHost = false, loadGolden = true, onboarded = true, tier = 'admin', mobile = false, fullFrame = false, leavesMatrix = false, reentrantRender = false, guided = false, matrixAnalysis = false, readingIndicator = false, researchProfile = true, initialProbe = null } = options;
+  const { telemetry = false, realHost = false, loadGolden = true, onboarded = true, tier = 'admin', mobile = false, fullFrame = false, leavesMatrix = false, reentrantRender = false, guided = false, matrixAnalysis = false, readingIndicator = false, researchProfile = true, initialProbe = null, holdSavedLoad = false } = options;
   const fixture = {
     name: 'els-native-browser-fixture', enforce: 'pre',
     transform(code,id){
@@ -1275,7 +1602,7 @@ async function withNative(viewport, run, options = {}) {
     await server.listen();
     browser = await pw.chromium.launch({ headless: true, executablePath });
     const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-    if(readingIndicator)await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    if(readingIndicator||process.env.ELS_OFFLINE==='1')await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     if(telemetry){
       page.__elsTelemetry=[];
       await page.route('**/*',route=>{
@@ -1306,7 +1633,7 @@ async function withNative(viewport, run, options = {}) {
       window.__fixtureResearchProfile=researchProfile;
       if (onboarded) localStorage.setItem('tzofen_onboarded_v1', '1');
       window.__fixtureLoadGolden = loadGolden;
-      window.__fixtureTier = tier;
+      window.__fixtureTier = sessionStorage.getItem('fixture-tier-after-login') || tier;
       if (!realHost) return;
       if (window === window.parent) {
         window.__mounts = 0;
@@ -1335,6 +1662,19 @@ async function withNative(viewport, run, options = {}) {
       });
     }, { realHost, loadGolden, onboarded, tier, fullFrame, reentrantRender, guided, matrixAnalysis, readingIndicator, researchProfile, initialProbe });
     if (realHost && loadGolden) await page.addInitScript((item) => { window.__fixtureGolden = item; }, golden);
+    if (holdSavedLoad) await page.addInitScript(()=>{
+      if (window !== window.parent) return;
+      window.__fixtureMatrixFirst=true;
+      const holdLoad = event => {
+        if(event.data?.type!=='operation'||event.data.kind!=='load'||event.data.status!=='done') return;
+        event.stopImmediatePropagation();
+        window.removeEventListener('message',holdLoad,true);
+        window.__releaseSavedLoad=()=>window.dispatchEvent(new MessageEvent('message',{
+          data:event.data,origin:event.origin,source:event.source,
+        }));
+      };
+      window.addEventListener('message',holdLoad,true);
+    });
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture`);
     if (loadGolden) {
       await page.waitForFunction((id) => window.__state?.provenance?.editId === id, golden.id, { timeout: 60000 });
@@ -1973,10 +2313,11 @@ test('native UI: fresh anonymous 2029 searches bypass legacy demo gates while ca
    assert.equal(await page.locator('[data-fixture-subscribe-gate]').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('tzofen_onboarded_v1')),null);
    await page.evaluate(()=>window.__fixtureVerificationDenied=true);
+   const retained=await identity(page);
    await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('גאולה');await activate(page,'חפש');
-   await page.waitForFunction(()=>window.__state?.term==='גאולה'&&window.__state?.status==='candidate');
-   assert.notEqual(await page.evaluate(()=>window.__state.verification.state),'MATCH','server verification denial still fails closed');
-   assert.equal(await page.locator('.els29-native-cell.is-axis').count(),0);
+   await page.waitForFunction(()=>window.__operation?.status==='error');
+   assert.deepEqual(await identity(page),retained,'server verification denial preserves only the prior axis');
+   assert.equal(await page.evaluate(()=>window.__log.some(message=>message.type==='state'&&message.term==='גאולה'&&message.axis)),false);
    await expectNative(page,url,'canonical verification denial');
   },{realHost:true,loadGolden:false,onboarded:false,tier:'anon'});
  });
@@ -2332,8 +2673,19 @@ test('Research matrix scrolls and drags vertically as well as horizontally, and 
     assert.equal(await rail.getByRole('button',{name:/הגדל מטריצה|הקטן מטריצה/}).count(),0,'the duplicate side zoom is removed');
     assert.equal(await page.getByRole('button',{name:'הגדל מטריצה',exact:true}).count(),1,'the zoom bar above the matrix stays');
     const box=page.locator('.els29-native-matrix-scroll');
-    const sizes=await box.evaluate(el=>({sh:el.scrollHeight,ch:el.clientHeight,sw:el.scrollWidth,cw:el.clientWidth}));
-    assert.ok(sizes.sh>sizes.ch+40,'the matrix has vertical overflow inside its own box');
+    const measure=()=>box.evaluate(el=>({sh:el.scrollHeight,ch:el.clientHeight}));
+    let sizes=await measure();
+    if(sizes.sh<=sizes.ch+40){
+      assert.ok(sizes.ch<=sizes.sh+1,'a fitting matrix does not get extra blank scroll area');
+      const zoom=page.getByRole('button',{name:'הגדל מטריצה',exact:true});
+      for(let i=0;i<3 && sizes.sh<=sizes.ch+40;i++){
+        const current=await page.evaluate(()=>window.__state.ui.zoom);
+        await zoom.click();
+        await page.waitForFunction(old=>window.__state.ui.zoom>old,current);
+        sizes=await measure();
+      }
+    }
+    assert.ok(sizes.sh>sizes.ch+40,'the oversized matrix has vertical overflow inside its own box');
     const before=await box.evaluate(el=>el.scrollTop);
     await box.scrollIntoViewIfNeeded();
     // The fixed bottom bar (.sod29-command-island) covers the lowest part of the viewport: a press there reaches the bar, not the matrix.
@@ -2379,6 +2731,12 @@ test('native save: private retry, same-record update and exact restore preserve 
     await page.waitForFunction(()=>window.__state?.findings?.some(f=>f.t==='התורה'&&f.shown.length));
     await radius(page,5);
     await activate(page,'שמירה');
+    await page.getByText('חלוקת הציר למילים',{exact:true}).click();
+    const phrase=page.getByRole('textbox',{name:'הביטוי כפי שתרצו לקרוא אותו',exact:true});
+    await phrase.fill('תורה אחרת');
+    assert.equal(await phrase.getAttribute('aria-invalid'),'true');
+    await phrase.fill('תורה קדשה');
+    assert.equal(await phrase.getAttribute('aria-invalid'),null);
     await page.getByRole('textbox',{name:'שם הצופן',exact:true}).fill('מחקר שמור לבדיקה');
     const note='מצאתי הצטלבות מעניינת, ואחזור לבדוק את הפסוקים בהמשך.';
     await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill(note);
@@ -2393,6 +2751,7 @@ test('native save: private retry, same-record update and exact restore preserve 
     const saved=await page.evaluate(()=>window.__savedRows[0]);
     const state=await page.evaluate(()=>window.__state);
     assert.equal(saved.start_index,state.axis.start);assert.equal(saved.direction,state.axis.direction);
+    assert.equal(saved.positions.axisReading,'תורה קדשה');
     assert.equal(saved.title,'מחקר שמור לבדיקה');assert.equal(saved.description,note);
     assert.equal(saved.positions.view.findingRadius,5);
     assert.equal(saved.positions.findings[0].color,state.findings[0].color);
@@ -2775,7 +3134,7 @@ test('native presentation: verse words alternate from either entry and camera re
   await activate(page,'הדגש פסוק במטריצה');
   const commands=await page.evaluate(()=>window.__hostLog.length);
   const originalMarks=await page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text').count();
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
   const presenter=page.getByRole('region',{name:'מצב מצלמה',exact:true});
   assert.equal(await page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text').count(),0);
   await presenter.getByRole('button',{name:'מסך מלא',exact:true}).click();
@@ -2800,7 +3159,7 @@ test('native presentation: verse words alternate from either entry and camera re
   assert.equal(await page.evaluate(()=>window.__hostLog.length),commands,'presentation never searches or mutates engine');
   await activate(page,'סיים הצגה');
   await page.setViewportSize({width:390,height:844});
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
 
   await presenter.getByRole('button',{name:'מסך מלא',exact:true}).click();
   await page.waitForFunction(()=>document.fullscreenElement);
@@ -2815,11 +3174,33 @@ test('native presentation: verse words alternate from either entry and camera re
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await activate(page,'הדגש פסוק במטריצה');await cell.dispatchEvent('click');
   await page.waitForFunction(()=>document.querySelector('.is-verse-word'));
-  await activate(page,'מצב מצלמה');
+  await activate(page,'הצגה מדורגת');
   await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('משה');
   await activate(page,'חפש');
   assert.equal(await page.locator('.is-verse-word').count(),0);assert.equal(await presenter.count(),0,'new search clears presentation and its timer');
  });
+});
+
+test('native film reveals one admitted letter at a time and holds when paused',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+  await withNative({width:390,height:850},async page=>{
+    await activate(page,'סרט אות אחר אות');
+    const presenter=page.getByRole('region',{name:'מצב מצלמה',exact:true});
+    await presenter.getByRole('button',{name:'השהה הצגה',exact:true}).click();
+    while(await presenter.getByRole('button',{name:'הקודם',exact:true}).isEnabled()){
+      await presenter.getByRole('button',{name:'הקודם',exact:true}).click();
+    }
+    const marks=page.locator('.els29-native-cell.is-axis,.els29-native-cell.is-finding,.els29-native-cell.is-source-text');
+    assert.equal(await marks.count(),0);
+    await presenter.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),1);
+    await page.waitForTimeout(300);
+    assert.equal(await marks.count(),1);
+    await presenter.getByRole('button',{name:'הבא',exact:true}).click();
+    assert.equal(await marks.count(),2);
+    await presenter.getByRole('button',{name:'סיים הצגה',exact:true}).click();
+    assert.equal(await presenter.count(),0);
+  },{mobile:true,researchProfile:false});
 });
 
 test('guided discovery inspects at most four exact occurrences, keeps raw runs advanced and fits 320px',
@@ -3001,7 +3382,10 @@ test('native results: regular and crossed searches expose selectable results in 
    const list=page.locator('[aria-label="רשימת תוצאות החיפוש"]');
    await page.waitForFunction(()=>document.querySelectorAll('[aria-label="רשימת תוצאות החיפוש"] .els29-native-result').length===80);
    assert.equal(await list.isVisible(),true);assert.equal(await list.locator('.els29-native-result').count(),80);
-   const bounds=await page.locator('#els29-context-panel').boundingBox();assert.ok(bounds.y>=0&&bounds.y<844,`completed mobile ${scope} results come into view: ${JSON.stringify(bounds)}`);
+   await page.waitForFunction(()=>{
+    const bounds=document.querySelector('#els29-context-panel .els29-native-panel-head')?.getBoundingClientRect();
+    return bounds?.height>0&&bounds.y>=0&&bounds.bottom<=innerHeight;
+   },null,{timeout:3000});
    assert.equal(await page.getByRole('dialog').count(),0);
    assert.ok(results.items.every(item=>item.skip>=2&&item.ref&&['fwd','back'].includes(item.direction)));
    await activate(page,'מופע קודם');
@@ -3767,7 +4151,11 @@ test('owner 18.11: fullscreen is the same interface re-laid: the page\'s own too
     const box=sel=>page.evaluate(sel=>{const el=document.querySelector(sel);if(!el||getComputedStyle(el).display==='none')return null;const r=el.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};},sel);
     const inView=async sel=>{const b=await box(sel);return !!b&&b.l>=-1&&b.t>=-1&&b.r<=width+1&&b.b<=height+1;};
     // The matrix has the screen: on a phone it used to share it with a second toolbar row.
-    const scroll=await box('.els29-native-matrix-scroll');assert.ok(scroll.h>=height*0.6,JSON.stringify({width,scroll}));
+    const scroll=await box('.els29-native-matrix-scroll');
+    if(scroll.h<height*0.6){
+      const stage=await page.locator('.els29-native-stage').evaluate(el=>[...el.children].map(node=>({class:node.className,height:node.getBoundingClientRect().height})));
+      assert.fail(JSON.stringify({width,scroll,stage}));
+    }
     // The axis is in view after the box was resized (it used to slide out).
     await page.waitForFunction(()=>{const s=document.querySelector('.els29-native-matrix-scroll'),a=s?.querySelector('.els29-native-cell.is-axis');if(!a)return false;
       const v=s.getBoundingClientRect(),r=a.getBoundingClientRect();return r.left>=v.left-1&&r.right<=v.right+1&&r.top>=v.top-1&&r.bottom<=v.bottom+1;},null,{timeout:5000});
@@ -4319,3 +4707,253 @@ async function telemetryBrowserCase(width){
 }
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 390',telemetryBrowserOptions,()=>telemetryBrowserCase(390));
 test('ELS telemetry covers real tool clicks and engine outcomes without typed content at 1280',telemetryBrowserOptions,()=>telemetryBrowserCase(1280));
+
+test('progressive saved opening paints the spaced verified axis before delayed findings', {skip:!canRun,timeout:90000},async()=>{
+ for(const width of [390,1440])await withNative({width,height:900},async page=>{
+  await page.evaluate(()=>{
+   window.__holdSavedFinding=true;
+   window.__fixtureMatrixFirst=true;
+   window.__fixtureCompactWorkspace=true;
+   window.__openReviewedCipher({id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+    title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+    corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+    positions:{findings:[{t:'אליהו',sh:['1820_1_27914'],color:'#e0851b'}]}});
+  });
+  const phrase=page.getByRole('group',{name:'קריאת הציר הראשי'});
+  await phrase.waitFor();
+  assert.deepEqual(await phrase.getByRole('button').allTextContents(),['משיח','טבת','עשירי']);
+  const stage=page.locator('.els29-native-stage');
+  assert.equal(await stage.locator('.is-axis[data-axis-break]').count(),2);
+  assert.deepEqual(await page.evaluate(()=>window.__savedAxisCandidates),[{skip:1820,dir:1,start:15170}]);
+  await page.waitForFunction(()=>typeof window.__releaseSavedFinding==='function');
+  assert.equal(await page.evaluate(()=>window.__log.some(x=>x.kind==='load'&&x.status==='done')),false);
+  await stage.locator('.els29-compact-word').filter({hasText:'משיח טבת עשירי'}).waitFor();
+  await phrase.getByRole('button',{name:'עשירי',exact:true}).click();
+  assert.equal(await phrase.getByRole('button',{name:'עשירי',exact:true}).getAttribute('aria-pressed'),'true');
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR)await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,`axis-reading-${width}.png`)});
+  await page.evaluate(()=>window.__releaseSavedFinding());
+  await page.waitForFunction(()=>window.__log.some(x=>x.kind==='load'&&x.status==='done'));
+  assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'1820_1_15170');
+  assert.equal(await page.locator('iframe').count(),1);
+ },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+});
+
+test('the published back-reading cipher uses the spaced title without inventing boundaries', {skip:!canRun,timeout:60000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const archivedPoster = "data:image/webp;base64," + readFileSync(join(root,"src/components/experience2029/media/els-reviewed-7018.webp")).toString("base64");
+  await page.evaluate(archivedPoster=>{
+   window.__fixtureHoldVerification=true;
+   window.__fixtureMatrixFirst=true;
+   window.__fixtureCompactWorkspace=true;
+   window.__openSavedMatrix({id:'9e193d77-6e62-465b-8a50-0d16fc0eba7f',title:'מי שחקר קודים זכה !!!',visibility:'public',status:'published',
+    search_term:'מישחקרקודימזכה',scope:'torah',skip_distance:7018,corpus_id:'0b022e8eef6f9c16',start_index:204094,direction:'back',
+    positions:{shapeUrl:archivedPoster}});
+  },archivedPoster);
+  const poster=page.getByAltText('תמונת המטריצה השמורה');
+  await poster.waitFor();
+  await page.waitForFunction(()=>document.querySelector('.els29-saved-poster')?.naturalWidth>0,null,{timeout:12000});
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR)await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'saved-poster-mobile.png')});
+  await page.waitForFunction(()=>typeof window.__fixtureReleaseVerification==='function',null,{timeout:12000});
+  await page.evaluate(()=>{window.__fixtureHoldVerification=false;window.__fixtureReleaseVerification();});
+  const phrase=page.getByRole('group',{name:'קריאת הציר הראשי'});
+  await phrase.waitFor();
+  assert.deepEqual(await phrase.getByRole('button').allTextContents(),['מי','שחקר','קודים','זכה']);
+  assert.equal(await poster.count(),0);
+  const tones=await phrase.getByRole('button').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color));
+  assert.equal(new Set(tones).size,4);
+  const breaks=await page.locator('.is-axis[data-axis-break=back]').evaluateAll(cells=>cells.map(cell=>Number(cell.dataset.elsIndex)).sort((a,b)=>b-a));
+  assert.deepEqual(breaks,[190058,161986,126896]);
+  await phrase.getByRole('button',{name:'שחקר',exact:true}).click();
+  assert.equal(await page.locator('.is-axis[data-axis-current=true]').count(),4);
+  assert.equal(await page.getByRole('button',{name:'חזרה לצופן',exact:true}).count(),0);
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR){
+   await phrase.scrollIntoViewIfNeeded();
+   await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'mi-shehakar-mobile.png')});
+  }
+ },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
+});
+
+test('unified saved cipher keeps its Royal search above the matrix and discovery below it', { skip: !canRun, timeout: 150000 }, async () => {
+  for (const width of [320, 390, 1440]) await withNative({ width, height: 900 }, async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      window.__fixtureMatrixFirst = true;
+      window.__fixtureCompactWorkspace = true;
+      window.__fixtureUnifiedWorkspace = true;
+      window.__fixtureMatrixArrival = true;
+      window.__openReviewedCipher({
+        id: 'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9', visibility: 'public', status: 'published',
+        title: 'משיח טבת עשירי', search_term: 'משיח טבת עשירי', scope: 'torah', skip_distance: 1820,
+        corpus_id: '0b022e8eef6f9c16', start_index: 15170, direction: 'fwd',
+        positions: { findings: [{ t: 'אליהו', sh: ['1820_1_27914'], color: '#e0851b' }] },
+      });
+    });
+    const discover = page.getByRole('button', { name: 'גלה במטריצה', exact: true });
+    const viewport = page.locator('.els29-native-matrix-scroll');
+    await page.waitForFunction(() => document.activeElement?.dataset.savedMatrixEntry === 'true');
+    await viewport.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const button = [...document.querySelectorAll('.els29-unified-actions button')].find(node => node.textContent === 'גלה במטריצה');
+      return button && !button.disabled;
+    });
+    await page.evaluate(() => { window.__unifiedFrame = document.querySelector('iframe'); });
+    assert.equal(await page.evaluate(() => (window.__lensRuns || []).length), 0);
+    const search = page.locator('#els29-query');
+    const draft = search.getByRole('textbox', { name: 'מילה או ביטוי' });
+    const scopeOptions = search.getByLabel('אפשרויות חיפוש', { exact: true });
+    const initialRequests = await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length);
+    for (const theme of ['light', 'parchment', 'dark']) {
+      await page.evaluate(preset => window.__setThemePreset(preset), theme);
+      const [input, action, grid, options] = await Promise.all([draft.boundingBox(), search.getByRole('button', { name: 'חפש בתורה' }).boundingBox(), viewport.boundingBox(), scopeOptions.boundingBox()]);
+      assert.ok(input.y + input.height < grid.y);
+      assert.ok(input.height >= 44 && action.height >= 44);
+      assert.ok(Math.abs(input.y - action.y) <= 2, 'the input and submit share a line');
+      assert.ok(options.height >= 44 && options.width >= 44 && Math.abs(input.y - options.y) <= 4, 'search options share a compact row');
+      assert.ok(await search.evaluate(node => getComputedStyle(node).backgroundImage.includes('radial-gradient')));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    }
+    if (process.env.ELS_PANEL_SCREENSHOTS) {
+      await search.evaluate(node => node.scrollIntoView({ block: 'start' }));
+      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `royal-search-${width}.png`) });
+    }
+    await draft.fill('שלום');
+    await scopeOptions.click();
+    await search.getByRole('button', { name: 'כל התנ״ך', exact: true }).click();
+    await scopeOptions.click();
+    assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
+    assert.equal(await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length), initialRequests);
+    await discover.click();
+    const panel = page.getByRole('region', { name: 'גילוי וקשרים במטריצה' });
+    await panel.waitFor();
+    await page.waitForFunction(() => window.__lensRuns?.length === 1 && window.__lens?.ok && !window.__lens.pending);
+    const [gridBounds, panelBounds] = await Promise.all([viewport.boundingBox(), panel.boundingBox()]);
+    assert.ok(panelBounds.y >= gridBounds.y + gridBounds.height - 1);
+    assert.ok(panelBounds.width >= gridBounds.width - 24);
+    await researchView(page, 'מבנים').click();
+    await researchView(page, 'גילוי').click();
+    assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
+    if (process.env.ELS_PANEL_SCREENSHOTS) {
+      await panel.locator('.els29-research-views').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `unified-research-${width}.png`) });
+    }
+    await page.getByRole('button', { name: 'סריקה וממצאים', exact: true }).click();
+    assert.equal(await page.getByRole('complementary', { name: 'חלונית גילוי' }).isVisible(), false);
+    await page.getByRole('button', { name: 'חזור לצפייה', exact: true }).click();
+    await viewport.scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
+    const player = page.locator('.els29-inline-player');
+    await player.waitFor();
+    assert.equal(await draft.isVisible(), true);
+    assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    const scale = node => {
+      const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor, style.fontWeight, style.borderTopWidth, style.borderBottomWidth];
+    };
+    assert.equal(new Set(await viewport.locator('.is-axis').evaluateAll(cells => cells.map(cell => getComputedStyle(cell).backgroundColor))).size, 1);
+    for (const word of ['משיח', 'טבת', 'עשירי']) {
+      await player.getByRole('button', { name: 'הבא', exact: true }).click();
+      await player.locator('[data-reading-accent]').getByText(word, { exact: true }).waitFor();
+      const cells = viewport.locator('[data-axis-current=true]');
+      assert.equal(await cells.count(), word.length);
+      const [ink, fill, weight, top, bottom] = await cells.last().evaluate(scale);
+      const [normalInk, normalFill, normalWeight, normalTop, normalBottom] = await viewport.locator('.is-axis:not([data-axis-current]):not([data-axis-break])').first().evaluate(scale);
+      assert.deepEqual([ink, fill, weight, top, bottom], [normalFill, normalInk, normalWeight, normalTop, normalBottom]);
+    }
+    const full = player.getByRole('button', { name: 'מסך מלא', exact: true });
+    if (width === 390) await page.evaluate(() => {
+      document.querySelector('.els29-native-stage-column').requestFullscreen = undefined;
+    });
+    await full.click();
+    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement || document.querySelector('[aria-modal=true].is-camera-viewport'))), true);
+    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).click();
+    await full.waitFor();
+    assert.equal(await draft.isVisible(), true);
+    await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'פתח למחקר', exact: true }).isVisible(), true);
+    assert.equal(await page.evaluate(() => window.__unifiedFrame === document.querySelector('iframe')), true);
+    assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
+    assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.equal(await draft.inputValue(), 'שלום');
+    await page.evaluate(() => { window.__fixtureHoldOps = ['page']; });
+    await search.getByRole('button', { name: 'חפש בתנ״ך', exact: true }).click();
+    await page.waitForFunction(count => (window.__hostLog || []).filter(row => row.type === 'native-search').length === count + 1, initialRequests);
+    const request = await page.evaluate(() => window.__hostLog.findLast(row => row.type === 'native-search').request);
+    assert.equal(request.term, 'שלום');
+    assert.equal(request.scope, 'tanakh');
+  }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width < 981 });
+});
+
+test('337 reliability: consent, guest return, member retry, reload and private receipt on mobile',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+   const consent=page.getByLabel('שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות');
+   const saveAction=page.getByRole('button',{name:'שמירת הצופן',exact:true});
+   const restore=page.getByRole('button',{name:'שחזר טיוטה',exact:true});
+   const note=page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true});
+   const shot=async name=>{
+     if(process.env.ELS_SCREENSHOT_DIR)await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,name)});
+   };
+   await saveAction.waitFor();
+   assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(key=>key.startsWith('sod1820:els-recovery:'))),false);
+   await consent.check();
+   const axis=await page.evaluate(()=>window.__state.axis.hitId);
+   await saveAction.scrollIntoViewIfNeeded();
+   assert.ok((await saveAction.boundingBox()).height>=44);
+   await shot('els-337-matrix-save-mobile.png');
+   await saveAction.click();
+   const login=page.getByRole('link',{name:'היכנסו לחשבון כדי לשמור'});
+   assert.equal(new URL(await login.getAttribute('href'),page.url()).searchParams.get('returnTo'),'/code?mode=research');
+   assert.equal(await note.count(),0);
+   await page.evaluate(()=>sessionStorage.setItem('fixture-tier-after-login','registered'));
+   await page.reload();
+   await restore.waitFor();
+   await restore.scrollIntoViewIfNeeded();
+   await shot('els-337-recovery-mobile.png');
+   await restore.click();
+   await page.waitForFunction(id=>window.__state?.verification?.state==='MATCH'&&window.__state?.axis?.hitId===id,axis);
+   await saveAction.click();
+   const text='ממצא בדיקה מבודדת לשחזור לאחר רענון.';
+   await note.fill(text);
+   await page.evaluate(()=>window.__saveFails=true);
+   await activate(page,'שמירת צופן');
+   await page.locator('.els29-native-save-result [role=alert]').waitFor();
+   assert.equal(await note.inputValue(),text);
+   await page.reload();
+   await restore.click();
+   await page.waitForFunction(id=>window.__state?.axis?.hitId===id,axis);
+   await saveAction.click();
+   await note.waitFor();
+   await page.waitForFunction(expected=>document.querySelector('.els29-native-save textarea')?.value===expected,text);
+   await activate(page,'שמירת צופן');
+   await page.locator('.els29-native-save-result [data-state=success]').waitFor();
+   const reopen=page.getByRole('link',{name:'פתח מחדש',exact:true});
+   assert.match(await reopen.getAttribute('href'),/^\/code\?/);
+   await reopen.scrollIntoViewIfNeeded();
+   await shot('els-337-receipt-mobile.png');
+   assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
+   assert.equal(await page.evaluate(()=>window.__publicUploads||0),0);
+ },{realHost:true,mobile:true,tier:'anon'});
+});
+
+test('337 reliability: one action id correlates rate limit and terminal measurement and retains the prior matrix',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+ await withNative({width:390,height:844},async page=>{
+   const previous=await page.evaluate(()=>window.__state.axis.hitId);
+   await page.evaluate(()=>{window.__bridgeCalls=[];window.__fixtureRateLimited=true;});
+   await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('יהוה');
+   await activate(page,'חפש');
+   await page.waitForFunction(()=>window.__operation?.status==='error');
+   assert.equal(await page.evaluate(()=>window.__state.axis.hitId),previous);
+   await page.locator('.els29-native-notice').filter({hasText:'הגעתם למגבלת הבקשות.'}).waitFor();
+   const calls=await page.evaluate(()=>window.__bridgeCalls);
+   assert.ok(calls.length>=1);
+   assert.ok(calls.every(row=>row.interactionId===calls[0].interactionId));
+   for(let i=0;i<20&&!page.__elsTelemetry.some(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);i++)await page.waitForTimeout(50);
+   const terminal=page.__elsTelemetry.find(row=>row.p_event_type==='operation_finished'&&row.p_props.operation_id===calls[0].interactionId);
+   assert.equal(terminal?.p_props.reason,'rate_limited');
+   assert.equal(terminal?.p_props.outcome,'failed');
+ },{realHost:true,mobile:true,telemetry:true,tier:'registered'});
+});

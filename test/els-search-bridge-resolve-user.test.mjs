@@ -33,7 +33,7 @@ const USER_JWT = jwt({ aud: 'authenticated', role: 'authenticated', sub: USER_ID
 const HEBREW_USER_JWT = jwt({ aud: 'authenticated', role: 'authenticated', sub: USER_ID, user_metadata: { full_name: 'ישראל ישראלי ✓ ??>>' }, exp: 2000000000 });
 const ANONYMOUS_AUTH_JWT = jwt({ aud: 'authenticated', role: 'authenticated', sub: USER_ID, is_anonymous: true, exp: 2000000000 });
 
-function load({ env = { SUPABASE_URL: ORIGIN, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY }, authUser = null } = {}) {
+function load({ env = { SUPABASE_URL: ORIGIN, SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY }, authUser = null, rpc = null } = {}) {
   const calls = [];
   const unexpected = [];
   let handler = null;
@@ -55,6 +55,7 @@ function load({ env = { SUPABASE_URL: ORIGIN, SUPABASE_SERVICE_ROLE_KEY: SERVICE
       return respond({ id: USER_ID });
     }
     // The only RPC the handler tests need: stop at the rate limiter so the identity it was given is observable.
+    if (rpc && u.pathname.startsWith('/rest/v1/rpc/')) return rpc(call, respond);
     if (u.pathname === '/rest/v1/rpc/edge_rate_limit_check') return respond({ allowed: false, remaining: 0 });
     unexpected.push(url);
     throw new Error('Unexpected request');
@@ -251,3 +252,25 @@ test('source guard: only the Auth-bound path was touched - the verifier call and
 });
 
 console.log('els-search-bridge resolveUser (A4): PASS');
+
+test('a PostgreSQL statement timeout closes the original trace without returning private error detail', async () => {
+  const interactionId='a2437812-4f87-4a5d-80d7-4cc4145a8f40';
+  const rt=load({rpc:({path},respond)=>{
+    if(path.endsWith('edge_rate_limit_check')||path.endsWith('fn_capability_execution_gate_v1'))return respond({allowed:true});
+    if(path.endsWith('els_verify_batch_v1'))return respond({code:'57014',message:'fixture sensitive error'},500);
+    return respond(true);
+  }});
+  const res=await rt.handler(new Request(ORIGIN,{method:'POST',body:JSON.stringify({
+    op:'verify_batch',term:'תורה',scope:'torah',corpus_id:'0b022e8eef6f9c16',
+    candidates:[{skip:2,dir:1,start:0}],interaction_id:interactionId,
+  })}));
+  assert.equal(res.status,503);
+  const body=await res.json();
+  assert.equal(body.error,'backend_timeout');
+  assert.equal(body.detail,undefined);
+  const started=rt.calls.find(row=>row.path.endsWith('op_trace_begin_v1')).body;
+  const finished=rt.calls.find(row=>row.path.endsWith('op_trace_finish_v1')).body;
+  assert.equal(started.p_context.interaction_id,interactionId);
+  assert.equal(finished.p_trace_id,started.p_trace_id);
+  assert.equal(finished.p_stop_reason,'backend_timeout');
+});

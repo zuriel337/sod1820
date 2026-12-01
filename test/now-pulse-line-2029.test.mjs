@@ -108,8 +108,9 @@ test("alive (ZURIEL 25.11.2026): the server's own newest event time is carried, 
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "2026-11-25T14:00:00+00:00" }).latestAt, "2026-11-25T14:00:00+00:00");
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "not a time" }).latestAt, null);
   const home = fsSync.readFileSync("src/components/experience2029/HomeComposition2029.jsx", "utf8");
-  assert.ok(home.indexOf("<HomeLiveUpdates updates=") < home.indexOf("<NowPulseLineSlot2029"), "pulse line after the updates");
-  assert.ok(home.indexOf("<NowPulseLineSlot2029") < home.indexOf('className="h29-lead-pair"'), "and before the flagship pair");
+  assert.ok(home.indexOf("<PostLatestUpdates2029 home") < home.indexOf("<NowPulseLineSlot2029"), "pulse line after the updates");
+  assert.match(home, /summaryAdmitted \? <NowPulseLineSlot2029/);
+  assert.ok(home.indexOf("data-home-pulse-statistics") < home.indexOf("<NowPulseLineSlot2029"), "pulse is inside bottom statistics");
 });
 
 test("the DEFAULT reader is read exactly once, on success and on failure (no render loop; a failing read is never repeated without end)", { timeout: 20000 }, async () => {
