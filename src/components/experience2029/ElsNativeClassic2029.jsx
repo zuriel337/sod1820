@@ -1365,9 +1365,22 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const [shortSkipView, setShortSkipView] = useState("reading");
   const toolRailRef = useRef(null);
   const panelRef = useRef(null);
+  const resultsScrollRequest = useRef(null);
   const queryRef = useRef(null);
   const panelTriggerRef = useRef(null);
   const toolActionsRef = useRef(null);
+  useLayoutEffect(() => {
+    const requestId = resultsScrollRequest.current;
+    if (!active || activeTool !== "results" || requestId == null || operations.search?.requestId !== requestId) return undefined;
+    // The result panel and the new matrix enter the layout together. Align the committed panel, not the geometry from the preceding search.
+    const frame = requestAnimationFrame(() => {
+      resultsScrollRequest.current = null;
+      if (!window.matchMedia("(max-width:980px)").matches) return;
+      const panel = panelRef.current?.querySelector("#els29-context-panel");
+      if (panel?.getClientRects().length) panel.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, activeTool, operations.search]);
   const panelOffScreen = () => {
     const rect = panelRef.current?.getBoundingClientRect();
     return Boolean(rect) && rect.height > 0 && (rect.top > window.innerHeight - 140 || rect.bottom < 140);
@@ -1734,10 +1747,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       : "לא נמצאו מופעים בסריקה הזאת. אפשר לשנות את המונח ולנסות שוב.");
     if (kind === "search" && ["done", "empty", "error", "cancelled"].includes(operation.status)) {
       if (pendingSearchKey.current?.seq === operation.requestId) pendingSearchKey.current = null;
+      resultsScrollRequest.current = operation.requestId;
       openTool("results");
-      requestAnimationFrame(() => {
-        if (window.matchMedia("(max-width:980px)").matches) panelRef.current?.querySelector("#els29-context-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
-      });
     }
   };
 
