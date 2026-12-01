@@ -4148,7 +4148,11 @@ test('owner 18.11: fullscreen is the same interface re-laid: the page\'s own too
     const box=sel=>page.evaluate(sel=>{const el=document.querySelector(sel);if(!el||getComputedStyle(el).display==='none')return null;const r=el.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};},sel);
     const inView=async sel=>{const b=await box(sel);return !!b&&b.l>=-1&&b.t>=-1&&b.r<=width+1&&b.b<=height+1;};
     // The matrix has the screen: on a phone it used to share it with a second toolbar row.
-    const scroll=await box('.els29-native-matrix-scroll');assert.ok(scroll.h>=height*0.6,JSON.stringify({width,scroll}));
+    const scroll=await box('.els29-native-matrix-scroll');
+    if(scroll.h<height*0.6){
+      const stage=await page.locator('.els29-native-stage').evaluate(el=>[...el.children].map(node=>({class:node.className,height:node.getBoundingClientRect().height})));
+      assert.fail(JSON.stringify({width,scroll,stage}));
+    }
     // The axis is in view after the box was resized (it used to slide out).
     await page.waitForFunction(()=>{const s=document.querySelector('.els29-native-matrix-scroll'),a=s?.querySelector('.els29-native-cell.is-axis');if(!a)return false;
       const v=s.getBoundingClientRect(),r=a.getBoundingClientRect();return r.left>=v.left-1&&r.right<=v.right+1&&r.top>=v.top-1&&r.bottom<=v.bottom+1;},null,{timeout:5000});
