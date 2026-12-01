@@ -2659,6 +2659,7 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_open_activity_2029",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -2678,7 +2679,9 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
+    "test/open-activity-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/reliability-measurement-20261127.test.mjs",
     "test/stats-no-jump-2029.test.mjs",
     "test/stats-recent-meter-2029.test.mjs",
     "test/weekly-trend-2029.test.mjs"
@@ -4066,7 +4069,6 @@
     "631",
     "78",
     "SOD1820 · בית",
-    "×",
     "אימות חשבון",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
@@ -4118,9 +4120,7 @@
     "← כל הפוסט",
     "✕",
     "✕ סגירה",
-    "📖 לפוסט המלא",
-    "🔔 או קבלו התראות מיידיות בדפדפן",
-    "🔗"
+    "🔔 או קבלו התראות מיידיות בדפדפן"
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
@@ -5285,6 +5285,7 @@
     "notification_prefs_guest_get_v1",
     "rd_is_admin",
     "record_referral",
+    "research_domain_actions_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -7311,6 +7312,15 @@
    ],
    "tests": []
   },
+  "research_open_activity_2029": {
+   "routes": [
+    "/stats"
+   ],
+   "tests": [
+    "test/open-activity-2029.browser.mjs",
+    "test/open-activity-2029.test.mjs"
+   ]
+  },
   "get_category_videos": {
    "routes": [
     "/start"
@@ -7721,6 +7731,14 @@
     "test/community-draft-reply-bell.browser.py",
     "test/community-legacy-claim-2029.browser.py"
    ]
+  },
+  "research_domain_actions_2029": {
+   "routes": [
+    "/2029/control"
+   ],
+   "tests": [
+    "test/domain-actions-2029.test.mjs"
+   ]
   }
  },
  "summary": {
@@ -7736,7 +7754,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 32,
    "tableWrites": 31,
-   "buttonLabels": 128
+   "buttonLabels": 125
   },
   "gematria-numbers": {
    "routes": 9,
@@ -7769,7 +7787,7 @@
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 28,
+   "rpcs": 29,
    "tableWrites": 7,
    "buttonLabels": 19
   },
@@ -7804,7 +7822,7 @@
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 27,
+   "rpcs": 28,
    "tableWrites": 31,
    "buttonLabels": 19
   }

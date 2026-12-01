@@ -72,3 +72,5 @@ It takes about **3 to 3.5 minutes** (191 s for the four profiles on the machine 
 ## 18 November fix
 
 `test/measurement-hebrew-path-20261118.test.mjs` runs in the same Analytics measurement contracts step (`live-contracts-2029`). No required-check name or timeout changes.
+
+`test/measurement-337-mobile.browser.mjs` runs in the Sitewide Statistics 2029 browser acceptance job.

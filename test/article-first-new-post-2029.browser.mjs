@@ -125,7 +125,9 @@ test("the viewport centres the public Post and Community emblems while either de
           await centred([".sod29-opening-crown", "#sod29-ssr-article " + medal, "#sod29-ssr-article .sod29-content"]);
         } finally {
           resume();
-          await page.unroute(entry);
+          // Wait for the held handlers to finish their own continue before the route is removed: a plain unroute races them
+          // ("route.continue: Route is already handled!") and can drop the entry module, so the page never adopts the article.
+          await page.unrouteAll({ behavior: "wait" });
         }
       } else {
         await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });
