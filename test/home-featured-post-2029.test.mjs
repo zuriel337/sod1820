@@ -84,6 +84,7 @@ test("the approved cipher post strip uses only its public category, near the lib
   assert.match(home, /HOME_SECTIONS_2029\.ciphers[^]*?<LatestCipherRowSlot2029/);
   const shelf = await readFile(new URL("../src/components/experience2029/LatestCipherRowSlot2029.jsx", import.meta.url), "utf8");
   assert.match(shelf, /category=צפונות בתורה/);
+  assert.match(shelf, /src=\{NOW_SOURCE_LOGOS\.els\.src\}/);
   assert.doesNotMatch(home, /getTzofonStories/);
 });
 
