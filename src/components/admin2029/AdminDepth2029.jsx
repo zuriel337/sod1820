@@ -1,0 +1,53 @@
+// Layer 3 — עומק המערכת: the one tree of every administration capability, by gate, with its owner and state, and the census
+// findings. A filter shows only what is not yet connected or waits for a decision. Detailed technical data lives here, not in front.
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { CAPABILITIES, CENSUS_20261201, GATES, STATE } from "../../lib/admin2029/adminTree2029.js";
+import { fmt } from "./adminShared2029.jsx";
+
+const FILTERS = [["all", "הכול"], ["connected", "מחובר"], ["linked", "קישור"], ["dormant", "רדום"], ["decision", "החלטה"], ["missing", "חסר"]];
+
+export default function AdminDepth2029({ onGate }) {
+  const [filter, setFilter] = useState("all");
+  const counts = useMemo(() => {
+    const all = Object.values(CAPABILITIES).flat();
+    return Object.fromEntries(FILTERS.map(([id]) => [id, id === "all" ? all.length : all.filter(row => row.state === id).length]));
+  }, []);
+  return <section className="adm29-gate" aria-label="עומק המערכת" data-admin-depth="true">
+    <div className="adm29-panel">
+      <h3>העץ האחד של מרכז הניהול</h3>
+      <p className="adm29-note">כל יכולת ניהול שנמצאה בחיי הפרויקט, משויכת לשער אחד ולבעלים הקיים שלה. אין כאן מאגר, תור או הרשאה חדשים.</p>
+      <div className="adm29-filter" role="group" aria-label="סינון לפי מצב">{FILTERS.map(([id, label]) => <button key={id} type="button" className="adm29-pill" aria-pressed={filter === id} onClick={() => setFilter(id)} data-admin-depth-filter={id}>{label} · {counts[id]}</button>)}</div>
+    </div>
+    {GATES.map(gate => {
+      const rows = (CAPABILITIES[gate.id] || []).filter(row => filter === "all" || row.state === filter);
+      if (!rows.length) return null;
+      return <div className="adm29-panel" key={gate.id} data-admin-depth-gate={gate.id}>
+        <div className="adm29-panel-head">
+          <h3><span className="adm29-glyph" aria-hidden="true">{gate.icon}</span> {gate.label}</h3>
+          <span className="adm29-row"><span className="sod29-chip" dir="ltr">{gate.owner}</span><span className="sod29-chip">{gate.freeze}</span><button type="button" className="sod29-action" onClick={() => onGate(gate.id)}>פתח</button></span>
+        </div>
+        <div className="adm29-caps" style={{ borderStyle: "solid" }}><ul>{rows.map(row => <li key={row.id} data-state={row.state}>
+          <span className={`adm29-state s-${row.state}`}>{STATE[row.state].label}</span>
+          <span className="adm29-cap-label">{row.where ? <Link to={row.where}>{row.label}</Link> : row.label}</span>
+          <code dir="ltr">{row.backend}</code>
+        </li>)}</ul></div>
+      </div>;
+    })}
+    <div className="adm29-panel" data-admin-census="true">
+      <h3>מפקד המנגנונים · {CENSUS_20261201.readAt}</h3>
+      <div className="adm29-census">
+        <span><b>{fmt(CENSUS_20261201.functions)}</b><small>פונקציות במסד</small></span>
+        <span><b>{fmt(CENSUS_20261201.adminFunctions)}</b><small>admin_*</small></span>
+        <span><b>{fmt(CENSUS_20261201.triggers)}</b><small>טריגרים</small></span>
+        <span><b>{fmt(CENSUS_20261201.cronActive)}/{fmt(CENSUS_20261201.cronJobs)}</b><small>ריצות רקע</small></span>
+        <span><b>{fmt(CENSUS_20261201.edgeFunctions)}</b><small>Edge Functions חיות</small></span>
+        <span><b>{fmt(CENSUS_20261201.edgeFunctionsInRepo)}</b><small>במאגר</small></span>
+      </div>
+      <h4>ממצאים</h4>
+      <ul className="adm29-rows">{CENSUS_20261201.findings.map(text => <li key={text}><span>{text}</span></li>)}</ul>
+      <p className="adm29-note">בסיס: origin/main {CENSUS_20261201.base}. מרכז ניהול קודם (Legacy /admin, ‏51 לשוניות ב־8 קבוצות) שמור ב־Git בקומיט b0a752c66; ממנו נלקחו המבנה והשפה, לא הקוד.</p>
+      <div className="adm29-row"><Link className="sod29-action" to="/2029/control">חדר הבקרה הטכני: עקבות ריצה, וידאו ותעבורה</Link></div>
+    </div>
+  </section>;
+}

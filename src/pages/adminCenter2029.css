@@ -1,0 +1,138 @@
+/* ADMIN_CENTER_UNIFIED_337 — מרכז הניהול. Royal blue for actions, Crown gold for identity ornament only (Design V2 §6, §14).
+   Theme-aware: every colour is a frame token (--s29-*), so Night / Day / Parchment follow the site. Mobile first; 44px targets;
+   Dense Row Law: short items sit on one row and boxes shrink to their content. Loaded with the /admin chunk only. */
+.adm29{--adm-gold:var(--s29-brand-gold,#f9ba3f);--adm-royal:var(--s29-accent,#315dd5);--adm-sapphire:var(--s29-brand-sapphire,#1957d9);
+  --adm-gap:12px;display:flex;flex-direction:column;gap:18px;min-width:0;color:var(--s29-ink)}
+.adm29 :is(button,a){font:inherit}
+.adm29 :focus-visible{outline:2px solid var(--s29-focus-ring,#69ded7);outline-offset:2px}
+.adm29-kicker{font-size:12px;letter-spacing:.08em;color:var(--adm-gold);font-weight:700}
+
+/* Operation Visibility Law: fixed and visible while scrolling. */
+.adm29-reading{position:sticky;top:calc(var(--s29-header-h,64px) + 6px);z-index:30;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;max-width:100%;
+  padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--adm-royal) 45%,transparent);
+  background:color-mix(in srgb,var(--s29-panel) 92%,var(--adm-royal));font-size:13px;box-shadow:0 8px 24px color-mix(in srgb,var(--s29-panel) 40%,transparent)}
+.adm29-reading-bar{width:42px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--adm-royal),var(--adm-gold),transparent);background-size:200% 100%;animation:adm29-sweep 1.2s linear infinite}
+@keyframes adm29-sweep{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.adm29-reading-bar{animation:none;background:var(--adm-royal)}}
+
+/* Layers: one segmented control, three depths. */
+.adm29-layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border-radius:18px;border:1px solid var(--s29-line);
+  background:color-mix(in srgb,var(--s29-panel-soft) 86%,transparent)}
+.adm29-layer{min-height:48px;border:0;border-radius:14px;background:transparent;color:var(--s29-muted);cursor:pointer;text-align:center;padding:8px 6px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+.adm29-layer strong{font-size:14.5px;color:var(--s29-ink)}
+.adm29-layer small{font-size:11.5px;line-height:1.35;display:none}
+.adm29-layer[aria-pressed="true"]{background:var(--s29-accent-btn,var(--adm-royal));color:var(--s29-on-accent,#fff);box-shadow:0 6px 18px color-mix(in srgb,var(--adm-royal) 35%,transparent)}
+.adm29-layer[aria-pressed="true"] :is(strong,small){color:var(--s29-on-accent,#fff)}
+@media (min-width:760px){.adm29-layer small{display:block}}
+
+/* Front. */
+.adm29-front{display:flex;flex-direction:column;gap:14px}
+.adm29-hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adm29-hello h2{margin:2px 0 0;font-size:clamp(22px,3vw,30px)}
+.adm29-hello h2::after{content:"";display:block;width:44px;height:2px;margin-top:6px;background:linear-gradient(90deg,var(--adm-gold),transparent)}
+.adm29-attention{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;padding:10px 12px;border-radius:16px;
+  border:1px solid color-mix(in srgb,var(--adm-gold) 45%,transparent);background:color-mix(in srgb,var(--adm-gold) 8%,transparent)}
+.adm29-attention strong{font-size:13.5px;color:var(--adm-gold)}
+.adm29-pill{min-height:44px;border-radius:999px;border:1px solid var(--s29-line-strong);background:var(--s29-panel);color:var(--s29-ink);padding:6px 14px;cursor:pointer}
+.adm29-calm{margin:0;color:var(--s29-muted);font-size:14px}
+
+.adm29-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--adm-gap)}
+/* Dense Row Law: an odd last tile on the phone is one thin full row, not a tall box around one number. */
+@media (max-width:759px){.adm29-tile:last-child:nth-child(odd){grid-column:1/-1;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}}
+@media (min-width:760px){.adm29-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1200px){.adm29-tiles{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.adm29-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:104px;padding:14px;border-radius:18px;cursor:pointer;text-align:start;
+  border:1px solid var(--s29-line);background:linear-gradient(160deg,color-mix(in srgb,var(--adm-sapphire) 9%,var(--s29-panel)),var(--s29-panel-soft));color:var(--s29-ink);
+  transition:transform .18s ease,border-color .18s ease;overflow:hidden;min-width:0}
+.adm29-tile::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--adm-gold) 70%,transparent),transparent);opacity:.7}
+.adm29-tile:hover{transform:translateY(-2px);border-color:var(--s29-line-strong)}
+.adm29-tile.is-attention{border-color:color-mix(in srgb,var(--adm-gold) 60%,transparent)}
+.adm29-tile-label{font-size:12.5px;color:var(--s29-muted)}
+.adm29-tile-value{font-size:clamp(26px,3.4vw,34px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--s29-ink)}
+.adm29-tile.is-attention .adm29-tile-value{color:var(--adm-gold)}
+.adm29-tile-note{font-size:12px;color:var(--s29-muted);line-height:1.4;overflow-wrap:anywhere}
+
+.adm29-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adm29-quick>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.adm29-quick-raziel{gap:8px;border-radius:14px;padding:9px 16px;cursor:pointer;font-weight:700;border:1px solid color-mix(in srgb,var(--adm-gold) 50%,transparent);
+  background:linear-gradient(135deg,var(--s29-accent-btn,var(--adm-royal)),color-mix(in srgb,var(--adm-royal) 70%,var(--adm-sapphire)));color:var(--s29-on-accent,#fff)}
+.adm29-quick-raziel span{color:var(--adm-gold)}
+.adm29-subhead{margin:6px 0 0;font-size:15px;color:var(--s29-muted);font-weight:700}
+
+/* Gates. */
+.adm29-gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--adm-gap)}
+@media (min-width:760px){.adm29-gates{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.adm29-gate-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:92px;padding:14px;border-radius:18px;cursor:pointer;text-align:start;
+  border:1px solid var(--s29-line);background:var(--s29-panel);color:var(--s29-ink);transition:transform .18s ease,border-color .18s ease;min-width:0}
+.adm29-gates.compact .adm29-gate-card{min-height:64px;flex-direction:row;align-items:center}
+.adm29-gate-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--adm-royal) 60%,transparent)}
+.adm29-glyph{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;flex:none;font-size:16px;color:var(--adm-gold);
+  background:color-mix(in srgb,var(--adm-royal) 16%,transparent);border:1px solid color-mix(in srgb,var(--adm-gold) 30%,transparent)}
+.adm29-gate-name{font-weight:700;font-size:14.5px;line-height:1.3}
+.adm29-gate-meta{font-size:12px;color:var(--s29-muted)}
+.adm29-badge{position:absolute;inset-block-start:10px;inset-inline-end:10px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;
+  font-size:12px;font-weight:800;background:var(--adm-gold);color:#1b1408}
+
+.adm29-gate{display:flex;flex-direction:column;gap:14px}
+.adm29-gate-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.adm29-gate-head h2{margin:0;font-size:clamp(20px,2.6vw,26px);display:inline-flex;align-items:center;gap:10px}
+.adm29-gate-head .sod29-chip{font-family:ui-monospace,monospace;font-size:11px}
+
+/* Panels inside gates. */
+.adm29-gate-body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.adm29-panel h4{margin:4px 0 0;font-size:14px;color:var(--s29-muted)}
+.adm29-panel{border:1px solid var(--s29-line);border-radius:20px;background:var(--s29-panel);padding:clamp(14px,2.4vw,22px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.adm29-panel h3{margin:0;font-size:16.5px}
+.adm29-panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.adm29-seg{display:inline-flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.adm29-seg button{min-height:40px;border-radius:999px;border:1px solid var(--s29-line);background:transparent;color:var(--s29-ink);padding:6px 13px;cursor:pointer;font-size:13px}
+.adm29-seg button[aria-pressed="true"]{background:var(--s29-accent-btn,var(--adm-royal));border-color:transparent;color:var(--s29-on-accent,#fff)}
+.adm29-stats{display:flex;flex-wrap:wrap;gap:8px 18px}
+.adm29-stat{display:inline-flex;flex-direction:column;min-width:0}
+.adm29-stat b{font-size:22px;font-variant-numeric:tabular-nums}
+.adm29-stat span{font-size:12px;color:var(--s29-muted)}
+.adm29-rows{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.adm29-rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--s29-line) 70%,transparent);min-width:0}
+.adm29-rows li>:first-child{min-width:0;overflow-wrap:anywhere}
+.adm29-rows li small{display:block;color:var(--s29-muted);font-size:12px}
+.adm29-num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.adm29-bars{display:flex;align-items:flex-end;gap:3px;height:92px;padding-top:6px;direction:ltr}
+.adm29-bars span{flex:1;min-width:3px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--adm-royal),color-mix(in srgb,var(--adm-royal) 45%,transparent))}
+.adm29-bars span.today{background:linear-gradient(180deg,var(--adm-gold),color-mix(in srgb,var(--adm-gold) 40%,transparent))}
+.adm29-form{display:flex;flex-direction:column;gap:10px}
+.adm29-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--s29-muted)}
+.adm29-form :is(input,textarea,select){min-height:44px;border-radius:12px;border:1px solid var(--s29-line-strong);background:var(--s29-panel-soft);color:var(--s29-ink);padding:9px 12px;font:inherit;font-size:15px}
+.adm29-form textarea{min-height:160px;resize:vertical;line-height:1.7}
+.adm29-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adm29-row>*{min-height:44px}
+.adm29-row.adm29-form{flex-direction:row;flex-wrap:wrap;align-items:flex-end}
+.adm29-row.adm29-form>input{flex:1 1 200px}
+.adm29-note{font-size:12.5px;color:var(--s29-muted);margin:0;line-height:1.6}
+.adm29-warn{border-radius:14px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--adm-gold) 55%,transparent);background:color-mix(in srgb,var(--adm-gold) 9%,transparent);font-size:13.5px;line-height:1.6}
+.adm29-ok{border-radius:14px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--adm-royal) 50%,transparent);background:color-mix(in srgb,var(--adm-royal) 9%,transparent);font-size:13.5px}
+.adm29-preview{border-radius:14px;border:1px solid var(--s29-line);background:#f4f1ea;color:#1b1420;padding:18px;line-height:1.85;max-height:420px;overflow:auto}
+.adm29-grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--adm-gap)}
+@media (min-width:980px){.adm29-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm29-chat{display:flex;flex-direction:column;gap:10px}
+.adm29-bubble{border-radius:16px;padding:12px 14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.adm29-bubble.me{align-self:flex-start;background:color-mix(in srgb,var(--adm-royal) 14%,transparent);border:1px solid color-mix(in srgb,var(--adm-royal) 30%,transparent)}
+.adm29-bubble.raziel{background:color-mix(in srgb,var(--s29-accent-secondary,#c2a8fa) 10%,var(--s29-panel));border:1px solid color-mix(in srgb,var(--adm-gold) 30%,transparent)}
+
+/* Deep layer: the capabilities of a gate and the census. */
+.adm29-caps{border:1px dashed var(--s29-line);border-radius:16px;padding:10px 14px}
+.adm29-caps summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--s29-muted);font-size:13.5px}
+.adm29-caps ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.adm29-caps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--s29-line) 60%,transparent)}
+.adm29-caps li code{grid-column:2;justify-self:start;font-size:11.5px;color:var(--s29-muted);overflow-wrap:anywhere;white-space:normal}
+.adm29-cap-label a{color:var(--s29-accent-text)}
+.adm29-state{display:inline-flex;align-items:center;justify-content:center;min-width:56px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--s29-line)}
+.adm29-state.s-connected{color:var(--s29-on-accent,#fff);background:var(--adm-royal);border-color:transparent}
+.adm29-state.s-linked{color:var(--s29-accent-text);border-color:color-mix(in srgb,var(--adm-royal) 50%,transparent)}
+.adm29-state.s-dormant{color:var(--adm-gold);border-color:color-mix(in srgb,var(--adm-gold) 55%,transparent)}
+.adm29-state.s-decision{color:#1b1408;background:var(--adm-gold);border-color:transparent}
+.adm29-state.s-missing{color:var(--s29-muted)}
+.adm29-filter{display:flex;flex-wrap:wrap;gap:6px}
+.adm29-census{display:flex;flex-wrap:wrap;gap:8px}
+.adm29-census span{display:inline-flex;flex-direction:column;padding:10px 14px;border-radius:14px;border:1px solid var(--s29-line);background:var(--s29-panel-soft);min-width:96px}
+.adm29-census b{font-size:20px;font-variant-numeric:tabular-nums}
+.adm29-census small{font-size:11.5px;color:var(--s29-muted)}
