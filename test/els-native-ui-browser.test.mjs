@@ -1050,6 +1050,59 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
  });
 
+test('compact saved workspace restores the controls, scale and position after the film',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  for(const width of [390,1440]) await withNative({width,height:900},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;
+      window.__fixtureCompactWorkspace=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',
+        positions:{findings:[{t:'נשבעתינאמיהוה',sh:['1_1_27907'],color:'#e0851b'}]},
+      });
+    });
+    const grid=page.locator('.els29-native-matrix-scroll');
+    const stage=page.locator('.els29-native-stage');
+    const actions=stage.locator('.els29-compact-actions');
+    const watch=actions.getByRole('button',{name:'צפה בצופן',exact:true});
+    const standard=actions.getByRole('button',{name:'רגיל',exact:true});
+    const research=actions.getByRole('button',{name:'מחקר',exact:true});
+    await standard.waitFor();
+    assert.equal(await standard.getAttribute('aria-pressed'),'true');
+    await research.click();
+    await page.getByRole('button',{name:'סימון חופשי',exact:true}).waitFor();
+    await stage.locator('[data-matrix-entry="ready"]').waitFor();
+    await page.getByRole('button',{name:'הגדל מטריצה',exact:true}).click();
+    await page.waitForFunction(()=>window.__state?.ui.zoom>1);
+    await standard.click();
+    await watch.scrollIntoViewIfNeeded();
+    const view=await grid.evaluate(el=>{
+      el.dataset.retainedNode='yes';
+      el.scrollTo({left:420,top:200,behavior:'instant'});
+      return {x:el.scrollLeft,y:el.scrollTop};
+    });
+    const zoom=await page.evaluate(()=>window.__state.ui.zoom);
+    const hostLoads=await page.evaluate(()=>window.__hostLog.filter(item=>item.type==='load-matrix').length);
+    await watch.click();
+    const back=stage.getByRole('button',{name:'חזרה לצופן',exact:true});
+    await back.waitFor();
+    assert.equal(await actions.count(),0);
+    await stage.getByRole('button',{name:'הבא',exact:true}).click();
+    await back.click();
+    await watch.waitFor();
+    assert.equal(await grid.getAttribute('data-retained-node'),'yes');
+    assert.deepEqual(await grid.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop})),view);
+    assert.equal(await page.evaluate(()=>window.__state.ui.zoom),zoom);
+    assert.equal(await page.evaluate(()=>window.__hostLog.filter(item=>item.type==='load-matrix').length),hostLoads);
+    await page.getByRole('button',{name:'עוד אפשרויות תצוגה',exact:true}).click();
+    await page.getByRole('button',{name:'מסך מלא',exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:width===390});
+ });
+
 test('meeting preview reveals the exact shared cell, then widens the same grid',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   for(const width of [390,1440]) await withNative({width,height:900},async page=>{
@@ -1263,6 +1316,7 @@ export default function Host(props){
 const entry = `import React from 'react';import {flushSync} from 'react-dom';import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import Native from '/src/components/experience2029/ElsNativeClassic2029.jsx';
+import ProfileSwitch from '/src/components/experience2029/ElsMatrixProfileSwitch.jsx';
 import {reviewedCipherMatrix} from '/src/lib/research/cipherPresentationReview.js';
 import Advanced from '/src/components/experience2029/ElsAdvancedSearch2029.jsx';
 import '/src/components/experience2029/els2029-research.css';
@@ -1277,6 +1331,9 @@ window.__setThemePreset=setThemePreset;
 window.__findingColors={findingColorChoices,projectFindingColor,nextFindingColor,resolve2029Palette};
 function Fixture(){
 const [,forceRender]=React.useState(0);window.__forceParentRender=()=>flushSync(()=>forceRender(n=>n+1));
+const [compactProfile,setCompactProfile]=React.useState('CLASSIC');
+const compactWorkspace=!!window.__fixtureCompactWorkspace;
+const compactProfiles=compactWorkspace?React.createElement(ProfileSwitch,{compact:true,profile:compactProfile,onChange:setCompactProfile,allowed:['CLASSIC','RESEARCH']}):null;
 const [matrix,setMatrix]=React.useState(null);window.__openSavedMatrix=setMatrix;window.__openReviewedCipher=row=>setMatrix(reviewedCipherMatrix(row));window.__fixtureMatrix=matrix;
 const [matrixReading,setMatrixReading]=React.useState(null);window.__setMatrixReading=setMatrixReading;
 const [researchLoad,setResearchLoad]=React.useState(null);window.__loadResearch=setResearchLoad;
@@ -1297,7 +1354,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);

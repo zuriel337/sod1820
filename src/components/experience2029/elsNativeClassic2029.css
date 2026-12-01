@@ -1044,6 +1044,22 @@
 .els29-matrix-first-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:10px 12px}
 .els29-matrix-first-title h1{margin:0;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25}
 .els29-matrix-first-title span{color:var(--s29-muted);white-space:nowrap}
+.els29-compact-workspace:has(.is-cipher-presenting)>.is-latest-strip{display:none}
+.is-compact-workspace .els29-native-stage:has(.els29-matrix-first-title):not(:has(.els29-matrix-presentation-controls)){grid-template-rows:auto minmax(0,1fr)}
+.is-compact-workspace .els29-matrix-first-title{padding:7px 10px;gap:4px 8px}
+.els29-compact-actions{display:flex;align-items:center;gap:5px;margin-inline-start:auto;flex-wrap:wrap}
+.els29-compact-actions .els29-profile-switch{display:flex;flex:0 0 auto;gap:4px;padding:0;margin:0;flex-wrap:nowrap}
+.els29-compact-actions .sod29-action{min-height:44px;padding:4px 9px;font-size:var(--s29-type-small);white-space:nowrap}
+.els29-compact-actions .sod29-action.primary span{color:inherit}
+.is-compact-workspace .els29-matrix-entry-pattern::before{content:"";position:absolute;inset-block:9%;inset-inline-start:50%;inline-size:2px;background:var(--els29-axis);opacity:.65;transform-origin:top;animation:els29-loading-axis 1.45s ease-in-out infinite}
+@keyframes els29-loading-axis{0%{transform:scaleY(0);opacity:.25}70%,100%{transform:scaleY(1);opacity:.7}}
+.is-compact-workspace [data-matrix-entry="revealing"] .is-axis{animation:els29-loaded-mark .23s .16s ease-out both}
+.is-compact-workspace [data-matrix-entry="revealing"] :is(.is-finding,.is-source-text):not(.is-axis){animation:els29-loaded-mark .22s .38s ease-out both}
+@keyframes els29-loaded-mark{from{opacity:0}to{opacity:1}}
+@media(max-width:620px){.els29-compact-actions{flex-basis:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){.is-compact-workspace .els29-matrix-entry-pattern::before,.is-compact-workspace [data-matrix-entry="revealing"] .els29-native-cell{animation:none}}
+[data-frame-reduced-motion="true"] .is-compact-workspace .els29-matrix-entry-pattern::before{animation:none}
+.is-cipher-presenting :is(.els29-saved-cipher-layers,.els29-native-quality-summary,.els29-matrix-first-tools,.els29-manual-selection,.els29-native-side-rail){display:none}
 .is-matrix-first .els29-native-stage:has(.els29-matrix-first-title){grid-template-rows:auto auto minmax(0,1fr)}
 .is-matrix-first .els29-matrix-presentation-controls{gap:4px}
 .els29-matrix-view-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}

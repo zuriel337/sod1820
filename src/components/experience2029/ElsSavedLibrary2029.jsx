@@ -8,6 +8,13 @@ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import "./elsSavedLibrary2029.css";
 
 const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", year: "numeric" });
+// Approved review images already drawn from these public, verified occurrences.
+// Visibility and placement still come exclusively from the library reader.
+const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" ? {
+  "9e193d77-6e62-465b-8a50-0d16fc0eba7f": new URL("./media/els-reviewed-7018.webp", import.meta.url).href,
+  "6784079e-976c-484a-a609-98f14b1d96ae": new URL("./media/els-reviewed-72.webp", import.meta.url).href,
+  "715afb95-e30f-41bf-8f8b-80bfba1fe9c5": new URL("./media/els-reviewed-4772.webp", import.meta.url).href,
+} : {};
 
 // The library and its compact folder consume the same authorized reader and card.
 // This is local request state, not another saved-record store.
@@ -111,14 +118,15 @@ function CipherOwnerActions({ row, onChanged }) {
   </div>;
 }
 
-function CipherCard({ row, personal, compact = false, onOpen, onChanged, workspaceMode }) {
+function CipherCard({ row, personal, compact = false, strip = false, onOpen, onChanged, workspaceMode, workspaceHref = savedMatrixWorkspaceHref }) {
   const exact = hasExactSavedMatrix(row);
   const [failedImage, setFailedImage] = useState(null);
-  const imageUrl = row.visibility === "public" && row.image_url ? thumb(row.image_url, compact ? 240 : 480) : null;
+  const imageUrl = row.visibility === "public" ? thumb(row.image_url, compact ? 240 : 480)
+    || (strip && row.status === "published" ? reviewedStripImages[row.id] : null) : null;
   const date = row.created_at ? new Date(row.created_at) : null;
   const validDate = date && Number.isFinite(date.getTime());
   return <article className={`els29-library-card${compact ? " is-compact" : ""}`}>
-    <a href={savedMatrixWorkspaceHref(row, workspaceMode)} onClick={event => {
+    <a href={workspaceHref(row, workspaceMode)} onClick={event => {
       if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault();onOpen(row); }
     }}>
       <div className="els29-library-preview">
@@ -130,10 +138,12 @@ function CipherCard({ row, personal, compact = false, onOpen, onChanged, workspa
         {row.title && row.title !== row.search_term ? <p className="els29-library-term">{row.search_term}</p> : null}
         <p className="els29-library-meta">{row.scope === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{row.direction === "back" ? "−" : ""}{row.skip_distance}</bdi></p>
         {!compact && row.description ? <p className="els29-library-description">{row.description}</p> : null}
-        <div className="els29-library-tags"><span>{exact ? "מיקום שמור" : "צופן ותיק · חיפוש מחדש"}</span>
-          {personal ? <span data-tier={cipherTier(row).key}>{cipherTier(row).label}</span> : null}</div>
-        {validDate ? <time dateTime={date.toISOString()}>נשמר ב־{dateFormat.format(date)}</time> : null}
-        <span className="els29-library-open">{workspaceMode === "classic" ? "פתח בקלאסי" : exact ? "המשך מחקר" : "פתח למחקר"}<span aria-hidden="true">←</span></span>
+        {!strip ? <>
+          <div className="els29-library-tags"><span>{exact ? "מיקום שמור" : "צופן ותיק · חיפוש מחדש"}</span>
+            {personal ? <span data-tier={cipherTier(row).key}>{cipherTier(row).label}</span> : null}</div>
+          {validDate ? <time dateTime={date.toISOString()}>נשמר ב־{dateFormat.format(date)}</time> : null}
+          <span className="els29-library-open">{workspaceMode === "classic" ? "פתח בקלאסי" : exact ? "המשך מחקר" : "פתח למחקר"}<span aria-hidden="true">←</span></span>
+        </> : null}
       </div>
     </a>
     {personal && !compact && onChanged ? <CipherOwnerActions row={row} onChanged={onChanged} /> : null}
@@ -148,26 +158,26 @@ function LibraryStatus({ data, personal, query }) {
   return null;
 }
 
-export function ElsRecentCiphers2029({ onOpen, onLibrary, workspaceMode, collapseSignal = 0, revision = 0, enabled = true }) {
+export function ElsRecentCiphers2029({ onOpen, onLibrary, workspaceMode, collapseSignal = 0, revision = 0, enabled = true, strip = false, workspaceHref }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(() => {
     const review = import.meta.env.VITE_INTEGRATED_PREVIEW === "true"
       && /^[1-8]$/.test(new URLSearchParams(window.location.search).get("visual") || "");
     return !review && !window.matchMedia("(max-width:600px)").matches;
   });
-  const view = user ? "mine" : "public";
-  const data = useCipherLibrary({ view, pageSize: 4, enabled: enabled && open, revision });
+  const view = user && !strip ? "mine" : "public";
+  const data = useCipherLibrary({ view, pageSize: 4, enabled: enabled && (strip || open), revision });
   useEffect(() => { if (collapseSignal) setOpen(false); }, [collapseSignal]);
-  return <section className="els29-recent" aria-label="תיקיית הצפנים">
+  return <section className={`els29-recent${strip ? " is-latest-strip" : ""}`} aria-label={strip ? "הצפנים האחרונים שנוספו" : "תיקיית הצפנים"}>
     <div className="els29-recent-head">
-      <button type="button" className="els29-recent-toggle" aria-expanded={open} aria-controls="els29-recent-ciphers" onClick={() => setOpen(value => !value)}>
+      {strip ? <h2>הצפנים האחרונים שנוספו</h2> : <button type="button" className="els29-recent-toggle" aria-expanded={open} aria-controls="els29-recent-ciphers" onClick={() => setOpen(value => !value)}>
         <NavigationIcon2029 name="books" /><span><strong>תיקיית הצפנים</strong><small>{user ? "השמירות האחרונות שלי" : "מהצפנים שפורסמו לאחרונה"}</small></span><span className="els29-recent-chevron" aria-hidden="true">⌄</span>
-      </button>
+      </button>}
       <button type="button" className="sod29-action" onClick={() => onLibrary(view)}>לכל הצפנים <span aria-hidden="true">←</span></button>
     </div>
-    <div id="els29-recent-ciphers" hidden={!open}>
-      <LibraryStatus data={data} personal={!!user} />
-      <div className="els29-recent-grid">{enabled && data.rows.map(row => <CipherCard key={row.id} row={row} personal={!!user} compact onOpen={onOpen} workspaceMode={workspaceMode} />)}</div>
+    <div id="els29-recent-ciphers" hidden={!(strip || open)}>
+      <LibraryStatus data={data} personal={view === "mine"} />
+      <div className="els29-recent-grid">{enabled && data.rows.map(row => <CipherCard key={row.id} row={row} personal={view === "mine"} compact strip={strip} onOpen={onOpen} workspaceMode={workspaceMode} workspaceHref={workspaceHref} />)}</div>
     </div>
   </section>;
 }
