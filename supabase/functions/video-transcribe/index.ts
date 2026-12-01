@@ -22,6 +22,7 @@ import { canonicalMediaPath, isCanonicalVideoOriginalPath } from "../_shared/med
 import { isUniqueViolation, planOriginal, sttOriginalRow, translationRow, translationTargets } from "../_shared/videoTranscriptPolicy.js";
 import { analyzeVideoSemanticMap, semanticMapRpcArgs } from "../_shared/videoSemanticMap.js";
 import { PRIVATE_AUDIO_PREFIX, privateAudioAction, processPrivateChannelAudio } from "../_shared/privateChannelAudioTranscript.js";
+import { privateMediaReadAction, readPrivateChannelMedia } from "../_shared/privateChannelMediaRead.js";
 
 const ANTHROPIC_KEY = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
 const MODEL   = (Deno.env.get("ANALYZE_MODEL") || "claude-sonnet-5").trim();
@@ -251,6 +252,38 @@ Deno.serve(async (req) => {
       });
       return json(out, out.ok ? 200 : 409);
     } catch { return json({ ok: false, error: "private_audio_processing_failed" }, 502); }
+  }
+
+  // Read-only private media read for the authorised chat session (local transcription/OCR there).
+  // Same binding guards as the private-audio owner; bounded base64 chunks; no signed URL, no write.
+  if (privateMediaReadAction(action)) {
+    const headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" };
+    const readJson = async (path: string, body?: unknown) => {
+      const r = await fetch(`${SB_URL}${path}`, { headers, ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }) });
+      if (!r.ok) throw new Error(`private_media_read_${r.status}`);
+      return r.json();
+    };
+    const objectUrl = (bucket: string, path: string) =>
+      `${SB_URL}/storage/v1/object/authenticated/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
+    try {
+      const out = await readPrivateChannelMedia({ ...b, action }, {
+        readSource: async (id: string) => (await readJson(`/rest/v1/channel_updates?id=eq.${id}&select=id,image_url,status,created_at,ext_msg_id,contributor_id,channel`))[0] || null,
+        resolvePrivate: (id: string, objectId: string) => readJson('/rest/v1/rpc/private_channel_media_access', { p_channel_update_id: id, p_storage_object_id: objectId }),
+        download: async (bucket: string, path: string) => {
+          const r = await fetch(objectUrl(bucket, path), { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, redirect: "error" });
+          if (!r.ok) throw new Error(`private_media_download_${r.status}`);
+          return r.blob();
+        },
+        downloadRange: async (bucket: string, path: string, offset: number, length: number) => {
+          const r = await fetch(objectUrl(bucket, path), { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`,
+            Range: `bytes=${offset}-${offset + length - 1}` }, redirect: "error" });
+          if (r.status !== 206 && !(r.status === 200 && offset === 0)) throw new Error(`private_media_range_${r.status}`);
+          const blob = await r.blob();
+          return r.status === 206 ? blob : blob.slice(0, length);
+        },
+      });
+      return json(out, out.ok ? 200 : 409);
+    } catch { return json({ ok: false, error: "private_media_read_failed" }, 502); }
   }
 
   // Private source transcripts cannot be published/translated by a generic
