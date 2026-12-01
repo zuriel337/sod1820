@@ -1,7 +1,8 @@
 // Series title format — ZURIEL 25.11.2026: "<content title> | מה קורה הבורא", like "… | מימד חמש".
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { seriesContentTitle, seriesTitle, seriesTitleViolation, SERIES_TITLE_FORMATS } from "../src/lib/research/contentSeriesTitle2029.js";
-import { preflightPost } from "../supabase/functions/_shared/postPublishPreflight.js";
+import { preflightPost, POST_RESEARCH_FAMILIES, POST_VISUAL_THEMES, POST_VISUAL_WIDTHS } from "../supabase/functions/_shared/postPublishPreflight.js";
 
 const K = "mah-kore-habora";
 const alon = (title, extra = {}) => ({ title, author: "אלון לוי", tags: ["מה קורה הבורא"], categories: [], ...extra });
@@ -25,10 +26,23 @@ assert.equal(seriesTitleViolation({ title: "כדור הארץ מתפצל | מי�
 assert.deepEqual(Object.keys(SERIES_TITLE_FORMATS), [K], "a new series title rule is a ZURIEL decision");
 
 // 3. The publishing preflight blocks the old shape and accepts the new one.
+const directory = "https://example.supabase.co/storage/v1/object/public/media/sod1820/2029/image/2026/10/11111111-2222-4333-8444-555555555555/derivatives/";
+const representation = (filename) => ({ public_url: directory + filename, read_back: { ok: true, size: 100, mime: "image/jpeg" } });
+const bodyDigest = createHash("sha256").update("<p>x</p>").digest("hex");
 const run = (title) => preflightPost({
   supabaseUrl: "https://example.supabase.co",
   intent: { kind: "text", title, slug: "s", content: "<p>x</p>", categories: [], tags: ["מה קורה הבורא"], author: "אלון לוי", release_authorized: true, release_authorization_state: "ZURIEL_HUMAN_GATE_RELEASE" },
-  facts: { taxonomy: { categories: new Set(), tags: new Set(["מה קורה הבורא"]) }, existing_slugs: new Set() },
+  facts: {
+    taxonomy: { categories: new Set(), tags: new Set(["מה קורה הבורא"]) }, existing_slugs: new Set(),
+    media: { cover: { review_ref: "test", reading: representation("reading.jpg"), thumbnail: representation("preview.jpg") } },
+    visual_acceptance: { body_sha256: bodyDigest, cover_url: directory + "reading.jpg", approved_reference: "ref:one",
+      comparison_review: "review:one", decision: "preserved",
+      pairs: POST_VISUAL_WIDTHS.flatMap(width => POST_VISUAL_THEMES.map(theme =>
+        ({ width, theme, passed: true, reference_sha256: "a".repeat(64), candidate_sha256: "b".repeat(64) }))) },
+    research_intake: { body_sha256: bodyDigest, source_refs: ["source_documents:golden"],
+      source_reviews: { "source_documents:golden": { status: "reviewed", basis: "fixture" } },
+      families: Object.fromEntries(POST_RESEARCH_FAMILIES.map(key => [key, { status: "reviewed", basis: "fixture", occurrences: [] }])) },
+  },
 });
 const bad = run("מה קורה הבורא — פלישת חיות הבר | אלון לוי");
 assert.equal(bad.state, "BLOCKED");

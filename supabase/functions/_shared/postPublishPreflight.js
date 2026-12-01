@@ -14,6 +14,9 @@
 import { canonicalMediaPath, isCanonical2029MediaPath, isCanonicalAudioOriginalPath, isCanonicalImagePath, isCanonicalVideoOriginalPath, posterPathForOriginal } from "./mediaPosterLane.js";
 import { TRANSLATE_CANON_LANGS } from "./videoTranscriptPolicy.js";
 import { seriesTitleViolation } from "../../../src/lib/research/contentSeriesTitle2029.js";
+import { CONTENT_SERIES_2029, contentSeriesAdmits } from "../../../src/lib/research/contentSeries2029Identity.js";
+import { publicMediaTimeRange } from "../../../src/lib/mediaEgressGuard.js";
+import { createHash } from "node:crypto";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RASTER_POSTER_MIMES = new Set(["image/jpeg", "image/png"]);
@@ -154,10 +157,8 @@ function isCanonicalAudioSource({ tag, attr, url }, supabaseUrl) {
   const [source, fragment, extra] = url.split("#");
   if (extra !== undefined || !isCanonicalAudioOriginalPath(canonicalMediaPath(source, supabaseUrl))) return false;
   if (fragment === undefined) return true;
-  const range = /^t=(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(fragment);
-  if (!range) return false;
-  const start = Number(range[1]), end = Number(range[2]);
-  return Number.isFinite(start) && Number.isFinite(end) && end > start;
+  const range = publicMediaTimeRange("#" + fragment);
+  return range !== null && range.end !== null;
 }
 
 // Every media-bearing reference in the body must be a canonical 2029 media-bucket object. Returns blockers.
@@ -180,12 +181,128 @@ function effectiveKind(intent, facts, content) {
   const tags = new Set();
   for (let m, re = /<\s*([A-Za-z][A-Za-z0-9:-]*)/g; (m = re.exec(content));) tags.add(m[1].toLowerCase());
   if (s(intent.kind) === "video" || facts.media?.video || tags.has("video")) return "video";
-  if (s(intent.kind) === "image" || facts.media?.image || tags.has("img") || s(intent.image_url)) return "image";
+  if (s(intent.kind) === "image" || facts.media?.image || tags.has("img")) return "image";
   return "text";
 }
 
 const block = (code, detail) => ({ code, detail });
 const cont = (code, owner, action, detail) => ({ code, owner, action, detail });
+
+export const POST_RESEARCH_FAMILIES = Object.freeze([
+  "gematria", "anagram", "symmetry", "language", "number", "verse", "cipher", "person", "event", "topic", "finding",
+]);
+export const POST_VISUAL_WIDTHS = Object.freeze([320, 390, 1440]);
+export const POST_VISUAL_THEMES = Object.freeze(["light", "parchment", "dark"]);
+const SHA256 = /^[a-f0-9]{64}$/;
+const SOURCE_REF = /^[a-z][a-z0-9_]*:[^#\s]+$/;
+const SOURCE_LOCATOR = /^#[\p{L}\p{N}_.:+-]+$/u;
+const TARGET_REF = /^(?:node|research_objects):[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const EDGE_REF = /^edge:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const POST_RESEARCH_DECISIONS = new Set(["linked", "attach_after_publication", "not_eligible", "private"]);
+
+// Read-back supplied by the existing intake and graph owners. This gate checks the
+// scope of the evidence, not the truth of extracted claims or the caller's authority.
+function postResearchBlockers(content, review) {
+  if (!review) return [block("POST_RESEARCH_REVIEW_REQUIRED", "existing research intake must review every family for the exact Post body")];
+  const blockers = [];
+  if (review.body_sha256 !== createHash("sha256").update(content).digest("hex")) {
+    blockers.push(block("POST_RESEARCH_REVIEW_STALE", "research review must match the exact saved Markdown/HTML body"));
+  }
+  const sources = new Set(Array.isArray(review.source_refs) ? review.source_refs : []);
+  if (!sources.size || sources.size !== review.source_refs.length || [...sources].some(ref => typeof ref !== "string" || !SOURCE_REF.test(ref))) {
+    blockers.push(block("POST_RESEARCH_SOURCE_REQUIRED", "source-native references required"));
+  }
+  const sourceReviews = review.source_reviews;
+  if (!sourceReviews || Object.keys(sourceReviews).length !== sources.size || [...sources].some(ref =>
+    sourceReviews[ref]?.status !== "reviewed" || !s(sourceReviews[ref]?.basis))) {
+    blockers.push(block("POST_RESEARCH_SOURCE_UNREVIEWED", "the exact sources used in the Post must each have complete evidence"));
+  }
+  const existingTargets = new Set(Array.isArray(review.read_back?.target_refs) ? review.read_back.target_refs : []);
+  const existingLinks = Array.isArray(review.read_back?.links) ? review.read_back.links : [];
+  const anchors = new Set([...content.matchAll(/\sid\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi)]
+    .map(match => "#" + (match[1] ?? match[2] ?? match[3])));
+  const seen = new Set();
+  for (const family of POST_RESEARCH_FAMILIES) {
+    const entry = review.families?.[family];
+    if (!Array.isArray(entry?.occurrences) || entry.status !== "reviewed" || !s(entry.basis)) {
+      blockers.push(block("POST_RESEARCH_FAMILY_UNREVIEWED", family));
+      continue;
+    }
+    for (const item of entry.occurrences) {
+      if (!sources.has(item?.source_ref) || !(SOURCE_LOCATOR.test(s(item?.locator)) || publicMediaTimeRange(s(item?.locator)))
+        || !s(item.credit) || !s(item.identity) || !POST_RESEARCH_DECISIONS.has(item.decision)) {
+        blockers.push(block("POST_RESEARCH_OCCURRENCE_INCOMPLETE", family));
+        continue;
+      }
+      const key = JSON.stringify([family, item.source_ref, item.locator, item.identity]);
+      if (seen.has(key)) blockers.push(block("POST_RESEARCH_DUPLICATE_OCCURRENCE", family));
+      seen.add(key);
+      if (item.decision === "private" || item.decision === "not_eligible") {
+        if (!s(item.reason)) blockers.push(block("POST_RESEARCH_DISPOSITION_UNEXPLAINED", family));
+        continue;
+      }
+      if (!s(item.verification_ref) || !TARGET_REF.test(s(item.target_ref)) || !existingTargets.has(item.target_ref)) {
+        blockers.push(block("POST_RESEARCH_TARGET_UNVERIFIED", family));
+      }
+      if (item.decision === "linked" && (!EDGE_REF.test(s(item.link_ref)) || !existingLinks.some(row =>
+        row.ref === item.link_ref && row.target_ref === item.target_ref && row.source_ref === item.source_ref && row.locator === item.locator))) {
+        blockers.push(block("POST_RESEARCH_LINK_NOT_FOUND", family));
+      }
+      if (!SOURCE_LOCATOR.test(s(item.post_anchor)) || !anchors.has(item.post_anchor)) {
+        blockers.push(block("POST_RESEARCH_POST_ANCHOR_REQUIRED", family));
+      }
+    }
+  }
+  return blockers;
+}
+
+function postResearchAttachments(review) {
+  const attachments = POST_RESEARCH_FAMILIES.flatMap(family =>
+    review.families[family].occurrences.filter(item => item.decision === "attach_after_publication" || item.decision === "linked")
+      .map(item => ({ family, source_ref: item.source_ref, locator: item.locator, post_anchor: item.post_anchor,
+        target_ref: item.target_ref, identity: item.identity })));
+  const byOccurrence = new Map();
+  for (const item of attachments) {
+    const key = JSON.stringify([item.source_ref, item.locator, item.post_anchor, item.target_ref, item.identity]);
+    if (!byOccurrence.has(key)) byOccurrence.set(key, item);
+  }
+  return [...byOccurrence.values()];
+}
+
+function postVisualBlocker(body, coverUrl, review) {
+  if (!review || !s(review.approved_reference) || !s(review.comparison_review) || !["preserved", "improved"].includes(review.decision)) {
+    return block("POST_VISUAL_REVIEW_REQUIRED", "an approved family reference and an explicit comparison are required");
+  }
+  if (review.body_sha256 !== createHash("sha256").update(body).digest("hex") || review.cover_url !== coverUrl) {
+    return block("POST_VISUAL_REVIEW_STALE", "the visual review must match the exact Post body and cover");
+  }
+  const pairs = Array.isArray(review.pairs) ? review.pairs : [];
+  const expected = POST_VISUAL_WIDTHS.flatMap(width => POST_VISUAL_THEMES.map(theme => `${width}:${theme}`));
+  const observed = new Set(pairs.filter(item => item?.passed === true && SHA256.test(item.reference_sha256)
+    && SHA256.test(item.candidate_sha256)).map(item => `${item.width}:${item.theme}`));
+  if (pairs.length !== expected.length || expected.some(profile => !observed.has(profile))) {
+    return block("POST_VISUAL_MATRIX_INCOMPLETE", "the existing visual gate must pass all nine width and theme pairs with comparison captures");
+  }
+  return null;
+}
+
+const mediaFolder = (path) => path?.slice(0, path.lastIndexOf("/"));
+const mediaAsset = (path) => path?.split("/").slice(0, 6).join("/");
+const hasVerifiedRaster = (asset, path, limit) => Boolean(path && isCanonical2029MediaPath(path) && RASTER_EXT_RE.test(path)
+  && asset?.read_back?.ok === true && RASTER_POSTER_MIMES.has(asset.read_back.mime)
+  && Number.isSafeInteger(asset.read_back.size) && asset.read_back.size > 0 && asset.read_back.size <= limit);
+
+function postCoverEvidence(cover, supabaseUrl) {
+  const reading = canonicalMediaPath(s(cover?.reading?.public_url), supabaseUrl);
+  const thumbnail = canonicalMediaPath(s(cover?.thumbnail?.public_url), supabaseUrl);
+  if (!cover) return { reading, status: "missing" };
+  if (!hasVerifiedRaster(cover.reading, reading, 600_000) || !hasVerifiedRaster(cover.thumbnail, thumbnail, 100_000)
+    || reading === thumbnail || mediaFolder(reading) !== mediaFolder(thumbnail)
+    || !["preview.jpg", "thumb-fast-v1.jpg"].includes(thumbnail.split("/").at(-1))) {
+    return { reading, status: "invalid" };
+  }
+  return { reading, status: s(cover.review_ref) ? "verified" : "unreviewed" };
+}
 
 export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
   const blockers = [];
@@ -201,6 +318,7 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
 
   if (!title) blockers.push(block("TITLE_REQUIRED"));
   if (!content) blockers.push(block("CONTENT_REQUIRED"));
+  if (content) blockers.push(...postResearchBlockers(content, facts.research_intake));
 
   // Slug uniqueness is checked explicitly: sys_save_post would silently suffix a duplicate with the id.
   if (!slug) blockers.push(block("SLUG_REQUIRED"));
@@ -238,6 +356,18 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
   blockers.push(...mediaRefBlockers(content, supabaseUrl));
   const imageUrl = s(intent.image_url);
   const prefixUrl = STORAGE_PUBLIC_PREFIX(supabaseUrl);
+  const cover = postCoverEvidence(facts.media?.cover, supabaseUrl);
+  if (cover.status === "missing") continuations.push(cont("POST_COVER_REQUIRED", "media-upload-intent", "verify_existing_representations", "provide one relevant cover with its reading and thumbnail representations"));
+  else if (cover.status === "invalid") blockers.push(block("POST_COVER_REPRESENTATIONS_INVALID", "verified raster reading and writer-resolvable thumbnail must belong to the same media folder"));
+  else if (cover.status === "unreviewed") continuations.push(cont("POST_COVER_REVIEW_PENDING", "publishing_conventions", "review_cover", "verify relevance, rights, credit and display"));
+  const verifiedCoverUrl = cover.status === "verified" ? prefixUrl + cover.reading : "";
+  if (content && verifiedCoverUrl) {
+    const visualProblem = postVisualBlocker(content, verifiedCoverUrl, facts.visual_acceptance);
+    if (visualProblem) blockers.push(visualProblem);
+  }
+  const dimensionFive = CONTENT_SERIES_2029.find(series => series.key === "dimension-five");
+  const hasSeriesCover = facts.media?.cover?.role === "editorial" && dimensionFive && contentSeriesAdmits(intent, dimensionFive);
+  if (imageUrl && verifiedCoverUrl && imageUrl !== verifiedCoverUrl) blockers.push(block("POST_COVER_URL_MISMATCH", "post cover must be the verified reading representation"));
   let imagePostUrl = "";
   if (imageUrl && !canonicalMediaPath(imageUrl, supabaseUrl)) blockers.push(block("RAW_EXTERNAL_MEDIA_IDENTITY", imageUrl));
 
@@ -255,10 +385,13 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
         blockers.push(block("MEDIA_NOT_CANONICAL", "image must be sod1820/2029/image/YYYY/MM/<asset-id>/<file> in the media bucket with a media-upload-intent asset_id"));
       } else {
         if (!im.read_back?.ok) continuations.push(cont("MEDIA_VERIFY_PENDING", "media-upload-intent", "verify", "owner-readable image read-back not yet ok"));
+        else if (cover.status === "verified" && mediaAsset(cover.reading) === mediaAsset(rel)
+          && (cover.reading !== rel || RASTER_POSTER_MIMES.has(s(im.read_back.mime)))) imagePostUrl = verifiedCoverUrl;
         else if (!RASTER_POSTER_MIMES.has(s(im.read_back.mime)) || !RASTER_EXT_RE.test(rel)) {
           continuations.push(cont("IMAGE_RASTER_REPRESENTATION_PENDING", "post_og_image_law", "provide_jpg_png_representation", `canonical original (${s(im.read_back.mime) || "unknown mime"}) is not JPG/PNG; not publishable as post image_url until a JPG/PNG representation exists`));
         } else imagePostUrl = prefixUrl + rel;
       }
+      if (verifiedCoverUrl && mediaAsset(cover.reading) !== mediaAsset(rel)) blockers.push(block("IMAGE_COVER_ASSET_MISMATCH", "the reading cover and source image must share their media identity"));
       if (imageUrl && imagePostUrl && imageUrl !== imagePostUrl) blockers.push(block("IMAGE_URL_MISMATCH", "post image_url must be exactly the verified canonical image URL"));
       else if (imageUrl && !imagePostUrl && s(im.public_url) && imageUrl !== s(im.public_url)) blockers.push(block("IMAGE_URL_MISMATCH", "post image_url must be exactly the canonical image URL"));
     }
@@ -293,9 +426,10 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
       else if (!RASTER_EXT_RE.test(posterRel) || (p.mime && !RASTER_POSTER_MIMES.has(s(p.mime)))) blockers.push(block("POSTER_NOT_RASTER", "post_og_image_law: JPG/PNG only"));
       const expected = posterPathForOriginal(s(v?.storage_path));
       if (expected && posterRel && posterRel !== expected) blockers.push(block("POSTER_PATH_MISMATCH", `poster must be the derivative ${expected}`));
-      if (imageUrl && posterUrl && imageUrl !== posterUrl) blockers.push(block("IMAGE_URL_POSTER_MISMATCH", "post image_url must be the verified poster"));
+      if (!hasSeriesCover && verifiedCoverUrl && verifiedCoverUrl !== posterUrl) blockers.push(block("VIDEO_COVER_POSTER_MISMATCH", "use the verified source poster and its sibling thumbnail"));
+      if (!hasSeriesCover && imageUrl && posterUrl && imageUrl !== posterUrl) blockers.push(block("IMAGE_URL_POSTER_MISMATCH", "post image_url must be the verified poster"));
     }
-    if (imageUrl && !p) {
+    if (imageUrl && !p && !hasSeriesCover) {
       const expected = posterPathForOriginal(s(v?.storage_path));
       if (!expected || imageUrl !== prefixUrl + expected) blockers.push(block("IMAGE_URL_POSTER_MISMATCH", "post image_url must be exactly the derived poster URL"));
     }
@@ -341,6 +475,7 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
   const state = blockers.length ? "BLOCKED" : continuations.length ? "CONTINUATION" : "READY";
   const result = { task_key: "POST_PUBLISHING_2029_CHAIN_V1", kind, ok: state === "READY", state, blockers, continuations, bundle: null };
   if (state !== "READY") return result;
+  result.research_attachments = postResearchAttachments(facts.research_intake);
 
   // Bundle = exact arguments for the existing writer public.sys_save_post (service-only). Publication != Canonical:
   // no verified / verify_level / canonical flag is set here; ai_touched is only what the caller declared.
@@ -351,7 +486,7 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
       p_title: title, p_slug: slug, p_content: content, p_excerpt: s(intent.excerpt),
       p_categories: [...(intent.categories || [])], p_tags: [...(intent.tags || [])],
       p_author: intent.author ?? null,
-      p_image_url: kind === "image" ? imagePostUrl || null : kind === "video" ? posterUrl || null : null,
+      p_image_url: verifiedCoverUrl,
       p_source: s(intent.source) || "ai",
       p_ai_touched: intent.ai_touched === true,
     },
@@ -363,10 +498,20 @@ export function preflightPost({ intent = {}, facts = {}, supabaseUrl = "" }) {
 }
 
 // Receipt shaped for the existing work_log AFTER pattern (caller persists it; nothing is written here).
-export function preflightReceipt(result, { assignment_id = null, checked_at } = {}) {
+export function preflightReceipt(result, { assignment_id = null, checked_at, saved_post_ref = null, graph_read_back = [] } = {}) {
+  const attachments = result.research_attachments ?? [];
+  const evidence = Array.isArray(graph_read_back) ? graph_read_back : [];
+  const missing = attachments.filter(item => !/^posts:[1-9]\d*$/.test(saved_post_ref || "") || !evidence.some(row =>
+    EDGE_REF.test(s(row.ref)) && row.post_ref === saved_post_ref && row.post_anchor === item.post_anchor
+    && row.target_ref === item.target_ref && row.source_ref === item.source_ref && row.locator === item.locator
+    && row.identity === item.identity));
   return {
     task_key: result.task_key, assignment_id, state: result.state, checked_at: checked_at || null,
     blocker_codes: result.blockers.map((b) => b.code),
     continuation_codes: result.continuations.map((c) => c.code),
+    research_connections: {
+      state: result.state !== "READY" ? "REVIEW_PENDING" : missing.length ? "GRAPH_READBACK_REQUIRED" : "COVERED",
+      missing,
+    },
   };
 }

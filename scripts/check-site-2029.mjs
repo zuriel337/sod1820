@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
+import { acceptPublishedPost, acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
+import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
 
 const production = 'https://sod1820.co.il';
 const core = [
@@ -129,6 +131,57 @@ async function mobileGuest(browser, devices, paths) {
   }
 }
 
+async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
+  assert.ok(paths.length && paths.every(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path)),
+    'Post acceptance requires explicit published /post/<slug> paths');
+  const output = 'published-post-acceptance';
+  let failed = false;
+  for (const [profile, options] of [
+    ['phone-390', devices['iPhone 13']],
+    ['phone-320', { viewport: { width: 320, height: 780 }, isMobile: true, hasTouch: true }],
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+  ]) {
+    for (const theme of ['light', 'parchment', 'dark']) {
+      const context = await browser.newContext({ ...options, locale: 'he-IL' });
+      try {
+        await context.addInitScript(preset => localStorage.setItem('sod2029:theme-preset', preset), theme);
+        await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
+          route => route.abort());
+        for (const [index, path] of paths.entries()) {
+          const page = await context.newPage();
+          const audioRequests = watchPostAudio(page);
+          const screenshot = async action => captureGuestEvidence(page, {
+            file: `${profile}-${theme}-${index + 1}-${action}.png`,
+            action, surface: decodeURIComponent(new URL(path, production).pathname),
+            origin: production, dataSource: 'production-public-post',
+          }, output);
+          try {
+            await publicPage(page, path);
+            const expected = sourceExpectations.get(new URL(path, production).pathname);
+            const visual = await acceptPublishedPost(page, { theme, screenshot, expected }).catch(error => error);
+            const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
+            console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
+            assert.ok(!sources.issues.length && !(visual instanceof Error),
+              [...sources.issues, visual instanceof Error ? visual.message : ''].filter(Boolean).join(' · '));
+            console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);
+          } catch (error) {
+            failed = true;
+            await screenshot('failure').catch(() => {});
+            const details = String(error.message || error.name).split("\n")[0];
+            console.log(`FAIL Post ${profile} ${theme} ${path} (${details})`);
+            if ([401, 403, 429].includes(error.actual)) break;
+          } finally {
+            await page.close();
+          }
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+  return failed;
+}
+
 async function sitemapExamples(context) {
   const getLocations = async (url) => {
     const response = await context.request.get(url, { timeout, maxRedirects: 0 });
@@ -222,6 +275,8 @@ try {
   assert(process.argv.length === 2, 'The guest check takes no arguments; the login check is scripts/qa-site-2029.mjs');
   step = 'SITE_CHECK_PATHS';
   const extraPaths = parseSiteCheckPaths(process.env.SITE_CHECK_PATHS);
+  const sourceExpectations = parsePublishedPostSources(process.env.SITE_CHECK_POST_SOURCES, extraPaths);
+  assert.ok(!sourceExpectations.size || process.env.SITE_CHECK_MOBILE_ONLY !== 'true', 'Source acceptance requires the full published Post check');
   if (extraPaths.length) console.log(`Requested pages: ${extraPaths.join(' ')}`);
   step = 'Chromium startup';
   const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -233,8 +288,17 @@ try {
   const headless = process.env.SITE_CHECK_HEADED !== '1';
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
-    const check = process.env.SITE_CHECK_MOBILE_ONLY === 'true' ? mobileGuest : guest;
-    if (await check(browser, devices, extraPaths)) process.exitCode = 1;
+    const postPaths = extraPaths.filter(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path));
+    if (process.env.SITE_CHECK_MOBILE_ONLY === 'true') {
+      if (await mobileGuest(browser, devices, extraPaths)) process.exitCode = 1;
+    } else {
+      // A publication handoff supplies its exact paths, so it always runs the
+      // visual gate even when nothing changed in the repository.
+      if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
+      if (extraPaths.length !== postPaths.length || !postPaths.length) {
+        if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
+      }
+    }
   } finally {
     await browser.close();
   }
