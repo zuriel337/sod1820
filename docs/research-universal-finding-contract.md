@@ -177,6 +177,14 @@ Hard rules:
 4. A renderer may omit expensive projections on low-power/mobile devices without changing the Findings available to research.
 5. Depth semantics must be named explicitly in UI/state; never infer that Z "means" confidence/time/etc. without an active dimension selection.
 
+<a id="royal-world-finding"></a>
+
+### 6.1 תצוגת רויאל בעולם
+
+[Design V2 §14.14](../SOD1820_DESIGN_CONTRACT_V2.md#royal-world-research) קובע את השפה החזותית. משפחת התצוגה נשענת על סוג ואופרטור מתועדים, עדויות וקוראי התחום. מספר משותף, שם הכותב או נוסח כללי אינם ראיה לסוג. ראיית טקסט, תוצאת מנוע, פירוש, מד התכנסות ואישור פרסום שומרים כל אחד על המעמד שהקורא מסר. בהיעדר ציון שמור אין להפיק מד תצוגתי.
+
+בקריאה הציבורית משתמשים בזהות הקנונית פעם אחת בכל רשימת תוצאות ושומרים את הופעות המקור, הייחוסים, הקשרים ומיקומי החזרה. טענה דומה או ערך משותף אינם עילה לאיחוד. הצגת ביטוי כחישוב מאומת דורשת התאמה של הביטוי, השיטה והתוצאה לראיה הקיימת. סימון או לחיצה אינם משנים נתונים או מפעילים אימות חדש. מסלולים שחסרה להם ראיה שומרים על מצבי המקור והאימות שבקורא, ומחכים להשלמה תחומה לפני קידום לחזית.
+
 ## 7. ELS adapter mapping (#186)
 Current ELS work maps cleanly into the universal contract:
 

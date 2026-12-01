@@ -787,6 +787,30 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 
 Type, spacing and centering inside these components follow §5 (UI type 14–16px, text never shrunk to fit), §8 and §14.3 (action groups centered, equal widths in a row). A new component **adopts these classes instead of drawing its own**; the warning scan `scripts/report-design-families-2029.mjs` lists candidates (warning only, never fails), and only the button family is a ratchet (`test/button-family-guard-2029.test.mjs`). The static preview of the canonical components in the three presets is `docs/reviews/design-language-gap-map-20261125/canonical-components-preview.html`. **Not decided here:** applying `.r29` to the whole site shell (impact and speed analysis first: `docs/reviews/design-language-gap-map-20261125/README.md`, "r29 ברמת המעטפת"); adopting these classes across the existing surfaces (gradual, each stage approved).
 
+<a id="royal-world-research"></a>
+
+### 14.14 תצוגת המחקר בעולם · החלטת בעלים · 1.12.2026
+
+התקן חל על כל משפחות המחקר בעולם ועל תצוגותיהן בתוך אוצר המלוכה ובמסלולי העיון, בלי תלות בכותב. משפחת התצוגה נקבעת לפי סוג מחקר מבוסס בעץ ובקורא הקנוני. חומר שסוגו טרם הוכרע יכול להישאר נגיש לפי הרשאותיו עם סימון ברור. חזית אוצר המלוכה בוחרת ממצאים מעובדים וכשירים לפרסום ממגוון משפחות. עיבוד, חשיבות מחקרית, עומק, יופי, חוזק ראייתי ואישור פרסום נבחנים בנפרד. עיגול העולם, האינדקס וסיפור המטוס נשמרים.
+
+| משפחת מחקר | מה מופיע ראשון |
+| --- | --- |
+| חישוב | הביטוי והתוצאה. השיטה והאימות זמינים גם בהרחבה ובפעולה הקנונית. |
+| קשר מספרי | האיברים והקשר המתועד ביניהם, עם המספרים בתפקידי הצבע הקיימים. |
+| קשר שפות | המונחים בשפות המקור והקשר המתועד. מקור התרגום והחישוב מופיעים כשנשמרו. |
+| אנגרמה | שני סידורי האותיות, באותו קנה מידה חזותי. תוספת חשבונית מוצגת בנפרד. |
+| סימטריה | שני הצדדים המושווים או ההמחשה הקיימת, עם הפרדה בין מבנה לפרשנות. |
+| צופן | המונח והמופע שנשמר. עומק המטריצה נפתח דרך קורא הצופן הקיים. |
+| פסוק | הנוסח המדויק וההפניה כאשר קיימת. החישוב מוצג רק לפי הראיה שנשמרה. |
+| מקור | הכותרת או קטע המקור, ייחוס ותאריך לפי הסמנטיקה הקיימת. קריאה מלאה ומדיה נפתחות בקורא המקור. |
+| התכנסות | מה נפגש, מספרי העוגן ומד ההתכנסות הקיים. חסר נתון מוצג במפורש. |
+
+תוכן הגילוי קודם לפרטי אימות, ראיות, הסתייגויות ומקורות. הפרטים נפתחים לפי דרישה, תוך שימור נתיב מקור מדויק, ייחוס וחזרה. חישוב שיש לו ביטוי, שיטה ותוצאת מנוע מאומתת מוצג בזהב קריא ולחיץ באמצעות המנגנון הקיים. ביטוי מחקרי שאינו מוצג כחישוב מקבל כחול רויאל קריא. ההבחנה חלה גם בתוך השורה. הסבר משתמש בצבע הטקסט הרגיל. חישוב ממתין לאימות נושא סימון ומלל מתאימים וללא פעולת חישוב מאומת. צבעי עוגנים, מצבי האימות, צבעי מטריצת הצופן והמד הקנוני שומרים על משמעותם. זהב של חישוב אינו חותם אימות אנושי.
+
+בכל אחת משלוש ערכות הרויאל, בנייד ובמחשב, מרכזים את חזית הגילוי, הכותרת, המספרים, החישובים, הביטויים, ההמחשה, המד והפעולות על ציר מאוזן. פעולות נעטפות סביב המרכז בלי חיתוך או גלילה אופקית. פסקאות ארוכות, גוף המקור ורשימות ראיות נפתחים ביישור לתחילת השורה בעברית, בתוך משטח ממורכז. היישום משתמש ברכיבי רויאל ובתפקידי הפלטה הקיימים, ללא שינוי למסגרת המשותפת או לתקציב הפתיחה.
+
+קבלה דרך שער הנייד והנגישות הקיים (§12). לכל משפחה מפעילים את הצרכן האמיתי עם נתונים מובנים ובודקים יום, קלף ולילה ברוחבי 320, 360, 390 ו־1440. הקבלה מכסה סדר גילוי ופרטים, מרכוז גאומטרי, גלישה, קריאות מקור, תפקידי צבע, מצבי אימות, מד קיים או חסר, פתיחה במקלדת וחזרה לנקודה המדויקת. ציר אישור הפרסום וגישה למקור נבדקים אצל הקורא. חומר חדש מופץ רק דרך מסלול שעבר את בדיקות המשפחה המתאימה. סעיף זה מתאם תצוגה עם [חוזה התוכן](SOD1820_CONTENT_FOUNDATION_CONTRACT.md#royal-world-content) ועם [חוזה הממצא](docs/research-universal-finding-contract.md#royal-world-finding).
+
 ## Naming / product language law — carried from V1 · 11.11.2026
 
 Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) so that public naming is owned by the active 2029 contract (Owner Index: «visual language / typography / public naming» → V2). V1 keeps its copy as history; where they differ, this section governs. The bullets are V1's wording; one factual correction is marked inline.

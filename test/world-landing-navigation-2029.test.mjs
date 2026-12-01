@@ -93,3 +93,16 @@ test("map units reuse a verified spelling and method without copying a finding b
   record.is_published = false;
   assert.deepEqual((await readMapUnitEvidence(client, [first]))[0].evidence.calculations, []);
 });
+
+test("map documentary units keep only evidence links still present in the exact source unit", async () => {
+  const key = "bennett-dead-sea-sequence";
+  const postHref = "/post/yam-hamelach-tiferet-geula";
+  const evidenceInput = mapUnitEvidenceInput(key, {
+    localName: "section", textContent: "יומיים אחרי ים המלח",
+    querySelectorAll: () => [postHref, "https://example.org/unreviewed"].map(href => ({ getAttribute: () => href })),
+  });
+  const [row] = await readMapUnitEvidence({ from: () => assert.fail("documentary evidence needs no calculation read") }, [{ key, evidenceInput }]);
+  assert.deepEqual(row.evidence.sources.map(([href]) => href), [postHref]);
+  assert.deepEqual(row.evidence.calculations, []);
+  assert.equal(row.evidence.pending, null);
+});

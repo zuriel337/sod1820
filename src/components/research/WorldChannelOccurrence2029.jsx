@@ -36,7 +36,7 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
   useEffect(() => { if (state) return focusReading(anchor.current); }, [state]);
 
   const finding = state?.finding;
-  return <section id={`source-finding-${findingId}`} ref={anchor} tabIndex={-1} className="sod29-section"
+  return <section id={`source-finding-${findingId}`} ref={anchor} tabIndex={-1} className="sod29-section" data-world-research-front
     data-world-reader-source={sourceRef} data-world-reader-href={returnHref} data-world-reader-finding={findingId}>
     {finding ? <>
       <h3><RoyalResearchText text={finding.statement} terms={finding.displayTerms}
@@ -77,7 +77,7 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
   const readingReturn = approvedReturnHref(location.state?.returnTo,
     typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin);
   const videoReturn = /^\/video\/[0-9a-f]{32}$/i.test(location.state?.videoReturn || "") ? location.state.videoReturn : null;
-  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1} data-exact-source={sourceRef}>
+  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1} data-exact-source={sourceRef} data-world-research-front="source">
     <div className="sod29-section-head"><div><h2>הודעת המקור</h2>{item ? <GroupSourceBadge item={item} /> : null}</div>
       <div className="sod29-actions">
         {readingReturn && readingReturn !== returnHref ? <Link className="sod29-action" to={readingReturn}>חזרה למקום הקריאה</Link> : null}
@@ -95,7 +95,7 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
         : item.creator || item.attributionPending ? <p>{item.creator ? `קרדיט בהודעה · ${item.creator}` : "קרדיט לא צוין"}
           {item.attributionPending ? " · זהות המחבר טרם אומתה מול המקור" : ""}</p> : null}
       <GroupSourceMedia key={sourceRef} item={item} />
-      {item.fullText ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}><GroupMessageText text={item.fullText} /></p> : null}
+      {item.fullText ? <p className="sod29-world-source-prose"><GroupMessageText text={item.fullText} /></p> : null}
       <div className="sod29-actions">
         {item.relatedHref ? <Link className="sod29-action" to={item.relatedHref}>הפרסום המקושר להודעה</Link> : null}
       </div>

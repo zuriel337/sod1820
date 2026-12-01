@@ -652,43 +652,41 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
     : String(finding.independentSourceCount);
 
   return <section className="sod29-section sod29-world-all-research sod29-world-public-finding" aria-label="ממצא ציבורי בעולם">
-    <div className="sod29-section-head"><div><div className="sod29-kicker">ממצא ציבורי · מקור מדויק</div>
-      <h2>הממצא הציבורי</h2>
-      <p>הממצא נקרא מן ההקרנה הציבורית בלבד. חוזק, איכות ראיות, אימות ופרסום נשארים מדדים נפרדים ואינם ציון אמת.</p></div></div>
     <article className="sod29-world-all-research-row" id={findingAnchor} tabIndex={-1}
       data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
       data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={finding.sourceHref}
-      data-world-reader-topic={linkedFollow?.topic}>
-      <div className="sod29-world-all-research-row-head">
+      data-world-reader-topic={linkedFollow?.topic} data-world-research-front>
+      <header>
+        <h2><RoyalResearchText text={finding.statement || "ממצא מחקר"} terms={finding.displayTerms}
+          calculations={finding.displayCalculations} /></h2>
         <div className="sod29-world-all-research-tags">
           <span>{finding.typeLabel || RESEARCH_KIND_LABELS_HE[finding.kind] || "ממצא מחקר"}</span>
           <span>{axisLabel(RESEARCH_ACCESS_LABELS_HE, finding.access, "גישה לא צוינה")}</span>
         </div>
-      </div>
-
-      <div className="sod29-world-finding-measures" aria-label="מדדי ממצא נפרדים">
-        <div><small>חוזק החיבור</small><strong>אין נתון ציבורי</strong></div>
-        <div><small>איכות הראיות</small><strong>{finding.evidenceQuality?.label || "אין נתון"}</strong></div>
-        <div><small>מקורות עצמאיים</small><strong>{independentSources}</strong></div>
-        <div><small>מצב בדיקה</small><strong>{axisLabel(RESEARCH_VERIFICATION_LABELS_HE, finding.verification, "מצב לא צוין")}</strong></div>
-        <div><small>מצב פרסום / ממשל</small><strong>{finding.statusLabel || axisLabel(RESEARCH_GOVERNANCE_LABELS_HE, finding.status, "לא צוין")}</strong></div>
-      </div>
+      </header>
 
       {finding.statusLabel ? <span className={`sod29-research-status${finding.humanGateVerified ? "" : " is-unverified"}`}
         data-public-research-status={finding.status}>{finding.statusLabel}</span> : null}
-      <strong><RoyalResearchText text={finding.statement || "ממצא מחקר"} terms={finding.displayTerms}
-        calculations={finding.displayCalculations} /></strong>
-      {finding.secondary && finding.secondary !== finding.statement
-        ? <p className="sod29-world-all-research-secondary"><RoyalResearchText text={finding.secondary}
-          terms={finding.displayTerms} calculations={finding.displayCalculations} /></p>
-        : null}
-      {finding.contextLine ? <p className="sod29-world-all-research-secondary">{finding.contextLine}</p> : null}
-
       <div className="sod29-world-all-research-meta">
         <span>ייחוס · {finding.attributionLabel || contributor}</span>
         <span>מקור · {finding.sourceLabel || "מקור מחקר"}</span>
         <ContentCardDate2029 label="נוסף למחקר" value={finding.createdAt} />
       </div>
+
+      <details>
+        <summary>ראיות, אימות והקשר</summary>
+        {finding.secondary && finding.secondary !== finding.statement
+          ? <p className="sod29-world-all-research-secondary"><RoyalResearchText text={finding.secondary}
+            terms={finding.displayTerms} calculations={finding.displayCalculations} /></p> : null}
+        {finding.contextLine ? <p className="sod29-world-all-research-secondary">{finding.contextLine}</p> : null}
+        <div className="sod29-world-finding-measures" aria-label="מדדי ממצא נפרדים">
+          <div><small>חוזק החיבור</small><strong>אין נתון ציבורי</strong></div>
+          <div><small>איכות הראיות</small><strong>{finding.evidenceQuality?.label || "אין נתון"}</strong></div>
+          <div><small>מקורות עצמאיים</small><strong>{independentSources}</strong></div>
+          <div><small>מצב בדיקה</small><strong>{axisLabel(RESEARCH_VERIFICATION_LABELS_HE, finding.verification, "מצב לא צוין")}</strong></div>
+          <div><small>מצב פרסום / ממשל</small><strong>{finding.statusLabel || axisLabel(RESEARCH_GOVERNANCE_LABELS_HE, finding.status, "לא צוין")}</strong></div>
+        </div>
+      </details>
 
       {publicShare ? <div className="sod29-actions" aria-label="שיתוף הממצא הציבורי" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
         <ShareActions type="finding" url={publicShare.url} title={publicShare.title} image={publicShare.image}
@@ -702,13 +700,13 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         </div> : null}
       </div> : null}
 
-      {linkedTopic ? <div className="sod29-world-all-research-cluster">
-        <strong>{linkedTopic.connectionState === "documented_attachment" ? "הצמדה לצומת מספר נרשמה" : "נושא לבחינה"} · {linkedTopic.title}</strong>
+      {linkedTopic ? <details className="sod29-world-all-research-cluster">
+        <summary>{linkedTopic.connectionState === "documented_attachment" ? "הצמדה לצומת מספר נרשמה" : "נושא לבחינה"} · {linkedTopic.title}</summary>
         <p>{linkedTopic.connectionState === "documented_attachment"
           ? "ההצמדה רשומה; זמינות הצומת לא נבדקה כאן. זהו מד הנושא, לא מד הממצא ולא ציון אמת."
           : "זהו נושא מוצע לבדיקה; הקשר לממצא עדיין לא הוכח."}</p>
         {linkedTopic.href ? <Link className="sod29-action" to={linkedTopic.href}>פתח את הנושא ←</Link> : null}
-      </div> : null}
+      </details> : null}
       {otherTopics.length ? <details className="sod29-world-all-research-cluster" open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
         <summary>נושאים נוספים · {otherTopics.length}</summary>
         <ul>{otherTopics.map((topic) => <li key={topic.topicId}>
@@ -1143,10 +1141,10 @@ function LiveWorldLanding({ research, shell, context }) {
   const publicCreator = (creator) => landing.contributors?.people?.find((person) =>
     person.slug === creator || person.displayName === creatorLabel(creator));
   const renderCatalogCards = (cards) => <div className="sod29-world-catalog-grid">{cards.map((card, cardIndex) =>
-    <div className="sod29-world-catalog-item" key={card.id}>
+    <div className="sod29-world-catalog-item" key={card.id} data-world-research-front="convergence">
       <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
-        <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
         <strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}
+        <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
         <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
         {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
         {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
@@ -1488,7 +1486,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {topicDetail.loading ? <NativeStateSection><FrameState kind="loading" title="פותח את ההתכנסות">טוען את מה שנמצא סביב ההתכנסות.</FrameState></NativeStateSection> : null}
     {topicDetail.error ? <NativeStateSection><FrameState kind="error" title="ההתכנסות לא נטענה כרגע">לא יוצג חומר חלופי במקום ההתכנסות שצוינה בקישור.</FrameState></NativeStateSection> : null}
-    {topicDetail.finding ? <section className="sod29-section">
+    {topicDetail.finding ? <section className="sod29-section" data-world-research-front="convergence">
       <div className="sod29-section-head"><div><div className="sod29-kicker">מה נפגש כאן</div>
         <h2>{topicDetail.finding.subject?.label || topicDetail.card?.label}</h2></div>
         <button className="sod29-action" type="button" onClick={() => setTopicDetail({ loading: false, card: null, finding: null, error: null })}>סגור</button></div>

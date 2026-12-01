@@ -81,7 +81,8 @@ function WorldExactSourcePage2029() {
   }, [result, source, ref, returnTo, location.hash, resumeOffset]);
 
   return <section className="sod29-section" id={href?.split("#")[1]} tabIndex={-1}
-    data-exact-source-state={result?.state || "loading"} data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
+    data-world-research-front="source" data-exact-source-state={result?.state || "loading"}
+    data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
       <WorldExactReturn2029 href={returnTo} />
@@ -90,7 +91,7 @@ function WorldExactSourcePage2029() {
     {!href ? <p role="status">מזהה המקור אינו תקין.</p> : !records ? <p role="status">פותח את ההודעה לפי המזהה שלה…</p> : null}
     {source ? <>
       <p>{[source.attribution, source.createdAt && bilingualDateLabel(source.createdAt)].filter(Boolean).join(" · ")}</p>
-      {source.text ? <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{source.text}</p> : null}
+      {source.text ? <p className="sod29-world-source-prose">{source.text}</p> : null}
       {media?.kind === "image" ? <img src={media.href} alt="תמונה מהודעת המקור" loading="lazy" style={{ maxWidth: "100%" }} /> : null}
       {media?.kind === "video" ? <video src={media.href} controls playsInline preload="none" style={{ maxWidth: "100%" }} /> : null}
       {media?.kind === "audio" ? <audio src={media.href} controls preload="none" /> : null}

@@ -167,7 +167,7 @@ export default function WorldSourceStory({ research, shell, topicSlug = null }) 
             leave(target, { id: placement.galleryImageId, type: 'image', label: placement.originalName || witness.title, href: target });
           }} />
         </div>
-        <div className="sod29-discovery-copy">
+        <div className="sod29-discovery-copy" data-world-research-front="source">
           <span className="sod29-discovery-eyebrow">{witness.eventLabel || 'מקור היסטורי · רמזי גאולה'}</span>
           <div className="sod29-discovery-number" dir="ltr">{witness.displayValue || witness.calculations[0]?.verified?.value || ''}</div>
           <h3>{witness.title}</h3><span className="sod29-discovery-kind">{kinds[witness.relationKind] || 'קשר מתועד'}</span>

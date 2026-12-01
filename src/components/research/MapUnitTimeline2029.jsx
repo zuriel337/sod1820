@@ -24,16 +24,22 @@ function UnitLink({ row, selected, primary = false }) {
   </Link>;
 }
 
-function UnitEvidence({ row }) {
+function UnitEvidence({ row, selected }) {
+  const location = useLocation();
   const evidence = row.evidence;
   if (!evidence) return null;
   return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.key}`}
-    data-world-reader-href={row.href}>
+    data-world-reader-href={row.href} data-world-research-front={evidence.calculations.length ? "calculation" : "source"}>
     {evidence.calculations.map(calculation => <div key={calculation.id}>
       <RoyalResearchCalculation {...calculation} /> · {calculation.method}{evidence.credit ? ` · ${evidence.credit}` : ""}
     </div>)}
     {evidence.phrase ? <div><RoyalResearchMark>{evidence.phrase}</RoyalResearchMark> · מתוך היחידה</div> : null}
     {evidence.pending ? <div><RoyalResearchCalculation {...evidence.pending} pending /></div> : null}
+    {evidence.sources?.length ? <details open={selected === row.key || undefined}><summary>מקורות היחידה · {evidence.sources.length}</summary>
+      <ul>{evidence.sources.map(([href, label]) => <li key={href}>{href.startsWith("/")
+        ? <Link to={href} state={{ mapWorldUnit: row.key, mapWorldSearch: location.search }}>{label}</Link>
+        : <a href={href} target="_blank" rel="noreferrer">{label}</a>}</li>)}</ul>
+    </details> : null}
   </div>;
 }
 
@@ -42,7 +48,7 @@ function PostCard({ lead, rows, entries, selected }) {
   const remaining = rows.filter((row) => row !== lead);
   const related = entries.find((row) => row.postId === lead.relatedPostId && row.key === lead.relatedKey);
   return <li className="r29-card map29-post-card" data-map-post={lead.postId} data-map-choice={lead.key}
-    data-selected={rows.some((row) => row.key === selected) || undefined}>
+    data-selected={rows.some((row) => row.key === selected) || undefined} data-world-research-front>
     <header>
       {lead.cover ? <img src={lead.cover} width={44} height={44} loading="lazy" decoding="async" alt="" /> : null}
       <div>
@@ -52,8 +58,8 @@ function PostCard({ lead, rows, entries, selected }) {
     </header>
     <div className="map29-main-unit">
       <h4>{lead.label}</h4>
+      <UnitEvidence row={lead} selected={selected} />
       {lead.essence ? <p>{lead.essence}</p> : null}
-      <UnitEvidence row={lead} />
       <UnitDate row={lead} />
       {lead.eventDate ? <p><ContentCardDate2029 label={lead.eventLabel || "האירוע"} value={lead.eventDate} /></p> : null}
       <div className="map29-card-action"><UnitLink row={lead} selected={selected} primary /></div>
@@ -63,7 +69,7 @@ function PostCard({ lead, rows, entries, selected }) {
       <ul className="map29-other-units">{remaining.map((row) => <li key={row.key} data-map-choice={row.key}>
         <UnitLink row={row} selected={selected} />
         <UnitDate row={row} />
-        <UnitEvidence row={row} />
+        <UnitEvidence row={row} selected={selected} />
       </li>)}</ul>
     </details> : null}
     {related && lead.postId !== mapLeadId ? <details>

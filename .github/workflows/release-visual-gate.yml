@@ -115,6 +115,9 @@ jobs:
           cat /tmp/sod1820-preview.log
           exit 1
 
+      - name: World Royal research presentation · three presets
+        run: npx playwright test test/world-royal-presentation-2029.spec.cjs --reporter=line
+
       - name: Run visual release acceptance
         id: acceptance
         run: |

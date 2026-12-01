@@ -46,17 +46,16 @@ export default function ZviFindingCards2029({
     const sourceAllowed = showSource && row.sourceHref
       && (typeof sourceHrefAllowed !== "function" || sourceHrefAllowed(row.sourceHref));
     const readingReturn = typeof returnTo === "function" ? returnTo(row) : returnTo;
-    return <li className="zvi-research__card" key={row.id} id={itemId?.(row)}>
+    return <li className="zvi-research__card" key={row.id} id={itemId?.(row)} data-world-research-front>
+      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>
+        <RoyalResearchText text={row.title || "ממצא ציבורי"} terms={row.displayTerms} />{row.summaryTruncated ? "…" : ""}
+      </Link>
       <div className="zvi-research__card-labels">
         <span>{row.kindLabel || "ממצא מחקר"}</span>
         {researchPublicStatusPresentation(publication) ? <span className={`sod29-research-status${researchPublicStatusPresentation(publication).verified ? "" : " is-unverified"}`}
           data-public-research-status={publication}>{researchPublicStatusPresentation(publication).label}</span> : null}
         {claimedNumber != null ? <span>מספר המופיע בממצא: {claimedNumber}</span> : null}
       </div>
-      <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
-      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>
-        <RoyalResearchText text={row.title || "ממצא ציבורי"} terms={row.displayTerms} />{row.summaryTruncated ? "…" : ""}
-      </Link>
       {renderDate?.(row.createdAt)}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}

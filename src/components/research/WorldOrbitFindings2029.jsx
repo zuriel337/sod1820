@@ -7,6 +7,7 @@ import { readWorldOrbitReading, saveWorldOrbitReading, worldOrbitFindingPoint, w
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
+import "../experience2029/royal2029.css";
 
 const NumberItems = React.lazy(() => import("./NumberWorldMaterial2029.jsx")
   .then((module) => ({ default: module.NumberWorldItems2029 })));
@@ -16,41 +17,44 @@ const RelatedFindings = React.lazy(() => import("./WorldZviSourceFindings2029.js
 // messages always open in their canonical readers, which read them by ID.
 const selections = [
   { id: "c8dc9f5a-8449-4bca-ac0f-21bf631699d7", sourceId: "30ec9595-ad4e-48e9-8121-3227357bdd18",
-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677", type: "פסוק", lines: ["דמינו אלהים חסדך בקרב היכלך"],
-    explanation: "הפסוק ״דמינו אלהים חסדך בקרב היכלך״ נותן 677.", value: 677, date: "2026-10-21T09:23:24.821897Z" },
+    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677", type: "פסוק", family: "verse", lines: ["דמינו אלהים חסדך בקרב היכלך"],
+    citation: "תהילים מ״ח, י׳", explanation: "הפסוק ״דמינו אלהים חסדך בקרב היכלך״ נותן 677.", value: 677, method: "רגיל", date: "2026-10-21T09:23:24.821897Z" },
   { id: "a79afbf4-0b2d-416e-a695-162da2158fbd", sourceId: "95371cd2-d212-4341-afd1-995fecf84e88",
-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות", type: "הצלבה", lines: ["הר הזיתים", "מחזוריות"],
-    explanation: "״הר הזיתים״ ו״מחזוריות״ נותנים אותו ערך בגימטריה, 677.", value: 677, date: "2026-10-22T00:37:27.485372Z" },
+    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות", type: "הצלבה", family: "numeric-relation", lines: ["הר הזיתים", "מחזוריות הנהגת הבורא"],
+    review: "החישוב השמור לביטוי המלא ״מחזוריות הנהגת הבורא״ הוא 1354 ברגיל. השוויון ל־677 שנטען ברשומה דורש בדיקה.",
+    value: 677, date: "2026-10-22T00:37:27.485372Z" },
   { id: "c2eaec59-0a50-4ab6-93ab-6597e4423266", sourceId: "bc0aa8ce-30fc-4a22-b42d-113a456f5e58",
-    title: "שתי דרכים להגיע ל־1820", type: "סימטריה חשבונית", lines: ["שרית + שרית", "סוד × י־הוה"], explanation: "הערך של ״שרית״ פעמיים שווה למכפלת הערכים של ״סוד״ ו״י־הוה״.",
+    title: "שתי דרכים להגיע ל־1820", type: "סימטריה חשבונית", family: "symmetry", lines: ["שרית + שרית", "סוד × י-הוה"],
+    explanation: "בחישובים השמורים ברגיל, שרית = 910, סוד = 70 וי-הוה = 26. מתקבל 910 + 910 = 70 × 26.",
     value: 1820, date: "2026-10-21T22:27:35.321475Z" },
   { id: "45a4bd7e-95ef-48ef-982c-5c5dffdbd1df", sourceId: "2835b05e-e3c8-4d37-baad-47a495ae1b74",
-    title: "שלושה ביטויים בגימטריה 685", type: "השוואת ביטויים",
+    title: "שלושה ביטויים בגימטריה 685", type: "השוואת ביטויים", family: "numeric-relation",
     lines: ["את אליה הנביא לפני", "הגיע זמן גאולתכם", "עטרה ליושנה"],
     explanation: "שלושת הביטויים מופיעים בהודעה אחת. לכל אחד נשמר חישוב של 685 בשיטה הרגילה.",
     value: 685, method: "רגיל", date: "2026-08-23T10:34:19Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "def850a5-f5eb-485c-a3c4-45923b16a283", sourceId: "d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
-    title: "חיים וחכם בשתי שיטות", type: "השוואת שיטות", lines: ["חיים", "חכם"],
+    title: "חיים וחכם בשתי שיטות", type: "השוואת שיטות", family: "calculation", lines: ["חיים", "חכם"],
     explanation: "לשני הביטויים נשמרו אותם ערכים בשתי שיטות. ברגיל 68, במסתתר 32. ההודעה מציגה את הערך 68.",
-    value: 68, method: "רגיל", date: "2026-08-17T13:51:14Z", dateLabel: "הודעת המקור נקלטה" },
+    value: 68, method: "רגיל", alternate: { value: 32, method: "מסתתר" }, date: "2026-08-17T13:51:14Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "42ee7d01-16be-4469-963c-a7c9a332e678", sourceId: "bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
-    title: "כפרת ופרכת", type: "אנגרמה", lines: ["כפרת", "פרכת"],
+    title: "כפרת ופרכת", type: "אנגרמה", family: "anagram", lines: ["כפרת", "פרכת"],
     explanation: "אותן ארבע אותיות בשני סדרים. שני הביטויים באותה הודעה, ובשניהם ״ועשית״ משלים לערך 1486.",
     value: 1486, date: "2026-09-01T11:12:41Z", dateLabel: "הודעת המקור נקלטה" },
   { id: "abdf6745-6aeb-4d18-a7c9-022b7c5c8747", sourceId: "2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874",
-    title: "אמת ושבעים ואחד", type: "השוואת ביטויים", lines: ["אמת", "שבעים ואחד"], explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
-    value: 441, date: "2026-10-21T21:53:32.641421Z" },
+    title: "אמת ושבעים ואחד", type: "השוואת ביטויים", family: "numeric-relation", lines: ["אמת", "שבעים ואחד"], explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
+    value: 441, method: "רגיל", date: "2026-10-21T21:53:32.641421Z" },
   { id: "bc6c3827-688f-4e68-82df-d6beb824093a", sourceId: "448c54d8-94fe-4428-9039-c9b2fbfd2725",
-    title: "אחות קטנה ואליך ישברו", type: "פיוט ומקרא", lines: ["אחות קטנה", "אליך ישברו"], explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
-    value: 579, date: "2026-09-19T23:12:29.187274Z" },
+    title: "אחות קטנה ואליך ישברו", type: "פיוט ומקרא", family: "numeric-relation", lines: ["אחות קטנה", "אליך ישברו"], explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
+    value: 579, method: "רגיל", date: "2026-09-19T23:12:29.187274Z" },
 ];
+const treasurySelections = selections.filter((entry) => !entry.review);
 function featuredRepresentatives(entries) {
   const messages = new Set(), batches = new Set(), types = new Set();
-  return entries.filter(({ sourceId, batchKey, type }) => {
-    if (messages.has(sourceId) || (batchKey && batches.has(batchKey)) || types.has(type)) return false;
+  return entries.filter(({ sourceId, batchKey, family }) => {
+    if (messages.has(sourceId) || (batchKey && batches.has(batchKey)) || types.has(family)) return false;
     messages.add(sourceId);
     if (batchKey) batches.add(batchKey);
-    types.add(type);
+    types.add(family);
     return true;
   });
 }
@@ -60,19 +64,20 @@ const anchorFor = (id) => `world-orbit-finding-${id}`;
 function pickFinding() {
   let previous;
   try { previous = sessionStorage.getItem(storageKey); } catch { /* storage is optional */ }
-  const pool = selections.filter((entry) => entry.id !== previous);
+  const pool = treasurySelections.filter((entry) => entry.id !== previous);
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
 function FindingEvidence({ finding }) {
-  return <div className="sod29-treasury-evidence" data-kind={finding.type}>
+  return <div className="sod29-treasury-evidence">
     {finding.lines.map((line, i) => <React.Fragment key={line}>
-      {i ? <span aria-hidden="true">{finding.type === "אנגרמה" ? "⇄" : "="}</span> : null}
-      {finding.type === "אנגרמה"
-        ? <span className="sod29-treasury-letters" data-world-research-tone="phrase" aria-label={line}>{Array.from(line, letter => <b key={letter} aria-hidden="true">{letter}</b>)}</span>
+      {i ? <span aria-hidden="true">{finding.family === "anagram" || finding.review ? "⇄" : "="}</span> : null}
+      {finding.family === "anagram"
+        ? <span className="sod29-treasury-letters" data-world-research-tone="phrase" aria-label={line}>{Array.from(line, (letter, index) => <b key={index} aria-hidden="true">{letter}</b>)}</span>
         : finding.method ? <RoyalResearchCalculation expression={line} method={finding.method} value={finding.value}>{line}</RoyalResearchCalculation>
           : <RoyalResearchMark>{line}</RoyalResearchMark>}
     </React.Fragment>)}
+    {finding.method ? <span>= <bdi data-world-research-tone="calculation">{finding.value}</bdi> · {finding.method}</span> : null}
   </div>;
 }
 
@@ -148,19 +153,22 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     saveWorldOrbitReading(point);
     setLastReading(point);
   };
-  const otherFindings = featuredRepresentatives([chosen, ...selections]).slice(1, 4);
+  const otherFindings = featuredRepresentatives([chosen, ...treasurySelections]).slice(1, 5);
   return <><h2 className="sod29-treasury-title">אוצר המלוכה</h2><div className="sod29-world-orbit-stage">
-    <article id={anchor} className="sod29-world-orbit-finding" data-world-reader-source={sourceRef}
+    <article id={anchor} className="r29 sod29-world-orbit-finding" data-world-research-front={chosen.family} data-world-reader-source={sourceRef}
       data-world-reader-href={worldExactSourceHref(sourceRef)} data-world-reader-finding={chosen.id}>
-      <span className="sod29-treasury-kind">{chosen.type}</span>
       <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h2>
       <FindingEvidence finding={chosen} />
-      <p>{chosen.explanation}</p>
+      {chosen.alternate ? <FindingEvidence finding={{ ...chosen, ...chosen.alternate }} /> : null}
+      {chosen.citation ? <span>{chosen.citation}</span> : null}
+      {chosen.review ? <RoyalResearchMark tone="pending">השוואה דורשת אימות</RoyalResearchMark> : null}
+      <span className="sod29-treasury-kind">{chosen.type}</span>
       <small>צבי (OPOC)</small>
       <ContentCardDate2029 label={chosen.dateLabel || "נוסף למחקר"} value={chosen.date} />
-      <div className="sod29-orbit-finding-actions">
-        <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
-        <button className="sod29-orbit-finding-source" type="button" aria-expanded={related} aria-controls="world-orbit-results"
+      <details><summary>על הגילוי</summary><p>{chosen.review || chosen.explanation}</p></details>
+      <div className="r29-btn-group">
+        <Link className="r29-btn is-quiet" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
+        <button className="r29-btn is-quiet" type="button" aria-expanded={related} aria-controls="world-orbit-results"
           onClick={() => selectPane(related ? null : "related")}>{chosen.batchKey ? "עוד מהאצווה" : "עוד מההודעה"}</button>
       </div>
     </article>
@@ -198,7 +206,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     </section> : null}
   </div>
   <section className="sod29-treasury-picks" aria-label="עוד באוצר המלוכה">
-    {otherFindings.map(finding => <Link key={finding.id} className="sod29-treasury-pick"
+    {otherFindings.map(finding => <Link key={finding.id} className="sod29-treasury-pick" data-world-research-front={finding.family}
       to={`/world?${paneSearch(null, finding.id)}#${anchorFor(finding.id)}`} preventScrollReset>
       <bdi>{finding.value}</bdi><span className="sod29-treasury-kind">{finding.type}</span><strong>{finding.title}</strong>
     </Link>)}

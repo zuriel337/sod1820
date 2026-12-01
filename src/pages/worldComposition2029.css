@@ -38,7 +38,7 @@
   grid-area: finding;
   display: grid;
   align-content: start;
-  justify-items: start;
+  justify-items: center;
   gap: 4px;
   min-inline-size: 0;
   padding: clamp(10px, 2vw, 16px);
@@ -61,8 +61,6 @@
 .sod29-world-orbit-finding p { margin: 0; color: var(--s29-ink-soft); font-size: 14px; line-height: 1.5; }
 .sod29-world-orbit-finding small { color: var(--s29-ink-soft); font-size: 11px; line-height: 1.45; }
 .sod29-orbit-finding-source { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--s29-accent-text); font-size: 13px; }
-.sod29-orbit-finding-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.sod29-orbit-finding-actions button { border: 0; padding: 0; background: none; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
 .sod29-world-orbit-results:not([hidden]) { border-block-start: 1px solid var(--s29-line); margin-block-start: 12px; padding-block-start: 12px; }
 .sod29-world-deferred { min-block-size: 145px; }
 .sod29-world-orbit-finding a:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
@@ -77,7 +75,7 @@
 .sod29-treasury-letters { display: inline-flex; gap: 4px; }
 .sod29-treasury-letters b { padding: 1px 4px; border-block-end: 2px solid var(--s29-line-strong); }
 .sod29-treasury-picks {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
   max-inline-size: 44rem; margin: 12px auto 0;
 }
 .sod29-treasury-pick {
@@ -102,7 +100,6 @@
   .sod29-world-orbit-stage .sod29-research-orbit { width: min(100%, 17rem); }
   .sod29-world-orbit-finding {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "kind" "title" "evidence" "explanation" "author" "date" "source";
     align-items: center;
     column-gap: 8px;
   }
@@ -114,16 +111,8 @@
     border-block-start: 0;
     border-inline-start: 1px solid var(--s29-line-strong);
   }
-  .sod29-world-orbit-finding h2 { grid-area: title; }
-  .sod29-world-orbit-finding > .sod29-treasury-kind { grid-area: kind; }
-  .sod29-world-orbit-finding > .sod29-treasury-evidence { grid-area: evidence; }
-  .sod29-world-orbit-finding p { grid-area: explanation; }
-  .sod29-world-orbit-finding small:not(.sod29-muted) { grid-area: author; }
-  .sod29-world-orbit-finding small.sod29-muted { grid-area: date; }
-  .sod29-orbit-finding-actions { grid-area: source; }
-  .sod29-treasury-picks { grid-template-columns: minmax(0, 1fr); }
-  .sod29-treasury-pick { grid-template-columns: minmax(3.2rem, auto) minmax(0, 1fr); column-gap: 10px; padding-block: 8px; }
-  .sod29-treasury-pick > bdi { grid-row: span 2; align-self: center; }
+  .sod29-treasury-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sod29-treasury-pick { padding-block: 8px; }
 }
 
 [data-world-story-entry] { margin-block-start: var(--w29-gap); }
@@ -588,3 +577,44 @@
   margin-block: .4rem;
   color: var(--s29-ink);
 }
+
+/* Design V2 §14.14. The front uses the existing World/Royal plane. Expanded
+   evidence and authored Hebrew prose keep their natural reading alignment. */
+.sod29-root.surface-world [data-world-research-front] {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sod29-root.surface-world [data-world-research-front] :is(.sod29-section-head, .sod29-actions, .zvi-research__actions, .zvi-research__card-labels,
+  .sod29-world-all-research-tags, .sod29-world-all-research-meta, .sod29-world-catalog-meta, .sod29-world-catalog-numbers, .k29-rate-row,
+  .sod29-world-spatial-status, .sod29-discovery-topics, .map29-main-unit .map29-card-action) {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sod29-root.surface-world [data-world-research-front] :is(details, .sod29-world-source-prose, .map29-main-unit > p:not(:has(time))) {
+  inline-size: 100%;
+  text-align: start;
+}
+.sod29-root.surface-world [data-world-research-front] summary {
+  min-block-size: 44px;
+  align-content: center;
+  cursor: pointer;
+  text-align: center;
+}
+.sod29-root.surface-world [data-world-research-front] details > p {
+  display: block;
+  overflow: visible;
+  color: var(--s29-ink);
+}
+.sod29-root.surface-world [data-world-research-front] :is(.sod29-action, .zvi-research__action) { min-block-size: 44px; }
+.sod29-root.surface-world [data-world-research-front] .k29-rate-row > .k29-rate-help { margin-inline-start: 0; }
+.sod29-root.surface-world [data-world-research-front] .k29-rate-i { min-inline-size: 44px; min-block-size: 44px; }
+.sod29-root.surface-world [data-world-research-front] .sod29-world-source-prose { white-space: pre-wrap; }
+.sod29-root.surface-world [data-world-research-front] .sod29-world-all-research-secondary { text-align: start; }
+.sod29-root.surface-world [data-world-research-front] .sod29-world-source-locator { text-align: center; }
+.sod29-root.surface-world [data-world-research-front].map29-post-card header { justify-content: center; }
+.sod29-root.surface-world [data-world-research-front] .sod29-world-spatial-layers { text-align: start; }
+.sod29-root.surface-world .sod29-world-public-finding article > header h2 {
+  margin: 0 auto 8px;
+  font: 650 clamp(18px, 3vw, 25px)/1.45 var(--s29-font-ui);
+}
+.sod29-root.surface-world .sod29-world-orbit-finding > details > p { margin-block: 0 8px; }

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import { getMatrixLibraryPage } from "../../lib/elsMatrices.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
@@ -146,10 +147,10 @@ function ZviMultiValueShelf({ projection }) {
     <header><div><h3>{projection.title}</h3><p>{projection.description}</p></div>
       <span>{projection.counts.findings} ממצאים · {projection.counts.exactSourceOccurrences} הופעות מקור</span></header>
     <p className="sod29-world-spatial-rule">הופעה היא מיקום מדויק בקורפוס, לא מקור עצמאי נוסף. הרשומות נשארות חזקות, אך מסומנות לבדיקה עד לפיצול או ליצירת יעד מבוסס.</p>
-    <div className="sod29-world-kind-card-grid">{projection.cards.map((card) => <article key={card.id} className="sod29-world-kind-card sod29-world-multi-value-card">
-      <small>מיקום בדוח #{card.rank} · חוזק: {card.review.connectionStrength} · {card.review.recommendation}</small>
-      <strong>{card.title}</strong>
+    <div className="sod29-world-kind-card-grid">{projection.cards.map((card) => <article key={card.id} className="sod29-world-kind-card sod29-world-multi-value-card" data-world-research-front="numeric-relation">
+      <strong><RoyalResearchMark>{card.title}</RoyalResearchMark></strong>
       <p>{card.statement}</p>
+      <details><summary>ראיות והקשר</summary><p>מיקום בדוח #{card.rank} · חוזק: {card.review.connectionStrength} · {card.review.recommendation}</p>
       <div className="sod29-world-spatial-status" aria-label="מצב הממצא">
         <span>ראיות: {card.review.evidenceQuality}</span>
         <span>סטטוס רשומה: {publicationStateLabel(card.review.publicationState)}</span>
@@ -157,6 +158,7 @@ function ZviMultiValueShelf({ projection }) {
         <span>מקורות עצמאיים: אין נתון</span>
       </div>
       <p><b>למה עדיין לא חובר:</b> {card.review.reason}</p>
+      </details>
       <div className="sod29-actions">
         {card.targets.map((target) => <Link key={target.value} className="sod29-action" to={target.href}>לערך {target.value}</Link>)}
         {card.values.filter((value) => !card.targets.some((target) => target.value === value)).map((value) => <span key={value} className="sod29-action" aria-disabled="true">{value} · יעד חסר</span>)}
@@ -172,11 +174,12 @@ function SpatialShelf({ projection }) {
     <header><div><h3>{projection.title}</h3><p>{projection.description}</p></div><span>{projection.counts.models} מבנים מאוצרים · {projection.counts.sourceOccurrences} הופעות מקור · לא מקורות עצמאיים</span></header>
     {projection.coverage?.completeCorpus === false ? <p className="sod29-world-spatial-rule"><b>{projection.coverage.label}.</b> מקרים שטרם עברו הפרדת חישוב, צורה, המחשה ופרשנות אינם מוצגים כאן כאילו אושרו.</p> : null}
     <p className="sod29-world-spatial-rule">כל קישור פותח את ההופעה המדויקת בתוך ספריית צבי הציבורית בעולם — לא דף פרטי. כמה הופעות של אותו חומר אינן נספרות כמקורות עצמאיים. חוזק החיבור, איכות הראיות ומצב הפרסום מוצגים בנפרד.</p>
-    <div className="sod29-world-spatial-grid">{projection.cards.map((card) => <article key={card.id} id={`spatial-${card.slug}`} className="sod29-world-spatial-card">
+    <div className="sod29-world-spatial-grid">{projection.cards.map((card) => <article key={card.id} id={`spatial-${card.slug}`} className="sod29-world-spatial-card" data-world-research-front>
       {card.image ? <img src={card.image} width="640" height="360" loading="lazy"
         alt={card.imageProvenance === "public_source_occurrence" ? `תמונת הופעת המקור: ${card.title}` : `תרשים: ${card.title}`} /> : <div className="sod29-world-spatial-placeholder" aria-hidden="true"><span>{card.value}</span><small>{card.form}</small></div>}
       <div className="sod29-world-spatial-body">
-        <header><small>{card.form} · {card.pathCount} {card.pathCount === 1 ? "מסלול חישוב" : "מסלולי חישוב"}</small><h4>{card.title}</h4>{card.subtitle ? <p>{card.subtitle}</p> : null}</header>
+        <header><h4>{card.title}</h4><small>{card.form} · {card.pathCount} {card.pathCount === 1 ? "מסלול חישוב" : "מסלולי חישוב"}</small>{card.subtitle ? <p>{card.subtitle}</p> : null}</header>
+        <details><summary>שכבות המחקר והראיות</summary>
         <div className="sod29-world-spatial-status" aria-label="מצב המודל">
           <span>חוזק: {card.review.connectionStrength || projection.rules.missingStrengthLabel}</span>
           <span>ראיות: {card.review.evidenceQuality}</span>
@@ -185,10 +188,13 @@ function SpatialShelf({ projection }) {
         </div>
         <ol className="sod29-world-spatial-layers">
           <li><strong>מקור</strong><span>{card.text?.ref || "ממצא צבי"}</span></li>
-          <li><strong>גימטריה</strong><span>{card.gematria.map(([label, value]) => `${label} = ${value}`).join(" · ")}</span></li>
+          <li><strong>גימטריה</strong><span>{card.gematria.map(([label, value], index) => <React.Fragment key={label}>
+            {index ? " · " : null}<RoyalResearchMark>{label}</RoyalResearchMark> = <bdi>{value}</bdi>
+          </React.Fragment>)}</span></li>
           <li><strong>מבנה</strong><span>{card.operations.map((operation) => operation.expression).join(" · ")}</span></li>
           <li><strong>צורה</strong><span>{card.form}{card.dimension ? ` · ${card.dimension}` : ""}</span></li>
         </ol>
+        </details>
         {card.interpretation ? <details><summary>הפרשנות של המקור</summary><p>{card.interpretation}</p></details> : null}
         <details><summary>הופעות מקור מדויקות · {card.source.occurrenceCount}</summary><ul>{card.source.locators.map((item) => <li key={item.ref}><Link to={item.href}>{item.exact ? "פתח את ההופעה בספריית צבי" : "פתח את ספריית צבי"}</Link> · <code dir="ltr">{item.ref}</code></li>)}</ul></details>
         <div className="sod29-actions"><Link className="sod29-action primary" to={`${NUMBER_PAGE_BASE}/${card.value}`}>לערך {card.value}</Link><Link className="sod29-action" to={card.source.href}>לספריית צבי בעולם</Link></div>
@@ -217,7 +223,7 @@ function EntitySection({ section }) {
     {section.cards.length ? <div className="sod29-world-kind-card-grid">{section.cards.map((card) => <Link
       key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}
       id={card.facet === "number" ? `world-index-number-${section.key}-${card.refId}` : undefined}
-      data-world-reader-term={card.facet === "number" ? card.refId : undefined}>
+      data-world-reader-term={card.facet === "number" ? card.refId : undefined} data-world-research-front>
       <small>{card.kicker || section.label}</small><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בעולם ←</span>
       {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ContentCardDate2029 label="תאריך התיעוד" />}
     </Link>)}</div> : <p className="sod29-muted">אין כרגע פריטים ציבוריים בסוג הזה.</p>}
@@ -227,18 +233,23 @@ function EntitySection({ section }) {
 function CipherShelf({ rows, hasMore }) {
   return <section className="sod29-world-kind-section" aria-label="צפנים שפורסמו">
     <header><div><h3>צפנים שפורסמו</h3><p>העולם מציג את הצופן כפריט ידע. החיפוש והבדיקה עצמם נשארים בכלי הצופן.</p></div><span>{rows.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
-    <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
-      className="sod29-world-kind-card" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>
-      <small>צופן שפורסם</small><strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
+    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id}
+      className="sod29-world-kind-card" data-world-research-front="cipher">
+      <strong><RoyalResearchMark>{row.search_term || row.title || "צופן ללא כותרת"}</RoyalResearchMark></strong>
+      {row.title && row.search_term && row.title !== row.search_term ? <span>{row.title}</span> : null}
       <ContentCardDate2029 label={row.published_at ? "פורסם" : "נרשם"} value={row.published_at || row.created_at} />
-      <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
-      <span>איכות: אין נתון בתצוגה · לפתוח צופן ←</span>
-    </Link>)}</div>
+      <details><summary>פרטי הצופן</summary>
+        <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
+        {row.author_name ? <p>ייחוס · {row.author_name}</p> : null}
+      </details>
+      <div className="sod29-actions"><Link className="sod29-action" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>פתיחת הצופן</Link></div>
+    </article>)}</div>
     <div className="sod29-actions"><Link className="sod29-action" to="/codes">לספריית הצפנים</Link><Link className="sod29-action primary" to="/code">לכלי הצופן</Link></div>
   </section>;
 }
 
 const foldLanguage = (value) => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const languageRelationLabels = { translation: "תרגום", transliteration: "תעתיק", shared_value: "ערך משותף" };
 
 function LanguageShelf({ projection, query }) {
   if (!projection) return null;
@@ -249,10 +260,13 @@ function LanguageShelf({ projection, query }) {
     {match ? <div className="sod29-actions"><Link className="sod29-action" to="/world?view=explore&kind=languages">כל גשרי השפה</Link>
       {!rows.length ? <p role="status">לא נמצאו קישורים לביטוי בגשרי השפה הציבוריים שנטענו.</p> : null}</div>
       : <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>}
-    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
-      <small>{languageStateLabel(row)} · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
-      <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : " · מקור תרגום חסר"}</p>
-      {row.gematriaHebrew != null ? <span>ערך שמור: {row.gematriaHebrew}{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
+    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card" data-world-research-front="language">
+      <strong><RoyalResearchMark>{row.hebrew}</RoyalResearchMark> · <RoyalResearchMark><bdi>{row.foreignWord}</bdi></RoyalResearchMark></strong>
+      <small>{languageStateLabel(row)} · <bdi>{row.language}</bdi></small>
+      <details><summary>הקשר, המקור והערך השמור</summary>
+        <p>{languageRelationLabels[row.relationshipType] || row.relationshipType} · {row.translationSource || "מקור תרגום חסר"}</p>
+        {row.gematriaHebrew != null ? <p>ערך שמור · {row.gematriaHebrew}{row.method ? ` · ${row.method}` : ""}</p> : <p>ערך לא צוין</p>}
+      </details>
     </article>)}</div>
   </section>;
 }
@@ -261,7 +275,7 @@ function MediaShelf({ items, hasMore, access }) {
   if (access?.available === false) return <p role="status">המדיה הציבורית אינה זמינה כרגע.</p>;
   return <section className="sod29-world-kind-section" aria-label="תמונות ומדיה ציבורית">
     <header><div><h3>תמונות ומדיה ציבורית</h3><p>כל תמונה נשארת מחוברת לזהות המקור שלה. הופעה כאן אינה הופכת OCR או כיתוב לממצא מאומת.</p></div><span>{items.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
-    {items.length ? <div className="sod29-world-media-shelf">{items.map((item) => <article key={item.mediaId}>
+    {items.length ? <div className="sod29-world-media-shelf">{items.map((item) => <article key={item.mediaId} data-world-research-front="source">
       <CanonicalMediaFigure2029 item={item} thumbnail alt={item.presentation?.label || "פתח תמונת מקור"} contextNote="פריט ציבורי במאגר המדיה" />
       <div><strong>{item.presentation?.label || "פריט מדיה"}</strong><small>{item.sourceRef}</small></div>
       <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />

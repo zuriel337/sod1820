@@ -20,6 +20,15 @@ const units = {
   ] },
   "bennett-salt-covenant-unity-20261119": { phrase: "ברית מלח", claims: [salt] },
   "bennett-israel-78": { phrase: "שנות עצמאות", claims: [salt] },
+  "election-turnout-777-news-signal": { sources: [
+    ["https://www.timesofisrael.com/liveblog_entry/near-final-election-turnout-at-77-7-highest-since-1999/", "הדיווח בזמן אמת · 77.7%"],
+    ["https://www.timesofisrael.com/liveblog_entry/central-elections-committee-publishes-final-election-results-knesset-to-be-sworn-in-nov-10/", "פרסום התוצאות הסופיות · 77.9%"],
+  ] },
+  "bennett-dead-sea-sequence": { sources: [
+    ["/post/yam-hamelach-tiferet-geula", "הפוסט על ים המלח ותפארת"],
+    ["https://www.mako.co.il/news-politics/2026_q3/Article-af2d728ffded0a1027.htm", "הסרטון והתיעוד ב־N12"],
+    ["https://www.timesofisrael.com/man-arrested-for-throwing-salt-shakers-at-bennett-during-campaign-stop-in-bnei-brak/", "דיווח Times of Israel על האירוע"],
+  ] },
 };
 
 export function mapUnitEvidenceInput(key, section) {
@@ -29,22 +38,21 @@ export function mapUnitEvidenceInput(key, section) {
   const mentions = phrase => phrase && sourceContainsFindingExpression(sourceText, phrase);
   const credit = evidence.credit && sourceText.includes(`מאת: ${evidence.credit}`) ? evidence.credit : null;
   if (evidence.credit && !credit) return null;
-  const claims = evidence.claims.filter(([, expression, , , value]) => mentions(expression) && mentions(String(value)));
+  const claims = (evidence.claims || []).filter(([, expression, , , value]) => mentions(expression) && mentions(String(value)));
+  const sources = evidence.sources ? new Set([...section.querySelectorAll("a[href]")].map(link => link.getAttribute("href"))) : null;
   const pending = evidence.pending && mentions(evidence.pending.expression) && mentions(String(evidence.pending.value))
     ? evidence.pending : null;
   return { credit, claims, phrase: mentions(evidence.phrase) ? evidence.phrase : null,
-    pending };
+    pending, sources: (evidence.sources || []).filter(([href]) => sources.has(href)) };
 }
 
 export async function readMapUnitEvidence(client, rows, signal) {
   const ids = [...new Set(rows.flatMap(row => row.evidenceInput?.claims.map(([id]) => id) || []))];
-  if (!ids.length) return rows;
-  const result = await client.from("gematria_words")
+  const result = ids.length ? await client.from("gematria_words")
     .select("id,phrase,ragil,miluy,ribua,is_verified,is_published,is_encrypted")
     .in("id", ids).eq("is_verified", true).eq("is_published", true)
-    .or("is_encrypted.is.null,is_encrypted.eq.false").abortSignal(signal);
-  if (result.error) return rows;
-  const stored = new Map((result.data || []).map(row => [row.id, row]));
+    .or("is_encrypted.is.null,is_encrypted.eq.false").abortSignal(signal) : null;
+  const stored = new Map((result?.error ? [] : result?.data || []).map(row => [row.id, row]));
   return rows.map(({ evidenceInput, ...row }) => {
     if (!evidenceInput) return row;
     const calculations = evidenceInput.claims.flatMap(([id, expression, method, column, value]) => {
@@ -53,7 +61,8 @@ export async function readMapUnitEvidence(client, rows, signal) {
         && existing.is_verified === true && existing.is_published === true && existing.is_encrypted !== true
         ? [{ id, expression, method, value }] : [];
     });
-    const { credit, phrase, pending } = evidenceInput;
-    return { ...row, evidence: { credit, phrase, pending, calculations } };
+    const { credit, phrase, pending, sources } = evidenceInput;
+    if (!calculations.length && !phrase && !pending && !sources?.length) return row;
+    return { ...row, evidence: { credit, phrase, pending, calculations, sources } };
   });
 }
