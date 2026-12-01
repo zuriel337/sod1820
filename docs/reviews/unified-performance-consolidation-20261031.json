@@ -4609,6 +4609,82 @@
               "scope": "Compact alternative A on the existing codex/337-home-mobile-speed branch. No separate top Reality Map article, prefetch or cover download. The existing content-first signal waits for the shared chronological updates list even when that list settles empty. The flagship remains immediately after the list. Its chronology does not affect the shared feed.",
               "deferred_cipher_shelf": "#1632 source f0919970: six public, published saved ciphers through the existing library reader only near the shelf. Links stay canonical. Home does not start the ELS engine, use draft review flags or depend on the #1621 measurement release. Creation dates in the shelf do not become feed publication dates.",
               "evidence": "Local real-data Chromium acceptance passed all three Royal themes at each of 320, 390 and 1440 px. The newest-first ten shared rows, exact image focus, canonical cipher links, bottom pulse and approaching Post footer passed. No video media or deferred cipher library request before approach. Both locked builds passed the unchanged shell gates (17 eager files). The updated first-document browser proof matched all 1307 eligible Posts.",
+              "matched_local_runtime_measurement": {
+                "runtime": "a49ec9350f5154d03cc8b40fbf345204d4ea3ed0",
+                "conditions": "Three fresh Pixel 7 browser profiles per artifact and three repeat visits; 150 ms RTT, 1.6 Mbps, 4x CPU throttle; browser cache kept on repeat; report medians. First Updates is time for the first row to paint.",
+                "cold": {
+                  "before": {
+                    "ttfb": 14.8,
+                    "fcp": 768,
+                    "lcp": 804,
+                    "cls": 0,
+                    "firstUpdates": 9361.7,
+                    "requests": 201,
+                    "supabase": 31,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 5
+                  },
+                  "after": {
+                    "ttfb": 15.2,
+                    "fcp": 656,
+                    "lcp": 804,
+                    "cls": 0,
+                    "firstUpdates": 5518.6,
+                    "requests": 123,
+                    "supabase": 12,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 1
+                  }
+                },
+                "return": {
+                  "before": {
+                    "ttfb": 13.8,
+                    "fcp": 368,
+                    "lcp": 368,
+                    "cls": 0,
+                    "firstUpdates": 5767.1,
+                    "requests": 202,
+                    "supabase": 31,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 5
+                  },
+                  "after": {
+                    "ttfb": 14.9,
+                    "fcp": 336,
+                    "lcp": 336,
+                    "cls": 0,
+                    "firstUpdates": 2727.2,
+                    "requests": 121,
+                    "supabase": 11,
+                    "gallery": 1,
+                    "video": 0,
+                    "research": 1
+                  }
+                },
+                "lighthouse_mobile_12_8_2": {
+                  "baseline": {
+                    "score": 65,
+                    "FCP_ms": 915.16,
+                    "LCP_ms": 1515.39,
+                    "TBT_ms": 3763.5,
+                    "SI_ms": 5965.24,
+                    "CLS": 0,
+                    "requests": 209
+                  },
+                  "candidate": {
+                    "score": 78,
+                    "FCP_ms": 909.85,
+                    "LCP_ms": 1509.85,
+                    "TBT_ms": 951.5,
+                    "SI_ms": 3402.99,
+                    "CLS": 0,
+                    "requests": 125
+                  }
+                }
+              },
               "release_gate": "Protected Preview only on the exact approved branch artifact, with Vercel Deployment Protection and no canonical alias or indexing. Live production measurement and Mobile 100/100 remain open."
             },
             "royal_home_followup": {

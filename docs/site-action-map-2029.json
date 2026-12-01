@@ -107,37 +107,29 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
     "×",
     "אימוג׳ים",
     "אימות חשבון",
-    "בדיקה חדשה במנוע",
     "ביטול",
     "ביטול מעקב",
-    "הבא",
     "הבחירות",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
-    "הצג הכול",
-    "הקודם",
     "השהיית תנועת המטריצה",
     "התראות",
-    "זיהוי מספרים וביטויים",
-    "חזרה ליחידה ↺",
     "חזרה לשיחה",
-    "חפש",
+    "חיפוש",
+    "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
     "מה המדדים האלה אומרים?",
-    "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מלח",
     "מלך ישראל",
     "מעקב ייפתח בהמשך",
@@ -147,15 +139,12 @@
     "ניקוי עיצוב",
     "נסו שוב",
     "נפתלי בנט",
-    "סגור",
-    "סגור תמונה",
     "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
     "סטטיסטיקה",
-    "עריכת יחידה",
     "פתח את החיבור בעולם ←",
     "פתח את העולם ←",
     "פתח את הפוסט ←",
@@ -169,14 +158,9 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "רגיל",
-    "רענון מהמקור",
-    "שיתוף",
     "שתף",
     "שתף כתמונה",
-    "← כל הפוסט",
     "→ חזרה לשיחות",
-    "✕",
-    "✕ סגירה",
     "🔔 או קבלו התראות מיידיות בדפדפן"
    ],
    "tests": [
@@ -184,14 +168,14 @@
     "test/auth-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/content-first-2029.test.mjs",
-    "test/date-display-rule-2029.test.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
     "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/footer-2029.test.mjs",
+    "test/functional-preview-oauth.test.mjs"
    ]
   },
   {
@@ -343,8 +327,10 @@
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חזרה לשיחה",
+    "חיפוש",
     "חפש",
     "טען שיטות מהמנוע",
+    "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -387,9 +373,7 @@
     "רגיל",
     "רענון מהמקור",
     "שיתוף",
-    "שלח לרזיאל",
-    "שמירת טיוטה מקומית",
-    "שתף"
+    "שלח לרזיאל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -467,10 +451,10 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
-    "test/measurement-visit-once-2029.browser.mjs"
+    "test/measurement-visit-once-2029.browser.mjs",
+    "test/post-document-freshness.test.mjs"
    ]
   },
   {
@@ -3181,8 +3165,8 @@
     "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
-    "test/home-loading-admission-2029.browser.mjs",
-    "test/home-pinned-lead-early-2029.test.mjs"
+    "test/home-live-updates-2029.test.mjs",
+    "test/home-loading-admission-2029.browser.mjs"
    ]
   },
   {
@@ -7729,7 +7713,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 52,
    "tableWrites": 34,
-   "buttonLabels": 151
+   "buttonLabels": 135
   },
   "posts": {
    "routes": 9,
