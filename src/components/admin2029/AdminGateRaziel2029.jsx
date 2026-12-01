@@ -3,6 +3,8 @@
 // RPC), with a bounded digest of the front (counts only). Usage, cost, quality and Metatron come from the existing admin readers.
 // Model configuration, quotas and execution flags have no admin reader yet; they are listed in the depth layer as not connected.
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { adminAiPulse, adminAiRate, adminAiRecent, getAiCostMetrics } from "../../lib/supabaseApi2029.js";
 import { askRazielAttention, getCommandCenter } from "../../lib/visits.js";
 import { adminDigest } from "../../lib/admin2029/adminFront2029.js";
@@ -61,12 +63,14 @@ function Recent({ row }) {
   const rate = async value => { if (await adminAiRate(row.id, value)) setRated(value); };
   return <li>
     <span><strong>{row.kind || "ניתוח"} · <bdi>{row.subject || ""}</bdi></strong><small>{when(row.created_at)} · {row.engine || ""} {row.model || ""}{row.up_votes || row.down_votes ? ` · 👍${row.up_votes || 0} 👎${row.down_votes || 0}` : ""}</small></span>
-    <span className="adm29-row"><button type="button" className="sod29-action" aria-pressed={rated === 1} onClick={() => rate(1)} aria-label="טוב">👍</button><button type="button" className="sod29-action" aria-pressed={rated === -1} onClick={() => rate(-1)} aria-label="לא טוב">👎</button></span>
+    <span className="adm29-row"><button type="button" className="r29-btn is-quiet" aria-pressed={rated === 1} onClick={() => rate(1)} aria-label="טוב">👍</button><button type="button" className="r29-btn is-quiet" aria-pressed={rated === -1} onClick={() => rate(-1)} aria-label="לא טוב">👎</button></span>
   </li>;
 }
 
 function AskRaziel({ front }) {
-  const [message, setMessage] = useState("");
+  // A question chosen on the front arrives as ?q= and waits in the field: nothing is sent to the model without a press here.
+  const { search } = useLocation();
+  const [message, setMessage] = useState(() => (new URLSearchParams(search).get("q") || "").slice(0, 300));
   const [turns, setTurns] = useState([]);
   const [busy, setBusy] = useState(false);
   const ask = async text => {
@@ -82,17 +86,17 @@ function AskRaziel({ front }) {
       setTurns(list => list.map((t, i) => i === list.length - 1 ? { ...t, a: `לא ניתן לשאול כרגע: ${String(error?.message || error)}`, degraded: true } : t));
     } finally { setBusy(false); }
   };
-  return <section className="adm29-panel" aria-label="שאל את רזיאל" data-admin-ask="true">
-    <div className="adm29-panel-head"><h3>✦ לשאול את רזיאל על מצב האתר</h3><span className="adm29-note">קורא, מנתח וממליץ · אינו משנה דבר</span></div>
+  return <section className="adm29-panel adm29-raziel-ask" aria-label="שאל את רזיאל" data-admin-ask="true" data-adm-family="raziel">
+    <div className="adm29-panel-head adm29-raziel-head"><span className="r29-medal adm29-medal" style={{ "--r29-medal": "48px" }} data-adm-family="raziel" aria-hidden="true"><NavigationIcon2029 name="raziel" size={26} /></span><h3>לשאול את רזיאל על מצב האתר</h3><span className="adm29-note">קורא, מנתח וממליץ · אינו משנה דבר</span></div>
     {!front ? <p className="adm29-note">תמונת המצב עדיין לא נקראה. רזיאל יענה בלי מספרי היום.</p> : null}
     <div className="adm29-chat">{turns.map((t, i) => <React.Fragment key={i}>
       <div className="adm29-bubble me">{t.q}</div>
       {t.a ? <div className="adm29-bubble raziel">{t.a}{t.model ? <small className="adm29-note" style={{ display: "block", marginTop: 6 }}>{t.degraded ? "תשובה חלקית · " : ""}{t.model}</small> : null}</div> : <Reading label="רזיאל קורא את תמונת המצב" />}
     </React.Fragment>)}</div>
-    <div className="adm29-row">{PROMPTS.map(p => <button key={p} type="button" className="adm29-pill" disabled={busy} onClick={() => ask(p)}>{p}</button>)}</div>
+    <div className="adm29-row">{PROMPTS.map(p => <button key={p} type="button" className="r29-chip" disabled={busy} onClick={() => ask(p)}>{p}</button>)}</div>
     <form className="adm29-row adm29-form" onSubmit={e => { e.preventDefault(); ask(); }}>
       <input style={{ flex: "1 1 260px" }} value={message} onChange={e => setMessage(e.target.value)} placeholder="שאלה לרזיאל" aria-label="שאלה לרזיאל" />
-      <button type="submit" className="sod29-action primary" disabled={busy || !message.trim()}>שאל</button>
+      <button type="submit" className="r29-btn is-primary" disabled={busy || !message.trim()}>שאל</button>
     </form>
     <p className="adm29-note">כל שאלה היא קריאת מודל אחת (עלות AI), ונשמרת בשיחת רזיאל הקיימת שלך. נשלחים רק מספרי תמונת המצב, בלי שמות, מיילים או תוכן הודעות.</p>
   </section>;

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CAPABILITIES, CENSUS_20261201, GATES, STATE } from "../../lib/admin2029/adminTree2029.js";
 import { fmt } from "./adminShared2029.jsx";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 
 const FILTERS = [["all", "הכול"], ["connected", "מחובר"], ["linked", "קישור"], ["dormant", "רדום"], ["decision", "החלטה"], ["missing", "חסר"]];
 
@@ -17,15 +18,15 @@ export default function AdminDepth2029({ onGate }) {
     <div className="adm29-panel">
       <h3>העץ האחד של מרכז הניהול</h3>
       <p className="adm29-note">כל יכולת ניהול שנמצאה בחיי הפרויקט, משויכת לשער אחד ולבעלים הקיים שלה. אין כאן מאגר, תור או הרשאה חדשים.</p>
-      <div className="adm29-filter" role="group" aria-label="סינון לפי מצב">{FILTERS.map(([id, label]) => <button key={id} type="button" className="adm29-pill" aria-pressed={filter === id} onClick={() => setFilter(id)} data-admin-depth-filter={id}>{label} · {counts[id]}</button>)}</div>
+      <div className="adm29-filter" role="group" aria-label="סינון לפי מצב">{FILTERS.map(([id, label]) => <button key={id} type="button" className="r29-chip" aria-pressed={filter === id} onClick={() => setFilter(id)} data-admin-depth-filter={id}>{label} · {counts[id]}</button>)}</div>
     </div>
     {GATES.map(gate => {
       const rows = (CAPABILITIES[gate.id] || []).filter(row => filter === "all" || row.state === filter);
       if (!rows.length) return null;
-      return <div className="adm29-panel" key={gate.id} data-admin-depth-gate={gate.id}>
+      return <div className="adm29-panel" key={gate.id} data-admin-depth-gate={gate.id} data-adm-family={gate.id}>
         <div className="adm29-panel-head">
-          <h3><span className="adm29-glyph" aria-hidden="true">{gate.icon}</span> {gate.label}</h3>
-          <span className="adm29-row"><span className="sod29-chip" dir="ltr">{gate.owner}</span><span className="sod29-chip">{gate.freeze}</span><button type="button" className="sod29-action" onClick={() => onGate(gate.id)}>פתח</button></span>
+          <h3><span className="r29-medal adm29-medal" style={{ "--r29-medal": "36px" }} aria-hidden="true"><NavigationIcon2029 name={gate.icon} size={19} /></span>{gate.label}</h3>
+          <span className="adm29-row"><span className="r29-badge" dir="ltr">{gate.owner}</span><span className="r29-badge">{gate.freeze}</span><button type="button" className="r29-btn is-quiet" onClick={() => onGate(gate.id)}>פתח</button></span>
         </div>
         <div className="adm29-caps" style={{ borderStyle: "solid" }}><ul>{rows.map(row => <li key={row.id} data-state={row.state}>
           <span className={`adm29-state s-${row.state}`}>{STATE[row.state].label}</span>
@@ -47,7 +48,7 @@ export default function AdminDepth2029({ onGate }) {
       <h4>ממצאים</h4>
       <ul className="adm29-rows">{CENSUS_20261201.findings.map(text => <li key={text}><span>{text}</span></li>)}</ul>
       <p className="adm29-note">בסיס: origin/main {CENSUS_20261201.base}. מרכז ניהול קודם (Legacy /admin, ‏51 לשוניות ב־8 קבוצות) שמור ב־Git בקומיט b0a752c66; ממנו נלקחו המבנה והשפה, לא הקוד.</p>
-      <div className="adm29-row"><Link className="sod29-action" to="/2029/control">חדר הבקרה הטכני: עקבות ריצה, וידאו ותעבורה</Link></div>
+      <div className="adm29-row"><Link className="r29-btn is-quiet" to="/2029/control">חדר הבקרה הטכני: עקבות ריצה, וידאו ותעבורה</Link></div>
     </div>
   </section>;
 }

@@ -38,14 +38,14 @@ export default function AdminGateInbox2029() {
     <section className="adm29-panel" aria-label="פניות מהאתר">
       <div className="adm29-panel-head">
         <h3>פניות ודיווחי תקלות</h3>
-        <div className="adm29-seg"><button type="button" aria-pressed={!showRead} onClick={() => setShowRead(false)}>לא נקראו</button><button type="button" aria-pressed={showRead} onClick={() => setShowRead(true)}>הכול</button></div>
+        <div className="adm29-seg"><button type="button" className="r29-chip" aria-pressed={!showRead} onClick={() => setShowRead(false)}>לא נקראו</button><button type="button" className="r29-chip" aria-pressed={showRead} onClick={() => setShowRead(true)}>הכול</button></div>
       </div>
       <ReadState state={inbox} label="פניות">{d => <>
         <div className="adm29-stats"><Stat label="לא נקראו" value={fmt(d.unread)} /><Stat label="סך הכול" value={fmt(d.messages?.length)} /></div>
         {messages.length ? <ul className="adm29-rows">{messages.slice(0, 40).map(m => <li key={m.id} data-admin-message={m.id}>
           <span><strong>{m.subject || "(ללא נושא)"}</strong><small>{m.name || "—"} · <bdi dir="ltr">{m.email || ""}</bdi> · {when(m.created_at)}</small>
             <small style={{ whiteSpace: "pre-wrap" }}>{String(m.message || "").slice(0, 600)}</small></span>
-          <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`m${m.id}`, () => adminSetMessageRead(m.id, !m.read))}>{m.read ? "סמן כלא נקרא" : "נקרא"}</button>
+          <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`m${m.id}`, () => adminSetMessageRead(m.id, !m.read))}>{m.read ? "סמן כלא נקרא" : "נקרא"}</button>
         </li>)}</ul> : <p className="adm29-note">אין פניות שלא נקראו.</p>}
       </>}</ReadState>
     </section>
@@ -59,7 +59,7 @@ export default function AdminGateInbox2029() {
           {list.length ? <ul className="adm29-rows">{list.slice(0, 25).map(r => <li key={r.id}>
             <span><strong>{r.subject || "(ללא נושא)"}</strong><small>{r.from_name || ""} <bdi dir="ltr">{r.from_email}</bdi> · {when(r.received_at)}{r.replied_at ? " · נענה" : ""}</small>
               <small style={{ whiteSpace: "pre-wrap" }}>{String(r.body_text || "").slice(0, 400)}</small></span>
-            <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`i${r.id}`, () => adminSetInboundRead(r.id, !r.read))}>{r.read ? "לא נקרא" : "נקרא"}</button>
+            <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`i${r.id}`, () => adminSetInboundRead(r.id, !r.read))}>{r.read ? "לא נקרא" : "נקרא"}</button>
           </li>)}</ul> : <p className="adm29-note">אין מיילים שלא נקראו.</p>}
           <p className="adm29-note">מענה במייל קיים (Edge email-reply) ואינו נפתח בשלב הזה.</p>
         </>;
@@ -72,8 +72,8 @@ export default function AdminGateInbox2029() {
       <ReadState state={command} label="המלצות מטטרון">{d => (d.recommendations || []).length ? <ul className="adm29-rows">{d.recommendations.slice(0, 12).map(r => <li key={r.id}>
         <span><strong>{r.type}</strong> · <bdi>{r.target_entity || r.target_node || ""}</bdi><small>{r.reason}</small></span>
         <span className="adm29-row">
-          <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`r${r.id}`, () => reviewRecommendation(r.id, "approved"))}>אישור</button>
-          <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`r${r.id}`, () => reviewRecommendation(r.id, "rejected"))}>דחייה</button>
+          <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`r${r.id}`, () => reviewRecommendation(r.id, "approved"))}>אישור</button>
+          <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`r${r.id}`, () => reviewRecommendation(r.id, "rejected"))}>דחייה</button>
         </span>
       </li>)}</ul> : <p className="adm29-note">אין המלצות מטטרון ממתינות.</p>}</ReadState>
     </section>
@@ -86,9 +86,9 @@ export default function AdminGateInbox2029() {
         <ul className="adm29-rows">{rows.slice(0, 20).map(s => <li key={s.id}>
           <span><strong>{s.title}</strong><small>{s.reason}{s.confidence != null ? ` · ביטחון ${s.confidence}` : ""}</small></span>
           <span className="adm29-row">
-            <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "accepted").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>קבלה</button>
-            <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "later").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>אחר כך</button>
-            <button type="button" className="sod29-action" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "rejected").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>דחייה</button>
+            <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "accepted").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>קבלה</button>
+            <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "later").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>אחר כך</button>
+            <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`s${s.id}`, () => adminSuggestionDecide(s.id, "rejected").then(ok => { if (!ok) throw new Error("לא נשמר"); }))}>דחייה</button>
           </span>
         </li>)}</ul>
       </details>) : <p className="adm29-note">אין המלצות ממתינות.</p>}</ReadState>

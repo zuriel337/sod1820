@@ -56,13 +56,16 @@ async function shot(page, name) {
   await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 }
 
-for (const [label, viewport] of [['mobile-390', { width: 390, height: 844 }], ['desktop-1440', { width: 1440, height: 1000 }]]) {
-  test(`admin centre: front, gates and depth (${label})`, async ({ page }) => {
+for (const look of ['a', 'b']) for (const [vp, viewport] of [['mobile-390', { width: 390, height: 844 }], ['desktop-1440', { width: 1440, height: 1000 }]]) {
+  const label = `${look}-${vp}`;
+  test(`admin centre: front, gates and depth (look ${look}, ${vp})`, async ({ page }) => {
     const calls = [];
     await mockServer(page, calls);
     await page.setViewportSize(viewport);
-    await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/admin?look=${look}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-center="true"]')).toBeVisible({ timeout: 45_000 });
+    await expect(page.locator('[data-admin-center="true"]')).toHaveAttribute('data-adm-look', look === 'a' ? 'hall' : 'live');
+    await expect(page.locator('[data-admin-raziel-presence]')).toHaveAttribute('data-admin-raziel-presence', look === 'a' ? 'oracle' : 'dock');
     await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
     await expect(page.locator('[data-admin-tile="inbox"] .adm29-tile-value')).toHaveText('14');
     await expect(page.locator('[data-admin-tile="approvals"] .adm29-tile-value')).toHaveText('26');
@@ -92,8 +95,10 @@ for (const [label, viewport] of [['mobile-390', { width: 390, height: 844 }], ['
     await expect(page.locator('[data-admin-ask="true"]')).toBeVisible({ timeout: 45_000 });
     await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
-    await page.locator('[data-admin-ask-raziel="true"]').click();
-    await page.locator('[data-admin-ask="true"] .adm29-pill').first().click();
+    await page.locator('[data-admin-raziel-presence] .r29-chip').first().click();
+    await expect(page.locator('[data-admin-ask="true"] input')).toHaveValue(/מה מצב האתר/);   // the question waits; nothing is sent by itself
+    expect(calls.filter(c => c.startsWith('raziel:'))).toEqual([]);
+    await page.locator('[data-admin-ask="true"] button[type="submit"]').click();
     await expect(page.locator('.adm29-bubble.raziel')).toContainText('תשובת בדיקה', { timeout: 30_000 });
     await shot(page, `${label}-5-raziel`);
 

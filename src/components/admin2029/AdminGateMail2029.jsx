@@ -51,7 +51,7 @@ export default function AdminGateMail2029() {
 
   return <div className="adm29-gate-body" data-admin-mail="true">
     <section className="adm29-panel" aria-label="רשימת התפוצה">
-      <div className="adm29-panel-head"><h3>רשימת התפוצה</h3><button type="button" className="sod29-action" onClick={() => setRefresh(v => v + 1)}>רענן</button></div>
+      <div className="adm29-panel-head"><h3>רשימת התפוצה</h3><button type="button" className="r29-btn is-quiet" onClick={() => setRefresh(v => v + 1)}>רענן</button></div>
       <ReadState state={subs} label="רשימת התפוצה">{() => <>
         <div className="adm29-stats">
           <Stat label="רשומות" value={fmt(summary.total)} /><Stat label="פעילות" value={fmt(summary.active)} />
@@ -126,16 +126,16 @@ function Composer({ adminEmail, sources, onSent }) {
     </div>
     {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong><div dangerouslySetInnerHTML={{ __html: html }} /></div></details> : null}
     <div className="adm29-row">
-      <button type="button" className="sod29-action" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
+      <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
       <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
-      <button type="button" className="sod29-action" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
+      <button type="button" className="r29-btn is-quiet" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
     </div>
     {dry ? <p className="adm29-ok" data-admin-dry-count={dry.count}>השרת סופר {fmt(dry.count)} נמענים זכאים לקהל הזה. בכל הרצה נשלחים עד {fmt(dry.max_per_run)}.</p> : null}
     {dry && dry.count > 0 ? <div className="adm29-warn" data-admin-send-gate="true">
       <p>שליחה אמיתית תגיע ל־{fmt(gate.batch ?? Math.min(dry.count, dry.max_per_run || 45))} אנשים ותירשם ב־newsletter_campaigns. כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {fmt(Math.min(dry.count, dry.max_per_run || 45)).replace(/,/g, "")}</strong></p>
       <div className="adm29-row adm29-form">
         <input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="אישור שליחה" data-admin-send-confirm="true" />
-        <button type="button" className="sod29-action primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
+        <button type="button" className="r29-btn is-primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
       </div>
     </div> : null}
     {result?.error ? <p className="adm29-warn" role="alert">הפעולה נכשלה: {result.error}</p> : null}

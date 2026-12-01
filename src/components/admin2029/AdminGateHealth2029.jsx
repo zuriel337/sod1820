@@ -15,7 +15,7 @@ export default function AdminGateHealth2029({ principal }) {
   const health = useAdminRead(getSystemHealth, []);
   return <div className="adm29-gate-body" data-admin-health="true">
     <section className="adm29-panel" aria-label="מצב המערכת">
-      <div className="adm29-panel-head"><h3>מצב המערכת</h3><Link className="sod29-action" to="/2029/control">חדר הבקרה הטכני</Link></div>
+      <div className="adm29-panel-head"><h3>מצב המערכת</h3><Link className="r29-btn is-quiet" to="/2029/control">חדר הבקרה הטכני</Link></div>
       <ReadState state={health} label="מצב המערכת">{d => {
         const list = anomalies(d) || [];
         const jobs = Array.isArray(d.cron) ? d.cron : [];

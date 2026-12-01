@@ -160,7 +160,8 @@ export function frontTiles(front) {
   const anomalyList = anomalies(front?.health?.ok ? front.health.data : null);
   return [
     { id: "now", gate: "analytics", label: "באתר עכשיו", value: front?.now?.ok ? num(front.now.data.now_visitors) : null, note: front?.now?.ok ? `${num(front.now.data.last30_visitors) ?? "—"} בחצי השעה האחרונה` : "לא נקרא" },
-    { id: "today", gate: "analytics", label: "כניסות היום", value: todayRange?.totals.entrances ?? null, note: yesterday ? `אתמול ${yesterday.totals.entrances ?? "—"} · שבוע ${week?.totals.entrances ?? "—"}` : "לא נקרא" },
+    { id: "today", gate: "analytics", label: "כניסות היום", value: todayRange?.totals.entrances ?? null, note: yesterday ? `אתמול ${yesterday.totals.entrances ?? "—"} · שבוע ${week?.totals.entrances ?? "—"}` : "לא נקרא",
+      previous: yesterday?.totals.entrances ?? null, series: days ? sumRange(days, { from: shiftDay(today, -29), to: today }).rows.map(row => ({ day: row.day, value: num(row.entrances) })) : null },
     { id: "registered", gate: "users", label: "רשומים", value: num(retention?.reg_total), note: retention ? `${num(retention.reg_active_7d) ?? "—"} פעילים בשבוע` : "לא נקרא" },
     // admin_inbox caps its subscriber list at 1,000 rows (1,048 on 1.12.2026): the active total is its exact subscriber_count; the list
     // (newest first) only serves "new this week".

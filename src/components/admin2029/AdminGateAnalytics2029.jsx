@@ -38,7 +38,7 @@ export default function AdminGateAnalytics2029({ principal }) {
     <section className="adm29-panel" aria-label="כניסות לפי טווח">
       <div className="adm29-panel-head">
         <h3>כניסות אנושיות</h3>
-        <div className="adm29-seg" role="group" aria-label="טווח">{RANGES.map(row => <button key={row.id} type="button" aria-pressed={range === row.id} onClick={() => setRange(row.id)} data-admin-range={row.id}>{row.label}</button>)}</div>
+        <div className="adm29-seg" role="group" aria-label="טווח">{RANGES.map(row => <button key={row.id} type="button" className="r29-chip" aria-pressed={range === row.id} onClick={() => setRange(row.id)} data-admin-range={row.id}>{row.label}</button>)}</div>
       </div>
       {range === "custom" ? <div className="adm29-row adm29-form">
         <label>מתאריך<input type="date" value={custom.from} max={today} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} /></label>
@@ -82,7 +82,7 @@ export default function AdminGateAnalytics2029({ principal }) {
     <section className="adm29-panel" aria-label="פעולות באתר ומקורות חיצוניים">
       <div className="adm29-panel-head">
         <h3>פעולות באתר, Google ו־Vercel</h3>
-        <button type="button" className="sod29-action" aria-expanded={providers} onClick={() => setProviders(v => !v)} data-admin-providers="true">{providers ? "סגירה" : "פתח"}</button>
+        <button type="button" className="r29-btn is-quiet" aria-expanded={providers} onClick={() => setProviders(v => !v)} data-admin-providers="true">{providers ? "סגירה" : "פתח"}</button>
       </div>
       <p className="adm29-note">מחשבון, צפנים, שמירות, מעקבים, זמן שהייה והקלקות מהמדידה הפנימית; GA4, Search Console ו־Vercel כל אחד בחלון שלו. Microsoft Clarity אינו מחובר לפרויקט.</p>
       {providers ? <Suspense fallback={<Reading label="פותח את המדידה" />}><OperationalMetrics2029 principal={principal} providersOpen /></Suspense> : null}
@@ -91,7 +91,7 @@ export default function AdminGateAnalytics2029({ principal }) {
     <section className="adm29-panel" aria-label="חיפושים">
       <div className="adm29-panel-head">
         <h3>חיפושי גולשים</h3>
-        <button type="button" className="sod29-action" aria-expanded={wall} onClick={() => setWall(v => !v)} data-admin-search-wall="true">{wall ? "סגירה" : "קיר החיפושים"}</button>
+        <button type="button" className="r29-btn is-quiet" aria-expanded={wall} onClick={() => setWall(v => !v)} data-admin-search-wall="true">{wall ? "סגירה" : "קיר החיפושים"}</button>
       </div>
       {wall ? <Suspense fallback={<Reading label="פותח את קיר החיפושים" />}><SearchWall2029 /></Suspense> : null}
     </section>

@@ -26,15 +26,19 @@ export const LAYERS = Object.freeze([
 
 // The eight gates. Order = the order of ZURIEL's instruction. `freeze` maps each gate onto the frozen 7-section navigation
 // (architecture freeze V1) so the two lists stay one tree.
+// Identity per family (ZURIEL 1.12.2026: "תן לכל תחום אישיות חזותית משלו בתוך מערכת עיצוב אחת"): `icon` is a glyph of the existing
+// icon library (NavigationIcon2029) and `hue` names an EXISTING Royal role of royal2029.css (.r29 --r29-*), never a new colour and never a
+// status colour (success / warning / danger stay canonical status only). PROPOSAL FOR APPROVAL: if adopted, this mapping belongs in the
+// shared Royal kind registry (royal2029.css "Hue by kind"), not in a page.
 export const GATES = Object.freeze([
-  { id: "analytics", label: "אנליטיקס", icon: "◔", freeze: "Analytics & Growth", owner: "traffic_intelligence_law" },
-  { id: "mail", label: "רשימת תפוצה ודיוור", icon: "✉", freeze: "Analytics & Growth", owner: "subscription_funnel_law" },
-  { id: "users", label: "משתמשים וקהילה", icon: "◎", freeze: "Overview", owner: "person_foundation_contract_law" },
-  { id: "inbox", label: "הודעות ואישורים", icon: "◉", freeze: "Overview", owner: "system_suggestions_law" },
-  { id: "content", label: "ניהול תוכן", icon: "❖", freeze: "Knowledge/Content links", owner: "publishing_conventions" },
-  { id: "raziel", label: "רזיאל ומטטרון", icon: "✦", freeze: "AI Agents & Tasks", owner: "raziel_routing_law" },
-  { id: "health", label: "בריאות האתר", icon: "♥", freeze: "Platform & Media", owner: "system_suggestions_law" },
-  { id: "settings", label: "הגדרות ותשתיות", icon: "⚙", freeze: "Release & Security", owner: "site_flags_lock_law" },
+  { id: "analytics", label: "אנליטיקס", short: "אנליטיקס", icon: "graph", hue: "azure", motto: "מי בא, מאיפה ומה עשה", freeze: "Analytics & Growth", owner: "traffic_intelligence_law" },
+  { id: "mail", label: "רשימת תפוצה ודיוור", short: "דיוור", icon: "mail", hue: "rose", motto: "המכתבים של הממלכה", freeze: "Analytics & Growth", owner: "subscription_funnel_law" },
+  { id: "users", label: "משתמשים וקהילה", short: "משתמשים", icon: "community", hue: "teal", motto: "האנשים שבאו להישאר", freeze: "Overview", owner: "person_foundation_contract_law" },
+  { id: "inbox", label: "הודעות ואישורים", short: "הודעות", icon: "conversation", hue: "amber", motto: "מה מחכה להכרעתך", freeze: "Overview", owner: "system_suggestions_law" },
+  { id: "content", label: "ניהול תוכן", short: "תוכן", icon: "posts", hue: "gold", motto: "הפוסטים, הבית והעדכונים", freeze: "Knowledge/Content links", owner: "publishing_conventions" },
+  { id: "raziel", label: "רזיאל ומטטרון", short: "רזיאל", icon: "raziel", hue: "violet", motto: "התבונה שמחברת הכול", freeze: "AI Agents & Tasks", owner: "raziel_routing_law" },
+  { id: "health", label: "בריאות האתר", short: "בריאות", icon: "signal", hue: "sapphire", motto: "דופק, מהירות וזמינות", freeze: "Platform & Media", owner: "system_suggestions_law" },
+  { id: "settings", label: "הגדרות ותשתיות", short: "תשתיות", icon: "settings", hue: "violet-deep", motto: "המנגנונים שמתחת לרצפה", freeze: "Release & Security", owner: "site_flags_lock_law" },
 ]);
 
 const c = (id, label, state, backend, where = null) => Object.freeze({ id, label, state, backend, where });

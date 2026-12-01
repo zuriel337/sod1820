@@ -31,7 +31,7 @@ export default function AdminGateContent2029() {
       <ReadState state={posts} label="פוסטים אחרונים">{d => <>
         <ul className="adm29-rows">{(d.posts || []).map(p => <li key={p.id}>
           <span><Link to={`/post/${p.slug}`}>{p.title || p.slug}</Link><small>{when(p.date)}{Array.isArray(p.categories) && p.categories.length ? ` · ${p.categories.slice(0, 2).join(" · ")}` : ""}</small></span>
-          <Link className="sod29-action" to={`/post/${p.slug}`}>פתח לעריכה</Link>
+          <Link className="r29-btn is-quiet" to={`/post/${p.slug}`}>פתח לעריכה</Link>
         </li>)}</ul>
         <p className="adm29-note">{fmt(d.total)} פוסטים ציבוריים. טיוטות ופוסטים שנותבו לפורום אינם ברשימה הזו.</p>
       </>}</ReadState>

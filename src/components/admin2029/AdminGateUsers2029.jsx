@@ -52,14 +52,14 @@ export default function AdminGateUsers2029() {
     <section className="adm29-panel" aria-label="רשימת המשתמשים">
       <div className="adm29-panel-head">
         <h3>משתמשים</h3>
-        <div className="adm29-seg" role="group" aria-label="מיון">{SORTS.map(s => <button key={s.id} type="button" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
+        <div className="adm29-seg" role="group" aria-label="מיון">{SORTS.map(s => <button key={s.id} type="button" className="r29-chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
       </div>
       <div className="adm29-form"><label>חיפוש<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="מייל, תפקיד או מסלול" /></label></div>
       <ReadState state={users} label="משתמשים">{() => <ul className="adm29-rows">{shown.map(u => <li key={u.email || u.registered}>
         <span><bdi dir="ltr">{u.email || "—"}</bdi>{u.online ? " ●" : ""}
           <small>נרשם {when(u.registered)} · נראה {when(u.last_seen || u.last_sign_in)} · {fmt(u.active_days)} ימי פעילות{u.ai_calls ? ` · ${fmt(u.ai_calls)} קריאות AI` : ""}</small></span>
         <span className="adm29-row">{u.role === "admin" ? <span className="sod29-chip">מנהל</span> : null}{u.tier && u.tier !== "free" ? <span className="sod29-chip">{u.tier}</span> : null}
-          <button type="button" className="sod29-action" onClick={() => setOpen(open === u.email ? null : u.email)} aria-expanded={open === u.email}>מסע</button></span>
+          <button type="button" className="r29-btn is-quiet" onClick={() => setOpen(open === u.email ? null : u.email)} aria-expanded={open === u.email}>מסע</button></span>
       </li>)}</ul>}</ReadState>
       {open ? <UserJourney email={open} /> : null}
     </section>
@@ -67,7 +67,7 @@ export default function AdminGateUsers2029() {
     <section className="adm29-panel" aria-label="קהילה">
       <h3>קהילה, כותבים ותורמים</h3>
       <p className="adm29-note">ניהול אורחים, דיווחים וכותבים נעשה במקומם, עם ההרשאות הקיימות. שינוי הרשאה או תפקיד אינו נעשה מכאן.</p>
-      <div className="adm29-row"><Link className="sod29-action" to="/community">הקהילה</Link><Link className="sod29-action" to="/stats">סטטיסטיקה ציבורית</Link></div>
+      <div className="adm29-row"><Link className="r29-btn is-quiet" to="/community">הקהילה</Link><Link className="r29-btn is-quiet" to="/stats">סטטיסטיקה ציבורית</Link></div>
     </section>
   </div>;
 }
