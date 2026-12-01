@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
-import { savedMatrixMatchesAxis, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
+import { savedMatrixMatchesAxis, savedMatrixWorkspaceHref, elsAxisReadingMatches } from "../../lib/elsSavedMatrix.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import "./royal2029.css";
 import "./elsSavedLibrary2029.css";
@@ -10,11 +10,13 @@ const maxDescriptionLength = PUBLIC_READING_RELEASE ? 4000 : 6000;
 export default function ElsSavePanel2029({ visible, state, matrix, user, pending, busy, result, onSave, onWorkspace, onAccount }) {
   const uid = useId();
   const [title, setTitle] = useState("");
+  const [axisReading, setAxisReading] = useState("");
   const [description, setDescription] = useState("");
   const [publishOnPage, setPublishOnPage] = useState(false);
   const ready = state?.verification?.state === "MATCH";
   const descriptionLength = description.trim().length;
   const descriptionValid = descriptionLength >= 1 && descriptionLength <= maxDescriptionLength;
+  const validAxisReading = !axisReading.trim() || axisReading.trim() === (state?.termRaw || state?.term) || elsAxisReadingMatches(state, axisReading);
   const opened = savedMatrixMatchesAxis(matrix, state);
   const updating = opened && matrix.owner_user_id === user?.id && matrix.visibility === "private"
     && !matrix.self_published && matrix.status !== "published";
@@ -22,9 +24,10 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   const identity = `${state?.scope}|${state?.term}|${state?.axis?.hitId}`;
   useEffect(() => {
     setTitle(updating ? matrix.title || state.termRaw || state.term : state?.termRaw || state?.term || "");
+    setAxisReading((opened ? matrix?.positions?.axisReading : null) || state?.termRaw || state?.term || "");
     setDescription(copying ? "" : state?.provenance?.desc || "");
     setPublishOnPage(false);
-  }, [identity, matrix?.id, updating, copying]);
+  }, [identity, matrix?.id, updating, copying, opened]);
 
   const titleId = `${uid}-title`, descId = `${uid}-desc`, hintId = `${uid}-hint`;
   const resultMessage = result?.ok
@@ -42,12 +45,21 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
       <a className="r29-btn is-primary" href="/login">היכנסו לחשבון כדי לשמור</a>
     </div> : <form onSubmit={(event) => {
       event.preventDefault();
-      if (ready && !pending && !busy && descriptionValid) onSave({ title: title.trim(), desc: description.trim(), isPublic: !updating && publishOnPage });
+      if (ready && !pending && !busy && descriptionValid && validAxisReading) onSave({ title: title.trim(), ...(axisReading.trim() && axisReading.trim() !== (state.termRaw || state.term) ? { axisReading: axisReading.trim() } : {}), desc: description.trim(), isPublic: !updating && publishOnPage });
     }}>
       <div className="r29-field">
         <label htmlFor={titleId}>שם הצופן</label>
         <input id={titleId} className="r29-input" value={title} onChange={event => setTitle(event.target.value)} maxLength={160} disabled={pending || updating} />
       </div>
+      <details>
+        <summary>חלוקת הציר למילים</summary>
+        <div className="r29-field">
+          <label htmlFor={`${uid}-axis`}>הביטוי כפי שתרצו לקרוא אותו</label>
+          <input id={`${uid}-axis`} className="r29-input" value={axisReading} maxLength={200} disabled={pending || !ready}
+            aria-invalid={!validAxisReading || undefined} onChange={event => setAxisReading(event.target.value)} />
+          <p className="r29-hint">{validAxisReading ? axisReading.trim().split(/[\s־]+/u).join(" · ") : "האותיות צריכות להתאים לציר המאומת. אפשר לשנות את הרווחים."}</p>
+        </div>
+      </details>
       <div className="r29-field">
         <label htmlFor={descId}>מה רואים בצופן?</label>
         <textarea id={descId} className="r29-input" value={description} onChange={event => setDescription(event.target.value)} rows={5} maxLength={maxDescriptionLength} required disabled={pending} aria-describedby={hintId} aria-invalid={descriptionLength > maxDescriptionLength || undefined} placeholder="תארו את המילים, ההצלבות ומה תרצו לבדוק בהמשך…" />
@@ -63,7 +75,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
           <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
           <span>פרסם בדף שלי (פתוח לכולם)</span>
         </button> : null}
-        <button type="submit" className="r29-btn is-primary" aria-busy={pending || undefined} disabled={!ready || pending || busy || !descriptionValid}>{pending ? updating ? "מעדכן את הממצא…" : "שומר את הצופן…" : saveLabel}</button>
+        <button type="submit" className="r29-btn is-primary" aria-busy={pending || undefined} disabled={!ready || pending || busy || !descriptionValid || !validAxisReading}>{pending ? updating ? "מעדכן את הממצא…" : "שומר את הצופן…" : saveLabel}</button>
         {!ready ? <p className="r29-hint">בחרו מופע מאומת במטריצה כדי לשמור.</p> : null}
       </div>
     </form>}

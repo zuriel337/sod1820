@@ -18,11 +18,13 @@ import { captureElsResearchReturn, normalizeElsReturnProjection } from "../../li
 import { useAuth } from "../../lib/AuthContext.jsx";
 import ElsSavePanel2029 from "./ElsSavePanel2029.jsx";
 import ElsOperationMeter2029 from "./ElsOperationMeter2029.jsx";
+import { cipherMediaPreview } from "./elsCipherMedia2029.js";
 import ElsMatrixShare2029 from "./ElsMatrixShare2029.jsx";
 import CipherMeaning2029 from "./CipherMeaning2029.jsx";
 import { projectSavedCipherMeaning } from "../../lib/research/cipherPresentationReview.js";
 import { useSystemToolDock2029 } from "./SystemToolDock2029.jsx";
-import { elsOpeningIntersection, focusElsPresentationStep, projectElsAxisWords, projectElsOpeningWords, projectElsFilm, projectElsMeeting, projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
+import { projectElsAxisWords } from "./elsAxisWords2029.js";
+import { elsOpeningIntersection, focusElsPresentationStep, projectElsOpeningWords, projectElsFilm, projectElsMeeting, projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
 import {
   ELS_CIPHER_DISCOVERY_PLAN_CONTRACT,
   projectElsGuidedOccurrenceCoverage,
@@ -242,7 +244,7 @@ function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFin
     const cells = new Map();
     let offset = 0;
     axisWords.forEach((word, n) => word.indices.forEach((index, i) => {
-      cells.set(index, { offset: offset++, boundary: n > 0 && i === 0, active: word === axisReadingWord });
+      cells.set(index, { offset: offset++, boundary: n > 0 && i === 0, tone: word.tone, active: word === axisReadingWord });
     }));
     return cells;
   }, [axisWords, axisReadingWord]);
@@ -401,7 +403,7 @@ function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFin
                 onLetterClick?.({ index, letter, mark });
               }}
               style={{
-                ...(axisWordCell ? { "--els29-axis-delay": `${150 + 280 * axisWordCell.offset / Math.max(1, state.axis.length - 1)}ms` } : {}),
+                ...(axisWordCell ? { "--els29-word-color": axisWordCell.tone, "--els29-axis-delay": `${150 + 280 * axisWordCell.offset / Math.max(1, state.axis.length - 1)}ms` } : {}),
                 ...(readingMark ? { "--els29-reading-color": readingMark.color } : {}),
                 ...(verseParity != null ? { "--els29-verse-color": palette.matrix.findings[verseParity === 0 ? 1 : 4].color } : {}),
                 ...(["finding", "source"].includes(mark?.type) && mark?.color ? { "--els29-mark": mark.color } : {}),
@@ -1090,8 +1092,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const tourMode = presentation?.mode === "tour";
   const meetingMode = presentation?.mode === "meeting";
   const wordsMode = presentation?.mode === "words";
-  const axisWords = useMemo(() => compactWorkspace ? projectElsAxisWords(engineState, savedAxisMatches ? matrix?.title : null) : [],
-    [compactWorkspace, engineState, savedAxisMatches, matrix?.title]);
+  const axisWords = useMemo(() => compactWorkspace ? projectElsAxisWords(engineState, savedAxisMatches ? matrix?.title : null, savedAxisMatches ? matrix?.positions?.axisReading : null) : [],
+    [compactWorkspace, engineState, savedAxisMatches, matrix?.title, matrix?.positions?.axisReading]);
   const [focusedAxisWord, setFocusedAxisWord] = useState(null);
   const cameraAxis = engineState?.axis?.hitId ? `${matrix?.id || ""}:${engineState.scope}:${engineState.axis.hitId}` : null;
   const savedLoadKey = matrixFirst ? elsMatrixLoadKey(matrix, researchLoad?.researchCommand === true ? null : researchLoad) : null;
@@ -2021,6 +2023,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   </React.Suspense> : null;
   const displayState = (matrixFirst && !axisVisible) || (loadPhase && engineState?.status !== "ok") ? null : engineState;
   const buildingMatrix = matrixFirst && !axisVisible && !loadError;
+  const poster = compactWorkspace && buildingMatrix ? cipherMediaPreview(matrix, 768) : null;
+  const [failedPoster, setFailedPoster] = useState(null);
+  const openingPoster = poster && poster !== failedPoster ? poster : null;
+  const openingAnchors = openingPoster && Array.isArray(matrix?.anchor_numbers)
+    ? matrix.anchor_numbers.filter(number => Number.isSafeInteger(number) && number > 0).slice(0, 3) : [];
 
   const searchForm = <div id="els29-query" ref={queryRef} className={`els29-native-query${fsQueryOpen ? " is-fs-open" : ""}`} aria-label="חיפוש ELS" hidden={guidedProfile}>
       <div className="els29-native-search-mode" role="group" aria-label="סוג החיפוש">
@@ -2155,7 +2162,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const closePresentation = () => { pauseCamera(); setPresentation(null); };
   const endPresentation = <button type="button" onClick={closePresentation}>{presentationView ? "חזרה לצופן" : "סיים הצגה"}</button>;
   const playerOptions = <><button type="button" onClick={toggleCameraFullscreen}>{cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}</button>{endPresentation}</>;
-  const matrixShare = <ElsMatrixShare2029 state={engineState} disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)} />;
+  const matrixShare = <ElsMatrixShare2029 state={engineState}
+    title={savedAxisMatches ? matrix?.title : undefined} axisReading={savedAxisMatches ? matrix?.positions?.axisReading : undefined} disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)} />;
 
   return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
@@ -2260,7 +2268,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </section> : null}
           </div> : null}
           {compactWorkspace && axisVisible && axisWords.length > 0 ? <div className="els29-axis-phrase" role="group" aria-label="קריאת הציר הראשי" dir="rtl">
-            {axisWords.map((word, index) => <button type="button" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]}
+            {axisWords.map((word, index) => <button type="button" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
               onClick={() => {
                 pauseCamera();
                 if (wordsMode) setPresentation(current => current && ({ ...current, index: index + 1, auto: false }));
@@ -2268,11 +2276,15 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 focusElsPresentationStep(cameraViewport(), word, { smooth: !reducedCameraMotion });
               }}>{word.label}</button>)}
           </div> : null}
-          {buildingMatrix ? <div className="els29-matrix-entry-loading" role="status">
+          {buildingMatrix ? <div className="els29-matrix-entry-loading" role="status" data-saved-poster={openingPoster ? "true" : undefined}>
+            {openingPoster ? <img className="els29-saved-poster" src={openingPoster} alt="תמונת המטריצה השמורה" fetchPriority="high"
+              onError={() => setFailedPoster(openingPoster)} /> : null}
             <div aria-hidden="true" className="els29-matrix-entry-pattern">
-              {compactWorkspace ? <><span /><span /><span /><span /></> : null}
+              {compactWorkspace && !openingPoster ? <><span /><span /><span /><span /></> : null}
             </div>
-            <strong>{loadPhase || "טוען את המטריצה…"}</strong>
+            <strong>{loadPhase || "טוען את המטריצה…"}
+              {openingAnchors.length ? <small className="els29-poster-anchors">עוגנים <bdi>{openingAnchors.join(" · ")}</bdi></small> : null}
+            </strong>
           </div> : sideRail ? <div className="els29-native-matrix-with-rail">
             <MatrixSideRail active={matrixActive && !searchPending} fullscreen={fullscreen} onFullscreen={toggleFullscreen}
               fold={{ options: foldOptionList, option: foldOption }} onFold={width => { setDistantFinding(null); setFoldWidth(width); }} />

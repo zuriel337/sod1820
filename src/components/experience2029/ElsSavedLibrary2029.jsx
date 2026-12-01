@@ -1,21 +1,13 @@
+import { cipherMediaPreview } from "./elsCipherMedia2029.js";
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { deleteMyMatrix, getMatrixLibraryPage, getMyStrongCiphers, renameMyMatrix, requestLibraryReview, selfPublishMatrix } from "../../lib/elsMatrices.js";
 import { cipherTier, hasExactSavedMatrix, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
-import { thumb } from "../../lib/img.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import "./elsSavedLibrary2029.css";
 
 const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", year: "numeric" });
-// Approved review images already drawn from these public, verified occurrences.
-// Visibility and placement still come exclusively from the library reader.
-const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true" ? {
-  "9e193d77-6e62-465b-8a50-0d16fc0eba7f": new URL("./media/els-reviewed-7018.webp", import.meta.url).href,
-  "6784079e-976c-484a-a609-98f14b1d96ae": new URL("./media/els-reviewed-72.webp", import.meta.url).href,
-  "715afb95-e30f-41bf-8f8b-80bfba1fe9c5": new URL("./media/els-reviewed-4772.webp", import.meta.url).href,
-} : {};
-
 // The library and its compact folder consume the same authorized reader and card.
 // This is local request state, not another saved-record store.
 function useCipherLibrary({ view, query = "", pageSize = 24, enabled = true, revision = 0 }) {
@@ -121,8 +113,7 @@ function CipherOwnerActions({ row, onChanged }) {
 function CipherCard({ row, personal, compact = false, strip = false, onOpen, onChanged, workspaceMode, workspaceHref = savedMatrixWorkspaceHref }) {
   const exact = hasExactSavedMatrix(row);
   const [failedImage, setFailedImage] = useState(null);
-  const imageUrl = row.visibility === "public" ? thumb(row.image_url, compact ? 240 : 480)
-    || (strip && row.status === "published" ? reviewedStripImages[row.id] : null) : null;
+  const imageUrl = cipherMediaPreview(row, compact ? 240 : 640);
   const date = row.created_at ? new Date(row.created_at) : null;
   const validDate = date && Number.isFinite(date.getTime());
   return <article className={`els29-library-card${compact ? " is-compact" : ""}`}>

@@ -3,7 +3,7 @@ import { buildElsMatrixShareUrl } from "../../lib/elsMatrixShare.js";
 import { BRAND_LOCKUP_HERO_2029 } from "../../lib/brandAssets2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 
-export default function ElsMatrixShare2029({ state, disabled }) {
+export default function ElsMatrixShare2029({ state, disabled, title, axisReading }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState(null);
   const [rendering, setRendering] = useState(false);
@@ -22,10 +22,10 @@ export default function ElsMatrixShare2029({ state, disabled }) {
   };
   const share = async () => {
     if (!url) return;
-    try { await navigator.share({ title: "מטריצת הצופן התנ״כי", text: state.termRaw || state.term, url }); }
+    try { await navigator.share({ title: "מטריצת הצופן התנ״כי", text: `${state.termRaw || state.term} · חפשו את שמכם בתורה`, url }); }
     catch (error) { if (error?.name !== "AbortError") setNotice({ url, text: "השיתוף לא נפתח. אפשר להעתיק את הקישור." }); }
   };
-  const download = async () => {
+  const download = async (format = "download") => {
     if (!url || rendering) return;
     setRendering(true);
     try {
@@ -34,13 +34,13 @@ export default function ElsMatrixShare2029({ state, disabled }) {
       const brand = new Image();
       brand.src = BRAND_LOCKUP_HERO_2029.src;
       await Promise.all([brand.decode().catch(() => {}), document.fonts?.ready]);
-      if (!drawElsMatrixCard(canvas, projectElsMatrixCard(state), brand)) throw new Error("matrix-unavailable");
+      if (!drawElsMatrixCard(canvas, projectElsMatrixCard({ ...state, displayTitle: title, axisReading }), brand, format)) throw new Error("matrix-unavailable");
       const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       if (!png) throw new Error("png-unavailable");
       const objectUrl = URL.createObjectURL(png);
       const link = document.createElement("a");
       link.href = objectUrl;
-      link.download = "מטריצת-הצופן.png";
+      link.download = format === "share" ? "הצופן-התנכי-לשיתוף.png" : "מטריצת-הצופן.png";
       link.click();
       setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch {
@@ -60,7 +60,8 @@ export default function ElsMatrixShare2029({ state, disabled }) {
         <label>קישור למטריצה<textarea ref={inputRef} dir="ltr" readOnly value={url} rows={2} onFocus={event => event.target.select()} /></label>
         <div className="els29-matrix-share-actions">
           <button type="button" onClick={copy}>העתק קישור</button>
-          <button type="button" disabled={rendering} onClick={download}>{rendering ? "מכין תמונה…" : "הורד תמונת מטריצה"}</button>
+          <button type="button" disabled={rendering} onClick={() => download()}>{rendering ? "מכין תמונה…" : "הורד תמונת מטריצה"}</button>
+          <button type="button" disabled={rendering} onClick={() => download("share")}>הורד כרטיס לשיתוף</button>
           {typeof navigator.share === "function" ? <button type="button" onClick={share}>שתף דרך המכשיר</button> : null}
           <button type="button" onClick={() => { setOpen(false); triggerRef.current?.focus(); }}>סגור שיתוף</button>
         </div>

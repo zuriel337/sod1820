@@ -401,6 +401,7 @@ test('matrix share: explicit, private-safe and exact canonical replay across all
    assert.equal(await page.evaluate(()=>window.__copiedMatrix),url);
    await share.getByRole('button',{name:'שתף דרך המכשיר',exact:true}).click();
    assert.equal(await page.evaluate(()=>window.__sharedMatrix.url),url);
+   assert.match(await page.evaluate(()=>window.__sharedMatrix.text),/חפשו את שמכם בתורה/);
    assert.equal(await page.evaluate(()=>window.__saveCalls?.length||0),0,'no record save or publication');
    assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0,'no AI submission');
    assert.equal(page.__elsDynamicLexiconRequests.length,0);
@@ -2727,6 +2728,12 @@ test('native save: private retry, same-record update and exact restore preserve 
     await page.waitForFunction(()=>window.__state?.findings?.some(f=>f.t==='התורה'&&f.shown.length));
     await radius(page,5);
     await activate(page,'שמירה');
+    await page.getByText('חלוקת הציר למילים',{exact:true}).click();
+    const phrase=page.getByRole('textbox',{name:'הביטוי כפי שתרצו לקרוא אותו',exact:true});
+    await phrase.fill('תורה אחרת');
+    assert.equal(await phrase.getAttribute('aria-invalid'),'true');
+    await phrase.fill('תורה קדשה');
+    assert.equal(await phrase.getAttribute('aria-invalid'),null);
     await page.getByRole('textbox',{name:'שם הצופן',exact:true}).fill('מחקר שמור לבדיקה');
     const note='מצאתי הצטלבות מעניינת, ואחזור לבדוק את הפסוקים בהמשך.';
     await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill(note);
@@ -2741,6 +2748,7 @@ test('native save: private retry, same-record update and exact restore preserve 
     const saved=await page.evaluate(()=>window.__savedRows[0]);
     const state=await page.evaluate(()=>window.__state);
     assert.equal(saved.start_index,state.axis.start);assert.equal(saved.direction,state.axis.direction);
+    assert.equal(saved.positions.axisReading,'תורה קדשה');
     assert.equal(saved.title,'מחקר שמור לבדיקה');assert.equal(saved.description,note);
     assert.equal(saved.positions.view.findingRadius,5);
     assert.equal(saved.positions.findings[0].color,state.findings[0].color);
@@ -4723,15 +4731,27 @@ test('progressive saved opening paints the spaced verified axis before delayed f
 test('the published back-reading cipher uses the spaced title without inventing boundaries', {skip:!canRun,timeout:60000},async()=>{
  await withNative({width:390,height:844},async page=>{
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.evaluate(()=>{
+  const archivedPoster = "data:image/webp;base64," + readFileSync(join(root,"src/components/experience2029/media/els-reviewed-7018.webp")).toString("base64");
+  await page.evaluate(archivedPoster=>{
+   window.__fixtureHoldVerification=true;
    window.__fixtureMatrixFirst=true;
    window.__fixtureCompactWorkspace=true;
-   window.__openSavedMatrix({id:'9e193d77-6e62-465b-8a50-0d16fc0eba7f',title:'מי שחקר קודים זכה !!!',
-    search_term:'מישחקרקודימזכה',scope:'torah',skip_distance:7018,corpus_id:'0b022e8eef6f9c16',start_index:204094,direction:'back'});
-  });
+   window.__openSavedMatrix({id:'9e193d77-6e62-465b-8a50-0d16fc0eba7f',title:'מי שחקר קודים זכה !!!',visibility:'public',status:'published',
+    search_term:'מישחקרקודימזכה',scope:'torah',skip_distance:7018,corpus_id:'0b022e8eef6f9c16',start_index:204094,direction:'back',
+    positions:{shapeUrl:archivedPoster}});
+  },archivedPoster);
+  const poster=page.getByAltText('תמונת המטריצה השמורה');
+  await poster.waitFor();
+  await page.waitForFunction(()=>document.querySelector('.els29-saved-poster')?.naturalWidth>0,null,{timeout:12000});
+  if(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR)await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'saved-poster-mobile.png')});
+  await page.waitForFunction(()=>typeof window.__fixtureReleaseVerification==='function',null,{timeout:12000});
+  await page.evaluate(()=>{window.__fixtureHoldVerification=false;window.__fixtureReleaseVerification();});
   const phrase=page.getByRole('group',{name:'קריאת הציר הראשי'});
   await phrase.waitFor();
   assert.deepEqual(await phrase.getByRole('button').allTextContents(),['מי','שחקר','קודים','זכה']);
+  assert.equal(await poster.count(),0);
+  const tones=await phrase.getByRole('button').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color));
+  assert.equal(new Set(tones).size,4);
   const breaks=await page.locator('.is-axis[data-axis-break=back]').evaluateAll(cells=>cells.map(cell=>Number(cell.dataset.elsIndex)).sort((a,b)=>b-a));
   assert.deepEqual(breaks,[190058,161986,126896]);
   await phrase.getByRole('button',{name:'שחקר',exact:true}).click();

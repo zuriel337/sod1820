@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectVerseWords, projectPresentation, projectElsAxisWords, projectElsOpeningWords } from '../src/components/experience2029/elsPresentation2029.js';
+import { projectVerseWords, projectPresentation, projectElsOpeningWords } from '../src/components/experience2029/elsPresentation2029.js';
+import { projectElsAxisWords } from '../src/components/experience2029/elsAxisWords2029.js';
 
 test('verse words use canonical inclusive positions, niqqud and maqaf without filling mismatches', () => {
  const verse=projectVerseWords({from:10,to:19,text:'בְּרֵאשִׁית־בָּרָא א',ref:'מקור'});

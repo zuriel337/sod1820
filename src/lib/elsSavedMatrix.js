@@ -1,4 +1,9 @@
-import { elsOccurrenceId, elsStateAxisOccurrenceId, sameElsOccurrence } from "./research/elsOccurrenceIdentity.js";
+import { elsOccurrenceId, elsStateAxisOccurrenceId, parseElsOccurrenceId, sameElsOccurrence } from "./research/elsOccurrenceIdentity.js";
+export function elsAxisReadingMatches(state, label) {
+  const occurrence = parseElsOccurrenceId(elsStateAxisOccurrenceId(state));
+  return Boolean(occurrence && elsOccurrenceId({ ...occurrence, term: label }) === occurrence.occurrenceId);
+}
+
 // Presentation/replay adapter for the existing els_records identity. No inferred coordinates.
 export function hasExactSavedMatrix(row) {
   return Number.isInteger(row?.start_index) && row.start_index >= 0

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { track, getVisitorId } from "../lib/tracking.js";
 import { saveMatrix, saveMatrixAnon, getSavedMatrices, getMatrixById, moderateMatrix } from "../lib/elsMatrices.js";
-import { elsMatrixLoadKey, savedMatrixToItem, savedMatrixMatchesAxis } from "../lib/elsSavedMatrix.js";
+import { elsMatrixLoadKey, savedMatrixToItem, savedMatrixMatchesAxis, elsAxisReadingMatches } from "../lib/elsSavedMatrix.js";
 import { addContribution } from "../lib/contributions.js";
 import { supabase } from "../lib/supabase.js";
 import { thumb } from "../lib/img.js";
@@ -281,10 +281,24 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       const canUpdateNative = privateNative && contextMatrix?.owner_user_id === user?.id
         && contextMatrix?.visibility === "private" && !contextMatrix?.self_published
         && contextMatrix?.status !== "published" && savedMatrixMatchesAxis(contextMatrix, savedState);
-      const shapeUrl = !privateSave && d.shape ? await uploadCipherCard(d.shape) : null;
-      const imageUrl = (!privateSave && d.image ? await uploadCipherCard(d.image) : null) || shapeUrl;
+      let shape = d.shape, image = d.image;
+      if (native && !privateSave) {
+        try {
+          const { createElsPublicationMedia } = await import("./experience2029/elsMatrixCard2029.js");
+          const media = await createElsPublicationMedia({
+            ...savedState, displayTitle: saveRequest.title, axisReading: saveRequest.axisReading,
+          });
+          shape = media.shape || shape;
+          image = media.image || image;
+        } catch { /* Existing engine image remains available if canvas drawing fails. */ }
+      }
+      if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
+      const shapeUrl = !privateSave && shape ? await uploadCipherCard(shape) : null;
+      const imageUrl = (!privateSave && image ? await uploadCipherCard(image) : null) || shapeUrl;
       const positions = { ...(canUpdateNative ? (editMatrix || contextMatrix).positions : privateClassic ? editMatrix?.positions : {}), findings: d.findings || [], postUrl: d.postUrl || "", postTitle: d.postTitle || "",
         quality: d.quality || null, shapeUrl: shapeUrl || null, hideMain: !!d.hideMain, searchWindow: d.searchWindow || null, view: d.view || null };
+      if (native && typeof saveRequest.axisReading === "string" && saveRequest.axisReading.length <= 200
+        && elsAxisReadingMatches(savedState, saveRequest.axisReading)) positions.axisReading = saveRequest.axisReading;
       const engineDetail = buildEngineDetail(d, savedState);
       // Native private saves retain the existing exact-identity upsert. Classic
       // updates retain server ownership/publication checks and never downgrade
