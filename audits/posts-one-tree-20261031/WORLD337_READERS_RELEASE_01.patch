@@ -1,0 +1,140 @@
+diff --git a/src/components/research/MapUnitTimeline2029.jsx b/src/components/research/MapUnitTimeline2029.jsx
+index 6676243a581e42e48b61f897ea20e26e45d454a5..0d536f0e5c0c92fc2bfc7944c7bad8cd59784f94 100644
+--- a/src/components/research/MapUnitTimeline2029.jsx
++++ b/src/components/research/MapUnitTimeline2029.jsx
+@@ -80,7 +80,7 @@ export default function MapUnitTimeline2029({ children }) {
+     const frame = requestAnimationFrame(() => {
+       const link = document.getElementById("map-choice-" + selected);
+       link?.focus({ preventScroll: true });
+-      link?.closest("[data-map-post]")?.scrollIntoView({ block: "start", behavior: "instant" });
++      link?.scrollIntoView({ block: "center", behavior: "instant" });
+     });
+     return () => cancelAnimationFrame(frame);
+   }, [entries, selected]);
+diff --git a/src/lib/research/post2029ReadingProjection.js b/src/lib/research/post2029ReadingProjection.js
+index dba986962667982c07a4ba721622837407e4c90a..d2347d9c187a151347ed219cb6d9f9494c45d761 100644
+--- a/src/lib/research/post2029ReadingProjection.js
++++ b/src/lib/research/post2029ReadingProjection.js
+@@ -17,7 +17,7 @@ export function isPostEnglishExpression(expression) {
+ }
+
+ import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
+-import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG } from "./postSpecialReadings2029.js";
++import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG, REVIEWED_POST_PASSAGES } from "./postSpecialReadings2029.js";
+ export { postReadingHtml2029 };
+
+ const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
+@@ -200,6 +200,9 @@ export function resolvePostReadingRegion(projection, context, hash = "") {
+   const byLocator = (locator) => regions.find((region) => locator === `#source-region-${region.id}`)?.id || null;
+   const fromHash = byLocator(hash);
+   if (fromHash) return fromHash;
++  // The exact source locator resolves after the saved reading body is mapped.
++  // A remembered region must not compete for focus while that happens.
++  if (/^#post-(?:legacy|passage)-[a-f0-9]{64}-/.test(hash)) return null;
+   const post = projection?.post;
+   const samePost = post && context?.subject?.type === "post"
+     && String(context.subject.id) === String(post.id)
+@@ -1064,6 +1067,26 @@ function locateSavedPostAnnotations(source, root, digest) {
+   });
+ }
+
++function locateReviewedPostPassages(sourcePost, source, root, digest) {
++  for (const { key, selector, witness, exact } of REVIEWED_POST_PASSAGES[sourcePost.id] || []) {
++    const find = tree => [...tree.querySelectorAll(selector)].filter(node => {
++      const text = node.textContent.replace(/\s+/gu, " ").trim();
++      return !node.closest("[hidden],[aria-hidden='true']") && (exact ? text === witness : text.startsWith(witness));
++    });
++    const saved = find(source), rendered = find(root);
++    if (saved.length !== 1 || rendered.length !== 1
++      || saved[0].textContent.replace(/\s+/gu, " ").trim() !== rendered[0].textContent.replace(/\s+/gu, " ").trim()) continue;
++    const target = rendered[0];
++    if (!target.id) {
++      const id = `post-passage-${digest}-${key}`;
++      if (root.querySelector(`[id="${id}"]`)) continue;
++      target.id = id;
++      target.dataset.postPresentationAnchor = "true";
++    }
++    if ([...root.querySelectorAll("[id]")].filter(node => node.id === target.id).length === 1) target.dataset.postReviewedPassage = key;
++  }
++}
++
+ function boxOperandTarget(row, expression, ordinal, anchor) {
+   const existing = [...row.querySelectorAll("[data-post-box-operand],[data-post-equality-operand]")]
+     .find(node => node.textContent === expression && (node.dataset.postBoxOperand === String(ordinal) || !node.hasAttribute("data-post-box-operand")));
+@@ -1177,6 +1200,7 @@ export async function collectPostLegacyOccurrences2029(sourcePost, root) {
+   normalizePostDuplicateSourceIds(template.content, root, digest);
+   preparePostReadingDom(root);
+   locateSavedPostAnnotations(template.content, root, digest);
++  locateReviewedPostPassages(sourcePost, template.content, root, digest);
+   root.dataset.postSourceDigest = digest;
+   const legacy = saved.flatMap((node, index) => {
+     const expression = node.getAttribute("data-gem");
+diff --git a/src/lib/research/postSpecialReadings2029.js b/src/lib/research/postSpecialReadings2029.js
+index 5cc6b15f120f902e10fec57bf4c0a21c636db664..9cdfb304c9e64f104cf303d7b495271f8303adc5 100644
+--- a/src/lib/research/postSpecialReadings2029.js
++++ b/src/lib/research/postSpecialReadings2029.js
+@@ -8,3 +8,16 @@ export const FZ1073_FLIGHT_UNIT = `source-region-${FZ1073_FLIGHT_REGION.id}`;
+ export const BENNETT_SALT_SLUG = "bennett-melach-631-78";
+ export const ELECTIONS_SLUG = "sharshar-elections-redemption-hints-draft";
+ export const SPECIAL_READING_SLUGS = Object.freeze([GOLDEN_SLUG, FZ1073_SLUG, BENNETT_SALT_SLUG, ELECTIONS_SLUG]);
++
++// Reviewed passage witnesses in the authored body. The existing reader binds the
++// presentation address to the source snapshot; the post and its text retain their identity.
++export const REVIEWED_POST_PASSAGES = Object.freeze({
++  92: [
++    { key: "day-358", selector: "h1,h2,h3,h4,h5,h6", witness: "358 = משיח", exact: true },
++    { key: "hour-1820", selector: "h1,h2,h3,h4,h5,h6", witness: "1820 זה סוד י-הוה", exact: true },
++  ],
++  5084: [
++    { key: "birkat-outer-inner", selector: "p", witness: "המעטפת החיצונית של המשולש (תשע המילים) עולה 1820" },
++    { key: "birkat-panim", selector: "p", witness: "וכאן נפתח חיבור: הביטוי «פנים חדשות» שווה אף הוא 898" },
++  ],
++});
+diff --git a/test/post2029-region-return.test.mjs b/test/post2029-region-return.test.mjs
+index 0d973cfd28f8fd4da081f9a1d98fa78f81152fc6..deb17a19d89f0949d0f9b2638cf5e4e66ed17e42 100644
+--- a/test/post2029-region-return.test.mjs
++++ b/test/post2029-region-return.test.mjs
+@@ -1,6 +1,7 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import { resolvePostReadingRegion, post2029ReadingInternals as I } from "../src/lib/research/post2029ReadingProjection.js";
++import { JSDOM } from "jsdom";
++import { collectPostLegacyOccurrences2029, resolvePostReadingRegion, post2029ReadingInternals as I } from "../src/lib/research/post2029ReadingProjection.js";
+
+ const projection = { post: { id: 5112, slug: I.FZ1073_SLUG }, regions: I.FZ1073_REGIONS };
+ const saved = {
+@@ -21,6 +22,34 @@ test("an explicit valid source hash wins; stale and other-Post contexts cannot r
+   assert.equal(resolvePostReadingRegion(projection, null, "#source-region-missing"), null);
+ });
+
++test("versioned source links take priority over a remembered region", () => {
++  const digest = "a".repeat(64);
++  assert.equal(resolvePostReadingRegion(projection, saved, `#post-passage-${digest}-day-358`), null);
++  assert.equal(resolvePostReadingRegion(projection, saved, `#post-legacy-${digest}-0`), null);
++});
++
++test("reviewed passage anchors bind to one visible matching source and its exact snapshot", async () => {
++  const { window } = new JSDOM("");
++  try {
++    const render = async (content, displayed = content) => {
++      const root = window.document.createElement("div");
++      root.innerHTML = displayed;
++      await collectPostLegacyOccurrences2029({ id: 92, slug: "fixture", content, status: "publish", source: "wordpress" }, root);
++      return root.querySelector('[data-post-reviewed-passage="day-358"]')?.id;
++    };
++    const source = "<h2>358 = משיח</h2>";
++    const first = await render(source);
++    assert.match(first, /^post-passage-[a-f0-9]{64}-day-358$/);
++    assert.equal(await render(source), first);
++    assert.notEqual(await render(source + "<p>הקשר נוסף</p>"), first);
++    assert.equal(await render(source + source), undefined);
++    assert.equal(await render(source, "<h2>358 = משיח אחר</h2>"), undefined);
++    assert.equal(await render(`<div hidden>${source}</div>`), undefined);
++  } finally {
++    window.close();
++  }
++});
++
+ test("native source annotations preserve markup and ignore unrelated headings", () => {
+   const source = '<h2 style="color:red"><br>75 → 750 → 7500</h2><h2><em>FZ 1073</em></h2><h2>unrelated</h2>';
+   const result = I.markFz1073RegionHeadings(source);
