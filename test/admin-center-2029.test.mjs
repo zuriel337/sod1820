@@ -167,9 +167,11 @@ test("closure (ZURIEL 1.12.2026): latest row per task decides its state; no next
   assert.equal(w.tasks.find(t => t.taskKey === "T3").stale, true);
   assert.equal(freezeState(rows).active, true);
   assert.equal(freezeState([...rows, { task_key: "CLOSURE_GATE_FREEZE_337_20261201", status: "LIFTED", created_at: at(30).replace("10:", "11:") }]).active, false);
-  assert.ok(CLOSURE_BOARD.prs.length > 0 && CLOSURE_BOARD.classes.READY.g0 === "RELEASE-CANDIDATE");
+  assert.ok(CLOSURE_BOARD.prs.length > 0 && CLOSURE_BOARD.classes.READY_FOR_APPROVAL.release === "READY_FOR_APPROVAL");
+  assert.ok(!Object.keys(CLOSURE_BOARD.classes).some(k => /STALE|ABANDON/.test(k)), "the reflection carries no abandonment class");
   assert.ok(boardSummary(CLOSURE_BOARD).every(g => g.prs.length && g.he && g.action));
   const gate = gateSources["AdminGateSettings2029.jsx"];
   assert.match(gate, /rpc\("get_work_log_current"\)\.select\(/, "columns limited on the server");
   assert.doesNotMatch(gate, /admin_worklog_(update|delete|archive)/, "no work-log write from the screen");
+  assert.match(gate, /משקף בלבד/, "the screen says it reflects, it does not decide");
 });

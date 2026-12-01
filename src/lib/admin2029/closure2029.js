@@ -42,9 +42,14 @@ export function freezeState(rows) {
   return { active: !lifted, since: mine.created_at, note: String(mine.topic || "").slice(0, 160) };
 }
 
-// Board snapshot → counts per class, in the order ZURIEL acts on them: release first, then close, then decide.
-export const BOARD_ORDER = Object.freeze(["READY", "SUPERSEDED", "BLOCKED", "ACTIVE", "STALE"]);
+// Board snapshot → groups in the order ZURIEL acts on them: present for release, close what is proven replaced, decide the rest.
+// The snapshot is a reflection made by scripts/closure-gate-2029.mjs; the authority stays in the work log, GitHub and ZURIEL.
+export const BOARD_ORDER = Object.freeze(["READY_FOR_APPROVAL", "SUPERSEDED_PROVEN", "SUPERSEDED_CANDIDATE", "BLOCKED", "AWAITING_DECISION", "IN_PROGRESS", "PARKED_RECORDED"]);
 export function boardSummary(board) {
   const prs = board?.prs || [];
   return BOARD_ORDER.map(cls => ({ cls, ...(board?.classes?.[cls] || {}), prs: prs.filter(p => p.cls === cls) })).filter(g => g.prs.length);
+}
+export function closureCounts(board) {
+  const n = cls => (board?.prs || []).filter(p => [].concat(cls).includes(p.cls)).length;
+  return { ready: n("READY_FOR_APPROVAL"), replaced: n("SUPERSEDED_PROVEN"), review: n("SUPERSEDED_CANDIDATE"), decide: n(["AWAITING_DECISION", "BLOCKED"]) };
 }

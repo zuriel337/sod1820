@@ -10,6 +10,8 @@ const SHOTS = process.env.ADMIN_SHOTS || null;
 test.setTimeout(120_000);
 
 async function mockServer(page, calls) {
+  // The fixture's days are fixed to 1.12.2026 (Israel); a fixed browser clock keeps "today" on that day whenever the test runs.
+  await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'));
   // Registered first = consulted last: anything not answered below is closed, never forwarded.
   await page.route('**/*', route => {
     const url = new URL(route.request().url());

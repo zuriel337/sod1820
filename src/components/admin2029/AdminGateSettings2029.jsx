@@ -38,13 +38,15 @@ function ClosurePanel() {
         </details>
       </>;
     }}</ReadState>
-    <h4>PRs פתוחים לפי סיווג ({CLOSURE_BOARD.prs.length})</h4>
+    <h4>עבודה פתוחה לפי סיווג ({CLOSURE_BOARD.prs.length})</h4>
     <div className="adm29-stats">{groups.map(g => <Stat key={g.cls} label={g.he} value={fmt(g.prs.length)} hint={g.release} />)}</div>
     {groups.map(g => <details key={g.cls} data-admin-closure-class={g.cls}><summary>{g.he} ({g.prs.length}) · {g.action}</summary>
-      <ul className="adm29-rows">{g.prs.map(p => <li key={p.number}><span><a href={`https://github.com/${CLOSURE_BOARD.repo}/pull/${p.number}`} target="_blank" rel="noopener noreferrer">#{p.number}</a> {p.title}
-        <small dir="ltr">{p.branch} @ {p.head}</small><small>{p.draft ? "טיוטה" : "פתוח"} · מאחורי main ב־{fmt(p.behind)} · ב־main {fmt(p.absorbedPct)}% · CI {fmt(p.ci.success)} עברו, {fmt(p.ci.failure)} נכשלו</small></span></li>)}</ul>
+      <p className="adm29-note">{g.proof}</p>
+      <ul className="adm29-rows">{g.prs.map(p => <li key={p.label}><span>{p.kind === "pr" ? <a href={`https://github.com/${CLOSURE_BOARD.repo}/pull/${p.number}`} target="_blank" rel="noopener noreferrer">#{p.number}</a> : "ענף"} {p.title || p.branch}
+        <small dir="ltr">{p.branch} @ {p.head}</small><small>{CLOSURE_BOARD.stages?.[p.stage] || p.stage} · {(p.reasons || [])[0] || ""}</small>
+        <small>מאחורי main ב־{fmt(p.attrs?.behind)} · ללא עדכון {fmt(p.attrs?.idleDays)} ימים (נתון, לא נטישה){p.owner ? ` · בעלים: ${p.owner.actor} / ${p.owner.taskKey}` : ""}</small></span></li>)}</ul>
     </details>)}
-    <p className="adm29-note">תמונת ה־PRs נקראה ב־{when(CLOSURE_BOARD.readAt)} (main {CLOSURE_BOARD.main}) על ידי <code dir="ltr">scripts/closure-gate-2029.mjs</code>; היומן נקרא עכשיו. מכאן אין סגירה, מיזוג או מחיקה: כל פעולה כזו היא אישור שלך לפעולה המדויקת.</p>
+    <p className="adm29-note">משקף בלבד: הסיווג נעשה ב־<code dir="ltr">scripts/closure-gate-2029.mjs</code> מתוך GitHub, git והיומן; נקרא ב־{when(CLOSURE_BOARD.readAt)} (main {CLOSURE_BOARD.main}{CLOSURE_BOARD.production ? `, ייצור ${String(CLOSURE_BOARD.production.sha).slice(0, 9)}` : ""}){CLOSURE_BOARD.worklogRead ? "" : " · בצילום הזה היומן לא נקרא, ולכן בעלות והשהיות אינן מוצגות בו"}. הסמכות נשארת ביומן, ב־GitHub ובך: מכאן אין סגירה, מיזוג או מחיקה.</p>
   </section>;
 }
 

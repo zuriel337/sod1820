@@ -1,0 +1,801 @@
+From e1d8e62ef951c81eedfb83d8a2042cfc2d39f85f Mon Sep 17 00:00:00 2001
+From: claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:14:38 +0000
+Subject: [PATCH 1/2] Closure gate script and acceptance tests (same content as
+ ccr-ae2778d6-3y7z6w; ONE WRITER: BRANCH_CLOSURE_ENFORCEMENT_337_20261201)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H7739KpDFJ9rArHYbDjXFk
+---
+ scripts/closure-gate-2029.mjs         | 481 ++++++++++++++++++++++++++
+ test/closure-gate-2029.test.mjs       | 182 ++++++++++
+ test/closure-gate-drill-2029.test.mjs | 100 ++++++
+ 3 files changed, 763 insertions(+)
+ create mode 100644 scripts/closure-gate-2029.mjs
+ create mode 100644 test/closure-gate-2029.test.mjs
+ create mode 100644 test/closure-gate-drill-2029.test.mjs
+
+diff --git a/scripts/closure-gate-2029.mjs b/scripts/closure-gate-2029.mjs
+new file mode 100644
+index 000000000..627f889e5
+--- /dev/null
++++ b/scripts/closure-gate-2029.mjs
+@@ -0,0 +1,481 @@
++#!/usr/bin/env node
++// Closure gate (ZURIEL 1.12.2026, wording approved 1.12.2026): before new work opens and before a task is declared done, the open work
++// in the same area is read and decided the same way every time. READ ONLY: it reads GitHub (through `gh`), git and a work-log export
++// the agent makes with the read query printed by --worklog-query. It never closes, merges, deletes, pushes or writes the work log.
++// It applies inter_agent_coordination_law v18 (§13, §20, §43, §88, ONE SCOPE - ONE ACTIVE WRITER), the G0 PR classes of
++// foundation_closure_protocol_law v8 and deploy_on_request v4. It adds no record type, store, approval or authority: /admin only shows it.
++//
++//   --start   [--worklog f]                                 session start: the board, the freeze and what to run before writing
++//   --board   [--worklog f] [--json]                        every open work item with its class, stage and evidence
++//   --scope   <paths...> --task K --actor A [--mode WRITE|READ_ONLY] [--claim-id id] [--worklog f]
++//             exit 0 open · 3 decide or finish the overlapping work first (or a lost claim) · 4 COORDINATION_UNVERIFIED (this scope only)
++//   --pr      <n>                                           CI: overlap with other open PRs must be resolved by commits, not by words
++//   --after   <file> [--worklog f]                          the closure block, and a claimed stage that the evidence supports
++//   --approval <work_log id> --pr <n> --worklog f           verify one recorded ZURIEL approval against that PR's exact head and files
++//   --snapshot <out.js> [--worklog f]                       the board as a module for /admin
++//   --worklog-query                                         the read-only SQL whose JSON result is the --worklog file
++//   --state <file>                                          use a prepared state instead of GitHub/git (isolated drill, tests)
++import { execFileSync } from "node:child_process";
++import { existsSync, readFileSync, writeFileSync } from "node:fs";
++import { dirname, join, normalize } from "node:path";
++import { pathToFileURL } from "node:url";
++
++export const REPO = "zuriel337/sod1820";
++export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
++export const CLAIM_WINDOW_HOURS = 72;  // an active claim without a later row older than this is reported, not silently dropped
++export const RECENT_BRANCH_DAYS = 14;
++export const FRESH_BASE_MAX_BEHIND = 30; // green checks on a base older than this are not the gates of what would merge today (§12: re-run before release)  // branches without a PR that are read as work items (budget)
++export const FREEZE_TASK_KEY = "CLOSURE_GATE_FREEZE_337_20261201";
++export const APPROVAL_STATUS = "ZURIEL_APPROVAL_RECORDED";
++export const MAX_OWNED_MENTIONS = 6;   // a row naming more PRs or branches than this is a report, not an ownership claim
++
++// Classes decide what a session may do next. Age and silence are attributes, never a class: nothing is inferred to be abandoned.
++export const CLASSES = Object.freeze({
++  SUPERSEDED_PROVEN: { he: "הוחלפה (מוכח)", g0: "RETIRE-SUPERSEDED", release: "DO_NOT_RELEASE_SUPERSEDED", blocks: false,
++    action: "לסגור כמוחלף עם הפניה, באישור ZURIEL", proof: "כל הקומיטים כבר ב־main (אב קדמון או git cherry ללא שארית)" },
++  SUPERSEDED_CANDIDATE: { he: "ייתכן שהוחלפה (לבדיקה)", g0: "REBASE-CANDIDATE", release: "BLOCKED_BY(review)", blocks: true,
++    action: "בעלים מאמת מה נשאר ומחליט: סגירה, יישור או פיצול", proof: "אינדיקציה בלבד: חפיפת שורות גבוהה או PR שמוזג שמצהיר שהחליף" },
++  READY_FOR_APPROVAL: { he: "מוכנה לאישור", g0: "RELEASE-CANDIDATE", release: "READY_FOR_APPROVAL", blocks: true,
++    action: "להציג לאישור מיזוג מדויק; עבודה חדשה באותו תחום ממתינה או ממשיכה בענף הזה", proof: "כל בדיקות החובה של ruleset main עברו בראש המדויק, אין כשל, אין התנגשות, אין תלות פתוחה" },
++  BLOCKED: { he: "חסומה", g0: "REBASE-CANDIDATE", release: "BLOCKED_BY", blocks: true,
++    action: "לתקן, או לרשום סיבה, בעלים ותנאי חזרה", proof: "בדיקה נכשלה, התנגשות מול main או תלות פתוחה" },
++  IN_PROGRESS: { he: "בעבודה", g0: "EVIDENCE", release: "BUNDLE_WITH / WAITING", blocks: true,
++    action: "להמשיך בענף הקיים; לא לפתוח ענף מקביל", proof: "בדיקות רצות או טענת בעלות פעילה ביומן" },
++  PARKED_RECORDED: { he: "מושהית (מתועד)", g0: "EVIDENCE", release: "PARKED", blocks: false,
++    action: "חוזרים כשתנאי החזרה מתקיים", proof: "שורת יומן עם סיבה, בעלים ותנאי חזרה" },
++  AWAITING_DECISION: { he: "ממתינה להחלטת בעלים", g0: "EVIDENCE", release: "BLOCKED_BY(decision)", blocks: true,
++    action: "בעלים או ZURIEL מחליטים: יישור, השהיה מתועדת או סגירה", proof: "אין בדיקות ירוקות מלאות ואין החלטה רשומה; גיל או שקט אינם נטישה" },
++});
++
++// Stages are separate facts (CLAUDE.md §12): a commit, branch or preview is never "done".
++export const STAGES = Object.freeze(["PLANNED", "IMPLEMENTED", "MERGED", "DEPLOYED", "VERIFIED"]);
++const STAGE_HE = { PLANNED: "תכנון", IMPLEMENTED: "מימוש בענף", MERGED: "מוזג", DEPLOYED: "נפרס", VERIFIED: "אומת בייצור" };
++
++// ── Pure helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────────
++const norm = p => normalize(String(p).replace(/^\.\//, "")).replace(/\/+$/, "");
++export function overlaps(a, b) { const x = norm(a), y = norm(b); return x === y || y.startsWith(x + "/") || x.startsWith(y + "/"); }
++export function covers(scope, file) { const s = norm(scope), f = norm(file); return f === s || f.startsWith(s + "/"); }
++
++const PATH_RE = /(?:^|[^A-Za-z0-9_./-])((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)\/(?:[\w.@/-]*[\w-])?\/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF|SOD1820_[A-Z_]+)\.md|vercel\.json|package\.json)(?=$|[^A-Za-z0-9_@/-])/g;
++export function parsePaths(text) { return [...new Set([...String(text || "").matchAll(PATH_RE)].map(m => norm(m[1])))]; }
++const BRANCH_RE = /(?:^|[^A-Za-z0-9_./-])((?:claude|codex|gpt|preview|release|perf|feat|fix)\/[\w.-]*[\w-]|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[\w-]+)?)(?=$|[^A-Za-z0-9_@/-])/g;
++export function parseBranches(text) { return [...new Set([...String(text || "").matchAll(BRANCH_RE)].map(m => m[1].replace(/[.]+$/, "")))]; }
++
++// Relationships a PR states about other PRs. Words are claims; prGate checks them against commits.
++export function relationsOf(body) {
++  const nums = re => [...new Set([...String(body || "").matchAll(re)].map(m => Number(m[1])))];
++  return {
++    supersedes: nums(/(?:מחליף את|מחליפה את|supersedes|replaces)\s*#(\d+)/gi),
++    continues: nums(/(?:המשך של|מעל|on top of|continues|stacked on)\s*#(\d+)/gi),
++    dependsOn: nums(/(?:תלוי ב[־-]?|depends on|requires)\s*#(\d+)/gi),
++    exceptionRef: (String(body || "").match(/חריגה מאושרת:\s*(?:work_log\s*)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i) || [])[1] || null,
++    exceptionWords: /חריגה מאושרת|approved exception/i.test(String(body || "")),
++  };
++}
++
++// The required checks are the live ruleset of main (read from GitHub), not a list kept here.
++export function readyGates(checks, required) {
++  const byName = new Map(); for (const c of checks || []) if (!byName.has(c.name) || c.completedAt > byName.get(c.name).completedAt) byName.set(c.name, c);
++  const missing = required.filter(n => !byName.has(n));
++  const failed = [...byName.values()].filter(c => c.conclusion && !["success", "skipped", "neutral"].includes(c.conclusion)).map(c => c.name);
++  const pending = [...byName.values()].filter(c => !c.conclusion).map(c => c.name);
++  const requiredNotGreen = required.filter(n => byName.has(n) && byName.get(n).conclusion !== "success");
++  return { ok: !missing.length && !failed.length && !pending.length && !requiredNotGreen.length, missing, failed, pending, requiredNotGreen };
++}
++
++// Owner record for a work item: the latest work-log row that names its branch or PR number (the canonical log; no new field).
++export function ownerRecord(item, rows) {
++  const keys = [item.branch, item.number ? `#${item.number}` : null].filter(Boolean);
++  // A broad report (a census naming many PRs or branches) is not ownership of each of them.
++  const broad = t => new Set(t.match(/#\d{3,5}(?!\d)/g) || []).size > MAX_OWNED_MENTIONS || parseBranches(t).length > MAX_OWNED_MENTIONS;
++  const hit = (rows || []).filter(r => { const t = `${r.topic || ""} ${r.what_we_did || ""} ${r.open_threads || ""} ${r.assignment_scope || ""}`; return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); })
++    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
++  if (!hit) return null;
++  const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
++  const parked = /PARKED|מושה/i.test(hit.status || "") ? {
++    reason: (text.match(/סיבה\s*:\s*([^\n]+)/) || [])[1] || null, owner: (text.match(/בעלים\s*:\s*([^\n]+)/) || [])[1] || hit.from_actor || null,
++    returnWhen: (text.match(/תנאי חזרה\s*:\s*([^\n]+)/) || [])[1] || null } : null;
++  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked };
++}
++
++export function stageOf(item) {
++  if (item.inProductionVerified) return "VERIFIED";
++  if (item.inProduction) return "DEPLOYED";
++  if (item.inMain) return "MERGED";
++  return (item.files || []).some(f => !/^docs\/|\.md$/.test(f)) ? "IMPLEMENTED" : "PLANNED";
++}
++
++export function classifyItem(item, ctx) {
++  const reasons = [], owner = ctx.worklogOk ? ownerRecord(item, ctx.rows) : null;
++  const base = { owner, stage: stageOf(item), attrs: { behind: item.behind ?? null, idleDays: item.idleDays ?? null, absorbedPct: item.absorbedPct ?? null } };
++  if (item.historyUnavailable) return { ...base, cls: "AWAITING_DECISION", reasons: ["ההיסטוריה אינה זמינה בחלון הקריאה: לא ניתן לקבוע החלפה או מוכנות"] };
++  if (item.inMain || item.allPatchesInMain) return { ...base, cls: "SUPERSEDED_PROVEN", reasons: [item.inMain ? "הראש כבר בהיסטוריה של main" : "git cherry: כל קומיט שווה לשינוי שכבר ב־main"] };
++  if (owner?.parked && owner.parked.reason && owner.parked.owner && owner.parked.returnWhen) return { ...base, cls: "PARKED_RECORDED", reasons: [`הושהתה ביומן ${owner.id}: ${owner.parked.reason}`] };
++  const claimedBy = (ctx.mergedSupersedes || {})[item.number];
++  if ((item.absorbedPct ?? 0) >= ABSORBED_HINT_PCT) reasons.push(`${item.absorbedPct}% מהשורות כבר ב־main (אינדיקציה)`);
++  if (claimedBy) reasons.push(`PR שמוזג (#${claimedBy}) מצהיר שהחליף`);
++  if (reasons.length) return { ...base, cls: "SUPERSEDED_CANDIDATE", reasons };
++  if (item.kind === "pr") {
++    const gates = readyGates(item.checks, ctx.required);
++    base.gates = gates;
++    const openDeps = (item.dependsOn || []).filter(n => ctx.openNumbers.has(n));
++    if (gates.failed.length) reasons.push(`נכשלו: ${gates.failed.slice(0, 4).join(", ")}`);
++    if (item.mergeable === "dirty") reasons.push("התנגשות מול main");
++    if (openDeps.length) reasons.push(`תלוי ב־${openDeps.map(n => "#" + n).join(", ")} שעדיין פתוח`);
++    if (reasons.length) return { ...base, cls: "BLOCKED", reasons };
++    if (gates.ok && (item.behind ?? 0) <= FRESH_BASE_MAX_BEHIND) return { ...base, cls: "READY_FOR_APPROVAL", reasons: [`כל ${ctx.required.length} בדיקות החובה עברו בראש ${item.head}`] };
++    if (gates.ok) return { ...base, cls: "AWAITING_DECISION", reasons: [`הבדיקות ירוקות על בסיס ישן (מאחורי main ב־${item.behind}): יישור והרצה חוזרת לפני הצגה לאישור`] };
++    if (gates.pending.length) return { ...base, cls: "IN_PROGRESS", reasons: [`בדיקות רצות: ${gates.pending.length}`] };
++    reasons.push(gates.missing.length ? `בדיקות חובה שלא רצו בראש הזה: ${gates.missing.join(", ")}` : "בדיקות חובה לא ירוקות");
++  }
++  if (owner && /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
++    return { ...base, cls: "IN_PROGRESS", reasons: [...reasons, `טענת בעלות פעילה: ${owner.actor} · ${owner.taskKey}`] };
++  return { ...base, cls: "AWAITING_DECISION", reasons: reasons.length ? reasons : ["אין בדיקות ירוקות מלאות ואין החלטה רשומה"] };
++}
++
++// Active claims (ONE SCOPE - ONE ACTIVE WRITER): the latest row per task_key decides; an active claim names paths or a branch.
++export function activeClaims(rows, { now = Date.now() } = {}) {
++  const latest = new Map();
++  for (const r of rows || []) if (r.task_key && r.task_key !== FREEZE_TASK_KEY && (!latest.has(r.task_key) || Date.parse(r.created_at) > Date.parse(latest.get(r.task_key).created_at))) latest.set(r.task_key, r);
++  return [...latest.values()].filter(r => /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(r.status || "") && !/WITHDRAWN|COMPLETED|CLOSED|AFTER_DONE|DONE\b/i.test(r.status || ""))
++    .map(r => { const t = `${r.assignment_scope || ""}\n${r.topic || ""}\n${r.what_we_did || ""}\n${r.open_threads || ""}`;
++      return { id: r.id, taskKey: r.task_key, actor: r.from_actor, at: r.created_at, paths: parsePaths(t), branches: parseBranches(t),
++        expired: now - Date.parse(r.created_at) > CLAIM_WINDOW_HOURS * 36e5 }; });
++}
++
++// Two claims on the same scope: the earlier row wins (created_at, then id). The later claimant withdraws; no lock service is added.
++export function claimRace(claims, myClaimId) {
++  const mine = claims.find(c => c.id === myClaimId); if (!mine) return { verdict: "NO_CLAIM" };
++  const rivals = claims.filter(c => c.id !== mine.id && c.taskKey !== mine.taskKey && c.paths.some(p => mine.paths.some(q => overlaps(p, q))));
++  const earlier = rivals.filter(c => Date.parse(c.at) < Date.parse(mine.at) || (c.at === mine.at && c.id < mine.id));
++  return { verdict: earlier.length ? "LOST_RACE" : "WON", earlier, later: rivals.filter(c => !earlier.includes(c)) };
++}
++
++// A recorded approval is a work-log row in the agreed shape; a PR body only points to it. It must name the exact head and cover the files.
++export function parseApproval(row) {
++  const t = String(row?.what_we_did || "");
++  const field = name => (t.match(new RegExp(`(?:^|\\n)\\s*${name}\\s*:\\s*([^\\n]+)`)) || [])[1]?.trim() || null;
++  return { id: row?.id, status: row?.status, at: row?.created_at, quote: field("ציטוט"), kind: field("סוג"), pr: Number((field("PR") || "").replace(/\D/g, "")) || null,
++    task: field("משימה"), head: (field("ראש") || "").toLowerCase(), scope: (field("תחום") || "").split(/[,\s]+/).filter(Boolean).map(norm), until: field("תוקף עד") };
++}
++export function verifyApproval(row, { pr = null, head = null, headTime = null, files = [], scope = [], taskKey = null, now = Date.now() } = {}) {
++  const problems = [];
++  if (!row) return { valid: false, problems: ["אין שורת אישור ביומן: טקסט בגוף PR או בשיחה אינו ראיה"] };
++  const a = parseApproval(row);
++  if (a.status !== APPROVAL_STATUS) problems.push(`status אינו ${APPROVAL_STATUS}`);
++  if (!a.quote || !/מאשר|אישור|approve/i.test(a.quote)) problems.push("חסר ציטוט מדויק של האישור");
++  if (!/^חריגה-(דחוף|בלתי-תלוי)$/.test(a.kind || "")) problems.push("סוג החריגה אינו חריגה-דחוף או חריגה-בלתי-תלוי");
++  if (!a.until || !(Date.parse(a.until) > now)) problems.push("האישור פג או שאין לו תוקף");
++  if (a.until && a.at && Date.parse(a.until) - Date.parse(a.at) > CLAIM_WINDOW_HOURS * 36e5) problems.push(`תוקף ארוך מ־${CLAIM_WINDOW_HOURS} שעות`);
++  if (pr != null) {
++    if (a.pr !== pr) problems.push(`האישור ל־#${a.pr || "?"} ולא ל־#${pr}`);
++    if (!head || !a.head || a.head.length < 9 || !head.startsWith(a.head)) problems.push("האישור אינו לראש המדויק של ה־PR; ראש חדש = אישור חדש (deploy_on_request v4)");
++    if (headTime && a.at && Date.parse(a.at) < Date.parse(headTime)) problems.push("האישור קודם לקומיט שהוא אמור לאשר");
++  }
++  if (pr == null && (!taskKey || a.task !== taskKey)) problems.push("חריגה לתחום (לפני PR) חייבת לנקוב במשימה המדויקת");
++  const need = [...files, ...scope];
++  const uncovered = need.filter(f => !a.scope.some(s => covers(s, f)));
++  if (!a.scope.length || uncovered.length) problems.push(`התחום המאושר אינו מכסה: ${uncovered.slice(0, 3).join(", ") || "(ריק)"}`);
++  return { valid: !problems.length, problems, approval: a };
++}
++
++// Meaning: the existing site-action map ties files to routes; files shared by many routes (the frame) say nothing about meaning.
++export function surfaceIndex(actionMap, { sharedOver = 4 } = {}) {
++  const byFile = new Map();
++  for (const r of actionMap?.routes || []) for (const f of r.files || []) byFile.set(f, (byFile.get(f) || new Set()).add(r.path));
++  for (const [f, s] of byFile) if (s.size > sharedOver) byFile.delete(f);
++  return byFile;
++}
++function relatedBy(scope, files, { imports, surfaces }) {
++  const kinds = [];
++  if (files.some(f => scope.some(s => overlaps(s, f)))) kinds.push("קבצים");
++  const scopeFiles = files.length ? [...imports.keys()].filter(f => scope.some(s => overlaps(s, f))) : [];
++  if (files.some(f => scopeFiles.some(s => imports.get(s)?.has(f) || imports.get(f)?.has(s)))) kinds.push("תלות ייבוא");
++  const scopeRoutes = new Set(scope.flatMap(s => [...surfaces.entries()].filter(([f]) => overlaps(s, f)).flatMap(([, r]) => [...r])));
++  if (files.some(f => [...(surfaces.get(f) || [])].some(r => scopeRoutes.has(r)))) kinds.push("משמעות (אותו משטח)");
++  return kinds;
++}
++
++// Session start / before writing. Blocks only writing in this scope, only for overlapping undecided work of another task.
++export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), surfaces = new Map(), claimId = null, freeze = null, now = Date.now() }) {
++  if (mode === "READ_ONLY") return { verdict: "ALLOWED_READ_ONLY", exit: 0, notes: ["ביקורת וקריאה אינן נחסמות"] };
++  if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, notes: ["היומן לא נקרא: אין לטעון שהתיאום נבדק. כתיבה בתחום הזה נעצרת; קריאה ותחומים שאין בהם ספק נמשכים"] };
++  const mineItem = it => (it.owner && it.owner.taskKey === taskKey) || (it.branch && claims.some(c => c.taskKey === taskKey && c.branches.includes(it.branch)));
++  const blocking = [], notes = [], continuing = [];
++  for (const it of items) {
++    const by = relatedBy(scope, it.files || [], { imports, surfaces });
++    if (!by.length) continue;
++    if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
++    if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
++    blocking.push({ ...it, by });
++  }
++  const race = claimId ? claimRace(claims, claimId) : null;
++  // Claims that lost the race to mine are theirs to withdraw; they do not block the earlier claim.
++  const lostToMe = new Set(race?.verdict === "WON" ? race.later.map(c => c.id) : []);
++  const rivalClaims = claims.filter(c => c.taskKey !== taskKey && !c.expired && !lostToMe.has(c.id) && c.paths.some(p => scope.some(s => overlaps(p, s))));
++  for (const c of claims.filter(c => c.taskKey !== taskKey && c.expired && c.paths.some(p => scope.some(s => overlaps(p, s))))) notes.push(`טענת בעלות ישנה (${c.taskKey}, ${c.actor}) ללא שורה מאוחרת: מדווח לבעלים, לא נחשב נטוש`);
++  // An exception covers this scope only with a valid recorded approval for it (no PR yet: no head to bind).
++  const exc = Object.values(approvals).map(row => verifyApproval(row, { scope, taskKey, now })).find(v => v.valid);
++  if (freeze?.active && !continuing.length) notes.push("הקפאה פעילה: עבודה חדשה נפתחת רק אם היא חיונית (תקלה דחופה או בלתי תלויה באישור). השער אינו מכריע חיוניות; ZURIEL מכריע");
++  if (race?.verdict === "LOST_RACE") return { verdict: "LOST_CLAIM_RACE", exit: 3, blocking, rivalClaims: race.earlier, continuing, notes: [...notes, "טענה מוקדמת יותר על אותו תחום: לרשום WITHDRAWN ולא לכתוב"] };
++  if ((blocking.length || rivalClaims.length) && exc) return { verdict: "EXCEPTION_APPROVED", exit: 0, blocking, rivalClaims, continuing, exception: exc.approval, notes: [...notes, `חריגה מאושרת ${exc.approval.id}: ${exc.approval.kind}; לא נוגעים בשחרורים שבתור`] };
++  if (blocking.length || rivalClaims.length) return { verdict: "DECIDE_OR_FINISH_FIRST", exit: 3, blocking, rivalClaims, continuing, notes };
++  return { verdict: continuing.length ? "CONTINUE_EXISTING" : "OPEN", exit: 0, blocking, rivalClaims, continuing, notes };
++}
++
++// CI: a PR that overlaps OLDER open PRs resolves it by commits (the newer PR names the older work): it contains the work it says it replaces or continues; words are not enough.
++export function prGate({ number, body, items, contains }) {
++  const me = items.find(i => i.number === number);
++  if (!me) return { verdict: "UNKNOWN_PR", exit: 1 };
++  const rel = relationsOf(body), problems = [], resolved = [];
++  for (const it of items.filter(i => i.kind === "pr" && i.number < number && CLASSES[i.cls].blocks && (i.files || []).some(f => (me.files || []).some(g => overlaps(f, g))))) {
++    const claimsRelation = rel.supersedes.includes(it.number) || rel.continues.includes(it.number);
++    if (claimsRelation && contains(it)) { resolved.push(`#${it.number}: ${rel.supersedes.includes(it.number) ? "מוחלף ומוכל בקומיטים; לסגור אחרי המיזוג" : "המשך מוכל; למזג לפי הסדר"}`); continue; }
++    problems.push(claimsRelation ? `#${it.number}: נטען קשר, אבל הקומיטים שלו אינם בתוך ה־PR` : `#${it.number} (${CLASSES[it.cls].he}) חופף בלי הכרעה`);
++  }
++  for (const n of rel.dependsOn) if (items.some(i => i.number === n && i.kind === "pr")) resolved.push(`תלוי ב־#${n}: ימוזג אחריו`);
++  if (rel.exceptionWords && !rel.exceptionRef) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
++  const pendingException = Boolean(rel.exceptionRef && problems.length);
++  return { verdict: problems.length ? (pendingException ? "EXCEPTION_NEEDS_LOG_CHECK" : "RESOLVE_OVERLAP") : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
++}
++
++// The closure block (AGENT_HANDOFF.md closing protocol), and the stage it claims checked against evidence.
++export const AFTER_FIELDS = Object.freeze([
++  ["branch", /(?:^|\n)\s*[-*]?\s*(?:ענף|branch)\s*:/i], ["pr", /(?:^|\n)\s*[-*]?\s*(?:PR|טיוטה)\s*:/i], ["owner", /(?:^|\n)\s*[-*]?\s*(?:בעלות|owner)\s*:/i],
++  ["history", /(?:^|\n)\s*[-*]?\s*(?:היסטוריה|history)\s*:/i], ["state", /(?:^|\n)\s*[-*]?\s*(?:מצב|state)\s*:/i], ["closing", /(?:^|\n)\s*[-*]?\s*(?:פעולת סגירה|closing action)\s*:/i],
++]);
++export function claimedStage(text) {
++  const state = (String(text).match(/(?:^|\n)\s*[-*]?\s*(?:מצב|state)\s*:\s*([^\n]+)/i) || [])[1] || "";
++  const positive = state.replace(/NOT[ _-]?(MERGED|DEPLOYED|VERIFIED|LIVE|APPLIED)/gi, "");
++  if (/\bVERIFIED\b|\bLIVE\b|אומת בייצור/.test(positive)) return "VERIFIED";
++  if (/\bDEPLOYED\b|נפרס/.test(positive)) return "DEPLOYED";
++  if (/\bMERGED\b|מוזג/.test(positive)) return "MERGED";
++  if (/IMPLEMENTED|COMMITTED|BRANCH[-_ ]ONLY|מומש/.test(positive)) return "IMPLEMENTED";
++  if (/DOCUMENTED|PLANNED|תכנון/.test(positive)) return "PLANNED";
++  return null;
++}
++export function afterGate(text, evidence = null) {
++  const missing = AFTER_FIELDS.filter(([, re]) => !re.test(text)).map(([k]) => k);
++  const claimed = claimedStage(text);
++  const doneWords = /\b(DONE|COMPLETED|CLOSED)\b|הושלם|הסתיים/.test(text);
++  const problems = [];
++  if (missing.length) problems.push(`חסר בבלוק הסגירה: ${missing.join(", ")}`);
++  if (!claimed) problems.push("המצב אינו אחד מ: PLANNED, IMPLEMENTED, MERGED, DEPLOYED, VERIFIED");
++  if (doneWords && claimed !== "VERIFIED") problems.push("'הושלם' לפני אימות בייצור: קומיט, ענף, פריוויו או מיזוג אינם סיום");
++  if (evidence && claimed && STAGES.indexOf(claimed) > STAGES.indexOf(evidence.stage)) problems.push(`נטען ${claimed} אבל הראיות מראות ${evidence.stage} (${evidence.why})`);
++  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems };
++}
++
++// One row per task (latest status, actor, next step) with the paths, branches and PR numbers its rows named in 30 days, plus recorded
++// approvals and the freeze. Aggregated in SQL so the export stays small (read budget); the rows keep the shape the gate parses.
++export const WORKLOG_QUERY = `-- READ ONLY (inter_agent_coordination_law v18). Save the JSON result to a file and pass it as --worklog.
++with r as (select * from work_log_current where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
++t as (select task_key, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r),
++m as (select task_key, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\\.github|\\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\\.md|vercel\\.json|package\\.json)', 'g') v group by task_key),
++b as (select task_key, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key),
++p as (select task_key, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key),
++l as (select distinct on (task_key) id, task_key, from_actor, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, created_at desc)
++select l.id, l.task_key, l.from_actor, l.created_at, left(l.status,120) status, l.topic,
++  'paths: '||coalesce(m.paths,'')||E'\\nbranches: '||coalesce(b.br,'')||E'\\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
++from l left join m using (task_key) left join b using (task_key) left join p using (task_key)
++union all
++select id, task_key, from_actor, created_at, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
++where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
++union all
++(select id, task_key, from_actor, created_at, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
++
++// ── Readers (GitHub, git, files) ────────────────────────────────────────────────────────────────────────────────────────────
++const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 << 20 }).trim();
++function gh(path) {
++  try { return JSON.parse(run("gh", ["api", path])); }
++  catch (error) { throw new Error(`GitHub read failed for ${path}: ${String(error.stderr || error.message).slice(0, 200)}`); }
++}
++export function gitFacts(cwd, main, head) {
++  const git = (...a) => run("git", a, cwd);
++  const inMain = (() => { try { git("merge-base", "--is-ancestor", head, main); return true; } catch { return false; } })();
++  const base = git("merge-base", main, head);
++  const files = git("diff", "--name-only", base, head).split("\n").filter(Boolean);
++  const allPatchesInMain = inMain || !git("cherry", main, head).split("\n").some(l => l.startsWith("+"));
++  const added = new Map(); let file = null;
++  for (const line of git("diff", "--unified=0", base, head).split("\n")) {
++    if (line.startsWith("+++ ")) { file = line.startsWith("+++ b/") ? line.slice(6) : null; continue; }
++    if (file && line.startsWith("+") && !line.startsWith("+++")) { const t = line.slice(1).trim(); if (t.length >= 12) (added.get(file) || added.set(file, []).get(file)).push(t); }
++  }
++  let total = 0, hit = 0;
++  for (const [f, lines] of added) { let have; try { have = new Set(git("show", `${main}:${f}`).split("\n").map(l => l.trim())); } catch { have = new Set(); } for (const l of lines) { total++; if (have.has(l)) hit++; } }
++  return { inMain, files, allPatchesInMain, absorbedPct: total ? Math.round(100 * hit / total) : 0, behind: Number(git("rev-list", "--count", `${head}..${main}`)),
++    headTime: git("log", "-1", "--format=%cI", head) };
++}
++export function contains(cwd, outer, inner) {
++  try { run("git", ["merge-base", "--is-ancestor", inner, outer], cwd); return true; } catch { /* not an ancestor */ }
++  try { return !run("git", ["cherry", outer, inner], cwd).split("\n").some(l => l.startsWith("+")); } catch { return false; }
++}
++export function importsOf(cwd, files) {
++  const map = new Map();
++  for (const f of files) {
++    if (!/\.(m?jsx?|cjs|tsx?)$/.test(f) || !existsSync(join(cwd, f))) continue;
++    const src = readFileSync(join(cwd, f), "utf8"), out = new Set();
++    for (const m of src.matchAll(/(?:import|export)[^'"]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g)) out.add(norm(join(dirname(f), m[1] || m[2])));
++    map.set(f, out);
++  }
++  return map;
++}
++
++export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = Date.now() } = {}) {
++  const git = (...a) => run("git", a, cwd);
++  git("fetch", "-q", "origin", "main");
++  const main = git("rev-parse", "origin/main");
++  const required = gh(`repos/${REPO}/rules/branches/main`).filter(r => r.type === "required_status_checks").flatMap(r => r.parameters.required_status_checks.map(c => c.context));
++  const prs = []; for (let p = 1; p < 10; p++) { const l = gh(`repos/${REPO}/pulls?state=open&per_page=100&page=${p}`); prs.push(...l); if (l.length < 100) break; }
++  const merged = gh(`repos/${REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100`).filter(p => p.merged_at);
++  const mergedSupersedes = {}; for (const m of merged) for (const n of relationsOf(m.body).supersedes) mergedSupersedes[n] ||= m.number;
++  const deploys = gh(`repos/${REPO}/deployments?environment=Production&per_page=10`);
++  let production = null;
++  for (const d of deploys) { const st = gh(`repos/${REPO}/deployments/${d.id}/statuses?per_page=1`)[0]; if (st?.state === "success") { production = { sha: d.sha, at: d.created_at }; break; } }
++  if (production) { const s = gh(`repos/${REPO}/commits/${production.sha}/statuses?per_page=50`); production.verified = s.some(x => x.context === "sod1820/post-deploy-canary" && x.state === "success"); }
++  const isIn = sha => { try { git("merge-base", "--is-ancestor", sha, production.sha); return true; } catch { return false; } };
++  const items = prs.map(p => {
++    try { git("cat-file", "-e", p.head.sha); } catch { git("fetch", "-q", "origin", `pull/${p.number}/head`); }
++    const facts = gitFacts(cwd, main, p.head.sha);
++    const runs = gh(`repos/${REPO}/commits/${p.head.sha}/check-runs?per_page=100`).check_runs || [];
++    const detail = gh(`repos/${REPO}/pulls/${p.number}`);
++    const rel = relationsOf(p.body);
++    const stackedOn = p.base.ref !== "main" ? prs.find(o => o.head.ref === p.base.ref)?.number : null;
++    return { kind: "pr", number: p.number, label: `#${p.number}`, title: p.title, draft: p.draft, branch: p.head.ref, head: p.head.sha.slice(0, 12), headFull: p.head.sha, headTime: facts.headTime,
++      updatedAt: p.updated_at, idleDays: Math.floor((now - Date.parse(p.updated_at)) / 864e5), mergeable: detail.mergeable_state, body: p.body || "",
++      dependsOn: [...new Set([...rel.dependsOn, ...rel.continues, ...(stackedOn ? [stackedOn] : [])])],
++      checks: runs.map(r => ({ name: r.name, conclusion: r.conclusion, completedAt: r.completed_at || "" })), ...facts,
++      inProduction: production ? isIn(p.head.sha) : false };
++  });
++  const prHeads = new Set(prs.map(p => p.head.ref));
++  const since = Math.floor(now / 1000) - RECENT_BRANCH_DAYS * 86400;
++  for (const line of git("for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)\t%(committerdate:unix)").split("\n")) {
++    const [name, sha, t] = line.split("\t");
++    if (!name || name === "HEAD" || name === "main" || prHeads.has(name) || Number(t) < since) continue;
++    const facts = gitFacts(cwd, main, sha);
++    if (facts.inMain) continue;
++    items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, checks: [] });
++  }
++  let rows = null;
++  if (worklogFile) { try { const raw = JSON.parse(readFileSync(worklogFile, "utf8")); rows = Array.isArray(raw) ? raw : (raw.result || raw.rows || null); } catch { rows = null; } }
++  let actionMap = null; try { actionMap = JSON.parse(readFileSync(join(cwd, "docs/site-action-map-2029.json"), "utf8")); } catch { /* meaning overlap then uses files and imports only */ }
++  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, actionMap, cwd };
++}
++
++// CI path (--pr): only this PR and the OLDER open PRs, their files from the API (retried), git work only for the ones that overlap.
++// Keeps the required job light (read budget); the full board stays a session/agent tool.
++function ghRetry(path, tries = 3) { for (let i = 1; ; i++) { try { return gh(path); } catch (e) { if (i >= tries) throw e; run("sleep", [String(2 * i)]); } } }
++export function readPrLight(number, { cwd = process.cwd(), now = Date.now() } = {}) {
++  const git = (...a) => run("git", a, cwd);
++  // A shallow CI checkout deepens to a bounded window only (budget); work older than that is reported as "history not available".
++  const shallow = git("rev-parse", "--is-shallow-repository") === "true";
++  const fetchArgs = shallow ? ["fetch", "-q", "--no-tags", "--shallow-since=45.days.ago", "origin"] : ["fetch", "-q", "--no-tags", "origin"];
++  git(...fetchArgs, "main");
++  const main = git("rev-parse", "origin/main");
++  const required = ghRetry(`repos/${REPO}/rules/branches/main`).filter(r => r.type === "required_status_checks").flatMap(r => r.parameters.required_status_checks.map(c => c.context));
++  const open = []; for (let p = 1; p < 10; p++) { const l = ghRetry(`repos/${REPO}/pulls?state=open&per_page=100&page=${p}`); open.push(...l); if (l.length < 100) break; }
++  const filesOf = n => { const out = []; for (let p = 1; p < 31; p++) { const l = ghRetry(`repos/${REPO}/pulls/${n}/files?per_page=100&page=${p}`); out.push(...l.map(f => f.filename)); if (l.length < 100) break; } return out; };
++  const me = open.find(p => p.number === number); if (!me) return { main: main.slice(0, 9), required, items: [], cwd, rows: null };
++  const mine = filesOf(number);
++  const items = [];
++  for (const p of open.filter(p => p.number <= number)) {
++    const files = p.number === number ? mine : filesOf(p.number);
++    if (p.number !== number && !files.some(f => mine.some(g => overlaps(f, g)))) continue;
++    let facts;
++    try { try { git("cat-file", "-e", p.head.sha); } catch { git(...fetchArgs, `pull/${p.number}/head`); } facts = gitFacts(cwd, main, p.head.sha); }
++    catch { facts = { inMain: false, allPatchesInMain: false, absorbedPct: null, behind: null, historyUnavailable: true }; }
++    const runs = ghRetry(`repos/${REPO}/commits/${p.head.sha}/check-runs?per_page=100`).check_runs || [];
++    items.push({ kind: "pr", number: p.number, label: `#${p.number}`, title: p.title, branch: p.head.ref, head: p.head.sha.slice(0, 12), headFull: p.head.sha, body: p.body || "",
++      idleDays: Math.floor((now - Date.parse(p.updated_at)) / 864e5), mergeable: "unknown", dependsOn: relationsOf(p.body).dependsOn, ...facts, files,
++      checks: runs.map(r => ({ name: r.name, conclusion: r.conclusion, completedAt: r.completed_at || "" })) });
++  }
++  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production: null, mergedSupersedes: {}, items, rows: null, cwd };
++}
++
++export function evaluate(state, { now = Date.now() } = {}) {
++  const worklogOk = Array.isArray(state.rows);
++  const ctx = { worklogOk, rows: state.rows || [], required: state.required || [], mergedSupersedes: state.mergedSupersedes || {}, openNumbers: new Set(state.items.filter(i => i.kind === "pr").map(i => i.number)) };
++  const items = state.items.map(it => ({ ...it, ...classifyItem(it, ctx) }));
++  const claims = worklogOk ? activeClaims(state.rows, { now }) : [];
++  const approvals = worklogOk ? Object.fromEntries(state.rows.filter(r => r.status === APPROVAL_STATUS).map(r => [r.id, r])) : {};
++  const freezeRow = worklogOk ? state.rows.filter(r => r.task_key === FREEZE_TASK_KEY).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] : null;
++  const freeze = freezeRow ? { active: !/LIFTED/i.test(freezeRow.status || ""), since: freezeRow.created_at, id: freezeRow.id } : { active: null };
++  return { ...state, worklogOk, items, claims, approvals, freeze };
++}
++
++// ── CLI ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
++function arg(argv, name, fallback = null) { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : fallback; }
++function listAfter(argv, name) { const i = argv.indexOf(name); if (i < 0) return []; const out = []; for (let j = i + 1; j < argv.length && !argv[j].startsWith("--"); j++) out.push(argv[j]); return out; }
++function loadState(argv) {
++  if (argv[0] === "--pr" && !arg(argv, "--state")) return readPrLight(Number(argv[1]));
++  const file = arg(argv, "--state");
++  if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { try { s.rows = JSON.parse(readFileSync(wl, "utf8")); } catch { s.rows = null; } } else if (!("rows" in s)) s.rows = null; return s; }
++  return readLiveState({ worklogFile: arg(argv, "--worklog") });
++}
++function printBoard(e) {
++  console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
++  if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
++  for (const k of Object.keys(CLASSES)) {
++    const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
++    console.log(`\n${CLASSES[k].he} (${list.length}) → ${CLASSES[k].action}`);
++    for (const i of list.slice(0, 25)) console.log(`  ${i.label} · ${STAGE_HE[i.stage]} · ${i.branch} · ${i.reasons[0] || ""}${i.owner ? ` · בעלים: ${i.owner.actor}/${i.owner.taskKey}` : ""}`);
++  }
++}
++function main(argv) {
++  const mode = argv[0];
++  if (mode === "--worklog-query") { console.log(WORKLOG_QUERY); return 0; }
++  if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8")); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
++  const e = evaluate(loadState(argv));
++  if (mode === "--start") {
++    printBoard(e);
++    console.log(`\nלפני כתיבה: node scripts/closure-gate-2029.mjs --scope <קבצים> --task <task_key> --actor <CLAUDE|GPT> --worklog <קובץ>`);
++    if (!e.worklogOk) console.log("היומן לא נקרא: הרץ את --worklog-query בקריאה (Supabase execute_sql), שמור JSON והעבר ב־--worklog. עד אז: COORDINATION_UNVERIFIED לכתיבה.");
++    return 0;
++  }
++  if (mode === "--board") { if (argv.includes("--json")) console.log(JSON.stringify(e.items.map(({ body, checks, ...i }) => i), null, 1)); else printBoard(e); return 0; }
++  if (mode === "--snapshot") {
++    // Slim on purpose (read and bundle budget): only what /admin shows.
++    const prs = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, title: String(i.title || "").slice(0, 90), branch: i.branch, head: String(i.head || "").slice(0, 9),
++      cls: i.cls, stage: i.stage, reasons: (i.reasons || []).slice(0, 1).map(r => String(r).slice(0, 140)), attrs: { behind: i.attrs?.behind ?? null, idleDays: i.attrs?.idleDays ?? null },
++      owner: i.owner ? { actor: i.owner.actor, taskKey: i.owner.taskKey } : null }));
++    const classes = Object.fromEntries(Object.entries(CLASSES).map(([k, c]) => [k, { he: c.he, release: c.release, action: c.action, proof: c.proof }]));
++    const out = { readAt: e.readAt, repo: REPO, main: e.main, production: e.production ? { sha: String(e.production.sha).slice(0, 9), verified: e.production.verified } : null,
++      worklogRead: e.worklogOk, classes, stages: STAGE_HE, prs };
++    writeFileSync(argv[1], `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
++    console.log(`נכתב ${argv[1]} (${prs.length} פריטים)`); return 0;
++  }
++  if (mode === "--scope") {
++    const scope = listAfter(argv, "--scope").map(norm);
++    const cwd = e.cwd || process.cwd();
++    const imports = e.importsSnapshot ? new Map(Object.entries(e.importsSnapshot).map(([k, v]) => [k, new Set(v)])) : importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]);
++    const v = scopeGate({ scope, taskKey: arg(argv, "--task"), actor: arg(argv, "--actor"), mode: arg(argv, "--mode", "WRITE"), items: e.items, claims: e.claims, worklogOk: e.worklogOk,
++      rows: e.rows || [], approvals: e.approvals, imports, surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), freeze: e.freeze });
++    for (const b of v.blocking || []) console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he} · לפי ${b.by.join(", ")} · ${CLASSES[b.cls].action}`);
++    for (const c of v.rivalClaims || []) console.log(`  טענת בעלות של ${c.actor} (${c.taskKey}) על אותו תחום מ־${c.at}`);
++    for (const c of v.continuing || []) console.log(`  המשך עבודה קיימת: ${c.label}`);
++    (v.notes || []).forEach(n => console.log(`  ${n}`));
++    console.log(`שער סגירה: ${v.verdict}`); return v.exit;
++  }
++  if (mode === "--pr") {
++    const number = Number(argv[1]); const me = e.items.find(i => i.number === number);
++    const v = prGate({ number, body: me?.body || "", items: e.items, contains: it => contains(e.cwd || process.cwd(), me.headFull, it.headFull) });
++    v.resolved?.forEach(r => console.log(`  ${r}`)); v.problems?.forEach(p => console.log(`  ${p}`));
++    if (v.exceptionRef) console.log(`  חריגה מפנה לשורת יומן ${v.exceptionRef}: נבדקת מול היומן לפני המיזוג (ב־CI אין גישה ליומן).`);
++    console.log(`שער סגירה ל־PR: ${v.verdict}`); return v.exit;
++  }
++  if (mode === "--after") {
++    const text = readFileSync(argv[1], "utf8"); const sha = (text.match(/@([0-9a-f]{7,40})/) || [])[1];
++    const it = sha ? e.items.find(i => i.headFull?.startsWith(sha)) : null;
++    const v = afterGate(text, it ? { stage: it.stage, why: `${it.label} @ ${it.head}` } : null);
++    v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit;
++  }
++  if (mode === "--approval") {
++    const number = Number(arg(argv, "--pr")); const me = e.items.find(i => i.number === number);
++    const v = verifyApproval(e.approvals[argv[1]], { pr: number, head: me?.headFull, headTime: me?.headTime, files: me?.files || [] });
++    v.problems.forEach(p => console.log(`  ${p}`)); console.log(v.valid ? "אישור החריגה תקף." : "אישור החריגה אינו תקף."); return v.valid ? 0 : 3;
++  }
++  console.log("שימוש: --start | --board | --scope | --pr | --after | --approval | --snapshot | --worklog-query  (ראו ראש הקובץ)");
++  return 1;
++}
++
++if (import.meta.url === pathToFileURL(process.argv[1] || "").href) process.exitCode = main(process.argv.slice(2));
+diff --git a/test/closure-gate-2029.test.mjs b/test/closure-gate-2029.test.mjs
+new file mode 100644
+index 000000000..d5dfa1145
+--- /dev/null
++++ b/test/closure-gate-2029.test.mjs
+@@ -0,0 +1,182 @@
++// Closure gate — acceptance cases approved by ZURIEL (1.12.2026). Every decision is a pure function over read evidence, so a fresh agent
++// with no memory gets the same answer as any other session or CI run.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { APPROVAL_STATUS, CLASSES, FREEZE_TASK_KEY, activeClaims, afterGate, claimRace, claimedStage, classifyItem, evaluate, ownerRecord, parsePaths,
++  prGate, readyGates, relationsOf, scopeGate, stageOf, surfaceIndex, verifyApproval } from "../scripts/closure-gate-2029.mjs";
++
++const NOW = Date.parse("2026-12-01T20:00:00Z");
++const REQUIRED = ["legacy-production-lock", "live-contracts-2029", "perf-contracts-2029"];
++const green = () => REQUIRED.map(name => ({ name, conclusion: "success", completedAt: "2026-12-01T10:00:00Z" }));
++const pr = (o = {}) => ({ kind: "pr", number: 100, label: "#100", branch: "claude/x", head: "aaaaaaaaaaaa", headFull: "a".repeat(40), files: ["src/a.js"], behind: 0, idleDays: 0,
++  inMain: false, allPatchesInMain: false, absorbedPct: 0, checks: green(), mergeable: "clean", dependsOn: [], ...o });
++const ctx = (o = {}) => ({ worklogOk: true, rows: [], required: REQUIRED, mergedSupersedes: {}, openNumbers: new Set([100, 200, 300]), ...o });
++const at = h => new Date(NOW - h * 36e5).toISOString();
++const row = (o = {}) => ({ id: "00000000-0000-4000-8000-000000000001", task_key: "T", from_actor: "CLAUDE", created_at: at(1), status: "IN_PROGRESS", topic: "", what_we_did: "", open_threads: "", ...o });
++const evalItems = (items, rows = []) => evaluate({ items, rows, required: REQUIRED, mergedSupersedes: {} }, { now: NOW });
++
++test("partial replacement: 95% line overlap or a merged PR's claim is an indication for review, never proof; proof is commits already in main", () => {
++  assert.equal(classifyItem(pr({ absorbedPct: 99 }), ctx()).cls, "SUPERSEDED_CANDIDATE");
++  assert.equal(classifyItem(pr(), ctx({ mergedSupersedes: { 100: 1546 } })).cls, "SUPERSEDED_CANDIDATE");
++  assert.equal(classifyItem(pr({ absorbedPct: 100, allPatchesInMain: true }), ctx()).cls, "SUPERSEDED_PROVEN");
++  assert.equal(classifyItem(pr({ inMain: true }), ctx()).cls, "SUPERSEDED_PROVEN");
++  assert.equal(CLASSES.SUPERSEDED_CANDIDATE.blocks, true, "an undecided candidate still stops writing in its scope");
++  assert.equal(CLASSES.SUPERSEDED_PROVEN.blocks, false);
++  assert.match(CLASSES.SUPERSEDED_CANDIDATE.proof, /אינדיקציה/);
++});
++
++test("old work: age and silence are attributes, not abandonment; a recorded pause with reason, owner and return condition is decided", () => {
++  const old = classifyItem(pr({ behind: 900, idleDays: 60, checks: [] }), ctx());
++  assert.equal(old.cls, "AWAITING_DECISION");
++  assert.deepEqual([old.attrs.behind, old.attrs.idleDays], [900, 60]);
++  assert.ok(!Object.keys(CLASSES).some(k => /STALE|ABANDON/.test(k)), "no class infers abandonment");
++  const parked = row({ status: "PARKED", what_we_did: "#100 מושהה\nסיבה: מחכה ל־#1621\nבעלים: GPT\nתנאי חזרה: אחרי מיזוג #1621" });
++  assert.equal(classifyItem(pr({ checks: [] }), ctx({ rows: [parked] })).cls, "PARKED_RECORDED");
++  const half = row({ status: "PARKED", what_we_did: "#100 מושהה\nסיבה: עומס" });
++  assert.equal(classifyItem(pr({ checks: [] }), ctx({ rows: [half] })).cls, "AWAITING_DECISION", "a pause without owner and return condition is not a decision");
++});
++
++test("ready for release needs every required check of main's ruleset green on the exact head, nothing failing or pending, no conflict, no open dependency", () => {
++  assert.equal(classifyItem(pr(), ctx()).cls, "READY_FOR_APPROVAL");
++  assert.equal(classifyItem(pr({ checks: green().slice(1) }), ctx()).cls, "AWAITING_DECISION", "a required check that did not run on this head");
++  assert.deepEqual(readyGates(green().slice(1), REQUIRED).missing, ["legacy-production-lock"]);
++  assert.equal(classifyItem(pr({ checks: [...green(), { name: "els-gate", conclusion: "failure" }] }), ctx()).cls, "BLOCKED", "an advisory failure blocks too");
++  assert.equal(classifyItem(pr({ checks: [...green(), { name: "els-gate", conclusion: null }] }), ctx()).cls, "IN_PROGRESS");
++  assert.equal(classifyItem(pr({ mergeable: "dirty" }), ctx()).cls, "BLOCKED");
++  assert.equal(classifyItem(pr({ dependsOn: [200] }), ctx()).cls, "BLOCKED");
++  assert.equal(classifyItem(pr({ dependsOn: [999] }), ctx()).cls, "READY_FOR_APPROVAL", "a merged dependency is not open");
++  assert.equal(classifyItem(pr({ draft: true }), ctx()).cls, "READY_FOR_APPROVAL", "draft is presentation, not a gate");
++  const stale = classifyItem(pr({ behind: 840 }), ctx());
++  assert.equal(stale.cls, "AWAITING_DECISION", "green checks on a base 840 commits old are not today's gates");
++  assert.match(stale.reasons[0], /יישור והרצה חוזרת/);
++});
++
++test("stages are separate: plan, implementation, merge, deployment, production verification; an AFTER may not claim more than the evidence", () => {
++  assert.equal(stageOf({ files: ["docs/x.md"] }), "PLANNED");
++  assert.equal(stageOf({ files: ["src/a.js"] }), "IMPLEMENTED");
++  assert.equal(stageOf({ inMain: true }), "MERGED");
++  assert.equal(stageOf({ inMain: true, inProduction: true }), "DEPLOYED");
++  assert.equal(stageOf({ inMain: true, inProduction: true, inProductionVerified: true }), "VERIFIED");
++  assert.equal(claimedStage("מצב: IMPLEMENTED · COMMITTED · BRANCH-ONLY · NOT MERGED · NOT DEPLOYED"), "IMPLEMENTED", "NOT MERGED is not MERGED");
++  const block = s => `ענף: x@abc1234\nPR: #1\nבעלות: CLAUDE · T\nהיסטוריה: המשך של T0\nמצב: ${s}\nפעולת סגירה: אישור מיזוג`;
++  assert.equal(afterGate(block("IMPLEMENTED · BRANCH-ONLY")).verdict, "OK");
++  assert.equal(afterGate(block("DEPLOYED"), { stage: "IMPLEMENTED", why: "#1" }).verdict, "INCOMPLETE");
++  assert.equal(afterGate(block("MERGED") + "\nהושלם").verdict, "INCOMPLETE", "'done' before production verification");
++  assert.equal(afterGate(block("VERIFIED") + "\nהושלם", { stage: "VERIFIED", why: "canary" }).verdict, "OK");
++  assert.deepEqual(afterGate("ענף: x").missing, ["pr", "owner", "history", "state", "closing"]);
++});
++
++test("overlap by files, by import dependency and by meaning (same surface in the site-action map); frame files shared by many routes carry no meaning", () => {
++  const items = evalItems([pr({ number: 200, label: "#200", branch: "gpt/y", files: ["src/lib/helper.js"], checks: [] })]).items;
++  const base = { taskKey: "NEW", actor: "CLAUDE", items, claims: [], worklogOk: true, now: NOW };
++  assert.equal(scopeGate({ ...base, scope: ["src/lib/helper.js"] }).blocking[0].by[0], "קבצים");
++  const imports = new Map([["src/pages/P.jsx", new Set(["src/lib/helper.js"])]]);
++  assert.deepEqual(scopeGate({ ...base, scope: ["src/pages/P.jsx"], imports }).blocking[0].by, ["תלות ייבוא"]);
++  const map = { routes: [{ path: "/n", files: ["src/pages/P.jsx", "src/lib/helper.js", "src/Shell.jsx"] }, ...[1, 2, 3, 4, 5].map(i => ({ path: `/r${i}`, files: ["src/Shell.jsx"] }))] };
++  assert.deepEqual(scopeGate({ ...base, scope: ["src/pages/P.jsx"], surfaces: surfaceIndex(map) }).blocking[0].by, ["משמעות (אותו משטח)"]);
++  const frameOnly = evalItems([pr({ number: 200, files: ["src/Shell.jsx"], checks: [] })]).items;
++  assert.equal(scopeGate({ ...base, items: frameOnly, scope: ["src/pages/P.jsx"], surfaces: surfaceIndex(map) }).verdict, "OPEN", "a shared frame file is not meaning overlap");
++});
++
++test("work without a PR: an active claim in the log and a branch without a PR are overlaps too", () => {
++  const rows = [row({ id: "c1", task_key: "OTHER", from_actor: "GPT", status: "BEFORE; IN_PROGRESS", what_we_did: "תחום: src/components/admin2029/ · ענף gpt/admin-x" })];
++  const e = evalItems([], rows);
++  assert.deepEqual(e.claims[0].paths, ["src/components/admin2029"]);
++  const v = scopeGate({ scope: ["src/components/admin2029/AdminGateSettings2029.jsx"], taskKey: "MINE", actor: "CLAUDE", items: [], claims: e.claims, worklogOk: true, now: NOW });
++  assert.equal(v.verdict, "DECIDE_OR_FINISH_FIRST");
++  const branchOnly = evalItems([{ kind: "branch", label: "codex/z", branch: "codex/z", files: ["src/z.js"], checks: [] }]).items;
++  assert.equal(branchOnly[0].cls, "AWAITING_DECISION");
++  assert.equal(scopeGate({ scope: ["src/z.js"], taskKey: "MINE", items: branchOnly, claims: [], worklogOk: true, now: NOW }).verdict, "DECIDE_OR_FINISH_FIRST");
++});
++
++test("parallel writers: two claims on one scope — the earlier row wins, the later withdraws; different scopes both proceed", () => {
++  const rows = [row({ id: "a", task_key: "A", created_at: at(3), what_we_did: "תחום: src/x/" }), row({ id: "b", task_key: "B", from_actor: "GPT", created_at: at(2), what_we_did: "תחום: src/x/y.js" }),
++    row({ id: "c", task_key: "C", created_at: at(1), what_we_did: "תחום: docs/other.md" })];
++  const claims = activeClaims(rows, { now: NOW });
++  assert.equal(claimRace(claims, "a").verdict, "WON");
++  assert.equal(claimRace(claims, "b").verdict, "LOST_RACE");
++  assert.equal(claimRace(claims, "c").verdict, "WON");
++  assert.equal(scopeGate({ scope: ["src/x/y.js"], taskKey: "B", items: [], claims, worklogOk: true, claimId: "b", now: NOW }).verdict, "LOST_CLAIM_RACE");
++  const ended = activeClaims([...rows, row({ id: "a2", task_key: "A", created_at: at(0.5), status: "AFTER; WITHDRAWN" })], { now: NOW });
++  assert.equal(claimRace(ended, "b").verdict, "WON", "a withdrawn claim releases the scope");
++  const stale = activeClaims([row({ id: "s", task_key: "S", created_at: at(100), what_we_did: "תחום: src/q/" })], { now: NOW });
++  const v = scopeGate({ scope: ["src/q/r.js"], taskKey: "N", items: [], claims: stale, worklogOk: true, now: NOW });
++  assert.equal(v.verdict, "OPEN"); assert.match(v.notes.join(" "), /לא נחשב נטוש/, "an expired claim is reported, not called abandoned");
++});
++
++test("forged approval: text in a PR body, a wrong head, an expired or vague record are rejected; only the agreed record for this head and files is accepted", () => {
++  const headFull = "b".repeat(40), files = ["src/a.js"];
++  const record = (o = {}) => row({ id: "ap", status: APPROVAL_STATUS, created_at: at(1), what_we_did:
++    `ציטוט: "מאשר חריגה דחופה ל־#100"\nסוג: חריגה-דחוף\nPR: #100\nראש: ${headFull.slice(0, 12)}\nתחום: src/a.js\nתוקף עד: ${new Date(NOW + 864e5).toISOString()}`, ...o });
++  const ok = verifyApproval(record(), { pr: 100, head: headFull, headTime: at(2), files, now: NOW });
++  assert.equal(ok.valid, true, ok.problems.join("; "));
++  assert.equal(verifyApproval(null, { pr: 100 }).valid, false);
++  assert.equal(verifyApproval(record({ status: "AFTER" }), { pr: 100, head: headFull, files, now: NOW }).valid, false);
++  assert.equal(verifyApproval(record(), { pr: 100, head: "c".repeat(40), files, now: NOW }).valid, false, "a new head needs a new approval");
++  assert.equal(verifyApproval(record(), { pr: 100, head: headFull, headTime: at(0.5), files, now: NOW }).valid, false, "an approval older than the commit it approves");
++  assert.equal(verifyApproval(record(), { pr: 100, head: headFull, files: ["src/a.js", "supabase/m.sql"], now: NOW }).valid, false, "scope must cover every file");
++  assert.equal(verifyApproval(record({ what_we_did: record().what_we_did.replace(/ציטוט:[^\n]+\n/, "") }), { pr: 100, head: headFull, files, now: NOW }).valid, false);
++  assert.equal(verifyApproval(record(), { pr: 100, head: headFull, files, now: NOW + 3 * 864e5 }).valid, false, "expired");
++  const items = evalItems([pr({ number: 100, files }), pr({ number: 300, label: "#300", branch: "gpt/z", files, checks: [] })]).items;
++  const byText = prGate({ number: 300, body: "חריגה מאושרת: דחוף · ZURIEL אישר בשיחה", items, contains: () => false });
++  assert.equal(byText.verdict, "RESOLVE_OVERLAP"); assert.match(byText.problems.join(" "), /טקסט אינו אישור/);
++  const byRef = prGate({ number: 300, body: "חריגה מאושרת: 11111111-2222-4333-8444-555555555555", items, contains: () => false });
++  assert.equal(byRef.verdict, "EXCEPTION_NEEDS_LOG_CHECK", "a reference is checked against the log before merge, never trusted in CI");
++  const scopeRec = record({ what_we_did: `ציטוט: "מאשר עבודה בלתי תלויה"\nסוג: חריגה-בלתי-תלוי\nמשימה: NEW\nתחום: src/a.js\nתוקף עד: ${new Date(NOW + 864e5).toISOString()}` });
++  assert.equal(verifyApproval(scopeRec, { scope: ["src/a.js"], taskKey: "NEW", now: NOW }).valid, true);
++  assert.equal(verifyApproval(scopeRec, { scope: ["src/a.js"], taskKey: "OTHER", now: NOW }).valid, false, "a scope exception names its task");
++});
++
++test("dependencies: a PR depending on open work is blocked; a PR that contains the work it continues or replaces resolves the overlap by commits", () => {
++  assert.deepEqual(relationsOf("מעל #1621 · תלוי ב־#1622 · מחליף את #1515").continues, [1621]);
++  const items = evalItems([pr({ number: 100, files: ["src/a.js"] }), pr({ number: 200, label: "#200", files: ["src/a.js", "src/b.js"], dependsOn: [100] })]).items;
++  assert.equal(items.find(i => i.number === 200).cls, "BLOCKED");
++  assert.equal(prGate({ number: 200, body: "המשך של #100", items, contains: () => true }).verdict, "OK");
++  assert.equal(prGate({ number: 200, body: "מחליף את #100", items, contains: () => false }).verdict, "RESOLVE_OVERLAP", "a replacement that does not contain the replaced commits");
++  assert.equal(prGate({ number: 200, body: "", items, contains: () => true }).verdict, "RESOLVE_OVERLAP", "unnamed overlap");
++});
++
++test("no unnecessary blocking: continuing my own work, independent work and read-only review pass; ready work elsewhere never forces a release", () => {
++  const rows = [row({ id: "o", task_key: "MINE", status: "BEFORE; IN_PROGRESS", what_we_did: "ענף claude/mine · #100" })];
++  const e = evalItems([pr({ number: 100, branch: "claude/mine", files: ["src/a.js"] }), pr({ number: 200, label: "#200", branch: "gpt/r", files: ["src/r.js"] })], rows);
++  assert.equal(e.items.find(i => i.number === 200).cls, "READY_FOR_APPROVAL");
++  const base = { taskKey: "MINE", actor: "CLAUDE", items: e.items, claims: e.claims, worklogOk: true, now: NOW };
++  assert.equal(scopeGate({ ...base, scope: ["src/a.js"] }).verdict, "CONTINUE_EXISTING");
++  assert.equal(scopeGate({ ...base, taskKey: "NEW", scope: ["src/independent.js"] }).verdict, "OPEN", "a READY PR elsewhere does not stop independent work");
++  assert.equal(scopeGate({ ...base, taskKey: "NEW", scope: ["src/a.js"], mode: "READ_ONLY" }).verdict, "ALLOWED_READ_ONLY");
++  assert.ok(!Object.values(CLASSES).some(c => /חייב למזג|must merge/i.test(c.action)), "the gate asks for a decision, never for a merge by itself");
++});
++
++test("no access to the work log: writing stops in the requested scope only (COORDINATION_UNVERIFIED); reading and review continue", () => {
++  const e = evaluate({ items: [pr()], rows: null, required: REQUIRED }, { now: NOW });
++  assert.equal(e.worklogOk, false);
++  const v = scopeGate({ scope: ["src/elsewhere.js"], taskKey: "N", items: e.items, claims: e.claims, worklogOk: e.worklogOk, now: NOW });
++  assert.deepEqual([v.verdict, v.exit], ["COORDINATION_UNVERIFIED", 4]);
++  assert.equal(scopeGate({ scope: ["src/elsewhere.js"], taskKey: "N", items: e.items, claims: [], worklogOk: false, mode: "READ_ONLY", now: NOW }).exit, 0);
++  assert.equal(e.items[0].owner, null, "no owner is invented when the log is unread");
++});
++
++test("a fresh agent with no memory: the same inputs give the same decisions, also after a JSON round trip of the state", () => {
++  const rows = [row({ id: "x", task_key: "K", status: "BRANCH-ONLY; AWAITING_APPROVAL", what_we_did: "ענף claude/k · #100" }), row({ id: "f", task_key: FREEZE_TASK_KEY, status: "FREEZE_ACTIVE" })];
++  const state = { items: [pr({ branch: "claude/k" }), pr({ number: 200, label: "#200", files: ["src/a.js"], absorbedPct: 97 })], rows, required: REQUIRED, mergedSupersedes: {} };
++  const one = evaluate(state, { now: NOW }), two = evaluate(JSON.parse(JSON.stringify(state)), { now: NOW });
++  assert.deepEqual(one.items.map(i => [i.label, i.cls, i.stage]), two.items.map(i => [i.label, i.cls, i.stage]));
++  assert.equal(one.freeze.active, true);
++  const gate = s => scopeGate({ scope: ["src/a.js"], taskKey: "FRESH", items: s.items, claims: s.claims, worklogOk: s.worklogOk, freeze: s.freeze, now: NOW });
++  assert.deepEqual(gate(one), gate(two));
++  assert.equal(gate(one).verdict, "DECIDE_OR_FINISH_FIRST");
++});
++
++test("ownership: a broad report naming many PRs owns none of them; the log is read, not replaced", () => {
++  const census = row({ task_key: "CENSUS", what_we_did: "#101 #102 #103 #104 #105 #106 #107 #100" });
++  assert.equal(ownerRecord(pr(), [census]), null);
++  assert.equal(ownerRecord(pr(), [row({ task_key: "OWN", what_we_did: "#100 בעבודה" })]).taskKey, "OWN");
++  assert.deepEqual(parsePaths("נגע ב־src/a.js, `docs/x.md` ו־CLAUDE.md."), ["src/a.js", "docs/x.md", "CLAUDE.md"]);
++});
++
++test("read only: the gate never writes to GitHub, git remotes or the work log", () => {
++  const src = readFileSync(new URL("../scripts/closure-gate-2029.mjs", import.meta.url), "utf8");
++  assert.doesNotMatch(src, /"-X"|--method|"push"|"merge",|branch", "-[dD]|insert into|update work_log|admin_worklog_update|apply_migration/i);
++  assert.match(src, /READ ONLY/);
++});
+diff --git a/test/closure-gate-drill-2029.test.mjs b/test/closure-gate-drill-2029.test.mjs
+new file mode 100644
+index 000000000..804dbb33a
+--- /dev/null
++++ b/test/closure-gate-drill-2029.test.mjs
+@@ -0,0 +1,100 @@
++// Isolated drill (ZURIEL 1.12.2026): a throw-away git repository, real git facts and the gate run as a separate process, exactly as an
++// agent runs it. Proves: overlapping undecided work is stopped, independent work is not, existing work continues, review is never
++// blocked, nothing forces a release, a forged approval is rejected and a recorded one is accepted. No network, no GitHub, no database.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync, spawnSync } from "node:child_process";
++import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { APPROVAL_STATUS, gitFacts } from "../scripts/closure-gate-2029.mjs";
++
++const GATE = new URL("../scripts/closure-gate-2029.mjs", import.meta.url).pathname;
++const REQUIRED = ["legacy-production-lock", "live-contracts-2029"];
++const green = REQUIRED.map(name => ({ name, conclusion: "success", completedAt: "2026-12-01T10:00:00Z" }));
++
++function drillRepo() {
++  const dir = mkdtempSync(join(tmpdir(), "closure-drill-"));
++  const git = (...a) => execFileSync("git", a, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "drill", GIT_AUTHOR_EMAIL: "drill@example.invalid", GIT_COMMITTER_NAME: "drill", GIT_COMMITTER_EMAIL: "drill@example.invalid" } }).trim();
++  const put = (f, t) => { mkdirSync(join(dir, f, ".."), { recursive: true }); writeFileSync(join(dir, f), t); };
++  const commit = (m, files) => { for (const [f, t] of Object.entries(files)) put(f, t); git("add", "-A"); git("commit", "-q", "-m", m); return git("rev-parse", "HEAD"); };
++  git("init", "-q", "-b", "main");
++  commit("base", { "src/a.js": "export const a = 1;\n", "src/b.js": "export const b = 1;\n", "src/c.js": "export const c = 1;\n", "src/page.jsx": 'import { a } from "./a.js";\nexport default a;\n' });
++  const branch = (name, from, files) => { git("checkout", "-q", "-b", name, from); const h = commit(name, files); git("checkout", "-q", "main"); return h; };
++  const overlap = branch("gpt/overlap", "main", { "src/a.js": "export const a = 2;  // undecided change\n" });
++  const mine = branch("claude/mine", "main", { "src/b.js": "export const b = 2;  // my continuing work\n" });
++  const ready = branch("gpt/ready", "main", { "src/c.js": "export const c = 2;  // ready for approval\n" });
++  const replaced = branch("codex/replaced", "main", { "src/d.js": "export const d = 1;  // landed in main by cherry-pick\n" });
++  git("checkout", "-q", "-b", "claude/replacer", overlap); const replacer = commit("replacer", { "src/a.js": "export const a = 3;  // replaces #11 and contains it\n" }); git("checkout", "-q", "main");
++  const textOnly = branch("gpt/text-only", "main", { "src/a.js": "export const a = 9;  // claims an exception in words only\n" });
++  git("cherry-pick", replaced);
++  return { dir, git, heads: { overlap, mine, ready, replaced, replacer, textOnly } };
++}
++
++function stateFor({ dir, git, heads }) {
++  const main = git("rev-parse", "main");
++  const item = (number, branchName, head, o = {}) => ({ kind: "pr", number, label: `#${number}`, branch: branchName, head: head.slice(0, 12), headFull: head, title: branchName,
++    idleDays: 0, mergeable: "clean", dependsOn: [], checks: [], body: "", ...gitFacts(dir, main, head), ...o });
++  return { readAt: "2026-12-01T20:00:00Z", main: main.slice(0, 9), required: REQUIRED, production: null, mergedSupersedes: {}, cwd: dir, actionMap: null, importsSnapshot: null,
++    items: [
++      item(11, "gpt/overlap", heads.overlap, { checks: green.slice(1) }),            // a required check never ran: undecided, not ready
++      item(12, "claude/mine", heads.mine, { checks: green }),
++      item(14, "gpt/ready", heads.ready, { checks: green }),
++      item(13, "codex/replaced", heads.replaced, { checks: green }),
++      item(15, "claude/replacer", heads.replacer, { checks: green, body: "מחליף את #11" }),
++      item(16, "gpt/text-only", heads.textOnly, { checks: green, body: "חריגה מאושרת: דחוף · ZURIEL אישר בשיחה" }),
++    ] };
++}
++
++const NOW_ISO = new Date().toISOString();
++const until = new Date(Date.now() + 864e5).toISOString();
++const baseRows = [{ id: "10000000-0000-4000-8000-000000000001", task_key: "MINE", from_actor: "CLAUDE", created_at: NOW_ISO, status: "BEFORE; IN_PROGRESS", what_we_did: "ענף claude/mine · #12 · תחום: src/b.js", open_threads: "המשך" }];
++
++function gate(args, { dir, state, rows }) {
++  const sf = join(dir, ".drill-state.json"); writeFileSync(sf, JSON.stringify(state));
++  const extra = rows ? (writeFileSync(join(dir, ".drill-log.json"), JSON.stringify(rows)), ["--worklog", join(dir, ".drill-log.json")]) : [];
++  const r = spawnSync(process.execPath, [GATE, ...args, "--state", sf, ...extra], { cwd: dir, encoding: "utf8" });
++  return { code: r.status, out: r.stdout + r.stderr };
++}
++
++test("isolated drill: the gate stops overlapping undecided work and nothing else", t => {
++  const repo = drillRepo(); t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
++  const state = stateFor(repo), env = { dir: repo.dir, state, rows: baseRows };
++  const transcript = [];
++  const step = (label, args, expectCode, opts = env) => { const r = gate(args, opts); transcript.push(`${label}: exit ${r.code} · ${r.out.trim().split("\n").pop()}`); assert.equal(r.code, expectCode, `${label}\n${r.out}`); return r; };
++
++  // classes from real git facts
++  const board = JSON.parse(gate(["--board", "--json"], env).out);
++  const cls = Object.fromEntries(board.map(i => [i.number, i.cls]));
++  assert.deepEqual(cls, { 11: "AWAITING_DECISION", 12: "READY_FOR_APPROVAL", 14: "READY_FOR_APPROVAL", 13: "SUPERSEDED_PROVEN", 15: "READY_FOR_APPROVAL", 16: "READY_FOR_APPROVAL" });
++
++  step("overlapping undecided work (#11 on src/a.js)", ["--scope", "src/a.js", "--task", "NEW", "--actor", "CLAUDE"], 3);
++  step("import dependency (src/page.jsx imports src/a.js)", ["--scope", "src/page.jsx", "--task", "NEW", "--actor", "CLAUDE"], 3);
++  step("independent work while READY PRs exist elsewhere", ["--scope", "src/new-feature.js", "--task", "NEW", "--actor", "CLAUDE"], 0);
++  step("continuing my own work (#12, task MINE)", ["--scope", "src/b.js", "--task", "MINE", "--actor", "CLAUDE"], 0);
++  step("read-only review of the contested scope", ["--scope", "src/a.js", "--task", "NEW", "--actor", "GPT", "--mode", "READ_ONLY"], 0);
++  step("superseded-proven work does not block (src/d.js)", ["--scope", "src/d.js", "--task", "NEW", "--actor", "CLAUDE"], 0);
++  const r = step("work log unreadable: this scope only", ["--scope", "src/new-feature.js", "--task", "NEW", "--actor", "CLAUDE"], 4, { ...env, rows: null });
++  assert.match(r.out, /COORDINATION_UNVERIFIED/);
++
++  // exceptions: words and a vague record are rejected; the agreed record for this task and scope is accepted
++  const vague = { id: "20000000-0000-4000-8000-000000000002", task_key: "NEW", from_actor: "CLAUDE", created_at: NOW_ISO, status: APPROVAL_STATUS, what_we_did: `סוג: חריגה-דחוף\nמשימה: NEW\nתחום: src/a.js\nתוקף עד: ${until}` };
++  step("forged approval (no quote)", ["--scope", "src/a.js", "--task", "NEW", "--actor", "CLAUDE"], 3, { ...env, rows: [...baseRows, vague] });
++  const recorded = { ...vague, id: "20000000-0000-4000-8000-000000000003", what_we_did: `ציטוט: "מאשר חריגה דחופה בתחום src/a.js"\n${vague.what_we_did}` };
++  step("recorded approval for task NEW on src/a.js", ["--scope", "src/a.js", "--task", "NEW", "--actor", "CLAUDE"], 0, { ...env, rows: [...baseRows, recorded] });
++
++  // parallel writers on one scope: the earlier claim wins, the later stops
++  const claimA = { id: "30000000-0000-4000-8000-00000000000a", task_key: "A", from_actor: "CLAUDE", created_at: new Date(Date.now() - 60000).toISOString(), status: "BEFORE", what_we_did: "תחום: src/zone/" };
++  const claimB = { ...claimA, id: "30000000-0000-4000-8000-00000000000b", task_key: "B", from_actor: "GPT", created_at: NOW_ISO, what_we_did: "תחום: src/zone/x.js" };
++  step("second claim on the same scope", ["--scope", "src/zone/x.js", "--task", "B", "--actor", "GPT", "--claim-id", claimB.id], 3, { ...env, rows: [...baseRows, claimA, claimB] });
++  step("first claim keeps the scope", ["--scope", "src/zone/x.js", "--task", "A", "--actor", "CLAUDE", "--claim-id", claimA.id], 0, { ...env, rows: [...baseRows, claimA, claimB] });
++
++  // CI: overlap is resolved by commits, not by words
++  step("#15 replaces #11 and contains its commits", ["--pr", "15"], 0);
++  step("#16 claims an exception in words only", ["--pr", "16"], 3);
++
++  // the gate never asks to release: READY items are reported with a decision to present, independent work stays open
++  assert.ok(!transcript.some(l => /merge now|חייב למזג/.test(l)));
++  writeFileSync(join(repo.dir, ".drill-transcript.txt"), transcript.join("\n"));
++  if (process.env.CLOSURE_DRILL_OUT) writeFileSync(process.env.CLOSURE_DRILL_OUT, transcript.join("\n") + "\n");
++});
+-- 
+2.43.0
+

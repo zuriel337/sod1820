@@ -1,0 +1,55 @@
+From 52133a0a70d7a2ef784d0b54852bd65f7c0dc10d Mon Sep 17 00:00:00 2001
+From: claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:14:38 +0000
+Subject: [PATCH 2/2] Closure gate step in the existing required check (report
+ only; enforce with vars.CLOSURE_GATE_ENFORCE=1)
+
+Prepared for the owner of #1627; not pushed. Reads open PRs and check runs only (pull-requests: read, checks: read).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H7739KpDFJ9rArHYbDjXFk
+---
+ .github/workflows/legacy-production-lock.yml | 23 ++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/.github/workflows/legacy-production-lock.yml b/.github/workflows/legacy-production-lock.yml
+index c3c882628..fbbaa6831 100644
+--- a/.github/workflows/legacy-production-lock.yml
++++ b/.github/workflows/legacy-production-lock.yml
+@@ -9,6 +9,8 @@ on:
+ 
+ permissions:
+   contents: read
++  pull-requests: read   # closure gate: open PRs and their files (read only)
++  checks: read          # closure gate: check runs of overlapping PR heads (read only)
+ 
+ # Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+ concurrency:
+@@ -44,3 +46,24 @@ jobs:
+         run: |
+           node --test test/release-receipt-2029.test.mjs
+           node scripts/release-receipt-2029.mjs
++      # Closure gate (ZURIEL 1.12.2026; proposal, prepared for this PR's owner): a PR that overlaps OLDER open PRs resolves it by commits
++      # (it contains the work it replaces or continues) or by a decision recorded in the work log. Report only until ZURIEL sets
++      # CLOSURE_GATE_ENFORCE=1; CI cannot read the work log, so a referenced exception is checked against the log at approval time.
++      # Skipped while the script is not on the tested commit, so this step can merge before or after scripts/closure-gate-2029.mjs.
++      - name: Closure gate - overlap with older open work (report only)
++        if: github.event_name == 'pull_request'
++        env:
++          GH_TOKEN: ${{ github.token }}
++          PR_NUMBER: ${{ github.event.pull_request.number }}
++          CLOSURE_GATE_ENFORCE: ${{ vars.CLOSURE_GATE_ENFORCE || '0' }}
++        run: |
++          if [ ! -f scripts/closure-gate-2029.mjs ]; then echo "closure gate not on this commit; skipped"; exit 0; fi
++          set +e
++          node scripts/closure-gate-2029.mjs --pr "$PR_NUMBER" | tee closure-gate.txt
++          code=${PIPESTATUS[0]}
++          { echo "### Closure gate"; echo '```'; cat closure-gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
++          if [ "$code" != "0" ]; then
++            echo "::warning title=Closure gate::overlap with older open work is not resolved (see the run summary)"
++            if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then exit "$code"; fi
++          fi
++          exit 0
+-- 
+2.43.0
+

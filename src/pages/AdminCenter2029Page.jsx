@@ -15,6 +15,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { CAPABILITIES, DECISION_COUNT, DORMANT_COUNT, GATES, LAYERS, adminHref, gateById, readAdminLocation } from "../lib/admin2029/adminTree2029.js";
 import { FRONT_READS, frontTiles, readAdminFront } from "../lib/admin2029/adminFront2029.js";
 import { CLOSURE_BOARD } from "../lib/admin2029/closureBoard2029.js";
+import { closureCounts } from "../lib/admin2029/closure2029.js";
 import "../components/experience2029/royal2029.css";
 import "./adminCenter2029.css";
 
@@ -173,9 +174,9 @@ const badgesFrom = tiles => {
   return out;
 };
 // Closure (ZURIEL 1.12.2026): open PRs that wait for a release decision or for closing, from the closure gate's snapshot.
-const closureCount = cls => CLOSURE_BOARD.prs.filter(p => p.cls === cls).length;
+const CLOSURE = closureCounts(CLOSURE_BOARD);
 const gateStat = (tiles, gateId) => {
-  if (gateId === "settings") return `מוכנות לאישור · ${fmt(closureCount("READY"))}`;
+  if (gateId === "settings") return `מוכנות לאישור · ${fmt(CLOSURE.ready)}`;
   const byGate = { analytics: "today", mail: "mail", users: "registered", inbox: "approvals", health: "anomalies" };
   const tile = (tiles || []).find(row => row.id === byGate[gateId]);
   return tile ? `${tile.label} · ${fmt(tile.value)}` : null;
@@ -195,7 +196,7 @@ function FrontHall({ tiles, front, onGate, onRefresh, onAsk, name }) {
         דורש את תשומת לבך: {attention.map((tile, i) => <React.Fragment key={tile.id}>{i ? " · " : ""}<button type="button" className="adm29-inline" onClick={() => onGate(tile.gate)}>{tile.label} {fmt(tile.value)}</button></React.Fragment>)}
       </p> : front.data ? <p className="adm29-throne-line" data-admin-calm="true">אין כרגע דבר שממתין לך במקורות שנקראו.</p> : <p className="adm29-throne-line">קורא את מקורות היום…</p>}
       <p className="adm29-throne-line" data-admin-closure-line="true">סגירה לפני עבודה חדשה: <button type="button" className="adm29-inline" onClick={() => onGate("settings")}>
-        {fmt(closureCount("READY"))} מוכנות לאישור · {fmt(closureCount("SUPERSEDED"))} הוחלפו וממתינות לסגירה · {fmt(closureCount("STALE") + closureCount("BLOCKED"))} ממתינות להחלטת בעלים</button></p>
+        {fmt(CLOSURE.ready)} מוכנות לאישור · {fmt(CLOSURE.replaced)} הוחלפו (מוכח) · {fmt(CLOSURE.review)} לבדיקת החלפה · {fmt(CLOSURE.decide)} ממתינות להחלטה</button></p>
       <div className="r29-btn-group adm29-throne-actions">
         <button type="button" className="r29-btn is-quiet" onClick={onRefresh} disabled={front.loading} data-admin-refresh="true">{front.loading ? "קורא…" : "רענן"}</button>
         <button type="button" className="r29-btn is-gold" onClick={() => onGate("mail")}>קמפיין חדש</button>
