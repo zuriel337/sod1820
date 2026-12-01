@@ -56,6 +56,11 @@ function evidenceInput(evidence, text, section) {
 const regular = (id, expression, value) => [id, expression, "רגיל", "ragil", value];
 const mashiach = "534f0035-0617-4036-9a57-f58692b3164e";
 const mafteach = "589ecc76-8930-4529-bb9c-ed9d33830a51";
+const toratHaremez = "d80a6754-6491-40ee-b0c5-cdd76bac4f57";
+const key611 = [regular(mafteach, "מפתח לגן", 611), regular("20e03df2-8f40-41c1-ab91-a06a1e991f53", "תורה", 611)];
+const key1258 = [[mafteach, "מפתח לגן", "מילוי", "miluy", 1258], regular(toratHaremez, "תורת הרמז", 1258)];
+const key3148 = [[toratHaremez, "תורת הרמז", "מילוי דמילוי", "miluy_demiluy", 3148],
+  ["c38edc6e-86e4-4af1-9818-4555dc33d934", "הישועה תתגלה", "מילוי דמילוי", "miluy_demiluy", 3148]];
 const reviewed = {
   5112: [
     { region: "flight-1073", evidenceRegion: "visual-363", label: "מספר הטיסה · 1073", related: ["visual-363", "פסוק וחישובים בחלק הקודם"],
@@ -71,18 +76,21 @@ const reviewed = {
   ],
   5018: [
     { key: "bereshit-86", label: "בראשית באנגלית · 86", mark: "Bereshit", witness: "באנגלית מחשבים בפשטות:", phrase: "Bereshit = 86" },
-    { key: "mafteach-lagan", label: "מפתח לגן · 611, 1258 ו־3148", mark: "מפתח לגן", witness: "ישר מהמחשבון:", claims: [
-      regular(mafteach, "מפתח לגן", 611), regular("20e03df2-8f40-41c1-ab91-a06a1e991f53", "תורה", 611),
-      [mafteach, "מפתח לגן", "מילוי", "miluy", 1258], regular("d80a6754-6491-40ee-b0c5-cdd76bac4f57", "תורת הרמז", 1258),
-      ["d80a6754-6491-40ee-b0c5-cdd76bac4f57", "תורת הרמז", "מילוי דמילוי", "miluy_demiluy", 3148],
-      ["c38edc6e-86e4-4af1-9818-4555dc33d934", "הישועה תתגלה", "מילוי דמילוי", "miluy_demiluy", 3148],
-    ] },
+    { key: "mafteach-lagan", label: "מפתח לגן · 611, 1258 ו־3148", mark: "מפתח לגן", witness: "ישר מהמחשבון:",
+      claims: [...key611, ...key1258, ...key3148] },
     { key: "olam-hafuch-878", label: "עולם הפוך ראיתי · 878", mark: "עולם הפוך ראיתי", witness: "«עולם הפוך ראיתי» = 878", claims: [
       regular("4a56171b-881f-4d91-b5ed-25ceb711b621", "עולם הפוך ראיתי", 878), [mashiach, "משיח", "מילוי", "miluy", 878],
     ] },
   ],
+  // Related source only. The post's existing taxonomy does not include Map of Reality.
+  5078: [
+    { key: "mafteach-source-611", label: "תורת הרמז · החישוב 611", mark: "מפתח לגן", witness: "611 = מפתח לגן = תורה", claims: key611 },
+    { key: "mafteach-source-1258", label: "תורת הרמז · החישוב 1258", mark: "מפתח לגן", witness: "1258 = מילוי(מפתח לגן) = תורת הרמז", claims: key1258 },
+    { key: "mafteach-source-3148", label: "תורת הרמז · החישוב 3148", mark: "תורת הרמז", witness: "3148 = מילוי-דמילוי(תורת הרמז) = מילוי-דמילוי(הישועה תתגלה)", claims: key3148 },
+  ],
   5084: [{ key: "birkat-outer-inner", label: "ברכת כהנים · מעטפת 1820 ופנים 898", passage: true,
-    related: ["birkat-panim", "פנים חדשות · 898"], claims: [regular("f78fc374-31a9-492c-b1fc-820d49c460ea", "פנים חדשות", 898)] }],
+    related: ["birkat-panim", "פנים חדשות · 898"], evidenceAtRelated: true,
+    claims: [regular("f78fc374-31a9-492c-b1fc-820d49c460ea", "פנים חדשות", 898)] }],
   5003: [{ key: "matrix-506", label: "משוואת הגאולה של 506", mark: "כבוד יהוה יתגלה", witness: "כבוד יהוה יתגלה = 506 (רגיל) · אני גואלך = 506 (מילוי בלבד)",
     claims: [regular("1794418b-c15c-41db-890c-5d586de016b8", "כבוד יהוה יתגלה", 506)], pending: { expression: "אני גואלך", method: "מילוי בלבד", value: 506 } }],
   5004: [{ key: "squid-456", label: "משחקי הדיונון · פרצוף 456", mark: "פרצוף", witness: "💎 גאולה = 45 (רגיל) · 56 (מסתתר) · פרצוף = 456",
@@ -90,7 +98,7 @@ const reviewed = {
   92: [{ key: "day-358", label: "צירי היום והשעה · 358 ו־18:20", passage: true, related: ["hour-1820", "הקטע על 1820"], claims: [regular(mashiach, "משיח", 358)] }],
 };
 
-export const reviewedMapPostIds = Object.keys(reviewed).map(Number);
+export const reviewedMapPostIds = Object.keys(reviewed).map(Number).filter(id => id !== 5078);
 
 // Resolve the same presentation anchors the authoritative Post reader creates.
 // This is a read-time projection. No source_ref, finding, or graph edge is written.
@@ -140,9 +148,13 @@ export async function reviewedMapUnits(post, doc) {
     const target = candidates[0];
     const block = spec.passage ? target : target.closest("p,li,td,figcaption,div");
     const related = spec.related && passages.get(spec.related[0]);
-    const proof = evidenceInput(spec, block.textContent + (related ? `\n${related.textContent}` : ""), block);
+    if (spec.evidenceAtRelated && !related) return [];
+    const evidenceTarget = spec.evidenceAtRelated ? related : block;
+    const proof = evidenceInput(spec, evidenceTarget.textContent, evidenceTarget);
     if (related) proof.sources.push([publicPostHref(post, { hash: related.id }), spec.related[1]]);
-    return [{ key: spec.key, sourceLocator: target.id, label: spec.label, href: publicPostHref(post, { hash: target.id }), evidenceInput: proof, companionReading: true }];
+    const evidenceLocator = spec.evidenceAtRelated ? related.id : null;
+    return [{ key: spec.key, sourceLocator: target.id, label: spec.label, href: publicPostHref(post, { hash: target.id }),
+      evidenceLocator, evidenceHref: evidenceLocator && publicPostHref(post, { hash: evidenceLocator }), evidenceInput: proof, companionReading: true }];
   });
 }
 

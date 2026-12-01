@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial2029.js";
 import { WORLD_LANDING_VIEW } from "../../lib/research/worldLandingNavigation.js";
-import { FZ1073_POST_ID } from "../../lib/research/postSpecialReadings2029.js";
 import { mapWorldHref } from "../../lib/research/mapUnitReading2029.js";
 import { readWorldOrbitReading, saveWorldOrbitReading, worldOrbitFindingPoint, worldOrbitReadingLink } from "../../lib/research/worldOrbitReading2029.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
@@ -89,7 +88,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   const [random] = useState(pickFinding);
   const [lastReading, setLastReading] = useState(readWorldOrbitReading);
   const [postFindings, setPostFindings] = useState(null);
-  const [mapEvidence, setMapEvidence] = useState(null);
+  const [mapEvidence, setMapEvidence] = useState([]);
   const [postRetry, setPostRetry] = useState(0);
   const params = new URLSearchParams(location.search);
   const requested = params.get("orbit");
@@ -137,14 +136,10 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   useEffect(() => {
     if (!showFindings || !posts || inSeries || import.meta.env.VITE_MAP_READING_RELEASE !== "true") return;
     const controller = new AbortController();
-    setMapEvidence(null);
+    setMapEvidence([]);
     import("../../lib/research/mapUnitCatalog2029.js")
-      .then(({ readMapTimeline }) => readMapTimeline(controller.signal, { all: true, postId: FZ1073_POST_ID }))
-      .then(rows => {
-        const row = rows.find(item => item.key === "source-region-october-718" && !item.proposed && item.evidence?.credit);
-        const calculation = row?.evidence.calculations.find(item => item.value === 718);
-        if (!controller.signal.aborted && calculation) setMapEvidence({ row, calculation });
-      }).catch(() => {});
+      .then(({ readTreasuryPostCalculations }) => readTreasuryPostCalculations(controller.signal))
+      .then(rows => { if (!controller.signal.aborted) setMapEvidence(rows); }).catch(() => {});
     return () => controller.abort();
   }, [posts, showFindings, inSeries, postRetry]);
 
@@ -220,13 +215,22 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
           <Link className="sod29-orbit-finding-source" to={row.sourceHref}>יחידת המקור</Link>
         </li>;
       })}</ul> : null}
-      {!inSeries && mapEvidence ? <ul aria-label="חישוב מאומת ממפת המציאות"><li
-        data-world-reader-href={mapEvidence.row.href}
-        data-world-reader-source={`posts:${mapEvidence.row.postId}#${mapEvidence.row.sourceLocator}`}>
-        <RoyalResearchCalculation {...mapEvidence.calculation} />
-        <small>{mapEvidence.row.evidence.credit}</small>
-        <Link className="sod29-orbit-finding-source" to={mapWorldHref(mapEvidence.row.key, location.search)}>לציר במפת המציאות</Link>
-      </li></ul> : null}
+      {!inSeries && mapEvidence.length ? <ul aria-label="חישובים מאומתים ממפת המציאות">{mapEvidence.map(({ value, calculations, sources }) => {
+        const [primary, companion] = sources;
+        const locator = primary.evidenceLocator || primary.sourceLocator;
+        return <li key={value} data-world-reader-href={primary.evidenceHref || primary.href}
+          data-world-reader-source={`posts:${primary.postId}#${locator}`}>
+          {calculations.map(calculation => <RoyalResearchCalculation key={`${calculation.id}:${calculation.method}`} {...calculation} />)}
+          {primary.evidence.credit ? <small>{primary.evidence.credit}</small> : null}
+          <Link className="sod29-orbit-finding-source" to={mapWorldHref(primary.key, location.search)}>
+            {value === 718 ? "לציר במפת המציאות" : "ליחידה במפת המציאות"}
+          </Link>
+          {value !== 718 ? <a className="sod29-orbit-finding-source" href={primary.evidenceHref || primary.href} target="_blank" rel="noreferrer">
+            {primary.postId === 5084 ? "מקור · ברכת כהנים" : "מקור · שבילי שפה"}
+          </a> : null}
+          {companion ? <a className="sod29-orbit-finding-source" href={companion.href} target="_blank" rel="noreferrer">הופעה נוספת · תורת הרמז</a> : null}
+        </li>;
+      })}</ul> : null}
     </section> : null}
   </div>
   <section className="sod29-treasury-picks" aria-label="עוד באוצר המלוכה">

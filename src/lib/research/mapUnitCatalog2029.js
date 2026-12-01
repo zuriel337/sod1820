@@ -34,10 +34,9 @@ function flightRow(post, source) {
 }
 
 // Home and the post rail need only the reviewed pair. Reserve the bounded source-body read for the full World timeline.
-export async function readMapTimeline(signal, { all = false, postId = null } = {}) {
+export async function readMapTimeline(signal, { all = false } = {}) {
   const client = getPublicResearchClient();
-  const eligible = all ? [...new Set([...Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number), ...reviewedMapPostIds])] : mapTimelinePostIds;
-  const ids = postId === null ? eligible : eligible.filter(id => id === postId);
+  const ids = all ? [...new Set([...Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number), ...reviewedMapPostIds])] : mapTimelinePostIds;
   const entries = await Promise.all(ids.map(async id => {
     const proofs = PROVEN_POST_SOURCE_UPDATES[id];
     const editorial = mapUnitReading(id);
@@ -71,4 +70,42 @@ export async function readMapTimeline(signal, { all = false, postId = null } = {
   }));
   const rows = orderedSourceUpdates(entries.flat().filter(Boolean));
   return all ? readMapUnitEvidence(client, rows, signal).catch(() => rows) : rows;
+}
+
+const treasuryChoices = [
+  { value: 718, lead: "source-region-october-718", count: 1 },
+  { value: 611, lead: "mafteach-lagan", companion: "mafteach-source-611", count: 2 },
+  { value: 1258, lead: "mafteach-lagan", companion: "mafteach-source-1258", count: 2 },
+  { value: 3148, lead: "mafteach-lagan", companion: "mafteach-source-3148", count: 2 },
+  { value: 878, lead: "olam-hafuch-878", count: 2 },
+  { value: 898, lead: "birkat-outer-inner", count: 1 },
+];
+
+// Use the same exact-source and public calculation readers as the series.
+// A related publication contributes an occurrence, not a second calculation or a series membership.
+export async function readTreasuryPostCalculations(signal) {
+  const client = getPublicResearchClient();
+  const { data, error } = await client.from("posts").select(fields + ",content")
+    .in("id", [FZ1073_POST_ID, 5018, 5078, 5084]).eq("home_hidden", false).or(publicPostOnlyFilter()).abortSignal(signal);
+  if (error) throw error;
+  const posts = (data || []).filter(post => !hasSuppressedPublicPostTag(post) && !["gpt-draft", "web"].includes(post.source)
+    && (post.id === 5078 || contentSeriesKeysForPost(post).includes("reality-map")));
+  const reviewed = (await Promise.all(posts.map(async post => {
+    const source = new DOMParser().parseFromString(post.content || "", "text/html");
+    const units = await reviewedMapUnits(post, source);
+    return units.map(row => ({ ...row, postId: post.id }));
+  }))).flat();
+  const requested = new Set(treasuryChoices.flatMap(({ lead, companion }) => companion ? [lead, companion] : [lead]));
+  const checked = await readMapUnitEvidence(client, reviewed.filter(row => requested.has(row.key)), signal);
+  const byKey = new Map(checked.map(row => [row.key, row]));
+  const identity = calculation => `${calculation.id}:${calculation.method}`;
+  return treasuryChoices.flatMap(({ value, lead, companion, count }) => {
+    const row = byKey.get(lead);
+    const calculations = row?.evidence?.calculations.filter(item => item.value === value) || [];
+    if (calculations.length !== count || (value === 718 && !row.evidence.credit)) return [];
+    const related = byKey.get(companion);
+    const relatedIdentities = new Set(related?.evidence?.calculations.map(identity));
+    const sources = related && calculations.every(item => relatedIdentities.has(identity(item))) ? [row, related] : [row];
+    return [{ value, calculations, sources }];
+  });
 }
