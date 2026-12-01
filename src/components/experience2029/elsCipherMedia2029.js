@@ -2,6 +2,7 @@ import { thumb } from "../../lib/img.js";
 
 const publicReview = import.meta.env.VITE_ELS_PUBLIC_MEDIA_REVIEW;
 const reviewedIds = new Set(publicReview?.ids);
+const mashiachTevetAsiriId = "ed87c3f7-69a3-4ce9-9b93-a1f1985143a9";
 
 // Approved review images already drawn from these public, verified occurrences.
 // Visibility and placement still come exclusively from the library reader.
@@ -13,10 +14,15 @@ const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "tr
 
 export function cipherMediaPreview(row, width) {
   if (row?.visibility !== "public") return null;
+  const savedMatrix = row.saved_shape || row.positions?.shapeUrl;
   if (row.status === "published" && reviewedIds.has(row.id)) {
+    // This cipher's saved capture preserves the original window and finding colors.
+    if (row.id === mashiachTevetAsiriId && typeof savedMatrix === "string" && savedMatrix) {
+      return width <= 320 ? thumb(savedMatrix, width) : savedMatrix;
+    }
     const size = width <= 320 ? "mini" : "matrix";
     return `${publicReview.path}/${size}/${row.id}.webp`;
   }
   const review = row.status === "published" ? reviewedStripImages[row.id] : null;
-  return thumb(row.saved_shape || row.positions?.shapeUrl || row.image_url, width) || review || null;
+  return thumb(savedMatrix || row.image_url, width) || review || null;
 }
