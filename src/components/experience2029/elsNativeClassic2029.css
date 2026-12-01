@@ -287,6 +287,7 @@
   padding:12px;
   direction:ltr;
   overscroll-behavior:contain;
+  overflow-anchor:none;
   scrollbar-gutter:stable;
   outline:none;
   cursor:grab;
@@ -823,7 +824,7 @@
 .els29-native-query-actions{display:flex;flex-wrap:wrap;gap:8px}.els29-native-query-actions button{flex:1;min-height:48px}
 .els29-native-query .els29-native-scope button{flex:1;min-height:44px}
 .els29-native-query button{transition:opacity 180ms ease,background-color 180ms ease,border-color 180ms ease}
-.els29-native-query button:active:not(:disabled){opacity:.78}
+.els29-native-query button:active:not(:disabled){opacity:.78;transform:none;scale:none}
 .els29-native-query button:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:3px}
 @media(max-width:620px){.els29-native-search-mode button{flex:1 1 90px}.els29-native-query .els29-native-cross-toggle{width:auto}}
 @media(prefers-reduced-motion:reduce){.els29-native-query button{transition:none!important;transform:none!important}}
@@ -933,7 +934,7 @@
   .els29-native-classic.is-fullscreen .els29-native-layout .els29-native-panel-wrap,.els29-native-classic.is-fullscreen .els29-native-layout.is-panel-pinned .els29-native-panel-wrap{inset-inline-start:8px;width:calc(100% - 16px)}
   .els29-native-classic.is-fullscreen .els29-native-query.is-fs-open{inset-inline-end:8px;width:auto}
 }
-.els29-native-classic.is-fullscreen .els29-native-more{display:none!important}
+.els29-native-classic.is-fullscreen :is(.els29-native-more,.els29-local-draft,.els29-native-stage-head){display:none!important}
 /* The research tools ("discovery and connections", structures, expressions and splits) are the same section as on the page, shown as a window. */
 .els29-native-classic.is-fullscreen .els29-native-structure-entry{display:none!important}
 .els29-native-classic.is-fullscreen .els29-native-structure-entry.is-fs-open:not([hidden]){display:block!important;position:absolute;inset-block:8px;inset-inline-start:8px;inset-inline-end:auto;grid-column:auto;grid-row:auto;width:min(760px,calc(100% - 92px));max-height:calc(100% - 16px);margin:0;overflow:auto;overscroll-behavior:contain;z-index:42;box-shadow:0 18px 60px #000a}
@@ -947,7 +948,7 @@
 /* The folded matrix scrolls inside the screen; before, its lower rows were cut off below the fullscreen edge and could not be reached. */
 .els29-native-classic.is-fullscreen .els29-native-matrix-with-rail-body>.els29-fold{display:flex;flex-direction:column;overflow:hidden}
 .els29-native-classic.is-fullscreen .els29-native-matrix-with-rail-body>.els29-fold .els29-fold-scroll{flex:1;min-height:0;max-height:none}
-.els29-native-classic.is-fullscreen .els29-native-bottom-controls{position:relative;z-index:30;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 6px;border-radius:0}
+.els29-native-classic.is-fullscreen .els29-native-bottom-controls{position:relative;z-index:43;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 6px;border-radius:0}
 .els29-native-classic.is-fullscreen .els29-native-bottom-controls>button{grid-column:auto!important;min-height:52px}
 .els29-native-classic.is-fullscreen .els29-matrix-height-trigger{display:none!important}
 .els29-native-classic.is-fullscreen .els29-matrix-display-options{position:absolute;inset-inline:6px;inset-block-end:calc(100% + 4px);z-index:35;max-height:min(50dvh,420px);overflow:auto;padding:10px;border:1px solid var(--s29-line-strong);border-radius:14px;background:var(--s29-panel);box-shadow:0 14px 40px #000a}

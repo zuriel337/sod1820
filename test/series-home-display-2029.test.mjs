@@ -55,10 +55,10 @@ test("Home and the feed's details share ONE read: both call the default public r
 
 test("the feed hook reuses Home-loaded details (under a minute old) only for the first Now opening; retry, polling and reopening re-read", async () => {
   const hook = await readFile(new URL("../src/components/experience2029/useSystemFeed2029.js", import.meta.url), "utf8");
-  assert.match(hook, /if \(!force && detailsFromHome\.current && Date\.now\(\) - detailsAt\.current < DETAILS_FRESH_MS\)/);
+  assert.match(hook, /if \(!force && detailsFromHome\.current && \(detailsWereFull\.current \|\| !full\) && Date\.now\(\) - detailsAt\.current < DETAILS_FRESH_MS\)/);
   assert.match(hook, /useEffect\(\(\) => \{ if \(!nowOpen\) return undefined; return \(\) => \{ detailsFromHome\.current = false; \}; \}, \[nowOpen\]\);/, "closing Now consumes the reuse");
   assert.match(hook, /const refreshNowDetails = useCallback\(\(\) => loadNowDetails\(true\)/);
-  assert.match(hook, /const requestNowDetails = useCallback\(\(\) => loadNowDetails\(false\)/);
+  assert.match(hook, /const requestNowDetails = useCallback\(\(\) => loadNowDetails\(false, true\)/);
   assert.match(hook, /if \(enabled && \(nowOpen \|\| homeStrip\)\) loadNowDetails\(false\);/);
 });
 

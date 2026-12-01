@@ -501,10 +501,10 @@ test('browser: native search operations correlate progress, canonical completion
     await nativeSend(page, { type: 'native-search', requestId: 302, request: { kind: 'regular', term: 'אליהו', scope: 'torah' } });
     await waitOperation(page, 'search', 302, 'error');
     current = await latestState(page);
-    assert.equal(current.term, 'אליהו');
-    assert.equal(current.status, 'candidate');
-    assert.equal(current.verification.negative_authority, false);
-    assert.ok(!current.axis && !current.matrix, 'a verifier failure exposes no governed coordinates');
+    assert.equal(current.term, 'משיח');
+    assert.equal(current.verification.state, 'MATCH');
+    assert.ok(current.axis && current.matrix, 'the prior verified matrix survives a failed replacement');
+    assert.equal((await states(page)).some(state => state.term === 'אליהו' && state.axis), false, 'the failed operation exposes no new governed coordinates');
     await page.evaluate(() => { window.__mode = 'ok'; });
     await nativeSend(page, { type: 'native-search', request: { kind: 'regular', term: 'זזזזז', scope: 'torah', seq: 303 } });
     await waitOperation(page, 'search', 303, 'empty');

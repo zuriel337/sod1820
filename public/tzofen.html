@@ -3071,13 +3071,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const searchError=sample.verr||page?.state?.reason||page?.state?.error;
       if(searchError&&!operation?.stopRequested){
         if(operation)operation.failureReason=searchError;
-        if(!hasGov(discovered)){
+        if(!hasGov(discovered)&&hasGov(st.res)){
           go.disabled=false;go.textContent=goLabel();if(_slow)doneSearchLoad(0);
-          operationStatus(operation,"error",hasGov(st.res)?"האימות לא הושלם. המטריצה האחרונה נשארה פתוחה.":"האימות לא הושלם. אפשר לנסות שוב.");
+          operationStatus(operation,"error","האימות לא הושלם. המטריצה האחרונה נשארה פתוחה.");
           if(!operation)toast(operationFailureMessage(searchError)||"האימות לא הושלם. אפשר לנסות שוב.");
           return;
         }
-        if(operation)operation.degradedReason=searchError;
+        if(operation&&hasGov(discovered))operation.degradedReason=searchError;
       }
       // A committed new result ends editing; cancelled requests retain the current matrix identity.
       if(operation)operation.committed=true;
@@ -3101,7 +3101,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(hasGov(st.res)){showSearchStat(st.res,_now()-_t0);try{armReveal(1);}catch(e){}}
       else hideSearchStat();
       if(operation)operation.softStop=null;
-      operationStatus(operation,hasGov(st.res)?"done":"empty",operation?.degradedReason?(operationFailureMessage(operation.degradedReason)||"מוצגים המופעים שאומתו. חלק מהחיפוש לא הושלם."):operation?.partialStop?"החיפוש נעצר. מוצגים המופעים שאומתו עד העצירה; שאר הסריקה לא בוצעה.":null);
+      operationStatus(operation,hasGov(st.res)?"done":searchError?"error":"empty",operation?.degradedReason?(operationFailureMessage(operation.degradedReason)||"מוצגים המופעים שאומתו. חלק מהחיפוש לא הושלם."):operation?.partialStop?"החיפוש נעצר. מוצגים המופעים שאומתו עד העצירה; שאר הסריקה לא בוצעה.":null);
       }catch(e){if(requestSeq!==_matrixRequestSeq)return;go.disabled=false;go.textContent=goLabel();if(_slow)doneSearchLoad(0);operationStatus(operation,"error","החיפוש לא הושלם. אפשר לנסות שוב.");}
     },10);
   }

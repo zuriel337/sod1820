@@ -73,7 +73,7 @@ export function feedRows(items = [], { now = Date.now(), seen = {}, strongIds = 
   const kept = newestFirst.filter((row) => {
     if (pinned(row)) return true;
     const key = bucket(row); taken[key] = (taken[key] || 0) + 1;
-    return taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
+    return !caps || taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
   });
   kept.sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || a.index - b.index);
   const pins = kept.filter(pinned);

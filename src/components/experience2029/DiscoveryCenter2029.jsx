@@ -4,7 +4,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { relativeTimeLabel, bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import {
   readDiscoveryFeed, readDiscoveryStats, discoveryModel, discoveryTotals, writerHref, numberHref, writerActivityLine,
   setFeaturedDiscovery, forgetDiscoveryReads, CONTENT_SOURCES_2029,
@@ -14,7 +14,7 @@ const UnitGematria2029 = lazy(() => import("./UnitGematria2029.jsx"));
 import "./royal2029.css";
 import "./discoveryCenter2029.css";
 
-const dateOf = (value, mode) => mode === "home" ? relativeTimeLabel(value) : bilingualDateLabel(value);
+const dateOf = (value, mode) => recordTimeLabel(value, mode === "home" ? "relative" : "bilingual");
 const fmt = n => n.toLocaleString("he-IL");
 
 /** The two readers, once, with a reload after the admin changes the featured discovery. */

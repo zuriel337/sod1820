@@ -1300,12 +1300,12 @@ test('saved matrix views keep the same grid and wait for painting after finding 
 test('matrix camera tours the existing marks, yields to manual input and respects motion settings',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   await withNative({width:390,height:844},async page=>{
-    await page.evaluate(()=>window.__openReviewedCipher({
+    await page.evaluate(()=>{window.__fixtureMatrixFirst=true;window.__openReviewedCipher({
       id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
       title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
       corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
       positions:{findings:[{t:'תשעו',color:0}]},
-    }));
+    });});
     const stage=page.locator('.els29-native-stage.is-auto-sized');
     await stage.waitFor();
     await stage.evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -2313,10 +2313,11 @@ test('native UI: fresh anonymous 2029 searches bypass legacy demo gates while ca
    assert.equal(await page.locator('[data-fixture-subscribe-gate]').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('tzofen_onboarded_v1')),null);
    await page.evaluate(()=>window.__fixtureVerificationDenied=true);
+   const retained=await identity(page);
    await page.getByRole('textbox',{name:/^מונח(?: ראשון)?$/}).fill('גאולה');await activate(page,'חפש');
-   await page.waitForFunction(()=>window.__state?.term==='גאולה'&&window.__state?.status==='candidate');
-   assert.notEqual(await page.evaluate(()=>window.__state.verification.state),'MATCH','server verification denial still fails closed');
-   assert.equal(await page.locator('.els29-native-cell.is-axis').count(),0);
+   await page.waitForFunction(()=>window.__operation?.status==='error');
+   assert.deepEqual(await identity(page),retained,'server verification denial preserves only the prior axis');
+   assert.equal(await page.evaluate(()=>window.__log.some(message=>message.type==='state'&&message.term==='גאולה'&&message.axis)),false);
    await expectNative(page,url,'canonical verification denial');
   },{realHost:true,loadGolden:false,onboarded:false,tier:'anon'});
  });

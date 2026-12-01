@@ -1,3 +1,4 @@
+import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -29,10 +30,7 @@ function readLatestCodes(limit = 3) {
   });
 }
 
-const dateLabel = value => {
-  const time = Date.parse(value || "");
-  return Number.isFinite(time) ? new Date(time).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
-};
+const dateLabel = bilingualDateLabel;
 
 function CodeVideo({ item }) {
   const title = String(item.title || "").replace(/<[^>]+>/g, "").trim();

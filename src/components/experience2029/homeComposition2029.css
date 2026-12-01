@@ -595,3 +595,38 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
   .h29-lead-pair:has(> .h29-pinlead:not([hidden]) + *) { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .h29-stream-slot, .h29-stream-video { min-block-size: 242px; }
 }
+
+.h29-royal-opening {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px;
+  padding: clamp(12px, 3vw, 24px);
+}
+.h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
+.h29-royal-opening p { margin: 4px 0 0; color: var(--s29-muted); font-size: .95rem; }
+.h29-royal-search { grid-column: 1 / -1; display: flex; gap: 8px; }
+.h29-royal-search input { flex: 1; min-width: 0; min-height: 44px; }
+.h29-royal-search button { min-height: 44px; }
+.h29-siboni-slot { min-height: 208px; }
+.h29-discovery-slot { min-height: 180px; }
+.h29-stories, .h29-home-pulse, .h29-sec.r29-hall { padding: clamp(12px, 3vw, 21px); }
+.h29-story-rail { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; }
+.h29-story-rail li { min-width: 0; scroll-snap-align: start; }
+.h29-story-rail a { display: grid; align-content: start; gap: 5px; height: 100%; padding: 7px; text-decoration: none; }
+.h29-story-rail small, .h29-story-rail time { color: var(--s29-muted); font-size: .75rem; }
+.h29-story-poster { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; }
+.h29-story-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.h29-story-poster .r29-medal { position: relative; justify-self: start; margin: 4px; }
+.h29-home-pulse .h29-quiet { min-height: 48px; }
+.h29-home-pulse > .h29-sec-h { flex-wrap: wrap; }
+.h29-hero2 h2.k29-in, .h29-hero-copy h2 { margin: 0; font-size: clamp(19px, 3vw, 26px); color: var(--s29-ink); }
+@media (min-width: 761px) {
+  .h29-royal-opening { grid-template-columns: auto 1fr minmax(240px, 1fr); }
+  .h29-royal-search { grid-column: auto; }
+}
+
+.h29-els-slot, .h29-hero-slot { min-height: 238px; }
+
+.h29-stream .r29-image-date {
+  background: var(--s29-panel); color: var(--s29-ink); text-shadow: none;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--s29-ink) 20%, transparent);
+}
