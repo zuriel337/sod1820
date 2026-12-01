@@ -128,6 +128,7 @@ export const CAPABILITIES = Object.freeze({
     c("census", "מפקד Hooks, RPC, טריגרים, Edge Functions וריצות רקע", "connected", "pg_proc · pg_trigger · cron.job · Edge Functions (צילום 1.12.2026)"),
     c("permissions", "הרשאות ו־RLS", "linked", "cron rls-grant-audit-weekly · edge-grant-audit-daily", "/2029/control"),
     c("flag-write", "שינוי דגל מהממשק", "decision", "אין מסלול כתיבה; שינוי דגל = אישור צוריאל (§0.4)"),
+    c("closure", "סגירה וסדר שחרור: עבודות פתוחות, PRs לפי סיווג והקפאה", "connected", "get_work_log_current (קריאה) · scripts/closure-gate-2029.mjs (צילום PRs)"),
   ],
 });
 

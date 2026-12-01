@@ -68,6 +68,15 @@ const RPC = {
   admin_ai_cost: { total: { calls: 259, total_tokens: 910407, cost_usd: 5.28 }, by_source: [{ source: "research-extract", calls: 99, cost_usd: 3.63 }, { source: "analyze", calls: 50, cost_usd: 0.93 }, { source: "wa-translate", calls: 86, cost_usd: 0.68 }, { source: "wa-video-enrich", calls: 23, cost_usd: 0.03 }], by_model: [{ model: "claude-sonnet-5", calls: 190, cost_usd: 4.87 }, { model: "claude-haiku-4-5", calls: 62, cost_usd: 0.39 }, { model: "gemini-2.5-flash", calls: 7, cost_usd: 0.01 }], by_kind: [] },
   admin_ai_pulse: { window_days: 30, analyses: 48, users: 12, deep: 1, claude: 42, gemini: 6, avg_len: 409, up: 0, down: 0, admin_good: 0, admin_bad: 0, pending_ratings: 2288, continue_rate: 2.1, research_rate: 2.1, share_rate: 0, ai_insights: null, knowledge_contributions: 208 },
   admin_ai_recent: Array.from({ length: 6 }, (_, i) => ({ id: 300 + i, created_at: new Date(Date.parse("2026-12-01T09:00:00Z") - i * 5400000).toISOString(), kind: "number", subject: ["337", "718", "1820", "26", "86", "424"][i], engine: "claude", model: "claude-haiku", admin_rating: null, up_votes: i % 3, down_votes: 0 })),
+  // Synthetic work-log rows (task keys and texts invented for the test): one per closure bucket, the freeze row, one task with no next step.
+  get_work_log_current: [
+    ["CLOSURE_GATE_FREEZE_337_20261201", "CLAUDE", "FREEZE_ACTIVE", "הקפאת פתיחת עבודות חדשות שאינן חיוניות", "עד הכרעה על מנגנון הסגירה"],
+    ["SYNTH_RELEASE_A", "CLAUDE", "BRANCH-ONLY; AWAITING_APPROVAL", "חבילת שחרור לדוגמה", "אישור מיזוג לקומיט מדויק"],
+    ["SYNTH_BLOCKED_B", "GPT", "BLOCKED", "עבודה חסומה לדוגמה", "תנאי חזרה: תיקון בדיקה"],
+    ["SYNTH_ACTIVE_C", "CLAUDE", "IN_PROGRESS; BRANCH-ONLY", "עבודה בתהליך", "השלמה בענף הקיים"],
+    ["SYNTH_BRANCH_D", "GPT", "BRANCH_ONLY", "ענף ללא PR", ""],
+    ["SYNTH_DONE_E", "CLAUDE", "DEPLOYED; LIVE; VERIFIED", "עבודה שנסגרה", "אין"],
+  ].map(([task_key, from_actor, status, topic, open_threads], i) => ({ task_key, from_actor, status, topic, open_threads, created_at: new Date(Date.parse("2026-12-01T12:00:00Z") - i * 3 * 864e5).toISOString() })),
   admin_notify_get: [{ channel: "email", enabled: true, updated_at: "2026-11-01T10:00:00Z" }, { channel: "whatsapp", enabled: true, updated_at: "2026-11-01T10:00:00Z" }],
 };
 const REST = {

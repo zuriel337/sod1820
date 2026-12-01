@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { CAPABILITIES, GATES, LAYERS, STATE, adminHref, readAdminLocation } from "../src/lib/admin2029/adminTree2029.js";
 import { cssDeviations } from "../scripts/lib/buttonFamilyScan2029.mjs";
+import { boardSummary, freezeState, workClosure } from "../src/lib/admin2029/closure2029.js";
+import { CLOSURE_BOARD } from "../src/lib/admin2029/closureBoard2029.js";
 import { adminDigest, campaignHistory, daysToCover, frontTiles, mailingSummary, rangeBounds, readAdminFront, sendGate, shiftDay, sumRange } from "../src/lib/admin2029/adminFront2029.js";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -57,7 +59,8 @@ test("no parallel system: gates use existing readers/writers only — no new tab
     assert.doesNotMatch(source, /from\("site_flags"\)\.(update|insert|upsert|delete)/, `${file}: flags are read only`);
     assert.doesNotMatch(source, /from\("users"\)|role\s*:\s*["']admin["']/, `${file}: no role writes`);
     assert.doesNotMatch(source, /from\("(newsletter_campaigns|subscribers)"\)\.(update|insert|upsert|delete)/, `${file}: mail tables are written by send-newsletter only`);
-    for (const rpc of source.matchAll(/rpc\("(\w+)"/g)) assert.match(rpc[1], /^admin_/, `${file}: ${rpc[1]}`);
+    // admin_* RPCs, plus the existing admin-only work-log reader (get_work_log_current checks role=admin in its body).
+    for (const rpc of source.matchAll(/rpc\("(\w+)"/g)) assert.match(rpc[1], /^(admin_\w+|get_work_log_current)$/, `${file}: ${rpc[1]}`);
   }
   assert.match(gateSources["AdminGateMail2029.jsx"], /sendNewsletter\(/);
   assert.match(gateSources["AdminGateRaziel2029.jsx"], /askRazielAttention\(/);
@@ -147,4 +150,26 @@ test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — e
   for (const [file, source] of Object.entries(gateSources)) assert.doesNotMatch(source, /sod29-action|adm29-pill/, `${file}: actions are .r29-btn, choices .r29-chip`);
   assert.match(page, /data-adm-look="hall"/); assert.match(page, /RazielOracle/);
   assert.doesNotMatch(page, /FrontLive|RazielDock|adminLook/, "one design: the second alternative is not shipped");
+});
+
+test("closure (ZURIEL 1.12.2026): latest row per task decides its state; no next step = no decision; the freeze is a log row; PRs come from the gate's snapshot", () => {
+  const at = d => `2026-11-${d}T10:00:00Z`;
+  const rows = [
+    { task_key: "T1", from_actor: "CLAUDE", status: "IN_PROGRESS", open_threads: "x", created_at: at(20) },
+    { task_key: "T1", from_actor: "CLAUDE", status: "BRANCH-ONLY; AWAITING_APPROVAL", open_threads: "אישור מיזוג", created_at: at(29) },
+    { task_key: "T2", from_actor: "GPT", status: "DEPLOYED; LIVE; VERIFIED", open_threads: "", created_at: at(28) },
+    { task_key: "T3", from_actor: "GPT", status: "BRANCH-ONLY; NOT MERGED; NOT DEPLOYED", open_threads: "", created_at: at(10) },
+    { task_key: "CLOSURE_GATE_FREEZE_337_20261201", from_actor: "CLAUDE", status: "FREEZE_ACTIVE", created_at: at(30) },
+  ];
+  const w = workClosure(rows, { now: Date.parse("2026-11-30T12:00:00Z") });
+  assert.deepEqual(w.tasks.map(t => [t.taskKey, t.bucket]), [["T1", "awaiting"], ["T2", "closed"], ["T3", "branch"]]);
+  assert.equal(w.counts.noDecision, 1, "T3 has no next step");
+  assert.equal(w.tasks.find(t => t.taskKey === "T3").stale, true);
+  assert.equal(freezeState(rows).active, true);
+  assert.equal(freezeState([...rows, { task_key: "CLOSURE_GATE_FREEZE_337_20261201", status: "LIFTED", created_at: at(30).replace("10:", "11:") }]).active, false);
+  assert.ok(CLOSURE_BOARD.prs.length > 0 && CLOSURE_BOARD.classes.READY.g0 === "RELEASE-CANDIDATE");
+  assert.ok(boardSummary(CLOSURE_BOARD).every(g => g.prs.length && g.he && g.action));
+  const gate = gateSources["AdminGateSettings2029.jsx"];
+  assert.match(gate, /rpc\("get_work_log_current"\)\.select\(/, "columns limited on the server");
+  assert.doesNotMatch(gate, /admin_worklog_(update|delete|archive)/, "no work-log write from the screen");
 });

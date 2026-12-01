@@ -1,0 +1,62 @@
+branch	head_sha	last_commit	unchanged_since_census	proof_content_in_main	open_pr	pr	pr_ref_head	history_after_delete
+ccr-dcadb071-v1z5ol-now-orgeula-text	3f65a4df5ae3	2026-11-19	same	patch-equivalent	no-open-pr	#1430	3f65a4df5	refs/pull/1430/head
+ci-verify/394a2ba8-20261107	394a2ba8f90f	2026-11-06	same	ancestor	no-open-pr			main history
+claude/awesome-dirac-0yqvnu	3b85f40446f0	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-1kc373	3c0ed408624f	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-26wmc8	278d412692e0	2026-09-30	same	patch-equivalent	no-open-pr	#853	278d41269	refs/pull/853/head
+claude/awesome-dirac-30k2ng	91fe576eab2e	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-4rhyic	8b55d9eb918a	2026-10-12	same	patch-equivalent	no-open-pr	#1044	8b55d9eb9	refs/pull/1044/head
+claude/awesome-dirac-7av98u	1205a6f299ab	2026-09-26	same	patch-equivalent	no-open-pr	#726	1205a6f29	refs/pull/726/head
+claude/awesome-dirac-8qjblv	2651148e96c2	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-b9fled	072def0c676c	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-bgcjzg	a3f211d78bed	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-btnzhc	8dfadcdbfb27	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-c5drll	ed4bf711d823	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-czoi89	60aafaecc0e4	2026-10-05	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-d8vql0	5cb0c0b89869	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-ff1809	947cbdc0cb4d	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-j071o0	02fe80874e15	2026-10-12	same	patch-equivalent	no-open-pr	#1039	02fe80874	refs/pull/1039/head
+claude/awesome-dirac-pbodgr	14b7716ac834	2026-10-05	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-rlocoj	6c59ad1850f8	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-sktymu	567c1f9f0dd9	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-vj3os8	49920423ff63	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-wc8zef	86443f1b77dc	2026-10-01	same	patch-equivalent	no-open-pr	#0		bundle
+claude/awesome-dirac-yh8ktj	e4e09f6a8455	2026-10-05	same	patch-equivalent	no-open-pr	#0		bundle
+claude/findings-cipher-storage-r71s6k	6f38d45bfac8	2026-07-21	same	patch-equivalent	no-open-pr	#125	04a5143a8	refs/pull/125/head (older head) + bundle
+claude/gematria-analysis-page-issue-mcbyck	b1f4a3b593a4	2026-07-23	same	patch-equivalent	no-open-pr	#0		bundle
+claude/master-0b-post-release-pointer-sync	edb4898df6d6	2026-09-06	same	ancestor	no-open-pr			main history
+claude/profiles-canonical-table-ok4cwj	c83ea209bb0c	2026-07-23	same	patch-equivalent	no-open-pr	#0		bundle
+claude/research-intake-v6-extraction-integrity	d662b4ac88ff	2026-08-27	same	patch-equivalent	no-open-pr	#220	d662b4ac8	refs/pull/220/head
+claude/roadmap-v4	d0d2e5f18c77	2026-08-20	same	patch-equivalent	no-open-pr	#0		bundle
+claude/sod1820-ssot-audit-u5gplb	b033599b68f3	2026-08-21	same	ancestor	no-open-pr			main history
+claude/stop-bot-activity-groups-1tjxcw	4649eed44cb7	2026-07-22	same	patch-equivalent	no-open-pr	#0		bundle
+claude/tree-program-status-check-ot3k07	9ff21483f0cb	2026-07-23	same	patch-equivalent	no-open-pr	#0		bundle
+claude/verse-identity-foundation-audit-j67tu5	4be3f19e6aa1	2026-09-07	same	patch-equivalent	no-open-pr	#355	4be3f19e6	refs/pull/355/head
+claude/work-journal-today-pizwkt	e2ac8363ef3b	2026-08-29	same	patch-equivalent	no-open-pr	#0		bundle
+claude/writer-os-h5k9ww	fb0d2dad80e6	2026-08-14	same	patch-equivalent	no-open-pr	#153	85f5bfe3f	refs/pull/153/head (older head) + bundle
+codex/connection-depth-fidelity-20261010	60e0a84242c0	2026-10-10	same	patch-equivalent	no-open-pr	#1016	60e0a8424	refs/pull/1016/head
+codex/g4-group-source-repeats-20261013	106fda82b6c8	2026-10-12	same	patch-equivalent	no-open-pr	#1063	106fda82b	refs/pull/1063/head
+codex/g4-visual-gate-popup-20261013	a7f996f37fa9	2026-10-12	same	patch-equivalent	no-open-pr	#1065	a7f996f37	refs/pull/1065/head
+gpt/2029-current-main-release-handoff-20261104	aa27f03fa3bb	2026-11-04	same	patch-equivalent	no-open-pr	#1196	aa27f03fa	refs/pull/1196/head
+gpt/2029-images-sitemap-handoff-20261104	f81f8b6b8f39	2026-11-04	same	patch-equivalent	no-open-pr	#1194	f81f8b6b8	refs/pull/1194/head
+gpt/authorization-bedrock-reproducibility-v1	b692e9504b50	2026-09-08	same	patch-equivalent	no-open-pr	#386	b692e9504	refs/pull/386/head
+gpt/bennett-isolation-public-search-v1	77a10dd488a2	2026-10-05	same	patch-equivalent	no-open-pr	#949	77a10dd48	refs/pull/949/head
+gpt/calculator-2029-current-main-release-gate-v2	00e75dc59d8d	2026-09-26	same	patch-equivalent	no-open-pr	#730	00e75dc59	refs/pull/730/head
+gpt/entity-hub-1237-observatory-v1	d805ba9177be	2026-09-05	same	patch-equivalent	no-open-pr	#330	d805ba917	refs/pull/330/head
+gpt/g2-v12-release-check	5f4e9fe70e88	2026-09-14	same	ancestor	no-open-pr			main history
+gpt/g2-v12-release-check2	5f4e9fe70e88	2026-09-14	same	ancestor	no-open-pr			main history
+gpt/g2-v12-release-check3	5f4e9fe70e88	2026-09-14	same	ancestor	no-open-pr			main history
+gpt/g2-v12-release-check4	5f4e9fe70e88	2026-09-14	same	ancestor	no-open-pr			main history
+gpt/g3-d2-public-material-current-main-v2	916480c35f09	2026-09-30	same	patch-equivalent	no-open-pr	#855	916480c35	refs/pull/855/head
+gpt/g3-h2-legacy-subscription-coverage-v1	620ac183d6b6	2026-09-30	same	patch-equivalent	no-open-pr	#835	620ac183d	refs/pull/835/head
+gpt/g3-h2-legacy-subscription-coverage-v1-reconcile	83b100226c74	2026-09-30	same	patch-equivalent	no-open-pr	#838	83b100226	refs/pull/838/head
+gpt/g3-system-frame-command-island-polish-v1	63c76b1640fb	2026-09-18	same	patch-equivalent	no-open-pr	#502	63c76b164	refs/pull/502/head
+gpt/home-hero-actions-lower-v1	7057edefefea	2026-09-05	same	patch-equivalent	no-open-pr	#324	7057edefe	refs/pull/324/head
+gpt/home-motion-preview-20261012	92e3a929d980	2026-10-12	same	patch-equivalent	no-open-pr	#0		bundle
+gpt/legacy-live-hero-only-20261025	8f6d2d6749e1	2026-10-24	same	patch-equivalent	no-open-pr	#0		bundle
+gpt/release-revision-replay-v1	a4f1f5b76724	2026-09-04	same	ancestor	no-open-pr			main history
+gpt/research-viewer-judgment-surface-v1	032f005cab75	2026-09-01	same	patch-equivalent	no-open-pr	#273	032f005ca	refs/pull/273/head
+gpt/semantic-animation-projection-v1-fix1	cbe695a667f4	2026-10-05	same	patch-equivalent	no-open-pr	#0		bundle
+gpt/unified-2029-contextual-goldens-reconcile-v1	cec4f1e9282d	2026-09-30	same	patch-equivalent	no-open-pr	#868	cec4f1e92	refs/pull/868/head
+gpt/w2-2b-release-current-main-v1-copy	9d32fce0dca7	2026-09-11	same	ancestor	no-open-pr			main history
+noop	7274a8b159d7	2026-09-01	same	ancestor	no-open-pr			main history

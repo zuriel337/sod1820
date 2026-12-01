@@ -105,6 +105,11 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
     for (const gate of ['users', 'content', 'health', 'settings']) {
       await page.goto(`${BASE}/admin?gate=${gate}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator(`[data-admin-gate-open="${gate}"]`)).toBeVisible({ timeout: 45_000 });
+      if (gate === 'settings') {
+        await expect(page.locator('[data-admin-closure-freeze="true"]')).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('[data-admin-closure-task]')).toHaveCount(4);   // five synthetic tasks, one closed
+        await expect(page.locator('[data-admin-closure-class]').first()).toBeVisible();
+      }
       await page.waitForTimeout(800);
       await shot(page, `${label}-6-${gate}`);
     }
