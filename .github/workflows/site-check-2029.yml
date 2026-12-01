@@ -17,6 +17,18 @@ on:
         description: "Read-only mobile measurement of only the supplied paths"
         type: boolean
         default: false
+  # Also called by post-deploy-canary.yml after a Production deploy (ZURIEL 1.12.2026), so one run holds the canary and the
+  # guest check of the exact deployed SHA. Same inputs, defaults and job; manual dispatch is unchanged.
+  workflow_call:
+    inputs:
+      paths:
+        required: false
+        default: ""
+        type: string
+      mobile_only:
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
