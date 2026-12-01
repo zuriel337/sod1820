@@ -1,0 +1,1706 @@
+diff --git a/scripts/test-2029-route-seo-behavior.mjs b/scripts/test-2029-route-seo-behavior.mjs
+index f78e1087a..5f792c822 100644
+--- a/scripts/test-2029-route-seo-behavior.mjs
++++ b/scripts/test-2029-route-seo-behavior.mjs
+@@ -90,8 +90,8 @@ const DECISIONS = {
+   "/languages": { kind: "item" },
+   "/research": { kind: "redirect", to: "/findings", then: { kind: "index" } },
+   "/findings": { kind: "index" },
+-  "/heichal": { kind: "redirect", to: "/findings", then: { kind: "index" } },
+-  "/היכל": { kind: "redirect", to: "/findings", then: { kind: "index" } },
++  "/heichal": { kind: "account" },
++  "/היכל": { kind: "account" },
+ 
+   "/login": { kind: "account" },
+   "/auth/callback": { kind: "account" },
+diff --git a/src/components/MaintenanceLock.jsx b/src/components/MaintenanceLock.jsx
+index 5b3510cb7..ced4b2f1f 100644
+--- a/src/components/MaintenanceLock.jsx
++++ b/src/components/MaintenanceLock.jsx
+@@ -189,7 +189,7 @@ export function resolveFeatureState(lock, {
+ }
+ 
+ // canonical hook for every feature-controlled surface.
+-export function useFeatureState(flag, { requireFlag = false } = {}) {
++export function useFeatureState(flag, { requireFlag = false, active = true, readPublic = false } = {}) {
+   const { user, isAdmin, loading: authLoading } = useAuth();
+   // Shared public policy only; the canonical resolver below still decides access.
+   // A principal or Router navigation change starts a fresh read, even at one URL.
+@@ -203,7 +203,8 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
+   // includes the history key), "locked" while it was in flight, and closed for good when the flag row did not come back, because requireFlag fails
+   // closed even for the administrator. So the one person who can open everything could see Books and the Number page locked while a visitor saw them open.
+   const openToEveryone = PUBLIC_READING_RELEASE && publicReadingFeatureLock(flag).enabled === false;
+-  const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: (!PUBLIC_READING_RELEASE || isAdmin) && !openToEveryone });
++  const liveHeichal = PUBLIC_READING_RELEASE && flag === "lock_heichal" && (isAdmin || readPublic);
++  const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: active && (!PUBLIC_READING_RELEASE || isAdmin || liveHeichal) && !openToEveryone });
+   return useMemo(() => {
+     if (openToEveryone) {
+       return {
+@@ -214,12 +215,15 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
+         adminViewAllowed: false,
+       };
+     }
+-    const publicCeiling = PUBLIC_READING_RELEASE && !isAdmin;
++    const publicCeiling = PUBLIC_READING_RELEASE && !isAdmin && !liveHeichal;
+     const pendingAdmission = PUBLIC_READING_RELEASE && (authLoading || (!publicCeiling && loading));
+-    const resolved = resolveFeatureState(pendingAdmission ? null : publicCeiling ? publicReadingFeatureLock(flag) : lock, {
++    // lock_heichal is an explicit public switch. Even a signed-in member
++    // needs enabled=false; the registered-only mode never opens this workspace.
++    const liveLock = liveHeichal && typeof lock?.enabled === "boolean" ? { ...lock, mode: "all" } : null;
++    const resolved = resolveFeatureState(pendingAdmission ? null : liveHeichal ? liveLock : publicCeiling ? publicReadingFeatureLock(flag) : lock, {
+       user: publicCeiling ? null : user,
+       isAdmin: !pendingAdmission && !authLoading && isAdmin,
+-      requireFlag: pendingAdmission || requireFlag,
++      requireFlag: pendingAdmission || liveHeichal || requireFlag,
+       previewBypass: !PUBLIC_READING_RELEASE && unlockedPreview && !(publicFramePreview && previewAdminOnly.has(flag)),
+       adminOnly: !PUBLIC_READING_RELEASE && publicFramePreview && previewAdminOnly.has(flag),
+     });
+@@ -232,13 +236,19 @@ export function useFeatureState(flag, { requireFlag = false } = {}) {
+       // Unknown required capabilities stay closed; no screen-only bypass.
+       adminViewAllowed: false,
+     };
+-  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone]);
++  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone, liveHeichal]);
+ }
+ 
+ // עטיפה ברמת-הראוט. כל לוגיקת access מגיעה מה-resolver הקנוני — אין נוסחה מקומית.
+ export default function Locked({ flag, children, requireFlag = false, homeHref = "/", renderBlocked = null, allowAdminView = false }) {
+-  const state = useFeatureState(flag, { requireFlag });
++  const state = useFeatureState(flag, { requireFlag, readPublic: flag === "lock_heichal" });
+   if (state.loading) return null;
+-  if (state.blocked && !(allowAdminView && state.adminViewAllowed)) return renderBlocked ? renderBlocked(state) : <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />;
++  if (state.blocked && !(allowAdminView && state.adminViewAllowed)) {
++    if (renderBlocked) return renderBlocked(state);
++    return <>
++      <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />
++      {PUBLIC_READING_RELEASE && flag === "lock_heichal" ? <p className="sod29-section" dir="rtl"><Link to="/findings">לממצאים שפורסמו</Link></p> : null}
++    </>;
++  }
+   return children;
+ }
+diff --git a/src/components/experience2029/MorePanel2029.jsx b/src/components/experience2029/MorePanel2029.jsx
+index 10e4c1a6a..0a2cda36d 100644
+--- a/src/components/experience2029/MorePanel2029.jsx
++++ b/src/components/experience2029/MorePanel2029.jsx
+@@ -3,6 +3,8 @@ import RoyalTile2029 from "./RoyalTile2029.jsx";
+ import ShareActions from "../ShareActions.jsx";
+ import RoyalRow2029 from "./RoyalRow2029.jsx";
+ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
++import { useFeatureState } from "../MaintenanceLock.jsx";
++import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
+ import "./royal2029.css";
+ import "./personalArea2029.css";
+ import { pageOwnShareTitle } from "../../lib/share.js";
+@@ -81,6 +83,10 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
+   // A page's own share item (barShare2029.js) names its link `url`; the bar's page link names it `href`.
+   const share = given && { ...given, href: given.href || given.url };
+   const [candidate] = useState(reviewCandidate);
++  const hasAdminHeichal = adminDestinations.some(item => item.id === "heichal");
++  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: !shareOnly && (PUBLIC_READING_RELEASE || hasAdminHeichal), readPublic: true });
++  const showPublicHeichal = PUBLIC_READING_RELEASE && !hasAdminHeichal && !heichal.loading && heichal.publicState === "open";
++  const destinations = adminDestinations.filter(item => item.id !== "heichal" || (!heichal.loading && heichal.allowed));
+   // Design V2 §14 (ZURIEL 19.11.2026, preview): the Personal Area's components (Royal 2029 layer) — centered section headings with the
+   // diamond rule, the shared royal rows, royal-blue primary actions — and one ShareActions in its royal presentation.
+   const heading = (id, text) => <h3 id={id} className="pa29-h is-centered"><span className="r29-rule" aria-hidden="true">◆</span>{text}<span className="r29-rule" aria-hidden="true">◆</span></h3>;
+@@ -93,6 +99,7 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
+           {/* ZURIEL 19.11.2026: gimatria is a direct shortcut here (it left the bar for "שיתוף"); its own lock_number state, never "כלים". */}
+           {onNumber ? <RoyalRow2029 icon="number" title="גימטריה" hint="מספר, ביטוי ושיטות חישוב" state={numberLocked ? "locked" : "live"} reason="נעולה כרגע" kind="site" onPress={onNumber} data={{ "data-royal-tile": "number" }} /> : null}
+           <RoyalRow2029 icon="search" title="חיפוש" hint="בכל האתר" kind="site" onPress={onSearch} data={{ "data-royal-tile": "search" }} />
++          {showPublicHeichal ? <RoyalRow2029 icon="heichal" title="היכל" hint="סביבת המחקר" kind="site" onPress={() => onDestination({ href: "/heichal" })} data={{ "data-royal-tile": "heichal" }} /> : null}
+           {/* Closed · בבנייה comes from the frame's useFeatureState (site_flags), never from a local flag; the row opens the closed notice. */}
+           <RoyalRow2029 icon="action" title="פעולות" hint={actionsBuilding ? "סגור · בבנייה" : context ? "על מה שמוצג כאן" : "על העמוד הזה"} kind="site" onPress={onAction} data={{ "data-royal-tile": "actions" }} />
+           <RoyalRow2029 icon="tools" title="כלים" hint={toolsBuilding ? "סגור · בבנייה" : "כלי המחקר לעמוד"} kind="site" onPress={onTools} data={{ "data-royal-tile": "tools" }} />
+@@ -106,10 +113,10 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
+             kind="site" onPress={onPersonal} data={{ "data-royal-tile": "personal" }} />
+         </div>
+       </section>
+-      {adminDestinations.length ? <section className="pa29-group" data-more-section="admin" aria-labelledby="sod29-more-admin">
+-        {heading("sod29-more-admin", "בבנייה · פתוח למנהל בלבד")}
++      {destinations.length ? <section className="pa29-group" data-more-section="admin" aria-labelledby="sod29-more-admin">
++        {heading("sod29-more-admin", "תפריט מנהל")}
+         <div className="pa29-cards">
+-          {adminDestinations.map(item => <RoyalRow2029 key={item.id} icon="layers" title={item.label} hint="יעד סגור לציבור" kind="site" onPress={() => onDestination(item)} data={{ "data-royal-tile": `admin-${item.id}` }} />)}
++          {destinations.map(item => <RoyalRow2029 key={item.id} icon="layers" title={item.label} hint={item.id === "heichal" ? "סביבת המחקר" : "יעד סגור לציבור"} kind="site" onPress={() => onDestination(item)} data={{ "data-royal-tile": `admin-${item.id}` }} />)}
+         </div>
+       </section> : null}
+       <MoreInstall2029 />
+diff --git a/src/components/heichal/HeichalFindingAction2029.jsx b/src/components/heichal/HeichalFindingAction2029.jsx
+index e5f004bcf..685119778 100644
+--- a/src/components/heichal/HeichalFindingAction2029.jsx
++++ b/src/components/heichal/HeichalFindingAction2029.jsx
+@@ -2,15 +2,14 @@ import React from "react";
+ import { useNavigate } from "react-router-dom";
+ import { useAuth } from "../../lib/AuthContext.jsx";
+ import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+-// ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
+-// workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
+-const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
++import { useFeatureState } from "../MaintenanceLock.jsx";
+ 
+ export default function HeichalFindingAction2029({ findingId, title, sourceRef, findingHref, returnHref, returnLens = "world" }) {
+   const { isAdmin, loading } = useAuth();
++  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: isAdmin === true && Boolean(findingId) });
+   const research = useResearch();
+   const navigate = useNavigate();
+-  if (!HEICHAL_ADMIN_WORKSPACE_2029 || loading || !isAdmin || !findingId || !findingHref || !returnHref) return null;
++  if (loading || !isAdmin || !findingId || !findingHref || !returnHref || heichal.loading || !heichal.allowed) return null;
+ 
+   function continueResearch() {
+     const subject = { type: "research_object", id: findingId, label: title, href: findingHref };
+diff --git a/src/components/research/MapUnitTimeline2029.jsx b/src/components/research/MapUnitTimeline2029.jsx
+index 6676243a5..176bf83ab 100644
+--- a/src/components/research/MapUnitTimeline2029.jsx
++++ b/src/components/research/MapUnitTimeline2029.jsx
+@@ -4,6 +4,7 @@ import { addedDateLabel } from "../../lib/research/postSourceUpdates2029.js";
+ import { mapLeadId, mapTimelinePostIds, mapUnitReading, mapWorldHref } from "../../lib/research/mapUnitReading2029.js";
+ import { readMapTimeline } from "../../lib/research/mapUnitCatalog2029.js";
+ import ContentCardDate2029 from "./ContentCardDate2029.jsx";
++import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
+ import "../experience2029/royal2029.css";
+ import "./mapUnitTimeline2029.css";
+ 
+@@ -16,19 +17,41 @@ function UnitDate({ row }) {
+ 
+ function UnitLink({ row, selected, primary = false }) {
+   const location = useLocation();
+-  return <Link className={primary ? "r29-btn is-primary" : undefined} id={"map-choice-" + row.key}
+-    to={row.href} aria-current={selected === row.key ? "true" : undefined}
++  const props = { className: primary ? "r29-btn is-primary" : undefined, id: "map-choice-" + row.key,
++    "aria-current": selected === row.key ? "true" : undefined };
++  const label = primary ? "פתיחת היחידה" : row.label;
++  if (row.companionReading) return <a {...props} href={row.href} target="_blank" rel="noreferrer"
++    aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>;
++  return <Link {...props} to={row.href}
+     state={{ mapWorldUnit: row.key, mapWorldSearch: location.search }}>
+-    {primary ? "פתיחת היחידה" : row.label}
++    {label}
+   </Link>;
+ }
+ 
++function UnitEvidence({ row, selected }) {
++  const evidence = row.evidence;
++  if (!evidence) return null;
++  return <div className="map29-unit-calculations" data-world-reader-source={`posts:${row.postId}#${row.evidenceLocator || row.sourceLocator || row.key}`}
++    data-world-reader-href={row.evidenceHref || row.href} data-world-research-front={evidence.calculations.length ? "calculation" : "source"}>
++    {evidence.calculations.map(calculation => <div key={`${calculation.id}:${calculation.method}`}>
++      <RoyalResearchCalculation {...calculation} /> · {calculation.method}{evidence.credit ? ` · ${evidence.credit}` : ""}
++    </div>)}
++    {evidence.phrase ? <div><RoyalResearchMark>{evidence.phrase}</RoyalResearchMark> · מתוך היחידה</div> : null}
++    {evidence.pending ? <div><RoyalResearchCalculation {...evidence.pending} pending /></div> : null}
++    {evidence.sources?.length ? <details open={selected === row.key || undefined}><summary>מקורות היחידה · {evidence.sources.length}</summary>
++      <ul>{evidence.sources.map(([href, label]) => <li key={href}>
++        <a href={href} target="_blank" rel="noreferrer" aria-label={`${label} · נפתח בלשונית חדשה`}>{label}</a>
++      </li>)}</ul>
++    </details> : null}
++  </div>;
++}
++
+ function PostCard({ lead, rows, entries, selected }) {
+   const location = useLocation();
+   const remaining = rows.filter((row) => row !== lead);
+   const related = entries.find((row) => row.postId === lead.relatedPostId && row.key === lead.relatedKey);
+   return <li className="r29-card map29-post-card" data-map-post={lead.postId} data-map-choice={lead.key}
+-    data-selected={rows.some((row) => row.key === selected) || undefined}>
++    data-selected={rows.some((row) => row.key === selected) || undefined} data-world-research-front>
+     <header>
+       {lead.cover ? <img src={lead.cover} width={44} height={44} loading="lazy" decoding="async" alt="" /> : null}
+       <div>
+@@ -38,6 +61,7 @@ function PostCard({ lead, rows, entries, selected }) {
+     </header>
+     <div className="map29-main-unit">
+       <h4>{lead.label}</h4>
++      <UnitEvidence row={lead} selected={selected} />
+       {lead.essence ? <p>{lead.essence}</p> : null}
+       <UnitDate row={lead} />
+       {lead.eventDate ? <p><ContentCardDate2029 label={lead.eventLabel || "האירוע"} value={lead.eventDate} /></p> : null}
+@@ -48,6 +72,7 @@ function PostCard({ lead, rows, entries, selected }) {
+       <ul className="map29-other-units">{remaining.map((row) => <li key={row.key} data-map-choice={row.key}>
+         <UnitLink row={row} selected={selected} />
+         <UnitDate row={row} />
++        <UnitEvidence row={row} selected={selected} />
+       </li>)}</ul>
+     </details> : null}
+     {related && lead.postId !== mapLeadId ? <details>
+@@ -80,7 +105,7 @@ export default function MapUnitTimeline2029({ children }) {
+     const frame = requestAnimationFrame(() => {
+       const link = document.getElementById("map-choice-" + selected);
+       link?.focus({ preventScroll: true });
+-      link?.closest("[data-map-post]")?.scrollIntoView({ block: "start", behavior: "instant" });
++      link?.scrollIntoView({ block: "center", behavior: "instant" });
+     });
+     return () => cancelAnimationFrame(frame);
+   }, [entries, selected]);
+diff --git a/src/components/research/RoyalResearchText2029.jsx b/src/components/research/RoyalResearchText2029.jsx
+new file mode 100644
+index 000000000..91ce47d39
+--- /dev/null
++++ b/src/components/research/RoyalResearchText2029.jsx
+@@ -0,0 +1,17 @@
++import React from "react";
++import { Link } from "react-router-dom";
++import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
++
++export function RoyalResearchMark({ tone = "phrase", children }) {
++  return <span data-world-research-tone={tone}>{children}</span>;
++}
++
++export function RoyalResearchCalculation({ expression, method, value, children, pending = false, reviewLabel = "ממתין לאימות" }) {
++  const href = !pending && expression && method && numberExpressionFocusHref(value, { expression, method });
++  const content = children ?? <>{expression} = <bdi>{value}</bdi></>;
++  if (!href) return <RoyalResearchMark tone="pending">{content} <small>· {reviewLabel}</small></RoyalResearchMark>;
++  return <Link to={href} data-world-research-tone="calculation" aria-haspopup="dialog"
++    aria-label={`${expression} = ${value} · ${method} · חישוב מאומת`}
++    data-world-reader-term={expression} data-world-reader-expression={expression}
++    data-world-reader-method={method} data-world-reader-value={value}>{content}</Link>;
++}
+diff --git a/src/components/research/WorldExactReturn2029.jsx b/src/components/research/WorldExactReturn2029.jsx
+index 6023e033c..ee9c12cb8 100644
+--- a/src/components/research/WorldExactReturn2029.jsx
++++ b/src/components/research/WorldExactReturn2029.jsx
+@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
+ 
+ export function WorldExactReturn2029({ href }) {
+   // Allow only World anchors owned by the readers that emit an exact return.
+-  const world = /^\/world(?:\?[^#\\]*)?#(?:world-(?:(?:review|orbit-finding|source-occurrence)-[0-9a-f-]{36}|weekly-connection|convergence-draft-(?:1486|3060|72)(?:-evidence-[0-9a-f-]{36})?|number-material(?:-(?:(?:channel_updates|gallery_images)-)?[0-9a-f-]{36})?)|source-occurrence-[0-9a-f-]{36})$/i;
++  const world = /^\/world(?:\?[^#\\]*)?#(?:world-(?:(?:review|orbit-finding|source-occurrence|post-unit)-[0-9a-f-]{36}|weekly-connection|convergence-draft-(?:1486|3060|72)(?:-evidence-[0-9a-f-]{36})?|number-material(?:-(?:(?:channel_updates|gallery_images)-)?[0-9a-f-]{36})?)|source-occurrence-[0-9a-f-]{36})$/i;
+   const number = /^\/(?:2029\/)?number\/\d+(?:\?[^#\\]*)?#number-deep-view$/;
+   if (!world.test(href || "") && !number.test(href || "")) return null;
+   return <Link className="sod29-action" to={href}>חזרה למקום הקריאה</Link>;
+diff --git a/src/components/research/WorldHeichalHandoff2029.jsx b/src/components/research/WorldHeichalHandoff2029.jsx
+index df81ddd35..cccbcc44b 100644
+--- a/src/components/research/WorldHeichalHandoff2029.jsx
++++ b/src/components/research/WorldHeichalHandoff2029.jsx
+@@ -2,16 +2,15 @@ import React from "react";
+ import { useLocation, useNavigate } from "react-router-dom";
+ import { useAuth } from "../../lib/AuthContext.jsx";
+ import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+-// ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
+-// workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
+-const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
++import { useFeatureState } from "../MaintenanceLock.jsx";
+ 
+ export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, returnAnchor = null, labelAction = "המשך עם החומר להיכל", className = "sod29-action" }) {
+   const { isAdmin, loading } = useAuth();
++  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: isAdmin === true && Boolean(id) });
+   const research = useResearch();
+   const location = useLocation();
+   const navigate = useNavigate();
+-  if (!HEICHAL_ADMIN_WORKSPACE_2029 || loading || !isAdmin || !id) return null;
++  if (loading || !isAdmin || !id || heichal.loading || !heichal.allowed) return null;
+   const anchor = `world-heichal-${encodeURIComponent(id)}`;
+   const href = `${location.pathname}${location.search}#${returnAnchor || anchor}`;
+ 
+diff --git a/src/components/research/WorldOrbitFindings2029.jsx b/src/components/research/WorldOrbitFindings2029.jsx
+index 939b4790c..4e2657629 100644
+--- a/src/components/research/WorldOrbitFindings2029.jsx
++++ b/src/components/research/WorldOrbitFindings2029.jsx
+@@ -3,9 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
+ import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
+ import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial2029.js";
+ import { WORLD_LANDING_VIEW } from "../../lib/research/worldLandingNavigation.js";
++import { mapWorldHref } from "../../lib/research/mapUnitReading2029.js";
+ import { readWorldOrbitReading, saveWorldOrbitReading, worldOrbitFindingPoint, worldOrbitReadingLink } from "../../lib/research/worldOrbitReading2029.js";
+ import ContentCardDate2029 from "./ContentCardDate2029.jsx";
++import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
+ import NumberMaterialOrbit2029, { useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
++import "../experience2029/royal2029.css";
+ 
+ const NumberItems = React.lazy(() => import("./NumberWorldMaterial2029.jsx")
+   .then((module) => ({ default: module.NumberWorldItems2029 })));
+@@ -14,57 +17,90 @@ const RelatedFindings = React.lazy(() => import("./WorldZviSourceFindings2029.js
+ // Editorial captions for existing public findings. The actual findings and
+ // messages always open in their canonical readers, which read them by ID.
+ const selections = [
+-  { id: "a79afbf4-0b2d-416e-a695-162da2158fbd", sourceId: "95371cd2-d212-4341-afd1-995fecf84e88",
+-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות",
+-    explanation: "״הר הזיתים״ ו״מחזוריות״ נותנים אותו ערך בגימטריה, 677.", value: 677, date: "2026-10-22T00:37:27.485372Z" },
+   { id: "c8dc9f5a-8449-4bca-ac0f-21bf631699d7", sourceId: "30ec9595-ad4e-48e9-8121-3227357bdd18",
+-    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677",
+-    explanation: "הפסוק ״דמינו אלהים חסדך בקרב היכלך״ נותן 677.", value: 677, date: "2026-10-21T09:23:24.821897Z" },
++    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "פסוק בתהילים בגימטריה 677", type: "פסוק", family: "verse", lines: ["דמינו אלהים חסדך בקרב היכלך"],
++    citation: "תהילים מ״ח, י׳", explanation: "הפסוק ״דמינו אלהים חסדך בקרב היכלך״ נותן 677.", value: 677, method: "רגיל", date: "2026-10-21T09:23:24.821897Z" },
++  { id: "a79afbf4-0b2d-416e-a695-162da2158fbd", sourceId: "95371cd2-d212-4341-afd1-995fecf84e88",
++    batchKey: "TZVI_CORPUS_500_20261120_B01", title: "הר הזיתים ומחזוריות", type: "הצלבה", family: "numeric-relation", lines: ["הר הזיתים", "מחזוריות הנהגת הבורא"],
++    review: "החישוב השמור לביטוי המלא ״מחזוריות הנהגת הבורא״ הוא 1354 ברגיל. השוויון ל־677 שנטען ברשומה דורש בדיקה.",
++    value: 677, date: "2026-10-22T00:37:27.485372Z" },
+   { id: "c2eaec59-0a50-4ab6-93ab-6597e4423266", sourceId: "bc0aa8ce-30fc-4a22-b42d-113a456f5e58",
+-    title: "שתי דרכים להגיע ל־1820", explanation: "הערך של ״שרית״ פעמיים שווה למכפלת הערכים של ״סוד״ ו״י־הוה״.",
++    title: "שתי דרכים להגיע ל־1820", type: "סימטריה חשבונית", family: "symmetry", lines: ["שרית + שרית", "סוד × י-הוה"],
++    explanation: "בחישובים השמורים ברגיל, שרית = 910, סוד = 70 וי-הוה = 26. מתקבל 910 + 910 = 70 × 26.",
+     value: 1820, date: "2026-10-21T22:27:35.321475Z" },
++  { id: "45a4bd7e-95ef-48ef-982c-5c5dffdbd1df", sourceId: "2835b05e-e3c8-4d37-baad-47a495ae1b74",
++    title: "שלושה ביטויים בגימטריה 685", type: "השוואת ביטויים", family: "numeric-relation",
++    lines: ["את אליה הנביא לפני", "הגיע זמן גאולתכם", "עטרה ליושנה"],
++    explanation: "שלושת הביטויים מופיעים בהודעה אחת. לכל אחד נשמר חישוב של 685 בשיטה הרגילה.",
++    value: 685, method: "רגיל", date: "2026-08-23T10:34:19Z", dateLabel: "הודעת המקור נקלטה" },
++  { id: "def850a5-f5eb-485c-a3c4-45923b16a283", sourceId: "d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
++    title: "חיים וחכם בשתי שיטות", type: "השוואת שיטות", family: "calculation", lines: ["חיים", "חכם"],
++    explanation: "לשני הביטויים נשמרו אותם ערכים בשתי שיטות. ברגיל 68, במסתתר 32. ההודעה מציגה את הערך 68.",
++    value: 68, method: "רגיל", alternate: { value: 32, method: "מסתתר" }, date: "2026-08-17T13:51:14Z", dateLabel: "הודעת המקור נקלטה" },
++  { id: "42ee7d01-16be-4469-963c-a7c9a332e678", sourceId: "bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
++    title: "כפרת ופרכת", type: "אנגרמה", family: "anagram", lines: ["כפרת", "פרכת"],
++    explanation: "אותן ארבע אותיות בשני סדרים. שני הביטויים באותה הודעה, ובשניהם ״ועשית״ משלים לערך 1486.",
++    value: 1486, date: "2026-09-01T11:12:41Z", dateLabel: "הודעת המקור נקלטה" },
+   { id: "abdf6745-6aeb-4d18-a7c9-022b7c5c8747", sourceId: "2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874",
+-    title: "אמת ושבעים ואחד", explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
+-    value: 441, date: "2026-10-21T21:53:32.641421Z" },
++    title: "אמת ושבעים ואחד", type: "השוואת ביטויים", family: "numeric-relation", lines: ["אמת", "שבעים ואחד"], explanation: "המילה ״אמת״ והביטוי ״שבעים ואחד״ שווים בגימטריה, 441.",
++    value: 441, method: "רגיל", date: "2026-10-21T21:53:32.641421Z" },
+   { id: "bc6c3827-688f-4e68-82df-d6beb824093a", sourceId: "448c54d8-94fe-4428-9039-c9b2fbfd2725",
+-    title: "אחות קטנה ואליך ישברו", explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
+-    value: 579, date: "2026-09-19T23:12:29.187274Z" },
++    title: "אחות קטנה ואליך ישברו", type: "פיוט ומקרא", family: "numeric-relation", lines: ["אחות קטנה", "אליך ישברו"], explanation: "הפיוט ״אחות קטנה״ והביטוי ״אליך ישברו״ נפגשים בערך 579.",
++    value: 579, method: "רגיל", date: "2026-09-19T23:12:29.187274Z" },
+ ];
++const treasurySelections = selections.filter((entry) => !entry.review);
+ function featuredRepresentatives(entries) {
+-  const messages = new Set(), batches = new Set();
+-  return entries.filter(({ sourceId, batchKey }) => {
+-    if (messages.has(sourceId) || (batchKey && batches.has(batchKey))) return false;
++  const messages = new Set(), batches = new Set(), types = new Set();
++  return entries.filter(({ sourceId, batchKey, family }) => {
++    if (messages.has(sourceId) || (batchKey && batches.has(batchKey)) || types.has(family)) return false;
+     messages.add(sourceId);
+     if (batchKey) batches.add(batchKey);
++    types.add(family);
+     return true;
+   });
+ }
+-const representatives = featuredRepresentatives(selections);
+ const storageKey = "sod29.world.orbitFinding";
+ const anchorFor = (id) => `world-orbit-finding-${id}`;
+ 
+ function pickFinding() {
+   let previous;
+   try { previous = sessionStorage.getItem(storageKey); } catch { /* storage is optional */ }
+-  const pool = representatives.filter((entry) => entry.id !== previous);
++  const pool = treasurySelections.filter((entry) => entry.id !== previous);
+   return pool[Math.floor(Math.random() * pool.length)].id;
+ }
+ 
++function FindingEvidence({ finding }) {
++  return <div className="sod29-treasury-evidence">
++    {finding.lines.map((line, i) => <React.Fragment key={line}>
++      {i ? <span aria-hidden="true">{finding.family === "anagram" || finding.review ? "⇄" : "="}</span> : null}
++      {finding.family === "anagram"
++        ? <span className="sod29-treasury-letters" data-world-research-tone="phrase" aria-label={line}>{Array.from(line, (letter, index) => <b key={index} aria-hidden="true">{letter}</b>)}</span>
++        : finding.method ? <RoyalResearchCalculation expression={line} method={finding.method} value={finding.value}>{line}</RoyalResearchCalculation>
++          : <RoyalResearchMark>{line}</RoyalResearchMark>}
++    </React.Fragment>)}
++    {finding.method ? <span>= <bdi data-world-research-tone="calculation">{finding.value}</bdi> · {finding.method}</span> : null}
++  </div>;
++}
++
+ export default function WorldOrbitFindings2029({ children, showFindings, onSearch, searchOpen }) {
+   const location = useLocation();
+   const navigate = useNavigate();
+   const [random] = useState(pickFinding);
+   const [lastReading, setLastReading] = useState(readWorldOrbitReading);
++  const [postFindings, setPostFindings] = useState(null);
++  const [mapEvidence, setMapEvidence] = useState(null);
++  const [postRetry, setPostRetry] = useState(0);
+   const params = new URLSearchParams(location.search);
+   const requested = params.get("orbit");
+-  const chosen = representatives.find((entry) => entry.id === requested) || representatives.find((entry) => entry.id === random);
++  const chosen = selections.find((entry) => entry.id === requested) || selections.find((entry) => entry.id === random);
+   const pane = params.get("material");
+   const kind = Object.hasOwn(NUMBER_MATERIAL_LABELS, pane) ? pane : null;
+   const related = pane === "related";
++  const posts = pane === "posts";
+   const inSeries = params.get("view") === WORLD_LANDING_VIEW.REALITY_MAP;
+   const [material, retry] = useNumberWorldMaterial(chosen.value, showFindings && Boolean(kind));
+-  const paneSearch = (next) => {
+-    const search = new URLSearchParams({ orbit: chosen.id });
++  const paneSearch = (next, orbit = chosen.id) => {
++    const search = new URLSearchParams({ orbit });
+     if (inSeries) {
+       search.set("view", WORLD_LANDING_VIEW.REALITY_MAP);
+       const selected = params.get("selected");
+@@ -86,30 +122,66 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
+     card?.querySelector("a")?.focus({ preventScroll: true });
+   }, [chosen.id, location.hash, showFindings]);
+ 
++  useEffect(() => {
++    if (!showFindings || !posts) return;
++    let active = true;
++    setPostFindings(null);
++    import("../../lib/research/worldPublicFindingReader.js")
++      .then(({ fetchWorldPublicFindingsPage }) => fetchWorldPublicFindingsPage({ pageSize: 4, verifiedPostUnitsOnly: true }))
++      .then(result => { if (active) setPostFindings(result); })
++      .catch(() => { if (active) setPostFindings({ error: true }); });
++    return () => { active = false; };
++  }, [posts, showFindings, postRetry]);
++
++  useEffect(() => {
++    if (!showFindings || !posts || inSeries || import.meta.env.VITE_MAP_READING_RELEASE !== "true") return;
++    const controller = new AbortController();
++    setMapEvidence(null);
++    import("../../lib/research/mapUnitCatalog2029.js")
++      .then(({ readTreasuryPostCalculations }) => readTreasuryPostCalculations(controller.signal))
++      .then(rows => { if (!controller.signal.aborted) setMapEvidence({ rows }); })
++      .catch(() => { if (!controller.signal.aborted) setMapEvidence({ error: true }); });
++    return () => controller.abort();
++  }, [posts, showFindings, inSeries, postRetry]);
++
++  useEffect(() => {
++    if (!posts || !postFindings?.rows?.length || !location.hash.startsWith("#world-post-unit-")) return;
++    const row = document.getElementById(location.hash.slice(1));
++    row?.scrollIntoView({ block: "center" });
++    row?.focus({ preventScroll: true });
++  }, [posts, postFindings, location.hash]);
++
+   if (!showFindings) return children;
+   const anchor = anchorFor(chosen.id);
+-  const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : null))}#${anchor}`;
++  const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : posts ? "posts" : null))}#${anchor}`;
+   const sourceRef = `channel_updates:${chosen.sourceId}`;
+-  const resumeFinding = representatives.find((entry) => entry.id === lastReading?.orbit);
++  const resumeFinding = selections.find((entry) => entry.id === lastReading?.orbit);
+   const resume = resumeFinding && worldOrbitReadingLink(lastReading);
+   const rememberFinding = (event) => {
+     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+     const link = event.target.closest("a[href]");
+-    const row = link?.closest('[id^="world-number-material-"]');
++    const row = link?.closest('[id^="world-number-material-"], [id^="world-post-unit-"]');
+     const point = worldOrbitFindingPoint(link?.getAttribute("href"), row ? sliceReturn.replace(`#${anchor}`, `#${row.id}`) : sliceReturn);
+     if (!point) return;
+     saveWorldOrbitReading(point);
+     setLastReading(point);
+   };
+-  return <><div className="sod29-world-orbit-stage">
+-    <article id={anchor} className="sod29-world-orbit-finding">
+-      <h2><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h2>
+-      <p>{chosen.explanation}</p>
++  const otherFindings = featuredRepresentatives([chosen, ...treasurySelections]).slice(1, 5);
++  return <><h2 className="sod29-treasury-title">אוצר המלוכה</h2><div className="sod29-world-orbit-stage">
++    <article id={anchor} className="r29 sod29-world-orbit-finding" data-world-research-front={chosen.family} data-world-reader-source={sourceRef}
++      data-world-reader-href={worldExactSourceHref(sourceRef)} data-world-reader-finding={chosen.id}>
++      <h3><Link to={`/world?${new URLSearchParams({ finding: chosen.id, returnTo: sliceReturn })}`} onClick={rememberFinding}>{chosen.title}</Link></h3>
++      <FindingEvidence finding={chosen} />
++      {chosen.alternate ? <FindingEvidence finding={{ ...chosen, ...chosen.alternate }} /> : null}
++      {chosen.citation ? <span>{chosen.citation}</span> : null}
++      {chosen.review ? <RoyalResearchMark tone="pending">השוואה דורשת אימות</RoyalResearchMark> : null}
++      <span className="sod29-treasury-kind">{chosen.type}</span>
+       <small>צבי (OPOC)</small>
+-      <ContentCardDate2029 label="נוסף למחקר" value={chosen.date} />
+-      <div className="sod29-orbit-finding-actions">
+-        <Link className="sod29-orbit-finding-source" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
+-        <button className="sod29-orbit-finding-source" type="button" aria-expanded={related} aria-controls="world-orbit-results"
++      <ContentCardDate2029 label={chosen.dateLabel || "נוסף למחקר"} value={chosen.date} />
++      <details><summary>על הגילוי</summary><p>{chosen.review || chosen.explanation}</p></details>
++      <div className="r29-btn-group">
++        <Link className="r29-btn is-quiet" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
++        <button className="r29-btn is-quiet" type="button" aria-expanded={related} aria-controls="world-orbit-results"
+           onClick={() => selectPane(related ? null : "related")}>{chosen.batchKey ? "עוד מהאצווה" : "עוד מההודעה"}</button>
+       </div>
+     </article>
+@@ -118,10 +190,11 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
+     <div className="sod29-orbit-index-actions">
+       <button type="button" className="sod29-action" aria-expanded={searchOpen}
+         aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
++      <button type="button" className="sod29-action" aria-expanded={posts} aria-controls="world-orbit-results" onClick={() => selectPane(posts ? null : "posts")}>ממצאים מעובדים מפוסטים</button>
+       {resume ? <Link className="sod29-action" to={resume.href} state={resume.state}>המשך קריאה · <bdi>{resumeFinding.value}</bdi></Link> : null}
+     </div>
+   </div>
+-  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related} onClickCapture={rememberFinding}>
++  <div id="world-orbit-results" className="sod29-world-orbit-results" hidden={!kind && !related && !posts} onClickCapture={rememberFinding}>
+     {kind ? <React.Suspense fallback={<p role="status">פותח את החומר של {chosen.value}…</p>}>
+       <NumberItems key={`${chosen.id}-${kind}`} inline value={chosen.value} orbit={chosen.id} kind={kind} state={material} retry={retry} />
+     </React.Suspense> : null}
+@@ -130,5 +203,51 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
+         sourceRef={chosen.batchKey ? undefined : sourceRef} batchKey={chosen.batchKey}
+         returnTo={sliceReturn} />
+     </React.Suspense> : null}
+-  </div></>;
++    {posts ? <section className="sod29-treasury-posts" aria-label="ממצאים מיחידות פוסט">
++      {postFindings === null ? <p role="status">טוען ממצאים מפוסטים…</p> : null}
++      {postFindings?.error ? <p role="status">קריאת הממצאים נכשלה. <button type="button" className="r29-btn is-quiet" onClick={() => setPostRetry(attempt => attempt + 1)}>ניסיון חוזר</button></p> : null}
++      {postFindings?.rows?.length === 0
++        ? <p>{postFindings.coverage?.partial
++          ? "בחתך שנבדק אין ממצא עם יחידת מקור מאומתת."
++          : "אין כרגע ממצאים מאומתים עם קישור ליחידת פוסט."}</p> : null}
++      {postFindings?.rows?.length ? <ul>{postFindings.rows.map(row => {
++        const anchor = `world-post-unit-${row.id}`;
++        const returnTo = `/world?${paneSearch("posts")}#${anchor}`;
++        return <li key={row.id}>
++          <Link to={`/world?${new URLSearchParams({ finding: row.id, returnTo })}`} id={anchor}>{row.title}</Link>
++          {row.contributor ? <small>{row.contributor}</small> : null}
++          <a className="sod29-orbit-finding-source" href={row.sourceHref} target="_blank" rel="noreferrer"
++            aria-label="יחידת המקור · נפתחת בלשונית חדשה">יחידת המקור</a>
++        </li>;
++      })}</ul> : null}
++      {!inSeries && import.meta.env.VITE_MAP_READING_RELEASE === "true" && mapEvidence === null
++        ? <p role="status">טוען חישובים ממפת המציאות…</p> : null}
++      {!inSeries && mapEvidence?.error
++        ? <p role="status">החישובים ממפת המציאות לא נטענו. <button type="button" className="r29-btn is-quiet"
++          onClick={() => setPostRetry(attempt => attempt + 1)}>ניסיון חוזר</button></p> : null}
++      {!inSeries && mapEvidence?.rows?.length ? <ul aria-label="חישובים מאומתים ממפת המציאות">{mapEvidence.rows.map(({ value, calculations, sources }) => {
++        const [primary, companion] = sources;
++        const locator = primary.evidenceLocator || primary.sourceLocator;
++        return <li key={value} data-world-reader-href={primary.evidenceHref || primary.href}
++          data-world-reader-source={`posts:${primary.postId}#${locator}`}>
++          {calculations.map(calculation => <RoyalResearchCalculation key={`${calculation.id}:${calculation.method}`} {...calculation} />)}
++          {primary.evidence.credit ? <small>{primary.evidence.credit}</small> : null}
++          <Link className="sod29-orbit-finding-source" to={mapWorldHref(primary.key, location.search)}>
++            {value === 718 ? "לציר במפת המציאות" : "ליחידה במפת המציאות"}
++          </Link>
++          {value !== 718 ? <a className="sod29-orbit-finding-source" href={primary.evidenceHref || primary.href} target="_blank" rel="noreferrer">
++            {primary.postId === 5084 ? "מקור · ברכת כהנים" : "מקור · שבילי שפה"}
++          </a> : null}
++          {companion ? <a className="sod29-orbit-finding-source" href={companion.href} target="_blank" rel="noreferrer">הופעה נוספת · תורת הרמז</a> : null}
++        </li>;
++      })}</ul> : null}
++    </section> : null}
++  </div>
++  <section className="sod29-treasury-picks" aria-label="עוד באוצר המלוכה">
++    {otherFindings.map(finding => <Link key={finding.id} className="sod29-treasury-pick" data-world-research-front={finding.family}
++      to={`/world?${paneSearch(null, finding.id)}#${anchorFor(finding.id)}`} preventScrollReset>
++      <bdi>{finding.value}</bdi><span className="sod29-treasury-kind">{finding.type}</span><strong>{finding.title}</strong>
++    </Link>)}
++  </section>
++  </>;
+ }
+diff --git a/src/lib/publicReadingRelease2029.js b/src/lib/publicReadingRelease2029.js
+index c019c3fb0..0223e26fb 100644
+--- a/src/lib/publicReadingRelease2029.js
++++ b/src/lib/publicReadingRelease2029.js
+@@ -85,7 +85,7 @@ function readingEntryQuery(params) {
+ }
+ 
+ function publishedFindingsEntry(path, params) {
+-  return ["/research", "/heichal", "/היכל"].includes(path) && readingEntryQuery(params);
++  return path === "/research" && readingEntryQuery(params);
+ }
+ 
+ export function publicInsightId2029(value) {
+@@ -192,7 +192,7 @@ export function publicReadingExternalSourceHref(value) {
+ // "back in three days": the page says so and Retry-After is 30 days. /numbers continues at /number (permanent redirect). Personal, payment, mailing and
+ // private screens are NOT in this list and stay out of the index.
+ export const PUBLIC_TEMPORARILY_CLOSED_PATHS = Object.freeze([
+-  "/research", "/heichal", "/היכל", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
++  "/research", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
+   "/reality",
+ ]);
+ export const PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER = 2592000; // 30 days, in seconds: under construction (ZURIEL 18.11.2026)
+@@ -269,7 +269,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
+   path = addressPath(pathname);
+   if (!path || ["/*", "/$1", "/SLUG"].includes(path)) return "missing";
+   if (publicReadingContinuation(pathname, search)) return "continuation";
+-  if (path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
++  // Serve the existing data-free, noindex account shell. The exact workspace
++  // route mounts only after the canonical feature gate has checked access.
++  if (isHeichalWorkspacePath(path) || path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
+   if (/^\/2029\/me\/(?:public-page|page-editor|profile|messages|notifications|progress|research|notes)$/.test(path)) return "account";
+   if (isPublicResearchReading2029(path, search)) return "public";
+   // Only existing application surfaces; arbitrary /api or unknown paths do not
+@@ -292,6 +294,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
+ export function publicReadingLinkState2029(href, { isAdmin = false } = {}) {
+   const address = String(href || "").split("#")[0];
+   const i = address.indexOf("?");
++  // Static link lists have no live flag read. Keep their public projection
++  // closed; the interactive site menu consumes the live canonical state.
++  if (isHeichalWorkspacePath(i < 0 ? address : address.slice(0, i))) return isAdmin === true ? "admin-view" : "closed";
+   return i < 0 ? publicReadingPath(address, { isAdmin })
+     : publicReadingPath(address.slice(0, i), { isAdmin, search: address.slice(i + 1) });
+ }
+diff --git a/src/lib/research/ResearchProvider.jsx b/src/lib/research/ResearchProvider.jsx
+index f1a7128a9..acfb5f578 100644
+--- a/src/lib/research/ResearchProvider.jsx
++++ b/src/lib/research/ResearchProvider.jsx
+@@ -87,7 +87,9 @@ export default function ResearchProvider({ children }) {
+ function PrincipalResearchProvider({ children, userId, disabled, personalLocked, isAdmin }) {
+   const { pathname, search, hash } = useLocation();
+   const workspaceActive = isResearchWorkspace2029(pathname, {
+-    heichalResearch: !PUBLIC_READING_RELEASE,
++    // Research operations still require verified admin admission below. The
++    // workspace page itself mounts only behind the canonical route flag.
++    heichalResearch: !PUBLIC_READING_RELEASE || (isAdmin && Boolean(userId)),
+   });
+   const workspace = useRef(workspaceActive);
+   workspace.current = workspaceActive;
+diff --git a/src/lib/research/mapUnitCatalog2029.js b/src/lib/research/mapUnitCatalog2029.js
+index 7426a2ce2..d1f816d7f 100644
+--- a/src/lib/research/mapUnitCatalog2029.js
++++ b/src/lib/research/mapUnitCatalog2029.js
+@@ -7,6 +7,7 @@ import { orderedSourceUpdates, PROVEN_POST_SOURCE_UPDATES } from "./postSourceUp
+ import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
+ import { getPublicResearchClient } from "./researchViewMode.js";
+ import { FZ1073_FLIGHT_REGION, FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
++import { mapUnitEvidenceInput, readMapUnitEvidence, reviewedMapPostIds, reviewedMapUnits } from "./worldMapUnitEvidence2029.js";
+ 
+ const fields = "id,title,slug,tags,categories,source,link,wp_id,image_url,thumb_url,date";
+ 
+@@ -35,26 +36,76 @@ function flightRow(post, source) {
+ // Home and the post rail need only the reviewed pair. Reserve the bounded source-body read for the full World timeline.
+ export async function readMapTimeline(signal, { all = false } = {}) {
+   const client = getPublicResearchClient();
+-  const ids = all ? [...Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number), FZ1073_POST_ID] : mapTimelinePostIds;
++  const ids = all ? [...new Set([...Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number), ...reviewedMapPostIds])] : mapTimelinePostIds;
+   const entries = await Promise.all(ids.map(async id => {
+     const proofs = PROVEN_POST_SOURCE_UPDATES[id];
+     const editorial = mapUnitReading(id);
+     const slug = id === FZ1073_POST_ID ? FZ1073_SLUG : editorial?.slug || proofs?.[0]?.sourceSlug;
+-    if (!slug) return [];
+-    const query = client.from("posts").select(all ? fields + ",content" : fields)
+-      .eq("id", id).eq("slug", slug).eq("home_hidden", false).or(publicPostOnlyFilter());
++    let query = client.from("posts").select(all ? fields + ",content" : fields)
++      .eq("id", id).eq("home_hidden", false).or(publicPostOnlyFilter());
++    if (slug) query = query.eq("slug", slug);
+     if (!all) query.like("content", '%id="' + editorial.key + '"%');
+     const { data, error } = await query.abortSignal(signal).maybeSingle();
+     if (error) throw error;
+-    if (!data) return [];
++    if (!data || hasSuppressedPublicPostTag(data) || ["gpt-draft", "web"].includes(data.source)) return [];
+     if (!all) return proofs.filter(proof => proof.targetId === editorial.key).map(proof => mapRow(data, proof));
+ 
+     const source = new DOMParser().parseFromString(data.content || "", "text/html");
+-    if (id === FZ1073_POST_ID) return [flightRow(data, source)];
++    const flight = id === FZ1073_POST_ID ? flightRow(data, source) : null;
++    if (!flight && !contentSeriesKeysForPost(data).includes("reality-map")) return [];
++    const supplied = (await reviewedMapUnits(data, source)).map(row => {
++      if (row.key === FZ1073_FLIGHT_UNIT && flight) return { ...row, ...flight, companionReading: false };
++      return { ...row, postId: id, postTitle: data.title, publishedAt: data.date,
++        cover: data.image_url || data.thumb_url || null, proposed: flight?.proposed };
++    });
++    if (!proofs) return supplied.length ? supplied : flight ? [flight] : [];
+     const counts = new Map();
+     for (const node of source.querySelectorAll("[id]")) counts.set(node.id, (counts.get(node.id) || 0) + 1);
+     const aliases = Number(id) === mapLeadId && counts.get(sharsharId) === 1 ? sharsharSourceIds : [];
+-    return proofs.filter(proof => counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => mapRow(data, proof));
++    const saved = proofs.filter(proof => counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => {
++      const row = mapRow(data, proof);
++      return row && { ...row, evidenceInput: mapUnitEvidenceInput(row.key, source.getElementById(row.key)) };
++    });
++    return [...saved, ...supplied];
+   }));
+-  return orderedSourceUpdates(entries.flat().filter(Boolean));
++  const rows = orderedSourceUpdates(entries.flat().filter(Boolean));
++  return all ? readMapUnitEvidence(client, rows, signal).catch(() => rows) : rows;
++}
++
++const treasuryChoices = [
++  { value: 718, lead: "source-region-october-718", count: 1 },
++  { value: 611, lead: "mafteach-lagan", companion: "mafteach-source-611", count: 2 },
++  { value: 1258, lead: "mafteach-lagan", companion: "mafteach-source-1258", count: 2 },
++  { value: 3148, lead: "mafteach-lagan", companion: "mafteach-source-3148", count: 2 },
++  { value: 878, lead: "olam-hafuch-878", count: 2 },
++  { value: 898, lead: "birkat-outer-inner", count: 1 },
++];
++
++// Use the same exact-source and public calculation readers as the series.
++// A related publication contributes an occurrence, not a second calculation or a series membership.
++export async function readTreasuryPostCalculations(signal) {
++  const client = getPublicResearchClient();
++  const { data, error } = await client.from("posts").select(fields + ",content")
++    .in("id", [FZ1073_POST_ID, 5018, 5078, 5084]).eq("home_hidden", false).or(publicPostOnlyFilter()).abortSignal(signal);
++  if (error) throw error;
++  const posts = (data || []).filter(post => !hasSuppressedPublicPostTag(post) && !["gpt-draft", "web"].includes(post.source)
++    && (post.id === 5078 || contentSeriesKeysForPost(post).includes("reality-map")));
++  const reviewed = (await Promise.all(posts.map(async post => {
++    const source = new DOMParser().parseFromString(post.content || "", "text/html");
++    const units = await reviewedMapUnits(post, source);
++    return units.map(row => ({ ...row, postId: post.id }));
++  }))).flat();
++  const requested = new Set(treasuryChoices.flatMap(({ lead, companion }) => companion ? [lead, companion] : [lead]));
++  const checked = await readMapUnitEvidence(client, reviewed.filter(row => requested.has(row.key)), signal);
++  const byKey = new Map(checked.map(row => [row.key, row]));
++  const identity = calculation => `${calculation.id}:${calculation.method}`;
++  return treasuryChoices.flatMap(({ value, lead, companion, count }) => {
++    const row = byKey.get(lead);
++    const calculations = row?.evidence?.calculations.filter(item => item.value === value) || [];
++    if (calculations.length !== count || (value === 718 && !row.evidence.credit)) return [];
++    const related = byKey.get(companion);
++    const relatedIdentities = new Set(related?.evidence?.calculations.map(identity));
++    const sources = related && calculations.every(item => relatedIdentities.has(identity(item))) ? [row, related] : [row];
++    return [{ value, calculations, sources }];
++  });
+ }
+diff --git a/src/lib/research/post2029ReadingProjection.js b/src/lib/research/post2029ReadingProjection.js
+index dba986962..d2347d9c1 100644
+--- a/src/lib/research/post2029ReadingProjection.js
++++ b/src/lib/research/post2029ReadingProjection.js
+@@ -17,7 +17,7 @@ export function isPostEnglishExpression(expression) {
+ }
+ 
+ import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
+-import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG } from "./postSpecialReadings2029.js";
++import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG, REVIEWED_POST_PASSAGES } from "./postSpecialReadings2029.js";
+ export { postReadingHtml2029 };
+ 
+ const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
+@@ -200,6 +200,9 @@ export function resolvePostReadingRegion(projection, context, hash = "") {
+   const byLocator = (locator) => regions.find((region) => locator === `#source-region-${region.id}`)?.id || null;
+   const fromHash = byLocator(hash);
+   if (fromHash) return fromHash;
++  // The exact source locator resolves after the saved reading body is mapped.
++  // A remembered region must not compete for focus while that happens.
++  if (/^#post-(?:legacy|passage)-[a-f0-9]{64}-/.test(hash)) return null;
+   const post = projection?.post;
+   const samePost = post && context?.subject?.type === "post"
+     && String(context.subject.id) === String(post.id)
+@@ -1064,6 +1067,26 @@ function locateSavedPostAnnotations(source, root, digest) {
+   });
+ }
+ 
++function locateReviewedPostPassages(sourcePost, source, root, digest) {
++  for (const { key, selector, witness, exact } of REVIEWED_POST_PASSAGES[sourcePost.id] || []) {
++    const find = tree => [...tree.querySelectorAll(selector)].filter(node => {
++      const text = node.textContent.replace(/\s+/gu, " ").trim();
++      return !node.closest("[hidden],[aria-hidden='true']") && (exact ? text === witness : text.startsWith(witness));
++    });
++    const saved = find(source), rendered = find(root);
++    if (saved.length !== 1 || rendered.length !== 1
++      || saved[0].textContent.replace(/\s+/gu, " ").trim() !== rendered[0].textContent.replace(/\s+/gu, " ").trim()) continue;
++    const target = rendered[0];
++    if (!target.id) {
++      const id = `post-passage-${digest}-${key}`;
++      if (root.querySelector(`[id="${id}"]`)) continue;
++      target.id = id;
++      target.dataset.postPresentationAnchor = "true";
++    }
++    if ([...root.querySelectorAll("[id]")].filter(node => node.id === target.id).length === 1) target.dataset.postReviewedPassage = key;
++  }
++}
++
+ function boxOperandTarget(row, expression, ordinal, anchor) {
+   const existing = [...row.querySelectorAll("[data-post-box-operand],[data-post-equality-operand]")]
+     .find(node => node.textContent === expression && (node.dataset.postBoxOperand === String(ordinal) || !node.hasAttribute("data-post-box-operand")));
+@@ -1177,6 +1200,7 @@ export async function collectPostLegacyOccurrences2029(sourcePost, root) {
+   normalizePostDuplicateSourceIds(template.content, root, digest);
+   preparePostReadingDom(root);
+   locateSavedPostAnnotations(template.content, root, digest);
++  locateReviewedPostPassages(sourcePost, template.content, root, digest);
+   root.dataset.postSourceDigest = digest;
+   const legacy = saved.flatMap((node, index) => {
+     const expression = node.getAttribute("data-gem");
+diff --git a/src/lib/research/postSpecialReadings2029.js b/src/lib/research/postSpecialReadings2029.js
+index 5cc6b15f1..9cdfb304c 100644
+--- a/src/lib/research/postSpecialReadings2029.js
++++ b/src/lib/research/postSpecialReadings2029.js
+@@ -8,3 +8,16 @@ export const FZ1073_FLIGHT_UNIT = `source-region-${FZ1073_FLIGHT_REGION.id}`;
+ export const BENNETT_SALT_SLUG = "bennett-melach-631-78";
+ export const ELECTIONS_SLUG = "sharshar-elections-redemption-hints-draft";
+ export const SPECIAL_READING_SLUGS = Object.freeze([GOLDEN_SLUG, FZ1073_SLUG, BENNETT_SALT_SLUG, ELECTIONS_SLUG]);
++
++// Reviewed passage witnesses in the authored body. The existing reader binds the
++// presentation address to the source snapshot; the post and its text retain their identity.
++export const REVIEWED_POST_PASSAGES = Object.freeze({
++  92: [
++    { key: "day-358", selector: "h1,h2,h3,h4,h5,h6", witness: "358 = משיח", exact: true },
++    { key: "hour-1820", selector: "h1,h2,h3,h4,h5,h6", witness: "1820 זה סוד י-הוה", exact: true },
++  ],
++  5084: [
++    { key: "birkat-outer-inner", selector: "p", witness: "המעטפת החיצונית של המשולש (תשע המילים) עולה 1820" },
++    { key: "birkat-panim", selector: "p", witness: "וכאן נפתח חיבור: הביטוי «פנים חדשות» שווה אף הוא 898" },
++  ],
++});
+diff --git a/src/lib/research/worldMapUnitEvidence2029.js b/src/lib/research/worldMapUnitEvidence2029.js
+new file mode 100644
+index 000000000..eb2a8fbc4
+--- /dev/null
++++ b/src/lib/research/worldMapUnitEvidence2029.js
+@@ -0,0 +1,180 @@
++import { sourceContainsFindingExpression } from "./zviFindingEvidence.js";
++import { publicPostHref } from "../publicPostUrls.js";
++
++const salt = ["d2222d88-26d0-41cc-9c88-05b3a222ac2e", "מלח", "רגיל", "ragil", 78];
++// Exact public source occurrences already admitted by mapUnitCatalog. Each
++// tuple points to a stored expression and only the stated method column.
++const units = {
++  "yamin-smol-2026-5787-1237-1158": { credit: "יניב לוי", phrase: "פריצה של השמאל", claims: [
++    ["b3fff8e8-2c77-45dc-ad1e-7b72eb352298", "ימין ושמאול תפרצי", "מילוי", "miluy", 2026],
++    ["d057b2cf-c50b-4f4c-9e22-f3ff90ec008b", "תפרצי בתשפז", "ריבוע", "ribua", 5787],
++  ] },
++  "knesset-sworn-1234-1011": { phrase: "יום השבעת הכנסת ה־26", pending: { expression: "משיח י-הוה", value: 1437 }, claims: [
++    ["dc04a278-a46e-4b9f-b297-2cb0043079a9", "ממשלת משיח בן דוד", "רגיל", "ragil", 1234],
++    ["198e080a-e493-4a74-9aac-54d5ffacd9a0", "התגלות השכינה", "רגיל", "ragil", 1234],
++  ] },
++  "netanyahu-77-mazal": { phrase: "פרשת בראשית", claims: [
++    ["3df0834d-1351-4da6-9589-111db98a9c79", "מזל", "רגיל", "ragil", 77],
++  ] },
++  "sharshar-shoes-66": { phrase: "יש לי שישים ושש זוגות", claims: [
++    ["b7534c3c-1a95-4f9f-bd3f-94a7dc7fde75", "בן דוד", "רגיל", "ragil", 66],
++  ] },
++  "bennett-salt-covenant-unity-20261119": { phrase: "ברית מלח", claims: [salt] },
++  "bennett-israel-78": { phrase: "שנות עצמאות", claims: [salt] },
++  "election-turnout-777-news-signal": { sources: [
++    ["https://www.timesofisrael.com/liveblog_entry/near-final-election-turnout-at-77-7-highest-since-1999/", "הדיווח בזמן אמת · 77.7%"],
++    ["https://www.timesofisrael.com/liveblog_entry/central-elections-committee-publishes-final-election-results-knesset-to-be-sworn-in-nov-10/", "פרסום התוצאות הסופיות · 77.9%"],
++  ] },
++  "bennett-dead-sea-sequence": { sources: [
++    ["/post/yam-hamelach-tiferet-geula", "הפוסט על ים המלח ותפארת"],
++    ["https://www.mako.co.il/news-politics/2026_q3/Article-af2d728ffded0a1027.htm", "הסרטון והתיעוד ב־N12"],
++    ["https://www.timesofisrael.com/man-arrested-for-throwing-salt-shakers-at-bennett-during-campaign-stop-in-bnei-brak/", "דיווח Times of Israel על האירוע"],
++  ] },
++};
++
++export function mapUnitEvidenceInput(key, section) {
++  const evidence = Object.hasOwn(units, key) && units[key];
++  if (!evidence || section?.localName !== "section") return null;
++  return evidenceInput(evidence, section.textContent, section);
++}
++
++function evidenceInput(evidence, text, section) {
++  const sourceText = text.replace(/\s+/gu, " ");
++  const mentions = phrase => phrase && (sourceContainsFindingExpression(sourceText, phrase)
++    || [...(section.querySelectorAll?.("[data-gem]") || [])].some(node => node.dataset.gem === phrase
++      && node.textContent.trim() === phrase && !node.closest("[hidden],[aria-hidden='true']")));
++  const credit = evidence.credit && sourceText.includes(evidence.creditWitness || `מאת: ${evidence.credit}`) ? evidence.credit : null;
++  if (evidence.credit && !credit) return null;
++  const claims = (evidence.claims || []).filter(([, expression, , , value]) => mentions(expression) && mentions(String(value)));
++  const sources = evidence.sources ? new Set([...section.querySelectorAll("a[href]")].map(link => link.getAttribute("href"))) : null;
++  const pending = evidence.pending && mentions(evidence.pending.expression) && mentions(String(evidence.pending.value))
++    ? evidence.pending : null;
++  return { credit, claims, phrase: mentions(evidence.phrase) ? evidence.phrase : null,
++    pending, sources: (evidence.sources || []).filter(([href]) => sources.has(href)) };
++}
++
++const regular = (id, expression, value) => [id, expression, "רגיל", "ragil", value];
++const mashiach = "534f0035-0617-4036-9a57-f58692b3164e";
++const mafteach = "589ecc76-8930-4529-bb9c-ed9d33830a51";
++const toratHaremez = "d80a6754-6491-40ee-b0c5-cdd76bac4f57";
++const key611 = [regular(mafteach, "מפתח לגן", 611), regular("20e03df2-8f40-41c1-ab91-a06a1e991f53", "תורה", 611)];
++const key1258 = [[mafteach, "מפתח לגן", "מילוי", "miluy", 1258], regular(toratHaremez, "תורת הרמז", 1258)];
++const key3148 = [[toratHaremez, "תורת הרמז", "מילוי דמילוי", "miluy_demiluy", 3148],
++  ["c38edc6e-86e4-4af1-9818-4555dc33d934", "הישועה תתגלה", "מילוי דמילוי", "miluy_demiluy", 3148]];
++const reviewed = {
++  5112: [
++    { region: "flight-1073", evidenceRegion: "visual-363", label: "מספר הטיסה · 1073", related: ["visual-363", "פסוק וחישובים בחלק הקודם"],
++      claims: [regular("27c835c7-4d1d-496b-a3c3-f4ed46c4c12a", "ולמות לא נתנני", 1073)],
++      pending: { expression: "אשר בשמים ממעל", value: 1073 } },
++    { region: "visual-363", label: "הצילום ליד המטוס · 363", claims: [regular("9bc7ffdf-ee82-4014-90e6-f5a5889d8167", "המשיח", 363)] },
++    { region: "october-718", label: "ציר 718", credit: "סלי עלמה מור", creditWitness: "רמז מאת סלי עלמה מור",
++      claims: [regular("54321d8f-08b0-4e7c-aba8-3d9aa9761071", "שביעי באוקטובר", 718)] },
++    { region: "trust-axis", label: "ציר הביטחון · 75, 750 ו־7500", claims: [regular("2e8b185e-bf33-4c6a-aca7-c87e37c8b393", "בטחון", 75),
++      regular("52c24b0c-3e42-4ca9-8e36-ad9ef924dcbc", "הנה עין יהוה אל יראיו למיחלים לחסדו", 750)] },
++    { region: "smit-machchhar", label: "קפטן סמיט מאצ׳הר", claims: [regular("bc5a897b-4086-4e2e-9717-2e5791d8b479", "מאצ׳הר", 336)],
++      pending: { expression: "סמיט מאצ׳הר", value: 455 } },
++  ],
++  5018: [
++    { key: "bereshit-86", label: "בראשית באנגלית · 86", mark: "Bereshit", witness: "באנגלית מחשבים בפשטות:", phrase: "Bereshit = 86" },
++    { key: "mafteach-lagan", label: "מפתח לגן · 611, 1258 ו־3148", mark: "מפתח לגן", witness: "ישר מהמחשבון:",
++      claims: [...key611, ...key1258, ...key3148] },
++    { key: "olam-hafuch-878", label: "עולם הפוך ראיתי · 878", mark: "עולם הפוך ראיתי", witness: "«עולם הפוך ראיתי» = 878", claims: [
++      regular("4a56171b-881f-4d91-b5ed-25ceb711b621", "עולם הפוך ראיתי", 878), [mashiach, "משיח", "מילוי", "miluy", 878],
++    ] },
++  ],
++  // Related source only. The post's existing taxonomy does not include Map of Reality.
++  5078: [
++    { key: "mafteach-source-611", label: "תורת הרמז · החישוב 611", mark: "מפתח לגן", witness: "611 = מפתח לגן = תורה", claims: key611 },
++    { key: "mafteach-source-1258", label: "תורת הרמז · החישוב 1258", mark: "מפתח לגן", witness: "1258 = מילוי(מפתח לגן) = תורת הרמז", claims: key1258 },
++    { key: "mafteach-source-3148", label: "תורת הרמז · החישוב 3148", mark: "תורת הרמז", witness: "3148 = מילוי-דמילוי(תורת הרמז) = מילוי-דמילוי(הישועה תתגלה)", claims: key3148 },
++  ],
++  5084: [{ key: "birkat-outer-inner", label: "ברכת כהנים · מעטפת 1820 ופנים 898", passage: true,
++    related: ["birkat-panim", "פנים חדשות · 898"], evidenceAtRelated: true,
++    claims: [regular("f78fc374-31a9-492c-b1fc-820d49c460ea", "פנים חדשות", 898)] }],
++  5003: [{ key: "matrix-506", label: "משוואת הגאולה של 506", mark: "כבוד יהוה יתגלה", witness: "כבוד יהוה יתגלה = 506 (רגיל) · אני גואלך = 506 (מילוי בלבד)",
++    claims: [regular("1794418b-c15c-41db-890c-5d586de016b8", "כבוד יהוה יתגלה", 506)], pending: { expression: "אני גואלך", method: "מילוי בלבד", value: 506 } }],
++  5004: [{ key: "squid-456", label: "משחקי הדיונון · פרצוף 456", mark: "פרצוף", witness: "💎 גאולה = 45 (רגיל) · 56 (מסתתר) · פרצוף = 456",
++    claims: [regular("c7da8959-5b85-44ce-bbf7-85b53fb1e1fa", "פרצוף", 456)] }],
++  92: [{ key: "day-358", label: "צירי היום והשעה · 358 ו־18:20", passage: true, related: ["hour-1820", "הקטע על 1820"], claims: [regular(mashiach, "משיח", 358)] }],
++};
++
++export const reviewedMapPostIds = Object.keys(reviewed).map(Number).filter(id => id !== 5078);
++
++// Resolve the same presentation anchors the authoritative Post reader creates.
++// This is a read-time projection. No source_ref, finding, or graph edge is written.
++export async function reviewedMapUnits(post, doc) {
++  const specs = reviewed[post.id];
++  if (!specs) return [];
++  const { post2029ReadingInternals: reader, collectPostLegacyOccurrences2029 } = await import("./post2029ReadingProjection.js");
++  if (post.id === 5112) {
++    const projected = new DOMParser().parseFromString(reader.markFz1073RegionHeadings(post.content), "text/html");
++    const headings = [...projected.querySelectorAll("[data-source-heading='true']")];
++    const captain = reader.buildFz1073Experience(post).connections.find(connection => connection.id === "topic-india-source");
++    const regions = new Map(reader.FZ1073_REGIONS.flatMap(({ id, heading }) => {
++      const match = headings.filter(node => node.textContent.trim() === heading);
++      if (match.length !== 1) return [];
++      const next = headings[headings.indexOf(match[0]) + 1];
++      const range = projected.createRange();
++      range.setStartBefore(match[0]);
++      if (next) range.setEndBefore(next);
++      else range.setEnd(projected.body, projected.body.childNodes.length);
++      return [[id, range.cloneContents()]];
++    }));
++    return specs.flatMap(spec => {
++      const body = regions.get(spec.evidenceRegion || spec.region);
++      const key = `source-region-${spec.region}`;
++      if (!regions.has(spec.region) || !body) return [];
++      const proof = evidenceInput(spec, body.textContent, body);
++      if (!proof) return [];
++      if (spec.related && regions.has(spec.related[0])) proof.sources.push([publicPostHref(post, { hash: `source-region-${spec.related[0]}` }), spec.related[1]]);
++      if (spec.region === "smit-machchhar" && captain?.href) proof.sources.push([captain.href, captain.label]);
++      const evidenceLocator = spec.evidenceRegion ? `source-region-${spec.evidenceRegion}` : null;
++      return [{ key, sourceLocator: key, label: spec.label, href: publicPostHref(post, { hash: key }), evidenceInput: proof,
++        evidenceLocator, evidenceHref: evidenceLocator && publicPostHref(post, { hash: evidenceLocator }), companionReading: true }];
++    });
++  }
++
++  const root = doc.createElement("div");
++  root.innerHTML = reader.markLegacyEqualityLines(post.content);
++  const occurrences = await collectPostLegacyOccurrences2029(post, root);
++  const byId = new Map([...root.querySelectorAll("[id]")].map(node => [node.id, node]));
++  const passages = new Map([...root.querySelectorAll("[data-post-reviewed-passage]")].map(node => [node.dataset.postReviewedPassage, node]));
++  return specs.flatMap(spec => {
++    const candidates = spec.passage ? [passages.get(spec.key)].filter(Boolean)
++      : occurrences.filter(item => item.expression === spec.mark && item.locator)
++        .map(item => byId.get(item.locator.slice(1))).filter(node =>
++          node?.closest("p,li,td,figcaption,div")?.textContent.replace(/\s+/gu, " ").trim().startsWith(spec.witness));
++    if (candidates.length !== 1) return [];
++    const target = candidates[0];
++    const block = spec.passage ? target : target.closest("p,li,td,figcaption,div");
++    const related = spec.related && passages.get(spec.related[0]);
++    if (spec.evidenceAtRelated && !related) return [];
++    const evidenceTarget = spec.evidenceAtRelated ? related : block;
++    const proof = evidenceInput(spec, evidenceTarget.textContent, evidenceTarget);
++    if (related) proof.sources.push([publicPostHref(post, { hash: related.id }), spec.related[1]]);
++    const evidenceLocator = spec.evidenceAtRelated ? related.id : null;
++    return [{ key: spec.key, sourceLocator: target.id, label: spec.label, href: publicPostHref(post, { hash: target.id }),
++      evidenceLocator, evidenceHref: evidenceLocator && publicPostHref(post, { hash: evidenceLocator }), evidenceInput: proof, companionReading: true }];
++  });
++}
++
++export async function readMapUnitEvidence(client, rows, signal) {
++  const ids = [...new Set(rows.flatMap(row => row.evidenceInput?.claims.map(([id]) => id) || []))];
++  const result = ids.length ? await client.from("gematria_words")
++    .select("id,phrase,ragil,miluy,ribua,miluy_demiluy,is_verified,is_published,is_encrypted")
++    .in("id", ids).eq("is_verified", true).eq("is_published", true)
++    .or("is_encrypted.is.null,is_encrypted.eq.false").abortSignal(signal) : null;
++  const stored = new Map((result?.error ? [] : result?.data || []).map(row => [row.id, row]));
++  return rows.map(({ evidenceInput, ...row }) => {
++    if (!evidenceInput) return row;
++    const calculations = evidenceInput.claims.flatMap(([id, expression, method, column, value]) => {
++      const existing = stored.get(id);
++      return existing?.phrase === expression && existing[column] === value
++        && existing.is_verified === true && existing.is_published === true && existing.is_encrypted !== true
++        ? [{ id, expression, method, value }] : [];
++    });
++    const { credit, phrase, pending, sources } = evidenceInput;
++    if (!calculations.length && !phrase && !pending && !sources?.length) return row;
++    return { ...row, evidence: { credit, phrase, pending, calculations, sources } };
++  });
++}
+diff --git a/src/lib/research/worldOrbitReading2029.js b/src/lib/research/worldOrbitReading2029.js
+index a7d8932e3..46890648e 100644
+--- a/src/lib/research/worldOrbitReading2029.js
++++ b/src/lib/research/worldOrbitReading2029.js
+@@ -7,6 +7,8 @@ const origin = "https://world.invalid";
+ const uuid = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+ const materialAnchor = new RegExp(`^#world-number-material-(?:(?:channel_updates|gallery_images)-)?${uuid}$`, "i");
+ 
++const postUnitAnchor = new RegExp(`^#world-post-unit-${uuid}$`, "i");
++
+ function worldUrl(href) {
+   if (typeof href !== "string" || !href.startsWith("/world?") || /[\\\u0000-\u0020]/.test(href)) return null;
+   try {
+@@ -21,10 +23,10 @@ function readingOrigin(href) {
+   const fallback = worldOrbitReturnHref(orbit);
+   if (!fallback) return null;
+   const anchor = fallback.slice(fallback.indexOf("#"));
+-  if (url.hash !== anchor && !materialAnchor.test(url.hash)) return null;
+   const material = url.searchParams.get("material");
++  if (url.hash !== anchor && !materialAnchor.test(url.hash) && !(material === "posts" && postUnitAnchor.test(url.hash))) return null;
+   const params = new URLSearchParams({ orbit });
+-  if (material === "related" || Object.hasOwn(NUMBER_MATERIAL_LABELS, material)) params.set("material", material);
++  if (material === "related" || material === "posts" || Object.hasOwn(NUMBER_MATERIAL_LABELS, material)) params.set("material", material);
+   if (url.searchParams.get("view") === WORLD_LANDING_VIEW.REALITY_MAP) {
+     params.set("view", WORLD_LANDING_VIEW.REALITY_MAP);
+     const selected = url.searchParams.get("selected");
+diff --git a/src/lib/research/worldPublicFindingReader.js b/src/lib/research/worldPublicFindingReader.js
+index 23b91f03f..fadc5752e 100644
+--- a/src/lib/research/worldPublicFindingReader.js
++++ b/src/lib/research/worldPublicFindingReader.js
+@@ -136,7 +136,7 @@ async function readExactSource(client, sourceRef) {
+   if (!id) {
+     const source = exactPublicSource(sourceRef);
+     if (source && ["gallery_images", "posts"].includes(source.family)) {
+-      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], false, true)).get(source.ref);
++      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], { exactPostReading: true })).get(postAdmissionKey(source, true));
+       if (!admitted) throw new Error("public_finding_source_unavailable");
+       return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
+         && clean(sourceRef).includes("#") && !admitted.unitHref };
+@@ -258,10 +258,15 @@ function exactPublicSource(ref) {
+   return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}`, locator: post[2] } : null;
+ }
+ 
++function postAdmissionKey(source, exactPostReading) {
++  return exactPostReading && source.family === "posts" && source.locator ? `${source.ref}#${source.locator}` : source.ref;
++}
++
+ // Re-admit exact sources anonymously using their existing owners. Bot logs and
+ // unknown families do NOT become public merely because a finding is approved.
+-async function publicDiscoverySources(client, rows, numberMaterial = false, exactPostReading = false) {
+-  const sources = new Map(rows.map((row) => exactPublicSource(row.source_ref)).filter(Boolean).map((source) => [source.ref, source]));
++async function publicDiscoverySources(client, rows, { numberMaterial = false, exactPostReading = false } = {}) {
++  const sources = new Map(rows.map(row => exactPublicSource(row.source_ref)).filter(Boolean)
++    .map(source => [postAdmissionKey(source, exactPostReading), source]));
+   const admitted = new Map();
+   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
+   if (channels.length) {
+@@ -295,29 +300,44 @@ async function publicDiscoverySources(client, rows, numberMaterial = false, exac
+         if (href) admitted.set(source.ref, { sourceRef: source.ref, sourceHref: href });
+       }
+     }
+-    // Bound concurrency as well as page size; no source-content/engine requests.
+-    for (let offset = 0; offset < posts.length; offset += 4) {
+-      await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
+-        const readUnit = exactPostReading && rows.length === 1 && Boolean(source.locator);
+-        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: readUnit, client });
+-        if (post?.id !== source.id || !clean(post.slug)) return;
+-        let unitHref = null;
+-        const candidateHref = source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator);
+-        if (candidateHref) {
++    const byPost = new Map();
++    for (const source of posts) {
++      if (!byPost.has(source.id)) byPost.set(source.id, []);
++      byPost.get(source.id).push(source);
++    }
++    const groups = [...byPost.values()];
++    // Read each already-public post once, and only include its body for exact-unit reads.
++    for (let offset = 0; offset < groups.length; offset += 4) {
++      await Promise.all(groups.slice(offset, offset + 4).map(async (occurrences) => {
++        const postId = occurrences[0].id;
++        const readUnit = exactPostReading && occurrences.some(source => source.locator);
++        const post = await fetchPublicWorldPostSource({ postId, includeContent: readUnit, client });
++        if (post?.id !== postId || !clean(post.slug)) return;
++        const verifyUnits = (rows.length === 1 || exactPostReading) && occurrences.some(source => source.locator);
++        const savedUnits = new Set();
++        const exactUnits = new Map();
++        if (verifyUnits) {
+           const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
+-          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = candidateHref;
+-          if (!unitHref && readUnit && typeof post.content === "string") {
+-            // Inspect the stored, already-admitted Post on an exact finding open only. The inert template loads no media.
++          for (const unit of publicProvenPostSourceUpdates(post)) savedUnits.add(unit.targetId);
++          if (readUnit && typeof post.content === "string") {
+             const template = globalThis.document?.createElement("template");
+             if (template) {
+               template.innerHTML = post.content;
+-              const matches = [...template.content.querySelectorAll("[id]")].filter(node => node.id === source.locator);
+-              if (matches.length === 1 && matches[0].getAttribute("data-sod-unit") === source.locator
+-                && matches[0].closest("[data-sod-update-stack][data-reading-timeline]")) unitHref = candidateHref;
++              for (const node of template.content.querySelectorAll("[id]")) {
++                const visibleUnique = !exactUnits.has(node.id) && !node.closest("[hidden],[aria-hidden='true']");
++                const authored = node.getAttribute("data-sod-unit") === node.id
++                  && node.closest("[data-sod-update-stack][data-reading-timeline]");
++                exactUnits.set(node.id, Boolean(visibleUnique && (authored || savedUnits.has(node.id))));
++              }
+             }
+           }
+         }
+-        admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
++        for (const source of occurrences) {
++          const unitHref = (readUnit && globalThis.document ? exactUnits.get(source.locator) : savedUnits.has(source.locator))
++            ? publicPostUnitHref(post, source.locator) : null;
++          admitted.set(postAdmissionKey(source, exactPostReading),
++            { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
++        }
+       }));
+     }
+   }
+@@ -353,12 +373,14 @@ export async function admitPublicCandidateRows(client, rows) {
+ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
+   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
+   groupByExactText = false, numberMaterial = false, batchKey = null, exactStatement = null, includeZviWording = false,
++  verifiedPostUnitsOnly = false,
+ } = {}) {
+   const q = clean(query).replace(/\s+/g, " ");
+   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
+   const scopeParts = [value, q, source?.ref || null, contributorId];
+   if (numberMaterial || batchKey) scopeParts.push(numberMaterial, batchKey);
+   if (exactStatement != null) scopeParts.push(exactStatement);
++  if (verifiedPostUnitsOnly) scopeParts.push("verified-post-units");
+   const scope = JSON.stringify(scopeParts);
+   const phase = cursor?.phase == null ? "verified" : cursor.phase;
+   const tierStart = cursor?.start === true;
+@@ -370,6 +392,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+     || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
+     || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
+       || !exactStatement.trim() || exactStatement.length > 1500))
++    || (verifiedPostUnitsOnly && (phase !== "verified" || pageSize > 8 || numberMaterial || contributorId || batchKey))
+     || !["verified", "candidate"].includes(phase)
+     || (cursor && cursor.scope !== scope)
+     || (cursor && tierStart && phase !== "candidate")
+@@ -380,7 +403,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+   // contributor scope needs its source join; otherwise research_objects under the same public RLS
+   // (privacy_scope='public', person_only excluded by ro_public_read and again by the filter below).
+   const readTier = async (tier, tierCursor, limit) => {
+-    const fromView = tier === "verified" || Boolean(contributorId);
++    const fromView = !verifiedPostUnitsOnly && (tier === "verified" || Boolean(contributorId));
+     // Verified tier: v1, unchanged. Candidate tier inside a contributor scope: v2 (v1 + public candidates), falling back to v1
+     // while v2 does not exist yet - v1 has no public candidates, so the tier is then simply empty.
+     const run = (table) => {
+@@ -399,6 +422,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+       if (contributorId) request = request.eq("source_contributor_id", contributorId);
+       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
+       if (exactStatement != null) request = request.eq("statement", exactStatement);
++      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
++        .eq("engine_verified", true).not("promoted_node_id", "is", null);
+       // User text is a literal substring, never an interpolated PostgREST .or().
+       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
+       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
+@@ -425,7 +450,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+     page = verified.slice(0, pageSize);
+     if (verified.length > pageSize) nextCursor = { ...tierCursor(page), scope, phase: "verified" };
+   }
+-  if (!batchKey && !nextCursor && page.length <= pageSize) {
++  if (!verifiedPostUnitsOnly && !batchKey && !nextCursor && page.length <= pageSize) {
+     const remaining = pageSize - page.length;
+     const startCursor = phase === "candidate" && !tierStart ? cursor : null;
+     const candidates = await readTier("candidate", startCursor, remaining);
+@@ -442,19 +467,33 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
+     if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
+     if (exactStatement != null && row.statement !== exactStatement) return null;
++    if (verifiedPostUnitsOnly) {
++      const exact = exactPublicSource(row.source_ref);
++      if (row.engine_verified !== true || exact?.family !== "posts"
++        || !publicPostUnitHref("/", exact.locator) || !UUID.test(clean(row.promoted_node_id))) return null;
++    }
+     return await publicResearchPresentationEligible(row) ? row : null;
+   }))).filter(Boolean);
+-  const sources = await publicDiscoverySources(client, checked, numberMaterial);
++  let activeNodes = null;
++  if (verifiedPostUnitsOnly && checked.length) {
++    const ids = [...new Set(checked.map(row => row.promoted_node_id))];
++    const result = await client.from("nodes").select("id").in("id", ids).eq("is_active", true);
++    if (result.error || !Array.isArray(result.data)) throw result.error || new Error("public_nodes_unavailable");
++    activeNodes = new Set(result.data.map(node => node.id));
++  }
++  const admittedRows = activeNodes ? checked.filter(row => activeNodes.has(row.promoted_node_id)) : checked;
++  const sources = await publicDiscoverySources(client, admittedRows, { numberMaterial, exactPostReading: verifiedPostUnitsOnly });
+   const rows = [];
+   const seen = new Set();
+   let omittedUnavailable = false;
+   let unsupportedSourceRefs = 0;
+   let unavailableSourceRows = 0;
+-  for (const row of checked) {
+-    const source = sources.get(exactPublicSource(row.source_ref)?.ref);
+-    if (!source) {
++  for (const row of admittedRows) {
++    const exact = exactPublicSource(row.source_ref);
++    const source = exact && sources.get(postAdmissionKey(exact, verifiedPostUnitsOnly));
++    if (!source || (verifiedPostUnitsOnly && !source.unitHref)) {
+       omittedUnavailable = true;
+-      if (exactPublicSource(row.source_ref)) unavailableSourceRows += 1;
++      if (exact) unavailableSourceRows += 1;
+       else unsupportedSourceRefs += 1;
+       continue;
+     }
+@@ -471,7 +510,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+       ...(includeZviWording && contributorId === ZVI_SOURCE_CONTRIBUTOR_ID && finding.zviSource
+         ? { wordingReview: { id: row.id, statement: row.statement, kind: row.kind, value: row.value } } : {}),
+       sourceOccurrenceRef: clean(row.source_ref),
+-      sourceRoutePrecision: source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
++      sourceRoutePrecision: source.unitHref ? "exact_post_unit" : source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
+         : source.sourceRef.startsWith("gallery_images:") ? "exact_gallery_occurrence"
+           : sourceHref ? "exact_channel_occurrence" : "finding_details_only",
+       ...(numberMaterial ? { sourceContributorId: source.contributorId || null,
+@@ -483,10 +522,11 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+   }
+   const hasMore = Boolean(nextCursor);
+   return Object.freeze({ rows, hasMore, nextCursor,
+-    omittedForReview: checked.length < page.length, omittedUnavailable,
++    omittedForReview: admittedRows.length < page.length, omittedUnavailable,
+     ...(numberMaterial ? { gaps: { policy: page.length - checked.length, unsupportedSourceRefs, unavailableSourceRows } } : {}),
+-    coverage: { scope: "existing-public-finding-view", sourceFamilies: ["channel_updates", "gallery_images", "posts"],
+-      exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || checked.length < page.length },
++    coverage: { scope: verifiedPostUnitsOnly ? "existing-public-post-findings" : "existing-public-finding-view",
++      sourceFamilies: verifiedPostUnitsOnly ? ["posts"] : ["channel_updates", "gallery_images", "posts"],
++      exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || admittedRows.length < page.length },
+   });
+ }
+ 
+diff --git a/src/pages/Heichal2029Page.jsx b/src/pages/Heichal2029Page.jsx
+index 5fa18bdad..dae1cbf88 100644
+--- a/src/pages/Heichal2029Page.jsx
++++ b/src/pages/Heichal2029Page.jsx
+@@ -211,7 +211,7 @@ function ActiveResearchEnvironment() {
+   const worldHandoff = isAdmin
+     && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
+   const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
+-  const actionsLocked = worldHandoff || publicReadingActionsLocked(isAdmin);
++  const actionsLocked = publicReadingActionsLocked(isAdmin);
+   const [state, setState] = useState({ readKey: null, data: null, error: null });
+   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
+   const key = subject ? `${subject.type}:${subject.id}` : null;
+@@ -423,7 +423,7 @@ function ActiveResearchEnvironment() {
+ 
+ export default function Heichal2029Page() {
+   const research = useResearch();
+-  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal" }); }, []);
++  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal", noindex: true }); }, []);
+   const hasContext = Boolean(research.context?.subject);
+   return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">{hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
+ }
+diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
+index ee2638e15..0f56075b8 100644
+--- a/src/pages/Number2029Page.jsx
++++ b/src/pages/Number2029Page.jsx
+@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+ import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+ import { useResearch } from "../lib/research/ResearchProvider.jsx";
+ import { useAuth } from "../lib/AuthContext.jsx";
++import { useFeatureState } from "../components/MaintenanceLock.jsx";
+ import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
+ import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
+ import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";
+@@ -226,6 +227,9 @@ function NumberPageBody({ resolvedAddress = null }) {
+   const shell = use2029Shell();
+   const research = useResearch();
+   const { user, isAdmin, loading: authLoading } = useAuth();
++  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true });
++  const openHeichal = !PUBLIC_READING_RELEASE || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
++    ? () => shell.go("/heichal") : undefined;
+   const readerIdentity = user?.id || "guest";
+   const root = resolvedAddress?.root ?? Number(value);
+   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
+@@ -1349,7 +1353,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+         rootOpeningState={focusExplicit && focusExpression && focusResult == null
+           ? methodProfileState.error ? "failed" : "pending" : "ready"}
+         onOpenWorld={() => openWorld()}
+-        onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
++        onOpenHeichal={openHeichal}
+         onOpenMethodLesson={openMethodLesson}
+         onOpenJourney={continueJourney}
+         journeyLabel={research.context?.dimensions?.journey2029Active ? "המשך במסע" : GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878.rootValue ? "צא למסע 878" : "צא למסע"}
+@@ -1419,7 +1423,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+       researchState={researchState}
+       onOpenWorld={openWorld}
+       onOpenCipher={kind => shell.go(kind === "els_saved_from_number" ? "/els?library=public" : "/els")}
+-      onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
++      onOpenHeichal={openHeichal}
+       onRazielAction={askRaziel}
+       onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}
+       onOpenPublicSource={(source) => {
+diff --git a/src/pages/worldComposition2029.css b/src/pages/worldComposition2029.css
+index 0869e7b09..bf2dc7286 100644
+--- a/src/pages/worldComposition2029.css
++++ b/src/pages/worldComposition2029.css
+@@ -56,8 +56,8 @@
+   content: "";
+   pointer-events: none;
+ }
+-.sod29-world-orbit-finding h2 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
+-.sod29-world-orbit-finding h2 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
++.sod29-world-orbit-finding h3 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
++.sod29-world-orbit-finding h3 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
+ .sod29-world-orbit-finding p { margin: 0; color: var(--s29-ink-soft); font-size: 14px; line-height: 1.5; }
+ .sod29-world-orbit-finding small { color: var(--s29-ink-soft); font-size: 11px; line-height: 1.45; }
+ .sod29-orbit-finding-source { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--s29-accent-text); font-size: 13px; }
+@@ -67,6 +67,33 @@
+ .sod29-world-deferred { min-block-size: 145px; }
+ .sod29-world-orbit-finding a:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
+ 
++.sod29-treasury-title { margin: 0 auto 12px; color: var(--s29-ink); text-align: center; font: 700 clamp(19px, 4vw, 26px)/1.25 var(--s29-font-ui); }
++.sod29-treasury-kind { color: var(--s29-accent-text); font-size: 12px; font-weight: 700; }
++.sod29-treasury-evidence {
++  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
++  box-sizing: border-box; inline-size: 100%; margin-block: 3px; padding: 10px;
++  border-block: 1px solid var(--s29-line); color: var(--s29-ink); text-align: center;
++}
++.sod29-treasury-evidence > span:not(.sod29-treasury-letters) { color: var(--s29-accent-text); }
++.sod29-treasury-letters { display: inline-flex; gap: 4px; }
++.sod29-treasury-letters b { padding: 1px 4px; border-block-end: 2px solid var(--s29-line-strong); }
++.sod29-treasury-picks {
++  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
++  max-inline-size: 44rem; margin: 12px auto 0;
++}
++.sod29-treasury-pick {
++  display: grid; grid-template-columns: 1fr; align-content: start; gap: 3px; min-inline-size: 0;
++  padding: 12px; border: 1px solid var(--s29-line); border-radius: 12px;
++  background: var(--s29-panel); color: var(--s29-ink); text-decoration: none; overflow-wrap: anywhere;
++}
++.sod29-treasury-pick > bdi { color: var(--s29-accent-text); font-weight: 750; line-height: 1.25; }
++.sod29-treasury-pick > strong { font-size: 14px; line-height: 1.35; }
++.sod29-treasury-pick:is(:hover,:focus-visible) { border-color: var(--s29-line-strong); text-decoration: underline; }
++.sod29-treasury-pick:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 2px; }
++.sod29-treasury-posts { max-inline-size: 44rem; margin-inline: auto; }
++.sod29-treasury-posts ul { display: grid; gap: 6px; list-style: none; padding: 0; }
++.sod29-treasury-posts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px; border-block-end: 1px solid var(--s29-line); }
++
+ @media (max-width: 740px) {
+   .sod29-world-orbit-stage {
+     grid-template-columns: minmax(0, 1fr);
+@@ -76,7 +103,6 @@
+   .sod29-world-orbit-stage .sod29-research-orbit { width: min(100%, 17rem); }
+   .sod29-world-orbit-finding {
+     grid-template-columns: minmax(0, 1fr);
+-    grid-template-areas: "title" "explanation" "author" "date" "source";
+     align-items: center;
+     column-gap: 8px;
+   }
+@@ -88,11 +114,8 @@
+     border-block-start: 0;
+     border-inline-start: 1px solid var(--s29-line-strong);
+   }
+-  .sod29-world-orbit-finding h2 { grid-area: title; }
+-  .sod29-world-orbit-finding p { grid-area: explanation; }
+-  .sod29-world-orbit-finding small:not(.sod29-muted) { grid-area: author; }
+-  .sod29-world-orbit-finding small.sod29-muted { grid-area: date; }
+-  .sod29-orbit-finding-actions { grid-area: source; }
++  .sod29-treasury-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .sod29-treasury-pick { padding-block: 8px; }
+ }
+ 
+ [data-world-story-entry] { margin-block-start: var(--w29-gap); }
+@@ -534,3 +557,27 @@
+ .sod29-world-corpus-review img { max-width: 100%; max-height: 300px; object-fit: contain; }
+ .sod29-world-review-filters { margin-block: 12px; }
+ .sod29-world-review-body { white-space: pre-wrap; overflow-wrap: anywhere; }
++
++.sod29-root.surface-world [data-world-research-tone="phrase"] {
++  color: var(--r29-azure, var(--s29-accent-text));
++  font-weight: 700;
++}
++.sod29-root.surface-world [data-world-research-tone="calculation"] {
++  color: var(--r29-gold, var(--s29-brand-gold));
++  font-weight: 750;
++}
++.sod29-root.surface-world :is(a, button)[data-world-research-tone="calculation"] {
++  text-decoration: underline;
++  text-underline-offset: .2em;
++}
++.sod29-root.surface-world [data-world-research-tone="pending"] {
++  color: var(--s29-ink);
++  text-decoration: underline dashed;
++  text-underline-offset: .23em;
++}
++.sod29-root.surface-world .map29-unit-calculations {
++  display: grid;
++  gap: .35rem;
++  margin-block: .4rem;
++  color: var(--s29-ink);
++}
+diff --git a/test/admin-open-destinations-2029.test.mjs b/test/admin-open-destinations-2029.test.mjs
+index 31569b357..1d26bd1c6 100644
+--- a/test/admin-open-destinations-2029.test.mjs
++++ b/test/admin-open-destinations-2029.test.mjs
+@@ -8,7 +8,8 @@ test("the public never gets the admin list; an admin gets every closed destinati
+   for (const viewer of [false, null, undefined, "true", 1]) assert.deepEqual(adminOpenClosedDestinations(viewer), []);
+   const list = adminOpenClosedDestinations(true);
+   const labels = list.map((item) => item.label);
+-  for (const future of ["היכל", "המחקר שלי", "פעולות מחקר"]) assert.ok(!labels.includes(future), future);
++  assert.ok(list.some(({ id, href }) => id === "heichal" && href === "/heichal?mode=workspace"));
++  for (const future of ["המחקר שלי", "פעולות מחקר"]) assert.ok(!labels.includes(future), future);
+   // ZURIEL opened the Bible code (Classic) and the Beit Midrash to everyone (5.11.2026): they are not "still closed", so the administrator list must not offer them.
+   for (const opened of ["דילוגי אותיות", "בית המדרש"]) assert.ok(!labels.includes(opened), `${opened} is open to the public and is not offered as a closed destination`);
+   // Everything offered is closed for the public and admin-view for the administrator, by the same router the pages use (no private list).
+@@ -25,7 +26,7 @@ test("the עוד panel renders the admin list only through the helper and closes
+   assert.match(frame, /adminOpenClosedDestinations\(isAdmin\)/);
+   // The panel body lives in MorePanel2029.jsx; the frame gives it only the helper's list.
+   const panel = readFileSync(new URL("../src/components/experience2029/MorePanel2029.jsx", import.meta.url), "utf8");
+-  assert.match(panel, /data-more-section="admin"/); assert.match(panel, /adminDestinations\.map\(item =>[\s\S]*onDestination\(item\)/);
++  assert.match(panel, /data-more-section="admin"/); assert.match(panel, /destinations\.map\(item =>[\s\S]*onDestination\(item\)/);
+   assert.match(frame, /adminDestinations=\{adminOpenClosedDestinations\(isAdmin\)\}/);
+   assert.match(frame, /setTransient\(null\); go\(item\.href\)/);
+ });
+diff --git a/test/post2029-region-return.test.mjs b/test/post2029-region-return.test.mjs
+index 0d973cfd2..deb17a19d 100644
+--- a/test/post2029-region-return.test.mjs
++++ b/test/post2029-region-return.test.mjs
+@@ -1,6 +1,7 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+-import { resolvePostReadingRegion, post2029ReadingInternals as I } from "../src/lib/research/post2029ReadingProjection.js";
++import { JSDOM } from "jsdom";
++import { collectPostLegacyOccurrences2029, resolvePostReadingRegion, post2029ReadingInternals as I } from "../src/lib/research/post2029ReadingProjection.js";
+ 
+ const projection = { post: { id: 5112, slug: I.FZ1073_SLUG }, regions: I.FZ1073_REGIONS };
+ const saved = {
+@@ -21,6 +22,34 @@ test("an explicit valid source hash wins; stale and other-Post contexts cannot r
+   assert.equal(resolvePostReadingRegion(projection, null, "#source-region-missing"), null);
+ });
+ 
++test("versioned source links take priority over a remembered region", () => {
++  const digest = "a".repeat(64);
++  assert.equal(resolvePostReadingRegion(projection, saved, `#post-passage-${digest}-day-358`), null);
++  assert.equal(resolvePostReadingRegion(projection, saved, `#post-legacy-${digest}-0`), null);
++});
++
++test("reviewed passage anchors bind to one visible matching source and its exact snapshot", async () => {
++  const { window } = new JSDOM("");
++  try {
++    const render = async (content, displayed = content) => {
++      const root = window.document.createElement("div");
++      root.innerHTML = displayed;
++      await collectPostLegacyOccurrences2029({ id: 92, slug: "fixture", content, status: "publish", source: "wordpress" }, root);
++      return root.querySelector('[data-post-reviewed-passage="day-358"]')?.id;
++    };
++    const source = "<h2>358 = משיח</h2>";
++    const first = await render(source);
++    assert.match(first, /^post-passage-[a-f0-9]{64}-day-358$/);
++    assert.equal(await render(source), first);
++    assert.notEqual(await render(source + "<p>הקשר נוסף</p>"), first);
++    assert.equal(await render(source + source), undefined);
++    assert.equal(await render(source, "<h2>358 = משיח אחר</h2>"), undefined);
++    assert.equal(await render(`<div hidden>${source}</div>`), undefined);
++  } finally {
++    window.close();
++  }
++});
++
+ test("native source annotations preserve markup and ignore unrelated headings", () => {
+   const source = '<h2 style="color:red"><br>75 → 750 → 7500</h2><h2><em>FZ 1073</em></h2><h2>unrelated</h2>';
+   const result = I.markFz1073RegionHeadings(source);
+diff --git a/test/public-reading-admin-admission.test.mjs b/test/public-reading-admin-admission.test.mjs
+index 97249ae74..c5b0e0ab7 100644
+--- a/test/public-reading-admin-admission.test.mjs
++++ b/test/public-reading-admin-admission.test.mjs
+@@ -39,10 +39,11 @@ test('verified admin can enter existing private surfaces while public and unknow
+  for(const path of ['/findings','/cross','/languages','/reality']) {
+   assert.equal(publicReadingPath(path),'public'); assert.equal(publicReadingPath(path,{isAdmin:true}),'public');
+  }
+- for(const path of ['/heichal','/היכל','/research']) {
+-  assert.equal(publicReadingPath(path),'continuation');
+-  assert.equal(publicReadingContinuation(path),'/findings');
+-  for (const isAdmin of [false, true]) assert.equal(publicReadingPath(path,{ isAdmin, search:'?mode=workspace' }),'closed');
++ assert.equal(publicReadingContinuation('/research'),'/findings');
++ assert.equal(publicReadingPath('/research',{search:'?mode=workspace'}),'closed');
++ for(const path of ['/heichal','/היכל']) {
++  assert.equal(publicReadingContinuation(path),null);
++  for (const isAdmin of [false, true]) assert.equal(publicReadingPath(path,{ isAdmin, search:'?mode=workspace' }),'account');
+  }
+  for(const path of ['/2029/journey','/2029/me/overview']) {
+   assert.equal(publicReadingPath(path,{isAdmin:true}),'admin-view');
+@@ -116,21 +117,23 @@ test('same-principal token refresh preserves local navigation identity but revok
+  release({data:{user:{id:'a'}}});await flush();assert.equal(app.render().user.id,'a');assert.equal(app.render().isAdmin,true);app.dispose();
+ });
+ 
+-async function featureState({admin=false,lock=null,authLoading=false,policyLoading=false,profile=true}={}) {
++async function featureState({admin=false,member=false,lock=null,authLoading=false,policyLoading=false,profile=true,flag='lock_heichal'}={}) {
+  let source=read('src/components/MaintenanceLock.jsx').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
+  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
+- const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin?{id:'admin'}:null,isAdmin:admin,loading:authLoading}),
+-  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
++ const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin||member?{id:'verified'}:null,isAdmin:admin,loading:authLoading}),
++  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
+  vm.createContext(context);vm.runInContext(compiled+';globalThis.feature=useFeatureState;',context);
+- return context.feature('lock_heichal',{requireFlag:true});
++ return context.feature(flag,{requireFlag:true,readPublic:true});
+ }
+ 
+-test('canonical feature state opens verified admin, denies public, missing flags and pending verification',async()=>{
+- const state=await featureState({admin:true,lock:{enabled:false,mode:'all'}});
++test('canonical Heichal gate admits the verified admin and requires explicit public opening',async()=>{
++ const state=await featureState({admin:true,lock:{enabled:true,mode:'all'}});
+  assert.equal(state.adminViewAllowed,false);assert.equal(state.blocked,false);assert.equal(state.allowed,true);assert.equal(state.adminBypass,true);
+- for(const options of [{admin:true,lock:null},{admin:false,lock:{enabled:false}},{admin:true,lock:{enabled:false},authLoading:true},{admin:true,lock:{enabled:false},policyLoading:true}]) {
++ for(const options of [{admin:true,lock:null},{lock:{enabled:'false'}},{lock:{enabled:true}},{member:true,lock:{enabled:true,mode:'anon'}},{admin:true,lock:{enabled:false},authLoading:true},{admin:true,lock:{enabled:false},policyLoading:true}]) {
+   const denied=await featureState(options);assert.equal(denied.adminViewAllowed,false);assert.equal(denied.blocked,true);
+  }
++ for(const member of [false,true]) assert.equal((await featureState({member,lock:{enabled:false,mode:'all'}})).allowed,true);
++ assert.equal((await featureState({flag:'lock_raziel_site',lock:{enabled:false,mode:'all'}})).allowed,false);
+  const legacy=await featureState({profile:false,admin:true,lock:{enabled:true,mode:'all'}});assert.equal(legacy.allowed,true);assert.equal(legacy.adminBypass,true);
+ });
+ 
+diff --git a/test/public-reading-production-artifact.test.mjs b/test/public-reading-production-artifact.test.mjs
+index 7e593d57c..966376212 100644
+--- a/test/public-reading-production-artifact.test.mjs
++++ b/test/public-reading-production-artifact.test.mjs
+@@ -94,7 +94,7 @@ test("Production document uses canonical owner, preserves old/native/encoded/wp
+   });
+ });
+ 
+-test("the published findings reader is independent of the unbuilt Heichal and future research workspace", async () => {
++test("Heichal direct entries serve a noindex shell without reading research or replacing published findings", async () => {
+   await withFetch(async () => { throw Error("published findings introduction and future notices must not query research"); }, async () => {
+     const handler = publicReadingDocumentHandler({ authorized: () => true, indexable: () => true, readDocument: async () => read("public-reading-deploy/.generated/2029.html") });
+     const findings = response(); await handler(req("/findings"), findings);
+@@ -102,12 +102,17 @@ test("the published findings reader is independent of the unbuilt Heichal and fu
+     assert.equal(findings.headers.get("x-sod-first-words"), "served");
+     assert.match(findings.body, /data-first-words="findings"><h1>ממצאים שפורסמו/);
+     assert.match(findings.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/findings"/);
+-    for (const path of ["/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research", "/research?mode=research"]) {
++    for (const path of ["/heichal", "/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research"]) {
+       const res = response(); await handler(req(path), res);
+-      assert.equal(res.code, 503, path);
+-      assert.match(res.body, /טרם נבנו|לשלב עתידי/);
++      assert.equal(res.code, 200, path);
++      assert.equal(res.headers.get("cache-control"), "no-store");
++      assert.match(res.headers.get("x-robots-tag"), /noindex/);
++      assert.equal(res.headers.get("x-sod-first-words"), "none");
++      assert.equal(res.headers.get("location"), undefined);
+       assert.doesNotMatch(res.body, /data-first-words="findings"/);
+     }
++    const research = response(); await handler(req("/research?mode=research"), research);
++    assert.equal(research.code, 503);
+   });
+ });
+ 
+@@ -144,8 +149,6 @@ test("bare research routes read admitted publications and keep their exact canon
+       assert.ok(res.body.includes('rel="canonical" href="' + SITE + canonical + '"'));
+     }
+     for (const [path, target] of [
+-      ["/heichal", "/findings"],
+-      [encodeURI("/היכל"), "/findings"],
+       ["/research", "/findings"],
+       ["/research?utm_source=google", "/findings?utm_source=google"],
+       ["/research?tool=gematria&value=533", "/gematria?tool=gematria&value=533"],
+diff --git a/test/public-reading-release-2029.test.mjs b/test/public-reading-release-2029.test.mjs
+index 70294d363..1ef450c29 100644
+--- a/test/public-reading-release-2029.test.mjs
++++ b/test/public-reading-release-2029.test.mjs
+@@ -14,10 +14,10 @@ test('one release scope opens only the approved readers; closed aliases cannot e
+  assert.equal(publicReadingPath('/code'),'public');assert.equal(publicReadingPath('/els'),'continuation');
+  for(const path of ['/journey','/2029/journey','/raziel','/2029/raziel','/admin'])assert.equal(publicReadingPath(path),'closed',path);
+ 
+- for (const path of ['/research','/heichal','/היכל']) {
+-   assert.equal(publicReadingContinuation(path), '/findings');
+-   assert.equal(publicReadingPath(path, {search:'?mode=workspace'}), 'closed');
+- }
++ assert.equal(publicReadingContinuation('/research'), '/findings');
++ assert.equal(publicReadingPath('/research', {search:'?mode=workspace'}), 'closed');
++ for (const path of ['/heichal','/היכל']) assert.equal(publicReadingPath(path, {search:'?mode=workspace'}), 'account');
++ assert.notEqual(publicReadingPath('/heichal/subpage'), 'account');
+  // Existing-account continuation was explicitly accepted after this test was
+  // authored. It must remain a private account destination, never a public read.
+  assert.equal(publicReadingPath('/2029/me'),'continuation');
+diff --git a/test/public-url-continuity-2029.test.mjs b/test/public-url-continuity-2029.test.mjs
+index aa52fea25..ba14d2ab8 100644
+--- a/test/public-url-continuity-2029.test.mjs
++++ b/test/public-url-continuity-2029.test.mjs
+@@ -52,8 +52,8 @@ test('public reading routes preserve engine/action gates and exact source identi
+     '/number/1820','/number/אחת%20ארבע','/books','/book/ahavat-torah','/codes','/codes/מחקר','/or-geula','/contact']) assert.equal(publicReadingPath(path),'public',path);
+   assert.equal(publicReadingPath('/code'),'public'); assert.equal(publicReadingPath('/els'),'continuation');
+   for (const path of ['/journey','/raziel','/2029/me/unknown']) assert.equal(publicReadingPath(path),'closed',path);
+-  assert.equal(publicReadingContinuation('/heichal'),'/findings');
+-  assert.equal(publicReadingPath('/heichal', { search:'?mode=workspace' }),'closed');
++  assert.equal(publicReadingContinuation('/heichal'),null);
++  assert.equal(publicReadingPath('/heichal', { search:'?mode=workspace' }),'account');
+   assert.equal(publicReadingPath('/2029/me/profile'),'account');
+   assert.equal(publicReadingPath('/community/researcher/me'),'account');
+   assert.equal(publicReadingContinuation('/me','?tab=messages&dm=owned&returnTo=%2Fworld','#thread'),'/2029/me/messages?tab=messages&dm=owned&returnTo=%2Fworld#thread');
+diff --git a/test/world-landing-navigation-2029.test.mjs b/test/world-landing-navigation-2029.test.mjs
+index ac15415e7..abf621969 100644
+--- a/test/world-landing-navigation-2029.test.mjs
++++ b/test/world-landing-navigation-2029.test.mjs
+@@ -10,6 +10,7 @@ import {
+   resolveWorldKnowledgeKind,
+   worldLandingViewLocation,
+ } from "../src/lib/research/worldLandingNavigation.js";
++import { mapUnitEvidenceInput, readMapUnitEvidence } from "../src/lib/research/worldMapUnitEvidence2029.js";
+ 
+ const worldPageSource = readFileSync(new URL("../src/pages/World2029Page.jsx", import.meta.url), "utf8");
+ 
+@@ -69,3 +70,60 @@ test("public focused finding uses only the public World reader and keeps exact r
+   assert.doesNotMatch(landing, /fetchWorldFindingReviewPage|admin_convergence_candidates|research_candidates/);
+   assert.match(landing, /activeView === WORLD_LANDING_VIEW\.ADMIN \? \(isAdmin/);
+ });
++
++test("map units reuse a verified spelling and method without copying a finding between occurrences", async () => {
++  const bind = (id, textContent) => ({ key: id, evidenceInput: mapUnitEvidenceInput(id, { localName: "section", textContent }) });
++  const yaniv = "yamin-smol-2026-5787-1237-1158";
++  assert.equal(bind(yaniv, "מאת: שחר. ימין ושמאול תפרצי 2026").evidenceInput, null);
++  const first = bind("bennett-salt-covenant-unity-20261119", "ברית מלח. מלח = 78");
++  const second = bind("bennett-israel-78", "שנות עצמאות. מלח = 78");
++  const record = { id: first.evidenceInput.claims[0][0], phrase: "מלח", ragil: 78,
++    is_verified: true, is_published: true, is_encrypted: false };
++  const table = {
++    select: () => table, in: (column, ids) => {
++      assert.equal(column, "id");
++      assert.deepEqual(ids, [record.id]);
++      return table;
++    }, eq: () => table, or: () => table, abortSignal: async () => ({ data: [record] }),
++  };
++  const client = { from: name => { assert.equal(name, "gematria_words"); return table; } };
++  const rows = await readMapUnitEvidence(client, [first, second]);
++  assert.deepEqual(rows.map(row => row.evidence.calculations.map(calc => calc.id)), [[record.id], [record.id]]);
++  assert.notEqual(rows[0].key, rows[1].key);
++  record.is_published = false;
++  assert.deepEqual((await readMapUnitEvidence(client, [first]))[0].evidence.calculations, []);
++});
++
++test("map documentary units keep only evidence links still present in the exact source unit", async () => {
++  const key = "bennett-dead-sea-sequence";
++  const postHref = "/post/yam-hamelach-tiferet-geula";
++  const evidenceInput = mapUnitEvidenceInput(key, {
++    localName: "section", textContent: "יומיים אחרי ים המלח",
++    querySelectorAll: () => [postHref, "https://example.org/unreviewed"].map(href => ({ getAttribute: () => href })),
++  });
++  const [row] = await readMapUnitEvidence({ from: () => assert.fail("documentary evidence needs no calculation read") }, [{ key, evidenceInput }]);
++  assert.deepEqual(row.evidence.sources.map(([href]) => href), [postHref]);
++  assert.deepEqual(row.evidence.calculations, []);
++  assert.equal(row.evidence.pending, null);
++});
++
++test("reviewed plain passages reuse the Post reader's source snapshot anchors and reject ambiguity", async () => {
++  const { JSDOM } = await import("jsdom");
++  const { reviewedMapUnits } = await import("../src/lib/research/worldMapUnitEvidence2029.js");
++  const { collectPostLegacyOccurrences2029 } = await import("../src/lib/research/post2029ReadingProjection.js");
++  const { document } = new JSDOM().window;
++  const first = "<h4>358 = משיח</h4>";
++  const second = "<h4>1820 זה סוד י-הוה</h4>";
++  const post = { id: 92, slug: "source-post", source: "wordpress", content: first + second };
++  const [row] = await reviewedMapUnits(post, document);
++  assert.match(row.href, /^\/source-post#post-passage-[a-f0-9]{64}-day-358$/);
++  const rendered = document.createElement("div");
++  rendered.innerHTML = post.content;
++  await collectPostLegacyOccurrences2029(post, rendered);
++  assert.equal(rendered.querySelector(`[id="${row.sourceLocator}"]`).textContent, "358 = משיח");
++  assert.equal(row.evidenceInput.sources.length, 1);
++  assert.deepEqual(await reviewedMapUnits({ ...post, content: first + first + second }, document), []);
++  assert.deepEqual(await reviewedMapUnits({ ...post, source: "gpt-draft" }, document), []);
++  const [revised] = await reviewedMapUnits({ ...post, content: first + second + "<p>גרסה נוספת</p>" }, document);
++  assert.notEqual(revised.href, row.href);
++});
+diff --git a/test/world-public-finding-reader-2029.test.mjs b/test/world-public-finding-reader-2029.test.mjs
+index e9015837b..eb338538d 100644
+--- a/test/world-public-finding-reader-2029.test.mjs
++++ b/test/world-public-finding-reader-2029.test.mjs
+@@ -15,6 +15,8 @@ function clientFor(tables) {
+         select(fields) { call.select = fields; return builder; },
+         eq(column, value) { call.filters.push(["eq", column, value]); return builder; },
+         in(column, value) { call.filters.push(["in", column, value]); return builder; },
++        like(column, value) { call.filters.push(["like", column, value]); return builder; },
++        not(column, operator, value) { call.filters.push(["not", column, operator, value]); return builder; },
+         or(value) { call.filters.push(["or", value]); return builder; },
+         order() { return builder; },
+         limit(value) { call.limit = value; return builder; },
+@@ -91,6 +93,46 @@ test("an exact public finding opens its authored Post unit only when the stored
+   }
+ });
+ 
++test("the Treasury admits only public verified findings with an active graph node and a unique authored Post unit", async () => {
++  const dom = new JSDOM("");
++  const previousDocument = globalThis.document;
++  globalThis.document = dom.window.document;
++  const active = "00000000-0000-4000-8000-000000000101";
++  const inactive = "00000000-0000-4000-8000-000000000102";
++  const row = (i, locator, extra = {}) => finding({
++    id: `00000000-0000-4000-8000-00000000001${i}`, source_ref: `posts:6011#${locator}`, source: "post",
++    promoted_node_id: active, engine_verified: true, meta: { ext: { presentation: { statement_role: "research_statement" } } },
++    ...extra,
++  });
++  const unit = id => `<section id="${id}" data-sod-unit="${id}">מקור</section>`;
++  try {
++    const { client, calls } = clientFor({
++      research_objects: { data: [
++        row(1, "first"), row(2, "second"), row(3, "duplicate"), row(4, "hidden"),
++        row(5, "first", { promoted_node_id: inactive }), row(6, "second", { status: "candidate" }),
++        row(7, "first", { privacy_scope: "private" }), row(8, "second", { engine_verified: false }),
++      ] },
++      nodes: { data: [{ id: active }] },
++      posts: { data: { id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
++        home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
++        content: `<div data-sod-update-stack data-reading-timeline>${unit("first")}${unit("second")}
++          ${unit("duplicate")}${unit("duplicate")}<div hidden>${unit("hidden")}</div></div>`,
++      } },
++    });
++    const page = await fetchWorldPublicFindingsPage({ client, pageSize: 8, verifiedPostUnitsOnly: true });
++    assert.deepEqual(page.rows.map(item => item.sourceHref), ["first", "second"]
++      .map(id => `/post/sample-source?unit=${id}#${id}`));
++    assert.ok(page.rows.every(item => item.sourceRoutePrecision === "exact_post_unit"));
++    assert.deepEqual(calls.map(call => call.table), ["research_objects", "nodes", "posts"]);
++    assert.ok(calls[0].filters.some(filter => filter[0] === "like" && filter[1] === "source_ref"));
++    assert.ok(calls[1].filters.some(filter => filter[0] === "eq" && filter[1] === "is_active" && filter[2] === true));
++    assert.equal(page.coverage.partial, true);
++  } finally {
++    globalThis.document = previousDocument;
++    dom.window.close();
++  }
++});
++
+ test("canonical Tzvi sources use the existing exact occurrence route without an external URL", async () => {
+   const sourceId = "00000000-0000-4000-8000-000000000001";
+   const { client, calls } = clientFor({
