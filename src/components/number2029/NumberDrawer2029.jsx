@@ -8,6 +8,7 @@ import { fetchEntityHubProjection } from "../../lib/research/entityHubProjection
 import { fetchGematriaMethodTrace } from "../../lib/research/gematriaTrace.js";
 import {
   buildNumberCoreProjection,
+  documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
   methodProfileEntry,
@@ -26,23 +27,12 @@ const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_
 const isRegularMethodIdentity = (value) => normalizedMethodName(value) === "רגיל";
 const numberContextSignature = (root, expression, methodKey) => `${root ?? ""}|${clean(expression)}|${clean(methodKey)}`;
 
-function anchorExpression(fact, root) {
-  const text = clean(fact);
-  if (!text || !text.includes("=")) return "";
-  return clean(text.split("=").slice(1).join("="))
-    .replace(new RegExp(`^${root}\\s*`), "")
-    .replace(/\([^)]*\)\s*$/, "")
-    .trim();
-}
-
-
-
 function defaultExpression(data, root, contextExpression) {
   const fromContext = clean(contextExpression);
   if (fromContext) return fromContext;
-  const anchor = anchorExpression(data?.anchorProfile?.row?.fact, root);
-  if (anchor) return anchor;
   const families = Array.isArray(data?.gematria?.families) ? data.gematria.families : [];
+  const anchor = documentedNumberAnchorExpression(data?.anchorProfile?.row?.fact, root, families);
+  if (anchor) return anchor;
   for (const group of families) {
     const phrase = phraseOf(group?.phrases?.[0]);
     if (phrase) return phrase;

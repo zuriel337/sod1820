@@ -135,7 +135,15 @@ test.beforeEach(async ({ context, page }) => {
     }]),
   }));
 });
-test.afterEach(async ({ context }) => disposePublicReadOnlyEgress(context));
+test.afterEach(async ({ context }) => {
+  // Close guarded pages before disposing their read-only proxy. A late read
+  // must not outlive the context that owns it or bypass the egress guard.
+  try {
+    await context.close();
+  } finally {
+    await disposePublicReadOnlyEgress(context);
+  }
+});
 
 async function openLaunchFlagForAcceptance(page, key) {
   await page.route('**/rest/v1/site_flags*', async (route) => route.fulfill({

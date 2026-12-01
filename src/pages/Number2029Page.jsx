@@ -22,9 +22,11 @@ import { runNumberMathProfile } from "../lib/research/numberMathProfileFinding.j
 import { fetchNumberSystemMethods } from "../lib/research/numberSystemMethods.js";
 import {
   buildNumberCoreProjection,
+  documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
   methodProfileEntry,
+  phraseOf,
 } from "../lib/research/numberCoreProjection.js";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
@@ -102,11 +104,6 @@ function worldSnapshotKindLabel(item) {
   return type || "חיבור";
 }
 
-function phraseOf(item) {
-  if (typeof item === "string") return clean(item);
-  return clean(item?.phrase || item?.label);
-}
-
 function methodKey(group) {
   return clean(group?.registry?.method_key || group?.method_key || group?.method);
 }
@@ -153,18 +150,6 @@ function sourceDetail(row) {
 }
 
 
-
-function anchorExpression(fact, root, families) {
-  const text = clean(fact);
-  if (!text || !text.includes("=")) return "";
-  const candidate = clean(text.split("=").slice(1).join("="))
-    .replace(new RegExp(`^${root}\\s*`), "")
-    .replace(/\([^)]*\)\s*$/, "")
-    .trim();
-  // An anchor explanation is prose, never an expression or calculation input.
-  return (families || []).some((group) => (group?.phrases || []).some((row) => phraseOf(row) === candidate))
-    ? candidate : "";
-}
 
 function expressionItems(families) {
   const seen = new Set();
@@ -430,7 +415,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   const mediaItems = Array.isArray(data?.media?.items) ? data.media.items : [];
   const surface = data?.surface || {};
   const anchorRow = data?.anchorProfile?.row || null;
-  const anchorPhrase = anchorExpression(anchorRow?.fact, root, families);
+  const anchorPhrase = documentedNumberAnchorExpression(anchorRow?.fact, root, families);
 
   const initialVerseGematriaRows = Array.isArray(data?.journeys?.numberKnowledgeJourney?.sources)
     ? data.journeys.numberKnowledgeJourney.sources.filter((source) => source?.type === "verse")
