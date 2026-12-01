@@ -1,0 +1,292 @@
+[
+  {
+    "value": 18,
+    "word_id": "5a343354-bcf8-4b9a-bb53-3789a55e798d",
+    "node_id": "1bfd8ded-97ad-4828-a1dc-5c7c1ecc1c76",
+    "edge_id": "8409d11f-0d5f-49d2-91af-96ccd8e7f7b4",
+    "node_after": {
+      "id": "1bfd8ded-97ad-4828-a1dc-5c7c1ecc1c76",
+      "type": "entity",
+      "label": "חי",
+      "weight": 1,
+      "rule_id": null,
+      "metadata": {
+        "auto": "research_contribution",
+        "space": "core",
+        "value": 18,
+        "source": "world_337_zvi_atomic_01",
+        "visibility_tier": 3
+      },
+      "is_active": true,
+      "axis_theme": null,
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "depends_on": null,
+      "gallery_id": null,
+      "description": null,
+      "hebrew_date": null,
+      "identity_key": "gw:5a343354-bcf8-4b9a-bb53-3789a55e798d",
+      "rule_version": 1,
+      "supersedes_version": null
+    },
+    "edge_after": {
+      "id": "8409d11f-0d5f-49d2-91af-96ccd8e7f7b4",
+      "weight": 1,
+      "to_node": "1bfd8ded-97ad-4828-a1dc-5c7c1ecc1c76",
+      "metadata": {
+        "scope": "atomic_calculation",
+        "space": "core",
+        "value": 18,
+        "source": "world_337_zvi_atomic_01",
+        "method_key": "רגיל",
+        "source_ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+        "method_version": 1,
+        "research_object_id": "38ac8d16-9bee-4292-97c6-b02b0eee8cf6",
+        "source_occurrences": [
+          {
+            "occurrence": "primary",
+            "source_ref": "channel_updates:0aa06aeb-08c9-479b-8479-1e17a763d9f3",
+            "research_object_id": "38ac8d16-9bee-4292-97c6-b02b0eee8cf6"
+          },
+          {
+            "occurrence": "repeat",
+            "source_ref": "channel_updates:a5eb3b6c-2a03-4970-8a6d-333eee7446fd",
+            "research_object_id": "6487bd9b-6b3a-49d2-b1d8-ac8e4457658d"
+          }
+        ]
+      },
+      "from_node": "69ba76c5-0faf-42bc-b63f-57ab3f456390",
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "relation_type": "equals"
+    }
+  },
+  {
+    "value": 310,
+    "word_id": "a5ce8f9d-c87e-408f-b63a-d60e6822b2de",
+    "node_id": "ee339109-b2a1-43d1-ae62-c5a025d1cf8b",
+    "edge_id": "657e599f-36ab-49b4-8871-fff958d57fa8",
+    "node_after": {
+      "id": "ee339109-b2a1-43d1-ae62-c5a025d1cf8b",
+      "type": "entity",
+      "label": "כרמים",
+      "weight": 1,
+      "rule_id": null,
+      "metadata": {
+        "auto": "research_contribution",
+        "space": "core",
+        "value": 310,
+        "source": "world_337_zvi_atomic_01",
+        "visibility_tier": 3
+      },
+      "is_active": true,
+      "axis_theme": null,
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "depends_on": null,
+      "gallery_id": null,
+      "description": null,
+      "hebrew_date": null,
+      "identity_key": "gw:a5ce8f9d-c87e-408f-b63a-d60e6822b2de",
+      "rule_version": 1,
+      "supersedes_version": null
+    },
+    "edge_after": {
+      "id": "657e599f-36ab-49b4-8871-fff958d57fa8",
+      "weight": 1,
+      "to_node": "ee339109-b2a1-43d1-ae62-c5a025d1cf8b",
+      "metadata": {
+        "scope": "atomic_calculation",
+        "space": "core",
+        "value": 310,
+        "source": "world_337_zvi_atomic_01",
+        "method_key": "רגיל",
+        "source_ref": "channel_updates:b0d16169-e7a8-424a-984f-9c7435d12594",
+        "method_version": 1,
+        "research_object_id": "1035fa36-8a32-441d-8672-e36e89f857f1",
+        "source_occurrences": [
+          {
+            "occurrence": "primary",
+            "source_ref": "channel_updates:b0d16169-e7a8-424a-984f-9c7435d12594",
+            "research_object_id": "1035fa36-8a32-441d-8672-e36e89f857f1"
+          },
+          {
+            "occurrence": "repeat",
+            "source_ref": "channel_updates:beb34cf8-de31-413e-af6e-73efabceda24",
+            "research_object_id": "1d9997ba-844e-4828-8dd4-529464b3cdd9"
+          }
+        ]
+      },
+      "from_node": "a0d329fb-e527-4b16-a361-a2c476a8b840",
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "relation_type": "equals"
+    }
+  },
+  {
+    "value": 620,
+    "word_id": "2b89e7da-6a50-47ba-9ec1-856abe00f2f6",
+    "node_id": "d24dcd66-fa84-42df-bd65-4cba7825b976",
+    "edge_id": "bd0a2b6c-5b65-4d32-b80f-3ec4eaa1c355",
+    "node_after": {
+      "id": "d24dcd66-fa84-42df-bd65-4cba7825b976",
+      "type": "entity",
+      "label": "עשרים",
+      "weight": 1,
+      "rule_id": null,
+      "metadata": {
+        "auto": "research_contribution",
+        "space": "core",
+        "value": 620,
+        "source": "world_337_zvi_atomic_01",
+        "visibility_tier": 1
+      },
+      "is_active": true,
+      "axis_theme": null,
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "depends_on": null,
+      "gallery_id": null,
+      "description": null,
+      "hebrew_date": null,
+      "identity_key": "gw:2b89e7da-6a50-47ba-9ec1-856abe00f2f6",
+      "rule_version": 1,
+      "supersedes_version": null
+    },
+    "edge_after": {
+      "id": "bd0a2b6c-5b65-4d32-b80f-3ec4eaa1c355",
+      "weight": 1,
+      "to_node": "d24dcd66-fa84-42df-bd65-4cba7825b976",
+      "metadata": {
+        "scope": "atomic_calculation",
+        "space": "core",
+        "value": 620,
+        "source": "world_337_zvi_atomic_01",
+        "method_key": "רגיל",
+        "source_ref": "channel_updates:b0d16169-e7a8-424a-984f-9c7435d12594",
+        "method_version": 1,
+        "research_object_id": "f613a512-de1c-4d3c-b52e-095894b22ab8",
+        "source_occurrences": [
+          {
+            "occurrence": "primary",
+            "source_ref": "channel_updates:b0d16169-e7a8-424a-984f-9c7435d12594",
+            "research_object_id": "f613a512-de1c-4d3c-b52e-095894b22ab8"
+          },
+          {
+            "occurrence": "repeat",
+            "source_ref": "channel_updates:beb34cf8-de31-413e-af6e-73efabceda24",
+            "research_object_id": "0d10051c-00dd-4c1c-99c7-4c1403eb5f98"
+          }
+        ]
+      },
+      "from_node": "acf58e09-87a5-47f7-896e-f24e66f0c9c7",
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "relation_type": "equals"
+    }
+  },
+  {
+    "value": 686,
+    "word_id": "5f06801a-3216-4a73-a313-42339fa9c475",
+    "node_id": "b4b82356-38fb-4694-a06b-152c0800c2b8",
+    "edge_id": "b1d7ea8e-ee19-41e8-aa7e-604369bc6476",
+    "node_after": {
+      "id": "b4b82356-38fb-4694-a06b-152c0800c2b8",
+      "type": "entity",
+      "label": "ובחרת בחיים",
+      "weight": 1,
+      "rule_id": null,
+      "metadata": {
+        "auto": "research_contribution",
+        "space": "core",
+        "value": 686,
+        "source": "world_337_zvi_atomic_01",
+        "visibility_tier": 3
+      },
+      "is_active": true,
+      "axis_theme": null,
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "depends_on": null,
+      "gallery_id": null,
+      "description": null,
+      "hebrew_date": null,
+      "identity_key": "gw:5f06801a-3216-4a73-a313-42339fa9c475",
+      "rule_version": 1,
+      "supersedes_version": null
+    },
+    "edge_after": {
+      "id": "b1d7ea8e-ee19-41e8-aa7e-604369bc6476",
+      "weight": 1,
+      "to_node": "b4b82356-38fb-4694-a06b-152c0800c2b8",
+      "metadata": {
+        "scope": "atomic_calculation",
+        "space": "core",
+        "value": 686,
+        "source": "world_337_zvi_atomic_01",
+        "method_key": "רגיל",
+        "source_ref": "channel_updates:8ec5ff12-ec22-493c-9611-9738355c00e8",
+        "method_version": 1,
+        "research_object_id": "67350db7-c72c-4e60-9a22-9b98f7aace6c",
+        "source_occurrences": [
+          {
+            "occurrence": "primary",
+            "source_ref": "channel_updates:8ec5ff12-ec22-493c-9611-9738355c00e8",
+            "research_object_id": "67350db7-c72c-4e60-9a22-9b98f7aace6c"
+          }
+        ]
+      },
+      "from_node": "0954a967-290c-4777-b993-9e16ee071cdb",
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "relation_type": "equals"
+    }
+  },
+  {
+    "value": 1020,
+    "word_id": "47b9757f-1bea-48c3-b0b5-c9e117da0d9c",
+    "node_id": "62586556-501d-457e-9ea4-a0754dc754fb",
+    "edge_id": "1c1ac96e-e5b0-4cbd-84ff-085da291e5f7",
+    "node_after": {
+      "id": "62586556-501d-457e-9ea4-a0754dc754fb",
+      "type": "entity",
+      "label": "השגחה פרטית",
+      "weight": 1,
+      "rule_id": null,
+      "metadata": {
+        "auto": "research_contribution",
+        "space": "core",
+        "value": 1020,
+        "source": "world_337_zvi_atomic_01",
+        "visibility_tier": 2
+      },
+      "is_active": true,
+      "axis_theme": null,
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "depends_on": null,
+      "gallery_id": null,
+      "description": null,
+      "hebrew_date": null,
+      "identity_key": "gw:47b9757f-1bea-48c3-b0b5-c9e117da0d9c",
+      "rule_version": 1,
+      "supersedes_version": null
+    },
+    "edge_after": {
+      "id": "1c1ac96e-e5b0-4cbd-84ff-085da291e5f7",
+      "weight": 1,
+      "to_node": "62586556-501d-457e-9ea4-a0754dc754fb",
+      "metadata": {
+        "scope": "atomic_calculation",
+        "space": "core",
+        "value": 1020,
+        "source": "world_337_zvi_atomic_01",
+        "method_key": "רגיל",
+        "source_ref": "channel_updates:94be5c72-3042-4c61-8fe7-134ce57b3edc",
+        "method_version": 1,
+        "research_object_id": "2860d1b5-8701-4d4e-afa1-e74c8955a4f4",
+        "source_occurrences": [
+          {
+            "occurrence": "primary",
+            "source_ref": "channel_updates:94be5c72-3042-4c61-8fe7-134ce57b3edc",
+            "research_object_id": "2860d1b5-8701-4d4e-afa1-e74c8955a4f4"
+          }
+        ]
+      },
+      "from_node": "28103654-e01c-46c2-a64c-dd5a08075ff9",
+      "created_at": "2026-12-01T20:15:49.558051+00:00",
+      "relation_type": "equals"
+    }
+  }
+]

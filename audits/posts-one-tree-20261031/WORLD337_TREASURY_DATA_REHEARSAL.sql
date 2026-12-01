@@ -66,14 +66,21 @@ insert into batch337_passages values
 create temp table batch337_numbers (value integer primary key, node_id uuid) on commit drop;
 insert into batch337_numbers(value) select distinct value from batch337_calculations;
 
+create temp table world337_post_receipt (
+  graph_table text not null check (graph_table in ('nodes','edges')),
+  id uuid not null,
+  row_after jsonb not null,
+  primary key(graph_table,id)
+) on commit preserve rows;
+
 do $batch$
 declare
   item record;
   found_id uuid;
   identity text;
   prior_count integer;
-  node_count_before bigint;
-  edge_count_before bigint;
+  prior_tagged_nodes uuid[];
+  prior_tagged_edges uuid[];
 begin
   -- Serialize reviewed inputs through commit without modifying their rows.
   perform 1 from public.posts p join batch337_posts b on b.post_id=p.id order by p.id for share of p;
@@ -107,8 +114,10 @@ begin
       )
   ) then raise exception '337: canonical calculation, identity or method changed'; end if;
 
-  select count(*) into node_count_before from public.nodes;
-  select count(*) into edge_count_before from public.edges;
+  select coalesce(array_agg(id),'{}') into prior_tagged_nodes
+  from public.nodes where metadata->>'source'='world_337_batch_03';
+  select coalesce(array_agg(id),'{}') into prior_tagged_edges
+  from public.edges where metadata->>'source'='world_337_batch_03';
 
   for item in select b.*,p.title,p.slug from batch337_posts b join public.posts p on p.id=b.post_id order by b.post_id loop
     identity := 'wp:' || item.wp_id;
@@ -201,8 +210,24 @@ begin
     end if;
   end loop;
 
+  insert into pg_temp.world337_post_receipt
+  select 'nodes',n.id,to_jsonb(n) from public.nodes n
+  where n.metadata->>'source'='world_337_batch_03' and not (n.id=any(prior_tagged_nodes))
+  union all
+  select 'edges',e.id,to_jsonb(e) from public.edges e
+  where e.metadata->>'source'='world_337_batch_03' and not (e.id=any(prior_tagged_edges));
+
+  if (select count(*) from batch337_passages p
+      join batch337_posts b using(post_id) join batch337_numbers n using(value)
+      join public.edges e on e.from_node=b.node_id and e.to_node=n.node_id and e.relation_type='documents') <> 8
+    or (select sum(jsonb_array_length(e.metadata->'calculations')) from batch337_passages p
+      join batch337_posts b using(post_id) join batch337_numbers n using(value)
+      join public.edges e on e.from_node=b.node_id and e.to_node=n.node_id and e.relation_type='documents') <> 15
+  then raise exception '337: exact post paths or occurrences changed'; end if;
+
   raise notice '337: new nodes %, new edges %',
-    (select count(*) from public.nodes)-node_count_before,(select count(*) from public.edges)-edge_count_before;
+    (select count(*) from pg_temp.world337_post_receipt where graph_table='nodes'),
+    (select count(*) from pg_temp.world337_post_receipt where graph_table='edges');
 end;
 $batch$;
 
@@ -211,5 +236,6 @@ select count(*) as verified_calculations from batch337_calculations;
 select count(*) as precise_post_number_paths, sum(jsonb_array_length(e.metadata->'calculations')) as calculation_appearances
 from batch337_passages p join batch337_posts b using(post_id) join batch337_numbers n using(value)
 join public.edges e on e.from_node=b.node_id and e.to_node=n.node_id and e.relation_type='documents';
+select graph_table,id,row_after from pg_temp.world337_post_receipt order by graph_table,id;
 
 rollback;
