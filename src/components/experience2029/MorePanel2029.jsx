@@ -3,7 +3,8 @@ import RoyalTile2029 from "./RoyalTile2029.jsx";
 import ShareActions from "../ShareActions.jsx";
 import RoyalRow2029 from "./RoyalRow2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
-import { useFeatureState } from "../MaintenanceLock.jsx";
+import { adminOpenClosedDestinations } from "./adminOpenDestinations2029.js";
+import { useFeatureState } from "../../lib/featureState.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import "./royal2029.css";
 import "./personalArea2029.css";
@@ -79,10 +80,11 @@ function shareSubjectPath(href) {
 }
 
 export default function MorePanel2029({ shareOnly = false, context = "", onAction, onTools, onSearch, personal, onPersonal,
-  adminDestinations = [], onDestination, onNumber = null, numberLocked = false, toolDockReturn = null, share: given = null, actionsBuilding = false, toolsBuilding = false }) {
+  isAdmin = false, onDestination, onNumber = null, numberLocked = false, toolDockReturn = null, share: given = null, actionsBuilding = false, toolsBuilding = false }) {
   // A page's own share item (barShare2029.js) names its link `url`; the bar's page link names it `href`.
   const share = given && { ...given, href: given.href || given.url };
   const [candidate] = useState(reviewCandidate);
+  const adminDestinations = adminOpenClosedDestinations(isAdmin);
   const hasAdminHeichal = adminDestinations.some(item => item.id === "heichal");
   const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: !shareOnly && (PUBLIC_READING_RELEASE || hasAdminHeichal), readPublic: true });
   const showPublicHeichal = PUBLIC_READING_RELEASE && !hasAdminHeichal && !heichal.loading && heichal.publicState === "open";

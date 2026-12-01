@@ -2929,6 +2929,7 @@
     "חיפוש ואינדקס בעולם",
     "חיפוש ממצאים",
     "חפש",
+    "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
     "למטריצת המקור",
     "למקור ולהקשר",
@@ -4526,7 +4527,6 @@
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-release-2029.test.mjs",
-    "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
@@ -7760,7 +7760,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 49,
    "tableWrites": 33,
-   "buttonLabels": 137
+   "buttonLabels": 138
   },
   "community": {
    "routes": 9,

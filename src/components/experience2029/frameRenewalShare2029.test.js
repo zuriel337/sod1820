@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { transformWithOxc } from "vite";
 import { contactSourceHref } from "./contactSource2029.js";
-import { adminOpenClosedDestinations } from "./adminOpenDestinations2029.js";
 import { publicPageShareUrl, postAddressSlug } from "../../lib/publicPostUrls.js";
 
 const read = file => readFile(new URL(file, import.meta.url), "utf8");
@@ -151,7 +150,7 @@ test("global dock opens ShareActions directly with all approved choices and keep
       activeToolDock: null, shareHref: "https://sod1820.co.il/post/current", surface: "post", title: "Current", openAction() {}, openTools() {}, openSiteSearch() {},
       openWorkspace() {}, setTransient() {}, go() {}, setSystemDockMode() {}, user: null, profile: null,
       // The "עוד" panel also renders the administrator's list of still-closed destinations (#1214). This fixture is an ordinary visitor.
-      isAdmin: false, adminOpenClosedDestinations,
+      isAdmin: false,
       // "פעולות" and "כלים" closed · בבנייה (ZURIEL 11.11.2026): the frame passes the site_flags state of each to the panel.
       actionsFeature: { blocked: true }, toolsFeature: { blocked: true },
       // the gimatria shortcut and the research indicator of the expanding bar (preview 19.11)
@@ -164,7 +163,7 @@ test("global dock opens ShareActions directly with all approved choices and keep
     // ZURIEL 18.11.2026: the frame no longer hands its static shell title ("Current" here, "פוסט" live) to the share; ShareActions uses the
     // page's own SEO title once that page applied it (src/lib/share.js pageOwnShareTitle), so the words name the same item as the link.
     assert.equal(JSON.stringify(more.props.share), JSON.stringify({ href: context.shareHref, type: "post", surface: "post" }));
-    assert.equal(JSON.stringify(more.props.adminDestinations), "[]");
+    assert.equal(more.props.isAdmin, false);
     assert.equal(more.props.actionsBuilding, true); assert.equal(more.props.toolsBuilding, true);
   }
   // Inside the panel: the one ShareActions with every approved channel on the exact URL, and the tools tile only in the full panel.

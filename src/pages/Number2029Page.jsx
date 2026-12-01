@@ -11,7 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
-import { useFeatureState } from "../components/MaintenanceLock.jsx";
+import { useFeatureState } from "../lib/featureState.js";
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
 import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";

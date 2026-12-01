@@ -95,7 +95,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const initial = ["צופן שהתווסף אחר כך", "צופן ותיק"];
       await page.goto(origin + "/2029");
       await page.locator("[data-home-royal-opening]").waitFor();
-      assert.equal(await page.locator(".h29-sec [data-latest-ciphers]").count(), 1);
+      assert.equal(await page.locator(".h29 > [data-latest-ciphers]").count(), 1);
       await row.getByRole("heading", { name: releaseSurfaces ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו", exact: true }).waitFor();
       const before = await row.boundingBox();
       if (before.y >= options.viewport.height + 256) assert.deepEqual(latestReads(), [], "reading follows approach");
@@ -103,7 +103,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await waitForName(initial[0]);
       assert.deepEqual(await names(), initial);
       assert.deepEqual(await dates(), ["2026-10-11T10:00:00Z", "2026-10-01T10:00:00Z"]);
-      assert.equal(await row.locator("h2 img").getAttribute("src"), "/els-logo.png");
+      assert.equal(await row.locator("h2 img").getAttribute("src"), "/brand/2029/source-logos/els.webp");
       assert.match(await row.locator(".cipher-latest-image img").first().getAttribute("src"), /latest-shape-2/);
       assert.equal(await row.getByText("צופן המערכת", { exact: true }).count(), 1);
       assert.equal(await row.getByText("צופן חוקר", { exact: true }).count(), 1);

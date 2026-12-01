@@ -114,7 +114,7 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
    for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`));
    assert.ok(props.sizes);
   }
-  const cipherCard=page.locator('.h29-sec [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
+  const cipherCard=page.locator('.h29 > [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
   await cipherCard.waitFor();
   await cipherCard.scrollIntoViewIfNeeded();
   const cipherImage=cipherCard.locator('.cipher-latest-image img');

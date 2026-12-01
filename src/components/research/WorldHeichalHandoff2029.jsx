@@ -2,7 +2,7 @@ import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { useFeatureState } from "../MaintenanceLock.jsx";
+import { useFeatureState } from "../../lib/featureState.js";
 
 export default function WorldHeichalHandoff2029({ id, type, label, sourceRef, returnAnchor = null, labelAction = "המשך עם החומר להיכל", className = "sod29-action" }) {
   const { isAdmin, loading } = useAuth();

@@ -13,11 +13,11 @@ import {publicSurfaceFindingsFromConnections} from '../src/lib/research/post2029
 import {resolvePostExperienceConnections} from '../src/lib/research/post2029ReadingProjection.js';
 
 const branch='gpt/2029-public-frame-context-20261101';
-const lock=readFileSync(new URL('../src/components/MaintenanceLock.jsx',import.meta.url),'utf8');
+const lock=readFileSync(new URL('../src/lib/featureState.js',import.meta.url),'utf8');
 // Execute the real canonical resolver and hook without rendering unrelated JSX.
 const resolver=lock.slice(lock.indexOf('export function resolveFeatureState'),lock.indexOf('// canonical hook')).replace('export function','function');
-const hook=lock.slice(lock.indexOf('export function useFeatureState'),lock.indexOf('// עטיפה ברמת-הראוט')).replace('export function','function');
-const apply=lock.slice(lock.indexOf('function applyPreviewFeatureState'),lock.indexOf('export function MaintenanceLock'));
+const hook=lock.slice(lock.indexOf('export function useFeatureState')).replace('export function','function');
+const apply=lock.slice(lock.indexOf('function applyPreviewFeatureState'),lock.indexOf('// hook בסיסי'));
 // This file pins the Preview ceiling of a build that is NOT the public reading release (the release build has its own contracts:
 // public-reading-admin-admission.test.mjs and public-release-feature-state-2029.test.mjs). The hook reads the release
 // switch and the release policy, so the sandbox states both explicitly instead of leaving them undefined.

@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { useFeatureState } from "../MaintenanceLock.jsx";
+import { useFeatureState } from "../../lib/featureState.js";
 
 export default function HeichalFindingAction2029({ findingId, title, sourceRef, findingHref, returnHref, returnLens = "world" }) {
   const { isAdmin, loading } = useAuth();

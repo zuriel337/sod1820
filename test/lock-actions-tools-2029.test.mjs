@@ -27,7 +27,7 @@ test("the frame reads both flags through the canonical hook and renders only the
 
 test("public build: both are closed to a visitor (not in the public open list); the administrator keeps the existing bypass; a missing row fails closed", () => {
   for (const flag of ["lock_context_actions", "lock_context_tools"]) assert.equal(publicReadingFeatureLock(flag).enabled, true, `${flag} closed for the public ceiling`);
-  const lock = read("src/components/MaintenanceLock.jsx");
+  const lock = read("src/lib/featureState.js");
   assert.match(lock, /if \(!lock && requireFlag\) \{[\s\S]{0,120}blocked: true/, "a missing row fails closed (requireFlag)");
   assert.match(lock, /const adminBypass = !!isAdmin;/, "the administrator bypass is the existing canonical one");
 });
