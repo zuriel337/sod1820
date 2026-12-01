@@ -72,6 +72,7 @@ export default function NumberDeepView2029({ model, value, enabled, relations = 
       <header className="sod29-number-deep-head">
         <div>
           <h2>מפת המחקר של {value}</h2>
+          <p className="sod29-muted">זו הקרנת מחקר — לא ציון אמת.</p>
         </div>
         {model && onOpenHeichal ? <button
           type="button"

@@ -147,7 +147,7 @@ export default function WorldPublicUpdates2029({
         onClick={() => setLimit((value) => value + 12)}>{CANONICAL_PUBLIC_UI_COPY.action.more} ({filtered.length - visible.length})</button> : null}
     </> : null}
     <details><summary>סדר וסימוני העדכונים</summary>
-      <p className="sod29-world-update-note">הפריטים מסודרים לפי מועד הפעילות המתועד. הסימון מציין פרסום, עדכון או אישור. מצב האימות מופיע בנפרד בכרטיס הממצא.</p>
+      <p className="sod29-world-update-note">הפריטים מסודרים לפי מועד הפעילות המתועד. הסימון מציין פרסום, עדכון או אישור, והוא אינו ציון אמת, איכות או חוזק מחקרי. מצב האימות מופיע בנפרד בכרטיס הממצא.</p>
     </details>
   </section>;
 }

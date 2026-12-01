@@ -83,16 +83,17 @@ test("media-only source does not show empty technical title", () => {
 
 test("the single public World layout uses one category-free subject reader and keeps sources separate", () => {
   const world = readFileSync(new URL("../src/pages/World2029Page.jsx", import.meta.url), "utf8");
-  assert.equal((world.match(/<WorldPublicSourceSubjects2029\s+peopleIndex=\{landing\.contributors\}\s*\/>/g) || []).length, 1);
+  assert.equal((world.match(/<WorldPublicSourceSubjects2029\s+peopleIndex=\{landing\.contributors\}(?:\s+filterTarget=\{filterTarget\})?\s*\/>/g) || []).length, 1);
   assert.doesNotMatch(world, /<WorldSourceDepth|sourceDepthOpen/);
   const ui = readFileSync(new URL("../src/components/research/WorldPublicSourceSubjects2029.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(ui, /קטגוריות סוד החשמל|publicSourceSubjectCategories|category ===/);
-  assert.match(ui, /מפת החומר הציבורי/);
+  // World/Tzvi release (337, 1.12.2026): approved copy "נושאים ומקורות ציבוריים" and "מקורות שנטענו"; same map, counts and reader.
+  assert.match(ui, /נושאים ומקורות ציבוריים/);
   assert.match(ui, /id="world-public-content-map"/);
   assert.match(ui, /אנשים ציבוריים/);
-  assert.match(ui, /מקורות שנטענו בעדשה זו/);
+  assert.match(ui, /\} מקורות שנטענו<\/span>/);
   assert.match(ui, /נושאים קיימים בעץ/);
-  assert.match(ui, /aria-label="נושאים ומקורות"/);
+  assert.match(ui, /aria-label="נושאים ומקורות מתוך עץ המציאות"/);
   assert.match(ui, /searchPublicGroupSourcePage/);
   assert.match(ui, /interleavePublicSubjectCards/);
   assert.doesNotMatch(ui, /78 נושאי צבי נשארים/);
