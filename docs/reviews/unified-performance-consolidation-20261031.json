@@ -4685,6 +4685,30 @@
                   }
                 }
               },
+              "repeated_lighthouse_after_canonical_webp": {
+                "source": "7316c24c069356f5f7d5d7458f161f47cf36138d",
+                "conditions": "Three local Chrome navigations per artifact. First baseline sample is the previously documented locked baseline. The last two samples per artifact were alternated in the same session. Default mobile Lighthouse 12.8.2.",
+                "median": {
+                  "baseline": {
+                    "FCP_ms": 913.94,
+                    "LCP_ms": 1514.15,
+                    "TBT_ms": 2716.74,
+                    "SI_ms": 5176.62,
+                    "CLS": 0,
+                    "score": 67,
+                    "requests": 210
+                  },
+                  "candidate": {
+                    "FCP_ms": 912.41,
+                    "LCP_ms": 1512.5,
+                    "TBT_ms": 1266.07,
+                    "SI_ms": 3479.19,
+                    "CLS": 0,
+                    "score": 75,
+                    "requests": 125
+                  }
+                }
+              },
               "release_gate": "Protected Preview only on the exact approved branch artifact, with Vercel Deployment Protection and no canonical alias or indexing. Live production measurement and Mobile 100/100 remain open."
             },
             "royal_home_followup": {

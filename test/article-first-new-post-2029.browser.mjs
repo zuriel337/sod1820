@@ -125,7 +125,9 @@ test("the viewport centres the public Post and Community emblems while either de
           await centred([".sod29-opening-crown", "#sod29-ssr-article " + medal, "#sod29-ssr-article .sod29-content"]);
         } finally {
           resume();
-          await page.unroute(entry);
+          // Drain requests already held by the test before Playwright removes
+          // interception. Otherwise Chromium can handle a request twice.
+          await page.unrouteAll({ behavior: "wait" });
         }
       } else {
         await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });
