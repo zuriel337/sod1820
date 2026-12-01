@@ -1048,6 +1048,18 @@
 .is-matrix-first .els29-matrix-presentation-controls{gap:4px}
 .els29-matrix-view-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .els29-matrix-view-actions .els29-watch-cipher{background:var(--s29-panel-soft);border-color:var(--s29-accent)}
+.els29-matrix-entry-loading{position:relative;display:grid;place-items:center;min-block-size:clamp(220px,64dvh,720px);overflow:hidden;background:var(--els29-canvas);color:var(--els29-letter-ink)}
+.els29-matrix-entry-loading strong{z-index:1;padding:9px 14px;border-radius:9px;background:var(--els29-canvas);border:1px solid var(--s29-line)}
+.els29-matrix-entry-pattern{position:absolute;inset:0;background:radial-gradient(circle closest-side,color-mix(in srgb,var(--els29-letter-ink) 22%,transparent) 80%,transparent) center/26px 26px}
+.els29-matrix-entry-pattern::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--els29-axis) 28%,transparent),transparent 70%);animation:els29-matrix-loading 2s ease-in-out infinite}
+@keyframes els29-matrix-loading{from{translate:90%}to{translate:-90%}}
+[data-matrix-entry="waiting"] .els29-native-matrix-row{opacity:.35}
+[data-matrix-entry="revealing"] .els29-native-matrix-row{animation:els29-matrix-enter .45s ease-out both}
+[data-matrix-entry="revealing"] .els29-native-matrix-row:nth-child(3n+2){animation-delay:.08s}
+[data-matrix-entry="revealing"] .els29-native-matrix-row:nth-child(3n){animation-delay:.16s}
+@keyframes els29-matrix-enter{from{opacity:.35;translate:0 5px}to{opacity:1;translate:0}}
+@media(prefers-reduced-motion:reduce){.els29-matrix-entry-pattern::after,[data-matrix-entry] .els29-native-matrix-row{animation:none;opacity:1}}
+[data-frame-reduced-motion="true"] .els29-matrix-entry-pattern::after{animation:none}
 .is-discovery-view .els29-native-layout,.is-discovery-view .els29-native-layout.is-panel-pinned{grid-template-columns:minmax(0,1fr)}
 .is-discovery-view .els29-native-layout>.els29-native-stage-column{grid-row:1}
 .is-discovery-view .els29-matrix-first-search[hidden]{display:none}
@@ -1064,6 +1076,7 @@
 .els29-matrix-first-search{grid-column:1/-1}
 @media(max-width:620px){
  .is-matrix-first .els29-native-stage.is-auto-sized .els29-native-matrix-scroll{max-block-size:clamp(220px,51dvh,460px)}
+ .els29-matrix-entry-loading{min-block-size:clamp(220px,51dvh,460px)}
  .is-matrix-first .els29-native-presenter{flex-basis:220px}
  .is-matrix-first .els29-native-presenter p{order:1;flex-basis:100%;margin:0}
 }

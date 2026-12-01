@@ -1053,7 +1053,6 @@ test('saved cipher presentation keeps one engine, opens only axis verses and pla
 test('saved matrix views keep the same grid and wait for painting after finding restoration',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   await withNative({width:390,height:844},async page=>{
-    await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>{
       window.__openReviewedCipher({
         id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
@@ -1072,10 +1071,25 @@ test('saved matrix views keep the same grid and wait for painting after finding 
     assert.equal(await stage.getAttribute('aria-busy'),'true');
     assert.equal(await watch.isDisabled(),true);
     assert.equal(await region.count(),0);
+    await stage.locator('.els29-matrix-entry-loading').waitFor();
     await open.click();
     assert.equal(await tour.isDisabled(),true);
     await back.click();
-    await page.evaluate(()=>window.__releaseSavedLoad());
+    await page.evaluate(()=>{
+      document.body.style.minHeight='2400px';
+      window.scrollTo(0,1600);
+      window.__releaseSavedLoad();
+    });
+    await region.waitFor({state:'attached'});
+    assert.equal(await region.getAttribute('data-matrix-entry'),'waiting');
+    assert.equal(await watch.isDisabled(),true);
+    assert.equal(await page.getByRole('button',{name:'עצור תנועה',exact:true}).count(),0);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await stage.locator('[data-matrix-entry="revealing"]').waitFor();
+    assert.equal(await watch.isDisabled(),true);
+    await stage.locator('[data-matrix-entry="ready"]').waitFor();
+    await page.getByRole('button',{name:'עצור תנועה',exact:true}).waitFor();
+    await page.emulateMedia({reducedMotion:'reduce'});
     await watch.click();
     const player=page.getByRole('region',{name:'מצב מצלמה',exact:true});
     assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
@@ -1088,6 +1102,42 @@ test('saved matrix views keep the same grid and wait for painting after finding 
     assert.equal(await region.getAttribute('data-retained-grid'),'true');
     await watch.click();
     assert.match(await player.getByRole('status').innerText(),/^1\s*\//);
+    await player.getByRole('button',{name:'סיים הצגה'}).click();
+    const anchor=await region.evaluate(el=>{
+      el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;
+      el.scrollTop=(el.scrollHeight-el.clientHeight)/2;
+      const box=el.getBoundingClientRect();
+      const cell=[...el.querySelectorAll('[data-els-index]')].find(node=>{
+        const r=node.getBoundingClientRect();
+        return r.x>box.x+90&&r.x<box.x+150&&r.y>box.y+90&&r.y<box.y+160;
+      });
+      const rect=cell.getBoundingClientRect();
+      return {id:cell.dataset.elsIndex,x:rect.x+rect.width/2,y:rect.y+rect.height/2,left:el.scrollLeft};
+    });
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.ok(await region.evaluate(el=>el.scrollLeft)<anchor.left,'right moves the matrix content right');
+    await page.keyboard.press('ArrowLeft');
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    const {x,y}=anchor, dx=23, dy=19;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-36,y},{x:x+36,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx-56,y:y+dy},{x:x+dx+56,y:y+dy}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.__state?.ui?.zoom>1);
+    await stage.locator('.els29-native-matrix-scroll:not(.is-pinching)').waitFor();
+    const held=await region.locator(`[data-els-index="${anchor.id}"]`).boundingBox();
+    assert.ok(Math.abs(held.x+held.width/2-x-dx)<5&&Math.abs(held.y+held.height/2-y-dy)<5,
+      'the same letter stays under the moving midpoint after the engine confirms the zoom');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+dx-56,y:y+dy},{x:x+dx+56,y:y+dy}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-36,y},{x:x+36,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.__state?.ui?.zoom<1.1);
+    await stage.locator('.els29-native-matrix-scroll:not(.is-pinching)').waitFor();
+    const restored=await region.locator(`[data-els-index="${anchor.id}"]`).boundingBox();
+    assert.ok(Math.abs(restored.x+restored.width/2-x)<5&&Math.abs(restored.y+restored.height/2-y)<5,
+      'pinching back out returns the same letter to the original midpoint');
+    await cdp.detach();
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:true,holdSavedLoad:true});
  });
 
