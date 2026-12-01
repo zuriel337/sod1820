@@ -17,7 +17,7 @@ export function isPostEnglishExpression(expression) {
 }
 
 import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
-import { GOLDEN_SLUG, FZ1073_SLUG, BENNETT_SALT_SLUG, ELECTIONS_SLUG } from "./postSpecialReadings2029.js";
+import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG } from "./postSpecialReadings2029.js";
 export { postReadingHtml2029 };
 
 const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
@@ -89,9 +89,7 @@ const FZ1073_REGIONS = Object.freeze([
     worldLabel: "פתח את 363",
   },
   {
-    id: "flight-1073",
-    heading: "FZ 1073",
-    label: "מספר הטיסה · 1073",
+    ...FZ1073_FLIGHT_REGION,
     primary: "אשר בשמים ממעל = 1073",
     signals: ["מספר הטיסה", "10 | 7 | 3"],
     number: 1073,

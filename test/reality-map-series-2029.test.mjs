@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CONTENT_SERIES_2029, contentSeriesByKey, contentSeriesKeysForPost, contentSeriesMembershipFilter, hasExactMembership } from "../src/lib/research/contentSeries2029Identity.js";
 import { buildContentSeriesCatalog2029, fetchContentSeriesCatalog2029, projectContentSeriesItems, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../src/lib/research/contentSeries2029Projection.js";
+import { mapFlightSeriesBasis } from "../src/lib/research/mapUnitReading2029.js";
+import { FZ1073_POST_ID, FZ1073_SLUG } from "../src/lib/research/postSpecialReadings2029.js";
 
 // Stage 1 of the series & Home plan (ZURIEL, 6.11.2026): מפת המציאות is a regular series in the existing mechanism.
 // Pure identity/projection checks: no network, no database, no Post is read or written.
@@ -50,6 +52,15 @@ test("existing series membership is unchanged by the new series", () => {
   // Non-member shapes stay non-members.
   assert.deepEqual(contentSeriesKeysForPost(row(24, { categories: ["מימד חמש"], author: "מדריך לריפוי 10 הספירות" })), []);
   assert.deepEqual(contentSeriesKeysForPost(row(25, { categories: ["תיעוד אירועים"] })), []);
+});
+
+test("the World preview can propose the exact flight Post without changing series membership", () => {
+  const flight = row(FZ1073_POST_ID, { slug: FZ1073_SLUG, categories: ["רמזים חזקים", "תיעוד אירועים"] });
+  assert.equal(mapFlightSeriesBasis(flight, { previewEnabled: true }), "preview_acceptance_exception");
+  assert.equal(mapFlightSeriesBasis(flight, { previewEnabled: false }), null);
+  assert.deepEqual(contentSeriesKeysForPost(flight), []);
+  assert.equal(mapFlightSeriesBasis({ ...flight, slug: "other" }, { previewEnabled: true }), null);
+  assert.equal(mapFlightSeriesBasis({ ...flight, tags: ["מפת המציאות"] }, { previewEnabled: false }), "series_tag");
 });
 
 test("the series page reader lists tagged public Posts only and drops draft/forum sources", () => {

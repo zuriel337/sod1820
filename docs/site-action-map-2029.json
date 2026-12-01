@@ -681,6 +681,7 @@
     "הצגת ממצאים למספר",
     "חזרה למקור שנבחר בטופיק",
     "חפש ✦",
+    "נסה שוב",
     "נסה שוב את השיטות",
     "סגור פירוט שיטה",
     "סגירה",
@@ -796,6 +797,7 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
+    "המשך בהיכל",
     "העתק קישור",
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
@@ -2832,6 +2834,7 @@
     "src/pages/World2029Page.jsx"
    ],
    "rpcs": [
+    "add_contribution",
     "admin_all_contributions",
     "admin_research_feed",
     "ai_signal",
@@ -2841,6 +2844,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
     "convergence_meter",
     "convergences_for_author",
     "fn_method_profile",
@@ -2849,6 +2856,7 @@
     "fn_name_in_verse",
     "fn_notarikon",
     "fn_number_lookup",
+    "fn_relation_candidate",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -2914,12 +2922,15 @@
     "&#8250;",
     "631",
     "78",
+    "×",
     "אימות חשבון",
     "אפס מסננים",
     "אפס סינון",
     "ביטול מעקב",
+    "גימטריה",
     "הבא",
     "הבחירות",
+    "המשך בהיכל",
     "העתק קישור",
     "הפעל התראות",
     "הפעלת התראות בדפדפן",
@@ -2928,20 +2939,28 @@
     "התחל ב־878",
     "חיבורים מתועדים לעץ",
     "חיפוש בהמשך המקורות",
+    "חיפוש ואינדקס בעולם",
+    "חיפוש ממצאים",
+    "חפש",
     "לדף המספר ←",
     "למקור ולהקשר",
     "לנסות שוב",
+    "לעיגול העולם",
     "מה המדדים האלה אומרים?",
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "מקור מדויק",
     "ניסיון נוסף",
+    "נסה שוב",
+    "נסה שוב לקרוא מקורות",
     "נסו לפתוח שוב",
     "נסו שוב",
     "נפתלי בנט",
     "סגור",
+    "סגור השוואה",
     "סגור תמונה",
     "סגירת חלונית הפרטים",
     "פתיחת קשרי העץ של הציר",
@@ -2951,7 +2970,6 @@
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
-    "◌ חזרה לעולם",
     "✕",
     "✕ סגירה"
    ],
@@ -3072,6 +3090,7 @@
     "מה המדדים האלה אומרים?",
     "מלח",
     "מלך ישראל",
+    "נסה שוב",
     "נסו שוב",
     "נפתלי בנט",
     "סגור",
@@ -4144,7 +4163,9 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "להודעת המקור בעולם"
+   ],
    "tests": [
     "test/public-internal-year-copy.test.mjs",
     "test/public-video-source-2029.test.mjs"
@@ -4441,6 +4462,7 @@
     "📌 הוסף למחקר"
    ],
    "tests": [
+    "test/check-site-visual-receipt.test.cjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
@@ -4451,8 +4473,7 @@
     "test/els-2029-semantic-surface.test.mjs",
     "test/els-2029-visual-representation.test.mjs",
     "test/els-action-telemetry-sql.test.mjs",
-    "test/els-background-research.browser.test.mjs",
-    "test/els-capability-register.test.mjs"
+    "test/els-background-research.browser.test.mjs"
    ]
   },
   {
@@ -4503,7 +4524,9 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "המשך בהיכל"
+   ],
    "tests": [
     "test/footer-2029.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
@@ -4557,6 +4580,7 @@
     "fn_verses_by_gematria",
     "fn_zero_scale",
     "gematria_api",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -4600,6 +4624,8 @@
     "users.update"
    ],
    "buttons": [
+    "קשרים מצומת המספר המתועד",
+    "תלת־ממד",
     "✦ רזיאל",
     "✦ שאל את רזיאל",
     "＋ הוסף למחקר"
@@ -4659,6 +4685,7 @@
     "fn_verses_by_gematria",
     "fn_zero_scale",
     "gematria_api",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -4702,6 +4729,8 @@
     "users.update"
    ],
    "buttons": [
+    "קשרים מצומת המספר המתועד",
+    "תלת־ממד",
     "✦ רזיאל",
     "✦ שאל את רזיאל",
     "＋ הוסף למחקר"
@@ -5120,11 +5149,13 @@
     "&#8250;",
     "×",
     "הבא",
+    "המשך בהיכל",
     "העתק קישור",
     "הצגת ממצאים למספר",
     "הקודם",
     "חזרה למקור שנבחר בטופיק",
     "חפש ✦",
+    "נסה שוב",
     "נסה שוב את השיטות",
     "סגור",
     "סגור פירוט שיטה",
@@ -5406,6 +5437,7 @@
     "/codes",
     "/codes/:slug",
     "/:slug",
+    "/world",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -5907,6 +5939,7 @@
     "/codes",
     "/codes/:slug",
     "/:slug",
+    "/world",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -5941,6 +5974,7 @@
     "/codes",
     "/codes/:slug",
     "/:slug",
+    "/world",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -6031,6 +6065,7 @@
     "/codes",
     "/codes/:slug",
     "/:slug",
+    "/world",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -6089,6 +6124,7 @@
     "/codes",
     "/codes/:slug",
     "/:slug",
+    "/world",
     "/2029/posts",
     "/posts",
     "/timeline",
@@ -6472,6 +6508,8 @@
     "/topic/:slug",
     "/research",
     "/post/:slug",
+    "/heichal",
+    "/היכל",
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key"
    ],
@@ -7224,6 +7262,7 @@
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/world",
     "/topic/:slug",
     "/research",
     "/2029/journey",
@@ -7704,14 +7743,14 @@
    "routesWithAnyTest": 9,
    "rpcs": 36,
    "tableWrites": 33,
-   "buttonLabels": 81
+   "buttonLabels": 84
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 49,
    "tableWrites": 33,
-   "buttonLabels": 118
+   "buttonLabels": 136
   },
   "community": {
    "routes": 9,

@@ -19,7 +19,7 @@ import ErrorBoundary2029 from "./components/experience2029/ErrorBoundary2029.jsx
 const CalculatorPro2029Page = lazy(() => import("./pages/CalculatorPro2029Page.jsx"));
 import Locked from "./components/MaintenanceLock.jsx";
 import FeatureClosedNotice from "./components/experience2029/FeatureClosedNotice2029.jsx";
-import { PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
 
 // The first Post's code is prepared by the Home itself, after its own top is readable (Home2029Page.jsx; ZURIEL 17.11.2026). It still starts
 // before a click, without starting any Post data read.
@@ -389,6 +389,11 @@ function FramedGate2029({ flag, surface, title, children }) {
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
+  if (isHeichalWorkspacePath(location.pathname)) {
+    if (loading) return <Loading2029 />;
+    if (isAdmin === true) return children;
+    return <Navigate replace to="/findings" />;
+  }
   const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
   const state = PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
   if (continuation) return <Navigate replace to={continuation} />;

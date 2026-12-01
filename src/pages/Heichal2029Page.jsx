@@ -1,6 +1,6 @@
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
@@ -12,6 +12,7 @@ import { newInteractionId } from "../lib/research/interactionCorrelation.js";
 import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
 import { applySeo } from "../lib/seo.js";
 import GematriaOpeningProjection from "../components/heichal/GematriaOpeningProjection.jsx";
+import { HeichalGraphRelations2029, HeichalSelectedFinding2029, heichalEntityRequest, heichalFindingId } from "../components/heichal/HeichalTreeEvidence2029.jsx";
 import { fetchTanachVerseByOrdinal, TANACH_ORDINAL_SCOPE } from "../lib/research/tanachOrdinalSources.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 
@@ -201,14 +202,22 @@ function NoContextEntry() {
 }
 
 function ActiveResearchEnvironment() {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const { isAdmin } = useAuth();
+  const location = useLocation();
   const research = useResearch();
   const shell = use2029Shell();
   const context = research.context || null;
   const subject = context?.subject;
-  const [state, setState] = useState({ loading: true, data: null, error: null });
+  const worldHandoff = isAdmin
+    && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
+  const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
+  const actionsLocked = worldHandoff || publicReadingActionsLocked(isAdmin);
+  const [state, setState] = useState({ readKey: null, data: null, error: null });
   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
   const key = subject ? `${subject.type}:${subject.id}` : null;
+  const findingId = heichalFindingId(context);
+  const readRequest = useMemo(() => heichalEntityRequest({ subject, selection: context?.selection }), [subject, context?.selection]);
+  const readKey = !worldSource && readRequest ? `${subject.type}:${readRequest.nodeId || readRequest.key}` : null;
 
   useEffect(() => {
     research.updateResearchContext?.({ lens: "heichal" });
@@ -216,13 +225,12 @@ function ActiveResearchEnvironment() {
 
   useEffect(() => {
     let alive = true;
-    if (!subject?.id || !subject?.type) return () => { alive = false; };
-    setState({ loading: true, data: null, error: null });
-    fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 100, researchLimit: 60, topicLimit: 12 })
-      .then(data => alive && setState({ loading: false, data, error: null }))
-      .catch(error => alive && setState({ loading: false, data: null, error }));
+    if (!readKey) return () => { alive = false; };
+    fetchEntityHubProjection({ ...readRequest, relationLimit: 100, researchLimit: 60, topicLimit: 12 })
+      .then(data => alive && setState({ readKey, data: data?.identity?.type === subject.type ? data : null, error: null }))
+      .catch(error => alive && setState({ readKey, data: null, error }));
     return () => { alive = false; };
-  }, [key]);
+  }, [readKey]); // The stable read key owns the projection, independent of selection details.
 
   useEffect(() => {
     // A new root clears any prior explicit ordinal probe. A bare number is NOT ordinal intent.
@@ -247,7 +255,8 @@ function ActiveResearchEnvironment() {
     }
   };
 
-  const data = state.data;
+  const entityPending = Boolean(readKey && state.readKey !== readKey);
+  const data = readKey && state.readKey === readKey ? state.data : null;
   const counts = useMemo(() => ({
     findings: data?.research?.findings?.length || 0,
     relations: data?.graph?.relations?.length || 0,
@@ -337,16 +346,22 @@ function ActiveResearchEnvironment() {
       <div className="sod29-section-head"><div><div className="sod29-kicker">RESEARCH CANVAS</div><h2>משטח העבודה</h2><div className="sod29-muted">זהו המוקד: עובדות, ממצאים, מקורות וקשרים נאספים סביב אותו Root, עם Evidence Inspector לצדם.</div></div></div>
       <div className="sod29-two">
         <div className="sod29-canvas">
-          {state.loading ? <FrameState kind="loading" title="מרכיב את משטח המחקר" progress={{ phase: "מחבר את העוגן לנתוני המחקר", steps: [{ id: "anchor", label: "העוגן הפעיל נשמר", state: "done" }, { id: "projection", label: "קורא את ה־projection: קשרים, ממצאים ומקורות", state: "active" }], engagement: [{ id: "continuity", title: "העוגן לא הולך לאיבוד", detail: "אפשר להמשיך מאותה נקודה גם כשהעומק עוד נטען." }, { id: "truth", title: "אין תוכן מומצא בזמן ההמתנה", detail: "רק חומר שהגיע מה־owners הקנוניים יופיע בתוצאה." }] }}>ה־Context נשמר בזמן שהמערכת מרכיבה את התמונה העמוקה סביבו.</FrameState> : null}
-          {state.error ? <div className="sod29-state error">ה־Context נשמר, אבל ה־Entity adapter נכשל: {String(state.error?.message || state.error)}</div> : null}
-          {!state.loading && !state.error && !data ? <div className="sod29-state warn">יש Research Context פעיל, אך אין Graph identity לקריאה דרך ה־Entity adapter. ההיכל לא ממציא ישות. אפשר לעבוד עם Calculator/ELS/Source ולשמור את אותו root.</div> : null}
+          {worldSource ? <article className="sod29-card" aria-label="מקור מהעולם">
+            <h3>{subject.label}</h3><code dir="ltr">{worldSource}</code>
+            <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>קריאת המקור בעולם</button>
+          </article> : null}
+          {findingId ? <HeichalSelectedFinding2029 key={findingId} findingId={findingId} onOpen={shell.go} /> : null}
+          {entityPending ? <FrameState kind="loading" title="מרכיב את משטח המחקר">קורא קשרים, ממצאים ומקורות סביב העוגן שנבחר.</FrameState> : null}
+          {readKey && !entityPending && state.error ? <div className="sod29-state error">קריאת העוגן מן העץ נכשלה.</div> : null}
+          {!worldSource && !findingId && !entityPending && !(readKey && state.error) && !data ? <div className="sod29-state warn">לא נמצאה זהות עץ זמינה לעוגן שנבחר.</div> : null}
           {data ? <>
             <div className="sod29-grid">
               <div className="sod29-card"><div className="sod29-stat">{counts.findings}</div><div className="sod29-stat-label">Findings</div></div>
               <div className="sod29-card"><div className="sod29-stat">{counts.relations}</div><div className="sod29-stat-label">Relations</div></div>
               <div className="sod29-card"><div className="sod29-stat">{counts.sources}</div><div className="sod29-stat-label">Sources</div></div>
             </div>
-            {data.research?.findings?.length ? <div className="sod29-list" style={{ marginTop: 14 }}>{data.research.findings.slice(0, 8).map((f,i) => <div className="sod29-row" key={f.id || i}><div><strong>{f.statement || f.subject?.label || f.kind}</strong><small>{f.stage || f.kind || "research"} · {f.verification?.verification_state || "verification unknown"}</small></div></div>)}</div> : <div className="sod29-state" style={{ marginTop: 14 }}>אין Findings קריאים לעוגן הזה כרגע.</div>}
+            {data.research?.findings?.length ? <div className="sod29-list" style={{ marginTop: 14 }}>{data.research.findings.slice(0, 8).map((f,i) => <div className="sod29-row" key={f.id || i}><div><strong>{f.statement || f.subject?.label || f.kind}</strong><small>{f.stage || f.kind || "research"} · {f.verification?.verification_state || "verification unknown"}</small></div></div>)}</div> : <div className="sod29-state" style={{ marginTop: 14 }}>אין ממצאים קריאים לעוגן הזה כרגע.</div>}
+            <HeichalGraphRelations2029 key={readKey} data={data} />
           </> : null}
         </div>
 
@@ -394,7 +409,7 @@ function ActiveResearchEnvironment() {
         ) : null}
         <Link className="sod29-action" to="/verse-gematria">חיפוש גימטריית פסוקים</Link>
         <Link className="sod29-action" to="/els">ELS</Link>
-        <Link className="sod29-action" to="/world">פתח בעולם</Link>
+        {!findingId ? <button type="button" className="sod29-action" onClick={() => shell.go("/world?focus=context")}>פתח בעולם</button> : null}
         <button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ שאל את רזיאל</button>
       </div>
     </section>

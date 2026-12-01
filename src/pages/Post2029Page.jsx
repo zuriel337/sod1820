@@ -35,7 +35,8 @@ import { parseNumberExpressionFocus } from "../lib/research/numberExpressionFocu
 import { BENNETT_SOURCE_MEDIA_2029 } from "../lib/research/bennettSourceMedia2029.js";
 import { bennettPostId, bennettUnitTimelineHtml2029 } from "../lib/research/bennettUnitTimelinePreview2029.js";
 import { electionsUnitTimelineHtml2029 } from "../lib/research/electionsUnitTimelinePreview2029.js";
-import { mapLeadId, mapWorldHref } from "../lib/research/mapUnitReading2029.js";
+import { mapFlightSeriesBasis, mapLeadId, mapWorldHref } from "../lib/research/mapUnitReading2029.js";
+import { FZ1073_FLIGHT_UNIT } from "../lib/research/postSpecialReadings2029.js";
 import { buildPostUnitModels } from "../lib/research/postUnitModel2029.js";
 import { setPostUnits, setActivePostUnit, clearPostUnits, unitContextStrings } from "../lib/research/postUnitStore2029.js";
 const PostExternalSourcesPreview2029 = React.lazy(() => import("../components/experience2029/PostExternalSourcesPreview2029.jsx"));
@@ -929,13 +930,18 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   useEffect(() => {
     // A unit link (?unit=<id>) lands on that exact unit even if the fragment was dropped by a messenger (every registered unit).
     const wanted = new URLSearchParams(location.search).get("unit");
-    if (!wanted || location.hash || !state.projection || !sourceRef.current) return undefined;
-    // Only a public unit with a unique anchor, or the existing preview unit, can receive focus.
-    if (!postActionUnits2029(state.projection.post, sourceRef.current).some(unit => unit.id === wanted)
-      && !previewUnitIdsFor(state.projection.post?.id).includes(wanted)) return undefined;
-    const target = [...sourceRef.current.querySelectorAll("[id]")].find((node) => node.id === wanted);
-    if (!target) return undefined;
-    const frame = requestAnimationFrame(() => {
+    const root = sourceRef.current;
+    if (!wanted || !state.projection || !root || (location.hash && location.hash !== `#${encodeURIComponent(wanted)}`)) return undefined;
+    let landed;
+    let frame;
+    let observer;
+    const stop = () => { observer?.disconnect(); cancelAnimationFrame(frame); };
+    const open = () => {
+      const target = [...root.querySelectorAll("[id]")].find(node => node.id === wanted);
+      if (!target || landed === target) return;
+      if (!postActionUnits2029(state.projection.post, root).some(unit => unit.id === wanted)
+        && !previewUnitIdsFor(state.projection.post?.id).includes(wanted)) return;
+      landed = target;
       revealReadingAnchor(target);
       if (mapReadingLayout) {
         const depth = target.querySelector(":scope > details[data-map-depth]");
@@ -944,9 +950,19 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       target.scrollIntoView({ block: "start", behavior: "instant" });
       target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [state.projection, location.search, location.hash]);
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(open); };
+    // The elections reader can replace the source markup once the post's media facts settle.
+    if (mapReadingLayout || wanted === FZ1073_FLIGHT_UNIT) {
+      observer = new MutationObserver(schedule);
+      observer.observe(root, { childList: true, subtree: true });
+    }
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    for (const event of events) window.addEventListener(event, stop, { passive: true, once: true });
+    const timeout = setTimeout(stop, 5000);
+    schedule();
+    return () => { stop(); clearTimeout(timeout); for (const event of events) window.removeEventListener(event, stop); };
+  }, [state.projection, location.search, location.hash, mapReadingLayout]);
 
   useEffect(() => {
     // The public connections are a small separate chunk, and content above them (media) can still settle: land on the exact chip once it exists and keep it
@@ -1014,9 +1030,13 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const postActionTarget = postActionTarget2029(projection);
   const readingRailContext = mapReadingLayout && research.context?.subject?.type === "post"
     && String(research.context.subject.id) === String(post.id) ? research.context : null;
-  const worldSelection = location.state?.mapWorldUnit;
-  const worldReturn = mapReadingLayout && typeof worldSelection === "string" && /^[a-z0-9-]+$/.test(worldSelection)
-    ? mapWorldHref(worldSelection) : null;
+  const requestedUnit = new URLSearchParams(location.search).get("unit");
+  const flightMapLink = import.meta.env.VITE_MAP_READING_RELEASE === "true" && requestedUnit === FZ1073_FLIGHT_UNIT
+    && !projection.draft && !projection.privateStage && !projection.previewSnapshot
+    && Boolean(mapFlightSeriesBasis(post, { previewEnabled: import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" }));
+  const worldSelection = location.state?.mapWorldUnit || (flightMapLink || readingUnits.some(unit => unit.id === requestedUnit) ? requestedUnit : null);
+  const worldReturn = (mapReadingLayout || flightMapLink) && typeof worldSelection === "string" && /^[a-z0-9-]+$/.test(worldSelection)
+    ? mapWorldHref(worldSelection, location.state?.mapWorldSearch) : null;
   const sourceCover = postReadingCoverYieldsToVideo2029(post) ? null : postReadingCoverItem(post);
   const coverItem = mapReadingLayout && previewPostMedia2029(post).duplicateCover ? null : sourceCover;
   const character = postCharacterFor(post);

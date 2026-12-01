@@ -1,11 +1,15 @@
 import { CONTRIBUTOR_RESEARCH_VIEW_FALLBACK, readContributorResearchView } from "./contributorResearchView.js";
-import { publicPostHref } from "../publicPostUrls.js";
+import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { publicResearchPresentationEligible, projectPublicResearchFinding, researchRowDisplayPolicyOk,
   ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
-import { contributorSourceLocator } from "./worldContributorSourceLocator.js";
+import { contributorSourceLocator, worldChannelOccurrenceHref } from "./worldContributorSourceLocator.js";
+import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+import { documentedClaimPartition } from "./worldFindingClusters.js";
+import { recordedFindingCalculation, sourceContainsFindingExpression, relatedFindingWording,
+  readZviFindingNumberLink } from "./zviFindingEvidence.js";
 import {
   buildWorldAllResearchProjection,
   findWorldPublicResearchFinding,
@@ -48,7 +52,7 @@ function channelUpdateId(sourceRef) {
   return match && match[1] ? match[1] : null;
 }
 
-function documentedTopicTargets(row) {
+export function documentedTopicTargets(row) {
   const matches = Array.isArray(row?.meta?.ext?.wa_channel_intake?.tree_matches)
     ? row.meta.ext.wa_channel_intake.tree_matches
     : [];
@@ -76,6 +80,49 @@ function postgrestValue(value) {
   return `"${clean(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+// These are persisted verification records. Engine result vectors, incidental
+// numbers in prose and method alternatives are deliberately outside this lookup.
+function numberClaimEvidence(value) {
+  return [
+    { scope: "direct_atomic_claims_only", verification_state: "match", claims: [
+      { state: "match", claimed_value: value, engine_value: value },
+    ] },
+    { compound: { kind: "number-product-equals-phrase", status: "ENGINE_VERIFIED_COMPOSITE",
+      computedTotal: value, operand: { ok: true, status: "verified", value } } },
+  ];
+}
+
+export function storedPublicFindingNumberMatch(row, value, includeClaims = false) {
+  if (!Number.isSafeInteger(value) || value < 0) return null;
+  if (row?.value != null && /^\d+$/.test(String(row.value)) && Number(row.value) === value) return "stored-value";
+  if (!includeClaims) return null;
+  const targets = row?.meta?.ext?.wa_channel_intake?.tree_matches;
+  if (Array.isArray(targets) && targets.some((entry) => entry?.type === "number" && entry.key === String(value))) return "documented-number-target";
+  if (row?.engine_verified !== true) return null;
+  const detail = row.engine_detail;
+  if (detail?.scope === "direct_atomic_claims_only" && detail.verification_state === "match"
+    && Array.isArray(detail.claims) && detail.claims.some((claim) => claim?.state === "match"
+      && claim.claimed_value === value && claim.engine_value === value)) return "verified-source-claim";
+  const { compound } = detail || {};
+  if (compound?.kind === "number-product-equals-phrase" && compound.status === "ENGINE_VERIFIED_COMPOSITE"
+    && compound.computedTotal === value && compound.operand?.ok === true
+    && compound.operand.status === "verified" && compound.operand.value === value) return "verified-source-claim";
+  return null;
+}
+
+function documentedNumbers(row) {
+  const targets = row?.meta?.ext?.wa_channel_intake?.tree_matches;
+  const claims = row?.engine_detail?.claims;
+  const candidates = [
+    row.value,
+    ...(Array.isArray(targets) ? targets.filter((entry) => entry?.type === "number").map((entry) => entry.key) : []),
+    ...(Array.isArray(claims) ? claims.map((claim) => claim?.claimed_value) : []),
+    row?.engine_detail?.compound?.computedTotal,
+  ];
+  return [...new Set(candidates.filter((value) => /^\d+$/.test(String(value))).map(Number))]
+    .filter((value) => storedPublicFindingNumberMatch(row, value, true)).slice(0, 24);
+}
+
 function topicTargetFilter(targets) {
   return [
     targets.ids.length ? `id.in.(${targets.ids.map(postgrestValue).join(",")})` : null,
@@ -91,7 +138,8 @@ async function readExactSource(client, sourceRef) {
     if (source && ["gallery_images", "posts"].includes(source.family)) {
       const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }])).get(source.ref);
       if (!admitted) throw new Error("public_finding_source_unavailable");
-      return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref };
+      return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
+        && clean(sourceRef).includes("#") && !admitted.unitHref };
     }
     return { row: null, excludedRefs: [] };
   }
@@ -157,8 +205,17 @@ async function readWorldPublicFindingById(id, publicClient) {
     || source.sourceHref
     || (source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
       && contributorSourceLocator(researchObject.source_ref, { slug: "tzvi-opoc" }).href)
-    || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text);
-  return sourceHref ? { ...finding, sourceHref } : finding;
+    || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
+    || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
+  const recordedCalculation = recordedFindingCalculation(researchObject);
+  const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
+    ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
+  const attributionLabel = source.row && !source.row.contributor_id
+    ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
+  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
+      expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
+    ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
 /**
@@ -189,7 +246,7 @@ export function clearWorldPublicFindingCache() {
   findingPromiseCache.clear();
 }
 
-const DISCOVERY_FIELDS = "id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value";
+const DISCOVERY_FIELDS = "id,created_at,kind,statement,contributor,source,source_ref,source_contributor_id,status,privacy_scope,meta,engine_verified,engine_detail,promoted_node_id,value,terms,relates";
 // research_objects has no source join; the contributor is resolved only from the admitted live source.
 const DISCOVERY_TABLE_FIELDS = DISCOVERY_FIELDS.replace(",source_contributor_id", "");
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/;
@@ -197,24 +254,30 @@ function exactPublicSource(ref) {
   const value = clean(ref);
   const match = /^(channel_updates|gallery_images):([0-9a-f-]{36})(?:#.*)?$/i.exec(value);
   if (match && UUID.test(match[2])) return { family: match[1].toLowerCase(), id: match[2], ref: `${match[1].toLowerCase()}:${match[2]}` };
-  const post = /^posts:([1-9]\d*)(?:#.*)?$/.exec(value);
-  return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}` } : null;
+  const post = /^posts:([1-9]\d*)(?:#(.*))?$/.exec(value);
+  return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}`, locator: post[2] } : null;
 }
 
 // Re-admit exact sources anonymously using their existing owners. Bot logs and
 // unknown families do NOT become public merely because a finding is approved.
-async function publicDiscoverySources(client, rows) {
+async function publicDiscoverySources(client, rows, numberMaterial = false) {
   const sources = new Map(rows.map((row) => exactPublicSource(row.source_ref)).filter(Boolean).map((source) => [source.ref, source]));
   const admitted = new Map();
   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
   if (channels.length) {
-    const result = await client.from("channel_updates").select("id,status,channel,contributor_id")
+    const result = await client.from("channel_updates").select(numberMaterial
+      ? "id,status,channel,contributor_id,expires_at,image_url,created_at"
+      : "id,status,channel,contributor_id")
       .in("id", channels.map((source) => source.id)).eq("status", "live");
     if (result.error || !Array.isArray(result.data)) throw result.error || new Error("public_sources_unavailable");
     for (const row of result.data) {
       const ref = `channel_updates:${row.id}`;
       // contributorId is an internal provenance join (the view's source_contributor_id); never output.
-      if (sources.has(ref) && row.status === "live" && !worldPreviewMaterialExclusion(row, "source_message")) admitted.set(ref, { sourceRef: ref, sourceHref: null, contributorId: clean(row.contributor_id) || null });
+      if (sources.has(ref) && row.status === "live" && !worldPreviewMaterialExclusion(row, "source_message")
+        && (!row.expires_at || Date.parse(row.expires_at) > Date.now())) admitted.set(ref, {
+        sourceRef: ref, sourceHref: null, contributorId: clean(row.contributor_id) || null,
+        ...(numberMaterial ? { hasMedia: Boolean(publicStorageMedia(row.image_url)), createdAt: row.created_at } : {}),
+      });
     }
   }
   const media = [...sources.values()].filter((source) => source.family === "gallery_images");
@@ -236,7 +299,13 @@ async function publicDiscoverySources(client, rows) {
     for (let offset = 0; offset < posts.length; offset += 4) {
       await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
         const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: false, client });
-        if (post?.id === source.id && clean(post.slug)) admitted.set(source.ref, { sourceRef: source.ref, sourceHref: publicPostHref(post) });
+        if (post?.id !== source.id || !clean(post.slug)) return;
+        let unitHref = null;
+        if (source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator)) {
+          const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
+          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = publicPostUnitHref(post, source.locator);
+        }
+        admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
       }));
     }
   }
@@ -271,18 +340,24 @@ export async function admitPublicCandidateRows(client, rows) {
  */
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
-  groupByExactText = false,
+  groupByExactText = false, numberMaterial = false, batchKey = null, exactStatement = null, includeZviWording = false,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
-  const scope = JSON.stringify([value, q, source?.ref || null, contributorId]);
+  const scopeParts = [value, q, source?.ref || null, contributorId];
+  if (numberMaterial || batchKey) scopeParts.push(numberMaterial, batchKey);
+  if (exactStatement != null) scopeParts.push(exactStatement);
+  const scope = JSON.stringify(scopeParts);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
-  if (!client || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50
+  if (!client || (numberMaterial && value == null) || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50
     || (value != null && (!Number.isSafeInteger(value) || value < 0))
     || q.length > 160 || /[\u0000-\u001f]/.test(q)
     || (sourceRef != null && (!source || source.ref !== sourceRef))
     || (contributorId != null && !UUID.test(contributorId))
+    || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
+    || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
+      || !exactStatement.trim() || exactStatement.length > 1500))
     || !["verified", "candidate"].includes(phase)
     || (cursor && cursor.scope !== scope)
     || (cursor && tierStart && phase !== "candidate")
@@ -301,8 +376,17 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
         .select(fromView ? DISCOVERY_FIELDS : DISCOVERY_TABLE_FIELDS).eq("privacy_scope", "public");
       request = tier === "verified" ? request.in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES) : request.eq("status", "candidate");
       if (!fromView) request = request.or("meta->ext->personal_scope->>scope.is.null,meta->ext->personal_scope->>scope.neq.person_only");
-      if (value != null) request = request.eq("value", value);
+      if (numberMaterial) {
+        const claims = numberClaimEvidence(value).map((evidence) => `engine_detail.cs.${postgrestValue(JSON.stringify(evidence))}`);
+        const targets = postgrestValue(JSON.stringify([{ type: "number", key: String(value) }]));
+        const clauses = [`meta->ext->wa_channel_intake->tree_matches.cs.${targets}`,
+          `and(engine_verified.eq.true,or(${claims.join(",")}))`];
+        if (value <= 2147483647) clauses.unshift(`value.eq.${value}`);
+        request = request.or(clauses.join(","));
+      } else if (value != null) request = request.eq("value", value);
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
+      if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
+      if (exactStatement != null) request = request.eq("statement", exactStatement);
       // User text is a literal substring, never an interpolated PostgREST .or().
       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
@@ -329,7 +413,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     page = verified.slice(0, pageSize);
     if (verified.length > pageSize) nextCursor = { ...tierCursor(page), scope, phase: "verified" };
   }
-  if (!nextCursor && page.length <= pageSize) {
+  if (!batchKey && !nextCursor && page.length <= pageSize) {
     const remaining = pageSize - page.length;
     const startCursor = phase === "candidate" && !tierStart ? cursor : null;
     const candidates = await readTier("candidate", startCursor, remaining);
@@ -341,38 +425,89 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
   }
   const checked = (await Promise.all(page.map(async (row) => {
     if (contributorId && row.source_contributor_id !== contributorId) return null;
-    if (value != null && (row.value == null || !["number", "string"].includes(typeof row.value)
-      || !String(row.value).trim() || Number(row.value) !== value)) return null;
+    if (value != null && !storedPublicFindingNumberMatch(row, value, numberMaterial)) return null;
     if (q && !clean(row.statement).replace(/\s+/g, " ").toLocaleLowerCase("he").includes(q.toLocaleLowerCase("he"))) return null;
     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
+    if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
+    if (exactStatement != null && row.statement !== exactStatement) return null;
     return await publicResearchPresentationEligible(row) ? row : null;
   }))).filter(Boolean);
-  const sources = await publicDiscoverySources(client, checked);
+  const sources = await publicDiscoverySources(client, checked, numberMaterial);
   const rows = [];
   const seen = new Set();
   let omittedUnavailable = false;
+  let unsupportedSourceRefs = 0;
+  let unavailableSourceRows = 0;
   for (const row of checked) {
     const source = sources.get(exactPublicSource(row.source_ref)?.ref);
-    if (!source) { omittedUnavailable = true; continue; }
+    if (!source) {
+      omittedUnavailable = true;
+      if (exactPublicSource(row.source_ref)) unavailableSourceRows += 1;
+      else unsupportedSourceRefs += 1;
+      continue;
+    }
     const sourceContributorId = row.source_contributor_id ?? source.contributorId ?? null;
-    const sourceHref = source.sourceHref || (sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
-      && source.sourceRef.startsWith("channel_updates:") ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);
-    const finding = projectPublicResearchFinding(row, { sourceRef: source.sourceRef, sourceHref });
+    const channelSource = source.sourceRef.startsWith("channel_updates:");
+    const sourceHref = source.sourceHref || (channelSource && sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
+      ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);
+    const finding = projectPublicResearchFinding({ ...row, source_contributor_id: source.contributorId }, { sourceRef: source.sourceRef, sourceHref });
     if (!finding || seen.has(finding.id)) continue;
     seen.add(finding.id);
     const exactTextFingerprint = groupByExactText ? await exactDisplayedTextFingerprint(row.statement) : null;
     rows.push(Object.freeze({ ...finding, ...(value == null ? {} : { claimedNumber: value }),
       ...(exactTextFingerprint ? { exactTextFingerprint } : {}),
+      ...(includeZviWording && contributorId === ZVI_SOURCE_CONTRIBUTOR_ID && finding.zviSource
+        ? { wordingReview: { id: row.id, statement: row.statement, kind: row.kind, value: row.value } } : {}),
       sourceOccurrenceRef: clean(row.source_ref),
       sourceRoutePrecision: source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
         : source.sourceRef.startsWith("gallery_images:") ? "exact_gallery_occurrence"
           : sourceHref ? "exact_channel_occurrence" : "finding_details_only",
-      discoveryPath: value == null ? "source-or-text-match" : "via-stored-number-not-direct-topic-edge" }));
+      ...(numberMaterial ? { sourceContributorId: source.contributorId || null,
+        sourceHasMedia: source.hasMedia === true, sourceCreatedAt: source.createdAt || null,
+        storedEngineVerified: row.engine_verified === true } : {}),
+      discoveryPath: value == null ? "source-or-text-match"
+        : storedPublicFindingNumberMatch(row, value, numberMaterial) === "stored-value"
+          ? "via-stored-number-not-direct-topic-edge" : `via-${storedPublicFindingNumberMatch(row, value, numberMaterial)}` }));
   }
   const hasMore = Boolean(nextCursor);
   return Object.freeze({ rows, hasMore, nextCursor,
     omittedForReview: checked.length < page.length, omittedUnavailable,
+    ...(numberMaterial ? { gaps: { policy: page.length - checked.length, unsupportedSourceRefs, unavailableSourceRows } } : {}),
     coverage: { scope: "existing-public-finding-view", sourceFamilies: ["channel_updates", "gallery_images", "posts"],
       exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || checked.length < page.length },
   });
+}
+
+export async function fetchZviFindingOccurrences(findingId, { publicClient = getPublicResearchClient } = {}) {
+  const current = await fetchWorldPublicFindingById(findingId, { publicClient });
+  if (!current?.zviCluster) return { rows: [], complete: false };
+  const numeric = Number.isSafeInteger(current.value) && current.value >= 0;
+  if (!numeric && (!current.originalStatement || current.originalStatement.length > 1500)) return { rows: [], complete: false };
+  const scope = { contributorId: ZVI_SOURCE_CONTRIBUTOR_ID, pageSize: 50,
+    ...(numeric ? { value: current.value, includeZviWording: true } : { exactStatement: current.originalStatement }) };
+  const client = publicClient();
+  const numberLinkRequest = readZviFindingNumberLink(client, current).catch(() => null);
+  const rows = [];
+  const related = [];
+  const currentWording = { id: findingId, statement: current.originalStatement, kind: current.kind, value: current.value };
+  let cursor = null;
+  let complete = true;
+  for (let page = 0; page < 20; page += 1) {
+    const result = await fetchWorldPublicFindingsPage({ ...scope, cursor, client });
+    for (const { wordingReview, ...row } of result.rows) {
+      if (row.zviCluster === current.zviCluster) {
+        rows.push(row);
+      } else if (related.length < 4 && wordingReview && relatedFindingWording(currentWording, wordingReview)
+        && !related.some(item => item.zviCluster === row.zviCluster)) {
+        related.push(row);
+      }
+    }
+    complete = !result.hasMore;
+    if (complete) break;
+    cursor = result.nextCursor;
+  }
+  // Exact wording is a search bound for non-numeric material. Similar wording
+  // that was not returned by the query is never counted as proven absent.
+  return { rows, related, numberLink: await numberLinkRequest,
+    topics: (current.linkedTopicRatings || []).filter(topic => topic.href), complete: complete && numeric };
 }
