@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { acceptPublishedPostSources, comparePublishedPostFloor, parsePublishedPostSources, watchPostAudio } from '../scripts/lib/published-post-acceptance-2029.mjs';
 
@@ -54,7 +53,6 @@ function wav() {
 test('published source gate compares visible source time and exact transcript, then plays the actual control', async () => {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-  const hebrewFont = readFileSync(new URL('../public/fonts/NotoSansHebrew-Regular.woff2', import.meta.url)).toString('base64');
   try {
     for (const broken of [false, true]) {
       const page = await browser.newPage();
@@ -64,7 +62,7 @@ test('published source gate compares visible source time and exact transcript, t
           if (broken) return route.fulfill({ status: 404 });
           await route.fulfill({ body: wav(), contentType: 'audio/wav' });
         });
-        await page.setContent(`<style>@font-face{font-family:fixtureHebrew;src:url(data:font/woff2;base64,${hebrewFont})}body{font-family:fixtureHebrew,sans-serif}</style><article class="sod29-reading-post">
+        await page.setContent(`<style>article{min-height:240px}summary,li{min-height:24px}audio{display:block;width:260px;height:40px}</style><article class="sod29-reading-post">
           <div class="sod29-reading-source" data-public-post-id="1">
             <details><summary>הרחבה</summary>
               <details id="transcript" class="research-transcript">
@@ -76,7 +74,6 @@ test('published source gate compares visible source time and exact transcript, t
             </details>
           </div>
         </article>`);
-        await page.evaluate(() => document.fonts.ready.then(() => undefined));
         const result = await acceptPublishedPostSources(page, { expected: manifest, audioRequests });
         if (broken) {
           assert.deepEqual(result.issues, [
