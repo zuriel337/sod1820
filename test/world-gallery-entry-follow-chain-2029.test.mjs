@@ -65,8 +65,9 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
   //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
   //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
+  // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'9a496e612666bd986e07eaa86c0de6726b7d31381bd044bc8268ddf9d9d92793',
+    'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
     'src/components/WatchButton.jsx':'4738eeb7e7c86131ddce9a28a5f30b8fa29f646ea6ce71b638fa2bf183c56a55',
     'src/components/followCenter2029/WatchControl2029.jsx':'eaf32fb6164ae34d83d1c8f169b9656647043d2e532ed344a45cc6c0c8c83a90',

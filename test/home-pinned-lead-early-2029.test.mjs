@@ -142,14 +142,13 @@ test("the early read and the Home's later read are ONE network read (the catalog
   }
 });
 
-test("the entry reaches the early start through the Home route module only (no new code for other pages)", () => {
+test("Home never starts its below-fold flagship cover from the shared entry", () => {
   const entry = readFileSync(new URL("../src/lib/homeAtmospherePreload2029.js", import.meta.url), "utf8");
-  assert.match(entry, /import\("\.\.\/pages\/Home2029Page\.jsx"\)\.then\(module => module\.startHomePinnedLeadEarly2029\?\.\(\)\)\.catch\(\(\) => \{\}\)/);
-  assert.doesNotMatch(entry, /^import .*homePinnedLeadEarly2029/m, "no static import into the entry");
   const page = readFileSync(new URL("../src/pages/Home2029Page.jsx", import.meta.url), "utf8");
-  assert.match(page, /export \{ startHomePinnedLeadEarly2029 \} from "\.\.\/lib\/homePinnedLeadEarly2029\.js";/);
+  const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(entry + page, /startHomePinnedLeadEarly2029|preloadPinnedCover2029/);
+  assert.match(home, /className="h29-pinlead-media"[^]*?loading="lazy" decoding="async"/);
 });
-
 
 test("Home media policy stays in the Home route and adds no entry dependency", () => {
   const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
@@ -159,10 +158,10 @@ test("Home media policy stays in the Home route and adds no entry dependency", (
   assert.match(home, /const HOME_MEDIA_SLOTS_2029 = \{/);
   assert.match(home, /const homeMediaProps2029 = \(url, slot = "compact"\) => \{/);
   assert.match(home, /function Media\([^]*?homeMediaProps2029\(src, slot\)[^]*?data-home-media=\{slot\}/);
-  assert.match(home, /<HomeFeaturedPost2029 state=\{featured\} hideHighlights=\{Boolean\(updates\.pinned\)\} mediaFor=\{homeMediaProps2029\} \/>/);
+  assert.match(home, /<HomeFeaturedPost2029 state=\{featured\} mediaFor=\{homeMediaProps2029\} \/>/);
   assert.match(home, /<Media src=\{item\.imageUrl\} fallback="✦" slot="series" \/>/);
   assert.match(home, /className="h29-rm-thumb" slot="compact"/);
-  assert.match(home, /className="h29-live-thumb" slot="compact"/);
+  assert.match(home, /homeMediaProps2029\(model.thumb, "compact"\)[^]*?className="h29-live-thumb"/);
   assert.match(home, /className="h29-recent-thumb" slot="compact"/);
   assert.match(home, /fallback="▶" slot="tile" \/>/);
   assert.match(featured, /export default function HomeFeaturedPost2029\(\{ state, hideHighlights = false, mediaFor \}\)/);

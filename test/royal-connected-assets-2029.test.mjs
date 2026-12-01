@@ -53,8 +53,8 @@ test('retired page backgrounds and early fetches cannot compete with the documen
  for(const file of ['src/pages/community2029.css','src/pages/post2029-legacy-grade.css','src/components/experience2029/homeComposition2029.css','src/components/experience2029/guestNewsletterInvite2029.css'])
   assert.doesNotMatch(fs.readFileSync(file,'utf8'),/url\(|var\(--(?:post-background|home-atmosphere)/);
  assert.doesNotMatch(fs.readFileSync('src/components/experience2029/GuestNewsletterInvite2029.jsx','utf8'),/HOME_ATMOSPHERE/);
- const early=fs.readFileSync('src/lib/homeAtmospherePreload2029.js','utf8').split('function run()')[1];
- assert.doesNotMatch(early,/createElement|appendChild|homeAtmospherePreloadHref/);
- assert.match(early,/startHomePinnedLeadEarly2029/);
+ const early=fs.readFileSync('src/lib/homeAtmospherePreload2029.js','utf8');
+ assert.doesNotMatch(early,/createElement|appendChild|function run\(/);
+ assert.doesNotMatch(early,/startHomePinnedLeadEarly2029|preloadPinnedCover2029/);
  assert.doesNotMatch(fs.readFileSync('src/lib/research/post2029ReadingProjection.js','utf8'),/preloadPostBackground2029/);
 });

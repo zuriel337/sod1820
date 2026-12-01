@@ -20,8 +20,7 @@ const loadSeriesLatestSeenKey = () => seriesLatestSeenKeyOf ? Promise.resolve(se
 import { readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
 
-// `homeStrip`: the Home "עדכונים אחרונים" strip needs the same public details once (reality-stream images, channel updates, series
-// Posts). It loads them ONCE after mount; only an open Now panel keeps re-reading them on every poll.
+// `homeStrip`: the shared site list requests bounded gallery/series details. Channel threads and their refresh belong to an open Now panel.
 const DETAILS_FRESH_MS = 60 * 1000;
 // `afterContent`: readable content first (ZURIEL 16.11.2026). Away from the Home, where the feed is not the page's content, the frame's two
 // background reads (the public stream and the featured Post) start once the page's readable content is on screen (afterReadableContent2029);
@@ -44,12 +43,13 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   detailsWanted.current = enabled && (nowOpen || homeStrip);
   const nowEpoch = useRef(0), nowController = useRef(null), nowPending = useRef(false), streamResults = useRef(0);
   const [nowSources, setNowSources] = useState({ requested: false, loading: false, items: [], sourceStates: [], error: false });
-  const detailsAt = useRef(0), detailsFromHome = useRef(false);
+  const detailsAt = useRef(0), detailsFromHome = useRef(false), detailsWereFull = useRef(false);
   // `force` (retry buttons, poll refresh while Now is open) always re-reads. The ONLY reuse: the first time Now opens after the Home strip
   // loaded the details less than a minute ago (one read instead of two); closing and reopening Now re-reads exactly as before.
-  const loadNowDetails = useCallback((force) => {
-    if (!detailsWanted.current || nowPending.current) return;
-    if (!force && detailsFromHome.current && Date.now() - detailsAt.current < DETAILS_FRESH_MS) return;
+  const loadNowDetails = useCallback((force, requested = false) => {
+    if ((!detailsWanted.current && !requested) || nowPending.current) return;
+    const full = nowActive.current;
+    if (!force && detailsFromHome.current && (detailsWereFull.current || !full) && Date.now() - detailsAt.current < DETAILS_FRESH_MS) return;
     detailsFromHome.current = !nowActive.current;
     nowPending.current = true;
     const epoch = ++nowEpoch.current;nowController.current?.abort();
@@ -58,17 +58,17 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     Promise.all([import("../../lib/research/systemFeedPublicSources2029.js"), loadSystemFeedHelpers2029()])
       .then(([{ fetchSystemFeedPublicSources2029 }]) => {
         // Closing while the chunk is still loading must not start a detached read.
-        if (epoch !== nowEpoch.current || !detailsWanted.current || controller.signal.aborted) { controller.abort(); return null; }
-        return fetchSystemFeedPublicSources2029({ signal: controller.signal });
+        if (epoch !== nowEpoch.current || (!detailsWanted.current && !requested) || controller.signal.aborted) { controller.abort(); return null; }
+        return fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly: !full });
       })
-      .then(result => { if (epoch === nowEpoch.current && !controller.signal.aborted) { detailsAt.current = Date.now(); setNowSources({ ...result, requested: true, loading: false, error: false }); } })
+      .then(result => { if (epoch === nowEpoch.current && !controller.signal.aborted) { detailsAt.current = Date.now(); detailsWereFull.current = full; setNowSources({ ...result, requested: true, loading: false, error: false }); } })
       .catch(() => { if (epoch === nowEpoch.current && !controller.signal.aborted) setNowSources({ requested: true, items: [], sourceStates: [], loading: false, error: true }); })
       .finally(() => { if (epoch === nowEpoch.current) nowPending.current = false; });
   }, []);
   // Closing Now consumes the Home-loaded details: a later reopen re-reads exactly as before.
   useEffect(() => { if (!nowOpen) return undefined; return () => { detailsFromHome.current = false; }; }, [nowOpen]);
   const refreshNowDetails = useCallback(() => loadNowDetails(true), [loadNowDetails]);
-  const requestNowDetails = useCallback(() => loadNowDetails(false), [loadNowDetails]);
+  const requestNowDetails = useCallback(() => loadNowDetails(false, true), [loadNowDetails]);
   useEffect(() => {
     if (enabled && (nowOpen || homeStrip)) loadNowDetails(false);
     else setNowSources(current => current.loading ? { ...current, loading: false } : current);
@@ -107,6 +107,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, [enabled, refreshNowDetails]);
 
   useEffect(() => {
+    if (!nowOpen) return;
     const pending = state.items.filter((item) => item.kind === "convergence").slice(0, 3).filter((item) => !asked.current.has(item.id));
     if (!pending.length) return;
     // the tier readers load only when a convergence row is there to rate
@@ -121,7 +122,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
         });
       }))
       .catch(() => {});
-  }, [state.items]);
+  }, [state.items, nowOpen]);
 
   // The featured Post's whole message (ZURIEL 8.11.2026) is ONE more item of this same feed: identity `post:<id>`, listed first so it is the
   // single enriched row even if the stream also carries that Post. Read once (shared with Home); nothing here reads anything else.
@@ -154,5 +155,6 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   useEffect(() => { if (nowOpen) setSeen(readSeen()); }, [nowOpen]);
   // The Home strip waits for the details read it asked for (settled = loaded or failed), so it never flashes empty between stages.
   const detailsPending = enabled && homeStrip && !nowOpen && (!nowSources.requested || nowSources.loading);
-  return { ...state, items, rows, expandedRows, nowSources, detailsPending, requestNowDetails, refreshNowDetails, newCount, newest, see, seen };
+  return useMemo(() => ({ ...state, items, rows, expandedRows, nowSources, detailsPending, requestNowDetails, refreshNowDetails, newCount, newest, see, seen }),
+    [state, items, rows, expandedRows, nowSources, detailsPending, requestNowDetails, refreshNowDetails, newCount, newest, see, seen]);
 }

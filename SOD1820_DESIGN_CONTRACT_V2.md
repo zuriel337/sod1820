@@ -773,6 +773,8 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 
 **First adopter (on a branch):** the Home "עדכונים אחרונים" area and the "עכשיו" panel (`docs/reviews/home-now-unified-20261125/`), built on the existing Royal components only, without the interior recipe (D), which awaits approval.
 
+**#337 compact Knowledge Palace · ZURIEL approval, 1.12.2026.** The Home uses the existing Royal hall and medallion for its compact opening, followed immediately by the shared recent-publications list. Its warm surfaces use the gold ornament and its primary search action uses royal blue, as in A. The site pulse and statistics use a compact Royal hall near the bottom. The shared update rows keep the 76 px density with the complete Hebrew date, Gregorian date and relative age visible. Day, Parchment and Night use the existing palette, typography, frame, controls and focus treatments. The existing Design V2 acceptance in this section applies to the implemented Home.
+
 ### 14.13 Forms, dialogs and action feedback in the one Royal layer · Human Gate ZURIEL · 25.11.2026
 
 **Status.** Extends §14.4 (one button family) to the three families the gap map found without an owner (`docs/reviews/design-language-gap-map-20261125/README.md`, families 5, 9 and 10). No new contract, no parallel library: the components are added to the existing `royal2029.css` and a surface adopts them by class. Branch only; not merged, not deployed. Counts in the gap map are **candidates for review**, not proof that every deviation is a defect; approved dedicated designs (§14.12 C) are not touched.
