@@ -72,6 +72,12 @@ export function postReadingCoverItem(post) {
 }
 
 function revealReadingAnchor(node) {
+  // An authored timeline uses the same disclosure as the existing map units.
+  // A unit permalink targets the unit itself, outside its closed details.
+  if (node?.matches("[data-sod-unit]") && node.closest("[data-sod-update-stack][data-reading-timeline]")) {
+    const details = node.querySelector(":scope > details[data-map-depth]");
+    if (details) details.open = true;
+  }
   for (let parent = node?.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS") parent.open = true;
   }

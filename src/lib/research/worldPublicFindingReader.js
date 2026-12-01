@@ -136,7 +136,7 @@ async function readExactSource(client, sourceRef) {
   if (!id) {
     const source = exactPublicSource(sourceRef);
     if (source && ["gallery_images", "posts"].includes(source.family)) {
-      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }])).get(source.ref);
+      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], false, true)).get(source.ref);
       if (!admitted) throw new Error("public_finding_source_unavailable");
       return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
         && clean(sourceRef).includes("#") && !admitted.unitHref };
@@ -260,7 +260,7 @@ function exactPublicSource(ref) {
 
 // Re-admit exact sources anonymously using their existing owners. Bot logs and
 // unknown families do NOT become public merely because a finding is approved.
-async function publicDiscoverySources(client, rows, numberMaterial = false) {
+async function publicDiscoverySources(client, rows, numberMaterial = false, exactPostReading = false) {
   const sources = new Map(rows.map((row) => exactPublicSource(row.source_ref)).filter(Boolean).map((source) => [source.ref, source]));
   const admitted = new Map();
   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
@@ -298,12 +298,24 @@ async function publicDiscoverySources(client, rows, numberMaterial = false) {
     // Bound concurrency as well as page size; no source-content/engine requests.
     for (let offset = 0; offset < posts.length; offset += 4) {
       await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
-        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: false, client });
+        const readUnit = exactPostReading && rows.length === 1 && Boolean(source.locator);
+        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: readUnit, client });
         if (post?.id !== source.id || !clean(post.slug)) return;
         let unitHref = null;
-        if (source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator)) {
+        const candidateHref = source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator);
+        if (candidateHref) {
           const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
-          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = publicPostUnitHref(post, source.locator);
+          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = candidateHref;
+          if (!unitHref && readUnit && typeof post.content === "string") {
+            // Inspect the stored, already-admitted Post on an exact finding open only. The inert template loads no media.
+            const template = globalThis.document?.createElement("template");
+            if (template) {
+              template.innerHTML = post.content;
+              const matches = [...template.content.querySelectorAll("[id]")].filter(node => node.id === source.locator);
+              if (matches.length === 1 && matches[0].getAttribute("data-sod-unit") === source.locator
+                && matches[0].closest("[data-sod-update-stack][data-reading-timeline]")) unitHref = candidateHref;
+            }
+          }
         }
         admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
       }));
