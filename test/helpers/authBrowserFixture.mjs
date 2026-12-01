@@ -137,7 +137,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         catch { return send(404, 'text/plain', 'missing'); }
       }
       if (url.pathname.startsWith('/api/')) return send(404, 'application/json', '{}');
-      if (req.headers['sec-fetch-dest'] === 'document') state.documents++;
+      state.documents++;
       // Opt-in: serve documents with the deployment's real Content-Security-Policy (public-reading-deploy/vercel.json), as production does.
       const cspHeader = deploymentCsp ? { 'content-security-policy': csp } : {};
       const page = template.replace('loadEntry:entry=>import(entry)', 'loadEntry:entry=>import(entry),onFailure:error=>{window.__bootstrapFailure={name:error.name,message:error.message}}');

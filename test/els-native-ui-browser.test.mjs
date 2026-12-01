@@ -1300,13 +1300,13 @@ test('saved matrix views keep the same grid and wait for painting after finding 
 test('matrix camera tours the existing marks, yields to manual input and respects motion settings',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
   await withNative({width:390,height:844},async page=>{
-    await page.evaluate(()=>{window.__fixtureMatrixFirst=true;window.__openReviewedCipher({
+    await page.evaluate(()=>window.__openReviewedCipher({
       id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
       title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
       corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'down',primary_number:1820,
       positions:{findings:[{t:'תשעו',color:0}]},
-    });});
-    const stage=page.locator('.els29-native-stage.is-auto-sized');
+    }));
+    const stage=page.locator('.els29-native-stage');
     await stage.waitFor();
     await stage.evaluate(el=>el.scrollIntoView({block:'center'}));
     const controls=stage.getByRole('group',{name:'מצלמה והצגת המטריצה'});

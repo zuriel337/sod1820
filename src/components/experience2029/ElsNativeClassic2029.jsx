@@ -2124,8 +2124,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     setQuickDiscovery({ hitId: engineState.axis.hitId, corpusId: engineState.verification.corpus_id });
   };
   useEffect(() => { handledCameraAxis.current = null; }, [cameraAxis]);
-  const canAutoTour = (compactWorkspace ? presentationReady && progressivePlan.steps.length > 0 : cameraAvailable) && !projectedOption && !searchPending && !engineState?.ui?.selMode
-    && (!compactWorkspace || (savedAxisMatches && discoveryView && !fullscreen && !cameraFullscreen))
+  const canAutoTour = savedAxisMatches && !fullscreen && !cameraFullscreen
+    && (compactWorkspace ? presentationReady && progressivePlan.steps.length > 0 : cameraAvailable) && !projectedOption && !searchPending && !engineState?.ui?.selMode
+    && (!compactWorkspace || discoveryView)
     && (!guidedProfile || guidedMatrixOpen);
   const beginWords = () => {
     rememberPresentationView();

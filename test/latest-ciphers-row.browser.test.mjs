@@ -52,6 +52,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         cipher(3, "צופן מוסתר מהשורה", "2026-10-21T10:00:00Z", { home_hidden: true }),
         cipher(4, "צופן פרטי", "2026-10-22T10:00:00Z", { visibility: "private" }),
         cipher(5, "צופן בטיוטה", "2026-10-23T10:00:00Z", { status: "draft" }),
+        cipher(7, "צופן שהוסר מהספרייה", "2026-11-28T10:00:00Z", { status: "hidden" }),
       ];
       const requests = [], errors = [];
       await context.route("**/*", async route => {
@@ -93,6 +94,8 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const latestReads = () => requests.filter(req => req.hidden === "not.is.true");
       const initial = ["צופן שהתווסף אחר כך", "צופן ותיק"];
       await page.goto(origin + "/2029");
+      await page.locator("[data-home-royal-opening]").waitFor();
+      assert.equal(await page.locator(".h29-sec [data-latest-ciphers]").count(), 1);
       await row.getByRole("heading", { name: releaseSurfaces ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו", exact: true }).waitFor();
       const before = await row.boundingBox();
       if (before.y >= options.viewport.height + 256) assert.deepEqual(latestReads(), [], "reading follows approach");
@@ -148,9 +151,16 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         await nowCipher.waitFor();
         assert.equal(await nowCipher.getAttribute("href"), workspaceHref);
         assert.equal(await nowRow.locator("[data-public-source-ref]").first().getAttribute("data-public-source-ref"), "els_records:" + newest.id);
+        assert.equal(await worldRow.getByText("צופן שהוסר מהספרייה", { exact: true }).count(), 0);
+        assert.equal(await nowRow.getByText("צופן שהוסר מהספרייה", { exact: true }).count(), 0);
         assert.deepEqual(engineRequests, [], "the library, Home, World and Now do not load the ELS engine");
+        const exactRead = page.waitForRequest(request => {
+          const url = new URL(request.url());
+          return url.pathname === "/rest/v1/els_records" && url.searchParams.get("slug") === `eq.${newest.slug}`;
+        });
         await nowCipher.click();
         await page.waitForURL(url => url.pathname + url.search === workspaceHref);
+        await exactRead;
       } else {
         await row.getByRole("link", { name: new RegExp(newest.title) }).click();
         await page.waitForURL("**/codes/" + newest.slug);
