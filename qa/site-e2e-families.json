@@ -454,5 +454,26 @@
     }
    ]
   }
+ ],
+ "content_action_coverage": [
+  {"paths":["/","/2029"],"follow":"verified_flow","save":"context","share":"frame","basis":"סדרה מזוהה אוטומטית דרך פעמון הסדרה המשותף. עדכונים מעורבים הם מדור קריאה. שמירה לפי פריט."},
+  {"paths":["/post","/2029/posts","/posts","/category/:slug","/cross","/languages"],"follow":"verified_flow","save":"after_open","share":"frame","basis":"קטגוריה או סדרה תקפה ומאוישת לפי הקורא הקיים. באינדקס הכללי אין יעד יחיד."},
+  {"paths":["/post/:slug","/:slug","/משיח-בשנת-התשעו","/משיח-בשנת-התשעו/מתי-שנת-הגאולה","/הוכחות-לאמיתות-התורה-משמים"],"follow":"verified_flow","save":"context","share":"frame","basis":"קטגוריה, סדרה וכתב מזוהה דרך חלונית הפוסט. שיתוף יחידה דרך המסגרת המשותפת."},
+  {"paths":["/tag/:slug","/verified"],"follow":"not_applicable","save":"after_open","share":"frame","basis":"מסנן או תגית בלבד. פתיחת פוסט מחזירה לשמירה לפי זהות הפוסט."},
+  {"paths":["/number","/number/:value","/2029/number/:value","/melech-hamisparim/718"],"follow":"producer_only","save":"context","share":"frame","basis":"קיים producer למספר מתמונת זרם עם primary_value. נדרש אימות של מסך המספר, התוצר המחקרי והעדפה עד התראה."},
+  {"paths":["/gematria","/2029/gematria","/2029/gematria/viral","/2029/calculator","/community/calculator","/research"],"follow":"not_applicable","save":"context","share":"frame","basis":"כלי חישוב. שיתוף ושמירה בהקשר תוצאה מזוהה בלבד."},
+  {"paths":["/world","/topic/:slug","/findings"],"follow":"unverified","save":"context","share":"frame","basis":"אין producer ל־topic:<slug> או לממצא יחיד. קשר לנושא נשמר והכפתור דורש ראיית התראות."},
+  {"paths":["/gallery","/archive","/reality"],"follow":"producer_only","save":"context","share":"frame","basis":"stream:reality מזוהה, והטריגר פעיל לתמונות זרם. אין הוכחת מסלול יעד לאלבום או לפריט בודד."},
+  {"paths":["/or-geula","/or-geula/video/:id","/broadcasts"],"follow":"producer_only","save":"context","share":"frame","basis":"channel:or-geula מחובר בטריגר הקיים. נדרש אימות תצוגה, זהות יעד ופתיחת ההתראה בכל כניסה."},
+  {"paths":["/timeline","/video/:assetId"],"follow":"unverified","save":"after_open","share":"frame","basis":"תצוגת מקור או אירוע. אין יעד עצמאי מתועד עם הפצה."},
+  {"paths":["/researcher/:slug","/community/researcher/:slug"],"follow":"verified_flow","save":"after_open","share":"frame","basis":"רק כתב עם קישור זהות מאומת ומקור פרסום פעיל באותו subject. תווית כתב לבדה אינה אישור."},
+  {"paths":["/community","/community/comments","/forum","/forum/:id","/community/chat"],"follow":"verified_flow","save":"context","share":"frame","basis":"שרשור קהילה נתמך לפי מזהה השורש. הוכחת SQL מבודדת לתגובה אחת, החרגה וביטול. נתיבי תאימות משתמשים בקורא הקיים."},
+  {"paths":["/community/researchers","/members"],"follow":"not_applicable","save":"after_open","share":"frame","basis":"אינדקס זהויות. המעקב לפי כתב רק לאחר פתיחה ובדיקת זהות."},
+  {"paths":["/codes"],"follow":"producer_only","save":"after_open","share":"frame","basis":"codes:new מקבל פרסום צופן לפי טריגר פעיל. לא יוחס יעד ברמת צופן; יש לבדוק את מגבלת הגישה וכלי הספרייה."},
+  {"paths":["/codes/:slug","/code","/els"],"follow":"not_applicable","save":"domain","share":"gated","basis":"אין code:<slug> מאומת. שמירה ושיתוף לפי רמת הפרסום של המטריצה או הכרטיס הקנוני."},
+  {"paths":["/beit-midrash","/beit-midrash/:method","/books","/books/:slug","/book/:slug"],"follow":"unverified","save":"domain","share":"frame","basis":"שמירת מקור בספרייה הקיימת. לא נמצאה ראיית הפצה מאומתת לשיטת בית המדרש או לספר בודד."},
+  {"paths":["/heichal","/היכל","/2029/journey","/2029/preview","/2029/preview/follow-center","/2029/home-preview","/2029/kingdom","/entity-hub-preview/:type/:key"],"follow":"gated","save":"gated","share":"gated","basis":"משטח מוגן או תצוגת ביקורת. פעולות כפופות לשערי הגישה והכשירות הקיימים."},
+  {"paths":["/community/researcher/me","/2029/me/:module","/2029/control"],"follow":"management","save":"domain","share":"gated","basis":"ניהול העדפות ושמירות של אותו חשבון. פרטי חשבון ומנהל אינם יעד ציבורי לשיתוף."},
+  {"paths":["/contact","/privacy","/unsubscribe","/updates","/map","/early-access","/stats","/start","/login","/auth/callback","*"],"follow":"not_applicable","save":"none","share":"gated","basis":"שירות, אימות, הרשמה או ניווט. עדכוני אתר בהסכמה נפרדת, ללא הסקת מעקב."}
  ]
 }

@@ -7,14 +7,55 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { postPanelFollowAllowed } from '../src/lib/research/postFollowOpenStore2029.js';
+import { CONTENT_SERIES_2029 } from '../src/lib/research/contentSeries2029Identity.js';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const families = JSON.parse(read('qa/site-e2e-families.json')).families;
+const { families, content_action_coverage: contentActions } = JSON.parse(read('qa/site-e2e-families.json'));
 
 test('the generated site action map is current', () => {
   const run = spawnSync('node', ['scripts/map-site-actions-2029.mjs', '--check'], { cwd: root.pathname, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
+});
+
+test('every 2029 route has an explicit Follow, Save and Share acceptance disposition', () => {
+  const paths = JSON.parse(read('docs/site-action-map-2029.json')).routes.map(route => route.path);
+  const covered = contentActions.flatMap(group => group.paths);
+  assert.equal(new Set(covered).size, covered.length);
+  assert.deepEqual([...covered].sort(), [...new Set(paths)].sort(), 'classify added and changed routes in the existing QA map');
+  for (const group of contentActions) {
+    assert.ok(['verified_flow','producer_only','unverified','not_applicable','gated','management'].includes(group.follow));
+    assert.ok(['context','domain','after_open','gated','none'].includes(group.save));
+    assert.ok(['frame','gated'].includes(group.share));
+    assert.ok(group.basis.trim());
+  }
+});
+
+test('a catalog uses the canonical Follow for eligible, resolved categories and series only', () => {
+  const catalog = read('src/pages/Posts2029Page.jsx');
+  const box = read('src/components/PostFollowBox.jsx');
+  const home = read('src/components/experience2029/HomeComposition2029.jsx');
+  const bell = read('src/components/experience2029/SeriesBell2029.jsx');
+  assert.match(catalog, /state\.total > 0 && \["category", "series"\]\.includes\(scope\.kind\) \? <PostFollowBox variant="2029" scope=\{scope\}/);
+  assert.match(box, /item\.state === "ready" \? <WatchButton/);
+  assert.match(home, /<SeriesBell2029 seriesKey=\{series\.key\} label=\{series\.label\}/);
+  assert.match(bell, /fetchPostFollowTargets2029\([\s\S]*view\.kind === "live"[\s\S]*<WatchButton/);
+  assert.equal(postPanelFollowAllowed('posts_category_footer_2029', 'cat:בחירות'), true);
+  assert.equal(postPanelFollowAllowed('posts_category_footer_2029', 'series:reality-map'), false);
+  assert.equal(postPanelFollowAllowed('posts_series_footer_2029', 'cat:בחירות'), false);
+  assert.equal(postPanelFollowAllowed('posts_search_2029', 'author:צבי'), false);
+  assert.equal(postPanelFollowAllowed('posts_search_2029', 'topic:importance'), false);
+  for (const { key } of CONTENT_SERIES_2029) assert.equal(postPanelFollowAllowed('posts_series_footer_2029', `series:${key}`), true);
+  const publisher = spawnSync(process.execPath, ['scripts/generate-follow-content-series-only.mjs', '--check'], { cwd: root.pathname, encoding: 'utf8' });
+  assert.equal(publisher.status, 0, publisher.stderr);
+});
+
+test('World research can still save and share when an unverified topic cannot send notifications', () => {
+  const actions = read('src/components/research/WorldReaderActions2029.jsx');
+  assert.doesNotMatch(actions + read('src/pages/World2029Page.jsx'), /world:linked_topic|data-world-reader-topic/);
+  assert.match(actions, /research\.saveItem/);
+  assert.match(actions, /openBarShare/);
 });
 
 test('scenario ids are unique and every result prefix is printed by the QA runner', () => {

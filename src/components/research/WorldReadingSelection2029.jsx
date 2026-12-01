@@ -19,7 +19,6 @@ function textTarget(label, element, end = element) {
     sourceRef: carrier?.dataset.worldReaderSource || null,
     sourceHref: carrier?.dataset.worldReaderHref || null,
     findingId: carrier?.dataset.worldReaderFinding || null,
-    followTopic: carrier?.dataset.worldReaderTopic || null,
   };
 }
 

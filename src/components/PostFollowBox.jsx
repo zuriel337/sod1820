@@ -7,15 +7,18 @@ import { use2029Palette, DESIGN_V2_PALETTES } from "../lib/palette2029.js";
 import { resolveAuthor } from "../lib/authors.js";
 import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 import { fetchPostFollowTargets2029, postFollowCandidates2029 } from "../lib/research/postsCatalog2029Projection.js";
+import { postPanelFollowAllowed } from "../lib/research/postFollowOpenStore2029.js";
 import "./postFollow2029.css";
 
 // An opt-in composition of the same WatchButton, without its own preferences,
 // toggle, identity or channel logic. Legacy defaults below are preserved.
 function PostFollow2029(props) {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const { isAdmin } = useAuth();
+  const candidates = postFollowCandidates2029(props);
+  const catalogOpen = Boolean(props.scope) && candidates.every(item => postPanelFollowAllowed(props.source, item.topic));
+  const actionsLocked = publicReadingActionsLocked(isAdmin) && !catalogOpen;
+  if (!candidates.length) return null;
   if (actionsLocked) {
-    const candidates = postFollowCandidates2029(props);
-    if (!candidates.length) return null;
     return <section className="sod29-post-follow" aria-label="מעקב אחרי סדרה ותחום" data-follow-source={props.source} data-follow-state="unavailable">
       <h2><NavigationIcon2029 name="add" size={22} /> להישאר בקשר</h2>
       <p>המעקבים ייפתחו בהמשך. אפשר להמשיך לקרוא את הסדרות והתכנים הציבוריים.</p>

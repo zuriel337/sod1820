@@ -10,7 +10,6 @@ import { numberExpressionFocusHref, numberReadingReturnHref } from "../../lib/re
 import { publicPageShareUrl } from "../../lib/publicPostUrls.js";
 import { openBarShare } from "../../lib/share/barShare2029.js";
 import { makeEntity } from "../../lib/research/entity.js";
-import WatchButton from "../WatchButton.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import "../experience2029/royal2029.css";
 import "./worldReaderActions2029.css";
@@ -41,7 +40,7 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
     };
   }, [trigger]);
 
-  const { label, expression, resultValue, method, locator, sourceRef, sourceHref, findingId, followTopic } = target;
+  const { label, expression, resultValue, method, locator, sourceRef, sourceHref, findingId } = target;
   const input = classifyCalculatorInput(expression);
   const href = new URL(location.pathname + location.search + location.hash, window.location.origin);
   if (locator) href.hash = locator;
@@ -126,9 +125,6 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
           onClose(); openBarShare({ url: publicPageShareUrl(originAddress), title: label, type: "page", label: "המקור" });
         }}>שיתוף</button> : null}
       </div>}
-      {!compare && user && !loading && followTopic ? <div className="r29-check-group">
-        <WatchButton topic={followTopic} source="world:linked_topic" variant="check2029" noPush label="מעקב אחרי הנושא" />
-      </div> : null}
       {feedback ? <p role="status">{feedback}</p> : null}
     </div>
   </dialog>;

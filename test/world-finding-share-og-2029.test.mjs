@@ -131,14 +131,14 @@ test("OG accepts direct path query, and ignores invalid id without querying priv
   assert.ok(!invalid.called.some(x => x.includes("/rest/v1/research_objects?")));
 });
 
-test("World only mounts the shared controls inside public focus, without follow on share callback", () => {
+test("World public focus keeps canonical Share and the linked topic without offering an unverified Follow", () => {
   const page = readFileSync(new URL("../src/pages/World2029Page.jsx", import.meta.url), "utf8");
   const publicFocus = page.split("function PublicWorldFindingFocus")[1].split("function LiveWorldLanding")[0];
   assert.match(publicFocus, /worldFindingPublicShare\(finding\)/);
   assert.match(publicFocus, /<ShareActions\s+type="finding"/);
   assert.match(publicFocus, /channels=\{\["native", "copy"\]\}/);
-  assert.match(publicFocus, /<WatchButton topic=\{linkedFollow\.topic\}/);
-  assert.match(publicFocus, /variant="2029" noPush compact/);
+  assert.match(publicFocus, /<Link className="sod29-action" to=\{linkedTopic\.href\}/);
+  assert.doesNotMatch(publicFocus, /<WatchButton|data-world-reader-topic/);
   assert.doesNotMatch(publicFocus, /onShare=.*[Ff]ollow|onShare=.*[Ww]atch/);
 });
 

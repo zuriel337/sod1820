@@ -537,7 +537,7 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
     "test/public-url-exceptions-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-e2e-map.test.mjs"
    ]
   },
   {
@@ -2872,8 +2872,6 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -2903,8 +2901,6 @@
     "owner_note_requests.insert",
     "page_views.insert",
     "posts.update",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "research_leads.insert",
     "subscribers.insert",
     "topic_cards.insert",
@@ -7086,7 +7082,6 @@
     "/updates",
     "/map",
     "/2029/preview/follow-center",
-    "/world",
     "*"
    ],
    "tests": [
@@ -7105,7 +7100,6 @@
     "/updates",
     "/map",
     "/2029/preview/follow-center",
-    "/world",
     "*"
    ],
    "tests": [
@@ -7748,8 +7742,8 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 49,
-   "tableWrites": 33,
+   "rpcs": 47,
+   "tableWrites": 31,
    "buttonLabels": 136
   },
   "community": {

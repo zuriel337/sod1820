@@ -19,5 +19,10 @@ export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin)
 export function postPanelFollowAllowed(source, topic) {
   if (!POST_FOLLOW_PUBLIC_2029 || typeof topic !== "string" || topic !== topic.trim() || /[\x00-\x1f\x7f]/.test(topic)) return false;
   if (source === "writer-2029") return /^author:\S.{0,119}$/.test(topic);
-  return source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(topic);
+  const category = /^cat:\S.{0,119}$/.test(topic);
+  const series = /^series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic);
+  if (source === "posts_category_footer_2029") return category;
+  if (source === "posts_series_footer_2029") return series;
+  if (source === "posts_search_2029") return category || series;
+  return source === "post_follow_panel_2029" && (category || series || /^author:\S.{0,119}$/.test(topic));
 }

@@ -55,9 +55,8 @@ import { RESEARCH_OPERATION_LABELS_HE, methodComponentStateLabelHe, sourceMethod
 import { researchSourceOccurrenceKey } from "../lib/research/sourceBundleProjection.js";
 import { canonicalMediaPublicLabel, canonicalResearchPublicLabel, formatTanakhRef, formatVerseGematriaSuffix } from "../lib/presentation/canonicalPresentation.js";
 import { readWorldPublicPeopleIndex } from "../lib/research/worldPublicPeopleIndex.js";
-import { worldFindingPublicShare, worldFindingFollowTarget } from "../lib/research/worldFindingShare.js";
+import { worldFindingPublicShare } from "../lib/research/worldFindingShare.js";
 import ShareActions from "../components/ShareActions.jsx";
-import WatchButton from "../components/WatchButton.jsx";
 import { numberExpressionFocusHref } from "../lib/research/numberExpressionFocus.js";
 import { humanContentTitle } from "../lib/presentation/contentTitle.js";
 import { applySeo } from "../lib/seo.js";
@@ -642,7 +641,6 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
   const otherTopics = (Array.isArray(finding?.linkedTopicRatings) ? finding.linkedTopicRatings : [])
     .filter((topic) => topic?.topicId !== linkedTopic?.topicId);
   const publicShare = worldFindingPublicShare(finding);
-  const linkedFollow = worldFindingFollowTarget(finding);
   const returnHref = String(context?.returnTo?.href || "");
   const canReturnToBeitMidrash = /^\/beit-midrash(?:[/?#]|$)/.test(returnHref);
   const canReturnToGallery = isExactGalleryFindingReturn2029(returnHref, sourceRefs);
@@ -655,7 +653,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
     <article className="sod29-world-all-research-row" id={findingAnchor} tabIndex={-1}
       data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
       data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={finding.sourceHref}
-      data-world-reader-topic={linkedFollow?.topic} data-world-research-front>
+      data-world-research-front>
       <header>
         <h2><RoyalResearchText text={finding.statement || "ממצא מחקר"} terms={finding.displayTerms}
           calculations={finding.displayCalculations} /></h2>
@@ -691,13 +689,6 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       {publicShare ? <div className="sod29-actions" aria-label="שיתוף הממצא הציבורי" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
         <ShareActions type="finding" url={publicShare.url} title={publicShare.title} image={publicShare.image}
           entityId={publicShare.sourceId} sourceSurface="world" locale="he" compact force channels={["native", "copy"]} />
-        {linkedFollow ? <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          <WatchButton topic={linkedFollow.topic} source="world:linked_topic" label={"מעקב אחרי " + linkedFollow.title}
-            followLabel={"במעקב אחרי " + linkedFollow.title}
-            explainer="שמירת הנושא במרכז המעקבים. אין הבטחה להתראות עד שמסלול עדכונים וערוץ משלוח יאומתו."
-            variant="2029" noPush compact />
-          <small>מעקב בנושא נפרד משיתוף הממצא; לא מובטח משלוח התראות.</small>
-        </div> : null}
       </div> : null}
 
       {linkedTopic ? <details className="sod29-world-all-research-cluster">
