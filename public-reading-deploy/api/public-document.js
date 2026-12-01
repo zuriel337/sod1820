@@ -7,7 +7,7 @@ import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, p
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
-import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized } from "../authorization.js";
+import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild } from "../authorization.js";
 
 export function requestOrigin(req) {
   const host = req.headers?.host;
@@ -223,7 +223,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
     }
     try {
       const search = originalDocument ? originalSearch : new URLSearchParams(Object.entries(query).filter(([key]) => key !== "path")).toString();
-      const heichalShell = isHeichalWorkspacePath(path);
+      const heichalShell = worldHeichalReviewBuild() && isHeichalWorkspacePath(path);
       const continuation = sourceDocumentContinuation(path, search) || legacyArchiveContinuation2029(path, search)
         || (!heichalShell && publicReadingContinuation(path, search)) || retiredCollectionContinuation(path, search);
       if (continuation) {

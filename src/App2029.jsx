@@ -386,10 +386,13 @@ function FramedGate2029({ flag, surface, title, children }) {
   }>{children}</Locked>;
 }
 
+// ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
+// workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
+const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
-  if (isHeichalWorkspacePath(location.pathname)) {
+  if (HEICHAL_ADMIN_WORKSPACE_2029 && isHeichalWorkspacePath(location.pathname)) {
     if (loading) return <Loading2029 />;
     if (isAdmin === true) return children;
     return <Navigate replace to="/findings" />;
