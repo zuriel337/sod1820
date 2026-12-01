@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
-import { acceptPublishedPost } from './lib/published-post-acceptance-2029.mjs';
+import { acceptPublishedPost, acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
 import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
 
 const production = 'https://sod1820.co.il';
@@ -131,7 +131,7 @@ async function mobileGuest(browser, devices, paths) {
   }
 }
 
-async function publishedPostGuest(browser, devices, paths) {
+async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
   assert.ok(paths.length && paths.every(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path)),
     'Post acceptance requires explicit published /post/<slug> paths');
   const output = 'published-post-acceptance';
@@ -149,6 +149,7 @@ async function publishedPostGuest(browser, devices, paths) {
           route => route.abort());
         for (const [index, path] of paths.entries()) {
           const page = await context.newPage();
+          const audioRequests = watchPostAudio(page);
           const screenshot = async action => captureGuestEvidence(page, {
             file: `${profile}-${theme}-${index + 1}-${action}.png`,
             action, surface: decodeURIComponent(new URL(path, production).pathname),
@@ -156,8 +157,13 @@ async function publishedPostGuest(browser, devices, paths) {
           }, output);
           try {
             await publicPage(page, path);
-            const result = await acceptPublishedPost(page, { theme, screenshot });
-            console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(result)}`);
+            const expected = sourceExpectations.get(new URL(path, production).pathname);
+            const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
+            console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
+            const visual = await acceptPublishedPost(page, { theme, screenshot }).catch(error => error);
+            assert.ok(!sources.issues.length && !(visual instanceof Error),
+              [...sources.issues, visual instanceof Error ? visual.message : ''].filter(Boolean).join(' · '));
+            console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);
           } catch (error) {
             failed = true;
             await screenshot('failure').catch(() => {});
@@ -269,6 +275,8 @@ try {
   assert(process.argv.length === 2, 'The guest check takes no arguments; the login check is scripts/qa-site-2029.mjs');
   step = 'SITE_CHECK_PATHS';
   const extraPaths = parseSiteCheckPaths(process.env.SITE_CHECK_PATHS);
+  const sourceExpectations = parsePublishedPostSources(process.env.SITE_CHECK_POST_SOURCES, extraPaths);
+  assert.ok(!sourceExpectations.size || process.env.SITE_CHECK_MOBILE_ONLY !== 'true', 'Source acceptance requires the full published Post check');
   if (extraPaths.length) console.log(`Requested pages: ${extraPaths.join(' ')}`);
   step = 'Chromium startup';
   const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -286,7 +294,7 @@ try {
     } else {
       // A publication handoff supplies its exact paths, so it always runs the
       // visual gate even when nothing changed in the repository.
-      if (postPaths.length && await publishedPostGuest(browser, devices, postPaths)) process.exitCode = 1;
+      if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
       if (extraPaths.length !== postPaths.length || !postPaths.length) {
         if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
       }

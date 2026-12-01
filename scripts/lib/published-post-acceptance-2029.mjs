@@ -1,4 +1,169 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+const origin = 'https://sod1820.co.il';
+const sourceSelector = 'figure.research-source[id]:has(blockquote), .research-transcript[id]';
+const anchorPattern = /^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/;
+const digestPattern = /^[a-f0-9]{64}$/;
+const datePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const assetPattern = /^\/storage\/v1\/object\/public\/(?:media|gallery|magar)\/[a-zA-Z0-9/_.-]+$/;
+const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+export function parsePublishedPostSources(raw, paths) {
+  if (!raw) return new Map();
+  const manifest = JSON.parse(raw);
+  assert.ok(manifest && typeof manifest === 'object' && !Array.isArray(manifest), 'Post source manifest must be an object');
+  const requested = new Set(paths.map(path => new URL(path, origin).pathname));
+  for (const [path, entry] of Object.entries(manifest)) {
+    assert.ok(requested.has(path) && /^\/post\/[^/]+$/.test(path), 'Source manifest path must be a requested Post');
+    assert.ok(Array.isArray(entry?.sources) && Array.isArray(entry.players), 'Source manifest needs sources and players');
+    assert.ok(entry.sources.length <= 40 && entry.players.length <= 24, 'Source manifest exceeds acceptance bounds');
+    assert.equal(new Set(entry.sources.map(source => source.anchor)).size, entry.sources.length, 'Duplicate source anchor');
+    assert.equal(new Set(entry.players.map(player => player.anchor)).size, entry.players.length, 'Duplicate player anchor');
+    for (const { anchor, at, hash, cues } of entry.sources) {
+      assert.ok(typeof anchor === 'string' && anchorPattern.test(anchor) && datePattern.test(at) && digestPattern.test(hash), 'Invalid reviewed source');
+      assert.ok(cues === undefined || Number.isSafeInteger(cues) && cues > 0, 'Invalid transcript cue count');
+    }
+    for (const { anchor, asset, start, end, full } of entry.players) {
+      assert.ok(typeof anchor === 'string' && anchorPattern.test(anchor) && assetPattern.test(asset) && !asset.includes('//'), 'Invalid public player identity');
+      assert.ok(Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start, 'Invalid playback boundaries');
+      assert.ok(full === undefined || full === true && start === 0, 'Invalid full-player boundary');
+    }
+  }
+  return new Map(Object.entries(manifest));
+}
+
+export function watchPostAudio(page) {
+  const requests = [];
+  const byRequest = new WeakMap();
+  page.on('request', request => {
+    if (request.resourceType() !== 'media') return;
+    const url = new URL(request.url());
+    url.hash = '';
+    const row = { url: url.href, range: Boolean(request.headers().range) };
+    byRequest.set(request, row);
+    requests.push(row);
+  });
+  page.on('response', response => {
+    const row = byRequest.get(response.request());
+    if (row) row.status = response.status();
+  });
+  page.on('requestfailed', request => {
+    const row = byRequest.get(request);
+    if (row) row.failed = true;
+  });
+  return requests;
+}
+
+async function openEvidence(locator) {
+  for (const disclosure of await locator.locator('xpath=ancestor-or-self::details').all()) {
+    if (!await disclosure.evaluate(element => element.open)) await disclosure.locator(':scope > summary').click();
+  }
+  await locator.scrollIntoViewIfNeeded();
+}
+
+async function verifyPlayback(page, player, { start, end, full }) {
+  const state = () => player.evaluate(audio => ({
+    time: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : null,
+    paused: audio.paused, mediaError: audio.error?.code ?? null, readyState: audio.readyState,
+  }));
+  try {
+    await player.press('Space');
+    const handle = await player.elementHandle();
+    const advanced = Math.min(.15, end ? (end - start) / 3 : .15);
+    try {
+      await page.waitForFunction(({ audio, start, advanced }) => !audio.paused && !audio.seeking && audio.currentTime >= start + advanced
+        || Boolean(audio.error), { audio: handle, start, advanced }, { timeout: 8000 });
+      const playing = await state();
+      assert.ok(!playing.mediaError && !playing.paused && playing.time < start + 2.5, 'Playback did not start inside the expected range');
+      if (full) {
+        assert.ok(Math.abs(playing.duration - end) <= .05, 'Full recording duration differs');
+      } else if (end && end - start > 1) {
+        await player.evaluate((audio, end) => { audio.currentTime = end - .35; }, end);
+        await page.waitForFunction(audio => audio.paused || Boolean(audio.error), handle, { timeout: 5000 });
+        const stopped = await state();
+        assert.ok(!stopped.mediaError && Math.abs(stopped.time - end) <= .5, 'Playback did not stop at the expected end');
+      }
+      return { played: true, duration: playing.duration };
+    } finally { await handle.dispose(); }
+  } catch (error) {
+    return { played: false, reason: error.name, ...await state() };
+  } finally {
+    await player.evaluate(audio => audio.pause()).catch(() => {});
+  }
+}
+
+export async function acceptPublishedPostSources(page, { expected, audioRequests }) {
+  const article = page.locator('article.sod29-reading-post:has(.sod29-reading-source[data-public-post-id])');
+  await article.waitFor({ timeout: 18000 });
+  const issues = [];
+  const observed = await article.locator(sourceSelector).evaluateAll(items => items.map(item => item.id));
+  const reviewedSources = [];
+  const players = article.locator('.sod29-reading-source audio');
+  const playerCount = await players.count();
+  if (!expected && (observed.length || await article.locator('[data-source-audio]').count())) {
+    issues.push('Reviewed Post source manifest is missing');
+  }
+  if (expected) {
+    const expectedAnchors = new Set(expected.sources.map(source => source.anchor));
+    if (observed.some(anchor => !expectedAnchors.has(anchor))) issues.push('Unreviewed source in Post');
+    if (playerCount !== expected.players.length) issues.push(`Expected ${expected.players.length} audio players, found ${playerCount}`);
+    for (const source of expected.sources) {
+      const item = article.locator(`#${source.anchor}`);
+      if (await item.count() !== 1 || observed.filter(anchor => anchor === source.anchor).length !== 1) {
+        issues.push(`${source.anchor}: source missing or duplicated`);
+        continue;
+      }
+      await openEvidence(item);
+      const projected = await item.evaluate((node, transcript) => {
+        const time = node.querySelector('time[datetime]');
+        const cues = [...node.querySelectorAll(':scope > ol > li')].map(line =>
+          [line.querySelector('bdi')?.textContent.trim(), line.querySelector('span')?.textContent]);
+        return { at: time?.getAttribute('datetime'), shownTime: time?.getClientRects().length ? time.textContent : null,
+          quote: transcript ? JSON.stringify(cues) : node.querySelector('blockquote')?.textContent, cues: cues.length };
+      }, source.cues !== undefined);
+      const time = projected.at === source.at && projected.shownTime?.includes(source.at.slice(11, 16)) === true;
+      const content = typeof projected.quote === 'string' && sha256(projected.quote) === source.hash
+        && (source.cues === undefined || projected.cues === source.cues);
+      reviewedSources.push({ anchor: source.anchor, time, content, cues: projected.cues });
+      if (!time) issues.push(`${source.anchor}: source timestamp missing or differs`);
+      if (!content) issues.push(`${source.anchor}: reviewed quote or transcript differs`);
+    }
+  }
+
+  const playback = [];
+  const playedAssets = new Set();
+  const targets = expected?.players ?? Array.from({ length: playerCount }, (_, index) => ({ index, start: 0 }));
+  for (const { anchor, index, asset, ...bounds } of targets) {
+    const player = anchor ? article.locator(`#${anchor} > audio`) : players.nth(index);
+    const label = anchor ?? `audio ${index + 1}`;
+    if (await player.count() !== 1) { issues.push(`${label}: player missing or duplicated`); continue; }
+    await openEvidence(player);
+    const audio = await player.evaluate(node => ({
+      url: node.src || node.querySelector('source[src]')?.src || '', controls: node.controls, preload: node.preload,
+      autoplay: node.autoplay,
+    }));
+    const url = audio.url && new URL(audio.url);
+    const fragment = url && /^#t=(\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(url.hash);
+    if (!audio.controls || audio.preload !== 'none' || audio.autoplay) issues.push(`${label}: player is not on demand`);
+    if (asset && (!url || url.origin !== 'https://linswmnnkjxvweumprav.supabase.co' || url.pathname !== asset)) {
+      issues.push(`${label}: player is attached to another source`);
+    }
+    if (asset && (bounds.full && !fragment ? Boolean(url?.hash)
+      : !fragment || Number(fragment[1]) !== bounds.start || Number(fragment[2]) !== bounds.end)) {
+      issues.push(`${label}: player boundaries differ from the reviewed source`);
+    }
+    const playbackBounds = asset ? bounds : { start: Number(fragment?.[1] || 0), end: Number(fragment?.[2] || 0) };
+    if (url) url.hash = '';
+    const matching = () => url ? audioRequests.filter(row => row.url === url.href) : [];
+    if (url && !playedAssets.has(url.href) && matching().length) issues.push(`${label}: audio was requested before playback`);
+    if (url) playedAssets.add(url.href);
+    const result = await verifyPlayback(page, player, playbackBounds);
+    playback.push({ anchor: label, ...result, network: matching().map(({ status, failed, range }) => ({ status, failed, range })) });
+    if (!result.played) issues.push(`${label}: playback failed`);
+  }
+  return { observed, reviewedSources, playback, issues };
+}
 
 export async function acceptPublishedPost(page, { theme, screenshot = async () => {} }) {
   const article = page.locator('article.sod29-reading-post:has(.sod29-reading-source[data-public-post-id])');

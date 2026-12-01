@@ -17,6 +17,10 @@ on:
         description: "Read-only mobile measurement of only the supplied paths"
         type: boolean
         default: false
+      post_sources:
+        description: "Post source acceptance JSON with reviewed public source hashes and player anchors"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -45,6 +49,7 @@ jobs:
         env:
           SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
           SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
+          SITE_CHECK_POST_SOURCES: ${{ inputs.post_sources }}
         run: |
           set +e
           sudo apt-get install -y --no-install-recommends xvfb >/dev/null
@@ -53,7 +58,7 @@ jobs:
           {
             echo '### בדיקת האתר כאורח'
             echo '```'
-            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE)' site-check.log
+            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE|SOURCES)' site-check.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
