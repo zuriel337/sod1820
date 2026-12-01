@@ -22,11 +22,12 @@ export function protectedReviewAuthOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.target === "preview" && PROTECTED_REVIEW_BUILD.authHost
     ? `https://${PROTECTED_REVIEW_BUILD.authHost}` : null;
 }
-export function protectedHeichalReview(origin) {
+export function protectedElsWorkspaceReview(origin) {
   return typeof origin === "string" && PROTECTED_REVIEW_BUILD?.target === "preview"
     && PROTECTED_REVIEW_BUILD.branch === ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH
     && (origin === protectedReviewOrigin() || origin === protectedReviewAuthOrigin());
 }
+export const protectedHeichalReview = protectedElsWorkspaceReview;
 export function publicCandidateOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.mode === "public-production-candidate"
     ? `https://${PROTECTED_REVIEW_BUILD.host}` : null;

@@ -4,6 +4,7 @@ import {generateKeyPair,SignJWT,jwtVerify} from 'jose';
 import {FUNCTIONAL_PREVIEW_IDENTITY as policy,functionalPreviewJwtOptions,verifyFunctionalPreviewIdentity} from '../supabase/functions/_shared/functionalPreviewIdentity.js';
 import {previewRazielHandler} from '../preview-deploy/api/preview-raziel.js';
 import {previewCapabilitiesHandler} from '../preview-deploy/api/preview-capabilities.js';
+import {isPreviewMatrixReading} from '../public-reading-deploy/api/preview-raziel.js';
 import {runAiAnalyze,UID,USER_JWT} from './helpers/ai-analyze-handler.mjs';
 
 const {privateKey,publicKey}=await generateKeyPair('RS256');
@@ -38,6 +39,24 @@ test('Preview proxy verifies the actual caller then forwards one unchanged canon
  for(const change of [{headers:{...req.headers,origin:'https://foreign.invalid'}},{headers:{...req.headers,origin:'bad'}},{headers:{...req.headers,authorization:'Bearer service-key'}},{headers:{...req.headers,'x-vercel-oidc-token':undefined}},{method:'GET'},{body:{...body,persona:'another'}}]){const count=calls.length;const out=response();await handler({...req,...change},out);assert.ok(out.code>=400);assert.equal(calls.length,count);}
  const denied=response();await previewRazielHandler({env:{...env,VERCEL_ENV:'production'},fetchImpl:()=>{throw Error('must not fetch');}})(req,denied);assert.equal(denied.code,404);
  let count=0;const failed=response();await previewRazielHandler({env,fetchImpl:async()=>{count++;if(count===1)return new Response(JSON.stringify({id:UID}));throw Error('ambiguous provider response');}})(req,failed);assert.equal(failed.code,502);assert.equal(count,2);
+});
+test('protected cipher preview forwards only the bounded Fable action of a verified administrator',async()=>{
+ const matrix={contract:'els_matrix_presentation_context_v1',axis:{term:'משיח',scope:'torah',skip:1820,dir:1,start:15170,hitId:'1820_1_15170',corpusId:'0b022e8eef6f9c16'},matrix:{width:1820,rowStart:8,colStart:600,rows:['משיח']}};
+ const action={id:'els_matrix_reading_v1',op:'preview',cap:25,window:{rows:33,cols:41}};
+ const req={method:'POST',headers:{host:'preview.vercel.app',origin:'https://preview.vercel.app',authorization:'Bearer a.b.c','x-vercel-oidc-token':'signed.platform.proof'},body:{...body,els_matrix_context:matrix,els_matrix_reading_action:action}};
+ const calls=[];let admin=false,admitted=true;
+ const handler=previewRazielHandler({env,admit:()=>admitted,verifyAdmin:async()=>admin,acceptBody:isPreviewMatrixReading,fetchImpl:async(...args)=>{calls.push(args);return new Response(JSON.stringify({ok:true}));}});
+ const denied=response();await handler(req,denied);assert.equal(denied.code,403);assert.equal(calls.length,0);
+ admin=true;
+ const valid=response();await handler(req,valid);assert.equal(valid.code,200);assert.equal(calls.length,1);
+ assert.equal(calls[0][1].headers['x-sod-preview-identity'],'signed.platform.proof');
+ for(const candidate of [null,{...action,cap:26},{...action,window:{rows:35,cols:41}},{...action,op:'start',ack_upper_bound_usd:3,request_id:UID}]){
+   const rejected=response();await handler({...req,body:{...req.body,els_matrix_reading_action:candidate}},rejected);assert.equal(rejected.code,400);
+ }
+ assert.equal(isPreviewMatrixReading({...req.body,els_matrix_reading_action:{...action,op:'start',ack_upper_bound_usd:2,request_id:UID}}),true);
+ const ordinary=response();await handler({...req,body},ordinary);assert.equal(ordinary.code,400);
+ admitted=false;
+ const wrongBuild=response();await handler(req,wrongBuild);assert.equal(wrongBuild.code,404);assert.equal(calls.length,1);
 });
 test('complete Edge handler keeps user budget and cost gates when signed Preview availability is accepted',async()=>{
  const token=await sign();const previewVerifier=(raw,options)=>verifyFunctionalPreviewIdentity(raw,{...options,verifyToken});

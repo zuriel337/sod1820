@@ -93,6 +93,9 @@ const elsMatrixFirstReview = protectedReview?.target === "preview"
 // the exact protected preview output (or an explicitly enabled local review).
 const elsPublicMediaReview = elsMatrixFirstReview
   && (!protectedReview || protectedReview.branch === ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH);
+const elsFablePreview = protectedReview?.target === "preview"
+  ? protectedReview.branch === ELS_PROGRESSIVE_OPENING_REVIEW_BRANCH
+  : !process.env.VERCEL && !reviewMode && process.env.VITE_ELS_FABLE_PROTECTED_PREVIEW === "true";
 const elsPublicMediaSource = resolve(root, "review-assets/els-public-media");
 const elsPublicMediaPath = `/assets/els-review-${sha.slice(0, 12)}`;
 let elsPublicMediaIds = [];
@@ -109,6 +112,7 @@ await build({ root, define: {
   "import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW": JSON.stringify(elsMatrixFirstReview ? "true" : "false"),
   "import.meta.env.VITE_HEICHAL_REVIEW": JSON.stringify(elsPublicMediaReview ? "true" : "false"),
   "import.meta.env.VITE_ELS_PUBLIC_MEDIA_REVIEW": JSON.stringify(elsPublicMediaReview ? { path: elsPublicMediaPath, ids: elsPublicMediaIds } : null),
+  "import.meta.env.VITE_ELS_FABLE_PROTECTED_PREVIEW": JSON.stringify(elsFablePreview ? "true" : "false"),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
   "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode ? "true" : "false"),
@@ -225,7 +229,7 @@ await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });
 await rm(resolve(output, "sitemap.xml"), { force: true });
-const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId });
+const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId, elsFablePreview });
 for (const name of ["sw.js", "public-reading-sw.js", "preview-readonly-sw.js"]) await writeFile(resolve(output, name), worker);
 const hash = data => createHash("sha256").update(data).digest("hex");
 const files = [];

@@ -74,6 +74,7 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
   const submitting = useRef(false);
   const axis = context?.axis;
   const available = mode !== "off" && reading.isAdmin === true && !reading.locked && axis?.scope === "torah" && axis.skip >= 15;
+  const window = { rows: ELS_MATRIX_READING_START.rows, cols: ELS_MATRIX_READING_START.cols };
   const reference = isElsReadingJobId(result?.job?.id) ? { jobId: result.job.id } : result?.job?.token ? { jobToken: result.job.token } : null;
   const resume = reference && (result.poll_interrupted || ["RUNNING", "CANCEL_REQUESTED"].includes(result.state) || result.retryable || result.restart_blocked);
   const submit = async (operation = null) => {
@@ -82,7 +83,7 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
     try {
       const outcome = await onSubmit(context, operation || {
         op: mode === "preview" ? "preview" : "start", cap: 25,
-        window: { rows: ELS_MATRIX_READING_START.rows, cols: ELS_MATRIX_READING_START.cols },
+        window,
         ackUpperBoundUsd: ELS_MATRIX_READING_ACK_UPPER_BOUND_USD,
       });
       setLocal({ pending: false, axis, error: outcome?.ok ? null : errors[outcome?.error] || "לא התקבלה תוצאת סריקה. בדקו את החיבור בשיחת רזיאל." });
@@ -115,8 +116,10 @@ export default function ElsMatrixReadingCard2029({ context, reading = {}, onSubm
       </details>
       {!reading.isAdmin ? <p>השלב הניסיוני זמין למנהלים בלבד.</p> : reading.locked ? <p>רזיאל אינו זמין כרגע.</p> : axis && (axis.scope !== "torah" || axis.skip < 15) ? <p>הסריקה הזאת זמינה כרגע בתורה, במטריצה ברוחב 15 ומעלה.</p> : null}
     </>}
+    {reading.protectedReading && mode === "on" && !resume && !result?.restart_blocked && !result?.tracking_unavailable ? <button type="button"
+      disabled={!available || pending || local.pending || local.saving || session?.busy} onClick={() => submit({ op: "preview", cap: 25, window })}>בדוק כיסוי ועלות</button> : null}
     <button type="button" disabled={!available || pending || local.pending || local.saving || session?.busy || Boolean(resume) || result?.tracking_unavailable || result?.restart_blocked} onClick={() => submit()}>
-      {mode === "preview" ? "בדוק כיסוי ועלות" : embedded ? "המשך עם Fable" : "סרוק את המטריצה עם Fable"}
+      {mode === "preview" ? "בדוק כיסוי ועלות" : reading.protectedReading ? "הפעל סריקת פייבל" : embedded ? "המשך עם Fable" : "סרוק את המטריצה עם Fable"}
     </button>
     {active ? <div role="status">
       <p>{matching ? progress?.cancelling ? "ממתינים לאישור ביטול מהספק…" : "קריאת המטריצה מתבצעת…" : "רזיאל קורא כעת מופע אחר. התוצאה תישאר משויכת אליו."}

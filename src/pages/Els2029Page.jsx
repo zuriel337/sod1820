@@ -123,10 +123,14 @@ function ElsRazielEntry({ researchContext, projection, layers, planSummary, read
 function ElsNativeWithRaziel({ razielSession, researchContext, projection, layers, planSummary, replayReady, ...props }) {
   const shell = use2029Shell();
   const { isAdmin } = useAuth();
-  const mode = elsMatrixReadingMode(import.meta.env.VITE_ELS_MATRIX_READING_MODE);
+  const protectedReading = import.meta.env.VITE_ELS_FABLE_PROTECTED_PREVIEW === "true";
+  const mode = protectedReading ? "on" : elsMatrixReadingMode(import.meta.env.VITE_ELS_MATRIX_READING_MODE);
   const analyze = async (context, options = {}) => {
     if (mode === "off" || !isAdmin || !razielSession?.submitElsMatrixReading || shell.razielLocked) return { ok: false, error: "reading_disabled" };
     if (mode === "preview" && options.op !== "preview") return { ok: false, error: "reading_disabled" };
+    // Inline review starts from the verified matrix context already displayed;
+    // the same Edge action replays its occurrence before a new reading.
+    if (protectedReading) return razielSession.submitElsMatrixReading({ ...options, context });
     const selected = projection?.selectedOccurrence;
     const matching = replayReady && selected?.start === context.axis.start && selected?.skip === context.axis.skip && selected?.dir === context.axis.dir
       && (selected?.corpusId || projection?.corpusId) === context.axis.corpusId;
@@ -135,7 +139,7 @@ function ElsNativeWithRaziel({ razielSession, researchContext, projection, layer
     shell.openRaziel({ razielMicroIntent: "explain_els_occurrence", elsSurfaceContext: { ...surfaceContext, matrixAnalysisRequested: true } });
     return razielSession.submitElsMatrixReading({ ...options, context });
   };
-  return <ElsNativeClassic2029 {...props} onRazielMatrix={analyze} matrixReading={{ mode, isAdmin, session: razielSession,
+  return <ElsNativeClassic2029 {...props} onRazielMatrix={analyze} matrixReading={{ mode, protectedReading, isAdmin, session: razielSession,
     locked: shell.razielLocked, onCancel: razielSession?.cancelActiveTurn }} />;
 }
 
