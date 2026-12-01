@@ -1,6 +1,6 @@
 // ELS projection onto the existing Traffic pipeline. No collector, persistence or raw text.
-const terminal = new Set(['completed','partial','failed','cancelled','tracking_stopped','empty']);
-const outcomes = {done:'completed',complete:'completed',error:'failed',failed:'failed',cancelled:'cancelled',empty:'empty',partial:'partial',tracking_stopped:'tracking_stopped'};
+const terminal = new Set(['completed','partial','failed','cancelled','tracking_stopped','timeout','empty']);
+const outcomes = {done:'completed',complete:'completed',error:'failed',failed:'failed',cancelled:'cancelled',empty:'empty',partial:'partial',timeout:'timeout',tracking_stopped:'tracking_stopped'};
 export function createElsOperationTelemetry(operation, source, { capture, send, now = Date.now, id = () => globalThis.crypto.randomUUID() }) {
   let context, operationId;
   try { context = capture(); operationId = id(); } catch { return { update() {}, cancel() {} }; }
@@ -10,6 +10,7 @@ export function createElsOperationTelemetry(operation, source, { capture, send, 
   const emit = (event, extra = {}) => { try { void Promise.resolve(send(context,event,{...origin,...extra})).catch(()=>{}); } catch { /* measurement cannot affect a tool */ } };
   emit('operation_started');
   return {
+    interactionId: context ? operationId : null,
     update(status, { partial = false, count } = {}) {
       if(ended) return;
       const outcome = partial && ['done','complete','partial'].includes(status) ? 'partial' : outcomes[status];

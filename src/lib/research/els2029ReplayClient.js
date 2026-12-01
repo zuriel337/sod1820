@@ -1,4 +1,4 @@
-import { newInteractionId } from "./interactionCorrelation.js";
+import { newInteractionId, safeInteractionId } from "./interactionCorrelation.js";
 
 const clean = (value) => {
   if (value == null) return null;
@@ -42,9 +42,9 @@ export function els2029ReplaySelectionKey(selection) {
   return [request.scope, request.term, request.skip, request.dir, request.start].join("|");
 }
 
-export async function verifyEls2029Selection(selection, invoke) {
+export async function verifyEls2029Selection(selection, invoke, interactionId) {
   const built = buildEls2029ReplayRequest(selection);
-  const request = built ? Object.freeze({ ...built, interaction_id: newInteractionId() }) : null;
+  const request = built ? Object.freeze({ ...built, interaction_id: safeInteractionId(interactionId) || newInteractionId() }) : null;
   if (!request) {
     return Object.freeze({
       ok: false,

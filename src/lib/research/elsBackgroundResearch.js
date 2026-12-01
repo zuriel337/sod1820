@@ -1,3 +1,4 @@
+import { safeInteractionId } from "./interactionCorrelation.js";
 import { elsResearchSnapshotMatches } from "./elsResearchReturnSnapshot.js";
 // Execution adapter only: the existing batch planner and canonical bridge own search/replay.
 // Loaded on explicit start, never on entering Research or rendering the global frame.
@@ -19,11 +20,12 @@ export function prepareElsBackgroundResearch(input, origin) {
       corpusId: origin.corpusId, skip: replay.skip, dir: replay.dir, start: replay.start }) };
 }
 
-export async function runElsBackgroundResearch({ prepared, invoke, signal, onProgress = () => {} }) {
+export async function runElsBackgroundResearch({ prepared, invoke, signal, interactionId, onProgress = () => {} }) {
+  const correlation = safeInteractionId(interactionId);
   const check = () => { if (signal.aborted) throw new Error("cancelled"); };
   check();
   onProgress({ phase: "מאמת את מופע המוצא", rows: [] });
-  const verified = await verifyEls2029Selection(prepared.origin, request => invoke(request, signal));
+  const verified = await verifyEls2029Selection(prepared.origin, request => invoke(request, signal), correlation);
   check();
   if (!verified.ok || verified.result?.status !== "OK" || verified.result?.corpus_id !== prepared.origin.corpusId) {
     throw new Error("המופע המקורי לא אומת באותו מקור. המחקר לא התחיל.");
@@ -32,7 +34,8 @@ export async function runElsBackgroundResearch({ prepared, invoke, signal, onPro
   const result = await runElsAdvancedBatch({ plan: prepared.plan, invokePage: async request => {
     check();
     onProgress({ phase: `בודק: ${request.term}`, rows: [...rows] });
-    const response = await invoke(request, signal);
+    const body = correlation ? { ...request, interaction_id: correlation } : request;
+    const response = await invoke(body, signal);
     check();
     const page = projectElsAdvancedPage(response);
     rows.push({ term: request.term, state: page.error ? "FAILED" : "OK",
@@ -70,11 +73,11 @@ export async function executeElsResearchOperation({ input, origin, captured, ope
     // outer request watchdog, not a promise that a server computation can be killed.
     timer = setTimeout(() => {
       if (!owns() || operation.task.status !== "RUNNING") return;
-      tracker?.update("partial");
+      tracker?.update("timeout");
       operation.controller.abort();
       publish({ status: "PARTIAL", phase: "הזמן שהוקצה הסתיים; המחקר לא הושלם", finishedAt: Date.now() });
     }, 60000);
-    const result = await runElsBackgroundResearch({ prepared, invoke, signal: operation.controller.signal,
+    const result = await runElsBackgroundResearch({ prepared, invoke, interactionId: tracker?.interactionId, signal: operation.controller.signal,
       onProgress: update => { if (!operation.controller.signal.aborted) publish(update); } });
     if (owns() && !operation.controller.signal.aborted) {
       const partial = !result.scan?.complete || result.rows.some(row => row.state !== "OK" || row.truncated);

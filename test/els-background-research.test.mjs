@@ -92,3 +92,55 @@ test('background research records outcome on its original context, and abort nev
   assert.equal(rows.some(r=>r.event==='cancel_requested'),abort);
  }
 });
+
+test('one measured terms operation correlates the origin verification and every page without exporting research input', async () => {
+  for (const eligible of [true, false]) {
+    const operation = { controller: new AbortController(), task: null };
+    const requests = [], events = [];
+    const interactionId = crypto.randomUUID();
+    await executeElsResearchOperation({
+      input, origin, operation, owns: () => true, release() {},
+      publish: patch => { operation.task = { ...operation.task, ...patch }; },
+      createTelemetry: (kind, source) => createElsOperationTelemetry(kind, source, {
+        capture: () => eligible ? {} : null,
+        id: () => interactionId,
+        send: (context, event, props) => { if (context) events.push({ event, props }); },
+      }),
+      invoke: async request => {
+        requests.push(request);
+        return request.op === 'verify' ? verify : empty(request.term);
+      },
+    });
+    assert.equal(operation.task.status, 'COMPLETE');
+    assert.deepEqual(requests.map(request => request.op), ['verify', 'page', 'page']);
+    if (eligible) {
+      assert.deepEqual(events.map(row => row.event), ['operation_started', 'operation_finished']);
+      assert.ok(events.every(row => row.props.operation_id === interactionId));
+      assert.ok(requests.every(request => request.interaction_id === interactionId));
+      assert.ok(events.every(row => Object.keys(row.props).every(key =>
+        ['operation', 'operation_id', 'mode', 'scope', 'outcome', 'elapsed_ms', 'count'].includes(key))));
+    } else {
+      assert.equal(events.length, 0);
+      assert.ok(requests.every(request => request.interaction_id !== interactionId));
+    }
+  }
+});
+
+test('the local deadline records timeout once even when the transport subsequently reports an abort', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const events = [];
+  const operation = { controller: new AbortController(), task: null };
+  const execution = executeElsResearchOperation({
+    input, origin, operation, owns: () => true, release() {},
+    publish: patch => { operation.task = { ...operation.task, ...patch }; },
+    createTelemetry: (kind, source) => createElsOperationTelemetry(kind, source, {
+      capture: () => ({}), send: (_, event, props) => events.push({ event, props }),
+    }),
+    invoke: (_, signal) => new Promise((resolve, reject) =>
+      signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true })),
+  });
+  t.mock.timers.tick(60000);
+  await execution;
+  assert.equal(operation.task.status, 'PARTIAL');
+  assert.deepEqual(events.filter(row => row.event === 'operation_finished').map(row => row.props.outcome), ['timeout']);
+});
