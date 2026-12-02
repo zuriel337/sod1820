@@ -85,3 +85,9 @@ exact-looking posts/channel_updates/gallery_images source reference there.
 This does not exclude relations recorded elsewhere. A broad text-overlap query
 was canceled at the 15-second limit; no match counts were inferred. No graph
 edges, sources or records were deleted, relabeled or published.
+
+## 337 · קורא הממצא וחבילות החיבור · 2.12.2026
+
+קורא הממצא לפי מזהה נשאר הצרכן הציבורי המשותף. הפתיחה מציגה את מהות הממצא, מקור מדויק ושורת הפעולות של [#1470](https://github.com/zuriel337/sod1820/issues/1470) לפי כשירות. פרטי ראיות והופעות מקור זמינים בהרחבה. שומרים בנפרד אימות חישוב, אי־התאמה בממצא, קשת בעץ ואישור פרסום.
+
+חבילות צבי 217 ו־91 הן שתי פעימות שחרור נפרדות בהכרעה אחת אחרי קבלת [#1621](https://github.com/zuriel337/sod1820/pull/1621). חתך ההמשך של 3,317 ממצאים משתמש במזהי מקור, ממצא וביטוי, בשיטה ובגרסתה. הפער בין מפקד 60 הפוסטים לרשימה המבנית העדכנית נשמר בראיית המסירה. בית וסטטיסטיקה צורכים את אותו [פיד D6](../../supabase/proposed/discovery-center-20261126/D6-world-activity.sql) עבור חומר העומד בתנאי הפרסום והמקור שלו.
