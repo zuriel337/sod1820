@@ -7,6 +7,8 @@ import { getVisitorId } from "../lib/tracking.js";
 import { getNotificationPrefs } from "../lib/supabase.js";
 import { watchToggle } from "../lib/commandCenter.js";
 import { PUSH_CONFIGURED, pushSupported, enablePush } from "../lib/push.js";
+// No device-registration offer before a member-event push sender exists (send-push is an admin broadcast only; db-proposals C3). Flip only in the change that ships that sender.
+const PUSH_MEMBER_DELIVERY = false;
 import { trackConversion } from "../lib/marketing.js";
 import { postPanelFollowAllowed } from "../lib/research/postFollowOpenStore2029.js";
 import { includesFollowSubject } from "../lib/followIdentity.js";
@@ -49,7 +51,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
   const P = paletteMode ? (DESIGN_V2_PALETTES[paletteMode] || auto) : auto;
   const { user } = useAuth();
   const [view, setView] = useState(() => blankView(""));
-  const pushReady = PUSH_CONFIGURED && pushSupported();
+  const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported();   // no device-registration offer before a member-event sender exists
   const idObj = user?.id ? { userId: user.id } : { visitorId: getVisitorId() };
   // Principal+topic scope: results that resolve after the account or topic changed must not touch the new scope.
   const io = followIO ?? DEFAULT_FOLLOW_IO;
@@ -119,7 +121,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     patch(key, { pushMsg: "" });
     const r = await enablePush({ userId: user.id, topics: [] });
     if (scopeRef.current !== key) return;
-    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "✓ ההתראות המיידיות הופעלו" }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
+    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "המכשיר נרשם. עוד לא נשלחות התראות." }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
     else patch(key, { pushMsg: r?.reason === "denied" ? "הדפדפן חסם התראות" : "לא ניתן להפעיל כרגע" });
   }
 

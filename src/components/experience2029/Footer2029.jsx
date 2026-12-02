@@ -96,6 +96,9 @@ export default function Footer2029() {
   const { isAdmin } = useAuth();
   const options = { isAdmin: isAdmin === true };
   const isHome = pathname === "/" || pathname === "/2029";
+  // ZURIEL 2.12.2026: the mailing-list and WhatsApp-group sign-up strip is hidden inside the personal area. A member's own channels are set
+  // there (the channel row, explicit consent, cancel); a strip of sign-up buttons looked like that setting and is not.
+  const inPersonalArea = /^\/2029\/me(?:\/|$)/.test(pathname);
   const social = siteLinksForFooterGroup("social");
   const whatsapp = siteLinkById("whatsapp");
 
@@ -113,7 +116,7 @@ export default function Footer2029() {
         </section>
 
         <ul className="f29-social" aria-label="רשתות חברתיות וקהילה">
-          {social.map((item) => (
+          {social.filter((item) => !(inPersonalArea && item.tracking === "whatsapp-join")).map((item) => (
             <li key={item.id}>
               <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (נפתח בלשונית חדשה)`} title={item.label}
                 onClick={item.tracking === "whatsapp-join" ? () => trackWhatsappJoin("footer") : undefined}>
@@ -136,6 +139,7 @@ export default function Footer2029() {
           ))}
         </nav>
 
+        {inPersonalArea ? null : (
         <section className="f29-updates" aria-label="עדכונים">
           {/* Compact strip (ZURIEL 5.11.2026): email updates + joining the WhatsApp group, one line, no card.
               On Home the page already carries its own updates section, so only the WhatsApp entry is shown there. */}
@@ -150,6 +154,7 @@ export default function Footer2029() {
             </div>
           )}
         </section>
+        )}
 
         <div className="f29-meta">
           <span>© {new Date().getFullYear()} סוד 1820 · כל הזכויות שמורות</span>

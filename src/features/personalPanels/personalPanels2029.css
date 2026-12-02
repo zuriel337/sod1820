@@ -1,0 +1,38 @@
+/* Personal panels (PageEditor, MessagesHub): LAYOUT ONLY (PA3, Design V2 §14.4).
+   Every button, choice chip and list row here is the Royal family from src/components/experience2029/royal2029.css (.r29-btn, .r29-chip, .r29-card);
+   this file only places them and never draws a button look (the guard test/button-family-guard-2029.test.mjs reads it too).
+   The one drawn thing is the colour sample inside a swatch: its fill is the colour being chosen, not a button look. */
+
+/* Specificity note: the chips/tabs below are written as .r29-chip.x (0,2,0) so they beat both .r29-chip (0,1,0) and the frame reset ".sod29-root button{font:inherit}" (0,1,1), whatever the stylesheet order. */
+
+/* PageEditor */
+.pe-intro{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.pe-choices{display:flex;flex-wrap:wrap;gap:8px}
+.r29-chip.pe-swatch{justify-content:center;min-inline-size:46px;padding:4px}
+.pe-swatch-dot{display:grid;place-items:center;flex:none;box-sizing:border-box;inline-size:28px;block-size:28px;border-radius:50%;
+  border:2px solid color-mix(in srgb,var(--s29-ink) 35%,transparent);color:var(--r29-shine);font:800 15px/1 var(--s29-font-ui,inherit);
+  text-shadow:0 0 3px color-mix(in srgb,var(--r29-hue) 35%,black)}
+.r29-chip.pe-emblem{position:relative;justify-content:center;min-inline-size:46px;padding:4px 8px;font-size:20px;line-height:1}
+/* A chosen emblem carries a visible check mark as well as the lit chip: state is never colour alone (also in forced-colors). */
+.pe-emblem[aria-pressed="true"]::after{content:"✓";content:"✓" / "";position:absolute;inset-block-end:1px;inset-inline-end:4px;font:800 12px/1 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.pe-section-row>:is(.r29-btn,.r29-chip){flex:none}
+.r29-chip.pe-visibility{justify-content:center;min-inline-size:5.5rem;padding-inline:12px;font-weight:700}
+.pe-add-link{justify-self:start}
+.pe-save{margin-block-start:14px}
+
+/* MessagesHub */
+.mh-tabs{display:flex;gap:8px;margin-block-end:12px}
+.mh-tabs>.r29-chip.mh-tab{flex:1 1 0;justify-content:center;padding-inline:12px;font-weight:700}
+.mh-tab-mark{flex:none;inline-size:1em;text-align:center;visibility:hidden}
+.mh-tab[aria-pressed="true"]{font-weight:800}
+.mh-tab[aria-pressed="true"] .mh-tab-mark{visibility:visible}
+.mh-back{margin-block-end:10px}
+.mh-more{justify-self:center}
+/* A conversation / reply / contribution row: the Royal card, natural height (the text decides it), never under 44px. */
+.mh-row{display:flex;align-items:center;gap:10px;box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;text-align:start;font:inherit;color:var(--s29-ink);cursor:pointer}
+.mh-row:not(button){cursor:default}
+.mh-reply,.mh-contribution{display:block}
+.mh-conv-text{flex:1;min-inline-size:0}
+.mh-conv-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.mh-conv-date{margin-inline-start:auto}
+.mh-conv-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

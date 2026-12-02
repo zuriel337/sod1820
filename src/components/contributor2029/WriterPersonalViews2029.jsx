@@ -1,6 +1,8 @@
 import React, { useId, useState } from "react";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { FrameState } from "../experience2029/Sod2029Shell.jsx";
+import "../experience2029/royal2029.css";
+import "../experience2029/personalLook2029.css";
 import "./writerPersonalViews2029.css";
 
 const NAME_MAX = 60;
@@ -34,21 +36,23 @@ export function WriterPersonalLayout2029({ title = "", description = "", state =
   const visitor = withPublicView(publicHref);
   const back = safeHref(returnHref);
   const items = Array.isArray(nav) ? nav.filter((item) => item && safeHref(item.href) && text(item.label)) : [];
-  return <section className="wp-layout" dir="rtl" style={scope} aria-labelledby={headingId} data-state={state} data-personal-module={text(module) || undefined}>
+  return <section className="wp-layout r29" dir="rtl" style={scope} aria-labelledby={headingId} data-state={state} data-personal-module={text(module) || undefined} data-pa29-look="sapphire">
     <header className="wp-head">
+      <span className="wp-kicker">האזור האישי</span>
       <h1 id={headingId} className="wp-title">{text(title)}</h1>
+      <span className="wp-ornament r29-rule" aria-hidden="true">◆</span>
       {text(description) ? <p className="wp-muted">{text(description)}</p> : null}
       <div className="wp-head-actions">
-        {back ? <a className="wp-link" href={back}>חזרה מדויקת</a> : null}
-        {typeof onOpenWorkspace === "function" ? <button className="wp-btn" type="button" onClick={onOpenWorkspace}>האזור האישי</button> : null}
-        {visitor ? <a className="wp-link" href={visitor}>איך זה נראה לאורחים</a> : null}
+        {back ? <a className="wp-head-action r29-btn is-quiet" href={back}>חזרה מדויקת</a> : null}
+        {typeof onOpenWorkspace === "function" ? <button className="wp-head-action r29-btn is-gold" type="button" onClick={onOpenWorkspace}>האזור האישי</button> : null}
+        {visitor ? <a className="wp-head-action r29-btn is-quiet" href={visitor}>איך זה נראה לאורחים</a> : null}
       </div>
     </header>
     {items.length ? <nav className="wp-nav" aria-label="האזור האישי">
       {items.map((item) => <a key={item.id || item.href} className="wp-nav-link" href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}
     </nav> : null}
     {state === "loading" ? <FrameState kind="loading" title="טוען את האזור האישי" /> : null}
-    {state === "error" || state === "unavailable" ? <FrameState kind="error" title="לא הצלחנו לטעון את האזור הזה." action={typeof onRetry === "function" ? <button type="button" className="wp-btn" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
+    {state === "error" || state === "unavailable" ? <FrameState kind="error" title="לא הצלחנו לטעון את האזור הזה." action={typeof onRetry === "function" ? <button type="button" className="wp-btn r29-btn is-gold" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
     {/* login_required: the supplied guest children (e.g. the login entry) are rendered; the parent guards private content. */}
     {state === "ready" || state === "login_required" ? <div className="wp-body">{children}</div> : null}
   </section>;
@@ -103,8 +107,8 @@ function WriterPersonalHomeInner({ writer = null, onCreate, state = "ready", onE
         <p className="wp-muted">{w.publicVisible === false ? "הדף שלך פרטי כרגע ואינו מוצג לאורחים." : "כך הדף שלך מוצג לאורחים."}</p>
       </div>
       <div className="wp-row">
-        {href && w.publicVisible !== false ? <a className="wp-btn" href={withPublicView(href)}>צפייה בדף הציבורי</a> : null}
-        {typeof onEdit === "function" ? <button type="button" className="wp-btn wp-primary" onClick={() => onEdit()}>עריכה</button> : null}
+        {href && w.publicVisible !== false ? <a className="wp-btn r29-btn is-gold" href={withPublicView(href)}>צפייה בדף הציבורי</a> : null}
+        {typeof onEdit === "function" ? <button type="button" className="wp-btn wp-primary r29-btn is-primary" onClick={() => onEdit()}>עריכה</button> : null}
       </div>
     </>;
   } else if (kind === "unlinked") {
@@ -120,12 +124,12 @@ function WriterPersonalHomeInner({ writer = null, onCreate, state = "ready", onE
         <span>אני מאשר/ת שהשם והתיאור הקצר יופיעו בדף ציבורי שכל אחד יכול לראות.</span>
       </label>
       {error ? <p id={errId} className="wp-status" role="alert" data-state="error">{error}</p> : null}
-      <button type="submit" className="wp-btn wp-primary" disabled={submitting || typeof onCreate !== "function"}>{submitting ? "יוצר…" : "יצירת הדף הציבורי"}</button>
+      <button type="submit" className="wp-btn wp-primary r29-btn is-primary" disabled={submitting || typeof onCreate !== "function"}>{submitting ? "יוצר…" : "יצירת הדף הציבורי"}</button>
     </form>;
   } else if (kind === "ambiguous") {
     body = <p className="wp-status" role="alert" data-state="error">נמצאו כמה דפים שמתאימים לחשבון הזה, ולכן לא נבחר אחד מהם אוטומטית. פנו אלינו כדי לאחד אותם.</p>;
   } else {
-    body = <FrameState kind="error" title="מצב הדף הציבורי אינו זמין כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn" onClick={() => onRetry()}>נסו שוב</button> : null}>לא ניתן לאשר כרגע אם הדף קיים. נסו שוב בעוד רגע.</FrameState>;
+    body = <FrameState kind="error" title="מצב הדף הציבורי אינו זמין כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn r29-btn is-gold" onClick={() => onRetry()}>נסו שוב</button> : null}>לא ניתן לאשר כרגע אם הדף קיים. נסו שוב בעוד רגע.</FrameState>;
   }
   return <div className="wp-home" dir="rtl" style={scope}>{body}</div>;
 }
@@ -165,16 +169,16 @@ function WriterPublicPortraitInner({ accountAvatar = "", publicAvatar = "", stat
       <figure className="wp-fig">{account ? <img className="wp-avatar" src={account} alt="תמונת החשבון" /> : <span className="wp-avatar wp-avatar-empty" aria-hidden="true" />}<figcaption>תמונת החשבון</figcaption></figure>
       <figure className="wp-fig">{pub ? <img className="wp-avatar" src={pub} alt="התמונה הציבורית" /> : <span className="wp-avatar wp-avatar-empty" aria-hidden="true" />}<figcaption>{pub ? "התמונה הציבורית" : "ללא תמונה ציבורית"}</figcaption></figure>
     </div>
-    {unavailable ? <FrameState kind="error" title="מצב התמונה אינו זמין כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
+    {unavailable ? <FrameState kind="error" title="מצב התמונה אינו זמין כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn r29-btn is-gold" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
     {offer && !unavailable ? <>
       <label className="wp-check" htmlFor={consentId}>
         <input id={consentId} type="checkbox" checked={consent} disabled={locked} onChange={(e) => setConsent(e.target.checked)} />
         <span>{replacing ? "אני מאשר/ת להחליף את התמונה הציבורית בתמונת החשבון הנוכחית שלי." : "אני מאשר/ת להציג את תמונת החשבון שלי בדף הציבורי."}</span>
       </label>
-      <button type="button" className="wp-btn wp-primary" disabled={!consent || locked || typeof onApply !== "function"} onClick={() => run(onApply, "לא קיבלנו אישור שהתמונה עודכנה. בדקו ונסו שוב.")}>{replacing ? "החלפת התמונה הציבורית" : "פרסום התמונה בדף הציבורי"}</button>
+      <button type="button" className="wp-btn wp-primary r29-btn is-primary" disabled={!consent || locked || typeof onApply !== "function"} onClick={() => run(onApply, "לא קיבלנו אישור שהתמונה עודכנה. בדקו ונסו שוב.")}>{replacing ? "החלפת התמונה הציבורית" : "פרסום התמונה בדף הציבורי"}</button>
     </> : null}
     {!account && !pub && !unavailable ? <p className="wp-muted">אין תמונת חשבון. העלאה מתבצעת בהגדרות הפרופיל.</p> : null}
-    {pub && !unavailable ? <button type="button" className="wp-btn" disabled={locked || typeof onHide !== "function"} onClick={() => run(onHide, "לא קיבלנו אישור שהתמונה הוסתרה. בדקו ונסו שוב.")}>הסתרת התמונה מהדף הציבורי</button> : null}
+    {pub && !unavailable ? <button type="button" className="wp-btn r29-btn is-gold" disabled={locked || typeof onHide !== "function"} onClick={() => run(onHide, "לא קיבלנו אישור שהתמונה הוסתרה. בדקו ונסו שוב.")}>הסתרת התמונה מהדף הציבורי</button> : null}
     {error ? <p className="wp-status" role="alert" data-state="error">{error}</p> : null}
   </section>;
 }
@@ -190,7 +194,7 @@ export function WriterPrivateProgress2029({ rank = null, stats = null, children 
     <h2 className="wp-h">ההתקדמות שלי</h2>
     <p className="wp-muted">האזור הזה פרטי: רק את/ה רואה אותו, והוא אינו מוצג בדף הציבורי.</p>
     {state === "loading" ? <FrameState kind="loading" title="טוען את ההתקדמות" /> : null}
-    {state === "error" || state === "unavailable" ? <FrameState kind="error" title="ההתקדמות אינה זמינה כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
+    {state === "error" || state === "unavailable" ? <FrameState kind="error" title="ההתקדמות אינה זמינה כרגע." action={typeof onRetry === "function" ? <button type="button" className="wp-btn r29-btn is-gold" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}
     <p>{rankLabel ? <>דרגה: <strong>{rankLabel}</strong></> : "הדרגה אינה זמינה כרגע."}</p>
     {children ? <div className="wp-medallion">{children}</div> : null}
     <dl className="wp-stats">

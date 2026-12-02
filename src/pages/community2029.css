@@ -397,9 +397,12 @@
 .sod29-community-personal-menu[open]>summary{background:var(--s29-panel-soft)}
 .sod29-community-thread:has(.sod29-community-personal-menu[open]){position:relative;z-index:20}
 .sod29-community-personal-menu>summary:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:2px}
-.sod29-community-personal-options{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 6px);z-index:12;width:min(310px,76vw);padding:12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);box-shadow:0 12px 30px color-mix(in srgb,var(--s29-page) 50%,transparent);font-size:14px}
+.sod29-community-personal-options{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 6px);z-index:12;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;overflow-wrap:anywhere;padding:12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);box-shadow:0 12px 30px color-mix(in srgb,var(--s29-page) 50%,transparent);font-size:14px}
 .sod29-community-personal-options .sod29-actions{display:grid;margin:0;gap:6px}
 .sod29-community-personal-options small{display:block;white-space:normal;line-height:1.6}
+.sod29-community-personal-icons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.sod29-community-personal-icons>*{min-width:0;max-width:100%}
+.sod29-community-personal-icons .post-reading-save,.sod29-community-personal-icons .sod29-watch{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .sod29-community-thread-watch{border-top:1px solid var(--s29-line);margin-top:10px;padding-top:10px}
 .sod29-community-thread-watch p{margin:0 0 4px;color:var(--s29-muted);line-height:1.6}
 .sod29-community-watch-control>span{display:block;line-height:1.6}

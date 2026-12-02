@@ -446,10 +446,10 @@ async function fetchTopicFindingsForTerm(term, { limit = 12 } = {}) {
   return topicRowsToFindings(Array.isArray(data) ? data : []);
 }
 
-export async function fetchMethodRegistry(methodKeys = []) {
+export async function fetchMethodRegistry(methodKeys = [], { client = supabase } = {}) {
   const keys = [...new Set((methodKeys || []).map(clean).filter(Boolean))];
   if (!keys.length) return [];
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("gematria_methods")
     .select(METHOD_FIELDS)
     .in("method_key", keys)
