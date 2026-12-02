@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+// Only the public build wraps this landing in the frame; loading it on demand keeps the default entry graph unchanged.
+const Sod2029Shell = React.lazy(() => import("../components/experience2029/Sod2029Shell.jsx"));
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { Link, useSearchParams } from "react-router-dom";
 import { BRAND_LOCKUP_2029 } from "../lib/brandAssets2029.js";
-import { use2029Palette } from "../lib/palette.js";
+import { use2029Palette } from "../lib/palette2029.js";
 import { buildCalculator2029FastPreview } from "../lib/research/calculator2029FastPreview.js";
 import { signupAttribution, visitorId } from "../lib/acquisition.js";
 import { SUPABASE_ANON, SUPABASE_URL, supabase } from "../lib/supabase.js";
@@ -52,6 +55,7 @@ export default function Campaign718Page2029() {
 
   useEffect(() => {
     document.title = "מלך המספרים × SOD1820";
+    if (PUBLIC_READING_RELEASE) return;
     try {
       captureArrivalSource();
       captureAcquisition();
@@ -108,6 +112,7 @@ export default function Campaign718Page2029() {
 
   async function submitEmail(event) {
     event.preventDefault();
+    if (PUBLIC_READING_RELEASE) return;
     const value = email.trim().toLowerCase();
     if (!validEmail(value)) {
       setSignupState("invalid");
@@ -171,19 +176,20 @@ export default function Campaign718Page2029() {
   const unlocked = signupState === "unlocked" || signupState === "exists";
   const featuredNumberPageHref = `/number/${FEATURED_NUMBER}`;
 
-  return (
-    <main className="sod29-campaign718" style={themeVars} dir="rtl">
+  const Content = PUBLIC_READING_RELEASE ? "article" : "main";
+  const landing = (
+    <Content className="sod29-campaign718" style={themeVars} dir="rtl">
       <div className="sod29-campaign718-ambient" aria-hidden="true" />
 
       <header className="sod29-campaign718-brand">
         <div className="sod29-campaign718-brand-kicker">מלך המספרים × SOD1820</div>
-        <img
+        {!PUBLIC_READING_RELEASE && <img
           src={BRAND_LOCKUP_2029.src}
           width={BRAND_LOCKUP_2029.width}
           height={BRAND_LOCKUP_2029.height}
           alt={BRAND_LOCKUP_2029.alt}
           className="sod29-campaign718-lockup"
-        />
+        />}
         <p>לגלות את המציאות בשפת המספרים</p>
       </header>
 
@@ -274,7 +280,7 @@ export default function Campaign718Page2029() {
             <span>המשך למי שרוצה להבין את התמונה</span>
             <h2 id="campaign718-video-title">קבלו את הסרטון שמסביר מהו סוד 1820</h2>
             <p>השאירו מייל. הסרטון ייפתח כאן באותו דף, ותצטרפו לעדכונים על הרמזים והכלים החדשים.</p>
-            <form onSubmit={submitEmail}>
+            {PUBLIC_READING_RELEASE ? <p role="status">ההרשמה ופתיחת הסרטון באמצעותה אינן פעילות בפריוויו הזה. החישוב והתוכן שמעל זמינים לקריאה.</p> : <form onSubmit={submitEmail}>
               <input
                 type="email"
                 value={email}
@@ -289,7 +295,7 @@ export default function Campaign718Page2029() {
               <button type="submit" disabled={signupState === "sending"}>
                 {signupState === "sending" ? "פותח…" : "פתחו את הסרטון ←"}
               </button>
-            </form>
+            </form>}
             {signupState === "invalid" ? <small className="is-error">כתובת המייל לא נראית תקינה.</small> : null}
             {signupState === "error" ? <small className="is-error">ההרשמה לא הושלמה. נסו שוב.</small> : null}
             <small>חינם · אפשר להסיר בכל רגע · המייל משמש לעדכוני SOD1820.</small>
@@ -355,6 +361,9 @@ export default function Campaign718Page2029() {
         <span>×</span>
         <span>SOD1820</span>
       </footer>
-    </main>
+    </Content>
   );
+  return PUBLIC_READING_RELEASE
+    ? <Sod2029Shell surface="number" title="מלך המספרים · 718" introVariant="none" pageOwnsEmblem>{landing}</Sod2029Shell>
+    : landing;
 }

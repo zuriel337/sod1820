@@ -4,9 +4,18 @@
 import { applyResearchOps, assertCloudSnapshot, emptyResearchState, normalizeResearchState,
   newResearchId, principalToken, principalStateKey, principalContextKey, LEGACY_UNSCOPED_KEY,
   LEGACY_CONTEXT_SESSION_KEY } from './researchSyncState.js';
+import { normalizeResearchContext } from './researchContext.js';
+import { HEARTBEAT_MS, LEASE_TTL_MS, REAP_GRACE_MS, planPersist, planReap } from './researchJournalLifecycle.js';
+import { compactPassiveQueue } from './researchQueueCompaction.js';
+// Why the durable local journal could not be used. It is exposed so the person is told the real cause, never a guess.
+const isQuota = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e?.code === 22 || e?.code === 1014 || /quota/i.test(String(e?.message || ''));
+import { isCloudConfirmed } from './personalSaveDecision.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const object = x => !!x && typeof x === 'object' && !Array.isArray(x);
+// sessionStorage only holds re-derivable tab hints (context copy, journal pointer): best-effort, never fails a save.
+// The durable journal lives in `storage`, whose failures stay fail-closed.
+const best = f => { try { return f(); } catch { /* best-effort */ } };
 function read(storage, key, fallback) {
   const raw = storage?.getItem(key);
   return raw == null ? fallback : JSON.parse(raw);
@@ -24,57 +33,68 @@ function readLegacyContext(session) {
   } catch { return null; }
 }
 export function createResearchSyncRuntime({ userId = null, storage, session, readCloud, writeCloud,
-  onContext = () => {}, idFactory = newResearchId, delay = 350, disabled = false } = {}) {
+  onContext = () => {}, idFactory = newResearchId, delay = 350, disabled = false, cloudEnabled = true,
+  resumePendingOnStart = true, now = () => Date.now(), heartbeatMs = HEARTBEAT_MS, leaseTtlMs = LEASE_TTL_MS, reapGraceMs = REAP_GRACE_MS } = {}) {
   const principal = principalToken(userId), key = principalStateKey(principal);
-  const pointerKey = `${key}:journal`, journalKey = `${key}:pending:${idFactory()}`;
+  const pointerKey = `${key}:journal`, selfId = idFactory();
+  // Journal ownership (see researchJournalLifecycle.js): the journal key is claimed lazily, only when this tab has pending work to persist.
+  let journalKey = null, restoredSnapshot = null, touched = false, heartbeatTimer = null;
   const contextKey = principalContextKey(principal);
-  let restoredFrom = null, restoredRaw = null, storageFault = false;
+  let restoredFrom = null, restoredRaw = null, storageFault = false, storageIssue = null;
   let cached = {}, journal = { revision: null, queue: [], inflight: null }, activeContext = null;
   let legacyContextKeyToRetire = null;
   try {
     if (disabled) { storage = null; session = null; }
-    cached = read(storage, key, {});
-    if (!object(cached)) throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED');
-    activeContext = read(session, contextKey, null);
+    try { cached = read(storage, key, {}); } catch (e) { storageIssue = e?.name === 'SecurityError' ? 'blocked' : 'corrupt_state'; throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED'); }
+    if (!object(cached)) { storageIssue = 'corrupt_state'; throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED'); }
+    activeContext = best(() => read(session, contextKey, null)) ?? null;
     // Guest only, and only when the current principal key is empty: the new key always wins.
     // Never adopt the unscoped legacy context into an authenticated principal.
     if (principal === 'guest' && activeContext == null) {
       const legacy = readLegacyContext(session);
       if (legacy) { activeContext = legacy; legacyContextKeyToRetire = LEGACY_CONTEXT_SESSION_KEY; }
     }
-    restoredFrom = session?.getItem(pointerKey);
+    restoredFrom = best(() => session.getItem(pointerKey));
     if (restoredFrom?.startsWith(`${key}:pending:`)) {
       restoredRaw = storage?.getItem(restoredFrom);
       if (restoredRaw) {
-        journal = JSON.parse(restoredRaw);
+        try { journal = JSON.parse(restoredRaw); } catch { storageIssue = 'invalid_journal'; throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED'); }
+        restoredSnapshot = { revision: journal.revision, queue: clone(journal.queue || []), inflight: journal.inflight ? clone(journal.inflight) : null };
         if (journal.principal !== principal || !Array.isArray(journal.queue) ||
           (journal.revision !== null && (!Number.isSafeInteger(journal.revision) || journal.revision < 0)) ||
           journal.queue.some(b => !b.batch_id || !Array.isArray(b.ops) || !b.ops.length || b.ops.length > 100)) {
+          storageIssue = 'invalid_journal';
           throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED');
         }
         // Validate operations BEFORE any network call. Never silently discard an invalid journal.
-        applyResearchOps(emptyResearchState(), journal.queue.flatMap(b => b.ops));
+        try { applyResearchOps(emptyResearchState(), journal.queue.flatMap(b => b.ops)); } catch { storageIssue = 'invalid_journal'; throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED'); }
         if (journal.inflight && (!journal.queue[0] || journal.inflight.batch_id !== journal.queue[0].batch_id ||
           JSON.stringify(journal.inflight.ops) !== JSON.stringify(journal.queue[0].ops) ||
           !Number.isSafeInteger(journal.inflight.expected_revision) || journal.inflight.expected_revision < 0)) {
+          storageIssue = 'invalid_journal';
           throw new Error('RESEARCH_LOCAL_RECOVERY_REQUIRED');
         }
       }
     }
-  } catch { storageFault = true; journal = { revision: null, queue: [], inflight: null }; cached = {}; activeContext = null; legacyContextKeyToRetire = null; }
+  } catch { storageFault = true; storageIssue ??= 'unavailable'; journal = { revision: null, queue: [], inflight: null }; cached = {}; activeContext = null; legacyContextKeyToRetire = null; }
   let state = { ...normalizeResearchState(cached.state || cached), context: activeContext };
   let mode = cached.mode === 'discovery' ? 'discovery' : 'reader';
   let revision = journal.revision ?? (Number.isSafeInteger(cached.revision) ? cached.revision : null);
   let queue = clone(journal.queue), inflight = journal.inflight ? clone(journal.inflight) : null;
   let active = false, generation = 0, cloudReady = false, timer = null, operation = null, resolving = false;
-  let status = disabled ? 'auth_loading' : storageFault ? 'local_recovery_required' : userId ? 'loading' : 'local_only';
+  // A reading deployment may admit private reads without replaying a journal on login.
+  // Only an explicit edit/retry authorizes its existing queue; route context/history do not.
+  let writeIntent = resumePendingOnStart;
+  let status = disabled ? 'auth_loading' : storageFault ? 'local_recovery_required' : userId && cloudEnabled ? 'loading' : 'local_only';
   const listeners = new Set();
   let snapshot;
   let legacyRecoveryAvailable = false;
   try { legacyRecoveryAvailable = !disabled && !!storage?.getItem(LEGACY_UNSCOPED_KEY); } catch { /* unavailable */ }
   const notify = () => {
-    snapshot = Object.freeze({ ...state, mode, syncStatus: status, syncPending: queue.length,
-      syncRevision: revision, legacyRecoveryAvailable, recoveryJournals: listRecoveryJournals() });
+    snapshot = Object.freeze({ ...state, mode, syncStatus: status, syncPending: queue.length, cloudConfirmed: isCloudConfirmed({ syncStatus: status, syncPending: queue.length }),
+      syncRevision: revision, syncAwaitingAction: Boolean(userId && cloudEnabled && queue.length && !writeIntent),
+      storageIssue,
+      legacyRecoveryAvailable, recoveryJournals: listRecoveryJournals() });
     for (const fn of listeners) fn();
   };
   function listRecoveryJournals() {
@@ -98,23 +118,74 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
   }
   // Every mounted tab owns a separate journal. Copy-on-resume retains exact batch IDs/revisions;
   // duplicated tabs cannot overwrite another tab's pending operations. Version conflicts fail closed.
-  function persist() {
+  const readRecord = name => { try { const raw = storage?.getItem(name); return raw == null ? null : JSON.parse(raw); } catch { return null; } };
+  const ownedRecord = () => { const record = journalKey ? readRecord(journalKey) : null; return record?.owner?.id === selfId ? record : null; };
+  // Claim (or re-claim) the journal this tab writes: its own, the one it restored from if that is free and unchanged, else a new copy.
+  function claimJournal() {
+    const plan = planPersist({ ownKey: journalKey, ownRecord: journalKey ? readRecord(journalKey) : null, pointerKey: restoredFrom, pointerRecord: restoredFrom ? readRecord(restoredFrom) : null,
+      restoredRecord: restoredSnapshot, now: now(), selfId, ttl: leaseTtlMs, newKey: `${key}:pending:${idFactory()}` });
+    if (plan.action === 'adopt') { restoredFrom = null; restoredRaw = null; }
+    restoredSnapshot = null; journalKey = plan.key;
+  }
+  function writeJournal() {
+    claimJournal();
+    storage.setItem(journalKey, JSON.stringify({ principal, revision, queue, inflight, owner: { id: selfId, at: now(), released: false } }));
+    best(() => session.setItem(pointerKey, journalKey));
+  }
+  // Every mounted tab with pending work owns a separate journal. Copy-on-resume retains exact batch IDs/revisions;
+  // duplicated tabs cannot overwrite another tab's pending operations. Version conflicts fail closed.
+  // A tab with nothing to persist writes no journal at all (and removes its own once it drains).
+  function persist(reclaimed = false) {
     if (disabled || storageFault) return false;
     try {
-      if (!storage || !session) throw new Error('RESEARCH_STORAGE_UNAVAILABLE');
-      storage.setItem(journalKey, JSON.stringify({ principal, revision, queue, inflight }));
-      session.setItem(pointerKey, journalKey);
+      if (!storage) throw new Error('RESEARCH_STORAGE_UNAVAILABLE');
+      const hasWork = queue.length > 0 || Boolean(inflight);
+      if (hasWork && (touched || journalKey)) writeJournal();
+      else if (!hasWork && journalKey) {
+        if (ownedRecord()) { storage.removeItem(journalKey); best(() => session.removeItem(pointerKey)); }
+        journalKey = null;
+      }
       storage.setItem(key, JSON.stringify({ state, mode, revision }));
-      if (state.context == null) session.removeItem(contextKey);
-      else session.setItem(contextKey, JSON.stringify(state.context));
+      best(() => state.context == null ? session.removeItem(contextKey) : session.setItem(contextKey, JSON.stringify(state.context)));
       // Retire the legacy unscoped key only once its content is durably persisted under the
       // principal-scoped key, so a mid-write failure leaves the recoverable original in place.
       if (legacyContextKeyToRetire) {
-        session.removeItem(legacyContextKeyToRetire);
+        best(() => session.removeItem(legacyContextKeyToRetire));
         legacyContextKeyToRetire = null;
       }
+      if (storageIssue === 'quota' || storageIssue === 'blocked' || storageIssue === 'unavailable') storageIssue = null;
       return true;
-    } catch { status = 'local_error'; return false; }
+    } catch (e) {
+      // A full browser store: first free only what is provably redundant (the existing lossless reap), then try once more. Nothing unsynced is touched.
+      if (!reclaimed && isQuota(e)) { reapRedundant(); return persist(true); }
+      storageIssue = isQuota(e) ? 'quota' : e?.name === 'SecurityError' ? 'blocked' : 'unavailable';
+      status = 'local_error'; return false;
+    }
+  }
+  // Lease upkeep: only the owner touches `owner.at`; `released` is set when the page goes away so a reload can continue the journal in place.
+  function heartbeat() {
+    if (disabled || storageFault || !storage || !journalKey) return;
+    try { const record = ownedRecord(); if (record && !record.owner.released) { record.owner.at = now(); storage.setItem(journalKey, JSON.stringify(record)); } } catch { /* the next persist re-claims */ }
+  }
+  function release() {
+    clearInterval(heartbeatTimer); heartbeatTimer = null;
+    if (disabled || storageFault || !storage || !journalKey) return;
+    try { const record = ownedRecord(); if (record) { record.owner.released = true; record.owner.at = now(); storage.setItem(journalKey, JSON.stringify(record)); } } catch { /* a stale lease simply expires */ }
+  }
+  // Remove only journals that hold nothing, or whose every batch (id, ops, revision) is also held by another free journal that stays.
+  function reapRedundant() {
+    if (disabled || storageFault || !storage) return;
+    try {
+      const rows = [];
+      for (let i = 0; i < storage.length; i += 1) {
+        const name = storage.key(i);
+        if (!name?.startsWith(`${key}:pending:`) || name.includes(':conflict:')) continue;
+        const record = readRecord(name);
+        if (record?.principal === principal && Array.isArray(record.queue)) rows.push({ key: name, record });
+      }
+      const { reap } = planReap(rows, { now: now(), selfId, ttl: leaseTtlMs, graceMs: reapGraceMs, protectedKeys: new Set([journalKey, restoredFrom].filter(Boolean)) });
+      for (const name of reap) storage.removeItem(name);
+    } catch { /* leftover journals are safer than lost state */ }
   }
   function cleanRecoveredCopy() {
     if (queue.length || inflight || !restoredFrom || !restoredRaw) return;
@@ -126,7 +197,7 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
   }
   function schedule() {
     clearTimeout(timer);
-    if (active && cloudReady && queue.length && !operation && !['conflict', 'local_error', 'local_recovery_required', 'error'].includes(status)) {
+    if (active && cloudEnabled && writeIntent && cloudReady && queue.length && !operation && !['conflict', 'local_error', 'local_recovery_required', 'error'].includes(status)) {
       timer = setTimeout(() => { void flush(); }, delay);
     }
   }
@@ -135,7 +206,7 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     notify();
   }
   async function hydrate() {
-    if (!active || disabled || !userId || storageFault) return;
+    if (!active || disabled || !cloudEnabled || !userId || storageFault) return;
     if (operation) return operation;
     const epoch = generation;
     status = 'loading'; notify();
@@ -145,7 +216,18 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
         if (!active || generation !== epoch) return;
         // Never reset an uncertain pending journal's revision from a fresh read.
         if (!queue.length || revision == null) revision = cloud.revision;
-        state = { ...applyResearchOps(cloud, queue.flatMap(b => b.ops)), context: state.context };
+        const hasQueuedContextIntent = queue.some(batch => batch.ops.some(op => op?.kind === 'context_set'));
+        const cloudContext = normalizeResearchContext(cloud.context);
+        // A mounted tab owns its active navigation. A genuinely fresh browser origin has no
+        // session Context, so it may resume the same principal's private cloud Context. This is
+        // what lets an exact-SHA Preview change without making the user's Life Journey disappear.
+        const hydratedContext = state.context ?? (hasQueuedContextIntent ? null : cloudContext);
+        // Local items the account has not confirmed are set aside (never dropped, never auto-synced) before the replacement.
+        if (state.saved.length || state.cart.length || state.pinned.length || state.collections.length || state.journeys.length || state.history.length) {
+          (await lazyLocalOnly()).preserve({ ...localOnlyContext(), local: state, after: applyResearchOps(cloud, queue.flatMap(b => b.ops)) });
+          if (!active || generation !== epoch) return;
+        }
+        state = { ...applyResearchOps(cloud, queue.flatMap(b => b.ops)), context: state.context ?? hydratedContext };
         cloudReady = true; status = queue.length ? 'pending' : 'synced';
         persist(); notify();
       } catch (e) { if (active && generation === epoch) { cloudReady = false; markError(e); } }
@@ -156,11 +238,12 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     if (active && generation === epoch) schedule();
   }
   async function flush() {
-    if (!active || disabled || !userId || !cloudReady || !queue.length || operation || storageFault) return;
+    if (!active || disabled || !cloudEnabled || !writeIntent || !userId || !cloudReady || !queue.length || operation || storageFault) return;
     if (status === 'conflict' || revision == null) return;
     clearTimeout(timer);
     const epoch = generation;
     // Commit the exact immutable request to local storage BEFORE sending it.
+    touched = true;
     if (!inflight) inflight = { ...clone(queue[0]), expected_revision: revision };
     const sent = clone(inflight);
     status = 'syncing';
@@ -191,11 +274,19 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
   }
   function commit(ops) {
     if (!active || disabled || storageFault || resolving) return false;
+    touched = true;
     const safe = clone(ops);
     if (!safe.length || safe.length > 100) throw new Error('RESEARCH_OPS_BATCH_TOO_LARGE');
     state = applyResearchOps(state, safe);
-    if (userId) {
-      queue = [...queue, { batch_id: idFactory(), ops: safe }];
+    // Public reading intentionally does not replay passive queues on the next
+    // launch. Do not create a stranded durable journal for a visit or navigation
+    // event when there is no existing user-initiated write to preserve.
+    // Its local history/context is still persisted in the principal state key.
+    const passiveOnly = safe.every(op => op.kind === 'history_add' || op.kind === 'context_set');
+    const localPassiveOnly = passiveOnly && !resumePendingOnStart && !writeIntent && !queue.length && !inflight;
+    if (userId && cloudEnabled && !localPassiveOnly) {
+      queue = compactPassiveQueue([...queue, { batch_id: idFactory(), ops: safe }], { protectedBatchId: inflight?.batch_id ?? null });
+      if (!passiveOnly) writeIntent = true;
       if (!['error', 'conflict', 'local_error'].includes(status)) status = 'pending';
     }
     const ok = persist(); notify();
@@ -204,23 +295,26 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     return ok;
   }
   async function retry() {
-    if (!active || disabled || storageFault || resolving || status === 'conflict') return false;
+    if (!active || disabled || !cloudEnabled || storageFault || resolving || status === 'conflict') return false;
+    const epoch = generation;
     if (operation) await operation;
-    if (!active) return false;
+    if (!active || !cloudEnabled || generation !== epoch) return false;
+    writeIntent = true; touched = true;
     if (!persist()) { notify(); return false; }
     if (!cloudReady) await hydrate();
     else { status = 'pending'; await flush(); }
     return status !== 'error' && status !== 'conflict' && status !== 'local_error';
   }
   async function resolveConflict({ confirm = false, action } = {}) {
-    if (!active || !userId || !confirm || resolving || operation || status !== 'conflict' || !['reapply', 'keep_remote'].includes(action)) return false;
+    if (!active || !cloudEnabled || !userId || !confirm || resolving || operation || status !== 'conflict' || !['reapply', 'keep_remote'].includes(action)) return false;
     const epoch = generation;
+    writeIntent = true; touched = true;
     resolving = true; status = 'resolving'; notify();
     try {
       const cloud = assertCloudSnapshot(await readCloud(userId));
       if (!active || epoch !== generation) return false;
       // Preserve the disputed batch in its old journal for explicit recovery/provenance.
-      storage.setItem(`${journalKey}:conflict:${idFactory()}`, JSON.stringify({ principal, revision, queue, inflight }));
+      storage.setItem(`${journalKey || `${key}:pending:${selfId}`}:conflict:${idFactory()}`, JSON.stringify({ principal, revision, queue, inflight }));
       if (action === 'keep_remote') queue = [];
       else queue = queue.map(b => ({ ...b, batch_id: idFactory() }));
       inflight = null; revision = cloud.revision;
@@ -231,7 +325,7 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     finally { resolving = false; }
   }
   async function recoverJournal({ key: sourceKey, confirm = false } = {}) {
-    if (!active || disabled || !userId || !confirm || resolving || operation || queue.length || inflight || storageFault) return false;
+    if (!active || disabled || !cloudEnabled || !userId || !confirm || resolving || operation || queue.length || inflight || storageFault) return false;
     // A closed tab loses sessionStorage but its durable journal is still selectable, not orphaned.
     if (!listRecoveryJournals().some(row => row.key === sourceKey && !row.invalid)) return false;
     try {
@@ -242,7 +336,8 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
       if (record.inflight && (record.inflight.batch_id !== record.queue[0].batch_id ||
         JSON.stringify(record.inflight.ops) !== JSON.stringify(record.queue[0].ops) ||
         !Number.isSafeInteger(record.inflight.expected_revision) || record.inflight.expected_revision < 0)) return false;
-      restoredFrom = sourceKey; restoredRaw = raw;
+      restoredFrom = sourceKey; restoredRaw = raw; restoredSnapshot = { revision: record.revision, queue: clone(record.queue), inflight: record.inflight ? clone(record.inflight) : null };
+      writeIntent = true; touched = true;
       queue = clone(record.queue); inflight = record.inflight ? clone(record.inflight) : null;
       revision = record.revision; cloudReady = false;
       if (!persist()) { notify(); return false; }
@@ -250,6 +345,7 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
       return cloudReady;
     } catch (e) { markError(e); return false; }
   }
+  const lazyLocalOnly = () => import('./researchLocalOnly.js'), localOnlyContext = () => ({ storage, key, principal, current: state });
   notify();
   return {
     principal, getSnapshot: () => snapshot,
@@ -257,8 +353,9 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     start() {
       if (active || disabled) return;
       active = true; generation += 1;
-      persist(); onContext(state.context);
-      if (userId && !storageFault) {
+      persist(); onContext(state.context); reapRedundant();
+      if (heartbeatMs > 0) { clearInterval(heartbeatTimer); heartbeatTimer = setInterval(heartbeat, heartbeatMs); heartbeatTimer.unref?.(); }
+      if (userId && cloudEnabled && !storageFault) {
         // React StrictMode replays effects while the prior read may still be pending.
         const epoch = generation;
         if (operation) void operation.finally(() => { if (active && generation === epoch) void hydrate(); });
@@ -266,13 +363,32 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
       } else notify();
     },
     stop() {
-      active = false; generation += 1; clearTimeout(timer);
+      // stop() never rewrites a journal (retained as-is); only an explicit release() (pagehide) marks the lease released.
+      active = false; generation += 1; clearTimeout(timer); clearInterval(heartbeatTimer); heartbeatTimer = null;
       // Logout/account-key unmount ends the active session, never the saved workspace.
       try { session?.removeItem(contextKey); } catch { /* preserve other principal */ }
       onContext(null);
     },
-    commit, flush, retry, resolveConflict, recoverJournal,
+    setCloudAccess(enabled) {
+      const next = enabled === true;
+      if (cloudEnabled === next) return;
+      cloudEnabled = next;
+      generation += 1;
+      clearTimeout(timer);
+      cloudReady = false;
+      writeIntent = resumePendingOnStart;
+      // Revoking access invalidates late reads/acks, while retaining the same principal's
+      // context, immutable request and durable journal for explicit recovery/retry.
+      status = disabled ? 'auth_loading' : storageFault ? 'local_recovery_required' : userId && next ? 'loading' : 'local_only';
+      notify();
+      if (!active || disabled || !next || !userId || storageFault) return;
+      const epoch = generation;
+      if (operation) void operation.finally(() => { if (active && generation === epoch) void hydrate(); });
+      else void hydrate();
+    },
+    commit, flush, retry, resolveConflict, recoverJournal, heartbeat, release,
     listRecoveryJournals,
+    localOnly: async (op, o) => (await lazyLocalOnly()).api[op]({ ...o, ...localOnlyContext(), commit, live: active && !disabled && cloudEnabled && !!userId }),
     setMode(value) { if (!active || disabled) return; mode = value === 'discovery' ? 'discovery' : 'reader'; persist(); notify(); },
     // Export is caller-initiated, principal-bound and never publishes or auto-adopts unscoped v1 data.
     exportPending: () => clone({ principal, revision, queue, inflight }),

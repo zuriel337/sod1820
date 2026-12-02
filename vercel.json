@@ -456,12 +456,100 @@
       "statusCode": 301
     },
     {
+      "source": "/numbers",
+      "destination": "/number",
+      "permanent": true
+    },
+    {
+      "source": "/numbers/",
+      "destination": "/number",
+      "permanent": true
+    },
+    {
+      "source": "/community/researcher/panzer",
+      "destination": "/community/researcher/israel-panzer",
+      "permanent": true
+    },
+    {
+      "source": "/community/researcher/panzer/",
+      "destination": "/community/researcher/israel-panzer",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap_index.xml",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    },
+    {
       "source": "/(.+)/",
       "destination": "/$1",
       "permanent": true
+    },
+    {
+      "source": "/tzofen.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "sec-fetch-dest",
+          "value": "document"
+        }
+      ],
+      "destination": "/code",
+      "permanent": false
+    },
+    {
+      "source": "/tzofen.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|AdsBot-Google|bingbot|YandexBot|DuckDuckBot|Applebot|Baiduspider).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "sec-fetch-dest"
+        }
+      ],
+      "destination": "/code",
+      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/2029/me/:module",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/community/researcher/me",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/forum/(.*)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Googlebot|bingbot|Baiduspider).*" }],
+      "destination": "/api/og?path=/forum/$1&crawler=search"
+    },
+    {
+      "source": "/journey",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Googlebot|bingbot|Baiduspider).*" }],
+      "destination": "/api/og?path=/journey&crawler=search"
+    },
+    {
+      "source": "/journey-beta",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Googlebot|bingbot|Baiduspider).*" }],
+      "destination": "/api/og?path=/journey-beta&crawler=search"
+    },
+    {
+      "source": "/מסע",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Googlebot|bingbot|Baiduspider).*" }],
+      "destination": "/api/og?path=/מסע&crawler=search"
+    },
+    {
+      "source": "/number",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Googlebot|bingbot|Baiduspider).*" }],
+      "destination": "/api/og?path=/number&crawler=search"
+    },
     {
       "source": "/favicon.ico",
       "destination": "/logo.png"
@@ -605,6 +693,14 @@
       "destination": "/2029.html"
     },
     {
+      "source": "/2029/home-preview",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/2029/preview/follow-center",
+      "destination": "/2029.html"
+    },
+    {
       "source": "/world",
       "has": [
         {
@@ -647,6 +743,39 @@
         }
       ],
       "destination": "/api/og?path=/book/$1&crawler=search"
+    },
+    {
+      "source": "/code",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|Baiduspider).*"
+        }
+      ],
+      "destination": "/api/og?path=/code&crawler=search"
+    },
+    {
+      "source": "/codes",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|Baiduspider).*"
+        }
+      ],
+      "destination": "/api/og?path=/codes&crawler=search"
+    },
+    {
+      "source": "/codes/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|bingbot|Baiduspider).*"
+        }
+      ],
+      "destination": "/api/og?path=/codes/$1&crawler=search"
     },
     {
       "source": "/els",
@@ -764,6 +893,34 @@
       "destination": "/2029.html"
     },
     {
+      "source": "/2029/gematria/viral",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/2029/calculator",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/2029/kingdom",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/beit-midrash",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/beit-midrash/(.*)",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/stats",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/2029.html"
+    },
+    {
       "source": "/2029/journey",
       "destination": "/2029.html"
     },
@@ -824,11 +981,54 @@
       "destination": "/2029.html"
     },
     {
+      "source": "/community/researcher/:slug",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/code",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/community/chat",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/2029.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/2029.html"
     }
   ],
   "headers": [
+    {
+      "source": "/2029/me/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/community/researcher/me",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/community/chat",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
     {
       "source": "/early-access",
       "headers": [
@@ -839,16 +1039,25 @@
       ]
     },
     {
-      "source": "/2029/journey",
+      "source": "/2029/gematria",
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
+          "value": "noindex, nofollow, noarchive"
         }
       ]
     },
     {
-      "source": "/2029/gematria",
+      "source": "/2029/gematria/viral",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/2029/calculator",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -867,6 +1076,24 @@
     },
     {
       "source": "/2029/posts",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/2029/home-preview",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/2029/preview/follow-center",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -938,13 +1165,130 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    },
+    {
+      "source": "/2029/journey",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/legacy-dark-bg-post-720-8f3a91ae32df.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/legacy-dark-bg-post-1280-6ca0167e2dda.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/dimension-five-night-720-a608fa1bd777.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/dimension-five-night-1280-fed0a0b53207.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/sod-hashmal-night-720-90d9a95561e9.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/sod-hashmal-night-1280-42ded30738bd.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/mah-kore-habora-night-720-883ada3afb2f.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/mah-kore-habora-night-1280-8bce64abed3a.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/legacy-dark-bg-post-mobile-v2-720x1280-81d7bbed9769.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/dimension-five-night-mobile-v2-720x1280-b062e53195ec.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/sod-hashmal-night-mobile-v2-720x1280-83478f421a58.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/mah-kore-habora-night-mobile-v2-720x1280-ee55ed6ecb14.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ],
   "git": {
-    "deploymentEnabled": {
-      "gpt/g3-topic-golden-slug-rank-foundation-v1": true,
-      "gpt/*": false,
-      "claude/*": false
-    }
+    "deploymentEnabled": false
   }
 }

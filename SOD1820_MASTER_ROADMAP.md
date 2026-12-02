@@ -1,197 +1,74 @@
-# SOD1820 — MASTER ROADMAP v6.12 COMPACT
+# SOD1820 — מפת העבודה של 2029
 
-**Date:** 2026-10-07  
-**Status:** NAVIGATION / PRIORITY / GATES ONLY · **G2 CLOSED · G3 CLOSED · G3→G4 TRANSITION** · HUMAN-GATE CONTROLLED
+## חזון
 
-This Roadmap is not a rulebook, archive, change log, research store or owner body.
+קורא שנכנס לפוסט יכול לפתוח ממצא, לראות את המקור שלו ולחזור לשורה שממנה יצא. לזהות של הפוסט, היחידה והמקור יש משמעות אחת בבית, בעולם, בחיפוש ובאזור האישי. מהירות ופתיחות הן עקרונות שווי מעמד. התוכן הציבורי קריא גם למנועי חיפוש. כלי מחקר ו־AI נטענים לפי בחירה והרשאה. [מפת המהירות](docs/reviews/unified-performance-consolidation-20261031.json)
 
-## Current position
+הבית, העולם, ההיכל, העדכונים והפוסטים, הארכיון והאזור האישי הם יעדים לגולש. הבקרה פנימית. חיפוש, שיתוף, מעקב ורזיאל יכולים ללוות את אותו מסע דרך הבעלים הקיימים. מפת הדרכים קובעת סדר עבודה. למצב בפועל פונים ל[מסמך המצב](SOD1820_MASTER_STATE.md), ולשאלה מי רשאי להכריע פונים ל[מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md).
 
-**G2 — Foundation/Product capability reconciliation + Canonical Compaction: CLOSED.**
+<a id="program-order"></a>
 
-Human-Gate closure: **ZURIEL · 2026-09-15**.
+## סדר העבודה ושערי הקבלה
 
-Closure evidence:
+צוריאל אישר ב־30.11.2026 שהפוסטים מסודרים וסיים את קדימותם הזמנית בהקמה. סדר ההמשך חוזר לתוכנית הראשית. הפוסטים, דפי התגיות והחזרה ליחידה נשארים מסלולי רגרסיה כשנוגעים בהם. הסיווג מציין את מקומה של היכולת בתוכנית. הפעלה ושחרור כפופים לראיות ולאישור הרלוונטי.
 
-- active tree frozen at 86 active rules, 0 ownerless, 0 unclassified;
-- independent Claude fresh-agent challenge consumed;
-- North-Star absorption blocker patched into existing owners;
-- PR #467 merged to main at `27900d3f696a26cda598463a58bcff4e74d5832d`;
-- Observability/SEO Build Gate PASS;
-- Release Visual Gate PASS;
-- production deployment READY and public site HTTP-verified;
-- detailed gate: `audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md`.
+| מצב | יכולות, תלויות והמקור המפורט |
+|---|---|
+| נוכחי | אתר 2029, פוסטים, כניסה דרך הכתובות הציבוריות, המעטפת והבעלים הקיימים. מצב ייצור וקבלות ב[מסמך המצב](SOD1820_MASTER_STATE.md). תצוגות המעקב והמדידה ממשיכות במסירות השחרור המאושרות שלהן. |
+| הבא בתור | אחרי אימות התלויות של המסע, מסע ELS קנוני שניתן לשחזר. ההמשך המתוכנן הוא רזיאל בטקסט וכלים ומכלול מסעות G4. נדרשים מקור וקואורדינטות, הרשאה, כשל גלוי וחזרה מדויקת. החלטה זו מסדרת את התוכנית. [מפת התלויות והמבחנים](docs/2029-implementation-dependency-plan-v1.md) |
+| עתידי | אחרי G4 מתקדמים לזכאות ולכסף, לאנגלית באותן זהויות, ובהמשך לקול, חומר פרטי, מרחב, חדר מחקר, תיק מחקר, יצירה למדיה, Pulse ומעבר ערוצים. XR תלוי בקבלת מרחב תלת־ממדי. לכל יכולת תנאי כניסה וקבלה משלה. [תלויות G5 ואילך](docs/2029-implementation-dependency-plan-v1.md#later-gates) |
+| מוקפא | הפעלת סטורי אור הגאולה בשלוש הכניסות מחכה לקבלת המדידה ולאישור לכל שלב. החזרת סרגל צד קבוע ועננים קופצים נשארת בהמתנה. פרוטוטיפ מרחבי היסטורי משמש לעיון. [החלטות שימור](https://github.com/zuriel337/sod1820/pull/1621) |
+| מבוטל באישור | צוריאל סיים את הפעלת ממשק Legacy ב־5.11. נתונים, כתובות, מתאמי קריאה והיסטוריה נדרשים נשמרים. ב־30.11 הסתיימה עדיפות ״פוסטים תחילה״. החלטות הביטול נוגעות לממשק ולסדר העבודה בהתאמה. [קבלת הפרישה](docs/reviews/2029-legacy-removal-20261105/REMOVAL.md) |
 
-**Current phase: G3 — CLOSED. Next navigation: G3→G4 transition / Golden preparation.**
+G2 ו־G3 סגורים. בשלב המעבר ל־G4 מתחילים מהתלות שעליה נשען המסלול. לפי `foundation_closure_protocol_law`, עולים לשלב הבא כשהתלות התקבלה או נדחתה במפורש כבלתי חוסמת. פער שחוסם מסע חוזר לבעליו. מקיימים את השירותים הציבוריים הקיימים, זהויות המשתמשים, צ׳אט, שמירות, קישורים ומדיה. מצבי הזמינות הם OPEN / BUILDING / LATER / GATED לפי `site_flags_lock_law`. זהויות, כתובות, הרשאות וחזרה מדויקת משותפות לכל המשטחים. את סידור הניווט והעיצוב אפשר לשנות בעקבות קבלת מסע אמיתי. [תוכנית התלויות והקבלה](docs/2029-implementation-dependency-plan-v1.md)
 
-**G3 CLOSURE SEAL · 2026-10-01 · Human Gate ZURIEL:** G3 runtime closure release = `74d15f88095deee8a629c9f65daf3b17173e033a`; `origin/main` and Production matched that exact SHA during live acceptance before the docs-only seal; PR #876 MERGED; Vercel READY on the exact SHA; final `sod1820/post-deploy-canary` SUCCESS on the same SHA. The six endgame migrations are LIVE/repo-aligned, 17 required Edge functions are ACTIVE, Canonical Data Inventory reports 317 objects / 0 material unmapped, WA has 0 active cron/background direct DB-held Green paths, the live Maintenance Acceptance Matrix was refreshed, and the independent Foundation LIVE challenge returned **PASS_G3_LIVE_CLOSURE_READY** (`work_log.id=663f93eb-1d16-4bdf-88dd-f3487508b7bc`). Temporary restore-test projects are gone; only canonical Supabase `linswmnnkjxvweumprav` is active.
+| שלב | מה צריך להוכיח כדי להתקדם |
+|---|---|
+| פוסטים — קבלה חוזרת בעת שינוי | אינדקס → פוסט → נושא, מספר, ספר או מקור → חזרה ליחידה שנבחרה. בודקים את FZ1073 ואת בנט/ברית מלח באותם רכיבים. זהות יחידה, תיקון מקור וייחוס מוכחים לפני קבלת המסלול. בקבלת דף תגית נדרשים התוכן המשויך לה ותצוגה רספונסיבית ברמת הפוסטים לפי Design V2. |
+| מסע בין משטחים | בית → עולם → נושא → פוסט → ספר או מספר → חזרה מדויקת. משחזרים בחירה אחרי רענון ואחרי פקיעת התחברות, לרבות החלונית בנייד מוגבל. בודקים אורח והרשאות, 320/390 פיקסלים ומחשב, מצבי לילה/יום/קלף, ניווט וזמינות. |
+| G4 — מסעות מוכחים | תוכנית היסוד מגדירה מסע ELS בר־שחזור, אחריו רזיאל בטקסט וכלים, ואז קבלת מכלול המסעות. המסגרת, הבית והעולם נבדקים במסעות החוצים אותם. מימוש או הפעלה של רזיאל וההיכל מצריכים החלטה נפרדת. כל מסע דורש נתונים אמיתיים או שחזור מתועד, כשל גלוי ואישור על היקף הקבלה. |
+| G5 — זכאות וכסף | קובעים חלוקה לחופשי, רשום, פרימיום ואשראי לפי תוצאות המסעות. לפני הפעלה כספית מוכיחים סמכות שרת, בעלות, אימות webhook, מניעת כפל, ספר תנועות, מגבלות והתאוששות. הזכאות אינה משנה את אמת הממצא. |
+| G6 — שפות | מקבלים תחילה מסע אנגלי שלם על אותן זהויות, מקורות, הרשאות, הקשר וחזרה. הרחבה לשפות נוספות מותנית בקבלת שפה, מדידת שימוש לרעה ושער חשיפה בינלאומית. |
+| G7 — קול, מדיה ומרחב | לכל יכולת נבחרת נדרשים זכאות וקבלת מסע משלה. יכולת פרטית או עתידית יכולה להישאר בהמתנה. |
+| G8 — שילוב ושחרור | קבלת עיצוב ושימושיות בין משטחים, הוכחת רציפות, סדר חבילות ונקודת חזרה. שחרור דורש החלטה מדויקת של צוריאל. |
 
-Non-blocking maintenance debt remains routed to existing owners rather than reopening G3: transient sitemap-canary latency, existing `contributors_feed`/42501 read errors, DB capacity-baseline establishment, inventory client-RLS review items, and stale PR disposition.
+### בדיקות שחוצות את השלבים
 
-**NEXT:** use the already-defined G3→G4 transition lane (informal “G3.5” shorthand) to prepare/validate the next real Golden Experiences. Closing G3 does **not** by itself open English, entitlement/pricing, Voice/Multimodal, Spatial/3D/XR, governed publication, or a broad Legacy→2029 cutover; those remain under their existing Human-Gate/owner rules.
+- **זהות וראיות.** מפות P0-A (פוסטים), P0-B (מופעי מקור מערוצים) והכרעת P0-C (גבול קליטת הקהילה) כבר תועדו. בודקים שינוי מאז הראיה ואת הצרכנים הפעילים. זהות, עצמאות ראיות או ייחוס פתוחים ב־P0 חוסמים מסע שתלוי בהם. P0-C קיבל קליטה לארכיון המחקר בהיקף המאושר. שומרים את הצ׳אט ואת ההיסטוריה הציבורית. מיפוי עומק P1–P3 יכול להידחות עד לפני השימוש בפועל. [מפות וגבולות](docs/reviews/url-continuity-plan-20261103/source-boundaries-evidence.md)
+- **מהירות ותפעול.** בכל מסע מודדים פתיחה ותגובה, p50/p95 לשרת ולכלים, מספר שאילתות וזמן מסד, מטמון, תעבורה, שגיאות, חלופות ועקבות ביצוע. אחרי G4 משווים לבדיקת השליפה ולמלאי G3, ומשחזרים בדיקות שליליות לשמירה, בעלות אדם, כותבים, מנועים וקליטת מדיה. שימור צבירות מאומת לפני ארכוב טלמטריה. [תוכנית התלויות](docs/2029-implementation-dependency-plan-v1.md)
+- **סגירת G4.** מאמתים חזרה מדויקת, אכיפת יחסים/מקור/כינויים בגרף, וקישור כותב מהימן לפני הסתמכות עליו. בודקים הבנה לגולש חדש, אמת, סיכוני SEO ושחרור, תפעול בידי אדם אחד וביקורת עצמאית. חשיפה קריטית שהתגלתה במסע מטופלת מיד אצל בעליה. שערי מעבר ציבורי כוללים הרשאות, קנרית, SEO, הפניות, רציפות, שחזור, כשל כלי רזיאל וגבולות בית/עולם ונושא/מספר. החלטת הפעלה נפרדת. [מטריצת הביקורת](audits/g4-gemini-cto-review/GEMINI_CTO_REVIEW_RECONCILIATION_V1.md) · [שערי האבטחה](docs/2029-security-hardening-gate-plan-v1.md)
+- **פתיחה לציבור ולמידה.** רישום משטח, חיווי ועדכונים, תנאי הפעלה ובקרה מינימלית קודמים לפתיחה. שירות מדידה חסר מציג חוסר זמינות. החלטות מוצר, כסף ושפה נשענות על מדידת הבטא הקיימת. [תוכנית הבקרה](docs/2029-control-plane-attention-observability-plan-v1.md) · [תוכנית הלמידה](docs/2029-public-beta-evidence-learning-plan-v1.md)
 
-**BOTTOM-UP CLOSURE / NO PREMATURE ASCENT · Human-Gate ZURIEL · 2026-09-29:** active closure owner is `foundation_closure_protocol_law v7`. Before a new WRITE, verify whether the canonical owner/runtime already satisfies the requirement. Ascend only when the load-bearing dependency below is CLOSED or explicitly non-blocking/deferred. A discovered lower gap descends only to its owning seam, closes there, and resumes from the interrupted point; it does not reopen all of G2/G3. Completion percentage and visible UI are never closure authority.
+### היכן קוראים את תוכניות המשנה
 
-**G3→G4 transition rule · 2026-09-28:** G4 does not activate later capabilities merely because the gate number changes. G3 must first close its implementation/compaction blockers; G4 then runs real/replayable **Golden Experiences** over the already-built 2029 capabilities. A capability becomes Golden only after its real journey passes; English, entitlement/pricing, Voice/Multimodal, Spatial/3D and XR remain governed by their later program stages and do not auto-open at G4.
+| שאלה | מקור העבודה |
+|---|---|
+| מה נדרש ממסע ומהיכן מגיעים החומר והידע? | [תלויות וקבלה רוחבית](docs/2029-implementation-dependency-plan-v1.md), [ספרים ומקורות](docs/2029-books-status-map-he-v1.md), [מספר ולימוד](docs/2029-number-prime-lens-beit-midrash-plan-v1.md), [מסלול ELS](docs/planning/els-guided-discovery-program-v1.md). |
+| איך בודקים גילוי, חיפוש והגשת מדיה? | [גבולות חיפוש ואינדוקס](docs/2029-search-indexing-closure-map-v1.md), [עולם והתכנסות](docs/2029-world-convergence-seo-ai-discovery-plan-v1.md), [תעבורה והגשת מדיה](docs/2029-media-performance-delivery-map-v1.md). |
+| איזה שער תפעולי חל? | [אבטחה S0–S6](docs/2029-security-hardening-gate-plan-v1.md), [בקרה וחיווי](docs/2029-control-plane-attention-observability-plan-v1.md), [למידת בטא](docs/2029-public-beta-evidence-learning-plan-v1.md), [קבלת ניקיון התשתיות](docs/reviews/audit-remediation-20261106/README.md#clean-base-337). |
+| היכן נשמרו תכנון המחקר ומפות העתיד? | [כיול וסינתזה](docs/2029-research-synthesis-calibration-foundation-v1.md) וההתמחויות בספקים, קורפוס, שפות ולמידה המפורטות במפת התלויות. [מפת מוצר 2027](docs/sod1820-product-map-2027-v1.md) ו[מפת הידע](docs/sod-knowledge-navigation-map-v1.md) משמרות את היכולות ואת הדוגמאות המקוריות. |
 
-Detailed bottom-up execution/dependency plan: `docs/2029-implementation-dependency-plan-v1.md`.
+## הכרעות מוצר ועבודה פתוחה
 
-**Human-Gate implementation focus · 2026-09-22 — 2029 FIRST.**
+| נושא | החלטה והצעד שתלוי בה |
+|---|---|
+| פוסטים ועץ אחד | ‎#1472 הוא מקור החלטת הקריאה. ‎#1480 חיבר עוגן יחידה לבית, לעכשיו ולעולם. נותרו השלמת מקורות, שיוך דיון והכרעת צוריאל על היקף וניתוב התיבה הצפה. [החלטה](https://github.com/zuriel337/sod1820/pull/1472) · [מימוש](https://github.com/zuriel337/sod1820/pull/1480) |
+| העולם | מסמך 37, §§12.10.5–12.10.5.3, מגדיר את קליטת המקור והעיון. צבי הוא חתך הקבלה הראשון. הפתיחה מסיפור, מעבר למקור וחזרה לממצא נבדקו בפריוויו בהיקף המסירה. קבלת העולם לשחרור נשארת נפרדת. [ראיית המסלול](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#world-preview-20261129) |
+| הבית ושימור גולשים | אירוע מוביל, סדרות גלויות בשכבה הבאה, ״עכשיו״ נפתח מהסרגל. מיקום הפוסטים האחרונים ומימד חמש נשמר. חלונית המקור הישנה מוסתרת. ההקשר, ״עכשיו״ והטיקר פעילים. קודם מקבלים את המדידה, ובהמשך סטורי ממקור וקורא משותפים בסדר עכשיו → בית → צ׳אט, באישור לכל שלב. [החלטת המסגרת](docs/sod1820-system-frame-contract-v2-addendum.md) |
+| חיפוש, נושא וסרטון | 2029 Search / Video Discovery Foundation עוקב אחרי `source/asset → 2029 projection → 2029 route`. סף הבלטת התכנסות, אינדוקס גורף לנושאים והרחבת שני פיילוטי ההפניה טעונים מפקד וראיות SEO. יש לשמר סטטוסי 404/301/200 בגבול השרת ולשמור את תווך מדיניות הסורקים חופשי משאילתות מסד. [מפת כתובות](docs/w0-2027-route-seo-addressability-matrix-v1.md) · [סגירת חיפוש](docs/2029-search-indexing-closure-map-v1.md) |
+| מחשבון | תשתית אחת להיטל המקצועי ולהיטל הקהילתי. שלוש שיטות אנגליות אומתו. הפעלת שיטות אנגליות, ההכרעה ב־en_reverse_reduction, קבלת Agrippa/Latin וקישור מצב רחב טעונים החלטה. [תוכנית §5A.1](docs/2029-implementation-dependency-plan-v1.md) |
+| החלטות להמשך | נותרו מתאם קובץ/מדיה, העברת מזהי עקבות, ספק ומדידת קול, הרכב הבית, היקף אנגלית ומנות שחרור. פרישת כותב או מתאם מחייבת הוכחת מחליף וצרכנים. תכנון רזיאל וההיכל שמור אצל בעליהם. [רשימת ההכרעות המקורית](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_ROADMAP.md#L314-L340) |
 
-- product/UX engineering effort goes to the 2029 tree, not to improving the Legacy experience for temporary parity;
-- a Legacy UI/route may be frozen, hidden or explicitly unavailable during transition instead of receiving repair/polish when no current 2029 dependency requires that UI;
-- if a capability has no safe 2029 renderer yet, prefer a truthful `BUILDING / unavailable` state over maintaining two competing product runtimes;
-- **do not interpret this as blanket Legacy shutdown:** canonical engines, sources, ingress, writers, data/provenance and compatibility adapters remain live wherever 2029 still depends on them;
-- source/writer retirement still requires replacement proof + live-consumer proof under existing owners; destructive/permanent retirement and major route cutover remain Human-Gated;
-- target end-state: one 2029 product tree; Legacy survives only as bounded source/adapter/provenance until safely absorbed or retired.
+## מקורות ההחלטות
 
-**Release-semantics pointer:** the detailed dependency plan is navigation only. Release authority always resolves from the live owners. Active `deploy_on_request` **v3** + `inter_agent_coordination_law` **v13** provide standing Human-Gate authorization for routine gate-clean, dependency-clean releases; any older wording in planning/history that requires a fresh `תעלה` for every routine merge/deploy is superseded. Explicit Human Gate remains required for governed-truth canonicalization/publication where required, irreversible/destructive changes, pricing/economics, major Legacy→2029 cutover, privacy/security weakening, and permanent capability/history retirement.
+ההבחנה בין תוכן, סדרה, מפת מציאות וזרם מציאות וששת צירי הסיווג נמצאים אצל [בעל התוכן, סעיף 12](SOD1820_CONTENT_FOUNDATION_CONTRACT.md).
 
-## 2029 North Star — owner pointers only
+לשחזור החלטה משתמשים בשושלת יולי–אוגוסט ובגרסת המסמך שלפני הקיצור. במסמך 19 נמצא מפרט רזיאל, במסמך 21 טיוטת הארכיטקטורה ובמסמך 37 החלטות המוצר לפי תאריך. [שושלת עץ אחד](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#one-tree-history-337) · [המסמך המלא וראיות השחרורים](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#master-history-337)
 
-Detailed domain semantics live in owners, not here:
+## מסירות השחרור
 
-- Foundation gate sequence / bottom-up closure / maintenance acceptance → active `foundation_closure_protocol_law` **v7**;
-- Unified Experience / Audio / Motion / Spatial projection → active `experience_governance_foundation_v1_law` **v8**;
-- Continuous Raziel Research Companion / multimodal voice readiness → active `raziel_companion_layer_law` **v3**;
-- Capability Fabric / bounded Context Compiler / Context Pack → active `research_strategy_layer_law` **v17** + Research Workspace;
-- Capability preservation / Premium-readiness / entitlement semantics → active `platform_tiers_law` **v5**;
-- Capability availability / building/open state → active `site_flags_lock_law` **v3**;
-- No Black Box / full execution trace / system recommendations / Incident Intelligence / resource-aware reliability → active `system_suggestions_law` **v5**;
-- Translation / source-language evidence integrity → active `content_translation_law` **v4**;
-- Personal Reality / authorized Person-Life relevance projection → active `person_foundation_contract_law` **v6**;
-- Contextual Source Gap / missing-source research task → active `research_intake_foundation_contract_law` **v13**.
-- 2029 Search / Video Discovery Foundation → current Video/Search projection remains on the 2029 product tree; canonical direction: `source/asset → 2029 projection → 2029 route`. Detailed implementation evidence stays in `docs/2029-implementation-dependency-plan-v1.md` + `docs/2029-search-indexing-closure-map-v1.md`, not duplicated here.
+למסירת המדידה יש ראש ותנאי קבלה משלה. את מועד ההחלה מאמתים מול [בקשת השחרור 1621](https://github.com/zuriel337/sod1820/pull/1621).
 
-Historical Roadmap v5.6 remains provenance only. Normal routing starts from the current owner tree, not from the historical Roadmap body.
+**337 — ייצוב מדידה לפני הרחבת רצף הקריאה.** ממשיכים במסגרת #1589 ו־`page_views_v6`. חיתוך משותף עתידי לאחר קבלה ואישורים נפרדים. הפוסטים האחרונים נשארים בסוף הפוסט ומימד חמש בפוטר. אור הגאולה ייכנס דרך ״עכשיו״, עם מקור, קורא ונגן משותפים, בסדר חלון ״עכשיו״ → הבית → הצ׳אט החי. שלוש הכניסות הוכנו בענף באמצעות נגן ״עכשיו״ הפעיל. בניית ייצור נשארת בשלב אפס. כל הפעלה תלויה בקבלת המדידה ובאישור של השלב. עבודה שכבר אושרה מתקדמת במסלולה. [מסירת המדידה הקיימת](docs/reviews/measurement-closure-20261127/HANDOVER.md#337--מדידה-ורצף-קריאה).
 
-## G3 closure archive — pointer only
-
-G3 is **CLOSED**. Its dependency spine, opening order, maintenance/compaction requirements and implementation detail are no longer part of active navigation.
-
-Current closure pointers:
-- documented current state and exact release evidence → `SOD1820_MASTER_STATE.md`;
-- Foundation closure owner / acceptance law → active `foundation_closure_protocol_law v7`;
-- implementation compaction / archive acceptance → `audits/g3-implementation-compaction/G3_IMPLEMENTATION_COMPACTION_ARCHIVE_GATE_V1.md`;
-- post-release Maintenance Acceptance Matrix refresh → `work_log.id=4220295a-1e98-40de-98c4-d127d8f20059`;
-- final independent LIVE Foundation verdict → `work_log.id=663f93eb-1d16-4bdf-88dd-f3487508b7bc`;
-- final closure seal → `work_log.id=325cca05-3d5d-4ec5-bc21-683d3a51094d`.
-
-Open operational debt from G3 is maintenance work under its existing owners; it does not restore the closed G3 execution plan to this Roadmap.
-
-## G3→G4 transition lane — 2029 Public Shell + Posts-first Design Readiness
-
-**ACTIVE NOW after G3 CLOSED. Informal shorthand: “G3.5”. This is NOT a new gate.**
-
-Purpose: make 2029 the coherent visible product shell quickly, without pretending unfinished capabilities are live, without polishing Legacy UI, and without freezing replaceable presentation before G4 can teach us from real use.
-
-- Freeze a **semantic shell contract**, not an irreversible IA or final visual composition. Stable through the transition: canonical surface/entity identities, route families, truth/access semantics, availability states, Research Context/Exact Return behavior, and capability slots. Replaceable by G4 evidence: navigation grouping/order, page composition, hierarchy emphasis, card geometry, imagery, motion, spatial treatment and other presentation details.
-- High-fidelity design is an **early Human-Gate thinking instrument**, not a late cosmetic phase and not an acceptance shortcut. Once the semantic shell/availability contract is frozen, build at real visual quality so ZURIEL can inspect the system, compare directions and change composition before broad rollout.
-- Freeze one coherent 2029 shell vocabulary across Home, World, Posts, Topics, Books/Sources, Number, ELS/Cipher, Journey, Community, Personal Area/Workspace, Raziel and future capability slots. Existing owners keep semantic authority; no surface becomes a new truth or capability owner.
-- Every visible destination must project an honest availability state through existing capability/site-flag owners: **OPEN / BUILDING / LATER / GATED**. A visible button, image, icon or card may preview the future product, but an unavailable capability must not resolve into a fake working route or imply Golden acceptance.
-- Define the **minimum public 2029 slice** before broad cutover: Home, World, Posts Index, Post, Topic and Book/Source navigation must form a coherent route chain with truthful return/navigation. Other surfaces may remain BUILDING.
-- The public-shell transition is presentation/cutover readiness, not Legacy destruction. Legacy engines, sources, data, media, SEO compatibility and adapters remain behind 2029 until replacement/consumer proof permits retirement under their existing owners.
-- **Posts-first priority:** because new public posts are the immediate Human-Gate need, the first high-fidelity Golden is **Posts Index + Post**. Current FZ1073 and Bennett×salt are fixtures; do not create a third Post Golden merely to test another local composition.
-- Posts-first does **not** make Posts the owner of the visual system. Extract/reuse shared primitives and tokens so World and Home inherit the same language; no Bennett/FZ1073-specific UI law and no page-local visual system.
-- Posts Golden acceptance must prove generic relationships and navigation rather than slug-specific semantics: Post↔Topic/Number/Book/Source connections, list→post→context→return, and shared Research Path behavior. Decision-changing failures descend only to their owning lower seam.
-- G4 begins with the **Posts Index + Post Golden** over this semantic shell. Design readiness must never masquerade as experience acceptance.
-### Source-world completion timing after the 2026-10-07 corpus census
-
-- **Now / before the Posts Golden is accepted:** close only the selective identity/linkage repairs and exact source/provenance seams actually used by the Golden fixtures. The completed Zvi + Sod Hashmal maps are sufficient to proceed; do **not** deep-map the whole remaining world first.
-- **During G4, before the Cross-Surface Skeleton Golden and before any 2029 Public Cutover:** complete the three P0 source-boundary maps discovered by the census: **P0-A Legacy Published Posts family**, **P0-B non-Zvi Channel/WhatsApp source-occurrence + identity**, and **P0-C OpenWeb/community admission boundary**. Required closure is boundary/identity/provenance sufficient to prevent duplicate source authority, false evidence independence and wrong attribution on active Post/Topic/Number/World/Book/Source projections; it is **not** a requirement to deep-extract every legacy item.
-- **Before G4 closure:** any P0 corpus materially consumed by a Golden or public cross-surface projection must have owner-first lookup/reconciliation against existing Number/Entity/Convergence/Event/Source identities. An unresolved P0 source-identity/false-independence gap is a G4 blocker and must not be relabeled as G5 entitlement debt.
-- **G5+ may carry deferred P1/P2/P3 deep maps and selective admissions** for source works, contributor packs and long-tail references that no closed Golden/public journey depends on. The moment such a corpus becomes an active public/premium capability input, its source/provenance/admission boundary must close **before activation**; entitlement never hides a Truth/Source gap.
-- This timing creates no Corpus #3, tree, store or registry. It routes the census result through the existing Research Intake / Truth / Reality Graph owners and preserves One Tree.
-
-- After Posts passes, run one bounded **Cross-Surface Skeleton Golden** over the minimum public slice before cutover — representative path such as Home → World → Topic → Post → Book/Number → exact return. Acceptance must include an exact-return replay after a full page reload, an auth-expiry → sign-in → return transition, and the constrained-mobile / Contextual Inspector bottom-sheet path. Its purpose is to prove shared navigation/context/availability semantics across surfaces, not to require final World/Home artwork.
-- A **2029 Public Cutover** may occur only after both the Posts Golden and the Cross-Surface Skeleton Golden pass, the minimum public slice passes release/crawler/redirect/SEO checks, and ZURIEL explicitly authorizes the major cutover. At that point 2029 becomes the public face; unfinished destinations stay visibly BUILDING rather than falling back to Legacy UI.
-- After cutover, continue G4 with **World high-fidelity Golden second** and **Home high-fidelity Golden third**, reusing the same visual system while allowing G4 evidence to change composition/navigation presentation without changing semantic identity.
-- G4 remains the formal Golden-experience gate. This transition lane prepares the shell and high-fidelity design; it does not mark a capability Golden or satisfy G4 acceptance by itself.
-
-## Later program sequence
-
-### G4 — Golden Experiences
-
-Run representative real journeys and surfaces against live/replayable fixtures. No simulated PASS.
-
-**Transition semantics:** entering G4 means the G3 foundation/runtime is sufficiently closed to test complete experiences. It does **not** auto-enable G5+ capabilities. G4 consumes what already exists, finds real cross-layer failures, and promotes only journeys that pass Golden acceptance. Failed journeys route back to the owning G3 layer for repair without reopening Legacy UX as the target.
-
-Golden order should include ELS + Raziel/context before broad localization/media rollout.
-
-Golden acceptance also includes measured end-to-end performance on representative core journeys against live/replayable production-like data: route/input responsiveness, p50/p95 server/RPC latency where measurable, Raziel tool/response latency, query count/DB time, cache behavior, Storage/CDN egress, error/fallback rate and trace completeness. A latency/query/storage regression routes back to its owning G3 layer for repair. Raw/historical telemetry may be archived only after the Golden window proves canonical rollups preserve the required history.
-
-**Post-G4 retrieval/inventory regression check:** after representative G4 Goldens complete, rerun the end-of-G3 owner-first retrieval benchmark, diff the Canonical Data Inventory against its G3 closure baseline, **and replay the enforcement-chain negative tests** for save receipts, Person ownership, canonical engine/writer entrypoints and media ingress. Any reintroduced orphan Person/artifact linkage, archived-log dependency in default routing, serial cross-store fallback, duplicate source authority, unowned new table/store, bypass that can still claim `DONE/SAVED`, or material p95 regression routes back to the owning G3 seam for correction before broad G5+ scaling. This is a maintenance/reconciliation check under existing owners, not a new monitoring or search system.
-
-**External challenge + single-operator blind-spot review (standing G4/cutover matrix):** use the existing Redesign-Risk Challenge in `foundation_closure_protocol_law` plus read-only specialist dispatch under `inter_agent_coordination_law`; ZURIEL is never the messenger and no new agent system/registry is created. Review lenses are roles, not new bots: (1) beginner/product comprehension, (2) truth/Reality-Graph integrity, (3) release/SEO/cutover safety, (4) operability/simplification for one human operator, and (5) independent skeptic/unknown-unknown challenge. **Before G4 closure:** prove the Exact Return replay cases above and resolve the live Reality-Graph contract→DB enforcement gap for relation vocabulary/provenance/alias drift through the existing graph owner and Human Gate; stable writer/source binding must be resolved before any Golden materially relies on standing trusted-writer attribution. **Before Public Cutover:** prove parity+rollback/Legacy-retirement evidence, audit the two authorized POST-A pilot redirects before any broader post-URL precedent, challenge Topic↔Number and Home↔World product boundaries, include a Raziel unavailable/unregistered-capability negative test, verify beginner/orientation learnability, and run a bounded operations simplification pass over active functions/jobs/flags. **Later major gates only:** re-check retention/egress proportionality and rerun this matrix; do not create continuous monitoring merely to satisfy the review. Full external CTO A–J reconciliation and explicit do-not-build decisions: `audits/g4-gemini-cto-review/GEMINI_CTO_REVIEW_RECONCILIATION_V1.md`. Detailed evidence stays in work_log/audits and domain owners, not in this Roadmap.
-
-**Security Hardening timing lane:** security is staged, not deferred. During G4 collect journey/RPC evidence and fix confirmed critical exposure immediately; before major 2029 Public Cutover pass the blocking Pre-Cutover Security Gate; G5 adds the Money/Entitlement Security Gate before paid/credit activation; G6 adds the Global Exposure Gate before broad multilingual exposure. Detailed acceptance stays in `docs/2029-security-hardening-gate-plan-v1.md`; security weakening remains Human-Gated.
-
-**Public Beta Evidence / Self-Learning lane:** after required Goldens + the Pre-Cutover Security Gate, use the 2029 Public Cutover as a measured evidence window. Reuse existing Traffic Intelligence / Analytics owners; no second analytics truth store. G5 product allocation and G6 international rollout consume this evidence. Detailed metric identity, windows/cohorts and governed recommendation loop live in `docs/2029-public-beta-evidence-learning-plan-v1.md`.
-
-**2029 Control Plane / Attention readiness lane:** during G4 freeze the shared Surface Registration / Launch Contract + Attention contract and wire owner projections; before Public Beta Cutover ship the minimum operational Control Plane; G5/G6 add money and international lenses. Any current or future surface may remain BUILDING, but may not become OPEN/Golden/Public without the shared launch evidence contract. Detailed inheritance/observability plan: `docs/2029-control-plane-attention-observability-plan-v1.md` + `docs/2029-implementation-dependency-plan-v1.md`.
-
-External analytics/search/observability providers remain complementary evidence projections. Missing or unconfigured feeds render `UNAVAILABLE/NOT_CONFIGURED`, never synthetic zero; detailed provider/dimension semantics stay outside this Roadmap.
-
-### G5 — Product / Entitlement Matrix
-
-Exact Free / Registered / Premium / Credits allocation after Goldens. Entitlement never changes truth quality.
-
-Deferred P1/P2/P3 corpus deep-mapping may continue in or after G5 when those corpora were not dependencies of closed G4 Goldens/public cutover. P0 source-boundary debt from the G4 source-world timing above is **not** deferrable into G5.
-
-**Security gate:** before any first live paid purchase, credit grant/spend or premium entitlement activation, pass the G5 Money/Entitlement Security Gate from `docs/2029-security-hardening-gate-plan-v1.md`: server-owned amount/package/entitlement truth, authenticated ownership/admin boundaries, webhook verification + idempotency/replay protection, immutable/auditable credit ledger semantics, bounded rate/abuse controls and recovery/failure-path acceptance.
-
-### G6 — English Golden Locale / multilingual projection acceptance
-
-Prove English over the same identities, capability/access state, Research Context, truth/provenance and product surfaces. Then expand the same projection contract to the remaining canonical locales.
-
-**Security gate:** before broad English/multilingual exposure, pass the G6 Global Exposure Gate from `docs/2029-security-hardening-gate-plan-v1.md`: locale routes preserve the same authorization/side-effect boundaries, public crawler/AI access remains read-only where intended, international abuse/rate patterns are measured, and Turnstile/ASN/datacenter/country controls are added only from evidence rather than by default.
-
-### G7 — Multimodal / spatial / premium experience activation
-
-Activate selected Voice/Audio/Private Corpus/Spatial/Media/Pulse/Cross-channel capabilities according to G5 entitlement and per-capability Golden acceptance. Capability may remain BUILDING/PARKED without deletion.
-
-### G8 — Global shell, design acceptance, release batching
-
-Complete cross-surface integration, measurable UX acceptance, parity/release proof and final deployment batches.
-
-## Stable product homes / navigation direction
-
-These are product homes, not semantic owners:
-
-- Home
-- World
-- Heichal
-- Updates / Posts
-- Archive
-- My Personal Area / Workspace
-- Internal Control Plane / Admin — internal-only Human-Gate and operations projection; not public navigation and not a semantic owner
-
-Global capabilities such as Raziel, Universal Resolve/Search/Command, Follow/Attention, Share and Journey may appear across surfaces without becoming separate top-level truth systems.
-
-## Open decisions that still matter
-
-Only decision-changing open items belong here:
-
-- exact remaining hardening/coverage mechanics for the G3 event-driven dispatcher, under `inter_agent_coordination_law` v13;
-- exact runtime integration mechanics for the existing agent media/file upload bridge beyond the live bounded image URL relay;
-- exact physical trace/span persistence + propagation mechanics that extend current AI/cost logs without creating disconnected telemetry;
-- exact runtime provider/routing implementation for voice/STT/TTS and usage metering; providers remain replaceable;
-- exact Home/Global Now composition;
-- final Convergence index-admission threshold after the public Topic census; preserve current `/topic/:slug` behavior until Human Gate approves any bulk deindex policy;
-- exact replacement gates and safe batching for Legacy writer retirement / major route cutover after 2029 consumer proof; Legacy UX maintenance/parity itself is no longer an objective;
-- exceptional POST-A pilot redirects for FZ1073/Bennett remain bounded Human-Gate pilots, not general URL precedent; before any broad post-URL migration, complete inbound/SEO/canonical parity evidence under the existing route owner;
-- exact server-boundary mechanics for HTTP 404/301/200 on invalid/retired/current **2029** public routes, without adding DB lookups to CN/SG bot-policy middleware;
-- exact Free/Registered/Premium/Credits allocation in G5;
-- exact English launch scope after Golden Locale acceptance;
-- release batching after acceptance.
-
-## Anti-inflation rule
-
-Do not add detailed contracts, audits, examples or research findings to this Roadmap.
-
-- domain semantics → owner;
-- project current state → Master;
-- research → Research OS;
-- coordination/release trace → work_log;
-- superseded detail → Archive;
-- Roadmap → navigation, sequence, gates, priority, explicit open decisions only.
+> **ארכיון (עודכן 8.11.2026):** תצלומי המצב 12.55–12.57 הוסרו מכאן והם היסטוריה: מסירת המדידה (12.57, ענף `gpt/2029-production-observability-reconnect-20261104`) מוזגה ל־`main` ב־PR #1198 (`11346873d`) והענף אינו מקור אמת (`CLAUDE.md` 0.2); הפריסה והראיות של 12.53–12.56 — [docs/reviews/main-live-state-reconciliation-20261104/README.md](docs/reviews/main-live-state-reconciliation-20261104/README.md). מצב חי נקרא מ־Vercel ומ־`origin/main` בזמן הפעולה (`CLAUDE.md`). הרשאות השחרור, קבלת שני החשבונות/H1 והדחיות שלא הוחלפו נשמרות.

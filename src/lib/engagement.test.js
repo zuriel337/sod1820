@@ -11,11 +11,15 @@ import {
   createPageEngagementTracker,
   startPageEngagement,
   ENGAGEMENT_VERSION,
+  ENGAGEMENT_LEGACY_VERSION,
+  ENGAGEMENT_CUTOVER_MS,
+  engagementVersionAt,
   IDLE_THRESHOLD_MS,
 } from "./engagement.js";
 
 // ── fake clock: deterministic, no real timers (per spec: "test deterministic clock logic") ──
-function makeClock(start = 0) {
+// The clock starts at the measurement cutover, where version 2 applies; the version 1 cases below start before it.
+function makeClock(start = ENGAGEMENT_CUTOVER_MS) {
   let t = start;
   return { now: () => t, advance: (ms) => { t += ms; } };
 }
@@ -72,8 +76,7 @@ test("B. background tab — hidden time is excluded from visible_ms", () => {
 test("C. idle reading — engaged_ms bounded well below visible_ms with no interaction after load", () => {
   const clock = makeClock();
   const s = createEngagementState({ now: clock.now, idleThresholdMs: IDLE_THRESHOLD_MS });
-  // creation itself counts as the one activity pulse (matches tracker's onVisibilityChange/creation
-  // semantics); then 60s pass with zero further activity.
+  // engagement_version 2 (27.11.2026): creation is NOT an activity pulse; 60s pass with zero activity.
   for (let i = 0; i < 60; i++) { clock.advance(1000); s.tick(); }
   const snap = s.snapshot();
   assert.equal(snap.visible_ms, 60000);
@@ -263,4 +266,81 @@ test("startPageEngagement singleton: starting a new page flushes the previous ac
   assert.equal(recorder.calls.length, 1, "previous page-instance must be flushed exactly once");
   assert.equal(recorder.calls[0].payload.p_path, "/singleton-1");
   assert.equal(recorder.calls[0].reason, "route_change");
+});
+
+// ── engagement_version 2 (ZURIEL, 27.11.2026): no automatic credit; engaged_ms needs a real activity signal first ──
+test("V2-A. a visible page nobody touches earns no engaged_ms at all (no automatic first-20-second credit)", () => {
+  const clock = makeClock();
+  const s = createEngagementState({ now: clock.now, idleThresholdMs: IDLE_THRESHOLD_MS });
+  for (let i = 0; i < 30; i++) { clock.advance(1000); s.tick(); }
+  const snap = s.snapshot();
+  assert.equal(snap.visible_ms, 30000);
+  assert.equal(snap.engaged_ms, 0, "a person who did nothing is not engaged");
+});
+
+test("V2-B. engaged_ms starts counting only after the first real activity, and only within the idle window", () => {
+  const clock = makeClock();
+  const s = createEngagementState({ now: clock.now, idleThresholdMs: IDLE_THRESHOLD_MS });
+  for (let i = 0; i < 10; i++) { clock.advance(1000); s.tick(); }   // untouched: nothing
+  s.recordActivity();
+  for (let i = 0; i < 10; i++) { clock.advance(1000); s.tick(); }   // 10 s inside the window after the first activity
+  for (let i = 0; i < 20; i++) { clock.advance(1000); s.tick(); }   // the window closes after 20 s without activity
+  const snap = s.snapshot();
+  assert.equal(snap.visible_ms, 40000);
+  assert.ok(snap.engaged_ms >= 10000 && snap.engaged_ms <= IDLE_THRESHOLD_MS, `engaged_ms ${snap.engaged_ms}`);
+});
+
+test("V2-C. the engagement payload declares version 2", () => {
+  assert.equal(ENGAGEMENT_VERSION, 2);
+});
+
+// ── the cutover (ZURIEL 1.12.2026: the measurement package is released apart from main): version 1 until it, version 2 from it ──
+test("CUT-A. the switch is the shared measurement cutover, 2026-12-03 00:00 UTC, and nothing else", () => {
+  assert.equal(new Date(ENGAGEMENT_CUTOVER_MS).toISOString(), "2026-12-03T00:00:00.000Z");
+  assert.equal(engagementVersionAt(ENGAGEMENT_CUTOVER_MS - 1), ENGAGEMENT_LEGACY_VERSION);
+  assert.equal(engagementVersionAt(ENGAGEMENT_CUTOVER_MS), ENGAGEMENT_VERSION);
+  assert.equal(ENGAGEMENT_LEGACY_VERSION, 1);
+});
+
+test("CUT-B. before the cutover the client keeps the version 1 definition exactly: creation counts as activity", () => {
+  const clock = makeClock(ENGAGEMENT_CUTOVER_MS - 3_600_000);
+  const s = createEngagementState({ now: clock.now, idleThresholdMs: IDLE_THRESHOLD_MS });
+  assert.equal(s.version, 1);
+  for (let i = 0; i < 30; i++) { clock.advance(1000); s.tick(); }
+  const snap = s.snapshot();
+  assert.equal(snap.visible_ms, 30000);
+  assert.equal(snap.engaged_ms, IDLE_THRESHOLD_MS - 1000, "version 1 credits the first idle window, as before the change");
+});
+
+function trackerAt(clock, recorder) {
+  const env = makeFakeEnv();
+  const tr = createPageEngagementTracker("/cut", {
+    now: clock.now, doc: env.doc, win: env.win,
+    setIntervalFn: env.setIntervalFn, clearIntervalFn: env.clearIntervalFn,
+    sendFn: recorder.sendFn, isBotFn: () => false,
+    getSodIdFn: () => "sod-test", sessionIdFn: () => "sess-test", appContextFn: () => "chrome",
+  });
+  return { tr, env };
+}
+
+test("CUT-C. a tab open across the cutover keeps the version its page started with; the next page after it is version 2", () => {
+  const clock = makeClock(ENGAGEMENT_CUTOVER_MS - 5000);
+  const recorder = makeSendRecorder();
+  const first = trackerAt(clock, recorder);
+  for (let i = 0; i < 10; i++) { clock.advance(1000); first.env.fireTick(); }   // crosses the cutover while open
+  first.tr.flush("pagehide");
+  const second = trackerAt(clock, recorder);
+  clock.advance(1000); second.env.fireTick();
+  second.tr.flush("route_change");
+  assert.deepEqual(recorder.calls.map(c => c.payload.p_props.engagement_version), [1, 2]);
+  assert.equal(recorder.calls[0].payload.p_props.engaged_ms > 0, true, "the version 1 page keeps its own definition after the cutover");
+});
+
+test("CUT-D. the payload shape is the same in both versions, so ingest_event accepts both before and after the SQL", () => {
+  const before = makeSendRecorder(), after = makeSendRecorder();
+  const a = trackerAt(makeClock(ENGAGEMENT_CUTOVER_MS - 1), before); a.tr.flush("route_change");
+  const b = trackerAt(makeClock(ENGAGEMENT_CUTOVER_MS), after); b.tr.flush("route_change");
+  const keys = r => Object.keys(r.calls[0].payload.p_props).sort().join(",");
+  assert.equal(keys(before), "engaged_ms,engagement_version,flush_reason,idle_threshold_ms,max_scroll_pct,visible_ms");
+  assert.equal(keys(before), keys(after));
 });

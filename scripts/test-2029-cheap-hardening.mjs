@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import handler from "../api/og.js";
+import { productionApp2029Source } from "./helpers/public-preview-route-scope.mjs";
 
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
@@ -11,26 +12,46 @@ const vercel = JSON.parse(read("vercel.json"));
 const migration = read("supabase/migrations/20260922211700_g3_journey_saves_least_privilege_v1.sql");
 
 function routePattern(route) {
-  return String(route).replace(/\/:[^/]+/g, "/(.*)");
+  return String(route)
+    .replace(/\/:[^/]+/g, "/(.*)")
+    .replace(/\/\(\.\*\)/g, "/(.*)");
 }
 
-const appRoutes = [...app2029.matchAll(/<Route\s+path="([^"]+)"/g)]
+// Conditional review routes remain build-flag gated. Kingdom additionally has
+// an approved document rewrite so a direct protected-Preview request reaches
+// the 2029 document; the integrated review route remains client-navigation only.
+for (const [flag, route] of [['integratedPreviewEnabled', '/2029/preview'], ['kingdomPreviewEnabled', '/2029/kingdom']]) {
+  assert.ok(app2029.includes(`{${flag} && <Route path="${route}"`), `${route} must remain flag-gated`);
+}
+const appRoutes = [...productionApp2029Source(app2029).matchAll(/<Route\s+path="([^"]+)"/g)]
   .map((match) => match[1])
   .filter((route) => route !== "*")
   .map(routePattern)
   .sort();
 
+const hostedPreviewRoutes = ["/2029/kingdom"];
+const clientOnlyPreviewRoutes = ["/2029/preview", "/auth/callback"];
+assert.match(app2029, /path="\/auth\/callback" element=\{<OAuthCallback2029/);
+const protectedPreview = JSON.parse(read("preview-deploy/vercel.json"));
+assert.ok(protectedPreview.rewrites.some(row => row.source === "/((?!api(?:/|$)).*)" && row.destination === "/api/public-document?path=/$1"), "Preview-only public routes require the protected canonical metadata/document adapter");
+assert.match(app2029, /kingdomPreviewEnabled && <Route path="\/2029\/kingdom"/);
+assert.match(app2029, /integratedPreviewEnabled && <Route path="\/2029\/preview"/);
+// Legacy is retired: every explicit 2029 route is document-backed by the 2029 document.
+const documentBackedAppRoutes = appRoutes.filter((route) => !clientOnlyPreviewRoutes.includes(route));
+
 const documentRoutes = (vercel.rewrites || [])
-  .filter((row) => row.destination === "/2029.html")
-  .map((row) => row.source)
+  .filter((row) => row.destination === "/2029.html" && row.source !== "/(.*)" && !row.has)
+  .map((row) => routePattern(row.source))
   .sort();
 
 assert.deepEqual(
   documentRoutes,
-  appRoutes,
+  documentBackedAppRoutes,
   "every explicit App2029 route must have exactly one isolated /2029.html document rewrite and vice versa",
 );
-assert.ok(appRoutes.includes("/topic/(.*)"), "Topic deep links must be protected by the route/document parity gate");
+assert.ok(documentBackedAppRoutes.includes("/topic/(.*)"), "Topic deep links must be protected by the route/document parity gate");
+for (const route of hostedPreviewRoutes) assert.ok(documentRoutes.includes(route), `${route} must keep its approved protected-Preview document rewrite`);
+for (const route of clientOnlyPreviewRoutes) assert.ok(!documentRoutes.includes(route), `${route} must stay outside the document rewrites`);
 
 // Legacy Journey telemetry: direct table reads are not a browser capability.
 assert.match(migration, /drop policy if exists journey_saves_public_read on public\.journey_saves/i);

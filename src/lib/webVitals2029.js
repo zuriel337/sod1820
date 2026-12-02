@@ -6,6 +6,7 @@
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 import { getSodId, appContext, sessionId } from "./identity.js";
 import { isBot } from "./botVerdict.js";
+import { readingTelemetryPath } from "./publicReadingTelemetry2029.js";
 import {
   WEB_VITALS_VERSION,
   buildWebVitalsSnapshot,
@@ -41,6 +42,28 @@ function nodeLabel(node) {
   } catch { return null; }
 }
 
+// Field context for each sample (ZURIEL 16.11.2026, speed series 2, step 0): without it a field number cannot be tied to a release, a device
+// class or the article-first path. All four are coarse and anonymous: the entry chunk's content hash (the code build), the same mobile/desktop
+// class as the first-party visit counter, the article-first outcome of a Post, and the parts of the document's first byte (integer ms).
+const BUILD_TOKEN = /\/assets\/([A-Za-z0-9_-]{4,64})\.js(?:$|\?)/.exec(String(import.meta.url || ""))?.[1] || null;
+const navPart = (from, to) => (from > 0 && to >= from ? Math.min(600000, Math.round(to - from)) : null);
+function fieldContext() {
+  let nav = null, articleFirst = null, deviceClass = null;
+  try {
+    const n = performance.getEntriesByType("navigation")?.[0];
+    if (n) nav = { redirect_ms: navPart(n.redirectStart, n.redirectEnd), worker_ms: navPart(n.workerStart, n.fetchStart),
+      dns_ms: navPart(n.domainLookupStart, n.domainLookupEnd), connect_ms: navPart(n.connectStart, n.connectEnd),
+      wait_ms: navPart(n.requestStart, n.responseStart), download_ms: navPart(n.responseStart, n.responseEnd) };
+  } catch { nav = null; }
+  try {
+    const result = window.__sodArticleFirst?.result;
+    articleFirst = result === "adopted" || result === "replaced" ? result
+      : document.querySelector("script[data-sod-article-first-done]") ? "served" : "none";
+  } catch { articleFirst = null; }
+  try { deviceClass = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "mobile" : "desktop"; } catch { deviceClass = null; }
+  return { build: BUILD_TOKEN, device_class: deviceClass, article_first: articleFirst, nav_timing: nav };
+}
+
 function navDiagnostics() {
   try {
     const nav = performance.getEntriesByType("navigation")?.[0] || null;
@@ -52,8 +75,16 @@ function navDiagnostics() {
   } catch { return { ttfbMs: null, navType: null }; }
 }
 
-function keepaliveSend(payload) {
+function keepaliveSend(payload, publicReading = false) {
   const body = JSON.stringify(payload);
+  if (publicReading) {
+    try {
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/ingest_event`, { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+        body, keepalive: true, credentials: "omit" }).catch(() => {});
+    } catch { /* diagnostics never block a page */ }
+    return;
+  }
   try {
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       const blob = new Blob([body], { type: "application/json" });
@@ -77,14 +108,14 @@ function ordinarySend(payload) {
   catch { /* observability must never break navigation */ }
 }
 
-function makePayload({ id, initialPath, phase, reason, snapshot, navType }) {
+function makePayload({ id, initialPath, phase, reason, snapshot, navType, publicReading }) {
   return {
-    p_sod_id: getSodId(),
+    p_sod_id: publicReading ? null : getSodId(),
     p_surface: "performance",
     p_event_type: "web_vital",
     p_path: initialPath,
     p_app_context: appContext(),
-    p_session_id: sessionId(),
+    p_session_id: publicReading ? null : sessionId(),
     p_is_bot: false,
     p_props: {
       ...snapshot,
@@ -92,11 +123,12 @@ function makePayload({ id, initialPath, phase, reason, snapshot, navType }) {
       phase,
       flush_reason: reason,
       initial_path: initialPath,
-      current_path: typeof location !== "undefined" ? location.pathname : initialPath,
+      current_path: publicReading ? initialPath : typeof location !== "undefined" ? location.pathname : initialPath,
       collector: "performance_observer",
       measurement_scope: "document_navigation_hard_load_only",
       nav_type: navType,
       visibility_at_flush: typeof document !== "undefined" ? document.visibilityState : null,
+      ...(publicReading ? fieldContext() : {}),
     },
   };
 }
@@ -112,7 +144,10 @@ export function startWebVitals2029(deps = {}) {
 
   if (!production || bot || !win || !doc || !PerfObserver) return () => {};
 
-  const initialPath = deps.initialPath || win.location?.pathname || "/";
+  const sourcePath = deps.initialPath || win.location?.pathname || "/";
+  const publicReading = deps.publicReading === true;
+  const initialPath = publicReading ? readingTelemetryPath(sourcePath) : sourcePath;
+  if (!initialPath) return () => {};
   const id = deps.sampleId || sampleId();
   const clsState = createClsState();
   const inpState = createInpState();
@@ -128,7 +163,7 @@ export function startWebVitals2029(deps = {}) {
   // SPA route changes are not silently re-labeled as Core Web Vitals for the
   // destination URL. Observer callbacks after a client-side route change are ignored.
   const stillInitialPath = () => {
-    try { return (win.location?.pathname || "/") === initialPath; }
+    try { return (win.location?.pathname || "/") === sourcePath; }
     catch { return false; }
   };
 
@@ -178,14 +213,16 @@ export function startWebVitals2029(deps = {}) {
   }
 
   function send(phase, reason, keepalive = false) {
+    if (deps.shouldMeasure && !deps.shouldMeasure()) return null;
+    if (publicReading && !stillInitialPath()) return null;
     if (phase === "checkpoint" && checkpointSent) return null;
     if (phase === "final" && finalized) return null;
     if (phase === "checkpoint") checkpointSent = true;
     if (phase === "final") finalized = true;
 
-    const payload = makePayload({ id, initialPath, phase, reason, snapshot: snapshot(), navType });
+    const payload = makePayload({ id, initialPath, phase, reason, snapshot: snapshot(), navType, publicReading });
     try {
-      if (keepalive) keepaliveSend(payload);
+      if (keepalive) keepaliveSend(payload, publicReading);
       else ordinarySend(payload);
     } catch { /* never break UI */ }
     return payload;

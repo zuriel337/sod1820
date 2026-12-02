@@ -49,7 +49,8 @@ test("Post 2029 page exposes stable semantic capability seams", () => {
   assert.match(page, /data-experience-surface="post-reading"/);
   assert.match(media, /data-experience-capability="post-source-media"/);
   assert.match(timeline, /data-experience-capability="public-timeline"/);
-  assert.match(frame, /sod29-command-trail/);
+  assert.match(frame, /data-command-mode="global"/);
+  assert.match(frame, /aria-label="מסלול המחקר והפעולות הזמינות עכשיו"/);
   assert.doesNotMatch(page, /PostContextTrail2029/);
 });
 
@@ -76,10 +77,12 @@ test("Golden Post architecture wireframe exposes the full structural preview wit
   assert.match(projectionSource, /buildPost2029ArchitectureWireframe/);
   assert.match(experienceSource, /post-2029-wireframe-v1/);
   assert.match(experienceSource, /אין טענת סיבתיות/);
-  assert.match(page, /WIREFRAME · מבנה בלבד/);
-  assert.equal(frame.includes('{ to: "/heichal", label: "היכל"'), false);
-  assert.match(frame, /label: "מסעות"/);
-  assert.match(frame, /label: "קהילה"/);
+  assert.match(page, /experience\.wireframe \? <section[^>]+aria-label="מבנה בלבד"/);
+  assert.match(page, /<b>מבנה בלבד<\/b>/);
+  // The adopted tools rail now exposes the existing Heichal destination.
+  assert.match(frame, /to: "\/heichal", label: "היכל"/);
+  assert.match(frame, /to: "\/2029\/journey", label: "מסע החיים"/);
+  assert.match(frame, /onClick=\{openPersonal\} aria-label="האזור האישי שלי"/);   // openPersonal falls back to openWorkspace (scripts/test-my-workspace-2029.mjs)
   assert.match(frame, /data-raziel-anchor="center"/);
 });
 
@@ -104,16 +107,22 @@ test("Research Path and commands share one physical System Frame bottom surface"
   const css = readFileSync(new URL("../src/components/experience2029/systemFrame2029.css", import.meta.url), "utf8");
 
   assert.match(page, /bottomTrail: \[/);
-  assert.match(page, /surfaceSections: regions\.map/);
+  assert.match(page, /surfaceSections: useOutline \? postOutline\.map/);
+  // the hand-written regions (flight, golden) still feed the tree when no derived outline applies
+  assert.match(page, /\.\.\.regions\.map\(\(region\) => \(\{\s*id: region\.id,\s*label: region\.label,\s*targetId: `source-region-\$\{region\.id\}`/);
   assert.match(page, /surfaceMapLabel: "בתוך הפוסט"/);
   assert.match(page, /preserveExplicitGematriaFocus/);
   assert.match(page, /explicitGematriaFocusRef/);
   assert.match(page, /subject: preserveExplicitGematriaFocus && protectedSubject \? protectedSubject/);
   assert.match(page, /selection: preserveExplicitGematriaFocus \? protectedSelection : passiveSelection/);
   assert.match(page, /lens: preserveExplicitGematriaFocus \? "gematria" : "reading"/);
-  assert.match(page, /activeSectionId: activeFocus\.id/);
+  assert.match(page, /activeSectionId: useOutline \?/);
+  assert.match(page, /: activeFocus\.id\)/);
   assert.match(page, /surfaceFocus:/);
-  assert.match(frame, /has-context-trail/);
+  // Context history now lives in the existing "כאן" sheet; the global dock
+  // remains one physical toolbar, rather than a second inline trail.
+  assert.match(frame, /is-single-command-bar/);
+  assert.match(frame, /data-command-mode="global"/);
   assert.match(frame, /aria-label="מסלול המחקר הנוכחי"/);
   assert.match(css, /Unified bottom Context \+ Command Surface/);
   assert.doesNotMatch(page, /<PostContextTrail2029/);
@@ -162,7 +171,14 @@ test("FZ1073 pilot builds bounded context without changing other posts", () => {
   assert.equal(experience.connections[0].href, "/topic/gapfill-363");
   assert.equal(experience.connections.find((row) => row.id === "topic-718")?.href, "/topic/gapfill-718");
   assert.equal(experience.connections.find((row) => row.id === "topic-386")?.href, "/topic/386-david-ben-yishai-tzipor");
-  assert.equal(experience.connections.length, 6);
+  assert.deepEqual(experience.connections.map((row) => row.id), [
+    'topic-363', 'number-1073', 'topic-718', 'topic-386',
+    'oct-710-post', 'oct-war-post', 'tiran-saudi-post', 'iran-saudi-post',
+  ]);
+  for (const row of experience.connections) {
+    assert.ok(row.href.startsWith('/'), `${row.id}: local source destination`);
+    assert.ok(row.reason, `${row.id}: reason for the connection`);
+  }
   assert.equal(experience.timeline[0].temporalRole, "occurred");
   assert.equal(experience.timeline.find((row) => row.id === "fz1073-published")?.temporalRole, "published");
   assert.equal(experience.media.highlight.src.includes("final-20261001-v4.mp4"), true);
@@ -193,15 +209,21 @@ test("Posts-first High-Fidelity Golden reconciles onto current 2029 shell", () =
   const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
 
   assert.match(app, /path="\/2029\/posts" element={<Posts2029Page/);
-  assert.match(app, /path="\/post\/:slug" element={<Post2029Page/);
-  assert.doesNotMatch(app, /path="\/post" element={<Posts2029Page/);
-  assert.match(frame, /to: "\/2029\/posts", label: "פוסטים"/);
+  assert.match(app, /path="\/post\/:slug" element={<PostEntry2029/);
+  assert.match(app, /if \(!PUBLIC_READING_RELEASE\) return <Post2029Page \/>/);
+  assert.match(app, /source\?\.slug !== slug \|\| source\.identity !== identity/);
+  assert.match(app, /<Post2029Page sourceReader=\{source\.read\}/);
+  assert.match(app, /publicFoundationPreview && <>[\s\S]*path="\/post" element={<Posts2029Page/);
+  assert.match(frame, /to: publicFoundationPreview \? "\/post" : "\/2029\/posts", label: "פוסטים"/);
 
   assert.match(index, /<Sod2029Shell surface="post"/);
   assert.doesNotMatch(index, /<Sod2029Shell surface="posts"/);
   assert.match(index, /data-experience-surface="posts-index"/);
   assert.match(index, /data-experience-capability="posts-index-hero"/);
-  assert.match(index, /getPostsFromSupabase/);
+  assert.match(index, /fetchPostsCatalog2029/);
+  const catalog = readFileSync(new URL("../src/lib/research/postsCatalog2029Projection.js", import.meta.url), "utf8");
+  assert.match(catalog, /getPublicResearchClient/);
+  assert.match(catalog, /publicPostOnlyFilter/);
   assert.doesNotMatch(index, /Golden Preview/);
   assert.match(index, /הפוסטים האחרונים/);
 
@@ -225,7 +247,7 @@ test("Posts-first High-Fidelity Golden reconciles onto current 2029 shell", () =
 test("Bennett and FZ1073 remain the two Post Master fixtures", () => {
   const { BENNETT_SALT_SLUG, BENNETT_SALT_REGIONS, FZ1073_SLUG, FZ1073_REGIONS } = post2029ReadingInternals;
   assert.equal(BENNETT_SALT_SLUG, "bennett-melach-631-78");
-  assert.deepEqual(BENNETT_SALT_REGIONS.map((region) => region.number ?? null), [null, 631, null]);
+  assert.deepEqual(BENNETT_SALT_REGIONS.map((region) => region.number ?? null), [null, null, null, 78, null, 631, null]);
   assert.equal(FZ1073_SLUG, "flydubai-fz1073-363-14000-remzei-geula");
   assert.equal(FZ1073_REGIONS.length, 7);
 });
@@ -247,20 +269,24 @@ test("Post Master Bennett fixture opens canonical contextual number focus withou
   const untouched = markBennettContextualNumberFocus(source, { verified: false, value: 78 });
   assert.equal(untouched, source);
 
-  const marked = markBennettContextualNumberFocus(source, { verified: true, value: 78 });
+  // The fixture's admission is the canonical Bennett=631 verification.
+  // A verification of a different value must not unlock its authored markers.
+  assert.equal(markBennettContextualNumberFocus(source, { verified: true, value: 78 }), source);
+  const marked = markBennettContextualNumberFocus(source, { verified: true, value: 631 });
   assert.match(marked, /data-contextual-number-focus-group="true"/);
   assert.match(marked, /data-expression="מלח"/);
   assert.match(marked, /data-method="רגיל"/);
   assert.match(marked, /data-result="78"/);
 
   assert.match(page, /entityType: "gematria_expression"/);
-  assert.match(page, /expression: cleanExpression/);
-  assert.match(page, /method: cleanMethodKey/);
-  assert.match(page, /resultValue: numericResult/);
+  assert.match(page, /expression: claim.expression/);
+  assert.match(page, /method: focus.method/);
+  assert.match(page, /resultValue: focus.resultValue/);
   assert.match(page, /locator,/);
   assert.match(page, /type: "phrase"/);
-  assert.match(page, /source: "post-contextual-focus"/);
-  assert.match(page, /exactReturnForRegion\(targetRegion\)/);
+  assert.match(page, /source: "post-exact-source-claim"/);
+  assert.match(page, /checkPostCalculation2029\(projection.sourcePost, claim/);
+  assert.match(page, /href: exactPostReadingHref\(post, location, `\$\{claim.locator\}`\)/);
   assert.doesNotMatch(page, /SpatialMethodStage2029/);
   assert.doesNotMatch(page, /fetchGematriaMethodTrace/);
 });
@@ -279,6 +305,7 @@ test("Unified Experience exposes one shared rail and section navigation without 
   assert.match(rail, /בתוך הפוסט/);
   assert.match(rail, /בתוך הציר/);
   assert.match(tabs, /data-experience-capability="surface-section-nav"/);
-  assert.match(post, /SurfaceSectionNav2029/);
+  // ZURIEL 25.11.2026: the in-page tab row (story · sources · comments · next) and the symbol legend are gone from every Post; the rail keeps its own outline.
+  assert.doesNotMatch(post, /SurfaceSectionNav2029|PostSemanticLegend2029/);
   assert.doesNotMatch(post, /<ReadingContextRail2029/);
 });

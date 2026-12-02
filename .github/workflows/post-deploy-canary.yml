@@ -16,15 +16,16 @@ permissions:
   actions: read
   statuses: write
 
-concurrency:
-  group: post-deploy-canary
-  cancel-in-progress: false
-
 jobs:
   canary:
     if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # Same group and value as before, now on the job (ZURIEL 1.12.2026): skipped Preview events no longer hold the group, so the
+    # longer Production run (canary + guest check) cannot be replaced by a burst of Preview deployment events.
+    concurrency:
+      group: post-deploy-canary
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,6 +75,20 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
           echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+      - name: Detect the edge security probe layer at the deployed SHA
+        id: probe_layer
+        if: steps.target.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -uo pipefail
+          # present => the security_probe_denied check is release-blocking for this SHA (decision 337); absent => advisory only.
+          if gh api "repos/${{ github.repository }}/contents/edge-security-probe.js?ref=${TARGET_SHA}" --silent 2>/dev/null; then
+            echo "present=present" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=absent" >> "$GITHUB_OUTPUT"
+          fi
       - name: Canary
         id: canary
         if: steps.target.outputs.skip != 'true'
@@ -82,6 +97,8 @@ jobs:
           TARGET_URL: ${{ steps.target.outputs.url }}
           TARGET_SHA: ${{ steps.target.outputs.sha }}
           CANARY_KIND: ${{ steps.target.outputs.kind }}
+          SECURITY_PROBE_LAYER: ${{ steps.probe_layer.outputs.present }}
+          SECURITY_CANARY_KEY: ${{ secrets.SECURITY_CANARY_KEY }}
         run: node scripts/post-deploy-canary.mjs --url "$TARGET_URL" --sha "$TARGET_SHA" --kind "$CANARY_KIND"
       - name: Re-confirm exact Production SHA after smoke
         id: target_post
@@ -116,6 +133,20 @@ jobs:
             DESCRIPTION="Post-deploy canary passed"
           fi
           gh api --method POST "repos/${{ github.repository }}/statuses/${{ steps.target.outputs.sha }}"             -f state="$STATE"             -f context="sod1820/post-deploy-canary"             -f description="$DESCRIPTION"             -f target_url="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          echo "commit status: $STATE · sod1820/post-deploy-canary · ${{ steps.target.outputs.sha }} · re-confirm ${{ steps.target_post.outcome }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Enforce canary outcome
         if: steps.target.outputs.skip != 'true' && (steps.canary.outcome != 'success' || steps.target_post.outcome != 'success')
         run: exit 1
+
+  # Guest site check of the same Production deploy (ZURIEL 1.12.2026): only after a successful canary on a Production
+  # deployment_status event, through the existing site-check-2029.yml, in this same run. It reads the public site as a guest;
+  # no secret is passed, it only reads, and its result never changes the commit status above or the release gate.
+  site-check:
+    needs: canary
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/site-check-2029.yml
+    with:
+      paths: ""
+      mobile_only: false

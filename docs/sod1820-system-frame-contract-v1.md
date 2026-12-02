@@ -80,6 +80,7 @@ The Dock is a projection of the System Frame, not an owner of research truth. It
 Working five-slot Global Mode vocabulary is:
 `⌖ כאן | 123 מספר | ◉ עכשיו | ✦ רזיאל | ⋯ עוד`
 Names/icons remain Human-Gate product vocabulary and may evolve without changing the functional contract.
+*(Human Gate ZURIEL · 19.11.2026: superseded for the current order כאן · שיתוף · רזיאל · עכשיו · עוד — see `sod1820-system-frame-contract-v2-addendum.md` §10.12.)*
 
 ### Stable structure, adaptive state
 The Dock's structure is stable. Context changes state, signals and available actions; it must not make users chase moving controls.
@@ -153,7 +154,7 @@ Mobile and desktop are the same system, not separate products. Responsive presen
 Mobile favors the compact floating Dock and sheets. Desktop may use wider presentation and the Raziel Companion Rail, but must not create a second navigation/research/AI architecture.
 
 ### Rollout / migration law
-During gated rollout, role/feature gates may temporarily show the new Dock to approved users while preserving legacy launchers for everyone else. Never remove a legacy entry point for users who cannot yet access its replacement.
+[Historical — completed: the gated rollout ended with the 2029 Production cutover (4.11.2026) and the Legacy removal (5.11.2026); no Legacy launchers remain.] During gated rollout, role/feature gates may temporarily show the new Dock to approved users while preserving legacy launchers for everyone else. Never remove a legacy entry point for users who cannot yet access its replacement.
 
 Retire legacy surfaces only after capability parity is verified. Preserve capability, truth and provenance — not necessarily the legacy interface.
 
@@ -280,3 +281,14 @@ The frame must leave a future place to explain why joining today creates value t
 
 ### Product experience goal
 Opening a mega menu should make the visitor understand the scale of SOD1820: existing knowledge plus visible future capability. "Coming soon" belongs beside the live material it extends, rather than in a disconnected roadmap page.
+### ניווט ישיר לתוכן שפורסם · Human Gate ZURIEL · 22.11.2026
+
+הבית, מפת האתר האנושית, החיפוש והקישורים הפנימיים מפנים לכתובות התוכן הקנוניות. מדור מרכזי יימצא בשתי פעולות מהבית או דרך החיפוש ומפת האתר. יעד סגור מציג את מצב הזמינות האמיתי. במפה מבדילים בין ספריית הצפנים לכלי הצופן ובין מחשבון הגימטריה המקצועי למחשבון הקהילה. המסגרת מקרינה את בעל הנתיב ואת מרשם הקישורים הקיימים.
+
+המסמך הראשון של דף קריאה ציבורי משמעותי כולל כותרת, תוכן קריא וקישורי המשך על בסיס הרשאת הפרסום. דפים פרטיים, וריאציות חיפוש ודפים חסרי תוכן עוברים דרך תנאי האינדוקס הקיימים.
+
+### ציר המרכז של המסגרת בדסקטופ · Human Gate ZURIEL · 22.11.2026
+
+מרכז הכתר, הסמל העגול ואזור התוכן מיושרים למרכז חלון הדפדפן גם כאשר סרגל הניווט או סרגל הכלים מורחבים, נעוצים או פתוחים יחד. כלל זה חל גם על פוסטים ועל הכניסה מקישור ישיר. בדפי המדורים משתמשים בכניסה המצומצמת של ההיכל והצופן. בתוך פוסט נשמרים מבנה המאמר וכיווני הכתיבה שלו.
+
+בבדיקת דפדפן משווים את מרכז הכתר והסמל למחצית רוחב החלון לפני פתיחת הסרגלים ואחריה, ובודקים שקישורים ופקדים נשארים נגישים. בכניסה ישירה לפוסט בודקים את הציר גם במסמך הראשון וגם לאחר טעינת הממשק.

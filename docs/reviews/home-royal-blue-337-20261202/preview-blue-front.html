@@ -1,0 +1,388 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אישור כיוון · חזית כחולה</title><style>
+/* ROYAL 2029 — the shared Royal design layer of SOD1820 (ZURIEL 11.11.2026). Prototype surface: "עכשיו · המרכז".
+   Opt-in: only an element carrying .r29 (and its subtree) uses it, so no other surface changes until it is adopted on purpose.
+
+   NO parallel palette. Every colour below is a role of the canonical 2029 palette (paletteTokens2029.js → SystemFrame2029 shellStyle → --s29-*),
+   resolved per preset (Day / Parchment / Night) by the frame itself:
+     gold      ← --s29-brand-gold          (crown gold; the identity)
+     violet    ← --s29-accent-secondary    (Design V2 "violet depth")
+     sapphire  ← --s29-brand-sapphire      (royal blue)
+     azure     ← --s29-accent-text         (readable royal blue on the surface)
+     teal      ← --s29-discovery           (discovery / turquoise)
+     amber     ← --s29-warm-accent         (warm gold)
+   Surfaces, ink, lines, focus, type and motion are the canonical --s29-* tokens. Intensity is the only thing tuned per preset
+   (deep glow at Night, a lighter wash in Day and Parchment) so the same component reads richly and legibly in all three.
+
+   Components:  .r29-hall (a royal surface with layered light and a double hairline frame) · .r29-medal (medallion) · .r29-coin (a number)
+                .r29-badge (new / updated / pinned / kind) · .r29-chip (a choice with a medallion) · .r29-btn (primary / gold / quiet)
+                .r29-card (a row in a hue, open = deeper) · .r29-rule (an ornamental divider)
+   Hue per kind: [data-r29-kind] or the existing [data-tone] → --r29-hue. */
+
+.r29{
+  --r29-gold:var(--s29-brand-gold);
+  --r29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 82%,var(--s29-ink));
+  --r29-violet:var(--s29-accent-secondary);
+  --r29-violet-deep:color-mix(in oklab,var(--s29-accent-secondary) 58%,var(--s29-brand-sapphire));  /* royal purple: violet depth × sapphire */
+  --r29-sapphire:var(--s29-brand-sapphire);
+  --r29-azure:var(--s29-accent-text);
+  --r29-teal:var(--s29-discovery);
+  --r29-amber:var(--s29-warm-accent);
+  --r29-rose:color-mix(in oklab,var(--s29-accent-secondary) 62%,var(--s29-brand-gold));
+  /* intensity (Night) */
+  --r29-wash:10%;--r29-wash-open:18%;--r29-glow:34%;--r29-frame:46%;--r29-hair:26%;
+  --r29-shadow:0 18px 44px -18px color-mix(in srgb,var(--s29-page) 85%,transparent),0 2px 0 0 color-mix(in srgb,var(--s29-ink) 4%,transparent) inset;
+  --r29-radius:20px;--r29-radius-sm:14px;
+  --r29-shine:white;  /* neutral specular light (not a hue) */
+  --r29-hue:var(--r29-gold);
+}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .r29{
+  --r29-wash:6%;--r29-wash-open:12%;--r29-glow:16%;--r29-frame:48%;--r29-hair:30%;
+  --r29-shadow:0 14px 34px -20px color-mix(in srgb,var(--s29-ink) 40%,transparent),0 1px 0 0 color-mix(in srgb,var(--r29-shine) 70%,transparent) inset;
+}
+
+/* Hue by kind — one mapping for the whole site. */
+.r29 :is([data-r29-kind="post"],[data-r29-kind="site"],[data-tone="sky"]){--r29-hue:var(--r29-azure)}
+.r29 :is([data-r29-kind="channel"],[data-r29-kind="all"],[data-tone="gold"]){--r29-hue:var(--r29-gold)}
+.r29 :is([data-r29-kind="group"],[data-tone="teal"]){--r29-hue:var(--r29-teal)}
+.r29 :is([data-r29-kind="series"],[data-tone="violet"]){--r29-hue:var(--r29-violet)}
+.r29[data-r29-kind="pinned"],.r29 [data-r29-kind="pinned"]{--r29-hue:var(--r29-violet-deep)}
+.r29 :is([data-r29-kind="hint"],[data-tone="rose"]){--r29-hue:var(--r29-rose)}
+.r29 [data-r29-kind="update"]{--r29-hue:var(--r29-gold)}
+.r29 [data-tone="ember"]{--r29-hue:var(--r29-amber)}
+/* the older Now tones resolve to the same canonical roles inside a Royal surface */
+.r29 [data-tone]{--tone:var(--r29-hue)}
+
+/* Hall: layered royal light (gold crown light from above, violet depth, sapphire floor), a double hairline frame and a top sheen. */
+.r29-hall{position:relative;isolation:isolate;border-radius:var(--r29-radius);color:var(--s29-ink);
+  border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
+  background:
+    radial-gradient(90% 60% at 50% -12%,color-mix(in srgb,var(--r29-gold) var(--r29-glow),transparent),transparent 70%),
+    radial-gradient(70% 70% at 100% 10%,color-mix(in srgb,var(--r29-violet-deep) var(--r29-glow),transparent),transparent 65%),
+    radial-gradient(80% 60% at 0% 110%,color-mix(in srgb,var(--r29-sapphire) var(--r29-glow),transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-hue) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
+  box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-hue) var(--r29-hair),transparent)}
+.r29-hall.is-feature{--r29-wash:calc(var(--r29-wash-open) * 1.6)}  /* a featured hall (the pinned Post): the deep hue carries the surface */
+.r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
+
+/* Medallion: a gold-ringed disc holding an approved icon or logo. */
+.r29-medal{display:grid;place-items:center;flex:none;inline-size:var(--r29-medal,40px);block-size:var(--r29-medal,40px);border-radius:50%;overflow:hidden;
+  color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink));
+  background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--r29-hue) 30%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 35%,var(--s29-panel)) 72%);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--r29-gold) 70%,transparent),0 0 0 3.5px color-mix(in srgb,var(--s29-panel) 80%,transparent),0 0 0 4.5px color-mix(in srgb,var(--r29-hue) 40%,transparent),
+    0 6px 14px -6px color-mix(in srgb,var(--r29-hue) 60%,transparent)}
+.r29-medal :is(img){inline-size:100%;block-size:100%;object-fit:cover}
+.r29-medal svg{inline-size:55%;block-size:55%}
+
+/* Coin: a number, struck in gold. */
+.r29-coin{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:2px 14px;border-radius:999px;text-decoration:none;color:var(--r29-gold-ink);
+  border:1px solid color-mix(in srgb,var(--r29-gold) 70%,transparent);
+  background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--r29-gold) 30%,var(--s29-panel)),color-mix(in srgb,var(--r29-gold) 10%,var(--s29-panel)) 70%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 22%,transparent),inset 0 -2px 0 color-mix(in srgb,var(--s29-page) 30%,transparent),0 4px 12px -6px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.r29-coin b{font:800 1em/1.1 var(--s29-font-numeric,var(--s29-font-ui,inherit));letter-spacing:.03em;font-variant-numeric:tabular-nums;color:inherit}
+
+/* Badge: new (gold, finite pulse) · updated (violet) · pinned (violet, static) · kind (its hue, quiet). */
+.r29-badge{display:inline-flex;align-items:center;gap:5px;padding:0 9px;min-block-size:22px;border-radius:999px;font:750 12.5px/1 var(--s29-font-ui,inherit);white-space:nowrap;
+  color:color-mix(in srgb,var(--r29-hue) 78%,var(--s29-ink));border:1px solid color-mix(in srgb,var(--r29-hue) 45%,transparent);background:color-mix(in srgb,var(--r29-hue) 16%,var(--s29-panel))}
+.r29-badge.is-new{--r29-hue:var(--r29-gold);color:var(--s29-page);border-color:transparent;background:var(--r29-gold);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 35%,transparent);
+  animation:r29-pulse 1.4s ease-out 3}
+.r29-badge.is-updated,.r29-badge.is-pinned{--r29-hue:var(--r29-violet)}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .r29 .r29-badge.is-new{background:color-mix(in oklab,var(--r29-gold) 78%,var(--s29-ink))}
+@keyframes r29-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--r29-hue) 60%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
+
+/* Chip: a choice with its medallion; pressed = lit in its hue. */
+.r29-chip{display:inline-flex;align-items:center;gap:8px;min-block-size:46px;padding:4px 14px 4px 8px;border-radius:999px;cursor:pointer;font:inherit;color:var(--s29-ink);text-align:start;white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--r29-hue) 38%,var(--s29-line));background:color-mix(in srgb,var(--r29-hue) var(--r29-wash),var(--s29-panel));
+  transition:background-color var(--s29-motion,180ms) ease,border-color var(--s29-motion,180ms) ease,box-shadow var(--s29-motion,180ms) ease}
+.r29-chip .r29-medal{--r29-medal:30px}
+.r29-chip[aria-pressed="true"]{border-color:color-mix(in srgb,var(--r29-hue) 85%,transparent);
+  background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-hue) 34%,var(--s29-panel)),color-mix(in srgb,var(--r29-hue) 16%,var(--s29-panel)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-hue) 40%,transparent),0 6px 18px -8px color-mix(in srgb,var(--r29-hue) 80%,transparent)}
+
+/* Buttons. */
+.r29-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:999px;cursor:pointer;text-decoration:none;
+  font:700 15px/1 var(--s29-font-ui,inherit);color:var(--s29-ink);border:1px solid color-mix(in srgb,var(--r29-hue) 50%,var(--s29-line));background:color-mix(in srgb,var(--r29-hue) 12%,var(--s29-panel))}
+/* Primary = royal blue (Design V2 §14.2, ZURIEL 19.11.2026; formerly violet depth): the palette's accent button fill with onAccent text,
+   a thin gold hairline as the brand ornament. Exact tones are pending the preview (§14.7). */
+.r29-btn.is-primary{--r29-hue:var(--s29-accent);color:var(--s29-on-accent);border-color:color-mix(in srgb,var(--r29-gold) 38%,transparent);
+  background:var(--s29-accent-btn,var(--s29-accent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 8px 20px -10px color-mix(in srgb,var(--s29-accent) 85%,transparent)}
+/* One button family, groups and choice rows (§14.3–§14.4, ZURIEL 25.11.2026): a button group is centered with equal widths in a row; an icon button is one 44px square;
+   a multiple choice is a checkbox row (.r29-check), never a large button. All of it lives HERE; a surface never writes its own button look. */
+.r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;inline-size:100%}
+.r29-btn-group>.r29-btn{flex:1 1 0;min-inline-size:8.5rem}
+.r29-btn.is-icon{inline-size:44px;padding:0}
+.r29-btn-group>.r29-btn.is-icon{flex:none;min-inline-size:44px}
+.r29-check-group{display:grid;gap:6px;inline-size:100%}
+.r29-check{display:flex;align-items:center;gap:10px;box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:0 12px;border-radius:12px;cursor:pointer;text-align:start;
+  font:600 15px/1.3 var(--s29-font-ui,inherit);color:var(--s29-ink);background:transparent;border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
+.r29-check-box{flex:none;display:grid;place-items:center;inline-size:22px;block-size:22px;border-radius:6px;border:2px solid color-mix(in srgb,var(--r29-gold) 60%,var(--s29-line));color:transparent}
+.r29-check-box svg{inline-size:14px;block-size:14px}
+.r29-check[aria-checked="true"]{border-color:color-mix(in srgb,var(--s29-accent) 60%,transparent)}
+.r29-check[aria-checked="true"] .r29-check-box{background:var(--s29-accent-btn,var(--s29-accent));border-color:var(--s29-accent);color:var(--s29-on-accent)}
+.r29-check:disabled,.r29-check[aria-busy="true"]{cursor:default;opacity:.6}
+.r29-check-note{margin:2px 0 0;font-size:13px;color:var(--s29-muted)}
+.r29 .r29-check:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+@media (forced-colors:active){.r29 .r29-check{border:1px solid CanvasText;background:Canvas}.r29 .r29-check[aria-checked="true"] .r29-check-box{background:Highlight;color:HighlightText}}
+/* Forms, dialogs and action feedback (§14.13, ZURIEL 25.11.2026): one field look, one sheet, one status line. Surfaces use these classes and write no look of their own. */
+.r29-field{display:grid;gap:4px;inline-size:100%;text-align:start}
+.r29-field>label,.r29-field-label{font:600 14px/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.r29-input{box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;font:400 16px/1.6 var(--s29-font-ui,inherit);color:var(--s29-ink);
+  background:var(--s29-panel-soft,var(--s29-panel));border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
+.r29 .r29-input{font:400 16px/1.6 var(--s29-font-ui,inherit)}   /* wins over a global input type size: one field size everywhere */
+textarea.r29-input{min-block-size:110px;resize:vertical}
+.r29-input::placeholder{color:var(--s29-muted)}
+.r29-input[aria-invalid="true"]{border-color:var(--s29-danger,currentColor)}
+.r29 .r29-input:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
+.r29-hint{margin:0;font-size:13px;line-height:1.5;color:var(--s29-muted)}
+.r29-status{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted);text-align:center}
+.r29-status[data-state="success"]{color:var(--s29-success,var(--s29-ink))}
+.r29-status[data-state="error"]{color:var(--s29-danger,var(--s29-ink))}
+.r29-sheet-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--s29-panel) 72%,transparent)}
+.r29-sheet{box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
+  color:var(--s29-ink);background:var(--s29-panel);border:1px solid color-mix(in srgb,var(--r29-gold) 55%,var(--s29-line))}
+.r29-sheet>h2{margin:0;font:700 17px/1.4 var(--s29-font-ui,inherit);color:var(--r29-azure)}
+.r29-sheet p{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted)}
+@media (forced-colors:active){.r29 :is(.r29-input,.r29-sheet){border:1px solid CanvasText;background:Canvas}}
+/* One button family (§14.4): one height, a full-width block form, a platform mark, and the same press/disabled/busy states everywhere. */
+.r29-btn.is-block{inline-size:100%;min-block-size:48px;font-size:16px}
+.r29-btn .r29-btn-icon{display:inline-grid;place-items:center;flex:none}
+.r29-btn .r29-btn-icon svg{inline-size:20px;block-size:20px}
+.r29-btn .r29-mark{display:inline-grid;place-items:center;flex:none;inline-size:24px;block-size:24px;border-radius:50%;color:var(--r29-shine)}
+.r29-btn .r29-mark svg{inline-size:14px;block-size:14px}
+.r29-btn{transition:transform var(--s29-motion,180ms) ease,filter var(--s29-motion,180ms) ease,background-color var(--s29-motion,180ms) ease}
+@media (hover:hover){.r29-btn:not(:disabled):hover{filter:brightness(1.06)}}
+.r29-btn:not(:disabled):active{transform:scale(.97)}
+.r29-btn:disabled,.r29-btn[aria-busy="true"]{cursor:default;opacity:.6;transform:none}
+.r29-btn[data-state="success"]{border-color:color-mix(in srgb,var(--action-success,var(--s29-accent)) 70%,transparent)}
+.r29-btn.is-gold{--r29-hue:var(--r29-gold)}
+.r29-btn.is-quiet{background:transparent;border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
+
+/* Card: a thin row in its hue — a lit edge, a soft wash; open = a deeper wash and a full hue frame. */
+.r29-card{position:relative;border-radius:var(--r29-radius-sm);color:var(--s29-ink);
+  border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-hair),var(--s29-line));
+  background:linear-gradient(90deg,color-mix(in srgb,var(--r29-hue) var(--r29-wash),var(--s29-panel)),color-mix(in srgb,var(--s29-panel) 92%,transparent))}
+.r29-card::before{content:"";position:absolute;inset-block:10px;inset-inline-start:-1px;inline-size:3px;border-radius:3px;background:var(--r29-hue);
+  box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
+.r29-card:is([open],.is-open,.is-selected){border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
+  background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--r29-hue) var(--r29-wash-open),transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-hue) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
+  box-shadow:var(--r29-shadow)}
+.r29-card:is([open],.is-open,.is-selected)::before{inset-block:0}
+
+/* Ornamental rule: a gold line with a diamond. */
+.r29-rule{display:flex;align-items:center;gap:10px;color:var(--r29-gold);font-size:10px}
+.r29-rule::before,.r29-rule::after{content:"";flex:1;block-size:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 60%,transparent))}
+.r29-rule::after{transform:scaleX(-1)}
+
+.r29 :is(.r29-btn,.r29-chip,.r29-coin):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.r29 .r29-badge.is-new{animation:none}.r29 :is(.r29-chip,.r29-btn){transition:none}.r29 .r29-btn:active{transform:none}}
+@media (forced-colors:active){.r29 :is(.r29-hall,.r29-card,.r29-chip,.r29-btn,.r29-coin,.r29-badge){border:1px solid CanvasText;background:Canvas;box-shadow:none}.r29-card::before{background:Highlight}}
+
+/* Share (Design V2 §14.2/§14.4): one royal-blue main action, then the channels as equal quiet buttons in a centered 2-column grid. */
+.r29-share{display:grid;gap:10px;justify-items:center;inline-size:100%}
+.r29-share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;inline-size:100%}
+.r29-share-grid .r29-btn{inline-size:100%;min-block-size:46px;padding-inline:12px}
+.r29-share .sod-action-announcement:empty{display:none}
+.r29-share-grid>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;inline-size:min(100%,calc(50% - 4px))}
+/* «שתפו בקהילה» and QR inside the one share window (ZURIEL 19.11.2026): the same quiet buttons as the channels, one row of two. */
+.r29-share-more{display:grid;gap:8px;inline-size:100%;padding-block-start:10px;border-block-start:1px solid color-mix(in srgb,var(--r29-gold) 16%,var(--s29-line))}
+.r29-share-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.r29-share-more-row .r29-btn{inline-size:100%;min-block-size:46px;padding-inline:12px}
+.r29-qr-glyph{font-size:18px;line-height:1}
+.r29-share-hint{margin:0;text-align:center;font-size:14px;line-height:1.5;color:var(--s29-muted)}
+.r29-share-qr{display:grid;justify-items:center;gap:8px;margin:4px 0 0}
+/* the QR drawing carries its own white quiet zone (uqr, border 2 modules), so the layer adds no colour of its own */
+.r29-share-qr-code{inline-size:min(208px,70vw);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 30%,transparent)}
+.r29-share-qr-code svg{display:block;inline-size:100%;block-size:100%}
+.r29-share-qr figcaption,.r29-share-qr p{margin:0;text-align:center;font-size:14px;color:var(--s29-muted)}
+
+
+/* ═══ PROPOSED — NOT in royal2029.css. ONE additive role on the existing hall: data-r29-surface="front". No new hex, no new component, no blur, no image, no webfont.
+   It only re-weights the hall's three corner lights and its wash from the SAME tokens the layer already uses (sapphire, azure, gold), and takes its floor from the
+   existing Night frame token (--s29-frame, the blue charcoal of §14.9) so the glass is deep at Night and a light blue veil in Day and Parchment. Gold stays the ornament:
+   the top sheen, the medallion rings, the diamond rule and the coins. Rows stay warm (the page's own panel colour) with the gold edge. ═══ */
+.r29-hall[data-r29-surface="front"]{
+  --r29-hue:var(--r29-sapphire);--r29-wash:22%;--r29-glow:40%;--r29-frame:54%;--r29-hair:34%;
+  border-color:color-mix(in srgb,var(--r29-sapphire) var(--r29-frame),var(--r29-gold) 22%);
+  background:
+    radial-gradient(90% 55% at 50% -14%,color-mix(in srgb,var(--r29-azure) calc(var(--r29-glow) * .85),transparent),transparent 70%),
+    radial-gradient(75% 70% at 100% 0%,color-mix(in srgb,var(--r29-sapphire) var(--r29-glow),transparent),transparent 65%),
+    radial-gradient(80% 60% at 0% 112%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * .5),transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) var(--r29-wash),var(--s29-frame,var(--s29-panel))),color-mix(in srgb,var(--r29-sapphire) 7%,var(--s29-panel)))}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .r29-hall[data-r29-surface="front"]{--r29-wash:12%;--r29-glow:24%}
+.r29-hall[data-r29-surface="front"] :is(h1,h2){color:var(--r29-azure)}
+.r29-hall[data-r29-surface="front"] .r29-medal{--r29-hue:var(--r29-sapphire)}
+
+/* ─ preview layout only (not part of the proposal) ─ */
+*{box-sizing:border-box}body{margin:0;background:#16130f;color:#f3ecdf;font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif}
+.pv-page{max-inline-size:1280px;margin:0 auto;padding:20px 16px 48px}
+.pv-page h1.pv-title{font-size:24px;margin:0 0 6px}.pv-page .pv-lead{margin:0 0 14px;max-inline-size:70ch;color:#d7cdb9}
+.pv-box{border:1px solid #6a5a34;border-radius:14px;padding:12px 16px;margin:0 0 16px;background:#1f1a13}.pv-box h2{margin:0 0 6px;font-size:17px;color:#f0c35c}.pv-box ul{margin:0;padding-inline-start:20px}.pv-box li{margin:2px 0}
+.pv-row-set{margin:22px 0}.pv-row-set>h2{font-size:18px;margin:0 0 8px;color:#f0c35c}
+.pv-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;align-items:start}
+.pv-fig{margin:0}.pv-fig figcaption{font-size:14px;margin:0 0 6px;color:#d7cdb9;text-align:center}
+.pv-frame{inline-size:min(100%,414px);margin:0 auto;padding:12px;border-radius:18px;display:grid;gap:12px;background:var(--s29-page);color:var(--s29-ink);font-family:var(--s29-font-ui);border:1px solid #3a3226}
+.pv-sec{padding:14px 14px 16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.pv-open{grid-template-columns:auto 1fr;text-align:start;justify-items:stretch;align-items:center}.pv-open h1{margin:0;font:700 22px/1.2 var(--s29-font-ui)}.pv-open p{margin:2px 0 0;font-size:14px;color:var(--s29-muted)}
+.pv-search{grid-column:1/-1;display:flex;gap:8px}.pv-field{flex:1;min-block-size:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line));background:var(--s29-panel-soft);color:var(--s29-muted);font-size:15px}
+.pv-h2{margin:0;font:700 18px/1.3 var(--s29-font-ui)}.pv-h2s{color:var(--s29-ink);margin-block-end:2px}
+.pv-rows{display:grid;gap:8px}.pv-row{display:flex;align-items:center;gap:10px;padding:8px 12px;min-block-size:56px;text-align:start}.pv-row b{display:block;font-size:15px}.pv-row small{display:block;font-size:13px;color:var(--s29-muted)}
+.r29-rule{inline-size:60%;justify-content:center}
+.dial{position:relative;inline-size:264px;block-size:264px;margin:2px auto}
+.dial-ring{position:absolute;inset:14px;border-radius:50%;background:repeating-conic-gradient(from -1deg,color-mix(in srgb,var(--r29-gold) 85%,transparent) 0 1.6deg,transparent 1.6deg 6deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--r29-gold) 35%,transparent)}
+.dial-disc{position:absolute;inset:50px;border-radius:50%;border:1px solid color-mix(in srgb,var(--r29-gold) 45%,transparent);
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--r29-hue) 26%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 40%,var(--s29-panel)) 75%);
+  box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 5px color-mix(in srgb,var(--r29-hue) 30%,transparent)}
+.dial-core{position:absolute;inset:0;display:grid;place-items:center}.dial-medal{--r29-medal:84px}.dial-medal b{font:800 22px/1 var(--s29-font-numeric,var(--s29-font-ui));font-variant-numeric:tabular-nums;color:var(--r29-gold-ink)}
+.dial-coin{position:absolute;left:50%;top:50%;margin:-22px 0 0 -30px;min-inline-size:60px;padding:2px 8px;transform:rotate(var(--a)) translateY(-105px) rotate(calc(var(--a) * -1))}
+.dial-coin b{font-size:15px}
+.dial-coin[aria-pressed="true"]{box-shadow:0 0 0 2px color-mix(in srgb,var(--r29-azure) 80%,transparent),0 0 0 4px color-mix(in srgb,var(--s29-panel) 80%,transparent)}
+.dial-copy{display:grid;gap:6px;justify-items:center}.dial-copy h3{margin:0;font:700 18px/1.3 var(--s29-font-ui)}.dial-copy p{margin:0;font-size:14px;color:var(--s29-muted)}
+.pv-actions{inline-size:auto;align-items:center}.pv-actions .dial-open{flex:none;min-inline-size:8.5rem;margin-inline-start:6px}
+</style></head><body><main class="pv-page">
+<h1 class="pv-title">הבית · אישור כיוון חזותי: כחול רויאל זכוכיתי לחזית</h1>
+<p class="pv-lead">המחשה סטטית, לא מוצר חי. נבנתה מהקובץ <bdi>royal2029.css</bdi> האמיתי, ממשתני הפלטה האמיתיים של המעטפת ומהאייקונים האמיתיים. הכחול נוסף רק כתפקיד אחד נוסף על שכבת Royal הקיימת. טקסטים ותאריכי השורות הם דוגמה לעיצוב בלבד; המספרים בחוגה לקוחים מאצירת אוצר המלוכה הקיימת (<bdi>1820 · 677 · 685 · 441 · 579 · 1486</bdi>).</p>
+<div class="pv-box"><h2>מה מבקשים לאשר</h2><ul>
+<li>חזית האתר (הבית ודפי הכניסה) עוברת מ״חום וזהב עם פעולות כחולות״ ל<b>כחול רויאל זכוכיתי</b> עם זהב מדוד ושורות חמות (חום משלים).</li>
+<li>המימוש: תכונה אחת, <bdi>data-r29-surface="front"</bdi>, על האולם הקיים בשכבת Royal. ללא צבע חדש, ללא רכיב חדש, ללא טשטוש (blur), תמונה או גופן. נטען עם המשטח, לא דרך המסגרת.</li>
+<li>הפנים (פוסטים ועמודי תוכן), הסרגלים ומשטחי המחקר בעלי העיצוב המאושר נשארים כפי שהם.</li></ul></div>
+<div class="pv-box"><h2>תנאי ההחלטה והסיכונים</h2><ul>
+<li>החוזה הפעיל (<bdi>Design V2 §14.12 א׳</bdi>, תיקון 25.11.2026) קבע במפורש שאולם כחול על אווירת הקתדרלה החמה הוסיף צבע שלישי ולכן לא יושם. הוא נשאר בתוקף עד אישורך. אישור כאן מחייב לתקן את הסעיף, ללא שינוי ב־D (הפנים).</li>
+<li>הפתרון לצבע שלישי: רקע העמוד נשאר החם הקיים. הכחול מופיע רק באולמות החזית, הזהב הוא האור התחתון והעיטור, והשורות נשארות בצבע הפאנל החם. אם בצילום נראה שזה עדיין צבע שלישי, חוזרים ל־א׳.</li>
+<li>מהירות: ללא <bdi>backdrop-filter</bdi>. מאגר הצבעים והמשתנים כבר נטענים עם שכבת Royal. תקציבי המעטפת אינם משתנים.</li>
+<li>ניגודיות (טקסט ≥ 4.5:1) ונגישות ייבדקו בקבלת הדפדפן בשלוש הערכות לפני כל שחרור.</li></ul></div>
+<section class="pv-row-set"><h2>יום · Day · 390px</h2><div class="pv-pair"><figure class="pv-fig"><figcaption>א · חזית חמה (החוזה היום, §14.12 א׳)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="light" style="--s29-page: #F4F7FC; --s29-panel: #FFFFFF; --s29-panel-soft: #EAF0F9; --s29-panel-grad: linear-gradient(145deg, #FFFFFF, #EAF0F9); --s29-frame: #FFFFFF; --s29-frame-soft: #EAF0F9; --s29-line: rgba(42,62,87,0.18); --s29-line-strong: rgba(42,62,87,0.34); --s29-accent: #315DD5; --s29-accent-text: #2454B8; --s29-accent-secondary: #7249A5; --s29-discovery: #086C70; --s29-focus-ring: #086C70; --s29-warm-accent: #80601D; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #875E13; --s29-brand-glow: rgba(25,87,217,0.12); --s29-hero: #2454B8; --s29-ink: #172B46; --s29-muted: #526580; --s29-glow: rgba(49,93,213,0.10); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #315DD5, #2454B8); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" >
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec"  aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure><figure class="pv-fig"><figcaption>ב · כחול רויאל זכוכיתי (המוצע)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="light" style="--s29-page: #F4F7FC; --s29-panel: #FFFFFF; --s29-panel-soft: #EAF0F9; --s29-panel-grad: linear-gradient(145deg, #FFFFFF, #EAF0F9); --s29-frame: #FFFFFF; --s29-frame-soft: #EAF0F9; --s29-line: rgba(42,62,87,0.18); --s29-line-strong: rgba(42,62,87,0.34); --s29-accent: #315DD5; --s29-accent-text: #2454B8; --s29-accent-secondary: #7249A5; --s29-discovery: #086C70; --s29-focus-ring: #086C70; --s29-warm-accent: #80601D; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #875E13; --s29-brand-glow: rgba(25,87,217,0.12); --s29-hero: #2454B8; --s29-ink: #172B46; --s29-muted: #526580; --s29-glow: rgba(49,93,213,0.10); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #315DD5, #2454B8); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" data-r29-surface="front">
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec" data-r29-surface="front" aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure></div></section><section class="pv-row-set"><h2>קלף · Parchment · 390px</h2><div class="pv-pair"><figure class="pv-fig"><figcaption>א · חזית חמה (החוזה היום, §14.12 א׳)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="parchment" style="--s29-page: #F4EDDE; --s29-panel: #FFF9EE; --s29-panel-soft: #EEE3CF; --s29-panel-grad: linear-gradient(145deg, #FFFCF5, #EEE3CF); --s29-frame: #FFF9EE; --s29-frame-soft: #EEE3CF; --s29-line: rgba(89,70,39,0.20); --s29-line-strong: rgba(89,70,39,0.38); --s29-accent: #315DD5; --s29-accent-text: #284E9F; --s29-accent-secondary: #764B87; --s29-discovery: #176965; --s29-focus-ring: #176965; --s29-warm-accent: #80601D; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #80570E; --s29-brand-glow: rgba(128,87,14,0.12); --s29-hero: #284E9F; --s29-ink: #312B23; --s29-muted: #706252; --s29-glow: rgba(40,78,159,0.10); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #315DD5, #284E9F); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" >
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec"  aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure><figure class="pv-fig"><figcaption>ב · כחול רויאל זכוכיתי (המוצע)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="parchment" style="--s29-page: #F4EDDE; --s29-panel: #FFF9EE; --s29-panel-soft: #EEE3CF; --s29-panel-grad: linear-gradient(145deg, #FFFCF5, #EEE3CF); --s29-frame: #FFF9EE; --s29-frame-soft: #EEE3CF; --s29-line: rgba(89,70,39,0.20); --s29-line-strong: rgba(89,70,39,0.38); --s29-accent: #315DD5; --s29-accent-text: #284E9F; --s29-accent-secondary: #764B87; --s29-discovery: #176965; --s29-focus-ring: #176965; --s29-warm-accent: #80601D; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #80570E; --s29-brand-glow: rgba(128,87,14,0.12); --s29-hero: #284E9F; --s29-ink: #312B23; --s29-muted: #706252; --s29-glow: rgba(40,78,159,0.10); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #315DD5, #284E9F); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" data-r29-surface="front">
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec" data-r29-surface="front" aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure></div></section><section class="pv-row-set"><h2>לילה · Night · 390px</h2><div class="pv-pair"><figure class="pv-fig"><figcaption>א · חזית חמה (החוזה היום, §14.12 א׳)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="dark" style="--s29-page: #0B0907; --s29-panel: #17120E; --s29-panel-soft: #211A13; --s29-panel-grad: linear-gradient(145deg, #211A13, #17120E); --s29-frame: #10141D; --s29-frame-soft: #171C28; --s29-line: rgba(212,175,55,0.18); --s29-line-strong: rgba(212,175,55,0.38); --s29-accent: #315DD5; --s29-accent-text: #A8C7FF; --s29-accent-secondary: #C2A8FA; --s29-discovery: #69DED7; --s29-focus-ring: #69DED7; --s29-warm-accent: #DEBD77; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #F9BA3F; --s29-brand-glow: rgba(212,175,55,0.18); --s29-hero: #F6E27A; --s29-ink: #F5F5F0; --s29-muted: #C6C6C1; --s29-glow: rgba(49,93,213,0.28); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #3A6BEE, #2858DE); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" >
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec"  aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure><figure class="pv-fig"><figcaption>ב · כחול רויאל זכוכיתי (המוצע)</figcaption>
+  <div class="sod29-root pv-frame" data-frame-theme-preset="dark" style="--s29-page: #0B0907; --s29-panel: #17120E; --s29-panel-soft: #211A13; --s29-panel-grad: linear-gradient(145deg, #211A13, #17120E); --s29-frame: #10141D; --s29-frame-soft: #171C28; --s29-line: rgba(212,175,55,0.18); --s29-line-strong: rgba(212,175,55,0.38); --s29-accent: #315DD5; --s29-accent-text: #A8C7FF; --s29-accent-secondary: #C2A8FA; --s29-discovery: #69DED7; --s29-focus-ring: #69DED7; --s29-warm-accent: #DEBD77; --s29-brand-sapphire: #1957D9; --s29-brand-gold: #F9BA3F; --s29-brand-glow: rgba(212,175,55,0.18); --s29-hero: #F6E27A; --s29-ink: #F5F5F0; --s29-muted: #C6C6C1; --s29-glow: rgba(49,93,213,0.28); --s29-on-accent: #FFFFFF; --s29-accent-btn: linear-gradient(135deg, #3A6BEE, #2858DE); --s29-radius: 24px; --s29-control-min: 44px; --s29-header-height: 68px; --s29-surface-map-gap: 10px; --s29-surface-map-top: 78px; --s29-surface-map-clearance: 154px; --s29-font-ui: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-body: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; --s29-font-display: 'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif; --s29-font-numeric: 'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace; --s29-type-micro: 14px; --s29-type-ui: 16px; --s29-type-small: 16px; --s29-type-body: 18px; --s29-type-lead: 21px; --s29-type-title: 28px; --s29-type-display: 46px; --s29-motion: 180ms; --s29-raziel-blue: #4F8CFF; --s29-raziel-indigo: #6657FF; --s29-raziel-violet: #9B5CFF; --s29-raziel-glow: rgba(102,87,255,.34); --s29-raziel-cycle: 12000ms; font-family: 'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif;"><section class="r29 r29-hall pv-sec pv-open" data-r29-surface="front">
+    <span class="r29-medal"><svg class="sod29-ui-icon sod29-ui-icon--kingdom " data-icon-shape="kingdom" data-icon-name="kingdom" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"></path></svg></span>
+    <div><h1>כי לה׳ המלוכה</h1><p>רמזי הגאולה בשפת המספרים</p></div>
+    <div class="pv-search"><span class="pv-field">חיפוש בפוסטים</span><button type="button" class="r29-btn is-primary">חיפוש</button></div></section><section class="r29 pv-rows" aria-label="עדכונים אחרונים"><h2 class="pv-h2 pv-h2s">פוסטים אחרונים</h2>
+    <div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>כותרת של עדכון לדוגמה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 1 שעות</small></div></div><div class="r29-card pv-row" data-r29-kind="update"><span class="r29-medal" style="--r29-medal:34px"><svg class="sod29-ui-icon sod29-ui-icon--discovery " data-icon-shape="discovery" data-icon-name="discovery" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"></path></svg></span><div><b>עדכון נוסף בשורה צפופה</b><small>י״ג בכסלו תשפ״ז · 2.12.2026 · לפני 2 שעות</small></div></div></section><section class="r29 r29-hall pv-sec" data-r29-surface="front" aria-label="אוצר המלוכה">
+    <h2 class="pv-h2">אוצר המלוכה</h2><div class="r29-rule" aria-hidden="true">◆</div>
+    <div class="dial" role="group" aria-label="חוגת הממצאים">
+      <span class="dial-ring" aria-hidden="true"></span><span class="dial-disc" aria-hidden="true"></span>
+      <button type="button" class="r29-coin dial-coin" style="--a:0deg" aria-pressed="true" aria-label="ממצא 1820"><b>1820</b></button><button type="button" class="r29-coin dial-coin" style="--a:60deg" aria-pressed="false" aria-label="ממצא 677"><b>677</b></button><button type="button" class="r29-coin dial-coin" style="--a:120deg" aria-pressed="false" aria-label="ממצא 685"><b>685</b></button><button type="button" class="r29-coin dial-coin" style="--a:180deg" aria-pressed="false" aria-label="ממצא 441"><b>441</b></button><button type="button" class="r29-coin dial-coin" style="--a:240deg" aria-pressed="false" aria-label="ממצא 579"><b>579</b></button><button type="button" class="r29-coin dial-coin" style="--a:300deg" aria-pressed="false" aria-label="ממצא 1486"><b>1486</b></button>
+      <div class="dial-core"><span class="r29-medal dial-medal"><b>1820</b></span></div>
+    </div>
+    <div class="dial-copy"><span class="r29-badge">סימטריה חשבונית</span>
+      <h3>שתי דרכים להגיע ל־1820</h3><p>שרית + שרית · סוד × י-הוה</p>
+      <div class="r29-btn-group pv-actions" role="group" aria-label="פעולות לממצא">
+        <button class="r29-btn is-quiet is-icon" aria-label="שמירה לאזור האישי" type="button"><svg class="sod29-ui-icon sod29-ui-icon--save " data-icon-shape="save" data-icon-name="save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4Z"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="שיתוף" type="button"><svg class="sod29-ui-icon sod29-ui-icon--share " data-icon-shape="share" data-icon-name="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="מעקב" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M12 3.2V5"></path></svg></button>
+        <button class="r29-btn is-quiet is-icon" aria-label="הוסף למחקר" type="button"><svg class="sod29-ui-icon sod29-ui-icon--research " data-icon-shape="research" data-icon-name="research" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 3.5v17M3.5 12h17"></path><circle cx="12" cy="12" r="2"></circle></svg></button>
+        <button class="r29-btn is-primary dial-open" type="button">פתיחת הממצא</button>
+      </div>
+    </div></section></div></figure></div></section>
+<div class="pv-box"><h2>החוגה (מושג לאישור; לא ממומש)</h2><ul>
+<li>טבעת סימנים זהובה סביב מדליון מרכזי. שישה מטבעות מספר; המטבע הנבחר מציג את הממצא שלו מתחת, עם שורת הפעולות האחידה (שמירה · שיתוף · מעקב · מחקר) ופתיחת הממצא בדף הקיים.</li>
+<li>התוכן והאצירה הם הקיימים (<bdi>WorldOrbitFindings2029</bdi>, <bdi>readTreasuryPostCalculations</bdi>). אין אצירה חדשה ואין שינוי בשיוך תוכן. הקישור ״לאוצרות הארכיון״ נשמר בדיוק.</li>
+<li>תלות: האצירה כיום אינה מיוצאת מקובץ העולם (בבעלות סוכן העולם). היישום ידרוש ייצוא של הקריאה הקיימת בלבד, בהעברה מתועדת.</li></ul></div>
+</main></body></html>

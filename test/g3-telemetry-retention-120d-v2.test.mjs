@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const sql=readFileSync('supabase/migrations/20260930153000_g3_telemetry_retention_120d_v2.sql','utf8');
-const admin=readFileSync('src/pages/AdminPage.jsx','utf8');
 
 test('V2 preserves legacy first-party daily history without raw retention',()=>{
   assert.match(sql,/refresh_site_visits_history_v1/i);
@@ -37,12 +36,15 @@ test('V2 guard uses age-existence checks and existing health tree',()=>{
   assert.match(sql,/retention_heartbeat:telemetry_120d/i);
 });
 
-test('raw admin detail is capped at 120 days',()=>{
-  const ranges=admin.match(/const RANGES = \[[^;]+\];/)?.[0]||'';
-  assert.match(ranges,/\["120",\s*"120 יום · raw"\]/);
-  assert.doesNotMatch(ranges,/\["365",\s*"שנה"\]|\["all",\s*"הכל"\]/);
+// CLN-06: this used to be the SQL half of 'raw admin detail is capped at 120 days'. The AdminPage RANGES half died with the
+// page (623b8d38a); the two SQL caps below still ship in the migration, so they keep their own test. UI assertions are not restored.
+test('raw admin detail RPCs cap the requested window at 120 days',()=>{
   assert.match(sql,/least\(coalesce\(p_days,90\),120\)/i);
   assert.match(sql,/least\(coalesce\(p_days,30\),120\)/i);
+  // Same guarantee, pinned to the function each cap belongs to, so moving a cap onto another function cannot satisfy it.
+  const fn=(name)=>sql.match(new RegExp('create or replace function public\\.'+name+'\\([\\s\\S]*?\\$function\\$;','i'))?.[0]||'';
+  assert.match(fn('visits_stats'),/least\(coalesce\(p_days,90\),120\)/i);
+  assert.match(fn('arrival_sources'),/least\(coalesce\(p_days,30\),120\)/i);
 });
 
 test('scope remains telemetry only',()=>{

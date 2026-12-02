@@ -1,4 +1,5 @@
 import { hebrewNumeral } from "../gematria.js";
+import { formatTanakhReferenceParts } from "./tanakhReferenceParts.js";
 
 const METHOD_PUBLIC_LABEL_OVERRIDES = Object.freeze({
   "קדמי": "משולש",
@@ -66,6 +67,79 @@ const FINDING_KIND_PUBLIC_LABELS = Object.freeze({
   verse: "פסוק",
 });
 
+// Shared public interface language. This extends the existing Experience/Design
+// presentation owner; it is not a new content, truth or activity contract.
+export const CANONICAL_PUBLIC_UI_COPY = Object.freeze({
+  search: Object.freeze({
+    subjectSourceNumber: "חיפוש לפי נושא, מקור או מספר",
+    personTitleNumber: "חיפוש לפי אדם, כותרת או מספר",
+  }),
+  action: Object.freeze({
+    source: "למקור",
+    writer: "לדף הכתב",
+    topic: "לנושא",
+    finding: "לממצא",
+    world: "לעולם",
+    more: "עוד",
+  }),
+});
+
+export const PUBLIC_ACTIVITY_KIND = Object.freeze({
+  SOURCE_PUBLISHED: "source_published",
+  SOURCE_UPDATED: "source_updated",
+  SOURCE_RECEIVED: "source_received",
+  WRITER_UPDATED: "writer_updated",
+  TOPIC_APPROVED: "topic_approved",
+  FINDING_ADDED: "finding_added",
+});
+
+const PUBLIC_ACTIVITY_PRESENTATION = Object.freeze({
+  [PUBLIC_ACTIVITY_KIND.SOURCE_PUBLISHED]: Object.freeze({ label: "מקור פורסם", dateLabel: "פורסם", tone: "new" }),
+  [PUBLIC_ACTIVITY_KIND.SOURCE_UPDATED]: Object.freeze({ label: "מקור עודכן", dateLabel: "עודכן", tone: "updated" }),
+  [PUBLIC_ACTIVITY_KIND.SOURCE_RECEIVED]: Object.freeze({ label: "מקור נקלט", dateLabel: "נקלט", tone: "new" }),
+  [PUBLIC_ACTIVITY_KIND.WRITER_UPDATED]: Object.freeze({ label: "דף כתב עודכן", dateLabel: "עודכן", tone: "updated" }),
+  [PUBLIC_ACTIVITY_KIND.TOPIC_APPROVED]: Object.freeze({ label: "נושא אושר", dateLabel: "אושר", tone: "approved" }),
+  [PUBLIC_ACTIVITY_KIND.FINDING_ADDED]: Object.freeze({ label: "ממצא נוסף", dateLabel: "נוסף", tone: "finding" }),
+});
+
+function validIsoTime(value) {
+  if (!value) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : null;
+}
+
+/**
+ * Canonical public status for activity already admitted by an authorized reader.
+ * This helper only names the visible state and chooses its record time. It never
+ * publishes, verifies, ranks or converts a source occurrence into a Finding.
+ */
+export function canonicalPublicActivityPresentation(input = {}) {
+  const publishedAt = validIsoTime(input.sourcePublishedAt || input.publishedAt);
+  const updatedAt = validIsoTime(input.sourceUpdatedAt || input.updatedAt);
+  const approvedAt = validIsoTime(input.approvedAt);
+  const createdAt = validIsoTime(input.createdAt);
+  const arrivalAt = validIsoTime(input.arrivalAt || input.at);
+  let key = clean(input.activityKind).toLowerCase();
+
+  if (!PUBLIC_ACTIVITY_PRESENTATION[key]) {
+    if (clean(input.kind).toLowerCase() === "writer") key = PUBLIC_ACTIVITY_KIND.WRITER_UPDATED;
+    else if (["topic", "convergence"].includes(clean(input.kind).toLowerCase())) key = PUBLIC_ACTIVITY_KIND.TOPIC_APPROVED;
+    else if (["finding", "research"].includes(clean(input.kind).toLowerCase())) key = PUBLIC_ACTIVITY_KIND.FINDING_ADDED;
+    else if (clean(input.sourceKind).toLowerCase() === "group_message") key = PUBLIC_ACTIVITY_KIND.SOURCE_RECEIVED;
+    else if (updatedAt && (!publishedAt || Date.parse(updatedAt) > Date.parse(publishedAt))) key = PUBLIC_ACTIVITY_KIND.SOURCE_UPDATED;
+    else key = PUBLIC_ACTIVITY_KIND.SOURCE_PUBLISHED;
+  }
+
+  const at = key === PUBLIC_ACTIVITY_KIND.SOURCE_UPDATED || key === PUBLIC_ACTIVITY_KIND.WRITER_UPDATED
+    ? updatedAt || arrivalAt || publishedAt || createdAt
+    : key === PUBLIC_ACTIVITY_KIND.TOPIC_APPROVED
+      ? approvedAt || createdAt || arrivalAt
+      : key === PUBLIC_ACTIVITY_KIND.FINDING_ADDED
+        ? createdAt || arrivalAt
+        : arrivalAt || publishedAt || createdAt;
+  return Object.freeze({ key, ...PUBLIC_ACTIVITY_PRESENTATION[key], at: at || null });
+}
+
 export function canonicalEntityPublicLabel(type, { plural = false } = {}) {
   const key = clean(type).toLowerCase();
   const labels = ENTITY_PUBLIC_LABELS[key];
@@ -107,6 +181,36 @@ export function canonicalMediaPublicLabel(input, { fallback = "תמונה" } = {
   const human = candidates.find((value) => !looksTechnicalPublicLabel(value));
   if (!human) return fallback;
   return human.length > 82 ? human.slice(0, 81).trimEnd() + "…" : human;
+}
+
+// ONE public media label + summary for every surface (Number/World/Topic/Projector).
+// Accepts an intrinsic payload or a raw {name,label,description}. Context reasons live elsewhere.
+const MEDIA_KIND_LABEL = Object.freeze({ screenshot: "צילום מסך" });
+export function canonicalMediaPresentation(input, { fallback = "תמונה" } = {}) {
+  const src = input && typeof input === "object" ? input : { label: input };
+  const label = canonicalMediaPublicLabel({
+    publicLabel: src.publicLabel,
+    title: src.title,
+    name: src.name,
+    label: src.label,
+    description: src.legacyPlacement?.description ?? src.description,
+  }, { fallback });
+  const kind = clean(src.provenance?.storedMediaKind);
+  const interp = src.interpretation || {};
+  const desc = clean(src.legacyPlacement?.description ?? src.description);
+  // Prefer STRUCTURED stored interpretation; legacy placement description is a labelled fallback.
+  const structured = clean(interp.summary) || clean(interp.event) || clean(interp.scene) || clean(interp.mediaKind);
+  let summaryRaw = "";
+  let summaryBasis = null;
+  if (structured) {
+    summaryRaw = structured;
+    summaryBasis = clean(interp.summary) ? "stored_interpretation_summary" : clean(interp.event) ? "stored_interpretation_event" : clean(interp.scene) ? "stored_interpretation_scene" : "stored_interpretation_media_kind";
+  } else if (desc && desc !== label) {
+    summaryRaw = desc;
+    summaryBasis = "legacy_placement_description";
+  }
+  const summary = summaryRaw.length > 160 ? summaryRaw.slice(0, 159).trimEnd() + "…" : summaryRaw;
+  return { label, summary: summary || null, summaryBasis: summary ? summaryBasis : null, kindLabel: MEDIA_KIND_LABEL[kind] || null };
 }
 
 export function canonicalGraphRelationTitle(relation, { anchorId = null } = {}) {
@@ -214,7 +318,7 @@ export function formatTanakhRef(input, chapter = null, verse = null) {
   const chapterHe = hebrewReferenceNumber(ch);
   if (!book || !chapterHe) return fallback || clean(input);
   const verseHe = hebrewReferenceNumber(vs);
-  return verseHe ? `${book} ${chapterHe}, ${verseHe}` : `${book} ${chapterHe}`;
+  return formatTanakhReferenceParts(book, chapterHe, verseHe);
 }
 
 export function formatVerseGematriaSuffix(value) {

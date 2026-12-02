@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { BRAND_LOCKUP_2029 } from "../lib/brandAssets2029.js";
-import { use2029Palette } from "../lib/palette.js";
+import { use2029Palette } from "../lib/palette2029.js";
 import { signupAttribution, visitorId } from "../lib/acquisition.js";
 import { SUPABASE_ANON, SUPABASE_URL } from "../lib/supabase.js";
 import { captureAcquisition, captureArrivalSource, track } from "../lib/tracking.js";
 import "./early-access-2029.css";
+// Only the public build wraps this landing in the frame; loading it on demand keeps the default entry graph unchanged.
+const Sod2029Shell = React.lazy(() => import("../components/experience2029/Sod2029Shell.jsx"));
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 
 const CAMPAIGN = "early-access-2029";
 const SIGNUP_SOURCE = "whatsapp-early-access-2029";
 const VIDEO_URL = "https://d2ol7oe51mr4n9.cloudfront.net/user_3K6QdKjtRzXBDRzO9MYVhCqEOG4/0524acef-077d-49f8-9be5-5dad2c8fe538.mp4";
 const WHATSAPP_URL = import.meta.env.VITE_WHATSAPP_CHANNEL || "https://chat.whatsapp.com/FaI8Nq95NMrCvZheSrW6Ql";
 const TIKTOK_URL = "https://www.tiktok.com/@sod_1820";
+const RETURN_KEY = "sod_early_access_last_seen";
 
 function validEmail(value) {
   return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(String(value || "").trim());
@@ -23,15 +27,23 @@ export default function EarlyAccess2029Page() {
 
   useEffect(() => {
     document.title = "SOD1820 — המערכת החדשה נבנית";
+    if (PUBLIC_READING_RELEASE) return;
     try {
       captureArrivalSource();
       captureAcquisition();
-      track("campaign_landing", CAMPAIGN, "view", { landing: window.location.pathname, source: "whatsapp" });
+      const lastSeen = Number(localStorage.getItem(RETURN_KEY) || 0);
+      const now = Date.now();
+      track("campaign_landing", CAMPAIGN, "landing_view", { landing: window.location.pathname, source: "whatsapp" });
+      if (lastSeen > 0 && now - lastSeen >= 30 * 60 * 1000) {
+        track("campaign_landing", CAMPAIGN, "returned", { landing: window.location.pathname, previous_seen_at: new Date(lastSeen).toISOString() });
+      }
+      localStorage.setItem(RETURN_KEY, String(now));
     } catch { /* analytics never blocks landing */ }
   }, []);
 
   async function submitEmail(event) {
     event.preventDefault();
+    if (PUBLIC_READING_RELEASE) return;
     const value = email.trim().toLowerCase();
     if (!validEmail(value)) {
       setState("invalid");
@@ -59,7 +71,7 @@ export default function EarlyAccess2029Page() {
       const next = data.status === "exists" ? "exists" : data.ok || data.status === "new" ? "new" : "error";
       setState(next);
       if (next === "new" || next === "exists") {
-        try { track("campaign_landing", CAMPAIGN, "signup", { result: next, source: "whatsapp" }); } catch { /* noop */ }
+        try { track("campaign_landing", CAMPAIGN, "email_signup", { result: next, source: "whatsapp" }); } catch { /* noop */ }
       }
     } catch {
       setState("error");
@@ -84,18 +96,19 @@ export default function EarlyAccess2029Page() {
     "--c-brand-glow": P.brandGlow,
   };
 
-  return (
-    <main className="sod29-early-access" style={themeVars} dir="rtl">
+  const Content = PUBLIC_READING_RELEASE ? "article" : "main";
+  const landing = (
+    <Content className="sod29-early-access" style={themeVars} dir="rtl">
       <div className="sod29-early-access-ambient" aria-hidden="true" />
 
       <header className="sod29-early-access-brand">
-        <img
+        {!PUBLIC_READING_RELEASE && <img
           src={BRAND_LOCKUP_2029.src}
           width={BRAND_LOCKUP_2029.width}
           height={BRAND_LOCKUP_2029.height}
           alt={BRAND_LOCKUP_2029.alt}
           className="sod29-early-access-lockup"
-        />
+        />}
         <p>המערכת החדשה של סוד 1820</p>
       </header>
 
@@ -166,7 +179,7 @@ export default function EarlyAccess2029Page() {
         <h2 id="early-access-signup-title">קבלו עדכון כשהשלב הבא של המערכת נפתח.</h2>
         <p>השאירו מייל ונשלח לכם את העדכון הראשון כשהכלים החדשים נפתחים לציבור.</p>
 
-        {state === "new" || state === "exists" ? (
+        {PUBLIC_READING_RELEASE ? <p role="status">עמוד הקמפיין נשמר לקריאה. ההרשמה אינה זמינה בפריוויו הזה.</p> : state === "new" || state === "exists" ? (
           <div className="sod29-early-access-success" role="status">
             {state === "new" ? "נרשמתם ✓ העדכון הראשון בדרך אליכם." : "אתם כבר רשומים ✓ נתראה בעדכון הבא."}
           </div>
@@ -205,7 +218,7 @@ export default function EarlyAccess2029Page() {
           href={WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => { try { track("campaign_landing", CAMPAIGN, "whatsapp_join", { source: "landing" }); } catch { /* noop */ } }}
+          onClick={() => { try { track("campaign_landing", CAMPAIGN, "whatsapp_click", { source: "landing" }); } catch { /* noop */ } }}
         >
           הצטרפו לקבוצה ←
         </a>
@@ -214,6 +227,9 @@ export default function EarlyAccess2029Page() {
       <footer className="sod29-early-access-footer">
         <span>SOD1820</span><span>·</span><span>המערכת החדשה נבנית עכשיו</span>
       </footer>
-    </main>
+    </Content>
   );
+  return PUBLIC_READING_RELEASE
+    ? <Sod2029Shell surface="home" title="גישה מוקדמת" introVariant="none">{landing}</Sod2029Shell>
+    : landing;
 }
