@@ -173,13 +173,13 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/closure-gate-hardening-2029.test.mjs",
     "test/content-first-2029.test.mjs",
+    "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
-    "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/follow-center-data-2029.test.mjs"
    ]
   },
   {
@@ -321,6 +321,7 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
@@ -376,8 +377,7 @@
     "קו תחתון",
     "רגיל",
     "רישום המכשיר הזה",
-    "רענון מהמקור",
-    "שיתוף"
+    "רענון מהמקור"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -2075,6 +2075,7 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
@@ -4080,6 +4081,7 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
@@ -7769,7 +7771,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 32,
    "tableWrites": 31,
-   "buttonLabels": 126
+   "buttonLabels": 127
   },
   "gematria-numbers": {
    "routes": 9,
@@ -7797,7 +7799,7 @@
    "routesWithAnyTest": 10,
    "rpcs": 51,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 103
   },
   "services": {
    "routes": 9,

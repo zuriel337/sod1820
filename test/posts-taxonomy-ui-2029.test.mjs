@@ -13,6 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const stripImports = source => source.replace(/^import[^\n]*\n/gm, "");
 const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"));
 const wrapper = stripImports(await readFile(new URL("../src/pages/PostsTaxonomy2029Page.jsx", import.meta.url), "utf8"))
+  .replace('import("../components/experience2029/PrayerCategorySources2029.jsx")', 'import("./src/components/experience2029/PrayerCategorySources2029.jsx")')
   .replace("export default function", "function");
 const outfile = resolve(`.test-taxonomy-ui-${process.pid}.mjs`);
 await build({ stdin: { contents: `
@@ -46,7 +47,13 @@ await build({ stdin: { contents: `
     <Route path="/2029/posts" element={<Posts2029Page/>}/>
     <Route path="*" element={<p>destination</p>}/></Routes></MemoryRouter>}
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile,
-external: ["react", "react-router-dom"], define: { "import.meta.env.VITE_INTEGRATED_PREVIEW": '"true"', "import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW": '"true"' } });
+plugins: [{ name: "prayer-public-reader-fixture", setup(builder) {
+  builder.onResolve({ filter: /researchViewMode\.js$/ }, args => args.importer.endsWith("PrayerCategorySources2029.jsx")
+    ? { path: "public-client", namespace: "prayer-fixture" } : undefined);
+  builder.onLoad({ filter: /.*/, namespace: "prayer-fixture" }, () => ({
+    contents: "export const getPublicResearchClient = () => globalThis.__taxonomyUi.prayerClient",
+  }));
+} }], external: ["react", "react-router-dom"], define: { "import.meta.env.VITE_INTEGRATED_PREVIEW": '"true"', "import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW": '"true"' } });
 const { TaxonomyTestApp } = await import(pathToFileURL(outfile));
 const previousDocument = globalThis.document;
 globalThis.document = { getElementById: () => ({ scrollIntoView() {} }) };
@@ -75,6 +82,27 @@ const textOf = node => typeof node === "string" ? node : node.children.map(textO
 const button = (root, label) => root.root.findAllByType("button").find(node => textOf(node) === label);
 async function mount(entry) { let root; await act(async () => { root = Renderer.create(React.createElement(TaxonomyTestApp, { entry })); }); return root; }
 async function settle(f, packet) { await act(async () => { f.requests.at(-1).resolve(packet); }); }
+
+test("the prayer category resolves only public sources and links directly to the authored text", async () => {
+  const f = fixture(), calls = [];
+  const query = {};
+  for (const key of ["from", "select", "in", "or"]) query[key] = (...args) => { calls.push([key, ...args]); return query; };
+  query.abortSignal = () => Promise.resolve({ data: [post(1075), post(31), post(154), { ...post(192), tags: ["טיוטה"] }] });
+  f.prayerClient = query;
+  const root = await mount("/category/תפילות");
+  try {
+    await settle(f, ready(31));
+    const links = root.root.findByProps({ role: "navigation", "aria-label": "תפילות ומקורות לפי נושא" }).findAllByType("a");
+    assert.deepEqual(links.map(link => link.props.href), ["/fixture-31?unit=prayer-ending#prayer-ending", "/fixture-154", "/fixture-1075"]);
+    assert.equal(f.seo.at(-1).path, "/category/תפילות");
+    assert.equal(calls.filter(call => call[0] === "from").length, 1);
+    const requestedIds = calls.find(call => call[0] === "in")[2];
+    assert.equal(requestedIds.length, 21);
+    assert.equal(new Set(requestedIds).size, requestedIds.length);
+    assert.match(calls.find(call => call[0] === "or")[1], /טיוטה/);
+    assert.doesNotMatch(calls.find(call => call[0] === "select")[1], /content/);
+  } finally { await act(async () => root.unmount()); }
+});
 
 for (const kind of ["tag", "category"]) for (const separator of [" ", "%20"]) {
   test(`${kind} ${separator} alias keeps the server's hyphen canonical during loading and after hydration`, async () => {
