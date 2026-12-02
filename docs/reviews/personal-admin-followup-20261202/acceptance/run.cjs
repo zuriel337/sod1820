@@ -14,7 +14,7 @@ fs.mkdirSync(RESULTS, { recursive: true }); fs.mkdirSync(SHOTS, { recursive: tru
 const POLICY = {
   pr: {
     'iPhone 13': { all: ['research-data', 'follows-main', 'follows-channel-consent', 'messages-thread', 'messages-replies'],
-      dark: ['research-empty', 'research-fail', 'follows-guest', 'follows-unfollow-failed', 'follows-channels-not-ready', 'messages-inbox', 'page-editor', 'panel', 'public-page', 'profile', 'notes', 'progress'],
+      dark: ['research-empty', 'research-fail', 'follows-guest', 'follows-unfollow-failed', 'follows-channels-not-ready', 'follows-continuity', 'follows-needs-confirm', 'messages-inbox', 'page-editor', 'panel', 'public-page', 'profile', 'notes', 'progress'],
       light: ['page-editor'], parchment: ['page-editor'] },
     'Pixel 5': { dark: ['research-data', 'follows-main', 'messages-thread'], parchment: ['research-data', 'follows-main', 'messages-thread'] },
     '390x844': { dark: ['research-data', 'follows-main'] },
@@ -186,7 +186,7 @@ let browser;
     // channel panel: whatsapp / push rows
     const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.fc-chan')].map(r => [r.dataset.channel, { status: r.dataset.status, text: r.innerText.replace(/\s+/g, ' '), buttons: [...r.querySelectorAll('button')].map(b => b.innerText.trim()) }])));
     check('follows', 'WhatsApp row: unlinked -> "נדרש חיבור", no button', rows.whatsapp?.status === 'needs' && rows.whatsapp.buttons.length === 0, rows.whatsapp);
-    check('follows', 'Push row: unavailable here -> "נדרש חיבור", no button', rows.push?.status === 'needs' && rows.push.buttons.length === 0, rows.push);
+    check('follows', 'Push row: no offer before the server has a delivery path -> "לא זמין עדיין", no button, says why', rows.push?.status === 'unavailable' && rows.push.buttons.length === 0 && /אין שליחת התראות לדפדפן/.test(rows.push.text), rows.push);
     check('follows', 'In-app row always on; email row offers "הפעלת מייל"', rows.in_app?.status === 'on' && rows.email?.buttons.includes('הפעלת מייל'), { in_app: rows.in_app?.status, email: rows.email?.buttons });
     // email consent: start -> consent text -> cancel (no write) -> start -> confirm -> read back -> revoke -> read back
     S.log.phase = 'follows-email-consent';
@@ -233,7 +233,39 @@ let browser;
     check('follows-guest', 'guest (no session) sees a sign-in state, not member data', info.principal === 'guest' || info.loginCard, info);
   });
 
-  await withSession('follows-channels-not-ready', { mock: { notif: { consentMode: 'missing' } } }, async (S) => {
+  // a member served today by the continuity import (C2b): no new approval asked, a visible stop, read back after the stop
+  await withSession('follows-continuity', { mock: { notif: { email: { preferred: false, consentAt: '2026-12-03T08:00:00Z', ledger: 'grant', basis: 'transitional_service' } } } }, async (S) => {
+    const { page, st } = S;
+    await open(S, '/2029/me/notifications', '[data-channel-panel="ready"]');
+    await waitFor(page, () => document.querySelectorAll('.fc-chan').length >= 4, null, 12000);
+    await sleep(600);
+    await screen(S, 'follows-continuity', { flow: 'follows-continuity', end: false });
+    const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.fc-chan')].map(r => [r.dataset.channel, { status: r.dataset.status, text: r.innerText.replace(/\s+/g, ' '), buttons: [...r.querySelectorAll('button')].map(b => b.innerText.trim()) }])));
+    check('follows-continuity', 'continuity member: email is "פעיל", the line says it continues as before, no new approval is asked, the only button is the stop', rows.email?.status === 'on' && /כמו עד היום/.test(rows.email.text) && rows.email.buttons.length === 1 && /ביטול הסכמה/.test(rows.email.buttons[0]) && !/אשר כדי/.test(rows.email.text), rows.email);
+    check('follows-continuity', 'push stays unavailable with no button', rows.push?.status === 'unavailable' && rows.push.buttons.length === 0, rows.push);
+    const cs0 = st.calls.filter(c => c.kind === 'rpc:notification_channel_set_v1').length;
+    await page.locator('.fc-chan[data-channel=email]').getByRole('button', { name: 'ביטול הסכמה: מייל' }).click();
+    const off = await waitFor(page, () => document.querySelector('.fc-chan[data-channel=email]')?.dataset.status === 'off', null, 9000);
+    const sets = st.calls.filter(c => c.kind === 'rpc:notification_channel_set_v1');
+    check('follows-continuity', 'the stop writes one revoke (email, off, personal-area) and the screen reads the server back before showing "כבוי"', off && sets.length === cs0 + 1 && sets.at(-1).on === false && sets.at(-1).source === 'personal-area', sets.at(-1));
+  });
+
+  // an old saved preference WITHOUT a documented consent: the server will not send, and the screen says so instead of showing "on"
+  await withSession('follows-needs-confirm', { mock: { notif: { email: { preferred: true, consentAt: null, ledger: null, basis: 'explicit' } } } }, async (S) => {
+    const { page, st } = S;
+    await open(S, '/2029/me/notifications', '[data-channel-panel="ready"]');
+    await waitFor(page, () => document.querySelectorAll('.fc-chan').length >= 4, null, 12000);
+    await sleep(600);
+    await screen(S, 'follows-needs-confirm', { flow: 'follows-needs-confirm', end: false });
+    const row = await page.evaluate(() => { const r = document.querySelector('.fc-chan[data-channel=email]'); return { status: r.dataset.status, text: r.innerText.replace(/\s+/g, ' '), buttons: [...r.querySelectorAll('button')].map(b => b.innerText.trim()) }; });
+    check('follows-needs-confirm', 'saved preference without a documented consent: "נדרש אישור", not "פעיל"; the one button asks for the consent', row.status === 'confirm' && /נדרש אישור/.test(row.text) && /לא ישלח מייל בלי הסכמה מתועדת/.test(row.text) && row.buttons.length === 1, row);
+    await page.locator('.fc-chan[data-channel=email]').getByRole('button', { name: 'הפעלת מייל' }).click(); await sleep(300);
+    await page.locator('.fc-chan[data-channel=email]').getByRole('button', { name: 'אישור הסכמה' }).click();
+    const on = await waitFor(page, () => document.querySelector('.fc-chan[data-channel=email]')?.dataset.status === 'on', null, 9000);
+    check('follows-needs-confirm', 'one explicit confirmation records the grant and the read-back shows "פעיל"', on && st.calls.filter(c => c.kind === 'rpc:notification_channel_set_v1').length === 1, st.calls.filter(c => c.kind === 'rpc:notification_channel_set_v1').at(-1));
+  });
+
+  await withSession('follows-channels-not-ready', { mock: { notif: { consentMode: 'missing', sendingMode: 'missing' } } }, async (S) => {
     const { page, st } = S;
     await open(S, '/2029/me/notifications', '[data-channel-panel="unavailable"], [data-channel-panel="ready"]');
     await waitFor(page, () => document.querySelectorAll('.fc-chan').length >= 4, null, 12000);

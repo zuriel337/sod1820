@@ -6,6 +6,7 @@ jobs=(
   "iPhone 13|light|pr|http://127.0.0.1:4173"
   "iPhone 13|parchment|pr|http://127.0.0.1:4173"
   "Pixel 5|dark|pr|http://127.0.0.1:4173"
+  "Pixel 5|light|pr|http://127.0.0.1:4173"
   "Pixel 5|parchment|pr|http://127.0.0.1:4173"
   "390x844|dark|pr|http://127.0.0.1:4173"
   "iPhone 13|dark|main|http://127.0.0.1:4174"

@@ -58,7 +58,8 @@ function defaultState() {
       ],
       readFail: false, prefsFail: false, topics: ['author:רחל לוי', 'series:reality-map', 'number:1820'], channels: [],
       unfollowFail: false, consentMode: 'ready', // ready | missing | failed
-      email: { preferred: false, consentAt: null }, waLinked: false,
+      sendingMode: 'ready', // ready | missing | failed  (notification_channel_sending_v1, C2 v2)
+      email: { preferred: false, consentAt: null, ledger: null, basis: 'explicit' }, waLinked: false,
     },
     dm: {
       inbox: [
@@ -244,7 +245,7 @@ async function install(page, st, log, { signedIn = true } = {}) {
         if (st.notif.consentMode === 'failed') return boom();
         const e = st.notif.email;
         return J(route, { channels: {
-          email: { preferred: e.preferred, consent_last: e.consentAt ? { action: e.preferred ? 'grant' : 'revoke', at: e.consentAt } : null, sent_30d: 2 },
+          email: { preferred: e.preferred, consent_last: e.consentAt ? { action: e.ledger || (e.preferred ? 'grant' : 'revoke'), at: e.consentAt } : null, sent_30d: 2 },
           push: { preferred: false, consent_last: null, sent_30d: 0 }, whatsapp: { preferred: false, consent_last: null, sent_30d: 0 } },
           push: { subscriptions: 0 }, whatsapp: { linked: st.notif.waLinked } });
       }
@@ -252,8 +253,19 @@ async function install(page, st, log, { signedIn = true } = {}) {
         note(name); rec('rpc:' + name, { channel: b?.p_channel, on: b?.p_on, source: b?.p_source });
         if (st.notif.consentMode === 'missing') return miss();
         if (st.notif.setFail) return boom();
-        if (b.p_channel === 'email') { st.notif.email = { preferred: b.p_on, consentAt: '2026-12-02T12:00:00Z' }; }
+        if (b.p_channel === 'email') { st.notif.email = { preferred: b.p_on, consentAt: '2026-12-02T12:00:00Z', ledger: b.p_on ? 'grant' : 'revoke', basis: 'explicit' }; }
         return J(route, { ok: true, channel: b.p_channel, on: b.p_on, at: '2026-12-02T12:00:00Z' });
+      }
+      case 'notification_channel_sending_v1': {
+        note(name); rec('rpc:' + name, {});
+        if (st.notif.sendingMode === 'missing') return miss();
+        if (st.notif.sendingMode === 'failed') return boom();
+        const e = st.notif.email, documented = e.ledger === 'grant';
+        // the server rule (C2 v2): a documented grant; an explicit one also needs the channel in preferences; a transitional one does not
+        const allowed = documented && (e.basis === 'transitional_service' || e.basis === 'legacy_documented' ? true : e.preferred);
+        return J(route, { ok: true, contract: 'notification_channel_sending_v1', generated_at: '2026-12-03T09:00:00Z',
+          email: { allowed, documented, basis: documented ? e.basis : null, since: documented ? (e.consentAt || '2026-12-03T08:00:00Z') : null },
+          whatsapp: { allowed: false, documented: false, linked: st.notif.waLinked }, push: { allowed: false, delivery_path: false, reason: 'no_member_event_sender' } });
       }
       case 'update_my_page_config': { note(name); rec('rpc:' + name, { keys: Object.keys(b?.p_config || {}), sections: (b?.p_config?.sections || []).map(s => s.id + ':' + s.visible).join(',') }); return J(route, { ok: true }); }
       case 'link_identity': case 'ingest_event': case 'track_visit': case 'claim_research_lead': case 'claim_daily_credit': case 'claim_my_founding_grants': case 'claim_wa_activity_credits': case 'world_group_source_arrivals_v2': note('baseline:' + name); return J(route, 'null');
