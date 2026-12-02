@@ -2765,6 +2765,12 @@ test('unified research matrix places its controls left or above and shows three 
     ]});
     const stage=page.locator('.els29-native-stage');
     assert.equal(await stage.locator('.is-finding[data-els-index="60941"]').count(),1);
+    const reading=stage.locator('.els29-axis-phrase');
+    assert.deepEqual(await reading.getByRole('button').allTextContents(),['תורה','קדשה','התורה','אמיתית','בריתאור']);
+    const finding=reading.getByRole('button',{name:'בריתאור',exact:true});
+    await finding.click();
+    assert.equal(await finding.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>window.__state.axis.hitId),restored.axis);
     for(const width of mobile?[320,360,390,430]:[1440]){
       await page.setViewportSize({width,height:900});
       for(const theme of ['light','parchment','dark']){
@@ -2775,7 +2781,12 @@ test('unified research matrix places its controls left or above and shows three 
           return {railRight:box.right,railTop:box.top,railBottom:box.bottom,matrixLeft:matrix.left,matrixTop:matrix.top,
             matrixBottom:matrix.bottom,overflow:document.documentElement.scrollWidth>innerWidth};
         });
-        if(mobile)assert.ok(geometry.railBottom<=geometry.matrixTop+1,JSON.stringify({width,theme,geometry}));
+        if(mobile){
+          assert.ok(geometry.railBottom<=geometry.matrixTop+1,JSON.stringify({width,theme,geometry}));
+          assert.ok(geometry.railBottom-geometry.railTop<=56,JSON.stringify({width,theme,geometry}));
+          const rowCount=await reading.getByRole('button').evaluateAll(elements=>new Set(elements.map(element=>element.getBoundingClientRect().top)).size);
+          assert.equal(rowCount,1,`${width}/${theme}`);
+        }
         else {
           assert.ok(geometry.railRight<=geometry.matrixLeft+1,JSON.stringify(geometry));
           assert.ok(geometry.railTop<geometry.matrixBottom,JSON.stringify(geometry));
@@ -2807,6 +2818,14 @@ test('unified research matrix places its controls left or above and shows three 
         view.scrollLeft+=(Math.min(...cells.map(cell=>cell.left))+Math.max(...cells.map(cell=>cell.right)))/2-(viewport.left+viewport.width/2);
       });
       await stage.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,`els-research-matrix-${mobile?'mobile':'desktop'}.png`)});
+    }
+    const watch=page.getByRole('button',{name:'צפה בצופן',exact:true});
+    await watch.click();
+    const player=page.getByRole('group',{name:'מצלמה והצגת המטריצה',exact:true});
+    for(const term of ['תורה','קדשה','התורה','אמיתית','בריתאור']){
+      await player.getByRole('button',{name:'הבא',exact:true}).click();
+      assert.equal(await player.getByRole('status').textContent(),term);
+      assert.equal(await reading.getByRole('button',{name:term,exact:true}).getAttribute('aria-pressed'),'true');
     }
   },{realHost:true,loadGolden:false,mobile,tier:'registered'});
  });
@@ -4551,8 +4570,9 @@ test('Research row gaps scan the displayed geometry and verify a finding at its 
   await withNative({width:390,height:900},async page=>{
     const original=await page.evaluate(()=>window.__state);
     const rail=page.getByRole('group',{name:'מסך מלא ופריסת שורות',exact:true});
-    assert.equal(await rail.getByRole('button',{name:'רווח של שורה אחת',exact:true}).isDisabled(),true,'no exact division of this axis into double rows');
-    await rail.getByRole('button',{name:'רווח של ארבע שורות',exact:true}).click();
+    const rowSpacing=rail.getByRole('combobox',{name:'ריווח שורות',exact:true});
+    assert.equal(await rowSpacing.getByRole('option',{name:'רווח של שורה אחת',exact:true}).isDisabled(),true,'no exact division of this axis into double rows');
+    await rowSpacing.selectOption('4');
     const folded=page.locator('.els29-fold[data-fold-width="2013"]');
     await folded.locator('.els29-native-cell.is-axis').first().waitFor();
     const windowResponse=await page.evaluate(()=>window.__lens);
@@ -4561,6 +4581,15 @@ test('Research row gaps scan the displayed geometry and verify a finding at its 
     const rows=await folded.locator('.els29-native-matrix-row').evaluateAll(nodes=>nodes.flatMap((row,index)=>row.querySelector('.is-axis')?[index]:[]));
     assert.ok(rows.length>=2);
     assert.ok(rows.slice(1).every((row,i)=>row-rows[i]===5),'four real rows lie between consecutive axis letters');
+    const toolbar=folded.locator('.els29-fold-toolbar');
+    const more=toolbar.getByText('עוד',{exact:true});
+    assert.ok((await toolbar.boundingBox()).height<=56,'navigation is one row when the disclosure is closed');
+    if(process.env.ELS_SCREENSHOT_DIR){
+      await page.locator('.els29-native-stage').screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'els-compact-fold-mobile.png')});
+    }
+    await more.click();
+    await toolbar.locator('.els29-fold-mobile-content').getByText(/שורות .*עמודות/).waitFor();
+    await more.click();
     await openDiscoveryTools(page);
     const panel=page.getByRole('region',{name:'גילוי וקשרים במטריצה',exact:true});
     await panel.getByLabel('מסלול הגילוי').selectOption('both');
@@ -4586,7 +4615,8 @@ test('Research row gaps scan the displayed geometry and verify a finding at its 
     const refreshed=await page.evaluate(()=>window.__log.filter(entry=>entry.lens==='matrix-window'&&entry.ok).at(-1));
     assert.equal(refreshed.target.foldWindowId,windowResponse.target.foldWindowId,'adding a mark preserves the scan window');
     assert.deepEqual(await page.evaluate(()=>window.__state.axis),original.axis);
-    await rail.getByRole('button',{name:'רגיל',exact:true}).click();
+    await folded.getByText('עוד',{exact:true}).click();
+    await folded.getByRole('button',{name:'חזרה לרוחב הרגיל',exact:true}).click();
     assert.equal(await panel.locator('[data-lexicon-hit]').count(),0,'folded candidates do not leak into the regular window');
     assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0);
   },{realHost:true,loadGolden:true});
@@ -5098,12 +5128,14 @@ test('337 reliability: consent, guest return, member retry, reload and private r
    };
    await saveAction.waitFor();
    assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(key=>key.startsWith('sod1820:els-recovery:'))),false);
-   await consent.check();
+   assert.equal(await consent.isVisible(),false);
    const axis=await page.evaluate(()=>window.__state.axis.hitId);
    await saveAction.scrollIntoViewIfNeeded();
    assert.ok((await saveAction.boundingBox()).height>=44);
    await shot('els-337-matrix-save-mobile.png');
    await saveAction.click();
+   await consent.check();
+   assert.equal(await page.locator('.els29-native-save').getByLabel('שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות').isChecked(),true);
    const login=page.getByRole('link',{name:'היכנסו לחשבון כדי לשמור'});
    assert.equal(new URL(await login.getAttribute('href'),page.url()).searchParams.get('returnTo'),'/code?mode=research');
    assert.equal(await note.count(),0);

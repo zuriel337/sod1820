@@ -41,7 +41,7 @@ function SavedCipherPublication({ row, user, busy, pending, onPending, onPublish
   </div>;
 }
 
-export default function ElsSavePanel2029({ visible, state, matrix, user, pending, busy, result, onSave, onWorkspace, intent = "save", isAdmin, onPublishPending, onPublished, loginHref = "/login", restoredForm, onDraftChange }) {
+export default function ElsSavePanel2029({ visible, state, matrix, user, pending, busy, result, onSave, onWorkspace, intent = "save", isAdmin, onPublishPending, onPublished, loginHref = "/login", restoredForm, onDraftChange, draftControls }) {
   const uid = useId();
   const [title, setTitle] = useState("");
   const [axisReading, setAxisReading] = useState("");
@@ -85,6 +85,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
     {publishing ? (user && !savedPublication ? <p className="els29-native-muted">
       {publishToLibrary ? "הממצא המאומת יישמר ויהיה גלוי לכולם בספרייה המרכזית." : "הממצא המאומת יישמר ויהיה גלוי לכולם בדף שלי. אפשר לבקש להוסיף אותו לספרייה המרכזית לאחר הפרסום."}
     </p> : null) : <p className="els29-native-muted">{updating ? "הממצאים וההסבר יעדכנו את אותה רשומה, שנשארת פרטית." : copying ? "הצופן המקורי נשאר בידי מי ששמר אותו. השמירה יוצרת עותק משלך." : "השמירה כוללת את הציר, הממצאים והגדרות התצוגה. כברירת מחדל הצופן נשמר פרטי וגלוי רק לכם. אם תבחרו לפרסם אותו בדף שלי, כל אדם וגוגל יוכלו לפתוח ולשתף אותו, בלי אישור. הוספה לספרייה המרכזית היא בקשה נפרדת שמאשר המנהל."}</p>}
+    {draftControls}
     {!user ? <div className="els29-native-save-guest">
       <p className="els29-native-muted">{publishing ? "כדי לפרסם ממצא, היכנסו לחשבון או הירשמו." : "אפשר לחפש ולבדוק צפנים בלי חשבון. כדי לשמור צופן ולחזור אליו, צריך להיכנס או להירשם."}</p>
       <a className="r29-btn is-primary" href={loginHref}>{publishing ? "היכנסו לחשבון כדי לפרסם" : "היכנסו לחשבון כדי לשמור"}</a>

@@ -459,6 +459,15 @@ function MatrixSideRail({ active, fold, onFold, fullscreen, onFullscreen, contex
     <button type="button" className="els29-fs-toggle" disabled={!active && !fullscreen} aria-pressed={fullscreen} onClick={onFullscreen} aria-label={fullscreen ? "יציאה ממסך מלא" : "מסך מלא"} title={fullscreen ? "יציאה ממסך מלא" : "מטריצה במסך מלא"}>{fullscreen ? "⤡" : "⤢"}</button>
     <hr aria-hidden="true" />
     <small>שורות רווח</small>
+    <select className="els29-rail-select" aria-label="ריווח שורות" value={fold.option?.between ?? 0} disabled={!active}
+      onChange={event => {
+        const option = fold.options.find(item => item.between === Number(event.target.value));
+        if (option && fold.option !== option) onFold(option.base ? null : option.width);
+      }}>
+      {ROW_GAP_LABELS.map((label, gap) => <option key={gap} value={gap} disabled={!fold.options.some(item => item.between === gap)}>
+        {gap ? label : "ריווח רגיל"}
+      </option>)}
+    </select>
     {ROW_GAP_LABELS.map((label, gap) => {
       const option = fold.options.find(item => item.between === gap);
       return <button key={label} type="button" className="els29-rail-width" aria-label={label}
@@ -1129,7 +1138,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const wordsMode = presentation?.mode === "words";
   const axisWords = useMemo(() => compactWorkspace ? projectElsAxisWords(engineState, savedAxisMatches ? matrix?.title : null, savedAxisMatches ? matrix?.positions?.axisReading : null) : [],
     [compactWorkspace, engineState, savedAxisMatches, matrix?.title, matrix?.positions?.axisReading]);
-  const [focusedAxisWord, setFocusedAxisWord] = useState(null);
+  const [focusedReading, setFocusedReading] = useState(null);
+  const readingStrip = useRef(null);
   const cameraAxis = engineState?.axis?.hitId ? `${matrix?.id || ""}:${engineState.scope}:${engineState.axis.hitId}` : null;
   const savedLoadKey = matrixFirst ? elsMatrixLoadKey(matrix, researchLoad?.researchCommand === true ? null : researchLoad) : null;
   const savedLoadComplete = Boolean(savedLoadKey && completedLoadKey === savedLoadKey);
@@ -1139,6 +1149,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     && ["axis-ready", "restoring-findings"].includes(operations.load.status));
   const wordsPlan = useMemo(() => projectElsOpeningWords(progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace && !reducedCameraMotion),
     [progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace, reducedCameraMotion]);
+  const readingFindings = unifiedWorkspace && savedAxisMatches && !progressiveLoading ? progressivePlan.steps.slice(1) : [];
   const presentationPlan = useMemo(() => meetingMode && meetingPlan ? meetingPlan
     : filmMode ? projectElsFilm(progressivePlan, engineState?.matrix) : wordsMode ? wordsPlan : progressivePlan,
   [meetingMode, meetingPlan, filmMode, wordsMode, wordsPlan, progressivePlan, engineState?.matrix]);
@@ -1278,8 +1289,19 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   }, [activePresentation, presentationPlan.key, presentationPlan.steps.length, currentFrameSeconds, reducedCameraMotion, playbackVisible, tourMode, wordsMode, matrixFirst, progressiveLoading, inlinePlayer]);
   const frameIndex = activePresentation?.index ?? -1;
   const activeWordFrame = wordsMode ? presentationPlan.steps[frameIndex] : null;
+  const manualReading = focusedReading?.axis === cameraAxis ? focusedReading : null;
   const axisReadingWord = activeWordFrame?.axisWord ? activeWordFrame
-    : focusedAxisWord?.axis === cameraAxis ? axisWords[focusedAxisWord.index] : null;
+    : activeWordFrame ? null : axisWords[manualReading?.index];
+  useEffect(() => {
+    const strip = readingStrip.current;
+    if (!activeWordFrame || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    const button = strip.querySelector('button[aria-pressed="true"]');
+    if (!button) return;
+    const viewport = strip.getBoundingClientRect();
+    const word = button.getBoundingClientRect();
+    const offset = word.left < viewport.left ? word.left - viewport.left : Math.max(0, word.right - viewport.right);
+    if (offset) strip.scrollBy({ left: offset, behavior: "instant" });
+  }, [activeWordFrame]);
   useEffect(() => {
     if (frameIndex < 0 || !playbackVisible || document.hidden) return;
     const openingFrame = tourMode && frameIndex === 0 && Number.isInteger(openingIntersection);
@@ -2445,6 +2467,17 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     }}
   ><NavigationIcon2029 name={icon} /><small>{tool === "findings" ? "סריקה" : label}</small></button>);
   const sideContextTools = unifiedWorkspace && sideRail && matrixActive && !fullscreen && !cameraFullscreen && !presentationView;
+  const focusReadingFinding = step => {
+    pauseCamera();
+    const index = wordsMode ? presentationPlan.steps.indexOf(step) : -1;
+    if (index >= 0) setPresentation(current => current && ({ ...current, index, auto: false }));
+    setFocusedReading({ axis: cameraAxis, finding: step.label });
+    if (focusElsPresentationStep(cameraViewport(), step, { smooth: !reducedCameraMotion })) return;
+    const finding = engineState.findings.find(item => item.t === step.label);
+    const hit = [...(finding?.hits || []), ...(finding?.sourceHits || [])]
+      .find(item => item.shown && item.withinRadius !== false && (item.verified || item.kind === "source-sequence"));
+    if (hit) setDistantFinding({ term: step.label, hitId: hit.hitId, axis: foldIdentity });
+  };
   return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " r29 is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
     style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark }}>
@@ -2462,16 +2495,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       : researchWorkspace && readingActive ? readingPending ? "Fable סורק את המטריצה…" : "Fable סורק מופע אחר…"
       : lensPending ? "טוען מקור והקשר…" : null} />
     <SearchProgress operation={operations.search} onCancel={() => cancelOperation("search", { keepPartial: operations.search?.found > 0 })} />
-    {!classicOpen && !presentationView ? <div className="els29-local-draft">
-      {draftOffer ? <div role="group" aria-label="שחזור טיוטת מחקר">
+    {!classicOpen && !presentationView && draftOffer ? <div className="els29-local-draft">
+      <div role="group" aria-label="שחזור טיוטת מחקר">
         <span>יש טיוטת מחקר מהכרטיסייה הזאת.</span>
         <button type="button" onClick={restoreLocalDraft}>שחזר טיוטה</button>
         <button type="button" onClick={discardLocalDraft}>מחק טיוטה</button>
-      </div> : <label><input type="checkbox" checked={draftOptIn}
-        onChange={event => event.target.checked ? setAllowedDraftContext(draftContext) : discardLocalDraft()} />
-        שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות
-      </label>}
-      {draftWarning ? <p role="status">לא ניתן לשמור טיוטה בכרטיסייה. אפשר להמשיך לעבוד ולשמור את הצופן בחשבון.</p> : null}
+      </div>
     </div> : null}
     {notice ? <div className="els29-native-notice" role="status">{notice}{accountRequired ? <> · <a href="/login">כניסה לחשבון</a></> : null}</div> : null}
 
@@ -2552,14 +2581,21 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           {!matrixFirst ? <small>{tourMode ? "המצלמה עוברת בין סימונים שכבר מופיעים במטריצה." : "אפשר להקליט את ההצגה באמצעות כלי צילום המסך במכשיר."}</small> : null}
         </section> : null}
           </div> : null}
-          {compactWorkspace && axisVisible && axisWords.length > 0 ? <div className="els29-axis-phrase" role="group" aria-label="קריאת הציר הראשי" dir="rtl">
-            {axisWords.map((word, index) => <button type="button" className="r29-btn is-quiet" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
-              onClick={() => {
-                pauseCamera();
-                if (wordsMode) setPresentation(current => current && ({ ...current, index: index + 1, auto: false }));
-                setFocusedAxisWord({ axis: cameraAxis, index });
-                focusElsPresentationStep(cameraViewport(), word, { smooth: !reducedCameraMotion });
-              }}>{word.label}</button>)}
+          {compactWorkspace && axisVisible && (axisWords.length > 0 || readingFindings.length > 0) ? <div ref={readingStrip} className="els29-axis-phrase" dir="rtl">
+            {axisWords.length ? <div className="els29-axis-words" role="group" aria-label="קריאת הציר הראשי">
+              {axisWords.map((word, index) => <button type="button" className="r29-btn is-quiet" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
+                onClick={() => {
+                  pauseCamera();
+                  if (wordsMode) setPresentation(current => current && ({ ...current, index: index + 1, auto: false }));
+                  setFocusedReading({ axis: cameraAxis, index });
+                  focusElsPresentationStep(cameraViewport(), word, { smooth: !reducedCameraMotion });
+                }}>{word.label}</button>)}
+            </div> : null}
+            {readingFindings.length ? <div className="els29-axis-words els29-axis-findings" role="group" aria-label="ממצאי הצופן לפי סדר ההצגה">
+              {readingFindings.map(step => <button type="button" className="r29-btn is-quiet" key={step.label}
+                aria-pressed={activeWordFrame ? activeWordFrame === step : manualReading?.finding === step.label}
+                onClick={() => focusReadingFinding(step)}>{step.label}</button>)}
+            </div> : null}
           </div> : null}
           {buildingMatrix ? <div className="els29-matrix-entry-loading" role="status" data-saved-poster={openingPoster ? "true" : undefined}>
             {openingPoster ? <img className="els29-saved-poster" src={openingPoster} alt="תמונת המטריצה השמורה" fetchPriority="high"
@@ -2814,6 +2850,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             onSaved?.(row);
           }}
           loginHref={`/login?returnTo=${encodeURIComponent(draftTarget)}`} restoredForm={restoredDraft?.form} onDraftChange={setDraftForm}
+          draftControls={!draftOffer ? <div className="els29-local-draft">
+            <label><input type="checkbox" checked={draftOptIn}
+              onChange={event => event.target.checked ? setAllowedDraftContext(draftContext) : discardLocalDraft()} />
+              שמור טיוטה בכרטיסייה הזאת לשחזור אחרי רענון או התחברות
+            </label>
+            {draftWarning ? <p role="status">לא ניתן לשמור טיוטה בכרטיסייה. אפשר להמשיך לעבוד ולשמור את הצופן בחשבון.</p> : null}
+          </div> : null}
           pending={savePending} busy={matrixEditsPending} result={saveResult}
           onSave={requestSave} onWorkspace={publicClassic ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
           />
