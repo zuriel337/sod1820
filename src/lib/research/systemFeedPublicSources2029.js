@@ -123,6 +123,18 @@ export function seriesCatalogToSystemItems(catalog) {
       thumbUrl: /^https:\/\//.test(item.imageUrl || "") ? item.imageUrl : null,
       seriesKey: series.key, seriesLabel: series.label, researchCount: 0, numbers: [], publicState: "published_source_representation" })));
 }
+// A cipher published in the library is a site update (ZURIEL 2.12.2026: "אם פרסמתי צופן חדש זה מופיע בעדכונים אחרונים בדף הבית וכמובן בתוך עכשיו"): the same predicate as the library and the
+// ciphers counter (status published, visibility public, not hidden from the Home), linked to its own page. No author name is carried (a private profile never yields a name); a cipher has no
+// publication timestamp, so its date is the day it was created.
+const CIPHER_SLUG = /^[^/?#\s\u0000-\u001f]{1,200}$/;
+export function publicCipherToSystemItem(row) {
+  const at = date(row?.created_at), title = text(row?.title).trim();
+  if (!UUID.test(row?.id || "") || !at || !title || row.status !== "published" || row.visibility !== "public" || row.home_hidden === true || !CIPHER_SLUG.test(row.slug || "")) return null;
+  return { id: `cipher:${row.id}`, kind: "source", sourceKind: "public_cipher", sourceLabel: "צופן בספרייה", label: title.slice(0, 160),
+    creator: "ספריית הצפנים", at, arrivalAt: at, recordedAt: at, sourcePublishedAt: at, sourceRef: `els_records:${row.id}`,
+    href: `/codes/${encodeURIComponent(row.slug)}`, thumbUrl: /^https:\/\//.test(row.image_url || "") ? row.image_url : null,
+    publicState: "published_cipher", researchCount: 0, numbers: [] };
+}
 export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
@@ -130,6 +142,9 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
+  const cipherRead = read(api.from("els_records").select("id,slug,title,image_url,created_at,status,visibility,home_hidden")
+    .eq("status", "published").eq("visibility", "public").or("home_hidden.is.null,home_hidden.eq.false").not("slug", "is", null)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(6)).then(rows => ({ rows }), error => ({ error }));
   let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
     .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
     .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
@@ -144,6 +159,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   ]);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;
+  const cipherResult = await cipherRead;
   if (signal?.aborted) throw new DOMException("Now source read canceled", "AbortError");
   const seriesItems = seriesResults.flatMap((r, i) => r.status === "fulfilled" ? r.value.items.map(item => approvedSeriesToSystemItem(item, seriesSpecs[i])).filter(Boolean) : []);
   const sourceStates = results.map((r, i) => ({ source: i < keys.length ? keys[i] : "gallery",
@@ -165,5 +181,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const ids = new Set(seriesItems.map(item => item.id));
   const catalogItems = catalogResult.catalog ? seriesCatalogToSystemItems(catalogResult.catalog) : [];
   const catalogState = { source: "series-posts", status: catalogResult.error ? "failed" : catalogResult.catalog.series.some(series => series.readState === "failed") ? "failed" : catalogItems.length ? "read" : "measured_empty" };
-  return { items: [...seriesItems, ...channelItems.filter(item => !ids.has(item.id)), ...catalogItems], sourceStates: [...sourceStates, ...seriesStates, catalogState] };
+  const cipherItems = cipherResult.rows ? cipherResult.rows.map(publicCipherToSystemItem).filter(Boolean) : [];
+  const cipherState = { source: "ciphers", status: cipherResult.error ? String(cipherResult.error?.code) === "42501" ? "access_filtered" : "failed" : cipherItems.length ? "read" : "measured_empty" };
+  return { items: [...seriesItems, ...channelItems.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }

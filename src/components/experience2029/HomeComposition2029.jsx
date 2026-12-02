@@ -22,6 +22,7 @@ const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
 const HomeOrGeulaStories2029 = lazy(() => import("./HomeOrGeulaStories2029.jsx"));
 const HomeExternalIntake2029 = lazy(() => import("./HomeExternalIntake2029.jsx"));
 const DimensionFiveRow2029 = lazy(() => import("./DimensionFiveRow2029.jsx"));
+const HomeTreasureGematria2029 = lazy(() => import("./HomeTreasureGematria2029.jsx"));
 const HomeRollingWindow2029 = lazy(() => import("./HomeRollingWindow2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
@@ -586,6 +587,7 @@ export default function HomeComposition2029({
     </div>
     <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
       <HomeFeaturedPost2029 state={featured} mediaFor={homeMediaProps2029} />
+      {!corePublic ? <Suspense fallback={null}><HomeTreasureGematria2029 enabled={treasuryAdmitted} /></Suspense> : null}
     </Section>
     <div ref={siboniRef} className="h29-siboni-slot">
       {siboniAdmitted ? <Suspense fallback={null}><SiboniGate50HomeCard2029 /></Suspense> : null}
