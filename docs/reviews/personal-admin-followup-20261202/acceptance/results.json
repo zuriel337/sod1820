@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T15:39:54.738Z",
+ "generatedAt": "2026-12-02T16:06:30.257Z",
  "runs": {
   "main|iPhone 13|dark": {
    "file": "main__ip13__dark.json",
@@ -1296,86 +1296,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 13
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 13
-       },
-       {
-        "a": "לילה",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 32,
-        "oy": 13
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 44,
-        "oy": 15
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "? מה זה?",
-        "b": "מחובר",
-        "ox": 35,
-        "oy": 7
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 16
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "שלב",
-        "ox": 25,
-        "oy": 14
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -1390,22 +1311,6 @@
     ],
     "ctrlOverlap": [
      {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
-      ]
-     },
-     {
       "id": "panel",
       "sample": [
        "פתח את הפוסט ← <> הפנקס שלי הערות פרטיות, נשמרות בחשבון",
@@ -1419,14 +1324,7 @@
     "presetApplied": [
      "dark"
     ],
-    "contrastFails": [
-     {
-      "id": "research-note-editor",
-      "fails": [
-       "2 [main] 3.99:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     }
-    ],
+    "contrastFails": [],
     "contrastFrameFails": [
      {
       "id": "research-data",
@@ -1510,10 +1408,10 @@
       "n": 5
      },
      "main": {
-      "min": 3.99,
-      "text": "2",
-      "screen": "research-note-editor",
-      "n": 64
+      "min": 8.27,
+      "text": "🔗 קישורים חיצוניים (עד 6)",
+      "screen": "page-editor",
+      "n": 56
      },
      "bar:button-other": {
       "min": 11.97,
@@ -1598,8 +1496,8 @@
      {
       "id": "research-note-editor",
       "blue": 8.5,
-      "gold": 1.4,
-      "brownWarm": 17.4
+      "gold": 1.3,
+      "brownWarm": 17.3
      },
      {
       "id": "research-empty",
@@ -1776,11 +1674,10 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 22,
-    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -1985,86 +1882,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 13
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 13
-       },
-       {
-        "a": "יום",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 19,
-        "oy": 13
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 12
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 44,
-        "oy": 15
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "? מה זה?",
-        "b": "מחובר",
-        "ox": 35,
-        "oy": 7
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 16
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "שלב",
-        "ox": 25,
-        "oy": 14
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -2078,22 +1896,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -2113,24 +1915,6 @@
       "id": "messages-thread",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.35:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.89:1 need 4.5 (16px) p<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-empty",
-      "fails": [
-       "📨 [secondary] 3.76:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-empty",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.89:1 need 4.5 (16px) p<div<div<div.wp-body"
       ]
      },
      {
@@ -2157,12 +1941,6 @@
        "👁 תצוגה מקדימה ← [button-quiet] 3.73:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
        "➕ הוסף קישור [button-quiet] 3.81:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
       ]
-     },
-     {
-      "id": "profile",
-      "fails": [
-       "שם משתמש (ציבורי) [secondary] 3.68:1 need 4.5 (16px) label<fieldset<div<div.wp-body"
-      ]
      }
     ],
     "contrastFrameFails": [
@@ -2171,7 +1949,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.27:1 need 4.5",
        "היכל [footer/other] 2.63:1 need 4.5",
-       "בבנייה [footer/other] 2.2:1 need 4.5",
+       "בבנייה [footer/other] 2.19:1 need 4.5",
        "פעולות מחקר [footer/other] 2.36:1 need 4.5",
        "בבנייה [footer/other] 2.39:1 need 4.5"
       ]
@@ -2394,7 +2172,6 @@
      {
       "id": "public-page",
       "fails": [
-       "הדף שלי [header/other] 2.82:1 need 3",
        "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
        "לגלות [footer/other] 3.58:1 need 4.5",
        "לחקור [footer/other] 3.22:1 need 4.5",
@@ -2451,10 +2228,10 @@
     ],
     "contrastByKindMin": {
      "header:other": {
-      "min": 2.46,
-      "text": "עורך הדף",
-      "screen": "page-editor",
-      "n": 9
+      "min": 4.65,
+      "text": "האזור האישי",
+      "screen": "research-data",
+      "n": 2
      },
      "header:button-other": {
       "min": 14.15,
@@ -2462,8 +2239,14 @@
       "screen": "research-data",
       "n": 1
      },
+     "header:main": {
+      "min": 5.75,
+      "text": "עורך הדף",
+      "screen": "page-editor",
+      "n": 3
+     },
      "header:secondary": {
-      "min": 7.37,
+      "min": 10.74,
       "text": "האזור האישי",
       "screen": "follows-main",
       "n": 3
@@ -2511,16 +2294,10 @@
       "n": 30
      },
      "secondary": {
-      "min": 3.68,
+      "min": 5.36,
       "text": "שם משתמש (ציבורי)",
       "screen": "profile",
       "n": 43
-     },
-     "header:main": {
-      "min": 13.3,
-      "text": "העדכונים שלי",
-      "screen": "follows-main",
-      "n": 1
      },
      "other": {
       "min": 5.1,
@@ -2737,8 +2514,8 @@
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -2943,110 +2720,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 13
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 13
-       },
-       {
-        "a": "קלף",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 28,
-        "oy": 13
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "עוד לא",
-        "ox": 14,
-        "oy": 18
-       }
-      ]
-     },
-     {
-      "id": "follows-email-on",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "קלף",
-        "b": "מצב המשלוח לא נבדק",
-        "ox": 28,
-        "oy": 18
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 44,
-        "oy": 15
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "? מה זה?",
-        "b": "מחובר",
-        "ox": 35,
-        "oy": 7
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 16
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "שלב",
-        "ox": 25,
-        "oy": 14
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -3060,22 +2734,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -3095,24 +2753,6 @@
       "id": "messages-thread",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.36:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.73:1 need 4.5 (16px) p<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-empty",
-      "fails": [
-       "📨 [secondary] 3.58:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-empty",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.73:1 need 4.5 (16px) p<div<div<div.wp-body"
       ]
      },
      {
@@ -3139,12 +2779,6 @@
        "👁 תצוגה מקדימה ← [button-quiet] 3.74:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
        "➕ הוסף קישור [button-quiet] 3.82:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
       ]
-     },
-     {
-      "id": "profile",
-      "fails": [
-       "שם משתמש (ציבורי) [secondary] 3.54:1 need 4.5 (16px) label<fieldset<div<div.wp-body"
-      ]
      }
     ],
     "contrastFrameFails": [
@@ -3153,7 +2787,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 3.94:1 need 4.5",
        "היכל [footer/other] 2.52:1 need 4.5",
-       "בבנייה [footer/other] 2.09:1 need 4.5",
+       "בבנייה [footer/other] 2.08:1 need 4.5",
        "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.25:1 need 4.5"
       ]
@@ -3376,7 +3010,6 @@
      {
       "id": "public-page",
       "fails": [
-       "הדף שלי [header/other] 2.87:1 need 3",
        "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
        "לגלות [footer/other] 3.68:1 need 4.5",
        "לחקור [footer/other] 3.32:1 need 4.5",
@@ -3433,10 +3066,10 @@
     ],
     "contrastByKindMin": {
      "header:other": {
-      "min": 2.49,
-      "text": "עורך הדף",
-      "screen": "page-editor",
-      "n": 9
+      "min": 4.9,
+      "text": "האזור האישי",
+      "screen": "research-data",
+      "n": 2
      },
      "header:button-other": {
       "min": 13.35,
@@ -3444,8 +3077,14 @@
       "screen": "panel",
       "n": 2
      },
+     "header:main": {
+      "min": 5.74,
+      "text": "עורך הדף",
+      "screen": "page-editor",
+      "n": 3
+     },
      "header:secondary": {
-      "min": 6.95,
+      "min": 9.85,
       "text": "האזור האישי",
       "screen": "follows-main",
       "n": 3
@@ -3493,16 +3132,10 @@
       "n": 30
      },
      "secondary": {
-      "min": 3.54,
+      "min": 5.01,
       "text": "שם משתמש (ציבורי)",
       "screen": "profile",
       "n": 43
-     },
-     "header:main": {
-      "min": 12.01,
-      "text": "העדכונים שלי",
-      "screen": "follows-main",
-      "n": 1
      },
      "other": {
       "min": 4.82,
@@ -3580,7 +3213,7 @@
      },
      {
       "id": "follows-email-on",
-      "blue": 7.5,
+      "blue": 7.6,
       "gold": 0.6,
       "brownWarm": 0.9
      },
@@ -3925,56 +3558,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 16
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 16
-       },
-       {
-        "a": "לילה",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 32,
-        "oy": 16
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 6
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -3988,22 +3572,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -4058,22 +3626,10 @@
       "n": 5
      },
      "main": {
-      "min": 12.55,
-      "text": "👤 שם התצוגה בדף",
-      "screen": "page-editor",
-      "n": 106
-     },
-     "other": {
-      "min": 5.15,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 12
-     },
-     "secondary": {
-      "min": 5.97,
-      "text": "עוקב",
-      "screen": "panel",
-      "n": 21
+      "min": 11.78,
+      "text": "מסונכרן לחשבון",
+      "screen": "research-data",
+      "n": 30
      },
      "bar:button-other": {
       "min": 12.21,
@@ -4085,7 +3641,7 @@
       "min": 5.22,
       "text": "המחקר והשמורים שלי",
       "screen": "panel",
-      "n": 40
+      "n": 69
      },
      "footer:main": {
       "min": 6.33,
@@ -4098,6 +3654,18 @@
       "text": "לגלות",
       "screen": "follows-channels-not-ready",
       "n": 40
+     },
+     "secondary": {
+      "min": 5.97,
+      "text": "עוקב",
+      "screen": "panel",
+      "n": 48
+     },
+     "other": {
+      "min": 5.15,
+      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "screen": "messages-thread",
+      "n": 9
      },
      "button-quiet": {
       "min": 8.17,
@@ -4141,7 +3709,7 @@
       "id": "research-data",
       "blue": 8.8,
       "gold": 1.1,
-      "brownWarm": 16.2
+      "brownWarm": 16.1
      },
      {
       "id": "research-note-editor",
@@ -4153,7 +3721,7 @@
       "id": "research-empty",
       "blue": 10.9,
       "gold": 1,
-      "brownWarm": 21.2
+      "brownWarm": 21.1
      },
      {
       "id": "research-fail",
@@ -4175,7 +3743,7 @@
      },
      {
       "id": "follows-email-on",
-      "blue": 6.8,
+      "blue": 6.9,
       "gold": 0.6,
       "brownWarm": 45.7
      },
@@ -4273,7 +3841,7 @@
       "id": "page-editor",
       "blue": 9.8,
       "gold": 1.2,
-      "brownWarm": 15.5
+      "brownWarm": 15.6
      },
      {
       "id": "profile",
@@ -4308,7 +3876,6 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
-    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
@@ -4517,68 +4084,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 16
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 16
-       },
-       {
-        "a": "יום",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 19,
-        "oy": 16
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 6
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -4592,22 +4098,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: יום. בחר יום, קלף או לילה <> ההתקדמות שלי"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -4624,59 +4114,9 @@
     ],
     "contrastFails": [
      {
-      "id": "research-data",
-      "fails": [
-       "2 [other] 3.63:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.79:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "4 [secondary] 4.06:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "post [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "fails": [
-       "2 [other] 3.63:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.79:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "3 [secondary] 4.06:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "3 [secondary] 3.68:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 4.01:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
-     {
-      "id": "research-empty",
-      "fails": [
-       "0 [other] 3.81:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.79:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "0 [secondary] 4.06:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     },
-     {
       "id": "messages-thread",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.76:1 need 4.5 (16px) p<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-empty",
-      "fails": [
-       "📨 [secondary] 3.71:1 need 4.5 (16px) div<div<div<div",
-       "אין עדיין הודעות פרטיות. אפשר לכתוב לכתב [secondary] 4.27:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-empty",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.76:1 need 4.5 (16px) p<div<div<div.wp-body"
       ]
      },
      {
@@ -4695,12 +4135,6 @@
       "id": "messages-thread-failed",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "profile",
-      "fails": [
-       "שם משתמש (ציבורי) [secondary] 4.27:1 need 4.5 (16px) label<fieldset<div<div.wp-body"
       ]
      }
     ],
@@ -4928,7 +4362,6 @@
      {
       "id": "public-page",
       "fails": [
-       "הדף שלי [header/other] 2.26:1 need 3",
        "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
        "לגלות [footer/other] 3.08:1 need 4.5",
        "לחקור [footer/other] 2.79:1 need 4.5",
@@ -4983,10 +4416,10 @@
     ],
     "contrastByKindMin": {
      "header:other": {
-      "min": 2.26,
-      "text": "הדף שלי",
-      "screen": "public-page",
-      "n": 6
+      "min": 4.65,
+      "text": "האזור האישי",
+      "screen": "research-data",
+      "n": 2
      },
      "header:button-other": {
       "min": 14.15,
@@ -4994,8 +4427,14 @@
       "screen": "research-data",
       "n": 1
      },
+     "header:main": {
+      "min": 5.07,
+      "text": "הדף שלי",
+      "screen": "public-page",
+      "n": 2
+     },
      "header:secondary": {
-      "min": 7.37,
+      "min": 10.74,
       "text": "האזור האישי",
       "screen": "follows-main",
       "n": 4
@@ -5016,19 +4455,7 @@
       "min": 6.39,
       "text": "דוד כהן",
       "screen": "messages-thread",
-      "n": 44
-     },
-     "other": {
-      "min": 3.63,
-      "text": "2",
-      "screen": "research-data",
-      "n": 5
-     },
-     "secondary": {
-      "min": 3.68,
-      "text": "3",
-      "screen": "research-note-editor",
-      "n": 22
+      "n": 76
      },
      "bar:button-other": {
       "min": 6.69,
@@ -5037,10 +4464,10 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.52,
-      "text": "phrase",
-      "screen": "research-data",
-      "n": 30
+      "min": 6.26,
+      "text": "המחקר והשמורים שלי",
+      "screen": "panel",
+      "n": 40
      },
      "footer:main": {
       "min": 6.26,
@@ -5054,11 +4481,17 @@
       "screen": "public-page",
       "n": 50
      },
-     "header:main": {
-      "min": 13.3,
-      "text": "העדכונים שלי",
-      "screen": "follows-main",
-      "n": 1
+     "secondary": {
+      "min": 5.41,
+      "text": "📨",
+      "screen": "messages-inbox-empty",
+      "n": 37
+     },
+     "other": {
+      "min": 5.1,
+      "text": "קרדיטים",
+      "screen": "progress",
+      "n": 11
      },
      "button-quiet": {
       "min": 3.81,
@@ -5118,7 +4551,7 @@
      },
      {
       "id": "follows-main",
-      "blue": 8.8,
+      "blue": 8.9,
       "gold": 0.5,
       "brownWarm": 0.6
      },
@@ -5160,7 +4593,7 @@
      },
      {
       "id": "follows-channels-not-ready",
-      "blue": 7.7,
+      "blue": 7.8,
       "gold": 0.5,
       "brownWarm": 0.6
      },
@@ -5262,8 +4695,8 @@
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked GET /rest/v1/research_contributions": 1,
     "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
+    "supabase-unmocked GET /rest/v1/research_contributions": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -5468,62 +4901,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 63,
-        "oy": 9
-       },
-       {
-        "a": "קלף",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 28,
-        "oy": 9
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "גלה · עכשיו · המשך",
-        "b": "rachel.member@example.in",
-        "ox": 118,
-        "oy": 9
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "3",
-        "ox": 11,
-        "oy": 6
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -5537,22 +4915,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -5569,61 +4931,9 @@
     ],
     "contrastFails": [
      {
-      "id": "research-data",
-      "fails": [
-       "2 [other] 3.83:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.65:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "4 [secondary] 3.83:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "post [button-other] 3.65:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.35:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 4.31:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "fails": [
-       "2 [other] 3.83:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.65:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "3 [secondary] 3.83:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "3 [secondary] 3.49:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.82:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
-     {
-      "id": "research-empty",
-      "fails": [
-       "0 [other] 4.03:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 3.65:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "0 [secondary] 3.83:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "0 [secondary] 4.27:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     },
-     {
       "id": "messages-thread",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.9:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.58:1 need 4.5 (16px) p<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-empty",
-      "fails": [
-       "📨 [secondary] 3.54:1 need 4.5 (16px) div<div<div<div",
-       "אין עדיין הודעות פרטיות. אפשר לכתוב לכתב [secondary] 4.04:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-empty",
-      "fails": [
-       "כאן מופיעות תגובות לפוסטים שלך בקהילה ול [secondary] 3.58:1 need 4.5 (16px) p<div<div<div.wp-body"
       ]
      },
      {
@@ -5642,13 +4952,6 @@
       "id": "messages-thread-failed",
       "fails": [
        "→ לכל השיחות [button-quiet] 3.9:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "profile",
-      "fails": [
-       "שם משתמש (ציבורי) [secondary] 4.09:1 need 4.5 (16px) label<fieldset<div<div.wp-body",
-       "תמונת פרופיל [secondary] 4.3:1 need 4.5 (16px) label<fieldset<div<div.wp-body"
       ]
      }
     ],
@@ -5876,7 +5179,6 @@
      {
       "id": "public-page",
       "fails": [
-       "הדף שלי [header/other] 2.3:1 need 3",
        "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
        "לגלות [footer/other] 3.18:1 need 4.5",
        "לחקור [footer/other] 2.87:1 need 4.5",
@@ -5931,10 +5233,10 @@
     ],
     "contrastByKindMin": {
      "header:other": {
-      "min": 2.3,
-      "text": "הדף שלי",
-      "screen": "public-page",
-      "n": 6
+      "min": 4.9,
+      "text": "האזור האישי",
+      "screen": "research-data",
+      "n": 2
      },
      "header:button-other": {
       "min": 13.35,
@@ -5942,8 +5244,14 @@
       "screen": "panel",
       "n": 2
      },
+     "header:main": {
+      "min": 5.1,
+      "text": "הדף שלי",
+      "screen": "public-page",
+      "n": 2
+     },
      "header:secondary": {
-      "min": 6.95,
+      "min": 9.85,
       "text": "האזור האישי",
       "screen": "follows-main",
       "n": 4
@@ -5964,19 +5272,7 @@
       "min": 5.82,
       "text": "דוד כהן",
       "screen": "messages-thread",
-      "n": 44
-     },
-     "other": {
-      "min": 3.83,
-      "text": "2",
-      "screen": "research-data",
-      "n": 5
-     },
-     "secondary": {
-      "min": 3.49,
-      "text": "3",
-      "screen": "research-note-editor",
-      "n": 22
+      "n": 76
      },
      "bar:button-other": {
       "min": 6.09,
@@ -5985,7 +5281,7 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.35,
+      "min": 5.79,
       "text": "phrase",
       "screen": "research-data",
       "n": 30
@@ -6002,11 +5298,17 @@
       "screen": "public-page",
       "n": 50
      },
-     "header:main": {
-      "min": 12.01,
-      "text": "העדכונים שלי",
-      "screen": "follows-main",
-      "n": 1
+     "secondary": {
+      "min": 5.01,
+      "text": "📨",
+      "screen": "messages-inbox-empty",
+      "n": 37
+     },
+     "other": {
+      "min": 4.82,
+      "text": "קרדיטים",
+      "screen": "progress",
+      "n": 11
      },
      "button-quiet": {
       "min": 3.83,
@@ -6072,7 +5374,7 @@
      },
      {
       "id": "follows-channel-consent",
-      "blue": 7,
+      "blue": 7.1,
       "gold": 0.6,
       "brownWarm": 0.7
      },
@@ -6086,7 +5388,7 @@
       "id": "follows-unfollow-failed",
       "blue": 8.2,
       "gold": 0.6,
-      "brownWarm": 0.7
+      "brownWarm": 0.6
      },
      {
       "id": "follows-guest",
@@ -6211,6 +5513,7 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
+    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
@@ -6419,80 +5722,7 @@
       ]
      }
     ],
-    "textOverlap": [
-     {
-      "id": "follows-after-revoke",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 15
-       },
-       {
-        "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 15
-       }
-      ]
-     },
-     {
-      "id": "follows-unfollow-failed",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מעקב ועדכונים",
-        "ox": 54,
-        "oy": 11
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "כ״א בכסלו ה׳תשפ״ז · 01.1",
-        "ox": 85,
-        "oy": 7
-       },
-       {
-        "a": "האזור האישי",
-        "b": "כ״א בכסלו ה׳תשפ״ז · 01.1",
-        "ox": 44,
-        "oy": 7
-       }
-      ]
-     },
-     {
-      "id": "panel",
-      "n": 12,
-      "sample": [
-       {
-        "a": "? מה זה?",
-        "b": "×",
-        "ox": 12,
-        "oy": 17
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "rachel.member@example.in",
-        "ox": 210,
-        "oy": 19
-       },
-       {
-        "a": "מה מתגלה עכשיו, מה נפתח ",
-        "b": "rachel.member@example.in",
-        "ox": 180,
-        "oy": 19
-       }
-      ]
-     }
-    ],
+    "textOverlap": [],
     "offscreenText": [
      {
       "id": "messages-inbox",
@@ -6506,30 +5736,6 @@
      }
     ],
     "ctrlOverlap": [
-     {
-      "id": "follows-after-unfollow",
-      "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
-      ]
-     },
-     {
-      "id": "follows-unfollow-failed",
-      "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "sample": [
-       "פתח ניווט <> מספר ומחקר יעקב בן־דוד הגיב/ה תגובה ארוכה מאוד שמרחיבה ע",
-       "SOD1820 · בית <> מספר ומחקר יעקב בן־דוד הגיב/ה תגובה ארוכה מאוד שמרחיבה ע",
-       "SOD1820 · בית <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
-      ]
-     },
      {
       "id": "panel",
       "sample": [
@@ -6594,19 +5800,7 @@
       "min": 12.42,
       "text": "אוספים",
       "screen": "research-data",
-      "n": 14
-     },
-     "other": {
-      "min": 5.15,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 14
-     },
-     "secondary": {
-      "min": 5.97,
-      "text": "עוקב",
-      "screen": "panel",
-      "n": 66
+      "n": 30
      },
      "button-other": {
       "min": 5.22,
@@ -6631,6 +5825,18 @@
       "text": "לגלות",
       "screen": "follows-channels-not-ready",
       "n": 30
+     },
+     "secondary": {
+      "min": 5.97,
+      "text": "עוקב",
+      "screen": "panel",
+      "n": 44
+     },
+     "other": {
+      "min": 5.15,
+      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "screen": "messages-thread",
+      "n": 9
      },
      "button-quiet": {
       "min": 10.73,
@@ -6674,19 +5880,19 @@
       "id": "research-data",
       "blue": 7.7,
       "gold": 1.1,
-      "brownWarm": 14.5
+      "brownWarm": 14.4
      },
      {
       "id": "research-note-editor",
       "blue": 7.7,
       "gold": 1,
-      "brownWarm": 13.9
+      "brownWarm": 13.8
      },
      {
       "id": "research-empty",
       "blue": 9.9,
       "gold": 0.9,
-      "brownWarm": 20.3
+      "brownWarm": 20.1
      },
      {
       "id": "research-fail",
@@ -6840,7 +6046,6 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
-    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
