@@ -412,13 +412,20 @@ export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = 
   const categories = (spec?.families || []).map(family => family.category).filter(Boolean);
   const reader = client || getPublicResearchClient();
   if (!filter || !categories.length || !reader) return [];
-  const reads = await Promise.all(categories.map(category => {
-    let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("categories", [category]);
+  const each = Math.max(1, Math.min(Number(perFamily) || 4, 8));
+  const read = (cats, limit) => {
+    let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).overlaps("categories", cats);
     if (signal) query = query.abortSignal(signal);
-    return Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(perFamily) || 4, 8))))
+    return Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(limit))
       .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
-  }));
-  const seen = new Set(), rows = [];
-  for (const row of reads.flat()) if (!seen.has(row?.id)) { seen.add(row?.id); rows.push(row); }
-  return projectContentSeriesItems(rows, spec).items;
+  };
+  // ONE read for all the families (337, 2.12.2026: it was one request per family, three on every Home visit). A family that the shared window did not reach (its newest Post is older than
+  // the other families' newest) is read on its own, so a family still shows its own newest Post however old it is: the guarantee is unchanged, the usual cost is one request.
+  const rows = await read(categories, each * categories.length * 2);
+  const has = category => rows.some(row => Array.isArray(row?.categories) && row.categories.includes(category));
+  const missing = categories.filter(category => !has(category));
+  const extra = await Promise.all(missing.map(category => read([category], each)));
+  const seen = new Set(), all = [];
+  for (const row of [...rows, ...extra.flat()]) if (!seen.has(row?.id)) { seen.add(row?.id); all.push(row); }
+  return projectContentSeriesItems(all, spec).items;
 }
