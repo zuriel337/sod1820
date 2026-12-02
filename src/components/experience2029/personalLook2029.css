@@ -30,7 +30,8 @@
 /* Day and Parchment: the same roles, lighter washes, darker gold ink for reading. */
 :where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look]{
   --r29-wash:8%;--r29-wash-open:14%;--r29-glow:20%;--r29-frame:50%;--r29-hair:34%;
-  --pa29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 72%,var(--s29-ink));
+  /* gold ink for text on Day/Parchment measured 3.3–3.9:1 at 72% gold; 46% reads at 4.5:1 or more and stays visibly gold */
+  --pa29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 46%,var(--s29-ink));
   --pa29-gold-hi:color-mix(in oklab,var(--s29-brand-gold) 80%,var(--s29-ink));
   /* Day and Parchment secondary text measured 3.2–3.9:1 on the translucent Royal surfaces (2.12.2026): set back toward the page by 6%, not 16%. */
   --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 92%,var(--s29-brand-gold)) 94%,var(--s29-page));
