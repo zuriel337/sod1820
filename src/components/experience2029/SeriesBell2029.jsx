@@ -19,8 +19,8 @@ export function seriesBellView({ locked, state }) {
   return { kind: "pending", reason: "בודק את מעקב הסדרה…" };
 }
 
-// ZURIEL 2.12.2026: the SAME small follow action as in the Post (one family, one bell): the button says what is true: "מעקב" when you do not follow and a filled bell with
-// "עוקב" when you do (aria-pressed), so nobody has to open anything to learn the state and nobody meets a "cancel follow" button. It opens the same Royal panel as the Post's
+// ZURIEL 2.12.2026: the SAME small, quiet follow action as in the Post (one family, one bell): an outline bell (a 44px icon button, like the Post's row on a phone) while you do not follow,
+// and a filled bell with the word "עוקב" when you do (aria-pressed), so nobody has to open anything to learn the state and nobody meets a "cancel follow" button. It opens the same Royal panel as the Post's
 // bell with ONE checkbox row of the series (the same WatchButton check2029 over the one shared follow I/O), so ticking it updates the bell at once. The saved follows are read
 // once for all bells, only when a bell is near the screen (Speed Law), and never while follows are closed.
 export default function SeriesBell2029({ seriesKey, label, source = "home_series_2029" }) {
@@ -49,9 +49,9 @@ export default function SeriesBell2029({ seriesKey, label, source = "home_series
   }
   const on = following === true;
   return <span className="h29-bell-slot r29" ref={slotRef}>
-    <button type="button" className={`h29-bell r29-btn is-quiet${on ? " is-following" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-pressed={on}
+    <button type="button" className={`h29-bell r29-btn is-quiet${on ? " is-following" : " is-icon"}`} aria-haspopup="dialog" aria-expanded={open} aria-pressed={on}
       aria-label={on ? `עוקב אחרי ${label} — ניהול המעקב` : `מעקב אחרי ${label}`} title={on ? "עוקב" : "מעקב"} data-home-series-bell={on ? "following" : "ready"}
-      onClick={() => setOpen(true)}><BellGlyph size={18} filled={on} /> <span>{on ? "עוקב" : "מעקב"}</span></button>
+      onClick={() => setOpen(true)}><BellGlyph size={18} filled={on} />{on ? <span>עוקב</span> : null}</button>
     {open ? <Suspense fallback={null}><RoyalSheet2029 titleId={titleId} data-sheet="series-follow" onClose={close}>
       <h2 id={titleId}>מעקב</h2>
       {view.kind === "live"

@@ -124,7 +124,8 @@ test("Home and Post follow entries are one Royal action family in three presets 
         assert.ok(probe.radius >= 20, `${label} ${name}: a pill (${probe.radius})`);
         if (probe.hasText) assert.ok(probe.size >= 14 && probe.size <= 16, `${label} ${name}: 14-16px text (${probe.size})`);
       }
-      assert.equal(await entries.series.textContent().then(text => text.trim()), "מעקב", `${label}: the series bell says "מעקב" while you do not follow`);
+      assert.equal(await entries.series.textContent().then(text => text.trim()), "", `${label}: a small quiet icon button while you do not follow (its name is in aria-label)`);
+      assert.match(await entries.series.getAttribute("aria-label"), /^מעקב אחרי /);
       assert.equal(await entries.series.getAttribute("aria-pressed"), "false");
 
       // 2. the not-following primary equals the reference primary (computed), the quiet ones equal the reference quiet
