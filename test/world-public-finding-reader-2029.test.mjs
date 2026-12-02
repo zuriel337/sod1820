@@ -15,6 +15,7 @@ function clientFor(tables) {
         select(fields) { call.select = fields; return builder; },
         eq(column, value) { call.filters.push(["eq", column, value]); return builder; },
         in(column, value) { call.filters.push(["in", column, value]); return builder; },
+        contains(column, value) { call.filters.push(["contains", column, value]); return builder; },
         like(column, value) { call.filters.push(["like", column, value]); return builder; },
         not(column, operator, value) { call.filters.push(["not", column, operator, value]); return builder; },
         or(value) { call.filters.push(["or", value]); return builder; },
@@ -251,4 +252,32 @@ test("reader performs no fuzzy fallback and a rejected cached read can retry", a
   await assert.rejects(fetchWorldPublicFindingById("missing-exact", { publicClient, cache: true }), /temporary/);
   assert.equal(await fetchWorldPublicFindingById("missing-exact", { publicClient, cache: true }), null);
   assert.equal(attempts, 2);
+});
+
+test("legacy atomic verification needs an exact public graph assertion and stays separate from publication", async () => {
+  const id = "00000000-0000-4000-8000-000000000121";
+  const source = "00000000-0000-4000-8000-000000000122";
+  const ref = "channel_updates:" + source;
+  const word = "צהלה ושמחה";
+  const row = finding({ id, source_ref: ref, kind: "fact", terms: [word], value: 489,
+    engine_verified: true, engine_detail: { [word]: { רגיל: 489 } }, meta: { governance: { published: false } } });
+  const channel = { id: source, channel: "torat-haremez", status: "live",
+    contributor_id: "c66f0464-0928-490e-be9b-66d8a87e7fc8", text: "צהלה ושמחה = 489" };
+  const link = { number: { type: "number", label: "489", is_active: true },
+    expression: { label: word, type: "entity", is_active: true, identity_key: "gw:word" },
+    metadata: { method_key: "רגיל" } };
+
+  for (const [edges, expected] of [[[link], true], [[link, link], false],
+    [[{ ...link, metadata: { method_key: "מילוי" } }], false]]) {
+    const { client, calls } = clientFor({ research_objects: { data: row }, channel_updates: { data: channel }, edges: { data: edges } });
+    const result = await fetchWorldPublicFindingById(id, { publicClient: () => client, cache: false });
+    assert.equal(result.publicationRecorded, false);
+    assert.equal(Boolean(result.recordedCalculation), expected);
+    if (expected) assert.deepEqual(result.recordedCalculation, { expression: word, method: "רגיל", value: 489, attachment: true });
+    const read = calls.find((call) => call.table === "edges");
+    assert.equal(read.limit, 2);
+    assert.deepEqual(read.filters.find(([op]) => op === "contains")[2].source_occurrences, [{
+      source_ref: ref, assertions: [{ research_object_id: id, finding_source_ref: ref }],
+    }]);
+  }
 });

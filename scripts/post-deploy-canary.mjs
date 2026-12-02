@@ -3,11 +3,28 @@
 // Evidence authority is the GitHub commit status written by post-deploy-canary.yml on the exact deployed SHA.
 // Supabase is read-only here: a narrow public RPC exposes only health-watch heartbeat age/health.
 // No service_role credential leaves Supabase and no public write RPC is introduced.
+import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { PROBE_CANARY_PATH, PROBE_CANARY_UA } from "../edge-security-probe.js";
 import { canaryProof } from "../supabase/functions/_shared/securityProbeLogCore.js";
 
 export const CANARY_BUDGET_PER_DAY = 4;
+
+// Run summary (ZURIEL 1.12.2026): one readable table of the same checks the JSON log already carries, so the release evidence
+// is read from one run. It never changes a check, a threshold, the exit code or the commit status.
+const summaryCell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+export function canarySummaryMarkdown({ sha, url, kind, ok, checks = [], advisory = [] }) {
+  const lines = ["### Post-deploy canary", "", `${summaryCell(url)} · \`${summaryCell(sha)}\` · ${summaryCell(kind)}`, "",
+    "| check | result | detail |", "|---|---|---|"];
+  for (const c of checks) lines.push(`| ${summaryCell(c.name)} | ${c.ok ? "ok" : "**FAIL**"} | ${summaryCell(c.detail)} |`);
+  for (const a of Array.isArray(advisory) ? advisory : []) lines.push(`| ${summaryCell(a?.name ?? "advisory")} | advisory · ${a?.ok ? "ok" : "fail"} | ${summaryCell(a?.detail ?? "")} |`);
+  lines.push("", `overall: **${ok ? "PASS" : "FAIL"}**`, "");
+  return lines.join("\n");
+}
+function appendSummary(markdown) {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown); } catch {}
+}
 const DEFAULT_SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
 const DEFAULT_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -113,9 +130,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }];
     const effective = { ok: checks.every((c) => c.ok), checks, advisory: result.advisory, heartbeat };
     console.log(JSON.stringify({ sha, url, kind, ...effective }, null, 2));
+    appendSummary(canarySummaryMarkdown({ sha, url, kind, ...effective }));
     process.exit(effective.ok ? 0 : 1);
   } catch (e) {
     console.error("canary FAILED CLOSED:", e?.message || e);
+    appendSummary(`### Post-deploy canary\n\ncanary FAILED CLOSED: ${summaryCell(e?.message || e)}\n`);
     process.exit(1);
   }
 }

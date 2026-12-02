@@ -789,6 +789,8 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 
 **#337 compact Knowledge Palace · Human Gate ZURIEL · 1.12.2026.** The Home uses the existing Royal hall and medallion for its compact opening, followed immediately by the shared recent-publications list. Its warm surfaces use the gold ornament and its primary search action uses royal blue, as in A. The site pulse and statistics use a compact Royal hall near the bottom. The shared update rows keep the 76 px density with the complete Hebrew date, Gregorian date and relative age visible. Day, Parchment and Night use the existing palette, typography, frame, controls and focus treatments. The existing Design V2 acceptance in this section applies to the implemented Home.
 
+**Front direction · Human Gate ZURIEL · 2.12.2026 (the Home stays royal BROWN; supersedes the earlier wording of this paragraph in the same branch).** ZURIEL first asked for royal blue («תן לי כחול רויאל»), saw the preview `docs/reviews/home-royal-blue-337-20261202/preview-blue-front.html`, then decided «תשאיר חום ... רויאל חום»: the Home keeps the warm brown-and-gold Royal hall of point A. The blue-glass front survives only as ONE additive, opt-in role of the existing layer in `royal2029.css`: an ancestor (or the hall) carrying `data-r29-surface="front"` re-weights the hall's corner lights and wash from the same tokens; **no surface carries the attribute today** and the Home does not. No new colour, component, blur, image or webfont. The interior, the bars and panels and the areas of §14.12 C are unchanged.
+
 > CHANGE-RECORD: 01.12.2026 · #337 · The approved compact Knowledge Palace from `8354fb9e` is incorporated into the cipher release candidate. The existing Home cipher section reads the canonical saved-cipher shelf.
 
 ### 14.13 Forms, dialogs and action feedback in the one Royal layer · Human Gate ZURIEL · 25.11.2026
@@ -821,3 +823,5 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 ### נוכחות תוכן שאושר · Human Gate ZURIEL · 22.11.2026
 
 הטקסט, קישורי ההמשך ורכיבי הנתונים שאושרו חייבים להיות נגישים גם בנייד וגם במחשב. שיפור ביצועים נעשה בטעינה מדורגת, בייבוא לפי דרישה ובמטמון מתאים. שינוי עיצובי שמסיר רכיב מאושר מחייב הצגה מפורשת של ההסרה והחלטת בעלים. הקבלה כוללת בדיקות נוכחות לצד בדיקות נגישות ותקציבי JS,‏ LCP,‏ INP ו־CLS.
+
+> CHANGE-RECORD: 02.12.2026 · #337 · the Home stays royal brown (the opt-in `data-r29-surface="front"` blue role exists and is unused); the Home opening has no tagline line and its search chooses where to look ("פוסטים" · "מספר או גימטריה"). Branch `claude/wonderful-gauss-v0276m`.

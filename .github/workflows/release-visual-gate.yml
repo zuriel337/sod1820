@@ -209,13 +209,14 @@ jobs:
               await expect(home.locator('[data-home-pinned-lead], [data-home-pinned-post]')).toHaveCount(0);
               await expect(home.locator('[data-home-top-updates] + [data-home-flagship]')).toHaveCount(1);
               const updates = home.locator('[data-home-top-updates="live"] [data-home-update-item]');
-              await expect(updates).toHaveCount(10, { timeout: 30_000 });
+              // ZURIEL 2.12.2026 (337, the Home order from the Legacy structure): the Home shows the FIVE newest updates beside the map card (HOME_LATEST_FIRST); a Post still shows ten.
+              await expect(updates).toHaveCount(5, { timeout: 30_000 });
               const rows = await updates.evaluateAll(nodes => nodes.map(node => {
                 const time = node.querySelector('time');
                 return { id: node.dataset.homeUpdateItem, at: Date.parse(time.dateTime), label: time.innerText,
                   fits: time.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1 };
               }));
-              expect(new Set(rows.map(row => row.id)).size).toBe(10);
+              expect(new Set(rows.map(row => row.id)).size).toBe(5);
               for (const [index, row] of rows.entries()) {
                 expect(row.label).toMatch(/ה׳[א-ת״]+ · \d{2}\.\d{2}\.\d{4} · (לפני|היום)/);
                 expect(row.fits).toBe(true);

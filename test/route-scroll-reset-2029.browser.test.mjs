@@ -76,7 +76,21 @@ test("forward navigation resets; browser history, anchors and same-page edits re
       await scroll(4000); await nav('/short'); await page.goBack();
       await page.waitForTimeout(100); await nav('/other'); await page.waitForTimeout(1500);
       assert.equal(await y(), 0, 'another navigation cancels pending restoration');
-
+      // An address with a # (the World's #world-plane-india): Back restores the reader's place like any other entry (28.11.2026).
+      await nav('/late-long#place'); await page.waitForTimeout(1100); await scroll(4000);
+      await nav('/short'); assert.equal(await y(), 0);
+      await page.goBack(); await page.waitForTimeout(1500);
+      assert.equal(await y(), 4000, 'POP to an address with a hash restores the reader place after late content');
+      await nav('/short'); assert.equal(await y(), 0, 'PUSH to an address with a hash still leaves the anchor owner in charge');
+      await nav('/long#anchor'); assert.ok(await y() > 2000, 'a hash PUSH is not reset to the top');
+      // A direct entry (new document) with a hash still reaches the requested anchor.
+      const direct = await browser.newPage({ viewport: { width, height: 844 } });
+      await direct.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
+      await direct.goto(`http://127.0.0.1:${server.address().port}/long#anchor`);
+      await direct.waitForFunction(() => window.fixture);
+      await direct.waitForTimeout(300);
+      assert.ok(await direct.evaluate(() => scrollY) > 2000, 'direct entry with a hash reaches its anchor');
+      await direct.close();
     });
   }
 });

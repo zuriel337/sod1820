@@ -76,6 +76,9 @@ try {
       [body.p_sod_id, body.p_surface, body.p_event_type, body.p_path, body.p_app_context, body.p_session_id, JSON.stringify(body.p_props)]);
     await send(); await send();
   }
+  // Keep the synthetic events inside the report's half-open window. PGlite
+  // can stamp the final insert and the report with the same millisecond.
+  await db.exec("update public.events set ts = ts - interval '1 second'");
   await db.exec("set test.admin='true'");
   const report = (await db.query('select admin_2029_analytics(24) as v')).rows[0].v.site_activity;
   const want = {};

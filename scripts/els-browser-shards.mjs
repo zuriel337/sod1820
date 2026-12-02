@@ -46,8 +46,31 @@ export function plan(source) {
   });
   assert.ok(names.length >= SHARDS, 'Empty suite is not a passing gate');
   assert.equal(new Set(names).size, names.length, 'Every test needs a unique name');
-  return { sourceHash: createHash('sha256').update(source).digest('hex'), names,
+  // The scenarios that mount the real shared frame (fullFrame: true in the registration). A change that touches only the
+  // shared frame runs exactly these, in one job (ZURIEL 1.12.2026); every other ELS change still runs all three shards.
+  const usesFrame = (node) => {
+    let found = false;
+    (function walk(x) {
+      if (found || !x || typeof x !== 'object') return;
+      if (x.type === 'Property' && !x.computed && (x.key?.name === 'fullFrame' || x.key?.value === 'fullFrame') && x.value?.type === 'Literal' && x.value.value === true) { found = true; return; }
+      for (const value of Object.values(x)) {
+        if (Array.isArray(value)) value.forEach(walk);
+        else if (value && typeof value === 'object') walk(value);
+      }
+    })(node);
+    return found;
+  };
+  const frameNames = registrations.filter(usesFrame).map(node => node.arguments[0].value);
+  return { sourceHash: createHash('sha256').update(source).digest('hex'), names, frameNames,
     groups: Array.from({ length: SHARDS }, (_, i) => names.filter((_, n) => n % SHARDS === i)) };
+}
+
+export function verifyFrame(manifest, report) {
+  assert.ok(manifest.frameNames.length > 0, 'The frame check needs at least one full-frame scenario');
+  assert.equal(report?.shard, 'frame', 'The frame report is required');
+  assert.equal(report.sourceHash, manifest.sourceHash, 'Reports must describe the checked-out source');
+  assert.equal(report.ok, true, 'Failed, skipped or incomplete runs cannot pass');
+  assert.deepEqual([...report.passed].sort(), [...manifest.frameNames].sort(), 'Each full-frame scenario must pass exactly once');
 }
 
 export function verify(manifest, reports) {
@@ -66,16 +89,21 @@ export function verify(manifest, reports) {
 async function main() {
   const manifest = plan(readFileSync(NATIVE_FILE, 'utf8'));
   const [mode, argument, output] = process.argv.slice(2);
+  if (mode === 'verify-frame') {
+    verifyFrame(manifest, JSON.parse(readFileSync(resolve(argument, 'frame.json'), 'utf8')));
+    console.log(`Frame coverage verified: ${manifest.frameNames.length} full-frame native tests`);
+    return;
+  }
   if (mode === 'verify') {
     verify(manifest, Array.from({ length: SHARDS }, (_, i) => JSON.parse(readFileSync(resolve(argument, `shard-${i + 1}.json`), 'utf8'))));
     console.log(`Coverage verified: ${manifest.names.length} native tests, exactly once across ${SHARDS} shards`);
     return;
   }
-  assert.equal(mode, 'run', 'Usage: els-browser-shards.mjs run <1..3> <report.json> | verify <report-directory>');
-  const shard = Number(argument);
-  assert.ok(Number.isInteger(shard) && shard >= 1 && shard <= SHARDS);
+  assert.equal(mode, 'run', 'Usage: els-browser-shards.mjs run <1..3|frame> <report.json> | verify <report-directory> | verify-frame <report-directory>');
+  const shard = argument === 'frame' ? 'frame' : Number(argument);
+  assert.ok(shard === 'frame' || (Number.isInteger(shard) && shard >= 1 && shard <= SHARDS));
   assert.ok(output);
-  const selected = manifest.groups[shard - 1], passed = [];
+  const selected = shard === 'frame' ? manifest.frameNames : manifest.groups[shard - 1], passed = [];
   const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`^(?:${selected.map(escape).join('|')})$`);
   let ok = true;

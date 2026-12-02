@@ -14,7 +14,8 @@ const home = readFileSync(new URL("../src/pages/Home2029Page.jsx", import.meta.u
 const river = readFileSync(new URL("../src/components/research/realityRiver2029.css", import.meta.url), "utf8");
 
 test("the reality stream reserves its loaded height before it is admitted and while its code loads", () => {
-  assert.match(composition, /worldAdmitted \? arrivals : <p className="h29-note h29-stream-reserve" role="status">/);
+  // A deep link to one exact image (targetImageId) admits the stream at once, because the anchor must exist; every other visit keeps the reserve until the stream is admitted.
+  assert.match(composition, /worldAdmitted \|\| targetImageId \? arrivals : <p className="h29-note h29-stream-reserve" role="status">/);
   assert.match(home, /<Suspense fallback=\{<p className="h29-note h29-stream-pending" role="status">טוען את זרם המציאות…<\/p>\}>/);
   assert.match(css, /\.h29-stream-reserve \{ min-height: var\(--h29-stream-reserve\); box-sizing: border-box; margin: 0; \}/);
   assert.match(css, /\.h29-stream:has\(> \.h29-stream-pending\) \{ min-height: var\(--h29-stream-reserve\); box-sizing: border-box; \}/);
@@ -30,9 +31,12 @@ test("the stream reservation follows the river window it is built from", () => {
 
 test("the video row, the recent-post skeletons, the flight-story placeholder and the status line keep their loaded size", () => {
   assert.match(css, /\.h29-strip-row:empty \{ min-height: 139px; box-sizing: border-box; \}/);
-  assert.match(composition, /<div className="h29-strip-row">\s*\{data\.videos\.map/);
-  assert.match(css, /\.h29-recent-item\.h29-skel \{ min-height: 91px; border: 0; border-radius: 10px; \}/);
-  assert.match(css, /@container h29 \(max-width: 620px\) \{ \.h29-recent-item\.h29-skel \{ min-height: 104px; \} \}/);
+  // The strip is drawn only once it has videos (the window of the map card takes the first six), so it never grows after it is on screen; its row still keeps its size.
+  assert.match(composition, /\{!corePublic && stripVideos\.length \? <Section label="סרטים">/);
+  assert.match(composition, /<div className="h29-strip-row">\s*\{stripVideos\.map/);
+  // The loading rows are the same fixed-height rows as the loaded ones (80px), so the list does not shift when the Posts arrive.
+  assert.match(css, /\.h29-recent-item\.h29-skel \{ min-height: 80px;/);
+  assert.match(css, /\.h29-recent-item > a \{[^}]*min-height: 80px;/);
   assert.match(css, /\.h29 \.sod29-flight-story\.is-loading > p \{ margin: 0; \}/);
   assert.match(css, /@container h29 \(max-width: 620px\) \{ \.h29-quiet \{ min-height: 66px; box-sizing: border-box; align-content: center; \} \}/);
 });

@@ -108,12 +108,39 @@ test("all stored research families keep their own type; dates, identifiers and s
     const id = `00000000-0000-0000-0000-00000000000${index}`;
     return { ...row, type, id, finding_id: id };
   });
+  const future = { ...items[2], id: "00000000-0000-0000-0000-0000000000f1", finding_id: "00000000-0000-0000-0000-0000000000f1", type: "mystery" };
   const result = discoveryWorldActivity({ items: [...items, { ...items[0], finding_id: "untrusted#anchor" },
-    { ...items[1], at: "2026-11-29" }, { ...items[2], type: "mystery" }, { ...items[3], phrase: {} }],
+    { ...items[1], at: "2026-11-29" }, future, { ...future, id: "00000000-0000-0000-0000-0000000000f2", finding_id: "00000000-0000-0000-0000-0000000000f2", type: "Bad Type!" },
+    { ...items[3], phrase: {} }],
     periods: { day: { discovery: 0, attachment: 0 }, week: { discovery: 0 }, month: { discovery: -1, attachment: 2 }, total: { discovery: 20, attachment: 16 } } });
-  assert.deepEqual(result.items.map(item => item.type).sort(), types.toSorted());
+  // A type the producer adds later is admitted by its token and shown with the generic word; a malformed type is dropped.
+  assert.deepEqual(result.items.map(item => item.type).sort(), [...types, "mystery"].toSorted());
+  assert.equal(result.items.find(item => item.type === "mystery").typeLabel, "ממצא מחקר");
+  assert.equal(result.items.find(item => item.type === "gematria").typeLabel, "גימטריה");
   assert.ok(result.items.every(item => item.value === null && item.kindLabel === "גילוי חדש"));
   assert.deepEqual(Object.keys(result.periods), ["day", "total"]);
   assert.equal(result.periods.total.discovery, 20, "the client never totals the visible rows");
   assert.equal(discoveryWorldActivity(undefined), null);
+});
+
+test("the world list: a library cipher links to its own page, a finding to its exact place; credit is optional; new and historical stay distinct", () => {
+  const id = n => `10000000-0000-0000-0000-00000000000${n}`;
+  const model = discoveryModel({ world_activity: { items: [
+    { id: id(1), finding_id: id(1), kind: "discovery", type: "cipher", source: "cipher", slug: "שממשיח-72", at: "2026-11-09T10:00:00Z", phrase: "שממשיח", value: 72, credit_name: "יניב לוי", credit_slug: "yaniv" },
+    { id: id(2), finding_id: id(2), kind: "attachment", type: "gematria", source: "research", slug: null, at: "2026-12-01T20:15:49Z", source_at: "2026-08-09T19:01:29Z", phrase: "חי", value: 18, method: "רגיל" },
+    { id: id(3), finding_id: id(3), kind: "discovery", type: "cipher", source: "cipher", slug: "bad/slug", at: "2026-11-10T10:00:00Z", phrase: "בלי עמוד", value: null },
+    { id: id(4), finding_id: id(4), kind: "discovery", type: "research", source: "research", at: "2026-11-11T10:00:00Z", phrase: "ממצא כללי", value: null },
+  ], periods: { total: { discovery: 3, attachment: 1 } } } });
+  const items = model.worldActivity.items;
+  assert.deepEqual(items.map(item => item.phrase), ["חי", "ממצא כללי", "בלי עמוד", "שממשיח"], "newest first");
+  const byId = Object.fromEntries(items.map(item => [item.id, item]));
+  assert.equal(byId[id(1)].href, "/codes/%D7%A9%D7%9E%D7%9E%D7%A9%D7%99%D7%97-72");
+  assert.equal(byId[id(1)].source, "cipher");
+  assert.equal(byId[id(3)].href, `/world?finding=${id(3)}#finding-${id(3)}`, "an unsafe slug never becomes a link");
+  assert.equal(byId[id(3)].source, "research");
+  assert.equal(byId[id(2)].href, `/world?finding=${id(2)}#finding-${id(2)}`);
+  assert.equal(byId[id(2)].kindLabel, "חומר היסטורי שחובר לעץ");
+  assert.equal(byId[id(1)].kindLabel, "גילוי חדש");
+  assert.equal(byId[id(2)].creditName, null, "no credit is invented for a private or unmatched author");
+  assert.equal(byId[id(4)].typeLabel, "ממצא מחקר");
 });

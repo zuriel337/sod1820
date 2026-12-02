@@ -3,6 +3,8 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -549,8 +551,8 @@ function ProExperience() {
 
   return (
     <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
-      <h1 className="sod29-kicker">{CALCULATOR_PRO_SEO.heading}</h1>
       <CalculatorWordsBar2029
+        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
@@ -736,11 +738,9 @@ function CalculatorPro2029Content() {
       surface="number"
       orientationCopy={CALCULATOR_ORIENTATION_COPY}
       calmBottomChrome
-      introVariant="none"
-      symbol="∑"
-      eyebrow="מחשבון מקצועי"
+      introVariant="compact"
+      symbol={<NavigationIcon2029 name="calculator" />}
       title={CALCULATOR_PRO_SEO.heading}
-      description="כל השיטות במבט אחד ופירוק אותיות."
     >
       <ProExperience />
     </Sod2029Shell>

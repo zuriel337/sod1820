@@ -1,11 +1,11 @@
-import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
+import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../experience2029/CipherCardDetails2029.jsx";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import { fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
-import { thumb } from "../../lib/img.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
 import { fetchExplorerFacetPage } from "../../lib/research/explorerFacets.js";
@@ -197,7 +197,9 @@ function SpatialShelf({ projection }) {
           <li><strong>מבנה</strong><span>{card.operations.map((operation) => operation.expression).join(" · ")}</span></li>
           <li><strong>צורה</strong><span>{card.form}{card.dimension ? ` · ${card.dimension}` : ""}</span></li>
         </ol>
-        <React.Suspense fallback={null}><SpatialOperationEvidence slug={card.slug} /></React.Suspense>
+        <React.Suspense fallback={<span hidden data-world-return-pending />}>
+          <SpatialOperationEvidence slug={card.slug} />
+        </React.Suspense>
         {card.interpretation ? <details><summary>הפרשנות של המקור</summary><p>{card.interpretation}</p></details> : null}
         <details><summary>הופעות מקור מדויקות · {card.source.occurrenceCount}</summary><ul>{card.source.locators.map((item) => <li key={item.ref}><Link to={item.href}>{item.exact ? "פתח את ההופעה בספריית צבי" : "פתח את ספריית צבי"}</Link> · <code dir="ltr">{item.ref}</code></li>)}</ul></details>
         <div className="sod29-actions"><Link className="sod29-action primary" to={`${NUMBER_PAGE_BASE}/${card.value}`}>לערך {card.value}</Link><Link className="sod29-action" to={card.source.href}>לספריית צבי בעולם</Link></div>
@@ -239,9 +241,10 @@ function CipherShelf({ rows, hasMore }) {
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
       className="sod29-world-kind-card" to={import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
         ? savedMatrixWorkspaceHref(row, "classic") : row.href}>
-      {row.matrixImage ? <img src={thumb(row.matrixImage, 320)} alt="" loading="lazy" decoding="async" /> : null}
-      <small>צופן שפורסם</small><strong>{row.title}</strong>
-      <ContentCardDate2029 label="נוסף" value={row.createdAt} />
+      <CipherCardImage2029 className="sod29-world-cipher-art" width={320}
+        row={{ id: row.id, visibility: "public", status: "published", saved_shape: row.matrixImage, image_url: row.image }} />
+      <small>צופן שפורסם</small><CipherCardTitle2029 as="strong">{row.title}</CipherCardTitle2029>
+      <CipherCardDate2029 label="נוסף" value={row.createdAt} />
       <p>{row.skip ? `דילוג ${row.skip}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
       <span>{row.quality ? `איכות שמורה ${row.quality.stars}/5 · ` : ""}לפתוח צופן ←</span>
     </Link>)}</div>

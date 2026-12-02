@@ -1,4 +1,4 @@
-import { cipherMediaPreview } from "./elsCipherMedia2029.js";
+import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "./CipherCardDetails2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { deleteMyMatrix, getMatrixLibraryPage, getMyStrongCiphers, renameMyMatrix, requestLibraryReview, selfPublishMatrix } from "../../lib/elsMatrices.js";
@@ -8,7 +8,6 @@ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import LatestCipherRow2029 from "./LatestCipherRow2029.jsx";
 import "./elsSavedLibrary2029.css";
 
-const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", year: "numeric" });
 // The library and its compact folder consume the same authorized reader and card.
 // This is local request state, not another saved-record store.
 function useCipherLibrary({ view, query = "", pageSize = 24, enabled = true, revision = 0 }) {
@@ -113,29 +112,24 @@ function CipherOwnerActions({ row, onChanged }) {
 
 function CipherCard({ row, personal, compact = false, strip = false, onOpen, onChanged, workspaceMode, workspaceHref = savedMatrixWorkspaceHref }) {
   const exact = hasExactSavedMatrix(row);
-  const [failedImage, setFailedImage] = useState(null);
-  const imageUrl = cipherMediaPreview(row, compact ? 240 : 640);
-  const date = row.created_at ? new Date(row.created_at) : null;
-  const validDate = date && Number.isFinite(date.getTime());
   return <article className={`els29-library-card${compact ? " is-compact" : ""}`}>
     <a href={workspaceHref(row, workspaceMode)} onClick={event => {
       if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault();onOpen(row); }
     }}>
-      <div className="els29-library-preview">
-        {imageUrl && imageUrl !== failedImage ? <img src={imageUrl} alt="" loading="lazy" decoding="async" onError={() => setFailedImage(imageUrl)} />
-          : <div className="els29-library-placeholder" aria-hidden="true"><NavigationIcon2029 name="els" /><span>{row.search_term}</span></div>}
-      </div>
+      <CipherCardImage2029 row={row} width={compact ? 240 : 640} className="els29-library-preview" fallbackText={row.search_term} />
       <div className="els29-library-card-body">
-        <h3>{row.title || row.search_term}</h3>
+        <CipherCardTitle2029 as="h3">{row.title || row.search_term}</CipherCardTitle2029>
         {row.title && row.title !== row.search_term ? <p className="els29-library-term">{row.search_term}</p> : null}
         <p className="els29-library-meta">{row.scope === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{row.direction === "back" ? "−" : ""}{row.skip_distance}</bdi></p>
         {!compact && row.description ? <p className="els29-library-description">{row.description}</p> : null}
         {!strip ? <>
           <div className="els29-library-tags"><span>{exact ? "מיקום שמור" : "צופן ותיק · חיפוש מחדש"}</span>
             {personal ? <span data-tier={cipherTier(row).key}>{cipherTier(row).label}</span> : null}</div>
-          {validDate ? <time dateTime={date.toISOString()}>נשמר ב־{dateFormat.format(date)}</time> : null}
-          <span className="els29-library-open">{workspaceMode === "classic" ? "פתח בקלאסי" : exact ? "המשך מחקר" : "פתח למחקר"}<span aria-hidden="true">←</span></span>
         </> : null}
+        <CipherCardDate2029 value={row.created_at} label="נשמר" />
+        {!strip ?
+          <span className="els29-library-open">{workspaceMode === "classic" ? "פתח בקלאסי" : exact ? "המשך מחקר" : "פתח למחקר"}<span aria-hidden="true">←</span></span>
+        : null}
       </div>
     </a>
     {personal && !compact && onChanged ? <CipherOwnerActions row={row} onChanged={onChanged} /> : null}

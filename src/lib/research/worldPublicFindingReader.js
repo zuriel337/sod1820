@@ -8,6 +8,7 @@ import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { documentedClaimPartition } from "./worldFindingClusters.js";
+import { projectStructuredFindingEvidence } from "./structuredFindingEvidence.js";
 import { recordedFindingCalculation, sourceContainsFindingExpression, relatedFindingWording,
   readZviFindingNumberLink } from "./zviFindingEvidence.js";
 import {
@@ -15,7 +16,6 @@ import {
   findWorldPublicResearchFinding,
 } from "./worldAllResearchProjection.js";
 
-import { projectStructuredFindingEvidence } from "./structuredFindingEvidence.js";
 import { RESEARCH_PUBLIC_VISIBLE_STATUSES, RESEARCH_VERIFIED_PUBLIC_STATUSES } from "./researchObjectPresentation.js";
 
 // ZURIEL 12.11.2026: an exact public finding is viewable whatever its stored status;
@@ -171,6 +171,33 @@ async function readDocumentedTopics(client, row) {
   return Array.isArray(data) ? data : [];
 }
 
+// A saved engine flag alone is a legacy signal. An exact, public graph assertion
+// can attest the method and result when the old engine payload did not name them.
+async function readAttachedWorldCalculation(client, row) {
+  const [expression] = Array.isArray(row.terms) ? row.terms : [];
+  if (row.engine_verified !== true || row.terms?.length !== 1 || typeof expression !== "string"
+    || !Number.isSafeInteger(row.value) || !["approved", "canonical"].includes(row.status)
+    || !/^[-0-9a-f]{36}$/i.test(row.id)) return null;
+
+  const baseRef = clean(row.source_ref).split("#")[0];
+  const assertion = { research_object_id: row.id, finding_source_ref: row.source_ref };
+  const read = (proof) => client.from("edges")
+    .select("metadata,number:nodes!edges_from_node_fkey!inner(label,type,is_active),expression:nodes!edges_to_node_fkey!inner(label,type,is_active,identity_key)")
+    .eq("relation_type", "equals")
+    .eq("number.type", "number").eq("number.label", String(row.value)).eq("number.is_active", true)
+    .eq("expression.label", expression).eq("expression.is_active", true)
+    .contains("metadata", { space: "core", scope: "atomic_calculation", value: row.value, ...proof })
+    .limit(2);
+  const asserted = await read({ source_occurrences: [{ source_ref: baseRef, assertions: [assertion] }] });
+  if (asserted.error || asserted.data?.length !== 1) return null;
+  const edge = asserted.data[0];
+  const method = clean(edge.metadata?.method_key);
+  if (edge.number?.type !== "number" || edge.number?.label !== String(row.value) || !edge.number.is_active
+    || edge.expression?.label !== expression || !edge.expression.is_active || !edge.expression.identity_key?.startsWith("gw:")
+    || !method || row.engine_detail?.[expression]?.[method] !== row.value) return null;
+  return { expression, method, value: row.value, attachment: true };
+}
+
 async function readWorldPublicFindingById(id, publicClient) {
   const wanted = clean(id);
   if (!wanted) return null;
@@ -208,24 +235,34 @@ async function readWorldPublicFindingById(id, publicClient) {
       && contributorSourceLocator(researchObject.source_ref, { slug: "tzvi-opoc" }).href)
     || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
     || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
-  const recordedCalculation = recordedFindingCalculation(researchObject);
+  const recordedCalculation = recordedFindingCalculation(researchObject)
+    || (sourceHref && !source.sourceLocatorMissing && ["legacy_signal", "match"].includes(finding.verification)
+      ? await readAttachedWorldCalculation(client, researchObject).catch(() => null) : null);
   const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
     ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
+  const exactSourceHref = source.row && !fullscan
+    ? worldChannelOccurrenceHref(researchObject.source_ref, { focusedFinding: wanted, via: sourceContributor ? "zvi" : null })
+    : null;
+  const sourceIdentity = exactPublicSource(researchObject.source_ref);
+  const structuredSourceHref = !fullscan && !source.sourceLocatorMissing
+    ? exactSourceHref || (sourceIdentity?.family === "posts" && sourceIdentity.locator
+      ? source.sourceHref : sourceIdentity?.family === "gallery_images" ? source.sourceHref : null)
+    : null;
   const structuredEvidence = projectStructuredFindingEvidence(researchObject, {
-    sourceHref: source.sourceLocatorMissing ? null : sourceHref,
+    sourceHref: structuredSourceHref,
     sourceText: source.row?.text,
   });
-  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
-    ...(structuredEvidence ? { structuredEvidence } : {}),
+  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, exactSourceHref,
+    publicationRecorded: ["approved", "canonical"].includes(researchObject.status) && researchObject.meta?.governance?.published === true,
+    sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(structuredEvidence ? { structuredEvidence, structuredSourceHref } : {}),
     ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
       expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
-// Expand only the exact relation already selected, using the same public admission
-// path as the list. A shared expression/value groups appearances, not independent evidence.
 export async function fetchPublicAnagramOccurrences(evidence, {
   client = getPublicResearchClient(),
 } = {}) {
@@ -242,19 +279,22 @@ export async function fetchPublicAnagramOccurrences(evidence, {
   for (const row of matching) {
     const source = exactPublicSource(row.source_ref);
     if (!source) continue;
-    const entry = admitted.get(postAdmissionKey(source, true));
-    const href = entry?.sourceHref || (entry && source.family === "channel_updates" && worldChannelOccurrenceHref(row.source_ref, { focusedFinding: row.id }));
-    const projected = projectStructuredFindingEvidence(row, { sourceHref: href });
-    if (projected?.kind !== "anagram" || occurrences.has(source.ref)) continue;
-    occurrences.set(source.ref, { id: row.id, href });
+    const key = postAdmissionKey(source, true);
+    const entry = admitted.get(key);
+    const href = source.family === "posts" ? entry?.unitHref
+      : entry?.sourceHref || (entry && source.family === "channel_updates"
+        ? worldChannelOccurrenceHref(row.source_ref, { focusedFinding: row.id }) : null);
+    if (!href || occurrences.has(key)
+      || projectStructuredFindingEvidence(row, { sourceHref: href })?.kind !== "anagram") continue;
+    occurrences.set(key, { id: row.id, href });
   }
   return [...occurrences.values()];
 }
 
 /**
- * One exact anonymous World finding read. It performs one research-object request and at most
- * two bounded enrichments (the exact channel source and documented Topic targets). A rejected
- * request is evicted so retry is real; no admin/session payload is ever cached.
+ * One exact anonymous reading. The source and documented topics are bounded.
+ * Legacy atomic calculations can make one additional exact graph read.
+ * Rejected reads can retry; no admin/session payload is cached.
  */
 export function fetchWorldPublicFindingById(id, {
   publicClient = getPublicResearchClient,

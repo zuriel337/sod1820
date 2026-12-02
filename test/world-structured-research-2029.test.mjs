@@ -1,12 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
 import { projectStructuredFindingEvidence } from "../src/lib/research/structuredFindingEvidence.js";
 import { verseExcerptWitness } from "../src/lib/research/structuredFindingReaders.js";
 import { projectSpatialFindingEvidence, readPublicSpatialOperationFindings } from "../src/lib/research/spatialFindingEvidence.js";
+import { fetchWorldPublicFindingById } from "../src/lib/research/worldPublicFindingReader.js";
 
 const publicRow = { privacy_scope: "public", status: "approved", engine_verified: true };
 const sourceHref = "/world?source=public";
 const operand = (phrase, value) => ({ phrase, value, method: "רגיל", ok: true, status: "verified" });
+
+test("the public detail reader adds structured evidence only for an admitted exact source", async () => {
+  const dom = new JSDOM("");
+  const priorDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  const findingId = "00000000-0000-4000-8000-000000000001";
+  const post = {
+    id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
+    home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
+  };
+  const row = {
+    ...publicRow, id: findingId, kind: "observation", source: "post", value: 441, statement: "ממצא ציבורי",
+    created_at: post.date, engine_detail: { compound: {
+      kind: "number-product-equals-phrase", raw: "21×21=אמת", a: 21, b: 21, computedTotal: 441,
+      status: "ENGINE_VERIFIED_COMPOSITE", operand: operand("אמת", 441),
+    } },
+  };
+  const unit = '<section id="unit-source" data-sod-unit="unit-source">21×21=אמת</section>';
+  try {
+    for (const [locator, markup, exact] of [["#unit-source", unit, true],
+      ["#unit-source", unit + unit, false], ["", unit, false]]) {
+      const reads = [];
+      const client = { from(table) {
+        reads.push(table);
+        const query = { select: () => query, eq: () => query, in: () => query, maybeSingle: async () => ({
+          data: table === "research_objects" ? { ...row, source_ref: `posts:6011${locator}` }
+            : { ...post, content: `<div data-sod-update-stack data-reading-timeline>${markup}</div>` },
+        }) };
+        return query;
+      } };
+      const result = await fetchWorldPublicFindingById(findingId, { publicClient: () => client });
+      assert.deepEqual(reads, ["research_objects", "posts"]);
+      assert.equal(result.structuredEvidence?.verified, exact ? true : undefined);
+      assert.equal(result.structuredSourceHref, exact ? "/post/sample-source?unit=unit-source#unit-source" : undefined);
+    }
+  } finally {
+    globalThis.document = priorDocument;
+    dom.window.close();
+  }
+});
 
 test("compound projection retains order, exact source wording and repeated operands", () => {
   const raw = "עין+עין+ציצת=130+130+590=850";

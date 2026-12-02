@@ -1,7 +1,8 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
+import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
-import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "./worldStructuredFinding2029.css";
 
@@ -12,20 +13,20 @@ const symbols = { "×": "כפל", "*": "כפל", x: "כפל", X: "כפל", פע�
 
 function Details({ id, label, children, className }) {
   const { hash } = useLocation();
+  const fallbackId = useId();
   const restore = Boolean(id && (hash === `#${id}` || hash.startsWith(`#${id}-`)));
-  const [open, setOpen] = useState(restore);
+  const [open, onToggle] = useRememberedOpen(`world-structured:${id || fallbackId}`, restore);
   const summary = useRef(null);
   useEffect(() => {
-    if (!restore) return undefined;
-    setOpen(true);
-    if (hash !== `#${id}`) return undefined;
+    if (!restore || hash !== `#${id}` || returnDecision().returning) return undefined;
     const frame = requestAnimationFrame(() => {
       summary.current?.focus({ preventScroll: true });
       summary.current?.scrollIntoView({ block: "center" });
     });
     return () => cancelAnimationFrame(frame);
   }, [restore, hash, id]);
-  return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className={className}>
+  return <details open={open} onToggle={onToggle} className={className} id={id ? `${id}-panel` : undefined}
+    data-world-return-anchor={id ? true : undefined}>
     <summary ref={summary} id={id}>{label}</summary>
     {open ? children : null}
   </details>;
@@ -45,7 +46,7 @@ function LoadEvidence({ read, children }) {
   if (state?.error) return <p role="status">לא ניתן לטעון כרגע.{" "}
     <button className="sod29-action" type="button" onClick={() => { setState(null); setAttempt((n) => n + 1); }}>נסו שוב</button>
   </p>;
-  return state ? children(state.value) : <p role="status">טוען את הפרטים…</p>;
+  return state ? children(state.value) : <p role="status" data-world-return-pending>טוען את הפרטים…</p>;
 }
 
 function readingHref(location, id) {
@@ -59,16 +60,16 @@ function readingHref(location, id) {
 
 function NumberLink({ value, id }) {
   const location = useLocation();
+  const href = readingHref(location, id);
   return Number.isSafeInteger(value) && value >= 0
     ? <Link className="sod29-action" to={`${NUMBER_PAGE_BASE}/${value}`}
-      state={{ structuredFindingReturn: readingHref(location, id) }}>לדף המספר <bdi>{value}</bdi></Link> : null;
+      state={{ ...worldReturnLinkState(href), structuredFindingReturn: href }}>לדף המספר <bdi>{value}</bdi></Link> : null;
 }
 
 function FindingSource({ finding, id }) {
   const location = useLocation();
-  const occurrence = worldChannelOccurrenceHref(finding.sourceRef, { focusedFinding: finding.sourceId });
-  if (occurrence) return <Link className="sod29-action" to={occurrence} state={{ returnTo: readingHref(location, id) }}>למקור המדויק</Link>;
-  return finding.sourceHref ? <a className="sod29-action" href={finding.sourceHref} target="_blank" rel="noreferrer">למקור המדויק ↗</a> : null;
+  return finding.structuredSourceHref ? <Link className="sod29-action" to={finding.structuredSourceHref}
+    state={worldReturnLinkState(readingHref(location, id))}>למקור המדויק</Link> : null;
 }
 
 async function readTrace(step) {
@@ -90,7 +91,7 @@ function GematriaStep({ finding, step, id, allowTrace }) {
     {step.method ? <small> · {step.method}</small> : null}
   </>}>
     {verified ? <LoadEvidence read={() => readTrace(step)}>{(item) => item?.trace
-      ? <Suspense fallback={<p role="status">טוען את המחשת השיטה…</p>}>
+      ? <Suspense fallback={<p role="status" data-world-return-pending>טוען את המחשת השיטה…</p>}>
         <SpatialMethodStage expression={step.expression} methodKey={item.method} trace={item.trace} expectedValue={step.value} depth="S2" />
       </Suspense>
       : <p role="status">אין פירוט שיטה זמין לביטוי הזה.</p>}</LoadEvidence>
@@ -115,7 +116,7 @@ function RelatedModels({ finding, id }) {
     <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
       .then(({ readSpatialModelsForFinding }) => readSpatialModelsForFinding(finding.sourceId))}>{(items) =>
       items.length ? <ul>{items.map((item) => <li key={item.id}><Link to={item.href}
-        state={{ returnTo: readingHref(location, id) }}>{item.label}</Link></li>)}</ul>
+        state={worldReturnLinkState(readingHref(location, id))}>{item.label}</Link></li>)}</ul>
         : <p>אין הפניה מתועדת למודל מרחבי.</p>}
     </LoadEvidence>
   </Details>;
@@ -143,7 +144,7 @@ export function WorldSpatialOperationEvidence2029({ slug }) {
             <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
               .then(({ readPublicSpatialOperationFindings }) => readPublicSpatialOperationFindings(model, index))}>{(items) =>
               items.length ? <ul>{items.map((item) => <li key={item.id}>{item.intermediate ? "שלב ביניים · " : null}<Link to={item.href}
-                state={{ returnTo: readingHref(location, `${id}-${index}`) }}>{item.label}</Link></li>)}</ul>
+                state={worldReturnLinkState(readingHref(location, `${id}-${index}`))}>{item.label}</Link></li>)}</ul>
                 : <p>אין ממצא עם מקור ציבורי מדויק לפעולה הזאת.</p>}
             </LoadEvidence>
           </Details>)}
@@ -221,7 +222,7 @@ function LetterEvidence({ finding, evidence, id }) {
         items.length > 0 ? <>
           <p>{items.length} הופעות מקור · עצמאות המקורות לא נקבעה</p>
           <ul>{items.map((item, index) => <li key={item.id}>
-            <Link to={item.href} state={{ returnTo: readingHref(location, `${id}-occurrences`) }}>למקור {index + 1}</Link>
+            <Link to={item.href} state={worldReturnLinkState(readingHref(location, `${id}-occurrences`))}>למקור {index + 1}</Link>
           </li>)}</ul>
         </> : <p>לא נמצאו הופעות נוספות בקורא הציבורי.</p>}
       </LoadEvidence>

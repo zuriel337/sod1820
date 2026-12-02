@@ -443,11 +443,11 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </Sod2029Shell>;
   }
 
-  const exactPublicPage = directSavedOpen && !library && !guidedProfile && savedRecord.row?.status === "published"
-    && savedRecord.row?.visibility === "public" && hasExactSavedMatrix(presentationMatrix);
-  const compactWorkspace = compactLayoutRequested && exactPublicPage;
-  const unifiedLayoutRequested = compactLayoutRequested && reviewLayout === "research-flow" && !library && !guidedProfile;
-  const unifiedWorkspace = unifiedLayoutRequested && (!directSavedOpen || exactPublicPage);
+  const openedSavedPage = directSavedOpen && !library && !guidedProfile && Boolean(savedRecord.row);
+  const exactPublicPage = openedSavedPage && savedRecord.row.status === "published"
+    && savedRecord.row.visibility === "public" && hasExactSavedMatrix(presentationMatrix);
+  const unifiedWorkspace = compactLayoutRequested && reviewLayout === "research-flow" && !library && !guidedProfile;
+  const compactWorkspace = compactLayoutRequested && (exactPublicPage || (unifiedWorkspace && openedSavedPage));
   const matrixFirst = compactWorkspace || (matrixReview && reviewLayout === "matrix-first"
     && exactPublicPage && !researchProfile);
   const normalLayoutParams = new URLSearchParams(params);
@@ -462,8 +462,8 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {!library ? <ElsModeHelp2029 profile={matrixProfile} /> : null}
   </>;
   const recentCiphers = <ElsRecentCiphers2029 onOpen={openCipher} onLibrary={showLibrary} workspaceMode={workspaceMode}
-    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedLayoutRequested}
-    activityStrip={unifiedLayoutRequested} workspaceHref={workspaceHref} />;
+    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedWorkspace}
+    activityStrip={unifiedWorkspace} workspaceHref={workspaceHref} />;
   const compactProfiles = compactWorkspace ? <ElsMatrixProfileSwitch compact profile={matrixProfile} onChange={setMatrixProfile}
     allowed={[ELS_MATRIX_PROFILE.CLASSIC, ELS_MATRIX_PROFILE.RESEARCH]} /> : null;
   const recordDetails = savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
@@ -476,27 +476,27 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </section> : null;
 
   return <Sod2029Shell
-    introVariant={library || (matrixFirst && !unifiedLayoutRequested) ? "none" : "compact"}
+    introVariant={library || (matrixFirst && !unifiedWorkspace) ? "none" : "compact"}
     wide
     surface="els"
     symbol="✦"
-    eyebrow={unifiedLayoutRequested ? undefined : "הצופן התנ״כי · חיפוש ומחקר"}
-    title={unifiedLayoutRequested ? "הצופן התנ״כי" : "ELS"}
-    description={unifiedLayoutRequested ? undefined : ELS_DESCRIPTION}
+    eyebrow={unifiedWorkspace ? undefined : "הצופן התנ״כי · חיפוש ומחקר"}
+    title={unifiedWorkspace ? "הצופן התנ״כי" : "ELS"}
+    description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
   >
-    {!matrixFirst && !unifiedLayoutRequested ? <SectionPulseSlot2029 section="els" /> : null}
+    <SectionPulseSlot2029 weekly section="els" />
     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
-    {unifiedLayoutRequested ? <div className="els29-unified-opening">{recentCiphers}</div> : null}
+    {unifiedWorkspace ? <div className="els29-unified-opening">{recentCiphers}</div> : null}
     {!matrixFirst && !unifiedWorkspace ? workspaceTools : null}
     {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>
       : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
       : <div hidden={!!library} className={compactWorkspace ? "els29-compact-workspace" : undefined}>
     {findingNotice ? <p role="status">{findingNotice}</p> : null}
     {sharedMatrix.present ? <p role="status">{sharedMatrix.loadItem ? "מטריצה משותפת: המופע והסימונים נבדקים מחדש במנוע לפני הצגתם." : "קישור המטריצה אינו תקין או גדול מדי. בקשו קישור חדש."}</p> : null}
-    {!matrixFirst ? <>{unifiedLayoutRequested ? null : recentCiphers}{recordDetails}</> : null}
-    {compactWorkspace && !unifiedLayoutRequested ? recentCiphers : null}
+    {!matrixFirst ? <>{unifiedWorkspace ? null : recentCiphers}{recordDetails}</> : null}
+    {compactWorkspace && !unifiedWorkspace ? recentCiphers : null}
     <div className="els29-guided-workspace" data-els-guided-workspace="separate-v1" data-run-state={guidedRunActive ? "active" : "entry"}
       data-els-guided-tools="single-window-v1" hidden={!guidedProfile || directSavedOpen}>
       <ElsGuidedDiscovery2029 onPlanSummary={setAutomaticSummary}
@@ -548,9 +548,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
           researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
           publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst} meetingPreview={matrixFirst && !compactWorkspace && params.get("intro") === "meeting"}
           compactWorkspace={compactWorkspace} compactProfiles={compactProfiles} unifiedWorkspace={unifiedWorkspace}
-          matrixOpenKey={unifiedLayoutRequested && savedRecord.row ? `${savedRecord.row.id}:${openRevision}` : null}
+          matrixOpenKey={unifiedWorkspace && savedRecord.row ? `${savedRecord.row.id}:${openRevision}` : null}
           onResearchProfileChange={value => setMatrixProfile(value ? ELS_MATRIX_PROFILE.RESEARCH : ELS_MATRIX_PROFILE.CLASSIC)}
-          researchContinuation={unifiedWorkspace && CipherAnchors2029 ? captureReturn => <React.Suspense fallback={<p role="status">טוען את העוגנים…</p>}>
+          researchContinuation={unifiedWorkspace && exactPublicPage && CipherAnchors2029 ? captureReturn => <React.Suspense fallback={<p role="status">טוען את העוגנים…</p>}>
             <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />
           </React.Suspense> : null}
           unifiedReturn={unifiedWorkspace && location.state?.sodEntryArrival === "exact_return" ? research.context?.dimensions : null}
@@ -564,7 +564,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
             setResearchLoad({ ...item, researchNonce: crypto.randomUUID() }); }}
           onSearchStart={beginSearch} onSaved={row => {
             setSavedRevision(value => value + 1);
-            if (row?.id === savedRecord.row?.id) setSavedRecord(current => ({ ...current, row }));
+            if (row?.id) setSavedRecord(current => current.row?.id === row.id ? { ...current, row } : current);
           }} />
       </section>
 
@@ -664,7 +664,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </section>
     {matrixFirst || unifiedWorkspace ? <div className="els29-matrix-first-followup">
       {matrixFirst && recordDetails ? <details><summary>פרטי הצופן</summary>{recordDetails}</details> : null}
-      <details><summary>ספרייה ומצבי מחקר</summary>{workspaceTools}{compactWorkspace || unifiedLayoutRequested ? null : recentCiphers}
+      <details><summary>ספרייה ומצבי מחקר</summary>{workspaceTools}{compactWorkspace || unifiedWorkspace ? null : recentCiphers}
         <ElsActiveContext research={research} context={context} />
       </details>
       <a className="sod29-action" href={location.pathname + "?" + normalLayoutParams + location.hash}>השוואה לתצוגה הרגילה</a>

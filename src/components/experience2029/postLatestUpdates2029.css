@@ -15,7 +15,15 @@
 :is(.sod29-home-latest, .sod29-post-latest) .h29-live-item > .r29-card { padding-block: 4px; }
 :is(.sod29-home-latest, .sod29-post-latest) .h29-live-meta { font-size: 11.5px; line-height: 1.25; letter-spacing: 0; }
 :is(.sod29-home-latest, .sod29-post-latest) .h29-live-meta time { display: block; white-space: normal; unicode-bidi: plaintext; }
-.sod29-home-latest .h29-live-list { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 761px) {
-  .sod29-home-latest .h29-live-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-}
+.sod29-home-latest .h29-live-list { grid-template-columns: minmax(0, 1fr); }   /* one column at every width: five rows beside the flagship card, never a full-screen block (ZURIEL 2.12.2026) */
+
+/* No gaps between the rows (ZURIEL 2.12.2026, "עדכונים אחרונים ... נראה זוועה ... נוריד את הרווחים"): the row keeps its 76 px density, the card fills the whole row (it used to be 60-62 px inside a 76 px
+   row, plus an 8 px list gap: about 22 px of empty band between every two cards), and the rows meet on one hairline instead of floating apart. */
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-list.rc29-list { gap: 0; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-item.rc29-row > .r29-card { block-size: 100%; min-block-size: 0; box-sizing: border-box; border-radius: 0; margin: 0; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-item.rc29-row + .h29-live-item.rc29-row > .r29-card { border-block-start-width: 0; }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-item.rc29-row:first-child > .r29-card { border-start-start-radius: var(--r29-radius-sm); border-start-end-radius: var(--r29-radius-sm); }
+:is(.sod29-home-latest, .sod29-post-latest) .h29-live-item.rc29-row:last-child > .r29-card { border-end-start-radius: var(--r29-radius-sm); border-end-end-radius: var(--r29-radius-sm); }
+.rc29-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.rc29-actions:empty { display: none; }
+.rc29.is-home > .rc29-actions { grid-column: 1 / -1; }
