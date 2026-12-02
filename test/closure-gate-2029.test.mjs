@@ -59,7 +59,7 @@ test("stages are separate: plan, implementation, merge, deployment, production v
   assert.equal(stageOf({ inMain: true, inProduction: true }), "DEPLOYED");
   assert.equal(stageOf({ inMain: true, inProduction: true, inProductionVerified: true }), "VERIFIED");
   assert.equal(claimedStage("מצב: IMPLEMENTED · COMMITTED · BRANCH-ONLY · NOT MERGED · NOT DEPLOYED"), "IMPLEMENTED", "NOT MERGED is not MERGED");
-  const block = s => `ענף: x@abc1234\nPR: #1\nבעלות: CLAUDE · T\nהיסטוריה: המשך של T0\nמצב: ${s}\nפעולת סגירה: אישור מיזוג`;
+  const block = s => `ענף: x@abc1234\nPR: #1\nבעלות: CLAUDE · T\nהיסטוריה: המשך של T0\nמצב: ${s}\nפעולת סגירה: אישור מיזוג\nחוזה: אין חוזה שחל · משימת בדיקה בלבד`;
   assert.equal(afterGate(block("IMPLEMENTED · BRANCH-ONLY")).verdict, "OK");
   assert.equal(afterGate(block("DEPLOYED"), { stage: "IMPLEMENTED", why: "#1" }).verdict, "INCOMPLETE");
   assert.equal(afterGate(block("MERGED") + "\nהושלם").verdict, "INCOMPLETE", "'done' before production verification");

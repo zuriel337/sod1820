@@ -10,7 +10,7 @@ import { decide, intentOf } from "../scripts/closure-gate-hook-2029.mjs";
 
 const HOOK = new URL("../scripts/closure-gate-hook-2029.mjs", import.meta.url).pathname;
 const NOW = Date.now();
-const board = (o = {}) => ({ readAt: new Date(NOW - 36e5).toISOString(), worklogOk: true, claims: [], approvals: {}, freeze: { active: true },
+const board = (o = {}) => ({ readAt: new Date(NOW - 5 * 6e4).toISOString(), worklogAt: new Date(NOW - 5 * 6e4).toISOString(), worklogOk: true, claims: [], approvals: {}, freeze: { active: true },
   items: [{ kind: "pr", label: "#11", branch: "gpt/other", cls: "AWAITING_DECISION", files: ["src/a.js"], owner: { taskKey: "OTHER", actor: "GPT" } },
           { kind: "pr", label: "#12", branch: "claude/mine", cls: "IN_PROGRESS", files: ["src/b.js"], owner: { taskKey: "MINE", actor: "CLAUDE" } }], ...o });
 const task = (o = {}) => ({ task: "NEW", actor: "CLAUDE", mode: "WRITE", scope: ["src/new/"], ...o });
@@ -48,8 +48,8 @@ test("before a branch or a push: the declared scope must be open; overlap with u
   assert.equal(decide({ intent: { kind: "branch" }, board: board(), task: task() }).allow, true);
   assert.equal(decide({ intent: { kind: "branch" }, board: board(), task: task({ scope: ["src/a.js"] }) }).allow, false);
   assert.equal(decide({ intent: { kind: "branch" }, board: board(), task: null }).verdict, "UNDECLARED", "no anonymous branches");
-  assert.equal(decide({ intent: { kind: "push" }, board: board(), task: task(), paths: ["src/a.js"] }).allow, false, "a push carrying overlapping files");
-  assert.equal(decide({ intent: { kind: "push" }, board: board(), task: task(), paths: ["src/new/y.js"] }).allow, true);
+  assert.equal(decide({ intent: { kind: "push" }, board: board(), task: task(), pushes: [{ remoteBranch: "x", files: ["src/a.js"] }] }).allow, false, "a push carrying files outside the scope");
+  assert.equal(decide({ intent: { kind: "push" }, board: board(), task: task(), pushes: [{ remoteBranch: "x", files: ["src/new/y.js"] }] }).allow, true);
 });
 
 test("drill: real git hooks (any agent) and the Claude hook as a separate process", t => {
@@ -63,7 +63,7 @@ test("drill: real git hooks (any agent) and the Claude hook as a separate proces
   writeFileSync(join(dir, ".githooks/pre-commit"), `#!/bin/sh\nexec node ${HOOK} git-pre-commit\n`, { mode: 0o755 });
   git("config", "core.hooksPath", ".githooks");
   mkdirSync(join(dir, ".git/closure-gate"), { recursive: true });
-  writeFileSync(join(dir, ".git/closure-gate/board.json"), JSON.stringify(board()));
+  writeFileSync(join(dir, ".git/closure-gate/board.json"), JSON.stringify({ ...board(), readAt: new Date().toISOString(), worklogAt: new Date().toISOString() }));
   writeFileSync(join(dir, ".git/closure-gate/task.json"), JSON.stringify(task({ scope: ["src/"] })));
 
   writeFileSync(join(dir, "src/a.js"), "a changed\n"); git("add", "src/a.js");
