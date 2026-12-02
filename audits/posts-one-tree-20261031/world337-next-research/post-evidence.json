@@ -1,0 +1,3106 @@
+[
+  {
+    "post_id": 13,
+    "source_ref": "posts:13",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%97%d7%93%d7%a9-%d7%92%d7%9c%d7%a8%d7%99%d7%aa-%d7%93%d7%95%d7%93-%d7%94%d7%9e%d7%9c%d7%9a-%d7%9e%d7%a1%d7%a4%d7%a8-24",
+    "post_sha256": "359da486c838aefa7258a443f4b2f312fdc809fb8503a46b7c8c562386b12a17",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "04d32296-6e41-484c-bb0a-1a5d06ebfe22",
+        "source_ref": "posts:13",
+        "kind": "Comparison",
+        "stored_values": [
+          14,
+          41
+        ],
+        "qa_sha256": "cafe2ce624793b1c31da1ca07e9fd2cf6bdef84e7bfda48672794abae6e48d98",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "721ed99e-4dcc-4962-a938-5f52ea328f84",
+        "source_ref": "posts:13",
+        "kind": "Comparison",
+        "stored_values": [
+          552
+        ],
+        "qa_sha256": "257de9eeb178fc669e0e7fd5a50a974d2324a653a71367d81682ff63db1e05b7",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "85e3f17a-d98e-4d3a-808d-a9761e75ba27",
+        "source_ref": "posts:13",
+        "kind": "Number",
+        "stored_values": [
+          45
+        ],
+        "qa_sha256": "1b59869e170abb1ed2e2aec8ca220f657723558533f554f8a710394667344919",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 20,
+    "source_ref": "posts:20",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%93%d7%a8%d7%99%d7%a1%d7%aa-%d7%94%d7%91%d7%97%d7%95%d7%a8-%d7%91%d7%9f-%d7%9414-%d7%99%d7%95%d7%a1%d7%a3-%d7%90%d7%99%d7%99%d7%96%d7%a0%d7%98%d7%9c",
+    "post_sha256": "6b589ea429a25d51bbb36df304ee17a7eb73ea41faccd4a75813fd7db32cf564",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "f1b92de2-b35e-4f88-812a-a3c96f0558c5",
+        "source_ref": "posts:20",
+        "kind": "Number",
+        "stored_values": [
+          430,
+          14
+        ],
+        "qa_sha256": "756f7432423f7a788d91c1a083849bf971de7595413b69c2d0a4d3f80943e5fb",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 22,
+    "source_ref": "posts:22",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%9b%d7%9c-%d7%94%d7%a2%d7%95%d7%9c%d7%9d-%d7%a2%d7%95%d7%a7%d7%91-%d7%90%d7%97%d7%a8%d7%99-%d7%90%d7%98%d7%9c%d7%a1-3-%d7%9b%d7%95%d7%97-%d7%94%d7%91%d7%99%d7%a0%d7%94-67-%d7%9e%d7%95%d7%98%d7%9e",
+    "post_sha256": "1273dcac5cb36ac3515155a2061d2e802f008c66f4fac20d912bd148fe4ccde5",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "7e92497d-58a2-4b1b-a23c-268a3b6faa9e",
+        "source_ref": "posts:22",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "8a834ea37200bb5b46e3c20a8867302cb047eed91e7c5dcc421712a06871a6eb",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8c91bcb7-2093-426b-9a7c-b8501525b7ad",
+        "source_ref": "posts:22",
+        "kind": "Number",
+        "stored_values": [
+          2701
+        ],
+        "qa_sha256": "30b0d3204be26706b2803cfaad772b55260e6bf84cc59c172ec670a4e3773003",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d6505a3d-a38c-4e40-a3d8-fa5991a95fa2",
+        "source_ref": "posts:22",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "2adaa68fa99877c205a6d0cf4e6a465e360feaccf362c6c8dcdc99452b94ee9d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e1aac501-da95-4fd9-8633-f8c654153ab8",
+        "source_ref": "posts:22",
+        "kind": "Number",
+        "stored_values": [
+          670
+        ],
+        "qa_sha256": "9d88bb857c7d2fcf4d247b720e870cd6b3670253e498fb77f7e4195f115f213d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 27,
+    "source_ref": "posts:27",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%aa%d7%9b%d7%a9%d7%99%d7%98%d7%99-%d7%94%d7%92%d7%90%d7%95%d7%9c%d7%94-%d7%9e%d7%aa%d7%92%d7%9c%d7%99%d7%9d-%d7%91%d7%a1%d7%95%d7%a1%d7%99%d7%aa%d7%90-%d7%a8%d7%9e%d7%96%d7%99-16-%d7%a8%d7%9e",
+    "post_sha256": "c930a4b6d44bef57c289b651a643558b6eaa6532c49cfb6882adecbbbcf4b084",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "236c57b2-e605-472d-9c43-add7a86cd5b3",
+        "source_ref": "posts:27",
+        "kind": "Number",
+        "stored_values": [
+          97
+        ],
+        "qa_sha256": "1af2e71fb276be774082adfa76cb8268d4791f77c55b2df3476d67ca53b6c048",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b868386b-3577-41d5-ac5a-4d18b04303e3",
+        "source_ref": "posts:27",
+        "kind": "Comparison",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "48addb232a3ca0508279c02ac334566be8a133a5340398140577090b5292dad3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 59,
+    "source_ref": "posts:59",
+    "status": "no_authored_unit",
+    "post_href": "/post/35133-2",
+    "post_sha256": "7cec63464a1220c3b03a5a305ae92996b78773db409f08abe4421fdf83a322b1",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "085d4bff-a417-42a6-8328-94dac344f917",
+        "source_ref": "posts:59",
+        "kind": "Comparison",
+        "stored_values": [
+          974
+        ],
+        "qa_sha256": "8a8a3cd73c29859a5f9f2f7bb2ae8dd1b3367f7267935e874eec782b9a28c408",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "0a6e0c7c-6c5d-42ae-9024-a2021d1b19a5",
+        "source_ref": "posts:59",
+        "kind": "Comparison",
+        "stored_values": [
+          330
+        ],
+        "qa_sha256": "354c890dba8fa80576a584f8b8faf06588b9924aad68ced0fb03c03a40cde2c5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "3855f556-8506-4d41-bdfb-818f3f77e484",
+        "source_ref": "posts:59",
+        "kind": "Name",
+        "stored_values": [
+          76
+        ],
+        "qa_sha256": "455b332d901795691e99b254783871034faa9b6cc58ad99ea33a8812df727eae",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 82,
+    "source_ref": "posts:82",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%99%d7%a9%d7%a8%d7%90%d7%9c-%d7%9b%d7%a5-%d7%9e%d7%95%d7%9c-%d7%93%d7%95%d7%a0%d7%9c%d7%93-%d7%98%d7%a8%d7%90%d7%9e%d7%a4-%d7%a2%d7%9c%d7%95-%d7%91%d7%90%d7%95%d7%aa%d7%95-%d7%99%d7%95%d7%9d",
+    "post_sha256": "f2dad14bf6c417fc831e6fad87950394521a016b191cd150e484b06224a34b1a",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0c168077-3f22-4bdf-b5a2-119fdcb7754c",
+        "source_ref": "posts:82",
+        "kind": "Number",
+        "stored_values": [
+          312
+        ],
+        "qa_sha256": "5fb1f5831c9da4fd1019e0b55d4e657a61f626237121f72a2d8bc1a7a27cffe5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "15996d98-d951-4415-bd1f-4fd32d9b15b3",
+        "source_ref": "posts:82",
+        "kind": "Number",
+        "stored_values": [
+          784
+        ],
+        "qa_sha256": "b85fb7123d1fa3feb1cb3f4059e914c91f22ed520825881066c005863fb5d81f",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "9410300a-3745-4fa7-91d1-dcf8d0ee011c",
+        "source_ref": "posts:82",
+        "kind": "Number",
+        "stored_values": [
+          47
+        ],
+        "qa_sha256": "80087a35c798448ad5db57939fddb280fff4dfd984edd349604678e5b2dec568",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "cb087c09-5bc3-4b87-9b50-3af563e2882c",
+        "source_ref": "posts:82",
+        "kind": "Number",
+        "stored_values": [
+          312
+        ],
+        "qa_sha256": "9687fd3c752fe1f250ff223cefa7749045eb612f4e595108655f6c880a137a58",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 84,
+    "source_ref": "posts:84",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%98%d7%a8%d7%90%d7%9e%d7%a4-%d7%a2%d7%95%d7%9c%d7%94-%d7%a2%d7%9c-%d7%9e%d7%a9%d7%90%d7%99%d7%aa-%d7%96%d7%91%d7%9c-%d7%a8%d7%9e%d7%96%d7%99-%d7%93%d7%95%d7%a0%d7%9c%d7%93-%d7%98%d7%a8%d7%90",
+    "post_sha256": "87e7aa0d4273e9928e0ad269bf2baee705026f9765a7e7e16b3a9113afdcbc9d",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "139ef171-ad16-4830-8dea-a6655b38985d",
+        "source_ref": "posts:84",
+        "kind": "Comparison",
+        "stored_values": [
+          358
+        ],
+        "qa_sha256": "ae104e57e435740d3df7cce9f89e1c5a1d838675dde2f9da0736efd68edde97e",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "3f1fbe25-31b6-4c10-9cc1-2817facead0f",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          878
+        ],
+        "qa_sha256": "b3ec659833f54ffd1d05952e8f53f5f30283dc66995f696ab0f1b96652624311",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "4eb69bef-f0ff-46e9-87e6-bc2edebca41b",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "943140f426283d60aec50b2ed898196f25327bf4204b74a484ad862701f0f3b4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "595a253a-34e1-4147-85c3-2f20a6c25171",
+        "source_ref": "posts:84",
+        "kind": "Comparison",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "3c8f66c1de519509178f9213a7690deaa5dcf14a1d7d056a9a04030383e4e5b7",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "645d6745-44f2-47c2-ad21-2bb88de0dee9",
+        "source_ref": "posts:84",
+        "kind": "Comparison",
+        "stored_values": [
+          474,
+          666
+        ],
+        "qa_sha256": "ab51bd076f18627ea615eebbfdd74e5b2987f4edb977771471dd4b107fa65e81",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "6f536fb7-e002-442f-a46b-a7d16f606916",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "427ed2e036125492bba3db150a3d35ad296bf882caeaf260fcf44c25217c2de9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "7dcd56cf-7f42-442c-942a-3a3f2727e585",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          1234
+        ],
+        "qa_sha256": "b09f06aa154560e300d4cbed18b17b40c2404f7d9dc68061efec5bbce9e2ce4b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8d0591e5-e108-46a8-b46e-4c83d41f53e9",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          474,
+          666,
+          1237
+        ],
+        "qa_sha256": "1f79079ca32411c501c0deaa204b5fdde07a8d9e130b85959feefe12fb4dbe30",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bc98d887-31a4-431e-9848-b6b7bc1c8ce8",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "64524f4ea4230343b7e279b76764fafb2cb4bdb68338112fe951d6f6fd753edf",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d7159f53-4d27-4d3e-bc83-b96060d20de6",
+        "source_ref": "posts:84",
+        "kind": "Number",
+        "stored_values": [
+          358
+        ],
+        "qa_sha256": "1fe55247f7f21c11c0d5492f8045eb3b9e5c78ca9a4358d82721b9e5865b006b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 94,
+    "source_ref": "posts:94",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%97%d7%95%d7%a8%d7%91%d7%9f-%d7%a8%d7%95%d7%91%d7%a2-%d7%94%d7%93%d7%90%d7%97%d7%99%d7%94-%d7%9e%d7%a8%d7%9e%d7%96-%d7%a2%d7%9c-%d7%97%d7%95%d7%a8%d7%91%d7%9f-%d7%94%d7%a7%d7%9c%d7%99%d7%a4%d7%94",
+    "post_sha256": "abac2e1225da31aa313b07012a1d6b08f12b994cd1f4e2f140728e9b01f7a7fc",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "16407b6f-7a98-4387-a214-206ce5ce2f73",
+        "source_ref": "posts:94",
+        "kind": "Comparison",
+        "stored_values": [
+          453
+        ],
+        "qa_sha256": "471ced3ce6f4599d9c38259e83dd5a4bba38d6f9fc5a1e5796cfcf0144154003",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "74baae46-e594-4cd9-b5c7-343c0c502558",
+        "source_ref": "posts:94",
+        "kind": "Number",
+        "stored_values": [
+          1118
+        ],
+        "qa_sha256": "be71b63fbb98449352dae54847a00d30bca7b9969bd61c04703576c0402642fd",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 106,
+    "source_ref": "posts:106",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%97%d7%93%d7%a9-%d7%92%d7%9c%d7%a8%d7%99%d7%aa-%d7%9c%d7%93%d7%a2%d7%aa-%d7%91%d7%90%d7%a8%d7%a5-%d7%93%d7%a8%d7%9b%d7%9a-%d7%9e%d7%a1%d7%a4%d7%a8%d7%99%d7%9d-%d7%95%d7%a8%d7%9e%d7%96%d7%99",
+    "post_sha256": "0cd25120a0645fb7ab732b8825881edc2eb47854ceec1ca362bf054474127d5d",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "01993f5d-216f-47df-ab6a-ffc6f7152a3b",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          832
+        ],
+        "qa_sha256": "a73df7a967f229e013fe11a2e2b30e7c61f158d0a0c43b5a865a6f54e7796ae8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "04db8c79-9d10-4b90-9c50-b41acd98cf2b",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          138
+        ],
+        "qa_sha256": "ba413df1911b745f99a1a79676f2182efe01230d059430310b4e41b45a96fe2d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "0ec394b1-b174-436c-a508-bf75fba7b6b3",
+        "source_ref": "posts:106",
+        "kind": "Comparison",
+        "stored_values": [
+          64
+        ],
+        "qa_sha256": "d5bb0260b23dabfdd52f75334982006157eea17087a75c2744d25b2484d675f4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "100ecaa6-ebff-4cc6-8ba0-7850e077c227",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          444
+        ],
+        "qa_sha256": "3d128b0f590adbddbe50fc2f671c213ee1887e4747aaa9b4b1a2ed62ca3bf772",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "2017b157-889f-4776-ada4-b0fc4e45fd64",
+        "source_ref": "posts:106",
+        "kind": "Comparison",
+        "stored_values": [
+          444
+        ],
+        "qa_sha256": "f299708167768f23e8a45f9a52a61f7bcb9ecec4c665f7b49760ab9bddcbfb11",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "235e693f-ee17-4a48-b42a-053e5406dadf",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          832
+        ],
+        "qa_sha256": "4042d8669c65fb61f3197d4d3d8c21610b919a04e1971277a5482afbff7232db",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "269e72d3-9e3f-4f8c-9c16-447c524f37ba",
+        "source_ref": "posts:106",
+        "kind": "Name",
+        "stored_values": [
+          26
+        ],
+        "qa_sha256": "b43cfdb961622e585a67a5343f4ce759d1abc1ccfe649ad8143ecc7c9ee39d1a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "2c800ed5-69fe-4146-8bcf-4e425d53262f",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          72,
+          496,
+          73,
+          33
+        ],
+        "qa_sha256": "9bd6b5c3073c700cbc1424209bf4aa5b193277c8399c7b148e225b4c25b62994",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "58ad082f-83c7-4f90-9411-da686678a11f",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          496
+        ],
+        "qa_sha256": "2472ba33d5961d7b9005915923aac3f7cef14681e0eb01820db15a24781fac75",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5f29eeca-c4b3-4f82-a6b5-18e5753df762",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          851
+        ],
+        "qa_sha256": "c8bcfc8d063f0ff8bb4f76aa983efaa87c5525fcc1a20accaaf86f861757a8dd",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "6633ef18-e5d0-4627-90f6-9abf31a3b9d7",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          266
+        ],
+        "qa_sha256": "1e7e41dbe94328984db2dcb9cdda3f4686256110875c794b34b7381b110978b5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "78dacef3-d533-4004-9d4a-cf8bf0d1e7ce",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          223
+        ],
+        "qa_sha256": "a9659d6b38c5ef07a6c4206c8c74cc2e6c1d6ad1c7824e7d6774a6196a9b95cc",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "87a4fa70-33db-4e52-839b-42b232f84373",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "3d8f59fc89ef6f0ecb8bfb70846c9b5242be2b13f4cb9ccb675b653ee503f13b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "9e5faae5-ac8a-4e72-8bd0-d11ba34aff4e",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          138
+        ],
+        "qa_sha256": "f544bef7999b3a7f6a2e3de9c6d3791ef3c865062fe664d6e7aa2764ac1c1484",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b03db4e2-194a-4b96-ba4e-835dcb6b4cda",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          851
+        ],
+        "qa_sha256": "ca25258061e918e1ff699513350112192ba5c7c4482b5c617fb18d76e4a421eb",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b3634f2e-6d60-476a-9a56-6399da06c5ff",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          1118
+        ],
+        "qa_sha256": "8104f8384903ed2a97519155968c70c1878052c72be736cee64cb974ef9109f2",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bcc51959-d7b3-4c19-9c8e-496085724c3b",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          861
+        ],
+        "qa_sha256": "23e7118850f5eff0275b8f3dd4bc277c75a2a48826df85b61b75ca9b5b898355",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bea92345-9c24-44fb-8fcf-567022dcf116",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          223
+        ],
+        "qa_sha256": "e8d16212a22486fa8fb99ea5868e0733813c3685f0f26e119ce15da206bcf58d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "c0cffe80-f91c-42ac-9480-33c99db6fb00",
+        "source_ref": "posts:106",
+        "kind": "Comparison",
+        "stored_values": [
+          266
+        ],
+        "qa_sha256": "c5e763fecd3d270957ad876b932234cf87374586d37fa7e2e9e26f71650ed6db",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "c69b5ff4-4c00-47ad-8b20-fcdf8d42ab1c",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "169cbfb6bd21b5ebfc1b81bb747c61eaa3c01aeecf2eb1c37fc3292ab35b69bb",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d2e9a0ef-79bd-4695-abee-5a1793000407",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          1118
+        ],
+        "qa_sha256": "4cc5e3056796566ff118a36d845d744dc5dd6928d8373d4ab033aa2910b973ed",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "df14c102-041c-40d3-b41e-0d639673491b",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          73
+        ],
+        "qa_sha256": "d6c2d0b4176bd87870aa6657f96e4cdeb589aff71e6f37f22496e740f1fbb8de",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ed85e2be-269c-4452-a46e-a6be43f3a0b6",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          64
+        ],
+        "qa_sha256": "0abf5078c8024b243c1ec47939d8f53fc0d6f50e6aac197671526032904a97a5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f087ed7c-18cc-4709-a341-92c36ac04193",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          2212
+        ],
+        "qa_sha256": "d39626c0c3616dc128163f0ae2abb53f9afc6da5764f6a40ac7a46824118cce3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f9bfa6ab-0f7d-4ca8-a740-8e91ca069722",
+        "source_ref": "posts:106",
+        "kind": "Number",
+        "stored_values": [
+          861
+        ],
+        "qa_sha256": "4b176734474bc7fcef57271faea2ab81702f3f054f928d0c2ffb808f9e0a9f1b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 111,
+    "source_ref": "posts:111",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a7%d6%b6%d6%bc%d7%a9%d6%b6%d7%81%d7%a8-%d7%91%d6%b5%d6%bc%d7%99%d7%9f-%d7%9b%d6%b4%d6%bc%d7%91%d6%bc%d7%95%d6%bc%d7%a9%d7%81-%d7%a8%d6%b8%d7%a4%d6%b4%d7%99%d7%97%d6%b7-%d7%9c%d6%b4%d7%92%d6%b0",
+    "post_sha256": "c3e288f399f02e327d18b8781b3e167859c18320725f9549cbf04dcb8b3d5636",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "068e8409-39fd-4e94-8953-acc5081259d9",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          784
+        ],
+        "qa_sha256": "98a6cb492f04f860c5362149a01a58eacb3865396eff3aa97a0ef73d89fe52a9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "0a7026c1-5659-4401-8d3e-de9cdf1301e5",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          251
+        ],
+        "qa_sha256": "919ab547f6080b21eb647754b06dc8df354d72faa8400cad90ede058ec9f7a6a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "1de54cf2-d186-4b85-b5a3-e5c0fd9de6d9",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          728
+        ],
+        "qa_sha256": "6b37dc1f5c30c570c83b15c4c2af6f3b7625cd11c79a1e23978b8331e8d7596d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "6405ea57-0da4-491d-a93d-f5f11425f9ee",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          138
+        ],
+        "qa_sha256": "f2fd10709930cbef299217365fbea928d870c52ab6edb5aeaceb86c1f2ffe957",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8a19fec6-8350-4e23-b684-b9d7ea1cbd42",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          288
+        ],
+        "qa_sha256": "3d6b30dfdccd3e474b58ef17f102a53995215fb78056c641b6496de33dbe6a63",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "cfd63370-92db-4a31-97e0-eb1efb532247",
+        "source_ref": "posts:111",
+        "kind": "Comparison",
+        "stored_values": [
+          298
+        ],
+        "qa_sha256": "05892e618add6f3311b20c6c122d77f849c91a9e422253f258c42f316ad8461f",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 115,
+    "source_ref": "posts:115",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%9b%d7%93%d7%99-%d7%9c%d7%a6%d7%90%d7%aa-%d7%9c%d7%92%d7%90%d7%95%d7%9c%d7%94-%d7%94%d7%90%d7%93%d7%9d-%d7%a2%d7%95%d7%91%d7%a8-%d7%9e%d7%91-%d7%9e%d7%a1%d7%a2%d7%95%d7%aa-%d7%91%d7%9e%d7%93",
+    "post_sha256": "adeee40161b0a25e8e7b77216a9f3acc8d67ce1f959713cdf0e802a2d2748578",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "09f748cc-79f0-47cb-89ee-3f1611d3b1b7",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          50
+        ],
+        "qa_sha256": "28065a24b740a7360f654bfdc9093e0afd2769d4dab2e0624d8d1ce09e9beb01",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "0cfc0f67-7a74-447b-9c5d-0823793c0f97",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          288
+        ],
+        "qa_sha256": "3be5d6dfb7b5f65292f27fad88e6e459ed326633ec0b916fa74048a77c902989",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "341e7dfd-25b1-4763-a74b-0900936e70f8",
+        "source_ref": "posts:115",
+        "kind": "Comparison",
+        "stored_values": [
+          385
+        ],
+        "qa_sha256": "a32103246e8607510e09aaf7b4beb57cb3627d33043cfd5336f5380e53f0d363",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "36ac24b0-ee1f-4f3f-9b6c-ccc9646274fd",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          288,
+          89
+        ],
+        "qa_sha256": "a6707d75b1a3a1fc8617849813a252a486b10f50af83ff6e8a30b98f3fb9cc90",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "4daf8678-e958-4ad5-a94d-bd53f6a3bdd9",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          363
+        ],
+        "qa_sha256": "afd0ba4b4b184e4d723528f4090f3c90f9d675fa62ddee5acaa77ef889d0e830",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "6c4b5394-0954-4cfe-a26a-7c6e0d26f593",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          50
+        ],
+        "qa_sha256": "a120975c9f5a4ce94ef9bc2e0be4416bf8fc5bc2836cfdc0b4460574a812390d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a9a359f0-382d-484b-88f4-2586a96d0434",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          42,
+          75
+        ],
+        "qa_sha256": "c1ea57fedcc9e6fb14e3de90bcc0272d2866e40f2a36cd5cc0c627050d33db46",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "deb3d6a5-3145-4e6b-ac52-d573674fe252",
+        "source_ref": "posts:115",
+        "kind": "Comparison",
+        "stored_values": [
+          385
+        ],
+        "qa_sha256": "72bcc81326a36ff5cdd314ddf524a8ea10d4227edeac33b02b7c25a300730e69",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "eef752d8-bc17-4cf0-ace2-33477f1c2bed",
+        "source_ref": "posts:115",
+        "kind": "Number",
+        "stored_values": [
+          75
+        ],
+        "qa_sha256": "dff17bbe9f295b71cc6043a637796929176c2c95e841ba1c854c371c0aecdad3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 124,
+    "source_ref": "posts:124",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a6%d6%b4%d7%a4%d6%b4%d6%bc%d7%99%d6%b8%d6%bc%d7%94-%d7%9c%d6%b0%d7%a9%d6%b8%d7%81%d7%9c%d6%b8%d7%91-%d7%97%d6%b8%d7%93%d6%b8%d7%a9%d7%81-%d7%91%d6%b0%d6%bc%d7%aa%d6%b7%d7%94%d6%b2%d7%9c%d6%b4",
+    "post_sha256": "77e90403bd023c687f94deab09a9af2132f3e1560daa1a0a467bda5528894fbd",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "71dfce12-962c-48a5-85b0-845dd3ab7dbe",
+        "source_ref": "posts:124",
+        "kind": "Comparison",
+        "stored_values": [
+          141
+        ],
+        "qa_sha256": "4774c79d0eb75169fceb42553822544230c1093a39afe1b6dbdd434c8f7f175c",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "78c1551e-3291-4fcf-b897-75fb557ff7ae",
+        "source_ref": "posts:124",
+        "kind": "Comparison",
+        "stored_values": [
+          156
+        ],
+        "qa_sha256": "8b435a295b0a250de6d48a211762f121455a7d4eb900ac5e640905b40b321c03",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a2f99685-1c46-43a2-a1e1-36d8a28e7373",
+        "source_ref": "posts:124",
+        "kind": "Number",
+        "stored_values": [
+          60
+        ],
+        "qa_sha256": "5ef904b22372c420afee66fb6fa5dbebad52f89ec282e7d8e504ccb3b76f3ee0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b62923ab-5415-4232-a542-18656c305947",
+        "source_ref": "posts:124",
+        "kind": "Name",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "f1f79cb7a86b7b5b4dfc5c3f1b447cc55fef658d2bc586cabd49728ea15f8bf8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 174,
+    "source_ref": "posts:174",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a8%d7%9e%d7%96-%d7%9e%d7%93%d7%94%d7%99%d7%9d-%d7%91%d7%99%d7%95%d7%aa%d7%a8-%d7%a2%d7%9c-%d7%aa%d7%97%d7%99%d7%9c%d7%aa-%d7%94%d7%9e%d7%aa%d7%a7%d7%a4%d7%94-%d7%a9%d7%9c-%d7%97%d7%9e%d7%90%d7%a1",
+    "post_sha256": "97c7b2e3fa8ebf406e7f6618e9793e8fdd09b57ea76b1add693dd54f57561dc5",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "30e0f293-a34b-4b05-9b87-f24266ea0032",
+        "source_ref": "posts:174",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "4053edb4234eab58029b19b3100c35aea2fccd17b5dfc04b4132a9392a3dfeed",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8d39ba30-bcea-4e3e-b6f8-93caae660e51",
+        "source_ref": "posts:174",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "a20dabcf67d1a9400aa5a5af2055fe12bcc8e9d7c5735e507410c5c545e13f09",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "96661909-29d2-4de9-b256-94a3eb6a39c9",
+        "source_ref": "posts:174",
+        "kind": "Number",
+        "stored_values": [
+          360
+        ],
+        "qa_sha256": "f3e01300d43af829a9bf77604f7f41bc16d388e9848000d6a43f9bb0718f8f43",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "aaf70738-fea4-4c90-aaa8-f5d7e5182f60",
+        "source_ref": "posts:174",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "14793829c420d326d4de1065f6651066b035ead1f6a0d80fafae1073368c0e2d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d2dd5a72-398d-499c-bea5-c0905fe55a55",
+        "source_ref": "posts:174",
+        "kind": "Number",
+        "stored_values": [
+          360
+        ],
+        "qa_sha256": "917e49f12a967bcbcab2479736fd109694c767596f4a24de396a7cd6c128402b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 181,
+    "source_ref": "posts:181",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%97%d7%9e%d7%99%d7%a9%d7%94-%d7%91%d7%a0%d7%99-%d7%90%d7%93%d7%9d-%d7%9e%d7%9e%d7%a7%d7%95%d7%9e%d7%95%d7%aa-%d7%a9%d7%95%d7%a0%d7%99%d7%9d-%d7%a0%d7%a2%d7%a7%d7%a6%d7%95-%d7%a2%d7%9c-%d7%99%d7%93",
+    "post_sha256": "33c6198da213a2c2eff54c8248154882d712c786dde38b8b806f585dd0de9294",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "bf596923-89c5-44a7-8e0e-b30c05d4210b",
+        "source_ref": "posts:181",
+        "kind": "Comparison",
+        "stored_values": [
+          363
+        ],
+        "qa_sha256": "7118a1bad63509689df441893f591ebfeaf2c19637864059f4a80dab3557f277",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 191,
+    "source_ref": "posts:191",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%90%d7%97%d7%a8%d7%99-14-%d7%a9%d7%a0%d7%94-%d7%91%d7%99%d7%aa%d7%a8-%d7%99-%d7%9d-%d7%9e%d7%97%d7%96%d7%99%d7%a7%d7%aa-%d7%92%d7%91%d7%99%d7%a2-%d7%94%d7%9e%d7%93%d7%99%d7%a0%d7%94-%d7%a8",
+    "post_sha256": "b4760e1a6968c060ec6507b874b3bba22e38580684e035a188d4bb4452d86cbf",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "26e3dae5-8b53-47c6-9fb7-07c292a99e79",
+        "source_ref": "posts:191",
+        "kind": "Number",
+        "stored_values": [
+          58
+        ],
+        "qa_sha256": "8e08cfa5e52172badbc1d0f65e1b0195f5b30f45c7f214f2392359e97a4809b4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "3cbeefbd-4299-4d98-a108-26556bc6d9db",
+        "source_ref": "posts:191",
+        "kind": "Comparison",
+        "stored_values": [
+          14,
+          45
+        ],
+        "qa_sha256": "82cb8c03c6ae2e5aca36129dc060ba557443aa16df80f14bbfb9a233b34ea88a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "aef645fe-1a11-4666-907e-8812ac1ba0e6",
+        "source_ref": "posts:191",
+        "kind": "Number",
+        "stored_values": [
+          140
+        ],
+        "qa_sha256": "aa4014e9d9a064c0466fa9a436aebb2aea6198ac706427c2a644bf03bfa1f586",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bfc600f5-2469-4cf7-a79b-deac1a6e054f",
+        "source_ref": "posts:191",
+        "kind": "Number",
+        "stored_values": [
+          33,
+          204,
+          110,
+          58,
+          55
+        ],
+        "qa_sha256": "805f45ee5ea311ee3824f13fac881b26f1f92f029746ce0102f313a5a20d744a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e7f7be15-e750-45ae-a2b8-fccd8c451d4d",
+        "source_ref": "posts:191",
+        "kind": "Number",
+        "stored_values": [
+          14,
+          45
+        ],
+        "qa_sha256": "320c299d7fa6651a5bd17f3d0b332b0c818053ed7141c451fe3049ea388fc728",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 204,
+    "source_ref": "posts:204",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%99%d7%a9%d7%99-%d7%a8%d7%99%d7%91%d7%95%d7%99-%d7%9e%d7%95%d7%a6%d7%99%d7%90-%d7%a9%d7%99%d7%a8-%d7%9e%d7%92%d7%99%d7%9c-16-%d7%a8%d7%95%d7%9e%d7%9f-%d7%96%d7%93%d7%95%d7%a8%d7%95%d7%91-%d7%9e",
+    "post_sha256": "1a83d78696f04160ed5de84985acf75683870512b8118ebc27a81431a5515560",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "4d1c4c75-9442-49c3-97d6-ba566a12a2c1",
+        "source_ref": "posts:204",
+        "kind": "Comparison",
+        "stored_values": [
+          521
+        ],
+        "qa_sha256": "10ed4b43eaa4824dc55e8be990f7c39a2dfda1e938500ba2d5a0cd9b94070346",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8532990d-93f5-48d5-b2fc-ec5c5e44a752",
+        "source_ref": "posts:204",
+        "kind": "Comparison",
+        "stored_values": [
+          521
+        ],
+        "qa_sha256": "6806bec23c1f8b029462982dd36989ddbc8ebe114918383b896445cbf53d0d1a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "c35e8121-5e18-456c-adfc-7e3ba96cedb1",
+        "source_ref": "posts:204",
+        "kind": "Number",
+        "stored_values": [
+          16
+        ],
+        "qa_sha256": "58b80a7d8ea152d33ecd9a1e52fc2767b632aa8ea91a1d82e6368fb5ee6947ac",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 215,
+    "source_ref": "posts:215",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%91%d6%b0%d6%bc%d7%93%d6%b4%d7%9c%d6%bc%d7%95%d6%bc%d7%92-%d7%99%d6%b8%d7%97%d6%b4%d7%99%d7%93-%d7%91%d6%b7%d6%bc%d7%aa%d6%bc%d7%95%d6%b9%d7%a8%d6%b8%d7%94-%d7%a9%d6%b6%d7%81%d7%9c-%d7%aa%d7%a9",
+    "post_sha256": "9599c89f96a06a6be80f6de739371c73002b93642bd4b6ae921a77529f9f23be",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "3a077b61-9a41-441a-8228-31936b5dc85d",
+        "source_ref": "posts:215",
+        "kind": "Comparison",
+        "stored_values": [
+          603,
+          376
+        ],
+        "qa_sha256": "74d9829aeddb2c432e78e5a97504196fbcc2fe9dd6d04703029a0b278c3726a4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "4c86a951-ae35-4ec5-8866-dfea8229fbe5",
+        "source_ref": "posts:215",
+        "kind": "Number",
+        "stored_values": [
+          424,
+          441,
+          333
+        ],
+        "qa_sha256": "80cdfbf11cadcc8fdd02007edb81c4403f9874d0ff0c39fd99e308bdb189e3b0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "4ef0612f-60d2-4965-96b9-b4a3bb0813ec",
+        "source_ref": "posts:215",
+        "kind": "Comparison",
+        "stored_values": [
+          1128
+        ],
+        "qa_sha256": "492a062eb7a721fd6e7bb961b7b4632b888ab7a77288cebb7121bb6576c3e532",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "799da4b5-b5be-44cd-8d13-eeeb9bf9a192",
+        "source_ref": "posts:215",
+        "kind": "Comparison",
+        "stored_values": [
+          333
+        ],
+        "qa_sha256": "ec3eb2964b399069aee0d36dfc449e1ad595d4d3b3b84330ae1d35d4dc7c5473",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "930de6ff-f8c0-4794-a297-9a60d4d31b19",
+        "source_ref": "posts:215",
+        "kind": "Comparison",
+        "stored_values": [
+          430
+        ],
+        "qa_sha256": "279b0a84cb66f404a08672d8288931a2f3f5efe0c3a1e87ffbc93892b0b4ed55",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 240,
+    "source_ref": "posts:240",
+    "status": "no_authored_unit",
+    "post_href": "/post/28120-2",
+    "post_sha256": "535ed189df2b88d11706aca307cc517334cc9df9d76a119604be308a677916d9",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "17941ff0-34aa-48ac-bf1f-18cbb6006591",
+        "source_ref": "posts:240",
+        "kind": "Number",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "f8ea2304f992d556a02165ab8254880a6de15f97ef52626abbba6dc6b8109e09",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "227e1d59-45db-4842-8b73-640e578d208a",
+        "source_ref": "posts:240",
+        "kind": "Comparison",
+        "stored_values": [
+          828
+        ],
+        "qa_sha256": "0235137be74b9cc0ef774acbcf494c2e0000cf2dc069d435ce405af927731d00",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "23d7aa7d-255a-4e27-8ddd-c692efdd56d4",
+        "source_ref": "posts:240",
+        "kind": "Comparison",
+        "stored_values": [
+          233
+        ],
+        "qa_sha256": "d655ca6d6d7db4292fb7e2f523af50786cc0a114e04bbdfc4f9d0cf4691a8d12",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "253283f3-0c39-4128-98ef-535148fc289f",
+        "source_ref": "posts:240",
+        "kind": "Number",
+        "stored_values": [
+          223
+        ],
+        "qa_sha256": "b93dc7b6d19c177670cfcdae0e911171afecf8000e63e3d66b5dd0acdb4da4e3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "3d530006-17c8-4ed0-971c-f180be8dae61",
+        "source_ref": "posts:240",
+        "kind": "Number",
+        "stored_values": [
+          222
+        ],
+        "qa_sha256": "23539be02367fcf9a916dcd52cddb397f948c50820929cbded31321d5e7a2da6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5a8ea8fd-d069-4d91-86ed-dbb410009535",
+        "source_ref": "posts:240",
+        "kind": "Comparison",
+        "stored_values": [
+          120
+        ],
+        "qa_sha256": "ad276032e04b41ec492f88992a3b0ca6ed9690edb8303ff7fd6e13fc1f2959f9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a077a376-d00c-45c8-b812-b8926cc6c840",
+        "source_ref": "posts:240",
+        "kind": "Comparison",
+        "stored_values": [
+          385
+        ],
+        "qa_sha256": "9963e02a12b4b94a43ea6634303a37adde95b6a06cbf7b4e0fa5e33fb5cc1446",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 245,
+    "source_ref": "posts:245",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a6%d6%b4%d7%a4%d6%bc%d6%b4%d7%99%d6%bc%d6%b8%d7%94-%d7%9c%d6%b0%d7%90%d6%b7%d7%aa%d6%b0%d7%97%d6%b7%d7%9c%d6%b0%d7%aa%d6%bc%d6%b8%d7%90-%d7%93%d6%bc%d6%b4%d7%92%d6%b0%d7%90%d6%bb%d7%9c%d6%bc%d6%b8",
+    "post_sha256": "3630109d3958fe2a4101526b96d5dbc1266a4ae365c51c9af4aef510955f9b2b",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "b2dab627-01cf-4cfa-be98-2ae93c1aff9e",
+        "source_ref": "posts:245",
+        "kind": "Comparison",
+        "stored_values": [
+          358
+        ],
+        "qa_sha256": "3f70a5debccedbdb6085a66936ec8977a2c81f8427ce6617906d3f23c1023167",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e4ef61c4-e15b-4ff2-89ed-526d988bd7b5",
+        "source_ref": "posts:245",
+        "kind": "Comparison",
+        "stored_values": [
+          783
+        ],
+        "qa_sha256": "5dfdbe97e79b2dc2ff4808b4a3957747352c87ebd46feaa0c08ba2cebb58d421",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e6bffbfe-1500-4eef-9cbf-ccf4d8e54ac2",
+        "source_ref": "posts:245",
+        "kind": "Number",
+        "stored_values": [
+          913
+        ],
+        "qa_sha256": "5805a04cd8f74f47ce57186e33f8df45362d7d201affdab48fc347cd86898d33",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f32bfbd6-ea83-4458-81b7-c17fbb952d33",
+        "source_ref": "posts:245",
+        "kind": "Comparison",
+        "stored_values": [
+          380,
+          76
+        ],
+        "qa_sha256": "69caae4f69145f2daa08d5afc4f7a4d31f6d9c27fa0ba6a3c2de430303f7ce80",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f73d1326-72b1-47fb-81b8-c71a9a805aa7",
+        "source_ref": "posts:245",
+        "kind": "Number",
+        "stored_values": [
+          555
+        ],
+        "qa_sha256": "e99c1610620e6f38c2b8b812fa7d958cc105c71d8ef8e8e50294f54bc627897a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f8847aa8-1ab2-4d78-83c5-ebebf812a1f3",
+        "source_ref": "posts:245",
+        "kind": "Number",
+        "stored_values": [
+          613
+        ],
+        "qa_sha256": "810bc55066a14c876fda14ebeec5e0b9bd17f6b43aa817b5a60eeda8fecd9713",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 256,
+    "source_ref": "posts:256",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a8%d6%b0%d7%9e%d6%b8%d7%96%d6%b4%d7%99%d7%9d-%d7%a2%d6%b7%d7%9c-%d7%94%d6%b7%d7%a7%d6%bc%d6%b6%d7%a9%d7%81%d6%b6%d7%a8-%d7%91%d6%bc%d6%b5%d7%99%d7%9f-%d7%9e%d6%b7%d7%9c%d6%b0%d7%9b%d6%bc%d6%b7",
+    "post_sha256": "99cf633b93eb5767d30bdb3ed4d2113304d565d7b60b7528393ed75c9948c602",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "3b53a11d-ab16-472e-ad5b-90f4913fc68f",
+        "source_ref": "posts:256",
+        "kind": "Number",
+        "stored_values": [
+          99
+        ],
+        "qa_sha256": "bd8a60859a1f62e516e4f0a12ea15ba4319edb38c1106e627979f13cbc43db2a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "618f882c-88a9-4c09-853a-99c5918b8725",
+        "source_ref": "posts:256",
+        "kind": "Number",
+        "stored_values": [
+          66
+        ],
+        "qa_sha256": "23c9efe699a3de1cdd1288030d5394d61c20556f7a35ce59df3a2567f9f255f5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "93ad88ba-f20c-401c-9134-758763246e97",
+        "source_ref": "posts:256",
+        "kind": "Comparison",
+        "stored_values": [
+          782
+        ],
+        "qa_sha256": "6116d0a6f69f0b78b803797fb496fa72ee540a08d05fc47f1cf32a072772c738",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 261,
+    "source_ref": "posts:261",
+    "status": "no_authored_unit",
+    "post_href": "/post/5-%d7%a8%d7%9e%d7%96%d7%99-%d7%92%d7%90%d7%95%d7%9c%d7%94-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%99%d7%9d-45-%d7%91%d7%94%d7%a7%d7%a9%d7%a8-%d7%9c%d7%95%d7%93%d7%99%d7%9e%d7%99%d7%a8-%d7%a4%d7%95%d7%98",
+    "post_sha256": "614450c12644025682ab8e492760ae6f0ce23ec7c18ab2dc62f8639d2ba582fb",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "182cd4e3-c6e8-448c-bc30-df10f8e4bbd1",
+        "source_ref": "posts:261",
+        "kind": "Number",
+        "stored_values": [
+          45
+        ],
+        "qa_sha256": "0b1f5b647ce61bd7a18c72a06ab36ea2a3f86380d63a73061df95ff18b2682a6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ace2312d-7087-40bb-bef8-a7c117aa0d00",
+        "source_ref": "posts:261",
+        "kind": "Number",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "afdb8209fe16e698330c0a86f80bd55327f8cec6c92ef8e4340df868d1134c94",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 267,
+    "source_ref": "posts:267",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a8%d7%9e%d7%96%d7%99-%d7%9c%d7%92-33-%d7%91%d7%a2%d7%95%d7%9e%d7%a8-%d7%aa%d7%a9%d7%a4%d7%91-%d7%a8%d7%9e%d7%96%d7%99-%d7%a9%d7%a0%d7%aa-%d7%94%d7%92%d7%90%d7%95%d7%9c%d7%94-2022",
+    "post_sha256": "8ca5bbeaad01175c1e9f1ec06c3c4b1e307c7feb587aa326a233c7fb073741f0",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "2e4f3566-7b20-4275-93d2-222c6a6edc37",
+        "source_ref": "posts:267",
+        "kind": "Comparison",
+        "stored_values": [
+          45
+        ],
+        "qa_sha256": "dcd96976c848a77564030f01e8082bf7e04777e06410844fb518229490ba8098",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "813a85e4-625c-410a-bbbc-c7ef604eee99",
+        "source_ref": "posts:267",
+        "kind": "Number",
+        "stored_values": [
+          111
+        ],
+        "qa_sha256": "3f12669e71c40969d000e5eb29ddd7cd80addda754aa61bb10810a02874d11b1",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "89ef1877-19d5-4e1d-9502-bb13ed055eab",
+        "source_ref": "posts:267",
+        "kind": "Comparison",
+        "stored_values": [
+          45
+        ],
+        "qa_sha256": "d1d5ead59917169fcd8c7f388919c64c4734fd2d17196195867a498857483cfd",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b1f03d47-ebfc-48bc-88e8-4ff3c29ce13c",
+        "source_ref": "posts:267",
+        "kind": "Number",
+        "stored_values": [
+          111
+        ],
+        "qa_sha256": "d782ed35d34dec89ca66af898ad09002588a91efa6e7d78d457313a51223b621",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "fa255654-0e3f-4161-8efe-b7064a10d45a",
+        "source_ref": "posts:267",
+        "kind": "Number",
+        "stored_values": [
+          108
+        ],
+        "qa_sha256": "8e0b8f0f8e63793a817a7c660816fecc8ad56d1098575d23c66d720d03d25f0f",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 274,
+    "source_ref": "posts:274",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%a1%d7%99%d7%9b%d7%95%d7%9d-%d7%9b%d7%9c-%d7%aa%d7%90%d7%a8%d7%99%d7%9b%d7%99-%d7%9e%d7%9c%d7%97%d7%9e%d7%95%d7%aa-%d7%94%d7%a2%d7%95%d7%9c%d7%9d-%d7%94%d7%9d-68-%d7%a8%d7%9e%d7%96-%d7%9e%d7%93",
+    "post_sha256": "0be6e42dccfe0c056dbe6bdd439b267fe9e1cd4b261b3c6359bcba25e83119fb",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "254909a2-6bed-4287-9a24-9e0630c54e5f",
+        "source_ref": "posts:274",
+        "kind": "Comparison",
+        "stored_values": [
+          68,
+          86
+        ],
+        "qa_sha256": "7fef749862e4463a00c0b1ee17494094e34e5a4079422b86bf4d5dd6e3fd4249",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "42cae5da-e7a4-4677-bb56-a19f17e1d332",
+        "source_ref": "posts:274",
+        "kind": "Number",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "b9baaeb88ce8e084b32b348e693784eb76934f771f3ae2d215034ca0f8820f35",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 980,
+    "source_ref": "posts:980",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%92%d7%9c%d7%a8%d7%99%d7%95%d7%aa-%d7%92%d7%99%d7%9e%d7%98%d7%a8%d7%99%d7%94-%d7%aa%d7%a9%d7%a4%d7%90-2020-2021",
+    "post_sha256": "dd0054b7dce94e66a17412ce556c8579ff337f8bb8724cd3ae3f1774cd14049c",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "3db76f7a-6b8a-4ac8-b578-9d68bc46f3f5",
+        "source_ref": "posts:980",
+        "kind": "Number",
+        "stored_values": [
+          385
+        ],
+        "qa_sha256": "a4f53863ebd901032021f2e006119351b0ebf61b1c2ab1e321c295cc45a2a68b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 992,
+    "source_ref": "posts:992",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%92%d7%9c%d7%a8%d7%99%d7%aa-%d7%91%d7%a9%d7%95%d7%a8%d7%aa-%d7%9e%d7%a9%d7%99%d7%97-%d7%94%d7%aa%d7%a9%d7%a4%d7%90",
+    "post_sha256": "6c61046a212a784954ad8fc7a5b8a9c4e7e449c49060357995fa11369c03cf3d",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "87f9d335-be50-49a0-960c-b8d0e615fb16",
+        "source_ref": "posts:992",
+        "kind": "Name",
+        "stored_values": [
+          453
+        ],
+        "qa_sha256": "e42e20cd4a796fded3a2bb3f62d7769be2491bbd592d5fbafdc637f338249375",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1094,
+    "source_ref": "posts:1094",
+    "status": "no_authored_unit",
+    "post_href": "/post/333-%d7%a2%d7%93%d7%99-%d7%aa%d7%91%d7%99%d7%a2%d7%94-%d7%91%d7%9e%d7%a9%d7%a4%d7%98-%d7%a0%d7%aa%d7%a0%d7%99%d7%94%d7%95-%d7%91%d7%97%d7%99%d7%a8%d7%95%d7%aa-%d7%96-%d7%90%d7%93%d7%a8-%d7%a8",
+    "post_sha256": "abf9ac308cce9c0895721f4c8b4d493eea6c334f3f1805c84ed0a19fb568dd86",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "30bc41fa-c370-4c93-a232-433caf1efa62",
+        "source_ref": "posts:1094",
+        "kind": "Number",
+        "stored_values": [
+          33,
+          71
+        ],
+        "qa_sha256": "520fbdbd090868369c6f5fb6358b8b361106a012b10031192b56a49cc549ead4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "94c51116-a173-481f-b4d7-97b3cff5df1c",
+        "source_ref": "posts:1094",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "c7264b94b87ff17cb7e2bb4cb35ec7f8365924c8fe155c2735946fd67e7191b0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "9865f260-2aec-4fae-9808-d88d9270ba19",
+        "source_ref": "posts:1094",
+        "kind": "Comparison",
+        "stored_values": [
+          333
+        ],
+        "qa_sha256": "75666a2ea846705ef6830544cd8988554f56ad312cfbc4aa35ee570736c190f1",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1197,
+    "source_ref": "posts:1197",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%92%d7%99%d7%9e%d7%98%d7%a8%d7%99%d7%95%d7%aa-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%95%d7%aa-%d7%a2%d7%9c-%d7%92%d7%90%d7%95%d7%9c%d7%94-%d7%91%d7%a4%d7%a1%d7%97-%d7%aa%d7%a9%d7%a2%d7%96-%d7%92",
+    "post_sha256": "07eb1556ab324e79145efe1f5e054c137bc8e113fe8b8832b378d023b543dd79",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "060a704f-6a0d-4924-b4ca-971219b1d627",
+        "source_ref": "posts:1197",
+        "kind": "Comparison",
+        "stored_values": [
+          477
+        ],
+        "qa_sha256": "cca9b095bcf0c69a176252655ce99ca53c7510e3e0b3a5637c310558ef988abc",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "114e1217-a656-437f-8a0f-49d92a51ac61",
+        "source_ref": "posts:1197",
+        "kind": "Number",
+        "stored_values": [
+          123
+        ],
+        "qa_sha256": "bf3b7d866797d77b2a14ce00d8a5c965eb754a35927475d0f09c40a2fcf71878",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "17c55b9c-9644-43e7-a0e0-647896cbbc81",
+        "source_ref": "posts:1197",
+        "kind": "Number",
+        "stored_values": [
+          676,
+          1234
+        ],
+        "qa_sha256": "1304092ad2357f053bee2008515269e64e424b5513f70f9426e881bd0f073e00",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "7ea9d702-8963-4e08-8f9b-5d2a5d243a69",
+        "source_ref": "posts:1197",
+        "kind": "Number",
+        "stored_values": [
+          1234
+        ],
+        "qa_sha256": "aa79f0932ab4500b6f02ec8cc12caa3cec1362908b61ed5031139c96c867b270",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8ebb7c54-c637-400c-9418-5d886bc83594",
+        "source_ref": "posts:1197",
+        "kind": "Comparison",
+        "stored_values": [
+          385
+        ],
+        "qa_sha256": "b1183362e2adb6591f38f28d2eaffc51cb1262ea2846211302e1d075832779ab",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "cc9db3a2-b108-47fe-b969-6af4bc9edb69",
+        "source_ref": "posts:1197",
+        "kind": "Number",
+        "stored_values": [
+          1234
+        ],
+        "qa_sha256": "d3914f88946b7492e180b91b0e5c3362c88f884cb2579b7bc9fae4b2a55c6c60",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "fd87f981-b0a3-4e50-862a-691836e950dc",
+        "source_ref": "posts:1197",
+        "kind": "Name",
+        "stored_values": [
+          21
+        ],
+        "qa_sha256": "0a9753c94b6e7aaa2fbf96c3f2104206082569e3b64183378f7a1c4f4ab729e8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1426,
+    "source_ref": "posts:1426",
+    "status": "no_authored_unit",
+    "post_href": "/post/תיעוד-אירועים-אחרונים-מאת-עמיחי",
+    "post_sha256": "19e06d2244c9534c2ae5ea9add9c4f5204565043a2596bf1d40f27cb7f45ef26",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "13afe5b1-db77-4c0b-a700-b8eddd307a40",
+        "source_ref": "posts:1426",
+        "kind": "Number",
+        "stored_values": [
+          333,
+          427
+        ],
+        "qa_sha256": "74f515a96b53c2e1f6ac783aef71373c3a8be2474d2c252a3906b9637b87c9d0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a4b7273d-da28-4415-acb9-171566788c70",
+        "source_ref": "posts:1426",
+        "kind": "Comparison",
+        "stored_values": [
+          450
+        ],
+        "qa_sha256": "992af1401cb583cf4722c68ce4ed3ce9676bbee0c8119df72cc1430a523f980f",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1432,
+    "source_ref": "posts:1432",
+    "status": "no_authored_unit",
+    "post_href": "/post/חדש-גלרית-אליהו-הנביא-120-רמזי-גאולה-חזקי",
+    "post_sha256": "9b0b3a79ce2ffc259cb91a74ad2f8658dc705b6bf47312ff117c3126f4bd0641",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "123b15ac-64c6-4dde-865d-89a2d056174d",
+        "source_ref": "posts:1432",
+        "kind": "Comparison",
+        "stored_values": [
+          120
+        ],
+        "qa_sha256": "c9d14f7486672fd748bb9f7248da3eb225901914ff30b757db07a11a276a8828",
+        "source_note_matches": 1,
+        "status": "literal_note_in_public_post_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1434,
+    "source_ref": "posts:1434",
+    "status": "no_authored_unit",
+    "post_href": "/post/גלרית-רמזים-חזקים-במספר-1111",
+    "post_sha256": "ee3cbb34f91a7eaaf5f3973ff1f9df1dec38683ce8711eee3baf6e9311f1fbd0",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "11e8d1c0-a8d7-4ec7-886b-42cbfcf0fe0c",
+        "source_ref": "posts:1434",
+        "kind": "Comparison",
+        "stored_values": [
+          111
+        ],
+        "qa_sha256": "762d19bb63d56852fb86e102eecaef64c32db905774c6c987e751be3b5b50aa8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1439,
+    "source_ref": "posts:1439",
+    "status": "no_authored_unit",
+    "post_href": "/post/סוד-אותיות-מפי-ספרים-וסופרים",
+    "post_sha256": "802cf10ecb80271b569efc3ecfc30fb6cd5cc5f9a830fe706fd832e8b2e43ca4",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0fdde29d-e598-49a0-bfde-44f2d5b4eb90",
+        "source_ref": "posts:1439",
+        "kind": "Comparison",
+        "stored_values": [
+          86
+        ],
+        "qa_sha256": "4fecc1dd6fef0299f100b645f152360995981dbb1e1f3cb22330d666c15fc949",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "457c4f73-0dfe-435c-bedb-116f81eee702",
+        "source_ref": "posts:1439",
+        "kind": "Number",
+        "stored_values": [
+          151
+        ],
+        "qa_sha256": "bd73b2aed0e104f187ece1cf56699aa44a526fb25b270019f49253b463aaf6b9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1450,
+    "source_ref": "posts:1450",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%9e%d7%9c%d7%97%d7%9e%d7%94-%d7%91%d7%a2%d7%9e%d7%9c%d7%a7-%d7%94%d7%aa%d7%a9%d7%a4%d7%90-%d7%a8%d7%9e%d7%96%d7%99%d7%9d-%d7%97%d7%96%d7%a7%d7%99%d7%9d-%d7%9e%d7%aa%d7%a2%d7%93%d7%9b%d7%9f",
+    "post_sha256": "ce2195bd243af30048e3a6043daad728660277350ef329a4475daf66c78a10d3",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0c8f19a4-15de-444a-b9ed-9fc35e39a324",
+        "source_ref": "posts:1450",
+        "kind": "Comparison",
+        "stored_values": [
+          631
+        ],
+        "qa_sha256": "5978182bab804bb38a08d0deba94971fae05a9c49d0acef1b1c92985bc429237",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "1bf650ac-765d-462d-9583-7ab412d28f31",
+        "source_ref": "posts:1450",
+        "kind": "Comparison",
+        "stored_values": [
+          52
+        ],
+        "qa_sha256": "8208dabf871468cb7786f4b2279a97beee8baed5f8f79cc77f32b209fc75a6c3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "2ee3689d-e6e0-4c8a-95f6-2f383b350dc2",
+        "source_ref": "posts:1450",
+        "kind": "Comparison",
+        "stored_values": [
+          683,
+          1237
+        ],
+        "qa_sha256": "367a7124c9b34421eab8210c702c43705d29c8ad584ec97457a0305485ed8ee2",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "87aae082-0576-4db2-b8d6-c8224b2ebbb1",
+        "source_ref": "posts:1450",
+        "kind": "Number",
+        "stored_values": [
+          520
+        ],
+        "qa_sha256": "d685a7688b4720e785a86678de1b9000f7a6a81861a0d6a8017e12fccafc979e",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ad37ad57-c257-4de5-9633-ced62a74053a",
+        "source_ref": "posts:1450",
+        "kind": "Comparison",
+        "stored_values": [
+          240
+        ],
+        "qa_sha256": "f0ede2c370ffaa0b86ce7978a111c497609a45825e07c4e84bc2a293f22babd9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bc033fdd-77fc-4b8e-abcb-8cf459c77d55",
+        "source_ref": "posts:1450",
+        "kind": "Comparison",
+        "stored_values": [
+          24,
+          14
+        ],
+        "qa_sha256": "37568cbabc32c3c014c68c29c2725be5e0febbc22e35a8ce762d70898b5024f7",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1476,
+    "source_ref": "posts:1476",
+    "status": "no_authored_unit",
+    "post_href": "/post/בהפרשי-המספרים-בתוך-הפסוק-הראשון-בתור",
+    "post_sha256": "306f288a3620cdd6d0f0f4070f28c935ba74f38fb739a3c12aa9b7881be8fa6f",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "26bd24c7-c02c-4481-86d7-156b97ce299c",
+        "source_ref": "posts:1476",
+        "kind": "Number",
+        "stored_values": [
+          913,
+          203,
+          86,
+          401,
+          395,
+          407,
+          296,
+          2701
+        ],
+        "qa_sha256": "1153596ff3824c2ddd0c31c4bec8a25ab51264d1b825d116b749a14f295404c6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "41ef1ad2-b03b-4537-854a-b50d54154d05",
+        "source_ref": "posts:1476",
+        "kind": "Number",
+        "stored_values": [
+          388
+        ],
+        "qa_sha256": "da082852f413f6f35f5248a8c1280788f64689bbe7745abb5319a59fcddb5109",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f1b091b1-d4c3-4791-8ade-90b86bbfd884",
+        "source_ref": "posts:1476",
+        "kind": "Number",
+        "stored_values": [
+          2701
+        ],
+        "qa_sha256": "5f147f5064ca94273db24f4bf2d86c9e335665106bcada35f09bf092cd1a3dc6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f405be22-a34e-4ce1-be2c-88286182fe84",
+        "source_ref": "posts:1476",
+        "kind": "Comparison",
+        "stored_values": [
+          784
+        ],
+        "qa_sha256": "b56399d689ebee4b056e693c7ec007525ed19c40b5353b9d98fcbeb335cb798b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1498,
+    "source_ref": "posts:1498",
+    "status": "no_authored_unit",
+    "post_href": "/post/אירן-מעשירה-אורניום-ברמה-3-7-רעידת-אדמה-ב",
+    "post_sha256": "3c87c5869ec4c8e6f3f5b96e30421497ace3bd174118cc654f45059ec6c626be",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "436b8fa3-0bc4-4337-88ec-eb358397787a",
+        "source_ref": "posts:1498",
+        "kind": "Number",
+        "stored_values": [
+          37
+        ],
+        "qa_sha256": "80835e475b82fa94cfaaf50f5d182ef04a92782ee3a63a498a2df3bf10bbb243",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1515,
+    "source_ref": "posts:1515",
+    "status": "no_authored_unit",
+    "post_href": "/post/וזכרתי-את-בריתי-יעקב-רמז-מיוחד-מהקבה-ל",
+    "post_sha256": "8b1a1ecfd292bef4e53c3e3e6b7af6f11fbe2f5ed0802896eb1e0c647188d681",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "56f9a1fb-2dd6-4bbb-97ed-7e702fc368c5",
+        "source_ref": "posts:1515",
+        "kind": "Comparison",
+        "stored_values": [
+          70
+        ],
+        "qa_sha256": "400de82e0c827c3d30689674add2ac95cf2a79a37d0f86faeb785fc5d43a032a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a93b4832-5054-4580-aeaa-c55947027973",
+        "source_ref": "posts:1515",
+        "kind": "Number",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "32e252b2c6eaefa430b4ea65d6c2f0afe58456a1420270321f56c1f9dda67102",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1516,
+    "source_ref": "posts:1516",
+    "status": "no_authored_unit",
+    "post_href": "/post/מסרו-להפצה-ספר-חדש-על-חנוכה-כל-הספר-רמזי",
+    "post_sha256": "192cdbb2caaec568e0e59980e15bff29e2230915dfc4e0e2627b1f101b10819c",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "46b8279f-54e9-46ef-8479-cbb4b1199cb5",
+        "source_ref": "posts:1516",
+        "kind": "Letter",
+        "stored_values": [
+          390,
+          340,
+          50
+        ],
+        "qa_sha256": "662d73f02019f6cc3109cd85bc56524e9fb249a6d9112d1bc590090cfc3e8207",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1544,
+    "source_ref": "posts:1544",
+    "status": "no_authored_unit",
+    "post_href": "/post/גַּם-חֹשֶׁךְ-לֹא-יַחְשִׁיךְ-מִמֶּךָ-ו",
+    "post_sha256": "5b9e4a5ab0fc9f7eec62639b2026a8c70576950fbfa500f02e66fca6503aaed9",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "d69e110b-6b17-4c3a-933d-28361e87a303",
+        "source_ref": "posts:1544",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "15612a441e386c1663a0e2e3c50b752ab3990784e79fec21527c1013e8f640cf",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1578,
+    "source_ref": "posts:1578",
+    "status": "no_authored_unit",
+    "post_href": "/post/הקץ-בדניאל-שבועות-תשע״ח-מניין-222",
+    "post_sha256": "2adaee8504bd29a717bfa998a0e4612f9aee8ce7522616bf7508fa543f8c8b47",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "35342761-8887-4412-8889-4098f752bebc",
+        "source_ref": "posts:1578",
+        "kind": "Comparison",
+        "stored_values": [
+          778
+        ],
+        "qa_sha256": "3598a4bf740b4f487ebc1c0e64d8ab9eb3b2f1fff1218f6083fd25e7d6f5d5f5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 1588,
+    "source_ref": "posts:1588",
+    "status": "no_authored_unit",
+    "post_href": "/post/נוגעים-בשער-החמישים-רמזים-לקראת-המתקפ",
+    "post_sha256": "e590199e640bc767861578920b9d1f3c0c15f899fbb123ad7d786dc02766086e",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0bac9c1b-fc7b-4f3a-a568-ccc6aaac8f6b",
+        "source_ref": "posts:1588",
+        "kind": "Number",
+        "stored_values": [
+          70
+        ],
+        "qa_sha256": "85cee87cb1ff30ce5ace54a53ff8c67dc484e62b2e6cf17ff60e4d6d99bdf8a6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a1d574e1-01d5-4aec-b6ac-c5e29c10b27a",
+        "source_ref": "posts:1588",
+        "kind": "Number",
+        "stored_values": [
+          266
+        ],
+        "qa_sha256": "ba63d13c7d423893a232f2de0d2bd4cd4fa9e880f23af41108cb36c62928dccc",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ba82984e-3cdb-4d54-8236-77ce86e17bc5",
+        "source_ref": "posts:1588",
+        "kind": "Number",
+        "stored_values": [
+          500
+        ],
+        "qa_sha256": "3167991ba3ca723d5ba0dcf52e91973ce40b8d39ccb6711b419aa95b20e6ca9b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bca93ecd-48bc-4e42-af60-ace754d78bed",
+        "source_ref": "posts:1588",
+        "kind": "Comparison",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "ba1d4afa709dea0a038b41b85f77761369447de6b7e0d30e4dda7382c2a69768",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e61ceb32-9726-4ddb-9bf0-0e217ec0bf64",
+        "source_ref": "posts:1588",
+        "kind": "Number",
+        "stored_values": [
+          363
+        ],
+        "qa_sha256": "a9bedfeff09a481e34632e95db515e0a56cc72ee71bcadc2c57f88cc3a7cab52",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 2600,
+    "source_ref": "posts:2600",
+    "status": "no_authored_unit",
+    "post_href": "/post/%d7%aa%d7%97%d7%99%d7%9c%d7%aa-%d7%9e%d7%aa%d7%a7%d7%a4%d7%aa-%d7%90%d7%99%d7%a8%d7%9f-%d7%94%d7%97%d7%93%d7%a9%d7%94-%d7%91%d7%aa%d7%90%d7%a8%d7%99%d7%9a-7-6-%d7%a8%d7%9e%d7%96%d7%99%d7%9d-%d7%97",
+    "post_sha256": "1fc18a7c634fe32bafaae109344f28024d2f88371934f5293d55769e71fd1ab8",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "89945d66-c002-436c-a150-43426e1c623a",
+        "source_ref": "posts:2600",
+        "kind": "Comparison",
+        "stored_values": [
+          24
+        ],
+        "qa_sha256": "8f8868d8c61584a42f0e97f64a02ccd13d2bc3dccadca6af13262b0bd79f8fb8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "91b124c1-8698-4524-8c7c-da8d1a1d0378",
+        "source_ref": "posts:2600",
+        "kind": "Comparison",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "30f6e873d2460e95091ea4c966dd006fbad075aa201d98217a484021115002bb",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "993b2bd1-7a4a-4e2a-ad08-ba35055f18f9",
+        "source_ref": "posts:2600",
+        "kind": "Number",
+        "stored_values": [
+          76
+        ],
+        "qa_sha256": "f656f74ef46d3a051dba64f299116c6cc80c172d50cfdccd370df90fe1f96f3e",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "fbef34b3-433f-45c7-b1b8-7e4271a547e2",
+        "source_ref": "posts:2600",
+        "kind": "Number",
+        "stored_values": [
+          1820
+        ],
+        "qa_sha256": "2768e9437ed6e397692c44cad5a351e3139f671b4ee0e2de2fcbf4f2b785f3cc",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 2601,
+    "source_ref": "posts:2601",
+    "status": "no_authored_unit",
+    "post_href": "/post/פרה-אדומה-תמימה-נולדה-בגליל",
+    "post_sha256": "8ce27fea8d9a4663d10838873d0119c0d2e41ea764ba541874bfeac01d16ce1e",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "6dab1a8f-0882-480c-a625-93b22be7e456",
+        "source_ref": "posts:2601",
+        "kind": "Name",
+        "stored_values": [
+          495
+        ],
+        "qa_sha256": "2e16371aff6bc41d8b30afa85c3ee3734afb9c7f2e4806d037b89592a1fe9bc0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "7991b7e7-7e2f-4460-8645-af827a6ab4d4",
+        "source_ref": "posts:2601",
+        "kind": "Number",
+        "stored_values": [
+          56
+        ],
+        "qa_sha256": "70a5d7fc7ff5d153d4bf70d93ea926b68b3e5aa2169655c95a20d16e2de02872",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "7cf5d6e8-5ea4-4e83-a100-287b52db1082",
+        "source_ref": "posts:2601",
+        "kind": "Number",
+        "stored_values": [
+          341
+        ],
+        "qa_sha256": "c533a58bec454544fab4ea54061875c47bc55e1827b1dad36442e28de6808f15",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a3da1f40-6727-45da-b698-3e856cf20ec0",
+        "source_ref": "posts:2601",
+        "kind": "Number",
+        "stored_values": [
+          358
+        ],
+        "qa_sha256": "496a9ed9e966913d5a16c13e4923ff0819af7461f0e2ee54a14ecfe74c90201a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bc3a4aee-99d5-4e61-acde-6ac639448105",
+        "source_ref": "posts:2601",
+        "kind": "Number",
+        "stored_values": [
+          836
+        ],
+        "qa_sha256": "63de129b00cea5163562a7d73c8ec1f178cf2793a05603142bb7489cbeacd1e9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d8a34b5a-9281-4502-b9f7-691c6f53ca37",
+        "source_ref": "posts:2601",
+        "kind": "Number",
+        "stored_values": [
+          45
+        ],
+        "qa_sha256": "c3d8ed9139625aa50a38735d4feb627bbc555aaaf3739eed1f99d8581d5a3566",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 2607,
+    "source_ref": "posts:2607",
+    "status": "no_authored_unit",
+    "post_href": "/post/שבר-נתק",
+    "post_sha256": "7a3f148ca5093ff649b5f895422a2789123848219935028db953d89042414728",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "35f5237a-9be0-44fb-8a7a-a9ca535e7752",
+        "source_ref": "posts:2607",
+        "kind": "Number",
+        "stored_values": [
+          1237
+        ],
+        "qa_sha256": "3a99189dfdd6ce8c8b7fb85d03df5a71c0b3be4bff623501c071300066c212d4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5160f3b4-28a4-451b-a023-e2067974a918",
+        "source_ref": "posts:2607",
+        "kind": "Comparison",
+        "stored_values": [
+          878
+        ],
+        "qa_sha256": "373d5b4766e8788e22c681db0be3edbb34b596dbcfc7cfb0431f2659599b63f3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "6c946fd9-46da-4e4e-9d8f-c9240f1d84b5",
+        "source_ref": "posts:2607",
+        "kind": "Number",
+        "stored_values": [
+          861,
+          385,
+          380
+        ],
+        "qa_sha256": "682488a40bee5c44645674e7aefc9373693ed40fea55fa9775f6f0e593b7a536",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "72309885-59d0-48b1-8ab2-a683ca6f929b",
+        "source_ref": "posts:2607",
+        "kind": "Comparison",
+        "stored_values": [
+          851
+        ],
+        "qa_sha256": "003958b1125616c09e90774ea37b508151d0d585d4caef4dd555b4af9ad36532",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8aabfe93-b460-4610-9cb2-d1e283b5b755",
+        "source_ref": "posts:2607",
+        "kind": "Comparison",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "7c772494e0c71174f9a6ade207b21e4abcdb9dd170ef671d2e60b2be1e58a26c",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "9a5cfd48-c9c6-4bdf-bc8a-3c4e4d194bab",
+        "source_ref": "posts:2607",
+        "kind": "Comparison",
+        "stored_values": [
+          566
+        ],
+        "qa_sha256": "63293e65fb0f21d3073657e080ec998ca589553f15c126e79eae7012ff7bfd84",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 2608,
+    "source_ref": "posts:2608",
+    "status": "no_authored_unit",
+    "post_href": "/post/אור-גדר-אור-אין-סוף",
+    "post_sha256": "b519d79a304d57d302d265d249cdc1072c3489265a641b7c44154c543aae451d",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "4eda3eb4-310d-42f0-a1bf-d26a031f16a7",
+        "source_ref": "posts:2608",
+        "kind": "Comparison",
+        "stored_values": [
+          414,
+          786
+        ],
+        "qa_sha256": "97cd9b0e2a1e7b948b2d51e89d36c7794c52bcdfb25385b1dd120389e72d9971",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bba10af2-ace6-44d0-8a10-7a875a21fe4d",
+        "source_ref": "posts:2608",
+        "kind": "Comparison",
+        "stored_values": [
+          207,
+          27,
+          119
+        ],
+        "qa_sha256": "1f6bdeae770de04918fe8153eb4b3a7f46490f1153ad30622d62014c348b8d1a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "fcada983-ddff-454a-a89d-a8904469a628",
+        "source_ref": "posts:2608",
+        "kind": "Comparison",
+        "stored_values": [
+          266
+        ],
+        "qa_sha256": "918fceff6a7a019e6e671d9f1d5381c5b165810d62f8db61329273a36b00d7ea",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 2609,
+    "source_ref": "posts:2609",
+    "status": "no_authored_unit",
+    "post_href": "/post/ירושלים-שומרים-הצלבה",
+    "post_sha256": "599d0d2a6b5de7b4178a5a76befaa82457e0bd7dba24283bb2a9765c1793c158",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0b92a606-76c4-4ff2-afff-64d0471f16e1",
+        "source_ref": "posts:2609",
+        "kind": "Comparison",
+        "stored_values": [
+          596,
+          1156,
+          2650,
+          3210
+        ],
+        "qa_sha256": "f0114fa8a1208793fe5dc89da2b82876b6b4cb6c2523a3717acab155a05cda84",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5005,
+    "source_ref": "posts:5005",
+    "status": "no_authored_unit",
+    "post_href": "/post/הסכם-לבנון-ספירת-הימים-996-1000",
+    "post_sha256": "6da6f2974c4422308ff7296a7174c4780b4f2adbd0606409b806bbd85d2cfd02",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0bd17bca-b2e3-4761-9e3b-9fb95da85f96",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          996
+        ],
+        "qa_sha256": "988be04a38e2174bcc1dbfb0751df9682dc1aea4a2f21d3648d0716a4af018b9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "159c05cc-e711-46c6-9c54-cf7d87fddae2",
+        "source_ref": "posts:5005",
+        "kind": "Name",
+        "stored_values": [
+          997
+        ],
+        "qa_sha256": "79b7ce11e8cb7aed6496ab9126c763e13aa403fa3661e9d724d3cdbb0ce9fc35",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "15c8c52f-547a-4706-b108-1b5b5af26122",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          998
+        ],
+        "qa_sha256": "4967e58592fffd7db8eca8c8511d7b3501249cf6aa38577f6c275de491c38ff2",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "35a1ff1e-9ed4-4aae-a7da-b33484b004b3",
+        "source_ref": "posts:5005",
+        "kind": "Number",
+        "stored_values": [
+          1001
+        ],
+        "qa_sha256": "e0f0073aa8b29a3714b01e12db439fe77fe325d2474f4a43150f6141c6077239",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "35f1f798-3fde-4cdd-97b4-4a5e3a53e5b3",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          996
+        ],
+        "qa_sha256": "a472bb4a04c9da1c798fb068d1ef3ecd3097444d70f2de66533a61cba17fc3af",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "75022d41-953f-408e-a7fe-b82d4971bdb7",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          1001
+        ],
+        "qa_sha256": "5fbe884a02d3f1a2f3686d0fea5fe53c091a4fef83a28e422a44d8d79fe62081",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8038a4a0-a798-4832-975d-a1f425d0530b",
+        "source_ref": "posts:5005",
+        "kind": "Number",
+        "stored_values": [
+          998
+        ],
+        "qa_sha256": "b79f20740e5f20351be5ecef4f34b46b6988d230e9594478ee83ef4fcfd0f9b0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ac103919-17d1-4557-b08e-7615e03407af",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          997
+        ],
+        "qa_sha256": "361abf020c13f7407b64438840275f6d3e94ca22ce39d4e0e58b0b35092d2251",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "acc620da-a463-4239-8ba5-cd82b345efd5",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          1000
+        ],
+        "qa_sha256": "4d82c9a9ef965c066b4770f722d7267d71a1e46be5a6a9cf77da8c2f6e8f234d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "c379a86a-10c9-4c88-b2ee-3df9c827bda3",
+        "source_ref": "posts:5005",
+        "kind": "Comparison",
+        "stored_values": [
+          1000
+        ],
+        "qa_sha256": "b8aba6bb6abfa92c7be2ca65b9f2c2a28aca6fd48bb7a0257147093d731adafe",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5008,
+    "source_ref": "posts:5008",
+    "status": "no_authored_unit",
+    "post_href": "/post/הקוד-בשם-עמוס-גואטה",
+    "post_sha256": "94271222aa8ef3aaa0675b06842abeb864029e4a292295f7979b3cb887a94003",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "1d84b18e-87dd-4c31-88bf-593a0b6f873e",
+        "source_ref": "posts:5008",
+        "kind": "Comparison",
+        "stored_values": [
+          3039
+        ],
+        "qa_sha256": "af1b482cda8d9d35f0cee64c8b65f01cf37aa7157fce9ed92b88d06790234e5b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bfadfb90-365c-4af0-bcd3-7197cd5840d5",
+        "source_ref": "posts:5008",
+        "kind": "Comparison",
+        "stored_values": [
+          3039
+        ],
+        "qa_sha256": "403c836d5fe951816265a2ae0439e0561ad079dc67b1b3b05e0a83afa5806824",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5009,
+    "source_ref": "posts:5009",
+    "status": "no_authored_unit",
+    "post_href": "/post/עטרת-תפארתכם-1820",
+    "post_sha256": "159fe989c3c0a02b3f88e5fdca1275b4314e1ff5c2cacca78c98b926f2612a37",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "0823fa12-aad5-454d-be3a-02683831042b",
+        "source_ref": "posts:5009",
+        "kind": "Comparison",
+        "stored_values": [
+          1820
+        ],
+        "qa_sha256": "e512e5c250133fa0065e4b7bb0cda482a86ddba5b607fba9bbaf333283b160a6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ebae0456-b7a0-42eb-ad64-51cd214ac232",
+        "source_ref": "posts:5009",
+        "kind": "Number",
+        "stored_values": [
+          1820
+        ],
+        "qa_sha256": "0cd1e9335288367a5d3d886f2ee84d3709a6b7f937b2bbbb74da89ef6eaa2c7c",
+        "source_note_matches": 1,
+        "status": "literal_note_in_public_post_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5013,
+    "source_ref": "posts:5013",
+    "status": "no_authored_unit",
+    "post_href": "/post/אבן-מעמסה-פידאן-זכריה",
+    "post_sha256": "3c2eb7741fb1d96e334d75dd18e6a46c44fc3c8888f4b1afc16aa044cb20a589",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "2d48bc9a-4f31-4d7b-9fd8-d61bfe0742f6",
+        "source_ref": "posts:5013",
+        "kind": "Number",
+        "stored_values": [
+          2701
+        ],
+        "qa_sha256": "27b66b15b1f5072e109adebe55a2730b9d2770c3827bb39a961c8675d6363c4c",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "3bef2830-afc1-4990-894c-e74566f1a50c",
+        "source_ref": "posts:5013",
+        "kind": "Number",
+        "stored_values": [
+          2701
+        ],
+        "qa_sha256": "4b89cd440c64138f0aeebfba6bd6e5bc9accf8d0f1e85592429572007a658b0e",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "65db349a-19ce-4415-b788-6738a9846a9c",
+        "source_ref": "posts:5013",
+        "kind": "Number",
+        "stored_values": [
+          2701
+        ],
+        "qa_sha256": "f25ae20e5ef4edbf88a76e787bf72d0199bafc17b607fb7302d1fd78e1d459bf",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "aa0e7a29-9f44-42f1-8aa9-b4a01c07884d",
+        "source_ref": "posts:5013",
+        "kind": "Comparison",
+        "stored_values": [
+          786
+        ],
+        "qa_sha256": "7105e5adeb670870a96cd2720b625988852defb467ace95accba39953f7f4273",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "fd13085d-39ef-4ed5-bc25-e8c71e17e2fd",
+        "source_ref": "posts:5013",
+        "kind": "Number",
+        "stored_values": [
+          786
+        ],
+        "qa_sha256": "6bdc6c6119fe47a013200b0addf3bc825301e50abc014e39fef0f39547969a38",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5018,
+    "source_ref": "posts:5018",
+    "status": "no_authored_unit",
+    "post_href": "/post/chibur-bein-hasafot-mafteach-lagan",
+    "post_sha256": "e8f87c0e33066aec187b5594191e2586dec3ee9d48493f377fbc6bf67626a7a4",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "4bd96608-0027-48c0-bda2-6a6bf420d86b",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          611
+        ],
+        "qa_sha256": "0069b1342a3e8360fec1659734fb0b682364a76c623231c22bfdb033f5819ce4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "58f9fe81-5135-4076-bcf4-398936a3992b",
+        "source_ref": "posts:5018",
+        "kind": "Name",
+        "stored_values": [
+          26
+        ],
+        "qa_sha256": "cf33d793634cdbdf704d82b16dbb9bdc401d492d6c4c13e824a538ab41350aa6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "bc0d1208-b0d1-4016-8458-d6dc1fcf3182",
+        "source_ref": "posts:5018",
+        "kind": "Name",
+        "stored_values": [
+          86,
+          89,
+          112
+        ],
+        "qa_sha256": "79aca86e05650bfafff09eee25b67636ce391aeb76b730578abefa25565fe082",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d505b893-e2cc-45de-ab4e-a90df66cd29a",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          111
+        ],
+        "qa_sha256": "3bec9bff364942c4d5ee374c18c92e3980c304a2377886c2eadb6eb7088ac4ea",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "dbc49a45-6058-40cd-bf53-40380c0cf9cc",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          533
+        ],
+        "qa_sha256": "5396ea50eb34ee59bbd19ff38252208ad437695b1458f9474df05ff12d1cd4a0",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "dd4935a9-d36c-429d-91c7-4c0f12dedde2",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          878
+        ],
+        "qa_sha256": "a5d42530ad3691fc0fe537134a4691d5d39d24996da7a3802194afe820843854",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e1154bdc-9fd9-41d5-a9dd-3fcf99f728b4",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          1258
+        ],
+        "qa_sha256": "d2bdd7b2f93d49ccd574e799ed7d128656e051ffb5f9eecc69ba11a444432b72",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "e779c01f-61d6-4094-8c79-803e194a8d72",
+        "source_ref": "posts:5018",
+        "kind": "Comparison",
+        "stored_values": [
+          1234
+        ],
+        "qa_sha256": "3cca436c22ec29b378cebe9a84eb6c0166e34de55ab7eca7db01a16b329640c5",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5019,
+    "source_ref": "posts:5019",
+    "status": "no_authored_unit",
+    "post_href": "/post/העץ-האחד-אטלס-היחסים-החי",
+    "post_sha256": "1eae2a51be7e17ede5ac0536bb694ebc558e0e9f154ea8057a53fbee371d8f1d",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "49d60936-1427-4336-a33b-21e98ae8a0b8",
+        "source_ref": "posts:5019",
+        "kind": "Name",
+        "stored_values": [
+          566
+        ],
+        "qa_sha256": "c2d6f712277aeffeeef564bc2c1105605db6cb2ca43ecc94fc3727c1137d4718",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5847aca0-7591-456b-8ebf-303c7bd3ca8f",
+        "source_ref": "posts:5019",
+        "kind": "Comparison",
+        "stored_values": [
+          414
+        ],
+        "qa_sha256": "1e33125a49c1c4ffcf91eb09d5e427a277d7796bb5431ca46a14e8e95d490d80",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5d4d3ff4-b6aa-4b84-9b3a-5f79473ea5bd",
+        "source_ref": "posts:5019",
+        "kind": "Comparison",
+        "stored_values": [
+          974
+        ],
+        "qa_sha256": "b2b38db8b4d930d185985f901ea0f7a28a20d28cf0c2f5676d88258469006a0d",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "99759452-f622-467d-9243-13a4fd4627a2",
+        "source_ref": "posts:5019",
+        "kind": "Comparison",
+        "stored_values": [
+          45,
+          54
+        ],
+        "qa_sha256": "ecd02c2f3b45361c7b2b5e31be4d28005b39874c0aff84e18591e5cc331ca77c",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b7bbd22c-c495-4754-8479-9729bed70b1c",
+        "source_ref": "posts:5019",
+        "kind": "Comparison",
+        "stored_values": [
+          81
+        ],
+        "qa_sha256": "1c67f61a76b81aec39676d3da07434529fedb0d1f1977896730e500f11d2b6d3",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f8d81018-2e6e-4087-945c-4dd3090d0878",
+        "source_ref": "posts:5019",
+        "kind": "Comparison",
+        "stored_values": [
+          67
+        ],
+        "qa_sha256": "f76b5d4c4dc36dd296016dd32c6c4c8ad1f5ebd469216e25cf81ae5f5cbc3d43",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5024,
+    "source_ref": "posts:5024",
+    "status": "no_authored_unit",
+    "post_href": "/post/רמזי-היום-14-16-106-197",
+    "post_sha256": "f47fb5aaf9262c87108222e1d6fa0c53408a2abb6ff1182688443e9af942106c",
+    "authors_saved": false,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "40b8d769-0cbb-4390-a149-80bcda06e187",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "a64e3b80f865d5cad1ead05c282c2a371724a7dd163afa0e66bafc73b680dfe8",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "5e9cb414-d13d-4c53-921b-5fea86751b7a",
+        "source_ref": "posts:5024",
+        "kind": "Number",
+        "stored_values": [
+          106
+        ],
+        "qa_sha256": "5224bcc2e4a2cf2f5ef438ab9d65064e3647520669fae0560a8582e4eccb7978",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "616f3316-0d01-4948-a8f9-b3d92acc9a75",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          197
+        ],
+        "qa_sha256": "80cb80339a6a808e08651a2924997238394c2d0ea779e04fe99db32ff1122629",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "619845d9-b4e3-40e8-b3f1-fbc3d2bbce74",
+        "source_ref": "posts:5024",
+        "kind": "Number",
+        "stored_values": [
+          16
+        ],
+        "qa_sha256": "f7d64e3cfa0e16c72bb076552033844f88e5eda63c7136710f69d45177124db9",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8a41e59c-1aea-4c90-b406-d4c9a1b3353a",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "c75ad875ac80d760483b64c23729deaf8b8c1d1d13db5f1a200f0624cc818f3a",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "9c45a4ba-7c5c-4c32-9440-0980b0eb523f",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          197
+        ],
+        "qa_sha256": "1c0a82998c54abb02953325a35cdbb7116b14473d8baade2d33805e0d10bbf8b",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "b91d429c-ee0e-47c2-a6fe-ebb639fd2451",
+        "source_ref": "posts:5024",
+        "kind": "Number",
+        "stored_values": [
+          14
+        ],
+        "qa_sha256": "33c787f918a502346720faf5fd686d2a9bbd0cff7fac228efb7d3ed2c6ee6079",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "d397c5e0-9f36-42c8-a9eb-60b514bb4801",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          106
+        ],
+        "qa_sha256": "a508bccfa007d94a2268ae1cf452ceb308643999e5dc09bbe54c1ad5fc37face",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "ebbd8214-ca5d-4fe5-bb25-e272fa918666",
+        "source_ref": "posts:5024",
+        "kind": "Name",
+        "stored_values": [
+          106
+        ],
+        "qa_sha256": "38365b15ed21d6a103e273db039ac2288fbc05cfd958781032ca3154dc675034",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f6da9822-fd41-422f-a52a-98c6d6809401",
+        "source_ref": "posts:5024",
+        "kind": "Number",
+        "stored_values": [
+          16
+        ],
+        "qa_sha256": "682bcd650e6ae856643a7faa16fd62cc07eb92ac09c843512f35a05eaf86298c",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f7c3fb23-69d2-4fe2-a4c0-54aa1fb074b3",
+        "source_ref": "posts:5024",
+        "kind": "Number",
+        "stored_values": [
+          16
+        ],
+        "qa_sha256": "77b02afe17b1fc29a5ae46c23a0e164b010415c418c67bfa77bbabbdaa7ba867",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  },
+  {
+    "post_id": 5026,
+    "source_ref": "posts:5026",
+    "status": "no_authored_unit",
+    "post_href": "/post/תשעה-באב-תשפו-בית-המקדש-861-צפנים",
+    "post_sha256": "3fac56b78d19062dbe435c69e67508377d9ffc98499d3de051c777604938855d",
+    "authors_saved": true,
+    "stored_authored_unit_count": 0,
+    "qa": [
+      {
+        "qa_id": "09fd91a0-7e8a-4bc9-90ac-e69c1b45e14b",
+        "source_ref": "posts:5026",
+        "kind": "Comparison",
+        "stored_values": [
+          664
+        ],
+        "qa_sha256": "790203b7a95a7397d9cd7809031f69295a0c15c0fb9cf81c6485172908a0f376",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "41869d8c-f807-442b-9864-1cadbfcdc689",
+        "source_ref": "posts:5026",
+        "kind": "Comparison",
+        "stored_values": [
+          861
+        ],
+        "qa_sha256": "d17ecad4d5a29875219dabc0ef091a753456ae7f689eb173dce6dee2518632c6",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "66d69896-acfe-42b5-8fd3-5e7e4b5b68e8",
+        "source_ref": "posts:5026",
+        "kind": "Comparison",
+        "stored_values": [
+          1094
+        ],
+        "qa_sha256": "1f85df829cc1e7bc2b714bfca6ec38ef176b83641e89a7266db01ec0aee45238",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "8c410537-de7c-4b25-a7cc-4090cde0725c",
+        "source_ref": "posts:5026",
+        "kind": "Number",
+        "stored_values": [
+          756
+        ],
+        "qa_sha256": "f3ddd007ac1531408af9aeabef13f9879c2084277d2b02f9b48a2b4bff6c83f4",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "a2597536-d0bb-4a41-a8a9-f75cb5443ea4",
+        "source_ref": "posts:5026",
+        "kind": "Comparison",
+        "stored_values": [
+          519
+        ],
+        "qa_sha256": "cffd60d6bc5f7a1decab5bca26ba19e242f854270b4f4d2b9719f19bdd41d800",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      },
+      {
+        "qa_id": "f9393690-d2b8-4d60-9848-1a758115c550",
+        "source_ref": "posts:5026",
+        "kind": "Comparison",
+        "stored_values": [
+          424
+        ],
+        "qa_sha256": "017eb4d09974a3b9354e71c43ffa8fc83e899720e81589f7da1fd4b77d3fc665",
+        "source_note_matches": 0,
+        "status": "qa_verified_unit_missing"
+      }
+    ]
+  }
+]

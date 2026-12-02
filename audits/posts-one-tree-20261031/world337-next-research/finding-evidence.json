@@ -1,0 +1,3063 @@
+[
+  {
+    "finding_id": "00729a96-d4a7-4efe-87fe-ae5f4653cef2",
+    "source_ref": "channel_updates:948d2947-7054-46c6-b029-793cff07b6c8",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "00b08eba-339e-4564-836a-9aacd7f58286",
+    "source_ref": "channel_updates:f7a03ad7-9dd5-4f35-a386-e6930ad0ec66",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "00c0d7cc-bd6a-4dc6-b7ba-1607f303c9d0",
+    "source_ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+    "value": 91,
+    "status": "graph_identity_conflict",
+    "phrase": "אילן",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "1c94bb68-6b79-46fe-a5bb-1d6f5d27587e",
+    "number_node": "1bea63cf-f3ad-416d-a15c-fec672d073b9",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Aece961e9-2c22-4b64-9b53-c093d76645fc&focusedFinding=00c0d7cc-bd6a-4dc6-b7ba-1607f303c9d0&via=zvi#source-finding-00c0d7cc-bd6a-4dc6-b7ba-1607f303c9d0",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+        "line": 4,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "4e87d12ff1cff5745172b0a9ba3c5413fcde25326eafbed29197cc1a7cd2d46d"
+      }
+    ],
+    "occurrence_count": 1,
+    "failed_checks": [
+      "graph_identity_ok"
+    ]
+  },
+  {
+    "finding_id": "02206e1d-427b-4091-b9a1-2a355e94e337",
+    "source_ref": "channel_updates:77dc0e80-0e07-4323-8ce0-29275a2e7fac",
+    "value": 861,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "029b202d-9897-4bbc-86a5-627c54003cf6",
+    "source_ref": "channel_updates:a6805e30-21e0-4315-8f35-70b1bfdb0d14",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "value_missing_from_source_text",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "02b1a7eb-52fd-4e94-b763-7001b988a969",
+    "source_ref": "channel_updates:4bffdc4b-011f-4f5f-8371-73615fde9165",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "02f69c30-67b7-4f75-a0df-c39727b5d6e3",
+    "source_ref": "channel_updates:ac71eb22-896a-4555-a05f-30a731853e7c",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "03f3ade8-8662-4635-a49a-5188e0be7808",
+    "source_ref": "channel_updates:8fb08c32-661f-4140-98ec-615958562746",
+    "value": 336,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "04e6dbc0-1b64-4e2e-9ba7-00d3df2e3ade",
+    "source_ref": "channel_updates:78413a90-0376-4262-88ec-bb3803aa2ffb",
+    "value": 739,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "07319f4b-f978-4c88-b412-f69285163c34",
+    "source_ref": "channel_updates:1333c013-b22e-415c-8ee9-37e60e757bfb",
+    "value": 1042,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "0a464b18-fab7-4c79-a890-4ac5c1e4993f",
+    "source_ref": "channel_updates:cdd61df7-9493-4490-9a63-72bb184daa67",
+    "value": 1062,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "0c9e96c5-9700-4e88-ae0c-c9b824c28199",
+    "source_ref": "channel_updates:6e796737-b28b-4645-93d8-ae2fd3069fe3",
+    "value": 155,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "0cbd43d4-2d67-4cd8-884e-35d703fda798",
+    "source_ref": "channel_updates:0a556eab-b67c-41c7-b538-b23ef1e1ea6e",
+    "value": 277,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "0cf3e2c4-2787-4839-aa3e-337d0cc28f73",
+    "source_ref": "channel_updates:b4b40a70-d21c-4601-9d09-34191b601347",
+    "value": 67,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "0d10051c-00dd-4c1c-99c7-4c1403eb5f98",
+    "source_ref": "channel_updates:beb34cf8-de31-413e-af6e-73efabceda24",
+    "value": 620,
+    "status": "already_linked"
+  },
+  {
+    "finding_id": "0d913a07-9f02-4343-ad4a-051015dc0f4c",
+    "source_ref": "channel_updates:b4b40a70-d21c-4601-9d09-34191b601347",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "0dcd5d59-9ea9-49c7-a2f5-93ebb37afc9e",
+    "source_ref": "channel_updates:9749ef96-1bef-45f3-81ce-93848cddb019",
+    "value": 238,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "רחל",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "a67b02c1-019d-4e99-bd64-4ef59c28cea2",
+    "number_node": "8935de02-56d5-4f56-a0d7-bc6694b22582",
+    "word_node": "140b0328-4303-42d5-8762-d265f2b6399e",
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A9749ef96-1bef-45f3-81ce-93848cddb019&focusedFinding=0dcd5d59-9ea9-49c7-a2f5-93ebb37afc9e&via=zvi#source-finding-0dcd5d59-9ea9-49c7-a2f5-93ebb37afc9e",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:9749ef96-1bef-45f3-81ce-93848cddb019",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "c9fcac1096a477ff8cd10c3c802368aac52c8c040f40c7e90bf4d33c69c1cb14"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "103b9493-9cd9-4a7d-9908-fed574447c4e",
+    "source_ref": "channel_updates:8fc8ce4c-2077-4b8f-b63d-7f970ce39c0f",
+    "value": 400,
+    "status": "graph_identity_conflict",
+    "phrase": "שק",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "bd8b129e-3fab-4cb8-93c2-356b09a42f15",
+    "number_node": "64a415bc-8633-4457-ba9a-5182ff655df7",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A8fc8ce4c-2077-4b8f-b63d-7f970ce39c0f&focusedFinding=103b9493-9cd9-4a7d-9908-fed574447c4e&via=zvi#source-finding-103b9493-9cd9-4a7d-9908-fed574447c4e",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:8fc8ce4c-2077-4b8f-b63d-7f970ce39c0f",
+        "line": 4,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "9c1be5dfcfc9c53c979e84bb0fea812a65e14b3f42bc84a07b3652ba8a9f7507"
+      }
+    ],
+    "occurrence_count": 1,
+    "failed_checks": [
+      "graph_identity_ok"
+    ]
+  },
+  {
+    "finding_id": "11740c81-0507-459a-9694-fdcda500f7eb",
+    "source_ref": "channel_updates:a6554a4a-8f92-40c1-a67b-e901154a3c61",
+    "value": 86,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "11b965de-c0ea-4a65-b3b8-398a9951cba5",
+    "source_ref": "channel_updates:14c37e77-0d69-41a2-8458-ecfd80ff859c",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "11d15a3d-0aa8-4ef1-a362-f59386e6b026",
+    "source_ref": "channel_updates:2b2316d3-845a-47cb-9a9c-590b9fe5aaea",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "11deb535-6df3-44f5-addb-fe0d8792a610",
+    "source_ref": "channel_updates:eb75f25b-c5ea-41bf-9aef-32445b879fae",
+    "value": 913,
+    "status": "existing_equals_relationship",
+    "word_id": "0c6f3d1a-16b3-46a4-b9b0-c4988753c271",
+    "method": "רגיל",
+    "number_node": "98112450-4e6d-4d56-b411-924b03408dea"
+  },
+  {
+    "finding_id": "12cb1424-7c20-4d4a-8318-06d60b176aa9",
+    "source_ref": "channel_updates:514de92b-6c92-42d8-9e81-6a5b213b6e33",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "130fc19a-48f2-42af-a05b-380b392deb3c",
+    "source_ref": "channel_updates:73f98f0d-f608-4e92-b140-eba0ebbf6818",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "13603de9-7f9b-46fc-8924-e5188a06907a",
+    "source_ref": "channel_updates:30ec9595-ad4e-48e9-8121-3227357bdd18",
+    "value": 677,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "15297c9f-d7dc-42c4-9dec-15168f649aaf",
+    "source_ref": "channel_updates:71795e0c-a942-44ea-a49e-9dff48a47589",
+    "value": 773,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "1584bd9c-65ed-4c13-83b8-6ddb615084b3",
+    "source_ref": "channel_updates:ce055d83-17ca-48b6-9f63-f54cedd05e59",
+    "value": 412,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "15c8f7a0-eec5-4a1b-93f4-ab67b3ec2021",
+    "source_ref": "channel_updates:f24cc078-7209-4436-b6a5-4d863f51cef6",
+    "value": 336,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "15f24af9-4db1-47a4-a63e-961793f74ec6",
+    "source_ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+    "value": 168,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "15f69504-afb0-40a4-89ec-b6732dc0d269",
+    "source_ref": "channel_updates:003bacb8-fc80-41cb-8cf1-d959fa76ce36",
+    "value": 610,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "166ebcc6-9d96-48da-804f-64ffd9a830a2",
+    "source_ref": "channel_updates:79763608-491f-4fa2-a0e4-e12434483b9c",
+    "value": 65,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "1674d8bb-6cd0-4e49-bb5c-4c3f6d2eb028",
+    "source_ref": "channel_updates:0cae4513-9e41-4bd9-a938-a8d9a26938b6",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "16a0a5fd-7af6-4c7b-809c-44f5a569298e",
+    "source_ref": "channel_updates:035961ff-6f74-4004-a4ca-2680dd637d9b",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "17405977-be6d-47bc-970b-d835ed600d2d",
+    "source_ref": "channel_updates:a9726418-2f77-4124-8c18-102524b09afd",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "17aad27e-df2c-40e4-aa6d-aa8b083c460b",
+    "source_ref": "channel_updates:ec29de1b-7008-45bc-aae5-6a33cba9c3a1",
+    "value": 1000,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "שבע ברכות",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "c0fe7480-5792-46a0-be5e-405e18cf80c1",
+    "number_node": "f9af9c48-6b36-4ab9-a4ba-9ac6c6d8166c",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Aec29de1b-7008-45bc-aae5-6a33cba9c3a1&focusedFinding=17aad27e-df2c-40e4-aa6d-aa8b083c460b&via=zvi#source-finding-17aad27e-df2c-40e4-aa6d-aa8b083c460b",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:ec29de1b-7008-45bc-aae5-6a33cba9c3a1",
+        "line": 10,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "6b49ddc5672329b41bb0443b650173da75f74ffbfe4e1e3c2b3afd60857d110d"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "182e5b2b-8aea-40e3-8c73-d14cae3d4de6",
+    "source_ref": "channel_updates:39934b3f-6238-4242-beea-24dc9c7724d6",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "184f940a-e974-4807-abe2-552711b8c8ae",
+    "source_ref": "channel_updates:860e28a6-d77c-4365-a8d3-f6fc182e5963",
+    "value": 40,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "187bdceb-6620-4c34-bd89-a89c00b9a366",
+    "source_ref": "channel_updates:b4262260-ca2c-4484-b45b-665bcfdbae59",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "1a5065c1-f03b-43e3-bb45-9ff39e056461",
+    "source_ref": "channel_updates:edced1e8-8ca3-4e0c-9852-6dc63c1ae9a0",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "1bd99055-f45c-4936-a089-3e93045eb74b",
+    "source_ref": "channel_updates:221bca2a-82ec-4865-b002-46067d3b0875",
+    "value": 913,
+    "status": "existing_equals_relationship",
+    "word_id": "0c6f3d1a-16b3-46a4-b9b0-c4988753c271",
+    "method": "רגיל",
+    "number_node": "98112450-4e6d-4d56-b411-924b03408dea"
+  },
+  {
+    "finding_id": "1c62d348-0222-4515-a497-1f4eb3f9ec31",
+    "source_ref": "channel_updates:8ded1ef4-0730-4002-97a3-bb2de3f17ca2",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "1d9997ba-844e-4828-8dd4-529464b3cdd9",
+    "source_ref": "channel_updates:beb34cf8-de31-413e-af6e-73efabceda24",
+    "value": 310,
+    "status": "already_linked"
+  },
+  {
+    "finding_id": "1dbc2cdc-c3c6-43c7-aeb0-e074ea215524",
+    "source_ref": "channel_updates:0342eef3-f47b-4661-bf50-2707bd4a9120",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "1e2cdc16-6677-4c90-a515-0df030fe13bc",
+    "source_ref": "channel_updates:003bacb8-fc80-41cb-8cf1-d959fa76ce36",
+    "value": 610,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "2043a41e-b977-4ac0-b01d-7bdf86ba4bd5",
+    "source_ref": "channel_updates:d543dd5a-a512-4d2a-abd3-8262a5b719d6",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "22046816-12ce-4ee2-bdcd-1e1893882da9",
+    "source_ref": "channel_updates:8c397d5a-6470-46c1-80a0-bc91e17908e0",
+    "value": 245,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "22249980-e91d-4dda-a60a-9dd78a5f4d55",
+    "source_ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "223e8fd8-364a-4490-af94-2ff5dceb5bbc",
+    "source_ref": "channel_updates:5a2e103a-83ec-405e-bc56-4f816b17d841",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "23fd14e6-d027-4e82-8635-e3e04fc1f598",
+    "source_ref": "channel_updates:2372874f-1cd9-4c93-9d86-3d82be9febfd",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2447c986-a9a2-4435-b901-a2a1b3710513",
+    "source_ref": "channel_updates:a76453e3-507f-41d6-b060-6cdeb837efcb",
+    "value": 850,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "2540dd37-4517-499b-a0b7-beeff1fe590f",
+    "source_ref": "channel_updates:74adef58-8838-4cba-b13a-c03bb788d7f7",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2626a238-75a7-4157-bb2f-e0c989b441d2",
+    "source_ref": "channel_updates:8620d674-39af-41fe-9fbd-556cda93c307",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "26aa4e11-e228-43c2-adf3-962cbc81f1b2",
+    "source_ref": "channel_updates:bd866fe6-7200-4e18-9b55-bf475b780cab",
+    "value": 828,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "26e584e3-33d7-40c1-85fc-dc7dce307622",
+    "source_ref": "channel_updates:8fc8ce4c-2077-4b8f-b63d-7f970ce39c0f",
+    "value": 400,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "27a82dfc-b978-4099-b449-ec94de593dcf",
+    "source_ref": "channel_updates:281ea3eb-d07e-4170-9c99-b1ca8aab1a74",
+    "value": 393,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2845c641-8bc5-4afd-a653-14984f01350f",
+    "source_ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+    "value": 102,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2a034477-7ab6-4313-9a16-5c4d6a216dc7",
+    "source_ref": "channel_updates:25339a40-50fd-4af8-8b91-bbe2d3e33e24",
+    "value": 890,
+    "status": "existing_equals_relationship",
+    "word_id": "8d6f20ab-f005-403c-97d4-02806655cbe6",
+    "method": "רגיל",
+    "number_node": "2a78b17b-c826-4f31-93d4-0199984207ed"
+  },
+  {
+    "finding_id": "2af36103-cf9f-4654-aa9a-18ba1a09985b",
+    "source_ref": "channel_updates:dd424b48-a0ed-4c0e-b79b-9271f1815a83",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "2b5d4b1a-e12f-4b62-9604-2c748eb7be98",
+    "source_ref": "channel_updates:63d07245-6fb2-4970-806a-0e777ae16967",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2c3661d7-47ee-43ad-afdf-f07f8ced0fe8",
+    "source_ref": "channel_updates:5e743265-4991-4ce3-8cc0-99889994ca06",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2ca0c348-5bfb-4d38-bb4c-8dc75ac8ed30",
+    "source_ref": "channel_updates:54b270f4-711a-4c49-9c6d-1487e60a865c",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2cb20856-11c0-41bf-82c6-a373b6f032fe",
+    "source_ref": "channel_updates:fe063503-a20d-4f7e-946f-257fb23306f2",
+    "value": 75,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2d3490a4-c970-4263-b00f-0d5f5603143d",
+    "source_ref": "channel_updates:572912de-ede7-419f-9b45-7e850624cb4b",
+    "value": 1042,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "2e2a6089-f6fc-4ac5-b51b-ddc36c698a88",
+    "source_ref": "channel_updates:03a324df-6851-416f-b4ff-233ceba8922b",
+    "value": 1486,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "2f355722-8a50-477f-9f7c-d1fa02e4904f",
+    "source_ref": "channel_updates:47cf399e-fa89-44f6-8f1f-ee40b2d9f45c",
+    "value": 98,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "בדוד עבדו",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "5a64d7a1-1e94-49a7-a7ca-4272a4837d68",
+    "number_node": "9d426b9e-3b4e-400c-9fef-eb187cc9edf4",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A47cf399e-fa89-44f6-8f1f-ee40b2d9f45c&focusedFinding=2f355722-8a50-477f-9f7c-d1fa02e4904f&via=zvi#source-finding-2f355722-8a50-477f-9f7c-d1fa02e4904f",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:47cf399e-fa89-44f6-8f1f-ee40b2d9f45c",
+        "line": 9,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "0447127f56c01cfb3b60a49cdd3358d0a706083d2716f0406a0dd29a9269ff56"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "31071114-d647-4e6e-890c-ed2f38e4f849",
+    "source_ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "31b487f4-fd2c-44bb-a533-8926b7f04a45",
+    "source_ref": "channel_updates:96d1f713-b746-4897-9f3b-3efac4da4f8d",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "323652cb-d69a-4952-98ad-52abd4b276e1",
+    "source_ref": "channel_updates:29b3e549-9152-4022-aa8e-47c4460e4bce",
+    "value": 131,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "329e3d6d-6756-455e-b753-759a8535d60e",
+    "source_ref": "channel_updates:dd9a985c-2e7e-4c22-a775-1046977bd167",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "337664b9-ee00-48bb-8e4f-7158860d0f30",
+    "source_ref": "channel_updates:c0e40a97-4e3e-41a7-979e-ca8e900896b7",
+    "value": 913,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "342456e0-8c47-4c44-a637-ce9c491dac3e",
+    "source_ref": "channel_updates:69e25eb5-1d7c-4314-9dc5-1a56088894df",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "34ad390b-fb29-43b1-b43c-286e267621e6",
+    "source_ref": "channel_updates:213eb2eb-b927-4a9f-9623-2775f1000b0c",
+    "value": 277,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "35693052-fe5c-4f2a-badc-1e826e816b53",
+    "source_ref": "channel_updates:57579d57-c202-4c0e-9b59-083b6c0f33da",
+    "value": 17,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "36af9ec3-08a7-49b5-9433-18fd21063f41",
+    "source_ref": "channel_updates:49727434-c038-4009-aa58-cd96d1c72bd6",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "38038957-55c0-4f65-8d34-352012d94814",
+    "source_ref": "channel_updates:75fd8a58-9d6f-4d41-94eb-53fc9c94fbe3",
+    "value": 393,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3896ce38-3e49-4a8f-8bb6-db8d752017d4",
+    "source_ref": "channel_updates:25eeacc6-9fad-45d1-bbca-a70a4363bcf6",
+    "value": 374,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "38b70514-5fd6-407b-b462-e7d54fc62be6",
+    "source_ref": "channel_updates:1eb4df29-9b31-4773-8fce-ec84b1cef609",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "394286b8-20f4-437a-a084-bf5d5af58aef",
+    "source_ref": "channel_updates:3e14c185-4caf-4975-876f-cbd82acb44ab",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "value_missing_from_source_text",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3994da79-7049-4358-91e5-ee5f31fd896a",
+    "source_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "3a6d28c2-7bc0-43f8-984b-67292b4bb54a",
+    "source_ref": "channel_updates:edced1e8-8ca3-4e0c-9852-6dc63c1ae9a0",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3b16c06f-6d83-461f-944b-42df67520f68",
+    "source_ref": "channel_updates:85498a9c-5e92-4ca7-876b-28c2a3670d77",
+    "value": 75,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3c16450b-c5df-436a-b5fc-ddbf055d736c",
+    "source_ref": "channel_updates:b4262260-ca2c-4484-b45b-665bcfdbae59",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3d044949-aff5-4b77-9a59-30732daa2d13",
+    "source_ref": "channel_updates:69e25eb5-1d7c-4314-9dc5-1a56088894df",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3f72d37b-1463-4ba9-9fbb-ba01153c9a77",
+    "source_ref": "channel_updates:70978402-9f2d-4a41-af60-9e80eaeb5f73",
+    "value": 861,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "3f80418b-ef1e-4be2-ad51-e7220fb5833d",
+    "source_ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "3faa12da-03a9-40dc-b9d2-fd0787e3f267",
+    "source_ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+    "value": 173,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "3ff4f0b7-9a0d-4c2b-b72e-18f032938dc8",
+    "source_ref": "channel_updates:4bffdc4b-011f-4f5f-8371-73615fde9165",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "42d54701-08c1-476b-858d-ca1f85d57198",
+    "source_ref": "channel_updates:2372874f-1cd9-4c93-9d86-3d82be9febfd",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "43c02c6d-f040-4ea1-a648-1a02ff3dfd76",
+    "source_ref": "channel_updates:b8e19ffa-53a5-4b92-8dd5-55b7d33dde88",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "44142ad6-af3c-481c-a374-409cf0eb568d",
+    "source_ref": "channel_updates:15019079-09ec-4dc7-a682-ed036b308d17",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "4478f0fa-4c68-4bcd-b2c2-530d9f95e2ea",
+    "source_ref": "channel_updates:394f9b3d-08f2-4f0f-9822-b747c962fa2f",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "45a3fb51-31be-4cfc-86ad-bc05f6c3e794",
+    "source_ref": "channel_updates:f2e1a842-1ab6-45fd-a738-e419ca17340d",
+    "value": 98,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "בדוד עבדו",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "5a64d7a1-1e94-49a7-a7ca-4272a4837d68",
+    "number_node": "9d426b9e-3b4e-400c-9fef-eb187cc9edf4",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Af2e1a842-1ab6-45fd-a738-e419ca17340d&focusedFinding=45a3fb51-31be-4cfc-86ad-bc05f6c3e794&via=zvi#source-finding-45a3fb51-31be-4cfc-86ad-bc05f6c3e794",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:f2e1a842-1ab6-45fd-a738-e419ca17340d",
+        "line": 9,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "33965cce59a631ffc6bd42ceb76d5985433141de2bcf33e99007392483df82d1"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "46880d63-b809-40b8-95b8-88233a9f310b",
+    "source_ref": "channel_updates:33c76cd0-0cf4-4872-98e8-0b7d05ad997e",
+    "value": 400,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "473f10dc-4995-45b8-b6a6-fb04b17948fc",
+    "source_ref": "channel_updates:36c457fa-747b-4f36-8062-1621389e608b",
+    "value": 1038,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "476b647d-05b2-4816-a146-146304ece17e",
+    "source_ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+    "value": 102,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "47950a5d-9bb6-4279-bed4-a7f632a06484",
+    "source_ref": "channel_updates:6e5b78f1-7a33-4402-b1aa-8c7f4f7de35f",
+    "value": 417,
+    "status": "complex_or_contextual"
+  },
+  {
+    "finding_id": "49041c58-420c-4974-9b04-401f94b6aa3b",
+    "source_ref": "channel_updates:03eb88d2-bb74-4a8b-ace5-1505b6575be7",
+    "value": 1486,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "499072aa-438c-4f11-a292-8203015648d7",
+    "source_ref": "channel_updates:bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
+    "value": 1486,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "4a947f3a-ffe1-4182-a028-252c2f284f50",
+    "source_ref": "channel_updates:f24cc078-7209-4436-b6a5-4d863f51cef6",
+    "value": 336,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "4b2b50c8-533c-4746-ae38-629f6cb0328f",
+    "source_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+    "value": 1158,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "4c25010f-6af1-42b6-9ffd-40db3b614f2b",
+    "source_ref": "channel_updates:6d27d773-65b0-49ce-b787-e1afce83886b",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "4c92265f-d65c-419d-adf5-8c33c09899a6",
+    "source_ref": "channel_updates:ac71eb22-896a-4555-a05f-30a731853e7c",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "4d0a7eec-80c8-407b-9078-d32b41c5d0b0",
+    "source_ref": "channel_updates:15019079-09ec-4dc7-a682-ed036b308d17",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "4e20c737-7aa8-4bcc-8001-7d7620d02072",
+    "source_ref": "channel_updates:2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874",
+    "value": 441,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "4e440cfb-33cb-44e1-938e-c05d4f3911aa",
+    "source_ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+    "value": 68,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "4eb94cb5-3c93-448c-bbd3-05c5f48a08a8",
+    "source_ref": "channel_updates:0ce5ca58-f759-4444-81a2-99a572ab3d18",
+    "value": 232,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "4fdba69c-e29c-4ec3-8a77-7558a3927350",
+    "source_ref": "channel_updates:7aa058ac-9846-4ed8-8833-79baba34422e",
+    "value": 299,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5148a6c2-3832-43d8-bfd8-1dc54bd01a3e",
+    "source_ref": "channel_updates:05e04b19-59c3-4733-a807-87e7c0acb247",
+    "value": 204,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5321ca14-c06a-4744-b750-a2c769064cee",
+    "source_ref": "channel_updates:d22d3956-9caf-49c9-8c28-70b541f6406c",
+    "value": 95,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "545f2214-1b2a-4955-bb1d-3d140570b26d",
+    "source_ref": "channel_updates:90e49faf-70a1-4e98-9edd-ab8a9f571e4f",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "55bee899-fd37-4980-aca7-50ce6c08415f",
+    "source_ref": "channel_updates:7fa58ced-c9ff-4f36-a704-52830f648025",
+    "value": 238,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "רחל",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "a67b02c1-019d-4e99-bd64-4ef59c28cea2",
+    "number_node": "8935de02-56d5-4f56-a0d7-bc6694b22582",
+    "word_node": "140b0328-4303-42d5-8762-d265f2b6399e",
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A7fa58ced-c9ff-4f36-a704-52830f648025&focusedFinding=55bee899-fd37-4980-aca7-50ce6c08415f&via=zvi#source-finding-55bee899-fd37-4980-aca7-50ce6c08415f",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:7fa58ced-c9ff-4f36-a704-52830f648025",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "c9fcac1096a477ff8cd10c3c802368aac52c8c040f40c7e90bf4d33c69c1cb14"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "5804dd06-4292-4b60-852d-3b84be1a0020",
+    "source_ref": "channel_updates:432ed0eb-d367-4383-9ce8-03c7020af9aa",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5baa8f21-92ad-459e-9629-824ed7d14956",
+    "source_ref": "channel_updates:95371cd2-d212-4341-afd1-995fecf84e88",
+    "value": 677,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5bb32d0a-f0da-43e9-ba1e-4003306e9a1b",
+    "source_ref": "channel_updates:ac71eb22-896a-4555-a05f-30a731853e7c",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5bebcafb-a40a-43cc-bfcf-28d59a0a1194",
+    "source_ref": "channel_updates:90e49faf-70a1-4e98-9edd-ab8a9f571e4f",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5cbf4fa0-1479-4029-9ff7-c6d525acb782",
+    "source_ref": "channel_updates:9be04199-fd97-4064-aef2-e5f5fa616e8d",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5d1f503d-b8a5-4c1f-a98a-3996b1db1e35",
+    "source_ref": "channel_updates:5d6cde97-dce2-4e40-83a9-1ae5d57bbfc1",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5dc1f2eb-4ade-443c-8707-be65424e47ad",
+    "source_ref": "channel_updates:c963936d-4ffb-49de-979b-235a3e5fc320",
+    "value": 119,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "5f58e644-835c-425f-a722-4eb841a283ef",
+    "source_ref": "channel_updates:95371cd2-d212-4341-afd1-995fecf84e88",
+    "value": 677,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "60289baf-44b4-4d84-ad25-cc370ce1ae16",
+    "source_ref": "channel_updates:b4b40a70-d21c-4601-9d09-34191b601347",
+    "value": 119,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "6196130e-ce4c-46f8-b07a-7f1faf06695d",
+    "source_ref": "channel_updates:fc4cad9c-645f-48bc-8fab-2ae1eda228df",
+    "value": 393,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "6266791b-1cd5-4a18-9044-148e4f51ace9",
+    "source_ref": "channel_updates:dc1e01c6-cfd9-4334-ba50-3386136b8e91",
+    "value": 102,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "value_missing_from_source_text",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "62670c50-1059-4f7c-a25c-91a9a4db1f7a",
+    "source_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+    "value": 1158,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "6520d932-fb30-49c5-b6fe-d2d7a0c9521a",
+    "source_ref": "channel_updates:c55b8c25-be73-4718-8781-2e23832bf128",
+    "value": 585,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "662894ca-eb84-48b0-b218-2fa23779b106",
+    "source_ref": "channel_updates:df65ce7c-9b02-467f-983b-32c05675efdc",
+    "value": 136,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "66669c25-c21d-49a5-8c19-447f30eb3a17",
+    "source_ref": "channel_updates:14c37e77-0d69-41a2-8458-ecfd80ff859c",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "66732d77-36b4-47be-b817-8ec70a358c03",
+    "source_ref": "channel_updates:8a88c42f-d321-4ffd-812b-64ccb8b16efd",
+    "value": 17,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "67b0f205-220f-4deb-95aa-3dc4c51d0b00",
+    "source_ref": "channel_updates:0859ea15-e4ba-46d1-8c4d-9667309fa67f",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "689e94d7-071c-4da1-a2fb-5a96678d28c5",
+    "source_ref": "channel_updates:6736858d-6bb2-4a11-9446-6d3df9cd9dd1",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "6b1f9998-ae05-4909-a724-8e5960fa5f9a",
+    "source_ref": "channel_updates:b4ee0c0b-6823-42b9-8b1e-c07730ea347a",
+    "value": 696,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "6ecfa7cc-44b8-4fe5-8917-e1d3cf35f39e",
+    "source_ref": "channel_updates:abd7e609-1cb0-49c4-a3ed-b0fb665e56b7",
+    "value": 204,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "6f69e800-f6da-4cc1-b587-dce4b6a49951",
+    "source_ref": "channel_updates:5d529cf6-8413-4d77-a139-76824498c446",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "6fede629-3ebe-47cb-b11b-354eff2fd175",
+    "source_ref": "channel_updates:2eb781a4-1389-42b9-b19e-a1ff27ed861f",
+    "value": 1020,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "72453a3a-7681-4f30-9715-4e780e7c50df",
+    "source_ref": "channel_updates:b3566ed0-2d02-4554-93c1-6ae9933c1ddd",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "747b9469-c938-477c-8c50-c2e4daaa60de",
+    "source_ref": "channel_updates:d0d58a89-6c6f-4888-aab7-2d92875e0d23",
+    "value": 888,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "וכפר בעדו ובעד ביתו",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "dfc9f80d-f1da-44c2-afd7-d8f690e0fa91",
+    "number_node": "b44b3787-6a16-49ea-82bd-a99e7f41e262",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Ad0d58a89-6c6f-4888-aab7-2d92875e0d23&focusedFinding=747b9469-c938-477c-8c50-c2e4daaa60de&via=zvi#source-finding-747b9469-c938-477c-8c50-c2e4daaa60de",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:d0d58a89-6c6f-4888-aab7-2d92875e0d23",
+        "line": 7,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "fe61e59fd493494bc0178128f9ca67a084f7ec1a16a20270865e493f7fa867c4"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "74f557af-45fc-40c2-828b-8a9c0c8ef971",
+    "source_ref": "channel_updates:f45d749f-9153-4bfb-afb6-2b83eedf0ea0",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "768d8585-547f-49e0-a3f2-906e03596508",
+    "source_ref": "channel_updates:a0704e34-d2e5-430a-b4ab-82c6a0d0b7af",
+    "value": 453,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "76900558-2d4c-4f51-9b8d-517de1515d33",
+    "source_ref": "channel_updates:faa16789-db5d-422a-923a-30c688ddccdf",
+    "value": 503,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "78ac2094-92f4-4c11-8025-82652d9ff826",
+    "source_ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+    "value": 566,
+    "status": "reserved_value_owner_boundary",
+    "phrase": "להיות עמה",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "d71bdd8d-5e4d-41f9-9288-bd9761774be4",
+    "number_node": "2e00301b-176f-4aa8-810a-a2a4b702ccdb",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A2f58d6be-ba37-40ce-8992-a849193251ec&focusedFinding=78ac2094-92f4-4c11-8025-82652d9ff826&via=zvi#source-finding-78ac2094-92f4-4c11-8025-82652d9ff826",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+        "line": 5,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "1b636ee9f409244758432a7fd077119c6df5de6e75ac1d24aa5d2a7928d4eeb2"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "79216e9e-4c55-4af2-9d14-9d2715b285a8",
+    "source_ref": "channel_updates:df65ce7c-9b02-467f-983b-32c05675efdc",
+    "value": 67,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "7929e81c-01d1-4b2a-b523-e812ca7f4956",
+    "source_ref": "channel_updates:aaea2238-be82-4b09-acd4-8f547c15a1de",
+    "value": 91,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "79ae67bd-764b-40bc-906e-167d73f0fbbe",
+    "source_ref": "channel_updates:dd157a72-6e8b-4567-b4d5-b6a95769c03d",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "7c237c0a-c035-4624-98f8-c25c486cf5e0",
+    "source_ref": "channel_updates:9018a04d-728b-435a-827f-6f26bd9e63b8",
+    "value": 131,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "7c242343-fdf0-46c3-b2b0-8b6ab3fcc6c5",
+    "source_ref": "channel_updates:22429b5d-6561-4ab7-ac94-cb38aa26305e",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "7c461de9-f7fa-4f65-8792-b633dd693286",
+    "source_ref": "channel_updates:dc1e01c6-cfd9-4334-ba50-3386136b8e91",
+    "value": 204,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "7d539c2c-3b9d-47a7-9acf-2647ad5cb202",
+    "source_ref": "channel_updates:e6ce34ce-5e9e-4772-a5cb-5d4f9723d167",
+    "value": 685,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "7e9bbb84-1d3b-4951-af80-bc3a75364a70",
+    "source_ref": "channel_updates:4cebc22a-796c-4882-a79e-f08559799193",
+    "value": 850,
+    "status": "complex_or_contextual"
+  },
+  {
+    "finding_id": "7edb1e69-3e33-45c0-b177-fae85e30470b",
+    "source_ref": "channel_updates:21efe320-1035-4321-a690-212c867da536",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "802cb6f4-d0bd-44ca-ba46-aa0ef1578c90",
+    "source_ref": "channel_updates:8be96452-715d-4c6e-bba5-eb08ea24cf6d",
+    "value": 1383,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "808d9afe-3cdd-418e-911d-eec534eb4c68",
+    "source_ref": "channel_updates:01d2a7a9-5c38-41e7-adc0-59bbb46e201a",
+    "value": 26,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "8241c222-3d4b-4996-90f0-65d26aa79143",
+    "source_ref": "channel_updates:b4ee0c0b-6823-42b9-8b1e-c07730ea347a",
+    "value": 111,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "אלף",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "88ecbe2e-b5cf-4d7d-829a-694699db41d9",
+    "number_node": "cc022552-de6d-4b68-acb9-8fefef95de76",
+    "word_node": "59d165b4-d98e-4957-a375-3d73a4a0a208",
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Ab4ee0c0b-6823-42b9-8b1e-c07730ea347a&focusedFinding=8241c222-3d4b-4996-90f0-65d26aa79143&via=zvi#source-finding-8241c222-3d4b-4996-90f0-65d26aa79143",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:b4ee0c0b-6823-42b9-8b1e-c07730ea347a",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "9c711b0138dc5d82ba9db366027b77e2f7a5a4d8905fa4657720185275090112"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "827cdbc5-7dd5-459b-b4e8-6c64bfd5041a",
+    "source_ref": "channel_updates:df65ce7c-9b02-467f-983b-32c05675efdc",
+    "value": 67,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "83139a9d-5fcf-4019-b2ed-a1cbca70a26f",
+    "source_ref": "channel_updates:4bffdc4b-011f-4f5f-8371-73615fde9165",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "843e88c5-a68f-47ae-8a9b-84a10f2c977b",
+    "source_ref": "channel_updates:b3086c81-4db9-48eb-8e60-232ab5d1df47",
+    "value": 271,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "84d0b714-2f7e-40ee-8bb3-fef87a3568b0",
+    "source_ref": "channel_updates:78413a90-0376-4262-88ec-bb3803aa2ffb",
+    "value": 739,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "857a8761-dc85-4790-a797-e9f53405a358",
+    "source_ref": "channel_updates:85498a9c-5e92-4ca7-876b-28c2a3670d77",
+    "value": 75,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "8672bf60-9cf8-46cc-8eeb-aafcab114e9d",
+    "source_ref": "channel_updates:514de92b-6c92-42d8-9e81-6a5b213b6e33",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "86bb0865-1eee-402c-829c-f463d2136de0",
+    "source_ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "86fcdedb-30e2-4ec7-b022-d7153d19f183",
+    "source_ref": "channel_updates:332d1e4d-caf3-4b2c-96df-6aa24c019779",
+    "value": 98,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "בדוד עבדו",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "5a64d7a1-1e94-49a7-a7ca-4272a4837d68",
+    "number_node": "9d426b9e-3b4e-400c-9fef-eb187cc9edf4",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A332d1e4d-caf3-4b2c-96df-6aa24c019779&focusedFinding=86fcdedb-30e2-4ec7-b022-d7153d19f183&via=zvi#source-finding-86fcdedb-30e2-4ec7-b022-d7153d19f183",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:332d1e4d-caf3-4b2c-96df-6aa24c019779",
+        "line": 9,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "0447127f56c01cfb3b60a49cdd3358d0a706083d2716f0406a0dd29a9269ff56"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "8a87c39e-55ce-4597-9406-761b2c474c83",
+    "source_ref": "channel_updates:90e49faf-70a1-4e98-9edd-ab8a9f571e4f",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "8c5dfe73-93aa-4ddc-94f0-ae7184b936e1",
+    "source_ref": "channel_updates:d0722fd8-2e4a-4d86-a7ae-2d10b0fdada0",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "8e083f7a-18ad-4016-a9b7-4b5944569490",
+    "source_ref": "channel_updates:708c6275-9521-4f57-9b67-99bc6669dc12",
+    "value": 73,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "8e17a381-f620-4319-b7a6-17c9949d8559",
+    "source_ref": "channel_updates:3f959364-3fe7-473a-bb3a-7c4aa7dc9227",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "8f4bab89-4350-4e0f-acf3-fb513cfd9774",
+    "source_ref": "channel_updates:bfb95dde-7a67-4644-8225-0c1ab5e148f8",
+    "value": 358,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "8f4d7cab-39c9-47e0-b40f-1446d5154ff6",
+    "source_ref": "channel_updates:848b538b-d178-4c69-972d-0dc81e0c5397",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9047b518-9565-48fb-a2a2-3499cbd92ccb",
+    "source_ref": "channel_updates:cfe6299d-a653-40f5-8dc5-6f048bf62716",
+    "value": 107,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "וימאן",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "2c22385a-a527-4042-afc6-c238654389a0",
+    "number_node": "07155c99-fefa-42fe-81ba-8d3ad371ab25",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Acfe6299d-a653-40f5-8dc5-6f048bf62716&focusedFinding=9047b518-9565-48fb-a2a2-3499cbd92ccb&via=zvi#source-finding-9047b518-9565-48fb-a2a2-3499cbd92ccb",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:cfe6299d-a653-40f5-8dc5-6f048bf62716",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "ca14181e7d9df2c4f2321127bd8981648972cf57433e16ae22e6d58713ef8dd2"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "90697c68-bccd-4c19-a2d3-c6903057186f",
+    "source_ref": "channel_updates:4cafae68-4f13-4f22-a0d9-166ccfaa82cf",
+    "value": 200,
+    "status": "existing_equals_relationship",
+    "word_id": "cc2fe254-a3c1-4fc5-ba41-9b2f0ee3e780",
+    "method": "רגיל",
+    "number_node": "22ff17ce-1c8e-4306-a51b-fe7ad52cd11c"
+  },
+  {
+    "finding_id": "92322d7b-a131-49d2-b215-61d963d36672",
+    "source_ref": "channel_updates:7105aa46-79b5-4cab-9904-1cca04ddd9f9",
+    "value": 467,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9233c8db-b0c0-468d-ac5f-2addbac3fb85",
+    "source_ref": "channel_updates:23c9f82e-321a-440b-a53b-1dc433f1b6ed",
+    "value": 685,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "926eed2f-82a4-49c4-ab0d-d852b2fee3c0",
+    "source_ref": "channel_updates:657c4b26-89fb-48af-b300-aab9772d05d0",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "932d068b-1182-45d3-9990-1ab1e674bbac",
+    "source_ref": "channel_updates:01ebf6a0-9a40-4aba-ac2d-7f6337b57a8d",
+    "value": 101,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "939a5d29-d3eb-4f48-9a50-2269990ef2d8",
+    "source_ref": "channel_updates:bd419c96-4c91-4ef6-b756-154e737843d7",
+    "value": 214,
+    "status": "complex_or_contextual"
+  },
+  {
+    "finding_id": "93cf2dd8-b5cc-4ea7-8707-329374c65e91",
+    "source_ref": "channel_updates:54b270f4-711a-4c49-9c6d-1487e60a865c",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "957d7a09-df66-4b75-8c33-b5ab4a54fbd1",
+    "source_ref": "channel_updates:5701ac97-9d78-45b5-809b-9f9ca582fffc",
+    "value": 861,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "96578918-3a20-4e96-900a-bb4538e6903b",
+    "source_ref": "channel_updates:178a3ef6-6830-4ffe-930a-837c92cb1560",
+    "value": 277,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "96e06afe-3b6e-4023-afcc-91765b74a60f",
+    "source_ref": "channel_updates:f9ffb9b4-8db7-42b5-8066-85e20539745c",
+    "value": 374,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "97ecf062-6474-4138-8d46-8d95ea1b2d34",
+    "source_ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+    "value": 31,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "98946491-807b-4fd5-bc80-0cfe6c73406a",
+    "source_ref": "channel_updates:8ea0d0b7-6672-4a72-b668-dff0293c9846",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "991417b0-99f2-45bc-9e7d-ca9d83cae773",
+    "source_ref": "channel_updates:c80dec0d-d5f7-40f8-9fec-8da38e1e834b",
+    "value": 238,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "רחל",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "a67b02c1-019d-4e99-bd64-4ef59c28cea2",
+    "number_node": "8935de02-56d5-4f56-a0d7-bc6694b22582",
+    "word_node": "140b0328-4303-42d5-8762-d265f2b6399e",
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Ac80dec0d-d5f7-40f8-9fec-8da38e1e834b&focusedFinding=991417b0-99f2-45bc-9e7d-ca9d83cae773&via=zvi#source-finding-991417b0-99f2-45bc-9e7d-ca9d83cae773",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:c80dec0d-d5f7-40f8-9fec-8da38e1e834b",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "c9fcac1096a477ff8cd10c3c802368aac52c8c040f40c7e90bf4d33c69c1cb14"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "993ecd19-177d-47ec-b8fa-0f895217805b",
+    "source_ref": "channel_updates:5b1610da-de84-4667-90dc-a126fa1a7425",
+    "value": 1486,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "99e849d6-8815-4560-82e8-125b2acc0789",
+    "source_ref": "channel_updates:aaea2238-be82-4b09-acd4-8f547c15a1de",
+    "value": 91,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9a57af3d-0128-485f-853f-d13b39291302",
+    "source_ref": "channel_updates:ee1a38a8-6c13-4541-8a78-76f824985ea3",
+    "value": 223,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9ba799d0-4994-43bb-b90f-5e1995796618",
+    "source_ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "9c7418cc-f72a-458b-895f-bd23a8611aff",
+    "source_ref": "channel_updates:8ca3626c-0a36-481e-ad8e-f8fa151b3baf",
+    "value": 828,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9ca57124-8236-448a-a1d0-37793e32e6c1",
+    "source_ref": "channel_updates:4a9649ed-cca8-4938-b83b-fc0e3f935da7",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9f586b20-f225-42b7-9ca9-2a707f33f981",
+    "source_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+    "value": 914,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "9f7cc50e-69ad-4891-8cdd-704948771466",
+    "source_ref": "channel_updates:8352ac10-83cd-4864-b620-b538c2b55dda",
+    "value": 1820,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "9fdab5bb-037f-4974-9374-c2d057e0cd85",
+    "source_ref": "channel_updates:fc60e35c-820b-43e8-afc6-be1f10af2ae2",
+    "value": 156,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "a177e87a-3467-4069-aa27-c3101219ae7a",
+    "source_ref": "channel_updates:18aeb5f3-6645-4b6a-99a7-7e7be10f5fa3",
+    "value": 67,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a1e00d4e-e9a8-4841-993e-1b6e0fce0172",
+    "source_ref": "channel_updates:bc118d90-6e0e-46f3-b58a-e81e45ce1774",
+    "value": 17,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "a21b8b66-4643-4324-97aa-4af4df65b21a",
+    "source_ref": "channel_updates:e0e69931-821a-4881-9d13-ae38c7a1b73c",
+    "value": 17,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "a2a8c770-6e44-43da-83c1-b32a553a1d9f",
+    "source_ref": "channel_updates:ece961e9-2c22-4b64-9b53-c093d76645fc",
+    "value": 68,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a4d0671e-63dd-4e23-9194-fb269be50bb2",
+    "source_ref": "channel_updates:043d6f9d-8c28-4455-9908-42932c0f1e68",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "a50022af-fa57-45de-a882-b5836408e61c",
+    "source_ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+    "value": 119,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a553853d-6d59-4179-8807-9934a1b04a71",
+    "source_ref": "channel_updates:95371cd2-d212-4341-afd1-995fecf84e88",
+    "value": 677,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a5d7947e-cd7e-4e70-9306-94b6882ca991",
+    "source_ref": "channel_updates:aaea2238-be82-4b09-acd4-8f547c15a1de",
+    "value": 68,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a88628d3-67cb-4eed-a9f5-3179ad1c9657",
+    "source_ref": "channel_updates:b8e19ffa-53a5-4b92-8dd5-55b7d33dde88",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "a88cbf4c-ba23-4527-a246-8ef7b57bf5d2",
+    "source_ref": "channel_updates:fe063503-a20d-4f7e-946f-257fb23306f2",
+    "value": 75,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "a920e44f-f027-4dcc-9c9d-ac094cc2c580",
+    "source_ref": "channel_updates:5a2e103a-83ec-405e-bc56-4f816b17d841",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a9297cb9-122b-43ba-9d36-cd5dc4e1f057",
+    "source_ref": "channel_updates:4b5cbf35-ab46-473c-9845-f785d0dedff6",
+    "value": 1000,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "value_missing_from_source_text",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "a93ce245-bcfc-4275-8ec2-7ef84f93ed73",
+    "source_ref": "channel_updates:f7a03ad7-9dd5-4f35-a386-e6930ad0ec66",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "a9c87d70-d445-4112-89d4-21f5467f12b8",
+    "source_ref": "channel_updates:15c09c08-799b-49fd-958a-6ed287956618",
+    "value": 724,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ab06feed-2c1b-49f4-a232-21f8951aa6b5",
+    "source_ref": "channel_updates:9029a2a6-f46c-48d3-9455-e0735b3ef55b",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ab13cc2f-86ca-40e8-92a7-f4d8e58293a1",
+    "source_ref": "channel_updates:10df779b-9f4c-4502-bb3e-b990458cae23",
+    "value": 618,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ab2e2cd4-195b-4b20-9a34-c317ed6a3d76",
+    "source_ref": "channel_updates:657c4b26-89fb-48af-b300-aab9772d05d0",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ac202399-49a4-411c-9542-300096bbd743",
+    "source_ref": "channel_updates:96d1f713-b746-4897-9f3b-3efac4da4f8d",
+    "value": 91,
+    "status": "existing_equals_relationship",
+    "word_id": "5ffe6435-0ba3-4ef6-b739-8f8c2a254610",
+    "method": "רגיל",
+    "number_node": "1bea63cf-f3ad-416d-a15c-fec672d073b9"
+  },
+  {
+    "finding_id": "ad274ad3-59da-4075-a94f-a6ca48fe9670",
+    "source_ref": "channel_updates:d634dbd1-5d8b-46af-a1b0-21651fce9230",
+    "value": 600,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "ae57282a-8776-4907-95ac-b1a304a7d528",
+    "source_ref": "channel_updates:7fb6c1a6-87b9-4bb1-8c9a-532fbd1b3cc8",
+    "value": 620,
+    "status": "existing_equals_relationship",
+    "word_id": "2b89e7da-6a50-47ba-9ec1-856abe00f2f6",
+    "method": "רגיל",
+    "number_node": "acf58e09-87a5-47f7-896e-f24e66f0c9c7"
+  },
+  {
+    "finding_id": "b1757f05-8ae9-4386-9f80-8549ed9cbc80",
+    "source_ref": "channel_updates:6736858d-6bb2-4a11-9446-6d3df9cd9dd1",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "b3504127-d2eb-4b18-a503-d79e60e2eaef",
+    "source_ref": "channel_updates:45b6a5be-dc3b-48b3-bee7-2d8e567e9c66",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "b533ebe4-6be5-4076-87e5-4e11790c49c1",
+    "source_ref": "channel_updates:119c46e1-6a84-437e-9dbc-f0374f5a9f32",
+    "value": 467,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b5b927b7-bbc9-49f4-9c87-5c27eb324878",
+    "source_ref": "channel_updates:7cc39ebe-a511-4442-8204-aff77a23b082",
+    "value": 553,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b6a07bcb-37b3-4122-8223-c13a40108ce9",
+    "source_ref": "channel_updates:5ea25825-f2da-4b7f-ae23-77b0868408a6",
+    "value": 1020,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b6a0a08c-08fe-4e7f-a6f4-30545438aa68",
+    "source_ref": "channel_updates:0c0d6f5d-09fb-49c4-ba65-ceea00af2a54",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b74538b0-e6d1-48ac-a66a-d28fe466337b",
+    "source_ref": "channel_updates:de4ce23d-f64e-4662-b2de-2d9c70fd077e",
+    "value": 284,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b8704cc2-7afa-487d-9e95-8ed020b6f70c",
+    "source_ref": "channel_updates:7f172900-3d60-4fe5-a119-972c3b3052c8",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b8720aa5-b046-4f59-baa2-22ac22f10cd6",
+    "source_ref": "channel_updates:848b538b-d178-4c69-972d-0dc81e0c5397",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "b886fbef-da1c-4353-8afe-9ac0390eeea3",
+    "source_ref": "channel_updates:30b16eca-0d76-418c-a247-5b4726d16ea0",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "b8f87d77-8868-42eb-92e5-eb703e4c93e4",
+    "source_ref": "channel_updates:390b5f14-570e-437f-9b9c-147aebeadac8",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "b9402b42-cf94-48e6-8eca-6485fc60f1c2",
+    "source_ref": "channel_updates:ad31dad6-b61e-49e9-b279-fa4e3748b1a0",
+    "value": 914,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "b9b85c6c-c721-47e1-9612-0be178692685",
+    "source_ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "bb3a1ee3-a864-45d1-baa4-a2c2fe175d02",
+    "source_ref": "channel_updates:6c2ef52b-cf7b-4374-b69e-3cf51c9246a8",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "bb42bad4-5d7c-497c-9fac-141f79f70e45",
+    "source_ref": "channel_updates:4bffdc4b-011f-4f5f-8371-73615fde9165",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "bb8db387-c682-49f5-8542-37901e16a5a6",
+    "source_ref": "channel_updates:63fe316e-2dbc-4035-8833-7ee174d72fd5",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "bc70ad26-220e-405a-a892-25dd480e03c8",
+    "source_ref": "channel_updates:bc118d90-6e0e-46f3-b58a-e81e45ce1774",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "be52de98-aa31-42f1-8dbb-d67933abe56b",
+    "source_ref": "channel_updates:88c7a3f0-dbf1-49d5-8ee3-b0cf2dc57e47",
+    "value": 18,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "be99cfc8-3073-4bb6-8b87-ac4f71a0de74",
+    "source_ref": "channel_updates:d9cc5eb1-fcbc-4d29-904f-bc9eeb48ee8c",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "bffd4351-bc36-468f-9741-b524d5bd4283",
+    "source_ref": "channel_updates:9a2ebafc-592a-4bd3-9ab6-f0edf2b086f5",
+    "value": 620,
+    "status": "existing_equals_relationship",
+    "word_id": "2b89e7da-6a50-47ba-9ec1-856abe00f2f6",
+    "method": "רגיל",
+    "number_node": "acf58e09-87a5-47f7-896e-f24e66f0c9c7"
+  },
+  {
+    "finding_id": "c0106ade-2f3d-4a38-893a-d7d7528cdc87",
+    "source_ref": "channel_updates:1895d295-4c8a-4403-9c72-dd557856e52d",
+    "value": 913,
+    "status": "existing_equals_relationship",
+    "word_id": "0c6f3d1a-16b3-46a4-b9b0-c4988753c271",
+    "method": "רגיל",
+    "number_node": "98112450-4e6d-4d56-b411-924b03408dea"
+  },
+  {
+    "finding_id": "c07f1f80-a0ab-4496-98e9-3a1b4143cdca",
+    "source_ref": "channel_updates:2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874",
+    "value": 441,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c145f6b5-d98b-4e08-acc7-d42744d361ca",
+    "source_ref": "channel_updates:3aa20146-133d-4183-9e24-540c0ce0dd28",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c181b53f-2682-4f8a-a50d-b1cb004d5237",
+    "source_ref": "channel_updates:484c4cc1-9c7d-4dcc-9854-9dae686c4f77",
+    "value": 345,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "c1d5d19e-0989-47f7-8882-7bbee5165ad7",
+    "source_ref": "channel_updates:84f4ca0d-91d6-4179-9c27-41fc96ee40ce",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c2b64a8f-bfe2-4dfe-a03b-56814e7da43d",
+    "source_ref": "channel_updates:e68735d7-71a4-417e-8ea7-33db737b793f",
+    "value": 828,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c3429a67-606f-4c81-bdc4-9d5eda7b00f4",
+    "source_ref": "channel_updates:eaa69a34-cae6-4dd8-a8ee-35277bd1c2ca",
+    "value": 86,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c3fe1bce-75db-4bdf-9858-cd58336f3ee4",
+    "source_ref": "channel_updates:390b5f14-570e-437f-9b9c-147aebeadac8",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "c620979a-3af2-4c85-a1ee-3d408a71f727",
+    "source_ref": "channel_updates:9e10f502-634e-4d12-9f64-4c329d9bf5f0",
+    "value": 45,
+    "status": "graph_identity_conflict",
+    "phrase": "לוט",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "9896b3cc-ab73-4735-8c7e-eda3edd94f4e",
+    "number_node": "16519589-d5ef-4475-8641-db02546bcd10",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A9e10f502-634e-4d12-9f64-4c329d9bf5f0&focusedFinding=c620979a-3af2-4c85-a1ee-3d408a71f727&via=zvi#source-finding-c620979a-3af2-4c85-a1ee-3d408a71f727",
+    "published": true,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:9e10f502-634e-4d12-9f64-4c329d9bf5f0",
+        "line": 1,
+        "shape": "literal_atomic",
+        "credit": "OPOC1 OPOC1",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "22cc7d26c2a12478808d807567b6ff1b902f5bb02ffa5e3713aab23bc91989bd"
+      }
+    ],
+    "occurrence_count": 1,
+    "failed_checks": [
+      "graph_identity_ok"
+    ]
+  },
+  {
+    "finding_id": "c639d037-bcf0-4364-9550-e7ef3e2d3a3e",
+    "source_ref": "channel_updates:73f98f0d-f608-4e92-b140-eba0ebbf6818",
+    "value": 408,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c6ac809e-a07f-4bf9-b339-136f34a480f9",
+    "source_ref": "channel_updates:5ab03f3e-0261-4607-8ffc-c399cc4aa03d",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "c6ffe893-a5b0-4d96-8bda-48ff18b4a5f9",
+    "source_ref": "channel_updates:e53e1225-dddb-454c-964e-e5e5bc437cf4",
+    "value": 677,
+    "status": "existing_equals_relationship",
+    "word_id": "a3185f25-37d6-4f05-9216-4ed5c932761f",
+    "method": "רגיל",
+    "number_node": "7d3f5732-5e55-47d1-bdc0-66c5515ada27"
+  },
+  {
+    "finding_id": "c8c92ec2-7499-4258-a064-6172df639bdc",
+    "source_ref": "channel_updates:b181917f-aaa5-4c89-9ed2-ffc2cc65fa5f",
+    "value": 115,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "ca04e6ee-e218-443c-a352-16b924cf1d4e",
+    "source_ref": "channel_updates:7105aa46-79b5-4cab-9904-1cca04ddd9f9",
+    "value": 467,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "cbc9abd9-9ebe-4647-aba0-47cc37a86764",
+    "source_ref": "channel_updates:6afe9c9f-523c-4567-b63a-b17831644ece",
+    "value": 828,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "cc748e40-71bb-465e-93d4-5e503231e6a9",
+    "source_ref": "channel_updates:65f9e3a5-fa6e-4be9-bf38-be030d9ec8c0",
+    "value": 306,
+    "status": "existing_equals_relationship",
+    "word_id": "d1af9206-fef9-486f-9919-d098eef4592d",
+    "method": "רגיל",
+    "number_node": "3a06e519-ce0e-4721-a4de-9df893e017a5"
+  },
+  {
+    "finding_id": "ccc42671-0d3e-4d94-98f9-1a66c5386384",
+    "source_ref": "channel_updates:1eb4df29-9b31-4773-8fce-ec84b1cef609",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "cd334ef7-faf5-480e-b8a8-f76e847a3482",
+    "source_ref": "channel_updates:06507251-c1db-46c6-a120-67446264effa",
+    "value": 850,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "cd6076f4-4c92-4e80-b1cf-a47cf1736221",
+    "source_ref": "channel_updates:9029a2a6-f46c-48d3-9455-e0735b3ef55b",
+    "value": 128,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "cdd75d2e-668c-49b1-9c99-86e371f4b895",
+    "source_ref": "channel_updates:dd424b48-a0ed-4c0e-b79b-9271f1815a83",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ce7089d0-eaca-4377-a883-38e90a64c841",
+    "source_ref": "channel_updates:25852ac7-9bee-4b84-9ffa-e848e613c48b",
+    "value": 517,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "cff9700a-6fd7-41db-b403-2b6c1e9af5a8",
+    "source_ref": "channel_updates:40172d01-5d35-4ae5-87f1-4c95d51c8bb4",
+    "value": 214,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "d0580db2-ba15-4477-88cc-8838adfb6bf5",
+    "source_ref": "channel_updates:85294ccd-15ec-4551-9e00-73a2ade7230b",
+    "value": 1020,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d1515b8f-e7ad-4848-9a59-4b9e414a316a",
+    "source_ref": "channel_updates:1b129f4f-e537-4bf6-959c-30d334e3c014",
+    "value": 850,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d2d8070b-d961-4498-a0d0-8c3987e62492",
+    "source_ref": "channel_updates:9f67e21f-cfea-4ee7-a113-e43548772afc",
+    "value": 828,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "d3833f26-1196-4a03-ad77-c0d469e37318",
+    "source_ref": "channel_updates:c123c353-69ba-4455-8d3d-b6cf409ea829",
+    "value": 696,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d385b698-6042-4c8f-8478-981d70390d1c",
+    "source_ref": "channel_updates:c8ed539c-3913-4f15-9d58-1d8efc72c621",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d41a7d80-0b41-4731-ad0e-96c395cb85b7",
+    "source_ref": "channel_updates:63fe316e-2dbc-4035-8833-7ee174d72fd5",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "d469f791-2e5a-4c4a-aad3-2eae19a42965",
+    "source_ref": "channel_updates:22dc1cab-03c9-44a4-a21a-8bf76585965d",
+    "value": 670,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d560a916-9a94-4ef6-8936-555b538acf26",
+    "source_ref": "channel_updates:8fb08c32-661f-4140-98ec-615958562746",
+    "value": 336,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "d663326a-bfa8-4651-b615-f86f063ae734",
+    "source_ref": "channel_updates:0cb45c15-eefa-4067-9967-75841c63e5dc",
+    "value": 299,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "d8ca4f5d-e028-42ca-a8fb-d67bccfce700",
+    "source_ref": "channel_updates:2372874f-1cd9-4c93-9d86-3d82be9febfd",
+    "value": 170,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "d9572462-dddc-44c6-84f5-4e4d5eeb7f3f",
+    "source_ref": "channel_updates:76176bf3-e94a-44bb-a7e0-73b736d1a2e6",
+    "value": 702,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "da2c864f-c85a-40a8-84c0-d7a16aecf20a",
+    "source_ref": "channel_updates:22bcac00-be1b-4f32-9aef-1266f1215040",
+    "value": 1383,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "dd26644e-a600-4bdb-b4b5-813303bbbba8",
+    "source_ref": "channel_updates:fba194c6-5437-41d4-aa9d-d1fe62f559ae",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "dd3b991d-92aa-494c-b604-c0f01b806a0d",
+    "source_ref": "channel_updates:54b270f4-711a-4c49-9c6d-1487e60a865c",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "dd8edea3-d2c0-4b60-a0b5-d926080e298b",
+    "source_ref": "channel_updates:8176f702-304b-4a80-a7f5-9a9945dfc501",
+    "value": 119,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "dddcf92c-4a96-4cc1-b7a1-f994c890b33d",
+    "source_ref": "channel_updates:d9cc5eb1-fcbc-4d29-904f-bc9eeb48ee8c",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "de6fe65b-bcba-406f-8572-eff9a182304c",
+    "source_ref": "channel_updates:0f11e707-42f1-4696-a8ad-9254bccdfe94",
+    "value": 448,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "df6a3c55-d997-43d2-9f1b-f86bb295db2a",
+    "source_ref": "channel_updates:69e25eb5-1d7c-4314-9dc5-1a56088894df",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "dfc66dc8-f32b-40d8-8fc6-687026a97c11",
+    "source_ref": "channel_updates:8620d674-39af-41fe-9fbd-556cda93c307",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e0624173-a86d-4c45-9c34-49aba3a543fe",
+    "source_ref": "channel_updates:0081b4cf-2d1b-461b-a8b1-8b3c9e753665",
+    "value": 305,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e175e127-33b1-43b0-8c61-a81c002f14d2",
+    "source_ref": "channel_updates:24233734-aa20-419a-b057-5b02a7972cf6",
+    "value": 586,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e2b88474-1e2a-4978-93c3-10800254bfb9",
+    "source_ref": "channel_updates:082addff-9cc9-402d-9c73-3a37dec933ec",
+    "value": 606,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e3c5559e-bcc7-4487-a40a-3c0c7dd9686a",
+    "source_ref": "channel_updates:5ab03f3e-0261-4607-8ffc-c399cc4aa03d",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e477dec4-5675-49c9-a697-aa6079b9e0ca",
+    "source_ref": "channel_updates:04eab11b-a506-4034-beab-1f7f214aabcd",
+    "value": 586,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e50ff60d-135c-445c-95c5-8befbfa78f88",
+    "source_ref": "channel_updates:c3985a1f-034e-4bc2-9a30-3f3cf5f64fbb",
+    "value": 1111,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e61c0c7e-4496-451a-8544-82ecd29e8dfd",
+    "source_ref": "channel_updates:88e4fe1e-24d8-4cd7-adab-b07cf5e2276b",
+    "value": 168,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e818ec91-832a-4606-9025-c2d74fcee072",
+    "source_ref": "channel_updates:848b538b-d178-4c69-972d-0dc81e0c5397",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e83ee5ab-6950-4528-8674-4b87aafb6c14",
+    "source_ref": "channel_updates:eaa69a34-cae6-4dd8-a8ee-35277bd1c2ca",
+    "value": 26,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "e844bf74-7351-4dd0-a242-c9e5865af382",
+    "source_ref": "channel_updates:2f58d6be-ba37-40ce-8992-a849193251ec",
+    "value": 566,
+    "status": "existing_equals_relationship",
+    "word_id": "ae5e7916-8575-4a44-bc4e-ed5933f2c446",
+    "method": "רגיל",
+    "number_node": "2e00301b-176f-4aa8-810a-a2a4b702ccdb"
+  },
+  {
+    "finding_id": "e8d57f43-9624-4b89-abec-446876e1a4ae",
+    "source_ref": "channel_updates:dabebad9-37fa-4962-a7d5-21a677b8b0c4",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "e8e3d9fc-3709-4341-904e-0d74f3a05d35",
+    "source_ref": "channel_updates:fc60e35c-820b-43e8-afc6-be1f10af2ae2",
+    "value": 156,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "e9da1ed2-d86f-4299-84a2-dbdef69dd049",
+    "source_ref": "channel_updates:f7a03ad7-9dd5-4f35-a386-e6930ad0ec66",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ea387af4-8b54-4c20-b418-3b4972bd56ef",
+    "source_ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+    "value": 238,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "eb649683-86a0-4f02-8182-895e71eea09b",
+    "source_ref": "channel_updates:4d0d8c65-7966-40ff-94ba-134805d5e733",
+    "value": 107,
+    "status": "verified_exact_source_and_graph",
+    "phrase": "וימאן",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "2c22385a-a527-4042-afc6-c238654389a0",
+    "number_node": "07155c99-fefa-42fe-81ba-8d3ad371ab25",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3A4d0d8c65-7966-40ff-94ba-134805d5e733&focusedFinding=eb649683-86a0-4f02-8182-895e71eea09b&via=zvi#source-finding-eb649683-86a0-4f02-8182-895e71eea09b",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:4d0d8c65-7966-40ff-94ba-134805d5e733",
+        "line": 6,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "ca14181e7d9df2c4f2321127bd8981648972cf57433e16ae22e6d58713ef8dd2"
+      }
+    ],
+    "occurrence_count": 1
+  },
+  {
+    "finding_id": "eb7c7967-cb2d-496b-97fb-d6dcad006a83",
+    "source_ref": "channel_updates:dc1e01c6-cfd9-4334-ba50-3386136b8e91",
+    "value": 102,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "value_missing_from_source_text",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "eba57ffc-df51-4397-8bad-ba71fb3d1f5c",
+    "source_ref": "channel_updates:df65ce7c-9b02-467f-983b-32c05675efdc",
+    "value": 136,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ec1c0106-31c6-4ec1-ab3c-1d0c830b75c5",
+    "source_ref": "channel_updates:dd9a985c-2e7e-4c22-a775-1046977bd167",
+    "value": 98,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "edd6cffa-558a-4798-814b-ea04cc5d8d11",
+    "source_ref": "channel_updates:cb3e25f9-09e3-499e-9761-4687258018d4",
+    "value": 638,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "ef6152e5-cc90-41b6-b81b-ca9ea38d9ba2",
+    "source_ref": "channel_updates:df65ce7c-9b02-467f-983b-32c05675efdc",
+    "value": 136,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "ef667508-2750-4265-bfe4-57f1b95e73d6",
+    "source_ref": "channel_updates:b3d06a21-e19c-4617-86e9-62d802395528",
+    "value": 813,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "f0244769-9d61-4060-af1e-a8ba3194c98f",
+    "source_ref": "channel_updates:394f9b3d-08f2-4f0f-9822-b747c962fa2f",
+    "value": 863,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f1368898-0d56-4d79-ba80-363555099722",
+    "source_ref": "channel_updates:4195b940-373f-4f73-b03f-52401ac161c2",
+    "value": 467,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "f1a61b69-2369-4da9-8ab2-4cc023a69451",
+    "source_ref": "channel_updates:bc0aa8ce-30fc-4a22-b42d-113a456f5e58",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f1d45d1c-2e3e-45f3-90bc-2fe77130036a",
+    "source_ref": "channel_updates:388e49e7-d2dd-4973-abbe-4a4704d73118",
+    "value": 1486,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f22fa46f-5673-4e4e-a912-5b2ef04cfde9",
+    "source_ref": "channel_updates:bc118d90-6e0e-46f3-b58a-e81e45ce1774",
+    "value": 18,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "f2d31dff-b421-45d5-9440-7f140fb79496",
+    "source_ref": "channel_updates:dc903c88-7e97-4f56-ba77-7d38c7c1be75",
+    "value": 786,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f38e1d13-a41a-4140-91b2-7c869f1b2eac",
+    "source_ref": "channel_updates:ff70c551-906c-4f85-9098-5a9cc4fd46c8",
+    "value": 910,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f39de55d-cf1c-4be5-9cfe-6e7b377d89ea",
+    "source_ref": "channel_updates:41ebe48f-d1fd-4533-869f-0942cb9b7627",
+    "value": 1080,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f453a1eb-cdb6-43f0-9c05-96966f6582b6",
+    "source_ref": "channel_updates:31e50e11-a9d1-49ac-a357-a7b245ec5613",
+    "value": 417,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f46f4a98-7a8f-405d-97eb-9a05719dae65",
+    "source_ref": "channel_updates:d8b08f8d-5ba1-44cd-b55d-64fbd00fa1a3",
+    "value": 400,
+    "status": "graph_identity_conflict",
+    "phrase": "שק",
+    "method": "רגיל",
+    "method_version": 1,
+    "word_id": "bd8b129e-3fab-4cb8-93c2-356b09a42f15",
+    "number_node": "64a415bc-8633-4457-ba9a-5182ff655df7",
+    "word_node": null,
+    "source_href": "/world?view=sources&read=message&sourceRef=channel_updates%3Ad8b08f8d-5ba1-44cd-b55d-64fbd00fa1a3&focusedFinding=f46f4a98-7a8f-405d-97eb-9a05719dae65&via=zvi#source-finding-f46f4a98-7a8f-405d-97eb-9a05719dae65",
+    "published": false,
+    "occurrences": [
+      {
+        "source_ref": "channel_updates:d8b08f8d-5ba1-44cd-b55d-64fbd00fa1a3",
+        "line": 4,
+        "shape": "literal_atomic",
+        "credit": "צבי (OPOC)",
+        "contributor_id": "c66f0464-0928-490e-be9b-66d8a87e7fc8",
+        "sha256": "c5eb279789bdf1404c45f87bb9207142e2341424a7735b1f7f351c64b7821c8b"
+      }
+    ],
+    "occurrence_count": 1,
+    "failed_checks": [
+      "graph_identity_ok"
+    ]
+  },
+  {
+    "finding_id": "f472294e-45e6-4e88-824b-1bd828f7c2bf",
+    "source_ref": "channel_updates:a35c848c-82e9-481a-8168-44dc5aa00088",
+    "value": 1111,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "separate_expression_and_value",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f49cd3b8-23e7-4cde-9194-a448d8a04e2b",
+    "source_ref": "channel_updates:0081b4cf-2d1b-461b-a8b1-8b3c9e753665",
+    "value": 67,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "f4ce7afc-afa5-4d64-810d-4b4114d9e533",
+    "source_ref": "channel_updates:faa16789-db5d-422a-923a-30c688ddccdf",
+    "value": 503,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "f4ea6920-67fc-4c4f-9386-abc332a7da78",
+    "source_ref": "channel_updates:0b821a9e-efae-48a1-873d-714fe9a884a5",
+    "value": 306,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "f738244d-8eb3-49cc-baf4-54be278002d9",
+    "source_ref": "channel_updates:a0704e34-d2e5-430a-b4ab-82c6a0d0b7af",
+    "value": 453,
+    "status": "existing_equals_relationship",
+    "word_id": "81b2e178-3957-4c7a-b4f6-c040110b65b9",
+    "method": "רגיל",
+    "number_node": "57e3e57f-93c8-42cc-ab50-edb7b080c520"
+  },
+  {
+    "finding_id": "f87e094a-c7d6-47ce-823b-99ed21ec4852",
+    "source_ref": "channel_updates:49727434-c038-4009-aa58-cd96d1c72bd6",
+    "value": 496,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "fa5f5de5-b7c9-4c0f-a818-a706f47950eb",
+    "source_ref": "channel_updates:06507251-c1db-46c6-a120-67446264effa",
+    "value": 849,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  },
+  {
+    "finding_id": "fab582a4-eee0-4070-90fe-18cbccebbbb1",
+    "source_ref": "channel_updates:dd424b48-a0ed-4c0e-b79b-9271f1815a83",
+    "value": 570,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "expression_not_exact_in_source",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "fbb08d58-dcbd-4ad7-883f-2084b35b7d94",
+    "source_ref": "channel_updates:ad564e4b-76f8-415c-b3a0-f65ec10e8b5b",
+    "value": 13,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 3,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 3
+  },
+  {
+    "finding_id": "fcc997d3-dd0e-4b37-a4fc-3a96a349fe31",
+    "source_ref": "channel_updates:7ff0ec7a-e7b1-4778-a7ca-77d13b0db44a",
+    "value": 358,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "fdfce04d-40b8-450e-b781-18845210d607",
+    "source_ref": "channel_updates:78413a90-0376-4262-88ec-bb3803aa2ffb",
+    "value": 739,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 2,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 2
+  },
+  {
+    "finding_id": "ff8fd177-f30c-4dfd-b849-d60cec235f88",
+    "source_ref": "channel_updates:1011feef-c35f-44b6-9c3d-450e1fc0ca1d",
+    "value": 620,
+    "status": "no_exact_atomic_witness",
+    "saved_candidates": 1,
+    "source_evidence_gap": "same_line_without_atomic_method_proof",
+    "saved_candidate_count": 1
+  }
+]
