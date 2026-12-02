@@ -5,11 +5,12 @@ import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js"
 // top row: way back, share, save, statistics) with its 36px height reserved, so nothing moves when it loads.
 const Strip = lazy(() => import("./SectionPulse2029.jsx"));
 export const SECTION_PULSE_HEIGHT = 44;
-export default function SectionPulseSlot2029({ inline = false, ...props }) {
+export default function SectionPulseSlot2029({ inline = false, weekly = false, ...props }) {
   const [ready, setReady] = useState(false);
   useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
-  const content = ready && <Suspense fallback={null}><Strip {...props} /></Suspense>;
+  const content = ready && <Suspense fallback={null}><Strip {...props} weekly={weekly} /></Suspense>;
+  const weeklyClass = weekly ? "sod29-section-pulse-weekly" : undefined;
   return inline
-    ? <span className="sod29-section-pulse-inline">{content}</span>
-    : <div style={{ height: SECTION_PULSE_HEIGHT, overflow: "hidden", margin: "8px 0" }}>{content}</div>;
+    ? <span className={weekly ? "sod29-section-pulse-inline sod29-section-pulse-weekly" : "sod29-section-pulse-inline"}>{content}</span>
+    : <div className={weeklyClass} style={{ height: SECTION_PULSE_HEIGHT, overflow: "hidden", margin: "8px 0" }}>{content}</div>;
 }

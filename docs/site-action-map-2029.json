@@ -125,6 +125,7 @@
     "התראות",
     "חזרה לשיחה",
     "חיפוש",
+    "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
@@ -158,10 +159,13 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "רגיל",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "→ חזרה לשיחות",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "📖 לפוסט המלא",
+    "🔔 או קבלו התראות מיידיות בדפדפן",
+    "🔗"
    ],
    "tests": [
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
@@ -330,6 +334,7 @@
     "חיפוש",
     "חפש",
     "טען שיטות מהמנוע",
+    "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
@@ -372,8 +377,7 @@
     "קו תחתון",
     "רגיל",
     "רענון מהמקור",
-    "שיתוף",
-    "שלח לרזיאל"
+    "שיתוף"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -451,10 +455,10 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
+    "test/home-video-window-337-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
-    "test/measurement-visit-once-2029.browser.mjs",
-    "test/post-document-freshness.test.mjs"
+    "test/measurement-visit-once-2029.browser.mjs"
    ]
   },
   {
@@ -715,6 +719,7 @@
    "rpcs": [
     "ai_signal",
     "award_share_credit",
+    "canonical_follow_subject",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
@@ -2469,6 +2474,7 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -2940,6 +2946,7 @@
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
+    "מעקב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "מקור מדויק",
@@ -2953,10 +2960,13 @@
     "סגור השוואה",
     "סגור תמונה",
     "סגירת חלונית הפרטים",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "פתיחת קשרי העץ של הציר",
     "פתיחת קשרים מתועדים",
     "רגיל",
     "רענון הגלריות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -5758,6 +5768,7 @@
     "/",
     "/post",
     "/verified",
+    "/gallery",
     "/tag/:slug",
     "/category/:slug",
     "/:slug",
@@ -7381,6 +7392,7 @@
     "/codes",
     "/codes/:slug",
     "/2029/gematria",
+    "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
     "/research",
@@ -7933,7 +7945,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 52,
    "tableWrites": 34,
-   "buttonLabels": 135
+   "buttonLabels": 139
   },
   "posts": {
    "routes": 9,
@@ -7954,7 +7966,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 49,
    "tableWrites": 33,
-   "buttonLabels": 138
+   "buttonLabels": 142
   },
   "community": {
    "routes": 9,

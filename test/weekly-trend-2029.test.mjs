@@ -42,6 +42,20 @@ test("a payload that is not the measured version, or missing a window, gives not
   assert.deepEqual(addedTrends(d168, null), {});
 });
 
+test("section comparisons require the same public events in both windows", () => {
+  const week = { ...d168, totals: { human: { computes: 722, els_searches: 139 } } };
+  const month = { ...d720, totals: { human: { computes: 1700, els_searches: 340 } } };
+  const options = { requireMatchingTotals: true };
+  assert.deepEqual(behaviourTrends(week, month, options).map(item => item.key), ["compute", "els"]);
+
+  const suppressedCrossSearch = { ...month, activity: month.activity.filter(item => item.event_type !== "cross_search") };
+  assert.deepEqual(behaviourTrends(week, suppressedCrossSearch, options).map(item => item.key), ["compute"]);
+
+  const mismatchedWeek = { ...week, totals: { human: { computes: 724, els_searches: 139 } } };
+  assert.deepEqual(behaviourTrends(mismatchedWeek, month, options).map(item => item.key), ["els"]);
+  assert.deepEqual(behaviourTrends(week, d720, options), []);
+});
+
 test("content added: the average week before, no floor (public content is not behaviour), a small base shows the numbers and not a percentage", () => {
   const a = addedTrends(d168, d720);
   assert.equal(a.posts.recent, 3); assert.equal(a.posts.earlier, Math.round(6 / (552 / 168))); assert.equal(a.posts.pct, null);

@@ -8,9 +8,12 @@ import { supabase } from "../supabase.js";
 export const DISCOVERY_FEED_TTL_MS = 60 * 1000;
 export const DISCOVERY_STATS_TTL_MS = 10 * 60 * 1000;
 
+// Known types have their own Hebrew word. A type the producer adds later (any lower_snake token the server admits) is shown with the generic word
+// "ממצא מחקר" and needs no change here (ZURIEL 2.12.2026: future researchers and research types arrive on their own).
 const ACTIVITY_TYPES = Object.freeze({
-  gematria: "גימטריה", anagram: "אנגרמה", symmetry: "סימטריה", language: "קשר שפות", cipher: "צופן", convergence: "התכנסות",
+  gematria: "גימטריה", anagram: "אנגרמה", symmetry: "סימטריה", language: "קשר שפות", cipher: "צופן", convergence: "התכנסות", research: "ממצא מחקר",
 });
+const ACTIVITY_TYPE_TOKEN = /^[a-z][a-z0-9_]{0,31}$/;
 const ACTIVITY_KINDS = Object.freeze({ discovery: "גילוי חדש", attachment: "חומר היסטורי שחובר לעץ" });
 export const WORLD_ACTIVITY_PERIODS = Object.freeze({ day: "היום", week: "השבוע", month: "החודש", total: "מצטבר" });
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -72,13 +75,15 @@ export function discoveryWorldActivity(activity) {
   const entries = activity.items.flatMap(row => {
     const at = activityTime(row?.at);
     if (!at || !UUID.test(row.id) || !UUID.test(row.finding_id) || typeof row.phrase !== "string" || !row.phrase.trim()
-        || !Object.hasOwn(ACTIVITY_TYPES, row.type) || !Object.hasOwn(ACTIVITY_KINDS, row.kind)) return [];
+        || typeof row.type !== "string" || !ACTIVITY_TYPE_TOKEN.test(row.type) || !Object.hasOwn(ACTIVITY_KINDS, row.kind)) return [];
     const finding = row.finding_id.toLowerCase();
+    // A library cipher links to its own page; every other finding to its exact place in the world. Never a search.
+    const cipher = row.source === "cipher" && typeof row.slug === "string" && row.slug.length > 0 && row.slug.length <= 200 && !/[/?#\s\u0000-\u001f]/.test(row.slug) ? row.slug : null;
     return [{ id: row.id, finding, at, sourceAt: activityTime(row.source_at), kind: row.kind, kindLabel: ACTIVITY_KINDS[row.kind],
-      type: row.type, typeLabel: ACTIVITY_TYPES[row.type], phrase: row.phrase,
+      type: row.type, typeLabel: Object.hasOwn(ACTIVITY_TYPES, row.type) ? ACTIVITY_TYPES[row.type] : ACTIVITY_TYPES.research, source: cipher ? "cipher" : "research", phrase: row.phrase,
       method: typeof row.method === "string" ? row.method : null,
       value: Number.isSafeInteger(row.value) ? row.value : null, creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
-      href: `/world?finding=${finding}#finding-${finding}` }];
+      href: cipher ? `/codes/${encodeURIComponent(cipher)}` : `/world?finding=${finding}#finding-${finding}` }];
   }).sort((a, b) => (Date.parse(b.at) - Date.parse(a.at)) || b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
   const identities = new Set();
   const items = entries.filter(row => {

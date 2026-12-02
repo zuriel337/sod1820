@@ -194,6 +194,7 @@
 .sod29-root.surface-world .sod29-world-kind-card strong { font: 600 15px/1.4 var(--s29-font-ui); }
 .sod29-root.surface-world .sod29-world-kind-card p { margin: 0; color: var(--s29-muted); font: 400 13px/1.5 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sod29-root.surface-world .sod29-world-kind-card > span { margin-top: auto; color: var(--s29-accent-text); font: 500 12px/1.4 var(--s29-font-ui); }
+.sod29-world-cipher-art { aspect-ratio: 4 / 3; max-block-size: 164px; border-radius: 8px; background: var(--s29-panel-soft); }
 .sod29-root.surface-world .sod29-world-media-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .sod29-root.surface-world .sod29-world-media-shelf article { min-width: 0; overflow: hidden; border: 1px solid var(--s29-line); border-radius: 13px; background: var(--s29-panel); }
 .sod29-root.surface-world .sod29-world-media-shelf .sod29-canonical-media-figure { width: 100%; height: 164px; padding: 7px; }

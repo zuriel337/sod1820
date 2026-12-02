@@ -80,7 +80,7 @@ test("4 worktrees: the picture is shared, a declaration belongs to one worktree;
   assert.equal(existsSync(join(wt, ".git")) && readFileSync(join(wt, ".git"), "utf8").startsWith("gitdir:"), true, ".git is a file in a worktree");
   mkdirSync(join(main, ".git/closure-gate"), { recursive: true });
   writeFileSync(join(main, ".git/closure-gate/board.json"), JSON.stringify({ ...board(), readAt: new Date().toISOString(), worklogAt: new Date().toISOString() }));
-  const claude = (cwd, p) => spawnSync(process.execPath, [HOOK, "claude-pretool"], { cwd, input: JSON.stringify(p), encoding: "utf8" });
+  const claude = (cwd, p) => spawnSync(process.execPath, [HOOK, "claude-pretool"], { cwd, input: JSON.stringify(p), encoding: "utf8", env: { ...process.env, CLOSURE_GATE_ENFORCE: "1" } });
   const edit = cwd => claude(cwd, { tool_name: "Edit", tool_input: { file_path: join(cwd, "src/new/x.js") } });
   assert.equal(edit(wt).status, 2, "the worktree reads the shared picture and is undeclared there");
   const gitDir = g(wt, "rev-parse", "--absolute-git-dir").stdout.trim();

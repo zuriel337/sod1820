@@ -49,7 +49,7 @@ test("Home and the feed's details share ONE read: both call the default public r
   assert.match(projection, /client === getPublicResearchClient\(\)/);
   assert.match(projection, /sharedCatalogRead\.homeOnly === homeOnly && now - sharedCatalogRead\.at < CATALOG_TTL_MS/);
   assert.match(feedSources, /fetchContentSeriesCatalog2029\(\{ client: api, limitPerSeries: 4, homeOnly: true, signal \}\)/, "the details keep their exact call (no change in the Now owner's file)");
-  assert.match(home, /fetchContentSeriesCatalog2029\(\{ homeOnly: true, homeDisplay: true, signal: controller\.signal \}\)/);
+  assert.match(home, /fetchContentSeriesCatalog2029\(\{ homeOnly: true, homeDisplay: true, signal(?:: controller\.signal)? \}\)/);
   assert.equal((home.match(/fetchContentSeriesCatalog2029\(/g) || []).length, 1, "Home reads the catalog once");
 });
 

@@ -21,6 +21,9 @@ await build({ stdin: { contents: `
   import { recordTimeLabel } from './src/lib/relativeTime2029.js';
   import { HOME_FIRST_WORDS } from './src/lib/homePublicWords2029.js';
   import { Link } from 'react-router-dom';
+  // The opening's search and gematria line have their own tests (home-search / home-gematria-line); here they are inert slots so this test keeps checking only the order and the live updates.
+  const HomeSearch2029 = () => React.createElement('form', { className: 'h29-royal-search', role: 'search', action: '/2029/posts', method: 'get' }, React.createElement('input', { name: 'q' }));
+  const HomeGematriaLine2029 = () => null;
   ${components}
   export { HomeOpening, HomeEntryBand, BuildingSignupNote2029 };
   export { default as Latest, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
@@ -95,6 +98,7 @@ test("load and accessibility reserve ten rows. A closed World keeps only admitte
   await act(async () => closed.unmount());
 });
 
+// 2.12.2026 (337, the Home order from the Legacy structure, approved by ZURIEL): the statistics come before the collapsed "עוד באתר", which holds the October entry; the rest of the order is unchanged.
 test("opening, shared updates, complete editorial gates, bottom statistics and one newsletter remain in order", async () => {
   const opening = await mount(React.createElement(HomeOpening));
   assert.equal(opening.root.findByType("form").props.action, "/2029/posts");
@@ -103,7 +107,7 @@ test("opening, shared updates, complete editorial gates, bottom statistics and o
   const body = source.slice(source.indexOf('data-experience-capability="home-composition"'));
   const order = ["<HomeOpening", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", 'title="אוצר המלוכה"',
     "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "<HomeOtherSeries", '<Reveal id="story"',
-    '<Reveal id="arrivals"', '<Section title="אור הגאולה"', '<Section title="שביעי באוקטובר"', 'data-home-pulse-statistics', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
+    '<Reveal id="arrivals"', '<Section title="אור הגאולה"', 'data-home-pulse-statistics', 'data-home-more="true"', '<Section title="שביעי באוקטובר"', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
   assert.ok(order.every((found, i) => found > (order[i - 1] || 0)), order.join(","));
   assert.equal((body.match(/<NewsletterSignup2029 \/>/g) || []).length, 1);
   assert.match(body, /summaryAdmitted \? <NowPulseLineSlot2029/);

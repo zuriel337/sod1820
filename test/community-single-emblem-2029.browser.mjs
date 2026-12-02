@@ -42,11 +42,16 @@ test('home has no shared medallion; the professional calculator names itself cen
     await page.waitForTimeout(1500);
     assert.equal(await page.locator('[data-intro-symbol-only]').count(), 0, 'no shared medallion on home');
     await page.goto(fixture.origin + '/gematria');
-    await page.locator('[data-intro-symbol-only] .r29-medal').waitFor();
-    await page.locator('.sod29-content h1').waitFor();
+    const intro = page.locator('.sod29-page-intro[data-intro-variant="compact"]');
+    await intro.locator('.r29-medal [data-icon-name="calculator"]').waitFor();
+    const heading = intro.getByRole('heading', { level: 1, name: 'מחשבון גימטריה מקצועי', exact: true });
+    await heading.waitFor();
+    assert.equal(await page.locator('.sod29-content .r29-medal:visible').count(), 1, 'one calculator medallion');
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1, 'one calculator page heading');
     const m = await page.evaluate(() => {
-      const medal = document.querySelector('[data-intro-symbol-only] .r29-medal').getBoundingClientRect();
-      const h1 = document.querySelector('.sod29-content h1'), range = document.createRange();
+      const intro = document.querySelector('.sod29-page-intro[data-intro-variant="compact"]');
+      const medal = intro.querySelector('.r29-medal').getBoundingClientRect();
+      const h1 = intro.querySelector('h1'), range = document.createRange();
       range.selectNodeContents(h1); const text = range.getBoundingClientRect();
       return { gap: text.top - medal.bottom, dx: (text.left + text.right) / 2 - (medal.left + medal.right) / 2 };
     });

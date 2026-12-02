@@ -891,8 +891,8 @@
 }
 .els29-native-structure-entry{border-color:var(--s29-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--s29-accent) 22%,transparent)}
 
-/* Research mode: always-visible side controls next to the matrix (zoom + spacing between rows). */
-.els29-native-matrix-with-rail{display:flex;align-items:flex-start;gap:6px;min-width:0;min-height:0;height:100%}
+/* The desktop rail sits at the left edge of the RTL matrix. */
+.els29-native-matrix-with-rail{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:6px;min-width:0;min-height:0;height:100%}
 /* The body fills the stage row, so the matrix scrolls (and drags) vertically as well as horizontally, like the regular matrix. */
 .els29-native-matrix-with-rail-body{flex:1 1 auto;min-width:0;min-height:0;align-self:stretch;display:flex;flex-direction:column}
 .els29-native-matrix-with-rail-body>.els29-native-matrix-scroll{flex:1 1 auto;min-height:0}
@@ -903,14 +903,25 @@
 .els29-native-side-rail output,.els29-native-side-rail small{font-size:13px;line-height:1.2;color:var(--s29-muted);text-align:center;font-variant-numeric:tabular-nums}
 .els29-native-side-rail hr{width:70%;margin:2px 0;border:0;border-top:1px solid var(--s29-line)}
 .els29-native-side-rail .els29-rail-width{font-size:15px;font-weight:700}
+.els29-native-side-rail .els29-rail-select{display:none}
 .els29-native-side-rail .els29-rail-width[aria-pressed=true]{border-color:var(--s29-accent);color:var(--s29-accent-text);box-shadow:inset 0 0 0 1px var(--s29-accent)}
 .els29-native-side-rail small{max-width:60px;overflow-wrap:anywhere}
+.els29-native-side-context{display:none}
+@media(min-width:981px){
+  .els29-native-side-context{display:grid;justify-items:center;gap:6px;border-block-start:1px solid var(--s29-line);padding-block-start:6px}
+  .els29-native-side-context button{display:grid;place-content:center;justify-items:center;gap:2px}
+  .els29-native-side-context button[aria-expanded=true]{border-color:var(--s29-accent)}
+  .els29-native-side-context button small{font-size:11px}
+  .els29-native-side-context svg{width:17px;height:17px}
+  .is-unified-workspace:has(.els29-native-side-context) .els29-native-toolstrip > :is([data-tool-action="findings"],[data-tool-action="results"]){display:none}
+}
 /* On a phone the rail lies in one strip above the matrix, so the matrix keeps the full width of the screen. */
 @media(max-width:700px){
   .els29-native-matrix-with-rail{flex-direction:column;align-items:stretch;gap:8px}
-  .els29-native-side-rail{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto;padding:6px 8px;gap:8px}
-  .els29-native-side-rail hr{width:0;height:28px;margin:0 2px;border-top:0;border-inline-start:1px solid var(--s29-line)}
-  .els29-native-side-rail small{max-width:none}
+  .els29-native-side-rail{position:static;flex-direction:row;justify-content:flex-start;width:auto;padding:3px 6px;gap:6px}
+  .els29-native-side-rail>:is(hr,small,.els29-rail-width){display:none}
+  .els29-native-side-rail .els29-rail-select{display:block;min-width:0;min-height:44px;padding-inline:8px;font:inherit;color:var(--s29-ink);background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:12px}
+  .els29-native-side-rail .els29-rail-select:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
 }
 
 /* Fullscreen (research mode): the whole ELS surface fills the screen; the search window and the tool panel float over the matrix. */
@@ -1125,6 +1136,13 @@
 }
 
 .els29-axis-phrase{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem;padding-block:.25rem;color:var(--els29-axis)}
+.els29-axis-words{display:flex;justify-content:center;flex-wrap:wrap;gap:inherit}
+.els29-axis-findings{border-inline-start:1px solid var(--s29-line);padding-inline-start:.35rem}
+@media(max-width:700px){
+  .els29-axis-phrase{justify-content:flex-start;flex-wrap:nowrap;min-width:0;overflow-x:auto;padding-inline:.3rem}
+  .els29-axis-words{flex:none;flex-wrap:nowrap}
+  .els29-axis-phrase .els29-axis-words>.r29-btn{min-inline-size:44px;min-block-size:44px;padding-inline:9px;white-space:nowrap}
+}
 .els29-axis-phrase button[aria-pressed=true]{border-color:currentColor}
 .is-axis[data-axis-break=fwd]{border-block-start:2px solid var(--els29-mark-ink)}
 .is-axis[data-axis-break=back]{border-block-end:2px solid var(--els29-mark-ink)}
@@ -1149,13 +1167,6 @@
   grid-template-columns:minmax(0,1fr);row-gap:8px
 }
 .is-unified-workspace:not(.is-fullscreen) .els29-native-stage-column{grid-area:1 / 1}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail{
-  display:flex;flex-direction:column;gap:4px
-}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail-body{order:-1}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-side-rail{
-  display:flex;flex-wrap:wrap;justify-content:center;min-width:0;align-items:center
-}
 .is-unified-workspace:not(.is-fullscreen) .els29-native-toolstrip{
   grid-area:2 / 1;position:static;display:flex;flex-wrap:wrap;
   justify-content:center;max-width:none
@@ -1219,10 +1230,8 @@
 .is-unified-workspace .els29-royal-research-head{border-radius:12px 12px 0 0}
 .els29-native-stage[data-saved-matrix-entry]{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 8px)}
 .els29-native-stage[data-saved-matrix-entry]:focus{outline:none}
-.els29-unified-opening .is-latest-strip .els29-library-card>a{min-height:45px}
-.els29-unified-opening .is-latest-strip .els29-library-card.is-compact .els29-library-preview{flex-basis:54px}
-.els29-unified-opening .is-latest-strip .els29-library-card.is-compact :is(.els29-library-preview img,.els29-library-placeholder){height:37px}
 .els29-inline-player{align-items:center;gap:6px}
+.els29-unified-actions>.els29-inline-player{flex-basis:100%}
 .els29-inline-player>.r29-btn.is-icon{margin-inline-start:auto;padding:0}
 .is-unified-workspace .is-axis[style*="--els29-word-color"]{color:var(--els29-mark-ink);box-shadow:inset 0 0 0 1px var(--els29-mark-ink)}
 .is-unified-workspace .is-axis[data-axis-current]{background:var(--els29-mark-ink);color:var(--els29-axis);box-shadow:inset 0 0 0 1px var(--els29-axis);outline:none}
@@ -1252,5 +1261,14 @@
   gap: .65rem;
   padding-block: .5rem;
 }
-.els29-local-draft :is(label, button), .els29-matrix-save :is(a, button) { min-height: 44px; }
-.els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.els29-local-draft :is(label, button) { min-height: 44px; }
+.els29-matrix-save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.els29-matrix-save-actions > button.r29-btn { min-block-size: 50px; padding-inline: 18px; font-size: 16px; }
+.els29-matrix-save > a { min-height: 44px; }
+@media (max-width: 620px) {
+  .els29-matrix-save-actions { width: 100%; }
+  .els29-matrix-save-actions > .r29-btn { flex: 1 1 auto; }
+}
+.els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; gap: .65rem; }
+.els29-local-draft [role="group"] { flex-wrap: wrap; }
+.els29-local-draft input { flex: none; }

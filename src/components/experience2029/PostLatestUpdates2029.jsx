@@ -22,6 +22,8 @@ import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
 
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
+// The Home shows the five newest (ZURIEL 2.12.2026: "עדכונים אחרונים" no longer fills the desktop screen); "פתח עוד" opens the rest, up to POST_LATEST_ALL.
+export const HOME_LATEST_FIRST = 5;
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
@@ -82,7 +84,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
 
 const measure = (eventType, props) => emit("entry_2029", eventType, { props: { entry_surface: "post", action_id: "latest_updates", ...props } });
 
-export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, media, onOpenNow, onPostLinkIntent, children }) {
+export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, firstCount = POST_LATEST_FIRST, media, onOpenNow, onPostLinkIntent, children }) {
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
@@ -94,7 +96,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const waitingForDetails = !postsOnly && requestDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
-  const first = POST_LATEST_FIRST;
+  const first = firstCount;
   const shown = expanded ? models : models.slice(0, first);
 
   const ready = !home && !loading && models.length > 0;
@@ -137,10 +139,13 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
       {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
     {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
-    {!loading && !expanded && models.length > first
-      ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
-        onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
-    {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
+    {/* the two short actions sit on ONE row (Dense Row Law: short items share a row), not one under the other */}
+    <div className="rc29-actions">
+      {!loading && !expanded && models.length > first
+        ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
+          onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
+      {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
+    </div>
     {children}
   </section>;
 }
