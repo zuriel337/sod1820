@@ -14,6 +14,17 @@ const reviewedOccurrences = {
 };
 
 export function reviewedCipherMatrix(row) {
+  if (import.meta.env?.VITE_ELS_TORAH_KEDOSHA_REVIEW === "true"
+    && row?.id === "efe4a200-8794-43df-81f7-36fb4df3dd24" && row.visibility === "public" && row.status === "published"
+    && row.scope === "torah" && row.start_index === 50890 && row.skip_distance === 10065 && row.corpus_id === "0b022e8eef6f9c16"
+    && row.direction === "down" && row.positions?.findings?.length === 2
+    && row.positions.findings[0]?.t === "התורה" && row.positions.findings[1]?.t === "אמיתית") {
+    return { ...row, direction: "fwd", reviewReadOnly: true, positions: { ...row.positions, findings: [
+      { ...row.positions.findings[0], sh: ["20132_-1_131400"] },
+      { ...row.positions.findings[1], sh: ["10066_-1_111271"] },
+      { t: "בריתאור", color: "#e0851b", sh: ["2_1_60935"] },
+    ] } };
+  }
   if (!row || hasExactSavedMatrix(row) || row.visibility !== "public" || row.status !== "published") return row;
   const hit = parseElsOccurrenceId(reviewedOccurrences[row.id]);
   if (!hit || row.scope !== "torah" || row.direction !== "down" || row.skip_distance !== hit.skip

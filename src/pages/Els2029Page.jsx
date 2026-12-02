@@ -538,6 +538,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
         aria-label={guidedProfile ? "תוצאות הגילוי המודרך" : "סביבת המחקר של הצופן"}
         data-els-classic-2029="native-v1"
       >
+        {presentationMatrix?.reviewReadOnly ? <p role="status" className="sod29-muted">תצוגה מקדימה לקריאה בלבד · ״ברית אור״ מוצג לצד הממצאים השמורים.</p> : null}
         {/* Native Classic consumes only governed state emitted by the one canonical Tzofen engine.
             The same iframe instance remains mounted as an engine-only bridge and can be revealed
             as the parity fallback for capabilities that have not yet been ported to 2029. */}

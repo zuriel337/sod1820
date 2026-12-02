@@ -237,6 +237,11 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     const savedState = lastStateRef.current;
     if (native && (!experience2029 || d.nativeRequestId !== saveRequest?.seq)) return;
     const completeNative = (result) => onSaveResult?.({ requestId: d.nativeRequestId, ...result });
+    if (matrix?.reviewReadOnly) {
+      postToTool({ type: "saved", ok: false });
+      if (native) completeNative({ ok: false, error: "read_only_review" });
+      return;
+    }
     if (native && (!user || savedState?.axis?.hitId !== saveRequest.axisHitId)) {
       completeNative({ ok: false, error: user ? "selection_changed" : "auth_required" }); return;
     }
@@ -508,6 +513,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       } else if (d.type === "native-save-result" && d.requestId === saveRequest?.seq) {
         onSaveResult?.(d);
       } else if (d.type === "contribute" && d.slug) {
+        if (matrix?.reviewReadOnly) { postToTool({ type: "contributed", ok: false }); return; }
         // ➕ 1ב — שיתוף ממצא מתוך הכלי כתגובת-מחקר על הצופן הנוכחי (עץ אחד: לא צופן חדש, תרומה על הקיים).
         const words = Array.isArray(d.words) ? d.words.filter(Boolean) : [];
         if (!words.length) { postToTool({ type: "contributed", ok: false }); return; }
@@ -518,13 +524,13 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       } else if (d.type === "delete" && d.id) {
         // 🗑 מחיקת-צופן מהגלריה (אדמין בלבד) — הסתרה הפיכה (status=hidden) דרך moderate_els_matrix,
         //    ואז ריענון מיידי של מטריצות-הענן בכלי כך שהכרטיס נעלם.
-        if (!isAdmin) { postToTool({ type: "deleted", ok: false }); return; }
+        if (!isAdmin || matrix?.reviewReadOnly) { postToTool({ type: "deleted", ok: false }); return; }
         moderateMatrix(d.id, "hidden")
           .then(() => { postToTool({ type: "deleted", ok: true }); pushSavedMatrices(); })
           .catch(() => postToTool({ type: "deleted", ok: false }));
       } else if (d.type === "navigate" && typeof d.to === "string") {
         navigate(d.to);   // 📚 «כל הצפנים →» מהכלי → ניווט האתר לספריית /codes
-      } else if (d.type === "quality" && d.quality && matrix?.id && isAdmin) {
+      } else if (d.type === "quality" && d.quality && matrix?.id && isAdmin && !matrix.reviewReadOnly) {
         // 🏆 המשתמש חישב מונטה-קרלו על צופן שמור → צורבים את המד חזרה לרשומה (בלי כפילות),
         //    ומעדכנים מיד את ה-m של העמוד (onQuality) כך ש«רמת מחקר» וה-AI רואים את ה-MC בלי רענון-דף.
         try {

@@ -2583,9 +2583,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             <a className="r29-btn is-quiet" href={savedMatrixWorkspaceHref(saveResult.row || { id: saveResult.id })}>פתח מחדש</a>
           </> : null}
           <div className="els29-matrix-save-actions" role="group" aria-label="שמירה ופרסום">
-            <button type="button" className="r29-btn is-primary" disabled={savePending || matrixEditsPending}
+            <button type="button" className="r29-btn is-primary" disabled={matrix?.reviewReadOnly || savePending || matrixEditsPending}
               onClick={event => openSaveTool(event, "save")}>שמירת הצופן</button>
-            <button type="button" className="r29-btn is-quiet" disabled={savePending || matrixEditsPending}
+            <button type="button" className="r29-btn is-quiet" disabled={matrix?.reviewReadOnly || savePending || matrixEditsPending}
               onClick={event => openSaveTool(event, "publish")}>פרסם את הממצא</button>
           </div>
         </div> : null}
@@ -2807,8 +2807,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             onSaved?.(row);
           }}
           loginHref={`/login?returnTo=${encodeURIComponent(draftTarget)}`} restoredForm={restoredDraft?.form} onDraftChange={setDraftForm}
-          pending={savePending} busy={matrixEditsPending} result={saveResult}
-          onSave={requestSave} onWorkspace={publicClassic ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
+          pending={savePending} busy={matrix?.reviewReadOnly || matrixEditsPending} result={saveResult}
+          onSave={requestSave} onWorkspace={publicClassic || matrix?.reviewReadOnly ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
           />
         <FindingsRail
           readingCount={researchWorkspace ? readingProjection.findings.length : 0}
