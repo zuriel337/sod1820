@@ -20,7 +20,10 @@ insert into work_log (created_at, task_key, from_actor, status, topic, what_we_d
  (now() - interval '7 hours', 'REAL_OWNER', 'CLAUDE', 'IN_PROGRESS; BEFORE; CLAIM', 'בעלות', 'ענף ccr-abcd1234-wxyz12, PR #1700, קובץ src/a.js', ''),
  -- OTHER_TASK held a claim earlier (on something else) and its LATEST row is an approval that lists ccr-abcd1234-wxyz12 in its scope (the incident)
  (now() - interval '9 hours', 'OTHER_TASK', 'GPT', 'IN_PROGRESS; BEFORE; CLAIM', 'עבודה אחרת', 'ענף codex/other', ''),
- (now() - interval '2 hours', 'OTHER_TASK', 'GPT', 'ZURIEL_APPROVAL_RECORDED', 'אישור', E'ציטוט: ...\nתחום: ccr-abcd1234-wxyz12 src/b.js\nראש: abc', '');
+ (now() - interval '2 hours', 'OTHER_TASK', 'GPT', 'ZURIEL_APPROVAL_RECORDED', 'אישור', E'ציטוט: ...\nתחום: ccr-abcd1234-wxyz12 src/b.js\nראש: abc', ''),
+ -- OTHER_GROUP2 claimed something else long ago and its LATEST row is an AFTER summary that names PR #1700 (a newer summary than the real claim)
+ (now() - interval '10 hours', 'OTHER_GROUP2', 'GPT', 'IN_PROGRESS; BEFORE; CLAIM', 'עבודה נוספת', 'ענף codex/other2', ''),
+ (now() - interval '1 hour', 'OTHER_GROUP2', 'GPT', 'AFTER_RELEASE_REVIEW; BRANCH_ONLY', 'סיכום', 'סיכום קבלה: PR #1700 ממתין לשילוב מפת הפעולות', '');
 SQL
 node --input-type=module -e '
 import { WORKLOG_QUERY, ownerRecord } from "'"$ROOT"'/scripts/closure-gate-2029.mjs";
@@ -35,6 +38,6 @@ const agg = rows.find(r => r.task_key === "OTHER_TASK" && r.status === "ZURIEL_A
 console.log(JSON.stringify({ branchOwner: o && o.taskKey, prOwner: p && p.taskKey, otherAggregateMentionsBranch: !!(agg && /ccr-abcd1234-wxyz12/.test(agg.what_we_did)) }));')
 pass=0; check() { if [ "$1" = "$2" ]; then pass=$((pass+1)); echo "PASS $3"; else echo "FAIL $3 (got '$1', want '$2')"; exit 1; fi; }
 check "$(echo "$RES" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).branchOwner')" REAL_OWNER 'the branch is owned by the task that claimed it, not by the approval that lists it'
-check "$(echo "$RES" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).prOwner')" REAL_OWNER 'the PR number is owned by its claim'
+check "$(echo "$RES" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).prOwner')" REAL_OWNER 'the PR number is owned by its live claim, not by a newer AFTER summary of another group that names it'
 check "$(echo "$RES" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).otherAggregateMentionsBranch')" false 'the aggregate of the approval task no longer carries the approval scope'
 echo "ALL $pass PASSED"
