@@ -3,7 +3,7 @@
 //   2. an approval that is valid for this PR and its exact head decides an overlap with ANOTHER PR when its recorded scope covers every shared file (never more).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { APPROVAL_STATUS, mergeCheck, ownerRecord, prGate, WORKLOG_QUERY, focusedWorklogQuery } from "../scripts/closure-gate-2029.mjs";
+import { APPROVAL_STATUS, branchNamed, mergeCheck, ownerRecord, prGate, WORKLOG_QUERY, focusedWorklogQuery } from "../scripts/closure-gate-2029.mjs";
 
 const BRANCH = "codex/heichal-one-tree-337";
 const item = { branch: BRANCH, kind: "branch", number: null };
@@ -27,7 +27,7 @@ test("owner: a live claim NEWER than the park still wins (the work resumed); an 
 });
 
 test("export: parked rows are rows of their own in both queries (the group's latest row may hide a park)", () => {
-  assert.match(WORKLOG_QUERY, /where status ~ 'PARKED'[^\n]*id not in \(select id from l\)/);
+  assert.match(WORKLOG_QUERY, /where status ~ 'PARKED' and created_at > now\(\) - interval '30 days' and task_key is not null\n/);
   assert.match(focusedWorklogQuery({ keys: ["#1641"] }), /status ~ 'PARKED'/);
 });
 
@@ -63,4 +63,30 @@ test("merge-check: it decides nothing it does not cover, nothing without a valid
 test("prGate keeps the shared files of each overlap so an approval can be matched against them", () => {
   const its = items(); const g = prGate({ number: 1642, body: its[0].body, items: its.map(i => ({ ...i })), contains: () => false });
   assert.deepEqual(g.overlapDetail.map(d => [d.number, d.files]), [[1641, FILES]]);
+});
+
+test("owner: a branch is named as a whole name; a longer sibling's rows do not become the shorter branch's claims", () => {
+  assert.equal(branchNamed("ענף ccr-x-b1-export", "ccr-x"), false);
+  assert.equal(branchNamed("ענף ccr-x", "ccr-x"), true);
+  assert.equal(branchNamed("הענף ccr-x. נשמר", "ccr-x"), true);
+  assert.equal(branchNamed("ccr-x.y-z", "ccr-x"), false);
+  assert.equal(branchNamed("ccr-x-b1 ו־ccr-x", "ccr-x"), true);
+  const dev = { branch: "ccr-x", kind: "branch", number: null };
+  const claimOnSibling = { id: "s1", task_key: "SIB", from_actor: "CLAUDE", created_at: "2026-12-02 17:00:00+00", had_claim: true, status: "IN_PROGRESS; CLAIM", topic: "t", what_we_did: "ענף ccr-x-b1-export", open_threads: "", assignment_scope: "" };
+  const parkOfDev = { id: "p2", task_key: "PARK_X", from_actor: "CLAUDE", created_at: "2026-12-02 16:00:00+00", had_claim: null, status: "PARKED; OVERLAP", topic: "השהיה", what_we_did: "ccr-x\nסיבה: a\nבעלים: b\nתנאי חזרה: c", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(dev, [claimOnSibling, parkOfDev]).taskKey, "PARK_X");
+});
+
+test("owner: a park row that names an open PR only as the context of a branch it parked is not a statement about that PR", () => {
+  const pr = { branch: "ccr-y", kind: "pr", number: 1640 };
+  const claim = { id: "c1", task_key: "CLAIM_Y", from_actor: "CLAUDE", created_at: "2026-12-02 15:00:00+00", had_claim: true, status: "IN_PROGRESS; CLAIM", topic: "t", what_we_did: "PR #1640 ענף ccr-y", open_threads: "", assignment_scope: "" };
+  const parkOther = { id: "p3", task_key: "PARK_Z", from_actor: "CLAUDE", created_at: "2026-12-02 16:00:00+00", had_claim: null, status: "PARKED; OVERLAP_DECISION_1640", topic: "השהיה", what_we_did: "claude/other\nסיבה: חפיפה ב־#1640\nבעלים: b\nתנאי חזרה: c", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(pr, [claim, parkOther]).taskKey, "CLAIM_Y");
+  assert.equal(ownerRecord({ branch: "claude/other", kind: "branch", number: null }, [claim, parkOther]).taskKey, "PARK_Z");
+});
+
+test("owner: a park exported twice (aggregate of its group and the full row) is read from the full row", () => {
+  const full = { id: "p9", task_key: "PARK_G", from_actor: "CLAUDE", created_at: "2026-12-02 17:00:00+00", had_claim: null, status: "PARKED; OVERLAP", topic: "השהיה", what_we_did: "ccr-q\nסיבה: חפיפה\nבעלים: CLAUDE\nתנאי חזרה: אחרי מיזוג", open_threads: "", assignment_scope: "" };
+  const aggregate = { ...full, what_we_did: "paths: \nbranches: ccr-q\nprs: " };
+  for (const rows of [[aggregate, full], [full, aggregate]]) { const o = ownerRecord({ branch: "ccr-q", kind: "branch", number: null }, rows); assert.ok(o.parked.reason && o.parked.returnWhen); }
 });

@@ -99,6 +99,9 @@ export function readyGates(checks, requiredList) {
   return { ok: !requiredUnknown && !missing.length && !failed.length && !pending.length && !requiredNotGreen.length, requiredUnknown, missing, failed, pending, requiredNotGreen };
 }
 
+// A branch name matches as a whole name: "ccr-x" is not named by a row that names "ccr-x-b1-export" (a longer sibling), or the shorter branch inherits the sibling's claims.
+export const branchNamed = (text, name) => { let i = String(text).indexOf(name); while (i >= 0) { const after = text[i + name.length] || "", next = text[i + name.length + 1] || ""; if (!/[A-Za-z0-9_-]/.test(after) && !(after === "." && /[A-Za-z0-9]/.test(next))) return true; i = text.indexOf(name, i + 1); } return false; };
+
 // Owner record for a work item: the latest work-log row that names its branch or PR number (the canonical log; no new field).
 export function ownerRecord(item, rows) {
   const keys = [item.branch, item.number ? `#${item.number}` : null].filter(Boolean);
@@ -106,14 +109,16 @@ export function ownerRecord(item, rows) {
   const NEGATED = /לא נוגע|אין לגעת|do[_ -]?not[_ -]?touch/i;
   const textOf = r => [r.topic, r.what_we_did, r.open_threads, r.assignment_scope].map(x => String(x || "")).join("\n").split("\n").filter(l => !NEGATED.test(l)).join("\n");
   const broad = t => new Set(t.match(/#\d{3,5}(?!\d)/g) || []).size > MAX_OWNED_MENTIONS || parseBranches(t).length > MAX_OWNED_MENTIONS;
-  const mentions = (rows || []).filter(r => { const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); });
+  const mentions = (rows || []).filter(r => { const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : branchNamed(t, k)); });
   // A task that claimed the work (a BEFORE / CLAIM / IN_PROGRESS row, or an export flag that its group had one) is the owner; a report
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
-  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
+  // Equal time: the full row (a recorded park or an approval exported on its own) outranks the aggregate of its group.
+  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
   // v19 finding (World, 2.12.2026): a finished task's AFTER summary that merely names a branch (its group once held a claim) must not outrank the row that PARKED that branch.
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
-  const parkedRow = r => /PARKED|מושה/i.test(r.status || "");
+  // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
+  const parkedRow = r => item.kind !== "pr" && /PARKED|מושה/i.test(r.status || "");
   const statements = mentions.filter(r => claimed(r) || parkedRow(r)).sort(byTime), hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
@@ -438,9 +443,9 @@ union all
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
 union all
--- a recorded park is a row of its own: the group's latest row may be a later one of the same task, which would hide the park from the owner record (v19 finding, World 2.12.2026)
+-- a recorded park is a row of its own, in full: when it is also the group's latest row, that row carries only the aggregate (no reason, owner or return condition), and a later row of the same task would hide the park (v19 finding, World 2.12.2026)
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
-where status ~ 'PARKED' and created_at > now() - interval '30 days' and task_key is not null and id not in (select id from l)
+where status ~ 'PARKED' and created_at > now() - interval '30 days' and task_key is not null
 union all
 (select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from lg where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
 
@@ -558,8 +563,10 @@ export function exportPayload(text) {
 export const EXPORT_META_KEY = "__EXPORT_META__";
 const ROW_SEP = "\x1f";
 const rowDigestText = r => [r.id, r.task_key, r.from_actor, r.status, r.topic, r.what_we_did, r.open_threads, r.assignment_scope].filter(v => v !== null && v !== undefined).map(String).join(ROW_SEP);
+// A row can be exported twice under one id (the latest row of its group, and again in full as an approval or a parked row), so equal ids are ordered by their own hash:
+// the database and this function must agree on the order of ties, or a valid export reads as damaged.
 export function exportDigest(rows) {
-  const parts = rows.map(r => ({ id: String(r.id), h: createHash("md5").update(rowDigestText(r), "utf8").digest("hex") })).sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+  const parts = rows.map(r => ({ id: String(r.id), h: createHash("md5").update(rowDigestText(r), "utf8").digest("hex") })).sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : x.h < y.h ? -1 : x.h > y.h ? 1 : 0);
   return createHash("md5").update(parts.map(x => x.h).join(""), "utf8").digest("hex");
 }
 export function verifyExport(rows) {
@@ -606,7 +613,7 @@ export function focusedWorklogQuery({ keys, taskKey = null }) {
     "pat as (select coalesce('(' || string_agg(case when key ~ '^#[0-9]{3,5}$' then key || '(?![0-9])' else " + esc + " end, '|') || ')', '(?!x)x') p from k),",
     "f as (select x.* from x where x.status = '" + APPROVAL_STATUS + "' or x.task_key = '" + FREEZE_TASK_KEY + "' or " + taskCond + "x.status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)|בעבודה'",
     "  or (coalesce(x.topic,'')||E'\\n'||coalesce(x.what_we_did,'')||E'\\n'||coalesce(x.open_threads,'')||E'\\n'||coalesce(x.assignment_scope,'')) ~ (select p from pat)),",
-    "d as (select count(*) n, coalesce(md5(string_agg(md5(concat_ws(E'\\x1f', f.id::text, f.task_key, f.from_actor, f.status, f.topic, f.what_we_did, f.open_threads, f.assignment_scope)), '' order by f.id::text)), md5('')) digest from f)",
+    "d as (select count(*) n, coalesce(md5(string_agg(md5(concat_ws(E'\\x1f', f.id::text, f.task_key, f.from_actor, f.status, f.topic, f.what_we_did, f.open_threads, f.assignment_scope)), '' order by f.id::text, md5(concat_ws(E'\\x1f', f.id::text, f.task_key, f.from_actor, f.status, f.topic, f.what_we_did, f.open_threads, f.assignment_scope)))), md5('')) digest from f)",
     "select f.* from f",
     "union all",
     "select '00000000-0000-4000-8000-000000000000'::uuid, '" + EXPORT_META_KEY + "', 'GATE', now(), now(), array[]::uuid[], null, null::boolean, 'EXPORT_META', 'focused',",
