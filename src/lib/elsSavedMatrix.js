@@ -1,4 +1,9 @@
-import { elsOccurrenceId, elsStateAxisOccurrenceId, sameElsOccurrence } from "./research/elsOccurrenceIdentity.js";
+import { elsOccurrenceId, elsStateAxisOccurrenceId, parseElsOccurrenceId, sameElsOccurrence } from "./research/elsOccurrenceIdentity.js";
+export function elsAxisReadingMatches(state, label) {
+  const occurrence = parseElsOccurrenceId(elsStateAxisOccurrenceId(state));
+  return Boolean(occurrence && elsOccurrenceId({ ...occurrence, term: label }) === occurrence.occurrenceId);
+}
+
 // Presentation/replay adapter for the existing els_records identity. No inferred coordinates.
 export function hasExactSavedMatrix(row) {
   return Number.isInteger(row?.start_index) && row.start_index >= 0
@@ -53,4 +58,8 @@ export function cipherTier(row) {
   if (row.visibility === "public" && row.self_published && row.status === "pending") return { key: "requested", label: "בדף שלי · ממתין לאישור הספרייה" };
   if (row.visibility === "public" && row.self_published) return { key: "page", label: "בדף שלי (ציבורי)" };
   return { key: "private", label: "פרטי" };
+}
+
+export function cipherAnchorNumber(value) {
+  return /^\d{1,10}$/.test(String(value)) && Number(value) > 0 && Number(value) <= 2147483647 ? Number(value) : null;
 }

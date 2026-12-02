@@ -7,7 +7,7 @@ import "./searchWall2029.css";
 // site search. Admin only (admin_search_wall_2029 refuses anyone else); no person is linked to a search. Never public.
 const SOURCES = [["", "הכול"], ["gematria", "גימטריה"], ["els", "צופן"], ["site", "חיפוש באתר"]];
 const LABEL = Object.fromEntries(SOURCES);
-const at = v => new Date(v).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const at = v => new Date(v).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); // date-rule-exempt: operational clock or editor time of day
 const n = v => Number(v).toLocaleString("he-IL");
 const REFRESH_MS = 30000;
 

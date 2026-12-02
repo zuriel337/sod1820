@@ -1,12 +1,17 @@
 import { publicPostHref, publicPostUnitHref, publicPostUrl } from "../publicPostUrls.js";
 import { entityFromPost, makeEntity } from "./entity.js";
 import { registeredUnitIds } from "./postSourceUpdates2029.js";
+import { FZ1073_FLIGHT_REGION, FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
 
 // An authored unit or a registered update must resolve to one real anchor in
 // this article. Generated preview units and repeated HTML ids are ineligible.
 export function postActionUnits2029(post, root) {
   if (!root || !post) return [];
   const registered = new Set(registeredUnitIds(post.id));
+  if (Number(post.id) === FZ1073_POST_ID && post.slug === FZ1073_SLUG) {
+    const anchor = root.querySelector(`[id="${FZ1073_FLIGHT_UNIT}"][data-reading-region="${FZ1073_FLIGHT_REGION.id}"]`);
+    if (anchor?.textContent.trim() === FZ1073_FLIGHT_REGION.heading) registered.add(FZ1073_FLIGHT_UNIT);
+  }
   const anchors = [...root.querySelectorAll("[id]")];
   const counts = new Map();
   for (const node of anchors) counts.set(node.id, (counts.get(node.id) || 0) + 1);
@@ -17,7 +22,8 @@ export function postActionUnits2029(post, root) {
     .map(node => ({
       postId: String(post.id),
       id: node.id,
-      title: (node.querySelector("[data-sod-role='title'],h2,h3,h4")?.textContent || node.getAttribute("aria-label") || "")
+      title: (node.querySelector("[data-sod-role='title'],h2,h3,h4")?.textContent || node.getAttribute("aria-label")
+        || (node.id === FZ1073_FLIGHT_UNIT ? FZ1073_FLIGHT_REGION.label : ""))
         .replace(/\s+/g, " ").trim().slice(0, 140),
     }));
 }

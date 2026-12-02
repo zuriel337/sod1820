@@ -545,33 +545,6 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-building-t { color: var(--s29-muted); }
 .h29-building .h29-linkbtn { margin-inline-start: auto; min-height: 44px; }
 
-.h29-pinlead { display: grid; gap: 12px; margin: 0 0 14px; }
-.h29-pinlead-card { position: relative; display: grid; gap: 0; overflow: hidden; border-radius: var(--r29-radius, 20px); }
-.h29-pinlead-link { display: grid; gap: 8px; padding: 0 0 14px; color: inherit; text-decoration: none; }
-.h29-pinlead-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: color-mix(in srgb, var(--s29-brand-gold) 8%, var(--s29-panel-soft)); }
-.h29-pinlead-media img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.h29-pinlead-empty { display: grid; place-items: center; block-size: 100%; color: var(--s29-brand-gold); font-size: 28px; }
-.h29-pinlead-badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin: 4px 16px 0; padding: 3px 10px; border-radius: 999px;
-  font: 600 13px/1.4 var(--s29-font-ui); color: var(--r29-gold-ink, var(--s29-brand-gold));
-  background: color-mix(in srgb, var(--s29-brand-gold) 14%, transparent); border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 40%, transparent); }
-.h29-pinlead-title { margin: 0 16px; font: 700 21px/1.35 var(--s29-font-display, var(--s29-font-ui)); min-block-size: calc(21px * 1.35 * 2);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.h29-pinlead-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 16px; min-block-size: 20px; overflow: hidden;
-  color: var(--s29-accent-text); font: 400 13px/1.5 var(--s29-font-ui); white-space: nowrap; }
-.h29-pinlead-ctx { overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
-.h29-pinlead-meta time { color: var(--s29-muted); flex: none; }
-.h29-pinlead-cta { justify-self: start; margin: 4px 16px 0; min-block-size: 44px; display: inline-flex; align-items: center; padding: 0 18px; }
-.h29-pinlead-link.is-loading .h29-pinlead-title { color: var(--s29-muted); font-weight: 500; }
-.h29-pinlead-all { justify-self: end; margin: 0 16px 14px; color: var(--s29-accent-text); font: 400 14px/1.4 var(--s29-font-ui); min-block-size: 32px; display: inline-flex; align-items: center; }
-@media (min-width: 761px) {
-  .h29-pinlead-link { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 20px; padding: 0; }
-  .h29-pinlead-media { grid-row: 1 / span 4; }
-  .h29-pinlead-badge { margin-top: 18px; }
-  .h29-pinlead-title { font-size: 24px; min-block-size: calc(24px * 1.35 * 2); }
-  .h29-pinlead-cta { align-self: end; margin-bottom: 18px; }
-}
-
-.h29-pinlead-link.is-loading .h29-pinlead-cta { visibility: hidden; }
 
 /* Layout stability below the first screen (CLS, ZURIEL 18.11.2026 "קדימה תבדוק את זה"). The sections that load when the visitor
    approaches reserve their loaded height, so the page does not grow above a reader who scrolls down or jumps to the end (live Home,
@@ -587,11 +560,44 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-strip-row:empty { min-height: 139px; box-sizing: border-box; }
 .h29 .sod29-flight-story.is-loading > p { margin: 0; }
 
-.h29-lead-pair { display: grid; gap: 14px; }
-.h29-lead-pair > .h29-pinlead { margin: 0; min-inline-size: 0; }
-.h29-lead-pair > [hidden] { display: none; }
 .h29-stream-slot, .h29-stream-video { min-block-size: 150px; }
 @container h29 (min-width: 820px) {
-  .h29-lead-pair:has(> .h29-pinlead:not([hidden]) + *) { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .h29-stream-slot, .h29-stream-video { min-block-size: 242px; }
 }
+
+.h29-royal-opening {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px;
+  padding: clamp(12px, 3vw, 24px);
+}
+.h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
+.h29-royal-opening p { margin: 4px 0 0; color: var(--s29-muted); font-size: .95rem; }
+.h29-royal-search { grid-column: 1 / -1; display: flex; gap: 8px; }
+.h29-royal-search input { flex: 1; min-width: 0; min-height: 44px; }
+.h29-royal-search button { min-height: 44px; }
+.h29-siboni-slot { min-height: 208px; }
+.h29-discovery-slot { min-height: 180px; }
+.h29-stories, .h29-home-pulse, .h29-sec.r29-hall { padding: clamp(12px, 3vw, 21px); }
+.h29-story-rail { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; }
+.h29-story-rail li { min-width: 0; scroll-snap-align: start; }
+.h29-story-rail a { display: grid; align-content: start; gap: 5px; height: 100%; padding: 7px; text-decoration: none; }
+.h29-story-rail small, .h29-story-rail time { color: var(--s29-muted); font-size: .75rem; }
+.h29-story-poster { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; }
+.h29-story-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.h29-story-poster .r29-medal { position: relative; justify-self: start; margin: 4px; }
+.h29-home-pulse .h29-quiet { min-height: 48px; }
+.h29-home-pulse > .h29-sec-h { flex-wrap: wrap; }
+.h29-hero2 h2.k29-in, .h29-hero-copy h2 { margin: 0; font-size: clamp(19px, 3vw, 26px); color: var(--s29-ink); }
+@media (min-width: 761px) {
+  .h29-royal-opening { grid-template-columns: auto 1fr minmax(240px, 1fr); }
+  .h29-royal-search { grid-column: auto; }
+}
+
+.h29-els-slot, .h29-hero-slot { min-height: 238px; }
+
+.h29-stream .r29-image-date {
+  background: var(--s29-panel); color: var(--s29-ink); text-shadow: none;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--s29-ink) 20%, transparent);
+}
+
+.h29-cipher-slot { min-block-size: 320px; display: flow-root; }

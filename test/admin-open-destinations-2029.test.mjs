@@ -8,7 +8,8 @@ test("the public never gets the admin list; an admin gets every closed destinati
   for (const viewer of [false, null, undefined, "true", 1]) assert.deepEqual(adminOpenClosedDestinations(viewer), []);
   const list = adminOpenClosedDestinations(true);
   const labels = list.map((item) => item.label);
-  for (const future of ["היכל", "המחקר שלי", "פעולות מחקר"]) assert.ok(!labels.includes(future), future);
+  assert.ok(list.some(({ id, href }) => id === "heichal" && href === "/heichal?mode=workspace"));
+  for (const future of ["המחקר שלי", "פעולות מחקר"]) assert.ok(!labels.includes(future), future);
   // ZURIEL opened the Bible code (Classic) and the Beit Midrash to everyone (5.11.2026): they are not "still closed", so the administrator list must not offer them.
   for (const opened of ["דילוגי אותיות", "בית המדרש"]) assert.ok(!labels.includes(opened), `${opened} is open to the public and is not offered as a closed destination`);
   // Everything offered is closed for the public and admin-view for the administrator, by the same router the pages use (no private list).
@@ -22,10 +23,10 @@ test("the public never gets the admin list; an admin gets every closed destinati
 
 test("the עוד panel renders the admin list only through the helper and closes the panel before navigating", () => {
   const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
-  assert.match(frame, /adminOpenClosedDestinations\(isAdmin\)/);
-  // The panel body lives in MorePanel2029.jsx; the frame gives it only the helper's list.
+  // The lazy panel owns destination lookup; the frame supplies the verified role.
   const panel = readFileSync(new URL("../src/components/experience2029/MorePanel2029.jsx", import.meta.url), "utf8");
-  assert.match(panel, /data-more-section="admin"/); assert.match(panel, /adminDestinations\.map\(item =>[\s\S]*onDestination\(item\)/);
-  assert.match(frame, /adminDestinations=\{adminOpenClosedDestinations\(isAdmin\)\}/);
+  assert.match(panel, /adminOpenClosedDestinations\(isAdmin\)/);
+  assert.match(panel, /data-more-section="admin"/); assert.match(panel, /destinations\.map\(item =>[\s\S]*onDestination\(item\)/);
+  assert.match(frame, /isAdmin=\{isAdmin\}/);
   assert.match(frame, /setTransient\(null\); go\(item\.href\)/);
 });

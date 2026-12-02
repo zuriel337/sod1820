@@ -17,7 +17,7 @@ export function isPostEnglishExpression(expression) {
 }
 
 import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
-import { GOLDEN_SLUG, FZ1073_SLUG, BENNETT_SALT_SLUG, ELECTIONS_SLUG } from "./postSpecialReadings2029.js";
+import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG, REVIEWED_POST_PASSAGES } from "./postSpecialReadings2029.js";
 export { postReadingHtml2029 };
 
 const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
@@ -89,9 +89,7 @@ const FZ1073_REGIONS = Object.freeze([
     worldLabel: "פתח את 363",
   },
   {
-    id: "flight-1073",
-    heading: "FZ 1073",
-    label: "מספר הטיסה · 1073",
+    ...FZ1073_FLIGHT_REGION,
     primary: "אשר בשמים ממעל = 1073",
     signals: ["מספר הטיסה", "10 | 7 | 3"],
     number: 1073,
@@ -202,6 +200,9 @@ export function resolvePostReadingRegion(projection, context, hash = "") {
   const byLocator = (locator) => regions.find((region) => locator === `#source-region-${region.id}`)?.id || null;
   const fromHash = byLocator(hash);
   if (fromHash) return fromHash;
+  // The exact source locator resolves after the saved reading body is mapped.
+  // A remembered region must not compete for focus while that happens.
+  if (/^#post-(?:legacy|passage)-[a-f0-9]{64}-/.test(hash)) return null;
   const post = projection?.post;
   const samePost = post && context?.subject?.type === "post"
     && String(context.subject.id) === String(post.id)
@@ -1066,6 +1067,26 @@ function locateSavedPostAnnotations(source, root, digest) {
   });
 }
 
+function locateReviewedPostPassages(sourcePost, source, root, digest) {
+  for (const { key, selector, witness, exact } of REVIEWED_POST_PASSAGES[sourcePost.id] || []) {
+    const find = tree => [...tree.querySelectorAll(selector)].filter(node => {
+      const text = node.textContent.replace(/\s+/gu, " ").trim();
+      return !node.closest("[hidden],[aria-hidden='true']") && (exact ? text === witness : text.startsWith(witness));
+    });
+    const saved = find(source), rendered = find(root);
+    if (saved.length !== 1 || rendered.length !== 1
+      || saved[0].textContent.replace(/\s+/gu, " ").trim() !== rendered[0].textContent.replace(/\s+/gu, " ").trim()) continue;
+    const target = rendered[0];
+    if (!target.id) {
+      const id = `post-passage-${digest}-${key}`;
+      if (root.querySelector(`[id="${id}"]`)) continue;
+      target.id = id;
+      target.dataset.postPresentationAnchor = "true";
+    }
+    if ([...root.querySelectorAll("[id]")].filter(node => node.id === target.id).length === 1) target.dataset.postReviewedPassage = key;
+  }
+}
+
 function boxOperandTarget(row, expression, ordinal, anchor) {
   const existing = [...row.querySelectorAll("[data-post-box-operand],[data-post-equality-operand]")]
     .find(node => node.textContent === expression && (node.dataset.postBoxOperand === String(ordinal) || !node.hasAttribute("data-post-box-operand")));
@@ -1179,6 +1200,7 @@ export async function collectPostLegacyOccurrences2029(sourcePost, root) {
   normalizePostDuplicateSourceIds(template.content, root, digest);
   preparePostReadingDom(root);
   locateSavedPostAnnotations(template.content, root, digest);
+  locateReviewedPostPassages(sourcePost, template.content, root, digest);
   root.dataset.postSourceDigest = digest;
   const legacy = saved.flatMap((node, index) => {
     const expression = node.getAttribute("data-gem");

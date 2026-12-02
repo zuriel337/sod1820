@@ -36,6 +36,8 @@ export function canonicalSourceSubjectCards({ topics = [], hashmalPosts = [] } =
       title: clean(row.title) || slug, description: clean(row.subtitle),
       searchTerms: Array.isArray(row.search_terms) ? row.search_terms.map(clean).filter(Boolean) : [],
       at: row.approved_at || row.created_at || null,
+      dateLabel: row.approved_at ? "אושר לפרסום" : "נוסף לקטלוג",
+      occurredAt: row.occurred_at || null,
       values: Array.isArray(row.numbers) ? row.numbers : [],
       meterScore: Number.isFinite(Number(row.meter_score)) ? Number(row.meter_score) : null,
       href: `/topic/${encodeURIComponent(slug)}`,
@@ -49,6 +51,7 @@ export function canonicalSourceSubjectCards({ topics = [], hashmalPosts = [] } =
     sourceWorks.push({
       id: `posts:${id}`, type: "source_work", origin: "hashmal",
       title, description: clean(row.excerpt), at: row.date || null,
+      dateLabel: "פורסם",
       values: [], href: publicPostHref(row),
       // Source title is NOT a new subject identity. No source-only post is
       // asserted to share a Topic without a verified source relation.

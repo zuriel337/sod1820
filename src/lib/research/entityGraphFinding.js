@@ -3,6 +3,15 @@ import { makeUniversalFinding } from "./universalFinding.js";
 
 const NODE_FIELDS = "id,type,label,description,metadata,identity_key,is_active,created_at";
 const EDGE_FIELDS = "id,from_node,to_node,relation_type,metadata,created_at";
+const ZVI_REPEATED_EDGES = ["26e06c1d-0002-4166-9f16-db22668ffbb9", "9157e39d-2e82-4662-985a-08edab0b8d7e"];
+
+function retainZviEdgeOccurrences(rows) {
+  const pair = ZVI_REPEATED_EDGES.map(id => rows.find(row => row.id === id));
+  const signature = row => JSON.stringify([row.from_node, row.to_node, row.relation_type, row.weight, row.metadata, row.created_at]);
+  if (!pair.every(Boolean) || pair[0].weight == null || signature(pair[0]) !== signature(pair[1])) return rows;
+  return rows.filter(row => row.id !== pair[1].id).map(row => row.id === pair[0].id
+    ? { ...row, sourceOccurrences: ZVI_REPEATED_EDGES.map(edgeRef) } : row);
+}
 
 function clean(value) {
   if (value == null) return null;
@@ -163,7 +172,7 @@ export function graphEdgeToUniversalFinding(edge, nodesById = new Map()) {
         from: projectedNodeContext(from),
         to: projectedNodeContext(to),
       }],
-      dimensions: { relationFamily: relationType },
+      dimensions: { relationFamily: relationType, ...(edge.sourceOccurrences ? { sourceOccurrences: edge.sourceOccurrences } : {}) },
     },
   });
 }
@@ -198,6 +207,7 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   mediaRelationLimit = null,
   includeInactive = false,
   anchorNode = null,
+  retainZviRepeats = false,
 } = {}) {
   const id = clean(nodeId);
   if (!id) return [];
@@ -218,20 +228,21 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   if (!node) return [];
 
   const anchorIsMedia = MEDIA_NODE_TYPES.includes(node.type);
+  const fields = retainZviRepeats ? `${EDGE_FIELDS},weight` : EDGE_FIELDS;
   const semantic = anchorIsMedia
     ? supabase
       .from("edges")
-      .select(EDGE_FIELDS)
+      .select(fields)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
     : supabase
       .from("edges")
-      .select(`${EDGE_FIELDS},${FROM_TYPE},${TO_TYPE}`)
+      .select(`${fields},${FROM_TYPE},${TO_TYPE}`)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
       .not("src.type", "in", MEDIA_TYPE_LIST)
       .not("dst.type", "in", MEDIA_TYPE_LIST);
   const mediaWindow = (column, embed, alias) => supabase
     .from("edges")
-    .select(`${EDGE_FIELDS},${embed}`)
+    .select(`${fields},${embed}`)
     .eq(column, id)
     .in(`${alias}.type`, MEDIA_NODE_TYPES)
     .order("created_at", { ascending: false })
@@ -259,9 +270,10 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   const inactiveIds = new Set(relatedRows
     .filter(row => row.is_active === false && String(row.id) !== String(node.id))
     .map(row => String(row.id)));
-  const edgeRows = includeInactive
+  const eligibleEdges = includeInactive
     ? fetchedEdges
     : fetchedEdges.filter(edge => !inactiveIds.has(String(edge.from_node)) && !inactiveIds.has(String(edge.to_node)));
+  const edgeRows = retainZviRepeats ? retainZviEdgeOccurrences(eligibleEdges) : eligibleEdges;
 
   const nodesById = new Map(relatedRows.map(row => [String(row.id), row]));
   nodesById.set(String(node.id), node);

@@ -135,7 +135,8 @@ assert.match(drawer, /updateContext = \(patch = \{\}, selectionOverride = null\)
 assert.match(drawer, /methodKey: nextProfile\?\.methodKey \|\| clean\(key\) \|\| null/);
 assert.match(drawer, /resultValue: nextProfile\?\.computedValue \?\? null/);
 assert.doesNotMatch(drawer, /requestAnimationFrame\(\(\) => updateContext\(\)\)/);
-assert.match(drawer, /targetNumber != null \? "" : contextExpression/);
+assert.match(drawer, /requestedExpression \|\| \(targetNumber == null \? contextExpression : ""\)/);
+assert.match(drawer, /sameNumberPage \? parseNumberExpressionFocus\(location.search\) : null/);
 assert.match(drawerCss, /sod29-number-drawer-mode/);
 assert.match(core, /data-experience-action=\{compact \? "number-result-preview" : "number-result-page"\}/);
 assert.match(core, /onClick=\{\(\) => onOpenResult\(stageRoot\)\}/);

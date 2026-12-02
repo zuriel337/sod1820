@@ -17,6 +17,10 @@ on:
         description: "Read-only mobile measurement of only the supplied paths"
         type: boolean
         default: false
+      post_sources:
+        description: "Post source acceptance JSON with reviewed public source hashes and player anchors"
+        type: string
+        default: ""
   # Also called by post-deploy-canary.yml after a Production deploy (ZURIEL 1.12.2026), so one run holds the canary and the
   # guest check of the exact deployed SHA. Same inputs, defaults and job; manual dispatch is unchanged.
   workflow_call:
@@ -29,6 +33,10 @@ on:
         required: false
         default: false
         type: boolean
+      post_sources:
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -57,6 +65,7 @@ jobs:
         env:
           SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
           SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
+          SITE_CHECK_POST_SOURCES: ${{ inputs.post_sources }}
         run: |
           set +e
           sudo apt-get install -y --no-install-recommends xvfb >/dev/null
@@ -65,7 +74,14 @@ jobs:
           {
             echo '### בדיקת האתר כאורח'
             echo '```'
-            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE)' site-check.log
+            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE|SOURCES)' site-check.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.paths != '' && !inputs.mobile_only }}
+        with:
+          name: published-post-acceptance-${{ github.sha }}
+          path: published-post-acceptance/
+          if-no-files-found: ignore
+          retention-days: 14

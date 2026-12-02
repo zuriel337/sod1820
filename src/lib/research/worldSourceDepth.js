@@ -1,5 +1,8 @@
 import { supabase } from "../supabase.js";
-import { buildSourceDepth } from "./worldSourceDepthProjection.js";
+import { getPublicResearchClient } from "./researchViewMode.js";
+import { publicPostOnlyFilter, hasSuppressedPublicPostTag } from "./publicPostBoundary.js";
+import { canonicalPostCategories } from "../postCategoryIdentity.js";
+import { buildCategoryCounts, buildSourceDepth } from "./worldSourceDepthProjection.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PAGE = 1000;
@@ -19,6 +22,30 @@ async function readAllPosts() {
     if ((data || []).length < PAGE) { complete = true; break; }
   }
   return { posts, complete };
+}
+
+// Public category inventory uses the same publication boundary as the Posts reader.
+let publicCategories;
+export function fetchWorldPublicCategoryInventory() {
+  if (publicCategories) return publicCategories;
+  publicCategories = (async () => {
+    const client = getPublicResearchClient();
+    const eligiblePosts = [];
+    let complete = false;
+    for (let page = 0; page < MAX_PAGES; page += 1) {
+      const { data, error } = await client.from("posts").select("id,slug,categories,tags")
+        .or(publicPostOnlyFilter()).order("id").range(page * PAGE, (page + 1) * PAGE - 1);
+      if (error) throw error;
+      for (const post of data) {
+        if (post.slug && !hasSuppressedPublicPostTag(post)) {
+          eligiblePosts.push({ id: post.id, categories: canonicalPostCategories(post.categories) });
+        }
+      }
+      if (data.length < PAGE) { complete = true; break; }
+    }
+    return { categories: buildCategoryCounts(eligiblePosts), complete };
+  })().catch((error) => { publicCategories = null; throw error; });
+  return publicCategories;
 }
 
 async function readTopics() {

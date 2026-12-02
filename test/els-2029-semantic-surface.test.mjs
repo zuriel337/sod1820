@@ -26,7 +26,8 @@ test("ELS 2029 exact replay is fail-closed through the canonical replay request 
 test("ELS 2029 Research stays projection-only while Native Classic projects the one canonical tool", () => {
   assert.match(src, /\{advancedResearchProfile \? <div className="sod29-els-architecture">/);
   assert.match(src, /data-els-classic-2029="native-v1"/);
-  assert.match(src, /<ElsNativeWithRaziel[^>]*matrix=\{savedRecord\.row \|\| legacyMatrix\}/);
+  assert.match(src, /const presentationMatrix = useMemo\(\(\) => reviewedCipherMatrix\(savedRecord\.row\), \[savedRecord\.row\]\)/);
+  assert.match(src, /<ElsNativeWithRaziel[^>]*matrix=\{presentationMatrix \|\| legacyMatrix\}/);
   assert.match(src, /return <ElsNativeClassic2029 \{\.\.\.props\}/);
   assert.match(src, /active=\{!library && \(!guidedProfile \|\| researchLoad\?\.guidedDiscovery === true \|\| directSavedOpen\)\}/);
   assert.equal((nativeClassic.match(/<TzofenEmbed/g) || []).length, 1);

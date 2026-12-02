@@ -91,7 +91,7 @@ export function publicGalleryToSystemItem(row) {
   if (!label || !at) return null;
   return { id: `gallery:${row.id}`, kind: "source", sourceKind: "gallery_update", sourceLabel: "זרם המציאות",
     label: label.slice(0, 160), fullText: text(row.description || row.name), mediaHref: publicNowMediaHref(row.image_url), creator: "זרם המציאות", at,
-    arrivalAt: at, recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
+    arrivalAt: at, streamAddedAt: date(row.stream_at), recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
     sourceRef: `gallery_images:${row.id}`, publicState: "published_gallery_update",
     href: gallerySourceHref2029(Number(row.wp_gallery_id), row.id), researchCount: 0, numbers: [] };
 }
@@ -118,27 +118,29 @@ export function seriesCatalogToSystemItems(catalog) {
     .map(item => ({ id: `post:${item.id}`, kind: "source", sourceKind: "post", sourceLabel: "פוסט מקור באתר",
       label: text(item.title).slice(0, 160), summary: text(item.excerpt).slice(0, 240) || null,
       creator: item.author || series.writerLabel || series.publisherLabel || "יצירה באתר", author: item.author || "",
-      at: date(item.publishedAt), arrivalAt: date(item.publishedAt), sourceRef: item.sourceRef, href: item.href,
+      at: date(item.publishedAt), arrivalAt: date(item.publishedAt), sourcePublishedAt: date(item.publishedAt), sourceRef: item.sourceRef, href: item.href,
       sourceUpdatedAt: date(item.updatedAt), postHref: item.href,
       thumbUrl: /^https:\/\//.test(item.imageUrl || "") ? item.imageUrl : null,
       seriesKey: series.key, seriesLabel: series.label, researchCount: 0, numbers: [], publicState: "published_source_representation" })));
 }
-export async function fetchSystemFeedPublicSources2029({ client = null, signal = null } = {}) {
+export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
-  const now = Date.now(), keys = Object.keys(NOW_PUBLIC_CHANNELS_2029);
-  const seriesSpecs = CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
+  const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
+  const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
+  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
+    .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+    .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
   const results = await Promise.allSettled([
     ...keys.map(channel => read(api.from("channel_updates")
       .select("id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("created_at", { ascending: false }).limit(12))),
-    read(api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
-      .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
-      .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(10)),
+    read(galleryQuery.limit(10)),
   ]);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;

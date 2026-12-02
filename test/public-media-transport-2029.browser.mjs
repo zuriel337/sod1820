@@ -31,6 +31,7 @@ const PLAYERS = [
   ['video', `${STORE}/object/public/media/fixture/clip.mp4?v=2`, 'anonymous'],
   ['audio', `${STORE}/object/public/media/fixture/tone.wav`],
   ['audio', `${STORE}/object/public/media/fixture/tone.wav?v=1786548126`],
+  ['audio', `${STORE}/object/public/media/fixture/tone.wav#t=0.1255,7.9995`],
 ];
 const IMAGES = [
   `${STORE}/object/public/media/fixture/poster.png`,
@@ -56,11 +57,12 @@ const playAndSeek = (page, players) => page.evaluate(async players => {
     const settle = (events, ms) => new Promise(resolve => { const done = name => () => resolve(name);
       for (const name of events) el.addEventListener(name, done(name), { once: true }); setTimeout(() => resolve('timeout'), ms); });
     let play = 'ok'; try { await Promise.race([el.play(), new Promise((_, reject) => setTimeout(() => reject(new Error('play timeout')), 20000))]); } catch (error) { play = String(error?.message || error); }
+    const playStart = el.currentTime;
     let seek = null, target = null;
     if (play === 'ok' && Number.isFinite(el.duration) && el.duration > 3) {
       target = Math.floor(el.duration * 0.6); el.currentTime = target; seek = await settle(['seeked', 'error'], 15000);
     }
-    outcomes.push({ tag, src, play, seek, target, at: el.currentTime, error: el.error?.code || null,
+    outcomes.push({ tag, src, play, playStart, seek, target, at: el.currentTime, error: el.error?.code || null,
       codec: tag === 'video' ? el.canPlayType('video/mp4; codecs="avc1.42E01E"') : 'pcm' });
     el.pause(); el.remove();
   }
@@ -93,6 +95,7 @@ for (const profile of Object.keys(PROFILES)) {
             assert.equal(requireVideoDecode, false, `${label}: this run requires real video decoding (browser ${browser.version()})`); continue;
           }
           assert.equal(outcome.play, 'ok', label); assert.equal(outcome.error, null, label);
+          if (outcome.src.endsWith('#t=0.1255,7.9995')) assert.ok(outcome.playStart >= 0.125, `${label}: precise fragment starts at the requested time`);
           assert.equal(outcome.seek, 'seeked', label); assert.ok(Math.abs(outcome.at - outcome.target) < 1.5, `${label}: seek landed at ${outcome.at}`);
           assert.ok(seen.some(entry => entry.status === 206 && entry.start > 0) || outcome.tag === 'audio', `${label}: seeking asked for a later byte range`);
         }

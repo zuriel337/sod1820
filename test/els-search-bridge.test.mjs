@@ -33,7 +33,7 @@ test('B0: capability gate precedes every canonical engine RPC, names lock_els, i
   assert.match(src, /!gate \|\| !gateAllowed \|\| !gateTraced/);
   assert.match(src, /gate_unavailable/);
   assert.match(src, /access_filtered/);
-  assert.match(src, /if \(!trace\) return json\(\{ error: "trace_unavailable" \}, 503\)/);
+  assert.match(src, /if \(!trace\) \{[^}]+return json\(\{ error: "trace_unavailable" \}, 503\)/);
   // privacy-safe denial: entitlement/identity detail is never echoed
   assert.doesNotMatch(src, /json\(\{[^}]*\bgate\b[^}]*\}/);
 });

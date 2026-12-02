@@ -9,7 +9,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { startFixture } from "./helpers/authBrowserFixture.mjs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { dist, startFixture } from "./helpers/authBrowserFixture.mjs";
 import { withArticleFirst2029, loadArticleFirstRenderer } from "../public-reading-deploy/api/article-first.js";
 
 const require = createRequire(import.meta.url);
@@ -27,8 +29,9 @@ const PROFILES = { phone: { viewport: { width: 390, height: 844 }, isMobile: tru
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
 await loadArticleFirstRenderer();
-async function withPage(profile, { row = ROW, expect = "served-new" } = {}, run) {
+async function withPage(profile, { row = ROW, expect = "served-new", asset } = {}, run) {
   const fixture = await startFixture({
+    asset,
     documentFor: ({ path, template }) => {
       if (decodeURIComponent(path) !== PATH) return null;
       // not on the proven list: the build's own guard decides
@@ -99,7 +102,12 @@ test("[phone] a new Post that names something a left-out first-paint rule depend
 });
 
 test("the viewport centres the public Post and Community emblems while either desktop rail opens", { timeout: 120000 }, async () => {
-  await withPage("desktop", {}, async ({ page }) => {
+  const manifest = JSON.parse(await readFile(join(dist, ".vite/manifest.json"), "utf8"));
+  const entry = "/" + manifest["2029.html"].file;
+  const heldEntry = Promise.withResolvers();
+  await withPage("desktop", {
+    asset: ({ path }) => path === entry ? heldEntry.promise : null,
+  }, async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1000 });
     // One medallion for every Post (ZURIEL 25.11.2026): the frame ring above a Post is hidden and the Post's own opening (medallion, title) is the emblem.
     const medal = ".sod29-reading-post .sod29-reading-hero";
@@ -116,18 +124,11 @@ test("the viewport centres the public Post and Community emblems while either de
       const hydrated = [".sod29-header-crown", "#root " + (path === PATH ? medal : ".sod29-community-intro-emblem"), "#root .sod29-content"];
       if (path === PATH) {
         // Hold the entry module so the measurement is of the delivered article, before React adopts it.
-        let resume;
-        const hold = new Promise(resolve => { resume = resolve; });
-        const entry = "**/assets/*.js";
-        await page.route(entry, async route => { await hold; await route.continue(); });
         try {
           await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });
           await centred([".sod29-opening-crown", "#sod29-ssr-article " + medal, "#sod29-ssr-article .sod29-content"]);
         } finally {
-          resume();
-          // Wait for the held handlers to finish their own continue before the route is removed: a plain unroute races them
-          // ("route.continue: Route is already handled!") and can drop the entry module, so the page never adopts the article.
-          await page.unrouteAll({ behavior: "wait" });
+          heldEntry.resolve();
         }
       } else {
         await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });

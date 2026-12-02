@@ -33,7 +33,7 @@ test("fullscreen is the same interface re-laid: the page's own tool strip carrie
   assert.match(strip, /researchToolsOpen \? setResearchToolsOpen\(false\) : openTool\("discovery", event\.currentTarget\)/);
   assert.match(strip, /\{fullscreen \? <button type="button" className="els29-fs-exit" onClick=\{exitFullscreen\}/);
   // The search window and discovery inspector reuse the page's own elements.
-  assert.match(native, /className=\{`els29-native-query\$\{fsQueryOpen \? " is-fs-open" : ""\}`\}/);
+  assert.match(native, /className=\{`els29-native-query\$\{fsQueryOpen \? " is-fs-open" : ""\}\$\{unifiedWorkspace /);
   assert.match(native, /<ContextualInspector2029 hidden=\{!researchToolsOpen\} id="els29-discovery-panel"/);
   assert.match(native, /hidden=\{!researchWorkspace \|\| !researchToolsOpen\} className="els29-native-structure-entry els29-discovery-panel"/);
   assert.equal((native.match(/id="els29-discovery-panel"/g) || []).length, 1);

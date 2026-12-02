@@ -90,8 +90,8 @@ const DECISIONS = {
   "/languages": { kind: "item" },
   "/research": { kind: "redirect", to: "/findings", then: { kind: "index" } },
   "/findings": { kind: "index" },
-  "/heichal": { kind: "redirect", to: "/findings", then: { kind: "index" } },
-  "/היכל": { kind: "redirect", to: "/findings", then: { kind: "index" } },
+  "/heichal": { kind: "account" },
+  "/היכל": { kind: "account" },
 
   "/login": { kind: "account" },
   "/auth/callback": { kind: "account" },

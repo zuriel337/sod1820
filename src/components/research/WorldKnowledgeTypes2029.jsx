@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
-import { getMatrixLibraryPage } from "../../lib/elsMatrices.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import { fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
+import { thumb } from "../../lib/img.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
 import { fetchPublicWorldMediaPage } from "../../lib/research/entityHubProjection.js";
 import { fetchExplorerFacetPage } from "../../lib/research/explorerFacets.js";
 import { WORLD_KNOWLEDGE_KIND } from "../../lib/research/worldLandingNavigation.js";
+import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { buildPublicCipherContentProjection, buildPublicLanguageContentProjection, buildPublicMediaContentProjection } from "../../lib/research/worldKnowledgeContentProjection.js";
 import { fetchWorldLanguageTriageProjection } from "../../lib/research/worldLanguageTriageProjection.js";
 import { fetchWorldPublicBookContent } from "../../lib/research/worldBookContentProjection.js";
@@ -79,8 +82,8 @@ async function fetchKind(kind) {
     return { sections: [], ciphers: [], media: [], spatial, contentProjection: spatial.contentProjection, hasMore: false };
   }
   if (kind === WORLD_KNOWLEDGE_KIND.CIPHERS) {
-    const page = await getMatrixLibraryPage({ view: "public", pageSize: 12 });
-    const ciphers = page.rows || [];
+    const page = await fetchPublicLibrary2029({ kind: "codes", limit: 12, sort: "date" });
+    const ciphers = page.items;
     return { sections: [], ciphers, media: [], contentProjection: buildPublicCipherContentProjection(ciphers), hasMore: Boolean(page.more) };
   }
   if (kind === WORLD_KNOWLEDGE_KIND.MEDIA) {
@@ -199,21 +202,26 @@ function SpatialShelf({ projection }) {
 }
 
 function loadKind(kind) {
-  if (KIND_REQUEST_CACHE.has(kind)) return KIND_REQUEST_CACHE.get(kind);
-  const request = fetchKind(kind).catch((error) => {
-    KIND_REQUEST_CACHE.delete(kind);
+  const prior = KIND_REQUEST_CACHE.get(kind);
+  if (prior && Date.now() - prior.at < 60000) return prior.request;
+  const entry = { at: Date.now(), request: null };
+  entry.request = fetchKind(kind).catch((error) => {
+    if (KIND_REQUEST_CACHE.get(kind) === entry) KIND_REQUEST_CACHE.delete(kind);
     throw error;
   });
-  KIND_REQUEST_CACHE.set(kind, request);
-  return request;
+  KIND_REQUEST_CACHE.set(kind, entry);
+  return entry.request;
 }
 
 function EntitySection({ section }) {
   return <section className="sod29-world-kind-section" aria-label={section.label}>
     <header><div><h3>{section.label}</h3>{section.description ? <p>{section.description}</p> : null}</div><span>{section.cards.length} מוצגים{section.hasMore ? " · יש עוד" : ""}</span></header>
     {section.cards.length ? <div className="sod29-world-kind-card-grid">{section.cards.map((card) => <Link
-      key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}>
+      key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}
+      id={card.facet === "number" ? `world-index-number-${section.key}-${card.refId}` : undefined}
+      data-world-reader-term={card.facet === "number" ? card.refId : undefined}>
       <small>{card.kicker || section.label}</small><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בעולם ←</span>
+      {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ContentCardDate2029 label="תאריך התיעוד" />}
     </Link>)}</div> : <p className="sod29-muted">אין כרגע פריטים ציבוריים בסוג הזה.</p>}
   </section>;
 }
@@ -222,21 +230,30 @@ function CipherShelf({ rows, hasMore }) {
   return <section className="sod29-world-kind-section" aria-label="צפנים שפורסמו">
     <header><div><h3>צפנים שפורסמו</h3><p>העולם מציג את הצופן כפריט ידע. החיפוש והבדיקה עצמם נשארים בכלי הצופן.</p></div><span>{rows.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <Link key={row.id}
-      className="sod29-world-kind-card" to={`/codes/${encodeURIComponent(row.slug || row.id)}`}>
-      <small>צופן שפורסם</small><strong>{row.title || row.search_term || "צופן ללא כותרת"}</strong>
-      <p>{row.skip_distance ? `דילוג ${row.skip_distance}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
-      <span>איכות: אין נתון בתצוגה · לפתוח צופן ←</span>
+      className="sod29-world-kind-card" to={import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+        ? savedMatrixWorkspaceHref(row, "classic") : row.href}>
+      {row.matrixImage ? <img src={thumb(row.matrixImage, 320)} alt="" loading="lazy" decoding="async" /> : null}
+      <small>צופן שפורסם</small><strong>{row.title}</strong>
+      <ContentCardDate2029 label="נוסף" value={row.createdAt} />
+      <p>{row.skip ? `דילוג ${row.skip}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>
+      <span>{row.quality ? `איכות שמורה ${row.quality.stars}/5 · ` : ""}לפתוח צופן ←</span>
     </Link>)}</div>
     <div className="sod29-actions"><Link className="sod29-action" to="/codes">לספריית הצפנים</Link><Link className="sod29-action primary" to="/code">לכלי הצופן</Link></div>
   </section>;
 }
 
-function LanguageShelf({ projection }) {
+const foldLanguage = (value) => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function LanguageShelf({ projection, query }) {
   if (!projection) return null;
+  const match = foldLanguage(query);
+  const rows = match ? projection.rows.filter((row) => [row.hebrew, row.foreignWord].some((word) => foldLanguage(word).includes(match))) : projection.rows;
   return <section className="sod29-world-kind-section" aria-label="גשרי שפה">
-    <header><div><h3>גשרי שפה</h3><p>מילה, תרגום או תעתיק, מקור וחישוב הם שכבות נפרדות.</p></div><span>{projection.counts.total} קישורים</span></header>
-    <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>
-    <div className="sod29-world-kind-card-grid">{projection.rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
+    <header><div><h3>{match ? `גשרי שפה · ${query}` : "גשרי שפה"}</h3><p>מילה, תרגום או תעתיק, מקור וחישוב הם שכבות נפרדות.</p></div><span>{rows.length} קישורים</span></header>
+    {match ? <div className="sod29-actions"><Link className="sod29-action" to="/world?view=explore&kind=languages">כל גשרי השפה</Link>
+      {!rows.length ? <p role="status">לא נמצאו קישורים לביטוי בגשרי השפה הציבוריים שנטענו.</p> : null}</div>
+      : <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>}
+    <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
       <small>{languageStateLabel(row)} · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
       <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : " · מקור תרגום חסר"}</p>
       {row.gematriaHebrew != null ? <span>ערך שמור: {row.gematriaHebrew}{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
@@ -251,6 +268,7 @@ function MediaShelf({ items, hasMore, access }) {
     {items.length ? <div className="sod29-world-media-shelf">{items.map((item) => <article key={item.mediaId}>
       <CanonicalMediaFigure2029 item={item} thumbnail alt={item.presentation?.label || "פתח תמונת מקור"} contextNote="פריט ציבורי במאגר המדיה" />
       <div><strong>{item.presentation?.label || "פריט מדיה"}</strong><small>{item.sourceRef}</small></div>
+      <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
     </article>)}</div> : <p className="sod29-muted">לא נמצאו כרגע פריטי מדיה ציבוריים.</p>}
     <div className="sod29-actions"><Link className="sod29-action" to="/world?view=gallery">למאגר המדיה הציבורי</Link></div>
   </section>;
@@ -267,6 +285,8 @@ function TimeShelf({ sections }) {
 }
 
 export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NUMBERS, onKindChange }) {
+  const location = useLocation();
+  const languageQuery = kind === WORLD_KNOWLEDGE_KIND.LANGUAGES ? new URLSearchParams(location.search).get("languageQuery")?.trim().slice(0, 120) : null;
   const [state, setState] = useState({ kind: null, loading: true, data: null, error: null });
   useEffect(() => {
     let alive = true;
@@ -279,7 +299,7 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
 
   const option = WORLD_KNOWLEDGE_OPTIONS.find((item) => item.key === kind) || WORLD_KNOWLEDGE_OPTIONS[0];
   const data = state.kind === kind ? state.data : null;
-  const sections = data?.sections || [];
+  const sections = languageQuery ? [] : data?.sections || [];
   const openingSections = kind === WORLD_KNOWLEDGE_KIND.NUMBERS
     ? sections.filter((section) => section.key === "selected-numbers")
     : [];
@@ -287,22 +307,23 @@ export default function WorldKnowledgeTypes2029({ kind = WORLD_KNOWLEDGE_KIND.NU
     ? sections.filter((section) => section.key !== "selected-numbers")
     : sections;
   return <section className="sod29-section sod29-world-knowledge-types" aria-label="עיון בעולם לפי סוג ידע">
-    <div className="sod29-section-head"><div><div className="sod29-kicker">אותו עולם · כניסות שונות</div><h2>לגלות לפי סוג הידע.</h2>
-      <p className="sod29-muted">כאן לא נוצרים מאגרים חדשים: כל כרטיס מגיע מהקורא או מההקרנה הקנונית של המספר, השפה, הצופן, המדיה, הזמן, המקור או המבנה המרחבי.</p></div></div>
-    <nav className="sod29-world-kind-tabs" aria-label="סוגי הידע בעולם">{WORLD_KNOWLEDGE_OPTIONS.map((item) => <button
+    <div className="sod29-section-head"><h2>{option.label}</h2></div>
+    {onKindChange ? <nav className="sod29-world-kind-tabs" aria-label="סוגי הידע בעולם">{WORLD_KNOWLEDGE_OPTIONS.map((item) => <button
       type="button" key={item.key} className={item.key === kind ? "is-active" : ""} aria-pressed={item.key === kind}
-      onClick={() => onKindChange?.(item.key)}><strong>{item.label}</strong><small>{item.description}</small></button>)}</nav>
-    <div className="sod29-world-kind-heading"><h3>{option.label}</h3><p>{option.description}</p></div>
-    {data?.contentProjection?.metrics?.corpusSources != null ? <p className="sod29-muted">בעדשה זו נטענו {data.contentProjection.metrics.corpusSources} זהויות מקור. הופעות וממצאים, אם קיימים, אינם נספרים כמקורות נוספים.</p> : null}
+      onClick={() => onKindChange?.(item.key)}><strong>{item.label}</strong><small>{item.description}</small></button>)}</nav> : null}
     {state.loading || state.kind !== kind ? <p role="status">פותח את {option.label}…</p> : null}
     {state.error ? <p role="status">הפריטים אינם זמינים כרגע. שום חומר חלופי לא הומצא.</p> : null}
     {openingSections.map((section) => <EntitySection key={section.key} section={section} />)}
     {kind === WORLD_KNOWLEDGE_KIND.NUMBERS && data?.multiValue ? <ZviMultiValueShelf projection={data.multiValue} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.TIME ? <TimeShelf sections={remainingSections} /> : remainingSections.map((section) => <EntitySection key={section.key} section={section} />)}
     {kind === WORLD_KNOWLEDGE_KIND.CIPHERS && data ? <CipherShelf rows={data.ciphers} hasMore={data.hasMore} /> : null}
-    {kind === WORLD_KNOWLEDGE_KIND.LANGUAGES && data ? <LanguageShelf projection={data.language} /> : null}
+    {kind === WORLD_KNOWLEDGE_KIND.LANGUAGES && data ? <LanguageShelf projection={data.language} query={languageQuery} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.MEDIA && data ? <MediaShelf items={data.media} hasMore={data.hasMore} access={data.access} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.SPATIAL && data?.spatial ? <SpatialShelf projection={data.spatial} /> : null}
     {kind === WORLD_KNOWLEDGE_KIND.BOOKS && data ? <div className="sod29-actions"><Link className="sod29-action" to="/books">למרחב הספרים והמקורות</Link></div> : null}
+    <details><summary>פרטי התצוגה</summary>
+      <p>{option.description}</p>
+      {data?.contentProjection?.metrics?.corpusSources != null ? <p className="sod29-muted">נטענו {data.contentProjection.metrics.corpusSources} זהויות מקור. כל מקור נספר פעם אחת.</p> : null}
+    </details>
   </section>;
 }

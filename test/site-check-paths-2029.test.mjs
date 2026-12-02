@@ -30,6 +30,7 @@ test('the workflow passes the input through the environment, not the shell', () 
   const workflow = readFileSync(new URL('../.github/workflows/site-check-2029.yml', import.meta.url), 'utf8');
   assert.match(workflow, /SITE_CHECK_PATHS: \$\{\{ inputs\.paths \}\}/);
   assert.match(workflow, /SITE_CHECK_MOBILE_ONLY: \$\{\{ inputs\.mobile_only \}\}/);
+  assert.match(workflow, /SITE_CHECK_POST_SOURCES: \$\{\{ inputs\.post_sources \}\}/);
   const uses = workflow.split('\n').filter((line) => /\$\{\{\s*inputs\./.test(line));
-  assert.deepEqual(uses.map((line) => line.trim().split(':')[0]), ['SITE_CHECK_PATHS', 'SITE_CHECK_MOBILE_ONLY']);
+  assert.deepEqual(uses.map((line) => line.trim().split(':')[0]), ['SITE_CHECK_PATHS', 'SITE_CHECK_MOBILE_ONLY', 'SITE_CHECK_POST_SOURCES']);
 });

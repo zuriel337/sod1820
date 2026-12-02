@@ -6,16 +6,17 @@ const read = path => readFileSync(new URL('../'+path, import.meta.url),'utf8');
 const world=read('src/pages/World2029Page.jsx');
 const gallery=read('src/pages/Gallery2029Page.jsx');
 
-test('World START leads with an existing public story before navigation, without a generic hero or source copy',()=>{
+test('World START leads with its navigation and public findings, and keeps the existing story below the feed',()=>{
   const landing=world.split('function LiveWorldLanding')[1].split('function AnchoredWorld')[0];
   const body=landing.slice(landing.indexOf('\n  return <>'));
-  const story=body.indexOf('<WorldFlightStory2029');
-  const navigation=body.indexOf('aria-label="כניסה לעולם"');
-  assert.ok(story>=0&&navigation>story);
-  assert.match(body.slice(0,story),/activeView === WORLD_LANDING_VIEW.START/);
-  assert.match(body.slice(0,story),/data-world-story-entry/);
+  const story=body.indexOf('<WorldFlightStorySlot');
+  const navigation=body.indexOf('aria-label="עיון בעולם"');
+  assert.ok(navigation>=0&&navigation<body.indexOf('<WorldOrbitFindings2029')&&body.indexOf('<WorldPublicUpdates2029')<story);
+  assert.equal((body.match(/<ResearchOrbit2029/g)||[]).length,1);
+  assert.match(body.slice(story-600,story+150),/WorldPublicUpdates2029[\s\S]*WorldFlightStorySlot/);
+  assert.match(world,/data-world-story-entry[\s\S]*<WorldFlightStory2029/);
   assert.match(read('src/pages/worldComposition2029.css'),/\[data-world-story-entry\][\s\S]*?\.sod29-flight-media \{\s*display: block;\s*grid-row: 1;/);
-  assert.equal((body.match(/<WorldFlightStory2029/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
+  assert.equal((body.match(/<WorldFlightStorySlot/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
   assert.match(body,/activeView === WORLD_LANDING_VIEW.CONNECTIONS/);
   assert.match(body,/to="\/world\?view=gallery"/);
   assert.doesNotMatch(body,/data-world-hero|createStory|new Graph|\.insert\(/);
@@ -64,8 +65,9 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
   //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
   //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
+  // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'9a496e612666bd986e07eaa86c0de6726b7d31381bd044bc8268ddf9d9d92793',
+    'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
     'src/components/WatchButton.jsx':'4738eeb7e7c86131ddce9a28a5f30b8fa29f646ea6ce71b638fa2bf183c56a55',
     'src/components/followCenter2029/WatchControl2029.jsx':'eaf32fb6164ae34d83d1c8f169b9656647043d2e532ed344a45cc6c0c8c83a90',
