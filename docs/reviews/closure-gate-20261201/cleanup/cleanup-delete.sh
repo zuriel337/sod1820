@@ -9,9 +9,12 @@
 #      live work_log export (--worklog <file>, the same JSON the closure gate reads, no older than 60 minutes, valid, non-empty); a branch named in a row whose status is
 #      not PARKED/SUPERSEDED/CLOSED/AFTER is skipped as "log: active". An unreadable or stale log STOPS the run (exit 4). Stages C and D are PAUSED while PAUSED.md exists beside this script:
 #      --execute then refuses (exit 5); the dry run still works. Nothing here is run by the agent: the cloud proxy refuses branch deletion and the permission limit is not bypassed.
+# HEAD LEASE (2.12.2026): each deletion is `--force-with-lease=refs/heads/<b>:<full sha read in the verification>`, i.e. the server deletes the branch only if its head is STILL that commit.
+#   A head that moved between verification and deletion is kept and reported ("kept: head moved"), never deleted. Tested against a local bare repository (test-cleanup-lease.sh).
 # Branches are deleted in batches of 50; a failed batch is retried one by one so one exception never blocks the rest. Exceptions are reported at the end.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/cleanup-lib.sh"   # delete_verified: head-lease deletion (a branch that moved after verification is kept)
 EXEC=0; WL=""
 while [ $# -gt 0 ]; do case "$1" in --execute) EXEC=1;; --worklog) shift; WL="${1:-}";; *) echo "unknown argument: $1"; exit 1;; esac; shift; done
 if [ $EXEC = 1 ] && [ -e "$HERE/PAUSED.md" ]; then echo "STOP: stages C and D are PAUSED (PAUSED.md). Remove it only on ZURIEL's explicit instruction. Nothing deleted."; exit 5; fi
@@ -48,7 +51,7 @@ with open(out,"w",encoding="utf-8") as o:
 PY
 fi
 cut -f1 "$HERE/excluded-domain.tsv" | tail -n +2 > /tmp/cleanup-excl.$$
-ok=(); skip=()
+ok=(); okfull=(); skip=()
 while IFS=$'\t' read -r b h cat; do
   [ "$b" = "branch" ] && continue
   cur=$(awk -v r="refs/heads/$b" '$2==r{print $1}' /tmp/cleanup-heads.$$)
@@ -58,19 +61,16 @@ while IFS=$'\t' read -r b h cat; do
   grep -qxF "$b" /tmp/cleanup-prs.$$ && { skip+=("$b: open PR"); continue; }
   grep -qxF "$b" /tmp/cleanup-excl.$$ && { skip+=("$b: excluded domain"); continue; }
   grep -qxF "$b" /tmp/cleanup-logactive.$$ && { skip+=("$b: log: active"); continue; }
-  ok+=("$b")
+  ok+=("$b"); okfull+=("$b=$cur")
 done < "$HERE/delete-list.tsv"
 echo "verified for deletion: ${#ok[@]}; skipped: ${#skip[@]}"; printf '  skipped %s\n' "${skip[@]}" | head -50
 if [ $EXEC = 0 ]; then echo "DRY RUN: nothing deleted. Re-run with --execute."; exit 0; fi
-deleted=0; failed=()
-for ((i=0; i<${#ok[@]}; i+=50)); do
-  batch=("${ok[@]:i:50}")
-  if git push -q origin --delete "${batch[@]}" 2>/dev/null; then deleted=$((deleted+${#batch[@]})); else
-    for b in "${batch[@]}"; do if git push -q origin --delete "$b" 2>/dev/null; then deleted=$((deleted+1)); else failed+=("$b"); fi; done
-  fi
-  echo "progress: $deleted deleted, ${#failed[@]} failed"
-done
-echo "DONE: deleted $deleted; skipped ${#skip[@]}; failed ${#failed[@]}"; printf '  failed %s\n' "${failed[@]}"
+# Last look right before deleting (a PR may have been opened since the first read): same fail-closed rule, then only the unchanged, PR-free branches go to the leased delete.
+gh api "repos/zuriel337/sod1820/pulls?state=open&per_page=100" --paginate --jq '.[].head.ref' > /tmp/cleanup-prs2.$$ 2>/dev/null && [ -s /tmp/cleanup-prs2.$$ ] || { echo "STOP: the final read of open PRs failed; nothing deleted"; exit 3; }
+final=(); for p in "${okfull[@]}"; do grep -qxF "${p%%=*}" /tmp/cleanup-prs2.$$ && { skip+=("${p%%=*}: open PR (appeared after verification)"); continue; }; final+=("$p"); done
+delete_verified origin "${final[@]}"
+echo "DONE: deleted $LEASE_DELETED; skipped ${#skip[@]}; kept because the head moved after verification ${#LEASE_MOVED[@]}; failed ${#LEASE_FAILED[@]}"
+printf '  kept (head moved) %s\n' "${LEASE_MOVED[@]}"; printf '  failed %s\n' "${LEASE_FAILED[@]}"
 # the temporary restore drill branch created during verification (2.12.2026)
 git push -q origin --delete restore-drill-337-20261202 2>/dev/null && echo "deleted the restore-drill branch"
-rm -f /tmp/cleanup-heads.$$ /tmp/cleanup-prs.$$ /tmp/cleanup-excl.$$ /tmp/cleanup-logactive.$$
+rm -f /tmp/cleanup-heads.$$ /tmp/cleanup-prs.$$ /tmp/cleanup-prs2.$$ /tmp/cleanup-excl.$$ /tmp/cleanup-logactive.$$
