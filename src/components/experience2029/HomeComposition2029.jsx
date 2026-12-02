@@ -20,6 +20,7 @@ const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
 const HomeOrGeulaStories2029 = lazy(() => import("./HomeOrGeulaStories2029.jsx"));
 const HomeExternalIntake2029 = lazy(() => import("./HomeExternalIntake2029.jsx"));
+const HomeCipherWindow2029 = lazy(() => import("./HomeCipherWindow2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
@@ -207,9 +208,9 @@ function SeriesLatestItem({ item, series }) {
 // Post's publication date; nothing is admitted by title, author or category.
 const HOME_MAP_LATEST = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
 const isFreshMapItem = item => { const at = Date.parse(item?.publishedAt); return Number.isFinite(at) && Date.now() - at >= 0 && Date.now() - at < HOME_MAP_FRESH_MS; };
-function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [] }) {
+function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], slot = null }) {
   const items = Array.isArray(series?.items) ? series.items : [];
-  if (!teaser && !items.length) return null;
+  if (!teaser && !items.length && !slot) return null;
   const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
   const open = items.length > 0;
   const total = Number.isFinite(Number(series?.total)) ? Number(series.total) : items.length;
@@ -246,7 +247,7 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [] }) 
       {open ? <Link className="h29-series-name h29-rm-title" to={seriesHref}>{spec.label}</Link> : <h3 className="h29-series-name h29-rm-title">{spec.label}</h3>}
       <SeriesBell2029 seriesKey={spec.key} label={spec.label} />
     </div>
-    {!attached ? sample : null}
+    {!attached ? (sample || slot) : null}
     {open || families.length ? <section className="h29-rm-products h29-rm-fams" aria-label="הפוסטים במפה" data-home-rm-products="true">
       {latest.length ? <><h4>הכי חדש במפה</h4>
         <ul className="h29-rm-latest r29" aria-label="הכי חדש במפה" data-home-rm-latest="true">
@@ -311,13 +312,17 @@ function useHomeSeries() {
 }
 
 // The primary series comes first (the owner's list order) in its own area right after the live updates.
-function HomeFlagshipRegion({ state, worldOpen }) {
+// ZURIEL 2.12.2026: the map card no longer carries the "BERESHIT = 86" sample; the three newest ciphers roll in its place (HomeCipherWindow2029). The sample's code and its approval stay
+// in the series identity; flipping this constant brings it back.
+const HOME_MAP_SAMPLE = false;
+function HomeFlagshipRegion({ state, worldOpen, exclude = [] }) {
   const primarySpec = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null;
   const primarySeries = state.series.find(series => series.priorityLane === "primary") || null;
   if (!primarySpec) return null;
   return <section className="h29-sec h29-flagship-section" aria-label="מפת המציאות" data-home-flagship="true">
     <div className="h29-series-grid" aria-busy={state.loading} data-home-public-series="true">
-      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={seriesHomeTeaser2029(primarySpec)} families={seriesHomeFamilies2029(primarySpec)} extra={state.familyItems} />
+      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={HOME_MAP_SAMPLE ? seriesHomeTeaser2029(primarySpec) : null} families={seriesHomeFamilies2029(primarySpec)} extra={state.familyItems}
+        slot={HOME_MAP_SAMPLE ? null : <Suspense fallback={null}><HomeCipherWindow2029 exclude={exclude} /></Suspense>} />
       {worldOpen && import.meta.env.VITE_MAP_READING_RELEASE === "true" ? <Link className="h29-series-more" to="/world?view=reality-map">לציר מפת המציאות ←</Link> : null}
     </div>
   </section>;
@@ -511,6 +516,8 @@ export default function HomeComposition2029({
   const midrashOpen = !(midrashState === "closed" || midrashState === "missing");
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
+  // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
+  const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
   const navigate = useNavigate();
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
@@ -536,7 +543,7 @@ export default function HomeComposition2029({
       <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
         <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
       </PostLatestUpdates2029>
-      <div className="h29-band-side"><HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} /></div>
+      <div className="h29-band-side"><HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} /></div>
     </div>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
@@ -571,7 +578,7 @@ export default function HomeComposition2029({
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
     {HOME_SECTIONS_2029.ciphers ? <div ref={cipherShelfRef} className="h29-cipher-slot">
-      {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
+      {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo exclude={updatesShown} /></Suspense> : null}
     </div> : null}
 
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />

@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { thumb } from "../../lib/img.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { CIPHER_ACTIVITY_LABELS, cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { cipherMediaPreview } from "./elsCipherMedia2029.js";
+import { homeCipherSplit } from "../../lib/homeCipherWindow2029.js";
+import { readLatestCiphersShared2029 } from "../../lib/latestCiphersShared2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import "./latestCipherRow2029.css";
 
@@ -24,11 +26,16 @@ function CipherThumbnail({ item, compact }) {
     onError={() => setFailed(previous => [...previous, source])} />;
 }
 
-export default function LatestCipherRow2029({ compact = false, revision = 0, workspaceHref, workspaceMode, onOpen }) {
+// `exclude` (the Home only, ZURIEL 2.12.2026): the shelf continues AFTER the three ciphers of the Home's rolling window (and after anything shown in "עדכונים אחרונים"), from the one shared
+// read, so no cipher is shown twice on the Home. Without it (the cipher library and everywhere else) the row reads its own six newest exactly as before.
+export default function LatestCipherRow2029({ compact = false, revision = 0, workspaceHref, workspaceMode, onOpen, exclude = null }) {
   const [items, setItems] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { pathname, search, hash } = useLocation();
+  const excludeKey = exclude ? exclude.map(value => value?.id).join("|") : null;
+  const excludeRef = useRef(exclude);
+  excludeRef.current = exclude;
   useEffect(() => {
     let request;
     const refresh = () => {
@@ -36,7 +43,8 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
       const controller = new AbortController();
       request = controller;
       setFailed(false);
-      fetchPublicLibrary2029({ kind: "codes", collection: "latest", limit: 6, signal: controller.signal }).then(result => {
+      (excludeRef.current ? readLatestCiphersShared2029().then(all => ({ items: homeCipherSplit(all, excludeRef.current).rest.slice(0, 6) }))
+        : fetchPublicLibrary2029({ kind: "codes", collection: "latest", limit: 6, signal: controller.signal })).then(result => {
         if (!controller.signal.aborted) setItems(result.items);
       }).catch(() => {
         if (!controller.signal.aborted) setFailed(true);
@@ -49,7 +57,7 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
       document.removeEventListener("visibilitychange", refreshOnReturn);
       request?.abort();
     };
-  }, [attempt, revision]);
+  }, [attempt, revision, excludeKey]);
   if (!items?.length) {
     if (failed) return <p role="status">הצפנים האחרונים לא נטענו.{" "}
       <button type="button" className="sod29-action" onClick={() => setAttempt(value => value + 1)}>נסו שוב</button>

@@ -11,7 +11,9 @@ import { CONTENT_SERIES_2029 } from "../src/lib/research/contentSeries2029Identi
 // Real Home series components with a controlled catalog reader. No network, browser timing or product write.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const source = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-const components = source.slice(source.indexOf("// Latest published item of a series"), source.indexOf("function AvailabilityItem("));
+// The Home now shows the rolling cipher window in the sample's place (HOME_MAP_SAMPLE = false). These tests keep exercising the sample's own logic, so the harness switches it back on;
+// the window's mode is tested in test/home-cipher-window-337-2029.test.mjs.
+const components = source.slice(source.indexOf("// Latest published item of a series"), source.indexOf("function AvailabilityItem(")).replace("const HOME_MAP_SAMPLE = false;", "const HOME_MAP_SAMPLE = true;");
 assert.ok(components.includes("function useHomeSeries") && components.includes("function HomeFlagshipRegion") && components.includes("function HomeOtherSeries") && components.includes("function PrimarySeriesCard"));
 const outfile = resolve(`.test-reality-map-home-${process.pid}.mjs`);
 await build({ stdin: { contents: `
@@ -27,6 +29,7 @@ await build({ stdin: { contents: `
   const UpdatedTime = () => null;
   const nowModels = () => [];
   const SeriesBell2029 = ({seriesKey}) => React.createElement('i', {'data-bell': seriesKey});
+  const Suspense = React.Suspense; const HomeCipherWindow2029 = () => null;
   const relativeTimeLabel = () => '';
   const Section = ({title, link, children, className}) => React.createElement('section', {className, 'aria-label': title}, link, children);
   ${components}

@@ -7,7 +7,7 @@ import "./latestCipherRow2029.css";
 const LatestCipherRow = lazy(() => import("./LatestCipherRow2029.jsx"));
 const unifiedWorkspace = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true" || import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
 
-export default function LatestCipherRowSlot2029({ layoutReady = true, library = false, showLogo = false }) {
+export default function LatestCipherRowSlot2029({ layoutReady = true, library = false, showLogo = false, exclude = null }) {
   const heading = useId();
   const [ref, approached] = useApproach2029(true, { layoutReady });
   return <section ref={ref} className="cipher-latest r29 r29-hall" aria-labelledby={heading} data-latest-ciphers="">
@@ -19,7 +19,7 @@ export default function LatestCipherRowSlot2029({ layoutReady = true, library = 
       </div>}
     </header>
     <div className="cipher-latest-body">
-      {approached ? <Suspense fallback={null}><LatestCipherRow compact={unifiedWorkspace} /></Suspense> : null}
+      {approached ? <Suspense fallback={null}><LatestCipherRow compact={unifiedWorkspace} exclude={exclude} /></Suspense> : null}
     </div>
   </section>;
 }

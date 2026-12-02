@@ -1,0 +1,22 @@
+/* Layout and type of the rolling cipher window. Colours, rules and cards are the Royal layer's (royal2029.css); this file draws no button look. */
+.h29-cw { display: grid; gap: 8px; padding: 10px 12px 6px; min-width: 0; border-top: 1px solid color-mix(in srgb, var(--r29-gold) 24%, var(--s29-line)); }
+.h29-cw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.h29-cw-head h3 { margin: 0; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
+.h29-cw-head a { color: var(--s29-muted); font: 400 13px/1.3 var(--s29-font-ui); text-decoration: none; }
+.h29-cw-stage { display: grid; min-width: 0; }
+.h29-cw-slide { grid-area: 1 / 1; display: grid; gap: 6px; padding: 8px; color: inherit; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .5s ease; }
+.h29-cw-slide[data-active] { opacity: 1; visibility: visible; }
+.h29-cw[data-calm] .h29-cw-stage { gap: 10px; }
+.h29-cw[data-calm] .h29-cw-slide { grid-area: auto; transition: none; }
+.h29-cw-image { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--s29-panel-soft); }
+.h29-cw-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.h29-cw-empty { color: var(--s29-brand-gold); }
+.h29-cw-slide strong { min-block-size: 2.7em; font: 600 15px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-cw-slide small { color: var(--s29-muted); font: 400 12.5px/1.3 var(--s29-font-ui); min-block-size: 2.6em; }   /* two lines reserved: a roll never changes the height */
+.h29-cw.is-loading .h29-cw-slide { pointer-events: none; }
+.h29-cw-dots { min-block-size: 44px; display: flex; justify-content: center; gap: 0; }
+.h29-cw-dot { inline-size: 44px; block-size: 44px; padding: 0; display: grid; place-items: center; cursor: pointer; background: none; border: 0; color: var(--s29-brand-gold); }
+.h29-cw-dot i { display: block; inline-size: 9px; block-size: 9px; border-radius: 50%; background: currentColor; opacity: .35; transition: opacity .2s ease, transform .2s ease; }
+.h29-cw-dot[aria-pressed="true"] i { opacity: 1; transform: scale(1.25); }
+.h29-cw-dot:focus-visible, .h29-cw-slide:focus-visible { outline: 2px solid var(--s29-focus-ring, var(--s29-accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .h29-cw-slide, .h29-cw-dot i { transition: none; } }
