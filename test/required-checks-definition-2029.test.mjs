@@ -85,6 +85,12 @@ test('parser: refuses a matrix, a reusable workflow call, a dynamic job name and
   assert.throws(() => parseWorkflow(wf({ on: '  pull_request:', jobs: '  j:\n    name: build ${{ matrix.os }}\n    runs-on: x' }), 'x.yml'), /dynamic job name/);
   assert.throws(() => parseWorkflow('name: W\non: [push]\njobs:\n  j:\n    runs-on: x\n', 'x.yml'), /top-level "on:" must be a block mapping/);
 });
+test('parser: a reusable workflow call in a workflow without a pull_request trigger parses and names no PR check', () => {
+  const parsed = parseWorkflow(wf({ on: '  deployment_status:', jobs: '  j:\n    uses: ./.github/workflows/y.yml' }), 'x.yml');
+  assert.deepEqual(parsed.jobs.map((j) => j.id), ['j']);
+  assert.ok(!deriveChecks().some((r) => r.workflow_file === 'post-deploy-canary.yml'));
+});
+
 test('parser: a schedule list and an empty dispatch are read as triggers, not as options', () => {
   const w = parseWorkflow('name: W\non:\n  workflow_dispatch: {}\n  schedule:\n    - cron: "17 */2 * * *"  # c\njobs:\n  j:\n    runs-on: x\n', 'x.yml');
   assert.deepEqual(Object.keys(w.on).sort(), ['schedule', 'workflow_dispatch']);
