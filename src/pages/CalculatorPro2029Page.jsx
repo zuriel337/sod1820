@@ -3,6 +3,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -742,6 +743,7 @@ function CalculatorPro2029Content() {
       title={CALCULATOR_PRO_SEO.heading}
       description="כל השיטות במבט אחד ופירוק אותיות."
     >
+      <SectionPulseSlot2029 section="calculator" />
       <ProExperience />
     </Sod2029Shell>
   );

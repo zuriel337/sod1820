@@ -51,6 +51,6 @@ export default function SectionPulse2029({ section, value = null, read = READ[se
   const items = r?.data ? (BUILD[section]?.(r.data, value) || []).filter(x => x.b) : [];
   return <aside className="sectionpulse29" dir="rtl" aria-label="נתוני המדור">
     {items.length ? <ul>{items.slice(0, 6).map(x => <li key={x.key}>{x.to ? <Link to={x.to}><b>{x.b}</b><small>{x.s}</small></Link> : <span><b>{x.b}</b><small>{x.s}</small></span>}</li>)}</ul> : null}
-    <Link className="sectionpulse29-more" to="/stats">{items.length && r ? `${r.label} · כל הסטטיסטיקות` : "מה קורה באתר · סטטיסטיקה"}</Link>
+    <Link className="sectionpulse29-more" to="/stats">{items.length && r ? `כל הסטטיסטיקות · ${r.label}` : "סטטיסטיקה"}</Link>
   </aside>;
 }
