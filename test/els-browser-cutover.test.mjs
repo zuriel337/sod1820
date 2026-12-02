@@ -68,7 +68,13 @@ async function withHarness(fn, { mode = 'ok', onboarded = true, hiddenBridge = f
     if (req.url === '/oracle' && req.method === 'POST') {
       let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
         const m = JSON.parse(b); calls.push(m);
-        const out = m.mode === 'down' ? { ok: false, error: 'bridge_error' } : m.op === 'verify_batch' ? oracleVerify(m.payload, m.reject) : { ok: false, error: 'unsupported' };
+        const { scope, term } = m.payload;
+        const corpus_id = scope === 'tanakh' ? '0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b' : '0b022e8eef6f9c16';
+        const orderedEmpty = { ok: true, result: { status: 'EXECUTED_EMPTY', contract: 'els_search_page_v1',
+          scope, corpus_id, input: { normalized: term }, completion: { executed: true }, hits: [] } };
+        const out = m.mode === 'down' ? { ok: false, error: 'bridge_error' }
+          : m.op === 'verify_batch' ? oracleVerify(m.payload, m.reject)
+          : m.op === 'page' ? orderedEmpty : { ok: false, error: 'unsupported' };
         res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(out));
       }); return;
     }
@@ -501,10 +507,10 @@ test('browser: native search operations correlate progress, canonical completion
     await nativeSend(page, { type: 'native-search', requestId: 302, request: { kind: 'regular', term: 'אליהו', scope: 'torah' } });
     await waitOperation(page, 'search', 302, 'error');
     current = await latestState(page);
-    assert.equal(current.term, 'אליהו');
-    assert.equal(current.status, 'candidate');
-    assert.equal(current.verification.negative_authority, false);
-    assert.ok(!current.axis && !current.matrix, 'a verifier failure exposes no governed coordinates');
+    assert.equal(current.term, 'משיח');
+    assert.equal(current.verification.state, 'MATCH');
+    assert.ok(current.axis && current.matrix, 'the prior verified matrix survives a failed replacement');
+    assert.equal((await states(page)).some(state => state.term === 'אליהו' && state.axis), false, 'the failed operation exposes no new governed coordinates');
     await page.evaluate(() => { window.__mode = 'ok'; });
     await nativeSend(page, { type: 'native-search', request: { kind: 'regular', term: 'זזזזז', scope: 'torah', seq: 303 } });
     await waitOperation(page, 'search', 303, 'empty');

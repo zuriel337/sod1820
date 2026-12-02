@@ -136,7 +136,7 @@ async function readExactSource(client, sourceRef) {
   if (!id) {
     const source = exactPublicSource(sourceRef);
     if (source && ["gallery_images", "posts"].includes(source.family)) {
-      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }])).get(source.ref);
+      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], { exactPostReading: true })).get(postAdmissionKey(source, true));
       if (!admitted) throw new Error("public_finding_source_unavailable");
       return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
         && clean(sourceRef).includes("#") && !admitted.unitHref };
@@ -168,6 +168,33 @@ async function readDocumentedTopics(client, row) {
     .limit(MAX_TOPIC_TARGETS);
   if (error) throw error;
   return Array.isArray(data) ? data : [];
+}
+
+// A saved engine flag alone is a legacy signal. An exact, public graph assertion
+// can attest the method and result when the old engine payload did not name them.
+async function readAttachedWorldCalculation(client, row) {
+  const [expression] = Array.isArray(row.terms) ? row.terms : [];
+  if (row.engine_verified !== true || row.terms?.length !== 1 || typeof expression !== "string"
+    || !Number.isSafeInteger(row.value) || !["approved", "canonical"].includes(row.status)
+    || !/^[-0-9a-f]{36}$/i.test(row.id)) return null;
+
+  const baseRef = clean(row.source_ref).split("#")[0];
+  const assertion = { research_object_id: row.id, finding_source_ref: row.source_ref };
+  const read = (proof) => client.from("edges")
+    .select("metadata,number:nodes!edges_from_node_fkey!inner(label,type,is_active),expression:nodes!edges_to_node_fkey!inner(label,type,is_active,identity_key)")
+    .eq("relation_type", "equals")
+    .eq("number.type", "number").eq("number.label", String(row.value)).eq("number.is_active", true)
+    .eq("expression.label", expression).eq("expression.is_active", true)
+    .contains("metadata", { space: "core", scope: "atomic_calculation", value: row.value, ...proof })
+    .limit(2);
+  const asserted = await read({ source_occurrences: [{ source_ref: baseRef, assertions: [assertion] }] });
+  if (asserted.error || asserted.data?.length !== 1) return null;
+  const edge = asserted.data[0];
+  const method = clean(edge.metadata?.method_key);
+  if (edge.number?.type !== "number" || edge.number?.label !== String(row.value) || !edge.number.is_active
+    || edge.expression?.label !== expression || !edge.expression.is_active || !edge.expression.identity_key?.startsWith("gw:")
+    || !method || row.engine_detail?.[expression]?.[method] !== row.value) return null;
+  return { expression, method, value: row.value, attachment: true };
 }
 
 async function readWorldPublicFindingById(id, publicClient) {
@@ -207,21 +234,28 @@ async function readWorldPublicFindingById(id, publicClient) {
       && contributorSourceLocator(researchObject.source_ref, { slug: "tzvi-opoc" }).href)
     || verifiedWebUrl(source.row?.link_url) || verifiedWebUrl(source.row?.text)
     || (source.row ? worldChannelOccurrenceHref(researchObject.source_ref) : null);
-  const recordedCalculation = recordedFindingCalculation(researchObject);
+  const recordedCalculation = recordedFindingCalculation(researchObject)
+    || (sourceHref && !source.sourceLocatorMissing && ["legacy_signal", "match"].includes(finding.verification)
+      ? await readAttachedWorldCalculation(client, researchObject).catch(() => null) : null);
   const sourceContributor = source.row?.contributor_id === ZVI_SOURCE_CONTRIBUTOR_ID
     ? { label: "צבי (OPOC)", href: "/community/researcher/tzvi-opoc" } : null;
   const attributionLabel = source.row && !source.row.contributor_id
     ? [finding.attributionLabel, "זהות המחבר טרם אומתה מול המקור"].filter(Boolean).join(" · ") : finding.attributionLabel;
-  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, sourceLocatorMissing: source.sourceLocatorMissing === true,
+  const exactSourceHref = source.row && !fullscan
+    ? worldChannelOccurrenceHref(researchObject.source_ref, { focusedFinding: wanted, via: sourceContributor ? "zvi" : null })
+    : null;
+  return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, exactSourceHref,
+    publicationRecorded: ["approved", "canonical"].includes(researchObject.status) && researchObject.meta?.governance?.published === true,
+    sourceLocatorMissing: source.sourceLocatorMissing === true,
     ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
       expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
 }
 
 /**
- * One exact anonymous World finding read. It performs one research-object request and at most
- * two bounded enrichments (the exact channel source and documented Topic targets). A rejected
- * request is evicted so retry is real; no admin/session payload is ever cached.
+ * One exact anonymous reading. The source and documented topics are bounded.
+ * Legacy atomic calculations can make one additional exact graph read.
+ * Rejected reads can retry; no admin/session payload is cached.
  */
 export function fetchWorldPublicFindingById(id, {
   publicClient = getPublicResearchClient,
@@ -258,10 +292,15 @@ function exactPublicSource(ref) {
   return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}`, locator: post[2] } : null;
 }
 
+function postAdmissionKey(source, exactPostReading) {
+  return exactPostReading && source.family === "posts" && source.locator ? `${source.ref}#${source.locator}` : source.ref;
+}
+
 // Re-admit exact sources anonymously using their existing owners. Bot logs and
 // unknown families do NOT become public merely because a finding is approved.
-async function publicDiscoverySources(client, rows, numberMaterial = false) {
-  const sources = new Map(rows.map((row) => exactPublicSource(row.source_ref)).filter(Boolean).map((source) => [source.ref, source]));
+async function publicDiscoverySources(client, rows, { numberMaterial = false, exactPostReading = false } = {}) {
+  const sources = new Map(rows.map(row => exactPublicSource(row.source_ref)).filter(Boolean)
+    .map(source => [postAdmissionKey(source, exactPostReading), source]));
   const admitted = new Map();
   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
   if (channels.length) {
@@ -295,17 +334,44 @@ async function publicDiscoverySources(client, rows, numberMaterial = false) {
         if (href) admitted.set(source.ref, { sourceRef: source.ref, sourceHref: href });
       }
     }
-    // Bound concurrency as well as page size; no source-content/engine requests.
-    for (let offset = 0; offset < posts.length; offset += 4) {
-      await Promise.all(posts.slice(offset, offset + 4).map(async (source) => {
-        const post = await fetchPublicWorldPostSource({ postId: source.id, includeContent: false, client });
-        if (post?.id !== source.id || !clean(post.slug)) return;
-        let unitHref = null;
-        if (source.locator && rows.length === 1 && publicPostUnitHref(post, source.locator)) {
+    const byPost = new Map();
+    for (const source of posts) {
+      if (!byPost.has(source.id)) byPost.set(source.id, []);
+      byPost.get(source.id).push(source);
+    }
+    const groups = [...byPost.values()];
+    // Read each already-public post once, and only include its body for exact-unit reads.
+    for (let offset = 0; offset < groups.length; offset += 4) {
+      await Promise.all(groups.slice(offset, offset + 4).map(async (occurrences) => {
+        const postId = occurrences[0].id;
+        const readUnit = exactPostReading && occurrences.some(source => source.locator);
+        const post = await fetchPublicWorldPostSource({ postId, includeContent: readUnit, client });
+        if (post?.id !== postId || !clean(post.slug)) return;
+        const verifyUnits = (rows.length === 1 || exactPostReading) && occurrences.some(source => source.locator);
+        const savedUnits = new Set();
+        const exactUnits = new Map();
+        if (verifyUnits) {
           const { publicProvenPostSourceUpdates } = await import("./postSourceUpdates2029.js");
-          if (publicProvenPostSourceUpdates(post).some(unit => unit.targetId === source.locator)) unitHref = publicPostUnitHref(post, source.locator);
+          for (const unit of publicProvenPostSourceUpdates(post)) savedUnits.add(unit.targetId);
+          if (readUnit && typeof post.content === "string") {
+            const template = globalThis.document?.createElement("template");
+            if (template) {
+              template.innerHTML = post.content;
+              for (const node of template.content.querySelectorAll("[id]")) {
+                const visibleUnique = !exactUnits.has(node.id) && !node.closest("[hidden],[aria-hidden='true']");
+                const authored = node.getAttribute("data-sod-unit") === node.id
+                  && node.closest("[data-sod-update-stack][data-reading-timeline]");
+                exactUnits.set(node.id, Boolean(visibleUnique && (authored || savedUnits.has(node.id))));
+              }
+            }
+          }
         }
-        admitted.set(source.ref, { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
+        for (const source of occurrences) {
+          const unitHref = (readUnit && globalThis.document ? exactUnits.get(source.locator) : savedUnits.has(source.locator))
+            ? publicPostUnitHref(post, source.locator) : null;
+          admitted.set(postAdmissionKey(source, exactPostReading),
+            { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
+        }
       }));
     }
   }
@@ -341,12 +407,14 @@ export async function admitPublicCandidateRows(client, rows) {
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
   groupByExactText = false, numberMaterial = false, batchKey = null, exactStatement = null, includeZviWording = false,
+  verifiedPostUnitsOnly = false,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
   const scopeParts = [value, q, source?.ref || null, contributorId];
   if (numberMaterial || batchKey) scopeParts.push(numberMaterial, batchKey);
   if (exactStatement != null) scopeParts.push(exactStatement);
+  if (verifiedPostUnitsOnly) scopeParts.push("verified-post-units");
   const scope = JSON.stringify(scopeParts);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
@@ -358,6 +426,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
     || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
       || !exactStatement.trim() || exactStatement.length > 1500))
+    || (verifiedPostUnitsOnly && (phase !== "verified" || pageSize > 8 || numberMaterial || contributorId || batchKey))
     || !["verified", "candidate"].includes(phase)
     || (cursor && cursor.scope !== scope)
     || (cursor && tierStart && phase !== "candidate")
@@ -368,7 +437,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
   // contributor scope needs its source join; otherwise research_objects under the same public RLS
   // (privacy_scope='public', person_only excluded by ro_public_read and again by the filter below).
   const readTier = async (tier, tierCursor, limit) => {
-    const fromView = tier === "verified" || Boolean(contributorId);
+    const fromView = !verifiedPostUnitsOnly && (tier === "verified" || Boolean(contributorId));
     // Verified tier: v1, unchanged. Candidate tier inside a contributor scope: v2 (v1 + public candidates), falling back to v1
     // while v2 does not exist yet - v1 has no public candidates, so the tier is then simply empty.
     const run = (table) => {
@@ -387,6 +456,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
       if (exactStatement != null) request = request.eq("statement", exactStatement);
+      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
+        .eq("engine_verified", true).not("promoted_node_id", "is", null);
       // User text is a literal substring, never an interpolated PostgREST .or().
       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
       if (source) request = request.or(`source_ref.eq.${source.ref},source_ref.like.${source.ref}#%`);
@@ -413,7 +484,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     page = verified.slice(0, pageSize);
     if (verified.length > pageSize) nextCursor = { ...tierCursor(page), scope, phase: "verified" };
   }
-  if (!batchKey && !nextCursor && page.length <= pageSize) {
+  if (!verifiedPostUnitsOnly && !batchKey && !nextCursor && page.length <= pageSize) {
     const remaining = pageSize - page.length;
     const startCursor = phase === "candidate" && !tierStart ? cursor : null;
     const candidates = await readTier("candidate", startCursor, remaining);
@@ -430,19 +501,33 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     if (source && exactPublicSource(row.source_ref)?.ref !== source.ref) return null;
     if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
     if (exactStatement != null && row.statement !== exactStatement) return null;
+    if (verifiedPostUnitsOnly) {
+      const exact = exactPublicSource(row.source_ref);
+      if (row.engine_verified !== true || exact?.family !== "posts"
+        || !publicPostUnitHref("/", exact.locator) || !UUID.test(clean(row.promoted_node_id))) return null;
+    }
     return await publicResearchPresentationEligible(row) ? row : null;
   }))).filter(Boolean);
-  const sources = await publicDiscoverySources(client, checked, numberMaterial);
+  let activeNodes = null;
+  if (verifiedPostUnitsOnly && checked.length) {
+    const ids = [...new Set(checked.map(row => row.promoted_node_id))];
+    const result = await client.from("nodes").select("id").in("id", ids).eq("is_active", true);
+    if (result.error || !Array.isArray(result.data)) throw result.error || new Error("public_nodes_unavailable");
+    activeNodes = new Set(result.data.map(node => node.id));
+  }
+  const admittedRows = activeNodes ? checked.filter(row => activeNodes.has(row.promoted_node_id)) : checked;
+  const sources = await publicDiscoverySources(client, admittedRows, { numberMaterial, exactPostReading: verifiedPostUnitsOnly });
   const rows = [];
   const seen = new Set();
   let omittedUnavailable = false;
   let unsupportedSourceRefs = 0;
   let unavailableSourceRows = 0;
-  for (const row of checked) {
-    const source = sources.get(exactPublicSource(row.source_ref)?.ref);
-    if (!source) {
+  for (const row of admittedRows) {
+    const exact = exactPublicSource(row.source_ref);
+    const source = exact && sources.get(postAdmissionKey(exact, verifiedPostUnitsOnly));
+    if (!source || (verifiedPostUnitsOnly && !source.unitHref)) {
       omittedUnavailable = true;
-      if (exactPublicSource(row.source_ref)) unavailableSourceRows += 1;
+      if (exact) unavailableSourceRows += 1;
       else unsupportedSourceRefs += 1;
       continue;
     }
@@ -459,7 +544,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       ...(includeZviWording && contributorId === ZVI_SOURCE_CONTRIBUTOR_ID && finding.zviSource
         ? { wordingReview: { id: row.id, statement: row.statement, kind: row.kind, value: row.value } } : {}),
       sourceOccurrenceRef: clean(row.source_ref),
-      sourceRoutePrecision: source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
+      sourceRoutePrecision: source.unitHref ? "exact_post_unit" : source.sourceRef.startsWith("posts:") ? "post_only_with_stored_source_locator"
         : source.sourceRef.startsWith("gallery_images:") ? "exact_gallery_occurrence"
           : sourceHref ? "exact_channel_occurrence" : "finding_details_only",
       ...(numberMaterial ? { sourceContributorId: source.contributorId || null,
@@ -471,10 +556,11 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
   }
   const hasMore = Boolean(nextCursor);
   return Object.freeze({ rows, hasMore, nextCursor,
-    omittedForReview: checked.length < page.length, omittedUnavailable,
+    omittedForReview: admittedRows.length < page.length, omittedUnavailable,
     ...(numberMaterial ? { gaps: { policy: page.length - checked.length, unsupportedSourceRefs, unavailableSourceRows } } : {}),
-    coverage: { scope: "existing-public-finding-view", sourceFamilies: ["channel_updates", "gallery_images", "posts"],
-      exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || checked.length < page.length },
+    coverage: { scope: verifiedPostUnitsOnly ? "existing-public-post-findings" : "existing-public-finding-view",
+      sourceFamilies: verifiedPostUnitsOnly ? ["posts"] : ["channel_updates", "gallery_images", "posts"],
+      exhaustiveCorpus: false, examined: page.length, returned: rows.length, partial: hasMore || omittedUnavailable || admittedRows.length < page.length },
   });
 }
 

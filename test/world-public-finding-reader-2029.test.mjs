@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
 
 import { fetchWorldPublicFindingById, fetchWorldPublicFindingsPage } from "../src/lib/research/worldPublicFindingReader.js";
 
@@ -14,6 +15,9 @@ function clientFor(tables) {
         select(fields) { call.select = fields; return builder; },
         eq(column, value) { call.filters.push(["eq", column, value]); return builder; },
         in(column, value) { call.filters.push(["in", column, value]); return builder; },
+        contains(column, value) { call.filters.push(["contains", column, value]); return builder; },
+        like(column, value) { call.filters.push(["like", column, value]); return builder; },
+        not(column, operator, value) { call.filters.push(["not", column, operator, value]); return builder; },
         or(value) { call.filters.push(["or", value]); return builder; },
         order() { return builder; },
         limit(value) { call.limit = value; return builder; },
@@ -62,6 +66,73 @@ function finding(extra = {}) {
     ...extra,
   };
 }
+
+test("an exact public finding opens its authored Post unit only when the stored anchor is unambiguous", async () => {
+  const dom = new JSDOM("");
+  const previousDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  const sourceRef = "posts:6011#unit-source";
+  const post = {
+    id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
+    home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
+  };
+  const unit = '<section id="unit-source" data-sod-unit="unit-source">מקור</section>';
+  try {
+    for (const [html, exact] of [[unit, true], [unit + unit, false], ['<p id="unit-source">מקור</p>', false]]) {
+      const { client, calls } = clientFor({
+        research_objects: { data: finding({ source_ref: sourceRef }) },
+        posts: { data: { ...post, content: `<div data-sod-update-stack data-reading-timeline>${html}</div>` } },
+      });
+      const projected = await fetchWorldPublicFindingById("finding-1", { publicClient: () => client, cache: false });
+      assert.equal(projected.sourceHref, "/post/sample-source" + (exact ? "?unit=unit-source#unit-source" : ""));
+      assert.equal(projected.sourceLocatorMissing, !exact);
+      assert.match(calls.find(call => call.table === "posts").select, /\bcontent\b/);
+    }
+  } finally {
+    globalThis.document = previousDocument;
+    dom.window.close();
+  }
+});
+
+test("the Treasury admits only public verified findings with an active graph node and a unique authored Post unit", async () => {
+  const dom = new JSDOM("");
+  const previousDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  const active = "00000000-0000-4000-8000-000000000101";
+  const inactive = "00000000-0000-4000-8000-000000000102";
+  const row = (i, locator, extra = {}) => finding({
+    id: `00000000-0000-4000-8000-00000000001${i}`, source_ref: `posts:6011#${locator}`, source: "post",
+    promoted_node_id: active, engine_verified: true, meta: { ext: { presentation: { statement_role: "research_statement" } } },
+    ...extra,
+  });
+  const unit = id => `<section id="${id}" data-sod-unit="${id}">מקור</section>`;
+  try {
+    const { client, calls } = clientFor({
+      research_objects: { data: [
+        row(1, "first"), row(2, "second"), row(3, "duplicate"), row(4, "hidden"),
+        row(5, "first", { promoted_node_id: inactive }), row(6, "second", { status: "candidate" }),
+        row(7, "first", { privacy_scope: "private" }), row(8, "second", { engine_verified: false }),
+      ] },
+      nodes: { data: [{ id: active }] },
+      posts: { data: { id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
+        home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
+        content: `<div data-sod-update-stack data-reading-timeline>${unit("first")}${unit("second")}
+          ${unit("duplicate")}${unit("duplicate")}<div hidden>${unit("hidden")}</div></div>`,
+      } },
+    });
+    const page = await fetchWorldPublicFindingsPage({ client, pageSize: 8, verifiedPostUnitsOnly: true });
+    assert.deepEqual(page.rows.map(item => item.sourceHref), ["first", "second"]
+      .map(id => `/post/sample-source?unit=${id}#${id}`));
+    assert.ok(page.rows.every(item => item.sourceRoutePrecision === "exact_post_unit"));
+    assert.deepEqual(calls.map(call => call.table), ["research_objects", "nodes", "posts"]);
+    assert.ok(calls[0].filters.some(filter => filter[0] === "like" && filter[1] === "source_ref"));
+    assert.ok(calls[1].filters.some(filter => filter[0] === "eq" && filter[1] === "is_active" && filter[2] === true));
+    assert.equal(page.coverage.partial, true);
+  } finally {
+    globalThis.document = previousDocument;
+    dom.window.close();
+  }
+});
 
 test("canonical Tzvi sources use the existing exact occurrence route without an external URL", async () => {
   const sourceId = "00000000-0000-4000-8000-000000000001";
@@ -181,4 +252,32 @@ test("reader performs no fuzzy fallback and a rejected cached read can retry", a
   await assert.rejects(fetchWorldPublicFindingById("missing-exact", { publicClient, cache: true }), /temporary/);
   assert.equal(await fetchWorldPublicFindingById("missing-exact", { publicClient, cache: true }), null);
   assert.equal(attempts, 2);
+});
+
+test("legacy atomic verification needs an exact public graph assertion and stays separate from publication", async () => {
+  const id = "00000000-0000-4000-8000-000000000121";
+  const source = "00000000-0000-4000-8000-000000000122";
+  const ref = "channel_updates:" + source;
+  const word = "צהלה ושמחה";
+  const row = finding({ id, source_ref: ref, kind: "fact", terms: [word], value: 489,
+    engine_verified: true, engine_detail: { [word]: { רגיל: 489 } }, meta: { governance: { published: false } } });
+  const channel = { id: source, channel: "torat-haremez", status: "live",
+    contributor_id: "c66f0464-0928-490e-be9b-66d8a87e7fc8", text: "צהלה ושמחה = 489" };
+  const link = { number: { type: "number", label: "489", is_active: true },
+    expression: { label: word, type: "entity", is_active: true, identity_key: "gw:word" },
+    metadata: { method_key: "רגיל" } };
+
+  for (const [edges, expected] of [[[link], true], [[link, link], false],
+    [[{ ...link, metadata: { method_key: "מילוי" } }], false]]) {
+    const { client, calls } = clientFor({ research_objects: { data: row }, channel_updates: { data: channel }, edges: { data: edges } });
+    const result = await fetchWorldPublicFindingById(id, { publicClient: () => client, cache: false });
+    assert.equal(result.publicationRecorded, false);
+    assert.equal(Boolean(result.recordedCalculation), expected);
+    if (expected) assert.deepEqual(result.recordedCalculation, { expression: word, method: "רגיל", value: 489, attachment: true });
+    const read = calls.find((call) => call.table === "edges");
+    assert.equal(read.limit, 2);
+    assert.deepEqual(read.filters.find(([op]) => op === "contains")[2].source_occurrences, [{
+      source_ref: ref, assertions: [{ research_object_id: id, finding_source_ref: ref }],
+    }]);
+  }
 });

@@ -444,7 +444,10 @@ export default async function handler(req, res) {
     for (const [field, value] of Object.entries(spec.eq || {})) params.set(field, `eq.${value}`);
     for (const [field, value] of Object.entries(spec.ilike || {})) params.set(field, `ilike.${value}`);
     if (spec.or?.length) params.set('and', `(${spec.or.map(value => `or(${value})`).join(',')})`);
-    if (spec.order?.length) params.set('order', spec.order.map(([field, asc]) => field + (asc ? '.asc' : '.desc')).join(','));
+    if (spec.order?.length) params.set('order', spec.order.map(([field, ascending, nullsFirst]) => {
+      const nulls = nullsFirst === undefined ? '' : nullsFirst ? '.nullsfirst' : '.nullslast';
+      return field + (ascending ? '.asc' : '.desc') + nulls;
+    }).join(','));
     return readContinuityRows(spec.table, Object.fromEntries(params), { signal });
   };
   const productionRouteState = productionReading ? decodedKey === "/unsubscribe" ? "public" : publicReadingPath(key, { search: continuitySearch }) : null;

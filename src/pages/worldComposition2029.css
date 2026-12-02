@@ -56,8 +56,8 @@
   content: "";
   pointer-events: none;
 }
-.sod29-world-orbit-finding h2 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
-.sod29-world-orbit-finding h2 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
+.sod29-world-orbit-finding h3 { margin: 0; font: 650 clamp(14px, 2vw, 17px)/1.4 var(--s29-font-ui); }
+.sod29-world-orbit-finding h3 a { color: var(--s29-ink); text-decoration-color: var(--s29-line-strong); text-underline-offset: 3px; }
 .sod29-world-orbit-finding p { margin: 0; color: var(--s29-ink-soft); font-size: 14px; line-height: 1.5; }
 .sod29-world-orbit-finding small { color: var(--s29-ink-soft); font-size: 11px; line-height: 1.45; }
 .sod29-orbit-finding-source { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--s29-accent-text); font-size: 13px; }
@@ -66,6 +66,33 @@
 .sod29-world-orbit-results:not([hidden]) { border-block-start: 1px solid var(--s29-line); margin-block-start: 12px; padding-block-start: 12px; }
 .sod29-world-deferred { min-block-size: 145px; }
 .sod29-world-orbit-finding a:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 3px; }
+
+.sod29-treasury-title { margin: 0 auto 12px; color: var(--s29-ink); text-align: center; font: 700 clamp(19px, 4vw, 26px)/1.25 var(--s29-font-ui); }
+.sod29-treasury-kind { color: var(--s29-accent-text); font-size: 12px; font-weight: 700; }
+.sod29-treasury-evidence {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  box-sizing: border-box; inline-size: 100%; margin-block: 3px; padding: 10px;
+  border-block: 1px solid var(--s29-line); color: var(--s29-ink); text-align: center;
+}
+.sod29-treasury-evidence > span:not(.sod29-treasury-letters) { color: var(--s29-accent-text); }
+.sod29-treasury-letters { display: inline-flex; gap: 4px; }
+.sod29-treasury-letters b { padding: 1px 4px; border-block-end: 2px solid var(--s29-line-strong); }
+.sod29-treasury-picks {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  max-inline-size: 44rem; margin: 12px auto 0;
+}
+.sod29-treasury-pick {
+  display: grid; grid-template-columns: 1fr; align-content: start; gap: 3px; min-inline-size: 0;
+  padding: 12px; border: 1px solid var(--s29-line); border-radius: 12px;
+  background: var(--s29-panel); color: var(--s29-ink); text-decoration: none; overflow-wrap: anywhere;
+}
+.sod29-treasury-pick > bdi { color: var(--s29-accent-text); font-weight: 750; line-height: 1.25; }
+.sod29-treasury-pick > strong { font-size: 14px; line-height: 1.35; }
+.sod29-treasury-pick:is(:hover,:focus-visible) { border-color: var(--s29-line-strong); text-decoration: underline; }
+.sod29-treasury-pick:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 2px; }
+.sod29-treasury-posts { max-inline-size: 44rem; margin-inline: auto; }
+.sod29-treasury-posts ul { display: grid; gap: 6px; list-style: none; padding: 0; }
+.sod29-treasury-posts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px; border-block-end: 1px solid var(--s29-line); }
 
 @media (max-width: 740px) {
   .sod29-world-orbit-stage {
@@ -76,7 +103,6 @@
   .sod29-world-orbit-stage .sod29-research-orbit { width: min(100%, 17rem); }
   .sod29-world-orbit-finding {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "explanation" "author" "date" "source";
     align-items: center;
     column-gap: 8px;
   }
@@ -88,11 +114,8 @@
     border-block-start: 0;
     border-inline-start: 1px solid var(--s29-line-strong);
   }
-  .sod29-world-orbit-finding h2 { grid-area: title; }
-  .sod29-world-orbit-finding p { grid-area: explanation; }
-  .sod29-world-orbit-finding small:not(.sod29-muted) { grid-area: author; }
-  .sod29-world-orbit-finding small.sod29-muted { grid-area: date; }
-  .sod29-orbit-finding-actions { grid-area: source; }
+  .sod29-treasury-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sod29-treasury-pick { padding-block: 8px; }
 }
 
 [data-world-story-entry] { margin-block-start: var(--w29-gap); }
@@ -171,6 +194,7 @@
 .sod29-root.surface-world .sod29-world-kind-card strong { font: 600 15px/1.4 var(--s29-font-ui); }
 .sod29-root.surface-world .sod29-world-kind-card p { margin: 0; color: var(--s29-muted); font: 400 13px/1.5 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sod29-root.surface-world .sod29-world-kind-card > span { margin-top: auto; color: var(--s29-accent-text); font: 500 12px/1.4 var(--s29-font-ui); }
+.sod29-world-cipher-art { aspect-ratio: 4 / 3; max-block-size: 164px; border-radius: 8px; background: var(--s29-panel-soft); }
 .sod29-root.surface-world .sod29-world-media-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .sod29-root.surface-world .sod29-world-media-shelf article { min-width: 0; overflow: hidden; border: 1px solid var(--s29-line); border-radius: 13px; background: var(--s29-panel); }
 .sod29-root.surface-world .sod29-world-media-shelf .sod29-canonical-media-figure { width: 100%; height: 164px; padding: 7px; }
@@ -534,3 +558,27 @@
 .sod29-world-corpus-review img { max-width: 100%; max-height: 300px; object-fit: contain; }
 .sod29-world-review-filters { margin-block: 12px; }
 .sod29-world-review-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sod29-root.surface-world [data-world-research-tone="phrase"] {
+  color: var(--r29-azure, var(--s29-accent-text));
+  font-weight: 700;
+}
+.sod29-root.surface-world [data-world-research-tone="calculation"] {
+  color: var(--r29-gold, var(--s29-brand-gold));
+  font-weight: 750;
+}
+.sod29-root.surface-world :is(a, button)[data-world-research-tone="calculation"] {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.sod29-root.surface-world [data-world-research-tone="pending"] {
+  color: var(--s29-ink);
+  text-decoration: underline dashed;
+  text-underline-offset: .23em;
+}
+.sod29-root.surface-world .map29-unit-calculations {
+  display: grid;
+  gap: .35rem;
+  margin-block: .4rem;
+  color: var(--s29-ink);
+}

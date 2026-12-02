@@ -21,7 +21,7 @@ const KIND_BUTTONS = ["p", "heading", "subtitle", "kicker", "closing"];
 const EMPTY_GX = Object.freeze({ phrase: "", methodKey: "", display: "letters", stated: "", by: "", sourceRef: "", note: "", where: "after", editNode: null });
 const IDENTITY_NAME = Object.freeze({ "yaniv-levi": "יניב לוי", "shachar-kandro": "יצחק שחר קנדרו", editorial: "בנוסח העריכה" });
 const sigOf = (blocks) => JSON.stringify(blocks.map((b) => [b.id, b.kind, b.text, b.align || "", b.item || ""]));
-const time = (ms) => new Date(ms).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+const time = (ms) => new Date(ms).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }); // date-rule-exempt: operational clock or editor time of day
 
 function WordDiff({ before, after }) {
   return <span className="sod29-ude-wd" dir="rtl">{wordDiff(before, after).map((part, index) => (part.t === "same" ? <span key={index}>{part.s}</span> : part.t === "del" ? <del key={index}>{part.s}</del> : <ins key={index}>{part.s}</ins>))}</span>;

@@ -9,8 +9,9 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("side rail is research-only: the classic and Guided matrices keep their current layout", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   assert.match(native, /const sideRail = researchProfile && !guidedProfile;/);
-  assert.match(native, /\{sideRail \? <div className="els29-native-matrix-with-rail"/);
-  // Exactly one rail is mounted; the non-research branch renders the matrix without it.
+  assert.match(native, /\(sideRail \|\| unifiedWorkspace\) \? <div className="els29-native-matrix-with-rail"/);
+  assert.match(native, /\{sideRail \? <MatrixSideRail [\s\S]*?\/> : null\}/);
+  // The workspace can share the wrapper, but only research mode mounts its controls.
   assert.equal((native.match(/<MatrixSideRail /g) || []).length, 1);
   assert.equal((native.match(/<MatrixSnapshot /g) || []).length, 2);
   assert.equal((native.match(/<ElsFoldedMatrix2029 /g) || []).length, 1);
@@ -19,7 +20,7 @@ test("side rail is research-only: the classic and Guided matrices keep their cur
 test("side zoom is the classic engine's zoom: it keeps fit-to-screen and the pinch never clears it", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   assert.doesNotMatch(native, /onZoom=/, "no side +/- zoom wiring remains");
-  assert.match(native, /onZoomChange=\{zoom => requestControl\("zoom-pinch", zoom\)\}/);
+  assert.match(native, /onZoomChange=\{zoom => requestControl\(sideRail \? "zoom-pinch" : "zoom-set", zoom\)\}/);
   const template = await read("tools/els/els-code.template.html");
   assert.match(template, /d\.action==="zoom-pinch"&&Number\.isFinite\(d\.value\)\)setZoom\(d\.value\)/);
   assert.ok((await read("public/tzofen.html")).includes('d.action==="zoom-pinch"'), "public/tzofen.html is generated from the template");
@@ -39,9 +40,9 @@ test("the matrix re-centres on the axis after every zoom and every fit change, l
 test("research mode only: the new cell rules, fit crop and recentring never reach the classic or Guided matrix", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   const css = await read("src/components/experience2029/elsNativeClassic2029.css");
-  // Exactly one snapshot is the research one; the other keeps the original zoom call and the original cell size.
-  assert.equal((native.match(/<MatrixSnapshot research /g) || []).length, 1);
-  assert.match(native, /<MatrixSnapshot state=\{displayState\} onZoomChange=\{zoom => requestControl\("zoom-set", zoom\)\}/);
+  // The shared snapshot only enables the research layout when the rail is active.
+  assert.equal((native.match(/<MatrixSnapshot research=\{sideRail\}/g) || []).length, 1);
+  assert.match(native, /<MatrixSnapshot state=\{displayState\}[^\n]*onZoomChange=\{zoom => requestControl\("zoom-set", zoom\)\}/);
   assert.match(native, /: clamp\(Math\.round\(26 \* zoom\), state\?\.ui\?\.selMode \? 44 : 16, 54\);/);
   assert.match(native, /if \(!research \|\| !matrix\?\.rows\?\.length/);
   // The letter follows the cell only under .is-research; the original fixed sizes and fit rules stay for everyone else.

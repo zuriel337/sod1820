@@ -37,7 +37,7 @@ test('pending scope changes publish only the committed snapshot and rollback emi
  const previous={status:'ok',scope:'torah',axis:{hitId:'50_1_5'}};
  const c=context([source('searchUncommitted'),source('elsState'),source('operationStatus'),'this.read=elsState;this.finish=operationStatus;'].join('\n'),{
   _nativeSearchOperation:{kind:'search',requestId:7,status:'searching',startedAt:Date.now(),previousScope:'torah',previousState:previous},_nativeFindingsOperation:null,
-  st:{scope:'tanakh'},emitted:[],postHost:()=>{},updateScopeUI:()=>{},scopeN:()=>0,
+  st:{scope:'tanakh'},emitted:[],postHost:()=>{},updateScopeUI:()=>{},scopeN:()=>0,clearTimeout,
  });
  c.emitState=()=>c.emitted.push(c.st.scope);
  assert.equal(c.read(),previous);

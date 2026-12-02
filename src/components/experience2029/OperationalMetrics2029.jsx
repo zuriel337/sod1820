@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getGaInsights, getVercelInsights, getSearchConsole } from "../../lib/visits.js";
 import SiteActivity2029 from "./SiteActivity2029.jsx";
+import DomainActions2029 from "./DomainActions2029.jsx";
 import { get2029Analytics } from "../../lib/analytics2029.js";
 import { SPEED_MIN_SAMPLES, speedAttention, speedBuildLabel, speedFixState, speedMetricRows, speedReadTimes } from "../../lib/speedCentre2029.js";
 import { current_state_20261117 as consolidationNow } from "../../../docs/reviews/unified-performance-consolidation-20261031.json";
 
 const number = v => v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v).toLocaleString("he-IL", { maximumFractionDigits: 3 });
-const clock = v => v && Number.isFinite(Date.parse(v)) ? new Date(v).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+const clock = v => v && Number.isFinite(Date.parse(v)) ? new Date(v).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"; // date-rule-exempt: operational clock or editor time of day
 const ago = hours => hours == null ? "" : hours < 1 / 60 ? "עכשיו" : hours < 1 ? `לפני ${Math.round(hours * 60)} דקות` : `לפני ${Math.round(hours * 10) / 10} שעות`;
 const share = v => v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) * 100).toLocaleString("he-IL", { maximumFractionDigits: 1 })}%`;
 const sumOf = (rows, key) => Array.isArray(rows) && rows.length ? rows.reduce((total, row) => total + (Number(row?.[key]) || 0), 0) : null;
@@ -94,6 +95,7 @@ function OperationalMetricsBody({ principal, refreshToken, providersOpen }) {
 
   return <>
     <SiteActivity2029 data={rum.data?.site_activity} unavailable={rum.error || rum.loading} />
+    <DomainActions2029 />
     <section className="sod29-section" data-experience-capability="speed-centre" aria-label="מהירות וביצועים">
       <div className="sod29-section-head">
         <div><div className="sod29-kicker">SPEED · מרכז הבקרה</div><h2>מהירות וביצועים</h2>

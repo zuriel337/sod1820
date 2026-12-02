@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { canPopWorldReturn, wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { readWorldChannelOccurrence } from "../../lib/research/worldChannelOccurrence2029.js";
 import { channelUpdateOccurrenceId, contributorSourceLocator, sourceOccurrenceElementId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
@@ -10,7 +11,7 @@ import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 const HeichalFindingAction = React.lazy(() => import("../heichal/HeichalFindingAction2029.jsx"));
 
 function focusReading(node) {
-  if (!node) return;
+  if (!node || wasReturnedEntry()) return;
   const frame = requestAnimationFrame(() => {
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: "start" });
@@ -35,11 +36,12 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
   useEffect(() => { if (state) return focusReading(anchor.current); }, [state]);
 
   const finding = state?.finding;
-  return <section id={`source-finding-${findingId}`} ref={anchor} tabIndex={-1} className="sod29-section">
+  return <section id={`source-finding-${findingId}`} data-world-return-pending={!state || undefined}
+    data-world-return-anchor ref={anchor} tabIndex={-1} className="sod29-section">
     {finding ? <>
       <h3>{finding.statement}</h3><p>{finding.statusLabel} · {finding.attributionLabel || "ייחוס לא צוין"}</p>
       <div className="sod29-actions">
-        <Link className="sod29-action" to={finding.canonicalFindingHref} state={{ returnTo: returnHref }}>לממצא המלא</Link>
+        <Link className="sod29-action" to={finding.canonicalFindingHref} state={worldReturnLinkState(returnHref)}>לממצא המלא</Link>
         {HeichalFindingAction ? <React.Suspense fallback={null}><HeichalFindingAction findingId={findingId}
           title={finding.statement} findingHref={finding.canonicalFindingHref} sourceRef={sourceRef} returnHref={returnHref} /></React.Suspense> : null}
       </div>
@@ -49,6 +51,7 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
 
 export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFinding, via }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const anchor = useRef(null);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState(null);
@@ -73,10 +76,16 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
   const readingReturn = approvedReturnHref(location.state?.returnTo,
     typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin);
   const videoReturn = /^\/video\/[0-9a-f]{32}$/i.test(location.state?.videoReturn || "") ? location.state.videoReturn : null;
-  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1} data-exact-source={sourceRef}>
+  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1}
+    data-world-return-pending={!resolved || undefined} data-world-return-anchor data-exact-source={sourceRef}>
     <div className="sod29-section-head"><div><h2>הודעת המקור</h2>{item ? <GroupSourceBadge item={item} /> : null}</div>
       <div className="sod29-actions">
-        {readingReturn && readingReturn !== returnHref ? <Link className="sod29-action" to={readingReturn}>חזרה למקום הקריאה</Link> : null}
+        {readingReturn && readingReturn !== returnHref ? <Link className="sod29-action" to={readingReturn} onClick={(event) => {
+          if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+            || !canPopWorldReturn(readingReturn, location.state)) return;
+          event.preventDefault();
+          navigate(-1);
+        }}>חזרה למקום הקריאה</Link> : null}
         {zvi ? <Link className="sod29-action" to={group ? `/world?view=sources&source=tzvi-opoc${at ? `&at=${encodeURIComponent(at)}&sourceRef=${encodeURIComponent(sourceRef)}` : ""}#world-zvi-source-timeline` : libraryHref}>לספריית צבי</Link> : null}
         {via === "home" ? <Link className="sod29-action" to="/2029#home-sources">למקורות בדף הבית</Link> : null}
         {videoReturn ? <Link className="sod29-action" to={videoReturn}>חזרה לסרטון</Link> : null}

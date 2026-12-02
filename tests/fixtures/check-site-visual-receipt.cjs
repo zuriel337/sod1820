@@ -6,10 +6,12 @@ const path = require('node:path');
 
 // Only the existing anonymous public scenarios call this helper. Never put page text,
 // query strings, browser storage, user IDs or response bodies into the shared index.
-async function captureGuestEvidence(page, { file, surface, action, dataSource = 'public-guest-ui', fullPage = false, mask = [] }, directory) {
+async function captureGuestEvidence(page, { file, surface, action, dataSource = 'public-guest-ui', fullPage = false, mask = [],
+  origin = 'http://127.0.0.1:4173' }, directory) {
   if (!/^[a-z][a-z0-9-]*\.png$/.test(file)) throw new Error('Invalid visual evidence filename');
   const url = new URL(page.url());
-  if (url.origin !== 'http://127.0.0.1:4173' || decodeURIComponent(url.pathname) !== surface) {
+  if (url.origin !== origin || !['http://127.0.0.1:4173', 'https://sod1820.co.il'].includes(origin)
+    || decodeURIComponent(url.pathname) !== surface) {
     throw new Error('Unexpected capture surface');
   }
   const theme = await page.locator('html').getAttribute('data-theme-2029');

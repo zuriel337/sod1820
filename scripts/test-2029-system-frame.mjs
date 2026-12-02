@@ -262,8 +262,10 @@ assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);
 assert.match(frame, /openNumber\(value != null/);
 assert.equal(frame.includes("<small>בדיקה</small>"), false, "Inspect must route through contextual Action rather than a permanent island slot");
 // Typed Now (approved Home bottom-bar structure): world / for-me / Raziel, each opening an existing frame surface.
-assert.match(frame, /function NowTabs2029\(/);
-assert.match(frame, /hint: "מה חדש בעולם", on: onWorld/);
+const nowPublications = read("src/components/experience2029/NowPublications2029.jsx");
+assert.match(frame, /const NowTabs2029 = React.lazy\(/);
+assert.match(nowPublications, /function NowTabs2029\(/);
+assert.match(nowPublications, /hint: "מה חדש בעולם", on: onWorld/);
 assert.match(frame, /onWorld=\{openAttention\} onMe=\{openWorkspace\}/);
 assert.match(frame, /className="sod29-bar-zone is-context"/);
 assert.match(frame, /className="sod29-bar-zone is-actions"/);
