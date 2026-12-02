@@ -43,6 +43,7 @@ test('every st.res assignment is census-classified (verified-eager, cache-verifi
     /st\.res=res;/, // autoTerms scratch (finally-restored)
     /st\.res=save\.res;/, /st\.res=sv\.res;/, /st\.res=findAll\(item\.term,4000\);/, // scratch + restore
     /st\.res=discovered;/, // regular/search restore: verified discovery, latest-request guard below
+    /st\.res=\{\.\.\.extra,hits\};/, // saved opening: verified background discovery, same request and selected occurrence
     /st\.res=resA;/, // cross: resA from faVerified cache
     /st\.res=R\.resA;/, // cross-simple: prefetchVerified([A,B])
     /st\.res=st\.crossResCache\[z\.axis\];/, // free-cross: resCache from faVerified
@@ -55,7 +56,7 @@ test('every st.res assignment is census-classified (verified-eager, cache-verifi
   ];
   const found = [...code.matchAll(/st\.res=[^;\n]*;?/g)].map((m) => m[0]);
   for (const f of found) assert.ok(allowed.some((a) => a.test(f)), `unclassified st.res assignment: ${f}`);
-  assert.equal(found.length, 16, 'st.res assignment census changed - classify the new site');
+  assert.equal(found.length, 17, 'st.res assignment census changed - classify the new site');
   const emptyCross=code.slice(code.indexOf('function commitEmptyCross('),code.indexOf('function startNameSearch('));
   assert.equal([...code.matchAll(/vstate:"LOCAL_NO_HIT",vtrace:\[\]\}/g)].length,1,'the empty local no-hit literal exists only in commitEmptyCross');
   assert.match(emptyCross,/st\.res=\{hits:\[\],capped:0,[^}]*discoveryComplete:false,vstate:"LOCAL_NO_HIT",vtrace:\[\]\};/);
@@ -72,7 +73,14 @@ test('every st.res assignment is census-classified (verified-eager, cache-verifi
   assert.match(commitGap,/sample=\{hits:\(sample\.hits\|\|\[\]\)\.filter\(isGov\),/,'a stopped search keeps only verified occurrences');
   assert.match(commitGap,/if\(!hasGov\(mergeOrderedHits\(sample,page\)\)\)\{\+\+_matrixRequestSeq;invalidateSearchOperation\(\);return;\}/,
     'a stop with nothing verified keeps the earlier matrix');
-  const restore=code.slice(code.indexOf('const discovered=await discoverVerified(item.term'),code.indexOf('let idx=-1;',code.indexOf('const discovered=await discoverVerified(item.term')));
+  const loadStart=code.indexOf('async function loadMatrix(');
+  const restoreStart=code.indexOf('async function restoreMatrix(');
+  const background=code.slice(loadStart,restoreStart);
+  assert.match(background,/await discoverVerified\(item\.term,4000,operation,selected,true,true\)/);
+  assert.match(background,/if\(!extra\|\|requestSeq!==_matrixRequestSeq\|\|st\.res!==result\|\|occ\(\)!==selected\|\|extra\.vstate!=="VERIFIED"\)return;/);
+  assert.match(background,/if\(!hits\.includes\(selected\)\)return;\s*st\.res=\{\.\.\.extra,hits\};/);
+  const restore=code.slice(restoreStart,code.indexOf('let idx=-1;',restoreStart));
+  assert.match(restore,/await promoteVerified\(\{t,hits:\[anchor\],.*\},st\.scope,operation\)/,'the exact saved anchor reaches the verifier before showing the axis');
   assert.match(restore,/await promoteVerified\(/,'targeted legacy skip still uses canonical admission');
   const guarded=restore.slice(restore.lastIndexOf('if(requestSeq!==_matrixRequestSeq)return;'));
   assert.ok(guarded.includes('st.res=discovered;'));
@@ -134,13 +142,15 @@ test('every host message type is classified (coordinate-bearing ones are gated a
   const operation = code.slice(code.indexOf('function operationStatus('), code.indexOf('function beginOperation('));
   // 18.11.2026: the operation also carries how many occurrences or meetings were found so far (an integer) and whether the search was
   // stopped partway (a flag). Neither is a coordinate; every message of the operation is pinned to exactly these fields.
-  assert.match(operation, /postHost\(\{type:"operation",kind:operation\.kind,requestId:operation\.requestId,status,\.\.\.\(message\?\{message\}:\{\} \),\s*elapsedMs:Math.max\(0,Date.now\(\)-operation.startedAt\),progress:progress\|\|null,\s*\.\.\.\(Number\.isInteger\(operation\.found\)\?\{found:operation\.found\}:\{\}\),\.\.\.\(operation\.partialStop\?\{partial:true\}:\{\}\)\}\)/,
+  assert.match(operation, /postHost\(\{type:"operation",kind:operation\.kind,requestId:operation\.requestId,status,\.\.\.\(message\?\{message\}:\{\} \),\s*elapsedMs:Math.max\(0,Date.now\(\)-operation.startedAt\),progress:progress\|\|null,\.\.\.\(reason\?\{reason\}:\{\}\),\s*\.\.\.\(Number\.isInteger\(operation\.found\)\?\{found:operation\.found\}:\{\}\),\.\.\.\(\(operation\.partialStop\|\|operation\.degradedReason\)\?\{partial:true\}:\{\}\)\}\)/,
     'operation acknowledges a request and its status without transmitting candidate coordinates');
   assert.match(operation, /if\(!operation\|\|operation\.terminal\|\|!Number\.isInteger\(count\)\|\|count===operation\.found\)return;/, 'the found value is an integer count only');
   assert.match(operation, /postHost\(\{type:"operation",kind:operation\.kind,requestId:operation\.requestId,status:operation\.status\|\|"searching",\s*elapsedMs:Math\.max\(0,Date\.now\(\)-operation\.startedAt\),progress:operation\.lastProgress\|\|null,found:count\}\)/);
   assert.equal([...operation.matchAll(/postHost\(/g)].length, 2, 'the operation sends exactly two message shapes');
   assert.doesNotMatch(operation, /positions|hitId|start_index|start:|skip:/);
-  assert.ok(code.includes('function emitState()') && /postHost\(s\)/.test(code));
+  const emitState = code.slice(code.indexOf('function emitState('), code.indexOf('let _healBusy'));
+  assert.match(emitState, /const s=elsState\(\).*postHost\(s\)/);
+  assert.match(emitState, /if\(verify\)try\{healGoverned\(\)/);
 });
 
 test('iframe accepts every sod-host command only from the exact parent window', () => {

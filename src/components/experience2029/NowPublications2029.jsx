@@ -1,9 +1,12 @@
+import { emit } from "../../lib/events.js";
+import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
+import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
-import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { relativeTimeLabel, timelineDateLabel } from "../../lib/relativeTime2029.js";
 import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
 import { NowPinnedMessage2029, NowSourceEmpty2029, NowSourcePicker2029 } from "./NowRoyalCenter2029.jsx";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
@@ -16,6 +19,9 @@ import "./nowPublications2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
+
+const LatestCipherRowSlot = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("./LatestCipherRowSlot2029.jsx")) : null;
 
 // An Or HaGeula video shown in Now is shared to its own canonical item address (the same one its full page uses), through the ONE
 // ShareActions. Only a published Or HaGeula update has that address; other rows are unchanged.
@@ -44,7 +50,7 @@ function SiteNewsHistory() {
     {launch && <p>{launch.text}</p>}
     <details><summary>עדכונים היסטוריים · האתר הישן</summary>
       {failed ? <p role="status">טעינת הארכיון נכשלה.</p> : rows === null ? <p role="status">טוען עדכונים…</p> :
-        <ul>{history.map(row => <li key={row.id}><time dateTime={row.created_at}>{recordTimeLabel(row.created_at, "bilingual", "זמן לא צוין")}</time><p>{row.text}</p></li>)}</ul>}
+        <ul>{history.map(row => <li key={row.id}><time dateTime={row.created_at}>{timelineDateLabel(row.created_at, "זמן לא צוין")}</time><p>{row.text}</p></li>)}</ul>}
     </details>
   </section>;
 }
@@ -61,7 +67,6 @@ function orGeulaVideoShareUrl(model) {
 const PAGE = 12;
 // ZURIEL 8.11.2026: "Now" always shows relative time in the same Home style (shared helper), wherever the window is opened.
 // The Hebrew + Gregorian rule for other surfaces is unchanged (they never pass through here).
-const NOW_TIME_MODE = "relative";
 
 // Visible preview inside the row: never autoplays. A video without a poster shows its first frame (metadata only).
 function RowPreview({ model }) {
@@ -79,7 +84,7 @@ function RowPreview({ model }) {
 const LiveDot = ({ label }) => label ? <i className="sod29-nowpub-dot" role="img" aria-label={label} title={label} /> : null;
 
 function RowHead({ model, timeMode }) {
-  const when = recordTimeLabel(model.at, NOW_TIME_MODE, "זמן לא צוין");
+  const when = relativeTimeLabel(model.at, "זמן לא צוין");
   const rich = Boolean(model.previewKind);
   return <>
     {rich ? <RowPreview model={model} /> : <NowThumb2029 model={model} />}
@@ -215,7 +220,7 @@ function RunGroup({ entry, children }) {
   // The closed group shows when its LAST update arrived (relative, same helper as every row).
   const latest = latestRunAt(entry.models);
   return <li><details className="sod29-nowpub-run r29-card" data-tone="ember" data-now-run={entry.sourceName}>
-    <summary><strong>{entry.sourceName}</strong><span>{entry.models.length} הודעות</span>{latest ? <span>עדכון אחרון · <time dateTime={latest}>{recordTimeLabel(latest, NOW_TIME_MODE, "")}</time></span> : null}<span className="is-unverified">מקור · טרם נבדק</span><em>{entry.models[0].title}</em></summary>
+    <summary><strong>{entry.sourceName}</strong><span>{entry.models.length} הודעות</span>{latest ? <span>עדכון אחרון · <time dateTime={latest}>{relativeTimeLabel(latest)}</time></span> : null}<span className="is-unverified">מקור · טרם נבדק</span><em>{entry.models[0].title}</em></summary>
     <ul className="sod29-nowpub-list">{children}</ul>
   </details></li>;
 }
@@ -248,7 +253,7 @@ function BoxGroup({ entry, children }) {
       {lead.logo ? <img className="sod29-nowpub-box-logo" src={lead.logo.src} alt="" width="40" height="40" loading="lazy" decoding="async" /> : null}
       <span className="sod29-nowpub-box-text">
         <strong>{entry.label}</strong>
-        <span><span>{entry.models.length} {entry.models.length === 1 ? "עדכון" : "עדכונים"}</span>{fresh ? <b className="sod29-nowpub-box-new r29-badge is-new">חדש</b> : null}{entry.latest ? <span>עדכון אחרון · <time dateTime={entry.latest}>{recordTimeLabel(entry.latest, NOW_TIME_MODE, "")}</time></span> : null}</span>
+        <span><span>{entry.models.length} {entry.models.length === 1 ? "עדכון" : "עדכונים"}</span>{fresh ? <b className="sod29-nowpub-box-new r29-badge is-new">חדש</b> : null}{entry.latest ? <span>עדכון אחרון · <time dateTime={entry.latest}>{relativeTimeLabel(entry.latest)}</time></span> : null}</span>
         <em>{lead.title}</em>
       </span>
     </summary>
@@ -293,7 +298,7 @@ function WideRow({ model, selected, onSelect, timeMode }) {
 
 function WideDetail({ model, onOpen, feed, timeMode, autoPlay, onSource }) {
   if (!model) return <p className="sod29-nowpub-empty" role="status">בחרו פרסום מהרשימה.</p>;
-  const when = recordTimeLabel(model.at, NOW_TIME_MODE, "זמן לא צוין");
+  const when = relativeTimeLabel(model.at, "זמן לא צוין");
   return <article className="sod29-nowpub-pane" data-tone={model.tone} aria-label={model.title}>
     <h3 className="sod29-nowpub-pane-title"><LiveDot label={model.dot} />{model.title}</h3>
     <small className="sod29-nowpub-meta">
@@ -333,7 +338,6 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   // Opened from the bottom bar (ZURIEL 19.11.2026) the window has the bar's width: the single list with inline expansion, as on a phone.
   const wide = useWide(compact ? BAR_WIDE_QUERY : WIDE_QUERY);
   const [selectedId, setSelectedId] = useState(null), [playId, setPlayId] = useState(null);
-  useEffect(() => { feed?.requestNowDetails?.(); }, [feed?.requestNowDetails]);
   const rows = Array.isArray(feed?.expandedRows) ? feed.expandedRows : Array.isArray(feed?.rows) ? feed.rows : [];
   const allModels = useMemo(() => nowModels(rows, Date.now(), feed?.seen), [rows, feed?.seen]);
   // The pinned central message is shown ONCE, as the card above the list; the same publication is not repeated as a row.
@@ -382,6 +386,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   return <section className="sod29-nowpub is-royal r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
     {/* ZURIEL 25.11.2026: «דופק האתר» (one fixed 168h read of the one public reader), above everything else in the window. */}
     <NowPulseLineSlot2029 onOpen={onOpen} />
+    {LatestCipherRowSlot ? <React.Suspense fallback={null}><LatestCipherRowSlot layoutReady={!initialLoading} /></React.Suspense> : null}
     {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} onOpen={onOpen} /> : null}
     <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} />
     {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
@@ -441,6 +446,28 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
 
 // "עדכונים אחרונים" at the end of a Post is a compact view of this window (the same models, the order of "הכול"), so it travels with it: the Post
 // loads it from here, and the row it shares with the Home stays in the chunk the Home and "עכשיו" already share (no new chunk, entry unchanged).
-export { default as PostLatestUpdates2029 } from "./PostLatestUpdates2029.jsx";
+// Typed "Now": what is happening in the world, for me, and what Raziel can continue.
+// Each tab opens an existing frame surface; no data is invented here.
+export function NowTabs2029({ task, onWorld, onMe, onRaziel, razielLocked = false }) {
+  const tabs = [
+    { id: "world", label: "בעולם", hint: "מה חדש בעולם", on: onWorld, pressed: true },
+    { id: "me", label: task ? task.status === "RUNNING" ? "סורק" : "תוצאות" : "בשבילי", hint: task ? `${task.phase} · ${task.origin.term}` : "העדכונים והמסלול שלי", on: onMe, pressed: false },
+    { id: "rz", label: razielLocked ? "רזיאל · נעול" : "רזיאל מציע", hint: razielLocked ? "רזיאל נעול זמנית" : "המשך עם רזיאל", on: onRaziel, pressed: false, disabled: razielLocked },
+  ];
+  return <div className="sod29-now" role="group" aria-label="עכשיו">
+    {tabs.map((tab) => <button key={tab.id} type="button" className={`sod29-now-tab is-${tab.id}`} aria-pressed={tab.pressed} aria-label={`עכשיו · ${tab.label}`} title={tab.hint} onClick={tab.on} disabled={tab.disabled}>
+      <span className="sod29-now-dot" aria-hidden="true" /><span className="sod29-now-label">{tab.label}</span>
+    </button>)}
+  </div>;
+}
+
+function reportPostLinkIntent(postId) {
+  registerNavSpec2029();
+  emit("nav_2029", "post_link_intent", { props: { from_surface: "post_latest", target_post_id: postId } });
+}
+
+export function PostLatestUpdates2029(props) {
+  return <LatestUpdates {...props} onPostLinkIntent={reportPostLinkIntent} />;
+}
 
 export { RowDetail as NowRowDetail2029 };

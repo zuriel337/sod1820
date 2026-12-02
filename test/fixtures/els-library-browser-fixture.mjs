@@ -58,6 +58,7 @@ export function libraryFixturePlugin() {
     'library-entry': libraryEntry,
     'AuthContext.jsx': libraryAuth,
     'supabase.js': libraryDatabase,
+    'researchViewMode.js': `import {supabase} from '/src/lib/supabase.js'; export const getPublicResearchClient=()=>supabase;`,
     'ResearchProvider.jsx': `const research={context:null,updateResearchContext:()=>{}};export const useResearch=()=>research;`,
     'RazielSessionMount2029.jsx': `import {normalizeElsRazielPlanningAction,deriveLockedElsSearchPlan} from '/src/lib/research/elsRazielPlanning.js';
       window.__razielPlannerCalls=[];

@@ -15,6 +15,8 @@ function clientFor(tables) {
         select(fields) { call.select = fields; return builder; },
         eq(column, value) { call.filters.push(["eq", column, value]); return builder; },
         in(column, value) { call.filters.push(["in", column, value]); return builder; },
+        like(column, value) { call.filters.push(["like", column, value]); return builder; },
+        not(column, operator, value) { call.filters.push(["not", column, operator, value]); return builder; },
         or(value) { call.filters.push(["or", value]); return builder; },
         order() { return builder; },
         limit(value) { call.limit = value; return builder; },
@@ -85,6 +87,46 @@ test("an exact public finding opens its authored Post unit only when the stored 
       assert.equal(projected.sourceLocatorMissing, !exact);
       assert.match(calls.find(call => call.table === "posts").select, /\bcontent\b/);
     }
+  } finally {
+    globalThis.document = previousDocument;
+    dom.window.close();
+  }
+});
+
+test("the Treasury admits only public verified findings with an active graph node and a unique authored Post unit", async () => {
+  const dom = new JSDOM("");
+  const previousDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  const active = "00000000-0000-4000-8000-000000000101";
+  const inactive = "00000000-0000-4000-8000-000000000102";
+  const row = (i, locator, extra = {}) => finding({
+    id: `00000000-0000-4000-8000-00000000001${i}`, source_ref: `posts:6011#${locator}`, source: "post",
+    promoted_node_id: active, engine_verified: true, meta: { ext: { presentation: { statement_role: "research_statement" } } },
+    ...extra,
+  });
+  const unit = id => `<section id="${id}" data-sod-unit="${id}">מקור</section>`;
+  try {
+    const { client, calls } = clientFor({
+      research_objects: { data: [
+        row(1, "first"), row(2, "second"), row(3, "duplicate"), row(4, "hidden"),
+        row(5, "first", { promoted_node_id: inactive }), row(6, "second", { status: "candidate" }),
+        row(7, "first", { privacy_scope: "private" }), row(8, "second", { engine_verified: false }),
+      ] },
+      nodes: { data: [{ id: active }] },
+      posts: { data: { id: 6011, slug: "sample-source", source: "source_document", title: "מקור",
+        home_hidden: false, tags: [], date: "2026-10-23T10:00:00Z",
+        content: `<div data-sod-update-stack data-reading-timeline>${unit("first")}${unit("second")}
+          ${unit("duplicate")}${unit("duplicate")}<div hidden>${unit("hidden")}</div></div>`,
+      } },
+    });
+    const page = await fetchWorldPublicFindingsPage({ client, pageSize: 8, verifiedPostUnitsOnly: true });
+    assert.deepEqual(page.rows.map(item => item.sourceHref), ["first", "second"]
+      .map(id => `/post/sample-source?unit=${id}#${id}`));
+    assert.ok(page.rows.every(item => item.sourceRoutePrecision === "exact_post_unit"));
+    assert.deepEqual(calls.map(call => call.table), ["research_objects", "nodes", "posts"]);
+    assert.ok(calls[0].filters.some(filter => filter[0] === "like" && filter[1] === "source_ref"));
+    assert.ok(calls[1].filters.some(filter => filter[0] === "eq" && filter[1] === "is_active" && filter[2] === true));
+    assert.equal(page.coverage.partial, true);
   } finally {
     globalThis.document = previousDocument;
     dom.window.close();

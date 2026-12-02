@@ -137,7 +137,7 @@
    "also_on": [
     "workflow_dispatch"
    ],
-   "timeout_minutes": null,
+   "timeout_minutes": 12,
    "cost_class": "install-or-build",
    "duplicate_name": false,
    "proposal": {
@@ -154,7 +154,7 @@
    "also_on": [
     "workflow_dispatch"
    ],
-   "timeout_minutes": null,
+   "timeout_minutes": 15,
    "cost_class": "browser",
    "duplicate_name": false,
    "proposal": {
@@ -171,7 +171,7 @@
    "also_on": [
     "workflow_dispatch"
    ],
-   "timeout_minutes": null,
+   "timeout_minutes": 15,
    "cost_class": "browser",
    "duplicate_name": false,
    "proposal": {
@@ -188,7 +188,7 @@
    "also_on": [
     "workflow_dispatch"
    ],
-   "timeout_minutes": null,
+   "timeout_minutes": 15,
    "cost_class": "browser",
    "duplicate_name": false,
    "proposal": {
@@ -205,12 +205,46 @@
    "also_on": [
     "workflow_dispatch"
    ],
-   "timeout_minutes": null,
+   "timeout_minutes": 10,
    "cost_class": "light",
    "duplicate_name": false,
    "proposal": {
     "tier": "aggregator-candidate",
-    "reason": "Path-filtered final check: requires contracts, all three browser jobs and complete coverage; still advisory on PRs outside these paths. Ruleset and always-triggered required-now proposal unchanged."
+    "reason": "Path-filtered final check: requires the scope job, contracts, and either all three browser jobs with complete coverage (full), the shared-frame scenarios with exact coverage (frame), or contracts only (core); still advisory on PRs outside these paths. Ruleset and always-triggered required-now proposal unchanged."
+   }
+  },
+  {
+   "check": "els-scope",
+   "workflow_file": "els-core-compatibility-gate.yml",
+   "job_id": "els-scope",
+   "pr_trigger": "paths",
+   "pr_branches": null,
+   "also_on": [
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 5,
+   "cost_class": "light",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "advisory-path-filtered",
+    "reason": "Internal ELS child job: decides full, frame or core from the change (scripts/els-gate-scope.mjs). Not proposed as a separate required ruleset check."
+   }
+  },
+  {
+   "check": "els-browser-frame",
+   "workflow_file": "els-core-compatibility-gate.yml",
+   "job_id": "els-browser-frame",
+   "pr_trigger": "paths",
+   "pr_branches": null,
+   "also_on": [
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 15,
+   "cost_class": "browser",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "advisory-path-filtered",
+    "reason": "Internal ELS child job: the native scenarios that mount the real shared frame, when only the shared frame changed. Not proposed as a separate required ruleset check."
    }
   },
   {
@@ -590,6 +624,12 @@
    "base_commit": "20886b760787d1decfe63c67801880c498d061c2",
    "scope": "sitewide-statistics-2029.yml",
    "change": "Add one path-filtered isolated statistics acceptance job. Existing required-now proposals and repository ruleset unchanged."
+  },
+  {
+   "date": "2026-12-01",
+   "base_commit": "96b6e358eb853ba1e7f2617ea68746c0f9c8642d",
+   "scope": "els-core-compatibility-gate.yml",
+   "change": "ZURIEL 1.12.2026 (speed): add the els-scope child (full/frame/core) and the els-browser-frame child (shared-frame scenarios only); timeouts on every ELS job; path filter adds the engine's build input/output and ELS modules and drops entries that start the gate without anything it runs. Existing required-now proposals and repository ruleset unchanged."
   }
  ]
 }

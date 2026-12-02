@@ -45,11 +45,11 @@ for (const width of [390, 1440]) {
       const card = page.locator(".h29-stream-video");
       const play = card.getByRole("button", { name: "הפעלת הסרטון · " + gallery.name });
       await play.waitFor({ timeout: 20000 });
-      const map = page.locator(".h29-pinlead");
+      const map = page.locator("[data-home-flagship]");
       const [mapBox, cardBox] = await Promise.all([map.boundingBox(), card.boundingBox()]);
       assert.ok(mapBox && cardBox);
-      if (width === 390) assert.ok(cardBox.y >= mapBox.y + mapBox.height - 1);
-      else assert.ok(Math.abs(cardBox.y - mapBox.y) < 2 && cardBox.x + cardBox.width <= mapBox.x + 1);
+      assert.ok(cardBox.y >= mapBox.y + mapBox.height - 1);
+      assert.equal(await page.locator("[data-home-pinned-lead]").count(), 0);
       assert.ok((await card.getByRole("link").getAttribute("href")).includes(id));
       assert.equal(downloads, 0);
       if (width === 390) await play.click();
@@ -66,7 +66,7 @@ for (const width of [390, 1440]) {
       await reread;
       await page.locator(".h29-stream-slot").waitFor({ state: "detached" });
       assert.equal(await card.count(), 0);
-      assert.ok(await page.locator(".h29-pinlead").isVisible());
+      assert.ok(await page.locator("[data-home-flagship]").isVisible());
     } finally { await browser.close(); }
   });
 }

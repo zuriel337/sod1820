@@ -92,16 +92,14 @@ test("/code keeps the existing cipher inside the canonical framed feature gate",
 
 test("integration is one optional slot and one callsite; hero, posts and stream are untouched", () => {
   assert.equal((composition.match(/elsEntry/g) || []).length, 3); // prop name, truthiness check, rendered child
-  assert.match(composition, /\{elsEntry \? <Reveal id="els-entry">\{elsEntry\}<\/Reveal> : null\}/);
-  // ZURIEL 17.11.2026: the pinned reality-map lead and live updates precede ELS. ZURIEL 25.11.2026 (D1-D11): the live updates now OPEN the Home, before the lead.
-  const els = composition.indexOf("elsEntry ? <Reveal");
-  const ciphers = composition.indexOf('<Section label="הצפנים האחרונים בתורה">');
-  const lead = composition.indexOf("<HomePinnedLead");
-  const updates = composition.indexOf("<HomeLiveUpdates");
+  assert.match(composition, /elsEntry \? <Section title="הצופן התנ״כי"[^]*?to="\/codes"[^]*?elsAdmitted \? elsEntry : null/);
+  const els = composition.indexOf("elsEntry ? <Section");
+  const ciphers = composition.indexOf("<LatestCipherRowSlot2029");
+  const lead = composition.indexOf("<HomeFlagshipRegion");
+  const updates = composition.indexOf("<PostLatestUpdates2029 home");
   assert.ok(updates > composition.indexOf(`data-experience-capability="home-composition"`) && updates < lead && lead < els && els < ciphers);
-  assert.ok(ciphers < composition.indexOf("<HomeFlagshipRegion"));
-  assert.ok(composition.indexOf("<HomeFlagshipRegion") < composition.indexOf("<HomeOtherSeries"));
-  assert.ok(composition.indexOf("<HomeOtherSeries") < composition.indexOf("<HomeFeaturedPost2029"));
+  assert.ok(composition.indexOf("<HomeFeaturedPost2029") < els);
+  assert.ok(ciphers < composition.indexOf("<HomeOtherSeries"));
   assert.ok(els < composition.indexOf(`<Reveal id="story"`));
   assert.match(home, /elsEntry=\{<ElsRotatingMatrixCard2029 \/>\}/);
   assert.equal((home.match(/ElsRotatingMatrixCard2029/g) || []).length, 3); // import (name + path) and one callsite

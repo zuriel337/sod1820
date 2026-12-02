@@ -98,6 +98,22 @@ const io = {
 };
 const reg = JSON.parse(read('docs/els-capability-register.json'));
 
+test('337 version coverage retains every capability and its review citations', () => {
+  const { owner_coverage, review_checks, stages } = reg.continuity_337;
+  const ids = reg.capabilities.map(c => c.id).sort();
+  assert.deepEqual(Object.keys(owner_coverage).sort(), ['camera', 'live', 'preview']);
+  for (const state of Object.values(owner_coverage)) {
+    assert.deepEqual(Object.keys(state).sort(), ['all', 'no_owner', 'none', 'partial']);
+    assert.deepEqual(Object.values(state).flat().sort(), ids);
+    assert.deepEqual(state.no_owner, reg.capabilities.filter(c => !c.owner.length).map(c => c.id));
+  }
+  for (const checks of Object.values(review_checks)) {
+    assert.equal(new Set(checks).size, checks.length);
+    assert.ok(checks.every(id => ids.includes(id)));
+  }
+  assert.deepEqual(Object.keys(stages), reg.legacy_removal_plan.slices.map(slice => slice.id));
+});
+
 test('the 85-capability register is complete, matches the audit document and its owners still exist', () => {
   assert.deepEqual(validateRegister(reg, io), []);
 });

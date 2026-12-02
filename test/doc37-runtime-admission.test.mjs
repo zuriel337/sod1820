@@ -26,13 +26,13 @@ function deferred() { let resolve, reject; const promise = new Promise((a, b) =>
 function fixture() {
   const f = { watches: 0, stops: 0, calls: [], latest: null,
     watch(options) { f.watches++; f.stream = options; return () => { f.stops++; }; },
-    details({ signal }) { const d = deferred(); f.calls.push({ ...d, signal }); return d.promise; },
+    details({ signal, siteUpdatesOnly }) { const d = deferred(); f.calls.push({ ...d, signal, siteUpdatesOnly }); return d.promise; },
   };
   globalThis.__nowAdmission = f;
   return f;
 }
 function Probe(props) { globalThis.__nowAdmission.latest = useSystemFeed2029(props); return null; }
-const tree = (nowOpen, enabled = true) => React.createElement(Probe, { nowOpen, enabled });
+const tree = (nowOpen, enabled = true, homeStrip = false) => React.createElement(Probe, { nowOpen, enabled, homeStrip });
 const packet = id => ({ items: [{ id, label: id, kind: 'source', sourceKind: 'channel_update', channel: 'or-geula' }], sourceStates: [], error: false });
 
 test('closed Now never fetches details; opening, closing and reopening preserve one ticker watcher', async () => {
@@ -70,6 +70,32 @@ test('close aborts in-flight details and stale completion cannot overwrite a reo
   await act(async () => { root.update(tree(false)); root.unmount(); });
 });
 
+test('the Home and Post detail cache cannot replace or cancel the full Now sources', async () => {
+  const f = fixture(); let root;
+  await act(async () => { root = Renderer.create(tree(false, true, true)); });
+  assert.equal(f.calls.length, 1);
+  const site = f.calls[0];
+  assert.equal(site.siteUpdatesOnly, true);
+  await act(async () => { root.update(tree(true, true, true)); });
+  const now = f.calls[1];
+  assert.equal(now.siteUpdatesOnly, false);
+  await act(async () => { site.resolve(packet('site')); });
+  assert.equal(f.latest.nowSources.loading, true);
+  assert.deepEqual(f.latest.expandedRows.map(row => row.id), []);
+  assert.deepEqual(f.latest.siteUpdateItems.map(item => item.id), ['site']);
+  await act(async () => { now.resolve(packet('now')); });
+  assert.deepEqual(f.latest.expandedRows.map(row => row.id), ['now']);
+  assert.deepEqual(f.latest.siteUpdateItems.map(item => item.id), ['site']);
+  await act(async () => { root.update(tree(false)); });
+  await act(async () => { f.latest.requestSiteUpdateDetails(); });
+  assert.equal(f.calls.length, 2, 'the approaching Post footer reuses the Home result');
+  await act(async () => { root.update(tree(true)); });
+  assert.equal(f.calls.length, 3, 'reopening requests the full sources again');
+  assert.equal(f.calls[2].siteUpdatesOnly, false);
+  assert.equal(f.watches, 1);
+  await act(async () => { root.unmount(); });
+});
+
 class Storage { data = new Map(); get length() { return this.data.size; } key(i) { return [...this.data.keys()][i]; } getItem(k) { return this.data.get(k) ?? null; } setItem(k, v) { this.data.set(k, String(v)); } removeItem(k) { this.data.delete(k); } }
 test('authenticated reading keeps principal-local context without cloud reads, writes or new upload batches', async () => {
   const storage = new Storage(), session = new Storage(); let calls = 0;
@@ -103,13 +129,13 @@ test('font failure or a never-settling font cannot prevent requesting the app re
   const source = await readFile(new URL('../src/main2029.jsx', import.meta.url), 'utf8');
   const { transform } = await import('esbuild');
   const body = source.replace(/^import .*;\n/gm, '').replace(/if \(import\.meta\.env\.VITE_INTEGRATED_PREVIEW[\s\S]*?\n}\n/, '');
-  const js = (await transform(body, { loader: 'jsx', jsx: 'transform' })).code;
-  const run = new Function('document', 'window', 'performance', 'createRoot', 'initRuntimeErrorCapture', 'React', 'StrictMode', 'App2029', js);
+  const js = (await transform(body, { loader: 'jsx', jsx: 'transform', define: { 'import.meta.url': '"https://fixture.invalid/entry.js"' } })).code;
+  const run = new Function('document', 'window', 'performance', 'createRoot', 'initRuntimeErrorCapture', 'installAppRecovery2029', 'React', 'StrictMode', 'App2029', js);
   for (const kind of ['pending', 'failed', 'missing']) {
     let render = 0, timer = 0; const marks = [];
     const fonts = kind === 'missing' ? undefined : { load: () => kind === 'pending' ? new Promise(() => {}) : Promise.reject(new Error('font unavailable')) };
     run({ fonts, getElementById: () => ({}) }, { setTimeout: () => ++timer, clearTimeout() {} }, { mark: name => marks.push(name) },
-      () => ({ render: () => { render++; } }), () => {}, React, React.StrictMode, () => null);
+      () => ({ render: () => { render++; } }), () => {}, () => {}, React, React.StrictMode, () => null);
     assert.equal(render, 1, kind); assert.ok(marks.includes('sod2029:render-requested'));
     await Promise.resolve();
   }

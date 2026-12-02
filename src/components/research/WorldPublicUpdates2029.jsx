@@ -12,6 +12,8 @@ import {
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 
 const EMPTY_ROWS = Object.freeze([]);
+const LatestCipherRowSlot = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("../experience2029/LatestCipherRowSlot2029.jsx")) : null;
 const FILTERS = Object.freeze([
   ["all", "הכול"],
   ["sources", "מקורות"],
@@ -98,6 +100,7 @@ export default function WorldPublicUpdates2029({
     <header>
       <h2>חדש בעולם</h2>
     </header>
+    {LatestCipherRowSlot ? <React.Suspense fallback={null}><LatestCipherRowSlot layoutReady={!loading} /></React.Suspense> : null}
     <div className="sod29-world-update-filters" role="group" aria-label="סינון העדכונים הציבוריים">
       {FILTERS.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key}
         onClick={() => { setFilter(key); setLimit(initialLimit); }}>{label}</button>)}

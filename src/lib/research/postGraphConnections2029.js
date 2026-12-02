@@ -62,3 +62,33 @@ export async function readPostGraphConnections(post, { readNode = null, readFind
   const admitted = (resolved?.connections || []).filter(item => item?.href);
   return { status: admitted.length < items.length ? "partial" : "ready", items: admitted, unlinked };
 }
+
+export async function readPublicPostConnections(post, {
+  root, readGraph = readPostGraphConnections, readPublicFindings, readCalculations,
+} = {}) {
+  const id = clean(post?.id);
+  if (!/^[1-9]\d*$/.test(id)) return { items: [], partial: false };
+  const findingsReader = readPublicFindings || (async options =>
+    (await import("./worldPublicFindingReader.js")).fetchWorldPublicFindingsPage(options));
+  const calculationsReader = readCalculations || (async (source, element) =>
+    (await import("./post2029ReadingProjection.js")).collectPostCalculationOccurrences2029(source, element));
+  const [graph, findings, calculations] = await Promise.allSettled([
+    readGraph(post),
+    findingsReader({ sourceRef: `posts:${id}`, pageSize: 12 }),
+    calculationsReader(post, root),
+  ]);
+  const items = [...(graph.value?.items || [])];
+  for (const occurrence of calculations.value || []) {
+    if (occurrence.binding !== "saved_text_annotation" || !occurrence.locator || !Number.isSafeInteger(occurrence.value)) continue;
+    const value = String(occurrence.value);
+    items.push({ id: `number-${value}`, href: numberPageHref(value), label: "מספר",
+      value, kind: "מספר", reason: "חישוב שמור בטקסט המקור" });
+  }
+  for (const row of findings.value?.rows || []) {
+    if (row.sourceRef !== `posts:${id}` || !row.findingHref || !row.title) continue;
+    items.push({ id: `finding-${row.id}`, href: row.findingHref, label: row.title,
+      kind: "ממצא", reason: row.statusLabel });
+  }
+  return { items, partial: [graph, findings, calculations].some(result => result.status === "rejected")
+    || graph.value?.status === "partial" || Boolean(findings.value?.coverage?.partial) };
+}

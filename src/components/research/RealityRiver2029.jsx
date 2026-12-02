@@ -9,6 +9,7 @@ import { realityStreamDatePresentation2029, loadPublicRealityStream2029 } from '
 import { publicMediaCaption, publicMediaTitle } from '../../lib/presentation/contentTitle.js';
 import { numberExpressionFocusHref } from '../../lib/research/numberExpressionFocus.js';
 import { treatmentVars, use2029Palette } from '../../lib/palette2029.js';
+import { recordTimeLabel } from '../../lib/relativeTime2029.js';
 import './realityRiver2029.css';
 
 const RiverPicture = memo(function RiverPicture({ item, index, selected, registerCard, roles }) {
@@ -19,25 +20,27 @@ const RiverPicture = memo(function RiverPicture({ item, index, selected, registe
   }), [item]);
   const tag = Number.isSafeInteger(item.storedNumbers?.primary) && item.storedNumbers.primary > 0 ? item.storedNumbers.primary : null;
   const cardRef = useCallback(el => registerCard(item.galleryImageId, el), [item.galleryImageId, registerCard]);
-  return <article ref={cardRef} className={`r29-picture${selected ? ' is-current' : ''}`} data-river-image={item.galleryImageId}>
+  return <article ref={cardRef} id={`reality-image-${item.galleryImageId}`} tabIndex={-1} className={`r29-picture${selected ? ' is-current' : ''}`} data-river-image={item.galleryImageId}>
     <Link to={item.streamHref} className="r29-picture-frame" aria-label={`פתיחת המקור: ${title}`}>
       <span className="r29-image-surface"><CanonicalMediaImage2029 item={item} alt={title} loading={index < 3 ? 'eager' : 'lazy'} />
         {date ? <span className="r29-image-date" title={date.description} aria-label={`${date.kind}: ${date.label}. ${date.description}`}>
-          <time dateTime={date.dateTime} dir="ltr">{date.label}</time><span>{date.kind}</span>
+          <time dateTime={date.dateTime}>{recordTimeLabel(date.dateTime, "relative")}</time><span>{date.kind}</span>
         </span> : <span className="r29-image-date">תאריך לא צוין</span>}
       </span>
     </Link>
     <div className="r29-picture-meta">
       {tag ? <Link className="r29-num" style={roles.identity} to={numberExpressionFocusHref(tag)} aria-label={`לדף המספר ${tag}`}><bdi>{tag.toLocaleString('en-US')}</bdi></Link> : null}
       <div className="r29-picture-copy"><p className="r29-picture-title">{title}</p>
-      {item.legacyPlacement?.galleryName ? <p className="r29-gallery-name">מתוך: {publicMediaCaption(item.legacyPlacement.galleryName)}</p> : null}</div>
+      {item.legacyPlacement?.galleryName ? <p className="r29-gallery-name">מתוך: {publicMediaCaption(item.legacyPlacement.galleryName)}</p> : null}
+      {date?.dateTime !== item.streamAddedAt && item.streamAddedAt
+        ? <p className="r29-date">נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, "relative")}</time></p> : null}</div>
       {share ? <span className="r29-share" style={roles.share}><ShareActions type="image" {...share} title={title} variant="icon" sourceSurface="home_reality_stream_2029" force /></span> : null}
     </div>
   </article>;
 });
 
 /** Legacy river silhouette only. All content is admitted by 2029 source readers. */
-export function RealityRiver2029({ items = [], loading = false, failed = false, onRetry, follow = null }) {
+export function RealityRiver2029({ items = [], loading = false, failed = false, onRetry, follow = null, targetImageId = null, navigationKey = null }) {
   const view = useRef(null), cards = useRef(new Map()), knob = useRef(null), rail = useRef(null), slider = useRef(null), ticks = useRef(null);
   const geometry = useRef({ max: 0, travel: 0, cards: [] }), frame = useRef(null), positionRef = useRef(0);
   const [position, setPosition] = useState(0);
@@ -90,14 +93,6 @@ export function RealityRiver2029({ items = [], loading = false, failed = false, 
     seek(Math.max(0, Math.min(100, (event.clientY - bounds.top) / Math.max(1, bounds.height) * 100)));
   };
   useEffect(() => {
-    // Warm the rest of the window once the page is idle (DOM only, no render): otherwise lazy pictures stay
-    // collapsed, the total height grows after a jump, and the handle's End/drag lands mid-window.
-    if (!items.length) return undefined;
-    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 900)), cancel = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => cards.current.forEach(card => card.querySelectorAll('img').forEach(image => { image.loading = 'eager'; })));
-    return () => cancel(id);
-  }, [items]);
-  useEffect(() => {
     const el = view.current;
     if (!el) return;
     el.scrollTop = 0;
@@ -125,6 +120,18 @@ export function RealityRiver2029({ items = [], loading = false, failed = false, 
       if (frame.current !== null) cancelAnimationFrame(frame.current); frame.current = null; };
   }, [items, loading, failed, schedule]); // Window progress only, never a viewed/follow signal.
 
+  useEffect(() => {
+    if (!targetImageId || loading || failed) return undefined;
+    const card = cards.current.get(targetImageId);
+    if (!card) return undefined;
+    const frameId = requestAnimationFrame(() => {
+      card.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      card.focus({ preventScroll: true });
+      schedule();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [targetImageId, navigationKey, items, loading, failed, schedule]);
+
   return <section id="reality-stream" className={loading ? "r29-river is-loading" : "r29-river"} style={roles.action} dir="rtl" aria-label="זרם המציאות" data-reality-river>
     <header className="r29-heading"><div><p className="r29-eyebrow">תמונה פותחת סיפור</p>
       <h2>זרם המציאות</h2><p>רגעים, מספרים וסיפורים. גוללים בתמונות, ופותחים את המקור כדי להעמיק.</p></div>
@@ -142,7 +149,9 @@ export function RealityRiver2029({ items = [], loading = false, failed = false, 
             <div><span className="r29-detail-label">מבט מקרוב · תמונה <bdi>{position + 1}</bdi></span><h3>{currentTitle}</h3></div>
           </div>
           <div className="r29-detail-body">
-            {date ? <p className="r29-date">{date.kind} · <time dir="ltr" dateTime={date.dateTime}>{date.label}</time></p> : null}
+            {date ? <p className="r29-date">{date.kind} · <time dateTime={date.dateTime}>{recordTimeLabel(date.dateTime, "relative")}</time></p> : null}
+            {date?.dateTime !== current.streamAddedAt && current.streamAddedAt
+              ? <p className="r29-date">נוסף לזרם · <time dateTime={current.streamAddedAt}>{recordTimeLabel(current.streamAddedAt, "relative")}</time></p> : null}
             {current?.legacyPlacement?.galleryName ? <p className="r29-gallery-name">מתוך: {publicMediaCaption(current.legacyPlacement.galleryName)}</p> : null}
             {currentCaption ? <p className="r29-description">{currentCaption}</p> : <p className="r29-description">התמונה פתוחה לעיון במקורה, עם הכיתובים וההקשר שנשמרו איתה.</p>}
           </div>
@@ -182,7 +191,7 @@ export function RealityRiver2029({ items = [], loading = false, failed = false, 
   </section>;
 }
 
-export default function HomeRealityRiver2029() {
+export default function HomeRealityRiver2029({ targetImageId, navigationKey } = {}) {
   const [retry, setRetry] = useState(0), [state, setState] = useState({ status: 'loading', items: [] });
   useEffect(() => {
     let alive = true;
@@ -197,5 +206,5 @@ export default function HomeRealityRiver2029() {
     return () => { alive = false; };
   }, [retry]);
   return <RealityRiver2029 items={state.items} loading={state.status === 'loading'} failed={state.status === 'failed'}
-    onRetry={() => setRetry(n => n + 1)} follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />;
+    targetImageId={targetImageId} navigationKey={navigationKey} onRetry={() => setRetry(n => n + 1)} follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />;
 }

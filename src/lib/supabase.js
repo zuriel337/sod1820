@@ -81,13 +81,14 @@ export async function getLatestPostCards({ limit = 2, excludeSlug = null, includ
 // 🔯 «צפונות בתורה» — סטוריז ממותגים (כתר «כי לה׳ המלוכה») לדף הצ'אט. עדשה על הפוסטים
 // לפי **קטגוריה** (צפונות בתורה + הצופן בסרטים), לא תגיות. לחיצה מנווטת לפוסט (link_url).
 // מוחזר בצורת שורת-סטורי (כמו channel_updates) כדי לעבוד עם אותו רכיב קנוני (OrGeulaStoryColumn).
-export async function getTzofonStories({ limit = 30 } = {}) {
+export async function getTzofonStories({ limit = 30, category = null } = {}) {
   if (!supabase) return [];
   try {
-    const { data, error } = await supabase
-      .from("posts")
-      .select("id, slug, title, image_url, thumb_url, date, source, link, wp_id, tags")
-      .overlaps("categories", ["צפונות בתורה", "הצופן בסרטים"])
+    let query = supabase.from("posts")
+      .select("id, slug, title, image_url, thumb_url, date, source, link, wp_id, author, tags")
+      .overlaps("categories", category ? [category] : ["צפונות בתורה", "הצופן בסרטים"]);
+    if (category) query = query.eq("home_hidden", false).not("tags", "cs", "{טיוטה}").not("tags", "cs", "{פורום}");
+    const { data, error } = await query
       .not("image_url", "is", null)
       .order("date", { ascending: false })
       .limit(limit);
@@ -101,7 +102,7 @@ export async function getTzofonStories({ limit = 30 } = {}) {
       is_video: true,                          // כרטיס-וידאו (מסמן ▶) — הסרטון מתנגן בפוסט
       created_at: r.date,
       priority: 100,
-      credit: "צפונות בתורה · סוד 1820",
+      credit: category ? r.author || "צפונות בתורה · סוד 1820" : "צפונות בתורה · סוד 1820",
     }));
   } catch { return []; }
 }
@@ -115,10 +116,12 @@ export async function getRealityHints(limit = 1000) {
     .select('id,image_url,thumb_url,name,description,primary_value,all_values,occurred_at,created_at,stream_at,importance,ocr_meta,image_type')
     .eq('source', 'update')
     .not('image_url', 'is', null)
+    .eq('published', 1)
     .not('curator_hidden', 'is', true)
     .eq('min_tier', 0)                                               // נראות: ציבורי בלבד
     .order('stream_at', { ascending: false, nullsFirst: false })    // 🌊 הכי-חדש-שנוסף-לזרם ראשון (חלון 50)
     .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(limit);
   return data || [];
 }

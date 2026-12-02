@@ -122,7 +122,7 @@ const PostComments2029 = toolOnApproach2029(() => import("../components/experien
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
-const PostConnections2029 = toolOnApproach2029(() => import("../components/experience2029/PostConnections2029.jsx"), "");
+const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
 // "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach with
@@ -157,6 +157,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const postContextDialog = useRef(null);
   const [postContextOpen, setPostContextOpen] = useState(false);
   const [researchOpen, setResearchOpen] = useState(false);
+  const [postDetailsStartedFor, setPostDetailsStartedFor] = useState(null);
   const [researchStarted, setResearchStarted] = useState(false);
   const connectionsHeadingRef = useRef(null);
   const explicitGematriaFocusRef = useRef(null);
@@ -984,6 +985,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       if (released) return;
       const node = document.getElementById(wanted);
       if (!node) return;
+      revealReadingAnchor(node);
       node.scrollIntoView({ block: "center", behavior: "instant" });
       if (!focused) { focused = true; node.setAttribute("tabindex", "-1"); node.focus({ preventScroll: true }); }
     };
@@ -1083,6 +1085,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   // The block's own addresses (the admin tool keeps #post-connections and #source-region-post-connections: one address, one owner).
   let connectionsHashId = "";
   try { const hashId = decodeURIComponent((location.hash || "").slice(1)); if (hashId === "post-public-connections" || hashId.startsWith("post-connection-")) connectionsHashId = hashId; } catch { /* a malformed fragment has no target */ }
+  if (isAdmin !== true && /^#(?:post-connections|source-region-post-connections)$/.test(location.hash)) connectionsHashId = "post-public-connections";
   const connectedHrefs = new Set(contextualConnections.map(item => item.href));
   const additionalLinks = previewSourceLinks.filter(item => !connectedHrefs.has(item.href));
   const researchAnchorRequested = /^#(?:post-(?:research|sources|classification|connections|measures)|source-region-post-connections|timeline)/.test(location.hash);
@@ -1589,7 +1592,9 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />
           <span className="sod29-orientation-host" ref={shell.registerOrientationHost} />
-          <details className="sod29-post-details">
+          <details className="sod29-post-details" onToggle={event => {
+            if (event.target === event.currentTarget && event.currentTarget.open) setPostDetailsStartedFor(post.id);
+          }}>
             <summary>
               <span className="sod29-reading-source-badge">{visibleSourceLabel}</span>
               <span className="sod29-post-details-label">פרטי הפוסט <span aria-hidden="true">⌄</span></span>
@@ -1597,7 +1602,14 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
             <div className="sod29-post-details-body">
               {classification.credit ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
               {projection.sourceLine && projection.sourceLine !== visibleSourceLabel && projection.sourceLine !== classification.credit?.name ? <p className="sod29-reading-source-line">{projection.sourceLine}</p> : null}
-              {postTags.length ? <p className="sod29-post-tags">{postTags.map(tag => <Link key={tag.name} to={tag.href}>{tag.name}</Link>)}</p> : null}
+              {postTags.length ? <div className="sod29-post-tag-group">
+                <span className="post-connections-kicker">תגיות</span>
+                <p className="sod29-post-tags">{postTags.map(tag => <Link key={tag.name} to={tag.href}>{tag.name}</Link>)}</p>
+              </div> : null}
+              {!projection.draft && !projection.privateStage && !projection.previewSnapshot
+                && (postDetailsStartedFor === post.id || connectionsHashId) ? <PostConnections2029 key={post.id}
+                  post={projection.sourcePost} findings={publicFindings} sourceRef={sourceRef}
+                  onOpen={openConnection} focusId={connectionsHashId} /> : null}
             </div>
           </details>
           <div className="sod29-post-actions-slot">{!projection.draft && !projection.privateStage && !projection.previewSnapshot && postActionTarget ? <React.Suspense fallback={null}><PostActionBar2029 projection={projection} /></React.Suspense> : null}</div>
@@ -1672,9 +1684,6 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       : <p role="status">{calculationNotice}</p>) : null}
     {/* Admin only (ZURIEL 25.11.2026): one closed row under the Post that holds the work tools (sources, connections, calculations). Readers never see it. */}
     {isAdmin === true && !bennettTimeline ? <details className="sod29-post-admin-row"><summary>כלי מנהל</summary>{researchDisclosure}</details> : null}
-    {!projection.draft && !projection.privateStage && !projection.previewSnapshot
-      ? <PostConnections2029 post={projection.sourcePost} findings={publicFindings} onOpen={openConnection} focusId={connectionsHashId}
-        eager={Boolean(connectionsHashId) || (isAdmin !== true && /^#(?:post-connections|source-region-post-connections)$/.test(location.hash))} /> : null}
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostContinue2029 post={projection.sourcePost} onOpen={openConnection} /> : null}
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostFollowInvite2029 post={projection.sourcePost} /> : null}
     {followOpen && commentPostId != null ? <React.Suspense fallback={null}><PostFollowDialog2029 post={projection.sourcePost} /></React.Suspense> : null}
