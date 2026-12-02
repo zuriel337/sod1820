@@ -14,8 +14,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { gateDirs, scopeGate } from "./closure-gate-2029.mjs";
+import { boardDrift, enforcing, gateDirs, scopeGate } from "./closure-gate-2029.mjs";
 
+// Two modes (ZURIEL 2.12.2026). REPORT (the default; git config closure-gate.enforce unset, CLOSURE_GATE_ENFORCE unset): what the gate would stop is
+// reported on stderr and local work continues. ENFORCEMENT (git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1): it is stopped, per law v19 §95.
+// HARD verdicts stop in BOTH modes: a direct push to main (merge and deploy stay ZURIEL's, deploy_on_request v4) and an agent's own READ_ONLY declaration.
+// The freeze is not a block in either mode (the gate states it and ZURIEL decides what is essential): it is shown whenever a branch is opened.
+export const HARD_VERDICTS = Object.freeze(["PUSH_TO_MAIN", "READ_ONLY"]);
 export const FRESH_HOURS = Object.freeze({ write: 4, branch: 0.5, commit: 0.5, push: 0.5 });
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 const BRANCH_CMD = /\bgit\s+(?:-C\s+\S+\s+)?(?:checkout\s+(?:-[bB])\b|switch\s+(?:-c|-C|--create)\b|branch\s+(?!-)[\w./-]+|worktree\s+add\s+(?:\S+\s+)*-[bB]\b)/;
@@ -31,8 +36,21 @@ export function newBranchName(cmd) {
   return m ? (m[1] || m[2] || m[3] || m[4]) : null;
 }
 
+// Does a `git push` command write to main/master? (--all and --mirror include it.) A bare push or HEAD counts when the checked-out branch is main.
+export function pushTargetsMain(cmd, branchNow = null) {
+  const m = String(cmd).match(/\bgit\s+(?:-C\s+\S+\s+)?push\b([^;&|\n]*)/);
+  if (!m) return false;
+  const args = m[1].trim().split(/\s+/).filter(Boolean);
+  if (args.some(a => /^--(all|mirror)$/.test(a))) return true;
+  const refs = args.filter(a => !a.startsWith("-")).slice(1);   // the first positional is the remote
+  const onMain = /^(main|master)$/.test(branchNow || "");
+  const dst = r => r.replace(/^\+/, "").split(":").pop().replace(/^refs\/heads\//, "");
+  if (refs.some(r => /^(main|master)$/.test(dst(r)) || (dst(r) === "HEAD" && onMain))) return true;
+  return !refs.length && onMain;
+}
+
 // What the agent is about to do, from a Claude PreToolUse payload. Unknown tools are not gated.
-export function intentOf(payload, root) {
+export function intentOf(payload, root, branchNow = null) {
   const tool = payload?.tool_name, input = payload?.tool_input || {};
   if (WRITE_TOOLS.has(tool)) {
     const file = input.file_path || input.notebook_path;
@@ -45,7 +63,7 @@ export function intentOf(payload, root) {
   if (tool === "Bash") {
     const cmd = String(input.command || "");
     if (BRANCH_CMD.test(cmd)) return { kind: "branch", command: cmd, name: newBranchName(cmd) };
-    if (PUSH_CMD.test(cmd)) return { kind: "push", command: cmd };
+    if (PUSH_CMD.test(cmd)) return { kind: "push", command: cmd, toMain: pushTargetsMain(cmd, branchNow) };
   }
   return { kind: "none" };
 }
@@ -54,10 +72,11 @@ const inside = (scope, p) => scope.some(s => p === s.replace(/\/$/, "") || p.sta
 
 // One decision for every hook. `drift` lists branches that moved since the picture; `branchNow` is the checked-out branch;
 // `pushes` is [{ remoteBranch, files }] for a push. Returns { allow, code, verdict, message }.
-export function decide({ intent, board, task, now = Date.now(), paths = [], drift = [], branchNow = null, pushes = null }) {
+export function decide({ intent, board, task, now = Date.now(), paths = [], drift = [], branchNow = null, pushes = null, enforce = true }) {
   const kind = intent.kind;
   if (kind === "none") return { allow: true, code: 0 };
-  const block = (verdict, message) => ({ allow: false, code: 2, verdict, message });
+  const block = (verdict, message) => (enforce || HARD_VERDICTS.includes(verdict)) ? { allow: false, code: 2, verdict, message } : { allow: true, code: 0, report: true, verdict, message };
+  if (kind === "push" && (intent.toMain || (pushes || []).some(p => /^(main|master)$/.test(p.remoteBranch)))) return { allow: false, code: 2, verdict: "PUSH_TO_MAIN", message: "שער הסגירה: דחיפה ישירה ל־main אסורה בכל מצב. מיזוג ופריסה הם אישור מפורש של ZURIEL לראש מדויק (deploy_on_request v4)." };
   if (task?.mode === "READ_ONLY") return block("READ_ONLY", "המשימה הוכרזה READ_ONLY: אין כתיבה, ענף, commit או push. לשינוי: הכרזה מחדש עם --mode WRITE אחרי בדיקת השער.");
   const tier = FRESH_HOURS[kind] ?? FRESH_HOURS.write, heavy = kind !== "write";
   const age = t => (t && Number.isFinite(Date.parse(t))) ? (now - Date.parse(t)) / 36e5 : Infinity;
@@ -76,7 +95,6 @@ export function decide({ intent, board, task, now = Date.now(), paths = [], drif
   }
   if (kind === "push") {
     for (const p of pushes || []) {
-      if (/^(main|master)$/.test(p.remoteBranch)) return block("PUSH_TO_MAIN", "שער הסגירה: דחיפה ל־main אסורה. מיזוג ופריסה הם אישור מפורש של ZURIEL לראש מדויק (deploy_on_request v4).");
       if (task.branch && p.remoteBranch !== task.branch) return block("BRANCH_MISMATCH", `שער הסגירה: הדחיפה לענף ${p.remoteBranch}, והמשימה ${task.task} הוכרזה על ${task.branch}.`);
     }
   }
@@ -88,7 +106,7 @@ export function decide({ intent, board, task, now = Date.now(), paths = [], drif
   if (!scope.length) return { allow: true, code: 0 };
   const v = scopeGate({ scope, taskKey: task.task, actor: task.actor, mode: task.mode || "WRITE", items: board.items || [], claims: board.claims || [], worklogOk: board.worklogOk === true,
     approvals: board.approvals || {}, claimId: task.claimId || null, session: task.session || null, strictOwnership: Boolean(task.claimId || task.session), freeze: board.freeze || null, now });
-  if (v.exit === 0) return { allow: true, code: 0, verdict: v.verdict };
+  if (v.exit === 0) return { allow: true, code: 0, verdict: v.verdict, notes: v.notes || [] };
   const what = [...(v.blocking || []).map(b => `${b.label} (${b.cls})`), ...(v.rivalClaims || []).map(c => `טענה של ${c.actor}/${c.taskKey}`)].slice(0, 4).join(", ");
   return block(v.verdict, `שער הסגירה (${v.verdict}): ${what || (v.notes || [])[0] || "התחום אינו פתוח"}. ממשיכים בענף הקיים, מכריעים בעבודה החופפת או מבקשים חריגה מאושרת מ־ZURIEL.`);
 }
@@ -96,11 +114,8 @@ export function decide({ intent, board, task, now = Date.now(), paths = [], drif
 const git = (root, ...args) => { try { return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 const lines = s => s.split("\n").filter(Boolean);
 
-// Branches whose remote head moved after the picture was read (one for-each-ref call).
-export function driftOf(root, board) {
-  const refs = new Map(lines(git(root, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3) %(objectname)")).map(l => l.split(" ")));
-  return (board?.items || []).filter(i => i.branch && refs.has(i.branch) && !refs.get(i.branch).startsWith(i.head)).map(i => i.branch);
-}
+// Branches whose remote head moved after the picture was read (shared with the session-start reuse check; no answer = no drift reported here).
+export const driftOf = (root, board) => boardDrift(root, board) || [];
 export function pushedRefs(root, stdinText) {
   return lines(stdinText).map(l => l.split(" ")).filter(p => p.length >= 4).map(([localRef, localSha, remoteRef, remoteSha]) => {
     if (ZERO.test(localSha)) return { remoteBranch: remoteRef.replace(/^refs\/heads\//, ""), files: [], deletion: true };
@@ -117,7 +132,7 @@ function main(argv) {
   let intent, paths = [], pushes = null;
   if (mode === "claude-pretool") {
     let payload = null; try { payload = JSON.parse(readFileSync(0, "utf8")); } catch { return 0; }
-    intent = intentOf(payload, root);
+    intent = intentOf(payload, root, git(root, "rev-parse", "--abbrev-ref", "HEAD"));
   } else if (mode === "git-pre-commit") {
     paths = lines(git(root, "diff", "--cached", "--name-only")); intent = paths.length ? { kind: "commit", paths } : { kind: "none" };
   } else if (mode === "git-pre-push") {
@@ -125,8 +140,9 @@ function main(argv) {
     pushes = pushedRefs(root, text).filter(p => !p.deletion); intent = pushes.length ? { kind: "push" } : { kind: "none" };
   } else { console.error("שימוש: claude-pretool | git-pre-commit | git-pre-push"); return 1; }
   const heavy = intent.kind !== "none" && intent.kind !== "write";
-  const d = decide({ intent, board, task, paths, pushes, drift: heavy ? driftOf(root, board) : [], branchNow: git(root, "rev-parse", "--abbrev-ref", "HEAD") });
-  if (d.allow) return 0;
+  const d = decide({ intent, board, task, paths, pushes, drift: heavy ? driftOf(root, board) : [], branchNow: git(root, "rev-parse", "--abbrev-ref", "HEAD"), enforce: enforcing(root) });
+  if (d.report) { console.error(`[שער הסגירה · מצב דיווח, לא חוסם] ${d.message}`); return 0; }
+  if (d.allow) { if (intent.kind === "branch" && d.notes?.length) console.error(`שער הסגירה: ${d.notes.join(" · ")}`); return 0; }
   console.error(d.message);
   return mode === "claude-pretool" ? 2 : 1;   // Claude Code blocks on exit 2; git blocks on any non-zero exit
 }
