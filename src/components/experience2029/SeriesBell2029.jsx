@@ -6,7 +6,6 @@ import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js"
 import { fetchPostFollowTargets2029 } from "../../lib/research/postsCatalog2029Projection.js";
 import { sharedFollowIO, usePostFollowing } from "./postFollowShared2029.js";
 import { useApproach2029 } from "./useApproach2029.js";
-import { contentSubSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
 
 const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 
@@ -26,9 +25,7 @@ export function seriesBellView({ locked, state }) {
 // once for all bells, only when a bell is near the screen (Speed Law), and never while follows are closed.
 export default function SeriesBell2029({ seriesKey, label, source = "home_series_2029" }) {
   const { isAdmin } = useAuth();
-  // A sub-series ("מעבר לכוכבים") is followable only when the database resolver knows it (followState "ready"); until then its bell is the same "בבנייה" state, never a live control.
-  const sub = contentSubSeriesByKey(seriesKey);
-  const locked = postFollowLocked(isAdmin) || Boolean(sub && sub.followState !== "ready");
+  const locked = postFollowLocked(isAdmin);
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState(null);

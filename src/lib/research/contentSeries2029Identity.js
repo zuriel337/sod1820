@@ -95,16 +95,13 @@ export const CONTENT_SERIES_2029 = Object.freeze([
     // admitted; the other category Posts of other publishers stay out until a separate decision. The PLAN37 record is pending.
     admission: Object.freeze({ approvedPostIds: Object.freeze([5003, 5004]), decisionRef: "ZURIEL/20261111/series-decision-7", plan37: "PENDING-PLAN37-RECORD" }),
     // "מעבר לכוכבים" is a SUB-SERIES of "מימד חמש" (ZURIEL 2.12.2026): the Posts of the series that carry the exact tag. It lives inside its parent, in the existing series mechanism, so it is
-    // not a seventh series: no other consumer of this list (Home cards, entrances, search, follow center) sees a new row. Membership = the parent's admission AND the exact tag (no title,
-    // author or category admits an item). Following it needs a database change that is NOT made here: `canonical_follow_subject` knows only the five series keys, so `followState`
-    // stays "pending-db" and the bell for it draws the existing "בבנייה" state until the resolver is extended (an approved migration: docs/reviews/home-close-337-20261202).
+    // not a seventh series: no other consumer of this list sees a new row. Membership = the parent's admission AND the exact tag. It has NO follow: no bell, no database change (ZURIEL 2.12.2026).
     subSeries: Object.freeze([
       Object.freeze({
         key: "beyond-the-stars",
         label: "מעבר לכוכבים",
         parent: "dimension-five",
         membership: Object.freeze([Object.freeze({ field: "tags", value: "מעבר לכוכבים" })]),
-        followState: "pending-db",
         decisionRef: "ZURIEL/20261202/home-close-337",
         plan37: "PENDING-PLAN37-RECORD",
       }),
@@ -187,7 +184,6 @@ export function contentSubSeriesByKey(key) {
   for (const spec of CONTENT_SERIES_2029) for (const sub of spec.subSeries || []) if (sub.key === key) return sub;
   return null;
 }
-export const contentSubSeriesFollowReady = key => contentSubSeriesByKey(key)?.followState === "ready";
 
 export function contentSeriesByKey(key) {
   return CONTENT_SERIES_2029.find(spec => spec.key === key) || null;

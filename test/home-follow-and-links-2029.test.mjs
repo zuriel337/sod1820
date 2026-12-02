@@ -14,9 +14,8 @@ test("the reality-stream follow opens in the public reading release; nothing els
   // The lock still closes everything for the public; the only openings are the stream follow, the community thread and the Post panel's own topics (cat:, author:, series: through postPanelFollowAllowed).
   assert.match(watch, /const actionsLocked = publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow && !postPanelFollowAllowed\(props\.source, props\.topic\);/);
   assert.match(stream, /<WatchButton topic="stream:reality" source=\{source\} variant="2029" compact noPush publicFollow/);
-  // The series bells follow the Post follow switch (ZURIEL 29.11.2026, after the series migration made canonical_follow_subject name the five series): they are no longer tied to the raw
-  // public lock, and a SUB-series ("מעבר לכוכבים", 2.12.2026) stays closed until the database names it too.
-  assert.match(bell, /const locked = postFollowLocked\(isAdmin\) \|\| Boolean\(sub && sub\.followState !== "ready"\);/);
+  // The series bells follow the Post follow switch (ZURIEL 29.11.2026, after the series migration made canonical_follow_subject name the five series): they are no longer tied to the raw public lock.
+  assert.match(bell, /const locked = postFollowLocked\(isAdmin\);/);
   assert.doesNotMatch(bell, /const locked = publicReadingActionsLocked\(isAdmin\);/);
   const store = readFileSync(new URL("../src/lib/research/postFollowOpenStore2029.js", import.meta.url), "utf8");
   assert.match(store, /export const postFollowLocked = \(isAdmin\) => publicReadingActionsLocked\(isAdmin\) && !POST_FOLLOW_PUBLIC_2029;/);
