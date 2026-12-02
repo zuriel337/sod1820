@@ -4794,6 +4794,256 @@
     "overlaps": []
    },
    "shot": "ip13-dark-progress.jpg"
+  },
+  {
+   "id": "panel",
+   "flow": "panel",
+   "nCtrls": 58,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [
+    "פתח את הפוסט ← <> הפנקס שלי הערות פרטיות, נשמרות בחשבון",
+    "חיפוש או התחלת גילוי <> תגובות אליי תגובות להודעות שלי בקהילה",
+    "חיפוש או התחלת גילוי <> מעקב ועדכונים 0 עדכונים חדשים · 3 מעקבים",
+    "פתח בעולם ← <> מעקב ועדכונים 0 עדכונים חדשים · 3 מעקבים",
+    "מסע החיים שלי · נעול <> התרומות שלי התרומות שמוצגות בדף הציבורי שלי"
+   ],
+   "dupLabels": [],
+   "clippedBad": [
+    {
+     "tag": "section",
+     "cls": "sod29-focus-stage",
+     "dir": "x",
+     "intended": null,
+     "sw": 574,
+     "cw": 364,
+     "sh": 743,
+     "ch": 743,
+     "t": "גלה משהו משלך פתח מספר, ביטוי או נ"
+    },
+    {
+     "tag": "span",
+     "cls": "f29-sr",
+     "dir": "xy",
+     "intended": null,
+     "sw": 274,
+     "cw": 1,
+     "sh": 26,
+     "ch": 1,
+     "t": "— הצטרפות לקבוצה (נפתח בלשונית חדש"
+    }
+   ],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "? מה זה?",
+     "b": "מחובר",
+     "ox": 35,
+     "oy": 7
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "3",
+     "ox": 11,
+     "oy": 16
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "שלב",
+     "ox": 25,
+     "oy": 14
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "120",
+     "ox": 32,
+     "oy": 16
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "קרדיטים",
+     "ox": 50,
+     "oy": 14
+    },
+    {
+     "a": "מקור חי",
+     "b": "◆ החשבון והדף שלי",
+     "ox": 57,
+     "oy": 8
+    },
+    {
+     "a": "רמזי הגאולה, הבינה המלאכ",
+     "b": "הפרופיל והתמונה",
+     "ox": 114,
+     "oy": 14
+    },
+    {
+     "a": "רמזי הגאולה, הבינה המלאכ",
+     "b": "שם, תמונה ופרטים אישיים",
+     "ox": 131,
+     "oy": 7
+    },
+    {
+     "a": "החיבור של 787 לא נשאר ככ",
+     "b": "הדף שלי",
+     "ox": 55,
+     "oy": 17
+    },
+    {
+     "a": "החיבור של 787 לא נשאר ככ",
+     "b": "עורך הדף",
+     "ox": 62,
+     "oy": 18
+    },
+    {
+     "a": "פתח את הפוסט ←",
+     "b": "הפנקס שלי",
+     "ox": 74,
+     "oy": 16
+    },
+    {
+     "a": "אין כרגע חיבור מספיק חזק",
+     "b": "שלב 3 · 640 XP · רצף 5",
+     "ox": 8,
+     "oy": 11
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "dark",
+   "lsLook": null,
+   "scrollH": 4650,
+   "url": "/2029",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      245,
+      245,
+      240,
+      1
+     ],
+     "--pa29-muted": [
+      193,
+      181,
+      161,
+      1
+     ],
+     "--pa29-gold-ink": [
+      249,
+      196,
+      101,
+      1
+     ],
+     "--s29-brand-gold": [
+      249,
+      186,
+      63,
+      1
+     ],
+     "--s29-page": [
+      11,
+      9,
+      7,
+      1
+     ],
+     "--s29-panel": [
+      16,
+      20,
+      29,
+      1
+     ]
+    },
+    "steps": 1,
+    "nItems": 24,
+    "byKind": {
+     "bar:button-other": {
+      "n": 4,
+      "min": 12.39,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "header:other": {
+      "n": 1,
+      "min": 10.73,
+      "minText": "אישי",
+      "fails": 0
+     },
+     "header:gold-ink": {
+      "n": 1,
+      "min": 11.48,
+      "minText": "האזור האישי שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 16.85,
+      "minText": "×",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 6.11,
+      "minText": "רחל לוי",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 5,
+      "min": 5.97,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "main": {
+      "n": 2,
+      "min": 14.18,
+      "minText": "האזור האישי בבנייה. חלק מהכרטיסים עדיין ",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 7.62,
+      "minText": "3",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 4,
+      "min": 5.22,
+      "minText": "המחקר והשמורים שלי",
+      "fails": 0
+     }
+    },
+    "palette": {
+     "blue": 49.9,
+     "gold": 1.1,
+     "brownWarm": 10.6
+    },
+    "fails": [],
+    "frameFails": [],
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 3986,
+    "innerScroll": 1304,
+    "lowestCtrl": "רזיאל באזור האישי הצעה לצעד הבא, לפי",
+    "lowestCtrlBottom": 590,
+    "ctrlGapToBar": 4,
+    "lowestContentBottom": 581,
+    "contentGapToBar": 13,
+    "overlaps": []
+   },
+   "shot": "ip13-dark-panel.jpg"
   }
  ],
  "checks": [
@@ -5392,6 +5642,30 @@
    "name": "notes: save is confirmed by the server upsert (\"הפנקס נשמר בחשבון\")",
    "pass": true,
    "detail": null
+  },
+  {
+   "flow": "panel",
+   "name": "personal panel opened from the frame, look = sapphire",
+   "pass": true,
+   "detail": {
+    "look": [
+     "sapphire"
+    ],
+    "cards": 14,
+    "strip": 1,
+    "url": "/2029"
+   }
+  },
+  {
+   "flow": "look-switch",
+   "name": "the removed review switch (?look=a and a stored \"a\") is ignored: still sapphire",
+   "pass": true,
+   "detail": {
+    "look": [
+     "sapphire"
+    ],
+    "ls": "a"
+   }
   }
  ],
  "flows": {
@@ -6646,7 +6920,161 @@
     }
    ],
    "seconds": 52
+  },
+  "panel": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 3,
+    "baseline:user_activity": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "baseline:ingest_event": 2,
+    "baseline:track_visit": 1,
+    "user_notifications": 2,
+    "dm_inbox": 1,
+    "baseline:topic_cards_public": 2,
+    "contributors": 2,
+    "baseline:posts": 8,
+    "baseline:world_group_source_arrivals_v2": 1,
+    "notification_prefs": 1,
+    "profiles": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "HEAD",
+     "url": "/rest/v1/gematria_words?select=phrase&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encrypted.eq.false%29"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "HEAD",
+     "url": "/rest/v1/gematria_words?select=phrase&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encrypted.eq.false%29&or=%28created_at.gte.%22202"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/research_contributions?select=id%2Cauthor_user_id%2Cauthor_contributor_id%2Cauthor_name%2Ccreated_at&status=eq.approved&created_at=gte.2026-11-25T15%3A"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/fn_method_value"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/els_records?select=id%2Cslug%2Ctitle%2Cimage_url%2Ccreated_at%2Cstatus%2Cvisibility%2Chome_hidden&status=eq.published&visibility=eq.public&or=%28home_h"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gallery_images?select=id%2Cimage_url%2Cname%2Cdescription%2Csource%2Cpublished%2Cmin_tier%2Ccurator_hidden%2Cstream_at%2Ccreated_at%2Coccurred_at%2Cwp_"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "prefs:read"
+    }
+   ],
+   "seconds": 13
+  },
+  "look-switch": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "baseline:claim_research_lead": 1,
+    "users": 2,
+    "research_state_snapshot_v1": 1,
+    "user_notifications": 1,
+    "dm_inbox": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 2,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/research?look=a",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/research?look=a",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/research?look=a",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/research?look=a",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research?look=a",
+     "kind": "rpc:dm_inbox"
+    }
+   ],
+   "seconds": 4
   }
  },
- "errors": []
+ "errors": [],
+ "finishedAt": "2026-12-02T15:29:43.537Z"
 }
