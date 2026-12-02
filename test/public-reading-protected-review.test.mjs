@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import vm from "node:vm";
 import { build } from "esbuild";
 import { protectedReviewBuildIdentity, protectedReviewRuntimeAuthorized, protectedReviewConfigMaterialization,
-  REVIEW_BRANCH, REVIEW_BRANCHES, ADDITIONAL_REVIEW_BRANCHES, PRODUCTION_REVIEW_BRANCH, REVIEW_PROJECT_ID, REVIEW_AUTH_HOST } from "../public-reading-deploy/review-admission.js";
+  ELS_337_RELEASE_REVIEW_BRANCH, REVIEW_BRANCH, REVIEW_BRANCHES, ADDITIONAL_REVIEW_BRANCHES, PRODUCTION_REVIEW_BRANCH, REVIEW_PROJECT_ID, REVIEW_AUTH_HOST } from "../public-reading-deploy/review-admission.js";
 
 // All platform identities and responses in this file are synthetic. Real Vercel
 // identity is never forged for a build or deployment. No fetch may reach network.
@@ -30,6 +30,26 @@ test("exact clean source emits a frozen Preview-only receipt and admits only tha
   assert.equal(fixtureIdentity.productionAuthorized, false);
   assert.equal(fixtureIdentity.indexingAuthorized, false);
   assert.equal(protectedReviewRuntimeAuthorized(fixtureIdentity, fixtureEnv), true);
+});
+
+test("#1634 is admitted only on its exact protected Preview branch and source", async () => {
+  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: ELS_337_RELEASE_REVIEW_BRANCH, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST };
+  const input = { env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha };
+  const receipt = protectedReviewBuildIdentity(input);
+  assert.equal(receipt.target, "preview");
+  assert.equal(receipt.authHost, undefined);
+  assert.equal(receipt.productionAuthorized, false);
+  assert.equal(receipt.indexingAuthorized, false);
+  assert.equal(protectedReviewRuntimeAuthorized(receipt, env), true);
+  assert.throws(() => protectedReviewBuildIdentity({ ...input, requestedSourceSha: "b".repeat(40) }), /identity_rejected/);
+  assert.throws(() => protectedReviewBuildIdentity({ ...input, env: { ...env, VERCEL_GIT_COMMIT_REF: ELS_337_RELEASE_REVIEW_BRANCH + "-other" } }), /identity_rejected/);
+  const production = { ...env, VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production" };
+  assert.throws(() => protectedReviewBuildIdentity({ ...input, env: production, reviewTarget: "production" }), /identity_rejected/);
+  assert.equal(protectedReviewRuntimeAuthorized(receipt, production), false);
+
+  const builder = await readFile(resolve(root, "scripts/build-public-reading-production.mjs"), "utf8");
+  assert.match(builder, /const elsReleaseReview = previewReviewMode && protectedReview\?\.branch === ELS_337_RELEASE_REVIEW_BRANCH/);
+  assert.match(builder, /const elsUnifiedWorkspace = publicCandidateMode \|\| elsReleaseReview/);
 });
 
 test("build identity rejects missing or wrong platform fields, targets, source pins and dirty source", () => {
