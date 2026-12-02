@@ -26,6 +26,11 @@ test("the Home shows five updates in one column; a Post still shows ten in two",
   assert.match(css, /@media \(min-width: 761px\)\{\.sod29-post-latest \.h29-live-list\{grid-template-columns:repeat\(2/);
 });
 
+test("the flagship card is measured by its own column, not the page", () => {
+  assert.match(home, /<div className="h29-band-side"><HomeFlagshipRegion/);
+  assert.match(homeCss, /\.h29-band-side \{ container-type: inline-size; container-name: h29;/);
+});
+
 test("the band is two columns only on a wide container and stacks on a phone", () => {
   assert.match(homeCss, /\.h29-band \{ display: grid; grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(homeCss, /@container h29 \(min-width: 821px\) \{ \.h29-band \{ grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\); \} \}/);

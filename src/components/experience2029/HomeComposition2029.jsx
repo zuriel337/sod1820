@@ -494,7 +494,7 @@ export default function HomeComposition2029({
       <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
         <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
       </PostLatestUpdates2029>
-      <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} />
+      <div className="h29-band-side"><HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} /></div>
     </div>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
