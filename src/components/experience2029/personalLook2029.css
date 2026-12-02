@@ -1,9 +1,8 @@
 /* PERSONAL_AREA_ROYAL_LOOK_337 (ZURIEL 1.12.2026) — the Personal Area only: the panel "האזור האישי שלי" (.pa29) and the pages /2029/me/* (.wp-layout).
-   Two looks for an owner's choice, ONE system: the same Royal components (royal2029.css) and the same canonical roles (--s29-* resolved per preset by
+   ONE look, chosen by ZURIEL on 2.12.2026 (ב׳ sapphire + gold; subject to the shared Royal registry: roles only, no new colour), ONE system: the same Royal components (royal2029.css) and the same canonical roles (--s29-* resolved per preset by
    SystemFrame2029). Nothing here is a new colour: every value is a color-mix of existing roles.
-     [data-pa29-look="warm"]      א׳ royal brown + rich gold    (Crown gold, warm accent, warm surfaces)
-     [data-pa29-look="sapphire"]  ב׳ royal sapphire + rich gold (brand sapphire, violet depth, Crown gold)
-   Shared by both (the audit of 1.12.2026): gold headings with a crown sheen, warm secondary text instead of neutral gray, layered light and a double
+     [data-pa29-look="sapphire"]  ב׳ royal sapphire + rich gold (brand sapphire, violet depth, Crown gold) — the only look
+   (the audit of 1.12.2026): gold headings with a crown sheen, warm secondary text instead of neutral gray, layered light and a double
    hairline on cards, real Royal buttons (and the font override fixed inside this scope), and a compact opening.
    Loaded only with the personal area (PersonalHome2029, WriterPersonalViews2029): the shell and the rest of 2029 are untouched. */
 
@@ -20,14 +19,6 @@
   /* Night intensity of the Royal layer inside the area: richer than the site default, still quiet. */
   --r29-wash:14%;--r29-wash-open:24%;--r29-glow:42%;--r29-frame:52%;--r29-hair:34%;
 }
-.pa29[data-pa29-look="warm"],.wp-layout[data-pa29-look="warm"]{
-  --pa29-hue:var(--pa29-gold);
-  --pa29-hue-2:var(--pa29-amber);
-  --pa29-floor:color-mix(in oklab,var(--pa29-amber) 70%,var(--s29-page));
-  --pa29-surface:color-mix(in oklab,var(--pa29-amber) 10%,var(--s29-panel));
-  --pa29-surface-2:color-mix(in oklab,var(--pa29-gold) 6%,var(--s29-panel));
-  --pa29-line:color-mix(in srgb,var(--pa29-gold) 38%,var(--s29-line));
-}
 .pa29[data-pa29-look="sapphire"],.wp-layout[data-pa29-look="sapphire"]{
   --pa29-hue:var(--pa29-sapphire);
   --pa29-hue-2:var(--pa29-violet);
@@ -43,8 +34,6 @@
   --pa29-gold-hi:color-mix(in oklab,var(--s29-brand-gold) 80%,var(--s29-ink));
   --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 80%,var(--s29-brand-gold)) 84%,var(--s29-page));
 }
-:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look="warm"]{
-  --pa29-surface:color-mix(in oklab,var(--pa29-gold) 7%,var(--s29-panel));--pa29-surface-2:color-mix(in oklab,var(--pa29-amber) 4%,var(--s29-panel))}
 :where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look="sapphire"]{
   --pa29-surface:color-mix(in oklab,var(--pa29-sapphire) 9%,var(--s29-panel));--pa29-surface-2:color-mix(in oklab,var(--pa29-sapphire) 4%,var(--s29-panel))}
 
@@ -76,7 +65,6 @@
 /* The panel window around it (loaded with the personal area only; the frame CSS is untouched). */
 .sod29-frame-panel:has(.pa29[data-pa29-look]) .sod29-frame-panel-head strong{font-family:var(--s29-font-display,inherit);color:color-mix(in oklab,var(--s29-brand-gold) 84%,var(--s29-ink))}
 .sod29-frame-panel:has(.pa29[data-pa29-look]) .sod29-frame-panel-head{border-block-end-color:color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line))}
-.sod29-frame-panel:has(.pa29[data-pa29-look="warm"]) .sod29-frame-panel-body{background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--s29-warm-accent) 10%,transparent),transparent 70%)}
 .sod29-frame-panel:has(.pa29[data-pa29-look="sapphire"]) .sod29-frame-panel-body{background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--s29-brand-sapphire) 16%,transparent),transparent 70%)}
 
 /* ── The pages /2029/me/* ─────────────────────────────────────────────────────────────────────────────────── */

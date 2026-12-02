@@ -2,6 +2,7 @@ import React from "react";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import IconTile2029 from "../experience2029/IconTile2029.jsx";
 import { use2029Palette, treatmentVars } from "../../lib/palette2029.js";
+import "../experience2029/royal2029.css";
 import "./followCenter2029.css";
 
 // Presentational 2029 personal update center. Everything arrives through the view model and callbacks:
@@ -16,10 +17,10 @@ const withReturn = (href, returnHref) => {
 
 function ReadNotice({ state, what, onRetry }) {
   if (state === "loading") return <p className="fc-note" role="status">טוען את {what}…</p>;
-  return <div className="fc-note fc-note-alert" role="alert"><span>לא ניתן לקרוא את {what} כרגע. זה לא אומר שאין כלום.</span>{onRetry ? <button type="button" className="fc-btn" onClick={onRetry}>ניסיון נוסף</button> : null}</div>;
+  return <div className="fc-note fc-note-alert" role="alert"><span>לא ניתן לקרוא את {what} כרגע. זה לא אומר שאין כלום.</span>{onRetry ? <button type="button" className="r29-btn is-quiet" onClick={onRetry}>ניסיון נוסף</button> : null}</div>;
 }
 
-export default function FollowCenter2029({ model, returnHref = null, readChange = "idle", loadedPage = false, onMarkAllRead, onOpenUpdate, onUnfollow, onRetry, onSignIn, onVerifyIdentity }) {
+export default function FollowCenter2029({ model, channelPanel = null, returnHref = null, readChange = "idle", loadedPage = false, onMarkAllRead, onOpenUpdate, onUnfollow, onRetry, onSignIn, onVerifyIdentity, onChannelStart, onChannelConfirm, onChannelCancel, onChannelRevoke }) {
   const { principal, updates, following, channels, lifecycle, inputs } = model;
   const palette = use2029Palette();
   const tv = (purpose, state = "active") => treatmentVars(palette, { purpose, state });
@@ -46,8 +47,8 @@ export default function FollowCenter2029({ model, returnHref = null, readChange 
       <div><strong>אתם עוקבים כאורחים</strong>
         <p>המעקב נשמר בזהות האורח במכשיר הזה. הצעד הבא הוא אימות זהות בלבד. ערוץ עדכון נבחר בנפרד, אחרי שמתחברים.</p></div>
       <div className="fc-actions">
-        <button type="button" className="fc-btn fc-primary" onClick={onVerifyIdentity}>אימות זהות</button>
-        <button type="button" className="fc-btn" onClick={onSignIn}>התחברות</button>
+        <button type="button" className="r29-btn is-primary" onClick={onVerifyIdentity}>אימות זהות</button>
+        <button type="button" className="r29-btn is-quiet" onClick={onSignIn}>התחברות</button>
       </div>
     </div> : null}
 
@@ -57,7 +58,7 @@ export default function FollowCenter2029({ model, returnHref = null, readChange 
           <h2 id="fc-updates-title">מה חדש</h2>
           {updates.state === "ready" && updates.unread ? <button type="button" className="fc-link" disabled={readChange === "pending"} aria-busy={readChange === "pending"} onClick={onMarkAllRead}>{readChange === "pending" ? "מסמן כנקרא…" : `סמן הכול כנקרא (${updates.unread}${loadedPage ? " מוצגים" : ""})`}</button> : null}
         </div>
-        {readChange === "failed" ? <div className="fc-note fc-note-alert" role="alert"><span>לא התקבל אישור סימון כנקרא. העדכונים שלא אושרו נשארים ללא שינוי.</span><button type="button" className="fc-btn" onClick={() => onRetry?.("updates")}>ניסיון נוסף</button></div> : null}
+        {readChange === "failed" ? <div className="fc-note fc-note-alert" role="alert"><span>לא התקבל אישור סימון כנקרא. העדכונים שלא אושרו נשארים ללא שינוי.</span><button type="button" className="r29-btn is-quiet" onClick={() => onRetry?.("updates")}>ניסיון נוסף</button></div> : null}
         {updates.state !== "ready" ? <ReadNotice state={updates.state} what="העדכונים" onRetry={() => onRetry?.("updates")} /> : null}
         {updates.state === "ready" && !updates.items.length ? <p className="fc-empty">אין עדכונים עדיין. כשמשהו חדש יופיע אצל מי שאתם עוקבים, הוא יגיע לכאן.</p> : null}
         {updates.state === "ready" && updates.items.length ? <ul className="fc-list">
@@ -93,7 +94,7 @@ export default function FollowCenter2029({ model, returnHref = null, readChange 
                 return <li key={entry.topic} className="fc-follow-row" data-change={entry.change} style={tv("action", entry.change === "pending" ? "loading" : "active")}>
                   <IconTile2029 name={entry.icon} purpose="action" state={entry.change === "pending" ? "loading" : "active"} />
                   {href ? <a className="fc-name" href={href}>{entry.label}</a> : <span className="fc-name">{entry.label}</span>}
-                  <button type="button" className="fc-btn" aria-label={`${entry.topics?.length > 1 ? "ביטול כל המעקבים" : "ביטול מעקב"}: ${entry.label}`} aria-busy={entry.change === "pending"} disabled={entry.change === "pending"} onClick={() => onUnfollow?.(entry.topic)}>
+                  <button type="button" className="r29-btn is-quiet" aria-label={`${entry.topics?.length > 1 ? "ביטול כל המעקבים" : "ביטול מעקב"}: ${entry.label}`} aria-busy={entry.change === "pending"} disabled={entry.change === "pending"} onClick={() => onUnfollow?.(entry.topic)}>
                     {entry.change === "pending" ? "מבטל…" : <>עוקב <NavigationIcon2029 name="check" size={16} /></>}</button>
                   {entry.note ? <p className="fc-row-note">{entry.note}</p> : null}
                   {entry.change === "failed" ? <p className="fc-row-error" role="alert">לא התקבל אישור ביטול. המעקב עדיין פעיל. רעננו ונסו שוב.</p> : null}
@@ -104,19 +105,29 @@ export default function FollowCenter2029({ model, returnHref = null, readChange 
           </div>) : null}
         </section>
 
-        <section className="fc-card" style={tv("ordinary")} aria-labelledby="fc-channel-title">
+        <section className="fc-card" style={tv("ordinary")} aria-labelledby="fc-channel-title" data-channel-panel={channelPanel ? channelPanel.serverState : "none"}>
           <h2 id="fc-channel-title">איך לעדכן אותי</h2>
-          <p className="fc-note-plain">מעקב לא מפעיל שום ערוץ. כל ערוץ מופעל בנפרד, בהסכמה מפורשת, אחרי אימות זהות.</p>
-          <ul className="fc-list">
-            {channels.map((channel) => <li key={channel.key} className="fc-channel" data-available={channel.available} style={tv(channel.chosen ? "action" : "ordinary", channel.available ? "active" : "unavailable")}>
-              <IconTile2029 name={channel.icon} purpose={channel.chosen ? "action" : "ordinary"} state={channel.available ? "active" : "unavailable"} />
-              <div><strong>{channel.label}</strong><small>{channel.note}</small>
-                {channel.key === "whatsapp" && ["failed","access_filtered"].includes(channel.bindingState) ? <button type="button" className="fc-link" onClick={() => onRetry?.("whatsapp")}>בדיקה חוזרת של חיבור המספר</button> : null}
-              </div>
-              <span className="fc-chip" data-on={channel.chosen}>{channel.known === false ? "לא נבדק" : channel.consentKnown ? channel.chosen ? "בחירה שמורה" : "לא נבחר" : channel.chosen ? "פעיל" : channel.available ? "אפשר להפעיל" : "לא זמין עדיין"}</span>
-            </li>)}
-          </ul>
-          <p className="fc-note-plain">מייל, תקציר ו־WhatsApp יופיעו כאן כשתהליך ההסכמה והמשלוח שלהם יהיה קיים בפועל.</p>
+          {channelPanel ? <>
+            <p className="fc-note-plain">{channelPanel.note}</p>
+            <ul className="fc-list fc-channels" aria-label="ערוצי העדכון">
+              {channelPanel.rows.map((row) => <li key={row.key} className="fc-chan" data-channel={row.key} data-status={row.status} style={tv(row.status === "on" ? "action" : "ordinary", row.status === "on" || row.status === "off" ? "active" : "unavailable")}>
+                <IconTile2029 name={row.icon} purpose={row.status === "on" ? "action" : "ordinary"} state={row.status === "unavailable" || row.status === "unknown" || row.status === "needs" ? "unavailable" : "active"} />
+                <div className="fc-chan-text">
+                  <strong>{row.label}<span className="fc-chip" data-on={row.status === "on"}>{row.status === "on" ? "פעיל" : row.status === "needs" ? "נדרש חיבור" : row.status === "unknown" ? "לא נבדק" : row.status === "unavailable" ? "לא זמין עדיין" : "כבוי"}</span></strong>
+                  <small>{row.line}</small>
+                  {row.evidence ? <small className="fc-chan-evidence">{row.evidence}</small> : null}
+                  {row.consentText ? <p className="fc-chan-consent" role="note">{row.consentText}</p> : null}
+                  {row.error ? <p className="fc-row-error" role="alert">{row.error}</p> : null}
+                </div>
+                {row.action.kind === "start" ? <button type="button" className="r29-btn is-primary fc-chan-act" disabled={row.action.disabled} onClick={() => onChannelStart?.(row.key)}>{row.action.label}</button> : null}
+                {row.action.kind === "confirm" ? <div className="fc-chan-act fc-chan-confirm">
+                  <button type="button" className="r29-btn is-primary" disabled={row.action.disabled} aria-busy={row.action.disabled || undefined} onClick={() => onChannelConfirm?.(row.key)}>{row.action.label}</button>
+                  <button type="button" className="r29-btn is-quiet" disabled={row.action.disabled} onClick={() => onChannelCancel?.()}>{row.action.cancelLabel}</button>
+                </div> : null}
+                {row.action.kind === "revoke" ? <button type="button" className="r29-btn is-quiet fc-chan-act" disabled={row.action.disabled} aria-busy={row.action.disabled || undefined} aria-label={`ביטול הסכמה: ${row.label}`} onClick={() => onChannelRevoke?.(row.key)}>{row.action.label}</button> : null}
+              </li>)}
+            </ul>
+          </> : <p className="fc-note-plain">מצב הערוצים לא נקרא כרגע.</p>}
         </section>
       </div>
     </div>

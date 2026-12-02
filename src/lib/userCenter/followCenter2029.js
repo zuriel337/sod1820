@@ -3,6 +3,7 @@ import { getMyNotifications, markAllRead, markNotificationRead } from "../notifi
 import { watchToggle } from "../commandCenter.js";
 import { canonicalFollowTopic } from "../followIdentity.js";
 import { publicWriterFollowLinks, writerPersonalHref } from "./writerPersonal2029.js";
+import { readConsentState, setChannelConsent, readDeliverySample } from "./channelConsent2029.js";
 
 // A bounded adapter to the existing owners, not another inbox/follow store or sender.
 async function requireAccount(userId) {
@@ -63,6 +64,14 @@ export async function readOwnWhatsAppBinding2029(userId, { client = supabase, si
 
 export const followCenterIO = Object.freeze({
   readWhatsApp: readOwnWhatsAppBinding2029,
+  // PA2: explicit, revocable channel consent over the existing preference the senders read (see channelConsent2029.js).
+  readConsent: readConsentState,
+  setConsent: setChannelConsent,
+  readSample: readDeliverySample,
+  // Device push is loaded only when the member touches it (speed law: no static import of the push stack into the personal chunk).
+  pushStatus: async () => (await import("../push.js")).getPushStatus(),
+  pushEnable: async options => (await import("../push.js")).enablePush(options),
+  pushDisable: async () => (await import("../push.js")).disablePush(),
   async readUpdates(userId) {
     await requireAccount(userId);
     const items = await getMyNotifications(30, { strict: true, userId });

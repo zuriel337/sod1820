@@ -171,7 +171,7 @@ test("Posts library: live series, general posts, scoped navigation, errors and r
     const follow=category.getByRole('button',{name:'מעקב אחרי תיעוד אירועים',exact:true});
     await follow.waitFor();await follow.click();
     await category.getByText('שמרו את המעקב בזהות שלכם',{exact:true}).waitFor();
-    assert.equal(await followPage.getByRole('button',{name:'הפעלת התראות בדפדפן',exact:true}).count(),0);
+    assert.equal(await followPage.getByRole('button',{name:'רישום המכשיר הזה',exact:true}).count(),0);
     assert.equal(await category.locator('[data-icon-name="check"]').count(),1);
     await category.getByRole('button',{name:'עוקב אחרי תיעוד אירועים',exact:true}).click();
     await follow.waitFor();

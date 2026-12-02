@@ -179,7 +179,7 @@ try:
             page.locator(".wp-layout[data-state=ready]").wait_for()
             replies_tab = page.get_by_role("button", name="תגובות אליי", exact=False)
             replies_tab.focus(); page.keyboard.press("Enter")
-            for button in [replies_tab, page.get_by_role("button", name="💬 הודעות", exact=True)]:
+            for button in [replies_tab, page.get_by_role("group", name="סוג ההודעות").get_by_role("button", name="הודעות", exact=True)]:
                 box = button.bounding_box()
                 assert box["width"] >= 44 and box["height"] >= 44, box
             expect(page.get_by_text("כאן מופיעות תגובות לפוסטים שלך בקהילה ולתרומות מחקריות. תגובות מהצ׳אט הוותיק יוצגו אחרי חיבור מאומת של הפרופיל הישן לחשבון.", exact=True)).to_be_visible()
@@ -268,7 +268,7 @@ try:
                 expect(page.get_by_text(case["reply_body"], exact=True)).to_have_count(0)
                 expect(page.get_by_role("button", name="הצ׳אט הוותיק", exact=False)).to_have_count(len(next_case["rows"]))
                 state["fail_replies"] = True
-                page.get_by_role("button", name="💬 הודעות", exact=True).click()
+                page.get_by_role("group", name="סוג ההודעות").get_by_role("button", name="הודעות", exact=True).click()
                 page.get_by_role("button", name="תגובות אליי", exact=False).click()
                 expect(page.get_by_role("alert")).to_contain_text("לא ניתן לטעון")
                 expect(page.get_by_text("אין עדיין תגובות לפוסטים או לתרומות שלך", exact=False)).to_have_count(0)

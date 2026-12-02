@@ -119,7 +119,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     patch(key, { pushMsg: "" });
     const r = await enablePush({ userId: user.id, topics: [] });
     if (scopeRef.current !== key) return;
-    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "✓ ההתראות המיידיות הופעלו" }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
+    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "המכשיר נרשם. עוד לא נשלחות התראות." }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
     else patch(key, { pushMsg: r?.reason === "denied" ? "הדפדפן חסם התראות" : "לא ניתן להפעיל כרגע" });
   }
 

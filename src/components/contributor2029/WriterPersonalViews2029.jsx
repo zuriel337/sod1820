@@ -4,7 +4,6 @@ import { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import "../experience2029/royal2029.css";
 import "../experience2029/personalLook2029.css";
 import "./writerPersonalViews2029.css";
-import { personalLook } from "../../lib/userCenter/personalLook2029.js";
 
 const NAME_MAX = 60;
 const BIO_MAX = 600;
@@ -37,8 +36,7 @@ export function WriterPersonalLayout2029({ title = "", description = "", state =
   const visitor = withPublicView(publicHref);
   const back = safeHref(returnHref);
   const items = Array.isArray(nav) ? nav.filter((item) => item && safeHref(item.href) && text(item.label)) : [];
-  const [look] = useState(() => personalLook());
-  return <section className="wp-layout r29" dir="rtl" style={scope} aria-labelledby={headingId} data-state={state} data-personal-module={text(module) || undefined} data-pa29-look={look}>
+  return <section className="wp-layout r29" dir="rtl" style={scope} aria-labelledby={headingId} data-state={state} data-personal-module={text(module) || undefined} data-pa29-look="sapphire">
     <header className="wp-head">
       <span className="wp-kicker">האזור האישי</span>
       <h1 id={headingId} className="wp-title">{text(title)}</h1>
