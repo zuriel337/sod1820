@@ -3043,7 +3043,8 @@ test('native library: paginated existing records, legacy disclosure and account 
     await page.evaluate(corpus => {
       const row = (id, owner = 'owner-a', extra = {}) => ({ id, owner_user_id: owner, search_term: 'תורהקדשה', title: 'צופן '+id,
         status: 'draft', visibility: 'private', scope: 'torah', skip_distance: 10065, direction: 'fwd', start_index: 32836,
-        corpus_id: corpus, positions: { findings: [{ t: 'התורה', c: '#FF3C61' }] }, description: 'הסבר על הצופן השמור', ...extra });
+        corpus_id: corpus, positions: { findings: [{ t: 'התורה', c: '#FF3C61' }] }, description: 'הסבר על הצופן השמור',
+        created_at: '2026-11-10T21:30:00Z', ...extra });
       window.__libraryRows = [
         ...Array.from({length:25},(_,i)=>row('mine-'+i)),
         row('legacy','owner-a',{start_index:null,direction:null,image_url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}),
@@ -3060,6 +3061,15 @@ test('native library: paginated existing records, legacy disclosure and account 
     }
     await button(page,'הצפנים שלי').click();
     await page.waitForFunction(()=>document.querySelectorAll('.els29-library-card').length===24);
+    const ownCard = publicCards.filter({ has: page.getByRole('heading', { name: 'צופן mine-0', exact: true }) });
+    assert.equal(await ownCard.locator('.cipher-card-date bdi').textContent(), '10.11.2026');
+    assert.match(await ownCard.locator('.cipher-card-date [lang="he"]').textContent(), /ה׳תשפ״ז$/);
+    assert.equal(await ownCard.locator('.cipher-card-art img').count(), 0, 'a private card never loads a public thumbnail');
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal(await ownCard.evaluate(card => card.scrollWidth <= card.clientWidth + 1), true);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await button(page,'טען צפנים נוספים').click();
     await page.waitForFunction(()=>document.querySelectorAll('.els29-library-card').length===26);
     assert.deepEqual(await page.evaluate(()=>window.__libraryCalls.filter(c=>c.eq.some(([key])=>key==='owner_user_id')).slice(-2).map(c=>c.range)),[[0,24],[24,48]]);

@@ -1219,9 +1219,6 @@
 .is-unified-workspace .els29-royal-research-head{border-radius:12px 12px 0 0}
 .els29-native-stage[data-saved-matrix-entry]{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 8px)}
 .els29-native-stage[data-saved-matrix-entry]:focus{outline:none}
-.els29-unified-opening .is-latest-strip .els29-library-card>a{min-height:45px}
-.els29-unified-opening .is-latest-strip .els29-library-card.is-compact .els29-library-preview{flex-basis:54px}
-.els29-unified-opening .is-latest-strip .els29-library-card.is-compact :is(.els29-library-preview img,.els29-library-placeholder){height:37px}
 .els29-inline-player{align-items:center;gap:6px}
 .els29-inline-player>.r29-btn.is-icon{margin-inline-start:auto;padding:0}
 .is-unified-workspace .is-axis[style*="--els29-word-color"]{color:var(--els29-mark-ink);box-shadow:inset 0 0 0 1px var(--els29-mark-ink)}

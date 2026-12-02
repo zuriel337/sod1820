@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
@@ -14,7 +15,7 @@ const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromiu
 const available = Boolean(chromium && createServer && existsSync(executablePath));
 const root = fileURLToPath(new URL("..", import.meta.url));
 const releaseSurfaces = process.env.ELS_RELEASE_SURFACES === "1";
-const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2rL0AAAAASUVORK5CYII=", "base64");
+const image = readFileSync(new URL("../src/components/experience2029/media/els-reviewed-7018.webp", import.meta.url));
 const databaseHost = "linswmnnkjxvweumprav.supabase.co";
 const flags = ["lock_world", "lock_number", "lock_books", "lock_els", "lock_life_journey",
   "lock_heichal", "lock_raziel_site", "lock_forum", "lock_galleries"].map(key => ({ key, enabled: false, mode: "all" }));
@@ -30,8 +31,51 @@ function cipher(n, title, date, overrides = {}) {
   };
 }
 
+async function assertCardLayout(row, width) {
+  const list = row.locator(".cipher-latest-list");
+  const geometry = await list.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const cards = [...element.querySelectorAll(".cipher-latest-card")];
+    const visible = cards.filter(card => {
+      const box = card.getBoundingClientRect();
+      return box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+    });
+    return {
+      available: bounds.width,
+      count: visible.length,
+      cards: cards.map(card => {
+        const image = card.querySelector(".cipher-card-art");
+        const title = card.querySelector(".cipher-card-title");
+        const time = card.querySelector("time");
+        const hebrew = time.querySelector('[lang="he"]');
+        const gregorian = time.querySelector('bdi[dir="ltr"]');
+        return {
+          overflow: card.scrollWidth > card.clientWidth + 1 || time.scrollWidth > time.clientWidth + 1,
+          imageHeight: image.getBoundingClientRect().height,
+          fit: getComputedStyle(image.querySelector("img")).objectFit,
+          clamp: getComputedStyle(title).webkitLineClamp,
+          hebrew: hebrew.textContent,
+          gregorian: gregorian.textContent,
+          dateRows: hebrew.getBoundingClientRect().bottom <= gregorian.getBoundingClientRect().top + 1,
+        };
+      }),
+    };
+  });
+  if (width <= 430) assert.equal(geometry.count, geometry.available <= 308 ? 2 : 3, JSON.stringify(geometry));
+  if (width >= 390 && width <= 430) assert.equal(geometry.count, 3, JSON.stringify(geometry));
+  for (const card of geometry.cards) {
+    assert.equal(card.overflow, false, JSON.stringify(geometry));
+    assert.ok(card.imageHeight >= 62, JSON.stringify(card));
+    assert.equal(card.fit, "contain");
+    assert.equal(card.clamp, "2");
+    assert.match(card.hebrew, /ה׳[\p{Script=Hebrew}״׳]+$/u);
+    assert.match(card.gregorian, /^\d\d\.\d\d\.2026$/);
+    assert.equal(card.dateRows, true);
+  }
+}
+
 test("Home and the cipher library admit the same chronological shelf and refresh it from the shared reader", {
-  skip: !available && "Browser tooling unavailable", timeout: 150000,
+  skip: !available && "Browser tooling unavailable", timeout: 420000,
 }, async () => {
   const server = await createServer({
     root, define: {
@@ -44,8 +88,13 @@ test("Home and the cipher library admit the same chronological shelf and refresh
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
   try {
-    for (const options of [devices["Pixel 7"], { viewport: { width: 1440, height: 900 } }]) {
+    const desktop = { options: { viewport: { width: 1440, height: 900 } }, theme: "dark", full: true };
+    const profiles = releaseSurfaces ? [desktop, ...[320, 360, 390, 430].flatMap(width => ["light", "parchment", "dark"].map(theme => ({
+      options: { viewport: { width, height: 844 }, isMobile: true, hasTouch: true }, theme, full: false,
+    })))] : [desktop, { options: devices["Pixel 7"], theme: "light", full: true }];
+    for (const { options, theme, full } of profiles) {
       const context = await browser.newContext({ ...options, reducedMotion: "reduce", serviceWorkers: "block" });
+      await context.addInitScript(value => localStorage.setItem("sod2029:theme-preset", value), theme);
       const rows = [
         cipher(1, "צופן ותיק", "2026-10-01T10:00:00Z", { source: "admin", quality_stars: 5, updated_at: "2026-11-30T10:00:00Z" }),
         cipher(2, "צופן שהתווסף אחר כך", "2026-10-11T10:00:00Z"),
@@ -53,19 +102,20 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         cipher(4, "צופן פרטי", "2026-10-22T10:00:00Z", { visibility: "private" }),
         cipher(5, "צופן בטיוטה", "2026-10-23T10:00:00Z", { status: "draft" }),
         cipher(7, "צופן שהוסר מהספרייה", "2026-11-28T10:00:00Z", { status: "hidden" }),
+        cipher(8, "צופן נוסף עם כותרת עברית ארוכה במיוחד", "2026-09-25T10:00:00Z", { source: "admin" }),
       ];
       const requests = [], errors = [];
       await context.route("**/*", async route => {
         const req = route.request(), url = new URL(req.url()), accessor = url.searchParams;
         const respond = body => route.fulfill({ status: 200, json: body, headers: { "access-control-allow-origin": "*" } });
         if (url.origin === origin) {
-          if (releaseSurfaces && req.isNavigationRequest() && ["/world", "/code"].includes(url.pathname)) {
+          if (releaseSurfaces && req.isNavigationRequest() && ["/world", "/code", "/number/424"].includes(url.pathname)) {
             return route.fulfill({ response: await route.fetch({ url: origin + "/2029.html" }) });
           }
           return url.pathname.startsWith("/api/") ? respond({}) : route.continue();
         }
         if (url.hostname !== databaseHost) return route.abort();
-        if (url.pathname.startsWith("/storage/")) return route.fulfill({ status: 200, contentType: "image/png", body: image });
+        if (url.pathname.startsWith("/storage/")) return route.fulfill({ status: 200, contentType: "image/webp", body: image });
         if (url.pathname === "/auth/v1/settings") return respond({ external: { email: true } });
         if (url.pathname.endsWith("/site_flags")) return respond(flags);
         if (url.pathname === "/rest/v1/els_records") {
@@ -92,7 +142,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const dates = () => row.locator("time").evaluateAll(list => list.map(time => time.dateTime));
       const waitForName = name => row.getByText(name, { exact: true }).waitFor();
       const latestReads = () => requests.filter(req => req.hidden === "not.is.true");
-      const initial = ["צופן שהתווסף אחר כך", "צופן ותיק"];
+      const initial = ["צופן שהתווסף אחר כך", "צופן ותיק", "צופן נוסף עם כותרת עברית ארוכה במיוחד"];
       await page.goto(origin + "/2029");
       await page.locator("[data-home-royal-opening]").waitFor();
       const shelf = page.locator(".h29-cipher-slot");
@@ -106,10 +156,10 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await row.scrollIntoViewIfNeeded();
       await waitForName(initial[0]);
       assert.deepEqual(await names(), initial);
-      assert.deepEqual(await dates(), ["2026-10-11T10:00:00Z", "2026-10-01T10:00:00Z"]);
+      assert.deepEqual(await dates(), ["2026-10-11T10:00:00Z", "2026-10-01T10:00:00Z", "2026-09-25T10:00:00Z"]);
       assert.equal(await row.locator("h2 img").getAttribute("src"), "/brand/2029/source-logos/els.webp");
       assert.match(await row.locator(".cipher-latest-image img").first().getAttribute("src"), /latest-shape-2/);
-      assert.equal(await row.getByText("צופן המערכת", { exact: true }).count(), 1);
+      assert.equal(await row.getByText("צופן המערכת", { exact: true }).count(), 2);
       assert.equal(await row.getByText("צופן חוקר", { exact: true }).count(), 1);
       assert.equal(latestReads().length, 1);
       const query = latestReads()[0];
@@ -117,6 +167,11 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       assert.equal(query.status, "eq.published");
       assert.equal(query.visibility, "eq.public");
       assert.equal(query.limit, "7");
+      assert.equal(await page.locator("html").getAttribute("data-theme-2029"), theme);
+      if (releaseSurfaces) await assertCardLayout(row, options.viewport.width);
+      if (process.env.ELS_SCREENSHOT_DIR && options.viewport.width === 390) {
+        await row.screenshot({ path: join(process.env.ELS_SCREENSHOT_DIR, `home-${theme}.png`) });
+      }
       await row.getByRole("link", { name: "לספריית הצפנים" }).click();
       await page.waitForURL("**/codes");
       await page.getByLabel("מיון הספרייה").waitFor();
@@ -124,6 +179,28 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await waitForName(initial[0]);
       assert.deepEqual(await names(), initial);
       assert.deepEqual(latestReads()[1], query, "both surfaces use the identical reader");
+      if (releaseSurfaces) await assertCardLayout(row, options.viewport.width);
+      if (!full) {
+        const publicCard = page.locator(".public-library29-card").filter({ hasText: initial[0] });
+        assert.equal(await publicCard.locator(".cipher-card-date bdi").textContent(), "11.10.2026");
+        await page.goto(origin + "/world?view=live");
+        const worldRow = page.locator("#world-public-updates [data-latest-ciphers]");
+        await worldRow.scrollIntoViewIfNeeded();
+        await worldRow.getByText(initial[0], { exact: true }).waitFor();
+        await assertCardLayout(worldRow, options.viewport.width);
+        assert.deepEqual(engineRequests, [], "reading shelves never starts the cipher engine");
+        await page.goto(origin + "/code");
+        await page.getByRole("heading", { name: "הצופן התנ״כי", exact: true }).waitFor();
+        const cipherRow = page.locator(".els29-unified-opening .els29-recent");
+        await cipherRow.getByText(initial[0], { exact: true }).waitFor();
+        await assertCardLayout(cipherRow, options.viewport.width);
+        if (process.env.ELS_SCREENSHOT_DIR && options.viewport.width === 390) {
+          await cipherRow.screenshot({ path: join(process.env.ELS_SCREENSHOT_DIR, `cipher-${theme}.png`) });
+        }
+        assert.deepEqual(errors, []);
+        await context.close();
+        continue;
+      }
       await page.getByLabel("מיון הספרייה").selectOption("rarity");
       await page.waitForURL("**/codes?sort=rarity");
       assert.deepEqual(await names(), initial, "library sort does not change the latest row");
@@ -166,6 +243,13 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         await nowCipher.click();
         await page.waitForURL(url => url.pathname + url.search === workspaceHref);
         await exactRead;
+        await page.goto(origin + "/number/424");
+        const numberLibrary = page.getByRole("button", { name: /פתח ספריית צפנים שמורים/ });
+        await numberLibrary.waitFor({ timeout: 15000 });
+        assert.equal(await page.locator(".cipher-card-art").count(), 0, "the Number page links to the shelf instead of embedding it");
+        await numberLibrary.click();
+        await page.waitForURL(url => url.pathname === "/code" && url.searchParams.get("library") === "public");
+        await page.locator(".els29-library .els29-library-card .cipher-card-date").first().waitFor();
       } else {
         await row.getByRole("link", { name: new RegExp(newest.title) }).click();
         await page.waitForURL("**/codes/" + newest.slug);
