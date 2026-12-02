@@ -24,6 +24,7 @@ const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx")
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
+import HomeSearch2029 from "./HomeSearch2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
 import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
 import { seriesLatestFace2029, seriesLatestMember2029 } from "../../lib/nowPublications2029.js";
@@ -341,14 +342,12 @@ function HomeWeekLine({ pulse, before }) {
   </span>;
 }
 
-function HomeOpening() {
+// ZURIEL 2.12.2026: the opening carries the name and the search only (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
+function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
-    <div><h1>{HOME_FIRST_WORDS.heading}</h1><p>{HOME_FIRST_WORDS.tagline}</p></div>
-    <form className="h29-royal-search" action="/2029/posts" method="get" role="search" aria-label="חיפוש בפוסטים">
-      <input className="sod29-input" type="search" name="q" maxLength={160} required placeholder="חיפוש בפוסטים" aria-label="חיפוש בפוסטים" />
-      <button className="r29-btn is-primary" type="submit">חיפוש</button>
-    </form>
+    <div><h1>{HOME_FIRST_WORDS.heading}</h1></div>
+    <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
 }
 
@@ -482,12 +481,12 @@ export default function HomeComposition2029({
   const lead = data.posts[0] || null;
   const [seen, setSeen] = useState(readSeen);
   const see = (key) => setSeen((current) => (current[key] ? current : markSeen(key, current)));
-  return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={event => {
+  return <div className="h29 h29-launch" data-r29-surface="front" data-experience-capability="home-composition" onClickCapture={event => {
     const link = event.target.closest?.("a[href]");
     const href = link?.getAttribute("href");
     if (link && !link.hasAttribute("download") && (!link.target || link.target === "_self") && href?.startsWith("/") && !href.startsWith("//") && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(href);
   }}>
-    <HomeOpening />
+    <HomeOpening onNavigate={onNavigate} />
     <PostLatestUpdates2029 home postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
       <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
     </PostLatestUpdates2029>

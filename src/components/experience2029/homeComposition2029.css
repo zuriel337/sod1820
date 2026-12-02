@@ -562,10 +562,11 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
   padding: clamp(12px, 3vw, 24px);
 }
 .h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
-.h29-royal-opening p { margin: 4px 0 0; color: var(--s29-muted); font-size: .95rem; }
-.h29-royal-search { grid-column: 1 / -1; display: flex; gap: 8px; }
-.h29-royal-search input { flex: 1; min-width: 0; min-height: 44px; }
-.h29-royal-search button { min-height: 44px; }
+.h29-royal-search { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.h29-royal-search-row { display: flex; gap: 8px; }
+.h29-royal-search-row input { flex: 1; min-width: 0; min-height: 44px; }
+.h29-royal-search-row button { min-height: 44px; }
+.h29-royal-search-scopes { display: flex; flex-wrap: wrap; gap: 6px; }
 .h29-siboni-slot { min-height: 208px; }
 .h29-discovery-slot { min-height: 180px; }
 .h29-stories, .h29-home-pulse, .h29-sec.r29-hall { padding: clamp(12px, 3vw, 21px); }
