@@ -35,18 +35,19 @@ export default function SeriesBell2029({ seriesKey, label, source = "home_series
   const view = seriesBellView({ locked, state });
   const close = useCallback(() => { setOpen(false); setState(null); }, []);
   if (locked) {
-    return <span className="h29-bell-slot"><span className="h29-bell is-off" role="img" aria-label={`${label}: ${view.reason}`} title={view.reason} data-home-series-bell="building"><BellGlyph /></span><small className="h29-bell-building" aria-hidden="true">בבנייה</small></span>;
+    // #337 / #1470: the closed bell is the same Royal icon button, disabled (a closed action is shown, never faked), with its reason in the name and in the visible word beside it.
+    return <span className="h29-bell-slot r29"><button type="button" className="h29-bell r29-btn is-quiet is-icon" disabled aria-label={`${label}: ${view.reason}`} title={view.reason} data-home-series-bell="building"><BellGlyph /></button><small className="h29-bell-building" aria-hidden="true">בבנייה</small></span>;
   }
-  return <span className="h29-bell-slot">
-    <button type="button" className="h29-bell" aria-label={`מעקב אחרי ${label}`} aria-haspopup="dialog" aria-expanded={open}
+  return <span className="h29-bell-slot r29">
+    <button type="button" className="h29-bell r29-btn is-quiet is-icon" aria-label={`מעקב אחרי ${label}`} aria-haspopup="dialog" aria-expanded={open}
       onClick={() => setOpen(true)}><BellGlyph /></button>
     {open ? <Suspense fallback={null}><RoyalSheet2029 titleId={titleId} data-sheet="series-follow" onClose={close}>
       <h2 id={titleId}>מעקב אחרי {label}</h2>
       {view.kind === "live"
-        ? <WatchButton variant="mini" topic={`series:${seriesKey}`} source={source} publicFollow noPush label="מעקב" followLabel="עוקבים"
+        ? <WatchButton variant="2029" topic={`series:${seriesKey}`} source={source} publicFollow noPush label="מעקב" followLabel="עוקבים"
             explainer={`עדכון באתר כשמתפרסם תוכן חדש ב${label}`} />
         : <p role="status">{view.reason}</p>}
-      <button type="button" className="r29-btn" onClick={close}>סגירה</button>
+      <div className="r29-btn-group"><button type="button" className="r29-btn is-quiet" onClick={close}>סגירה</button></div>
     </RoyalSheet2029></Suspense> : null}
   </span>;
 }
