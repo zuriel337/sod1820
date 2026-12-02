@@ -51,3 +51,11 @@ TO=ZURIEL · תכנית 37 · #1470 · Design V2 · חוק מעקב v22. **שו�
 
 ## קבצים
 `supabase/proposed/discovery-center-20261126/{D6-world-activity,ROLLBACK-D6,VERIFY-D6}.sql` · `src/lib/research/discoveryCenter2029.js` · `src/components/experience2029/{DiscoveryCenter2029.jsx,discoveryCenter2029.css}` · `test/{world-activity-d6-realpg.sh,home-world-activity-337-2029.browser.test.mjs,discovery-center-2029.test.mjs}` · `test/fixtures/world-activity-d6-{schema,data}.sql`.
+
+## אימות מאוחד לפני אישור D6 (2.12.2026 ערב, קריאה בלבד)
+- **פרטיות:** שם חוקר מגיע רק מפרופיל ציבורי (`pubw`: פעיל, לא ממוזג, לא נעול, לא בבנייה, `visibility=public`), גם בנתיב הערוץ וגם בנתיב השם; פרופיל פרטי אינו מניב שם. נבדק ב־26 הבדיקות על PostgreSQL אמיתי (פרופיל שהפך פרטי מאבד את השם בקריאה הבאה) ובשאילתה על הנתונים החיים: 126 מ־138 שורות עם שם, 12 בלי. ביטוי עם כתובת, טלפון או תו בקרה לא נכנס; אור הגאולה, `person_only` ומקור ישן לא נכנסים.
+- **כשירות פרסום:** ממצא נכנס רק עם `meta.governance.published=true`, `privacy_scope=public` ו־`status` מאושר (הדגל והמנגנון הקיימים; לא נוצר אישור נוסף). צופן: `status=published` + `visibility=public` + לא `home_hidden` (תנאי הספרייה והמונה). חומר היסטורי שחובר לעץ: קשת עם `research_object_id`, `space=core`, ובגימטריה רק חישוב אטומי של מילה ציבורית כשירה.
+- **גילוי עתידי אוטומטי:** כל ממצא עתידי שאושר לפרסום (סוג כלשהו, חוקר כלשהו) נכנס בקריאה הבאה דרך אותו דגל, ללא קוד, SQL או אישור נוסף (נבדק: חוקר וסוג חדשים הופיעו ראשונים).
+- **קישורים מדויקים, בדפדפן מול הנתונים החיים (אורח):** `/world?finding=<id>` פתח את הממצא הציבורי של גילוי (`c1850408…`) ושל חומר היסטורי (`f613a512…`) עם «מצב פרסום / ממשל: מאושר»; `/codes/שממשיח-72` ו־`/codes/יצחק-רבין-4772` פתחו את הצופן עצמו.
+- **ביצועים:** נמדד היום: סריקה מלאה של 12,325 רשומות, 128ms חם. אחרי האינדקס החלקי, בבדיקה מקומית, התוכנית משתמשת בו בהגדרות ברירת מחדל. המספר החי יימדד אחרי ההחלה לפי `VERIFY-D6.sql` (יעד: עד 10ms).
+- **הקבצים לא השתנו** מאז החתימות: `D6-world-activity.sql` ‏`ed6ee0e751e24242…`, `ROLLBACK-D6.sql` ‏`aeb8d05ec9613eac…`, `VERIFY-D6.sql` ‏`1ae51d912fcde053…`.
