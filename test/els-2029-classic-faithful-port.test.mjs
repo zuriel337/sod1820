@@ -41,7 +41,9 @@ test("Classic 2029 mounts a native workspace instead of exposing the old full if
 test("Native Classic is projection-only and keeps one canonical Tzofen engine instance as parity fallback", () => {
   assert.match(nativeClassic, /import TzofenEmbed from "..\/TzofenEmbed.jsx"/);
   assert.equal((nativeClassic.match(/<TzofenEmbed/g) || []).length, 1);
-  assert.match(nativeClassic, /\n          hiddenBridge\n          experience2029\n          progressiveOpen=\{compactWorkspace\}\n          engineOnly=\{!classicOpen\}/);
+  assert.match(nativeClassic, /const progressiveSavedOpen = compactWorkspace && exactSavedLocation/);
+  assert.match(nativeClassic, /const exactSavedLocation = hasExactSavedMatrix\(matrix\)/);
+  assert.match(nativeClassic, /\n          hiddenBridge\n          experience2029\n          progressiveOpen=\{progressiveSavedOpen\}\n          engineOnly=\{!classicOpen\}/);
   assert.match(nativeClassic, /engineOnly=\{!classicOpen\}/);
   assert.doesNotMatch(nativeClassic, /hiddenBridge=\{!classicOpen\}/);
   assert.match(nativeClassic, /onState=\{handleEngineState\}/);

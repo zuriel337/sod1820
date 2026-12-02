@@ -9,3 +9,40 @@
 .sectionpulse29 a:focus-visible{outline:2px solid var(--s29-accent-text,#d5b477);outline-offset:2px}
 /* Never wider than its row (mobile 21.11.2026: the number page row grew to 588px on a 360px phone and was clipped). */
 .sectionpulse29{max-width:100%}
+.sod29-section-pulse-weekly { container-type: inline-size; }
+.sectionpulse29-week {
+  --s29-week-comparison: 0;
+  display: flex;
+  inline-size: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  box-sizing: border-box;
+  padding-inline: 10px;
+  border: 1px solid var(--s29-line);
+  border-radius: 12px;
+  background: var(--s29-panel);
+  color: var(--s29-accent-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sectionpulse29-week bdi { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.sectionpulse29-week:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: -3px; }
+.sectionpulse29-week-metric, .sectionpulse29-week-average { display: none; font-size: 13px; }
+.sectionpulse29-week-average {
+  align-items: baseline;
+  gap: 6px;
+  margin-inline-start: 12px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--s29-line);
+  color: var(--s29-muted);
+}
+@container (min-width: 22rem) {
+  .sectionpulse29-week-metric { display: inline; }
+}
+@container (min-width: 34rem) {
+  .sectionpulse29-week { --s29-week-comparison: 1; }
+  .sectionpulse29-week-average { display: inline-flex; }
+}

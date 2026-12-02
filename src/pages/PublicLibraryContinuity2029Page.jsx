@@ -1,4 +1,5 @@
 import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
+import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../components/experience2029/CipherCardDetails2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -11,7 +12,6 @@ import { publicBookReadingLocation2029 } from "../lib/research/bookPublicReading
 import { applySeo } from "../lib/seo.js";
 import ShareActions from "../components/ShareActions.jsx";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
-import { thumb } from "../lib/img.js";
 import { BookCard, PreparationStatus } from "../components/books2029/BooksLibraryCards2029.jsx";
 import "./publicLibraryContinuity2029.css";
 
@@ -56,13 +56,10 @@ function usePublicReading(kind, slug, collection, query, offset, sort, anchor) {
   };
 }
 
-function PublicationImage({ src, title, source = false, thumbnail = false }) {
-  const [failed, setFailed] = useState([]);
-  const displayed = [thumbnail ? thumb(src, 540) : null, src].find(url => url && !failed.includes(url));
-  if (!displayed) return source
-    ? <FrameState kind="unavailable" title="תמונת המטריצה אינה זמינה לקריאה"><p>אפשר לקרוא את הפרסום ואת מראה־המקום השמור בהמשך העמוד.</p></FrameState>
-    : <div className="public-library29-card-symbol" aria-hidden="true"><NavigationIcon2029 name="els" /></div>;
-  return <img src={displayed} alt={source ? `תמונת המטריצה שפורסמה: ${title}` : ""} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(previous => [...previous, displayed])} />;
+function PublicationImage({ src, title }) {
+  const [failed, setFailed] = useState(null);
+  if (!src || failed === src) return <FrameState kind="unavailable" title="תמונת המטריצה אינה זמינה לקריאה"><p>אפשר לקרוא את הפרסום ואת מראה־המקום השמור בהמשך העמוד.</p></FrameState>;
+  return <img src={src} alt={`תמונת המטריצה שפורסמה: ${title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(src)} />;
 }
 
 function LibraryCard({ item, returnTo, preparation }) {
@@ -72,17 +69,17 @@ function LibraryCard({ item, returnTo, preparation }) {
     readingHref={item.slug === "ahavat-torah" && item.readerState === "source_bound" && item.manifest ? `${item.href}?returnTo=${encodeURIComponent(returnTo)}` : undefined} />;
   return <article className="public-library29-card" data-public-source-ref={item.sourceRef || undefined}>
     <Link to={item.href} state={{ publicLibraryReturn: returnTo }}>
-      <div className="public-library29-card-art">{item.kind === "books"
-        ? <div className="public-library29-book-cover" aria-hidden="true"><NavigationIcon2029 name="books" /><span>{item.title}</span></div>
-        : <PublicationImage src={item.matrixImage || item.image} title={item.title} thumbnail />}</div>
+      <CipherCardImage2029 className="public-library29-card-art" width={540}
+        row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }} />
       <div className="public-library29-card-copy">
         <span className="public-library29-eyebrow">{cipherSourceLabel(item.authorType) || "צופן שפורסם"}</span>
-        <h2>{item.title}</h2>
+        <CipherCardTitle2029 as="h2">{item.title}</CipherCardTitle2029>
         {item.description ? <p>{item.description}</p> : null}
         {item.kind === "codes" ? <div className="public-library29-meta"><span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף לא צוין"}</span>{item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
           {item.quality ? <span>איכות שמורה <bdi>{item.quality.stars}/5</bdi></span> : null}
           {item.quality?.rarity ? <span>נדירות <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</span> : null}
           {item.primaryAnchor ? <span>עוגן <bdi>{item.primaryAnchor}</bdi></span> : null}</div> : null}
+        <CipherCardDate2029 value={item.createdAt} label="נשמר" />
         <span className="public-library29-open">{item.kind === "books" && !["source_bound", "ready"].includes(item.readerState) ? "פרטי הספר וזמינות המקור" : "פתיחה לקריאה"}<span aria-hidden="true"> ←</span></span>
       </div>
     </Link>
@@ -102,7 +99,7 @@ function PublicCipher({ item }) {
         <span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף המקור לא צוין"}</span>
       </div>
     </header>
-    {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} source /><figcaption>תמונת המטריצה שנשמרה עם הפרסום.</figcaption></figure>
+    {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} /><figcaption>תמונת המטריצה שנשמרה עם הפרסום.</figcaption></figure>
       : <FrameState kind="unavailable" title="תצוגת המטריצה השמורה אינה זמינה"><p>הפרסום זמין לקריאה. לא נשמרה עבורו תמונת מטריצה ציבורית שניתן לפתוח כאן.</p></FrameState>}
     {item.quality ? <p className="public-library29-quality"><strong>איכות הצופן</strong> · <bdi>{item.quality.stars}/5</bdi> כוכבים
       {item.quality.rarity ? <> · נדירות שמורה <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</> : null}
@@ -201,7 +198,7 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
     <main className="public-library29" dir="rtl" data-experience-capability={kind === "books" ? "public-book-library" : "public-cipher-library"}>
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
-      {kind === "codes" ? <SectionPulseSlot2029 section="els" /> : null}
+      {kind === "codes" ? <SectionPulseSlot2029 weekly section="els" /> : null}
       {cipherList && !researchCollection ? <LatestCipherRowSlot2029 layoutReady={data.status !== "loading"} library /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
       {cipherList ? <label className="public-library29-sort">מיון הספרייה
