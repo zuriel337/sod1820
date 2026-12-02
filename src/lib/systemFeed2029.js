@@ -13,7 +13,7 @@ export function feedKindLabel(item) {
   if (item?.kind === "finding") return "ממצא";
   if (item?.kind === "source") return item.sourceKind === "group_message" ? "מקור · טרם נבדק"
     : item.sourceKind === "community_thread" ? "דיון בקהילה"
-    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : "פוסט";
+    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : item.sourceKind === "public_cipher" ? "צופן" : "פוסט";
   return "עדכון";
 }
 

@@ -139,10 +139,13 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
       {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
     {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
-    {!loading && !expanded && models.length > first
-      ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
-        onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
-    {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
+    {/* the two short actions sit on ONE row (Dense Row Law: short items share a row), not one under the other */}
+    <div className="rc29-actions">
+      {!loading && !expanded && models.length > first
+        ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
+          onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
+      {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
+    </div>
     {children}
   </section>;
 }

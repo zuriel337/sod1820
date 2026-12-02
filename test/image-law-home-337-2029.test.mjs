@@ -37,7 +37,7 @@ test("the original stays whole where the image IS the content (primary / the rea
 const SURFACES = [
   "src/components/experience2029/CanonicalMediaImage2029.jsx", "src/components/experience2029/HomeComposition2029.jsx", "src/components/experience2029/HomeRollingWindow2029.jsx",
   "src/components/experience2029/LatestCipherRow2029.jsx", "src/components/experience2029/DimensionFiveRow2029.jsx", "src/components/experience2029/PostLatestUpdates2029.jsx",
-  "src/components/experience2029/CipherCardDetails2029.jsx", "src/components/experience2029/HomeOrGeulaStories2029.jsx", "src/components/experience2029/HomeExternalIntake2029.jsx", "src/components/research/RealityRiver2029.jsx",
+  "src/components/experience2029/CipherCardDetails2029.jsx", "src/components/experience2029/HomeTreasureGematria2029.jsx", "src/components/experience2029/HomeOrGeulaStories2029.jsx", "src/components/experience2029/HomeExternalIntake2029.jsx", "src/components/research/RealityRiver2029.jsx",
 ];
 test("no Home image surface falls back to an original after a failure", () => {
   for (const file of SURFACES) {

@@ -164,7 +164,7 @@ test("Home and Post follow entries are one Royal action family in three presets 
       await sheet.waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => document.activeElement?.className.includes("h29-bell")), true, `${label}: focus returns to the bell`);
       await page.waitForFunction(() => document.querySelector('[data-fx="series-bell"] button.h29-bell')?.getAttribute("aria-pressed") === "true");
-      assert.equal(await entries.series.textContent().then(text => text.trim()), "עוקב", `${label}: the bell itself says the person follows`);
+      assert.equal(await entries.series.textContent().then(text => text.trim()), "במעקב", `${label}: the bell itself says the person follows`);
       assert.equal(await entries.series.evaluate(node => node.querySelector("svg").getAttribute("fill")), "currentColor", `${label}: a filled bell, not colour alone`);
 
       // 6. the Post panel: checkbox rows (a multiple choice), 44px, the same engine
