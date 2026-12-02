@@ -4718,6 +4718,255 @@
     "overlaps": []
    },
    "shot": null
+  },
+  {
+   "id": "panel",
+   "flow": "panel",
+   "nCtrls": 58,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [
+    "? מה זה? <> סגור",
+    "פתח את הפוסט ← <> הדף שלי הדף הציבורי שלי: צפייה ויצירה",
+    "פתח את הפוסט ← <> עורך הדף כתבים, הקדמה ותצוגה בדף שלי",
+    "חיפוש או התחלת גילוי <> הודעות פרטיות שיחות פרטיות עם כותבים"
+   ],
+   "dupLabels": [],
+   "clippedBad": [
+    {
+     "tag": "section",
+     "cls": "sod29-focus-stage",
+     "dir": "x",
+     "intended": null,
+     "sw": 574,
+     "cw": 364,
+     "sh": 743,
+     "ch": 743,
+     "t": "גלה משהו משלך פתח מספר, ביטוי או נ"
+    },
+    {
+     "tag": "span",
+     "cls": "f29-sr",
+     "dir": "xy",
+     "intended": null,
+     "sw": 274,
+     "cw": 1,
+     "sh": 26,
+     "ch": 1,
+     "t": "— הצטרפות לקבוצה (נפתח בלשונית חדש"
+    }
+   ],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "? מה זה?",
+     "b": "×",
+     "ox": 12,
+     "oy": 17
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "rachel.member@example.in",
+     "ox": 210,
+     "oy": 19
+    },
+    {
+     "a": "מה מתגלה עכשיו, מה נפתח ",
+     "b": "rachel.member@example.in",
+     "ox": 180,
+     "oy": 19
+    },
+    {
+     "a": "עכשיו ב־SOD1820",
+     "b": "3",
+     "ox": 6,
+     "oy": 15
+    },
+    {
+     "a": "עכשיו ב־SOD1820",
+     "b": "שלב",
+     "ox": 25,
+     "oy": 14
+    },
+    {
+     "a": "עכשיו ב־SOD1820",
+     "b": "3",
+     "ox": 5,
+     "oy": 15
+    },
+    {
+     "a": "מה מתגלה עכשיו",
+     "b": "המחקר והשמורים שלי",
+     "ox": 114,
+     "oy": 22
+    },
+    {
+     "a": "לא כל דבר חדש הופך לפוסט",
+     "b": "הגדרת סיסמה לאתר",
+     "ox": 126,
+     "oy": 17
+    },
+    {
+     "a": "רמזי הגאולה, הבינה המלאכ",
+     "b": "נתקלתם בתקלה? דווחו כאן ",
+     "ox": 212,
+     "oy": 11
+    },
+    {
+     "a": "רמזי הגאולה, הבינה המלאכ",
+     "b": "נתקלתם בתקלה? דווחו כאן ",
+     "ox": 167,
+     "oy": 11
+    },
+    {
+     "a": "החיבור של 787 לא נשאר ככ",
+     "b": "◆ החשבון והדף שלי",
+     "ox": 29,
+     "oy": 14
+    },
+    {
+     "a": "החיבור של 787 לא נשאר ככ",
+     "b": "◆ החשבון והדף שלי",
+     "ox": 85,
+     "oy": 14
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "dark",
+   "lsLook": null,
+   "scrollH": 4650,
+   "url": "/2029",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      245,
+      245,
+      240,
+      1
+     ],
+     "--pa29-muted": [
+      193,
+      181,
+      161,
+      1
+     ],
+     "--pa29-gold-ink": [
+      249,
+      196,
+      101,
+      1
+     ],
+     "--s29-brand-gold": [
+      249,
+      186,
+      63,
+      1
+     ],
+     "--s29-page": [
+      11,
+      9,
+      7,
+      1
+     ],
+     "--s29-panel": [
+      16,
+      20,
+      29,
+      1
+     ]
+    },
+    "steps": 1,
+    "nItems": 27,
+    "byKind": {
+     "bar:button-other": {
+      "n": 4,
+      "min": 12.4,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "header:other": {
+      "n": 1,
+      "min": 10.73,
+      "minText": "אישי",
+      "fails": 0
+     },
+     "header:gold-ink": {
+      "n": 1,
+      "min": 11.48,
+      "minText": "האזור האישי שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 16.85,
+      "minText": "×",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 2,
+      "min": 6.11,
+      "minText": "רחל לוי",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 5,
+      "min": 5.97,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "main": {
+      "n": 2,
+      "min": 14.18,
+      "minText": "האזור האישי בבנייה. חלק מהכרטיסים עדיין ",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 7.62,
+      "minText": "3",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 6,
+      "min": 5.22,
+      "minText": "המחקר והשמורים שלי",
+      "fails": 0
+     }
+    },
+    "palette": {
+     "blue": 49.6,
+     "gold": 1,
+     "brownWarm": 9.4
+    },
+    "fails": [],
+    "frameFails": [],
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 844,
+    "barTop": 774,
+    "barH": 60,
+    "scrollY": 3806,
+    "innerScroll": 1208,
+    "lowestCtrl": "רזיאל באזור האישי הצעה לצעד הבא, לפי",
+    "lowestCtrlBottom": 770,
+    "ctrlGapToBar": 4,
+    "lowestContentBottom": 761,
+    "contentGapToBar": 13,
+    "overlaps": []
+   },
+   "shot": null
   }
  ],
  "checks": [
@@ -5316,6 +5565,19 @@
    "name": "notes: save is confirmed by the server upsert (\"הפנקס נשמר בחשבון\")",
    "pass": true,
    "detail": null
+  },
+  {
+   "flow": "panel",
+   "name": "personal panel opened from the frame, look = sapphire",
+   "pass": true,
+   "detail": {
+    "look": [
+     "sapphire"
+    ],
+    "cards": 14,
+    "strip": 1,
+    "url": "/2029"
+   }
   }
  ],
  "flows": {
@@ -6584,7 +6846,109 @@
     }
    ],
    "seconds": 42
+  },
+  "panel": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 3,
+    "baseline:user_activity": 1,
+    "baseline:claim_research_lead": 1,
+    "users": 2,
+    "baseline:ingest_event": 2,
+    "baseline:track_visit": 1,
+    "user_notifications": 2,
+    "dm_inbox": 1,
+    "baseline:topic_cards_public": 2,
+    "contributors": 2,
+    "baseline:posts": 8,
+    "baseline:world_group_source_arrivals_v2": 1,
+    "notification_prefs": 1,
+    "profiles": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "HEAD",
+     "url": "/rest/v1/gematria_words?select=phrase&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encrypted.eq.false%29"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "HEAD",
+     "url": "/rest/v1/gematria_words?select=phrase&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encrypted.eq.false%29&or=%28created_at.gte.%22202"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/research_contributions?select=id%2Cauthor_user_id%2Cauthor_contributor_id%2Cauthor_name%2Ccreated_at&status=eq.approved&created_at=gte.2026-11-25T15%3A"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/fn_method_value"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/els_records?select=id%2Cslug%2Ctitle%2Cimage_url%2Ccreated_at%2Cstatus%2Cvisibility%2Chome_hidden&status=eq.published&visibility=eq.public&or=%28home_h"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "GET",
+     "url": "/rest/v1/gallery_images?select=id%2Cimage_url%2Cname%2Cdescription%2Csource%2Cpublished%2Cmin_tier%2Ccurator_hidden%2Cstream_at%2Ccreated_at%2Coccurred_at%2Cwp_"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "prefs:read"
+    }
+   ],
+   "seconds": 13
   }
  },
- "errors": []
+ "errors": [],
+ "finishedAt": "2026-12-02T15:22:59.941Z"
 }
