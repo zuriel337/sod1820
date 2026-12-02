@@ -2464,6 +2464,282 @@
     "overlaps": []
    },
    "shot": null
+  },
+  {
+   "id": "follows-unfollow-failed",
+   "flow": "follows-unfollow-failed",
+   "nCtrls": 50,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [
+    "SOD1820 · בית <> מעקב ועדכונים",
+    "SOD1820 · בית <> ההתקדמות שלי",
+    "מראה: קלף. בחר יום, קלף או לילה <> ההתקדמות שלי"
+   ],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 4641,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      49,
+      43,
+      35,
+      1
+     ],
+     "--pa29-muted": [
+      90,
+      78,
+      61,
+      1
+     ],
+     "--pa29-gold-ink": [
+      105,
+      74,
+      27,
+      1
+     ],
+     "--s29-brand-gold": [
+      128,
+      87,
+      14,
+      1
+     ],
+     "--s29-page": [
+      244,
+      237,
+      222,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      249,
+      238,
+      1
+     ]
+    },
+    "steps": 10,
+    "nItems": 120,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 4.03,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.34,
+      "minText": "קלף",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 6.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.53,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 32,
+      "min": 9.52,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.9,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 12.01,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.37,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 7,
+      "min": 5.33,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 7.47,
+      "minText": "סמן הכול כנקרא (3 מוצגים)",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 29,
+      "min": 5.51,
+      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.37,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "button-primary": {
+      "n": 1,
+      "min": 6.74,
+      "minText": "הפעלת מייל",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 5.65,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.22,
+      "minText": "בבנייה",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 8.2,
+     "gold": 0.6,
+     "brownWarm": 0.9
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.13,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.83,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.58,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.24,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.25,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-guest",
+   "flow": "follows-guest",
+   "nCtrls": 38,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 1822,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+   },
+   "bar": {
+    "error": "Error: mouse.move: Target page, context or browser has been closed"
+   },
+   "shot": null
   }
  ],
  "checks": [
@@ -2704,6 +2980,17 @@
     "channel": "email",
     "on": false,
     "source": "personal-area"
+   }
+  },
+  {
+   "flow": "follows-unfollow-failed",
+   "name": "failed unfollow: row stays, explicit \"לא התקבל אישור ביטול. המעקב עדיין פעיל\"",
+   "pass": true,
+   "detail": {
+    "rows": 3,
+    "err": [
+     "לא התקבל אישור ביטול. המעקב עדיין פעיל. רעננו ונסו שוב."
+    ]
    }
   }
  ],
@@ -3112,7 +3399,159 @@
     }
    ],
    "seconds": 70
+  },
+  "follows-unfollow-failed": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "user_notifications": 3,
+    "dm_inbox": 1,
+    "notification_channel_state_v1": 1,
+    "notification_prefs": 2,
+    "wa_account_links": 1,
+    "contributors": 2,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1,
+    "watch_toggle": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/rest/v1/rpc/watch_toggle"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:watch_toggle",
+     "topic": "number:1820",
+     "source": "center",
+     "on": false,
+     "visitor": null
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    }
+   ],
+   "seconds": 21
+  },
+  "follows-guest": {
+   "answered": {
+    "baseline:link_identity": 1,
+    "baseline:site_flags": 2,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/notification_prefs_guest_get_v1"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [],
+   "seconds": 10
   }
  },
- "errors": []
+ "errors": [
+  {
+   "flow": "follows-guest",
+   "error": "page.evaluate: Target page, context or browser has been closed\n    at /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:232:29\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:69:5)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:227:3"
+  },
+  {
+   "flow": "follows-channels-not-ready",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:236:3"
+  },
+  {
+   "flow": "follows-read-failed",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:246:3"
+  },
+  {
+   "flow": "messages",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:256:3"
+  },
+  {
+   "flow": "messages-empty",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:321:3"
+  },
+  {
+   "flow": "messages-failed",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:332:3"
+  },
+  {
+   "flow": "quick",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:357:3"
+  },
+  {
+   "flow": "panel",
+   "error": "browser.newContext: Target page, context or browser has been closed\n    at async Object.newSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/lib.cjs:267:15)\n    at async withSession (/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:68:9)\n    at async /home/user/sod1820/docs/reviews/personal-admin-followup-20261202/acceptance/run.cjs:407:3"
+  }
+ ],
+ "finishedAt": "2026-12-02T14:09:48.870Z"
 }
