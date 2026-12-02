@@ -2,9 +2,8 @@
 .sod29-spatial-convergence__funnel{--sc-row:84px;display:grid;grid-template-columns:minmax(0,1fr) 44px 72px;align-items:stretch;min-width:0}
 .sod29-spatial-convergence__paths{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:var(--sc-row);min-width:0}
 .sod29-spatial-convergence__paths li{min-width:0;padding-block:4px}
-.sod29-spatial-convergence__paths button{width:100%;height:100%;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr auto;align-items:center;column-gap:8px;padding:6px 10px;border:1px solid var(--sms-line);border-radius:14px;background:var(--sms-panel-soft);color:var(--sms-ink);font:inherit;cursor:pointer;text-align:start}
-.sod29-spatial-convergence__paths button.is-focus{border-color:var(--sms-accent);box-shadow:0 4px 14px color-mix(in srgb,var(--sms-accent) 16%,transparent)}
-.sod29-spatial-convergence__paths li[data-status="no_phrase"] button,.sod29-spatial-convergence__paths li[data-status="unavailable"] button,.sod29-spatial-convergence__paths li[data-status="inconsistent"] button{border-style:dashed;opacity:.82}
+.sod29-spatial-convergence__paths .r29-chip{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr auto;row-gap:0;white-space:normal}
+.sod29-spatial-convergence__depth small{flex-basis:100%;text-align:center}
 .sod29-spatial-convergence__phrase{display:grid;gap:0;min-width:0}
 .sod29-spatial-convergence__phrase b{font-size:22px;line-height:1.1;overflow-wrap:anywhere}
 .sod29-spatial-convergence__phrase b.is-missing{color:var(--sms-muted)}
@@ -28,8 +27,6 @@
 .sod29-spatial-convergence__ledger{border:1px solid var(--sms-line);border-radius:12px;padding:0 10px}
 .sod29-spatial-convergence__ledger summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:16px}
 .sod29-spatial-convergence__ledger .sod29-spatial-method-stage{margin-bottom:10px}
-.sod29-spatial-method-stage.is-convergence .sod29-spatial-method-stage__actions{display:flex;gap:8px;flex-wrap:wrap}
-.sod29-spatial-method-stage.is-convergence .sod29-spatial-method-stage__actions button{min-height:44px}
 @media(max-width:420px){.sod29-spatial-convergence__funnel{grid-template-columns:minmax(0,1fr) 30px 58px}.sod29-spatial-convergence__phrase b,.sod29-spatial-convergence__quantity b{font-size:20px}}
 @media(prefers-reduced-motion:no-preference){.sod29-spatial-convergence__lines path{transition:opacity .35s}}
 /* The World card styles every <p> inside a <details> at 13px; the engine ledger nested in the convergence view keeps the stage's 14px minimum. */
@@ -43,8 +40,6 @@
 /* S4 lab (3060): toolbar, layer chips and the selected-part panel. DOM controls on the stage's own tokens; no new theme, no literal colors. */
 .sod29-spatial-lab{display:grid;gap:8px}
 .sod29-spatial-lab__bar,.sod29-spatial-lab__layers{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sod29-spatial-lab button:not(.r29-chip):not(.r29-btn),.sod29-spatial-lab__part button:not(.r29-chip):not(.r29-btn){min-height:44px;padding:6px 14px;border:1px solid var(--sms-line-strong);border-radius:999px;background:var(--sms-panel-soft);color:var(--sms-ink);font:inherit;cursor:pointer}
-.sod29-spatial-lab button[aria-pressed="true"]{border-color:var(--sms-accent);box-shadow:0 0 0 1px var(--sms-accent) inset}
 .sod29-spatial-lab__layers button{min-height:44px;font-size:15px}
 .sod29-spatial-convergence__funnel.is-lab{grid-template-columns:minmax(0,1fr)}
 .sod29-spatial-convergence__funnel.is-lab .sod29-spatial-convergence__paths{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:auto;gap:6px}
@@ -86,12 +81,6 @@
 .sod29-spatial-lab-hall .sod29-spatial-method-stage__s4::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:radial-gradient(120% 90% at 50% 50%,transparent 58%,color-mix(in oklab,var(--r29-sapphire) 10%,black) 100%)}
 .sod29-spatial-lab-hall .sod29-spatial-convergence__funnel.is-lab{margin-top:2px}
-.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button{border-color:color-mix(in srgb,var(--r29-gold) 30%,var(--s29-line));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 11%,var(--s29-panel)),var(--s29-panel));
-  transition:border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease}
-.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button.is-focus{border-color:color-mix(in srgb,var(--r29-gold) 88%,transparent);
-  background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-sapphire) 34%,var(--s29-panel)),color-mix(in srgb,var(--r29-sapphire) 14%,var(--s29-panel)));
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 46%,transparent),0 8px 22px -10px color-mix(in srgb,var(--r29-sapphire) 90%,transparent)}
 .sod29-spatial-lab-hall .sod29-spatial-convergence__quantity b{color:var(--r29-gold-ink);font-family:var(--s29-font-numeric,inherit)}
 .sod29-spatial-lab-hall .sod29-spatial-convergence__phrase b{color:var(--s29-hero,var(--s29-ink));font-family:var(--s29-font-ui,inherit)}
 .sod29-spatial-lab-hall .sod29-spatial-convergence__phrase small{color:var(--s29-muted)}
@@ -107,7 +96,6 @@
 .sod29-spatial-lab-hall .sod29-spatial-lab__title{display:grid;gap:6px;justify-items:center;text-align:center}
 .sod29-spatial-lab-hall .sod29-spatial-lab__title b{font-size:var(--s29-type-title,20px);letter-spacing:0;text-wrap:balance;color:var(--r29-gold-ink);font-weight:800;font-family:var(--s29-font-display,var(--s29-font-ui,inherit))}
 .sod29-spatial-lab-hall .sod29-spatial-lab__title .r29-rule{inline-size:min(260px,70%)}
-@media (prefers-reduced-motion:reduce){.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button{transition:none}}
 @media (forced-colors:active){.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4{background:Canvas;border-color:CanvasText;box-shadow:none}.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4::after{display:none}}
 
 /* ============ ROYAL V2 (directions A · B · C) — same engine, model and data; presentation only. Typography = Design V2 tokens; colors = shared Royal roles. ============ */

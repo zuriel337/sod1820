@@ -71,7 +71,7 @@ function PathList({ paths, index, goTo, reached }) {
       const lead = heroIndex > 0 ? ordered[heroIndex] : declaredLead;
       const rest = ordered.filter((t) => t !== lead);
       return <li key={path.id} data-status={path.status} data-lit={lit ? "true" : "false"} data-operation={path.operationKey || ""}>
-        <button type="button" data-path-index={i} tabIndex={active ? 0 : -1} aria-pressed={active} className={active ? "is-focus" : undefined}
+        <button type="button" data-path-index={i} tabIndex={active ? 0 : -1} aria-pressed={active} className="r29-chip"
           aria-label={path.formulaStatus === "unsupported" ? `${path.expression}. ${STATUS_LABEL[path.status]}` : pathAriaLabel(path, STATUS_LABEL[path.status])}
           onClick={() => goTo(i)}>
           <span className="sod29-spatial-convergence__phrase">
@@ -263,7 +263,7 @@ export default function SpatialConvergenceStage2029({ card, traces: injectedTrac
         onFace={(i) => changeJourney({ face: i, door: null })} onExit={exitCube} onDir={(key, door) => changeJourney({ dir: key, door: door || journey.door })} onLeave={leaveThrough} />
     : null;
   const reached = running ? index + 1 : total; // while playing, the funnel fills path by path
-  return <section ref={rootRef} className="sod29-spatial-method-stage is-convergence" dir="rtl" data-experience-capability="spatial-method-stage"
+  return <section ref={rootRef} className="r29 sod29-spatial-method-stage is-convergence" dir="rtl" data-experience-capability="spatial-method-stage"
     data-method-visual="multi-path-convergence" data-depth={s4 ? "S4" : depth} data-playing={running ? "true" : "false"} data-motion={reduced ? "reduced" : "allowed"}
     data-verified-paths={verifiedCount} data-total-paths={total} data-state={pending ? "loading" : "ready"} aria-label={`מסלולי מחקר למספר ${value}`}>
     <div className="sod29-spatial-method-stage__head">
@@ -274,10 +274,10 @@ export default function SpatialConvergenceStage2029({ card, traces: injectedTrac
       </div>
       <div className="sod29-spatial-method-stage__result"><small>ערך המחקר</small><b>{value}</b></div>
     </div>
-    <div className="sod29-spatial-method-stage__depth-controls">
+    <div className="r29-btn-group sod29-spatial-convergence__depth">
       {s4
-        ? <button type="button" data-s4-action="return" onClick={() => { setS4(false); setS4Note(null); onDepthChange?.(false); }}>חזרה לתצוגה דו־ממדית</button>
-        : <button type="button" data-s4-action="deepen" onClick={() => { promoteS4(); onDepthChange?.(true); }}>תלת־ממד</button>}
+        ? <button type="button" className="r29-btn" data-s4-action="return" onClick={() => { setS4(false); setS4Note(null); onDepthChange?.(false); }}>חזרה לתצוגה דו־ממדית</button>
+        : <button type="button" className="r29-btn" data-s4-action="deepen" onClick={() => { promoteS4(); onDepthChange?.(true); }}>תלת־ממד</button>}
       {s4Note ? <small role="status">{s4Note}</small> : null}
     </div>
     {onReadPath ? <button type="button" className="r29-btn" onClick={() => onReadPath(index)}>לממצאים ולמקור במסלול הזה</button> : null}
@@ -342,10 +342,10 @@ export default function SpatialConvergenceStage2029({ card, traces: injectedTrac
           : `${focus.unsupportedReason || "הנוסחה אינה בדקדוק הנתמך"} — לא נבדקה ולא נספרת.`}</small>
         {focus.status !== "verified" && focus.status !== "pending" ? <small className="sod29-spatial-convergence__warn">{STATUS_LABEL[focus.status]} — המסלול מוצג אך אינו נספר.</small> : null}
       </p>
-      <div className="sod29-spatial-method-stage__actions">
-        <button type="button" disabled={index === 0} onClick={() => goTo(index - 1)}>המסלול הקודם</button>
-        <button type="button" disabled={index >= last} onClick={() => goTo(index + 1)}>המסלול הבא</button>
-        {reduced ? null : <button type="button" onClick={toggle}>{playing ? "עצירה" : "הצגת המסלולים ברצף"}</button>}
+      <div className="r29-btn-group">
+        <button type="button" className="r29-btn" disabled={index === 0} onClick={() => goTo(index - 1)}>המסלול הקודם</button>
+        <button type="button" className="r29-btn" disabled={index >= last} onClick={() => goTo(index + 1)}>המסלול הבא</button>
+        {reduced ? null : <button type="button" className="r29-btn" onClick={toggle}>{playing ? "עצירה" : "הצגת המסלולים ברצף"}</button>}
       </div>
       {focus.status === "verified" ? <LedgerFor path={focus} /> : focus.status === "pending" ? <div className="sod29-spatial-convergence__ledger is-reserved" role="status">בודק את הביטוי מול המנוע…</div> : null}
     </div>}
