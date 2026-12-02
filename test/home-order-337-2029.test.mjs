@@ -10,7 +10,7 @@ const homeCss = readFileSync(new URL("../src/components/experience2029/homeCompo
 
 test("the order: opening, the band (updates + flagship), then the tools, then the rest as before", () => {
   const at = text => home.indexOf(text);
-  const order = ["<HomeOpening onNavigate", 'className="h29-band"', "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", '<Section label="כלים וכניסות">', "h29-stream-slot", 'title="אוצר המלוכה"'].map(at);
+  const order = ['className="h29-band"', "<HomeOpening onNavigate", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", '<Section label="כלים וכניסות">', "h29-stream-slot", 'title="אוצר המלוכה"'].map(at);
   assert.ok(order.every(index => index > 0), "every block exists once");
   assert.deepEqual([...order], [...order].sort((a, b) => a - b), "in the recommended order");
   assert.equal((home.match(/<Section label="כלים וכניסות">/g) || []).length, 1, "the tools section was moved, not copied");
@@ -27,8 +27,11 @@ test("the Home shows five updates in one column; a Post still shows ten in two",
 });
 
 test("the flagship card is measured by its own column, not the page", () => {
-  assert.match(home, /<div className="h29-band-side"><HomeFlagshipRegion/);
-  assert.match(homeCss, /\.h29-band-side \{ container-type: inline-size; container-name: h29;/);
+  // The opening, the updates and the map card are direct siblings (the release gates read "opening + updates" and "updates + flagship"); the card itself is the container.
+  assert.match(home, /<HomeFlagshipRegion state=\{seriesState\}/);
+  assert.doesNotMatch(home, /h29-band-side/);
+  assert.match(homeCss, /\.h29-band > \[data-home-flagship\] \{ container-type: inline-size; container-name: h29;/);
+  assert.match(homeCss, /\.h29-band > \[data-home-royal-opening\] \{ grid-column: 1 \/ -1; \}/);
 });
 
 test("the band is two columns only on a wide container and stacks on a phone", () => {

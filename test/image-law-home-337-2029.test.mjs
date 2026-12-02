@@ -37,13 +37,14 @@ test("the original stays whole where the image IS the content (primary / the rea
 const SURFACES = [
   "src/components/experience2029/CanonicalMediaImage2029.jsx", "src/components/experience2029/HomeComposition2029.jsx", "src/components/experience2029/HomeRollingWindow2029.jsx",
   "src/components/experience2029/LatestCipherRow2029.jsx", "src/components/experience2029/DimensionFiveRow2029.jsx", "src/components/experience2029/PostLatestUpdates2029.jsx",
-  "src/components/experience2029/HomeOrGeulaStories2029.jsx", "src/components/experience2029/HomeExternalIntake2029.jsx", "src/components/research/RealityRiver2029.jsx",
+  "src/components/experience2029/CipherCardDetails2029.jsx", "src/components/experience2029/HomeOrGeulaStories2029.jsx", "src/components/experience2029/HomeExternalIntake2029.jsx", "src/components/research/RealityRiver2029.jsx",
 ];
 test("no Home image surface falls back to an original after a failure", () => {
   for (const file of SURFACES) {
     const source = read(file);
     assert.doesNotMatch(source, /onError=\{[^}]*\.src\s*=/, `${file}: an error handler may hide the image, never set another source`);
     assert.doesNotMatch(source, /thumb\([^)]*\),\s*url\]/, `${file}: a source list may not end with the raw URL`);
+    assert.doesNotMatch(source, /thumb\(row\.image_url, width\),\s*row\.image_url/, `${file}: the shared cipher card may not end its sources with the original`);
     assert.doesNotMatch(source, /\[item\.imageUrl\]\.flatMap\(url => url \? \[thumb\(url, \d+\), url\]/, `${file}: the old original fallback`);
   }
   assert.match(read("src/components/experience2029/HomeComposition2029.jsx"), /onError=\{event => \{ event\.currentTarget\.hidden = true; \}\}/);

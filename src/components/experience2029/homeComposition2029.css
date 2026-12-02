@@ -576,7 +576,8 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 @container h29 (min-width: 821px) { .h29-band { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 /* The side column is its OWN "h29" container: the flagship card's wide layout (two columns, three family columns) is decided by the width it really has, not the page's,
    so beside the updates it keeps the narrow layout it has on a phone (found with the real posts: it was squeezed). */
-.h29-band-side { container-type: inline-size; container-name: h29; min-width: 0; }
+.h29-band > [data-home-royal-opening] { grid-column: 1 / -1; }
+.h29-band > [data-home-flagship] { container-type: inline-size; container-name: h29; min-width: 0; }
 .h29-royal-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
 .h29-gem-line { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-inline-size: 100%; min-inline-size: 0; text-decoration: none; color: var(--s29-ink); }
 .h29-gem-line-text { display: grid; min-inline-size: 0; line-height: 1.25; }

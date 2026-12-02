@@ -2474,6 +2474,7 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -7281,6 +7282,7 @@
     "/codes",
     "/codes/:slug",
     "/2029/gematria",
+    "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
     "/research",

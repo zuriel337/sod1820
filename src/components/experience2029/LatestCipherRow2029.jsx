@@ -1,29 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { recordTimeLabel } from "../../lib/relativeTime2029.js";
-import { thumb } from "../../lib/img.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { CIPHER_ACTIVITY_LABELS, cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
-import { cipherMediaPreview } from "./elsCipherMedia2029.js";
-import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "./CipherCardDetails2029.jsx";
 import "./latestCipherRow2029.css";
 
 const activityPreview = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
 const unifiedWorkspace = activityPreview || import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true";
-
-function CipherThumbnail({ item, compact }) {
-  const [failed, setFailed] = useState([]);
-  const width = compact ? 240 : 540;
-  const review = unifiedWorkspace ? cipherMediaPreview({ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }, width) : null;
-  // Image law (ZURIEL 2.12.2026): a small card never falls back to the original image; the prepared rendition or nothing (the placeholder).
-  const sources = [review, ...[item.matrixImage, item.image].flatMap(url => url ? [thumb(url, width)] : [])].filter(Boolean);
-  const source = sources.find(url => !failed.includes(url));
-  if (!source) return <span className="cipher-latest-placeholder" aria-label="תמונת מטריצה אינה זמינה">
-    <NavigationIcon2029 name="els" />
-  </span>;
-  return <img src={source} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-    onError={() => setFailed(previous => [...previous, source])} />;
-}
 
 export default function LatestCipherRow2029({ compact = false, revision = 0, workspaceHref, workspaceMode, onOpen }) {
   const [items, setItems] = useState(null);
@@ -60,7 +43,6 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
   return <ul className={`cipher-latest-list${compact ? " is-compact" : ""}`}>
     {items.map(item => {
       const dated = item.activity?.date || item.createdAt;
-      const date = dated && new Date(dated);
       const dateLabel = item.activity ? CIPHER_ACTIVITY_LABELS[item.activity.kind] : "נוצר";
       const source = cipherSourceLabel(item.authorType);
       return <li key={item.id} data-public-source-ref={item.sourceRef}>
@@ -69,19 +51,16 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpen(item); }
           } : undefined}
           state={pathname === "/codes" ? { publicLibraryReturn: pathname + search + hash } : undefined}>
-          <div className="cipher-latest-image"><CipherThumbnail item={item} compact={compact} /></div>
-          <strong>{item.title}</strong>
+          <CipherCardImage2029 className="cipher-latest-image" width={compact ? 240 : 540}
+            row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }} />
+          <CipherCardTitle2029 as="strong">{item.title}</CipherCardTitle2029>
           {!compact ? <span className="cipher-latest-meta">
             {item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
             {item.primaryAnchor != null && item.primaryAnchor !== item.skip ? <span>עוגן <bdi>{item.primaryAnchor}</bdi></span> : null}
             {item.quality ? <span aria-label={`איכות שמורה ${item.quality.stars} מתוך 5`}>★ <bdi>{item.quality.stars}/5</bdi></span> : null}
           </span> : null}
-          <span className="cipher-latest-meta">
-            {date && Number.isFinite(date.getTime()) ? <span className="cipher-latest-date" data-activity-kind={item.activity?.kind || "added"}>
-              {dateLabel ? <span>{dateLabel}</span> : null}<time dateTime={dated}>{recordTimeLabel(dated, "relative")}</time>
-            </span> : null}
-            {source ? <span>{source}</span> : null}
-          </span>
+          <CipherCardDate2029 value={dated} label={dateLabel} activityKind={item.activity?.kind || "added"} />
+          {source ? <span className="cipher-latest-source">{source}</span> : null}
         </Link>
       </li>;
     })}

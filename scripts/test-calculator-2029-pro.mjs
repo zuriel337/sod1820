@@ -134,7 +134,8 @@ assert.match(pro, /CalculatorDuo2029/);
 assert.match(pro, /CalculatorLedgerCard2029/);
 assert.match(pro, /CalculatorOpening2029/);
 assert.match(pro, /role="tablist"/);
-assert.match(pro, /introVariant="none"/);
+assert.match(pro, /introVariant="compact"\s+symbol=\{<NavigationIcon2029 name="calculator" \/>\}\s+title=\{CALCULATOR_PRO_SEO\.heading\}/);
+assert.doesNotMatch(pro, /<h1 className="sod29-kicker">/);
 // no Hebrew-numeral (של״ז) display on the professional page
 assert.doesNotMatch(pro, /hebrewReferenceNumber|hebrewNumeral/);
 const hook = fs.readFileSync("src/lib/research/useCalculatorRow.js", "utf8");

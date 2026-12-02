@@ -554,12 +554,14 @@ export default function HomeComposition2029({
     const href = link?.getAttribute("href");
     if (link && !link.hasAttribute("download") && (!link.target || link.target === "_self") && href?.startsWith("/") && !href.startsWith("//") && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(href);
   }}>
-    <HomeOpening onNavigate={onNavigate} />
+    {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
+        then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     <div className="h29-band" data-home-band="true">
+      <HomeOpening onNavigate={onNavigate} />
       <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
         <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
       </PostLatestUpdates2029>
-      <div className="h29-band-side"><HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} /></div>
+      <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
@@ -672,6 +674,8 @@ export default function HomeComposition2029({
     {continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
 
+    {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
+    <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
       {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
@@ -689,7 +693,6 @@ export default function HomeComposition2029({
         <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
       link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
         {entry}
-        <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
       </div>
     </details>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
