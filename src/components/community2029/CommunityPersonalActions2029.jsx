@@ -17,22 +17,31 @@ export default function CommunityPersonalActions2029({ row, rootId, href }) {
   const options = useRef(null);
   useLayoutEffect(() => {
     const panel = options.current;
-    const bar = panel?.closest(".sod29-root")?.querySelector(".sod29-command-island.is-unified-bar");
-    if (!open || !panel || !bar) return undefined;
-    let lift = 0;
+    if (!open || !panel) return undefined;
+    const bar = panel.closest(".sod29-root")?.querySelector(".sod29-command-island.is-unified-bar");
+    let lift = 0, shift = 0;
     const position = () => {
       const box = panel.getBoundingClientRect();
-      const dock = bar.getBoundingClientRect();
-      const overlaps = dock.height > 0 && box.left < dock.right && box.right > dock.left
-        && box.top + lift < dock.bottom;
-      const nextLift = overlaps ? Math.min(Math.max(0, box.bottom + lift - dock.top + 8), Math.max(0, box.top + lift - 8)) : 0;
-      if (nextLift === lift) return;
-      lift = nextLift;
-      panel.style.translate = `0 -${lift}px`;
+      // Keep the panel inside the screen horizontally (a row's menu button can sit near the middle; a fixed-width panel then ran off the edge).
+      const view = document.documentElement.clientWidth || window.innerWidth, edge = 8;
+      const naturalLeft = box.left - shift, naturalRight = box.right - shift;
+      let nextShift = 0;
+      if (naturalRight > view - edge) nextShift = view - edge - naturalRight;
+      if (naturalLeft + nextShift < edge) nextShift = edge - naturalLeft;
+      let nextLift = lift;
+      const dock = bar?.getBoundingClientRect();
+      if (dock) {
+        const left = box.left - shift + nextShift, right = box.right - shift + nextShift;
+        const overlaps = dock.height > 0 && left < dock.right && right > dock.left && box.top + lift < dock.bottom;
+        nextLift = overlaps ? Math.min(Math.max(0, box.bottom + lift - dock.top + 8), Math.max(0, box.top + lift - 8)) : 0;
+      }
+      if (nextLift === lift && nextShift === shift) return;
+      lift = nextLift; shift = nextShift;
+      panel.style.translate = `${shift}px -${lift}px`;
     };
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(position);
     resize?.observe(panel);
-    resize?.observe(bar);
+    if (bar) resize?.observe(bar);
     position();
     window.addEventListener("resize", position);
     window.addEventListener("scroll", position, { passive: true });
@@ -53,8 +62,11 @@ export default function CommunityPersonalActions2029({ row, rootId, href }) {
     <summary aria-label="שמירה ומעקב" title="שמירה ומעקב"><span aria-hidden="true">⋯</span></summary>
     {open ? <div ref={options} className="sod29-community-personal-options">
       {auth.user?.id && auth.verified ? <>
-        <PersonalSaveButton2029 entity={entity} />
-        <div className="sod29-community-thread-watch"><p>עדכון בפעמון כשתתווסף תגובה לשרשור</p><WatchButton communityThread topic={`thread:${rootId}`} source="community_thread" label="מעקב אחרי השרשור" followLabel="עוקב אחרי השרשור" variant="thread" noPush followIO={followIO} /></div>
+        {/* The same save and follow controls (icon + word, Royal family) as the post and the rest of the site: PersonalSaveButton2029 royal and WatchButton variant 2029 (the one bell glyph). */}
+        <div className="sod29-community-personal-icons">
+          <PersonalSaveButton2029 entity={entity} royal />
+          <WatchButton communityThread topic={`thread:${rootId}`} source="community_thread" label="מעקב" followLabel="עוקב" variant="2029" noPush followIO={followIO} />
+        </div>
       </> : <Link className="sod29-community-secondary" to={`/login?returnTo=${encodeURIComponent(href)}`}>כניסה לשמירה ולמעקב</Link>}
     </div> : null}
   </details>;
