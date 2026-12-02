@@ -49,7 +49,15 @@ test("public 2029 context actions stay closed to Heichal, and Number uses verifi
   assert.match(number, /useFeatureState\("lock_heichal", \{ requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true \}\)/);
   assert.match(number, /const openHeichal = !PUBLIC_READING_RELEASE \|\| \(isAdmin === true && !authLoading && !heichal.loading && heichal.allowed\)[\s\S]*?\? \(\) => shell\.go\("\/heichal"\) : undefined;/);
   assert.match(number, /onOpenHeichal=\{openHeichal\}/);
-  assert.match(number, /kind === "els_saved_from_number" \? "\/els\?library=public" : "\/els"/);
+  const cipherAction = number.match(/onOpenCipher=\{(kind => shell\.go\([\s\S]*?\))\}/)?.[1];
+  assert.ok(cipherAction, "Number must wire the saved-cipher and new-search destinations");
+  const makeOpenCipher = new Function("shell", "cipherAnchor", `return (${cipherAction});`);
+  const shell = { go: href => href };
+  for (const [anchor, libraryHref] of [[424, "/codes?anchor=424"], [null, "/codes"]]) {
+    const openCipher = makeOpenCipher(shell, anchor);
+    assert.equal(openCipher("els_saved_from_number"), libraryHref);
+    assert.equal(openCipher("els_new_from_number"), "/code");
+  }
   assert.equal(frame.includes('{ to: "/heichal", label: "היכל"'), true, "2029 Global Chrome must expose canonical Heichal navigation");
   assert.equal(contextual.includes('label: "◇ העמק בהיכל"'), false, "context actions must not expose Heichal");
   assert.equal(contextual.includes("deepenTool()"), false, "context tools must not generate Heichal deepen entries");
