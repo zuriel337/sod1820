@@ -1222,6 +1222,7 @@
 .els29-native-stage[data-saved-matrix-entry]{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 8px)}
 .els29-native-stage[data-saved-matrix-entry]:focus{outline:none}
 .els29-inline-player{align-items:center;gap:6px}
+.els29-unified-actions>.els29-inline-player{flex-basis:100%}
 .els29-inline-player>.r29-btn.is-icon{margin-inline-start:auto;padding:0}
 .is-unified-workspace .is-axis[style*="--els29-word-color"]{color:var(--els29-mark-ink);box-shadow:inset 0 0 0 1px var(--els29-mark-ink)}
 .is-unified-workspace .is-axis[data-axis-current]{background:var(--els29-mark-ink);color:var(--els29-axis);box-shadow:inset 0 0 0 1px var(--els29-axis);outline:none}

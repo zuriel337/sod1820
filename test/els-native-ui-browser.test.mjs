@@ -2749,8 +2749,13 @@ test('unified research matrix places its controls left or above and shows three 
     const actions=page.getByRole('group',{name:'שמירה ופרסום',exact:true});
     const save=actions.getByRole('button',{name:'שמירת הצופן',exact:true});
     const publish=actions.getByRole('button',{name:'פרסם את הממצא',exact:true});
-    await page.getByRole('button',{name:'פתח למחקר',exact:true}).click();
+    const research=page.getByRole('button',{name:'פתח למחקר',exact:true});
+    await page.waitForFunction(()=>window.__state?.axis?.hitId==='10065_1_50890'&&window.__state?.findings?.length===3);
+    await research.scrollIntoViewIfNeeded();
+    const scrollBeforeResearch=await page.evaluate(()=>scrollY);
+    await research.click();
     await rail.waitFor();
+    assert.ok(await page.evaluate(before=>scrollY<=before+240,scrollBeforeResearch),'opening research does not jump to the discovery panel');
     const restored=await page.evaluate(()=>({
       axis:window.__state.axis.hitId,
       findings:window.__state.findings.map(finding=>[finding.t,finding.hits.filter(hit=>hit.verified&&hit.shown).map(hit=>hit.hitId)]),
@@ -5005,10 +5010,17 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     assert.equal(await page.getByRole('complementary', { name: 'חלונית גילוי' }).isVisible(), false);
     await page.getByRole('button', { name: 'חזור לצפייה', exact: true }).click();
     await viewport.scrollIntoViewIfNeeded();
+    const stableStage = () => viewport.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      return [rect.width, rect.height, Math.round(rect.top + scrollY)];
+    });
+    const normalStage = await stableStage();
     await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
     const player = page.locator('.els29-inline-player');
     await player.waitFor();
     assert.equal(await draft.isVisible(), true);
+    assert.equal(await page.getByRole('button', {name:'שמירת הצופן',exact:true}).isVisible(),true);
+    assert.deepEqual(await stableStage(),normalStage,'playback leaves the matrix in its existing layout');
     assert.equal(await page.evaluate(() => document.fullscreenElement), null);
     const scale = node => {
       const style = getComputedStyle(node);
@@ -5048,6 +5060,30 @@ test('unified saved cipher keeps its Royal search above the matrix and discovery
     assert.equal(request.term, 'שלום');
     assert.equal(request.scope, 'tanakh');
   }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width < 981 });
+});
+
+test('unified saved cipher finishes the automatic introduction without hiding the matrix findings or save action', {skip:!canRun,timeout:75000}, async()=>{
+  await withNative({width:390,height:900},async page=>{
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
+      window.__fixtureMatrixArrival=true;
+      window.__openReviewedCipher({id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',title:'משיח טבת עשירי',
+        visibility:'public',status:'published',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'fwd',
+        positions:{findings:[{t:'אליהו',sh:['1820_1_27914'],color:'#e0851b'}]}});
+    });
+    const player=page.locator('.els29-inline-player');
+    const grid=page.locator('.els29-native-matrix-scroll');
+    const save=page.getByRole('button',{name:'שמירת הצופן',exact:true});
+    await player.getByRole('button',{name:'עצור',exact:true}).waitFor();
+    assert.equal(await page.locator('.is-cipher-presenting').count(),0);
+    await save.waitFor();
+    await grid.locator('.is-finding').first().waitFor();
+    await player.waitFor({state:'hidden',timeout:30000});
+    assert.equal(await save.isVisible(),true);
+    assert.equal(await grid.isVisible(),true);
+    assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'1820_1_15170');
+  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
 });
 
 test('337 reliability: consent, guest return, member retry, reload and private receipt on mobile',
