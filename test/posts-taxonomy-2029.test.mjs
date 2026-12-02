@@ -22,6 +22,17 @@ function client(...packets) {
   } };
 }
 
+test("the prayer category links to the authored prayer on its original WordPress URL", () => {
+  const category = postsTaxonomyRoute2029("/category/תפילות");
+  const url = new URL(category.sourceLink.href, "https://sod1820.co.il");
+  assert.equal(decodeURIComponent(url.pathname), "/תפילה-לרפואה-של-רבי-שלמה-יהודה-הינוקא");
+  assert.equal(url.hash, "#prayer-ending");
+  assert.equal(url.searchParams.get("unit"), url.hash.slice(1));
+  assert.equal(postsCatalogScope2029("category=תפילות").sourceLink.href, category.sourceLink.href);
+  assert.equal(postsTaxonomyRoute2029("/tag/תפילות").sourceLink, undefined);
+  assert.equal(postsTaxonomyRoute2029("/category/התחזקות").sourceLink, null);
+});
+
 test("encoded taxonomy addresses select one exact namespace and only the admitted category alias", () => {
   assert.deepEqual(postsTaxonomyRoute2029("/tag/" + encodeURIComponent("סוד-החשמל")), scope);
   assert.deepEqual(postsTaxonomyRoute2029("/tag/" + encodeURIComponent(tag)), scope);

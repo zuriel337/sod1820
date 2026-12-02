@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { build } from "esbuild";
+import { CONTENT_SERIES_2029 } from "../src/lib/research/contentSeries2029Identity.js";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const source = await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8");
@@ -52,7 +53,7 @@ try {
       scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
     }));
     const before = await geometry();
-    assert.equal(before.links.length, 4);
+    assert.deepEqual(before.links.map(link => link.href), CONTENT_SERIES_2029.map(series => `/2029/posts?series=${series.key}`));
     await page.evaluate(outcome => outcome === "success" ? window.finishSeries() : window.failSeries(), outcome);
     await page.waitForFunction(() => document.querySelector(".sod29-posts-series").getAttribute("aria-busy") === "false");
     for (const state of ["failed", "ready", "pending"]) {
