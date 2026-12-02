@@ -90,3 +90,20 @@ test("owner: a park exported twice (aggregate of its group and the full row) is 
   const aggregate = { ...full, what_we_did: "paths: \nbranches: ccr-q\nprs: " };
   for (const rows of [[aggregate, full], [full, aggregate]]) { const o = ownerRecord({ branch: "ccr-q", kind: "branch", number: null }, rows); assert.ok(o.parked.reason && o.parked.returnWhen); }
 });
+
+test("owner: a branch named only inside a recorded approval's scope is not owned by that approval's task; real ownership is untouched", () => {
+  const dev = { branch: "ccr-w", kind: "branch", number: null };
+  const approval = { id: "a1", task_key: "OTHER_TASK", from_actor: "GPT", created_at: "2026-12-02 19:06:00+00", had_claim: null, status: APPROVAL_STATUS, topic: "אישור", what_we_did: "ציטוט: ...\nתחום: ccr-w src/a.js\nראש: abc", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(dev, [approval]), null, "an approval alone is no owner");
+  const realClaim = { id: "c9", task_key: "REAL_OWNER", from_actor: "CLAUDE", created_at: "2026-12-02 12:00:00+00", had_claim: true, status: "IN_PROGRESS; BEFORE; CLAIM", topic: "בעלות", what_we_did: "ענף ccr-w", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(dev, [realClaim, approval]).taskKey, "REAL_OWNER", "a newer approval naming the branch does not take the ownership");
+  assert.equal(ownerRecord(dev, [approval, realClaim]).taskKey, "REAL_OWNER");
+  // an export aggregate of a group that held a claim keeps counting even when its latest row is an approval
+  const aggregate = { ...approval, id: "g1", task_key: "OWN_GROUP", from_actor: "CLAUDE", had_claim: true, what_we_did: "paths: src/a.js\nbranches: ccr-w\nprs: #1700" };
+  assert.equal(ownerRecord(dev, [aggregate]).taskKey, "OWN_GROUP");
+});
+
+test("export: approval rows never feed the aggregated paths, branches and PRs of their task group", () => {
+  assert.match(WORKLOG_QUERY, /from r where status <> 'ZURIEL_APPROVAL_RECORDED'\),/);
+  assert.match(focusedWorklogQuery({ keys: ["#1"], taskKey: "T" }), /from r where status <> 'ZURIEL_APPROVAL_RECORDED'\),/);
+});

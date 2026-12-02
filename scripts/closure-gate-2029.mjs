@@ -109,7 +109,9 @@ export function ownerRecord(item, rows) {
   const NEGATED = /לא נוגע|אין לגעת|do[_ -]?not[_ -]?touch/i;
   const textOf = r => [r.topic, r.what_we_did, r.open_threads, r.assignment_scope].map(x => String(x || "")).join("\n").split("\n").filter(l => !NEGATED.test(l)).join("\n");
   const broad = t => new Set(t.match(/#\d{3,5}(?!\d)/g) || []).size > MAX_OWNED_MENTIONS || parseBranches(t).length > MAX_OWNED_MENTIONS;
-  const mentions = (rows || []).filter(r => { const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : branchNamed(t, k)); });
+  // A recorded approval quotes ZURIEL and lists the scope of a PR: a branch named there is scope, never a statement about who works on that branch. (An export aggregate of a group that once held a claim keeps its claim flag and still counts.)
+  const approvalRow = r => r.status === APPROVAL_STATUS && r.had_claim !== true;
+  const mentions = (rows || []).filter(r => { if (approvalRow(r)) return false; const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : branchNamed(t, k)); });
   // A task that claimed the work (a BEFORE / CLAIM / IN_PROGRESS row, or an export flag that its group had one) is the owner; a report
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
@@ -430,7 +432,7 @@ export const WORKLOG_QUERY = `-- READ ONLY (inter_agent_coordination_law v18). P
 -- One row per task_key AND actor (two agents on one task_key are two holders): latest status, first row time, all row ids, session.
 with lg as (${LOG_BASE}),
 r as (select * from lg where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
-t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r),
+t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r where status <> '${APPROVAL_STATUS}'),
 m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
 b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
 p as (select task_key, from_actor, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor),
