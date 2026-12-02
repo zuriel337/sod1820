@@ -107,3 +107,21 @@ test("export: approval rows never feed the aggregated paths, branches and PRs of
   assert.match(WORKLOG_QUERY, /from r where status <> 'ZURIEL_APPROVAL_RECORDED'\),/);
   assert.match(focusedWorklogQuery({ keys: ["#1"], taskKey: "T" }), /from r where status <> 'ZURIEL_APPROVAL_RECORDED'\),/);
 });
+
+test("owner: a group's AFTER summary (it once held a claim) that names a PR never outranks a live claim on that PR; a real claim, newer or older, keeps deciding by time", () => {
+  const pr = { branch: "ccr-m", kind: "pr", number: 1700 };
+  const liveClaim = { id: "l1", task_key: "REAL_OWNER", from_actor: "CLAUDE", created_at: "2026-12-02 12:00:00+00", had_claim: true, status: "IN_PROGRESS; BEFORE; CLAIM", topic: "בעלות", what_we_did: "PR #1700 ענף ccr-m", open_threads: "", assignment_scope: "" };
+  // the aggregate of another task's group: latest row is an AFTER summary that mentions the PR; the group held a claim earlier (had_claim true)
+  const aggregate = { id: "g2", task_key: "OTHER_GROUP", from_actor: "GPT", created_at: "2026-12-02 21:13:00+00", had_claim: true, status: "AFTER_RELEASE_REVIEW; BRANCH_ONLY", topic: "סיכום", what_we_did: "paths: src/x.js\nbranches: \nprs: #1700", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(pr, [aggregate, liveClaim]).taskKey, "REAL_OWNER", "the newer AFTER aggregate does not take the PR");
+  assert.equal(ownerRecord(pr, [liveClaim, aggregate]).taskKey, "REAL_OWNER", "row order does not matter");
+  assert.equal(ownerRecord(pr, [aggregate]).taskKey, "OTHER_GROUP", "with no live claim the historical claimant still decides, as before");
+  assert.equal(ownerRecord(pr, [aggregate]).claim, true);
+  // ownership really moves with a NEWER live claim by another task
+  const newerClaim = { ...liveClaim, id: "l2", task_key: "NEW_OWNER", from_actor: "GPT", created_at: "2026-12-02 15:00:00+00", what_we_did: "PR #1700 המשך" };
+  assert.equal(ownerRecord(pr, [liveClaim, newerClaim, aggregate]).taskKey, "NEW_OWNER");
+  // an older live claim is not hidden by a newer AFTER aggregate; a recorded park on a branch still competes with live claims by time
+  const dev = { branch: "ccr-m", kind: "branch", number: null };
+  const park = { id: "pk", task_key: "PARK_M", from_actor: "CLAUDE", created_at: "2026-12-02 14:00:00+00", had_claim: null, status: "PARKED; X", topic: "השהיה", what_we_did: "ccr-m\nסיבה: a\nבעלים: b\nתנאי חזרה: c", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(dev, [liveClaim, park, aggregate]).taskKey, "PARK_M", "the park (newer) beats the older live claim and the historical aggregate");
+});

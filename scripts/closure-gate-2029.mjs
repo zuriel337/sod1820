@@ -121,7 +121,11 @@ export function ownerRecord(item, rows) {
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
   // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
   const parkedRow = r => item.kind !== "pr" && /PARKED|מושה/i.test(r.status || "");
-  const statements = mentions.filter(r => claimed(r) || parkedRow(r)).sort(byTime), hit = statements[0] || mentions.sort(byTime)[0];
+  // v19 finding (2.12.2026, again): an export aggregate carries a group's claim FLAG while its status is the group's LATEST row. A group that once claimed and then filed an AFTER summary naming another work item's PR
+  // is a historical claimant, not a live one; it must not outrank a live claim (or a recorded park) on that PR. Live statements decide first, historical claim groups only when no live statement exists.
+  const live = r => CLAIM_RE.test(r.status || "") || parkedRow(r);
+  const liveStatements = mentions.filter(live).sort(byTime), historical = mentions.filter(r => !live(r) && claimed(r)).sort(byTime);
+  const statements = liveStatements.length ? liveStatements : historical, hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
