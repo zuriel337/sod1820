@@ -16,7 +16,8 @@
 //   --snapshot <out.js> [--worklog f]                       the board as a module for /admin
 //   --worklog-query                                         the read-only SQL whose JSON result is the --worklog file
 //   --state <file>                                          use a prepared state instead of GitHub/git (isolated drill, tests)
-//   --start --cache                                         also writes .git/closure-gate/board.json for the hooks (local, never committed)
+//   --start --cache                                         also writes .git/closure-gate/board.json for the hooks (local, never committed); a picture that is
+//                                                           still valid (<=30 min, same main, no branch moved) is shown instead of re-read; --refresh forces a read
 //   --declare --task K --actor A --scope <paths> [--mode WRITE|READ_ONLY] [--claim-id id]
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
 import { execFileSync } from "node:child_process";
@@ -557,6 +558,35 @@ export function gateDirs(cwd = process.cwd()) {
   return { board: join(resolve(cwd, g("rev-parse", "--git-common-dir")), "closure-gate"), task: join(g("rev-parse", "--absolute-git-dir"), "closure-gate") };
 }
 
+// Enforcement mode of the LOCAL hooks (ZURIEL 2.12.2026): off = report only (never blocks local work), on = block per law v19 §95.
+// The one switch the git hooks and the CI step already read: git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1.
+export function enforcing(cwd = process.cwd(), env = process.env) {
+  if (env.CLOSURE_GATE_ENFORCE === "1") return true;
+  try { return run("git", ["config", "--get", "closure-gate.enforce"], cwd) === "true"; } catch { return false; }
+}
+// Branches whose remote head moved after the picture was read (one for-each-ref call); null when git cannot answer.
+export function boardDrift(root, board) {
+  let refs;
+  try { refs = new Map(run("git", ["for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3) %(objectname)"], root).split("\n").filter(Boolean).map(l => l.split(" "))); } catch { return null; }
+  return (board?.items || []).filter(i => i.branch && refs.has(i.branch) && !refs.get(i.branch).startsWith(i.head)).map(i => i.branch);
+}
+// Session start shows the local picture instead of re-reading GitHub (a cold read takes about a minute) while the picture is still within the
+// heaviest hook tier: not older than REUSE_MINUTES, the same main on the remote, and a work-log read that is itself not older than that.
+// Tracked branches that moved on the remote do NOT trigger a re-read here (a busy repository would never reuse): they are LISTED as a warning,
+// and the hooks still require a picture with no moved branch before a branch, a commit or a push. A shown picture is never re-stamped
+// (readAt stays), so showing it cannot make anything look fresher than it is.
+export const REUSE_MINUTES = 30;
+export function boardReusable(board, { now = Date.now(), main = null, drift = null } = {}) {
+  const age = t => (t && Number.isFinite(Date.parse(t))) ? (now - Date.parse(t)) / 6e4 : Infinity;
+  if (!board || board.v !== 2 || !Array.isArray(board.items)) return { reuse: false, why: "no picture in the current format" };
+  const ageMin = age(board.readAt);
+  if (!(ageMin <= REUSE_MINUTES)) return { reuse: false, why: "the picture is older than " + REUSE_MINUTES + " minutes" };
+  if (!main || board.main !== main) return { reuse: false, why: "main moved since the picture" };
+  if (!Array.isArray(drift)) return { reuse: false, why: "branch heads could not be read" };
+  if (board.worklogOk && !(age(board.worklogAt) <= REUSE_MINUTES)) return { reuse: false, why: "the work-log read is older than " + REUSE_MINUTES + " minutes" };
+  return { reuse: true, ageMin: Math.floor(ageMin), moved: drift };
+}
+
 export function evaluate(state, { now = Date.now() } = {}) {
   const worklogOk = normalizeRows(state.rows) !== null;
   const ctx = { worklogOk, rows: state.rows || [], required: state.required || [], mergedSupersedes: state.mergedSupersedes || {}, openNumbers: new Set(state.items.filter(i => i.kind === "pr").map(i => i.number)) };
@@ -586,6 +616,30 @@ function printBoard(e) {
     for (const i of list.slice(0, 25)) console.log(`  ${i.label} · ${STAGE_HE[i.stage]} · ${i.branch} · ${i.reasons[0] || ""}${i.owner ? ` · בעלים: ${i.owner.actor}/${i.owner.taskKey}` : ""}`);
   }
 }
+function printStartTail(worklogOk) {
+  const on = enforcing();
+  console.log(`\nלפני כתיבה: node scripts/closure-gate-2029.mjs --scope <קבצים> --task <task_key> --actor <CLAUDE|GPT> --worklog <קובץ>`);
+  console.log(`מצב השער המקומי (Hooks): ${on ? "אכיפה: פעולה שהשער עוצר נחסמת" : "דיווח: פעולה שהשער היה עוצר מדווחת ואינה נחסמת. דחיפה ל־main נחסמת תמיד"}.`);
+  if (!worklogOk) console.log(`היומן לא נקרא: הרץ את --worklog-query בקריאה (Supabase execute_sql), שמור JSON והעבר ב־--worklog. עד אז: COORDINATION_UNVERIFIED לכתיבה${on ? " (נעצרת)" : " (מדווח, לא נעצרת)"}.`);
+}
+// Session start (--start --cache): a valid picture is shown from the local copy; anything stale falls through to a fresh read.
+function reuseBoard() {
+  let root, board, heads;
+  try {
+    root = run("git", ["rev-parse", "--show-toplevel"]); board = JSON.parse(readFileSync(join(gateDirs(root).board, "board.json"), "utf8"));
+    // the REMOTE's own heads (one cheap ls-remote), not the local remote-tracking refs, which are only as fresh as the last fetch
+    heads = new Map(run("git", ["ls-remote", "--heads", "origin"], root).split("\n").filter(Boolean).map(l => { const [sha, ref] = l.split("\t"); return [String(ref).replace(/^refs\/heads\//, ""), sha]; }));
+  } catch { return null; }
+  const main = (heads.get("main") || "").slice(0, 9);
+  const drift = (board.items || []).filter(i => i.branch && heads.has(i.branch) && !heads.get(i.branch).startsWith(i.head)).map(i => i.branch);
+  const v = boardReusable(board, { main, drift });
+  if (!v.reuse) return null;
+  printBoard({ main: board.main, production: board.production || null, items: board.items.map(i => ({ ...i, reasons: i.reasons || [] })), worklogOk: board.worklogOk, freeze: board.freeze || { active: null } });
+  console.log(`\nתמונת מצב קיימת בגיל ${v.ageMin} דקות נמצאה תקפה (אותו main בשרת, נבדק מול השרת) ולכן לא נקראה מחדש; הגיל שלה לא התחדש. לרענון: --start --cache --refresh.`);
+  if (v.moved.length) console.log(`אזהרה: ${v.moved.length} ענפים שבתמונה השתנו בשרת מאז (${v.moved.slice(0, 4).join(", ")}${v.moved.length > 4 ? ", …" : ""}). התמונה מוצגת להתמצאות בלבד; לפני ענף, commit או push חובה --start --cache --refresh --worklog <קובץ>.`);
+  printStartTail(board.worklogOk === true);
+  return 0;
+}
 function afterOptions(argv, rows) {
   const rulesFile = arg(argv, "--rules"); let rules = null;
   if (rulesFile) { try { const raw = JSON.parse(readFileSync(rulesFile, "utf8")); rules = Array.isArray(raw) ? raw : (raw.result || raw.rows || null); } catch { rules = null; } }
@@ -597,17 +651,18 @@ function main(argv) {
   const mode = argv[0];
   if (mode === "--worklog-query") { console.log(WORKLOG_QUERY); return 0; }
   if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8"), null, afterOptions(argv, null)); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
+  if (mode === "--start" && argv.includes("--cache") && !argv.includes("--refresh") && !arg(argv, "--worklog") && !arg(argv, "--state")) { const r = reuseBoard(); if (r !== null) return r; }
   const e = evaluate(loadState(argv));
   if (mode === "--start") {
     printBoard(e);
     if (argv.includes("--cache")) {
       const dir = gateDirs().board; mkdirSync(dir, { recursive: true });
-      const items = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, branch: i.branch, head: i.head, cls: i.cls, files: i.files || [], owner: i.owner ? { taskKey: i.owner.taskKey, actor: i.owner.actor } : null }));
-      writeFileSync(join(dir, "board.json"), JSON.stringify({ readAt: e.readAt, main: e.main, worklogOk: e.worklogOk, worklogAt: e.worklogAt || null, items, claims: e.claims, approvals: e.approvals, freeze: e.freeze }));
+      const items = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, branch: i.branch, head: i.head, cls: i.cls, stage: i.stage, reasons: (i.reasons || []).slice(0, 1), files: i.files || [], owner: i.owner ? { taskKey: i.owner.taskKey, actor: i.owner.actor } : null }));
+      const production = e.production ? { sha: String(e.production.sha).slice(0, 9), verified: e.production.verified } : null;
+      writeFileSync(join(dir, "board.json"), JSON.stringify({ v: 2, production, readAt: e.readAt, main: e.main, worklogOk: e.worklogOk, worklogAt: e.worklogAt || null, items, claims: e.claims, approvals: e.approvals, freeze: e.freeze }));
       console.log(`נכתבה תמונת מצב לשערים המקומיים (${items.length} פריטים, יומן ${e.worklogOk ? "נקרא" : "לא נקרא"}).`);
     }
-    console.log(`\nלפני כתיבה: node scripts/closure-gate-2029.mjs --scope <קבצים> --task <task_key> --actor <CLAUDE|GPT> --worklog <קובץ>`);
-    if (!e.worklogOk) console.log("היומן לא נקרא: הרץ את --worklog-query בקריאה (Supabase execute_sql), שמור JSON והעבר ב־--worklog. עד אז: COORDINATION_UNVERIFIED לכתיבה.");
+    printStartTail(e.worklogOk);
     return 0;
   }
   if (mode === "--board") { if (argv.includes("--json")) console.log(JSON.stringify(e.items.map(({ body, checks, ...i }) => i), null, 1)); else printBoard(e); return 0; }

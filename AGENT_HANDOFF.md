@@ -92,6 +92,17 @@ After meaningful work:
 5. preserve superseded history additively;
 6. rescan main/DB/work_log before declaring DONE/LIVE/CLOSED;
 7. leave `handoff_to` for any dependent actor.
+8. close the loop (law v19 §95): before writing, `node scripts/closure-gate-2029.mjs --scope <paths> --task <key> --actor <actor> --worklog <export>`; the AFTER carries the closure block and passes `--after`:
+   ```
+   ענף: <name>@<sha> · מאחורי main <n>
+   PR: #<n> · טיוטה|פתוח|סגור · <class> · <deploy_on_request state>
+   בעלות: <actor> · <task_key>
+   היסטוריה: מחליף / המשך של / הוחלף ב <PR|commit|work_log id>
+   מצב: PLANNED | IMPLEMENTED | MERGED | DEPLOYED | VERIFIED (only what the evidence shows)
+   פעולת סגירה: <exact action> · <who approves>
+   חוזה: <id> v<n> §<section> · IMPLEMENTED(<existing repo path>) | DECIDED(<ZURIEL work_log id>) | OPEN(<reason>)
+   ```
+   One contract line per contract that applies, or `חוזה: אין חוזה שחל · <reason>` (refused when UI files were touched). "Done" is refused while any line is OPEN. At the approval gate, `--merge-check <n> --head <sha>` checks ownership, live claims, work without a PR and recorded exceptions.
 
 **Release record stages** (ZURIEL 1.12.2026). This applies `inter_agent_coordination_law` §13 (one BEFORE and one AFTER per scope), §20 (one handoff at session end) and §43 (one closing AFTER) to a release. It adds no record type, field or approval, and every merge, deploy or DB action still needs its own explicit approval of an exact SHA or statement. One task key per release scope (one approved PR or commit, DB statement set or bundle); unrelated analysis gets its own key. A release scope keeps at most:
 - BEFORE: the claim, the scope, the base and the exact candidate head that will be presented for approval;
