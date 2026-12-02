@@ -1,0 +1,317 @@
+== 0. scratch database: roles, auth stand-in, production-shaped tables, the verbatim production original ==
+     server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-p | node: v22.23.5 | pgbench: pgbench (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) | 2026-12-02T14:06Z
+PASS the isolated database carries the real handle_new_user (def md5 = production 2.12.2026)
+PASS its source md5 = production (the value revised A also pins)
+PASS the trigger definition md5 = production
+PASS email_events_sent_unique has the production definition
+== 1. THE CONFLICT, shown on the real original: a new account becomes a general newsletter recipient at once ==
+PASS ORIGINAL: creating an account (unverified!) inserted an active GENERAL subscriber with no consent timestamp
+PASS ORIGINAL: an existing subscriber is not duplicated (where not exists) and keeps its own row
+PASS ORIGINAL: an existing subscriber keeps its source
+== 2. W2: handle_new_user without auto-subscribe ==
+PASS W2 guard refuses when handle_new_user is some other text (nothing is replaced)
+     db: ERROR:  W2 guard: public.handle_new_user() is neither the original (def 3d0ba2e342419e6e9d7054805325d33d / src 8cbc40e56e8d8ce9869f70e09535a7e5) nor this proposal (src a69c65ab16242b4dadf2dd9b2991540d
+PASS the original is restored by the fixture
+PASS W2 guard refuses when the trigger is disabled
+     db: ERROR:  W2 guard: trigger on_auth_user_created differs from the one this proposal was written against (<missing or disabled>): stop
+PASS W2 guard refuses when another trigger sits on auth.users
+     db: ERROR:  W2 guard: auth.users has 2 non-internal triggers, expected exactly 1: stop
+PASS W2 pins the md5 of its own text twice (guard + post-check) and the text matches
+PASS W2: the account row is still created exactly as before (role user, tier free, username, display name)
+PASS W2: the profile row is still created
+PASS W2: creating an account creates NO subscriber row
+PASS W2: creating an account (even with a visitor id) records NO newsletter signup event
+PASS W2: the existing subscriber row is byte-identical (not touched)
+PASS W2: the trigger is unchanged
+PASS W2 is idempotent: applying it twice leaves the same function
+PASS W2 ROLLBACK restores the original function (def md5 = production)
+PASS W2 ROLLBACK restores the original source md5
+PASS W2 ROLLBACK restores the original behaviour (auto-enrolment is back, by design)
+PASS W2 rollback is idempotent
+PASS W2 rollback refuses when something else replaced the function
+     db: ERROR:  W2 rollback: handle_new_user is neither the proposal nor the original (src 717a13dce6e1b49aeb2758baf7e2355c): something else replaced it, re-read first: stop
+     (W2 is applied for the rest of the run: accounts created from here on are not auto-subscribed)
+PASS section 1-2 fixtures removed: the database holds no account and no subscriber
+== 3. W1: guards, apply, idempotence, grants ==
+PASS W1 guard refuses when email_events.email is NOT NULL
+     db: ERROR:  W1 guard: email_events.email is not nullable: stop
+PASS W1 guard refuses when the per-(address,campaign) sent index is missing
+     db: ERROR:  W1 guard: email_events_sent_unique differs from what this proposal was written against (<missing>): stop
+PASS W1 guard refuses when an auth.users column it reads is missing
+     db: ERROR:  W1 guard: auth.users.banned_until is missing: stop, nothing is changed
+PASS W1 guard refuses a foreign table with the same name
+     db: ERROR:  W1 guard: public.account_welcome_ledger exists and is not this proposal's table: stop
+PASS W1 guard refuses a foreign function with the same name
+     db: ERROR:  W1 guard: a function with one of this proposal's names already exists and is not this proposal's: stop
+PASS every refused apply left the database exactly as it was
+PASS W1 created exactly six functions
+PASS ledger: row level security on
+PASS ledger: no policy for any client role
+PASS ledger: primary key (one row per account) + unique idempotency key + one-live-greeting-per-address + due index
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.sql:95: NOTICE:  relation "account_welcome_ledger" already exists, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.sql:99: NOTICE:  relation "account_welcome_ledger_idem_uidx" already exists, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.sql:100: NOTICE:  relation "account_welcome_ledger_addr_once_uidx" already exists, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.sql:101: NOTICE:  relation "account_welcome_ledger_due_idx" already exists, skipping
+PASS W1 is idempotent: re-applying re-creates the same function definitions
+PASS the activation instant is preserved byte-for-byte on re-apply (a later apply cannot move it)
+PASS the activation instant is the one captured at the first apply
+PASS anon cannot call account_welcome_claim_v1(5)
+     db: ERROR:  permission denied for function account_welcome_claim_v1
+PASS authenticated cannot call account_welcome_claim_v1(5)
+     db: ERROR:  permission denied for function account_welcome_claim_v1
+PASS anon cannot call account_welcome_dry_run_v1()
+     db: ERROR:  permission denied for function account_welcome_dry_run_v1
+PASS authenticated cannot call account_welcome_dry_run_v1()
+     db: ERROR:  permission denied for function account_welcome_dry_run_v1
+PASS anon cannot call account_welcome_status_v1()
+     db: ERROR:  permission denied for function account_welcome_status_v1
+PASS authenticated cannot call account_welcome_status_v1()
+     db: ERROR:  permission denied for function account_welcome_status_v1
+PASS anon cannot call account_welcome_finish_v1('d0000000-0000-4000-8000-000000000001','sent')
+     db: ERROR:  permission denied for function account_welcome_finish_v1
+PASS authenticated cannot call account_welcome_finish_v1('d0000000-0000-4000-8000-000000000001','sent')
+     db: ERROR:  permission denied for function account_welcome_finish_v1
+PASS anon cannot call the internal rule function directly
+     db: ERROR:  permission denied for function fn_account_welcome_verdicts_v1
+PASS anon cannot call the cutoff function directly
+     db: ERROR:  permission denied for function account_welcome_cutoff_v1
+PASS authenticated cannot call the internal rule function directly
+     db: ERROR:  permission denied for function fn_account_welcome_verdicts_v1
+PASS authenticated cannot call the cutoff function directly
+     db: ERROR:  permission denied for function account_welcome_cutoff_v1
+PASS service_role cannot call the internal rule function directly
+     db: ERROR:  permission denied for function fn_account_welcome_verdicts_v1
+PASS service_role cannot call the cutoff function directly
+     db: ERROR:  permission denied for function account_welcome_cutoff_v1
+PASS anon cannot read the ledger
+     db: ERROR:  permission denied for table account_welcome_ledger
+PASS anon cannot write the ledger
+     db: ERROR:  permission denied for table account_welcome_ledger
+PASS authenticated cannot read the ledger
+     db: ERROR:  permission denied for table account_welcome_ledger
+PASS authenticated cannot write the ledger
+     db: ERROR:  permission denied for table account_welcome_ledger
+PASS service_role can call status; empty ledger
+== 4. eligibility rule (the single definition) on synthetic accounts ==
+PASS W2 in force: of 16 new accounts none was auto-subscribed (the only site-signup row is the one inserted by hand as fixture)
+PASS dry run: 7 accounts are eligible in the snapshot (a01 a04 a05 a07 a12 a13 a15)
+PASS dry run verdict eligible = 7
+PASS dry run verdict not_verified = 1
+PASS dry run verdict before_cutoff = 2
+PASS dry run verdict legacy_welcome_sent = 1
+PASS dry run verdict address_suppressed = 1
+PASS dry run verdict anonymous = 1
+PASS dry run verdict deleted_or_banned = 1
+PASS dry run verdict confirmation_too_fresh = 1
+PASS dry run verdict bad_email = 1
+PASS fixture sanity: 16 accounts exist, the stand-in trigger created their account rows
+PASS newsletter state of the eligible: a04 a07 a15 subscribed; a05 unsubscribed; a01 a12 a13 none
+PASS the dry-run output contains no e-mail address
+PASS the dry-run output contains no account id
+PASS option B simulation (cutoff = 30 days ago): the 10-day-old account joins the eligible
+PASS option C simulation (cutoff = -infinity): the 400-day-old account joins too
+PASS dry runs wrote nothing
+== 5. claim-then-send, the existing subscriber, the unsubscribed address ==
+PASS first claim returns 6 accounts (the second holder of a shared address is NOT among them)
+PASS exactly the eligible accounts, one row each
+PASS one greeting per ADDRESS: the second account sharing it is recorded as skipped, never sent
+PASS the skipped account is not returned to the sender
+PASS six ledger rows are claimed with attempt 1
+PASS the newsletter state handed to the greeting is the true one for each (existing subscriber: subscribed; unsubscribed: unsubscribed; others: none)
+PASS every claim carries the idempotency key welcome:account:<user_id>
+PASS a second claim returns nothing: nobody is claimed twice
+PASS NO subscribers row was inserted, changed, activated or deactivated by claiming (existing subscriber untouched; unsubscribed stays unsubscribed)
+PASS claiming wrote no email_events row
+PASS no newsletter welcome / subscribe confirmation was produced for the existing subscriber
+PASS WITHOUT E2 (live v8): a long-standing subscriber who never got the old welcome IS still a marketing-welcome target even after it was claimed for the greeting (a second welcome-type mail)
+PASS WITH E2: a04 (claimed greeting) is not a marketing-welcome target
+PASS a04b is claimed on the next run (greeting once)
+PASS WITH E2: a04b (claimed greeting) is not a marketing-welcome target either: exactly one welcome-type mail
+PASS WITHOUT E2 (live v8): an implicitly enrolled row (source site-signup, no welcome yet) IS a marketing-welcome target: creating an account triggers the marketing welcome
+PASS WITH E2: an implicitly enrolled (source site-signup) row is not a marketing-welcome target
+PASS an unsubscribed address is never a marketing-welcome target, with or without E2
+== 6. outcome machine: sent, retry with limits, permanent, release, stale claim, bounce while waiting ==
+PASS a01: provider accepted -> sent
+PASS ledger row sent, provider id kept
+PASS one count row logged in email_events (campaign account_welcome) with NO address
+PASS a second outcome for a finished account is refused (not_claimed)
+PASS an unknown outcome is refused
+PASS the greeting never writes an address into email_events
+PASS a04: first failure (HTTP 500) -> retry
+PASS retry is due in 30 minutes, attempts stay at 1
+PASS not returned before it is due
+PASS returned again once due, as attempt 2
+PASS second failure (HTTP 429) -> retry
+PASS the second retry is due in 2 hours
+PASS returned as attempt 3
+PASS third failure -> failed_final (a failing address is not retried forever)
+PASS reason retries_exhausted, attempts 3
+PASS after failed_final nothing is ever returned for that account again (5 more cycles)
+PASS no ledger row ever exceeds 3 attempts (also enforced by a check constraint)
+PASS the 4th attempt is impossible even by a direct write
+     db: ERROR:  new row for relation "account_welcome_ledger" violates check constraint "account_welcome_ledger_attempts_chk"
+PASS a05: provider rejected the recipient (HTTP 422) -> failed_final at once
+PASS reason provider_rejected (never retried)
+PASS a07: our provider credentials were refused (HTTP 403) -> released, not failed
+PASS release hands the attempt back (attempts 0): a configuration error burns nobody
+PASS after the configuration is fixed it is attempt 1 again
+PASS and it is then sent
+PASS a claim nobody finished within 30 minutes is an UNKNOWN outcome
+PASS an unknown outcome is NEVER sent again by this code (at-most-once)
+PASS status shows 1 unknown row for a human to look at
+PASS a15: first failure -> retry
+PASS a bounce / complaint recorded while it waited ends the retries
+PASS and the bounced address is not returned
+PASS a transient failure after 20 hours ends the retries (the provider idempotency window)
+PASS reason retry_window_closed
+PASS a04b is still claimed (setup for the erasure test below)
+== 7. 100 simultaneous attempts (pgbench, 100 clients, one database) ==
+PASS 7a setup: exactly one eligible account
+     pgbench: number of clients: 100
+     pgbench: number of transactions actually processed: 100/100
+PASS 7a: all 100 clients completed with no error or deadlock
+PASS 7a: the account was handed to exactly ONE of 100 simultaneous callers
+PASS 7a: one ledger row
+PASS 7a: nobody else was handed anything
+PASS 7b: all 100 clients completed
+PASS 7b: exactly one of 100 simultaneous outcomes took effect
+PASS 7b: the other 99 were refused (not_claimed)
+PASS 7b: exactly one count row was logged
+PASS 7c: all 100 clients completed
+PASS 7c: the due retry went to exactly ONE of 100 simultaneous callers, as attempt 2
+PASS 7d setup: 250 eligible accounts
+PASS 7d: 300 concurrent transactions completed
+PASS 7d: NO account was handed out twice
+PASS 7d: after draining sequentially every one of the 250 accounts was handed out exactly once
+PASS 7d: still no duplicate across the whole run
+PASS 7d: 250 ledger rows, one per account, each claimed once
+== 8. erasure ==
+PASS a01 has a ledger row (sent)
+PASS ERASURE: the ledger row (and the address in it) is removed by the FK cascade when the account is deleted
+PASS ERASURE: the address is nowhere in the ledger any more
+PASS ERASURE: the greeting never put the address into email_events, so there is nothing to erase there
+PASS ERASURE while a send is in flight: the late outcome is refused cleanly (no error, no orphan row)
+PASS a NEW account created later with the same address (after erasure) is a new relationship: it gets its own one greeting
+PASS and still exactly one ledger row for that address
+PASS the unsubscribed address is STILL unsubscribed after it received its one service greeting
+== 9. W3 cron proposal against STUB cron/vault/net schemas (pg_cron is not installed here; this checks the SQL, the guards and the idempotence only) ==
+PASS the stub carries the two existing commands: their md5 equals production jobs 118 and 120
+PASS W3: exactly one new job, every 10 minutes
+PASS W3: it posts to notify-account-welcome with the vault key header, like job 120
+PASS W3 is idempotent: re-applying does not create a second job
+PASS W3 did not change jobs 118 and 120
+PASS W1 rollback refuses while the cron job exists
+     db: ERROR:  W1 rollback: the cron job account-welcome-auto still exists: unschedule it first (W3 rollback): stop
+PASS W3 rollback removes the job
+PASS W3 rollback left jobs 118 and 120 in place
+PASS W3 guard refuses when an existing job it is pinned to has changed
+     db: ERROR:  W3 guard: cron job 120 reply-email-auto is not what this proposal was written against (6e16aa2cc32954f37961b2f5261ad731): stop
+PASS W3 guard refuses when W1 is not applied (claim RPC missing)
+     db: ERROR:  W3 guard: W1 is not applied (claim/finish RPCs missing): stop
+== 10. W1 rollback ==
+PASS W1 rollback refuses to drop a ledger that has rows (the only proof that accounts were greeted)
+     db: ERROR:  W1 rollback: the ledger holds 259 rows (proof that accounts were already greeted); archive them, then set sod.allow_ledger_drop=yes: stop
+PASS W1 rollback: no function left
+PASS W1 rollback: table gone
+PASS the count rows in email_events are history and stay (no address in them)
+PASS W1 ROLLBACK RESTORES THE ORIGINAL: functions, tables, indexes, grants, policies and triggers equal the snapshot taken before W1 (W2 still applied)
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:38: NOTICE:  function public.account_welcome_status_v1() does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:39: NOTICE:  function public.account_welcome_dry_run_v1(timestamptz) does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:40: NOTICE:  function public.account_welcome_finish_v1(uuid,text,pg_catalog.int4,text) does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:41: NOTICE:  function public.account_welcome_claim_v1(pg_catalog.int4) does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:42: NOTICE:  function public.fn_account_welcome_verdicts_v1(timestamptz) does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:43: NOTICE:  function public.account_welcome_cutoff_v1() does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/mailing-welcome-20261202/W1-account-welcome-ledger.rollback.sql:44: NOTICE:  table "account_welcome_ledger" does not exist, skipping
+PASS W1 rollback is idempotent
+PASS across the whole W1 life (claims, retries, erasure, rollback) the subscribers table was never changed (rows added by hand for the backfill model excluded)
+== 11. W2 rolled back once more at the end: the original is back, byte for byte ==
+PASS handle_new_user is the production original again (def md5 = 3d0ba2e3...)
+PASS and its source md5 = 8cbc40e5...
+== 12. edge sources against in-memory fakes (no network) ==
+== E1 notify-account-welcome ==
+PASS E1 source has no tracking pixel, no List-Unsubscribe header, no newsletter template (comments excluded)
+PASS E1 source references no host other than the site and the provider
+PASS E1 no admin header -> 403
+PASS E1 wrong admin key -> 403
+PASS E1 OPTIONS answers without a key
+PASS E1 refused calls touched neither the database nor the provider
+PASS E1 no FB_ADMIN_KEY configured -> 503 (never open)
+PASS E1 no RESEND_API_KEY -> 503 before any claim
+PASS E1 misconfigured run claimed nothing (a claim is never taken that cannot be sent)
+PASS E1 dry=1 returns the database counts
+PASS E1 dry=1 calls only the dry-run RPC: no claim, no mail
+PASS E1 empty claim -> nothing sent
+PASS E1 empty claim made no provider call
+PASS E1 three claimed -> three sent, three recorded
+PASS E1 exactly one provider request per claimed row
+PASS E1 passes the requested max to the claim
+PASS E1 mail 1 goes to the claimed address only (string, not a list)
+PASS E1 mail 1 carries the account idempotency key
+PASS E1 mail 1 has no List-Unsubscribe / custom headers
+PASS E1 mail 1 html has no pixel, no tracking, no unsubscribe link
+PASS E1 mail 1 html carries exactly the two allowed links
+PASS E1 mail 1 plain text carries exactly the two allowed links
+PASS E1 mail 1 body does not contain the recipient address or any personal data
+PASS E1 mail 1 has no emoji
+PASS E1 mail 1 is RTL Hebrew
+PASS E1 mail 1 subject
+PASS E1 mail 2 goes to the claimed address only (string, not a list)
+PASS E1 mail 2 carries the account idempotency key
+PASS E1 mail 2 has no List-Unsubscribe / custom headers
+PASS E1 mail 2 html has no pixel, no tracking, no unsubscribe link
+PASS E1 mail 2 html carries exactly the two allowed links
+PASS E1 mail 2 plain text carries exactly the two allowed links
+PASS E1 mail 2 body does not contain the recipient address or any personal data
+PASS E1 mail 2 has no emoji
+PASS E1 mail 2 is RTL Hebrew
+PASS E1 mail 2 subject
+PASS E1 mail 3 goes to the claimed address only (string, not a list)
+PASS E1 mail 3 carries the account idempotency key
+PASS E1 mail 3 has no List-Unsubscribe / custom headers
+PASS E1 mail 3 html has no pixel, no tracking, no unsubscribe link
+PASS E1 mail 3 html carries exactly the two allowed links
+PASS E1 mail 3 plain text carries exactly the two allowed links
+PASS E1 mail 3 body does not contain the recipient address or any personal data
+PASS E1 mail 3 has no emoji
+PASS E1 mail 3 is RTL Hebrew
+PASS E1 mail 3 subject
+PASS E1 subscribed state: states it, says it was not changed, and names the per-mail removal link
+PASS E1 none state: states it, says the message did not register the address, and does not invite or promote
+PASS E1 unsubscribed state: states it and says nothing that invites re-subscription
+PASS E1 records each outcome once, with the provider message id and no body
+PASS E1 provider HTTP 200 -> sent
+PASS E1 provider HTTP 201 -> sent
+PASS E1 provider HTTP 429 -> transient
+PASS E1 provider HTTP 500 -> transient
+PASS E1 provider HTTP 503 -> transient
+PASS E1 provider HTTP 408 -> transient
+PASS E1 provider HTTP 422 -> permanent
+PASS E1 provider HTTP 400 -> permanent
+PASS E1 provider HTTP 404 -> permanent
+PASS E1 provider HTTP 401 -> release
+PASS E1 provider HTTP 403 -> release
+PASS E1 network error -> transient (never permanent, never retried in the same run)
+PASS E1 a failed send is not retried inside the run (retry belongs to the database state)
+PASS E1 provider auth failure -> 502, all three released, none sent
+PASS E1 after the first refusal no further provider request is made
+PASS E1 every claimed row is handed back, none is marked permanent
+PASS E1 a failed recording is reported, not hidden
+PASS E1 a failed recording does not cause a second send
+PASS E1 claim failure -> 502 and no provider call
+== E2 welcome-backfill (live v8 as-read vs proposed) ==
+PASS E2 dry run: only the address that has neither an old welcome nor a join greeting remains (case-insensitive, invalid address dropped)
+PASS E2 subscriber query keeps its old filters and adds source=not.ilike.site-signup*
+PASS E2 reads the greeting ledger (claimed, sent, retry, unknown) and only the normalised address
+PASS E2 dry run sends nothing
+PASS E2 ledger unreadable -> 503, fail closed
+PASS E2 sends no marketing welcome when the ledger cannot be read
+PASS E2 does not even read the subscribers when the guard fails
+PASS E2 real send run: one recipient, one mail
+PASS E2 the marketing welcome goes only to the remaining address
+PASS E2 the marketing welcome keeps its unsubscribe link and header (unchanged)
+PASS live v8 as-read, same world: the already-greeted address IS a target (that is the gap E2 closes)
+PASS live v8 never reads the ledger
+PASS E2 mode=test behaves identically before and after
+PASS E2 auth and bad-mode answers identical before and after
+ALL PASS (83)
+ALL PASS (170 SQL checks + the edge checks above)

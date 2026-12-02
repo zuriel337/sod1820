@@ -1,0 +1,19 @@
+--- evidence/welcome-backfill.index.ts.as-read (live v8)
++++ E2-welcome-backfill.proposed.index.ts
+@@ -78,7 +78,15 @@
+     });
+     if (er.ok) for (const row of await er.json()) already.add(String(row.email).toLowerCase());
+ 
+-    const sr = await fetch(`${url}/rest/v1/subscribers?active=eq.true&email_purposes=cs.%7Bgeneral%7D&source=not.ilike.mailpoet*&select=email&limit=1000`, {
++    // join-greeting guard (E2, requires W1): an address that has, or is being given, the account join greeting gets no newsletter-welcome on top of it.
++    // Fail closed: if the ledger cannot be read, no marketing welcome is sent in this run (apply W1 before deploying this).
++    const gr = await fetch(`${url}/rest/v1/account_welcome_ledger?status=in.(claimed,sent,retry,unknown)&select=email_norm`, {
++      headers: { apikey: key, authorization: `Bearer ${key}` },
++    });
++    if (!gr.ok) return json({ error: "greeting_ledger_read_failed" }, 503);
++    for (const row of await gr.json()) already.add(String(row.email_norm).toLowerCase());
++
++    const sr = await fetch(`${url}/rest/v1/subscribers?active=eq.true&email_purposes=cs.%7Bgeneral%7D&source=not.ilike.mailpoet*&source=not.ilike.site-signup*&select=email&limit=1000`, {
+       headers: { apikey: key, authorization: `Bearer ${key}` },
+     });
+     if (!sr.ok) return json({ error: "subscriber_read_failed" }, 503);

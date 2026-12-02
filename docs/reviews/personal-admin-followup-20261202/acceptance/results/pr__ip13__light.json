@@ -1,0 +1,3047 @@
+{
+ "label": "pr",
+ "base": "http://127.0.0.1:4173",
+ "device": "iPhone 13",
+ "preset": "light",
+ "startedAt": "2026-12-02T14:06:52.957Z",
+ "screens": [
+  {
+   "id": "research-data",
+   "flow": "research",
+   "nCtrls": 63,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [
+    {
+     "label": "ימי הבחירות והמספרים · 2 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    },
+    {
+     "label": "אוסף ריק · 0 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    }
+   ],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 3505,
+   "url": "/2029/me/research",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 8,
+    "nItems": 107,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.63,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 1,
+      "min": 7.44,
+      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.73,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "main": {
+      "n": 14,
+      "min": 6.92,
+      "minText": "במחקר עכשיו",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 3.26,
+      "minText": "2",
+      "fails": 1
+     },
+     "secondary": {
+      "n": 11,
+      "min": 3.64,
+      "minText": "2",
+      "fails": 7
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 7.8,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 32,
+      "min": 3.56,
+      "minText": "הסר",
+      "fails": 5
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.33,
+      "minText": "פעולות מחקר",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 7.7,
+     "gold": 0.6,
+     "brownWarm": 0.8
+    },
+    "fails": [
+     {
+      "text": "שמורים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.07,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       185,
+       187
+      ]
+     },
+     {
+      "text": "במחקר עכשיו",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.17,
+      "worst": 1.17,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       192,
+       187,
+       186
+      ]
+     },
+     {
+      "text": "מוצמדים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.01,
+      "worst": 1.88,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       183,
+       186
+      ]
+     },
+     {
+      "text": "אחרונים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.02,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       186,
+       184,
+       186
+      ]
+     },
+     {
+      "text": "2",
+      "kind": "other",
+      "cls": "",
+      "chain": "b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 3.26,
+      "worst": 3.17,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       173,
+       178,
+       190
+      ]
+     },
+     {
+      "text": "אוספים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.04,
+      "worst": 3.19,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       189,
+       184,
+       184
+      ]
+     },
+     {
+      "text": "מסונכרן לחשבון",
+      "kind": "secondary",
+      "cls": "sod29-workspace-sync-note",
+      "chain": "small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
+      "ratio": 4.42,
+      "worst": 4.02,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       195,
+       193,
+       192
+      ]
+     },
+     {
+      "text": "phrase",
+      "kind": "button-other",
+      "cls": "",
+      "chain": "small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 3.65,
+      "worst": 3.31,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       180,
+       175,
+       172
+      ]
+     },
+     {
+      "text": "הסר",
+      "kind": "button-other",
+      "cls": "sod29-workspace-unfollow",
+      "chain": "button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
+      "ratio": 3.56,
+      "worst": 3.44,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       177,
+       173,
+       172
+      ]
+     },
+     {
+      "text": "עריכת פריט שמור",
+      "kind": "button-other",
+      "cls": "sod29-workspace-unfollow",
+      "chain": "button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 4.09,
+      "worst": 3.5,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       195,
+       184,
+       180
+      ]
+     },
+     {
+      "text": "2",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+      "ratio": 3.64,
+      "worst": 3.56,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       179,
+       175,
+       174
+      ]
+     },
+     {
+      "text": "number",
+      "kind": "button-other",
+      "cls": "",
+      "chain": "small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 3.84,
+      "worst": 3.47,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       182,
+       180,
+       181
+      ]
+     },
+     {
+      "text": "phrase",
+      "kind": "button-other",
+      "cls": "",
+      "chain": "small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 3.68,
+      "worst": 3.34,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       184,
+       175,
+       171
+      ]
+     }
+    ],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.46,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 3.28,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.86,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.56,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.56,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.33,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.37,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 2607,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 513,
+    "ctrlGapToBar": 81,
+    "lowestContentBottom": 557,
+    "contentGapToBar": 37,
+    "overlaps": []
+   },
+   "shot": "ip13-light-research-data.jpg"
+  },
+  {
+   "id": "research-note-editor",
+   "flow": "research",
+   "nCtrls": 62,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [
+    {
+     "label": "ימי הבחירות והמספרים · 1 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    },
+    {
+     "label": "אוסף ריק · 0 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    }
+   ],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "post",
+     "b": "הסר",
+     "ox": 27,
+     "oy": 22
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 3333,
+   "url": "/2029/me/research",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 7,
+    "nItems": 107,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.63,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 1,
+      "min": 7.44,
+      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.73,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "main": {
+      "n": 18,
+      "min": 6.57,
+      "minText": "במחקר עכשיו",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 3.26,
+      "minText": "2",
+      "fails": 1
+     },
+     "secondary": {
+      "n": 11,
+      "min": 3.97,
+      "minText": "מוצמדים",
+      "fails": 7
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 7.8,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 28,
+      "min": 3.48,
+      "minText": "post",
+      "fails": 3
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.36,
+      "minText": "פעולות מחקר",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 7.5,
+     "gold": 0.5,
+     "brownWarm": 0.8
+    },
+    "fails": [
+     {
+      "text": "שמורים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.07,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       185,
+       187
+      ]
+     },
+     {
+      "text": "במחקר עכשיו",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.17,
+      "worst": 1.17,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       192,
+       187,
+       186
+      ]
+     },
+     {
+      "text": "מוצמדים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 3.97,
+      "worst": 1.88,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       182,
+       186
+      ]
+     },
+     {
+      "text": "אחרונים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.02,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       186,
+       184,
+       186
+      ]
+     },
+     {
+      "text": "2",
+      "kind": "other",
+      "cls": "",
+      "chain": "b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 3.26,
+      "worst": 3.17,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       173,
+       178,
+       190
+      ]
+     },
+     {
+      "text": "אוספים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.04,
+      "worst": 3.19,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       189,
+       184,
+       184
+      ]
+     },
+     {
+      "text": "מסונכרן לחשבון",
+      "kind": "secondary",
+      "cls": "sod29-workspace-sync-note",
+      "chain": "small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
+      "ratio": 4.42,
+      "worst": 4.02,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       195,
+       193,
+       192
+      ]
+     },
+     {
+      "text": "עריכת פריט שמור",
+      "kind": "button-other",
+      "cls": "sod29-workspace-unfollow",
+      "chain": "button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 4.01,
+      "worst": 3.51,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       186,
+       184,
+       183
+      ]
+     },
+     {
+      "text": "2",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+      "ratio": 4.37,
+      "worst": 4.19,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       193,
+       192,
+       194
+      ]
+     },
+     {
+      "text": "number",
+      "kind": "button-other",
+      "cls": "",
+      "chain": "small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 4.16,
+      "worst": 3.74,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       196,
+       186,
+       181
+      ]
+     },
+     {
+      "text": "post",
+      "kind": "button-other",
+      "cls": "",
+      "chain": "small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+      "ratio": 3.48,
+      "worst": 3.37,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       175,
+       171,
+       169
+      ]
+     }
+    ],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 2.64,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 4.34,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 4.01,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.02,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.01,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.36,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.37,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "research-after-reload",
+   "flow": "research",
+   "nCtrls": 63,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [
+    {
+     "label": "ימי הבחירות והמספרים · 1 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    },
+    {
+     "label": "אוסף ריק · 0 שמורים",
+     "w": 366,
+     "h": 25.6,
+     "cls": "",
+     "disabled": false
+    }
+   ],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "post",
+     "b": "הסר",
+     "ox": 27,
+     "oy": 22
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 3644,
+   "url": "/2029/me/research",
+   "contrast": null,
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 2746,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": null
+  },
+  {
+   "id": "research-empty",
+   "flow": "research-empty",
+   "nCtrls": 37,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 2581,
+   "url": "/2029/me/research",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 6,
+    "nItems": 83,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.63,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 1,
+      "min": 7.44,
+      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.73,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "main": {
+      "n": 17,
+      "min": 8.04,
+      "minText": "מוצמדים",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 3.7,
+      "minText": "0",
+      "fails": 1
+     },
+     "secondary": {
+      "n": 16,
+      "min": 3.77,
+      "minText": "0",
+      "fails": 7
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 7.8,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.33,
+      "minText": "פעולות מחקר",
+      "fails": 5
+     }
+    },
+    "palette": {
+     "blue": 8.8,
+     "gold": 0.6,
+     "brownWarm": 0.9
+    },
+    "fails": [
+     {
+      "text": "שמורים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.07,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       185,
+       187
+      ]
+     },
+     {
+      "text": "במחקר עכשיו",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.17,
+      "worst": 1.17,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       192,
+       187,
+       186
+      ]
+     },
+     {
+      "text": "מוצמדים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 3.97,
+      "worst": 1.88,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       188,
+       182,
+       186
+      ]
+     },
+     {
+      "text": "אחרונים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.02,
+      "worst": 1.95,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       186,
+       184,
+       186
+      ]
+     },
+     {
+      "text": "0",
+      "kind": "other",
+      "cls": "",
+      "chain": "b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 3.7,
+      "worst": 3.23,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       189,
+       189,
+       194
+      ]
+     },
+     {
+      "text": "אוספים",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
+      "ratio": 4.04,
+      "worst": 3.19,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       189,
+       184,
+       184
+      ]
+     },
+     {
+      "text": "מסונכרן לחשבון",
+      "kind": "secondary",
+      "cls": "sod29-workspace-sync-note",
+      "chain": "small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
+      "ratio": 4.42,
+      "worst": 4.02,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       195,
+       193,
+       192
+      ]
+     },
+     {
+      "text": "0",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+      "ratio": 3.77,
+      "worst": 3.71,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       182,
+       178,
+       177
+      ]
+     }
+    ],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.08,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.29,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.29,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.33,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.37,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 1917,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 513,
+    "ctrlGapToBar": 81,
+    "lowestContentBottom": 557,
+    "contentGapToBar": 37,
+    "overlaps": []
+   },
+   "shot": null
+  },
+  {
+   "id": "research-fail",
+   "flow": "research-fail",
+   "nCtrls": 38,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 1809,
+   "url": "/2029/me/research",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 4,
+    "nItems": 55,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.63,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 1,
+      "min": 7.44,
+      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.73,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "main": {
+      "n": 8,
+      "min": 12.49,
+      "minText": "הפנקס שלי",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 1,
+      "min": 6.33,
+      "minText": "המידע המקומי נשמר. לא התקבל אישור מהשרת;",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 7.34,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 12.36,
+      "minText": "ניסיון סנכרון נוסף",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.01,
+      "minText": "היכל",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 8.1,
+     "gold": 0.5,
+     "brownWarm": 0.8
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.46,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 3.14,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.79,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.01,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.03,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.36,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.37,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 1145,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": null
+  },
+  {
+   "id": "research-long-token",
+   "flow": "research-long-token",
+   "nCtrls": 43,
+   "overflowX": true,
+   "sw": 390,
+   "rootSw": 834,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [
+    {
+     "tag": "div",
+     "cls": "",
+     "l": -444,
+     "r": 378,
+     "w": 822,
+     "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
+    }
+   ],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [
+    {
+     "tag": "div",
+     "cls": "sod29-root closed-shell native-frame",
+     "dir": "x",
+     "intended": null,
+     "sw": 834,
+     "cw": 390,
+     "sh": 2522,
+     "ch": 2522,
+     "t": "האזור האישי ☀ יום ר 5 5 חדשים אליך"
+    }
+   ],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "finding",
+     "b": "הסר",
+     "ox": 29,
+     "oy": 22
+    }
+   ],
+   "offscreenText": [
+    {
+     "t": "0",
+     "l": -24,
+     "r": -13
+    },
+    {
+     "t": "אוספים",
+     "l": -42,
+     "r": 5
+    },
+    {
+     "t": "שמורים",
+     "l": -59,
+     "r": -8
+    },
+    {
+     "t": "2",
+     "l": -38,
+     "r": -28
+    },
+    {
+     "t": "ממצא-בלי-רווחים-אבגדהוזחטיכלמנ",
+     "l": -243,
+     "r": 366
+    },
+    {
+     "t": "finding",
+     "l": -302,
+     "r": -251
+    },
+    {
+     "t": "הסר",
+     "l": -284,
+     "r": -256
+    },
+    {
+     "t": "עריכת פריט שמור",
+     "l": -432,
+     "r": -314
+    }
+   ],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 2522,
+   "url": "/2029/me/research",
+   "contrast": null,
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-main",
+   "flow": "follows",
+   "nCtrls": 50,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4821,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 10,
+    "nItems": 119,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.95,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 7.37,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 31,
+      "min": 10.77,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.78,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 13.3,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.9,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 7,
+      "min": 5.22,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 6.92,
+      "minText": "סמן הכול כנקרא (3 מוצגים)",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 29,
+      "min": 5.97,
+      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.56,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "button-primary": {
+      "n": 1,
+      "min": 6.34,
+      "minText": "הפעלת מייל",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.02,
+      "minText": "היכל",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 9.4,
+     "gold": 0.6,
+     "brownWarm": 0.8
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.46,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 3.4,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.8,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.02,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.07,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.36,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.39,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 3923,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": "ip13-light-follows-main.jpg"
+  },
+  {
+   "id": "follows-after-markall",
+   "flow": "follows",
+   "nCtrls": 49,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4571,
+   "url": "/2029/me/notifications",
+   "contrast": null,
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-after-unfollow",
+   "flow": "follows",
+   "nCtrls": 47,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4470,
+   "url": "/2029/me/notifications",
+   "contrast": null,
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-channel-consent",
+   "flow": "follows",
+   "nCtrls": 48,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "האזור האישי",
+     "b": "מה חדש",
+     "ox": 41,
+     "oy": 6
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4544,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 10,
+    "nItems": 117,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.95,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 7.37,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 32,
+      "min": 12.47,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.78,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 13.3,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.9,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 6,
+      "min": 5.22,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 28,
+      "min": 5.97,
+      "minText": "בחירה מפורשת שלך",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.56,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "button-primary": {
+      "n": 1,
+      "min": 6.27,
+      "minText": "אישור הסכמה",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.15,
+      "minText": "היכל",
+      "fails": 5
+     }
+    },
+    "palette": {
+     "blue": 8.8,
+     "gold": 0.6,
+     "brownWarm": 0.8
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.3,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.15,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.28,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.36,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.39,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": "ip13-light-follows-channel-consent.jpg"
+  },
+  {
+   "id": "follows-email-on",
+   "flow": "follows",
+   "nCtrls": 47,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [
+    {
+     "a": "האזור האישי",
+     "b": "לא נבחר",
+     "ox": 22,
+     "oy": 18
+    },
+    {
+     "a": "האזור האישי",
+     "b": "לא נבחר",
+     "ox": 22,
+     "oy": 18
+    },
+    {
+     "a": "יום",
+     "b": "מצב המשלוח לא נבדק",
+     "ox": 19,
+     "oy": 18
+    }
+   ],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4448,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      23,
+      43,
+      70,
+      1
+     ],
+     "--pa29-muted": [
+      73,
+      82,
+      94,
+      1
+     ],
+     "--pa29-gold-ink": [
+      103,
+      81,
+      48,
+      1
+     ],
+     "--s29-brand-gold": [
+      135,
+      94,
+      19,
+      1
+     ],
+     "--s29-page": [
+      244,
+      247,
+      252,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      255,
+      255,
+      1
+     ]
+    },
+    "steps": 10,
+    "nItems": 115,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 3.95,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.15,
+      "minText": "יום",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 7.37,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.38,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 31,
+      "min": 12.47,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.78,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 13.3,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.9,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 7,
+      "min": 5.22,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 27,
+      "min": 5.97,
+      "minText": "בחירה מפורשת שלך",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.56,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.2,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.36,
+      "minText": "פעולות מחקר",
+      "fails": 5
+     }
+    },
+    "palette": {
+     "blue": 8.8,
+     "gold": 0.6,
+     "brownWarm": 0.8
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.15,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.29,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.29,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.36,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.37,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-after-revoke",
+   "flow": "follows",
+   "nCtrls": 47,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "light",
+   "lsLook": null,
+   "scrollH": 4470,
+   "url": "/2029/me/notifications",
+   "contrast": null,
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 3806,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": null
+  }
+ ],
+ "checks": [
+  {
+   "flow": "research",
+   "name": "snapshot read for the signed-in user with p_expected_user_id",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "flow": "research",
+   "name": "counts match the mocked snapshot (saved 4, cart 2, pinned 1, history 3, collections 2)",
+   "pass": true,
+   "detail": {
+    "saved": 4,
+    "cart": 2,
+    "pinned": 1,
+    "history": 3,
+    "collections": 2
+   }
+  },
+  {
+   "flow": "research",
+   "name": "open a saved item navigates to its own link (/post/reality-map-12)",
+   "pass": true,
+   "detail": "/post/reality-map-12"
+  },
+  {
+   "flow": "research",
+   "name": "remove: one item_delete op, bucket library, entity number/1820, ack read back",
+   "pass": true,
+   "detail": {
+    "del": {
+     "phase": "research",
+     "kind": "rpc:research_state_apply_ops_v1",
+     "ops": [
+      {
+       "kind": "item_delete",
+       "bucket": "library",
+       "entity_type": "number",
+       "entity_ref": "1820"
+      }
+     ],
+     "expected_revision": 7
+    },
+    "c1": {
+     "saved": 3,
+     "cart": 2,
+     "pinned": 1,
+     "history": 3,
+     "collections": 2
+    }
+   }
+  },
+  {
+   "flow": "research",
+   "name": "remove: saved count 4 -> 3 and sync note says synced",
+   "pass": true,
+   "detail": {
+    "saved": 3,
+    "cart": 2,
+    "pinned": 1,
+    "history": 3,
+    "collections": 2
+   }
+  },
+  {
+   "flow": "research",
+   "name": "note: item_upsert in library with the new note; status \"העריכה נשמרה בחשבון\"",
+   "pass": true,
+   "detail": {
+    "up": {
+     "phase": "research-note-editor",
+     "kind": "rpc:research_state_apply_ops_v1",
+     "ops": [
+      {
+       "kind": "item_upsert",
+       "bucket": "library",
+       "entity": {
+        "id": "s-1",
+        "note": "הערה פרטית חדשה: לבדוק שוב את ההצלבה.",
+        "title": "מפת המציאות — פרק 12: הבחירות לכנסת ה־26 והמספרים שמאחוריהן"
+       }
+      },
+      {
+       "kind": "history_add",
+       "entity": {
+        "id": "s-1",
+        "note": "הערה פרטית חדשה: לבדוק שוב את ההצלבה.",
+        "title": "מפת המציאות — פרק 12: הבחירות לכנסת ה־26 והמספרים שמאחוריהן"
+       }
+      }
+     ],
+     "expected_revision": 8
+    },
+    "noteBefore": "לחזור לפסקה על 1820 ולבדוק את ההצלבה."
+   }
+  },
+  {
+   "flow": "research",
+   "name": "note survives a reload (read back from the server snapshot)",
+   "pass": true,
+   "detail": "הערה פרטית חדשה: לבדוק שוב את ההצלבה."
+  },
+  {
+   "flow": "research-empty",
+   "name": "empty state is explicit (\"ריק\" / \"אין עדיין פריטים\" / \"אין אוספים\") and not an error",
+   "pass": true,
+   "detail": {
+    "hasEmpty": true
+   }
+  },
+  {
+   "flow": "research-fail",
+   "name": "failed read says \"לא סונכרנו / לא התקבל אישור\" and is NOT shown as an empty list",
+   "pass": true,
+   "detail": {
+    "text": "השמורים עדיין לא סונכרנו\nהמידע המקומי נשמר. לא התקבל אישור מהשרת; לא הוחלף מידע בחשבון."
+   }
+  },
+  {
+   "flow": "research-fail",
+   "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
+   "pass": false,
+   "detail": null
+  },
+  {
+   "flow": "research-fail",
+   "name": "retry after recovery shows the data",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "flow": "follows",
+   "name": "3 follows (author, series, number) grouped; 6 updates, 3 unread; \"סמן הכול כנקרא\" shown",
+   "pass": true,
+   "detail": {
+    "updates": 6,
+    "unread": 3,
+    "follows": [
+     "רחל לוי",
+     "1820",
+     "מפת המציאות"
+    ],
+    "groups": [
+     "כותבים",
+     "מספרים",
+     "סדרות"
+    ],
+    "markAll": "סמן הכול כנקרא (3 מוצגים)"
+   }
+  },
+  {
+   "flow": "follows",
+   "name": "mark all read: ack applied (3 rows), unread dots gone, button gone",
+   "pass": true,
+   "detail": [
+    {
+     "phase": "follows-mark-all",
+     "kind": "notifications:mark",
+     "id": null,
+     "scope": "all",
+     "hit": 3
+    }
+   ]
+  },
+  {
+   "flow": "follows",
+   "name": "unfollow: watch_toggle(series:reality-map, center, off, no visitor), then a read-back of notification_prefs; row removed",
+   "pass": true,
+   "detail": [
+    "rpc:watch_toggle:series:reality-map:off",
+    "prefs:read"
+   ]
+  },
+  {
+   "flow": "follows",
+   "name": "after unfollow 2 follows remain (read back from the server)",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "flow": "follows",
+   "name": "WhatsApp row: unlinked -> \"נדרש חיבור\", no button",
+   "pass": true,
+   "detail": {
+    "status": "needs",
+    "text": "וואטסאפ נדרש חיבור נדרש מספר מאומת. החיבור ייפתח בשלב הבא. לא תועדה שליחה בערוץ הזה ב־30 הימים האחרונים.",
+    "buttons": []
+   }
+  },
+  {
+   "flow": "follows",
+   "name": "Push row: unavailable here -> \"נדרש חיבור\", no button",
+   "pass": true,
+   "detail": {
+    "status": "needs",
+    "text": "התראות דפדפן נדרש חיבור עדיין לא זמין באתר. לא תועדה שליחה בערוץ הזה ב־30 הימים האחרונים.",
+    "buttons": []
+   }
+  },
+  {
+   "flow": "follows",
+   "name": "In-app row always on; email row offers \"הפעלת מייל\"",
+   "pass": true,
+   "detail": {
+    "in_app": "on",
+    "email": [
+     "הפעלת מייל"
+    ]
+   }
+  },
+  {
+   "flow": "follows",
+   "name": "consent text shown after \"הפעלת מייל\"; \"לא עכשיו\" writes nothing",
+   "pass": true,
+   "detail": "אשלח מייל רק על מה שבחרת לעקוב אחריו ועל תגובות אליך. אפשר לבטל בכל רגע, מיד."
+  },
+  {
+   "flow": "follows",
+   "name": "confirm writes one grant (email, on, source personal-area) and the screen reads the state back before showing \"פעיל\"",
+   "pass": true,
+   "detail": {
+    "phase": "follows-channel-consent",
+    "kind": "rpc:notification_channel_set_v1",
+    "channel": "email",
+    "on": true,
+    "source": "personal-area"
+   }
+  },
+  {
+   "flow": "follows",
+   "name": "revoke writes one revoke (email, off) and the read-back shows \"כבוי\"",
+   "pass": true,
+   "detail": {
+    "phase": "follows-email-on",
+    "kind": "rpc:notification_channel_set_v1",
+    "channel": "email",
+    "on": false,
+    "source": "personal-area"
+   }
+  }
+ ],
+ "flows": {
+  "research": {
+   "answered": {
+    "baseline:link_identity": 4,
+    "baseline:site_flags": 10,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 4,
+    "baseline:track_visit": 4,
+    "baseline:claim_research_lead": 2,
+    "users": 4,
+    "research_state_snapshot_v1": 3,
+    "user_notifications": 3,
+    "dm_inbox": 3,
+    "baseline:topic_cards_public": 4,
+    "baseline:posts": 9,
+    "baseline:world_group_source_arrivals_v2": 4,
+    "research_state_apply_ops_v1": 2
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/research",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+     "phase": "load /2029/me/research",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "research-open-target",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "research-open-target",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "research",
+     "kind": "rpc:research_state_apply_ops_v1",
+     "ops": [
+      {
+       "kind": "item_delete",
+       "bucket": "library",
+       "entity_type": "number",
+       "entity_ref": "1820"
+      }
+     ],
+     "expected_revision": 7
+    },
+    {
+     "phase": "research-note-editor",
+     "kind": "rpc:research_state_apply_ops_v1",
+     "ops": [
+      {
+       "kind": "item_upsert",
+       "bucket": "library",
+       "entity": {
+        "id": "s-1",
+        "note": "הערה פרטית חדשה: לבדוק שוב את ההצלבה.",
+        "title": "מפת המציאות — פרק 12: הבחירות לכנסת ה־26 והמספרים שמאחוריהן"
+       }
+      },
+      {
+       "kind": "history_add",
+       "entity": {
+        "id": "s-1",
+        "note": "הערה פרטית חדשה: לבדוק שוב את ההצלבה.",
+        "title": "מפת המציאות — פרק 12: הבחירות לכנסת ה־26 והמספרים שמאחוריהן"
+       }
+      }
+     ],
+     "expected_revision": 8
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:dm_inbox"
+    }
+   ],
+   "seconds": 44
+  },
+  "research-empty": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "research_state_snapshot_v1": 1,
+    "user_notifications": 1,
+    "dm_inbox": 1,
+    "baseline:posts": 3,
+    "baseline:topic_cards_public": 1,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/research",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:dm_inbox"
+    }
+   ],
+   "seconds": 15
+  },
+  "research-fail": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "research_state_snapshot_v1": 2,
+    "user_notifications": 1,
+    "dm_inbox": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/rest/v1/rpc/research_state_snapshot_v1"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/research",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "research-fail",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    }
+   ],
+   "seconds": 11
+  },
+  "research-long-token": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "research_state_snapshot_v1": 1,
+    "user_notifications": 1,
+    "dm_inbox": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/research",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/research",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:research_state_snapshot_v1",
+     "expected": true
+    },
+    {
+     "phase": "load /2029/me/research",
+     "kind": "rpc:dm_inbox"
+    }
+   ],
+   "seconds": 3
+  },
+  "follows": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "user_notifications": 7,
+    "dm_inbox": 2,
+    "notification_prefs": 2,
+    "wa_account_links": 1,
+    "notification_channel_state_v1": 3,
+    "contributors": 2,
+    "baseline:topic_cards_public": 2,
+    "baseline:world_group_source_arrivals_v2": 2,
+    "baseline:posts": 4,
+    "watch_toggle": 1,
+    "notification_channel_set_v1": 2
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "follows-mark-all",
+     "kind": "notifications:mark",
+     "id": null,
+     "scope": "all",
+     "hit": 3
+    },
+    {
+     "phase": "follows-mark-all",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "follows-unfollow",
+     "kind": "rpc:watch_toggle",
+     "topic": "series:reality-map",
+     "source": "center",
+     "on": false,
+     "visitor": null
+    },
+    {
+     "phase": "follows-unfollow",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "follows-channel-consent",
+     "kind": "rpc:notification_channel_set_v1",
+     "channel": "email",
+     "on": true,
+     "source": "personal-area"
+    },
+    {
+     "phase": "follows-channel-consent",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "follows-email-on",
+     "kind": "rpc:notification_channel_set_v1",
+     "channel": "email",
+     "on": false,
+     "source": "personal-area"
+    },
+    {
+     "phase": "follows-email-on",
+     "kind": "rpc:notification_channel_state_v1"
+    }
+   ],
+   "seconds": 69
+  }
+ },
+ "errors": []
+}

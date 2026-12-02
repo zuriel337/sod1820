@@ -1,0 +1,23 @@
+{
+  "target": "edge function welcome-backfill (live version 8; invoked hourly by cron job 118 welcome-auto-new)",
+  "base_file": "evidence/welcome-backfill.index.ts.as-read",
+  "base_sha256": "0c52cbace9716e29cee01cd04e0b7b05effed0baff163b2de25ffa197d51e385",
+  "base_note": "byte-identical to supabase/functions/welcome-backfill/index.ts in the repository (checked with diff)",
+  "requires": "deploy_edge_function approval (ZURIEL, exact file + sha256) AND W1-account-welcome-ledger.sql applied first (the proposed source fails closed with 503 when the ledger table is missing)",
+  "edits": [
+    {
+      "id": "E2a-no-newsletter-welcome-on-top-of-a-join-greeting",
+      "why": "an address that already has (or is being given) the account join greeting must not also receive the marketing newsletter welcome; fail closed if the ledger cannot be read",
+      "old_str": "    if (er.ok) for (const row of await er.json()) already.add(String(row.email).toLowerCase());\n",
+      "new_str": "    if (er.ok) for (const row of await er.json()) already.add(String(row.email).toLowerCase());\n\n    // join-greeting guard (E2, requires W1): an address that has, or is being given, the account join greeting gets no newsletter-welcome on top of it.\n    // Fail closed: if the ledger cannot be read, no marketing welcome is sent in this run (apply W1 before deploying this).\n    const gr = await fetch(`${url}/rest/v1/account_welcome_ledger?status=in.(claimed,sent,retry,unknown)&select=email_norm`, {\n      headers: { apikey: key, authorization: `Bearer ${key}` },\n    });\n    if (!gr.ok) return json({ error: \"greeting_ledger_read_failed\" }, 503);\n    for (const row of await gr.json()) already.add(String(row.email_norm).toLowerCase());\n"
+    },
+    {
+      "id": "E2b-no-newsletter-welcome-for-implicit-enrolment",
+      "why": "rows with source 'site-signup' were created by handle_new_user at account creation (no consent timestamp): creating an account is not a request for the newsletter, so they are not welcome-mail targets",
+      "old_str": "&source=not.ilike.mailpoet*&select=email&limit=1000`",
+      "new_str": "&source=not.ilike.mailpoet*&source=not.ilike.site-signup*&select=email&limit=1000`"
+    }
+  ],
+  "proposed_file": "E2-welcome-backfill.proposed.index.ts",
+  "proposed_sha256": "3ec1703ed9534c923818844fce7cbd3ff060aba789a4f24e204f7066a1a3511f"
+}

@@ -1,0 +1,4 @@
+CAUGHT      mutation 1: one-live-greeting-per-address index made NON-unique (same index count, behaviour differs)  -> FAIL first claim returns 6 accounts (the second holder of a shared address is NOT among them) (got '7', want '6')
+CAUGHT      mutation 2: allow a 4th attempt (>= 3 becomes >= 4)  -> FAIL third failure -> failed_final (a failing address is not retried forever) (got '{"ok": true, "status": "retry"}', want '{"ok": true, "status": "fa
+CAUGHT      mutation 3: stale claims become retryable instead of unknown (30 minutes -> 30 years)  -> FAIL a claim nobody finished within 30 minutes is an UNKNOWN outcome (got '', want 'unknown|stale_claim')
+CAUGHT      mutation 4: ignore the old marketing welcome (legacy_welcome_sent never matches)  -> FAIL dry run: 7 accounts are eligible in the snapshot (a01 a04 a05 a07 a12 a13 a15) (got '8', want '7')
