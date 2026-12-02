@@ -32,9 +32,12 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
 });
 
 test('approved cipher and calculator routes each mount their section statistics once',()=>{
- for(const file of ['Calculator2029Page','CalculatorPro2029Page']) {
+ for(const [file,pulse] of [
+   ['Calculator2029Page', '<SectionPulseSlot2029 weekly section="calculator" />'],
+   ['CalculatorPro2029Page', 'trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}'],
+ ]) {
   const page=fs.readFileSync('src/pages/'+file+'.jsx','utf8');
-  assert.equal((page.match(/<SectionPulseSlot2029 section="calculator" \/>/g)||[]).length,1,file);
+  assert.equal(page.split(pulse).length-1,1,file);
   assert.doesNotMatch(page,/NowPulseLineSlot2029|CalculatorPulseLineSlot2029/);
  }
  assert.doesNotMatch(fs.readFileSync('src/pages/CommunityCalculator2029Page.jsx','utf8'),/SectionPulseSlot2029|NowPulseLineSlot2029|CalculatorPulseLineSlot2029/);
@@ -45,10 +48,10 @@ test('approved cipher and calculator routes each mount their section statistics 
  assert.equal((fs.readFileSync('src/components/experience2029/HomeComposition2029.jsx','utf8').match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Home mounts the pulse line once');
  for(const [file, mount] of [
    ['Number2029Page', '<SectionPulseSlot2029 inline section="number" value={root} />'],
-   ['PublicLibraryContinuity2029Page', 'kind === "codes" ? <SectionPulseSlot2029 section="els" />'],
+   ['PublicLibraryContinuity2029Page', 'kind === "codes" ? <SectionPulseSlot2029 weekly section="els" />'],
  ]) assert.ok(fs.readFileSync('src/pages/'+file+'.jsx','utf8').includes(mount), file);
  const els=fs.readFileSync('src/pages/Els2029Page.jsx','utf8');
- assert.equal((els.match(/^    <SectionPulseSlot2029 section="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the strip');
+ assert.equal((els.match(/^    <SectionPulseSlot2029 weekly section="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
 });
 
 

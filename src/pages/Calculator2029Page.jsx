@@ -643,7 +643,7 @@ function CalculatorBody() {
       title="מה מסתתר בשם שלך?"
       description="הקלידו שם בעברית וגלו מה מסתתר בו. אפשר לשתף בקישור, ולהמשיך לעומק במחשבון המקצועי."
     >
-      <SectionPulseSlot2029 section="calculator" />
+      <SectionPulseSlot2029 weekly section="calculator" />
       <CalculatorExperience />
     </Sod2029Shell>
   );

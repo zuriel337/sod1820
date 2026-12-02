@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { readAdaptivePulse, readRecentNumbersPulse, pulseCount, pulseLevels2029, recentNumbers2029 } from "../../lib/researchPulse2029.js";
+import { readAdaptivePulse, readRecentNumbersPulse, readResearchPulse, pulseCount, pulseUsable, pulseLevels2029, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import "./sectionPulse2029.css";
 
 // Per-section strip (ZURIEL 21.11.2026): each section shows only its own real numbers from the one public
@@ -44,10 +44,24 @@ function calculatorItems(d) {
 const BUILD = { number: numberItems, els: elsItems, calculator: calculatorItems };
 // The number strip lists recently opened numbers, so it reads the 30-day list; the other strips keep the adaptive window.
 const READ = { number: () => readRecentNumbersPulse() };
+const readWeekly = () => readResearchPulse(168).then(data => pulseUsable(data) ? { data } : null);
 
-export default function SectionPulse2029({ section, value = null, read = READ[section] || readAdaptivePulse }) {
+export default function SectionPulse2029({ section, value = null, weekly = false, read = weekly ? readWeekly : READ[section] || readAdaptivePulse }) {
   const [r, setR] = useState(null);
   useEffect(() => { let live = true; read().then(x => live && setR(x), () => {}); return () => { live = false; }; }, [read]);
+  if (weekly) {
+    const cipher = section === "els";
+    const human = r?.data?.totals?.human;
+    const count = pulseCount(cipher ? human?.els_searches : human?.computes);
+    const metric = cipher ? "חיפושים בצופן" : "חישובים במחשבון";
+    const label = count ? `${count} ${metric} בשבוע האחרון` : `${metric} בשבוע האחרון · לנתוני המדור`;
+    return <Link className="sectionpulse29-week" to="/stats" aria-label={label} title={label}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 4v16h18M6 15l4-5 4 3 6-7" />
+      </svg>
+      {count ? <bdi>{count}</bdi> : null}
+    </Link>;
+  }
   const items = r?.data ? (BUILD[section]?.(r.data, value) || []).filter(x => x.b) : [];
   return <aside className="sectionpulse29" dir="rtl" aria-label="נתוני המדור">
     {items.length ? <ul>{items.slice(0, 6).map(x => <li key={x.key}>{x.to ? <Link to={x.to}><b>{x.b}</b><small>{x.s}</small></Link> : <span><b>{x.b}</b><small>{x.s}</small></span>}</li>)}</ul> : null}

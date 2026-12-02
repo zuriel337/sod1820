@@ -484,7 +484,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     title={unifiedWorkspace ? "הצופן התנ״כי" : "ELS"}
     description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
   >
-    <SectionPulseSlot2029 section="els" />
+    <SectionPulseSlot2029 weekly section="els" />
     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}

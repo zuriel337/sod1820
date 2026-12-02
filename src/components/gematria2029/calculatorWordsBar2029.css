@@ -17,14 +17,41 @@
 .sod29-calcpro-word-live { display: contents; }
 .sod29-calcpro-word-live-label { color: var(--s29-muted); font-size: 12.5px; }
 .sod29-calcpro-word-live button { font-size: 14px; font-weight: 600; }
-/* Dense Row Law (ZURIEL 21.11.2026): on a computer the statistics line sits in this row, left of the word of the day,
-   content-wide and in the same pill shape; the row never wraps (the statistics give way with an ellipsis first) and is never
-   an empty stretch. On a phone it is its own thin row above (this row scrolls sideways there). Only one of the two is shown. */
+.sod29-calcpro-words-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-inline-size: 100%;
+}
+.sod29-calcpro-words-lead > button { flex: none; }
+.sod29-calcpro-words-lead > .sod29-section-pulse-inline {
+  display: flex;
+  align-items: center;
+  inline-size: 6rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+}
+.sod29-calcpro-words-lead + .sod29-calcpro-word-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.sod29-calcpro-words-lead + .sod29-calcpro-word-live > * { flex: none; white-space: nowrap; }
+/* The weekly count stays with the daily word. The recent words scroll in their own row on phones. */
 @media (min-width: 641px) { .sod29-calcpro-words { flex-wrap: nowrap; overflow: hidden; } .sod29-calcpro-words > button { flex: 0 0 auto; } }
 .sod29-calcpro-pulse-inline { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: max-content; min-height: 40px; align-items: center; overflow: hidden; }
 .sod29-calcpro-pulse-inline .nowpulse29 { min-width: 0; margin: 0; height: 40px; border-radius: 999px; padding: 0 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
 .sod29-calcpro-pulse-row { display: none; }
 @media (max-width: 640px) {
+  .sod29-calcpro-words:has(> .sod29-calcpro-words-lead) { flex-wrap: wrap; overflow-x: visible; }
+  .sod29-calcpro-words-lead { gap: 6px; }
+  .sod29-calcpro-words-lead > .sod29-calcpro-word-daily { gap: 5px; padding-inline: 8px; }
+  .sod29-calcpro-words-lead > .sod29-calcpro-word-daily em { padding-inline: 4px; }
+  .sod29-calcpro-words-lead + .sod29-calcpro-word-live { flex-basis: 100%; }
   .sod29-calcpro-pulse-inline { display: none; }
   .sod29-calcpro-pulse-row { display: block; }
   .sod29-calcpro-words { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
