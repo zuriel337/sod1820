@@ -94,6 +94,7 @@ const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.
 const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
 const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
   ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
+const WorldStructuredFinding2029 = React.lazy(() => import("../components/research/WorldStructuredFinding2029.jsx"));
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
 const WorldNavigationInventory2029 = React.lazy(() => import("../components/research/WorldNavigationInventory2029.jsx"));
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
@@ -741,6 +742,9 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       </header>
 
       {verificationNotice ? <p className="sod29-world-public-finding-conflict" role="note">{verificationNotice}</p> : null}
+      {finding.structuredEvidence ? <React.Suspense fallback={<span hidden data-world-return-pending />}>
+        <WorldStructuredFinding2029 key={finding.sourceId} finding={finding} anchor={findingAnchor} />
+      </React.Suspense> : null}
       {hasEvidence ? <details className="sod29-world-public-finding-evidence" open={evidenceOpen} onToggle={onEvidenceToggle}>
         <summary>מה נבדק</summary>
         <ul>
@@ -941,6 +945,7 @@ function LiveWorldLanding({ research, shell, context }) {
     if (wasReturnedEntry() || !publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
     const suffix = encodeURIComponent(String(publicFinding.finding.sourceId));
     const anchor = `finding-${suffix}`;
+    if (publicFinding.finding.structuredEvidence && location.hash.startsWith(`#${anchor}-structured`)) return undefined;
     const handoff = `world-heichal-${suffix}`;
     const frame = window.requestAnimationFrame(() => {
       const action = location.hash === `#${handoff}` ? document.getElementById(handoff) : null;
