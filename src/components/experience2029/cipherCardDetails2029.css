@@ -1,0 +1,20 @@
+.cipher-card-art {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+.cipher-card-art img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; }
+.cipher-card-art-placeholder { display: grid; justify-items: center; gap: .35rem; color: var(--s29-accent-text); text-align: center; overflow-wrap: anywhere; }
+.cipher-card-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cipher-card-date { display: grid; gap: .07rem; min-inline-size: 0; color: var(--s29-muted); line-height: 1.35; overflow-wrap: anywhere; }
+.cipher-card-date > * { display: block; min-inline-size: 0; }
+.cipher-card-date-label { font-weight: 600; }

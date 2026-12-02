@@ -5,7 +5,7 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
 const mig = read("supabase/migrations/20260928090955_unified_video_projection_2029_v1.sql");
 const sitemap = read("api/sitemap.js");
-const app = read("src/App.jsx");
+const app = read("src/App2029.jsx");
 const page = read("src/pages/VideoAssetPage.jsx");
 const worker = read("supabase/functions/wa-video-enrich/index.ts");
 const ingest = read("supabase/functions/wa-channel-ingest/index.ts");
@@ -49,9 +49,10 @@ assert.match(worker, /PUBLIC_VIDEO_CHANNELS = \["or-geula", "torat-haremez"\]/);
 assert.match(worker, /const allowStt = body\?\.allow_stt === true/);
 assert.match(worker, /thumbnailMetadata\(row\)/);
 assert.match(worker, /nearbyContext\(row\)/);
-assert.match(ingest, /sod1820\/2029\/video\/\$\{yyyy\}\/\$\{mm\}\/\$\{assetId\}\/original\.\$\{ext\}/);
+// New public WhatsApp video (and image/audio) land on the one 2029 path with a stable per-message asset id (waMediaAsset.js).
+assert.match(ingest, /const path = waPublicMediaPath\(kind, assetId, sourceTs, ext\)/);
+assert.match(read("supabase/functions/_shared/waMediaAsset.js"), /sod1820\/2029\/\$\{kind\}\/\$\{d\.getUTCFullYear\(\)\}\/\$\{String\(d\.getUTCMonth\(\) \+ 1\)\.padStart\(2, "0"\)\}\/\$\{assetId\}\/original\.\$\{ext\}/);
 assert.match(ingest, /MEDIA_2029_BUCKET = "media"/);
-assert.match(ingest, /if \(kind === "video"\)/);
 assert.match(ingest, /upsert: false/);
 
 // Research OS receives Representation/Admission only; no truth promotion.
@@ -63,7 +64,13 @@ assert.match(research, /makeResearchAdmissionEnvelope/);
 assert.match(visits, /export async function getVideoMapHealth/);
 assert.match(visits, /rpc\("admin_video_map_health"\)/);
 assert.match(control, /VIDEO MAP · 2029/);
-assert.match(control, /getVideoMapHealth\(\)/);
+// The accepted control reader dispatches independent reads, with failures kept
+// separate from measured zero and account changes invalidating old results.
+assert.match(control, /\["videoMap", getVideoMapHealth\]/);
+assert.match(control, /Promise\.allSettled\(reads\.map/);
+assert.match(control, /const value = await read\(\)/);
+assert.match(control, /scope\.current\.principal === principal && scope\.current\.isAdmin/);
+assert.match(control, /kind === "videoMap" \? "videoError"/);
 assert.match(control, /Projection owner/);
 assert.match(control, />0 tokens</);
 assert.match(mig, /if v_role <> 'service_role' and not coalesce\(public\.rd_is_admin\(\), false\) then/);

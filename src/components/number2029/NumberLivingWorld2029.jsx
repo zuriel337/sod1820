@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Timeline2029 from "../experience2029/Timeline2029.jsx";
 import { numberTimelineToRows, timelineVisibleCount, TIMELINE_PAGE_SIZE } from "../../lib/research/timeline2029.js";
 import {
@@ -13,10 +14,20 @@ import { buildWorldCards } from "../../lib/presentation/numberWorldCards.js";
 import { fibonacciRailModel } from "../../lib/research/fibonacciSequence.js";
 import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
 import SurfaceMapBar2029 from "../experience2029/SurfaceMapBar2029.jsx";
-import CanonicalMediaImage2029 from "../experience2029/CanonicalMediaImage2029.jsx";
+import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
+import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
+import { publicNumberSourceCards } from "../../lib/research/numberSourceCards.js";
+import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
+import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./numberLivingWorld2029.css";
 
+const NumberZviPublicResearch2029 = React.lazy(() => import("./NumberZviPublicResearch2029.jsx"));
+const ZviFindingCards2029 = React.lazy(() => import("../research/ZviFindingCards2029.jsx"));
 const clean = (value) => value == null ? "" : String(value).trim();
+const publicDiscovery = (item) => ![
+  item?.label, item?.title, item?.summary, item?.sourceLabel,
+  item?.relation?.label, item?.source?.label,
+].some((value) => /traffic_intelligence/i.test(clean(value)));
 
 const MATH_FAMILY_HE = Object.freeze({
   prime: "מספר ראשוני",
@@ -38,6 +49,16 @@ const MATH_FAMILY_HE = Object.freeze({
   happy_base10: "מספר שמח",
   narcissistic_base10: "Armstrong",
   palindromic_prime_base10: "ראשוני פלינדרומי",
+  twin_prime: "ראשוני תאום (הפרש 2)",
+  cousin_prime: "ראשוני בהפרש 4",
+  sexy_prime: "ראשוני בהפרש 6",
+  safe_prime: "ראשוני בטוח",
+  sophie_germain_prime: "ראשוני סופי ג׳רמן",
+  emirp: "ראשוני הפוך",
+  circular_prime: "ראשוני מעגלי",
+  left_truncatable_prime: "ראשוני קטום משמאל",
+  right_truncatable_prime: "ראשוני קטום מימין",
+  superprime: "ראשוני־על (אינדקס ראשוני)",
 });
 
 function technicalSourceText(value) {
@@ -165,6 +186,21 @@ function DepthButton({ children, onClick, primary = false }) {
   return <button type="button" className={`sod29-lw-btn${primary ? " is-primary" : ""}`} onClick={onClick}>{children}</button>;
 }
 
+function focusPayload(item, label) {
+  return {
+    id: item?.nodeId || item?.galleryImageId || label,
+    type: "image",
+    kicker: "תמונה פעילה",
+    label,
+    primary: label,
+    sectionLabel: "מקורות",
+    sourceLabel: "מדיה",
+    signals: [canonicalRelationPublicLabel(item?.relationType || "related")],
+    locator: "#number-content-live",
+    imageUrl: item?.imageUrl || null,
+  };
+}
+
 export default function NumberLivingWorld2029({
   root,
   data,
@@ -172,6 +208,11 @@ export default function NumberLivingWorld2029({
   activeMethodLabel,
   families = [],
   regularExpressions = [],
+  regularExpressionCount = 0,
+  regularExpressionsLoading = false,
+  regularExpressionsError = null,
+  onLoadMoreExpressions,
+  onExpressionSelect,
   languageBridges = [],
   topics = [],
   relations = [],
@@ -190,9 +231,12 @@ export default function NumberLivingWorld2029({
   activityCount = 0,
   researchState = {},
   onOpenWorld,
+  focusSection = null,
   onOpenHeichal,
+  onOpenCipher,
   onRazielAction,
   onOpenNumber,
+  onOpenPublicSource,
   onFocusContext,
   onJourney,
   onPersonalJourney,
@@ -201,10 +245,49 @@ export default function NumberLivingWorld2029({
   const [scrubMode, setScrubMode] = useState("numbers");
   const [scrubIndex, setScrubIndex] = useState(0);
   const [showAllExpressions, setShowAllExpressions] = useState(false);
+  const [expressionLimit, setExpressionLimit] = useState(30);
   const [showAllSources, setShowAllSources] = useState(false);
+  const [sourceLimit, setSourceLimit] = useState(24);
+  const [openedSourceFindings, setOpenedSourceFindings] = useState(null);
+  const [mediaLimit, setMediaLimit] = useState(4);
   const [timelineSteps, setTimelineSteps] = useState(0);
   const [showAllVerses, setShowAllVerses] = useState(false);
   const [currentSection, setCurrentSection] = useState("עיקר");
+  const sourceSectionRef = useRef(null);
+  const sourceRequest = useRef(0);
+  const [publicSources, setPublicSources] = useState({ root, status: "idle", rows: [], nextCursor: null, hasMore: false });
+  const sourceStatus = publicSources.root === root ? publicSources.status : "idle";
+  const readPublicSources = async (append = false) => {
+    const request = ++sourceRequest.current;
+    setPublicSources(current => ({ ...current, root, status: "loading" }));
+    try {
+      // Loaded when the section is read (it is armed by IntersectionObserver below), like NumberZviPublicResearch2029.
+      const { fetchWorldPublicFindingsPage } = await import("../../lib/research/worldPublicFindingReader.js");
+      const page = await fetchWorldPublicFindingsPage({ value: root, pageSize: 25,
+        cursor: append && publicSources.root === root ? publicSources.nextCursor : null });
+      if (request !== sourceRequest.current) return;
+      setPublicSources(current => ({ root, status: "ready",
+        rows: append && current.root === root ? [...current.rows, ...page.rows] : page.rows,
+        nextCursor: page.nextCursor, hasMore: page.hasMore, partial: page.coverage.partial }));
+    } catch {
+      if (request === sourceRequest.current) setPublicSources(current => ({ ...current, root, status: "error" }));
+    }
+  };
+  useEffect(() => {
+    sourceRequest.current += 1;
+    setPublicSources({ root, status: "idle", rows: [], nextCursor: null, hasMore: false });
+    let started = false;
+    const read = () => { if (!started) { started = true; void readPublicSources(); } };
+    const observer = typeof IntersectionObserver === "undefined" ? null
+      : new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); read(); } }, { rootMargin: "250px" });
+    if (observer && sourceSectionRef.current) observer.observe(sourceSectionRef.current);
+    else read();
+    return () => { sourceRequest.current += 1; observer?.disconnect(); };
+  }, [root]); // The source reader is the existing anonymous public-admission owner.
+  // Scripture keeps its complete existing CanonicalVerseCards section above.
+  // This list is the anonymously re-admitted human/public source material.
+  const sourceCards = useMemo(() => publicNumberSourceCards(publicSources.root === root ? publicSources.rows : []),
+    [publicSources.root, publicSources.rows, root]);
 
   const worldCards = useMemo(() => buildWorldCards(worlds, topics), [worlds, topics]);
   const relatedNumbers = useMemo(
@@ -212,33 +295,34 @@ export default function NumberLivingWorld2029({
     [root, projectionRelatedNumbers, relations, topics, zeroScale],
   );
   const people = useMemo(() => buildPeople(sources, researchFindings), [sources, researchFindings]);
-  const prominence = Array.isArray(researchState?.items) ? researchState.items : [];
+  const prominence = Array.isArray(researchState?.items) ? researchState.items.filter(publicDiscovery) : [];
+  const publicFindings = researchFindings.filter(publicDiscovery);
   const expressionRows = useMemo(() => {
     const seen = new Set();
     const rows = [];
-    const add = (phrase, method, meta = "") => {
+    const add = (phrase, method, meta = "", methodKey = null) => {
       const text = clean(phrase);
       if (!text || seen.has(text)) return;
       seen.add(text);
-      rows.push({ phrase: text, method: clean(method) || "רגיל", meta });
+      rows.push({ phrase: text, method: clean(method) || "רגיל", meta, methodKey });
     };
-    for (const row of regularExpressions || []) add(row?.phrase, "רגיל", row?.verified === true ? "מאומת" : "");
+    for (const row of regularExpressions || []) add(row?.phrase, "רגיל", row?.verified === true ? "מאומת" : "", "רגיל");
     for (const group of families || []) {
       const method = clean(group?.registry?.display_label || group?.display_label || group?.method || group?.method_key);
-      for (const row of Array.isArray(group?.phrases) ? group.phrases : []) add(typeof row === "string" ? row : row?.phrase || row?.label, method);
+      for (const row of Array.isArray(group?.phrases) ? group.phrases : []) add(typeof row === "string" ? row : row?.phrase || row?.label, method, "", group?.registry?.method_key || group?.method_key || group?.method);
     }
     return rows;
   }, [regularExpressions, families]);
 
-  const directMaterialCount = topics.length + relations.length + sources.length + researchFindings.length + Math.min(expressionRows.length, 6);
+  const directMaterialCount = topics.length + relations.length + sources.length + publicFindings.length + Math.min(expressionRows.length, 6);
   const sparseMode = directMaterialCount < 7 && zeroScale.some((value) => Number(value) !== root);
-  const primary = prominence[0] || topics[0] || researchFindings[0] || null;
+  const primary = prominence[0] || topics[0] || publicFindings[0] || null;
   const summits = prominence.slice(primary ? 1 : 0, 5);
   const selectedWorld = worldCards[Math.min(activeWorld, Math.max(0, worldCards.length - 1))] || null;
 
   const scrubRows = useMemo(() => {
     if (scrubMode === "findings") {
-      return (prominence.length ? prominence : researchFindings).slice(0, 12).map((item, index) => ({
+      return (prominence.length ? prominence : publicFindings).slice(0, 12).map((item, index) => ({
         key: item?.id || `finding-${index}`,
         title: findingLabel(item),
         subtitle: findingReason(item) || "ממצא מחקר",
@@ -286,6 +370,28 @@ export default function NumberLivingWorld2029({
   };
 
   const selectedScrub = scrubRows[Math.min(scrubIndex, Math.max(0, scrubRows.length - 1))] || null;
+  // Legacy `?focus=dna` ("open the convergence axes"): scroll to the existing convergence rendering. The worlds section is built
+  // from the approved convergence cards; with none, the connections section is the nearest existing one. Nothing is created.
+  // The sections above it (verses, expressions, sources) finish loading after the first paint and move it, so the scroll is
+  // repeated briefly, and stops at once when the reader scrolls, touches or presses a key.
+  const focusedSectionDone = useRef(null);
+  useEffect(() => {
+    if (focusSection !== "convergence") return undefined;
+    const marker = `${root}:${focusSection}`;
+    if (focusedSectionDone.current === marker) return undefined;
+    let touched = false;
+    const stop = () => { touched = true; };
+    const events = ["wheel", "touchstart", "keydown", "mousedown"];
+    events.forEach(name => window.addEventListener(name, stop, { passive: true, once: true }));
+    const go = () => {
+      if (touched) return;
+      const target = document.getElementById("number-worlds-live") || document.getElementById("number-connections-live");
+      if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+    };
+    const timers = [0, 400, 1200, 2600, 4500].map(delay => window.setTimeout(go, delay));
+    focusedSectionDone.current = marker;
+    return () => { timers.forEach(window.clearTimeout); events.forEach(name => window.removeEventListener(name, stop)); };
+  }, [focusSection, root]);
   const navItems = [
     ...(verseRows.length || versesLoading ? [["פסוקים", "number-verses"]] : []),
     ["עיקר", "number-essential"],
@@ -313,9 +419,9 @@ export default function NumberLivingWorld2029({
   }, [root]);
 
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const expressionsShown = showAllExpressions ? expressionRows.slice(0, 30) : expressionRows.slice(0, 5);
-  const sourcesShown = showAllSources ? sources.slice(0, 24) : sources.slice(0, 5);
-  const timelineRows = numberTimelineToRows(timeline, (item) => {
+  const expressionsShown = showAllExpressions ? expressionRows.slice(0, expressionLimit) : expressionRows.slice(0, 5);
+  const sourcesShown = showAllSources ? sourceCards.slice(0, sourceLimit) : sourceCards.slice(0, 5);
+  const timelineRows = numberTimelineToRows(timeline.filter(publicDiscovery), (item) => {
     if (item?.relation) return canonicalGraphRelationTitle(item.relation, { anchorId: data?.identity?.nodeId });
     if (["image", "media"].includes(clean(item?.type))) return canonicalMediaPublicLabel(item?.label, { fallback: "תמונה" });
     return humanContentTitle(clean(item?.label), { max: 88 }) || canonicalFindingKindPublicLabel(item?.kind, item?.type);
@@ -344,18 +450,13 @@ export default function NumberLivingWorld2029({
         kicker="תנ״ך · גימטריה"
         title={`פסוקים בגימטריה של ${root}`}
         text="פסוק שלם שנמצא דרך מנוע פסוקי-הערך הקנוני. מראה המקום מוצג באותיות עבריות; הערך מופיע רק אחרי הפסוק."
-        aside={<span className="sod29-lw-count">{versesLoading ? "…" : (verseCount || verseRows.length)}</span>}
+        aside={<span className="sod29-lw-count">{verseRows.length} מתוך {Math.max(verseCount, verseRows.length)}</span>}
       />
-      {versesLoading ? <div className="sod29-lw-empty">טוען פסוקי־ערך…</div> : <div className="sod29-lw-verse-grid">
-        {(showAllVerses ? verseRows : verseRows.slice(0, 3)).map((row, index) => <article key={row.ref || index}>
-          <span>{formatTanakhRef(row.ref)}</span>
-          <p className="sod29-lw-verse-equality">
-            <span>{row.text}</span>
-            <strong>{formatVerseGematriaSuffix(row.value ?? root)}</strong>
-          </p>
-          <small>פסוק שלם · גימטריה רגילה</small>
-        </article>)}
-      </div>}
+      {versesLoading ? <div className="sod29-lw-empty">טוען פסוקי־ערך…</div> : <CanonicalVerseCards2029
+        rows={showAllVerses ? verseRows : verseRows.slice(0, 3)}
+        variant="gematria"
+        fallbackValue={root}
+      />}
       {!versesLoading && !showAllVerses && verseRows.length > 3 ? <DepthButton onClick={() => setShowAllVerses(true)}>{`פתח עוד ${verseRows.length - 3} פסוקים`}</DepthButton> : null}
       {showAllVerses && verseCount > verseRows.length ? <DepthButton onClick={onLoadMoreVerses}>{`טען עוד פסוקים · ${verseRows.length} מתוך ${verseCount}`}</DepthButton> : null}
       {showAllVerses && verseRows.length > 3 ? <DepthButton onClick={() => setShowAllVerses(false)}>צמצם פסוקים</DepthButton> : null}
@@ -367,7 +468,8 @@ export default function NumberLivingWorld2029({
       <div className="sod29-lw-crown">
         <div className="sod29-lw-crown-copy">
           <span className="sod29-lw-kicker">העיקר סביב {root}</span>
-          <h2>{clean(data?.anchorProfile?.row?.title || data?.anchorProfile?.row?.name) || (primary ? findingLabel(primary) : `המספר ${root}`)}</h2>
+          <h2>המספר {root}</h2>
+          {clean(data?.anchorProfile?.row?.title || data?.anchorProfile?.row?.name) ? <strong>{clean(data?.anchorProfile?.row?.title || data?.anchorProfile?.row?.name)}</strong> : null}
           <p>{shortText(
             clean(data?.anchorProfile?.row?.fact || primary?.summary || primary?.why || topics[0]?.subtitle) ||
             `זהו מרכז הכובד של ${root} כרגע. מה שמוצג כאן מגיע מהמחקר והקשרים הקיימים, בלי להמציא שכבת אמת חדשה.`,
@@ -396,7 +498,7 @@ export default function NumberLivingWorld2029({
         <small>נקודות המשך מתוך המחקר הקיים</small>
       </div>
       <div className="sod29-lw-summits" aria-label="קשרים בולטים סביב המספר">
-        {(summits.length ? summits : [topics[0], researchFindings[0], sources[0], relatedNumbers[0]].filter(Boolean)).slice(0, 4).map((item, index) => (
+        {(summits.length ? summits : [topics[0], publicFindings[0], sources[0], relatedNumbers[0]].filter(Boolean)).slice(0, 4).map((item, index) => (
           <article key={item?.id || item?.slug || item?.value || index}>
             <span>קשר {index + 1}</span>
             <strong>{item?.value != null ? item.value : findingLabel(item)}</strong>
@@ -460,6 +562,9 @@ export default function NumberLivingWorld2029({
         text="הפרופיל המתמטי, הרצפים והמעברים חיים באותו מרחב. החישוב דטרמיניסטי; המשמעות המחקרית נשארת שכבה נפרדת."
         aside={<span className="sod29-lw-count">{math?.families?.length || 0}</span>}
       />
+      <div className="sod29-lw-actions">
+        <Link className="sod29-action" to="/beit-midrash?section=numbers">איך קוראים את הנתונים האלה?</Link>
+      </div>
       <div className="sod29-lw-math-hero">
         <div>
           <span>מספר במתמטיקה</span>
@@ -467,10 +572,18 @@ export default function NumberLivingWorld2029({
           <p>φ(n) = {math?.arithmetic?.totient ?? "—"} · שורש ספרות {math?.digit_structure?.digital_root ?? "—"} · סכום ספרות {math?.digit_structure?.digit_sum ?? "—"}</p>
         </div>
         <div className="sod29-lw-math-discoveries">
-          {(math?.families || []).slice(0, 3).map((family) => <span key={family.key}>{MATH_FAMILY_HE[family.key] || family.label}</span>)}
+          {(math?.families || []).filter((family) => family.category !== "prime_family").slice(0, 3).map((family) => <span key={family.key}>{MATH_FAMILY_HE[family.key] || family.label}</span>)}
           {!math?.families?.length ? <span>אין משפחה מיוחדת שזוהתה</span> : null}
         </div>
       </div>
+      {math?.prime_context?.status === "exact" ? <div className="sod29-lw-prime-lens" data-experience-capability="number-prime-lens">
+        <div><strong>עדשת הראשוניים · #{math.prime_context.index}</strong><p>ראשוני קודם {math.prime_context.previous ?? "—"} · הבא {math.prime_context.next} · פערים {math.prime_context.gapBefore ?? "—"} ו־{math.prime_context.gapAfter}</p><small>קשר מתמטי מחושב; ביטויים ומשמעות נבדקים בדף המספר הנגזר.</small></div>
+        <DepthButton onClick={() => onOpenNumber?.(math.prime_context.index)}>פתח את מספר {math.prime_context.index}</DepthButton>
+        {(math?.families || []).some((family) => family.category === "prime_family") ? <div className="sod29-lw-prime-families" aria-label="משפחות ראשוניים">
+          {(math.families || []).filter((family) => family.category === "prime_family").map((family) => <span key={family.key} title={family.reference?.source_ref || undefined}>{MATH_FAMILY_HE[family.key] || family.label}</span>)}
+        </div> : null}
+        <Link className="sod29-action" to="/beit-midrash?section=numbers&concept=prime-lens#number-concept-prime-lens">מהי עדשת הראשוניים?</Link>
+      </div> : null}
 
       <div className="sod29-lw-scrubber">
         <div className="sod29-lw-scrub-tabs">
@@ -478,7 +591,7 @@ export default function NumberLivingWorld2029({
           <button type="button" className={scrubMode === "findings" ? "is-active" : ""} onClick={() => setScrubMode("findings")}>ממצאים</button>
           <button type="button" className={scrubMode === "sequences" ? "is-active" : ""} onClick={() => setScrubMode("sequences")}>רצפים</button>
         </div>
-        {fibRail ? <div className="sod29-lw-fib" data-experience-capability="fibonacci-glass-rail">
+        {fibRail ? <div className="sod29-lw-fib" id="number-fibonacci" data-experience-capability="fibonacci-glass-rail">
           <div className="sod29-lw-fib-state" data-fib-state={fibRail.state}>
             <span>Fibonacci</span>
             <strong>{fibRail.state === "exact"
@@ -498,7 +611,10 @@ export default function NumberLivingWorld2029({
               </button>;
             })}
           </div>
-          {onOpenHeichal ? <div className="sod29-lw-actions"><DepthButton primary onClick={() => onOpenHeichal({ kind: "sequence_fibonacci", root })}>חקור Fibonacci בהיכל</DepthButton></div> : null}
+          <div className="sod29-lw-actions">
+            <Link className="sod29-action" to="/beit-midrash?section=numbers&concept=fibonacci#number-concept-fibonacci">מהו פיבונאצ׳י ופירוק זקנדורף?</Link>
+            {onOpenHeichal ? <DepthButton primary onClick={() => onOpenHeichal({ kind: "sequence_fibonacci", root })}>חקור Fibonacci בהיכל</DepthButton> : null}
+          </div>
         </div> : null}
         {scrubRows.length ? <>
           {scrubRows.length > 1 ? <input type="range" min="0" max={Math.max(0, scrubRows.length - 1)} value={Math.min(scrubIndex, Math.max(0, scrubRows.length - 1))} onChange={(event) => setScrubIndex(Number(event.target.value))} aria-label="מד ניווט חי" /> : null}
@@ -522,72 +638,92 @@ export default function NumberLivingWorld2029({
         kicker="ביטויים ושפות"
         title="משפחת הביטויים"
         text="ביטויים שווים, שיטות ושפות נוספות מוצגים בהדרגה. מספר לעולם לא מנותק מהשיטה שיצרה אותו."
-        aside={<span className="sod29-lw-count">{expressionRows.length}</span>}
+        aside={<span className="sod29-lw-count">{expressionRows.length} נטענו{regularExpressionCount > regularExpressions.length ? ` · לפחות ${regularExpressionCount} ברגיל` : ""}</span>}
       />
       <div className="sod29-lw-expression-grid">
-        {expressionsShown.map((row, index) => <article key={row.phrase + index}><strong>{row.phrase}</strong><span>{row.method}</span>{row.meta ? <small>{row.meta}</small> : null}</article>)}
+        {expressionsShown.map((row, index) => <button type="button" key={row.phrase + index} onClick={() => onExpressionSelect?.(row.phrase, row.methodKey)}><strong>{row.phrase}</strong><span>{row.method}</span>{row.meta ? <small>{row.meta}</small> : null}</button>)}
       </div>
       {languageBridges.length ? <div className="sod29-lw-language-rail">{languageBridges.slice(0, 6).map((row, index) => <span key={row?.id || index}>{clean(row?.english || row?.target || row?.translation || row?.label) || "קשר שפה מאומת"}</span>)}</div> : null}
-      {expressionRows.length > 5 ? <DepthButton onClick={() => setShowAllExpressions((value) => !value)}>{showAllExpressions ? "צמצם" : `פתח עוד ${Math.min(25, expressionRows.length - 5)} ביטויים`}</DepthButton> : null}
+      {expressionRows.length > 5 && !showAllExpressions ? <DepthButton onClick={() => setShowAllExpressions(true)}>פתח ביטויים נוספים</DepthButton> : null}
+      {showAllExpressions && expressionLimit < expressionRows.length ? <DepthButton onClick={() => setExpressionLimit((n) => n + 30)}>{`הצג עוד · ${expressionsShown.length} מתוך ${expressionRows.length} טעונים`}</DepthButton> : null}
+      {showAllExpressions && regularExpressions.length < regularExpressionCount ? <DepthButton onClick={onLoadMoreExpressions}>{regularExpressionsLoading ? "טוען…" : `טען ביטויים נוספים · ${regularExpressions.length} מתוך ${regularExpressionCount} ברגיל`}</DepthButton> : null}
+      {regularExpressionsError ? <p role="status">טעינת ביטויים נוספים נכשלה. אפשר לנסות שוב.</p> : null}
+      {showAllExpressions ? <DepthButton onClick={() => setShowAllExpressions(false)}>צמצם ביטויים</DepthButton> : null}
     </section>
 
-    <section className="sod29-lw-section" id="number-content-live" data-experience-capability="number-sources-content">
+    <section ref={sourceSectionRef} className="sod29-lw-section" id="number-content-live" data-experience-capability="number-sources-content">
       <SectionHead
         kicker="מקורות ותוכן"
         title="מקורות ותוכן"
         text="המקור קודם לפרשנות. מדיה, ELS ו־3D נפתחים רק כשיש להם ערך מחקרי — לא כדי להכביד על הדף."
-        aside={<span className="sod29-lw-count">{sources.length + mediaItems.length}</span>}
+        aside={<span className="sod29-lw-count">{sourceCards.length + mediaItems.length || (sourceStatus === "ready" ? 0 : "…")}</span>}
       />
+      <NumberZviPublicResearch2029 value={root} unified />
       {mediaItems.length ? <div className="sod29-lw-feature-media">
-        <button type="button" className="sod29-lw-media-focus is-primary" onClick={() => {
+        {(() => {
           const item = mediaItems[0];
-          const label = canonicalMediaPublicLabel(item, { fallback: "תמונה" });
-          onFocusContext?.({
-            id: item?.nodeId || item?.galleryImageId || label,
-            type: "image",
-            kicker: "תמונה פעילה",
-            label,
-            primary: label,
-            sectionLabel: "מקורות",
-            sourceLabel: "מדיה",
-            signals: [canonicalRelationPublicLabel(item?.relationType || "related")],
-            locator: "#number-content-live",
-            imageUrl: item?.imageUrl || null,
-          });
-        }}>
-          <CanonicalMediaImage2029 item={mediaItems[0]} primary alt={canonicalMediaPublicLabel(mediaItems[0], { fallback: `תמונה של ${root}` })} />
-          <span className="sod29-lw-media-caption"><small>ייצוג מוביל</small><strong>{canonicalMediaPublicLabel(mediaItems[0], { fallback: `תמונה של ${root}` })}</strong></span>
-        </button>
-        <div>{mediaItems.slice(1, 4).map((item, index) => {
-          const label = canonicalMediaPublicLabel(item, { fallback: "תמונה" });
-          return <button type="button" className="sod29-lw-media-focus" key={item?.galleryImageId || item?.nodeId || index} onClick={() => onFocusContext?.({
-            id: item?.nodeId || item?.galleryImageId || label,
-            type: "image",
-            kicker: "תמונה פעילה",
-            label,
-            primary: label,
-            sectionLabel: "מקורות",
-            sourceLabel: "מדיה",
-            signals: [canonicalRelationPublicLabel(item?.relationType || "related")],
-            locator: "#number-content-live",
-            imageUrl: item?.imageUrl || null,
-          })}>
-            <CanonicalMediaImage2029 item={item} thumbnail alt={label} />
+          const label = (item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" }));
+          return <CanonicalMediaFigure2029
+            item={item}
+            primary
+            alt={label}
+            className="sod29-lw-media-focus is-primary"
+            contextNote={canonicalRelationPublicLabel(item?.relationType || "related")}
+            onOpen={() => onFocusContext?.(focusPayload(item, item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" })))}
+          >
+            <span className="sod29-lw-media-caption"><small>ייצוג מוביל</small><strong>{label}</strong></span>
+          </CanonicalMediaFigure2029>;
+        })()}
+        <div>{mediaItems.slice(1, mediaLimit).map((item, index) => {
+          const label = item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" });
+          return <CanonicalMediaFigure2029
+            key={item?.galleryImageId || item?.nodeId || index}
+            item={item}
+            thumbnail
+            alt={label}
+            className="sod29-lw-media-focus"
+            contextNote={canonicalRelationPublicLabel(item?.relationType || "related")}
+            onOpen={() => onFocusContext?.(focusPayload(item, label))}
+          >
             <span className="sod29-lw-media-caption">{label}</span>
-          </button>;
+          </CanonicalMediaFigure2029>;
         })}</div>
+        {mediaLimit < mediaItems.length ? <DepthButton onClick={() => setMediaLimit((n) => n + 8)}>{`הצג עוד מדיה · ${Math.min(mediaLimit, mediaItems.length)} מתוך ${mediaItems.length}`}</DepthButton> : null}
       </div> : null}
       <div className="sod29-lw-source-list">
-        {sourcesShown.map((row, index) => <article key={row?.id || row?.ref || index}><div><strong>{sourceLabel(row)}</strong>{sourceDetail(row) ? <small>{sourceDetail(row)}</small> : null}</div><span>מקור</span></article>)}
-        {!sources.length ? <div className="sod29-lw-empty">אין כרגע מקור אנושי מספיק ברור להצגה.</div> : null}
+        {sourcesShown.map(row => <article key={row.sourceRef} id={`number-source-${row.id}`} data-public-source-card="true" data-source-ref={row.sourceRef}>
+          <div><small>מקור אחד · {row.findings.length} ממצאים ציבוריים בחלון שנקרא</small>
+            <strong>{row.title}</strong>{row.detail ? <small>תקציר ממצא · {row.detail}</small> : null}
+            {row.contributor || row.createdAt ? <small>{[row.contributor, row.createdAt ? bilingualDateLabel(row.createdAt) : null].filter(Boolean).join(" · ")}</small> : null}</div>
+          {row.href ? <a href={row.href} onClick={event => {
+            if (!onOpenPublicSource || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !row.href.startsWith("/")) return;
+            event.preventDefault();onOpenPublicSource(row);
+          }}>פתח מקור</a> : <span className="sod29-lw-source-unlinked">ללא קישור ציבורי למקור</span>}
+          {row.findings.length > 1 ? <details className="sod29-lw-source-findings" onToggle={(event) => {
+            if (event.currentTarget.open) setOpenedSourceFindings(current => ({ ...current, [row.sourceRef]: true }));
+          }}>
+            <summary>כל הממצאים באותו מקור ({row.findings.length})</summary>
+            {openedSourceFindings?.[row.sourceRef] ? <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>
+              <ZviFindingCards2029 rows={row.findings} singleColumn
+                returnTo={typeof window === "undefined" ? null : numberReadingReturnHref(window.location)} />
+            </React.Suspense> : null}
+          </details> : null}
+        </article>)}
+        {sourceStatus === "idle" || sourceStatus === "loading" ? <p role="status">טוען פרטי מקורות ציבוריים…</p> : null}
+        {sourceStatus === "error" ? <p role="alert">לא הצלחנו לבדוק את המקורות הציבוריים. <button type="button" onClick={() => readPublicSources()}>ניסיון נוסף</button></p> : null}
+        {sourceStatus === "ready" && !sourceCards.length ? <div className="sod29-lw-empty">אין כרגע פרטי מקור ציבוריים מספיקים להצגה.</div> : null}
       </div>
       <div className="sod29-lw-depth-gates">
-        {onOpenHeichal ? <>
-          <button type="button" onClick={() => onOpenHeichal({ kind: "els_from_number", root })}><span>ELS / צפנים</span><strong>בדוק ממצאים קיימים או פתח חקירה</strong><small>לא רץ אוטומטית</small></button>
-          <button type="button" onClick={() => onOpenHeichal({ kind: "spatial_from_number", root })}><span>3D / מרחב</span><strong>פתח רק אם המבנה מוסיף הבנה</strong><small>נטען רק כשפותחים</small></button>
+        {onOpenCipher ? <>
+          <button type="button" onClick={() => onOpenCipher("els_saved_from_number")}><span>ELS / צפנים</span><strong>פתח ספריית צפנים שמורים</strong><small>פריטים מורשים בלבד</small></button>
+          <button type="button" onClick={() => onOpenCipher("els_new_from_number")}><span>ELS / חקירה</span><strong>פתח חיפוש חדש</strong><small>חיפוש מתחיל רק בפעולה מפורשת</small></button>
         </> : null}
+        {onOpenHeichal ? <button type="button" onClick={() => onOpenHeichal({ kind: "spatial_from_number", root })}><span>3D / מרחב</span><strong>פתח רק אם המבנה מוסיף הבנה</strong><small>נטען רק כשפותחים</small></button> : <p>מחקר בהיכל מתוכנן לשלב עתידי.</p>}
       </div>
-      {sources.length > 5 ? <DepthButton onClick={() => setShowAllSources((value) => !value)}>{showAllSources ? "צמצם מקורות" : "ראה מקורות נוספים"}</DepthButton> : null}
+      {sourceCards.length > 5 && !showAllSources ? <DepthButton onClick={() => setShowAllSources(true)}>ראה מקורות נוספים</DepthButton> : null}
+      {showAllSources && sourceLimit < sourceCards.length ? <DepthButton onClick={() => setSourceLimit((n) => n + 24)}>{`הצג עוד מקורות · ${sourcesShown.length} מתוך ${sourceCards.length}`}</DepthButton> : null}
+      {publicSources.root === root && publicSources.hasMore && sourceStatus !== "loading" ? <DepthButton onClick={() => { setShowAllSources(true); setSourceLimit(n => n + 25); void readPublicSources(true); }}>טען מקורות ציבוריים נוספים</DepthButton> : null}
+      {showAllSources ? <DepthButton onClick={() => setShowAllSources(false)}>צמצם מקורות</DepthButton> : null}
     </section>
 
     {people.length ? <section className="sod29-lw-section" id="number-people" data-experience-capability="number-people">

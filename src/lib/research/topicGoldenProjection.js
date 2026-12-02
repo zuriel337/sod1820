@@ -3,6 +3,9 @@
 // Pure presentation model over the existing Topic projection + EntityHub + World contextual
 // prominence. EXTEND_EXISTING only: no Topic store, rank engine, graph, truth or publication owner.
 
+import { normalizeOpenedRelations } from "./worldGraphRelationOpener2029.js";
+import { NUMBER_PAGE_BASE } from "./numberPageAddress.js";
+
 const clean = (value) => value == null ? "" : String(value).trim();
 const asArray = (value) => Array.isArray(value) ? value : [];
 
@@ -19,27 +22,29 @@ function targetHref(target) {
   if (!target) return null;
   const type = clean(target.type);
   const label = clean(target.label);
-  if (type === "number" && /^\d+$/.test(label)) return `/2029/number/${label}`;
+  if (type === "number" && /^\d+$/.test(label)) return `${NUMBER_PAGE_BASE}/${label}`;
   return null;
 }
 
 function graphRows(hub) {
   const self = clean(hub?.identity?.nodeId);
-  return asArray(hub?.graph?.relations).flatMap((finding, index) => {
-    const relation = finding?.projection?.relations?.[0] || null;
-    if (!relation) return [];
-    const from = relation.from || null;
-    const to = relation.to || null;
-    const target = clean(from?.id) === self ? to : clean(to?.id) === self ? from : to || from;
-    const label = clean(target?.label) || clean(finding?.subject?.label);
+  if (!self) return [];
+  const findings = asArray(hub?.graph?.relations);
+  const admitted = normalizeOpenedRelations(findings, { anchorNodeId: self }).relations;
+  return admitted.flatMap((opened) => {
+    const finding = findings.find((row) => row?.identity?.relationRef === opened.edgeRef);
+    const relation = asArray(finding?.projection?.relations).find((row) => row?.id === opened.edgeRef.slice(5)
+      && row?.fromNodeId === opened.fromNodeId && row?.toNodeId === opened.toNodeId);
+    const target = opened.fromNodeId === self ? relation?.to : relation?.from;
+    const label = clean(target?.label) || (opened.fromNodeId === self ? opened.toLabel : opened.fromLabel);
     if (!label) return [];
     return [{
-      id: clean(finding?.id) || `graph-${index}`,
-      relationType: clean(relation.relationType || relation.relation_type) || "related",
+      id: clean(finding?.id) || opened.edgeRef,
+      relationType: opened.relationType,
       label,
       targetType: clean(target?.type) || null,
       href: targetHref(target),
-      sourceRef: clean(finding?.source?.sourceRef) || null,
+      sourceRef: opened.edgeRef,
     }];
   });
 }
@@ -84,17 +89,39 @@ export function topicDensity(authoredFactsCount = 0) {
 
 export function buildTopicGoldenProjection(projection, { hub = null, prominence = null } = {}) {
   if (!projection) return null;
+  // A late/previous Topic payload must not be relabelled as this Topic's content.
+  const expectedNode = clean(projection.entityRef).replace(/^node:/, "");
+  const wrongNode = expectedNode && clean(hub?.identity?.nodeId) !== expectedNode;
+  const wrongTopic = clean(projection.slug) && clean(hub?.sourceContext?.topicSlug)
+    && clean(hub.sourceContext.topicSlug) !== clean(projection.slug);
+  if (!hub || wrongNode || wrongTopic) {
+    hub = null;
+    prominence = null;
+  }
 
   const people = [...new Set([
     normalizedAttribution(projection.createdBy),
     ...asArray(projection.attribution).map(normalizedAttribution),
   ].filter(Boolean))];
 
-  const media = asArray(hub?.media?.items).slice(0, 8).map((row, index) => ({
-    id: clean(row?.galleryImageId || row?.nodeId) || `media-${index}`,
+  // Same media envelope as World/Number (shared intrinsic payload); Topic only supplies context.
+  // An explicitly requested source context is authoritative for this section, including an
+  // empty/error result. Do not silently substitute graph cards or discard historical layers.
+  const mediaRows = hub?.sourceContext ? asArray(hub.sourceContext.items) : asArray(hub?.media?.items).slice(0, 8);
+  const media = mediaRows.map((row, index) => ({
+    ...row,
+    id: clean(row?.galleryImageId || row?.mediaId || row?.nodeId) || `media-${index}`,
+    mediaId: row?.mediaId || null,
+    nodeId: row?.nodeId || null,
+    galleryImageId: row?.galleryImageId || null,
     label: clean(row?.label) || "מדיה",
     description: clean(row?.description) || null,
-    imageUrl: clean(row?.thumbUrl || row?.imageUrl) || null,
+    imageUrl: clean(row?.imageUrl) || clean(row?.thumbUrl) || null,
+    thumbUrl: clean(row?.thumbUrl) || clean(row?.imageUrl) || null,
+    relationType: row?.relationType || "related",
+    intrinsic: row?.intrinsic || null,
+    presentation: row?.presentation || null,
+    contextRelation: row?.contextRelation || null,
   })).filter((row) => row.imageUrl);
 
   const prominenceItems = asArray(prominence?.items).map((item) => ({
@@ -113,6 +140,7 @@ export function buildTopicGoldenProjection(projection, { hub = null, prominence 
     sources: sourceRows(hub),
     people,
     media,
+    sourceContext: hub?.sourceContext || null,
     prominenceItems,
     rank: rankSummary(prominence),
     researchCount: asArray(hub?.research?.findings).length,

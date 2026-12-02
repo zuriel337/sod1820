@@ -1,0 +1,88 @@
+name: 2029 Release Safety and Retired Legacy Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  legacy-production-lock:
+    name: legacy-production-lock
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # closure gate: open PRs (read only); this job only
+      checks: read          # closure gate: check runs of PR heads (read only); this job only
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          # The release receipt reads the tested commit and both of its parents (base and head); no wider history.
+          fetch-depth: 2
+      - name: Verify Legacy is retired (no Legacy document, rollback worker or catch-all)
+        run: node scripts/test-legacy-retired.mjs
+      - name: Install the existing locked middleware dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify explicit 2029 publication and deployment separation
+        run: node scripts/test-public-reading-main-release-contract.mjs
+      - name: Verify negative cases for the release and retired-branch boundary
+        run: node --test test/public-reading-main-release-contract.test.mjs
+      # Release receipt (ZURIEL 1.12.2026): the tested commit, its parents, its tree and every hash manifest this change adds
+      # or edits, verified line by line and written to the run summary and one citable notice. Read-only; no approval changes.
+      - name: Release receipt - tested commit, parents, tree and the hash manifests this change adds or edits
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          node --test test/release-receipt-2029.test.mjs
+          node scripts/release-receipt-2029.mjs
+      # The closure gate's own decisions, so that a change to the gate cannot pass without its acceptance cases (ZURIEL 2.12.2026).
+      - name: Closure gate acceptance cases
+        run: node --test test/closure-gate-2029.test.mjs test/closure-gate-hook-2029.test.mjs test/closure-gate-drill-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/closure-gate-completion-2029.test.mjs
+      # Closure gate (ZURIEL 1-2.12.2026; prepared for the owner of #1627). Reads open PRs and check runs only.
+      # Report-only until vars.CLOSURE_GATE_ENFORCE=1. In enforcement a check that did not run is not a pass: a missing script, a failed
+      # read of GitHub or git, or no verdict line all fail. CI covers PRs only (older open PRs, by commits); work without a PR, work-log
+      # claims and recorded exceptions are checked at the approval gate: node scripts/closure-gate-2029.mjs --merge-check <n> --head <sha>.
+      - name: Closure gate - overlap with older open work (report only unless enforced)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CLOSURE_GATE_ENFORCE: ${{ vars.CLOSURE_GATE_ENFORCE || '0' }}
+        run: |
+          if [ ! -f scripts/closure-gate-2029.mjs ]; then
+            if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then
+              echo "::error title=Closure gate::enforcement is on and scripts/closure-gate-2029.mjs is missing: a check that did not run is not a pass"
+              exit 1
+            fi
+            echo "closure gate not on this commit; skipped (report only)"
+            exit 0
+          fi
+          set +e
+          node scripts/closure-gate-2029.mjs --pr "$PR_NUMBER" | tee closure-gate.txt
+          code=${PIPESTATUS[0]}
+          if [ "$code" = "0" ] && ! grep -q "^שער סגירה ל־PR:" closure-gate.txt; then
+            code=6
+            echo "no verdict line was printed" >> closure-gate.txt
+          fi
+          { echo "### Closure gate"; echo '```'; cat closure-gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "EXCEPTION_NEEDS_LOG_CHECK" closure-gate.txt; then
+            echo "::notice title=Closure gate::an exception is claimed; CI cannot read the work log. The approval gate (--merge-check) decides"
+          fi
+          if [ "$code" != "0" ]; then
+            echo "::warning title=Closure gate::the closure gate did not pass (exit $code; see the run summary)"
+            if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then exit "$code"; fi
+          fi
+          exit 0

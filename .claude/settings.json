@@ -1,7 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__deploy_edge_function",
       "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__execute_sql",
       "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__list_tables",
       "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__list_projects",
@@ -21,7 +20,6 @@
       "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__generate_typescript_types",
       "mcp__36df02ef-7229-44d6-bf64-e998fe238ded__search_docs",
       "mcp__Supabase__execute_sql",
-      "Bash(/opt/pw-browsers/chromium-1194/chrome-linux/chrome *)",
       "mcp__Supabase__list_tables",
       "mcp__Supabase__list_projects",
       "mcp__Supabase__list_migrations",
@@ -51,7 +49,72 @@
       "mcp__github__search_issues",
       "mcp__github__actions_list",
       "mcp__github__actions_get",
-      "mcp__github__get_job_logs"
+      "mcp__github__get_job_logs",
+      "mcp__github__get_check_run",
+      "mcp__github__create_pull_request",
+      "mcp__github__update_pull_request",
+      "mcp__github__update_pull_request_branch",
+      "mcp__github__merge_pull_request",
+      "mcp__github__actions_run_trigger",
+      "mcp__github__create_branch",
+      "mcp__Supabase__query_logs",
+      "mcp__Vercel__create_deployment",
+      "mcp__Vercel__assign_alias",
+      "mcp__Vercel__get_alias",
+      "mcp__Vercel__list_aliases",
+      "mcp__Vercel__list_deployment_aliases",
+      "mcp__Vercel__get_deployment",
+      "mcp__Vercel__list_deployments",
+      "mcp__Vercel__get_access_to_vercel_url",
+      "mcp__Vercel__web_fetch_vercel_url",
+      "mcp__Vercel__get_runtime_logs",
+      "mcp__Vercel__get_runtime_errors",
+      "mcp__Vercel__create_observability_query",
+      "mcp__Vercel__get_observability_schema",
+      "mcp__Vercel__list_deployment_events",
+      "mcp__Vercel__list_deployment_files",
+      "mcp__Vercel__get_deployment_file_contents",
+      "mcp__Vercel__get_project",
+      "mcp__Vercel__list_projects",
+      "mcp__Vercel__get_team",
+      "mcp__Vercel__list_user_events",
+      "mcp__Vercel__search_vercel_documentation",
+      "mcp__Vercel__filter_project_envs",
+      "mcp__Vercel__invalidate_by_tags",
+      "mcp__claude-code-remote__send_later",
+      "mcp__claude-code-remote__delete_trigger",
+      "mcp__claude-code-remote__list_triggers",
+      "mcp__claude-code-remote__get_trigger",
+      "mcp__claude-code-remote__get_session",
+      "mcp__claude-code-remote__list_sessions",
+      "mcp__claude-code-remote__subscribe_pr_activity",
+      "mcp__claude-code-remote__unsubscribe_pr_activity",
+      "mcp__claude-code-remote__read_documentation"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git config core.hooksPath .githooks; node scripts/closure-gate-2029.mjs --start --cache 2>/dev/null | head -40 || true",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/closure-gate-hook-2029.mjs claude-pretool",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

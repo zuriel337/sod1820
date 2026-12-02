@@ -1,0 +1,145 @@
+[
+  {
+    "stage": 1,
+    "source": "engine_governance_registry_authority_law",
+    "owner": "engine_governance_registry_authority_law",
+    "from": "everything_additive_law",
+    "to": "foundation_closure_protocol_law",
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "להשוות לממשל המנוע אחרי החבילה הראשונה. שיטת עבר וראיותיה ניתנות לאיתור גם אחרי פרישה."
+  },
+  {
+    "stage": 1,
+    "source": "research_object_identity_invariant_law",
+    "owner": "docs/research-studio-v1-contract.md",
+    "from": "everything_additive_law",
+    "to": "foundation_closure_protocol_law",
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "גם אחרי שינוי זהות נשמרים מפתח המקור, הייחוס ויכולת מעקב אחר כפילות."
+  },
+  {
+    "stage": 1,
+    "source": "truth_axes_foundation_law",
+    "owner": "truth_axes_foundation_law",
+    "from": "everything_additive_law",
+    "to": "foundation_closure_protocol_law",
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "שימור מקור והיסטוריה אינו מעניק לטענה אימות או זכות לפרסום."
+  },
+  {
+    "stage": 2,
+    "source": "cross_vs_convergence_criteria",
+    "owner": "reality_graph_law",
+    "from": "convergence_single_trigger",
+    "to": null,
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "להסיר את תנאי עורך הפוסטים מההגדרה הכללית. לתעד את הטריגר הקודם בהיסטוריה; כל שינוי בצרכן העורך מחוץ לחבילה."
+  },
+  {
+    "stage": 2,
+    "source": "cross_vs_convergence_criteria",
+    "owner": "reality_graph_law",
+    "from": "featured_cross_insight_law",
+    "to": null,
+    "context": [
+      "research_gold_hints_law"
+    ],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "לנתב שאלת הבלטה לדירוג כהקשר. הדירוג כבר תלוי בחוק ההתכנסויות. צורת הכוכב נשמרת כראיית תצוגה היסטורית."
+  },
+  {
+    "stage": 2,
+    "source": "research_gold_hints_law",
+    "owner": "research_gold_hints_law",
+    "from": "convergence_explanation_law",
+    "to": null,
+    "context": [
+      "cross_vs_convergence_criteria",
+      "truth_axes_foundation_law"
+    ],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "שני היעדים כבר קיימים בתלויות. בדוגמת הבלטה אפשר להסביר את הראיה ואת הפרשנות בנפרד."
+  },
+  {
+    "stage": 3,
+    "source": "ai_analyze_contract",
+    "owner": "system_suggestions_law",
+    "from": "research_two_pass_law",
+    "to": null,
+    "context": [
+      "research_strategy_layer_law"
+    ],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "בבקשת מחקר, אסטרטגיה v17 קובעת אם נדרש מעבר נוסף. חוזה המענה מתאר השלמה או סיבה לעצירה. האסטרטגיה כבר תלויה בחוזה ה־AI."
+  },
+  {
+    "stage": 3,
+    "source": "ai_analyze_contract",
+    "owner": "system_suggestions_law",
+    "from": "never_silent_metatron_law",
+    "to": null,
+    "context": [
+      "raziel_full_answer_and_route_law"
+    ],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "בחוזה הביצוע נשמרת תוצאה מלאה או סיבת כשל. חוק המענה כבר תלוי בחוזה ה־AI. אזכורו כאן הוא הפניית קריאה בלבד."
+  },
+  {
+    "stage": 3,
+    "source": "raziel_routing_law",
+    "owner": "raziel_companion_layer_law",
+    "from": "ai_quota_law",
+    "to": "platform_tiers_law",
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "הזכאות אצל חוק המדרגות; בחירת עוצמת המחשוב אצל הניתוב. אין להחזיר מהארכיון מספרי מכסות."
+  },
+  {
+    "stage": 3,
+    "source": "raziel_full_answer_and_route_law",
+    "owner": "raziel_companion_layer_law",
+    "from": "ai_quota_law",
+    "to": "platform_tiers_law",
+    "context": [],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "לבדוק מענה לזכאי והסבר לחוסר זכאות בלי לשנות תמחור, הרשאות או מכסות."
+  },
+  {
+    "stage": 3,
+    "source": "raziel_full_answer_and_route_law",
+    "owner": "raziel_companion_layer_law",
+    "from": "never_silent_metatron_law",
+    "to": null,
+    "context": [
+      "ai_analyze_contract"
+    ],
+    "gate": "נכלל בחבילה ב׳",
+    "acceptance": "חובת המענה המלא נשארת מקומית; ההפניה הקיימת לחוזה הביצוע מספיקה."
+  },
+  {
+    "stage": 4,
+    "source": "big_number",
+    "owner": "project_codex.numeric_rule_family_index",
+    "from": "essence_appendix",
+    "to": null,
+    "context": [],
+    "gate": "אושר ונכלל בחבילה ג׳",
+    "acceptance": "החוק הפעיל מתאר אם וענפים בלבד. בעל משפחת המספרים יכריע אם סדר מהות/נספח הוא כלל עריכה מקומי; יש לתעד דוגמת דף והכרעה לפני כל שינוי."
+  },
+  {
+    "stage": 4,
+    "source": "shitat_haechad_alef_law",
+    "owner": "project_codex.numeric_rule_family_index",
+    "from": "messiah_frequency_in_every_person_law",
+    "to": null,
+    "context": [
+      "truth_axes_foundation_law"
+    ],
+    "gate": "אושר, המקור אומת ונכלל בחבילה ג׳",
+    "acceptance": "בעל משפחת המספרים וממשל המחקר יאמתו הפניה קבועה לתזה ולייחוס בארכיון המחקר. המספר נבדק במנוע; משמעותו מוצגת כרמז מיוחס."
+  }
+]

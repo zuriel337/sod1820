@@ -1,5 +1,7 @@
 # SOD1820 — 2027 PRODUCT MAP V1
 
+מפת מוצר מתוארכת של 2027. הדוגמאות, היכולות ומקרי הקבלה נשמרים לעיון בעת עבודה על התחום. החלטות תצוגה וקדימות נבדקות מול מסמך 37 והמאסטר. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Status:** PRODUCT MAP / W0 INPUT · EXTEND_EXISTING · UI-NEUTRAL · NOT IMPLEMENTED  
 **Roadmap:** `SOD1820_MASTER_ROADMAP.md` v5.4
 

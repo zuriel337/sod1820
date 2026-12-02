@@ -21,12 +21,14 @@ assert.equal(classifyEntryArrival({ historyIndex: 2 }), ENTRY_ARRIVAL.INTERNAL);
 
 const postManifest = getEntryOrientationManifest("post");
 assert.ok(postManifest);
+assert.equal(postManifest.firstAction, "number", "direct Post Number opening completes the first meaningful action");
+assert.equal(getEntryOrientationManifest("number").firstAction, "inspect", "Number page teaching retains its own interaction contract");
 assert.equal(resolveEntryOrientation({ surface: "post", arrival: "direct" }).mode, "prominent");
 assert.equal(resolveEntryOrientation({ surface: "post", arrival: "internal" }).mode, "compact");
 assert.equal(resolveEntryOrientation({ surface: "post", arrival: "exact_return" }).mode, "hidden");
 assert.equal(isEntryLearnSurfaceActive("post"), true);
-assert.equal(isEntryLearnSurfaceActive("number"), false);
-assert.equal(resolveEntryOrientation({ surface: "number", arrival: "direct" }).mode, "hidden");
+assert.equal(isEntryLearnSurfaceActive("number"), true);
+assert.equal(resolveEntryOrientation({ surface: "number", arrival: "direct" }).mode, "prominent");
 assert.equal(resolveEntryOrientation({
   surface: "post",
   arrival: "direct",
@@ -100,7 +102,8 @@ const gateway = fs.readFileSync("src/components/ContactGateway.jsx", "utf8");
 assert.match(systemFrame, /resolveEntryOrientation/);
 assert.match(systemFrame, /sodEntryArrival: "exact_return"/);
 assert.match(systemFrame, /<LearnMark2029/);
-assert.match(systemFrame, /import ContactGateway from "\.\.\/ContactGateway\.jsx"/);
+assert.match(systemFrame, /import ContactGateway from "\.\/ContactGatewayOnDemand2029\.jsx"/);
+assert.match(fs.readFileSync("src/components/experience2029/ContactGatewayOnDemand2029.jsx", "utf8"), /import\("\.\.\/ContactGateway\.jsx"\)/);
 assert.match(systemFrame, /onNeedHelp=\{openIssueReport\}/);
 assert.match(learnMark, /עדיין לא ברור\?/);
 assert.match(gateway, /buildContactGatewayContext/);
@@ -113,10 +116,28 @@ assert.match(rail, /ההסבר רק מתאר את המוקד הפעיל; הוא 
 assert.match(rail, /surfaceMapLabel/);
 assert.doesNotMatch(rail, /GematriaReveal2029/);
 assert.match(rail, /interactive/);
-assert.match(postPage, /surfaceSections: regions\.map/);
+assert.match(postPage, /surfaceSections: useOutline \? postOutline\.map/);
+// the hand-written regions (flight, golden) still feed the tree when no derived outline applies
+assert.match(postPage, /\.\.\.regions\.map\(\(region\) => \(\{\s*id: region\.id,\s*label: region\.label,\s*targetId: `source-region-\$\{region\.id\}`/);
 assert.match(postPage, /surfaceMapLabel: "בתוך הפוסט"/);
-assert.match(postPage, /shell\.openInspect\?\./);
-assert.doesNotMatch(postPage, /source: "post-contextual-focus",[\s\S]{0,120}shell\.openNumber/);
+// Explicit expression intent now goes through the source/version checker before
+// opening the same Number window. Passive reading still does not fetch traces.
+const postFocus = postPage.slice(postPage.indexOf('const openContextualNumberFocus'), postPage.indexOf('const handleSourceContextualFocus'));
+assert.match(postFocus, /openPostSourceClaim\(/);
+assert.match(postFocus, /expression, method: methodKey, methodVersion: null, value: numericResult/);
+assert.match(postFocus, /binding: "existing_reviewed_post_projection"/);
+const checkedFocus = postPage.slice(postPage.indexOf('const openCheckedPostCalculation'), postPage.indexOf('const openMeasureConnection'));
+assert.match(checkedFocus, /checkPostCalculation2029/);
+assert.match(checkedFocus, /result\.status !== "ready"/);
+assert.match(checkedFocus, /shell\.openNumber\?\./);
+assert.match(checkedFocus, /method: focus\.method, resultValue: focus\.resultValue/);
+// The accepted Post address policy preserves old URLs, queries and this exact
+// source occurrence. A blanket /post/slug return would break that contract.
+assert.match(checkedFocus, /href: exactPostReadingHref\(post, location, `\$\{claim\.locator\}`\)/);
+assert.doesNotMatch(checkedFocus, /href: `\/post\/\$\{post\.slug\}/);
+assert.match(checkedFocus, /exactReturnForRegion\(activeFocus\)/);
+assert.doesNotMatch(postFocus, /shell\.openInspect|shell\.openRaziel/);
+assert.doesNotMatch(postPage, /fetchGematriaMethodTrace/);
 assert.match(topicPage, /surface="topic"/);
 assert.match(topicPage, /surfaceSections: navItems\.map/);
 assert.match(topicPage, /surfaceMapLabel: "בתוך הציר"/);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { fetchMethodLensProjection } from "../../lib/research/methodLensProjection.js";
 import "./methodLens2029.css";
 
@@ -17,6 +17,13 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
   const [state, setState] = useState({ loading: false, data: null, error: null });
   const [showDependent, setShowDependent] = useState(false);
   const key = selection ? [selection.expression, selection.methodKey, selection.resultValue].join("::") : "";
+  // The projection is a function of `key` only. `selection` is often rebuilt by the parent on every render and `onProjection`
+  // may be an inline callback; as effect dependencies they re-ran the whole lens read (1 lookup + up to 28 relation RPCs) on every
+  // parent render and, when onProjection set parent state, in an endless loop. Read the latest values through refs instead.
+  const selectionRef = useRef(selection);
+  const onProjectionRef = useRef(onProjection);
+  selectionRef.current = selection;
+  onProjectionRef.current = onProjection;
 
   useEffect(() => {
     setRequestedKey(autoOpen && key ? key : "");
@@ -25,18 +32,19 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
   }, [key, autoOpen]);
 
   useEffect(() => {
-    if (!selection || !requestedKey || requestedKey !== key) return undefined;
+    const current = selectionRef.current;
+    if (!current || !requestedKey || requestedKey !== key) return undefined;
     let alive = true;
     setState({ loading: true, data: null, error: null });
     fetchMethodLensProjection({
-      expression: selection.expression,
-      methodKey: selection.methodKey,
-      value: selection.resultValue,
+      expression: current.expression,
+      methodKey: current.methodKey,
+      value: current.resultValue,
     })
-      .then((data) => { if (alive) { setState({ loading: false, data, error: null }); onProjection?.(data); } })
+      .then((data) => { if (alive) { setState({ loading: false, data, error: null }); onProjectionRef.current?.(data); } })
       .catch((error) => { if (alive) setState({ loading: false, data: null, error }); });
     return () => { alive = false; };
-  }, [selection, requestedKey, key, onProjection]);
+  }, [requestedKey, key]);
 
   const data = state.data;
   const items = Array.isArray(data?.items) ? data.items : [];
@@ -48,7 +56,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
   if (!requestedKey) {
     return <section className="sod29-method-lens is-idle" data-method-lens="idle">
       <div>
-        <span>METHOD LENS</span>
+        <span>עדשת שיטה</span>
         <strong>מה יש בתוך {selection.methodLabel || selection.methodKey} = {selection.resultValue}?</strong>
         <small>הביטויים עצמם · מאגר מאומת · נרמול מנוע · בלי AI</small>
       </div>
@@ -59,7 +67,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
   return <section className={"sod29-method-lens" + (compact ? " is-compact" : "")} data-method-lens="evidence" aria-busy={state.loading}>
     <header>
       <div>
-        <span>METHOD LENS · EVIDENCE FIRST</span>
+        <span>עדשת שיטה · הראיות קודם</span>
         <strong>{selection.methodLabel || selection.methodKey} = {selection.resultValue}</strong>
         <small>{selection.expression} · המידע עצמו, לא סיכום AI</small>
       </div>
@@ -71,7 +79,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
     </header>
 
     {state.loading ? <div className="sod29-method-lens-state">פותח התאמות מאומתות ומנרמל יחסים…</div> : null}
-    {state.error ? <div className="sod29-method-lens-state is-error">Method Lens לא זמין כרגע. החישוב עצמו נשאר תקין.</div> : null}
+    {state.error ? <div className="sod29-method-lens-state is-error">עדשת השיטה לא זמינה כרגע. החישוב עצמו נשאר תקין.</div> : null}
     {data && !items.length ? <div className="sod29-method-lens-state">אין כרגע ביטוי נוסף מאומת בשיטה ובערך האלה.</div> : null}
 
     {primary.length ? <div className="sod29-method-lens-list" role="list">

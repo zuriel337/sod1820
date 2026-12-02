@@ -1,13 +1,18 @@
-import coreMiddleware from './middleware-core.js';
+import coreMiddleware, { SUPABASE_ANON_KEY } from './middleware-core.js';
 
 // SG rate-limit wrapper around the audited Smart Quarantine / Adaptive Strict core.
 // Human Gate: 15.9.2026. No country hard-block is introduced here.
 export const config = {
-  matcher: ['/((?!api/|assets/|.*\\.).*)'],
+  matcher: [
+    '/((?!api/|assets/|.*\\.).*)',
+    '/(.*\\.[pP][hH][pP])',
+    '/\\.(env|git|aws|ssh|vscode|DS_Store)(.*)',
+    '/(.*)/\\.(env|git|aws|ssh|vscode|DS_Store)(.*)',
+  ],
 };
 
 const SUPABASE_URL = 'https://linswmnnkjxvweumprav.supabase.co';
-const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYXNlIiwicmVmIjoibGluc3dtbm5ranh2d2V1bXByYXYiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc4MDYyODc2MiwiZXhwIjoyMDk2MjA0NzYyfQ.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM';
+const ANON = SUPABASE_ANON_KEY;
 const SG_RATE_LIMIT_URL = `${SUPABASE_URL}/functions/v1/sg-rate-limit`;
 
 const SG_POLICY_CACHE_MS = 5 * 60 * 1000;
@@ -102,9 +107,23 @@ async function sha256Hex(value) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function vercelOidcToken() {
+// Vercel hands the deployment's OIDC token to a running function in the
+// `x-vercel-oidc-token` request header; `VERCEL_OIDC_TOKEN` is only the build/dev
+// fallback. Reading the env var alone left this limiter fail-open in Production
+// (runtime log 2026-11-04T21:20:37Z, nodejs24.x, region sin1). The header is read
+// first, the env var stays as a fallback. The token is never logged. The limiter
+// edge function still verifies signature, issuer, audience, project and the
+// production environment, so a forged/garbage header can only produce a 401, which
+// remains fail-open exactly as before.
+const OIDC_REQUEST_HEADER = 'x-vercel-oidc-token';
+
+function vercelOidcToken(request) {
   try {
-    return typeof process !== 'undefined' ? String(process.env?.VERCEL_OIDC_TOKEN || '') : '';
+    const fromHeader = String(request?.headers?.get?.(OIDC_REQUEST_HEADER) || '').trim();
+    if (fromHeader) return fromHeader;
+  } catch { /* fall through to the env fallback */ }
+  try {
+    return typeof process !== 'undefined' ? String(process.env?.VERCEL_OIDC_TOKEN || '').trim() : '';
   } catch {
     return '';
   }
@@ -115,11 +134,11 @@ async function sgBrowserRateLimit(request, risk, path) {
   const limit = sgRateLimitCap(risk, path);
   if (!ip) return { allowed: true, limit, windowSeconds: SG_RATE_LIMIT_WINDOW_SECONDS };
 
-  const oidc = vercelOidcToken();
+  const oidc = vercelOidcToken(request);
   if (!oidc) {
     if (!SG_RATE_LIMIT_WARNED) {
       SG_RATE_LIMIT_WARNED = true;
-      console.warn('sg-rate-limit fail-open: missing VERCEL_OIDC_TOKEN');
+      console.warn('sg-rate-limit fail-open: missing VERCEL_OIDC_TOKEN (x-vercel-oidc-token header and env both absent)');
     }
     return { allowed: true, limit, windowSeconds: SG_RATE_LIMIT_WINDOW_SECONDS };
   }
@@ -165,27 +184,31 @@ export default async function middleware(request, context) {
   const country = String(request.headers.get('x-vercel-ip-country') || 'XX').toUpperCase();
 
   if (country === 'SG') {
-    const policy = await sgPolicy();
     const uaRaw = request.headers.get('user-agent') || '';
     const kind = classify(uaRaw.toLowerCase());
 
-    if (policy?.mode === 'quarantine' && policy.strictLevel >= 3 && kind === 'browser') {
-      let path = '/';
-      try { path = new URL(request.url).pathname; } catch { /* ignore */ }
+    // Public goodbot/AI and blocked bots never need the SG browser policy lookup.
+    // Keep the canonical core middleware responsible for their existing treatment.
+    if (kind === 'browser') {
+      const policy = await sgPolicy();
+      if (policy?.mode === 'quarantine' && policy.strictLevel >= 3) {
+        let path = '/';
+        try { path = new URL(request.url).pathname; } catch { /* ignore */ }
 
-      const risk = quarantineBrowserRisk(request, uaRaw, path);
-      if (hasQuarantineProof(request, risk)) {
-        const rate = await sgBrowserRateLimit(request, risk, path);
-        if (!rate.allowed) {
-          return new Response('Too many requests', {
-            status: 429,
-            headers: {
-              'cache-control': 'no-store',
-              'retry-after': String(rate.windowSeconds),
-              'x-sod-edge-policy': 'sg-rate-limit',
-              'x-sod-edge-risk': risk.band,
-            },
-          });
+        const risk = quarantineBrowserRisk(request, uaRaw, path);
+        if (hasQuarantineProof(request, risk)) {
+          const rate = await sgBrowserRateLimit(request, risk, path);
+          if (!rate.allowed) {
+            return new Response('Too many requests', {
+              status: 429,
+              headers: {
+                'cache-control': 'no-store',
+                'retry-after': String(rate.windowSeconds),
+                'x-sod-edge-policy': 'sg-rate-limit',
+                'x-sod-edge-risk': risk.band,
+              },
+            });
+          }
         }
       }
     }

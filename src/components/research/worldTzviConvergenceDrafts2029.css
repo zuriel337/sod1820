@@ -1,0 +1,46 @@
+#world-convergence-drafts { margin-block: 12px 22px; }
+
+.sod29-world-research-article {
+  padding: clamp(12px, 3vw, 28px);
+  max-inline-size: 48rem;
+  margin-inline: auto;
+}
+
+.sod29-world-research-article > header { margin-block: 16px 20px; text-align: center; }
+.sod29-world-research-article h4 { font-size: clamp(24px, 4vw, 36px); margin-block: 8px; line-height: 1.22; }
+.sod29-world-research-article h5 { font-size: 1.1rem; margin-block: 18px 6px; }
+.sod29-world-research-article :is(header, details) p {
+  max-inline-size: 60ch;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.sod29-world-draft-nav { display: flex; justify-content: center; margin-block-start: 12px; }
+.sod29-world-draft-tools-heading { text-align: center; }
+.sod29-world-draft-evidence {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+
+.sod29-world-draft-evidence li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sod29-world-draft-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.sod29-world-draft-equation span { line-height: 1.35; }
+.sod29-world-draft-equation bdi { font-weight: 700; }
+.sod29-world-draft-actions { max-inline-size: 24rem; }

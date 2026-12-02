@@ -1,19 +1,29 @@
-import { supabase, getEntityBundle, getValueFamilies } from "../supabase.js";
+import { supabase, getEntityBundle, getValueFamilies } from "../supabaseApi2029.js";
 import { fetchCanonicalGraphEntityFindings } from "./entityGraphFinding.js";
-import { researchObjectsToUniversalFindings } from "./researchObjectFinding.js";
-import { fetchCanonicalTopicConvergenceFinding } from "./topicConvergence.js";
+import { researchObjectFacetDimensions, researchObjectsToUniversalFindings } from "./researchObjectFinding.js";
+import { fetchCanonicalTopicConvergenceFindings } from "./topicConvergence.js";
 import { researchNumber } from "./numericResearch.js";
 import { fetchCanonicalGematriaFindings } from "./canonicalGematria.js";
 import { numberAnchorToUniversalFinding } from "./numberAnchorFinding.js";
 import { makeUniversalFinding, VALID_VERIFICATION_STATES } from "./universalFinding.js";
 import { canonicalMediaPublicLabel } from "../presentation/canonicalPresentation.js";
+import { MEDIA_RELATION_KIND, buildMediaEnvelope, dedupeMediaEnvelopes, normalizeMediaPostSlug } from "./galleryMediaEnvelope.js";
+import { canonicalResearchSourceRef, researchSourceOccurrenceKey, sourceOccurrenceMethodMentions } from "./sourceBundleProjection.js";
+import { normalizeResearchDisplayText } from "./researchObjectPresentation.js";
+import { fetchScriptureDiscoveryForFindings } from "./scriptureDiscoveryProjection.js";
+import { fetchScriptureTermDiscoveryForFindings } from "./scriptureTermDiscoveryProjection.js";
+import { buildTopicSourceContext, buildGallerySourceContext, INDIA_CAPTAIN_SOURCE, isPublicSourceImage, TOPIC_SOURCE_LIMIT, TOPIC_OCCURRENCE_LIMIT } from "./topicSourceContext.js";
 
 const NODE_FIELDS = "id,type,label,description,metadata,identity_key,is_active,created_at";
 const ENTITY_TYPE_FIELDS = "type,label,parent,icon,tabs,relations,stats,route_pattern";
 const RESEARCH_FIELDS = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,status,privacy_scope,promoted_node_id,meta";
+const VIDEO_SEMANTIC_MAP_FIELDS = "id,created_at,source_ref,terms,status,privacy_scope,meta";
+const CHANNEL_UPDATE_SOURCE_FIELDS = "id,text,created_at,credit,speaker,channel,status,contributor_id";
 const TOPIC_FIELDS = "id,slug,title,subtitle,status,quality,meter_score,approved_at,created_at,occurred_at,numbers,highlight_numbers,image_ids,created_by";
 const NUMBER_ANCHOR_FIELDS = "value,category,fact,hint,created_at,updated_at";
-const WORLD_MEDIA_FIELDS = "id,name,description,image_url,thumb_url,published,curator_hidden,occurred_at,created_at,image_type,space,tags";
+const WORLD_MEDIA_FIELDS = "id,gallery_id,wp_gallery_id,ordering,name,description,image_url,thumb_url,published,curator_hidden,occurred_at,created_at,image_type,space,tags,source,ocr_text,ocr_status,ocr_numbers,ocr_meta,primary_value,all_values,related_values";
+const PUBLIC_WORLD_MEDIA_LIST_FIELDS = "id,gallery_id,wp_gallery_id,ordering,name,description,image_url,thumb_url,published,curator_hidden,occurred_at,created_at,image_type,space,tags,source,primary_value,all_values,related_values,min_tier";
+const TOPIC_MEDIA_FIELDS = `${WORLD_MEDIA_FIELDS},min_tier,wp_image_id`;
 // db_column is the join key between the canonical engine output (gematria_api keys) and the Registry.
 const METHOD_FIELDS = "method_key,db_column,display_label,sub,soul,required_entitlement,version,category,sort_order,active,in_engine,scannable,execution_kind,derived_from,operator";
 // Public read model for Topic/Convergence (TOPIC_CARDS_PUBLIC_READ_MODEL_PRIVACY_FIX_V1): approved rows only,
@@ -44,6 +54,68 @@ function dedupeRows(rows) {
   return [...byId.values()].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 }
 
+export function buildPublicWorldMediaListQuery({ limit = 12, offset = 0 } = {}) {
+  const cap = normalizeLimit(limit, 12, 24);
+  const start = normalizeNonNegativeInt(offset, 0);
+  return {
+    limit: cap,
+    rangeStart: start,
+    rangeEnd: start + cap,
+    order: [["occurred_at", false], ["created_at", false], ["id", true]],
+  };
+}
+
+// Public World media shelf: a bounded representation of the existing Gallery source.
+// It does not imply a graph relation or promote OCR/source claims to findings.
+export async function fetchPublicWorldMediaPage(params = {}) {
+  const shape = buildPublicWorldMediaListQuery(params);
+  try {
+    let query = (params.client || supabase)
+      .from("gallery_images")
+      .select(PUBLIC_WORLD_MEDIA_LIST_FIELDS)
+      .eq("published", 1)
+      .eq("min_tier", 0)
+      .or("curator_hidden.is.null,curator_hidden.eq.false")
+      .not("image_url", "is", null);
+    if (params.number != null) {
+      const number = params.number;
+      if (!Number.isSafeInteger(number) || number < 0 || number > 2147483647) throw new Error("invalid_public_media_number");
+      query = query.or(`primary_value.eq.${number},related_values.cs.{${number}}`);
+    }
+    for (const [column, ascending] of shape.order) {
+      query = query.order(column, { ascending, nullsFirst: false });
+    }
+    const { data, error } = await query.range(shape.rangeStart, shape.rangeEnd);
+    if (error) throw error;
+    const rows = (Array.isArray(data) ? data : []).filter((row) => (
+      row?.published === 1
+      && row?.min_tier === 0
+      && row?.curator_hidden !== true
+      && Boolean(row?.image_url)
+    ));
+    const items = rows.slice(0, shape.limit).flatMap((row) => {
+      const item = buildMediaEnvelope({
+        row,
+        relationType: "gallery_listing",
+        relationKind: MEDIA_RELATION_KIND.PUBLIC_CATALOG,
+        label: canonicalMediaPublicLabel({ name: row.name, description: row.description }),
+      });
+      return item ? [item] : [];
+    });
+    return {
+      items,
+      hasMore: rows.length > shape.limit,
+      access: { available: true, reason: null },
+      note: "Public Gallery visibility supplies the representation only; no graph relation, OCR verification or research status is inferred.",
+    };
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return { items: [], hasMore: false, access: { available: false, reason: "gallery_media_not_readable_for_current_session" } };
+    }
+    throw error;
+  }
+}
+
 export async function fetchEntityTypeDefinition(type) {
   const key = clean(type);
   if (!key) return null;
@@ -56,7 +128,7 @@ export async function fetchEntityTypeDefinition(type) {
   return data || null;
 }
 
-export async function resolveEntityHubNode({ nodeId = null, type = null, key = null } = {}) {
+export async function resolveEntityHubNode({ nodeId = null, type = null, key = null, parallelNumeric = false } = {}) {
   const exactNodeId = clean(nodeId);
   if (exactNodeId) {
     const { data, error } = await supabase
@@ -72,6 +144,16 @@ export async function resolveEntityHubNode({ nodeId = null, type = null, key = n
   const entityKey = clean(key);
   if (!entityType || !entityKey) return null;
 
+  // Full Number pages also admit unstored canonical numeric roots. Their
+  // identity and label fallbacks are independent bounded reads; keep exact
+  // identity precedence and the original fail-closed error behavior. Nothing
+  // is cached, widened, inferred or created, and other callers stay serial.
+  const labelRead = () => supabase.from("nodes").select(NODE_FIELDS)
+    .eq("type", entityType).eq("label", entityKey).limit(1);
+  const earlyLabel = parallelNumeric && entityType === "number" && /^\d+$/.test(entityKey)
+    && Number.isSafeInteger(Number(entityKey))
+    ? Promise.resolve(labelRead()).then(value => ({ value }), error => ({ error })) : null;
+
   const { data: identityHit, error: identityError } = await supabase
     .from("nodes")
     .select(NODE_FIELDS)
@@ -81,12 +163,9 @@ export async function resolveEntityHubNode({ nodeId = null, type = null, key = n
   if (identityError) throw identityError;
   if (identityHit?.[0]) return identityHit[0];
 
-  const { data: labelHit, error: labelError } = await supabase
-    .from("nodes")
-    .select(NODE_FIELDS)
-    .eq("type", entityType)
-    .eq("label", entityKey)
-    .limit(1);
+  const labelOutcome = earlyLabel ? await earlyLabel : { value: await labelRead() };
+  if (labelOutcome.error) throw labelOutcome.error;
+  const { data: labelHit, error: labelError } = labelOutcome.value;
   if (labelError) throw labelError;
   return labelHit?.[0] || null;
 }
@@ -99,8 +178,39 @@ async function runResearchQuery(builder, limit) {
   return Array.isArray(data) ? data : [];
 }
 
-export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he" } = {}) {
-  if (!node?.id) return { rows: [], findings: [], access: { available: true, reason: null } };
+function dedupeRegistryRows(rows = []) {
+  const byMethod = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (row?.method_key) byMethod.set(String(row.method_key), row);
+  }
+  return [...byMethod.values()];
+}
+
+async function fetchResearchFacetRegistry(rows = []) {
+  const tokens = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const facets = researchObjectFacetDimensions(row);
+    for (const ref of facets?.methods || []) {
+      const token = clean(ref?.token);
+      if (token && !tokens.includes(token)) tokens.push(token);
+    }
+  }
+  if (!tokens.length) return { rows: [], available: true };
+  try {
+    const [byMethodKey, byDbColumn] = await Promise.all([
+      fetchMethodRegistry(tokens),
+      fetchRegistryByDbColumns(tokens),
+    ]);
+    return { rows: dedupeRegistryRows([...byMethodKey, ...byDbColumn]), available: true };
+  } catch {
+    return { rows: [], available: false };
+  }
+}
+
+export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he", allowUnstoredNumber = false } = {}) {
+  const numericInput = allowUnstoredNumber && node?.type === "number"
+    && /^\d+$/.test(clean(node.label)) && Number.isSafeInteger(Number(node.label));
+  if (!node?.id && !numericInput) return { rows: [], findings: [], access: { available: true, reason: null } };
   const cap = safeLimit(limit, 40, 120);
   const label = clean(node.label);
   const identityKey = clean(node.identity_key);
@@ -115,6 +225,9 @@ export async function fetchResearchObjectsForEntity(node, { limit = 40, locale =
   }
 
   for (const term of terms) {
+    // The numeric branch already requested these exact value terms. Preserve
+    // distinct labels/aliases, without sending the same bounded read twice.
+    if (node.type === "number" && Number.isSafeInteger(Number(label)) && term === String(Number(label))) continue;
     queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [term]), cap));
     queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [term]), cap));
   }
@@ -123,7 +236,14 @@ export async function fetchResearchObjectsForEntity(node, { limit = 40, locale =
 
   try {
     const rows = dedupeRows(await Promise.all(queries)).slice(0, cap);
-    return { rows, findings: researchObjectsToUniversalFindings(rows, { locale }), access: { available: true, reason: null } };
+    const methodRegistry = await fetchResearchFacetRegistry(rows);
+    return {
+      rows,
+      findings: researchObjectsToUniversalFindings(rows, { locale, methodRegistry: methodRegistry.rows }),
+      methodRegistryRows: methodRegistry.rows,
+      methodRegistryAccess: { available: methodRegistry.available },
+      access: { available: true, reason: null },
+    };
   } catch (error) {
     if (isAccessDenied(error)) {
       return {
@@ -136,11 +256,166 @@ export async function fetchResearchObjectsForEntity(node, { limit = 40, locale =
   }
 }
 
+
+/**
+ * Narrow RLS-backed reader for the existing VIDEO_REPRESENTATION_MAP rows.
+ * Same research_objects owner, no new store/registry and no access widening.
+ * This avoids contextual video retrieval competing with unrelated research rows
+ * inside the generic per-entity page limit.
+ */
+
+const CHANNEL_UPDATE_SOURCE_RE = /^channel_updates:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+function channelUpdateIdFromResearchSourceRef(sourceRef) {
+  const canonical = researchSourceOccurrenceKey(sourceRef);
+  const match = canonical?.match(CHANNEL_UPDATE_SOURCE_RE);
+  return match?.[1]?.toLowerCase() || null;
+}
+
+/**
+ * RLS-backed Source Occurrence reader for research rows.
+ * No source text is copied into research_objects and no attribution is inferred:
+ * channel_updates remains the source owner. This reader is intended for authorized
+ * inspection surfaces; callers must keep public/admin boundaries intact.
+ */
+export async function fetchResearchSourceOccurrences(rows = [], { limit = 120 } = {}) {
+  const refs = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const canonical = researchSourceOccurrenceKey(row?.source_ref);
+    const id = channelUpdateIdFromResearchSourceRef(row?.source_ref);
+    if (canonical && id && !refs.has(id)) refs.set(id, canonical);
+  }
+  const cap = safeLimit(limit, 120, 240);
+  const ids = [...refs.keys()].slice(0, cap);
+  if (!ids.length) {
+    return { occurrences: {}, methodRegistryRows: [], access: { available: true, reason: null }, truncated: false };
+  }
+
+  try {
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 40) chunks.push(ids.slice(i, i + 40));
+    const results = await Promise.all(chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("channel_updates")
+        .select(CHANNEL_UPDATE_SOURCE_FIELDS)
+        .in("id", chunk)
+        .limit(chunk.length);
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
+    }));
+
+    const sourceRows = results.flat();
+    const seeded = sourceRows.map((row) => ({
+      row,
+      mentions: sourceOccurrenceMethodMentions(row?.text),
+    }));
+    const methodKeys = [...new Set(seeded
+      .flatMap((item) => item.mentions)
+      .map((mention) => clean(mention?.methodKey))
+      .filter(Boolean))];
+
+    let registryRows = [];
+    try {
+      registryRows = methodKeys.length ? await fetchMethodRegistry(methodKeys) : [];
+    } catch {
+      // Source wording must remain inspectable even if Registry lookup is unavailable.
+      registryRows = [];
+    }
+
+    const occurrences = {};
+    for (const { row } of seeded) {
+      const id = clean(row?.id).toLowerCase();
+      if (!id) continue;
+      const ref = refs.get(id) || `channel_updates:${id}`;
+      const originalText = row?.text == null ? null : String(row.text);
+      occurrences[ref] = {
+        contributorId: clean(row?.contributor_id) || null,
+        contributorName: clean(row?.credit) || clean(row?.speaker) || null,
+        channel: clean(row?.channel) || null,
+        status: clean(row?.status) || null,
+        createdAt: clean(row?.created_at) || null,
+        originalText,
+        displayTextNormalized: normalizeResearchDisplayText(originalText),
+        methodMentions: sourceOccurrenceMethodMentions(originalText, { registryRows }),
+      };
+    }
+
+    return {
+      occurrences,
+      methodRegistryRows: registryRows,
+      access: { available: true, reason: null },
+      truncated: refs.size > ids.length,
+    };
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return {
+        occurrences: {},
+        methodRegistryRows: [],
+        access: { available: false, reason: "research_source_occurrences_not_readable_for_current_session" },
+        truncated: false,
+      };
+    }
+    throw error;
+  }
+}
+
+export async function fetchVideoSemanticMapsForEntity(node, { limit = 24 } = {}) {
+  if (!node?.id) return { rows: [], access: { available: true, reason: null } };
+  const cap = safeLimit(limit, 24, 60);
+  const label = clean(node.label);
+  const identityKey = clean(node.identity_key);
+  const terms = [...new Set([label, identityKey].filter(Boolean))];
+  const queries = [];
+  const mapOnly = (builder) => builder.contains("meta", { layer: "VIDEO_REPRESENTATION_MAP" });
+
+  if (node.type === "number" && Number.isSafeInteger(Number(label))) {
+    queries.push(runResearchQuery(
+      mapOnly(supabase.from("research_objects").select(VIDEO_SEMANTIC_MAP_FIELDS).contains("terms", [String(Number(label))])),
+      cap
+    ));
+  }
+
+  for (const term of terms) {
+    queries.push(runResearchQuery(
+      mapOnly(supabase.from("research_objects").select(VIDEO_SEMANTIC_MAP_FIELDS).contains("terms", [term])),
+      cap
+    ));
+  }
+
+  if (!queries.length) return { rows: [], access: { available: true, reason: null } };
+
+  try {
+    const rows = dedupeRows(await Promise.all(queries)).slice(0, cap);
+    return { rows, access: { available: true, reason: null } };
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return { rows: [], access: { available: false, reason: "video_semantic_maps_not_readable_for_current_session" } };
+    }
+    throw error;
+  }
+}
+
 async function topicRowsToFindings(rows) {
-  const findings = (await Promise.all(
-    rows.map(row => row?.slug ? fetchCanonicalTopicConvergenceFinding(row.slug) : null)
-  )).filter(Boolean);
+  // One batched read per stage for the whole list instead of 4 sequential reads per card (see topicConvergence.js).
+  const findings = (await fetchCanonicalTopicConvergenceFindings(rows.map(row => row?.slug || null))).filter(Boolean);
   return { rows, findings };
+}
+
+export async function readPublicTopicCardsForNumber(client, number) {
+  if (!Number.isSafeInteger(number) || number < 0 || number > 2147483647) return [];
+  const size = 100;
+  const rows = [];
+  for (let offset = 0; ; offset += size) {
+    const { data, error } = await client.from(TOPIC_SOURCE)
+      .select("id,node_id,slug,title,status,created_by,approved_at")
+      .eq("status", "approved")
+      .or(`numbers.cs.{${number}},highlight_numbers.cs.{${number}}`)
+      .order("id")
+      .range(offset, offset + size - 1);
+    if (error) throw error;
+    rows.push(...data.filter((row) => row.slug && row.status === "approved"));
+    if (data.length < size) return rows;
+  }
 }
 
 async function fetchTopicFindingsForNumber(number, { limit = 12 } = {}) {
@@ -171,7 +446,7 @@ async function fetchTopicFindingsForTerm(term, { limit = 12 } = {}) {
   return topicRowsToFindings(Array.isArray(data) ? data : []);
 }
 
-async function fetchMethodRegistry(methodKeys = []) {
+export async function fetchMethodRegistry(methodKeys = []) {
   const keys = [...new Set((methodKeys || []).map(clean).filter(Boolean))];
   if (!keys.length) return [];
   const { data, error } = await supabase
@@ -452,7 +727,7 @@ function mediaRelationPriority(type) {
 }
 
 async function fetchWorldMediaProjection(relationFindings, { limit = 8 } = {}) {
-  const cap = safeLimit(limit, 8, 16);
+  const cap = safeLimit(limit, 8, 40);
   const candidates = new Map();
 
   for (const finding of relationFindings || []) {
@@ -501,9 +776,10 @@ async function fetchWorldMediaProjection(relationFindings, { limit = 8 } = {}) {
   try {
     const { data, error } = await supabase
       .from("gallery_images")
-      .select(WORLD_MEDIA_FIELDS)
+      .select(`${WORLD_MEDIA_FIELDS},min_tier`)
       .in("id", galleryIds)
       .eq("published", 1)
+      .eq("min_tier", 0)
       .or("curator_hidden.is.null,curator_hidden.eq.false");
     if (error) throw error;
     galleryRows = Array.isArray(data) ? data : [];
@@ -515,37 +791,23 @@ async function fetchWorldMediaProjection(relationFindings, { limit = 8 } = {}) {
   }
 
   const galleryById = new Map(galleryRows.map((row) => [String(row.id), row]));
-  const seen = new Set();
-  const items = mediaNodes.flatMap((node) => {
+  const built = mediaNodes.flatMap((node) => {
     const galleryId = clean(node?.metadata?.gallery_image_id);
     const row = galleryId ? galleryById.get(galleryId) : null;
     // Defense in depth: public media remains published + non-hidden even if a future reader
     // changes the server-side query. Representation availability never broadens publication.
-    if (!row?.image_url || row.published !== 1 || row.curator_hidden === true || seen.has(String(row.id))) return [];
-    seen.add(String(row.id));
+    if (!row?.image_url || row.published !== 1 || row.min_tier !== 0 || row.curator_hidden === true) return [];
     const relationType = candidates.get(String(node.id))?.relationType || "related";
-    return [{
-      nodeId: String(node.id),
-      galleryImageId: String(row.id),
-      label: canonicalMediaPublicLabel({
-        name: row.name,
-        label: node.label,
-        description: row.description,
-      }),
-      description: clean(row.description) || null,
-      imageUrl: row.image_url,
-      thumbUrl: row.thumb_url || row.image_url,
+    const envelope = buildMediaEnvelope({
+      row,
+      node,
       relationType,
-      occurredAt: row.occurred_at || null,
-      createdAt: row.created_at || node.created_at || null,
-      imageType: clean(row.image_type) || null,
-      space: clean(row.space) || null,
-      tags: Array.isArray(row.tags) ? row.tags : [],
-      sourceRef: `gallery_images:${row.id}`,
-      projectionReason: `reality_graph:${relationType}`,
-    }];
+      label: canonicalMediaPublicLabel({ name: row.name, label: node.label, description: row.description }),
+    });
+    return envelope ? [envelope] : [];
   });
-
+  // Contextual sort first, then dedupe by stable media identity (best relation wins).
+  const items = built;
   items.sort((a, b) => (
     // Relation directness is the existing contextual projection reason. After that, use
     // temporal/stable identity only. Legacy gallery importance is intentionally NOT a
@@ -555,12 +817,208 @@ async function fetchWorldMediaProjection(relationFindings, { limit = 8 } = {}) {
     || a.galleryImageId.localeCompare(b.galleryImageId)
   ));
 
+  const unique = dedupeMediaEnvelopes(items);
   return {
-    items: items.slice(0, cap),
-    totalEligible: items.length,
+    items: unique.slice(0, cap),
+    totalEligible: unique.length,
     access: { available: true, reason: null },
     note: "Direct Reality Graph adjacency supplies projection reason; published non-hidden gallery_images supplies the media representation. Presentation order is contextual only, never truth rank.",
   };
+}
+
+// Graph media for a bounded set of numbers ALREADY present in the research context. Reuses the
+// canonical path only: resolveEntityHubNode (number node) -> fetchCanonicalGraphEntityFindings ->
+// fetchWorldMediaProjection. No node/edge is created and no Post->Image edge is implied: the
+// context numbers are the graph anchors, the media keeps relationKind=reality_graph.
+export async function fetchGraphMediaForNumbers({ numbers = [], limit = 12, perNumberLimit = 8 } = {}) {
+  const cap = safeLimit(limit, 12, 24);
+  const list = [...new Set((Array.isArray(numbers) ? numbers : []).filter((n) => Number.isSafeInteger(n) && n > 0))].slice(0, 8);
+  if (!list.length) return { items: [], access: { available: true, reason: null } };
+  const results = await Promise.all(list.map(async (n) => {
+    const node = await resolveEntityHubNode({ type: "number", key: String(n) });
+    if (!node?.id) return { items: [], access: { available: true, reason: null } };
+    const findings = await fetchCanonicalGraphEntityFindings(node.id, { relationLimit: 80, anchorNode: node });
+    const relations = findings.filter((finding) => finding?.kind === "graph-relation");
+    return fetchWorldMediaProjection(relations, { limit: perNumberLimit });
+  }));
+  const merged = results.flatMap((r) => r.items || []);
+  merged.sort((a, b) => (
+    mediaRelationPriority(a.relationType) - mediaRelationPriority(b.relationType)
+    || String(b.occurredAt || b.createdAt || "").localeCompare(String(a.occurredAt || a.createdAt || ""))
+    || a.galleryImageId.localeCompare(b.galleryImageId)
+  ));
+  const items = dedupeMediaEnvelopes(merged);
+  const denied = results.find((r) => r.access && r.access.available === false);
+  return {
+    items: items.slice(0, cap),
+    totalEligible: items.length,
+    access: denied ? denied.access : { available: true, reason: null },
+    note: "Graph adjacency of context numbers via the canonical graph finding path; order is contextual only, never truth rank.",
+  };
+}
+
+// Contextual media adapter for the EXACT stored post relation gallery_images.ocr_meta.post_slug.
+// Admitted as relationKind=source_metadata (NOT reality_graph): no node/edge is read as proof
+// or created. Same published + non-hidden gate as graph media; public-safe for any viewer.
+// Graph-derived media (optional graphMedia from fetchWorldMediaProjection) is merged and deduped
+// by stable mediaId, graph relation winning on collision.
+export async function fetchPostContextMedia({ postSlug, graphMedia = [], numbers = [], limit = 12 } = {}) {
+  const slug = normalizeMediaPostSlug(postSlug);
+  const cap = safeLimit(limit, 12, 24);
+  // Graph media from existing context numbers (explicit graphMedia, if given, wins first).
+  let graphItems = Array.isArray(graphMedia) ? graphMedia : [];
+  let graphAccess = { available: true, reason: null };
+  if (Array.isArray(numbers) && numbers.length) {
+    try {
+      const viaNumbers = await fetchGraphMediaForNumbers({ numbers, limit: cap });
+      graphItems = dedupeMediaEnvelopes([...graphItems, ...viaNumbers.items]);
+      if (viaNumbers.access) graphAccess = viaNumbers.access;
+    } catch (error) {
+      // A graph read failure must not hide exact source_metadata media; with no slug there is nothing else to show.
+      if (!slug) throw error;
+    }
+  }
+  graphMedia = graphItems;
+  // source_metadata is ADDITIVE: only an exact valid slug adds it; without one the graph result stands.
+  if (!slug) {
+    const only = dedupeMediaEnvelopes(graphMedia);
+    return {
+      items: only.slice(0, cap),
+      totalEligible: only.length,
+      access: graphAccess,
+      note: "graph-derived media only (no valid post slug); no source_metadata lookup, no fuzzy matching.",
+    };
+  }
+  // Stored slugs may be raw or percent-encoded; match both exact forms (no fuzzy matching).
+  const variants = [...new Set([slug, encodeURIComponent(slug)])];
+  let rows = [];
+  try {
+    const { data, error } = await supabase
+      .from("gallery_images")
+      .select(`${WORLD_MEDIA_FIELDS},min_tier`)
+      .in("ocr_meta->>post_slug", variants)
+      .eq("published", 1)
+      .eq("min_tier", 0)
+      .or("curator_hidden.is.null,curator_hidden.eq.false")
+      .limit(cap);
+    if (error) throw error;
+    rows = Array.isArray(data) ? data : [];
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return { items: dedupeMediaEnvelopes(graphMedia).slice(0, cap), access: { available: false, reason: "gallery_media_not_readable_for_current_session" } };
+    }
+    throw error;
+  }
+  const metaItems = rows.flatMap((row) => {
+    if (!row?.image_url || row.published !== 1 || row.min_tier !== 0 || row.curator_hidden === true) return [];
+    if (normalizeMediaPostSlug(row?.ocr_meta?.post_slug) !== slug) return [];
+    const envelope = buildMediaEnvelope({
+      row,
+      relationType: "post_metadata",
+      relationKind: MEDIA_RELATION_KIND.SOURCE_METADATA,
+      postSlug: slug,
+      label: canonicalMediaPublicLabel({ name: row.name, description: row.description }),
+    });
+    return envelope ? [envelope] : [];
+  });
+  const items = dedupeMediaEnvelopes([...(graphMedia || []), ...metaItems]);
+  return {
+    items: items.slice(0, cap),
+    totalEligible: items.length,
+    access: graphAccess.available === false ? graphAccess : { available: true, reason: null },
+    note: "source_metadata context relation (ocr_meta.post_slug) is distinct from reality_graph adjacency; no edge/node is created. Order is contextual only.",
+  };
+}
+
+// Existing public Topic memberships, then exact-object historical appearances. All reads are
+// bounded; numeric similarity never seeds a query. Gallery SELECT RLS does not filter hidden,
+// unpublished or entitled rows, so this reader applies AND rechecks all three public gates.
+export async function fetchTopicSourceContext({ topicSlug, client = supabase } = {}) {
+  const slug = normalizeMediaPostSlug(topicSlug);
+  if (!slug) return null;
+  const { data: topic, error: topicError } = await client.from(TOPIC_SOURCE)
+    .select("id,slug,title,status,node_id,image_ids").eq("slug", slug).eq("status", "approved").maybeSingle();
+  if (topicError) throw topicError;
+  if (!topic || topic.status !== "approved" || topic.slug !== slug) return null;
+
+  const ids = [...new Set(Array.isArray(topic.image_ids) ? topic.image_ids.slice(0, TOPIC_SOURCE_LIMIT) : [])];
+  const publicImages = (query) => query.eq("published", 1).eq("min_tier", 0)
+    .or("curator_hidden.is.null,curator_hidden.eq.false");
+  const { data: selectedRows, error: imageError } = ids.length
+    ? await publicImages(client.from("gallery_images").select(TOPIC_MEDIA_FIELDS).in("id", ids)).limit(TOPIC_SOURCE_LIMIT)
+    : { data: [] };
+  if (imageError) throw imageError;
+  const images = (selectedRows || []).filter(isPublicSourceImage);
+  const urls = [...new Set(images.map((row) => row.image_url))];
+  const [appearances, postResult] = await Promise.all([
+    urls.length
+      ? publicImages(client.from("gallery_images").select(TOPIC_MEDIA_FIELDS, { count: "exact" }).in("image_url", urls))
+        .order("gallery_id").order("ordering").order("id").limit(TOPIC_OCCURRENCE_LIMIT)
+      : Promise.resolve({ data: [], count: 0 }),
+    slug === INDIA_CAPTAIN_SOURCE.topicSlug
+      ? client.from("posts").select("id,slug,title,content,tags,author,authors,date,modified,source,link,wp_id")
+        .eq("id", INDIA_CAPTAIN_SOURCE.postId).eq("slug", INDIA_CAPTAIN_SOURCE.postSlug).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  if (appearances.error) throw appearances.error;
+  const occurrences = (appearances.data || []).filter(isPublicSourceImage);
+  const galleryIds = [...new Set([...images, ...occurrences].map((row) => row.gallery_id).filter(Boolean))];
+  const occurrenceIds = [...new Set([...images, ...occurrences].map((row) => row.id))];
+  const [galleryResult, relatedResult] = await Promise.all([galleryIds.length
+    ? client.from("galleries").select("id,wp_gallery_id,name").in("id", galleryIds).limit(TOPIC_OCCURRENCE_LIMIT + TOPIC_SOURCE_LIMIT)
+    : Promise.resolve({ data: [] }), occurrenceIds.length
+    ? client.from(TOPIC_SOURCE).select("id,slug,title,status,node_id,image_ids", { count: "exact" })
+      .eq("status", "approved").overlaps("image_ids", occurrenceIds).order("slug").limit(24)
+    : Promise.resolve({ data: [], count: 0 })]);
+  if (galleryResult.error) throw galleryResult.error;
+  const projection = buildTopicSourceContext({
+    topic, images, occurrences, galleries: galleryResult.data || [], post: postResult.error ? null : postResult.data,
+    relatedTopics: relatedResult.error ? [] : relatedResult.data || [],
+    occurrencesTruncated: appearances.count > TOPIC_OCCURRENCE_LIMIT,
+  });
+  if (projection && postResult.error) projection.coverage.captain = "source_read_failed";
+  if (projection) {
+    projection.coverage.relatedTopics = relatedResult.error ? "unavailable" : "public_shared_sources";
+    projection.coverage.relatedTopicsTruncated = relatedResult.count > 24;
+  }
+  return projection;
+}
+
+// Exact-source public read, bounded before querying. No OCR/numeric search, admission or tagging.
+export async function fetchGallerySourceContext({ imageIds = [], client = supabase } = {}) {
+  const ids = [...new Set(imageIds.filter((id) => /^[a-f0-9-]{36}$/i.test(id)))].slice(0, 12);
+  if (!ids.length) return { items: [], occurrencesTruncated: false };
+  const admitted = (query) => query.eq("published", 1).eq("min_tier", 0).or("curator_hidden.is.null,curator_hidden.eq.false");
+  const selected = await admitted(client.from("gallery_images").select(TOPIC_MEDIA_FIELDS).in("id", ids)).limit(12);
+  if (selected.error) throw selected.error;
+  const images = (selected.data || []).filter(isPublicSourceImage);
+  const urls = [...new Set(images.map((row) => row.image_url))];
+  const appearances = urls.length ? await admitted(client.from("gallery_images").select(TOPIC_MEDIA_FIELDS, { count: "exact" }).in("image_url", urls))
+    .order("gallery_id").order("ordering").order("id").limit(TOPIC_OCCURRENCE_LIMIT) : { data: [], count: 0 };
+  if (appearances.error) throw appearances.error;
+  const occurrences = (appearances.data || []).filter(isPublicSourceImage);
+  const galleryIds = [...new Set([...images, ...occurrences].map((row) => row.gallery_id).filter(Boolean))];
+  const galleries = galleryIds.length ? await client.from("galleries").select("id,wp_gallery_id,name").in("id", galleryIds).limit(TOPIC_OCCURRENCE_LIMIT) : { data: [] };
+  if (galleries.error) throw galleries.error;
+  return { items: buildGallerySourceContext({ images, occurrences, galleries: galleries.data || [] }),
+    occurrencesTruncated: appearances.count > TOPIC_OCCURRENCE_LIMIT };
+}
+
+export async function fetchPublicWorldPostSource({ postId, postSlug = null, includeContent = true, client = supabase } = {}) {
+  const byId = Number.isSafeInteger(postId);
+  const slug = postSlug == null ? null : normalizeMediaPostSlug(postSlug);
+  if ((!byId && !slug) || (postId != null && postSlug != null) || (postSlug != null && (!slug || /[/?#\\]/.test(slug)))) return null;
+  const fields = includeContent === false
+    ? "id,slug,title,excerpt,tags,source,link,wp_id,home_hidden,author,authors,date,modified"
+    : "id,slug,title,content,tags,source,link,wp_id,home_hidden,author,authors,date,modified";
+  let query = client.from("posts").select(fields);
+  if (byId) query = query.eq("id", postId);
+  else query = query.in("slug", [...new Set([String(postSlug).trim(), slug, encodeURIComponent(slug), encodeURIComponent(slug).toLowerCase()])]).limit(2);
+  // Ambiguous slug variants fail closed through maybeSingle, never first-row-wins.
+  const result = await query.maybeSingle();
+  if (result.error) throw result.error;
+  const { postRowToWorldUpdate } = await import("./worldDiscoveryStream.js");
+  return postRowToWorldUpdate(result.data) ? result.data : null;
 }
 
 function humanGateSummary(rows) {
@@ -694,22 +1152,139 @@ export async function fetchEntityHubProjection({
   topicLimit = 12,
   numberResearchLenses = null,
   numberLookupLimit = 500,
+  includeZeroScale = true,
   includeMedia = true,
+  mediaLimit = 8,
+  includeScriptureDiscovery = true,
+  includeScriptureTermDiscovery = true,
+  topicSourceSlug = null,
+  allowUnstoredNumber = false,
+  parallelNumberReads = false,
 } = {}) {
-  const node = await resolveEntityHubNode({ nodeId, type, key });
+  // fn_number_lookup is read ONCE per projection. The families and the number_lookup lens ask for identical rows (the paged
+  // call below, which the lens wrapper builds from the same window), so they share one request instead of fetching the same
+  // ~230 KB twice. The families keep their original unbounded read whenever the shared answer is missing, failed or reached
+  // the window cap (see getValueFamilies), so per-method counts never change.
+  const lookupLimit = numberLookupLimit === 500
+    ? DEFAULT_NUMBER_RESEARCH_OPTIONS.lookupWindow.limit
+    : safeLimit(numberLookupLimit, 500, 500);
+  const readLookup = async (number) => supabase.rpc("fn_number_lookup", { p_value: number, p_limit: lookupLimit, p_after_bid_id: null });
+  const isPagedLookup = (args, number) => Boolean(args) && Number(args.p_value) === number && args.p_limit === lookupLimit
+    && args.p_after_bid_id == null && Object.keys(args).length === 3;
+  const readFamilyDetails = async (groups) => {
+    const shownPhrases = groups.flatMap(group => (group.phrases || []).slice(0, SHOWN_PHRASES_PER_FAMILY).map(item => typeof item === "string" ? item : item?.phrase || item?.label));
+    const [registryRows, entityNodes] = await Promise.all([
+      fetchMethodRegistry(groups.map(group => group.method)),
+      fetchNodesByLabels("entity", shownPhrases),
+    ]);
+    return { registryRows, entityNodes };
+  };
+  // Number-page opt-in (parallelNumberReads + allowUnstoredNumber on a numeric key): every read that depends only on the
+  // numeric value starts NOW, in parallel with the node lookup, instead of one network round trip later (the node lookup is
+  // the first of about a dozen sequential levels). A speculative result is used only when the resolved node proves to be that
+  // same number (reuseNumber / reuseResearch below); otherwise it is ignored and the reads run exactly as before.
+  const settled = (promise) => { promise.catch(() => {}); return promise; }; // consumed later; never an unhandled rejection
+  const startNumberReads = (number) => {
+    const lookup = settled(readLookup(number));
+    const families = settled(getValueFamilies(number, 12, { lookup, lookupLimit }));
+    return {
+      number,
+      lookup,
+      families,
+      familyDetails: settled(families.then(readFamilyDetails)),
+      topics: settled(fetchTopicFindingsForNumber(number, { limit: topicLimit })),
+      bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true })),
+      worlds: settled(fetchNumberWorlds(number)),
+      signatures: settled(fetchNumberSignatures(number)),
+      zeroScale: includeZeroScale ? settled(fetchZeroScale(number)) : null,
+      anchor: settled(fetchNumberAnchorProfile(number)),
+      research: settled(fetchResearchObjectsForEntity(
+        { id: null, type: "number", label: String(number), identity_key: String(number) },
+        { limit: researchLimit, locale, allowUnstoredNumber },
+      )),
+    };
+  };
+
+  const nodePromise = resolveEntityHubNode({ nodeId, type, key, parallelNumeric: parallelNumberReads && allowUnstoredNumber });
+  const speculative = parallelNumberReads && allowUnstoredNumber && !nodeId && type === "number" && /^\d+$/.test(clean(key))
+    && Number.isSafeInteger(Number(key)) ? startNumberReads(Number(key)) : null;
+  let node = await nodePromise;
+  // A canonical numeric result does not require a persisted graph node to be
+  // read. This explicit Number-page option never creates one, fabricates an id
+  // or changes the default World/other entity callers.
+  if (!node && allowUnstoredNumber && !nodeId && type === "number" && /^\d+$/.test(clean(key))
+    && Number.isSafeInteger(Number(key))) node = { id: null, type: "number", label: String(Number(key)), identity_key: String(Number(key)) };
   if (!node) return null;
 
-  const [definition, graphFindings, research] = await Promise.all([
+  const isNumberNode = node.type === "number" && Number.isSafeInteger(Number(node.label));
+  const parallel = parallelNumberReads && isNumberNode;
+  const reuseNumber = speculative && isNumberNode && clean(node.label) === String(speculative.number) ? speculative : null;
+  // The research rows also read the node's identity key as a term; reuse them only when that adds nothing (same as the label).
+  const reuseResearch = reuseNumber && (clean(node.identity_key) === "" || clean(node.identity_key) === clean(node.label))
+    ? reuseNumber.research : null;
+  const researchPromise = reuseResearch || fetchResearchObjectsForEntity(node, { limit: researchLimit, locale, allowUnstoredNumber });
+  let earlyFamilyOutcome = null;
+  const readNumberData = () => {
+    const number = Number(node.label);
+    const early = reuseNumber && reuseNumber.number === number ? reuseNumber : null;
+    const lookup = early ? early.lookup : settled(readLookup(number));
+    const familiesRead = early ? early.families : getValueFamilies(number, 12, { lookup, lookupLimit });
+    if (parallel) earlyFamilyOutcome = (early ? early.familyDetails : familiesRead.then(readFamilyDetails)).then(
+      value => ({ ok: true, value }), error => ({ ok: false, error }),
+    );
+    const readResearch = (research) => researchNumber(number, {
+        lenses: Array.isArray(numberResearchLenses) && numberResearchLenses.length
+          ? numberResearchLenses
+          : ["number_lookup", "number_dossier", "number_journey", "neighbors", "research_objects"],
+        budget: { maxLenses: Math.max(1, Math.min(
+          5,
+          Array.isArray(numberResearchLenses) && numberResearchLenses.length ? numberResearchLenses.length : 5,
+        )), depth: 1 },
+        // The number_lookup lens asks for the same paged rows the families read: hand it the shared request.
+        rpc: (name, args) => (name === "fn_number_lookup" && isPagedLookup(args, number) ? lookup : supabase.rpc(name, args)),
+        // These independent canonical lenses need not wait for the research
+        // rows. Only their own research_objects adapter awaits that read.
+        fetchResearchObjects: async () => ({ data: (research || await researchPromise).rows }),
+        researchObjectLimit: researchLimit,
+        lookupWindow: numberLookupLimit === 500
+          ? DEFAULT_NUMBER_RESEARCH_OPTIONS.lookupWindow
+          : { limit: safeLimit(numberLookupLimit, 500, 500) },
+        provenance: { requestSource: "entity-hub-projection-v2", inputRef: node.id ? `node:${node.id}` : `number:${number}` },
+      });
+    return Promise.all([
+      early ? early.topics : fetchTopicFindingsForNumber(number, { limit: topicLimit }),
+      parallel ? readResearch(null) : researchPromise.then(readResearch),
+      early ? early.bundle : getEntityBundle({ term: String(number), value: number, isNumber: true }),
+      familiesRead,
+      early ? early.worlds : fetchNumberWorlds(number),
+      early ? early.signatures : fetchNumberSignatures(number),
+      early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number) : null,
+      early ? early.anchor : fetchNumberAnchorProfile(number),
+    ]);
+  };
+  // Full Number-page opt-in: overlap existing independent readers. Results
+  // remain complete, and early rejection is observed even if a sibling fails.
+  const earlyNumberOutcome = parallel ? readNumberData().then(
+    value => ({ ok: true, value }), error => ({ ok: false, error }),
+  ) : null;
+
+  const [definition, graphFindings, research, topicSources] = await Promise.all([
     fetchEntityTypeDefinition(node.type),
-    fetchCanonicalGraphEntityFindings(node.id, { relationLimit: safeLimit(relationLimit, 100, 200) }),
-    fetchResearchObjectsForEntity(node, { limit: researchLimit, locale }),
+    node.id ? fetchCanonicalGraphEntityFindings(node.id, { relationLimit: safeLimit(relationLimit, 100, 200), anchorNode: node }) : Promise.resolve([]),
+    researchPromise,
+    topicSourceSlug ? fetchTopicSourceContext({ topicSlug: topicSourceSlug })
+      .catch(() => ({ items: [], access: { available: false, reason: "topic_sources_unavailable" } })) : Promise.resolve(null),
   ]);
 
   const entityFinding = graphFindings.find(finding => finding?.kind === "graph-entity") || null;
   const relationFindings = graphFindings.filter(finding => finding?.kind === "graph-relation");
-  const media = includeMedia
-    ? await fetchWorldMediaProjection(relationFindings, { limit: 8 })
-    : { items: [], access: { available: true, reason: "deferred_by_projection_profile" } };
+  const mediaRead = includeMedia
+    ? fetchWorldMediaProjection(relationFindings, { limit: mediaLimit })
+    : Promise.resolve({ items: [], access: { available: true, reason: "deferred_by_projection_profile" } });
+  const mediaOutcome = parallel ? mediaRead.then(
+    value => ({ ok: true, value }), error => ({ ok: false, error }),
+  ) : null;
+  let media = parallel ? null : await mediaRead;
   let topics = { rows: [], findings: [] };
   let numberResearch = null;
   let numberJourney = null;
@@ -723,7 +1298,6 @@ export async function fetchEntityHubProjection({
   let phraseEntities = {};
   let methodBridge = { identity: null, results: [], engineFindings: [] };
 
-  const isNumberNode = node.type === "number" && Number.isSafeInteger(Number(node.label));
   if (!isNumberNode) {
     // Entity → Number bridge (generic: any node with a canonical gematria identity).
     [methodBridge, topics] = await Promise.all([
@@ -734,52 +1308,46 @@ export async function fetchEntityHubProjection({
 
   if (isNumberNode) {
     const number = Number(node.label);
-    [topics, numberResearch, publicSurface, gematriaFamilies, worlds, signatures, zeroScale, anchorProfile] = await Promise.all([
-      fetchTopicFindingsForNumber(number, { limit: topicLimit }),
-      researchNumber(number, {
-        lenses: Array.isArray(numberResearchLenses) && numberResearchLenses.length
-          ? numberResearchLenses
-          : ["number_lookup", "number_dossier", "number_journey", "neighbors", "research_objects"],
-        budget: { maxLenses: Math.max(1, Math.min(
-          5,
-          Array.isArray(numberResearchLenses) && numberResearchLenses.length ? numberResearchLenses.length : 5,
-        )), depth: 1 },
-        rpc: (name, args) => supabase.rpc(name, args),
-        fetchResearchObjects: async () => ({ data: research.rows }),
-        researchObjectLimit: researchLimit,
-        // World deep view must be able to show the complete canonical reverse-lookup source
-        // population. Numeric Research still owns the bounded/source-exhaustive contract and caps
-        // this at 500 rows; World does not implement a parallel lookup or ordering rule.
-        lookupWindow: numberLookupLimit === 500
-          ? DEFAULT_NUMBER_RESEARCH_OPTIONS.lookupWindow
-          : { limit: safeLimit(numberLookupLimit, 500, 500) },
-        provenance: { requestSource: "entity-hub-projection-v2", inputRef: `node:${node.id}` },
-      }),
-      getEntityBundle({ term: String(number), value: number, isNumber: true }),
-      getValueFamilies(number, 12),
-      fetchNumberWorlds(number),
-      fetchNumberSignatures(number),
-      fetchZeroScale(number),
-      fetchNumberAnchorProfile(number),
-    ]);
+    const outcome = earlyNumberOutcome ? await earlyNumberOutcome : { ok: true, value: await readNumberData() };
+    if (!outcome.ok) throw outcome.error;
+    [topics, numberResearch, publicSurface, gematriaFamilies, worlds, signatures, zeroScale, anchorProfile] = outcome.value;
     // Number → Entity bridge: phrases already shown in the families resolve to EXISTING entity nodes
     // (bounded to the shown phrases; nothing is created). This is what makes
     // "<phrase> · <method> = <number>" clickable into the canonical entity hub.
-    const shownPhrases = gematriaFamilies.flatMap(group => (group.phrases || []).slice(0, SHOWN_PHRASES_PER_FAMILY).map(item => typeof item === "string" ? item : item?.phrase || item?.label));
-    const [registryRows, entityNodes] = await Promise.all([
-      fetchMethodRegistry(gematriaFamilies.map(group => group.method)),
-      fetchNodesByLabels("entity", shownPhrases),
-    ]);
+    const familyOutcome = earlyFamilyOutcome ? await earlyFamilyOutcome
+      : { ok: true, value: await readFamilyDetails(gematriaFamilies) };
+    if (!familyOutcome.ok) throw familyOutcome.error;
+    const { registryRows, entityNodes } = familyOutcome.value;
     methodRegistry = registryRows;
     gematriaFamilies = enrichGematriaFamilies(gematriaFamilies, methodRegistry);
     phraseEntities = buildPhraseEntityLinks(entityNodes);
     numberJourney = projectNumberJourney(numberResearch);
   }
 
+  // Generic Research Finding → Scripture discovery is a bounded read-only projection.
+  // Number nodes already expose the same-value verse path through numberJourney, so do not
+  // issue a duplicate verse lookup there. Same-value verses are discovery leads only.
+  const [scriptureDiscovery, scriptureTermDiscovery] = !isNumberNode
+    ? await Promise.all([
+        includeScriptureDiscovery
+          ? fetchScriptureDiscoveryForFindings(research.findings, { maxSeeds: 3, verseLimit: 6 })
+          : Promise.resolve(null),
+        includeScriptureTermDiscovery
+          ? fetchScriptureTermDiscoveryForFindings(research.findings, { maxGroups: 2, maxTerms: 2, resultLimit: 6, proximityGap: 6 })
+          : Promise.resolve(null),
+      ])
+    : [null, null];
+
+  if (mediaOutcome) {
+    const outcome = await mediaOutcome;
+    if (!outcome.ok) throw outcome.error;
+    media = outcome.value;
+  }
+
   return {
     v: 3,
     identity: {
-      nodeId: String(node.id),
+      nodeId: node.id == null ? null : String(node.id),
       type: node.type,
       key: node.identity_key || String(node.id),
       label: node.label,
@@ -800,9 +1368,13 @@ export async function fetchEntityHubProjection({
       relations: relationFindings,
     },
     media,
+    // Opt-in Topic composition only; Number/Posts/World retain their existing query profile.
+    sourceContext: topicSources?.topicNodeId && topicSources.topicNodeId !== String(node.id) ? null : topicSources,
     research: {
       rows: research.rows,
       findings: research.findings,
+      scriptureDiscovery,
+      scriptureTermDiscovery,
       humanGate: humanGateSummary(research.rows),
       access: research.access,
     },
