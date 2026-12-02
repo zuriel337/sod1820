@@ -1,0 +1,4 @@
+#!/bin/sh
+# Closure gate before commit (ZURIEL 2.12.2026). Active only with: git config core.hooksPath .githooks
+[ -f scripts/closure-gate-hook-2029.mjs ] || exit 0
+exec node scripts/closure-gate-hook-2029.mjs git-pre-commit

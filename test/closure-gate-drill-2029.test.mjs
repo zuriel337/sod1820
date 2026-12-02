@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { APPROVAL_STATUS, gitFacts } from "../scripts/closure-gate-2029.mjs";
@@ -92,6 +92,13 @@ test("isolated drill: the gate stops overlapping undecided work and nothing else
   // CI: overlap is resolved by commits, not by words
   step("#15 replaces #11 and contains its commits", ["--pr", "15"], 0);
   step("#16 claims an exception in words only", ["--pr", "16"], 3);
+
+  // declaration for the hooks: only an open scope is declared (written to .git/closure-gate/task.json, local, never committed)
+  const declared = join(repo.dir, ".git/closure-gate/task.json");
+  step("declare a task on overlapping undecided work", ["--declare", "--task", "NEW", "--actor", "CLAUDE", "--scope", "src/a.js"], 3);
+  assert.equal(existsSync(declared), false, "a blocked scope is not declared");
+  step("declare a task on independent work", ["--declare", "--task", "NEW", "--actor", "CLAUDE", "--scope", "src/new-feature.js"], 0);
+  assert.equal(existsSync(declared), true);
 
   // the gate never asks to release: READY items are reported with a decision to present, independent work stays open
   assert.ok(!transcript.some(l => /merge now|חייב למזג/.test(l)));
