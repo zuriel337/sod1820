@@ -1,13 +1,6 @@
 branch	head	idle_days	proof	evidence
-ccr-62250444-voptzj-community-share	c909467b409f	11	ancestor	הראש בהיסטוריה של main
 ccr-aaa4c5f2-ootj8u	6ef3ec2d6c13	46	ancestor	הראש בהיסטוריה של main
 ccr-d98acfb3-ibkwqo	d6150a82bb27	43	ancestor	הראש בהיסטוריה של main
-ccr-dcadb071-v1z5ol	f42a443feb29	14	ancestor	הראש בהיסטוריה של main
-ccr-dcadb071-v1z5ol-bar	54b9d45a84f6	13	ancestor	הראש בהיסטוריה של main
-ccr-dcadb071-v1z5ol-calc-invite	b6f7cb6a2fb8	14	ancestor	הראש בהיסטוריה של main
-ccr-dcadb071-v1z5ol-now-orgeula-text	3f65a4df5ae3	0	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main (השער)
-ccr-dcadb071-v1z5ol-quote-share	7662b2acfd55	14	ancestor	הראש בהיסטוריה של main
-claude/3d-gematria-category-i8rg4o	e48b98281be0	119	ancestor	הראש בהיסטוריה של main
 claude/activity-log-agents-10zlgm	aa0314e3b16f	116	ancestor	הראש בהיסטוריה של main
 claude/admin-mobile-sources	7417c7795378	171	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/agent-upload-adapter-thiy1c	4046c12a8352	83	ancestor	הראש בהיסטוריה של main
@@ -23,8 +16,6 @@ claude/articles-list-nzb9zo	d291080ccda5	134	ancestor	הראש בהיסטורי�
 claude/awesome-dirac-03kjkv	defadf1cac1b	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-0yqvnu	3b85f40446f0	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-1kc373	3c0ed408624f	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-26wmc8	278d412692e0	63	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-30k2ng	91fe576eab2e	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-4j4mtb	10c9af5ed9c8	52	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-4rhyic	8b55d9eb918a	51	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-5ewam7	e869839bcd12	58	ancestor	הראש בהיסטוריה של main
@@ -36,14 +27,9 @@ claude/awesome-dirac-8qjblv	2651148e96c2	62	cherry0	git cherry: כל קומיט 
 claude/awesome-dirac-9g019z	9762bdabd6dc	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-aigtw8	73d0abecf6e6	55	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-b9fled	072def0c676c	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-bgcjzg	a3f211d78bed	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-bnzx0r	151f9099abe4	58	ancestor	הראש בהיסטוריה של main
-claude/awesome-dirac-btnzhc	8dfadcdbfb27	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-c5drll	ed4bf711d823	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-czoi89	60aafaecc0e4	58	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-d3e5zq	238255a908d1	55	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-d8vql0	5cb0c0b89869	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-ff1809	947cbdc0cb4d	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-g9d56y	ef9f0aea0856	57	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-gcx8tt	231bcf5967b8	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-guwqv3	d77bd78d36aa	58	ancestor	הראש בהיסטוריה של main
@@ -54,24 +40,18 @@ claude/awesome-dirac-ldnx5p	27ea3a7db72f	52	ancestor	הראש בהיסטוריה
 claude/awesome-dirac-lny8i6	c2b53d819166	55	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-n5lx8z	5394d82b905c	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-p7occ2	d5dcc8d1339d	55	ancestor	הראש בהיסטוריה של main
-claude/awesome-dirac-pbodgr	14b7716ac834	58	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-pyv13f	6404343f0007	70	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-r1yo6a	883fe9a80e35	62	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-r5b773	13bfdff902c5	62	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-rlocoj	6c59ad1850f8	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/awesome-dirac-sktymu	567c1f9f0dd9	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-sxv37c	96aa684ce1cb	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-ue75eo	4b71dc3113ba	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-upt7dm	b3a0449b1965	58	ancestor	הראש בהיסטוריה של main
-claude/awesome-dirac-vj3os8	49920423ff63	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-vjs066	694e13c98594	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-wapuv7	af3f10ad2bb5	55	ancestor	הראש בהיסטוריה של main
-claude/awesome-dirac-wc8zef	86443f1b77dc	62	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/awesome-dirac-y1qtea	96ec8c7a8845	58	ancestor	הראש בהיסטוריה של main
 claude/awesome-dirac-yh8ktj	e4e09f6a8455	58	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/bank-letters-holes-a0drfo	21677f1dd57b	117	ancestor	הראש בהיסטוריה של main
-claude/beit-midrash-2029-golden-v1	5b2f35ea7128	70	ancestor	הראש בהיסטוריה של main
-claude/beit-midrash-replies-fm13nz	de9ff9fdd868	97	ancestor	הראש בהיסטוריה של main
 claude/blocked-countries-site-b6nxfa	7b6b99af787e	114	ancestor	הראש בהיסטוריה של main
 claude/book-experience-context-bridge	42536fded54a	88	ancestor	הראש בהיסטוריה של main
 claude/book-hub-integration-v1	60d407b3cd61	88	ancestor	הראש בהיסטוריה של main
@@ -105,7 +85,6 @@ claude/els-step3-identity	7045f7b3cf4e	104	ancestor	הראש בהיסטוריה 
 claude/els-table	58ae2b2c8fbc	171	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/email-setup-94pkxm	d9ba1ba78aad	140	ancestor	הראש בהיסטוריה של main
 claude/email-verification-signups-xy86rr	141a7443153a	138	ancestor	הראש בהיסטוריה של main
-claude/engine-language-learning-jn90b3	21af044cf830	135	ancestor	הראש בהיסטוריה של main
 claude/english-expansion-y3op9z	453f996a17fc	144	ancestor	הראש בהיסטוריה של main
 claude/english-journal-entries-m5dpnm	59c4c90cd430	148	ancestor	הראש בהיסטוריה של main
 claude/f1b-private-family-ledger	8a815bcbeada	100	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
@@ -136,9 +115,6 @@ claude/hebrew-greeting-vzils1	391f74718699	146	ancestor	הראש בהיסטור�
 claude/hebrew-greeting-x5tgh3	6df99e7b4b2d	146	ancestor	הראש בהיסטוריה של main
 claude/hebrew-greeting-yugug1	54950f5c7217	144	ancestor	הראש בהיסטוריה של main
 claude/hebrew-post-creation-8ossyk	97b7fe10bd21	150	ancestor	הראש בהיסטוריה של main
-claude/heichal-gematria-capability-hook-v1	29e102952210	70	ancestor	הראש בהיסטוריה של main
-claude/heichal-gematria-opening-ui-wiring-v1	db49af6b4540	70	ancestor	הראש בהיסטוריה של main
-claude/hidushim-beit-midrash-forum-mdhet2	909cc81765f7	126	ancestor	הראש בהיסטוריה של main
 claude/homepage-videos-section-2uvla1	e2d851301309	116	ancestor	הראש בהיסטוריה של main
 claude/human-gate-provenance-a757eeec-lzocl4	83372895890d	101	ancestor	הראש בהיסטוריה של main
 claude/image-resize-placement-cthjfb	99455b868d16	161	ancestor	הראש בהיסטוריה של main
@@ -146,21 +122,17 @@ claude/image-tagging-3pmxst	b1e845d024b7	130	ancestor	הראש בהיסטורי�
 claude/infrastructure-load-check-z3qz0g	45b0ddcee207	116	ancestor	הראש בהיסטוריה של main
 claude/jacob-kirsh-videos-hb90ov	1441a792d650	86	ancestor	הראש בהיסטוריה של main
 claude/lab-els-scan-recommendations-so42nt	40e5f050e7d3	100	ancestor	הראש בהיסטוריה של main
-claude/legacy-removal-integration-20261105	764fc56201e3	27	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/letter-skips-comprehensive-guide-ltltwg	0394fc9df7ac	138	ancestor	הראש בהיסטוריה של main
 claude/live-state-resolution-vmk90g	ac2f3339e3b5	102	ancestor	הראש בהיסטוריה של main
 claude/live-sync-v5.3-reconciliation	3638ba387daf	99	ancestor	הראש בהיסטוריה של main
 claude/mah-zeh-42d24n	4390d3992e58	116	ancestor	הראש בהיסטוריה של main
 claude/master-0b-post-release-pointer-sync	edb4898df6d6	87	ancestor	הראש בהיסטוריה של main
 claude/media-posts-gallery-foundation-closure	0f73b41523a9	91	ancestor	הראש בהיסטוריה של main
-claude/members-logo	c3887c2a2d4e	171	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/menu-desktop-review-f7udqx	7ca528ab98f0	132	ancestor	הראש בהיסטוריה של main
 claude/metatron-statistics-message-1uejjq	bab43cdfb740	118	ancestor	הראש בהיסטוריה של main
 claude/multi-source-convergence-writer-v1	bac7bd7fd996	91	ancestor	הראש בהיסטוריה של main
 claude/name-test-page-plan-9iqjso	c4776cd5b561	137	ancestor	הראש בהיסטוריה של main
 claude/names-search-page-k9woev	b4ae11f8386b	126	ancestor	הראש בהיסטוריה של main
 claude/new-researcher-pages-7vsltu	51a0a6ec455b	120	ancestor	הראש בהיסטוריה של main
-claude/now-or-geula-inline-video-20261124	c4f598a21b32	0	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main (השער)
 claude/numeric-research-root-implement	83427b80b79e	100	ancestor	הראש בהיסטוריה של main
 claude/numeric-root-finalization	7644cbb6eb38	100	ancestor	הראש בהיסטוריה של main
 claude/open-journal-mq5nz2	2c3fc848bfd7	131	ancestor	הראש בהיסטוריה של main
@@ -170,16 +142,11 @@ claude/openweb-sso-implementation-j7mp8k	82af5010e415	83	ancestor	הראש בה�
 claude/page-name-nudges	83fd4cab831b	97	ancestor	הראש בהיסטוריה של main
 claude/payments-standing-orders-o8wj1o	b416fda62c6f	112	ancestor	הראש בהיסטוריה של main
 claude/person-family-integration-v1	b37a792b301b	99	ancestor	הראש בהיסטוריה של main
-claude/person-life-journey-v1	df39acbe7dd9	100	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/post-image-search-udu0um	4e64061057cc	147	ancestor	הראש בהיסטוריה של main
 claude/private-research-collections-78vium	1579c77454a7	102	ancestor	הראש בהיסטוריה של main
 claude/profiles-canonical-table-ok4cwj	c83ea209bb0c	132	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/project-health-check-v8vyhm	da63d16a8390	148	ancestor	הראש בהיסטוריה של main
 claude/promo-ticker	96cc2aa5a36a	108	ancestor	הראש בהיסטוריה של main
-claude/raziel-hagadol-ercdtt	05405d97562b	132	ancestor	הראש בהיסטוריה של main
-claude/raziel-messages-check-g1609u	3662c69b2512	102	ancestor	הראש בהיסטוריה של main
-claude/raziel-whatsapp-notifications-v1	b4d5ec47132e	57	ancestor	הראש בהיסטוריה של main
-claude/raziel-whatsapp-response-speed-v1	6d01e7f08349	57	ancestor	הראש בהיסטוריה של main
 claude/recent-group-messages-mtic6k	89c403acdc5d	132	ancestor	הראש בהיסטוריה של main
 claude/remove-tinker-homepage-pmw987	6cb490b9aa5d	125	ancestor	הראש בהיסטוריה של main
 claude/remove-writers-nav-list	731e62f4c6c1	97	ancestor	הראש בהיסטוריה של main
@@ -194,19 +161,16 @@ claude/roadmap-v4	d0d2e5f18c77	104	cherry0	git cherry: כל קומיט שווה 
 claude/royal-context-bar-provenance-fix	96d292a0a498	88	ancestor	הראש בהיסטוריה של main
 claude/rule-application-provenance-v1	6b060e76d3e4	91	ancestor	הראש בהיסטוריה של main
 claude/sap-base-load-test-x8ettc	7e6cfb468922	132	ancestor	הראש בהיסטוריה של main
-claude/search-wall-private-20261121	23fc905eab24	11	ancestor	הראש בהיסטוריה של main
 claude/sefer-yetzirah-source-integration	e4984bb4dfe2	87	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/session-planning-review-n3hxql	f9ebb02a7401	150	ancestor	הראש בהיסטוריה של main
 claude/shalom-ck2h4o	23d8a4c1f7f7	120	ancestor	הראש בהיסטוריה של main
 claude/site-shares-24h-ey1fjw	f2a52e704b8e	115	ancestor	הראש בהיסטוריה של main
 claude/sod1820-intake-readiness-8yud6u	79a0ad49a694	99	ancestor	הראש בהיסטוריה של main
 claude/sod1820-person-security-fix	6b927c8e4956	99	ancestor	הראש בהיסטוריה של main
-claude/sod1820-personal-journey-research-kr4mcp	44faddcbb0b9	99	ancestor	הראש בהיסטוריה של main
 claude/sod1820-research-intake-ijouwk	a7f3adfbd98d	99	ancestor	הראש בהיסטוריה של main
 claude/sod1820-roadmap-reconciliation-jmbti4	56556be29945	99	ancestor	הראש בהיסטוריה של main
 claude/sod1820-ssot-audit-u5gplb	b033599b68f3	103	ancestor	הראש בהיסטוריה של main
 claude/source-deep-research-orchestration-sec9	413fcb0a34fb	90	ancestor	הראש בהיסטוריה של main
-claude/spatial-v2-renderer-expansion	8a112d1c9f60	97	ancestor	הראש בהיסטוריה של main
 claude/sso-migration-followup-d3yhai	e1c6a0054ffc	143	ancestor	הראש בהיסטוריה של main
 claude/stop-bot-activity-groups-1tjxcw	4649eed44cb7	133	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/story-display-restrictions-prq2oq	6f8fb9a2a278	106	ancestor	הראש בהיסטוריה של main
@@ -216,7 +180,6 @@ claude/traffic-intel-v6-clean-composition	a5d188df021b	86	ancestor	הראש בה
 claude/tree-program-status-check-ot3k07	9ff21483f0cb	132	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/user-profile-pages-iv0x9j	9373e4cc0f70	148	ancestor	הראש בהיסטוריה של main
 claude/vercel-analytics	ff9b2da9e470	171	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-claude/verse-identity-foundation-audit-j67tu5	4be3f19e6aa1	86	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/video-category-link-9dht4x	87c8e5ccbd9e	114	ancestor	הראש בהיסטוריה של main
 claude/video-dimension-five-transcript-me9vu5	a5962f52163c	84	ancestor	הראש בהיסטוריה של main
 claude/video-display-matrix-0xpmtj	1856a9ff86f5	133	ancestor	הראש בהיסטוריה של main
@@ -227,13 +190,11 @@ claude/whatsapp-auto-reply-setup-3v3l0q	dff1c61113c1	115	ancestor	הראש בה�
 claude/worcel-investigation-nv1377	9821565de83a	134	ancestor	הראש בהיסטוריה של main
 claude/work-journal-today-pizwkt	e2ac8363ef3b	95	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/world-source-depth-slice	7e86dacda0b8	55	ancestor	הראש בהיסטוריה של main
-claude/writer-os-h5k9ww	fb0d2dad80e6	110	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 claude/writers-rail-freshness-source	2109110bd5b2	90	ancestor	הראש בהיסטוריה של main
 claude/yaniv-researcher-workbench-v1	5043768bdd65	57	ancestor	הראש בהיסטוריה של main
 claude/zvi-full-corpus-dossier	796b3a3d62d6	98	ancestor	הראש בהיסטוריה של main
 claude/zvi-human-gate-workflow	40ac430db247	99	ancestor	הראש בהיסטוריה של main
 claude/zvi-image-ocr-pilot	58f8d93c789e	99	ancestor	הראש בהיסטוריה של main
-codex/1456-sitewide-statistics-20261120	db3c4d4ed925	12	ancestor	הראש בהיסטוריה של main
 codex/connection-depth-fidelity-20261010	60e0a84242c0	53	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 codex/els-advanced-live-forms-20261011	c6f59c0aad6e	52	ancestor	הראש בהיסטוריה של main
 codex/els-classic-public-opening-20261012	e7f2510cae4b	51	ancestor	הראש בהיסטוריה של main
@@ -243,10 +204,7 @@ codex/els-research-workspace	582f96873559	52	ancestor	הראש בהיסטורי�
 codex/g4-group-source-repeats-20261013	106fda82b6c8	51	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 codex/g4-visual-gate-popup-20261013	a7f996f37fa9	51	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/2029-claude-unified-base-20261011	05f2b09f79c9	52	ancestor	הראש בהיסטוריה של main
-gpt/2029-current-main-release-handoff-20261104	aa27f03fa3bb	28	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-gpt/2029-images-sitemap-handoff-20261104	f81f8b6b8f39	28	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/2029-integrated-preview-20261010	cf608516e36f	52	ancestor	הראש בהיסטוריה של main
-gpt/account-merge-consent-phase1-20261105	03e74edfbeae	28	ancestor	הראש בהיסטוריה של main
 gpt/ahavat-torah-lossless-continuation-a-p16-57	004fc421399a	92	ancestor	הראש בהיסטוריה של main
 gpt/atbach-method-correctness-20260902-v2	8f0ba1a1dbe6	91	ancestor	הראש בהיסטוריה של main
 gpt/authorization-bedrock-reproducibility-v1	b692e9504b50	85	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
@@ -261,7 +219,6 @@ gpt/els-85-capability-canonical-closure-rebased	17e5874dccfa	92	ancestor	הרא�
 gpt/els-g3-runtime-closure-v1	90618c1367b2	64	ancestor	הראש בהיסטוריה של main
 gpt/els-state-port	bcb3833c04ea	101	ancestor	הראש בהיסטוריה של main
 gpt/els-system-integration	171157cad152	100	ancestor	הראש בהיסטוריה של main
-gpt/entity-hub-1237-observatory-v1	d805ba9177be	88	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/entity-publishing-indexability-v2-current-main	6a378505945f	82	ancestor	הראש בהיסטוריה של main
 gpt/explorer-v1-slice7-search-composition	f7843f27a3d7	86	ancestor	הראש בהיסטוריה של main
 gpt/g2-p0-containment-v1	dbd885ac38bf	80	ancestor	הראש בהיסטוריה של main
@@ -272,19 +229,16 @@ gpt/g2-v12-release-check2	5f4e9fe70e88	79	ancestor	הראש בהיסטוריה �
 gpt/g2-v12-release-check3	5f4e9fe70e88	79	ancestor	הראש בהיסטוריה של main
 gpt/g2-v12-release-check4	5f4e9fe70e88	79	ancestor	הראש בהיסטוריה של main
 gpt/g3-2029-transition-branding-rollout-v1	e0d8967d68c6	74	ancestor	הראש בהיסטוריה של main
-gpt/g3-d2-public-material-current-main-v2	916480c35f09	63	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/g3-h2-legacy-subscription-coverage-v1	620ac183d6b6	64	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/g3-h2-legacy-subscription-coverage-v1-reconcile	83b100226c74	64	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/g3-openai-agents-items-race-fix-v1	f78fafee06a8	78	ancestor	הראש בהיסטוריה של main
 gpt/g3-security-preclosure-admin-rpc-parity-v1	079535911215	64	ancestor	הראש בהיסטוריה של main
-gpt/g3-system-frame-command-island-polish-v1	63c76b1640fb	76	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/home-hero-actions-lower-v1	7057edefefea	88	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/home-motion-preview-20261012	92e3a929d980	52	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/left-companion-preview-20261012	69baeb8d6e6a	52	ancestor	הראש בהיסטוריה של main
 gpt/legacy-dark-background-20260930	fb5a107ced27	64	ancestor	הראש בהיסטוריה של main
 gpt/legacy-number-numbernoindex-hotfix-v1	c04eb1c8aeb6	64	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/numeric-router-roadmap-sync	0bbc88736aae	98	ancestor	הראש בהיסטוריה של main
-gpt/pesukim-year-journey-import	2a05181433a7	99	ancestor	הראש בהיסטוריה של main
 gpt/portable-research-context-closure-20260901	b54f93f0318c	92	ancestor	הראש בהיסטוריה של main
 gpt/preview-post-hierarchy-20261011	32dc59a30bc7	52	ancestor	הראש בהיסטוריה של main
 gpt/preview-visual-calibration-20261011	b25317630fe1	52	ancestor	הראש בהיסטוריה של main
@@ -300,7 +254,6 @@ gpt/restore-core-tool-navigation	71b028bfcd04	87	ancestor	הראש בהיסטו�
 gpt/roadmap-cross-research-engine	9b6863918a8b	103	ancestor	הראש בהיסטוריה של main
 gpt/roadmap-session-closure-20260905	a580b85c684e	88	ancestor	הראש בהיסטוריה של main
 gpt/semantic-animation-projection-v1-fix1	cbe695a667f4	59	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
-gpt/spatial-v2-zvi-expansion	b4b45af3a149	97	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
 gpt/system-map-vision-refresh-v1	01eb780aa4b7	83	ancestor	הראש בהיסטוריה של main
 gpt/tmp-dim5-poster-transport	5043768bdd65	57	ancestor	הראש בהיסטוריה של main
 gpt/unified-2029-contextual-goldens-reconcile-v1	cec4f1e9282d	63	cherry0	git cherry: כל קומיט שווה לשינוי שכבר ב־main
@@ -313,6 +266,5 @@ gpt/world-golden-connected-live-v1	49ebb4914dd2	62	ancestor	הראש בהיסט�
 legacy-live-base	99249526e91f	50	ancestor	הראש בהיסטוריה של main
 noop	7274a8b159d7	92	ancestor	הראש בהיסטוריה של main
 preview/home-week-ago	325b1416c27c	116	ancestor	הראש בהיסטוריה של main
-release/auth-p0-20261110	1f0867ffbbe8	22	ancestor	הראש בהיסטוריה של main
 release/context-rail-dual-rail-preview-v1	8fdaa0a96be0	58	ancestor	הראש בהיסטוריה של main
 release/context-rail-semantic-preview-v1	fb98e65fa4fa	59	ancestor	הראש בהיסטוריה של main
