@@ -121,7 +121,6 @@
     "העתק קישור",
     "הפעל התראות",
     "השהיית תנועת המטריצה",
-    "התראות",
     "חזרה לשיחה",
     "חיפוש",
     "לכל המקורות ב״עכשיו״ ←",
@@ -164,7 +163,6 @@
     "שתף כתמונה",
     "→ חזרה לשיחות",
     "📖 לפוסט המלא",
-    "🔔 או קבלו התראות מיידיות בדפדפן",
     "🔗"
    ],
    "tests": [
@@ -326,7 +324,6 @@
     "הקודם",
     "השהיית תנועת המטריצה",
     "התחברות",
-    "התראות",
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חזרה לשיחה",
@@ -377,7 +374,8 @@
     "רגיל",
     "רישום המכשיר הזה",
     "רענון מהמקור",
-    "שיתוף"
+    "שיתוף",
+    "שלח לרזיאל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -550,25 +548,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
@@ -1780,25 +1772,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/content-first-2029.browser.mjs",
@@ -1837,25 +1823,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -1893,25 +1873,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -1950,25 +1924,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/footer-2029.test.mjs",
@@ -4083,7 +4051,6 @@
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
-    "התראות",
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חפש",
@@ -4118,8 +4085,7 @@
     "תלת־ממד",
     "← כל הפוסט",
     "✕",
-    "✕ סגירה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "✕ סגירה"
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
@@ -5386,25 +5352,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/admitted-numbers-2029.test.mjs",
@@ -7088,14 +7048,8 @@
   "push_subscription_delete_v1": {
    "routes": [
     "/",
-    "/number",
-    "/privacy",
-    "/unsubscribe",
-    "/updates",
-    "/map",
     "/2029/preview/follow-center",
-    "/world",
-    "*"
+    "/world"
    ],
    "tests": [
     "test/def001-email-exposure-contract.test.mjs",
@@ -7107,14 +7061,8 @@
   "push_subscription_upsert_v1": {
    "routes": [
     "/",
-    "/number",
-    "/privacy",
-    "/unsubscribe",
-    "/updates",
-    "/map",
     "/2029/preview/follow-center",
-    "/world",
-    "*"
+    "/world"
    ],
    "tests": [
     "test/def001-email-exposure-contract.test.mjs",
@@ -7762,21 +7710,21 @@
    "routesWithAnyTest": 2,
    "rpcs": 52,
    "tableWrites": 34,
-   "buttonLabels": 139
+   "buttonLabels": 137
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 32,
    "tableWrites": 31,
-   "buttonLabels": 126
+   "buttonLabels": 124
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 36,
-   "tableWrites": 33,
-   "buttonLabels": 84
+   "rpcs": 34,
+   "tableWrites": 31,
+   "buttonLabels": 82
   },
   "world-library": {
    "routes": 13,
@@ -7797,14 +7745,14 @@
    "routesWithAnyTest": 10,
    "rpcs": 51,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 100
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 29,
-   "tableWrites": 7,
-   "buttonLabels": 19
+   "rpcs": 27,
+   "tableWrites": 5,
+   "buttonLabels": 11
   },
   "ciphers": {
    "routes": 4,
