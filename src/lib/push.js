@@ -8,6 +8,10 @@ import { upsertPushSubscription, deletePushSubscription } from "./pushSubscripti
 
 const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 export const PUSH_CONFIGURED = !!VAPID_PUBLIC;
+// ZURIEL 2.12.2026 (independent review): no push offer before a delivery path exists. Registering a device is possible, but nothing sends member-event push yet
+// (send-push is an admin broadcast; see db-proposals C3). Flip this ONLY in the change that ships the member-event sender; the personal area also reads the server's
+// own answer (notification_channel_sending_v1 -> push.delivery_path) and offers nothing unless both say yes.
+export const PUSH_MEMBER_DELIVERY = false;
 
 export function pushSupported() {
   return typeof window !== "undefined"

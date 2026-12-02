@@ -30,6 +30,7 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
   const [bindingAttempt, setBindingAttempt] = useState(0);
   const [consent, setConsent] = useState({ state: "loading" });
   const [sample, setSample] = useState({ state: "loading" });
+  const [sending, setSending] = useState({ state: "loading" });
   const [device, setDevice] = useState({ supported: false, configured: false, subscribed: false });
   const [confirming, setConfirming] = useState(null);
   const [pendingChannel, setPendingChannel] = useState({});
@@ -95,18 +96,21 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
   // PA2: the channel evidence. Each read is separate and bounded; a failed read is "not checked", never "nothing".
   useEffect(() => {
     let current = true;
-    setConsent({ state: userId ? "loading" : "unavailable" }); setSample({ state: userId ? "loading" : "unavailable" });
+    setConsent({ state: userId ? "loading" : "unavailable" }); setSample({ state: userId ? "loading" : "unavailable" }); setSending({ state: userId ? "loading" : "unavailable" });
     if (!userId) return () => { current = false; };
     const guard = fn => value => { if (current && active()) fn(value); };
     const failed = fn => () => { if (current && active()) fn({ state: "failed" }); };
     Promise.resolve().then(() => request(() => io.readConsent(userId))).then(guard(setConsent)).catch(failed(setConsent));
     Promise.resolve().then(() => request(() => io.readSample(userId))).then(guard(setSample)).catch(failed(setSample));
+    Promise.resolve().then(() => request(() => io.readSending(userId))).then(guard(setSending)).catch(failed(setSending));
     Promise.resolve().then(() => io.pushStatus?.()).then(guard(value => setDevice(value || { supported: false, configured: false, subscribed: false }))).catch(() => {});
     return () => { current = false; };
   }, [userId, io, consentAttempt]);
 
   async function changeChannel(channel, on) {
     if (!active() || !userId || consentLock.current || consent.state !== "ready") return;
+    // No push consent before the server has a delivery path for member events (the panel does not offer it; this is the second lock).
+    if (on && channel === "push" && !(sending.state === "ready" && sending.push.deliveryPath === true)) return;
     consentLock.current = true;
     setPendingChannel({ [channel]: on ? "granting" : "revoking" });
     let ok = false;
@@ -176,7 +180,7 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
     deliveryReadState: "unavailable" });
   const unreadCount = updates.state === "ready" ? updates.items.filter(item => !item.read_at).length : null;
   const channelPanel = buildChannelPanel({ principal: model.principal, prefsChannels: follows.state === "ready" && follows.channelState === "ready" ? follows.channels : null,
-    server: consent, sample, wa: whatsApp, device, unread: unreadCount, pending: pendingChannel, confirming });
+    server: consent, sending, sample, wa: whatsApp, device, unread: unreadCount, pending: pendingChannel, confirming });
   return <FollowCenter2029 model={model} channelPanel={channelPanel} returnHref={returnHref} readChange={readChange} loadedPage
     onChannelStart={channel => { if (!consentLock.current) { setPendingChannel({}); setConfirming(channel); } }} onChannelCancel={() => setConfirming(null)}
     onChannelConfirm={channel => changeChannel(channel, true)} onChannelRevoke={channel => changeChannel(channel, false)}

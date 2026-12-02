@@ -6,7 +6,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { getVisitorId } from "../lib/tracking.js";
 import { getNotificationPrefs } from "../lib/supabase.js";
 import { watchToggle } from "../lib/commandCenter.js";
-import { PUSH_CONFIGURED, pushSupported, enablePush } from "../lib/push.js";
+import { PUSH_CONFIGURED, PUSH_MEMBER_DELIVERY, pushSupported, enablePush } from "../lib/push.js";
 import { trackConversion } from "../lib/marketing.js";
 import { postPanelFollowAllowed } from "../lib/research/postFollowOpenStore2029.js";
 import { includesFollowSubject } from "../lib/followIdentity.js";
@@ -49,7 +49,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "×
   const P = paletteMode ? (DESIGN_V2_PALETTES[paletteMode] || auto) : auto;
   const { user } = useAuth();
   const [view, setView] = useState(() => blankView(""));
-  const pushReady = PUSH_CONFIGURED && pushSupported();
+  const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported();   // no device-registration offer before a member-event sender exists
   const idObj = user?.id ? { userId: user.id } : { visitorId: getVisitorId() };
   // Principal+topic scope: results that resolve after the account or topic changed must not touch the new scope.
   const io = followIO ?? DEFAULT_FOLLOW_IO;

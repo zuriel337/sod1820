@@ -104,7 +104,7 @@ a.fc-name{color:var(--s29-accent-text);text-decoration:underline;text-underline-
 /* PA2 (2.12.2026): the compact channel rows. One row per channel; a 44px Royal action on the same line when there is room, below the text on a phone. */
 .fc-channels{gap:8px}
 .fc-chan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--s29-line);border-radius:14px;padding:10px 12px;background:var(--s29-panel-soft)}
-.fc-chan[data-status=unavailable],.fc-chan[data-status=unknown],.fc-chan[data-status=needs]{border-style:dashed}
+.fc-chan[data-status=unavailable],.fc-chan[data-status=unknown],.fc-chan[data-status=needs],.fc-chan[data-status=confirm],.fc-chan[data-status=paused]{border-style:dashed}
 .fc-chan-text{min-width:0}
 .fc-chan-text strong{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--s29-type-ui,16px)}
 .fc-chan-text small{display:block;color:var(--s29-muted);font-size:var(--s29-type-small,16px);line-height:1.4}

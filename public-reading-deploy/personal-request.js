@@ -8,7 +8,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1)$/.exec(u.pathname)?.[1] : null;
+  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
@@ -91,6 +91,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
     // PA2 (ZURIEL 2.12.2026): explicit, revocable channel consent. The caller is the JWT's user (server side auth.uid()); the body can name only a channel,
     // a boolean and the one source. No user id, address, number or free text is accepted here, so nothing can be set for another account.
     if (rpc === "notification_channel_state_v1") return keys(body,[]) ? forward() : denied();
+    if (rpc === "notification_channel_sending_v1") return keys(body,[]) ? forward() : denied();   // C2 v2: what the server would send now, per channel, for the JWT user only
     if (rpc === "notification_channel_set_v1") return keys(body,["p_channel","p_on","p_source"]) && ["email","push","whatsapp"].includes(body.p_channel)
       && typeof body.p_on === "boolean" && body.p_source === "personal-area" ? forward() : denied();
     if (rpc === "research_state_snapshot_v1") return keys(body,["p_expected_user_id"]) && body.p_expected_user_id === uid ? forward() : denied();

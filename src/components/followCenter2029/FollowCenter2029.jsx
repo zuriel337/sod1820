@@ -113,7 +113,7 @@ export default function FollowCenter2029({ model, channelPanel = null, returnHre
               {channelPanel.rows.map((row) => <li key={row.key} className="fc-chan" data-channel={row.key} data-status={row.status} style={tv(row.status === "on" ? "action" : "ordinary", row.status === "on" || row.status === "off" ? "active" : "unavailable")}>
                 <IconTile2029 name={row.icon} purpose={row.status === "on" ? "action" : "ordinary"} state={row.status === "unavailable" || row.status === "unknown" || row.status === "needs" ? "unavailable" : "active"} />
                 <div className="fc-chan-text">
-                  <strong>{row.label}<span className="fc-chip" data-on={row.status === "on"}>{row.status === "on" ? "פעיל" : row.status === "needs" ? "נדרש חיבור" : row.status === "unknown" ? "לא נבדק" : row.status === "unavailable" ? "לא זמין עדיין" : "כבוי"}</span></strong>
+                  <strong>{row.label}<span className="fc-chip" data-on={row.status === "on"}>{row.status === "on" ? "פעיל" : row.status === "needs" ? "נדרש חיבור" : row.status === "confirm" ? "נדרש אישור" : row.status === "paused" ? "מושהה" : row.status === "unknown" ? "לא נבדק" : row.status === "unavailable" ? "לא זמין עדיין" : "כבוי"}</span></strong>
                   <small>{row.line}</small>
                   {row.evidence ? <small className="fc-chan-evidence">{row.evidence}</small> : null}
                   {row.consentText ? <p className="fc-chan-consent" role="note">{row.consentText}</p> : null}
