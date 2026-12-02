@@ -53,10 +53,6 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         cipher(4, "צופן פרטי", "2026-10-22T10:00:00Z", { visibility: "private" }),
         cipher(5, "צופן בטיוטה", "2026-10-23T10:00:00Z", { status: "draft" }),
         cipher(7, "צופן שהוסר מהספרייה", "2026-11-28T10:00:00Z", { status: "hidden" }),
-        // Older visible ciphers: the Home's rolling window takes the newest three, its shelf continues with the ones after them.
-        cipher(8, "צופן ספטמבר א", "2026-09-20T10:00:00Z"),
-        cipher(9, "צופן ספטמבר ב", "2026-09-10T10:00:00Z", { source: "admin" }),
-        cipher(10, "צופן ספטמבר ג", "2026-09-01T10:00:00Z"),
       ];
       const requests = [], errors = [];
       await context.route("**/*", async route => {
@@ -96,25 +92,23 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const dates = () => row.locator("time").evaluateAll(list => list.map(time => time.dateTime));
       const waitForName = name => row.getByText(name, { exact: true }).waitFor();
       const latestReads = () => requests.filter(req => req.hidden === "not.is.true");
-      // The library lists the six newest; the Home (ZURIEL 2.12.2026) rolls the newest THREE in its window and the shelf continues after them: no cipher twice on the Home.
-      const initial = ["צופן שהתווסף אחר כך", "צופן ותיק", "צופן ספטמבר א", "צופן ספטמבר ב", "צופן ספטמבר ג"];
-      const homeShelf = initial.slice(3);
-      const windowRefs = () => page.locator("[data-home-cipher-window] .h29-cw-slide").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-public-source-ref")));
+      const initial = ["צופן שהתווסף אחר כך", "צופן ותיק"];
       await page.goto(origin + "/2029");
       await page.locator("[data-home-royal-opening]").waitFor();
       const shelf = page.locator(".h29-cipher-slot");
+      assert.deepEqual(latestReads(), [], "the opening keeps the cipher reader deferred");
       await shelf.scrollIntoViewIfNeeded();
       await row.waitFor();
       assert.equal(await page.locator(".h29-cipher-slot [data-latest-ciphers]").count(), 1);
       await row.getByRole("heading", { name: releaseSurfaces ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו", exact: true }).waitFor();
       const before = await row.boundingBox();
+      if (before.y >= options.viewport.height + 256) assert.deepEqual(latestReads(), [], "reading follows approach");
       await row.scrollIntoViewIfNeeded();
-      await waitForName(homeShelf[0]);
-      assert.deepEqual(await names(), homeShelf, "the shelf continues after the window's three");
-      assert.deepEqual(await dates(), ["2026-09-10T10:00:00Z", "2026-09-01T10:00:00Z"]);
-      assert.deepEqual(await windowRefs(), ["els_records:2", "els_records:1", "els_records:8"], "the window rolls the three newest");
+      await waitForName(initial[0]);
+      assert.deepEqual(await names(), initial);
+      assert.deepEqual(await dates(), ["2026-10-11T10:00:00Z", "2026-10-01T10:00:00Z"]);
       assert.equal(await row.locator("h2 img").getAttribute("src"), "/brand/2029/source-logos/els.webp");
-      assert.match(await row.locator(".cipher-latest-image img").first().getAttribute("src"), /latest-shape-9/);
+      assert.match(await row.locator(".cipher-latest-image img").first().getAttribute("src"), /latest-shape-2/);
       assert.equal(await row.getByText("צופן המערכת", { exact: true }).count(), 1);
       assert.equal(await row.getByText("צופן חוקר", { exact: true }).count(), 1);
       assert.equal(latestReads().length, 1);
@@ -122,15 +116,14 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       assert.equal(query.order, "created_at.desc.nullslast,id.desc");
       assert.equal(query.status, "eq.published");
       assert.equal(query.visibility, "eq.public");
-      assert.equal(query.limit, "13", "ONE shared read of twelve (+1) serves the window and the shelf");
+      assert.equal(query.limit, "7");
       await row.getByRole("link", { name: "לספריית הצפנים" }).click();
       await page.waitForURL("**/codes");
       await page.getByLabel("מיון הספרייה").waitFor();
       await page.locator(".public-library29 [data-latest-ciphers]").scrollIntoViewIfNeeded();
       await waitForName(initial[0]);
       assert.deepEqual(await names(), initial);
-      assert.deepEqual({ ...latestReads()[1], limit: null }, { ...query, limit: null }, "both surfaces use the identical reader (the Home reads more rows because it also fills the window)");
-      assert.equal(latestReads()[1].limit, "7");
+      assert.deepEqual(latestReads()[1], query, "both surfaces use the identical reader");
       await page.getByLabel("מיון הספרייה").selectOption("rarity");
       await page.waitForURL("**/codes?sort=rarity");
       assert.deepEqual(await names(), initial, "library sort does not change the latest row");
@@ -139,14 +132,13 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       rows.push(newest);
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       await waitForName(newest.title);
-      assert.deepEqual(await names(), [newest.title, ...initial.slice(0, 5)]);
+      assert.deepEqual(await names(), [newest.title, ...initial]);
       await page.goto(origin + "/2029");
       await shelf.scrollIntoViewIfNeeded();
+      await waitForName(newest.title);
       await row.scrollIntoViewIfNeeded();
-      await waitForName("צופן ספטמבר א");
-      assert.deepEqual(await names(), ["צופן ספטמבר א", "צופן ספטמבר ב", "צופן ספטמבר ג"], "the new cipher joined the window; the shelf moved on");
-      assert.deepEqual(await windowRefs(), ["els_records:" + newest.id, "els_records:2", "els_records:1"]);
-      assert.equal((await dates())[0], "2026-09-20T10:00:00Z");
+      assert.deepEqual(await names(), [newest.title, ...initial]);
+      assert.equal((await dates())[0], newest.created_at);
       assert.doesNotMatch(await page.locator("body").innerText(), /(?:ELS|מערכת|גרסת)\s+2029|2029\s*·\s*BUILD/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       if (releaseSurfaces) {
@@ -175,7 +167,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         await page.waitForURL(url => url.pathname + url.search === workspaceHref);
         await exactRead;
       } else {
-        await page.locator("[data-home-cipher-window]").getByRole("link", { name: new RegExp(newest.title) }).click();
+        await row.getByRole("link", { name: new RegExp(newest.title) }).click();
         await page.waitForURL("**/codes/" + newest.slug);
         await page.locator(".public-library29-detail").waitFor();
       }

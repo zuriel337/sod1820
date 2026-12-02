@@ -20,7 +20,7 @@ const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
 const HomeOrGeulaStories2029 = lazy(() => import("./HomeOrGeulaStories2029.jsx"));
 const HomeExternalIntake2029 = lazy(() => import("./HomeExternalIntake2029.jsx"));
-const HomeCipherWindow2029 = lazy(() => import("./HomeCipherWindow2029.jsx"));
+const HomeMovieCipher2029 = lazy(() => import("./HomeMovieCipher2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
@@ -206,11 +206,11 @@ function SeriesLatestItem({ item, series }) {
 // member and without an approved sample it renders nothing; the series page link and the products list appear only once the
 // series has a member, so they never lead to an empty page. The list is the series' exact-tag membership, newest first by the
 // Post's publication date; nothing is admitted by title, author or category.
-const HOME_MAP_LATEST = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
+const HOME_MAP_LATEST = 3, HOME_MAP_WINDOW = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
 const isFreshMapItem = item => { const at = Date.parse(item?.publishedAt); return Number.isFinite(at) && Date.now() - at >= 0 && Date.now() - at < HOME_MAP_FRESH_MS; };
-function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], slot = null }) {
+function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], windowFamilyKey = null, exclude = [], loading = false }) {
   const items = Array.isArray(series?.items) ? series.items : [];
-  if (!teaser && !items.length && !slot) return null;
+  if (!teaser && !items.length && !windowFamilyKey) return null;
   const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
   const open = items.length > 0;
   const total = Number.isFinite(Number(series?.total)) ? Number(series.total) : items.length;
@@ -223,7 +223,15 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], sl
     const key = item.sourceRef || item.id;
     if (!latestIds.has(key) && !pool.some(other => (other.sourceRef || other.id) === key)) pool.push(item);
   }
-  const famAll = seriesFamilyRows2029(pool, families);
+  // The family whose newest Posts roll in the window (movies-cipher): its Posts are taken out of the pool (and out of everything the Home's "עדכונים אחרונים" already shows), and its row
+  // is not drawn again below: the window's own link is its entrance. A Post therefore appears once in the card and once on the Home.
+  const windowFamily = windowFamilyKey ? families.find(family => family.key === windowFamilyKey && family.category) : null;
+  const shownAbove = new Set((Array.isArray(exclude) ? exclude : []).map(model => String(model?.id || "").replace(/^post:/, "")).filter(Boolean));
+  const windowItems = windowFamily ? pool.filter(item => Array.isArray(item.categories) && item.categories.includes(windowFamily.category) && !shownAbove.has(String(item.id))).slice(0, HOME_MAP_WINDOW) : [];
+  const windowKeys = new Set(windowItems.map(item => item.sourceRef || item.id));
+  // A movie-cipher Post that "עדכונים אחרונים" already shows is not slipped into the card's other lists either.
+  const isMovie = item => windowFamily && Array.isArray(item.categories) && item.categories.includes(windowFamily.category);
+  const famAll = seriesFamilyRows2029(pool.filter(item => !windowKeys.has(item.sourceRef || item.id) && !(isMovie(item) && shownAbove.has(String(item.id)))), windowFamily ? families.filter(family => family.key !== windowFamilyKey) : families);
   // The sample IS an example of its source Post. When that Post is a member shown by a family row (today: שבילי שפה, post 5018), the sample
   // sits attached under that Post, that row comes first, and nothing is left empty beside it. Otherwise the sample stays on its own as before.
   const leadIndex = teaser ? famAll.rows.findIndex(row => row.item && row.item.sourceRef === teaser.sourceRef) : -1;
@@ -247,7 +255,7 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], sl
       {open ? <Link className="h29-series-name h29-rm-title" to={seriesHref}>{spec.label}</Link> : <h3 className="h29-series-name h29-rm-title">{spec.label}</h3>}
       <SeriesBell2029 seriesKey={spec.key} label={spec.label} />
     </div>
-    {!attached ? (sample || slot) : null}
+    {!attached ? (sample || (windowFamily ? <Suspense fallback={null}><HomeMovieCipher2029 items={windowItems} family={windowFamily} loading={loading} /></Suspense> : null)) : null}
     {open || families.length ? <section className="h29-rm-products h29-rm-fams" aria-label="הפוסטים במפה" data-home-rm-products="true">
       {latest.length ? <><h4>הכי חדש במפה</h4>
         <ul className="h29-rm-latest r29" aria-label="הכי חדש במפה" data-home-rm-latest="true">
@@ -312,8 +320,8 @@ function useHomeSeries() {
 }
 
 // The primary series comes first (the owner's list order) in its own area right after the live updates.
-// ZURIEL 2.12.2026: the map card no longer carries the "BERESHIT = 86" sample; the three newest ciphers roll in its place (HomeCipherWindow2029). The sample's code and its approval stay
-// in the series identity; flipping this constant brings it back.
+// ZURIEL 2.12.2026: the map card no longer carries the "BERESHIT = 86" sample; the newest Posts of "הצופן בסרטים" roll in its place (HomeMovieCipher2029). The sample's code and its approval
+// stay in the series identity; flipping this constant brings it back.
 const HOME_MAP_SAMPLE = false;
 function HomeFlagshipRegion({ state, worldOpen, exclude = [] }) {
   const primarySpec = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null;
@@ -322,7 +330,7 @@ function HomeFlagshipRegion({ state, worldOpen, exclude = [] }) {
   return <section className="h29-sec h29-flagship-section" aria-label="מפת המציאות" data-home-flagship="true">
     <div className="h29-series-grid" aria-busy={state.loading} data-home-public-series="true">
       <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={HOME_MAP_SAMPLE ? seriesHomeTeaser2029(primarySpec) : null} families={seriesHomeFamilies2029(primarySpec)} extra={state.familyItems}
-        slot={HOME_MAP_SAMPLE ? null : <Suspense fallback={null}><HomeCipherWindow2029 exclude={exclude} /></Suspense>} />
+        windowFamilyKey={HOME_MAP_SAMPLE ? null : "movies-cipher"} exclude={exclude} loading={state.loading} />
       {worldOpen && import.meta.env.VITE_MAP_READING_RELEASE === "true" ? <Link className="h29-series-more" to="/world?view=reality-map">לציר מפת המציאות ←</Link> : null}
     </div>
   </section>;
@@ -441,7 +449,7 @@ function HomeStandalonePosts({ exclude, admitted, admissionRef }) {
         : shown.map(post => <li className="h29-recent-item" data-home-standalone-post={post.slug} key={post.id}>
           <Link to={postHref(post.sourcePost)}>
             <Media src={post.poster} fallback="✦" className="h29-recent-thumb" slot="compact" />
-            <span><strong>{clean(post.title)}</strong>{post.excerpt ? <small className="h29-recent-excerpt">{post.excerpt}</small> : null}<PublicationTime at={post.publishedAt} /></span>
+            <span><strong>{clean(post.title)}</strong><PublicationTime at={post.publishedAt} /></span>
           </Link>
         </li>)}
     </ul>
@@ -578,7 +586,7 @@ export default function HomeComposition2029({
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
     {HOME_SECTIONS_2029.ciphers ? <div ref={cipherShelfRef} className="h29-cipher-slot">
-      {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo exclude={updatesShown} /></Suspense> : null}
+      {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
     </div> : null}
 
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />

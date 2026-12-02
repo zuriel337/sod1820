@@ -29,7 +29,7 @@ await build({ stdin: { contents: `
   const UpdatedTime = () => null;
   const nowModels = () => [];
   const SeriesBell2029 = ({seriesKey}) => React.createElement('i', {'data-bell': seriesKey});
-  const Suspense = React.Suspense; const HomeCipherWindow2029 = () => null;
+  const Suspense = React.Suspense; const HomeMovieCipher2029 = () => null;
   const relativeTimeLabel = () => '';
   const Section = ({title, link, children, className}) => React.createElement('section', {className, 'aria-label': title}, link, children);
   ${components}

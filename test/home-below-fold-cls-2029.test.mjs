@@ -31,8 +31,9 @@ test("the stream reservation follows the river window it is built from", () => {
 test("the video row, the recent-post skeletons, the flight-story placeholder and the status line keep their loaded size", () => {
   assert.match(css, /\.h29-strip-row:empty \{ min-height: 139px; box-sizing: border-box; \}/);
   assert.match(composition, /<div className="h29-strip-row">\s*\{data\.videos\.map/);
-  assert.match(css, /\.h29-recent-item\.h29-skel \{ min-height: 91px; border: 0; border-radius: 10px; \}/);
-  assert.match(css, /@container h29 \(max-width: 620px\) \{ \.h29-recent-item\.h29-skel \{ min-height: 104px; \} \}/);
+  // The loading rows are the same fixed-height rows as the loaded ones (80px), so the list does not shift when the Posts arrive.
+  assert.match(css, /\.h29-recent-item\.h29-skel \{ min-height: 80px;/);
+  assert.match(css, /\.h29-recent-item > a \{[^}]*min-height: 80px;/);
   assert.match(css, /\.h29 \.sod29-flight-story\.is-loading > p \{ margin: 0; \}/);
   assert.match(css, /@container h29 \(max-width: 620px\) \{ \.h29-quiet \{ min-height: 66px; box-sizing: border-box; align-content: center; \} \}/);
 });

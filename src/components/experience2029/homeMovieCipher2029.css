@@ -1,4 +1,4 @@
-/* Layout and type of the rolling cipher window. Colours, rules and cards are the Royal layer's (royal2029.css); this file draws no button look. */
+/* Layout and type of the rolling movie-cipher window ("הצופן בסרטים"). Colours, rules and cards are the Royal layer's (royal2029.css); this file draws no button look. */
 .h29-cw { display: grid; gap: 8px; padding: 10px 12px 6px; min-width: 0; border-top: 1px solid color-mix(in srgb, var(--r29-gold) 24%, var(--s29-line)); }
 .h29-cw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .h29-cw-head h3 { margin: 0; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
@@ -9,7 +9,7 @@
 .h29-cw[data-calm] .h29-cw-stage { gap: 10px; }
 .h29-cw[data-calm] .h29-cw-slide { grid-area: auto; transition: none; }
 .h29-cw-image { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--s29-panel-soft); }
-.h29-cw-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.h29-cw-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .h29-cw-empty { color: var(--s29-brand-gold); }
 .h29-cw-slide strong { min-block-size: 2.7em; font: 600 15px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .h29-cw-slide small { color: var(--s29-muted); font: 400 12.5px/1.3 var(--s29-font-ui); min-block-size: 2.6em; }   /* two lines reserved: a roll never changes the height */
