@@ -1,6 +1,7 @@
 name: Research Sync Acceptance
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/lib/auth.js'
       - 'src/lib/research/ResearchProvider.jsx'
@@ -24,6 +25,7 @@ concurrency:
 
 jobs:
   personal-sync:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +58,7 @@ jobs:
 
   # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
   journal-browser:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
