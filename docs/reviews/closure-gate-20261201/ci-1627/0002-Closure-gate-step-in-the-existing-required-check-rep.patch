@@ -1,10 +1,10 @@
-From 52133a0a70d7a2ef784d0b54852bd65f7c0dc10d Mon Sep 17 00:00:00 2001
+From 58601f50afa3fa8c91928bc6833e4d6f58abc34a Mon Sep 17 00:00:00 2001
 From: claude <noreply@anthropic.com>
-Date: Tue, 1 Dec 2026 23:14:38 +0000
+Date: Wed, 2 Dec 2026 00:43:16 +0000
 Subject: [PATCH 2/2] Closure gate step in the existing required check (report
  only; enforce with vars.CLOSURE_GATE_ENFORCE=1)
 
-Prepared for the owner of #1627; not pushed. Reads open PRs and check runs only (pull-requests: read, checks: read).
+Reads open PRs and check runs only (pull-requests: read, checks: read); no secret, no new check name.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01H7739KpDFJ9rArHYbDjXFk
