@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T16:06:30.257Z",
+ "generatedAt": "2026-12-02T16:15:05.818Z",
  "runs": {
   "main|iPhone 13|dark": {
    "file": "main__ip13__dark.json",
@@ -1914,32 +1914,25 @@
      {
       "id": "messages-thread",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.35:1 need 4.5 (16px) button.r29-btn<div<div<div"
+       "→ לכל השיחות [button-quiet] 4.29:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      },
      {
       "id": "messages-inbox-failed",
       "fails": [
-       "ניסיון נוסף [button-quiet] 3.31:1 need 4.5 (16px) button.r29-btn<p<div<div"
+       "ניסיון נוסף [button-quiet] 4.23:1 need 4.5 (16px) button.r29-btn<p<div<div"
       ]
      },
      {
       "id": "messages-replies-failed",
       "fails": [
-       "ניסיון נוסף [button-quiet] 3.32:1 need 4.5 (16px) button.r29-btn<p<div<div"
+       "ניסיון נוסף [button-quiet] 4.26:1 need 4.5 (16px) button.r29-btn<p<div<div"
       ]
      },
      {
       "id": "messages-thread-failed",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.35:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "page-editor",
-      "fails": [
-       "👁 תצוגה מקדימה ← [button-quiet] 3.73:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
-       "➕ הוסף קישור [button-quiet] 3.81:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
+       "→ לכל השיחות [button-quiet] 4.29:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      }
     ],
@@ -2240,7 +2233,7 @@
       "n": 1
      },
      "header:main": {
-      "min": 5.75,
+      "min": 6.05,
       "text": "עורך הדף",
       "screen": "page-editor",
       "n": 3
@@ -2252,13 +2245,13 @@
       "n": 3
      },
      "header:button-gold": {
-      "min": 6.38,
+      "min": 8.17,
       "text": "האזור האישי",
       "screen": "research-data",
       "n": 1
      },
      "gold-ink": {
-      "min": 5.73,
+      "min": 7.34,
       "text": "השמורים והמחקר שלי",
       "screen": "research-data",
       "n": 1
@@ -2306,7 +2299,7 @@
       "n": 11
      },
      "button-quiet": {
-      "min": 3.31,
+      "min": 4.23,
       "text": "ניסיון נוסף",
       "screen": "messages-inbox-failed",
       "n": 5
@@ -2324,13 +2317,13 @@
       "n": 2
      },
      "header:button-quiet": {
-      "min": 7.06,
+      "min": 9.04,
       "text": "איך זה נראה לאורחים",
       "screen": "public-page",
       "n": 1
      },
      "button-gold": {
-      "min": 6.38,
+      "min": 8.17,
       "text": "צפייה בדף הציבורי",
       "screen": "public-page",
       "n": 1
@@ -2752,32 +2745,25 @@
      {
       "id": "messages-thread",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.36:1 need 4.5 (16px) button.r29-btn<div<div<div"
+       "→ לכל השיחות [button-quiet] 4.13:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      },
      {
       "id": "messages-inbox-failed",
       "fails": [
-       "ניסיון נוסף [button-quiet] 3.34:1 need 4.5 (16px) button.r29-btn<p<div<div"
+       "ניסיון נוסף [button-quiet] 4.11:1 need 4.5 (16px) button.r29-btn<p<div<div"
       ]
      },
      {
       "id": "messages-replies-failed",
       "fails": [
-       "ניסיון נוסף [button-quiet] 3.33:1 need 4.5 (16px) button.r29-btn<p<div<div"
+       "ניסיון נוסף [button-quiet] 4.09:1 need 4.5 (16px) button.r29-btn<p<div<div"
       ]
      },
      {
       "id": "messages-thread-failed",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.36:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "page-editor",
-      "fails": [
-       "👁 תצוגה מקדימה ← [button-quiet] 3.74:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
-       "➕ הוסף קישור [button-quiet] 3.82:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
+       "→ לכל השיחות [button-quiet] 4.13:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      }
     ],
@@ -3048,7 +3034,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 3.97:1 need 4.5",
        "היכל [footer/other] 2.39:1 need 4.5",
-       "בבנייה [footer/other] 2.12:1 need 4.5",
+       "בבנייה [footer/other] 2.13:1 need 4.5",
        "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.25:1 need 4.5"
       ]
@@ -3078,7 +3064,7 @@
       "n": 2
      },
      "header:main": {
-      "min": 5.74,
+      "min": 5.96,
       "text": "עורך הדף",
       "screen": "page-editor",
       "n": 3
@@ -3090,16 +3076,16 @@
       "n": 3
      },
      "header:button-gold": {
-      "min": 6.53,
+      "min": 8.04,
       "text": "האזור האישי",
       "screen": "research-data",
       "n": 1
      },
      "gold-ink": {
-      "min": 5.86,
-      "text": "השמורים והמחקר שלי",
-      "screen": "research-data",
-      "n": 1
+      "min": 7.21,
+      "text": "פרופיל ותמונה",
+      "screen": "profile",
+      "n": 4
      },
      "main": {
       "min": 5.77,
@@ -3144,7 +3130,7 @@
       "n": 11
      },
      "button-quiet": {
-      "min": 3.33,
+      "min": 4.09,
       "text": "ניסיון נוסף",
       "screen": "messages-replies-failed",
       "n": 6
@@ -3162,13 +3148,13 @@
       "n": 2
      },
      "header:button-quiet": {
-      "min": 7.25,
+      "min": 8.92,
       "text": "איך זה נראה לאורחים",
       "screen": "public-page",
       "n": 1
      },
      "button-gold": {
-      "min": 6.53,
+      "min": 8.04,
       "text": "צפייה בדף הציבורי",
       "screen": "public-page",
       "n": 1
@@ -3349,7 +3335,6 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
-    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
@@ -4112,32 +4097,7 @@
     "presetApplied": [
      "light"
     ],
-    "contrastFails": [
-     {
-      "id": "messages-thread",
-      "fails": [
-       "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-failed",
-      "fails": [
-       "ניסיון נוסף [button-quiet] 3.81:1 need 4.5 (16px) button.r29-btn<p<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-failed",
-      "fails": [
-       "ניסיון נוסף [button-quiet] 3.92:1 need 4.5 (16px) button.r29-btn<p<div<div"
-      ]
-     },
-     {
-      "id": "messages-thread-failed",
-      "fails": [
-       "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     }
-    ],
+    "contrastFails": [],
     "contrastFrameFails": [
      {
       "id": "research-data",
@@ -4428,7 +4388,7 @@
       "n": 1
      },
      "header:main": {
-      "min": 5.07,
+      "min": 5.33,
       "text": "הדף שלי",
       "screen": "public-page",
       "n": 2
@@ -4440,13 +4400,13 @@
       "n": 4
      },
      "header:button-gold": {
-      "min": 6.38,
+      "min": 8.17,
       "text": "האזור האישי",
       "screen": "research-data",
       "n": 1
      },
      "gold-ink": {
-      "min": 5.12,
+      "min": 6.56,
       "text": "📷 העלאת תמונה מהמכשיר",
       "screen": "profile",
       "n": 4
@@ -4494,7 +4454,7 @@
       "n": 11
      },
      "button-quiet": {
-      "min": 3.81,
+      "min": 4.88,
       "text": "ניסיון נוסף",
       "screen": "messages-inbox-failed",
       "n": 5
@@ -4512,13 +4472,13 @@
       "n": 4
      },
      "header:button-quiet": {
-      "min": 7.06,
+      "min": 9.04,
       "text": "איך זה נראה לאורחים",
       "screen": "public-page",
       "n": 1
      },
      "button-gold": {
-      "min": 6.38,
+      "min": 8.17,
       "text": "צפייה בדף הציבורי",
       "screen": "public-page",
       "n": 1
@@ -4571,7 +4531,7 @@
       "id": "follows-unfollow-failed",
       "blue": 9.1,
       "gold": 0.5,
-      "brownWarm": 0.6
+      "brownWarm": 0.5
      },
      {
       "id": "follows-guest",
@@ -4695,8 +4655,8 @@
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -4929,32 +4889,7 @@
     "presetApplied": [
      "parchment"
     ],
-    "contrastFails": [
-     {
-      "id": "messages-thread",
-      "fails": [
-       "→ לכל השיחות [button-quiet] 3.9:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     },
-     {
-      "id": "messages-inbox-failed",
-      "fails": [
-       "ניסיון נוסף [button-quiet] 3.83:1 need 4.5 (16px) button.r29-btn<p<div<div"
-      ]
-     },
-     {
-      "id": "messages-replies-failed",
-      "fails": [
-       "ניסיון נוסף [button-quiet] 3.94:1 need 4.5 (16px) button.r29-btn<p<div<div"
-      ]
-     },
-     {
-      "id": "messages-thread-failed",
-      "fails": [
-       "→ לכל השיחות [button-quiet] 3.9:1 need 4.5 (16px) button.r29-btn<div<div<div"
-      ]
-     }
-    ],
+    "contrastFails": [],
     "contrastFrameFails": [
      {
       "id": "research-data",
@@ -5245,7 +5180,7 @@
       "n": 2
      },
      "header:main": {
-      "min": 5.1,
+      "min": 5.33,
       "text": "הדף שלי",
       "screen": "public-page",
       "n": 2
@@ -5257,13 +5192,13 @@
       "n": 4
      },
      "header:button-gold": {
-      "min": 6.53,
+      "min": 8.04,
       "text": "האזור האישי",
       "screen": "research-data",
       "n": 1
      },
      "gold-ink": {
-      "min": 5.12,
+      "min": 6.3,
       "text": "📷 העלאת תמונה מהמכשיר",
       "screen": "profile",
       "n": 4
@@ -5311,7 +5246,7 @@
       "n": 11
      },
      "button-quiet": {
-      "min": 3.83,
+      "min": 4.71,
       "text": "ניסיון נוסף",
       "screen": "messages-inbox-failed",
       "n": 5
@@ -5329,13 +5264,13 @@
       "n": 2
      },
      "header:button-quiet": {
-      "min": 7.25,
+      "min": 8.92,
       "text": "איך זה נראה לאורחים",
       "screen": "public-page",
       "n": 1
      },
      "button-gold": {
-      "min": 6.53,
+      "min": 8.04,
       "text": "צפייה בדף הציבורי",
       "screen": "public-page",
       "n": 1
@@ -5388,7 +5323,7 @@
       "id": "follows-unfollow-failed",
       "blue": 8.2,
       "gold": 0.6,
-      "brownWarm": 0.6
+      "brownWarm": 0.7
      },
      {
       "id": "follows-guest",
