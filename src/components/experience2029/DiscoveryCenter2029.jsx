@@ -10,7 +10,8 @@ import {
   setFeaturedDiscovery, forgetDiscoveryReads, CONTENT_SOURCES_2029, DISCOVERY_FEED_TTL_MS, WORLD_ACTIVITY_PERIODS,
 } from "../../lib/research/discoveryCenter2029.js";
 // The ONE existing display of a gematria finding (letters, steps, the equation, from the canonical engine trace): loaded when the card nears the screen, never built again here.
-const UnitGematria2029 = lazy(() => import("./UnitGematria2029.jsx"));
+const loadUnitGematria = () => import("./UnitGematria2029.jsx");
+const UnitGematria2029 = lazy(loadUnitGematria);
 import "./royal2029.css";
 import "./discoveryCenter2029.css";
 
@@ -272,6 +273,8 @@ export default function DiscoveryCenter2029() {
   const { user, isAdmin } = useAuth();
   const admin = isAdmin === true && Boolean(user?.id);
   const { status, model, totals, reload } = useDiscoveryCenter();
+  // The featured card's calculation detail is its own chunk. It is fetched while the feed is on its way, so it does not arrive a second later and push the section down by about 400 px (measured on a phone).
+  useEffect(() => { void loadUnitGematria().catch(() => {}); }, []);
   if (status === "loading") return <section className="dc29 dc29-reserve" aria-label="עולם הגילויים והתרומות" aria-busy="true" />;
   if (status === "none") return null;
   const left = Boolean(model?.latest.length || model?.groups?.length), right = Boolean(model?.writers.length || model?.contributions.length);

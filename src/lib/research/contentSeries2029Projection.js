@@ -6,7 +6,7 @@ import { publicPostHref } from "../publicPostUrls.js";
 const clean = (value) => value == null ? "" : String(value).trim();
 
 // Adopted from 780db978a9dce428aef31d9b68cf5437170b1677; shared exact compatibility descriptors keep Home/World and Follow in step.
-import { CONTENT_SERIES_2029, contentSeriesAdmissionFilter, contentSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
+import { CONTENT_SERIES_2029, contentSeriesAdmissionFilter, contentSeriesByKey, contentSubSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
 export { CONTENT_SERIES_2029, contentSeriesMembershipFilter } from "./contentSeries2029Identity.js";
 
 function isSuppressedPost(row) {
@@ -385,6 +385,22 @@ export async function fetchContentSeriesMembers2029(seriesKey, { limit = 12, sig
   if (!spec) return [];
   const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: false, signal });
   return projectContentSeriesItems(read.rows, spec).items;
+}
+
+// The members of one SUB-SERIES (ZURIEL 2.12.2026, "מעבר לכוכבים" inside "מימד חמש"): the parent's own admission filter and public boundary, plus the sub-series' exact tag. Same
+// projection, order and bounds as the parent's read; one small read. Never throws: a failure is an empty list.
+export async function fetchContentSubSeriesMembers2029(subKey, { limit = 12, signal = null, client = null } = {}) {
+  const sub = contentSubSeriesByKey(subKey);
+  const parent = sub ? CONTENT_SERIES_2029.find(item => item.key === sub.parent) : null;
+  const filter = parent ? contentSeriesAdmissionFilter(parent) : null;
+  const tag = sub?.membership?.find(rule => rule.field === "tags")?.value;
+  const reader = client || getPublicResearchClient();
+  if (!filter || !tag || !reader) return [];
+  let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("tags", [tag]);
+  if (signal) query = query.abortSignal(signal);
+  const rows = await Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(limit) || 12, 24))))
+    .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  return projectContentSeriesItems(rows, parent).items;
 }
 
 // The newest members of each FAMILY of one series (ZURIEL 2.12.2026: the flagship map's family rows must show their newest Post, not an empty note because the Post

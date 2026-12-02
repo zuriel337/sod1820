@@ -9,36 +9,36 @@ import { fileURLToPath } from "node:url";
 import { build, transformWithOxc } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The REAL HomeMovieCipher2029 over the real royal2029.css and palette variables: rolls, stops on hover and focus, stays still and stacked for reduced motion, keeps one fixed height
+// The REAL HomeRollingWindow2029 over the real royal2029.css and palette variables: rolls, stops on hover and focus, stays still and stacked for reduced motion, keeps one fixed height
 // (also while it waits for the card's data), has 44px dots.
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require("playwright"); } catch { /* optional */ }
 const root = fileURLToPath(new URL("..", import.meta.url));
-const img = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#26314f"/><circle cx="320" cy="200" r="90" fill="#c9a24a"/></svg>');
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
 function fixture() {
   const entry = `
     import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';
     import {postArticleFramePaletteStyle2029,postArticleFrameConstantStyle2029} from '/src/lib/research/postArticleFrame2029.js';
-    import HomeMovieCipher2029 from '/src/components/experience2029/HomeMovieCipher2029.jsx';
+    import HomeRollingWindow2029 from '/src/components/experience2029/HomeRollingWindow2029.jsx';
     import '/src/components/experience2029/royal2029.css';
     const q=new URLSearchParams(location.search),preset=q.get('theme')||'dark';
-    const items=[['5004','האם סדרת "משחקי הדיונון" הם מפת גאולה נסתרת? כותרת ארוכה לבדיקת גובה קבוע'],['5003','הצופן הנסתר של מטריקס — 506'],['5002','פוסט שלישי בסדרת סרטי הצופן']].map(([id,title],i)=>({id,sourceRef:'posts:'+id,href:'/post-'+id,title,author:i?null:'בדרך לנצח',imageUrl:${JSON.stringify(img)},publishedAt:'2026-06-2'+(7-i)+'T10:00:00Z'}));
+    const items=[['5004','האם סדרת "משחקי הדיונון" הם מפת גאולה נסתרת? כותרת ארוכה לבדיקת גובה קבוע'],['5003','הצופן הנסתר של מטריקס — 506'],['5002','פוסט שלישי בסדרת סרטי הצופן']].map(([id,title],i)=>({id,sourceRef:'posts:'+id,href:'/post-'+id,title,author:i?null:'בדרך לנצח',imageUrl:'https://img.test/storage/v1/object/public/media/video-'+id+'.jpg',publishedAt:'2026-06-2'+(7-i)+'T10:00:00Z'}));
     const style=document.createElement('style');
     style.textContent='html,body{margin:0}*{box-sizing:border-box}.sod29-root{'+postArticleFramePaletteStyle2029(preset)+' '+postArticleFrameConstantStyle2029()+'background:var(--s29-page);color:var(--s29-ink);min-height:100vh;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}.card{max-inline-size:470px;border-radius:20px}';
     document.head.append(style);
     const loading=q.get('loading')==='1';
-    const family={key:'movies-cipher',label:'הצופן בסרטים',href:'/2029/posts?category=%D7%94%D7%A6%D7%95%D7%A4%D7%9F'};
+    const family={href:'/2029/posts?category=%D7%95%D7%99%D7%93%D7%90%D7%95'};
     window.__show=()=>window.__set(items);
-    function App(){const [list,setList]=React.useState(loading?[]:items);window.__set=setList;return <BrowserRouter><div className='sod29-root' data-frame-theme-preset={preset} dir='rtl' lang='he'><article className='r29 r29-hall card'><HomeMovieCipher2029 items={list} family={family} loading={loading&&!list.length}/></article></div></BrowserRouter>;}
+    function App(){const [list,setList]=React.useState(loading?[]:items);window.__set=setList;return <BrowserRouter><div className='sod29-root' data-frame-theme-preset={preset} dir='rtl' lang='he'><article className='r29 r29-hall card'><HomeRollingWindow2029 items={list} family={family} loading={loading&&!list.length} label='הסרטים שלנו' linkLabel='לכל הסרטים' itemLabel='סרט'/></article></div></BrowserRouter>;}
     createRoot(document.getElementById('root')).render(<App/>);`;
-  return { name: "movie-cipher-fixture", enforce: "pre", resolveId(source) { if (source === "virtual:mc.jsx") return "\0mc:entry"; },
+  return { name: "video-window-fixture", enforce: "pre", resolveId(source) { if (source === "virtual:mc.jsx") return "\0mc:entry"; },
     async load(id) { if (id === "\0mc:entry") return transformWithOxc(entry, "fixture.jsx", { lang: "jsx", jsx: { runtime: "automatic" } }); } };
 }
 
-test("the movie-cipher window rolls its Posts calmly and accessibly", { skip: !playwright, timeout: 240000 }, async () => {
-  const output = mkdtempSync(join(tmpdir(), "movie-cipher-"));
-  const shots = process.env.MOVIE_CIPHER_SHOTS; if (shots) mkdirSync(shots, { recursive: true });
+test("the video window rolls the uploaded videos calmly and accessibly", { skip: !playwright, timeout: 240000 }, async () => {
+  const output = mkdtempSync(join(tmpdir(), "video-window-"));
+  const shots = process.env.VIDEO_WINDOW_SHOTS; if (shots) mkdirSync(shots, { recursive: true });
   let server, browser;
   try {
     const result = await build({ root, configFile: false, publicDir: false, logLevel: "error", plugins: [fixture(), react()], build: { outDir: output, emptyOutDir: true, rollupOptions: { input: "virtual:mc.jsx" } } });
@@ -54,11 +54,17 @@ test("the movie-cipher window rolls its Posts calmly and accessibly", { skip: !p
       const label = `${theme}@${width}`;
       const context = await browser.newContext({ viewport: { width, height: 800 } }), page = await context.newPage(), errors = [];
       page.on("pageerror", error => errors.push(error.message));
+      const imageRequests = [];
+      await page.route("https://img.test/**", route => { imageRequests.push(route.request().url()); return route.fulfill({ status: 200, contentType: "image/png", body: png }); });
       await page.clock.install();
       await page.goto(`${origin}/?theme=${theme}`);
-      await page.locator("[data-home-movie-cipher]").waitFor();
-      assert.equal(await page.locator("[data-home-movie-cipher]").getAttribute("data-home-movie-cipher"), "3");
-      assert.equal(await page.locator(".h29-cw-head h3").textContent(), "הצופן בסרטים");
+      await page.locator("[data-home-rolling-window]").waitFor();
+      assert.equal(await page.locator("[data-home-rolling-window]").getAttribute("data-home-rolling-window"), "3");
+      assert.equal(await page.locator(".h29-cw-head h3").textContent(), "הסרטים שלנו");
+      assert.equal(await page.locator(".h29-cw-slide img").count(), 2, `${label}: only the slide on show and the next one hold an image`);
+      await page.waitForTimeout(150);
+      assert.equal(new Set(imageRequests).size, 2, `${label}: two image downloads before the first roll (shown + next), got ${[...new Set(imageRequests)].join(" ")}`);
+      assert.ok(imageRequests.every(url => url.includes("/storage/v1/render/image/public/") && /width=480/.test(url) && !url.includes("/object/public/")), `${label}: only the prepared rendition is requested, never the original`);
       assert.match(await active(page), /^האם סדרת/, `${label}: the newest first`);
       const stage = () => page.locator(".h29-cw-stage").evaluate(node => Math.round(node.getBoundingClientRect().height));
       const height = await stage();
@@ -82,7 +88,7 @@ test("the movie-cipher window rolls its Posts calmly and accessibly", { skip: !p
       await page.clock.fastForward(12000);
       assert.match(await active(page), /^האם סדרת/, `${label}: stays while a control has focus`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label}: no overflow`);
-      if (shots && width !== 320) await page.screenshot({ path: join(shots, `movie-cipher-${theme}-${width}.png`) });
+      if (shots && width !== 320) await page.screenshot({ path: join(shots, `video-window-${theme}-${width}.png`) });
       assert.deepEqual(errors, [], `${label}: no page errors`);
       await context.close();
     }
@@ -92,13 +98,13 @@ test("the movie-cipher window rolls its Posts calmly and accessibly", { skip: !p
       await p.goto(`${origin}/?loading=1`); await p.locator(".h29-cw.is-loading").waitFor();
       const frame = () => p.locator(".h29-cw").evaluate(node => Math.round(node.getBoundingClientRect().height));
       const loadingHeight = await frame();
-      await p.evaluate(() => window.__show()); await p.locator("[data-home-movie-cipher]").waitFor();
+      await p.evaluate(() => window.__show()); await p.locator("[data-home-rolling-window]").waitFor();
       assert.ok(Math.abs((await frame()) - loadingHeight) <= 4, `${width}: loading frame ${loadingHeight} vs final ${await frame()}`);
       await c.close();
     }
     // reduced motion: no rolling, no dots, the Posts stay stacked and readable
     const calm = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" }), cp = await calm.newPage();
-    await cp.clock.install(); await cp.goto(`${origin}/`); await cp.locator("[data-home-movie-cipher]").waitFor();
+    await cp.clock.install(); await cp.goto(`${origin}/`); await cp.locator("[data-home-rolling-window]").waitFor();
     assert.equal(await cp.locator(".h29-cw-dot").count(), 0);
     assert.equal(await cp.locator(".h29-cw-slide[data-active]").count(), 3);
     await cp.clock.fastForward(20000);

@@ -2,7 +2,9 @@
    Dense Row Law: the columns stretch to one height and are filled by their content; short items share a row; no box surrounds one empty line. */
 .dc29{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:16px;border:1px solid var(--s29-line);background:var(--s29-panel);position:relative}
 .dc29::before{content:"";position:absolute;inset-inline:16px;inset-block-start:0;block-size:2px;background:linear-gradient(90deg,transparent,var(--r29-gold,var(--s29-brand-gold)),transparent)}
-.dc29-reserve{min-block-size:360px}
+.dc29-reserve{min-block-size:1200px}
+/* Measured on the real Home (2.12.2026, real data): the loaded section is about 2,800 px on a phone and 1,200 px on a desktop; it used to reserve 360 px and then grew by 2,400 px under the reader. */
+@media (max-width:760px){.dc29-reserve{min-block-size:2800px}}
 .dc29 *,.dc29 *::before,.dc29 *::after,.dc29-grid *,.dc29-totals *,.dc29-card *,.dc29-featured *{box-sizing:border-box}
 .dc29-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .dc29-head h2{margin:0;font:600 20px/1.3 var(--s29-font-ui);color:var(--s29-accent-text)}

@@ -451,6 +451,9 @@ jobs:
           src/lib/research/topicConvergenceBatch.test.js
           src/lib/research/worldProminenceInputs.test.js
           test/footer-loading-cls-2029.test.mjs
+          test/home-below-fold-cls-2029.test.mjs
+          test/image-law-home-337-2029.test.mjs
+          test/home-video-window-337-2029.test.mjs
           test/gallery-overview-paging-2029.test.mjs
           test/home-doc37-launch-projection.test.mjs
           test/post2029-reading-cover.test.mjs

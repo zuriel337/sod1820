@@ -15,7 +15,8 @@ function CipherThumbnail({ item, compact }) {
   const [failed, setFailed] = useState([]);
   const width = compact ? 240 : 540;
   const review = unifiedWorkspace ? cipherMediaPreview({ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }, width) : null;
-  const sources = [review, ...[item.matrixImage, item.image].flatMap(url => url ? [thumb(url, width), url] : [])].filter(Boolean);
+  // Image law (ZURIEL 2.12.2026): a small card never falls back to the original image; the prepared rendition or nothing (the placeholder).
+  const sources = [review, ...[item.matrixImage, item.image].flatMap(url => url ? [thumb(url, width)] : [])].filter(Boolean);
   const source = sources.find(url => !failed.includes(url));
   if (!source) return <span className="cipher-latest-placeholder" aria-label="תמונת מטריצה אינה זמינה">
     <NavigationIcon2029 name="els" />

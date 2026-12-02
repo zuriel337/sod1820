@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { thumb } from "../../lib/img.js";
 import "./canonicalMediaImage2029.css";
 
 /**
@@ -18,10 +19,12 @@ export default function CanonicalMediaImage2029({
   sizes = undefined,
   className = "",
 }) {
+  // Image law (ZURIEL 2.12.2026): a card image is small, so it is a PREPARED small image: the item's ready thumbnail when it has one, otherwise a bounded rendition of its
+  // image. It never falls back to the original (a 1,536 px original in a 209 px card cost 143 KB). The original stays whole for the primary image and the reading view.
   const resolvedSrc = src || (
     primary
       ? (item?.imageUrl || item?.thumbUrl || null)
-      : (item?.thumbUrl || item?.imageUrl || null)
+      : (item?.thumbUrl || (item?.imageUrl ? thumb(item.imageUrl, thumbnail ? 160 : 480, 62) : null))
   );
   // Design Contract V2 §8.3: a listed image never stays a broken square. A failed load removes the
   // image (the card keeps its title/text) instead of showing the browser's broken-image glyph.

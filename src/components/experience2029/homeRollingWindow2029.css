@@ -1,4 +1,4 @@
-/* Layout and type of the rolling movie-cipher window ("הצופן בסרטים"). Colours, rules and cards are the Royal layer's (royal2029.css); this file draws no button look. */
+/* Layout and type of the rolling window of the reality map card (the uploaded videos). Colours, rules and cards are the Royal layer's (royal2029.css); this file draws no button look. */
 .h29-cw { display: grid; gap: 8px; padding: 10px 12px 6px; min-width: 0; border-top: 1px solid color-mix(in srgb, var(--r29-gold) 24%, var(--s29-line)); }
 .h29-cw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .h29-cw-head h3 { margin: 0; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
