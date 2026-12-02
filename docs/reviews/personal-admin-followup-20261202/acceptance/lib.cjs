@@ -357,13 +357,16 @@ const MEASURE_SRC = () => {
       // text clipped away by an overflow:hidden/clip ancestor (e.g. -webkit-line-clamp) is not painted: skip rects wholly outside it
       let hiddenAway = false; for (let a = el; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (/hidden|clip/.test(ac.overflowY) && a !== document.querySelector('.sod29-root')) { const ar = a.getBoundingClientRect(); if (rc.top >= ar.bottom - 0.5 || rc.bottom <= ar.top + 0.5) { hiddenAway = true; break; } } }
       if (hiddenAway) continue;
-      lines.push({ el, x: rc.left, y: rc.top + scrollY, w: rc.width, h: rc.height });
+      // triage (2.12.2026): a fixed/sticky layer (header, bar, modal panel) over scrolling content is layering by design, not an overlap; only same-layer pairs count
+      let layered = false; for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const ps = getComputedStyle(a).position; if (ps === 'fixed' || ps === 'sticky') { layered = true; break; } }
+      lines.push({ el, layered, x: rc.left, y: rc.top + scrollY, w: rc.width, h: rc.height });
     }
   }
   out.nLines = lines.length;
   out.overlaps = [];
   for (let i = 0; i < lines.length && out.overlaps.length < 12; i++) for (let j = i + 1; j < lines.length; j++) {
     const a = lines[i], b = lines[j]; if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    if (a.layered !== b.layered) continue;   // a fixed layer over scrolling content: by design
     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     if (ox > 4 && oy > 4 && (ox * oy) / Math.min(a.w * a.h, b.w * b.h) > 0.3) { out.overlaps.push({ a: (a.el.innerText || '').replace(/\s+/g, ' ').slice(0, 24), b: (b.el.innerText || '').replace(/\s+/g, ' ').slice(0, 24), ox: Math.round(ox), oy: Math.round(oy) }); if (out.overlaps.length >= 12) break; }
   }
@@ -385,6 +388,7 @@ function summariseMeasure(m, opts = {}) {
   const ov = [];
   for (let a = 0; a < ctrls.length; a++) for (let b = a + 1; b < ctrls.length; b++) {
     const A = ctrls[a], B = ctrls[b]; if (A.inline || B.inline) continue;
+    if (!!(A.frame || A.inBar) !== !!(B.frame || B.inBar)) continue;   // a fixed layer (header, bar, panel) over scrolling content: by design
     const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x), oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
     const nested = (A.x <= B.x && A.x + A.w >= B.x + B.w && A.y <= B.y && A.y + A.h >= B.y + B.h) || (B.x <= A.x && B.x + B.w >= A.x + A.w && B.y <= A.y && B.y + B.h >= A.y + A.h);
     if (ox > 4 && oy > 4 && !nested) ov.push(`${A.label} <> ${B.label}`);
