@@ -3,7 +3,7 @@
  "base": "http://127.0.0.1:4173",
  "device": "iPhone 13",
  "preset": "dark",
- "startedAt": "2026-12-02T14:28:28.683Z",
+ "startedAt": "2026-12-02T15:07:24.481Z",
  "screens": [
   {
    "id": "research-data",
@@ -15,22 +15,7 @@
    "rootCw": 390,
    "vw": 390,
    "culprits": [],
-   "small": [
-    {
-     "label": "ימי הבחירות והמספרים · 2 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    },
-    {
-     "label": "אוסף ריק · 0 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    }
-   ],
+   "small": [],
    "smallFrame": [],
    "barSmall": [],
    "ctrlOverlap": [],
@@ -45,219 +30,7 @@
    "nLook": 1,
    "presetApplied": "dark",
    "lsLook": null,
-   "scrollH": 3505,
-   "url": "/2029/me/research",
-   "contrast": {
-    "named": {
-     "--s29-ink": [
-      245,
-      245,
-      240,
-      1
-     ],
-     "--pa29-muted": [
-      193,
-      181,
-      161,
-      1
-     ],
-     "--pa29-gold-ink": [
-      249,
-      196,
-      101,
-      1
-     ],
-     "--s29-brand-gold": [
-      249,
-      186,
-      63,
-      1
-     ],
-     "--s29-page": [
-      11,
-      9,
-      7,
-      1
-     ],
-     "--s29-panel": [
-      23,
-      18,
-      14,
-      1
-     ]
-    },
-    "steps": 8,
-    "nItems": 107,
-    "byKind": {
-     "header:main": {
-      "n": 1,
-      "min": 16.99,
-      "minText": "האזור האישי",
-      "fails": 0
-     },
-     "header:button-other": {
-      "n": 1,
-      "min": 16.99,
-      "minText": "לילה",
-      "fails": 0
-     },
-     "header:other": {
-      "n": 2,
-      "min": 5.42,
-      "minText": "השמורים והמחקר שלי",
-      "fails": 0
-     },
-     "header:secondary": {
-      "n": 1,
-      "min": 8.59,
-      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
-      "fails": 0
-     },
-     "header:button-gold": {
-      "n": 1,
-      "min": 9.21,
-      "minText": "האזור האישי",
-      "fails": 0
-     },
-     "gold-ink": {
-      "n": 1,
-      "min": 8.08,
-      "minText": "השמורים והמחקר שלי",
-      "fails": 0
-     },
-     "main": {
-      "n": 14,
-      "min": 16.16,
-      "minText": "עורך הדף",
-      "fails": 0
-     },
-     "other": {
-      "n": 5,
-      "min": 9.43,
-      "minText": "2",
-      "fails": 0
-     },
-     "secondary": {
-      "n": 11,
-      "min": 4.96,
-      "minText": "אוספים",
-      "fails": 0
-     },
-     "bar:button-other": {
-      "n": 4,
-      "min": 12.4,
-      "minText": "כאן",
-      "fails": 0
-     },
-     "button-other": {
-      "n": 32,
-      "min": 3.78,
-      "minText": "הסר",
-      "fails": 1
-     },
-     "footer:main": {
-      "n": 24,
-      "min": 8.31,
-      "minText": "פוסטים",
-      "fails": 0
-     },
-     "footer:other": {
-      "n": 10,
-      "min": 5.37,
-      "minText": "לגלות",
-      "fails": 0
-     }
-    },
-    "palette": {
-     "blue": 8.4,
-     "gold": 1.4,
-     "brownWarm": 17.3
-    },
-    "fails": [
-     {
-      "text": "הסר",
-      "kind": "button-other",
-      "cls": "sod29-workspace-unfollow",
-      "chain": "button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-      "ratio": 3.78,
-      "worst": 1.64,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       105,
-       79,
-       37
-      ]
-     }
-    ],
-    "frameFails": [],
-    "unconfirmedDropped": 0,
-    "confirmed": true
-   },
-   "bar": {
-    "vh": 664,
-    "barTop": 594,
-    "barH": 60,
-    "scrollY": 2607,
-    "innerScroll": 0,
-    "lowestCtrl": "מפת האתר",
-    "lowestCtrlBottom": 513,
-    "ctrlGapToBar": 81,
-    "lowestContentBottom": 557,
-    "contentGapToBar": 37,
-    "overlaps": []
-   },
-   "shot": "ip13-dark-research-data.jpg"
-  },
-  {
-   "id": "research-note-editor",
-   "flow": "research",
-   "nCtrls": 62,
-   "overflowX": false,
-   "sw": 390,
-   "rootSw": 390,
-   "rootCw": 390,
-   "vw": 390,
-   "culprits": [],
-   "small": [
-    {
-     "label": "ימי הבחירות והמספרים · 1 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    },
-    {
-     "label": "אוסף ריק · 0 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    }
-   ],
-   "smallFrame": [],
-   "barSmall": [],
-   "ctrlOverlap": [],
-   "dupLabels": [],
-   "clippedBad": [],
-   "clippedIntended": 1,
-   "textOverlap": [
-    {
-     "a": "post",
-     "b": "הסר",
-     "ox": 27,
-     "oy": 22
-    }
-   ],
-   "offscreenText": [],
-   "look": [
-    "sapphire"
-   ],
-   "nLook": 1,
-   "presetApplied": "dark",
-   "lsLook": null,
-   "scrollH": 3333,
+   "scrollH": 3365,
    "url": "/2029/me/research",
    "contrast": {
     "named": {
@@ -338,9 +111,9 @@
       "fails": 0
      },
      "main": {
-      "n": 18,
-      "min": 15.71,
-      "minText": "במחקר עכשיו",
+      "n": 14,
+      "min": 11.43,
+      "minText": "מוצמדים",
       "fails": 0
      },
      "other": {
@@ -362,9 +135,192 @@
       "fails": 0
      },
      "button-other": {
-      "n": 28,
-      "min": 7.51,
-      "minText": "number",
+      "n": 32,
+      "min": 6.75,
+      "minText": "הסר",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 6.88,
+      "minText": "בבנייה",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.57,
+      "minText": "היכל",
+      "fails": 1
+     }
+    },
+    "palette": {
+     "blue": 8.3,
+     "gold": 1.4,
+     "brownWarm": 16.6
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.57,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 2467,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": "ip13-dark-research-data.jpg"
+  },
+  {
+   "id": "research-note-editor",
+   "flow": "research",
+   "nCtrls": 62,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "dark",
+   "lsLook": null,
+   "scrollH": 3259,
+   "url": "/2029/me/research",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      245,
+      245,
+      240,
+      1
+     ],
+     "--pa29-muted": [
+      193,
+      181,
+      161,
+      1
+     ],
+     "--pa29-gold-ink": [
+      249,
+      196,
+      101,
+      1
+     ],
+     "--s29-brand-gold": [
+      249,
+      186,
+      63,
+      1
+     ],
+     "--s29-page": [
+      11,
+      9,
+      7,
+      1
+     ],
+     "--s29-panel": [
+      23,
+      18,
+      14,
+      1
+     ]
+    },
+    "steps": 7,
+    "nItems": 108,
+    "byKind": {
+     "header:main": {
+      "n": 1,
+      "min": 16.99,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 16.99,
+      "minText": "לילה",
+      "fails": 0
+     },
+     "header:other": {
+      "n": 2,
+      "min": 5.42,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 1,
+      "min": 8.59,
+      "minText": "אותו חשבון, אותם תכנים ואותם כלים אישיים",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 8.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 8.08,
+      "minText": "השמורים והמחקר שלי",
+      "fails": 0
+     },
+     "main": {
+      "n": 18,
+      "min": 15.71,
+      "minText": "אוספים",
+      "fails": 0
+     },
+     "other": {
+      "n": 5,
+      "min": 9.43,
+      "minText": "2",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 11,
+      "min": 2.16,
+      "minText": "2",
+      "fails": 1
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 12.4,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 29,
+      "min": 6.5,
+      "minText": "phrase",
       "fails": 0
      },
      "footer:main": {
@@ -381,12 +337,30 @@
      }
     },
     "palette": {
-     "blue": 8.2,
-     "gold": 1.3,
-     "brownWarm": 17.2
+     "blue": 8.5,
+     "gold": 1.4,
+     "brownWarm": 17.4
     },
-    "fails": [],
+    "fails": [
+     {
+      "text": "2",
+      "kind": "secondary",
+      "cls": "",
+      "chain": "small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+      "ratio": 2.16,
+      "worst": 1.15,
+      "need": 4.5,
+      "px": 16,
+      "est": false,
+      "bg": [
+       159,
+       112,
+       31
+      ]
+     }
+    ],
     "frameFails": [],
+    "unconfirmedDropped": 0,
     "confirmed": true
    },
    "bar": null,
@@ -402,36 +376,14 @@
    "rootCw": 390,
    "vw": 390,
    "culprits": [],
-   "small": [
-    {
-     "label": "ימי הבחירות והמספרים · 1 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    },
-    {
-     "label": "אוסף ריק · 0 שמורים",
-     "w": 366,
-     "h": 25.6,
-     "cls": "",
-     "disabled": false
-    }
-   ],
+   "small": [],
    "smallFrame": [],
    "barSmall": [],
    "ctrlOverlap": [],
    "dupLabels": [],
    "clippedBad": [],
    "clippedIntended": 1,
-   "textOverlap": [
-    {
-     "a": "post",
-     "b": "הסר",
-     "ox": 27,
-     "oy": 22
-    }
-   ],
+   "textOverlap": [],
    "offscreenText": [],
    "look": [
     "sapphire"
@@ -439,14 +391,14 @@
    "nLook": 1,
    "presetApplied": "dark",
    "lsLook": null,
-   "scrollH": 3644,
+   "scrollH": 3570,
    "url": "/2029/me/research",
    "contrast": null,
    "bar": {
     "vh": 664,
     "barTop": 594,
     "barH": 60,
-    "scrollY": 2746,
+    "scrollY": 2672,
     "innerScroll": 0,
     "lowestCtrl": "מפת האתר",
     "lowestCtrlBottom": 514,
@@ -648,7 +600,7 @@
    "nLook": 1,
    "presetApplied": "dark",
    "lsLook": null,
-   "scrollH": 1809,
+   "scrollH": 1859,
    "url": "/2029/me/research",
    "contrast": {
     "named": {
@@ -734,16 +686,16 @@
       "minText": "עורך הדף",
       "fails": 0
      },
-     "secondary": {
-      "n": 1,
-      "min": 8.47,
-      "minText": "המידע המקומי נשמר. לא התקבל אישור מהשרת;",
-      "fails": 0
-     },
      "bar:button-other": {
       "n": 4,
       "min": 12.3,
       "minText": "כאן",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 1,
+      "min": 8.58,
+      "minText": "זה לא אומר שאין שמורים. לא התקבל אישור מ",
       "fails": 0
      },
      "button-other": {
@@ -754,21 +706,21 @@
      },
      "footer:main": {
       "n": 24,
-      "min": 9.13,
-      "minText": "בבנייה",
+      "min": 9.12,
+      "minText": "סוד החשמל",
       "fails": 0
      },
      "footer:other": {
       "n": 10,
-      "min": 5.85,
+      "min": 6.15,
       "minText": "בבנייה",
       "fails": 0
      }
     },
     "palette": {
-     "blue": 20.1,
-     "gold": 1,
-     "brownWarm": 28
+     "blue": 18.9,
+     "gold": 0.9,
+     "brownWarm": 29.7
     },
     "fails": [],
     "frameFails": [],
@@ -778,13 +730,13 @@
     "vh": 664,
     "barTop": 594,
     "barH": 60,
-    "scrollY": 1145,
+    "scrollY": 1195,
     "innerScroll": 0,
     "lowestCtrl": "מפת האתר",
-    "lowestCtrlBottom": 514,
-    "ctrlGapToBar": 80,
-    "lowestContentBottom": 558,
-    "contentGapToBar": 36,
+    "lowestCtrlBottom": 513,
+    "ctrlGapToBar": 81,
+    "lowestContentBottom": 557,
+    "contentGapToBar": 37,
     "overlaps": []
    },
    "shot": "ip13-dark-research-fail.jpg"
@@ -793,97 +745,28 @@
    "id": "research-long-token",
    "flow": "research-long-token",
    "nCtrls": 43,
-   "overflowX": true,
+   "overflowX": false,
    "sw": 390,
-   "rootSw": 834,
+   "rootSw": 390,
    "rootCw": 390,
    "vw": 390,
-   "culprits": [
-    {
-     "tag": "div",
-     "cls": "",
-     "l": -444,
-     "r": 378,
-     "w": 822,
-     "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-    }
-   ],
+   "culprits": [],
    "small": [],
    "smallFrame": [],
    "barSmall": [],
    "ctrlOverlap": [],
    "dupLabels": [],
-   "clippedBad": [
-    {
-     "tag": "div",
-     "cls": "sod29-root closed-shell native-frame",
-     "dir": "x",
-     "intended": null,
-     "sw": 834,
-     "cw": 390,
-     "sh": 2522,
-     "ch": 2522,
-     "t": "האזור האישי ☾ לילה ר 5 5 חדשים אלי"
-    }
-   ],
+   "clippedBad": [],
    "clippedIntended": 1,
-   "textOverlap": [
-    {
-     "a": "finding",
-     "b": "הסר",
-     "ox": 29,
-     "oy": 22
-    }
-   ],
-   "offscreenText": [
-    {
-     "t": "0",
-     "l": -24,
-     "r": -13
-    },
-    {
-     "t": "אוספים",
-     "l": -42,
-     "r": 5
-    },
-    {
-     "t": "שמורים",
-     "l": -59,
-     "r": -8
-    },
-    {
-     "t": "2",
-     "l": -38,
-     "r": -28
-    },
-    {
-     "t": "ממצא-בלי-רווחים-אבגדהוזחטיכלמנ",
-     "l": -243,
-     "r": 366
-    },
-    {
-     "t": "finding",
-     "l": -302,
-     "r": -251
-    },
-    {
-     "t": "הסר",
-     "l": -284,
-     "r": -256
-    },
-    {
-     "t": "עריכת פריט שמור",
-     "l": -432,
-     "r": -314
-    }
-   ],
+   "textOverlap": [],
+   "offscreenText": [],
    "look": [
     "sapphire"
    ],
    "nLook": 1,
    "presetApplied": "dark",
    "lsLook": null,
-   "scrollH": 2522,
+   "scrollH": 2983,
    "url": "/2029/me/research",
    "contrast": null,
    "bar": null,
@@ -1168,9 +1051,9 @@
    "textOverlap": [
     {
      "a": "האזור האישי",
-     "b": "מה חדש",
-     "ox": 41,
-     "oy": 6
+     "b": "2 במעקב",
+     "ox": 27,
+     "oy": 12
     }
    ],
    "offscreenText": [],
@@ -1358,7 +1241,26 @@
    "dupLabels": [],
    "clippedBad": [],
    "clippedIntended": 1,
-   "textOverlap": [],
+   "textOverlap": [
+    {
+     "a": "האזור האישי",
+     "b": "לא נבחר",
+     "ox": 22,
+     "oy": 18
+    },
+    {
+     "a": "האזור האישי",
+     "b": "לא נבחר",
+     "ox": 22,
+     "oy": 18
+    },
+    {
+     "a": "לילה",
+     "b": "מצב המשלוח לא נבדק",
+     "ox": 32,
+     "oy": 18
+    }
+   ],
    "offscreenText": [],
    "look": [
     "sapphire"
@@ -1911,7 +1813,7 @@
    "nLook": 1,
    "presetApplied": "dark",
    "lsLook": null,
-   "scrollH": 4889,
+   "scrollH": 4911,
    "url": "/2029/me/notifications",
    "contrast": {
     "named": {
@@ -2029,8 +1931,8 @@
      },
      "footer:main": {
       "n": 24,
-      "min": 8.79,
-      "minText": "פוסטים",
+      "min": 9.13,
+      "minText": "בבנייה",
       "fails": 0
      },
      "footer:other": {
@@ -2043,7 +1945,7 @@
     "palette": {
      "blue": 7.2,
      "gold": 0.8,
-     "brownWarm": 34.8
+     "brownWarm": 35.2
     },
     "fails": [],
     "frameFails": [],
@@ -2710,9 +2612,9 @@
      },
      "button-other": {
       "n": 6,
-      "min": 1.71,
+      "min": 5.22,
       "minText": "2",
-      "fails": 1
+      "fails": 0
      },
      "footer:main": {
       "n": 24,
@@ -2732,24 +2634,7 @@
      "gold": 1.3,
      "brownWarm": 36.7
     },
-    "fails": [
-     {
-      "text": "2",
-      "kind": "button-other",
-      "cls": "",
-      "chain": "span<div.mh-conv-head<div.mh-conv-text<button.r29-card",
-      "ratio": 1.71,
-      "worst": 1.71,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       168,
-       199,
-       255
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [
      {
       "text": "לגלות",
@@ -2880,8 +2765,8 @@
      },
      "main": {
       "n": 12,
-      "min": 8.66,
-      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "min": 16.16,
+      "minText": "עורך הדף",
       "fails": 0
      },
      "gold-ink": {
@@ -2910,9 +2795,9 @@
      },
      "other": {
       "n": 2,
-      "min": 1.47,
+      "min": 5.15,
       "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "fails": 2
+      "fails": 0
      },
      "button-primary": {
       "n": 1,
@@ -2938,42 +2823,8 @@
      "gold": 1.3,
      "brownWarm": 19
     },
-    "fails": [
-     {
-      "text": "תודה! זה עדיין בבדיקה.",
-      "kind": "other",
-      "cls": "",
-      "chain": "div<div<div<div",
-      "ratio": 1.71,
-      "worst": 1.71,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       168,
-       199,
-       255
-      ]
-     },
-     {
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "kind": "other",
-      "cls": "",
-      "chain": "div<div<div<div",
-      "ratio": 1.47,
-      "worst": 1.47,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       168,
-       199,
-       255
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [],
-    "unconfirmedDropped": 0,
     "confirmed": true
    },
    "bar": {
@@ -4368,9 +4219,9 @@
      },
      "secondary": {
       "n": 4,
-      "min": 4.08,
-      "minText": "⭐ מובחרים (בראש)",
-      "fails": 1
+      "min": 9.76,
+      "minText": "21/600",
+      "fails": 0
      },
      "button-quiet": {
       "n": 2,
@@ -4414,26 +4265,8 @@
      "gold": 1.3,
      "brownWarm": 19.2
     },
-    "fails": [
-     {
-      "text": "⭐ מובחרים (בראש)",
-      "kind": "secondary",
-      "cls": "",
-      "chain": "span<div.pe-section-row<div<fieldset",
-      "ratio": 4.08,
-      "worst": 4.08,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       11,
-       9,
-       7
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [],
-    "unconfirmedDropped": 0,
     "confirmed": true
    },
    "bar": {
@@ -5191,22 +5024,22 @@
       "minText": "עוקב",
       "fails": 0
      },
+     "main": {
+      "n": 2,
+      "min": 14.18,
+      "minText": "האזור האישי בבנייה. חלק מהכרטיסים עדיין ",
+      "fails": 0
+     },
      "other": {
-      "n": 6,
-      "min": 3.99,
-      "minText": "מחובר",
-      "fails": 1
+      "n": 5,
+      "min": 7.62,
+      "minText": "3",
+      "fails": 0
      },
      "button-other": {
       "n": 4,
       "min": 5.22,
       "minText": "המחקר והשמורים שלי",
-      "fails": 0
-     },
-     "main": {
-      "n": 1,
-      "min": 14.18,
-      "minText": "האזור האישי בבנייה. חלק מהכרטיסים עדיין ",
       "fails": 0
      }
     },
@@ -5215,26 +5048,8 @@
      "gold": 1.1,
      "brownWarm": 10.6
     },
-    "fails": [
-     {
-      "text": "מחובר",
-      "kind": "other",
-      "cls": "r29-badge pa29-badge",
-      "chain": "span.r29-badge<div.pa29-id<section.pa29-hall<div.pa29",
-      "ratio": 3.99,
-      "worst": 3.99,
-      "need": 4.5,
-      "px": 12.5,
-      "est": false,
-      "bg": [
-       17,
-       31,
-       59
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [],
-    "unconfirmedDropped": 0,
     "confirmed": true
    },
    "bar": {
@@ -5368,13 +5183,13 @@
    "name": "failed read says \"לא סונכרנו / לא התקבל אישור\" and is NOT shown as an empty list",
    "pass": true,
    "detail": {
-    "text": "השמורים עדיין לא סונכרנו\nהמידע המקומי נשמר. לא התקבל אישור מהשרת; לא הוחלף מידע בחשבון."
+    "text": "לא ניתן לקרוא את השמורים מהחשבון כרגע\nזה לא אומר שאין שמורים. לא התקבל אישור מהשרת ולא הוחלף מידע בחשבון; המידע המקומי נשמר."
    }
   },
   {
    "flow": "research-fail",
    "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-   "pass": false,
+   "pass": true,
    "detail": null
   },
   {
@@ -5523,7 +5338,7 @@
    "pass": true,
    "detail": {
     "status": "on",
-    "text": "מייל פעיל ממשיך לקבל מייל על תגובות אליך, כמו עד היום, לפי ההרשמה הקיימת שלך. אפשר לבטל בכל רגע. תועדו 2 שליחות ב־30 הימים האחרונים (תיעוד שליחה, לא אישור שהגיעה). בלי בחירה שלך. ביטול הסכמה",
+    "text": "מייל פעיל ממשיך לקבל מייל על תגובות אליך, כמו עד היום. זו המשכיות של שירות קיים, לא הסכמה חדשה. אפשר לבטל בכל רגע. תועדו 2 שליחות ב־30 הימים האחרונים (תיעוד שליחה, לא אישור שהגיעה). בלי בחירה שלך. ביטול הסכמה",
     "buttons": [
      "ביטול הסכמה"
     ]
@@ -5881,16 +5696,16 @@
     "baseline:link_identity": 4,
     "baseline:site_flags": 10,
     "baseline:user_activity": 1,
-    "users": 4,
-    "baseline:claim_research_lead": 2,
     "baseline:ingest_event": 4,
     "baseline:track_visit": 4,
+    "users": 4,
+    "baseline:claim_research_lead": 2,
     "research_state_snapshot_v1": 3,
     "user_notifications": 3,
     "dm_inbox": 3,
     "baseline:topic_cards_public": 4,
-    "baseline:world_group_source_arrivals_v2": 4,
     "baseline:posts": 9,
+    "baseline:world_group_source_arrivals_v2": 4,
     "research_state_apply_ops_v1": 2,
     "notification_prefs": 1
    },
@@ -6003,7 +5818,7 @@
      "kind": "prefs:read"
     }
    ],
-   "seconds": 33
+   "seconds": 39
   },
   "research-empty": {
    "answered": {
@@ -6017,9 +5832,9 @@
     "research_state_snapshot_v1": 1,
     "user_notifications": 1,
     "dm_inbox": 1,
-    "baseline:posts": 3,
     "baseline:topic_cards_public": 1,
-    "baseline:world_group_source_arrivals_v2": 1
+    "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3
    },
    "unexpected": [
     {
@@ -6117,7 +5932,7 @@
      "expected": true
     }
    ],
-   "seconds": 7
+   "seconds": 38
   },
   "research-long-token": {
    "answered": {
@@ -6132,8 +5947,8 @@
     "user_notifications": 1,
     "dm_inbox": 1,
     "baseline:topic_cards_public": 1,
-    "baseline:posts": 3,
-    "baseline:world_group_source_arrivals_v2": 1
+    "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 2
    },
    "unexpected": [
     {
@@ -6178,8 +5993,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "user_notifications": 7,
     "dm_inbox": 2,
     "notification_prefs": 2,
@@ -6287,7 +6102,7 @@
      "kind": "rpc:notification_channel_sending_v1"
     }
    ],
-   "seconds": 50
+   "seconds": 47
   },
   "follows-unfollow-failed": {
    "answered": {
@@ -6300,14 +6115,14 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
-    "notification_prefs": 2,
-    "wa_account_links": 1,
     "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
+    "notification_prefs": 2,
+    "wa_account_links": 1,
     "contributors": 2,
+    "baseline:world_group_source_arrivals_v2": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
-    "baseline:world_group_source_arrivals_v2": 1,
     "watch_toggle": 1
    },
    "unexpected": [
@@ -6345,15 +6160,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
-    },
-    {
-     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
@@ -6376,8 +6191,8 @@
     "baseline:site_flags": 2,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
+    "baseline:topic_cards_public": 1,
     "baseline:world_group_source_arrivals_v2": 1
    },
    "unexpected": [
@@ -6386,6 +6201,12 @@
      "kind": "external-blocked",
      "method": "GET",
      "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/notification_prefs_guest_get_v1"
     }
    ],
    "console": [
@@ -6413,8 +6234,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
     "notification_prefs": 1,
@@ -6492,8 +6313,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
     "notification_prefs": 1,
@@ -6562,7 +6383,7 @@
      "kind": "rpc:notification_channel_sending_v1"
     }
    ],
-   "seconds": 15
+   "seconds": 14
   },
   "follows-channels-not-ready": {
    "answered": {
@@ -6571,8 +6392,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
     "notification_prefs": 1,
@@ -6649,8 +6470,8 @@
     "user_notifications": 3,
     "dm_inbox": 1,
     "notification_prefs": 1,
-    "notification_channel_state_v1": 1,
     "wa_account_links": 1,
+    "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6716,8 +6537,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "user_notifications": 3,
     "dm_inbox": 5,
     "baseline:posts": 3,
@@ -6816,7 +6637,7 @@
      "before": "2026-12-01T00:10:00.000Z"
     }
    ],
-   "seconds": 44
+   "seconds": 38
   },
   "messages-empty": {
    "answered": {
@@ -6825,12 +6646,12 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "user_notifications": 1,
     "dm_inbox": 2,
-    "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
+    "baseline:topic_cards_public": 1,
     "baseline:world_group_source_arrivals_v2": 1,
     "replies_to_me": 1
    },
@@ -6873,7 +6694,7 @@
      "before": null
     }
    ],
-   "seconds": 11
+   "seconds": 10
   },
   "messages-failed": {
    "answered": {
@@ -6882,8 +6703,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "user_notifications": 1,
     "dm_inbox": 4,
     "baseline:topic_cards_public": 1,
@@ -6971,7 +6792,7 @@
      "limit": 80
     }
    ],
-   "seconds": 23
+   "seconds": 22
   },
   "quick": {
    "answered": {
@@ -7120,23 +6941,23 @@
      "kind": "rpc:dm_inbox"
     }
    ],
-   "seconds": 60
+   "seconds": 51
   },
   "panel": {
    "answered": {
     "baseline:link_identity": 2,
     "baseline:site_flags": 3,
     "baseline:user_activity": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "baseline:ingest_event": 2,
     "baseline:track_visit": 1,
-    "user_notifications": 2,
-    "dm_inbox": 1,
     "baseline:topic_cards_public": 2,
     "contributors": 2,
     "baseline:posts": 8,
     "baseline:world_group_source_arrivals_v2": 1,
+    "user_notifications": 2,
+    "dm_inbox": 1,
     "notification_prefs": 1,
     "profiles": 1
    },
@@ -7168,12 +6989,6 @@
     {
      "phase": "load /2029",
      "kind": "supabase-unmocked",
-     "method": "POST",
-     "url": "/rest/v1/rpc/fn_method_value"
-    },
-    {
-     "phase": "load /2029",
-     "kind": "supabase-unmocked",
      "method": "GET",
      "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
     },
@@ -7181,7 +6996,13 @@
      "phase": "load /2029",
      "kind": "supabase-unmocked",
      "method": "GET",
-     "url": "/rest/v1/research_contributions?select=id%2Cauthor_user_id%2Cauthor_contributor_id%2Cauthor_name%2Ccreated_at&status=eq.approved&created_at=gte.2026-11-25T14%3A"
+     "url": "/rest/v1/research_contributions?select=id%2Cauthor_user_id%2Cauthor_contributor_id%2Cauthor_name%2Ccreated_at&status=eq.approved&created_at=gte.2026-11-25T15%3A"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/fn_method_value"
     },
     {
      "phase": "load /2029",
@@ -7221,7 +7042,7 @@
      "kind": "prefs:read"
     }
    ],
-   "seconds": 14
+   "seconds": 13
   },
   "look-switch": {
    "answered": {
@@ -7277,5 +7098,5 @@
   }
  },
  "errors": [],
- "finishedAt": "2026-12-02T14:34:09.836Z"
+ "finishedAt": "2026-12-02T15:13:20.255Z"
 }
