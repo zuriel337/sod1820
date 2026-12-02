@@ -16,21 +16,64 @@ function modelHref(slug) {
   return `/world?view=explore&kind=spatial#spatial-${slug}`;
 }
 
-function product(expression) {
-  const match = text(expression).match(/(\d+)\s*\)?\s*[×*]\s*(\d+)/);
-  return match ? [Number(match[1]), Number(match[2])].sort((a, b) => a - b).join("×") : null;
+function productFactors(expression) {
+  const left = text(expression).split("=")[0].trim();
+  if (!/^\d+(?:\s*[×*]\s*\d+)+$/.test(left)) return [];
+  const factors = left.split(/[×*]/).map(Number);
+  return factors.every(Number.isSafeInteger) ? factors : [];
+}
+
+function productSignature(factors) {
+  return factors.length ? [...factors].sort((a, b) => a - b).join("×") : null;
+}
+
+function faceProduct(spatial, op) {
+  const assignments = list(spatial?.assignments).filter((item) => item?.target === "each_face");
+  const faces = list(spatial?.structuralProperties).filter((item) => item?.key === "faces");
+  if (op.operationKey !== "multiply" || assignments.length !== 1 || faces.length !== 1) return null;
+  const [{ expression, value, repetitionsPerPart }] = assignments;
+  const count = faces[0].value;
+  const quantities = [count, repetitionsPerPart, value];
+  if (!text(expression) || !quantities.every((item) => Number.isSafeInteger(item) && item > 0)
+    || productSignature(quantities) !== productSignature(productFactors(op.expression))) return null;
+
+  // Group only the quantities that the model explicitly assigns to this shape.
+  // Matching a recorded step does not change the status of the overall path.
+  const repeatedUnits = count * repetitionsPerPart;
+  const valueAcrossFaces = count * value;
+  if (!Number.isSafeInteger(repeatedUnits) || !Number.isSafeInteger(valueAcrossFaces)
+    || repeatedUnits * value !== op.result) return null;
+  return {
+    count, repetitionsPerPart, expression, value,
+    steps: [
+      { factors: [repeatedUnits, value], result: op.result, expression },
+      { factors: [repetitionsPerPart, valueAcrossFaces], result: op.result },
+      { factors: [count, value], result: valueAcrossFaces, expression },
+    ],
+  };
 }
 
 function engineProduct(row) {
   const detail = row?.engine_detail?.compound;
   const claim = projectRecordedCompound(row);
   if (!claim?.verified) return null;
+  if (detail.kind === "number-product-equals-phrase" && Number.isSafeInteger(detail.a) && Number.isSafeInteger(detail.b)) {
+    return productSignature([detail.a, detail.b]);
+  }
   const operands = claim.steps.filter((step) => step.kind === "gematria");
   if (operands.length === 1) {
     const quantity = detail.quantity ?? claim.formula.match(/×\s*(\d+)/)?.[1];
-    if (Number.isSafeInteger(Number(quantity))) return product(`${operands[0].value}×${quantity}`);
+    if (Number.isSafeInteger(Number(quantity))) return productSignature([operands[0].value, Number(quantity)]);
   }
-  return product(claim.formula);
+  return productSignature(productFactors(claim.formula));
+}
+
+function sourceProduct(statement, result) {
+  // Historical pending claims can include a Hebrew label around the first factor.
+  const match = text(statement).match(/^[^\d×*=+−÷]*(\d+)\s*\)?\s*[×*]\s*(\d+)\s*=\s*(\d+)(?!\d)/);
+  if (!match || Number(match[3]) !== result) return null;
+  const factors = match.slice(1, 3).map(Number);
+  return factors.every(Number.isSafeInteger) ? productSignature(factors) : null;
 }
 
 export function projectSpatialFindingEvidence(row) {
@@ -38,11 +81,12 @@ export function projectSpatialFindingEvidence(row) {
   const metadata = row.metadata;
   const operations = list(metadata.spatial?.operations).slice(0, 24)
     .filter((op) => text(op?.expression) && Number.isSafeInteger(op?.result))
-    .map(({ expression, result, verification_status, research_object_id }) => ({
-      expression, result,
-      status: /^CONFIRMED\b/.test(verification_status) ? "documented"
-        : /^UNKNOWN\b/.test(verification_status) ? "pending" : "unclassified",
-      exactId: UUID.test(research_object_id || "") ? research_object_id : null,
+    .map((op) => ({
+      expression: op.expression, result: op.result,
+      status: /^CONFIRMED\b/.test(op.verification_status) ? "documented"
+        : /^UNKNOWN\b/.test(op.verification_status) ? "pending" : "unclassified",
+      exactId: UUID.test(op.research_object_id || "") ? op.research_object_id : null,
+      faceProduct: faceProduct(metadata.spatial, op),
     }));
   return {
     operations,
@@ -79,7 +123,8 @@ export async function readPublicSpatialOperationFindings(model, index, {
   const refs = model.references.filter((ref) => ref.role === "mathematical_relation")
     .map((ref) => ref.research_object_id);
   const ids = [...new Set([op.exactId, ...refs].filter(Boolean))];
-  const factors = product(op.expression);
+  const factors = productSignature(productFactors(op.expression));
+  const steps = list(op.faceProduct?.steps);
   const calls = [];
   if (ids.length) calls.push(eligible(client.from("research_objects").select(FIELDS)).in("id", ids).limit(24));
   if (factors && op.status === "pending" && model.sources.length) {
@@ -87,20 +132,30 @@ export async function readPublicSpatialOperationFindings(model, index, {
       .in("source_ref", model.sources).eq("value", op.result).order("id").limit(36));
   }
   const results = await Promise.all(calls);
-  const found = new Set();
+  const found = new Map();
   for (const result of results) {
     if (result.error) throw result.error;
     for (const row of list(result.data)) {
-      if (!UUID.test(row.id || "") || row.value !== op.result) continue;
-      if (row.id === op.exactId || (factors && (engineProduct(row) === factors
-        || (op.status === "pending" && model.sources.includes(row.source_ref) && product(row.statement) === factors)))) {
-        found.add(row.id);
-      }
+      if (!UUID.test(row.id || "")) continue;
+      const verified = engineProduct(row);
+      const stepIndex = verified && refs.includes(row.id) ? steps.findIndex((step) => step.result === row.value
+        && productSignature(step.factors) === verified
+        && (!step.expression || !row.engine_detail.compound.operand
+          || text(row.engine_detail.compound.operand.phrase) === text(step.expression))) : -1;
+      const direct = row.value === op.result && (row.id === op.exactId || (factors && (verified === factors
+        || (op.status === "pending" && model.sources.includes(row.source_ref) && sourceProduct(row.statement, op.result) === factors))));
+      if (direct || stepIndex >= 0) found.set(row.id, { order: stepIndex + 1, intermediate: !direct && row.value !== op.result });
     }
   }
-  const admitted = await Promise.allSettled([...found].map((id) => readFinding(id, { publicClient: () => client })));
-  return admitted.filter((row) => row.status === "fulfilled" && row.value?.sourceHref && !row.value.sourceLocatorMissing)
-    .map(({ value }) => ({ id: value.sourceId, href: value.canonicalFindingHref, label: value.statement }));
+  const candidates = [...found].sort(([, a], [, b]) => a.order - b.order);
+  const admitted = await Promise.allSettled(candidates.map(([id]) => readFinding(id, { publicClient: () => client })));
+  return admitted.flatMap((row, index) => {
+    const [id, match] = candidates[index];
+    const value = row.status === "fulfilled" ? row.value : null;
+    return value?.sourceId === id && value.sourceHref && !value.sourceLocatorMissing
+      ? [{ id, href: value.canonicalFindingHref, label: value.statement, intermediate: match.intermediate }]
+      : [];
+  });
 }
 
 export async function readSpatialModelsForFinding(id, client = getPublicResearchClient()) {

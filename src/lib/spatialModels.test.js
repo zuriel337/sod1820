@@ -17,11 +17,11 @@ test('Zvi 1254 cube preserves geometry-derived quantity provenance', () => {
   assert.deepEqual(m.spatial.operations[0], { operationKey: 'multiply', expression: '6 × 209', result: 1254 });
 });
 
-test('Zvi 3060 is one spatial model with five independent convergence paths', () => {
+test('Zvi 3060 is one spatial model with five recorded paths', () => {
   const m = bySlug['yesharim-cube-3060'];
   assert.equal(m.value, 3060);
   assert.equal(m.spatial.operations.length, 5);
-  assert.equal(m.spatial.convergences[0].independentPaths, 5);
+  assert.equal(m.spatial.convergences, undefined);
   assert.deepEqual(m.spatial.regions.map(r => r.role), ['outer_pentagon', 'inner_pentagon', 'nested_triangles']);
 });
 

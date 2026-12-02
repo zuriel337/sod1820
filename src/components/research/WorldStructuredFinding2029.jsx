@@ -7,6 +7,7 @@ import "./worldStructuredFinding2029.css";
 
 const SpatialMethodStage = lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
 const HEBREW_SEQUENCE = /^[א-ת][א-ת\s׳״'"\u05be-]*$/;
+const SPATIAL_OPERATION_RETURN = /^\/world\?[^#\\]*#spatial-[a-z0-9-]+-operation-\d+$/i;
 const symbols = { "×": "כפל", "*": "כפל", x: "כפל", X: "כפל", פעמים: "כפל", "÷": "חילוק", "+": "חיבור", "−": "חיסור", "=": "שוויון" };
 
 function Details({ id, label, children, className }) {
@@ -49,7 +50,9 @@ function LoadEvidence({ read, children }) {
 
 function readingHref(location, id) {
   const params = new URLSearchParams(location.search);
+  const parent = params.get("returnTo") || location.state?.returnTo;
   params.delete("returnTo");
+  if (params.has("finding") && SPATIAL_OPERATION_RETURN.test(parent || "")) params.set("returnTo", parent);
   const search = params.toString();
   return `${location.pathname}${search ? `?${search}` : ""}#${id}`;
 }
@@ -128,15 +131,20 @@ export function WorldSpatialOperationEvidence2029({ slug }) {
         model?.operations.length ? <>
           <p>{model.catalogCount} מסלולים בקטלוג{model.backedCount == null ? "" : ` · ${model.backedCount} מגובים`}
             {model.pendingCount ? ` · ${model.pendingCount} פתוחים לאימות` : ""}</p>
-          <p>ראיות עצמאיות · אין נתון</p>
+          <p>טרם תועד מניין של ראיות עצמאיות.</p>
           {model.operations.map((operation, index) => <Details key={index} id={`${id}-${index}`}
             label={<><bdi>{operation.expression} = {operation.result}</bdi> · {operation.status === "documented"
-              ? "מגובה" : operation.status === "pending" ? "ממתין לאימות" : "מצב לא צוין"}</>}>
+              ? "מגובה" : operation.status === "pending" ? "ממתין לאימות" : "אימות המסלול לא צוין"}</>}>
+            {operation.faceProduct ? <ul className="sod29-world-structured-steps">
+              <li>{operation.faceProduct.count} פאות במבנה</li>
+              <li>{operation.faceProduct.repetitionsPerPart} חזרות בכל פאה במודל</li>
+              <li>״{operation.faceProduct.expression}״ · ערך הביטוי במודל {operation.faceProduct.value}</li>
+            </ul> : null}
             <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
               .then(({ readPublicSpatialOperationFindings }) => readPublicSpatialOperationFindings(model, index))}>{(items) =>
-              items.length ? <ul>{items.map((item) => <li key={item.id}><Link to={item.href}
+              items.length ? <ul>{items.map((item) => <li key={item.id}>{item.intermediate ? "שלב ביניים · " : null}<Link to={item.href}
                 state={{ returnTo: readingHref(location, `${id}-${index}`) }}>{item.label}</Link></li>)}</ul>
-                : <p>אין ממצא נגיש שמאמת את הפעולה הזאת בקורא.</p>}
+                : <p>אין ממצא עם מקור ציבורי מדויק לפעולה הזאת.</p>}
             </LoadEvidence>
           </Details>)}
         </> : <p>לא נמצאו פרטי ראיות במודל הקנוני.</p>}

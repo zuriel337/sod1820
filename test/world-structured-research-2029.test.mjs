@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { projectStructuredFindingEvidence } from "../src/lib/research/structuredFindingEvidence.js";
 import { verseExcerptWitness } from "../src/lib/research/structuredFindingReaders.js";
-import { projectSpatialFindingEvidence } from "../src/lib/research/spatialFindingEvidence.js";
+import { projectSpatialFindingEvidence, readPublicSpatialOperationFindings } from "../src/lib/research/spatialFindingEvidence.js";
 
 const publicRow = { privacy_scope: "public", status: "approved", engine_verified: true };
 const sourceHref = "/world?source=public";
@@ -63,4 +63,53 @@ test("spatial presentation distinguishes catalog, supported paths and unknown in
   const model = projectSpatialFindingEvidence(row);
   assert.deepEqual([model.catalogCount, model.backedCount, model.pendingCount, model.independentSources], [3, 1, 1, null]);
   assert.equal(projectSpatialFindingEvidence({ ...row, metadata: { ...row.metadata, space: "private" } }), null);
+});
+
+test("face multiplication follows the full operation and its recorded regroupings", async () => {
+  const id = (i) => `12345678-1234-4234-8234-${String(i).padStart(12, "0")}`;
+  const spatial = {
+    structuralProperties: [{ key: "faces", value: 6 }],
+    assignments: [{ target: "each_face", repetitionsPerPart: 10, expression: "טוב", value: 17 }],
+    operations: [{ operationKey: "multiply", expression: "6 × 10 × 17", result: 1020 }],
+  };
+  const project = (data) => projectSpatialFindingEvidence({ type: "spatial_model", is_active: true, metadata: {
+    slug: "face-model", spatial: data,
+    research_refs: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ role: "mathematical_relation", research_object_id: id(n) })),
+  } });
+  const model = project(spatial);
+  assert.equal(model.operations[0].status, "unclassified");
+  assert.deepEqual(model.operations[0].faceProduct.steps.map((step) => step.result), [1020, 1020, 102]);
+  assert.equal(project({ ...spatial, assignments: [] }).operations[0].faceProduct, null);
+
+  const record = (n, formula, value, compound = {}) => ({
+    ...publicRow, id: id(n), statement: formula, value,
+    engine_detail: { compound: { kind: "general-chain", raw: formula, status: "ENGINE_VERIFIED_COMPOSITE", result: value, ...compound } },
+  });
+  const records = [
+    record(1, "6 × 10 × 17 = 1020", 1020),
+    record(2, "60 × טוב(17) = 1020", 1020, { kind: "quantity-product", quantity: 60, operand: operand("טוב", 17) }),
+    record(3, "10 × 102 = 1020", 1020),
+    record(4, "6 × 17 = 102", 102),
+    record(5, "6 × 17 = 102", 102),
+    record(6, "20 × 51 = 1020", 1020),
+    record(7, "6 × 10 = 1020", 1020),
+    record(8, "60 × 17 = 1020", 1020),
+  ];
+  const query = {
+    select() { return this; },
+    eq() { return this; },
+    in(key, values) { if (key === "id") this.ids = values; return this; },
+    limit() { return { data: records.filter((row) => this.ids.includes(row.id)) }; },
+  };
+  const lookedUp = [];
+  const results = await readPublicSpatialOperationFindings(model, 0, {
+    client: { from: () => query },
+    readFinding: async (sourceId) => {
+      lookedUp.push(sourceId);
+      return { sourceId, canonicalFindingHref: `/world?finding=${sourceId}`, sourceHref: sourceId === id(5) ? null : "/source" };
+    },
+  });
+  assert.deepEqual(lookedUp, [1, 2, 3, 4, 5].map(id));
+  assert.deepEqual(results.map((row) => [row.id, row.intermediate]),
+    [[id(1), false], [id(2), false], [id(3), false], [id(4), true]]);
 });
