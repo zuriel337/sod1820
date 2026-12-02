@@ -4511,7 +4511,10 @@ test('saved matrix opening shows elapsed time and locates a verified distant par
       assert.equal(await projection.locator('.is-finding[data-focused-hit]').count(),6);
       const band=await page.evaluate(()=>window.__lens.bands[0]);
       assert.ok(band.c0<=7380&&band.c1>=7380&&band.c1<geometry.c0);
-      await projection.getByRole('button',{name:'חזרה לציר הראשי',exact:true}).click();
+      const returnToAxis=projection.getByRole('button',{name:'חזרה לציר הראשי',exact:true});
+      assert.equal(await returnToAxis.isVisible(),false,'mobile keeps the return action inside the navigation disclosure');
+      await projection.getByText('עוד',{exact:true}).click();
+      await returnToAxis.click();
       await page.locator('.els29-native-stage .is-axis').first().waitFor();
       assert.deepEqual(await page.evaluate(()=>window.__state.axis),axis);
       if(research){
