@@ -682,7 +682,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
     && (research.researchActionsAvailable && auth.user?.id || shell.openWorkspace);
   const inResearch = canResearch && research.cart?.some((item) => entityIdentity(item) === entityIdentity(entity));
   const share = () => setActionNote(openBarShare({ ...publicShare, type: "finding",
-    entityId: publicShare.sourceId, sourceSurface: "world", label: "הממצא" }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
+    entityId: publicShare.sourceId, sourceSurface: "world", label: "הממצא", channels: ["native", "copy"] }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
   const add = () => {
     if (!research.researchActionsAvailable || personalActionsLocked(auth) || !auth.user?.id) {
       shell.openWorkspace?.();
