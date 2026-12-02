@@ -50,7 +50,7 @@ jobs:
           node scripts/release-receipt-2029.mjs
       # The closure gate's own decisions, so that a change to the gate cannot pass without its acceptance cases (ZURIEL 2.12.2026).
       - name: Closure gate acceptance cases
-        run: node --test test/closure-gate-2029.test.mjs test/closure-gate-hook-2029.test.mjs test/closure-gate-drill-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/closure-gate-completion-2029.test.mjs test/closure-gate-export-2029.test.mjs test/closure-gate-install-hooks-2029.test.mjs
+        run: node --test test/closure-gate-2029.test.mjs test/closure-gate-hook-2029.test.mjs test/closure-gate-drill-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/closure-gate-completion-2029.test.mjs test/closure-gate-export-2029.test.mjs test/closure-gate-install-hooks-2029.test.mjs test/closure-gate-v19-findings-2029.test.mjs
       # Closure gate (ZURIEL 1-2.12.2026; prepared for the owner of #1627). Reads open PRs and check runs only.
       # Report-only until vars.CLOSURE_GATE_ENFORCE=1. In enforcement a check that did not run is not a pass: a missing script, a failed
       # read of GitHub or git, or no verdict line all fail. CI covers PRs only (older open PRs, by commits); work without a PR, work-log

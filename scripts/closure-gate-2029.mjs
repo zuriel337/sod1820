@@ -111,7 +111,10 @@ export function ownerRecord(item, rows) {
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
   const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
-  const claimers = mentions.filter(claimed).sort(byTime), hit = claimers[0] || mentions.sort(byTime)[0];
+  // v19 finding (World, 2.12.2026): a finished task's AFTER summary that merely names a branch (its group once held a claim) must not outrank the row that PARKED that branch.
+  // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
+  const parkedRow = r => /PARKED|מושה/i.test(r.status || "");
+  const statements = mentions.filter(r => claimed(r) || parkedRow(r)).sort(byTime), hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
@@ -279,11 +282,12 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
 export function prGate({ number, body, items, contains }) {
   const me = items.find(i => i.number === number);
   if (!me) return { verdict: "UNKNOWN_PR", exit: 1 };
-  const rel = relationsOf(body), problems = [], resolved = [];
+  const rel = relationsOf(body), problems = [], resolved = [], overlapDetail = [];
   for (const it of items.filter(i => i.kind === "pr" && i.number < number && CLASSES[i.cls].blocks && (i.files || []).some(f => (me.files || []).some(g => overlaps(f, g))))) {
     const claimsRelation = rel.supersedes.includes(it.number) || rel.continues.includes(it.number);
     if (claimsRelation && contains(it)) { resolved.push(`#${it.number}: ${rel.supersedes.includes(it.number) ? "מוחלף ומוכל בקומיטים; לסגור אחרי המיזוג" : "המשך מוכל; למזג לפי הסדר"}`); continue; }
     problems.push(claimsRelation ? `#${it.number}: נטען קשר, אבל הקומיטים שלו אינם בתוך ה־PR` : `#${it.number} (${CLASSES[it.cls].he}) חופף בלי הכרעה`);
+    overlapDetail.push({ number: it.number, problem: problems[problems.length - 1], files: (it.files || []).filter(f => (me.files || []).some(g => overlaps(f, g))) });
   }
   for (const n of rel.dependsOn) if (items.some(i => i.number === n && i.kind === "pr")) resolved.push(`תלוי ב־#${n}: ימוזג אחריו`);
   if (rel.exceptionWords && !rel.exceptionRef) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
@@ -292,8 +296,8 @@ export function prGate({ number, body, items, contains }) {
   // at the approval gate (--merge-check), which checks the recorded approval against the exact head and files. A made-up id passes
   // CI and stops there.
   const pendingException = Boolean(rel.exceptionRef && problems.length);
-  if (pendingException) return { verdict: "EXCEPTION_NEEDS_LOG_CHECK", exit: 0, deferred: true, problems, resolved, exceptionRef: rel.exceptionRef };
-  return { verdict: problems.length ? "RESOLVE_OVERLAP" : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
+  if (pendingException) return { verdict: "EXCEPTION_NEEDS_LOG_CHECK", exit: 0, deferred: true, problems, resolved, overlapDetail, exceptionRef: rel.exceptionRef };
+  return { verdict: problems.length ? "RESOLVE_OVERLAP" : "OK", exit: problems.length ? 3 : 0, problems, resolved, overlapDetail, exceptionRef: rel.exceptionRef };
 }
 
 // The closure block (AGENT_HANDOFF.md closing protocol), and the stage it claims checked against evidence.
@@ -397,9 +401,15 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
   for (const it of items.filter(i => i.kind === "branch" && CLASSES[i.cls].blocks && (i.files || []).some(f => (me.files || []).some(g => overlaps(f, g)))))
     problems.push(`ענף בלי PR (${it.branch}) חופף לקבצי ה־PR ולא הוכרע: ${CLASSES[it.cls].he}`);
   const pr = prGate({ number, body: me.body || "", items, contains });
-  problems.push(...(pr.problems || []).filter(p => !/חריגה/.test(p)));
   const rel = relationsOf(me.body);
-  if (rel.exceptionRef) { const v = verifyApproval(approvals[rel.exceptionRef], { pr: number, head: me.headFull, headTime: me.headTime, files: me.files || [], now }); if (!v.valid) problems.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אינה תקפה: ${v.problems[0]}`); else notes.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אומתה ליומן`); }
+  const verified = rel.exceptionRef ? verifyApproval(approvals[rel.exceptionRef], { pr: number, head: me.headFull, headTime: me.headTime, files: me.files || [], now }) : null;
+  // v19 finding (World, 2.12.2026): an approval that is valid for this PR and its exact head (so ZURIEL's order decision) decides an overlap with ANOTHER PR when its recorded scope covers every shared file.
+  // It never decides an overlap whose files it does not cover, and (as before) never waives overlap with work that has no PR.
+  const decidedBy = verified?.valid ? (pr.overlapDetail || []).filter(d => d.files.length && d.files.every(f => verified.approval.scope.some(s => covers(s, f)))) : [];
+  const decidedProblems = new Set(decidedBy.map(d => d.problem));
+  for (const d of decidedBy) notes.push(`חפיפה עם #${d.number} הוכרעה בידי אישור ${rel.exceptionRef.slice(0, 8)} (תחום מכסה: ${d.files.slice(0, 3).join(", ")})`);
+  problems.push(...(pr.problems || []).filter(p => !/חריגה/.test(p) && !decidedProblems.has(p)));
+  if (rel.exceptionRef) { const v = verified; if (!v.valid) problems.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אינה תקפה: ${v.problems[0]}`); else notes.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אומתה ליומן`); }
   else if (rel.exceptionWords) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
   const contractLines = parseContractLines(me.body);
   if (contractLines.length) { const cg = contractGate(me.body, {}); if (cg.open.length) notes.push(`דרישות חוזה פתוחות ב־PR (${cg.open.length}): ${cg.open.map(c => c.id + " " + c.section).slice(0, 3).join(", ")} — מיזוג עבודה חלקית מותר; אין להכריז עליה שהושלמה`); problems.push(...cg.problems.filter(p => !/הושלם/.test(p))); }
@@ -427,6 +437,10 @@ from l join a using (task_key, from_actor) left join m using (task_key, from_act
 union all
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
+union all
+-- a recorded park is a row of its own: the group's latest row may be a later one of the same task, which would hide the park from the owner record (v19 finding, World 2.12.2026)
+select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
+where status ~ 'PARKED' and created_at > now() - interval '30 days' and task_key is not null and id not in (select id from l)
 union all
 (select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from lg where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
 
