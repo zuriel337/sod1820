@@ -125,6 +125,7 @@
     "התראות",
     "חזרה לשיחה",
     "חיפוש",
+    "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
@@ -158,15 +159,19 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "רגיל",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "→ חזרה לשיחות",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "📖 לפוסט המלא",
+    "🔔 או קבלו התראות מיידיות בדפדפן",
+    "🔗"
    ],
    "tests": [
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
     "test/auth-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
+    "test/closure-gate-hardening-2029.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
@@ -174,8 +179,7 @@
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
     "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/functional-preview-oauth.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -330,6 +334,7 @@
     "חיפוש",
     "חפש",
     "טען שיטות מהמנוע",
+    "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
     "למקור ולהקשר",
@@ -372,8 +377,7 @@
     "קו תחתון",
     "רגיל",
     "רענון מהמקור",
-    "שיתוף",
-    "שלח לרזיאל"
+    "שיתוף"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -451,10 +455,10 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
+    "test/home-video-window-337-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
-    "test/measurement-visit-once-2029.browser.mjs",
-    "test/post-document-freshness.test.mjs"
+    "test/measurement-visit-once-2029.browser.mjs"
    ]
   },
   {
@@ -715,6 +719,7 @@
    "rpcs": [
     "ai_signal",
     "award_share_credit",
+    "canonical_follow_subject",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
@@ -5663,6 +5668,7 @@
     "/",
     "/post",
     "/verified",
+    "/gallery",
     "/tag/:slug",
     "/category/:slug",
     "/:slug",
@@ -7741,7 +7747,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 52,
    "tableWrites": 34,
-   "buttonLabels": 135
+   "buttonLabels": 139
   },
   "posts": {
    "routes": 9,

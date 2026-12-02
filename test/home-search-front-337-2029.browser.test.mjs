@@ -17,11 +17,12 @@ let playwright; try { playwright = require("playwright"); } catch { /* optional 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("the destinations are existing public addresses and an unusable term goes nowhere", () => {
-  assert.deepEqual(HOME_SEARCH_SCOPES.map(item => item.key), ["posts", "number", "gematria"]);
+  assert.deepEqual(HOME_SEARCH_SCOPES.map(item => item.key), ["posts", "number"]);
   assert.equal(homeSearchHref("posts", "תפילה"), "/2029/posts?q=%D7%AA%D7%A4%D7%99%D7%9C%D7%94");
   assert.equal(homeSearchHref("number", " 1820 "), "/number/1820");
-  assert.equal(homeSearchHref("number", "סוד  י-הוה"), "/number/" + encodeURIComponent("סוד י-הוה"));
-  assert.equal(homeSearchHref("gematria", "אמת"), "/gematria?q=" + encodeURIComponent("אמת"));
+  assert.equal(homeSearchHref("number", "סוד  י-הוה"), "/gematria?q=" + encodeURIComponent("סוד י-הוה"), "a phrase goes to the calculator");
+  assert.equal(homeSearchHref("number", "007"), "/number/7", "a number is normalised");
+  assert.equal(homeSearchHref("number", "1234567890"), "/gematria?q=1234567890", "too long to be a number page: the calculator");
   assert.equal(homeSearchHref("posts", "   "), null);
   assert.equal(homeSearchHref("number", "x".repeat(161)), null);
   assert.equal(homeSearchHref("number", "a\u0000b"), null);
@@ -96,17 +97,17 @@ test("Home opening: scopes route to the right pages; front halls are blue glass 
       const search = page.getByRole("searchbox");
       assert.equal(await search.getAttribute("aria-label"), "חיפוש בפוסטים", `${label}: default scope = posts`);
       const chips = page.locator(".h29-royal-search-scopes .r29-chip");
-      assert.deepEqual(await chips.allTextContents(), ["פוסטים", "מספר או ביטוי", "גימטריה"]);
-      assert.deepEqual(await chips.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-pressed"))), ["true", "false", "false"]);
+      assert.deepEqual(await chips.allTextContents(), ["פוסטים", "מספר או גימטריה"]);
+      assert.deepEqual(await chips.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-pressed"))), ["true", "false"]);
       for (const box of await chips.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height))) assert.ok(box >= 44, `${label}: chip target ${box}`);
       // routing
       await search.fill("1820"); await chips.nth(1).click();
       assert.equal(await search.getAttribute("placeholder"), "מספר, שם או ביטוי");
-      assert.deepEqual(await chips.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-pressed"))), ["false", "true", "false"]);
+      assert.deepEqual(await chips.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-pressed"))), ["false", "true"]);
       await page.getByRole("button", { name: "חיפוש", exact: true }).click();
       await page.waitForFunction(() => window.__where === "/number/1820", null, { timeout: 4000 }).catch(async e => { throw new Error(label + " where=" + await page.evaluate(() => window.__where + " nav=" + JSON.stringify(window.__nav))); });
       await page.goto(`${origin}/?theme=${theme}`);
-      await page.getByRole("searchbox").fill("אמת"); await page.locator(".h29-royal-search-scopes .r29-chip").nth(2).click(); await page.getByRole("searchbox").press("Enter");
+      await page.getByRole("searchbox").fill("אמת"); await page.locator(".h29-royal-search-scopes .r29-chip").nth(1).click(); await page.getByRole("searchbox").press("Enter");
       await page.waitForFunction(() => window.__where === "/gematria?q=" + encodeURIComponent("אמת"), null, { timeout: 4000 }).catch(async () => { throw new Error(label + " gematria where=" + await page.evaluate(() => window.__where)); });
       await page.goto(`${origin}/?theme=${theme}`);
       await page.getByRole("searchbox").fill("תפילה"); await page.getByRole("button", { name: "חיפוש", exact: true }).click();
