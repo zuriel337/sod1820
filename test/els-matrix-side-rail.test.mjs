@@ -32,12 +32,12 @@ test("side zoom is the classic engine's zoom: it keeps fit-to-screen and the pin
 test("the matrix re-centres on the axis after every zoom and every fit change, like the classic engine", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   // Zoom and fit, and since 18.11.2026 the resize that entering or leaving fullscreen causes (only while that resize settles).
-  assert.match(native, /geometry\?\.cw, research \? state\?\.ui\?\.zoom : null, research \? state\?\.ui\?\.fit : null, layoutMode, layoutSettle\.current\.width\]\);/);
+  assert.match(native, /geometry\?\.cw, centerAfterZoom \? state\?\.ui\?\.zoom : null, centerAfterZoom \? state\?\.ui\?\.fit : null, layoutMode, layoutSettle\.current\.width\]\);/);
   assert.match(native, /if \(Date\.now\(\) < layoutSettle\.current\.until\) layoutSettle\.current\.width = boxWidth;/, "another width change (a pinned panel) keeps manual panning");
   assert.doesNotMatch(native, /fitBox\?\.c0, fitBox/, "adding findings must not re-centre a panned matrix");
 });
 
-test("research mode only: the new cell rules, fit crop and recentring never reach the classic or Guided matrix", async () => {
+test("only the research matrix crops the fit window, and mobile Classic scales its own cells", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   const css = await read("src/components/experience2029/elsNativeClassic2029.css");
   // The shared snapshot only enables the research layout when the rail is active.
@@ -45,10 +45,14 @@ test("research mode only: the new cell rules, fit crop and recentring never reac
   assert.match(native, /<MatrixSnapshot state=\{displayState\}[^\n]*onZoomChange=\{zoom => requestControl\("zoom-set", zoom\)\}/);
   assert.match(native, /: clamp\(Math\.round\(26 \* zoom\), state\?\.ui\?\.selMode \? 44 : 16, 54\);/);
   assert.match(native, /if \(!research \|\| !matrix\?\.rows\?\.length/);
-  // The letter follows the cell only under .is-research; the original fixed sizes and fit rules stay for everyone else.
+  assert.match(native, /const mobileClassic = mobileZoom && !research && viewportWidth <= 620/);
+  assert.match(native, /mobileZoom=\{!guidedProfile\}/);
+  assert.match(native, /fitCellPx\(shownCols, \(boxWidth \|\| viewportWidth\) - 20, 1/);
+  // Research uses the cropped window. Classic on mobile keeps every column and scales the glyph with its cell.
   assert.match(css, /\.els29-native-matrix\.is-research \.els29-native-cell\{font-size:var\(--els29-font,18px\)\}/);
   assert.match(css, /\.els29-native-cell\{[^}]*font-size:18px;/);
   assert.match(css, /\.els29-native-cell\{font-size:17px\}/);
+  assert.match(css, /\.els29-native-matrix\.is-mobile-zoom \.els29-native-cell\{font-size:max/);
   assert.match(css, /\.els29-native-matrix\.is-fit\{width:100%;min-width:calc\(var\(--els29-cols\) \* 20px - 2px\)\}/);
   assert.match(native, /\.\.\.\(research \? \{ "--els29-font": `\$\{letterPx\(cellPx\)\}px` \} : \{\}\)/);
   const folded = await read("src/components/experience2029/ElsFoldedMatrix2029.jsx");
@@ -60,8 +64,13 @@ test("rail buttons are labelled distinctly from the existing zoom bar and meet t
   assert.doesNotMatch(native, /פקדי צד/, "the duplicate side zoom (+/-) is gone; the zoom bar above the matrix remains");
   assert.match(native, /"רגיל", "רווח של שורה אחת", "רווח של שתי שורות", "רווח של שלוש שורות", "רווח של ארבע שורות"/);
   assert.match(native, /aria-pressed=\{fold\.option\?\.between === gap\} disabled=\{!active \|\| !option\}/);
+  assert.match(native, /els29-fs-toggle r29-btn is-icon/);
+  assert.match(native, /els29-rail-width r29-btn is-icon/);
+  const royal = await read("src/components/experience2029/royal2029.css");
+  assert.match(royal, /\.r29-btn\{[^}]*min-block-size:44px/);
+  assert.match(royal, /\.r29-btn\.is-icon\{inline-size:44px/);
   const css = await read("src/components/experience2029/elsNativeClassic2029.css");
-  assert.match(css, /\.els29-native-side-rail button\{width:44px;height:44px/);
+  assert.match(css, /\.els29-native-side-rail button:not\(\.r29-btn\)\{width:44px;height:44px/);
   assert.match(css, /@media\(max-width:700px\)\{[^}]*els29-native-matrix-with-rail\{flex-direction:column/, "on a phone the rail lies above the matrix");
 });
 

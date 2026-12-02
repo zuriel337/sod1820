@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import vm from "node:vm";
 import { build } from "esbuild";
 import { protectedReviewBuildIdentity, protectedReviewRuntimeAuthorized, protectedReviewConfigMaterialization,
-  ELS_337_RELEASE_REVIEW_BRANCH, REVIEW_BRANCH, REVIEW_BRANCHES, ADDITIONAL_REVIEW_BRANCHES, PRODUCTION_REVIEW_BRANCH, REVIEW_PROJECT_ID, REVIEW_AUTH_HOST } from "../public-reading-deploy/review-admission.js";
+  ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, REVIEW_BRANCH, REVIEW_BRANCHES, ADDITIONAL_REVIEW_BRANCHES, PRODUCTION_REVIEW_BRANCH, REVIEW_PROJECT_ID, REVIEW_AUTH_HOST } from "../public-reading-deploy/review-admission.js";
 
 // All platform identities and responses in this file are synthetic. Real Vercel
 // identity is never forged for a build or deployment. No fetch may reach network.
@@ -32,8 +32,8 @@ test("exact clean source emits a frozen Preview-only receipt and admits only tha
   assert.equal(protectedReviewRuntimeAuthorized(fixtureIdentity, fixtureEnv), true);
 });
 
-test("#1634 is admitted only on its exact protected Preview branch and source", async () => {
-  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: ELS_337_RELEASE_REVIEW_BRANCH, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST };
+for (const branch of [ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH]) test(`${branch} is admitted only on its exact protected Preview branch and source`, async () => {
+  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: branch, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST };
   const input = { env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha };
   const receipt = protectedReviewBuildIdentity(input);
   assert.equal(receipt.target, "preview");
@@ -42,13 +42,13 @@ test("#1634 is admitted only on its exact protected Preview branch and source", 
   assert.equal(receipt.indexingAuthorized, false);
   assert.equal(protectedReviewRuntimeAuthorized(receipt, env), true);
   assert.throws(() => protectedReviewBuildIdentity({ ...input, requestedSourceSha: "b".repeat(40) }), /identity_rejected/);
-  assert.throws(() => protectedReviewBuildIdentity({ ...input, env: { ...env, VERCEL_GIT_COMMIT_REF: ELS_337_RELEASE_REVIEW_BRANCH + "-other" } }), /identity_rejected/);
+  assert.throws(() => protectedReviewBuildIdentity({ ...input, env: { ...env, VERCEL_GIT_COMMIT_REF: branch + "-other" } }), /identity_rejected/);
   const production = { ...env, VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production" };
   assert.throws(() => protectedReviewBuildIdentity({ ...input, env: production, reviewTarget: "production" }), /identity_rejected/);
   assert.equal(protectedReviewRuntimeAuthorized(receipt, production), false);
 
   const builder = await readFile(resolve(root, "scripts/build-public-reading-production.mjs"), "utf8");
-  assert.match(builder, /const elsReleaseReview = previewReviewMode && protectedReview\?\.branch === ELS_337_RELEASE_REVIEW_BRANCH/);
+  assert.match(builder, /const elsReleaseReview = previewReviewMode && \[ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH\]\.includes\(protectedReview\?\.branch\)/);
   assert.match(builder, /const elsUnifiedWorkspace = publicCandidateMode \|\| elsReleaseReview/);
 });
 
@@ -310,7 +310,7 @@ test('stable Auth alias needs the exact generated Preview platform proof; canoni
 test("an additional review branch is an exact, Preview-only allowlist entry; nothing else is admitted", () => {
   const extra = ADDITIONAL_REVIEW_BRANCHES[0];
   assert.deepEqual([...ADDITIONAL_REVIEW_BRANCHES], ["claude/number-typography-v2-20261111", "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd"]);
-  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/337-cipher-card-layout"]);
+  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/337-cipher-card-layout", "codex/337-cipher-finding-page"]);
   assert.ok(Object.isFrozen(REVIEW_BRANCHES) && Object.isFrozen(ADDITIONAL_REVIEW_BRANCHES));
   const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: extra };
   const identity = protectedReviewBuildIdentity({ env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha });

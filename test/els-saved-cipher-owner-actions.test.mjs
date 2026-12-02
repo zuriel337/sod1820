@@ -63,7 +63,7 @@ test("tool dock: one labelled straight row for Classic and Research", async () =
 test("public release: Research owns the Fable extension and the dock has no standalone AI action", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   assert.doesNotMatch(native, /id: "ai"|data-soon="true"|els29-ai-inspector/);
-  assert.match(native, /readingExtension=\{!publicClassic/);
+  assert.match(native, /readingExtension=\{researchWorkspace && !quickDiscoveryOpen && !publicClassic && \(matrixReading \|\| onRazielMatrix\) \?/);
   assert.equal((native.match(/<ElsMatrixReadingCard2029 /g) || []).length, 1);
   const dock = await read("src/components/experience2029/SystemToolDock2029.jsx");
   assert.match(dock, /disabled=\{action\.disabled\}/);

@@ -1,7 +1,7 @@
 import { captureElsResearchReturn, elsResearchSnapshotMatches, elsResearchReturnLoad } from "./elsResearchReturnSnapshot.js";
 import { elsOccurrenceId } from "./elsOccurrenceIdentity.js";
 import { elsLexiconWindowKey, isElsLexiconCandidate, filterElsForwardSource, prepareElsLexiconAdditions } from "./elsLexiconResearch.js";
-import { groupElsLexiconDiscoveries, selectElsStructureCandidates } from "./elsStructureInspection.js";
+import { groupElsLexiconDiscoveries, isElsStructureMemberMarked, selectElsStructureCandidates } from "./elsStructureInspection.js";
 
 // Projections over the existing in-page runs and explicitly opened library items.
 // No persistence, search, scoring, new occurrence identity or merged coverage claim.
@@ -66,6 +66,40 @@ export function projectElsDiscoveryStructures(state, runs, { excludedIds = [], h
     filtered: entries.size - items.length, analyzed: selected.length, omittedFromStructures: items.length - selected.length,
     contextKey: elsLexiconWindowKey(state), partial: included.some(source => source.run.data.coverage?.complete !== true),
     score: null, independentConfirmations: false };
+}
+
+// Pick a small, varied presentation from this run. Geometry and candidate
+// ordering still belong to the existing structure projector and lexicon.
+export function selectElsDiscoveryScenes(state, run, original, { hideForwardSource = false } = {}) {
+  const { groups, items } = projectElsDiscoveryStructures(state, { language: run }, { hideForwardSource });
+  const limit = Math.min(3, Math.max(0, 24 - (state.findings?.length || 0)));
+  const newItems = items.filter(item => !isElsStructureMemberMarked(state, item)
+    && item.positions.some(index => !original.has(index)));
+  const axis = state.axis;
+  const axisCells = new Set(Array.from({ length: axis.length }, (_, i) =>
+    axis.start + axis.skip * (axis.direction === "back" ? -i : i)).filter(index => original.has(index)));
+  const relationItems = (type) => new Set(groups.filter(group =>
+    group.includesAxis && group.items.length === 1 && group.types.includes(type)).map(group => group.items[0]));
+  const intersections = relationItems("intersection");
+  const parallels = relationItems("parallel");
+  const scenes = [];
+  const take = (kind, matches) => {
+    const item = newItems.find(candidate => matches(candidate) && !scenes.some(scene => scene.item === candidate));
+    if (!item || scenes.length >= limit) return;
+    const shared = kind === "intersection" ? item.positions.find(index => axisCells.has(index)) : undefined;
+    const related = kind === "parallel" || Number.isInteger(shared) ? [...axisCells] : [];
+    scenes.push({ item, kind, related, shared });
+  };
+  // Reserve space for geometry while keeping a phrase when the reader has one.
+  take("phrase", item => item.language?.tokens.length > 1 && !intersections.has(item) && !parallels.has(item));
+  take("intersection", item => intersections.has(item) && item.positions.some(index => axisCells.has(index)));
+  take("parallel", item => parallels.has(item) && axisCells.size >= 2);
+  take("phrase", item => item.language?.tokens.length > 1);
+  for (const item of newItems) {
+    if (scenes.length >= limit) break;
+    take("word", candidate => candidate === item);
+  }
+  return scenes;
 }
 
 // One atomic findings update, admitted against EACH original response. Never launch

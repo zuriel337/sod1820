@@ -46,10 +46,13 @@ test('approved cipher and calculator routes each mount their section statistics 
  assert.equal((now.match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Now pulse line is mounted once');
  // ZURIEL 25.11.2026 (no empty places on the Home either): the same line, mounted once on the Home, lazily.
  assert.equal((fs.readFileSync('src/components/experience2029/HomeComposition2029.jsx','utf8').match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Home mounts the pulse line once');
- for(const [file, mount] of [
-   ['Number2029Page', '<SectionPulseSlot2029 inline section="number" value={root} />'],
-   ['PublicLibraryContinuity2029Page', 'kind === "codes" ? <SectionPulseSlot2029 weekly section="els" />'],
- ]) assert.ok(fs.readFileSync('src/pages/'+file+'.jsx','utf8').includes(mount), file);
+ const number=fs.readFileSync('src/pages/Number2029Page.jsx','utf8');
+ assert.equal(number.split('<SectionPulseSlot2029 inline section="number" value={root} />').length-1,1);
+ const library=fs.readFileSync('src/pages/PublicLibraryContinuity2029Page.jsx','utf8');
+ assert.equal((library.match(/<SectionPulseSlot2029\b/g)||[]).length,1,'the library declares a single statistics mount');
+ assert.match(library,/const cipherList = kind === "codes" && !slug;/);
+ assert.match(library,/\{cipherList \? <SectionPulseSlot2029 weekly section="els" \/> : null\}/,
+  'the library shows the weekly count only on cipher collection pages');
  const els=fs.readFileSync('src/pages/Els2029Page.jsx','utf8');
  assert.equal((els.match(/^    <SectionPulseSlot2029 weekly section="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
 });
