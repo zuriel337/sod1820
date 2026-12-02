@@ -9,13 +9,16 @@ const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
 const compat = read("src/components/experience2029/Sod2029Shell.jsx");
-const frame = read("src/components/experience2029/SystemFrame2029.jsx");
+const frame = read("src/components/experience2029/SystemFrame2029.jsx") + "\n" + read("src/components/experience2029/WorkspaceProjection2029.jsx") // the personal workspace panel moved to its own lazy module (shell budget, 16.11.2026)
+  + "\n" + read("src/components/experience2029/RazielPanel2029.jsx")
+  + "\n" + read("src/components/experience2029/InspectProjection2029.jsx"); // on-demand conversation and inspect projections retain the same assertions
 const css = read("src/components/experience2029/systemFrame2029.css");
 const baseCss = read("src/components/experience2029/sod2029.css");
 const shellHtml = read("2029.html");
 const tokens = read("src/lib/designTokens.js");
 const app = read("src/App2029.jsx");
 const home = read("src/pages/Home2029Page.jsx");
+const homeFrame = read("src/components/experience2029/HomeFrame2029.jsx");
 const feedHook = read("src/components/experience2029/useSystemFeed2029.js");
 
 // One implementation owner: old import path is a compatibility export, not a second frame.
@@ -26,13 +29,19 @@ assert.equal(compat.includes("<aside"), false, "compatibility shell must not ren
 
 // G3-A isolation remains intact: prose may name retired prototypes, but the native
 // frame may not import or render those presentation owners/assets.
+// Match the Legacy component filename, not the native lib/userCenter/*2029
+// adapter directory. Keep both extensionless and explicit component imports denied.
+const legacyUserCenterImport = /from\s+["'][^"']*\/UserCenter[^/"']*["']/i;
+assert.equal(legacyUserCenterImport.test('import UserCenter from "../UserCenter.jsx"'), true);
+assert.equal(legacyUserCenterImport.test('import UserCenter from "../UserCenter"'), true);
+assert.equal(legacyUserCenterImport.test('import { followTopics } from "../../lib/userCenter/followCenter2029.js"'), false);
 const forbiddenImportPatterns = [
   /from\s+["\'][^"\']*\/NumberDrawer\.jsx["\']/i,
   /from\s+["\'][^"\']*\/numberDrawer\.js["\']/i,
   /from\s+["'][^"']*BottomBar/i,
   /from\s+["'][^"']*siteUpdates/i,
   /from\s+["'][^"']*AskRaziel/i,
-  /from\s+["'][^"']*UserCenter/i,
+  legacyUserCenterImport,
   /from\s+["'][^"']*SpaceBackground/i,
   /<AskRaziel\b/,
   /<UserCenter\b/,
@@ -65,7 +74,9 @@ assert.match(frame, /יום/);
 assert.match(frame, /קלף/);
 assert.match(frame, /לילה/);
 assert.doesNotMatch(frame, /GematriaReveal2029/);
-assert.match(frame, /surface !== "control"[\s\S]*Boolean\(activeTarget \|\| context\?\.subject\)/, "meaningful context should project the same left rail across public 2029 surfaces");
+assert.match(frame, /surface !== "control"[\s\S]*Boolean\(activeTarget \|\| pageContext\?\.subject\)/, "current-document context should project the independent rail without reviving a previous document");
+assert.match(frame, /surfaceContextForRoute2029\(context/);
+assert.doesNotMatch(frame, /<CompanionPanel2029/);
 
 // Experience Context is resolved once at the native System Frame seam and exposed
 // through the same shell context to all native 2029 surfaces.
@@ -139,12 +150,15 @@ assert.equal(frame.includes("shareOrCopy"), false, "2029 Frame must not bypass c
 assert.match(frame, /channels=\{\["native", "copy"\]\}/);
 assert.match(frame, /force/);
 
-// Navigation + the explicitly opened "מה חדש בעולם" panel may route to World.
-// The panel has a public-core link when World is open and the full-feed action.
-// Generic inspect/search/tool actions must still never force navigation to World.
+// Main navigation and opened updates remain ordinary World entries. The two
+// approved user-invoked contextual actions explicitly mark their continuation.
 const worldLiteralCount = [...frame.matchAll(/"\/world"/g)].length;
-assert.equal(worldLiteralCount, 3, "Only main navigation and the user-opened World updates panel may link to World");
-assert.match(frame, /function AttentionProjection[\s\S]*onOpen\?\.\("\/world"\)/);
+// 4 here + the Now publications window's own "all updates in the World" link (asserted next to AttentionProjection).
+assert.equal(worldLiteralCount, 4, "World destinations stay limited to navigation, opened updates and explicit contextual actions");
+assert.match(frame, /target && action\.href === "\/world" \? "\/world\?focus=context" : action\.href/);
+assert.match(frame, /go\(finding\.href === "\/world" \? "\/world\?focus=context" : finding\.href, \{ preserve: false, state: \{ sodResearchIntent: "continue" \} \}\)/);
+assert.match(frame, /function AttentionProjection[\s\S]*<NowPublications2029 feed=\{feed\} onOpen=\{onOpen\}/);
+assert.match(fs.readFileSync(path.resolve("src/components/experience2029/NowPublications2029.jsx"), "utf8"), /onOpen\?\.\("\/world"\)/);
 
 // Raziel route-action consumer is fail-closed and presentation-only.
 const validRazielRoute = {
@@ -189,12 +203,17 @@ assert.match(css, /position:fixed/);
 assert.equal(css.includes("#b94c4c"), false, "status/error styling must not introduce a local semantic color owner");
 
 // Design V2 typography must be real at runtime, not token-only.
-assert.match(shellHtml, /font-family:'Rubik';\s*src:url\('\/fonts\/Rubik-Hebrew\.woff2'\)/);
+// the frame's Hebrew face carries its spaces, digits and punctuation (16.11.2026, docs/reviews/old-post-article-first-20261116/fonts/rubik-faces.py)
+assert.match(shellHtml, /font-family:'Rubik';\s*src:url\('\/fonts\/Rubik-Hebrew-Common\.woff2'\)/);
+assert.match(shellHtml, /<link rel="preload" href="\/fonts\/Rubik-Hebrew-Common\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
 assert.match(shellHtml, /font-family:'Rubik';\s*src:url\('\/fonts\/Rubik-Latin\.woff2'\)/);
-assert.equal(fs.existsSync(path.join(root, "public/fonts/Rubik-Hebrew.woff2")), true);
+assert.equal(fs.existsSync(path.join(root, "public/fonts/Rubik-Hebrew-Common.woff2")), true);
 assert.equal(fs.existsSync(path.join(root, "public/fonts/Rubik-Latin.woff2")), true);
-assert.match(shellHtml, /@font-face\s*\{\s*font-family:'Noto Sans Hebrew';\s*src:url\('\/fonts\/NotoSansHebrew-Regular\.ttf'\)/);
-assert.match(shellHtml, /@font-face\s*\{\s*font-family:'Noto Sans Hebrew';\s*src:url\('\/fonts\/NotoSansHebrew-Bold\.ttf'\)/);
+// the body face is served as WOFF2 with its TTF as the second source (16.11.2026), both kept
+assert.match(shellHtml, /@font-face\s*\{\s*font-family:'Noto Sans Hebrew';\s*src:url\('\/fonts\/NotoSansHebrew-Regular\.woff2'\) format\('woff2'\),url\('\/fonts\/NotoSansHebrew-Regular\.ttf'\)/);
+assert.match(shellHtml, /@font-face\s*\{\s*font-family:'Noto Sans Hebrew';\s*src:url\('\/fonts\/NotoSansHebrew-Bold\.woff2'\) format\('woff2'\),url\('\/fonts\/NotoSansHebrew-Bold\.ttf'\)/);
+assert.equal(fs.existsSync(path.join(root, "public/fonts/NotoSansHebrew-Regular.woff2")), true);
+assert.equal(fs.existsSync(path.join(root, "public/fonts/NotoSansHebrew-Bold.woff2")), true);
 assert.equal(fs.existsSync(path.join(root, "public/fonts/NotoSansHebrew-Regular.ttf")), true);
 assert.equal(fs.existsSync(path.join(root, "public/fonts/NotoSansHebrew-Bold.ttf")), true);
 assert.match(shellHtml, /IBM\+Plex\+Mono/);
@@ -234,14 +253,19 @@ for (const preferredPublicCopy of [
 // Adaptive Command Island is an action surface, not a fixed global-navigation bar.
 assert.match(frame, /sod29-command-island/);
 assert.match(frame, /role="toolbar"/);
-assert.ok(frame.includes(`surface === "heichal" ? "פקודה" : "חיפוש"`));
-assert.match(frame, /<small>פעולה<\/small>/);
-assert.match(frame, /<small>כלים<\/small>/);
-assert.equal(frame.includes("<small>מספר</small>"), false, "Number must be a capability projection, not a permanent command-island owner");
+assert.match(frame, /aria-label="מסלול המחקר והפעולות הזמינות עכשיו"/);
+assert.match(frame, /<ActionProjection surface=\{surface\} target=\{inspectTarget\}/);
+assert.match(frame, /<ToolsProjection surface=\{surface\} target=\{inspectTarget\}/);
+// ZURIEL 29.10 approved the five-entry shared launcher; Number still uses the existing capability.
+// ZURIEL 19.11.2026 (preview): "שיתוף" takes the bar slot and gimatria is a direct "עוד" tile with its own lock_number state.
+assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);
+assert.match(frame, /openNumber\(value != null/);
 assert.equal(frame.includes("<small>בדיקה</small>"), false, "Inspect must route through contextual Action rather than a permanent island slot");
 // Typed Now (approved Home bottom-bar structure): world / for-me / Raziel, each opening an existing frame surface.
-assert.match(frame, /function NowTabs2029\(/);
-assert.match(frame, /hint: "מה חדש בעולם", on: onWorld/);
+const nowPublications = read("src/components/experience2029/NowPublications2029.jsx");
+assert.match(frame, /const NowTabs2029 = React.lazy\(/);
+assert.match(nowPublications, /function NowTabs2029\(/);
+assert.match(nowPublications, /hint: "מה חדש בעולם", on: onWorld/);
 assert.match(frame, /onWorld=\{openAttention\} onMe=\{openWorkspace\}/);
 assert.match(frame, /className="sod29-bar-zone is-context"/);
 assert.match(frame, /className="sod29-bar-zone is-actions"/);
@@ -301,7 +325,10 @@ assert.match(frame, /closeMobileNav\(true\)/);
 
 // Generic native surface exists independently of World-specific data/rendering.
 assert.match(app, /path="\/2029"/);
-assert.match(home, /<Sod2029Shell/);
+assert.match(home, /return insideFrame \? body : <HomeFrame2029/);
+assert.match(app, /<HomeFrame2029>\s*<Suspense[^>]*>[\s\S]*?<Home2029Page[^>]*insideFrame/);
+assert.match(homeFrame, /<Sod2029Shell surface="home"/);
+assert.equal((homeFrame.match(/<Sod2029Shell\b/g) || []).length, 1, "both Home entry paths use the same System Frame");
 assert.equal(frame.includes("fetchEntityHubProjection"), false);
 assert.equal(frame.includes("explorerFacets"), false);
 assert.equal(frame.includes("TopicConvergenceContent"), false);

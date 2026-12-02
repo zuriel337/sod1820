@@ -1,3 +1,4 @@
+import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission } from "../_shared/giluiYomiQuotedParent.mjs";
 // 📡 wa-channel-ingest — משקף ערוצי וואטסאפ → channel_updates.
 // use_sender_name → credit=שם הכתב; capture_outgoing → כל הודעה שיוצאת מחשבון הבוט (ידנית או API).
 // outgoing_contributor → זהות המחבר הקנונית להודעה ידנית היוצאת מהחשבון המחובר.
@@ -7,11 +8,17 @@
 // quotedMessage = תגובה/reply (למשל תגובה על תמונה) — נקלטת כעדכון (טקסט התגובה; אם צורפה תמונה חדשה — נקלטת גם היא).
 // 🔗 איחוד-זהות (20.7.2026): שם-שולח גולמי מוואטסאפ (למשל «אריאל ואצאפ») ממופה לשם התורם הקנוני לפי contributors.wa_names.
 // G0: cron/internal invocation uses existing FB_ADMIN_KEY header; no static/query credential in source.
-// 2029 media: new PUBLIC video only -> media/sod1820/2029/video/YYYY/MM/<asset-id>/original.*;
-// legacy URLs are never moved. Private media keeps submission-inbox semantics.
+// 2029 media: every NEW public image, video and audio -> media/sod1820/2029/<kind>/YYYY/MM/<asset-id>/original.*, with a
+// stable asset id derived from the message (no overwrite, no second copy on a repeated run); legacy URLs are never moved.
+// Private media keeps submission-inbox semantics. Content type is taken from the bytes and must match the message kind.
+// Public source groups (ZURIEL 11.11.2026): an image or video lands privately like every research-first message; it gets a public copy only
+// after the server proved the sender and approved the writer (waGroupMedia.js; SQL group_source_media_v1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
 import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
+import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
+import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
+import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const CEIL = 60 * 60 * 30;
@@ -21,10 +28,8 @@ const RECOVERY_HISTORY_COUNT = 1000;
 const RECOVERY_BATCH = 10;
 const RESEARCH_FIRST_CHANNELS = new Set(["torat-haremez", "gilui-yomi", "sfot-vheker"]);
 const STORY_LIVE_CHANNELS = new Set(["or-geula"]);
-const LEGACY_PUBLIC_BUCKET = "gallery";
-const LEGACY_PUBLIC_MEDIA_DIR = "sod1820/broadcasts";
 const MEDIA_2029_BUCKET = "media";
-const MAX_MEDIA = 45 * 1024 * 1024;
+const MAX_MEDIA = WA_MEDIA_MAX_BYTES;
 const BOT_CREDIT = "רזיאל · AI";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
@@ -85,7 +90,10 @@ function pickHistory<T>(v: any): { ok: boolean; rows: T[] } {
   if (Array.isArray(v?.result)) return { ok: true, rows: v.result as T[] };
   return { ok: false, rows: [] };
 }
-const WORLD_GROUP_CHANNELS = new Set(["torat-haremez", "gilui-yomi"]);
+// Public source groups: the LIVE set (deployed wa-channel-ingest v33, read 11.11.2026), the same three channels the proof table and both
+// proof recorders admit. ki-la-hamelucha-gematria stood here on main only: never deployed, never admitted by the proof table; adding it
+// is a separate gated change (proof table check + recorders + this set + its intake scope).
+const WORLD_GROUP_CHANNELS = new Set(["torat-haremez", "gilui-yomi", "blaze-888"]);
 function channelStatus(channel: string): "live" | "private" {
   return STORY_LIVE_CHANNELS.has(channel) ? "live" : "private";
 }
@@ -118,13 +126,10 @@ function normalizeProviderMediaUrl(raw: string): string {
     return "";
   }
 }
-async function rehost(
-  url: string,
-  msgId: string,
-  kind: "image" | "video",
-  privateMedia: boolean,
-  sourceTs: number,
-): Promise<string | null> {
+type MediaBytes = { buf: Uint8Array; ct: string; ext: string };
+
+// Download + size limit + content type from the bytes (must match the message kind). No storage write.
+async function fetchMedia(url: string, msgId: string, kind: "image" | "video" | "audio"): Promise<MediaBytes | null> {
   try {
     const normalizedUrl = normalizeProviderMediaUrl(url);
     if (!normalizedUrl) {
@@ -135,8 +140,26 @@ async function rehost(
     if (!res.ok) { trace.push({ msgId, step: "fetch", status: res.status }); return null; }
     const buf = new Uint8Array(await res.arrayBuffer());
     if (buf.byteLength > MAX_MEDIA) { trace.push({ msgId, step: "toobig", bytes: buf.byteLength }); return null; }
-    const ct = res.headers.get("content-type") || (kind === "video" ? "video/mp4" : "image/jpeg");
-    const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : ct.includes("webm") ? "webm" : ct.includes("video") ? "mp4" : "jpg";
+    const sniffed = waSniffMedia(buf, kind);
+    if (!sniffed) { trace.push({ msgId, step: "media-type-rejected", kind, header: String(res.headers.get("content-type") || "").slice(0, 60) }); return null; }
+    return { buf, ct: sniffed.contentType, ext: sniffed.ext };
+  } catch (e) { trace.push({ msgId, step: "throw", error: String(e) }); return null; }
+}
+
+async function rehost(
+  url: string,
+  msgId: string,
+  kind: "image" | "video" | "audio",
+  privateMedia: boolean,
+  sourceTs: number,
+  channel: string,
+  keep?: { media?: MediaBytes },
+): Promise<string | null> {
+  try {
+    const media = await fetchMedia(url, msgId, kind);
+    if (!media) return null;
+    if (keep) keep.media = media; // a public source group's image/video: the same bytes may get a public copy after the proof
+    const { buf, ct, ext } = media;
 
     if (privateMedia) {
       const d = new Date(sourceTs * 1000);
@@ -154,25 +177,15 @@ async function rehost(
       return `storage-object:${up.data.id}`;
     }
 
-    // Forward-only 2029 rule: every NEW public video receives one immutable asset UUID.
-    // Existing broadcasts stay on their legacy URLs; images retain the legacy public path until
-    // the shared image derivative pipeline takes ownership. No migration/copy happens here.
-    if (kind === "video") {
-      const d = new Date(sourceTs * 1000);
-      const yyyy = String(d.getUTCFullYear());
-      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const assetId = crypto.randomUUID();
-      const path = `sod1820/2029/video/${yyyy}/${mm}/${assetId}/original.${ext}`;
-      const up = await sb.storage.from(MEDIA_2029_BUCKET).upload(path, buf, { contentType: ct, upsert: false });
-      if (up.error) { trace.push({ msgId, step: "video-2029-upload", error: String(up.error.message || up.error) }); return null; }
-      trace.push({ msgId, step: "video-2029-uploaded", assetId });
-      return sb.storage.from(MEDIA_2029_BUCKET).getPublicUrl(path).data.publicUrl;
-    }
-
-    const path = `${LEGACY_PUBLIC_MEDIA_DIR}/${msgId}.${ext}`;
-    const up = await sb.storage.from(LEGACY_PUBLIC_BUCKET).upload(path, buf, { contentType: ct, upsert: true });
-    if (up.error) { trace.push({ msgId, step: "upload", error: String(up.error.message || up.error) }); return null; }
-    return sb.storage.from(LEGACY_PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl;
+    // Forward-only 2029 rule: every NEW public image, video and audio receives one immutable asset UUID, stable per message
+    // (UUID v5 over channel + message id). Existing broadcasts stay on their legacy URLs; no migration/copy happens here.
+    // upsert:false never overwrites; an object that already exists for this message is the same asset and is reused.
+    const assetId = await waStableAssetId(channel, msgId);
+    const path = waPublicMediaPath(kind, assetId, sourceTs, ext);
+    const up = await sb.storage.from(MEDIA_2029_BUCKET).upload(path, buf, { contentType: ct, upsert: false });
+    if (up.error && !waUploadAlreadyExists(up.error)) { trace.push({ msgId, step: `${kind}-2029-upload`, error: String(up.error.message || up.error) }); return null; }
+    trace.push({ msgId, step: up.error ? `${kind}-2029-existing` : `${kind}-2029-uploaded`, assetId });
+    return sb.storage.from(MEDIA_2029_BUCKET).getPublicUrl(path).data.publicUrl;
   } catch (e) { trace.push({ msgId, step: "throw", error: String(e) }); return null; }
 }
 
@@ -181,6 +194,9 @@ async function ingestSource(
   nowSec: number,
   aliasMap: Map<string, string>,
   targetMessageId = "",
+  verifyOnly = false,
+  verifiedRecovery = false,
+  targetMessageIds: string[] = [],
 ): Promise<{ ingested: number; recoveryPending: boolean; recoveryBlocked: boolean; historyOk: boolean }> {
   const chatId: string = src.chat_id;
   const adminOnly: boolean = src.admin_only;
@@ -194,7 +210,8 @@ async function ingestSource(
   const useSenderName: boolean = src.use_sender_name === true;
   const captureOutgoing: boolean = src.capture_outgoing === true;
   const lastRunSec = src.last_run_at ? Date.parse(src.last_run_at) / 1000 : 0;
-  const targeted = !!targetMessageId;
+  const targetIds = targetMessageIds.length ? targetMessageIds : (targetMessageId ? [targetMessageId] : []);
+  const targeted = targetIds.length > 0;
   const recovering = !lastRunSec || (nowSec - lastRunSec) > STALE_RECOVERY_AFTER;
   const historyCount = targeted ? RECOVERY_HISTORY_COUNT : (recovering ? RECOVERY_HISTORY_COUNT : NORMAL_HISTORY_COUNT);
   let n = 0, maxTs = minTs;
@@ -210,10 +227,14 @@ async function ingestSource(
     return { ingested: 0, recoveryPending: recovering, recoveryBlocked: false, historyOk: false };
   }
 
-  const msgs = history.rows;
+  const msgs = await waRecoverMissingGroupMessages({
+    rows: history.rows, chatId, targetIds, verifiedRecovery,
+    fetchMessage: (payload: { chatId: string; idMessage: string }) => waAdmin("getMessage", payload, "POST"),
+    note: (result: { msgId: string; outcome: string; httpStatus?: number | null }) => trace.push({ step: "targeted-history-message", ...result }),
+  });
   const ordered = [...msgs].sort((a, b) => Number(a?.timestamp || 0) - Number(b?.timestamp || 0));
   const gapRows = targeted
-    ? ordered.filter((m) => String(m?.idMessage || "") === targetMessageId)
+    ? ordered.filter((m) => targetIds.includes(String(m?.idMessage || "")))
     : ordered.filter((m) => Number(m?.timestamp || 0) > minTs);
   const oldestTs = ordered.length ? Number(ordered[0]?.timestamp || 0) : 0;
   const recoveryBlocked = !targeted
@@ -252,7 +273,7 @@ async function ingestSource(
 
     // Targeted repair is source-local and never advances checkpoints.
     if (!targeted && ts > maxTs) maxTs = ts;
-    if (!["textMessage", "extendedTextMessage", "imageMessage", "videoMessage", "quotedMessage"].includes(typ)) continue;
+    if (!["textMessage", "extendedTextMessage", "imageMessage", "videoMessage", "audioMessage", "quotedMessage"].includes(typ)) continue;
 
     if (outgoing) {
       if (!captureOutgoing) continue;
@@ -262,35 +283,71 @@ async function ingestSource(
       if (blockNames.length && blockNames.some((bn) => senderName.includes(bn))) continue;
     }
 
-    const { data: dup } = await sb.from("channel_updates").select("id,image_url").eq("ext_msg_id", msgId).maybeSingle();
+    const { data: dup } = await sb.from("channel_updates").select("id,image_url,created_at,channel").eq("ext_msg_id", msgId).maybeSingle();
     if (dup && !targeted) continue;
 
     const mime = m.mimeType || m.fileMessageData?.mimeType || "";
-    const isImg = typ === "imageMessage" || mime.startsWith("image");
-    const isVid = typ === "videoMessage" || mime.startsWith("video");
+    const mediaKind = waMessageMediaKind(typ, mime);
+    const isImg = mediaKind === "image";
+    const isVid = mediaKind === "video";
+    const isAud = mediaKind === "audio";
+    // A group reply (#1514 option 2, v7 §44.3/§48) is private from the moment it is ingested: inserted with the intake marker closed,
+    // proven (identity + quoted parent) in one server call, and never shown on its own by the public group-source reader.
+    const groupReply = groupReplyPendingAdmission(m, src.channel);
     const caption = m.caption || m.fileMessageData?.caption || "";
-    const bodyText = m.textMessage || m.extendedTextMessage?.text || caption || "";
+    const bodyText = m.textMessage || m.extendedTextMessage?.text || giluiYomiQuotedText(m, src.channel) || caption || "";
 
     if (isBlockedText(bodyText, blockText)) {
       trace.push({ msgId, step: "blocked-text", channel: src.channel });
       continue;
     }
 
+    // A public source group's incoming message: text gets the text proof (unchanged); plain image, video or Ogg audio gets the media proof.
+    const route = waGroupMessageRoute({ worldGroup: WORLD_GROUP_CHANNELS.has(src.channel), outgoing, chatId, typeMessage: typ, mediaKind });
+    // Targeted recovery of an EXISTING private group media (opened for the media path by a reviewed backfill file): re-read the bytes
+    // only, the private original already exists. Without the opened intake marker the server refuses the proof and nothing changes.
+    // A reply is never recovered into the public media path (#1514 option 2): it stays private until Community admission.
+    const groupBackfill = !!dup && targeted && route.groupMedia && waIsPrivateMediaRef(dup.image_url) && !groupReply;
+    const verifiedBackfill = groupBackfill && verifiedRecovery;
+    if (verifiedRecovery && !groupBackfill) { trace.push({ msgId, step: "verified-recovery-not-recoverable" }); continue; }
+    if (verifiedBackfill && (m.type !== "incoming" || dup.channel !== src.channel || Date.parse(dup.created_at) !== ts * 1000)) {
+      trace.push({ msgId, step: "group-media-source-envelope-mismatch" }); continue;
+    }
+    const keep: { media?: MediaBytes } = {};
     let imageUrl: string | null = null;
-    if (isImg || isVid) {
+    if (verifiedBackfill) {
+      try {
+        const media = await waReadPrivateGroupMedia({ sb, updateId: dup.id, objectRef: dup.image_url, kind: route.kind });
+        if (verifyOnly) {
+          const assetId = await waStableAssetId(src.channel, msgId);
+          const path = waPublicMediaPath(route.kind, assetId, ts, media.ext);
+          const publicCopy = await waInspectPublicGroupMedia({ sb, bucket: MEDIA_2029_BUCKET, path, media });
+          trace.push({ msgId, step: "group-media-verified-read", sender_jid_sha256: await waGroupSenderFingerprint(senderId), source: { mime: media.ct, size: media.buf.byteLength, sha256: media.sha256 }, publicCopy });
+          continue;
+        }
+        keep.media = media;
+      } catch (e) { trace.push({ msgId, step: "group-media-source-check-failed", reason: String(e) }); break; }
+    }
+    // A targeted duplicate that already has its media is not downloaded or stored again (no second private copy), unless it is a backfill.
+    if (!verifiedBackfill && (isImg || isVid || isAud) && (!dup || !dup.image_url || groupBackfill)) {
       let dl = m.downloadUrl || m.fileMessageData?.downloadUrl || "";
       if (!dl) {
         try {
-          const d = await waAdmin("downloadFile", { chatId, idMessage: msgId }, "POST");
+          const d = await waAdmin("downloadFile", { chatId, idMessage: msgId }, "POST") as { result?: { downloadUrl?: string }; downloadUrl?: string };
           dl = d?.result?.downloadUrl || d?.downloadUrl || "";
         } catch { /* noop */ }
       }
-      if (dl) imageUrl = await rehost(
+      if (dl && groupBackfill) {
+        const media = await fetchMedia(dl, msgId, mediaKind as "image" | "video");
+        if (media) keep.media = media;
+      } else if (dl) imageUrl = await rehost(
         dl,
         msgId,
-        isVid ? "video" : "image",
+        mediaKind as "image" | "video" | "audio",
         channelStatus(src.channel) === "private",
         ts,
+        src.channel,
+        route.groupMedia ? keep : undefined,
       );
     }
 
@@ -299,6 +356,11 @@ async function ingestSource(
         const { error: repairError } = await sb.from("channel_updates").update({ image_url: imageUrl }).eq("id", dup.id);
         if (repairError) trace.push({ msgId, step: "targeted-media-repair-fail", error: String(repairError.message || repairError) });
         else { n++; trace.push({ msgId, step: "targeted-media-repaired", channel: src.channel }); }
+      } else if (groupBackfill && keep.media && route.kind) {
+        const r = await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: dup.id, source: src, msgId, chatId,
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: verifiedRecovery || route.kind === "audio" });
+        if (r.published) n++;
+        else if (verifiedRecovery) break;
       } else {
         trace.push({ msgId, step: "targeted-duplicate-no-repair", channel: src.channel });
       }
@@ -306,7 +368,7 @@ async function ingestSource(
     }
 
     if (!bodyText && !imageUrl) continue;
-    const text = bodyText || (isVid ? "🎬 עדכון וידאו" : "📷 עדכון");
+    const text = bodyText || (isVid ? "🎬 עדכון וידאו" : isAud ? "🎧 הקלטה" : "📷 עדכון");
     const isBotApi = outgoing && !!m.sendByApi;
     const rawCredit = isBotApi
       ? BOT_CREDIT
@@ -325,7 +387,7 @@ async function ingestSource(
       source,
       credit,
       contributor_id: contributorId,
-      group_source_intake_public: WORLD_GROUP_CHANNELS.has(src.channel) && !outgoing && !imageUrl && String(chatId).endsWith("@g.us"),
+      group_source_intake_public: groupReply ? false : waGroupIntakePublic(route, imageUrl),
       priority: src.priority ?? 50,
       status: channelStatus(src.channel),
       ext_msg_id: msgId,
@@ -334,14 +396,38 @@ async function ingestSource(
     if (ins.error) trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
     else {
       n++;
+      // #1448 (ZURIEL 24.11.2026): a new "אור הגאולה" item is titled from its source right away (official YouTube title,
+      // then its caption). No AI here; without a source title the item stays visible and is HELD for search.
+      if (STORY_LIVE_CHANNELS.has(src.channel)) {
+        try {
+          const seo = await orGeulaIntakeUpdate({ channel: src.channel, text, image_url: imageUrl, link_url: null, seo_title: null, thumb_url: null });
+          if (seo?.update) {
+            const { error: seoError } = await sb.from("channel_updates").update(seo.update).eq("id", ins.data?.id);
+            trace.push({ msgId, step: "or-geula-seo", kind: seo.kind, source: seo.decision.source, held: seo.decision.held, error: seoError?.message || null });
+          }
+        } catch (e) { trace.push({ msgId, step: "or-geula-seo", error: String((e as Error)?.message || e) }); }
+      }
       // Positive group provenance (private side table). Identity comes ONLY from senderId (JID) -> contributors.phone,
       // never from senderName/credit. Any failure leaves the row without proof => excluded from public World reads.
-      if (WORLD_GROUP_CHANNELS.has(src.channel) && !outgoing && !imageUrl && String(chatId).endsWith("@g.us")) {
-        const pr = await sb.rpc("record_channel_update_group_proof_v1", {
-          p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
-          p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
-        });
+      if (route.groupSource && !imageUrl) {
+        // A reply: identity proof and quoted parent in ONE call (v2), on a row that was inserted private. Any other message: v1, as before.
+        const pr = groupReply
+          ? await sb.rpc("record_channel_update_group_proof_v2", {
+            p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
+            p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
+            p_quoted_parent_ext_msg_id: giluiYomiQuotedParent(m, src.channel),
+          })
+          : await sb.rpc("record_channel_update_group_proof_v1", {
+            p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
+            p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
+          });
+        // A failed proof leaves the row without proof => never in public World reads (a reply is private anyway).
         if (pr.error || pr.data?.ok !== true) trace.push({ msgId, step: "group-proof-skip", channel: src.channel, reason: String(pr.error?.message || pr.data?.error || "unknown") });
+      } else if (route.groupMedia && route.kind && waIsPrivateMediaRef(imageUrl) && keep.media && !groupReply) {
+        // A media reply is not proven or published here: it stays a private source (marker closed) until Community admission.
+        // Image / video / audio: the same identity rule through the media proof; the public copy only if the server says publishable.
+        await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: ins.data?.id, source: src, msgId, chatId,
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: route.kind === "audio" });
       }
     }
   }
@@ -366,7 +452,13 @@ Deno.serve(async (req) => {
   const force = u.searchParams.get("force") === "1";
   const recoverChannel = (u.searchParams.get("recover_channel") || "").trim();
   const recoverMessageId = (u.searchParams.get("recover_message_id") || "").trim();
+  const recoverMessageIds = u.searchParams.getAll("recover_message_id").map(id => id.trim()).filter(Boolean);
   const targeted = !!recoverChannel || !!recoverMessageId;
+  const verifyOnly = u.searchParams.get("recover_verify_only") === "1";
+  const verifiedRecovery = verifyOnly || u.searchParams.get("recover_verified") === "1";
+  if (recoverMessageIds.length > 50 || new Set(recoverMessageIds).size !== recoverMessageIds.length
+    || (recoverMessageIds.length > 1 && !verifiedRecovery)) return new Response("invalid_verified_recovery_batch", { status: 400 });
+  if (verifiedRecovery && !targeted) return new Response("verify_requires_target", { status: 400 });
   if (targeted && (!recoverChannel || !recoverMessageId)) {
     return new Response(JSON.stringify({ error: "targeted_recovery_requires_channel_and_message_id" }), {
       status: 400,
@@ -376,7 +468,7 @@ Deno.serve(async (req) => {
 
   let providerState = "unknown";
   try {
-    const state = await waAdmin("getStateInstance", {}, "GET");
+    const state = await waAdmin("getStateInstance", {}, "GET") as { result?: { stateInstance?: string }; stateInstance?: string };
     providerState = String(state?.result?.stateInstance || state?.stateInstance || "unknown");
   } catch (e) {
     trace.push({ step: "provider-state-fail", error: String(e) });
@@ -420,7 +512,7 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
-      const r = await ingestSource(src, nowSec, aliasMap, targeted ? recoverMessageId : "");
+      const r = await ingestSource(src, nowSec, aliasMap, targeted ? recoverMessageId : "", verifyOnly, verifiedRecovery, recoverMessageIds);
       ingested += r.ingested;
       if (r.recoveryPending) recoveryPending++;
       if (r.recoveryBlocked) recoveryBlocked++;

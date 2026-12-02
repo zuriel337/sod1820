@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { groupRowToWorldUpdate, redactGroupText, fetchGroupSourceArrivals, GROUP_SOURCE_LABEL } from "./worldGroupSource.js";
+import { groupRowToWorldUpdate, redactGroupText, fetchGroupSourceArrivals, GROUP_SOURCE_LABEL, WORLD_GROUP_SOURCE_READER, indexGroupMessagesByRef, groupSourceCardContext } from "./worldGroupSource.js";
 import { buildWorldDiscoveryStream } from "./worldDiscoveryStream.js";
 import { readFileSync } from "node:fs";
 
@@ -55,10 +55,10 @@ test("no fake new items when reader returns nothing; reader error propagates (ca
   assert.deepEqual(await fetchGroupSourceArrivals({ rpc: async () => ({ data: [], error: null }) }), []);
   await assert.rejects(fetchGroupSourceArrivals({ rpc: async () => ({ data: null, error: new Error("503") }) }));
 });
-test("reader calls v3 RPC with cursor", async () => {
+test("reader calls the canonical live v2 RPC once with cursor", async () => {
   let seen;
   await fetchGroupSourceArrivals({ limit: 5, before: "2026-10-01T00:00:00Z", rpc: async (n, a) => { seen = [n, a]; return { data: [], error: null }; } });
-  assert.deepEqual(seen, ["world_group_source_arrivals_v3", { p_limit: 5, p_before: "2026-10-01T00:00:00Z" }]);
+  assert.deepEqual(seen, [WORLD_GROUP_SOURCE_READER, { p_limit: 5, p_before: "2026-10-01T00:00:00Z" }]);
 });
 test("grouped card retains both exact source occurrences and research links", () => {
   const g = groupRowToWorldUpdate(row({
@@ -96,37 +96,39 @@ test("v2 migration contract: private proof table, service-only writer, hold, no 
   assert.ok(/wa_account_links/.test(code) && /w\.verified_at is not null/.test(code), "verified account links only");
   assert.ok(!/grant[^;]*wa_account_links/i.test(code), "no grant on wa_account_links");
 });
-test("ingest sends proof from senderId, never senderName", () => {
+test("ingest sends proof from senderId, never senderName", async () => {
   const ts = readFileSync(new URL("../../../supabase/functions/wa-channel-ingest/index.ts", import.meta.url), "utf8");
   const at = ts.indexOf('rpc("record_channel_update_group_proof_v1"');
   assert.ok(at > 0);
-  const guard = ts.slice(ts.lastIndexOf("if (WORLD_GROUP_CHANNELS", at), at);
+  // The text proof: a public group's incoming message (route.groupSource) without media (!imageUrl).
+  const guard = ts.slice(ts.lastIndexOf("if (route.groupSource", at), at);
   const call = ts.slice(at, at + 400);
-  assert.ok(guard.includes("!outgoing") && guard.includes("!imageUrl") && guard.includes("@g.us"));
+  assert.ok(guard.startsWith("if (route.groupSource && !imageUrl)"), guard);
+  assert.match(ts, /const route = waGroupMessageRoute\(\{ worldGroup: WORLD_GROUP_CHANNELS\.has\(src\.channel\), outgoing, chatId,/);
+  const { waGroupMessageRoute } = await import("../../../supabase/functions/_shared/waGroupMedia.js");
+  assert.equal(waGroupMessageRoute({ worldGroup: true, outgoing: false, chatId: "1@g.us" }).groupSource, true);
+  assert.equal(waGroupMessageRoute({ worldGroup: true, outgoing: true, chatId: "1@g.us" }).groupSource, false, "never outgoing");
+  assert.equal(waGroupMessageRoute({ worldGroup: true, outgoing: false, chatId: "1@c.us" }).groupSource, false, "only a group chat");
+  assert.equal(waGroupMessageRoute({ worldGroup: false, outgoing: false, chatId: "1@g.us" }).groupSource, false, "only a public source group");
   assert.ok(call.includes("p_sender_jid: senderId") && !call.includes("senderName"));
+  // The media proof receives the same sender id (never a name) through the shared write.
+  assert.match(ts, /senderId, typeMessage: typ, kind: route\.kind, sourceTs: ts, media: keep\.media, verifyCopy: route\.kind === "audio" \}\);/);
 });
 
 
-// Live backend may still expose v2 but not v3. Fallback stays inside
-// the same anonymized proof-only server reader, never raw WhatsApp.
-test("missing v3 RPC safely falls back to existing public v2 and preserves proof", async () => {
+test("reader failure propagates after one v2 call without probing another RPC", async () => {
   const calls = [];
-  const item = row({ id: "u-safe", created_at: "2026-10-13T00:00:00Z" });
-  const result = await fetchGroupSourceArrivals({
+  await assert.rejects(fetchGroupSourceArrivals({
     limit: 40, before: "2026-10-12T00:00:00Z",
     rpc: async (name, args) => {
       calls.push({ name, args });
-      return name.endsWith("_v3")
-        ? { data: null, error: { code: "PGRST202", message: "Could not find function public.world_group_source_arrivals_v3" } }
-        : { data: [item], error: null };
+      return { data: null, error: { code: "503", message: "temporarily unavailable" } };
     },
-  });
-  assert.deepEqual(calls.map((c) => c.name), ["world_group_source_arrivals_v3", "world_group_source_arrivals_v2"]);
-  assert.deepEqual(calls[1].args, { p_limit: 40, p_before: "2026-10-12T00:00:00Z" });
-  assert.equal(result.length, 1);
-  assert.equal(result[0].publicState, "group_source_message_unverified");
-  assert.equal(result[0].sourceRef, "channel_updates:u-safe");
-  assert.equal(groupRowToWorldUpdate({ ...item, group_proof: false }), null);
+  }));
+  assert.deepEqual(calls, [{
+    name: WORLD_GROUP_SOURCE_READER,
+    args: { p_limit: 40, p_before: "2026-10-12T00:00:00Z" },
+  }]);
 });
 
 test("group timeline is accessible without mandatory topical classification or research gating", () => {
@@ -137,5 +139,25 @@ test("group timeline is accessible without mandatory topical classification or r
   assert.match(component, /עוד הודעות ישנות יותר/);
   assert.match(component, /סיווג|שיוך לנושא אינו תנאי/);
   assert.doesNotMatch(component, /\.from\("research_objects"\)|fetchResearchObjects|\.from\("channel_updates"\)/);
-  assert.equal((world.match(/<ZviGroupTimeline2029 /g) || []).length, 2);
+  assert.equal((world.match(/<ZviGroupTimeline2029 /g) || []).length, 1);
+});
+
+test("World source card: channel_updates ref shows writer, date and excerpt; no match renders as before", () => {
+  const long = "א".repeat(300);
+  const byRef = indexGroupMessagesByRef([groupRowToWorldUpdate(row({ id: "u9", body: long, group_channel: "torat-haremez" }))]);
+  const formatDate = (iso) => `D:${iso.slice(0, 10)}`;
+  const hit = groupSourceCardContext({ ref: "channel_updates:u9", type: "source" }, byRef, { formatDate });
+  assert.equal(hit.groupLabel, "תורת הרמז");
+  assert.equal(hit.meta, "צבי · D:2026-10-01");
+  assert.equal(hit.excerpt.length, 161); assert.ok(hit.excerpt.endsWith("…"));
+  assert.equal(hit.stateLabel, GROUP_SOURCE_LABEL); // stays "not yet checked": no interpretation is generated
+  assert.equal(hit.message.fullText, long.slice(0, 300));
+  // no matching message (older than the reader window, other ref shape, missing ref) => null => unchanged card
+  assert.equal(groupSourceCardContext({ ref: "channel_updates:u-old" }, byRef), null);
+  assert.equal(groupSourceCardContext({ ref: "verse:1:1" }, byRef), null);
+  assert.equal(groupSourceCardContext({ label: "x" }, byRef), null);
+  assert.equal(groupSourceCardContext({ ref: "channel_updates:u9" }, {}), null);
+  // short message: full text, no ellipsis
+  const short = indexGroupMessagesByRef([groupRowToWorldUpdate(row())]);
+  assert.equal(groupSourceCardContext({ ref: "channel_updates:u1" }, short).excerpt, "שלום עולם 358");
 });

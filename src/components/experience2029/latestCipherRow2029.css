@@ -1,0 +1,52 @@
+.cipher-latest { margin-block: 1.25rem; min-inline-size: 0; }
+.cipher-latest-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem .8rem; margin-block-end: .55rem; }
+.cipher-latest-head h2 { margin: 0; color: var(--s29-text); font: 700 clamp(1.1rem, 3.5vw, 1.55rem)/1.35 var(--s29-font-ui); }
+.cipher-latest-links { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.cipher-latest-head a { color: var(--s29-accent); min-block-size: 44px; display: inline-flex; align-items: center; gap: .25em; }
+.cipher-latest-body { min-block-size: 246px; }
+.cipher-latest-body, .is-latest-strip #els29-recent-ciphers { container: cipher-shelf / inline-size; }
+.cipher-latest-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(195px, 27%, 283px);
+  gap: .65rem;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  overflow: auto hidden;
+  scroll-snap-type: inline proximity;
+}
+.cipher-latest-list li { min-inline-size: 0; scroll-snap-align: start; }
+.cipher-latest-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .27rem;
+  padding: .5rem;
+  border: 1px solid var(--s29-line);
+  border-radius: 12px;
+  background: var(--s29-panel);
+  color: var(--s29-text);
+  text-decoration: none;
+}
+.cipher-latest-card:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 1px; }
+.cipher-latest-image { aspect-ratio: 4 / 3; max-block-size: 150px; border-radius: 7px; background: var(--s29-panel-soft); }
+.cipher-latest-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; color: var(--s29-muted); font-size: .81rem; line-height: 1.35; }
+.cipher-latest-source { min-inline-size: 0; color: var(--s29-muted); font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
+.cipher-latest-list.is-compact { grid-auto-columns: minmax(142px, 1fr); gap: 6px; }
+.cipher-latest-list.is-compact .cipher-latest-card { block-size: 100%; box-sizing: border-box; padding: 5px; text-align: center; }
+.cipher-latest-list.is-compact .cipher-latest-image { max-block-size: 120px; }
+.cipher-latest-list.is-compact .cipher-card-title { font-size: .84rem; line-height: 1.22; min-block-size: 2.44em; }
+.cipher-latest-list.is-compact .cipher-card-date { font-size: .72rem; }
+@container cipher-shelf (max-width: 620px) {
+  .cipher-latest-list.is-compact { grid-auto-columns: calc((100% - 12px) / 3); scroll-snap-type: inline mandatory; }
+}
+@container cipher-shelf (max-width: 308px) {
+  .cipher-latest-list.is-compact { grid-auto-columns: calc((100% - 6px) / 2); }
+}
+@keyframes cipher-latest-enter { from { opacity: .35; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion:no-preference) {
+  [data-frame-reduced-motion="false"] .cipher-latest-list.is-compact > li { animation: cipher-latest-enter 240ms ease-out both; }
+  [data-frame-reduced-motion="false"] .cipher-latest-list.is-compact > li:nth-child(2) { animation-delay: 35ms; }
+  [data-frame-reduced-motion="false"] .cipher-latest-list.is-compact > li:nth-child(3) { animation-delay: 70ms; }
+}

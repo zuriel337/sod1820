@@ -1,17 +1,170 @@
 # SOD1820 — Claude Runtime Adapter
 
-## הוראה מחייבת — מדווחים לצוריאל בלבד (v17, 14.10.2026)
+2029 היא המערכת הפעילה. אסור להחיות Legacy. אם לא אומתה בעלות על התחום והקבצים, עוצרים כתיבה ומדווחים `COORDINATION_UNVERIFIED` לצוריאל. מתחילים ב־§0.
+
+## 0. משמעת סשן — פתיחה, ענפים ישנים, כפילות, Production ודוח מסירה (ZURIEL, 7.11.2026)
+
+נוהל זה משותף ל־Codex ול־Claude. סתירה מדווחת לצוריאל לפי §0.1. הענף, הבעלות והאישורים נבדקים בכל סשן.
+
+### 0.1 פתיחת סשן — לפני כל עבודת קוד, כתיבה או קביעת מצב
+
+1. מזהים החלטה ובעל סמכות ב[מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md). מאמתים את הגרסה הפעילה האחרונה לפי המזהה ב־`public.nodes`, עם `type=rule` ו־`is_active=true`. קוראים את הסעיף והתלויות שנדרשים להחלטה (§3), וביומן העדכני את ההקצאות הנוגעות למשימה (§0.3). Codex נכנס דרך AGENTS.md.
+2. מאמתים את שם המאגר וה־remote. בשאלת קריאה שאינה תלויה במצב, די במקור הרלוונטי. למצב או לכתיבה מריצים את בדיקות Git ב־§9, רושמים `origin/main`, ענף, HEAD ומצב העץ, ובודקים PR ו־CI בתחום ובגרסה הנבדקת.
+3. בסיס העבודה הוא `origin/main` העדכני, או SHA שצוריאל ציין בסשן. מאמתים את קיומו, התאמתו ובעלות הכתיבה. מצב פריסה נקרא ב־Vercel. אישור בסיס אינו אישור שחרור (§0.4).
+4. למשימה שנוגעת במסמך 37 קוראים את הסעיף ב־`project_codex.id=37` ב־Supabase. המאסטר ומפת העבודה מפנים אליו. החלטות 12.xx נקראות לפי תאריך, והמאוחרת גוברת. מצב חי והרשאה נבדקים בנפרד.
+5. אם בסיס, הוראה, בעלות, יומן או ראיות סותרים זה את זה, עוצרים ומדווחים לצוריאל. עד להכרעה חל הכלל המגביל יותר.
+6. **שער הסגירה** (`inter_agent_coordination_law` v19 §95). אחרי `git config core.hooksPath .githooks`: לפני כתיבה, ענף, commit או push מריצים `node scripts/closure-gate-2029.mjs --start --cache --worklog <ייצוא היומן>` ואחר כך `--declare --task <task_key> --actor <actor> --scope <נתיבים>`. עבודה חופפת של משימה אחרת שלא הוכרעה עוצרת את התחום הזה בלבד; המשך עבודה קיימת, עבודה עצמאית וביקורת בקריאה בלבד אינם נחסמים. ה־Hooks המקומיים במצב **דיווח** כברירת מחדל (מדווחים ואינם חוסמים עבודה מקומית); במצב **אכיפה** (`git config closure-gate.enforce true` או `CLOSURE_GATE_ENFORCE=1`) הם חוסמים לפי החוק; דחיפה ישירה ל־main חסומה בשני המצבים. בסיום, בלוק הסגירה (ענף, PR, בעלות, היסטוריה, מצב, פעולת סגירה, חוזה) עובר `--after`, ו״הושלם״ אסור כשיש שורת חוזה OPEN. הפירוט: [שער הסגירה](docs/reviews/closure-gate-20261201/README.md).
+
+### 0.2 ענפים, PRs וסשנים ישנים
+
+- ענף ישן אינו נקודת התחלה רק משום שהוא קיים: מתחילים מענף מבודד חדש מתוך ה־SHA המאושר. ענף ישן אינו מקור אמת — תוכנו נבדק מול `main` העדכני.
+- אין המשך אוטומטי של סשן, PR או ענף קודם. המשך מתבצע רק אם צוריאל ביקש אותו, ורק אחרי הבדיקות ב־0.1.
+- **בלי אישור מפורש של צוריאל** אין: cherry-pick מענפים ישנים; מיזוג ענפים, PRs או קומיטים ישנים; מחיקה, שינוי או ״ניקוי״ של ענפים (כולל force-push ושינוי שם).
+- ממצא שימושי בענף ישן — מדווחים (ענף, SHA, קבצים, מה הוא נותן, מה הסיכון) ושואלים החלטה; לא מייבאים בשקט.
+- לפני סיווג לפרישה, ארכוב, הסרה או שינוי בתשתית משותפת חובה לקרוא את [הגנת התשתיות של 2029](#shared-infrastructure-2029).
+- ניקוי ענפים אינו חלק ממשימה אחרת ואינו ״תיקון לוואי״; אין למחוק ענפים או ראיות כדי לאכוף כלל כלשהו.
+
+### 0.3 מניעת עבודה כפולה
+
+במשימה משמעותית ובהוראת המשך שמשנה היקף פועלים לפי [בדיקת היכולת, השימור והתלויות](docs/system-map-gate.md#capability-check) לפני כתיבה ובקבלה. מדווחים בעברית קצרה ללא פנייה בשם.
+
+- לפני התחלה, ושוב לפני כתיבה, בודקים ב־`work_log_current` אם המשימה כבר הושלמה, ואם סשן אחר עובד באותו תחום (יומן, PRs פתוחים, ענפים פעילים). אם אי אפשר לקרוא את היומן — מדווחים `COORDINATION_UNVERIFIED` ואין טוענים שהתיאום נבדק.
+- משתמשים בסיכום מאומת קיים (כזה שמצוין בו SHA וראיה) במקום למפות מחדש; מאמתים רק את מה שהשתנה מאז.
+- לא פותחים מחדש משימה שהושלמה בלי ממצא חדש.
+- כותב אחד לכל תחום רגיש וקובץ משותף (**ONE SCOPE — ONE ACTIVE WRITER**, §10). עבודה מקבילה מתואמת דרך היומן והדיווח לצוריאל, בלי מנגנון חדש.
+
+### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
+
+אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה לפי `deploy_on_request` הפעיל. איסור פריסה במשימה מחייב תמיד.
+
+- בתמלול בצ׳אט ישיר עם צוריאל, בעל ההרשאה לפעולות התוכן התחומות הוא `video_transcription_law` הפעיל (§2א). איסור מפורש במשימה גובר. מיזוג, פריסה, מיגרציה, הרשאות ומחיקה נשארים בשער זה.
+- בדיקות קריאה בלבד מותרות כשהן נחוצות, ואינן היתר לשינוי.
+- אישור שנצרך, אישור היסטורי (למשל המיזוג של `MAIN_2029_LIVE_STATE_RECONCILIATION_20261104`, שנצרך ב־PR #1191) ואישור מסשן אחר אינם מתחדשים; אישור אינו מורחב לפעולה אחרת.
+- זמינות של כלי אינה אישור: רשימת ההיתרים ב־`.claude/settings.json` קובעת אילו כלים אינם מבקשים אישור טכני בלבד, ואינה אישור של צוריאל לשינוי.
+
+### 0.5 דוח מסירה חובה בסוף כל משימה
+
+הדוח נמסר TO=ZURIEL בשיחה. במסירה חומרית שומרים את שדות היומן שב־§10. הדוח מציין את החוזה שחל (מזהה · גרסה · סעיף, §1) · מה בוצע ומה לא בוצע · מאגר, ענף ו־SHA (בסיס וראש) · קבצים שהשתנו · קומיטים · בדיקות ותוצאות CI (לפי SHA; הרצה מקומית נפרדת מ־CI) · מצב ה־PR · האם Production שונה (כן/לא, ואם כן — מה) · חסמים, סיכונים והחלטות ממתינות · צעד הבא מומלץ.
+
+אין לכתוב ״הושלם״, ״עבר״, ״מוזג״, ״נפרס״ או ״אומת״ בלי ראיה. מציינים במפורש מה לא בוצע ומה לא נבדק, ומשתמשים בסולם המצבים של §12 (DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED).
+
+### 0.6 בדיקות דפדפן מול האתר החי (ZURIEL, 26.11.2026) — הרחבה של 0.4, לא חוזה נוסף
+
+פקודת ״בדוק את האתר״ ובדיקת ההתחברות בסביבה מבודדת מתועדות ב־[נוהל בדיקה לפי בקשה](docs/site-check-2029.md).
+
+1. **גישה לרשת.** סביבת הענן מגבילה דומיינים. לבדיקה חיה נדרשים ב־Allowed domains: `sod1820.co.il`, `www.sod1820.co.il`, `sod1820.vercel.app` (אושרו על ידי צוריאל ב־26.11.2026). הם נשמרים בסביבה ייעודית למאגר `zuriel337/sod1820` (Environment → Edit → Network access → Limited → Allowed domains, ו־Allow package managers מסומן) ולא בסביבת ה־Default של כל הפרויקטים; את הסביבה בוחרים בפתיחת סשן על המאגר. שינוי סביבה דורש אישור של צוריאל בכרטיס בממשק; סירוב אינו נשאל שוב באותו סשן.
+2. **זיהוי מקור החסימה.** שורת `[agent-proxy] … connect_rejected, HTTP 403` בסוף פלט הפקודה = הפרוקסי של הסביבה, לא האתר. כשהפרוקסי כבר מעביר (`200 Connection Established`), `403 Access denied` עם `server: Vercel` הוא האתר עצמו: `BAD_BOT` ב־`middleware-core.js` חוסם כל לקוח אוטומטי בכוונה, ולכן בדיקה חיה רצה רק ב־GitHub (`/check-site`), לא ממכולת הסוכן (נבדק 29.11.2026). בקריאה של 26.11.2026 ב־Vercel Firewall: `bot_protection` ו־`ai_bots` במצב `log` בלבד, ללא כללים מותאמים וללא חסימת IP. אין לבטל, להחליש או לעקוף הגנת בוטים, אין לזייף User-Agent ואין לשנות Firewall, מהירות או SEO כדי להקל על בדיקה.
+3. **ברירת מחדל קריאה בלבד.** אורח, ללא התחברות, בדפדפן רגיל; כשהסביבה חסומה — על runner של GitHub (`/check-site`). נייד נבדק באמולציה בשם מכשיר (ללא `deviceScaleFactor` ידני) וגם ב־390px, מחשב ב־1440px. אמולציה אינה מכשיר אמיתי; מדווחים בדיוק מה נבדק ואיפה.
+4. **התחברות וכתיבה.** ברירת המחדל היא סביבה מבודדת וחד־פעמית (`site-qa-2029.yml`): Supabase מקומי וחשבונות סינתטיים שנוצרים בזמן ההרצה, בלי סוד, בלי סיסמה ובלי קוד בשיחה, ושום בקשה אינה מגיעה לייצור. כתיבה בייצור (שמירת צופן, מחיקה, פרסום) מחייבת אישור נפרד של צוריאל לפעולה ולקומיט המדויקים (0.4), בחשבון בדיקה ייעודי ובמסירת הסיסמה רק דרך `request_credential`: רשומה אחת, פרטית כשאפשר. מחיקת רשומת הבדיקה היא פעולה נפרדת שדורשת אישור משלה; מתעדים מזהה, שעה ותוצאת קריאה חוזרת.
+5. **פקודה אחת: "בדוק את האתר"** (ZURIEL, 26.11.2026): לשינוי חזותי ולבדיקת אתר פותחים את הנוהל ומסירת הראיות של Design V2. חובה להשלים [מסירת צילום ובדיקת צפייה](docs/site-check-2029.md#visual-handoff). נוהל יחיד ב־[docs/site-check-2029.md](docs/site-check-2029.md) (`/check-site`: בדיקת אורח ב־GitHub Actions וריצה מבודדת מקצה לקצה, ודוח מרוכז אחד). אין סיסמה, קוד כניסה או סוד בשיחה; אין עקיפת 403 והחלשת הגנה.
+6. **קבלה.** PASS של CI או של בדיקת fixture אינו הוכחת שימוש. קבלה = שמירה, רענון, פתיחה מחדש ושחזור בדפדפן מול האתר החי, בנייד ובמחשב, בשני מצבי הפרטיות. אחרת הסטטוס הוא UNVERIFIED.
+
+## מצב חי וכללי שחרור — 2029 (יישור ZURIEL, ‏4.11.2026)
+
+מצב חי מאמתים לפי שיוך הדומיינים, מקור הפריסה והתוצר המוגש ב־Vercel. מסירת עבר או מיזוג אינם אישור לפריסה. לבירור מעבר הייצור פותחים לפי צורך את [ראיות המעבר, סעיפים 12.53–12.56](docs/reviews/main-live-state-reconciliation-20261104/README.md). אישורי המעבר נוצלו.
+
+**ספים קבועים גם עם תוספת יכולות (ZURIEL,4.11):** משתמשים בספים ובתקציבים הקיימים; אין עדכון אוטומטי של baseline או הגדלת סף כדי להעביר בדיקה. CLS נשאר≤0.1, ברירת מחדל לקנרית נשארת15,000ms, וספיWebVitals ותקציב גרף הפתיחה נשארים כפי שנקבעו בקוד הקנוני. שינוי מכוון בסף דורש החלטה מפורשת של צוריאל. התאמת ציפייה לממשק שאושר אינה שינוי סף ואינה פטור מבדיקת התנהגות.
+
+- מסלול פרסום 2029 הוא `public-reading-deploy`, עם `sourceFilesOutsideRootDirectory=true` ובנייה מפורשת `node scripts/build-public-reading-production.mjs --public-production-candidate --review-source=<exact-main-SHA>`. שורש המאגר והמתג `CORE_PUBLIC_LAUNCH_2029=false` נשמרים כפי שהם (הדגל בשימוש בקוד 2029; Legacy פרש); אין להשתמש בבניית ברירת המחדל כתחליף לתוצר הציבורי. `git.deploymentEnabled=false` בשני השורשים מפריד את main מהפעלה אוטומטית; אין לשנות דגל משותף כדי לחקות Preview.
+- בקשה כללית לפרסום, PASS של workflow שבתור ואישור מסירה ישנה אינם override לקנרית או לשער שנכשלו; חריגה דורשת אישור מפורש ומוגבל של ZURIEL (`deploy_on_request`) לקומיט ולפריסה מדויקים. אישור מסירה ישנה נשאר מוגבל לדלתה שנקבה בה, ובדיקות שלא עברו אינן פטורות.
+- מיזוג קוד אינו פריסה. `main` יכול לכלול תיקונים מאושרים שטרם נפרסו; מדווחים במפורש את ההבדל ממקור הפריסה החיה. Production, דומיינים, שרת/מסד משותפים ודגלים — רק באישור מפורש לפי 0.4, ללא הרחבה מכוח מיזוג.
+- שער Legacy הוחלף בשער ״Legacy פרש״ (`scripts/test-legacy-retired.mjs`; רץ גם ב־`prebuild`, וב־workflow `legacy-production-lock` ששמו נשמר בכוונה לשמות הבדיקות הנדרשות): הוא מוודא שאין מסמך Legacy, worker חזרה או catch-all ל־Legacy. מעבר שלו אינו הוכחה שתוצר 2029 התקבל. הדרישה לאישור נפרד של ZURIEL לשינוי השער נשארת בתוקף; אין להסיר או להחליש בדיקות. הצלחת workflow בשם G4 אינה סגירת G4 בתוכנית.
+- חיבורי החשבונות שכבר התקבלו, H1, החלטות הסיכון והדחיות המאוחרות נשמרים. אין דרישה חדשה לבדיקות שכבר תקפות ללא שינוי רלוונטי.
+
+## חוק נראות פעולה (Operation Visibility Law — ZURIEL, 6.11.2026)
+
+כל פתיחה, חיפוש, אימות, סריקה, שמירה וטעינה מציגים חיווי קבוע ונראה גם בגלילה ובמעבר לשונית, עם השלב האמיתי והשניות שחלפו. בלי אחוז מדוד משתמשים במד לא־מוגדר ובשלב חי לפי `CanonicalProgress`. פעולה בלי חיווי אינה שלמה. ליישום בצפנים ראו `ElsOperationMeter2029` ו־`onEngineReady` ב־`TzofenEmbed`.
+
+## חוק מהירות (Speed Law — ZURIEL, 16.11.2026)
+
+**אף סשן לא מחמיר את מהירות האתר.** החוק חל על כל שינוי, בכל ענף ובכל סוכן. השערים שלמטה רצים ב־build וב־CI, וכשל שלהם נשאר כשל: לא עוקפים אותו, לא מחלישים בדיקה ולא מעלים סף כדי לעבור.
+
+1. **קוד שכל עמוד טוען.**
+   - הכניסה והמסגרת (`Sod2029Shell`, `SystemFrame2029.jsx`, ה־CSS שלה וכל מה שהן מייבאות סטטית) לא גדלות, ולא מקבלות ייבוא סטטי חדש.
+   - השער הוא `scripts/test-2029-shell-budget.mjs`, ב־postbuild וב־`perf-contracts-2029`. ראו גם §9.
+   - יכולת חדשה במסגרת נכנסת מאחורי טעינה עצלה: `React.lazy`, ‏`import()` ברגע הצורך, או טעינה למחובר בלבד.
+   - העלאת baseline היא החלטת ZURIEL בלבד, רשומה בהיסטוריה של `scripts/2029-shell-budget-baseline.json`.
+2. **לפני מסירה, מיזוג או שילוב בחבילה** מריצים `npm run build` על העץ הסופי, כי השער רץ ב־postbuild. בנייה ישנה לא מוכיחה כלום. ענף שאינו מבוסס על `main` העדכני ממזג אותו קודם, ורק אז מוסר.
+3. **דף פוסט.** כלי מחקר, שיתוף, תגובות, ציר זמן, עורכים ותוספות יחידה נטענים בפתיחה או בהתקרבות (`toolOnOpen2029` / `toolOnApproach2029` ב־`Post2029Page.jsx`), לא בייבוא סטטי.
+4. **"המאמר קודם"** (מאמר השרת בפוסט ותיק).
+   - שינוי בגרף הייבוא של `postArticleDocument2029.js`, או ב־jsdom, מחייב להריץ `node scripts/build-article-first-proofs.mjs`.
+   - עד שמריצים, ה־CI נכשל (`test/article-first-proof-fresh.test.mjs`) והבנייה לא מגישה מאמר.
+   - המאמר במסמך חייב להיות זהה לדף: מסגרת, כותרת, גופנים וצבעים. אין קפיצת פסקה או עוגן, ו־CLS נשאר 0.
+5. **גופנים.**
+   - יש שני preload בלבד: `NotoSansHebrew-Regular.woff2` ו־`Rubik-Hebrew-Common.woff2`.
+   - עברית ברוביק מגיעה מקובץ אחד, יחד עם הרווחים, הספרות והפיסוק שלה.
+   - גופן חדש נכנס רק עם חלופה מקומית ממודדת (`docs/reviews/old-post-article-first-20261116/fonts/`), וב־`test/fonts-2029-faces.test.mjs`.
+6. **תמונות פוסט.**
+   - תמונות פוסט עוברות דרך `postImageRenditionSet2029`, עם הרוחב האמיתי של המקור (`public-reading-deploy/article-image-facts.json`). עותק מוצע רק כשהוא קטן מהמקור.
+   - אחרי פוסטים ותמונות חדשים מריצים `scripts/scan-article-image-facts.mjs`.
+   - חימום העותקים (`scripts/warm-article-image-renditions.mjs`) הוא צעד שחרור. יש לו עלות, ולכן רק באישור.
+7. **מדידת מהירות** משווה רק בין בניות זהות: אותם משתני סביבה (גם מזהי אנליטיקס), זרועות משולבות, n ו־p. מדידה לא הוגנת מסומנת ככזו ואינה ראיה.
+8. **אנליטיקס** לא משתנים בלי החלטת ZURIEL, אבל ההשפעה שלהם על המהירות מדווחת.
+
+## חוק שורה מלאה (Dense Row Law — ZURIEL, 21.11.2026)
+
+**במחשב אין שורה רחבה שרובה ריקה, ואין "קומות" נמוכות שכל אחת מחזיקה פריט אחד.**
+
+1. רכיב שתוכנו קצר (שורת סטטיסטיקה, חיווי, תגית, קישור "עוד") רחב כתוכנו: `inline-flex` + `max-width: 100%`, לא `display:block`/`flex` שנמתח לרוחב המסך עם חלל ריק באמצע.
+2. פריטים קצרים סמוכים יושבים **באותה שורה** (flex עם wrap), לא אחד מתחת לשני. דוגמה: שורת הסטטיסטיקה של המחשבון יושבת ליד "מילה של היום".
+3. אין קופסה גבוהה סביב פריט אחד. אם יש רק פריט אחד, הקופסה מתכווצת אליו.
+4. בטלפון מותרת שורה נפרדת כשאין מקום, אבל עדיין דקה (עד 44px).
+5. שמירה על CLS: מקום קבוע לפני הטעינה נשמר, והפריט שנטען אחרון בשורה (בלי אחים אחריו שיזוזו).
+6. רכיב חדש או שינוי פריסה שמפר את החוק לא נחשב גמור; בודקים צילום מסך ב־1440px לפני מסירה.
+
+## חוק אינדוקס פתוח (Open Index Law — ZURIEL, 24.11.2026)
+
+**כל תוכן ציבורי באתר פתוח לאינדוקס. הדבר הפרטי היחיד הוא מסע החיים.**
+
+1. **התוכן הציבורי פתוח לאינדוקס.** פוסט, דף מספר עם חומר, ביטוי, נושא, כותב, ממצא, צופן, גלריה, סרטון, אור הגאולה וערוצים ציבוריים מקבלים `index`, נכנסים ל־sitemap ומקבלים כותרת ותיאור משלהם.
+2. **כותרת חסרה משלימים, לא סוגרים.** פריט ציבורי בלי כותרת אינו נשאר מחוץ לגוגל. האוטומציה משלימה לו כותרת לפי הסדר:
+   1. כותרת המקור (כותרת קיימת, כותרת YouTube הרשמית, הכיתוב, ‏og:title של קישור).
+   2. בלי מקור: כותרת שה־AI גוזר ממה שהמדיה מראה (תמונה או תמונה ממוזערת). לתמלול פונים ל־`video_transcription_law` הפעיל, סעיפי מקור השמע והרשאת התמלול (§2 ו־§2א). בסשן ישיר עם צוריאל פועלים בתחום ההרשאה המפורש שם. לאוטומציה שצורכת טוקנים חיצוניים חל הסייג שבחוזה.
+
+   `noindex` הוא מצב ביניים עד ההשלמה. פריט שנשאר בו יותר מיום הוא באג.
+   כותרת ותיאור שה־AI גוזר הם מטא־דאטה להצגה בלבד. הם אינם ממצא, טענה או החלטה (§11).
+3. **מה שנשאר סגור, ולמה:**
+   - מסע החיים;
+   - מה שאינו תוכן: כניסה, אזור אישי (`/2029/me/*`), מסוף ניהול (`/2029/control`), כתובות Preview ובדיקה, ותגובות API;
+   - כתובת כפולה שה־canonical שלה פתוח (למשל `/video/<id>` של סרטון שמקורו בפוסט).
+
+   כל סגירה אחרת היא סתירה לחוק, ומדווחים עליה לצוריאל.
+4. **דפי מספר נפתחים רק כשיש בהם חומר** (החלטת צוריאל, 24.11.2026). דף מספר נפתח מעצמו כשנכנס אליו חומר. דף ריק אינו "תוכן ציבורי" לעניין סעיף 1.
+5. **השרשרת נבדקת מקצה לקצה:** קליטה, כותרת, דף, תצוגת שיתוף, sitemap ו־robots. שינוי שסוגר תוכן ציבורי, או משאיר פריט חדש בלי כותרת, אינו נחשב גמור.
+
+<a id="shared-infrastructure-2029"></a>
+
+## Legacy פרש — שימור ושחרור (החלטת ZURIEL, 5.11.2026)
+
+2029 משרתת את כל הנתיבים. אין להחזיר סביבת הרצה, ממשק, נתיב, יעד בנייה, שכבת תאימות או מנגנון חזרה של Legacy. נתיב לא מוכר מסתיים ב־404 של 2029. חזרה תפעולית דורשת אישור לפריסת 2029 קודמת ומאומתת. שחזור מידע או מדיה דורש טיפול נפרד.
+
+אין למחוק תשתית משותפת ש־2029 או מסוף הניהול צריכים. ההגנה חלה על הרכיבים הבאים.
+
+- ב־Supabase שומרים על functions, RPC, RLS, Storage ו־TUS.
+- באימות ובניהול שומרים על `AuthContext`, ‏`isAdmin`, ‏`/2029/control` ו־`/2029/me/*`.
+- בעבודת המחקר והמדיה שומרים על `researchViewerProjection.js`, ‏`useUniversalWorkspace.js` וספריות העלאת המדיה.
+- שומרים על [מפרט מסוף הניהול](docs/admin-command-blue-slice-v1.md) ועל [ראיות הרשאות המנהל](docs/reviews/admin-full-access-auth-20261103/).
+- שומרים תוכן ציבורי, מדיה, כתובות, SEO, נתוני ארכיון, שדות כמו `legacy_id` והיסטוריית Git. סיווג לפרישה מחייב ראיות על שימוש וצרכנים גם כאשר השם מכיל “legacy”.
+
+את דרך האיתור ב־Git והחלטות המעבר בודקים לפי צורך ב[דוח הפרישה](docs/reviews/2029-legacy-removal-20261105/REMOVAL.md). [נעילת אוקטובר](docs/legacy-production-lock-20261022.md) היא ראיה היסטורית. שער הפרישה הפעיל וכללי אישורו מפורטים למעלה.
+
+## נוהל פריסה ל־Production מסשן ענן — בלי CLI, בלי טוקן
+
+1. **יצירה:** Vercel MCP `create_deployment` עם הבקשה המתועדת ב־[executed-production-request.json](docs/reviews/main-live-state-reconciliation-20261104/live-969-release/executed-production-request.json), עם ה־SHA המדויק שאושר: `gitSource` (github, `zuriel337/sod1820`, `ref: main`, `sha`), `target: production`, ו־`projectSettings` (`rootDirectory: public-reading-deploy`, `sourceFilesOutsideRootDirectory: true`, `installCommand`, `buildCommand` עם `--public-production-candidate --review-source=<SHA>`, `outputDirectory: dist`, ו־`commandForIgnoringBuildStep` שמתיר רק `VERCEL_ENV=production` עם ה־SHA המדויק ושומר `main → exit 0` בכל מקרה אחר). לא שולחים PATCH להגדרות הפרויקט.
+2. **המתנה ל־READY:** בודקים `get_deployment` אחרי ~40 שניות. `CANCELED` = ה־Ignored Build Step; לא ממשיכים ולא מנסים שוב באותה צורה.
+3. **דומיינים:** `assign_alias` של `sod1820.co.il`, `www.sod1820.co.il` ו־`sod1820.vercel.app` לפריסה החדשה. READY לבדו לא מזיז דומיינים. חזרה אחורה היא אותו `assign_alias` לפריסה הקודמת (לקרוא אותה מ־`get_alias` לפני ההזזה ולדווח).
+4. **אימות:** מורידים את `/code` מהדומיין החי, מוצאים את ה־chunk הרלוונטי דרך `/assets/2029-*.js` ומוודאים מחרוזת חדשה מהשינוי; אחר כך קנרית (`post-deploy-canary`). HIT חם של ה־sitemap אינו הוכחה לזמן קר; כשל קנרית (או ניסיון ראשון שנכשל) נשמר ומדווח ואינו מוצג כ־PASS, ואין override לסף 15,000ms בלי אישור לפי 0.4. מדווחים מה לא נבדק.
+
+האישור אינו עובר מסשן לסשן. שינוי DB (`apply_migration`, `execute_sql` שכותב, `deploy_edge_function`) דורש אישור מפורש של ZURIEL לפי 0.4: הודעת האישור של שרת Supabase חלה על `apply_migration` ואישור בצ'אט אינו מגיע אליה, ואילו `execute_sql` מופיע ברשימת ההיתרים ב־`.claude/settings.json` ורץ בלי הודעה טכנית — ההגנה עליו היא האישור המפורש בלבד. שינוי DB מוחל לפני הפריסה שתלויה בו.
+
+לפני דיווח על פריסה קוראים מחדש את ה־alias גם אחרי מיזוג. מאמתים את מקור הבנייה ביומן Vercel ואת הגבלת הבנייה ל־SHA המדויק. מאמתים באירועים ״via Vercel MCP״ וביומן הבנייה את פקודת הסינון ל־SHA. מקור חריג מדווח לצוריאל. בודקים הגנת כתובות פריסה ופתיחות הדומיינים הציבוריים לפי ההגדרה המאושרת `ssoProtection=all_except_custom_domains`. דוגמת הבקשה המקושרת היא ראיה בלבד. אישורי מיזוג ופריסה נפרדים.
+
+## דיווח לצוריאל בלבד · inter_agent_coordination_law
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
-החוק הפעיל `inter_agent_coordination_law v17` מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
+החוק הפעיל `inter_agent_coordination_law` מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
 All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. Do not automatically activate another agent to satisfy a reporting requirement; new activation requires explicit user instruction.
 **ONE FILE / SCOPE — ONE ACTIVE WRITER remains mandatory.** Read relevant current ownership before editing; use isolated branches/worktrees. Do not overwrite overlapping work or treat branch isolation as ownership transfer. A real conflict is reported to ZURIEL; independent work continues. Record scope, exact base/head, files, outcome and tests in one bounded BEFORE/AFTER batch. No per-step message chatter.
-Historical records are retained. No product semantics, visual ownership or release permission is changed. The live database guard blocks GPT delivery; repository changes do not authorize a site deployment.
-
-## ZURIEL emergency production lock — 22.10.2026
-
-Canonical Production is pinned to Legacy deployment `dpl_46k9WvaD5QBUo969obYzJ7pKkNyq` at `99249526e91f1d720fae1aa43e82bbbe51ee5c45`. All 2029 work is Preview-only. Do not enable automatic custom-domain assignment or promote, rollback, alias, deploy or merge a 2029 cutover. A future cutover requires a new ZURIEL approval explicitly naming **2029 Production cutover**, the exact SHA and deployment ID. Generic release/rollback approval is insufficient. `node scripts/test-legacy-production-lock.mjs` is mandatory and may not be weakened in the same release change.
-
 
 > **STATUS:** runtime adapter / pointer only. This file is **not** project truth, a domain contract, a context database, or a second owner map.
 > Canonical coordination owner: current active `inter_agent_coordination_law` in Supabase.
@@ -20,28 +173,13 @@ Canonical Production is pinned to Legacy deployment `dpl_46k9WvaD5QBUo969obYzJ7p
 
 ## 1. Task start — pointers, not a rule dump
 
-For every substantial task:
-
-1. Parse the natural-language request into intent / capability / domain. Use an existing Task Profile only when it helps routing.
-2. Resolve the **current canonical owner** from `SOD1820_MASTER_OWNER_INDEX.md` and the live owner/rule infrastructure.
-3. Load only that owner plus the **smallest direct dependency set** required by the task.
-4. Read recent **relevant** `work_log` / assignments for the active scope.
-5. Verify against the live source appropriate to the claim: canonical Supabase, `origin/main`, and Production only when UI/live behavior matters.
-6. Execute, verify, and leave a handoff when the work is material.
+In a PR or handoff cite the governing law by id, version and section. Publication uses `publishing_conventions` and its relevant child. Measurement uses `traffic_intelligence_law`. Load only that owner plus the **smallest direct dependency set** required by the task. If authority is missing or conflicts, use §0.1 and §7.
 
 Do **not** automatically read all rules, all `project_codex`, full Master State, full Roadmap, `AGENT_HANDOFF.md`, broad branch history, or unrelated contracts. Load them only when the resolved task genuinely requires them or when reconciling DRIFT/provenance.
 
 ## 2. Fixed operating pointers
 
-Carry only these five bootstrap pointers before routing inward:
-
-- LIVE-FIRST
-- ONE TREE / OWNER-FIRST
-- FOUNDATION-FIRST
-- TRUTH + HUMAN GATE
-- COORDINATION + RELEASE SAFETY
-
-These are routing umbrellas, not copied domain law.
+LIVE-FIRST · ONE TREE / OWNER-FIRST · FOUNDATION-FIRST · TRUTH + HUMAN GATE · COORDINATION + RELEASE SAFETY.
 
 ## 3. Read budget
 
@@ -49,30 +187,11 @@ These are routing umbrellas, not copied domain law.
 - **L2:** cross-domain work, current-state reconciliation, implementation context, or specialist challenge that can change the decision.
 - **L3:** WRITE, architecture/foundation, security/RLS, merge/deploy/release, material DRIFT, or high-impact cross-system work.
 
-For **L2**, use **8–10 artifacts as a practical default target, not a hard safety cap**. An artifact beyond that target should have an explicit reason why reading it can materially change the answer, decision, safety, or current-state reconciliation. If the task genuinely needs more, read more rather than under-read.
-
-Do not load presentation owners merely because a product surface is mentioned. For a semantic/current-state question, Design/System Frame/other presentation contracts are loaded only when presentation, navigation, UI behavior, or visual authority can materially change the requested answer. Conversely, UI/experience work must resolve the relevant presentation owners normally.
-
-The artifact target is an anti-noise heuristic, not a score to optimize. Never skip required truth, security, privacy, release, or owner checks just to stay under a number.
-
-Stop expanding context once owner + dependencies are sufficient to act safely.
+ב־L2 יעד מנחה הוא 8–10 מקורות. מרחיבים כשמקור נוסף יכול לשנות את ההחלטה או נדרש לאימות, לבטיחות או לפרטיות. בעל תצוגה נקרא כשהתצוגה, הניווט או התנהגות הממשק נוגעים לשאלה. עוצרים כשבעל התחום והתלויות הישירות מספיקים.
 
 ## 4. Foundation-maximal product walkthrough standard
 
-When ZURIEL asks how a product/surface should **look, work, or behave in the 2029 system**, do **not** begin by improving the current/legacy surface incrementally.
-
-Start from the **highest coherent product form already justified by the live Foundation**:
-
-1. Resolve the current semantic owners and capabilities.
-2. Treat the legacy UI/content structure as capability/provenance evidence only, never as the default architecture.
-3. Derive the strongest coherent 2029 North Star that the current Foundation can support if the surface were built from scratch today.
-4. Prefer the deeper model when it follows directly from existing Foundation — do not stop at a merely good intermediate redesign because it is easier to describe.
-5. Challenge the North Star for missing load-bearing primitives, identity, provenance, truth, time, privacy, replay, authorization or composition semantics. A real redesign-risk gap returns to G2; pure layout/motion/control choices defer to Projection/Experience.
-6. Only after the North Star is clear may an intermediate/migration form be described, and it must never be mistaken for the target architecture.
-
-**Foundation-maximal does not mean feature-maximal.** Do not add modules, abstractions or futuristic behavior merely to make the answer feel advanced. “Maximum” means the most capable, coherent form warranted by the current owners and evidence, with One Tree, Truth and Human Gate preserved.
-
-For authored/public content such as Posts, apply the same principle: ask first what role the object plays in One Reality (for example Publication/Research Narrative over live identities/findings/time), not how to decorate the legacy article page.
+בתכנון משטח פותחים אצל בעלי הסמכות החיים ומגדירים תחילה את צורת המוצר השלמה שהבסיס הנוכחי מאפשר. בודקים זהות, מקור, אמת, זמן, פרטיות, שחזור, הרשאה והרכבה. מבנה ישן משמש ראיה ליכולות. פער יסודי חדש מדווח לבעל G2, והכרעות תצוגה עוברות לבעל החוויה. פתרון מעבר מתואר אחרי היעד. בפוסט בודקים תחילה את תפקיד הפרסום ביחס לממצאים, לזהויות ולזמן. כל תוספת יכולת מצריכה הצדקה מהבסיס.
 
 ## 5. Authority split — never collapse these
 
@@ -119,37 +238,13 @@ For Gematria / numeric verification, use canonical registered engines/functions/
 
 ## 9. Claude-specific live mechanics
 
-For code/current-state work:
-
-```bash
-git fetch origin --prune
-git rev-parse origin/main
-git status --porcelain
-git rev-list --left-right --count HEAD...origin/main
-```
-
-- Treat local checkout as local evidence only until reconciled with `origin/main`.
-- For a feature branch, verify the base at start and again before merge.
-- Never use destructive cleanup (`reset --hard`, `clean -f`, wholesale checkout) on an unknown/dirty tree.
-- Build verification: `npm run build` unless the active scope defines a narrower/stronger test.
-- For DB-dependent claims, verify canonical Supabase `linswmnnkjxvweumprav` live.
-- Production/browser verification is required when the answer depends on actual UI/live behavior.
+For the Git checks in §0.1, use `git fetch origin --prune`, `git rev-parse origin/main`, `git status --porcelain` and `git rev-list --left-right --count HEAD...origin/main`. Recheck a feature branch's base before merge. Preserve unknown or dirty worktrees. Run `npm run build` unless the scope defines a narrower or stronger test. For shell or frame edits use the Speed Law above. For live browser work use §0.6.
 
 ## 10. Work log / coordination
 
-At session start and before becoming idle after meaningful work, scan recent **current** `work_log` for assignments addressed to CLAUDE and relevant active scopes.
+Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information; activation requires ZURIEL's instruction.
 
-Before WRITE, rescan for overlapping active writers.
-
-**ONE SCOPE — ONE ACTIVE WRITER.** READ_ONLY challenge/cross-verification may run in parallel.
-
-Use one task key across ownership claim and passive AFTER to ZURIEL; no GPT ACK. Handoff should preserve:
-
-`actor · from/to · task_key · owner · scope · status · facts_changed · decisions · branch/PR/commit · blockers · open_threads · handoff_to`
-
-Do not require ZURIEL to relay messages between GPT and CLAUDE.
-
-`AGENT_HANDOFF.md` is read when reconciling an actual handoff/provenance issue or when another active pointer specifically routes there. It is **not** a mandatory startup read for every task.
+Use one task key for the claim and passive AFTER. Preserve `actor · from/to · task_key · owner · scope · status · facts_changed · decisions · branch/PR/commit · blockers · open_threads · handoff_to`. For every passive AFTER include `השפעה על התיעוד הקנוני` using the two outcomes in the [handoff closing protocol](AGENT_HANDOFF.md#closing-protocol). Read that section for an actual handoff. Report to ZURIEL in the active conversation.
 
 ## 11. Truth / Human Gate
 
@@ -165,13 +260,13 @@ Keep states distinct:
 
 `DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`
 
-Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization such as `תעלה`, and re-run release gates immediately before the action.
+Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization (such as `תעלה`) for the exact commit and deployment presented (§0.4; active `deploy_on_request`), and re-run release gates immediately before the action.
 
 ## 13. Specialist escalation
 
 When Claude is the specialist/challenger, default to READ_ONLY. A specialist report is evidence, not truth; the primary owner must reconcile it live.
 
-When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Avoid redundant audits.
+When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under the active coordination law another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
 
 ## 14. Fresh-agent acceptance
 
@@ -187,24 +282,13 @@ This adapter is G1-compliant only if a fresh Claude session, without relying on 
 
 For a 2029 product/surface walkthrough, fresh-agent acceptance additionally requires that the agent starts from the **Foundation-maximal North Star**, not from incremental modernization of the legacy surface.
 
+בבדיקת סשן חדש מתעדים את גרסת Claude, הגדרות הפרויקט וההוראות שנטענו בפועל, ואת הקבצים שנפתחו בעקבות הבקשה. משווים אותו תרחיש, מודל והגדרות לפני ואחרי אם מודדים טוקנים. ספירת בתים ובדיקה סטטית מתועדות בנפרד.
+
 A prompt containing the right words is not proof; G1 closure requires an actual fresh-agent replay recorded in `work_log`/audit evidence.
 
 ## 15. Active-tree documentation discipline
 
-The repository may contain extensive history, audits, research notes, drafts and superseded planning. Their existence does **not** make them startup context or authority.
-
-Default classification unless an active pointer says otherwise:
-
-- `docs/` → mixed current/history; read only the exact owner/addendum routed by Owner Index.
-- `audits/` → evidence/provenance; never startup authority.
-- `planning/` → planning evidence; not current semantics unless explicitly promoted/reconciled.
-- `research-notes/` and `research-library/` → source/research provenance; load only for the source/research task that needs them.
-- `drafts/` → non-authoritative experiments.
-- `docs/archive/`, backups and superseded branches → historical only.
-
-Do not recursively scan these directories to “understand the project.” Resolve the owner first, then open only the specifically required artifact.
-
-Long-term target: the **active documentation tree is minimal and clean** — active spine + current owners/addenda + live operational pointers only. Historical/audit/draft/research provenance remains preserved but is moved out of active routing in bounded cleanup passes after semantic gates stabilize. Never create a new `MASTER`, `FINAL`, system map, owner map or parallel contract merely to summarize old documents.
+עובדים לפי המקור הפעיל שאליו מנווטת מפת הבעלים. ב־docs יש גם מקורות פעילים וגם היסטוריה. תכנון מחייב רק לאחר אימוץ מפורש. ביקורות, מחקר, טיוטות, גיבויים וענפים ישנים נקראים לשאלת מקור מסוימת. שומרים ראיות ב־Git ובמסד. אין לסרוק את כל העץ בפתיחה או ליצור מאסטר, מפת בעלים או חוזה מקבילים.
 
 ## 16. Closing rule
 

@@ -44,8 +44,8 @@ test('static: one set-wise verifier, service-only ACL, caps, corpus binding befo
   assert.match(mig, /'negative_authority',false/);
 });
 
-const PG = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', '/usr/lib/postgresql/14/bin']
-  .find((d) => existsSync(join(d, 'initdb')));
+const PG = [process.env.ELS_TEST_PG_BIN, '/usr/lib/postgresql/18/bin', '/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', '/usr/lib/postgresql/14/bin']
+  .filter(Boolean).find((d) => ['initdb', 'pg_ctl', 'postgres'].every(name => existsSync(join(d, name))));
 const canRun = PG && spawnSync('sh', ['-c', 'command -v psql'], { encoding: 'utf8' }).status === 0;
 
 test('CI: executable SQL gate must not be skipped', () => { if (process.env.ELS_REQUIRE_EXECUTABLE) assert.ok(canRun, 'ELS_REQUIRE_EXECUTABLE=1 but PostgreSQL is missing'); });
@@ -56,8 +56,13 @@ test('saved record projection preserves zero/backward anchors and marks historic
   const item=savedMatrixToItem(row);
   assert.equal(item.start,0);assert.equal(item.dir,-1);assert.equal(item.corpusId,'corpus');
   assert.deepEqual(item.words,row.positions.findings);assert.deepEqual(item.view,row.positions.view);
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH'},axis:{hitId:'2_-1_0'}}),true);
-  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH'},axis:{hitId:'2_-1_1'}}),false);
+  assert.equal(item.occurrenceId,'els:corpus:תורה:2:-1:0','the exact occurrence with its corpus, in the engine\'s occurrence_id form');
+  // An older engine state (hitId + the corpus of its verification) and a state with the engine's own occurrence_id.
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_0'}}),true);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_0',occurrence_id:'els:corpus:תורה:2:-1:0'}}),true);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'corpus'},axis:{hitId:'2_-1_1'}}),false);
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH',corpus_id:'other-corpus'},axis:{hitId:'2_-1_0'}}),false,'the same coordinates in another corpus are another occurrence');
+  assert.equal(savedMatrixMatchesAxis(row,{term:'תורה',scope:'torah',verification:{state:'MATCH'},axis:{hitId:'2_-1_0'}}),false,'no corpus, no identity');
   const historical={...row,start_index:null,direction:'down'};
   assert.equal(hasExactSavedMatrix(historical),false);assert.equal(savedMatrixToItem(historical).start,null);assert.equal(savedMatrixToItem(historical).dir,null);
 });
@@ -70,7 +75,9 @@ test('executable: native private saves preserve ownership, RLS, updates and exis
   try{
     let result=run(join(PG,'initdb'),['-D',data,'-A','trust','-U','postgres','-E','UTF8','--locale=C.UTF-8']);assert.equal(result.status,0,result.stderr);
     result=run(join(PG,'pg_ctl'),['-D',data,'-o',`-k ${dir} -p ${port} -c listen_addresses=''`,'-l',join(dir,'log'),'-w','start']);assert.equal(result.status,0,result.stderr);
-    for(const file of ['test/els-native-save-fixture.sql','supabase/migrations/20261009224033_els_native_private_save_compatibility.sql','supabase/migrations/20261010231453_els_public_save_private_draft_isolation.sql','test/els-native-save-privacy.sql','test/els-public-save-private-isolation.sql']){
+    for(const file of ['test/els-native-save-fixture.sql','supabase/migrations/20261009224033_els_native_private_save_compatibility.sql','supabase/migrations/20261010231453_els_public_save_private_draft_isolation.sql','test/els-native-save-privacy.sql','test/els-public-save-private-isolation.sql',
+      'supabase/proposed/community-cipher-publication-20261122/apply.sql','test/els-community-publication.sql',
+      'supabase/proposed/community-cipher-publication-20261122/rollback.sql','test/els-public-save-private-isolation.sql']){
       result=run('psql',['-h',dir,'-p',port,'-U','postgres','-v','ON_ERROR_STOP=1','-X','-q','-f',join(root,file)]);
       assert.equal(result.status,0,`${file}: ${result.stderr}`);
     }

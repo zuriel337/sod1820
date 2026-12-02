@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { deriveLeadingCrossing, deriveZeroScale } from "../src/lib/research/numberCoreProjection.js";
 import { buildNumberDeepViewProjection } from "../src/lib/research/numberDeepViewProjection.js";
 import { humanSystemMethodCard } from "../src/lib/research/numberSystemMethods.js";
+import { GOLDEN_WORLD_JOURNEY_878 } from "../src/lib/research/worldJourneyProjection.js";
 
 const read = (path) => fs.readFileSync(path, "utf8");
 const page = read("src/pages/Number2029Page.jsx");
@@ -22,7 +23,6 @@ const livingWorld = read("src/components/number2029/NumberLivingWorld2029.jsx");
 const livingWorldCss = read("src/components/number2029/numberLivingWorld2029.css");
 const canonicalMedia = read("src/components/experience2029/CanonicalMediaImage2029.jsx");
 const canonicalMediaCss = read("src/components/experience2029/canonicalMediaImage2029.css");
-const lightRoutes = read("src/lib/lightRoutes.js");
 const vercel = JSON.parse(read("vercel.json"));
 const browserAcceptance = read("tests/world2029-release.spec.cjs");
 const methodLensModel = read("src/lib/research/methodLensProjection.js");
@@ -106,9 +106,12 @@ assert.match(spatialMethodStage, /data-method-key=\{methodKey\}/);
 assert.match(spatialMethodStage, /isVerifiedMethodTrace/);
 assert.match(read("src/lib/research/gematriaTracePresentation.js"), /trace\.verification\?\.parity === true/);
 assert.match(spatialMethodStage, /HEBREW_LETTER_NAMES_ENGINE_DEFAULT/);
-for (const methodKey of ["רגיל","מילוי","מסתתר","קדמי","משולש מילה"]) {
+for (const methodKey of ["רגיל","מילוי","מסתתר","קדמי"]) {
   assert.equal(spatialMethodStage.includes(`"${methodKey}"`), true, `shared Spatial Method Stage missing method adapter: ${methodKey}`);
 }
+// משולש מילה (and the other prefix triangles) is drawn by the unified mathematical-structure view the same dispatcher reaches (ZURIEL 27.11.2026), not by a second dedicated stage
+assert.match(spatialMethodStage, /TraceFamilyStage2029/);
+assert.match(read("src/components/gematria2029/MethodStructure2029.jsx"), /CUMULATIVE_PREFIX/);
 assert.match(spatialMethodStage, /projectGematriaTrace/);
 assert.match(read("src/lib/research/gematriaTracePresentation.js"), /ADJACENT_DIFFERENCE/);
 assert.match(read("src/lib/research/gematriaTracePresentation.js"), /CUMULATIVE_PREFIX/);
@@ -132,9 +135,12 @@ assert.match(drawer, /updateContext = \(patch = \{\}, selectionOverride = null\)
 assert.match(drawer, /methodKey: nextProfile\?\.methodKey \|\| clean\(key\) \|\| null/);
 assert.match(drawer, /resultValue: nextProfile\?\.computedValue \?\? null/);
 assert.doesNotMatch(drawer, /requestAnimationFrame\(\(\) => updateContext\(\)\)/);
-assert.match(drawer, /targetNumber != null \? "" : contextExpression/);
+assert.match(drawer, /requestedExpression \|\| \(targetNumber == null \? contextExpression : ""\)/);
+assert.match(drawer, /sameNumberPage \? parseNumberExpressionFocus\(location.search\) : null/);
 assert.match(drawerCss, /sod29-number-drawer-mode/);
-assert.match(core, /data-experience-action="number-result-preview"/);
+assert.match(core, /data-experience-action=\{compact \? "number-result-preview" : "number-result-page"\}/);
+assert.match(core, /onClick=\{\(\) => onOpenResult\(stageRoot\)\}/);
+assert.match(page, /onOpenResult=\{\(next\) => openNumberRoot\(next, \{ preserveFocus: true \}\)\}/);
 assert.match(frame, /data-experience-capability="contextual-sidecar"/);
 assert.match(frame, /data-desktop-projection="left-context-sidecar"/);
 assert.match(frame, /data-mobile-projection="bottom-context-sheet"/);
@@ -179,9 +185,10 @@ assert.match(page, /import \{ GOLDEN_WORLD_JOURNEY_878 \} from "\.\.\/lib\/resea
 assert.match(page, /GOLDEN_878_JOURNEY_ID\s*=\s*GOLDEN_WORLD_JOURNEY_878\.id/);
 assert.match(page, /GOLDEN_878_JOURNEY_OPEN\s*=\s*GOLDEN_WORLD_JOURNEY_878\.locked !== true/);
 assert.match(page, /if \(GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878\.rootValue/, "locked Golden 878 must not be preset from Number");
-assert.match(fs.readFileSync("src/lib/research/worldJourneyProjection.js", "utf8"), /id: "golden:878:v1"[\s\S]*locked: true/);
+assert.match(fs.readFileSync("src/lib/research/worldJourneyProjection.js", "utf8"), /id: "golden:878:v1"[\s\S]*locked: import\.meta\.env\?\.VITE_FUNCTIONAL_UNIFIED_PREVIEW !== "true"/);
+assert.equal(GOLDEN_WORLD_JOURNEY_878.locked, true, "non-functional builds retain the historical availability profile");
 assert.match(page, /journeySemanticId:\s*GOLDEN_878_JOURNEY_ID/);
-assert.match(page, /navigate\("\/world"\)/);
+assert.match(page, /navigate\("\/world\?focus=context"\)/);
 assert.match(app, /path="\/2029\/number\/:value"/);
 assert.match(app, /Number2029Page/);
 
@@ -272,7 +279,6 @@ for (const required of [
 assert.match(livingWorldCss, /prefers-reduced-motion/);
 assert.match(livingWorldCss, /var\(--s29-/);
 assert.equal(/#[0-9a-f]{3,8}/i.test(livingWorldCss), false, "Living Number page-local renderer must consume canonical theme tokens, not own a hex palette");
-assert.match(lightRoutes, /\/2029\\\/number/);
 assert.doesNotMatch(core, /NUMBER_CORE_PALETTE/, "embedded Number core must inherit the selected Frame palette");
 assert.match(core, /data-experience-action="number-life-seal"/);
 assert.match(core, /data-experience-capability="number-system-methods"/);

@@ -2,8 +2,13 @@
 // נתוני האתר החדש, נאספים ישירות לבסיס הנתונים שלנו — ללא תלות בגוגל.
 // פרטיות: בלי IP / בלי PII. מזהה-גולש = מחרוזת אקראית ב-localStorage (לספירת ייחודיים בלבד).
 import { supabase } from "./supabase.js";
-import { emit, isBot } from "./events.js"; // שלב 1: dual-write ל-pipeline החדש (events), בלי לגעת בישן
-import { getDayContext, annotateTrafficRows, attachTrafficDayContext, annotateTrafficPayloadDaily } from "./dayContext.js";
+import { captureMeasurement } from "./measurement2029.js";
+export { startPublicPageEngagement } from "./measurement2029.js";
+import { emit, isBot, emitPublicArrivalOnce } from "./events.js"; // שלב 1: dual-write ל-pipeline החדש (events), בלי לגעת בישן
+// The day context (@hebcal/core, ~53 KB gzip) is read only by the administrator's traffic reports below, never by the public visit write:
+// it is loaded with the first report that needs it, so a public page view does not download the Hebrew calendar (ZURIEL 16.11.2026,
+// "התוכן הקריא ... במקום ראשון").
+const dayContext = () => import("./dayContext.js");
 // IDENTITY_UNIFICATION_V1: מפסיקים ליצור מזהה-מבקר נפרד ("sod_visitor") — זה היה
 // שכפול-בטעות של שכבת ה-Browser Visitor, ש-visitorId.js כבר "בעלים יחיד" שלה לפי
 // החוזה שלו (ONE TREE). לא מוחקים את המפתח הישן (מבקרים קיימים עם sod_visitor
@@ -37,12 +42,19 @@ let firstHit = true;
 // אחידים: «כולל בוטים» (הכל) ו«אנשים בלבד» (is_bot=false), בלי מדרגה.
 
 // רישום כניסה לדף. fire-and-forget — לעולם לא שובר גלישה.
-export async function trackVisit(path) {
+export async function trackVisit(path, { measurementPath } = {}) {
   if (!supabase || !path) return;
   if (path.startsWith("/admin")) return;   // לא סופרים את עמוד הניהול עצמו
   const bot = isBot();                       // 🤖 פסק-קצה סמכותי → שני מונים: כולל-בוטים + אנשים
   const referrer = firstHit ? externalReferrer() : null;
+  // Public 2029 build: arrival attribution once per session through the bounded public family (no-op elsewhere).
+  const context = captureMeasurement(measurementPath);
+  try { emitPublicArrivalOnce(context); } catch { /* ignore */ }
+  // Capture and send before awaiting the legacy counter: an account may change while it responds.
+  try { emit("page", "view", { path, measurementContext: context }); } catch { /* ignore */ }
   firstHit = false;
+  // S4: the click that moves a person from one number to another (lazy; one delegated listener; public build only through emit()).
+  try { void import("./measurementNav2029.js").then(m => m.installNumberLinkMeasure2029()).catch(() => {}); } catch { /* ignore */ }
   try {
     await supabase.rpc("track_visit", {
       p_path: path,
@@ -52,13 +64,7 @@ export async function trackVisit(path) {
       p_is_bot: bot,
     });
   } catch { /* שקט — מד-הכניסות לא יפיל את האתר */ }
-  // dual-write: אותה כניסה נרשמת גם ב-pipeline החדש (events) לרמת-אדם. לא תלוי בהצלחת הישן.
-  try { emit("page", "view", { path }); } catch { /* ignore */ }
-}
-
-// 🌙🕯️ הקשר-יום משותף לכל צרכני התנועה. READ/PURE בלבד — לא משנה policy או classification.
-export function getTrafficDayContext(day = new Date()) {
-  return getDayContext(day);
+  // The admin report uses events only; these two sources must never be summed.
 }
 
 // ── שני מונים אחידים (מנהל) ─────────────────────────────────────────────────
@@ -67,7 +73,7 @@ export async function getVisitsTwoMeter(days = 21) {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc("visits_two_meter", { p_days: days });
   if (error) throw error;
-  return annotateTrafficRows(data || []);
+  return (await dayContext()).annotateTrafficRows(data || []);
 }
 // (ב) הרכב-תנועה אחיד ל-3 שבועות מ-edge_geo_log (יחידות-בקשות, ה-middleware מתעד הכל):
 //     total(כולל בוטים) · humans(browser) · bots(bot+goodbot). אחיד לכל התקופה, בלי מדרגה.
@@ -75,14 +81,14 @@ export async function getTrafficComposition(days = 21) {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc("traffic_composition", { p_days: days });
   if (error) throw error;
-  return annotateTrafficRows(data || []);
+  return (await dayContext()).annotateTrafficRows(data || []);
 }
 // 🕷️ Crawl Intelligence — מגמות בוטים: מוגש/חסום · לפי בוט · Top דליי-תוכן · מי-סורק.
 export async function getCrawlIntel(days = 7) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("admin_crawl_intel", { p_days: days });
   if (error || data?.error) return null;
-  return annotateTrafficPayloadDaily(data || null);
+  return (await dayContext()).annotateTrafficPayloadDaily(data || null);
 }
 // (ג) פירוט יום נבחר (לחיצה על עמודה): דפים (site_visits) · מקורות-הגעה (events) · מדינות (edge_geo_log).
 export async function getTrafficDayDetail(day) {
@@ -90,10 +96,10 @@ export async function getTrafficDayDetail(day) {
   const { data, error } = await supabase.rpc("traffic_day_detail", { p_day: day });
   if (error) throw error;
   if (Array.isArray(data)) {
-    const ctx = getDayContext(day);
+    const ctx = (await dayContext()).getDayContext(day);
     return (data || []).map((row) => row && typeof row === "object" ? { ...row, day_context: ctx } : row);
   }
-  return attachTrafficDayContext(data || null, day);
+  return (await dayContext()).attachTrafficDayContext(data || null, day);
 }
 
 // קריאת אגרגציה (למנהל בלבד — נחסם ב-DB ל-anon).
@@ -101,7 +107,7 @@ export async function getVisitStats(days = 90) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("visits_stats", { p_days: days });
   if (error) throw error;
-  return annotateTrafficPayloadDaily(data);
+  return (await dayContext()).annotateTrafficPayloadDaily(data);
 }
 
 // פירוט דפים/מקורות עבור יום (או חודש) בודד שנבחר בגרף (key תואם sel.key).
@@ -112,15 +118,6 @@ export async function getVisitDetail(gran, key) {
   return data;
 }
 
-// ── מקורות-הגעה מתויגים (?src=ig / utm_source) — פילוח ערוצים (אינסטגרם/פייסבוק…) ──
-// קורא visitor_events (section='arrival') דרך RPC מנהל. מודד מאיפה הגיעו גם כשה-referrer
-// ריק (אינסטגרם/פייסבוק מוחקים referrer בדפדפן הפנימי).
-export async function getArrivalSources(days = 30) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc("arrival_sources", { p_days: days });
-  if (error) throw error;
-  return data;
-}
 
 // ── היסטוריית תנועה ארוכת-טווח: Jetpack (עבר) + חי (האתר החדש), קו רציף ──
 export async function getTrafficHistory(granularity = "month") {
@@ -135,7 +132,7 @@ export async function getGrowthCenter(days = 30) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("admin_growth_center", { p_days: days });
   if (error) throw error;
-  return annotateTrafficPayloadDaily(data);
+  return (await dayContext()).annotateTrafficPayloadDaily(data);
 }
 
 // ── 🩺 עומסים ותשתית (מנהל) — תנועת-גולשים יומית מול עומס-רקע שעתי (cron) ──
@@ -144,17 +141,9 @@ export async function getInfraLoad(days = 10, hours = 48) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("admin_infra_load", { p_days: days, p_hours: hours });
   if (error) throw error;
-  return annotateTrafficPayloadDaily(data);
+  return (await dayContext()).annotateTrafficPayloadDaily(data);
 }
 
-// 🚀 טבלת-השגרירים — מי מפיץ קישורים (rid) ומביא אנשים/הרשמות. עצמאי מ-getGrowthCenter
-// כדי לא להכביד על הטעינה הראשית (כמו getGaInsights). אדמין-בלבד (RPC SECURITY DEFINER).
-export async function getAmbassadors(days = 30) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc("admin_ambassadors", { p_days: days });
-  if (error) throw error;
-  return data;
-}
 
 // ── 🧭 דשבורד המסעות (מנהל) — זמן+צפיות לכל דף/כלי-מעבדה + מסע-לכל-מבקר ──
 export async function getPageDwell(hours = 168) {
@@ -169,27 +158,6 @@ export async function getVisitorJourneys(hours = 24, min = 4) {
   if (error) throw error;
   return data;
 }
-// 🔗 שיתופי-מסע + 🔓 פתיחות מסר-עומק (AI) — «מי שיתף» לדשבורד הקרדיטים. מקור: visitor_events.
-export async function getJourneyShares(hours = 336) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc("admin_journey_shares", { p_hours: hours });
-  if (error) throw error;
-  return data;
-}
-// 🤖 שימוש ב-AI לפי כפתור — כמה לחצו על כל כפתור-AI (השוואה/נוטריקון/פסוק/מחקר/מסע…). מקור: visitor_events.
-export async function getAiUsage(hours = 720) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc("admin_ai_usage", { p_hours: hours });
-  if (error) throw error;
-  return data;
-}
-// 🧠 שימוש באזור-המשתמש — כמה נכנסו/שמרו/הוסיפו למחקר (כולל אנונימיים). מקור: visitor_events.
-export async function getResearchUsage(hours = 48) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.rpc("admin_research_usage", { p_hours: hours });
-  if (error) throw error;
-  return data;
-}
 
 // ── 🛰️ Traffic Intelligence — כניסות אמיתיות (מקור-אמת: fn_human_entrances / traffic_daily) ──
 // חוזה ההגדרות: project_codex slug='traffic_intelligence_law'. כל המדדים מכאן בלבד (Source of Truth).
@@ -198,7 +166,7 @@ export async function getEntriesDaily(days = 30) {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc("admin_entries_daily", { p_days: days });
   if (error) throw error;
-  return annotateTrafficRows(data || []);
+  return (await dayContext()).annotateTrafficRows(data || []);
 }
 export async function getEntriesBreakdown(days = 30) {
   if (!supabase) return null;
@@ -210,7 +178,7 @@ export async function getEntryDayDetail(day) {
   if (!supabase || !day) return [];
   const { data, error } = await supabase.rpc("admin_entries_day_detail", { p_day: day });
   if (error) throw error;
-  const ctx = getDayContext(day);
+  const ctx = (await dayContext()).getDayContext(day);
   return (data || []).map((row) => row && typeof row === "object" ? { ...row, day_context: ctx } : row);
 }
 export async function getMeasurementGap(days = 30) {
@@ -231,7 +199,7 @@ export async function getEntriesSeries(gran = "day") {
   if (!supabase) return [];
   const { data, error } = await supabase.rpc("admin_entries_series", { p_gran: gran });
   if (error) throw error;
-  return gran === "day" ? annotateTrafficRows(data || [], ["day", "date", "period"]) : (data || []);
+  return gran === "day" ? (await dayContext()).annotateTrafficRows(data || [], ["day", "date", "period"]) : (data || []);
 }
 // פאזה 2: Funnel התנהגותי + Insights אוטומטיים (על נטו-אנושי)
 export async function getFunnel(days = 30) {
@@ -251,7 +219,7 @@ export async function getCommandCenter() {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("admin_command_center");
   if (error) throw error;
-  return attachTrafficDayContext(data || null);
+  return (await dayContext()).attachTrafficDayContext(data || null);
 }
 // 🩺 G3_2029_CONTROL_PLANE_FOUNDATION_V1 — bounded admin health projection; no UI coupling.
 export async function getSystemHealth() {
@@ -271,7 +239,7 @@ export async function getVideoMapHealth() {
 
 // G3 Internal Control Plane: bounded read projection over the live No-Black-Box owner.
 export async function getOperationalTraceList(days = 7, limit = 100) {
-  if (!supabase) return [];
+  if (!supabase) throw new Error("Operational trace source unavailable");
   const safeDays = Math.max(1, Math.min(Number(days) || 7, 90));
   const safeLimit = Math.max(1, Math.min(Number(limit) || 100, 500));
   const { data, error } = await supabase.rpc("admin_op_trace_list_v1", {
@@ -279,7 +247,8 @@ export async function getOperationalTraceList(days = 7, limit = 100) {
     p_limit: safeLimit,
   });
   if (error) throw error;
-  return Array.isArray(data) ? data : [];
+  if (!Array.isArray(data)) throw new Error("Invalid operational trace response");
+  return data;
 }
 
 export async function getOperationalTrace(traceId) {
@@ -375,39 +344,34 @@ export async function generateCandidates(limit = 20) {
 }
 
 // ── תובנות Google Analytics חיות (מקורות, מדינות, מכשירים, זמן-אמת) ──
-export async function getGaInsights(days = 28) {
-  if (!supabase) return null;
+async function providerReadToken({ signal, expectedUserId } = {}) {
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const { data } = await supabase.auth.getSession();
-  const token = data?.session?.access_token;
+  if (signal?.aborted || expectedUserId && data?.session?.user?.id !== expectedUserId)
+    throw new DOMException("Account changed", "AbortError");
+  return data?.session?.access_token || null;
+}
+
+export async function getGaInsights(days = 28, options = {}) {
+  if (!supabase) return null;
+  const token = await providerReadToken(options);
   if (!token) return null;
-  const r = await fetch(`/api/ga-insights?days=${days}`, { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(`/api/ga-insights?days=${days}`, { headers: { Authorization: "Bearer " + token }, signal: options.signal, cache: "no-store" });
   if (!r.ok) throw new Error("ga-insights " + r.status);
   const payload = await r.json();
-  return annotateTrafficPayloadDaily(payload);
+  return (await dayContext()).annotateTrafficPayloadDaily(payload);
 }
 
 // ── Vercel Web Analytics — מקור משלים, read-only, דרך endpoint אדמין בצד-שרת ──
 // לא מחליף GA4 ולא את מדידת SOD1820; מיועד להשוואת אמת בין שלושת המקורות.
-export async function getVercelInsights(days = 30) {
+export async function getVercelInsights(days = 30, options = {}) {
   if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  const token = data?.session?.access_token;
+  const token = await providerReadToken(options);
   if (!token) return null;
-  const r = await fetch(`/api/vercel-insights?days=${days}`, { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(`/api/vercel-insights?days=${days}`, { headers: { Authorization: "Bearer " + token }, signal: options.signal, cache: "no-store" });
   if (!r.ok) throw new Error("vercel-insights " + r.status);
   const payload = await r.json();
-  return annotateTrafficPayloadDaily(payload);
-}
-
-// ── סנכרון Google Analytics → traffic_history (source='ga') דרך api/ga-sync ──
-export async function syncGoogleAnalytics(days = 540) {
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  const token = data?.session?.access_token;
-  if (!token) return null;
-  const r = await fetch(`/api/ga-sync?days=${days}`, { method: "POST", headers: { Authorization: "Bearer " + token } });
-  if (!r.ok) throw new Error("ga-sync " + r.status);
-  return r.json();
+  return (await dayContext()).annotateTrafficPayloadDaily(payload);
 }
 
 // ── העמודים הישנים הכי נצפים (Jetpack top-posts) ──
@@ -420,12 +384,11 @@ export async function getLegacyTopPages(limit = 15) {
 
 // ── Google Search Console — שאילתות חיפוש כנתונים (דרך api/search-console) ──
 // שולח את ה-session token של המנהל; ה-endpoint מאמת role=admin ומושך מגוגל.
-export async function getSearchConsole(days = 90) {
+export async function getSearchConsole(days = 90, options = {}) {
   if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  const token = data?.session?.access_token;
+  const token = await providerReadToken(options);
   if (!token) return null;
-  const r = await fetch(`/api/search-console?days=${days}`, { headers: { Authorization: "Bearer " + token } });
+  const r = await fetch(`/api/search-console?days=${days}`, { headers: { Authorization: "Bearer " + token }, signal: options.signal, cache: "no-store" });
   if (!r.ok) throw new Error("search-console " + r.status);
   return r.json();
 }

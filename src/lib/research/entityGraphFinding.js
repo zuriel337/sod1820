@@ -3,6 +3,15 @@ import { makeUniversalFinding } from "./universalFinding.js";
 
 const NODE_FIELDS = "id,type,label,description,metadata,identity_key,is_active,created_at";
 const EDGE_FIELDS = "id,from_node,to_node,relation_type,metadata,created_at";
+const ZVI_REPEATED_EDGES = ["26e06c1d-0002-4166-9f16-db22668ffbb9", "9157e39d-2e82-4662-985a-08edab0b8d7e"];
+
+function retainZviEdgeOccurrences(rows) {
+  const pair = ZVI_REPEATED_EDGES.map(id => rows.find(row => row.id === id));
+  const signature = row => JSON.stringify([row.from_node, row.to_node, row.relation_type, row.weight, row.metadata, row.created_at]);
+  if (!pair.every(Boolean) || pair[0].weight == null || signature(pair[0]) !== signature(pair[1])) return rows;
+  return rows.filter(row => row.id !== pair[1].id).map(row => row.id === pair[0].id
+    ? { ...row, sourceOccurrences: ZVI_REPEATED_EDGES.map(edgeRef) } : row);
+}
 
 function clean(value) {
   if (value == null) return null;
@@ -163,7 +172,7 @@ export function graphEdgeToUniversalFinding(edge, nodesById = new Map()) {
         from: projectedNodeContext(from),
         to: projectedNodeContext(to),
       }],
-      dimensions: { relationFamily: relationType },
+      dimensions: { relationFamily: relationType, ...(edge.sourceOccurrences ? { sourceOccurrences: edge.sourceOccurrences } : {}) },
     },
   });
 }
@@ -187,40 +196,53 @@ function edgeRowsOf(result) {
  * their own bounded window, so a recent gallery batch can never push a node's posts,
  * convergences, entities or numbers out of its relation window. Retired (inactive) counterparts
  * are not projected as live relations unless a caller explicitly asks for them.
+ *
+ * A caller that has just read this exact row with the same NODE_FIELDS (the Entity Hub resolves the
+ * node before it reads the graph) may hand it over as `anchorNode`. The anchor is used only when its
+ * id equals the requested id; anything else is ignored and the row is read as before. This removes
+ * one sequential round trip from the graph chain and changes no result.
  */
 export async function fetchCanonicalGraphEntityFindings(nodeId, {
   relationLimit = 50,
   mediaRelationLimit = null,
   includeInactive = false,
+  anchorNode = null,
+  retainZviRepeats = false,
 } = {}) {
   const id = clean(nodeId);
   if (!id) return [];
   const safeLimit = Math.max(1, Math.min(Number(relationLimit) || 50, 200));
   const mediaLimit = Math.max(1, Math.min(Number(mediaRelationLimit) || safeLimit, 200));
 
-  const { data: node, error: nodeError } = await supabase
-    .from("nodes")
-    .select(NODE_FIELDS)
-    .eq("id", id)
-    .maybeSingle();
-  if (nodeError) throw nodeError;
+  let node = anchorNode && typeof anchorNode === "object" && anchorNode.id != null && String(anchorNode.id) === id
+    ? anchorNode : null;
+  if (!node) {
+    const { data, error: nodeError } = await supabase
+      .from("nodes")
+      .select(NODE_FIELDS)
+      .eq("id", id)
+      .maybeSingle();
+    if (nodeError) throw nodeError;
+    node = data;
+  }
   if (!node) return [];
 
   const anchorIsMedia = MEDIA_NODE_TYPES.includes(node.type);
+  const fields = retainZviRepeats ? `${EDGE_FIELDS},weight` : EDGE_FIELDS;
   const semantic = anchorIsMedia
     ? supabase
       .from("edges")
-      .select(EDGE_FIELDS)
+      .select(fields)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
     : supabase
       .from("edges")
-      .select(`${EDGE_FIELDS},${FROM_TYPE},${TO_TYPE}`)
+      .select(`${fields},${FROM_TYPE},${TO_TYPE}`)
       .or(`from_node.eq.${id},to_node.eq.${id}`)
       .not("src.type", "in", MEDIA_TYPE_LIST)
       .not("dst.type", "in", MEDIA_TYPE_LIST);
   const mediaWindow = (column, embed, alias) => supabase
     .from("edges")
-    .select(`${EDGE_FIELDS},${embed}`)
+    .select(`${fields},${embed}`)
     .eq(column, id)
     .in(`${alias}.type`, MEDIA_NODE_TYPES)
     .order("created_at", { ascending: false })
@@ -248,9 +270,10 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
   const inactiveIds = new Set(relatedRows
     .filter(row => row.is_active === false && String(row.id) !== String(node.id))
     .map(row => String(row.id)));
-  const edgeRows = includeInactive
+  const eligibleEdges = includeInactive
     ? fetchedEdges
     : fetchedEdges.filter(edge => !inactiveIds.has(String(edge.from_node)) && !inactiveIds.has(String(edge.to_node)));
+  const edgeRows = retainZviRepeats ? retainZviEdgeOccurrences(eligibleEdges) : eligibleEdges;
 
   const nodesById = new Map(relatedRows.map(row => [String(row.id), row]));
   nodesById.set(String(node.id), node);

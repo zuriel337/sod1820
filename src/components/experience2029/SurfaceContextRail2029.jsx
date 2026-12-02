@@ -1,12 +1,21 @@
-import React, { useEffect, useState } from "react";
+import { publicContextLabel, contextDisplayTitle, entityTypeNounHe } from "./razielSessionSeam2029.js";
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { researchContextNumber } from "../../lib/research/researchContext.js";
 import ContextualInspector2029 from "./ContextualInspector2029.jsx";
-import SurfaceProgressSpine2029 from "./SurfaceProgressSpine2029.jsx";
+import SurfaceProgressSpine2029, { revealAndScrollTo } from "./SurfaceProgressSpine2029.jsx";
 import LearnMark2029 from "./LearnMark2029.jsx";
-import EventSequencePanel2029 from "./EventSequencePanel2029.jsx";
-import GoldenProjectorModeLayer2029 from "./GoldenProjectorModeLayer2029.jsx";
-import ContextualVideoLayer2029 from "./ContextualVideoLayer2029.jsx";
+// The event sequence opens only inside the closed "רצף האירועים" section of the mobile sheet: it loads on that open, not with the frame on every page
+// (shell budget, ZURIEL 16.11.2026). It brings its own readers (source updates, lineage) with it.
+const MapUnitContext2029 = import.meta.env.VITE_MAP_READING_RELEASE === "true"
+  ? lazy(() => import("./MapUnitContext2029.jsx")) : null;
+const EventSequencePanel2029 = lazy(() => import("./EventSequencePanel2029.jsx"));
+import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+const GoldenProjectorModeLayer2029 = lazy(() => import("./GoldenProjectorModeLayer2029.jsx"));
+// The contextual video layer shows only to the administrator, after its own research read; it loads only for the administrator
+// and no longer with the frame on every page (shell weight 3/8, SHELL_WEIGHT_REDUCTION_20261118).
+const ContextualVideoLayer2029 = lazy(() => import("./ContextualVideoLayer2029.jsx"));
 import {
   buildLearnHelpSeed,
   emitEntryLearn,
@@ -31,6 +40,7 @@ export default function SurfaceContextRail2029({
   onOpenContext,
   onOpenSheet,
   onNavigate,
+  onFollowConnection,
   sheet = false,
   onNeedHelp,
   compact = false,
@@ -39,8 +49,8 @@ export default function SurfaceContextRail2029({
   const subject = focus || context?.dimensions?.surfaceFocus || context?.selection || context?.subject || null;
   const number = researchContextNumber(subject?.number ?? subject?.resultValue ?? (subject?.type === "number" ? subject?.id : null));
   const hasNumber = Number.isSafeInteger(number);
-  const title = String(subject?.primary || subject?.label || subject?.expression || subject?.id || "הקשר פעיל");
-  const subtitle = String(subject?.type === "verse" ? (subject?.reference || subject?.label || "פסוק") : (subject?.sectionLabel || subject?.subtitle || CONTEXT_TYPE_LABEL[subject?.type] || subject?.type || ""));
+  const title = publicContextLabel(subject?.primary || subject?.label || subject?.expression, 120) || contextDisplayTitle(context, subject) || "ההקשר הנוכחי";
+  const subtitle = String(subject?.type === "verse" ? (subject?.reference || subject?.label || "פסוק") : (subject?.sectionLabel || subject?.subtitle || CONTEXT_TYPE_LABEL[subject?.type] || entityTypeNounHe(subject?.type)));
   const signals = Array.isArray(subject?.signals) ? subject.signals.filter(Boolean).slice(0, 4) : [];
   const sections = Array.isArray(context?.dimensions?.surfaceSections) ? context.dimensions.surfaceSections : [];
   const activeSectionId = context?.dimensions?.activeSectionId || null;
@@ -68,6 +78,7 @@ export default function SurfaceContextRail2029({
   const conceptKey = restMode ? null : hasMethodContext ? "method" : hasNumber ? "anchor" : null;
   const fragment = conceptKey && isEntryLearnSurfaceActive(surface) && !suppressLearn ? getLearnFragment(conceptKey) : null;
   const research = useResearch();
+  const { isAdmin, loading: identityLoading } = useAuth();
   const findings = Array.isArray(context?.dimensions?.surfaceFindings) ? context.dimensions.surfaceFindings : [];
   const focusedFinding = subject?.type === "finding";
   const setSurfaceFocus = (surfaceFocus) => research.updateResearchContext?.({
@@ -140,8 +151,7 @@ export default function SurfaceContextRail2029({
   };
 
   const jumpToDepth = () => {
-    const node = activeSection ? document.getElementById(activeSection.targetId || activeSection.id) : null;
-    node?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    if (activeSection) revealAndScrollTo(activeSection.targetId || activeSection.id);
   };
 
   const tryLearn = () => {
@@ -179,23 +189,30 @@ export default function SurfaceContextRail2029({
       id: String(number),
       type: "number",
       label: String(number),
-      href: `/2029/number/${number}`,
+      href: `${NUMBER_PAGE_BASE}/${number}`,
       source: "contextual-learn",
     });
   };
 
-  const stations = sections.filter((item) => item?.id && item?.label);
-  const stationIndex = stations.findIndex((item) => item.id === activeSectionId);
+  // the prev / next stations walk the SECTIONS (level 1); an active child counts as its parent
+  const stations = sections.filter((item) => item?.id && item?.label && item.level !== 2);
+  const activeStationId = activeSection?.level === 2 ? activeSection.parentId : activeSectionId;
+  const stationIndex = stations.findIndex((item) => item.id === activeStationId);
   const useLocator = !sheet && stations.length > 1 && stationIndex >= 0;
   const goStation = (offset) => {
     const next = stations[stationIndex + offset];
     if (!next) return;
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    document.getElementById(next.targetId || next.id)?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    revealAndScrollTo(next.targetId || next.id, { behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const openSheet = onOpenSheet || onOpenContext;
   const prevStation = stations[stationIndex - 1] || null;
   const nextStation = stations[stationIndex + 1] || null;
+
+  if (MapUnitContext2029 && surface === "post" && context?.subject?.type === "post" && context.dimensions?.postMapReading) {
+    return <Suspense fallback={null}><MapUnitContext2029 context={context} rail sheet={sheet}
+      onNavigate={onNavigate} onFollowConnection={onFollowConnection} /></Suspense>;
+  }
 
   return <>
     <ContextualInspector2029
@@ -207,7 +224,7 @@ export default function SurfaceContextRail2029({
       title={title}
       subtitle={subtitle}
       actions={<div className="sod29-surface-context-actions">
-        {hasNumber ? <button type="button" onClick={() => onOpenNumber?.({ id: String(number), type: "number", label: String(number), href: `/2029/number/${number}` })}>פתח את {number}</button> : null}
+        {hasNumber ? <button type="button" onClick={() => onOpenNumber?.({ id: String(number), type: "number", label: String(number), href: `${NUMBER_PAGE_BASE}/${number}` })}>פתח את {number}</button> : null}
         {onOpenWorld ? <button type="button" onClick={onOpenWorld}>פתח בעולם</button> : null}
         <button className="is-raziel" type="button" onClick={onAskRaziel} disabled={!onAskRaziel}>{onAskRaziel ? "✦ שאל את רזיאל" : "✦ רזיאל · נעול"}</button>
       </div>}
@@ -243,7 +260,10 @@ export default function SurfaceContextRail2029({
         {hasMethodContext ? <p><strong>{subject.expression}</strong> מוצג כאן בשיטה <strong>{subject.method}</strong> עם תוצאה <strong>{subject.resultValue}</strong>. ההסבר רק מתאר את המוקד הפעיל; הוא אינו מחשב את הערך בעצמו.</p> : null}
       </LearnMark2029> : null}
       {focusedFinding && subject.reason ? <p className="sod29-surface-context-reason" data-sidecar-finding-reason="true">{subject.reason}</p> : null}
-      {focusedFinding && subject.href ? <a className="sod29-surface-context-deeplink" href={subject.href}>פתח את החיבור <span aria-hidden="true">←</span></a> : null}
+      {focusedFinding && subject.href ? <a className="sod29-surface-context-deeplink" href={subject.href} onClick={event => onFollowConnection?.(event, subject)}>פתח את החיבור <span aria-hidden="true">←</span></a> : null}
+      {!findings.length && ["post", "topic"].includes(surface) && context?.dimensions?.surfaceFindingsState === "loading" ? <p role="status">טוען את החיבורים הציבוריים…</p> : null}
+      {!findings.length && ["post", "topic"].includes(surface) && context?.dimensions?.surfaceFindingsState === "unavailable" ? <p role="status">החיבורים הנוספים אינם זמינים כרגע. המקור והמסלול שלך נשמרים.</p> : null}
+      {context?.dimensions?.surfaceFindingsState === "partial" ? <p role="status">חלק מהיעדים עדיין לא אומתו לקריאה ציבורית.</p> : null}
       {findings.length ? <div className="sod29-surface-context-findings" data-sidecar-state={focusedFinding ? "focus" : "rest"}>
         {focusedFinding ? <button type="button" className="sod29-surface-context-findings-back" onClick={restFromFinding}>← כל החיבורים</button> : <>
           <div className="sod29-context-inspector-kicker">חיבורים נוספים</div>
@@ -252,9 +272,9 @@ export default function SurfaceContextRail2029({
           </button></li>)}</ul>
         </>}
       </div> : null}
-      {sheet && restMode ? <details className="sod29-event-tree-details"><summary>רצף האירועים</summary><EventSequencePanel2029 context={context} surface={surface} sheet onNavigate={onNavigate} /></details> : null}
-      <ContextualVideoLayer2029 subject={subject} context={context} />
-      {surface === "post" ? <GoldenProjectorModeLayer2029 context={context} surface={surface} /> : null}
+      {sheet && restMode ? <details className="sod29-event-tree-details"><summary>רצף האירועים</summary><Suspense fallback={null}><EventSequencePanel2029 context={context} surface={surface} sheet onNavigate={onNavigate} /></Suspense></details> : null}
+      {!identityLoading && isAdmin ? <Suspense fallback={null}><ContextualVideoLayer2029 subject={subject} context={context} /></Suspense> : null}
+      {surface === "post" && !identityLoading && isAdmin ? <Suspense fallback={null}><GoldenProjectorModeLayer2029 context={context} surface={surface} /></Suspense> : null}
       {signals.length ? <div className="sod29-surface-context-signals">{signals.map((signal) => <span key={signal}>{signal}</span>)}</div> : null}
       {subject.sourceLabel ? <small className="sod29-surface-context-source">מקור · {subject.sourceLabel}</small> : null}
     </ContextualInspector2029>

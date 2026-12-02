@@ -8,7 +8,6 @@ on:
       - 'public/fonts/**'
       - 'tests/g4-public-core-release.spec.cjs'
       - 'src/App2029.jsx'
-      - 'src/App.jsx'
       - 'src/components/community2029/**'
       - 'src/pages/CommunityChatTransition2029Page.jsx'
       - 'src/lib/community/communityArchive.js'
@@ -21,7 +20,6 @@ on:
       - 'api/og.js'
       - 'api/sitemap-public.js'
       - 'test/public-launch-seo-gates.test.mjs'
-      - 'test/convergence-tree-closure.test.mjs'
       - 'test/post-comments-2029.test.mjs'
       - 'src/components/MaintenanceLock.jsx'
       - 'src/components/experience2029/**'
@@ -43,9 +41,15 @@ on:
       - 'vercel.json'
   workflow_dispatch:
 
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   public-core:
-    runs-on: ubuntu-latest
+    # Retain the pinned browser/tests on its supported runner image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -58,13 +62,19 @@ jobs:
         env:
           VITE_HOME_2029_ENABLED: "true"
       - name: Public capability metadata and Community reader acceptance
-        run: node --test test/public-launch-seo-gates.test.mjs test/convergence-tree-closure.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
+        run: node --test test/public-launch-seo-gates.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
       - run: node --test src/lib/research/worldGroupSource.test.js
       - name: Group source v3 real HTTP role acceptance on disposable fixtures
         run: bash scripts/test-world-group-source-http.sh
       - run: node scripts/test-2029-system-frame.mjs
       - run: npm install --no-save --no-package-lock @playwright/test@1.55.0
-      - run: npx playwright install --with-deps chromium
+      - name: Install the pinned browser (system packages only if it cannot start)
+        run: |
+          # The runner image already has Chromium's system libraries. --with-deps also pulls font packages from the Ubuntu archive, which
+          # served them at ~65 kB/s on 18.11.2026 (8 min) and ran this job out of time before any test. The packages are installed only
+          # when the browser cannot start without them; the tests and the time limit are unchanged.
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html

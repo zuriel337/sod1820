@@ -1,13 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../lib/AuthContext.jsx";
-import { getSiteFlags } from "../lib/supabase.js";
-import { LOGO_URL } from "../theme.js";
-
-// ===== מצב-יכולת קנוני (site_flags_lock_law v3) =====
-// ONE CAPABILITY → ONE STATE → MANY PROJECTIONS.
-// כל route / tile / feed / post-footer / locale צורך את אותו resolver. אין נוסחת blocked מקומית.
-// mode ב-DB: 'all' = כולם חסומים (חוץ מאדמין) · 'anon' = משתמשים רשומים עוברים.
+import { BRAND_APP_ICON_2029 } from "../lib/brandAssets2029.js";
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { useFeatureState } from "../lib/featureState.js";
+export { useSiteFlag, resolveFeatureState, useFeatureState } from "../lib/featureState.js";
 
 const DEFAULT_MSG = "🔒 האזור נעול זמנית לצורך שדרוגים · חוזרים בקרוב";
 
@@ -33,15 +29,19 @@ export function MaintenanceLock({ message, showLogin = false, alternatives = fal
           .mlock a.mlock-cta{background:#8a5a0a;color:#fff;}
         }
         :root[data-theme="light"] .mlock h1{color:#6d4e0b;}
+        :root[data-theme-2029="light"] .mlock h1{color:#6d4e0b;}
+        :root[data-theme-2029="parchment"] .mlock h1{color:#6d4e0b;}
         :root[data-theme="light"] .mlock p{color:#33260a;}
+        :root[data-theme-2029="light"] .mlock p{color:#33260a;}
+        :root[data-theme-2029="parchment"] .mlock p{color:#33260a;}
         :root[data-theme="light"] .mlock a{color:#8a5a0a;}
+        :root[data-theme-2029="light"] .mlock a{color:#8a5a0a;}
+        :root[data-theme-2029="parchment"] .mlock a{color:#8a5a0a;}
         :root[data-theme="light"] .mlock a.mlock-cta{background:#8a5a0a;color:#fff;}
-        :root[data-theme="dark"] .mlock h1{color:#f0dc9a;}
-        :root[data-theme="dark"] .mlock p{color:#cdbf9f;}
-        :root[data-theme="dark"] .mlock a{color:#e8c84a;}
-        :root[data-theme="dark"] .mlock a.mlock-cta{background:#e8c84a;color:#1a0e00;}
+        :root[data-theme-2029="light"] .mlock a.mlock-cta{background:#8a5a0a;color:#fff;}
+        :root[data-theme-2029="parchment"] .mlock a.mlock-cta{background:#8a5a0a;color:#fff;}
       `}</style>
-      <img src={LOGO_URL} alt="סוד 1820" />
+      <img src={BRAND_APP_ICON_2029.src} alt="סוד 1820" />
       <h1>{message || DEFAULT_MSG}</h1>
       {showLogin ? (
         <>
@@ -87,72 +87,16 @@ export function LockTeaser({ message, showLogin = false }) {
   );
 }
 
-// hook בסיסי לשליפת דגל בודד. זהו reader בלבד; סמנטיקת-הגישה נפתרת ב-useFeatureState.
-export function useSiteFlag(flag) {
-  const [st, setSt] = useState({ loading: true, lock: null });
-  useEffect(() => {
-    let alive = true;
-    getSiteFlags()
-      .then(f => { if (alive) setSt({ loading: false, lock: f[flag] || null }); })
-      .catch(() => { if (alive) setSt({ loading: false, lock: null }); });
-    return () => { alive = false; };
-  }, [flag]);
-  return st;
-}
-
-// pure resolver — מקור יחיד לכל נוסחת availability/access.
-// שפה/locale אינה פרמטר בכוונה: לפי content_translation_law v2 היא Projection בלבד.
-export function resolveFeatureState(lock, { user = null, isAdmin = false, requireFlag = false } = {}) {
-  // A named launch gate must exist explicitly before it can open, including to
-  // admins. The server capability gate also denies unknown flags.
-  if (!lock && requireFlag) {
-    return {
-      enabled: true, mode: "all", blocked: true, allowed: false,
-      adminBypass: false, registeredBypass: false,
-      publicState: "closed", viewerState: "closed",
-      message: DEFAULT_MSG, showLogin: false, status: "building",
-    };
-  }
-  const enabled = !!lock?.enabled;
-  const mode = lock?.mode || "all";
-  const adminBypass = !!isAdmin;
-  const registeredBypass = enabled && mode === "anon" && !!user;
-  const blocked = enabled && !adminBypass && !registeredBypass;
-  const publicState = !enabled ? "open" : mode === "anon" ? "registered_only" : "closed";
-  const viewerState = adminBypass && enabled ? "admin_bypass" : registeredBypass ? "registered_bypass" : publicState;
-
-  return {
-    enabled,
-    mode,
-    blocked,
-    allowed: !blocked,
-    adminBypass,
-    registeredBypass,
-    publicState,
-    viewerState,
-    message: lock?.message || DEFAULT_MSG,
-    showLogin: blocked && mode === "anon",
-    // semantic status for cards/nav; translated copy is downstream, not truth here.
-    status: !enabled ? "active" : mode === "anon" ? "registered_only" : "building",
-  };
-}
-
-// canonical hook for every feature-controlled surface.
-export function useFeatureState(flag, { requireFlag = false } = {}) {
-  const { user, isAdmin, loading: authLoading } = useAuth();
-  const { loading, lock } = useSiteFlag(flag);
-  return useMemo(() => ({
-    flag,
-    loading: loading || authLoading,
-    lock,
-    ...resolveFeatureState(lock, { user, isAdmin, requireFlag }),
-  }), [flag, loading, authLoading, lock, user, isAdmin, requireFlag]);
-}
-
 // עטיפה ברמת-הראוט. כל לוגיקת access מגיעה מה-resolver הקנוני — אין נוסחה מקומית.
-export default function Locked({ flag, children, requireFlag = false, homeHref = "/" }) {
-  const state = useFeatureState(flag, { requireFlag });
+export default function Locked({ flag, children, requireFlag = false, homeHref = "/", renderBlocked = null, allowAdminView = false }) {
+  const state = useFeatureState(flag, { requireFlag, readPublic: flag === "lock_heichal" });
   if (state.loading) return null;
-  if (state.blocked) return <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />;
+  if (state.blocked && !(allowAdminView && state.adminViewAllowed)) {
+    if (renderBlocked) return renderBlocked(state);
+    return <>
+      <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />
+      {PUBLIC_READING_RELEASE && flag === "lock_heichal" ? <p className="sod29-section" dir="rtl"><Link to="/findings">לממצאים שפורסמו</Link></p> : null}
+    </>;
+  }
   return children;
 }
