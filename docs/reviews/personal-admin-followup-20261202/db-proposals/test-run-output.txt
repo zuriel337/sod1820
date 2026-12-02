@@ -1,0 +1,196 @@
+== 0. scratch database: roles, auth stand-in, production-shaped tables, four verbatim production functions ==
+PASS fixture fn_user_notification_wa_project = production md5
+PASS fixture push_subscription_upsert_v1 = production md5
+PASS fixture verify_wa_link_code = production md5
+PASS fixture outbox_mark_system = production md5
+PASS fixture trigger definition = production
+     fingerprint of the original objects (functions, grants, RLS, policies): 8e911fc7448c84f9bd5575423fdeb82b
+     fingerprint of the original triggers on user_notifications:             aaf5fed6da860667e0a52d3344a78383
+== 1. ordering guards: C2 and AC2 refuse to run before C1 ==
+PASS C2 refuses before C1
+     db: ERROR:  C2 guard: C1 (notification_channel_consent) is not applied: stop
+PASS AC2 refuses before C1
+     db: ERROR:  AC2 guard: C1 (notification_channel_consent) is not applied: stop
+== 2. C1 md5 guard: a changed original is refused, then restored ==
+PASS C1 refuses when fn_user_notification_wa_project was changed
+     db: ERROR:  C1 guard: public.fn_user_notification_wa_project() has md5 5591e22c543a1bd6c0d03d3ea2d65c91 but this proposal was written against 935373b5ec737523b9e45b7930687046: stop, nothing is changed
+PASS the refused C1 changed nothing (no ledger table)
+PASS the original objects are back to the production fingerprint
+== 3. C1 apply (twice: idempotent) ==
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C1-channel-consent.sql:80: NOTICE:  policy "ncc_owner_select" for relation "public.notification_channel_consent" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C1-channel-consent.sql:100: NOTICE:  trigger "trg_notification_consent_append_only_v1" for relation "public.notification_channel_consent" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C1-channel-consent.sql:75: NOTICE:  relation "notification_channel_consent" already exists, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C1-channel-consent.sql:77: NOTICE:  relation "notification_channel_consent_user_idx" already exists, skipping
+PASS C1 applied twice: exactly one copy of each function
+PASS C1 replaced no original object (functions, grants, RLS and policies unchanged)
+== 4. C1 behaviour ==
+PASS grant email: ok, channel, on, recorded
+PASS grant email returns the timestamp
+PASS grant email: prefs.channels now has email
+PASS grant email: topics untouched
+PASS grant email: one consent row (grant, personal-area)
+PASS granting again is a no-op: ok, nothing new recorded
+PASS still one consent row after the repeated grant
+PASS unknown channel refused
+PASS free-text source refused
+PASS null on/off refused
+PASS no auth.uid(): auth_required
+PASS email grant refused when the account has no email on file
+PASS the refusal does not contain an address
+PASS a refused grant creates neither a prefs row nor a consent row
+PASS whatsapp grant WITHOUT a verified link is refused
+PASS the refused whatsapp grant changed nothing
+PASS the refused whatsapp grant wrote no consent row
+PASS whatsapp grant WITH a verified link is accepted
+PASS prefs.channels = email + whatsapp
+PASS consented: the existing projection queues the whatsapp message (T1)
+PASS whatsapp revoke: ok, off, exactly the 1 still-pending queued message cancelled
+PASS revoke: whatsapp removed from prefs.channels immediately
+PASS revoke: the queued T1 projection is expired (never claimed by the drain)
+PASS revoke: an in-flight (sending) row is NOT touched (it cannot be recalled)
+PASS after revoke the existing projection inserts NOTHING for a new notification (T2)
+PASS only the two pre-revoke rows exist in the outbox
+PASS revoke recorded in the ledger
+PASS the in-flight row is marked sent by the original outbox_mark_system
+PASS channels_sent records whatsapp for that send (tier 2 evidence)
+PASS push grant WITHOUT a subscription is refused
+PASS push grant WITH a subscription (written by the real push_subscription_upsert_v1) is accepted
+PASS revoking a channel that was never on: ok, nothing recorded
+PASS B grants email (B had no prefs row: it is created)
+PASS B: prefs row created with EMPTY topics and email only
+PASS a legacy channel (saved before the ledger) is confirmed in the ledger by an explicit grant
+PASS R revokes email
+== 5. isolation between members and API roles ==
+PASS B sees only his own ledger row, not As (RLS)
+PASS A sees her own four rows
+PASS B cannot INSERT into the ledger
+     db: ERROR:  permission denied for table notification_channel_consent
+PASS B cannot UPDATE the ledger
+     db: ERROR:  permission denied for table notification_channel_consent
+PASS B cannot DELETE from the ledger
+     db: ERROR:  permission denied for table notification_channel_consent
+PASS Bs direct UPDATE of As prefs touched 0 rows (existing RLS), A unchanged
+PASS Bs state shows Bs own email preference
+PASS Bs state does not show As whatsapp history
+PASS anon cannot execute notification_channel_set_v1
+     db: ERROR:  permission denied for function notification_channel_set_v1
+PASS anon cannot execute notification_channel_state_v1
+     db: ERROR:  permission denied for function notification_channel_state_v1
+PASS anon cannot read the ledger
+     db: ERROR:  permission denied for table notification_channel_consent
+PASS service_role cannot call the member RPCs either
+     db: ERROR:  permission denied for function notification_channel_state_v1
+PASS even the table owner cannot UPDATE a ledger row
+     db: ERROR:  notification_channel_consent is append-only
+PASS even the table owner cannot DELETE a ledger row directly
+     db: ERROR:  notification_channel_consent is append-only
+PASS even the table owner cannot DELETE the whole ledger
+     db: ERROR:  notification_channel_consent is append-only
+PASS Z grants email
+PASS Z has one ledger row
+PASS account erasure (delete from users) cascades the ledger rows: the append-only trigger lets the FK cascade through
+== 6. notification_channel_state_v1: own counts, no contact data ==
+PASS state: ok, not muted
+PASS state email: preferred, last consent grant, 1 send recorded in 30 days
+PASS state whatsapp: not preferred, last consent revoke, 1 recorded send
+PASS state push: preferred, no send, 1 subscription
+PASS state: whatsapp linked, email on file (booleans only)
+PASS state: delivered_proof is JSON null for every channel
+PASS state in_app: 3 notifications in 30 days (T1 is 2 days old), 3 unread
+PASS state contains no email, phone, endpoint or key
+== 7. C2 email gate ==
+PASS C2 refuses when an unknown trigger exists on user_notifications
+     db: ERROR:  C2 guard: unexpected trigger set on user_notifications (trg_dummy,trg_user_notification_wa_project): stop
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:111: NOTICE:  trigger "trg_user_notification_email_gate_v1" for relation "public.user_notifications" does not exist, skipping
+PASS C2 applied twice: one gate trigger next to the whatsapp projection
+PASS claim (what notify-reply-email does): A after her grant -> allowed, email recorded in channels_sent
+PASS claim: B after his grant -> allowed
+PASS claim: legacy member (email saved, no ledger row) -> allowed as before
+PASS claim: a notification OLDER than As grant -> blocked (consent is prospective)
+PASS claim: ledger says revoke although prefs got email back by a direct write -> blocked
+PASS claim: muted member -> blocked
+PASS claim: member without the email channel -> blocked
+PASS claim: member with no prefs row -> blocked
+PASS blocked rows have no email in channels_sent (nothing recorded as sent)
+PASS the revert PATCH (failed send) is not blocked
+PASS the claim works again after the revert
+PASS recording whatsapp (outbox_mark_system path) for an un-consented email member is NOT affected
+PASS that row now records whatsapp only
+PASS targets RPC: every eligible row was already claimed above, so none are left
+PASS targets RPC: exactly the three allowed rows (not before-grant, revoked, muted, no-channel, no-prefs)
+PASS targets RPC honours the limit
+PASS authenticated cannot call notification_email_targets_v1
+     db: ERROR:  permission denied for function notification_email_targets_v1
+PASS anon cannot call notification_email_targets_v1
+     db: ERROR:  permission denied for function notification_email_targets_v1
+PASS not even service_role can call the helper directly
+     db: ERROR:  permission denied for function fn_notification_channel_allowed_v1
+PASS helper (owner): A / email allowed now
+PASS helper (owner): A / whatsapp not allowed (revoked)
+PASS helper (owner): null user is never allowed
+PASS B revokes email
+PASS claim: B right after his revoke -> blocked at once
+PASS B grants email again
+PASS claim: a notification created while B was revoked stays blocked after he grants again (prospective)
+PASS claim: a notification created after the new grant is allowed
+== 8. AC2 admin evidence ==
+PASS AC2 applied twice: one function
+PASS AC2 refuses a non-admin member
+     db: ERROR:  admin only
+PASS AC2 refuses anon
+     db: ERROR:  permission denied for function admin_member_channel_evidence_v1
+PASS AC2 refuses service_role (admin JWT only, as admin_wa_candidates)
+     db: ERROR:  permission denied for function admin_member_channel_evidence_v1
+PASS AC2 returns the evidence for an admin
+PASS tier 1 email: 5 saved = 2 ledger-granted (A,B) + 2 legacy with no ledger row (L,M) + 1 revoked-but-still-saved by a direct write (R)
+PASS tier 2 email: 2 sends recorded, 2 recipients, none without a preference now
+PASS email queue: 6 waiting rows by preference (the stricter C2 gate may hold some), 3 with no preference
+PASS whatsapp: nobody prefers it now, yet 2 sends are recorded (A: the in-flight row; N: a row marked by the outbox path), to 2 members who do not prefer it: tier 1 and tier 2 are separate facts
+PASS whatsapp: 1 linked, queue by status (1 expired by revoke, 1 sent), 1 cancelled on revoke
+PASS push: 1 preference, 0 sends, 1 member subscription, 0 visitor subscriptions
+PASS push: the evidence says there is no member-event sender
+PASS tier 3: delivery_confirmed.count is JSON null for every channel
+PASS consent ledger 30 days counts
+PASS members: 8 accounts (Z was erased), 6 prefs rows, 1 muted
+PASS AC2 result contains no email, user id, phone, endpoint or name: aggregates only
+PASS AC2 gives the time of the last recorded send
+== 9. C3 is SPEC ONLY ==
+PASS C3 as written refuses to run
+     db: ERROR:  C3-push-projection.sql is SPEC ONLY and must not be applied: no member push sender exists. Nothing was changed.
+PASS the refused C3 created nothing
+PASS draft check: the guard block was stripped (test copy only)
+PASS draft: exactly two push targets, both A (push allowed + subscribed + created AFTER her push grant; older rows are held); the DM body is withheld
+PASS draft: the members own subscription only
+PASS draft: claim records push
+PASS draft: a second claim is refused (at-most-once)
+PASS draft: one target left after the claim
+PASS draft: claim the other one
+PASS draft: nothing left to push
+PASS draft: members cannot call the push targets
+     db: ERROR:  permission denied for function notification_push_targets_v1
+== 10. rollbacks, in reverse order ==
+PASS AC2 rollback: the function is gone
+PASS C1 rollback refuses while C2 objects exist
+     db: ERROR:  C1 rollback guard: C2 objects still exist (they read the ledger): roll back C2 first
+PASS C2 rollback: the trigger set on user_notifications has the original fingerprint
+PASS C2 rollback: all C2 functions are gone
+PASS C2 rollback: the original behaviour is back (the un-consented claim now succeeds again, as before C2)
+PASS C1 rollback refuses to drop a ledger that has rows
+     db: ERROR:  C1 rollback guard: the consent ledger holds 9 row(s). Archive them, then run: set sod.allow_ledger_drop = 'yes'; and re-run this file
+PASS the ledger is intact after the refusal (same row count)
+PASS C1 rollback (with the explicit ledger flag): table and functions gone
+PASS ALL rollbacks done: the original objects, grants, RLS and policies are back to the production fingerprint (md5)
+PASS ALL rollbacks done: trigger fingerprint equals the original
+PASS fn_user_notification_wa_project md5 equals production after every apply and rollback
+PASS outbox_mark_system md5 equals production after every apply and rollback
+PASS the members own prefs (data) were not rolled back and As topics are still intact
+== 11. edge function edit set (notify-reply-email) ==
+PASS the as-read source of notify-reply-email has the recorded sha256
+PASS the as-read source of send-push has the recorded sha256
+edits applied: 2
+PASS applying the JSON edits to the as-read source reproduces the proposed file byte for byte
+PASS patch(1) of the .diff onto the as-read source reproduces the proposed file
+PASS proposed source: no ungated select left, one gated RPC call, one revoke link
+PASS claimAndSend and resendSend (the claim-then-send logic) are byte-identical in the proposal
+PASS esbuild (syntax only, not Deno type-check): both the as-read and the proposed edge source parse as TypeScript
+ALL PASS (151)

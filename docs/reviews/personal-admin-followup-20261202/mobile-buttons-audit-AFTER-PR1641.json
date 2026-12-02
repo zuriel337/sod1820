@@ -1,0 +1,4112 @@
+{
+ "iPhone 13|dark|me/research": {
+  "top": {
+   "n": 38,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "ניסיון סנכרון נוסף",
+     "w": 140,
+     "h": 45,
+     "cls": "sod29-action"
+    },
+    {
+     "kind": "overlaps-bottom-bar",
+     "label": "ניסיון סנכרון נוסף",
+     "w": 140,
+     "h": 45,
+     "cls": "sod29-action"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 240,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 152,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ניסיון סנכרון נוסף",
+     "tag": "button",
+     "w": 140,
+     "h": 45,
+     "cls": "sod29-action",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 514,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/notes": {
+  "top": {
+   "n": 39,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    },
+    {
+     "kind": "overlaps-bottom-bar",
+     "label": "",
+     "w": 332,
+     "h": 329,
+     "cls": "wp-input"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 240,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 90,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "",
+     "tag": "textarea",
+     "w": 332,
+     "h": 329,
+     "cls": "wp-input",
+     "r29": false
+    },
+    {
+     "label": "שמירת הפנקס",
+     "tag": "button",
+     "w": 332,
+     "h": 44,
+     "cls": "wp-btn wp-primary r29-btn",
+     "r29": true
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 514,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/public-page": {
+  "top": {
+   "n": 40,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "איך זה נראה לאורחים",
+     "tag": "a",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 73,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "צפייה בדף הציבורי",
+     "tag": "a",
+     "w": 366,
+     "h": 44,
+     "cls": "wp-btn r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "עריכה",
+     "tag": "button",
+     "w": 366,
+     "h": 44,
+     "cls": "wp-btn wp-primary r29-btn",
+     "r29": true
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 513,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/page-editor": {
+  "top": {
+   "n": 110,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "איך זה נראה לאורחים",
+     "tag": "a",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 79,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "השם שיוצג בראש הדף שלך",
+     "tag": "input",
+     "w": 366,
+     "h": 48,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "צבע זהב עתיק",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע ענבר",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע סגול",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע טורקיז",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע ירוק",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע אדום",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע זהב כהה",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע כחול",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע חאקי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע חום",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע כחול ספיר",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "צבע זהב מלכותי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-swatch",
+     "r29": true
+    },
+    {
+     "label": "👑",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "✦",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔤",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔠",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔢",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "📅",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🌅",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🕰️",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "📜",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🛸",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔡",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "✡️",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🧭",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔬",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🧠",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🧩",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "📖",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "📊",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "💎",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🌍",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔍",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🕯️",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "📚",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "✨",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🌊",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🔥",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "🎬",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "⭐",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-chip pe-emblem",
+     "r29": true
+    },
+    {
+     "label": "כמה מילים עליך ועל המחקר שלך…",
+     "tag": "textarea",
+     "w": 366,
+     "h": 79,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "הזז למעלה: מובחרים (בראש)",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: מובחרים (בראש)",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "מובחרים (בראש): מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: הגימטריות המאומתות",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: הגימטריות המאומתות",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הגימטריות המאומתות: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: ציר פעילות ואירועים",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: ציר פעילות ואירועים",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "ציר פעילות ואירועים: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: הפוסטים שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: הפוסטים שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הפוסטים שלי: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: התכנסויות",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: התכנסויות",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "התכנסויות: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: גלריה מוצגת",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: גלריה מוצגת",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "גלריה מוצגת: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: דיונים ופורום",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: דיונים ופורום",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "דיונים ופורום: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: תיק החוקר",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: תיק החוקר",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "תיק החוקר: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "הזז למעלה: קישורים חיצוניים",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "הזז למטה: קישורים חיצוניים",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "r29-btn is-quiet is-icon",
+     "r29": true
+    },
+    {
+     "label": "קישורים חיצוניים: מוצג",
+     "tag": "button",
+     "w": 59,
+     "h": 44,
+     "cls": "r29-chip pe-visibility",
+     "r29": true
+    },
+    {
+     "label": "➕ הוסף קישור",
+     "tag": "button",
+     "w": 136,
+     "h": 44,
+     "cls": "r29-btn is-quiet pe-add-link",
+     "r29": true
+    },
+    {
+     "label": "💾 שמור את הדף שלי",
+     "tag": "button",
+     "w": 366,
+     "h": 44,
+     "cls": "r29-btn is-primary is-block",
+     "r29": true
+    },
+    {
+     "label": "בחירת כתבים והקדמה בדף שלי",
+     "tag": "a",
+     "w": 201,
+     "h": 44,
+     "cls": "pc-open",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 513,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/profile": {
+  "top": {
+   "n": 43,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    },
+    {
+     "kind": "overlaps-bottom-bar",
+     "label": "rachel",
+     "w": 366,
+     "h": 48,
+     "cls": ""
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "איך זה נראה לאורחים",
+     "tag": "a",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 108,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "רחל לוי",
+     "tag": "input",
+     "w": 366,
+     "h": 48,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "rachel",
+     "tag": "input",
+     "w": 366,
+     "h": 48,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "או הדבק קישור (URL)",
+     "tag": "button",
+     "w": 182,
+     "h": 44,
+     "cls": "r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "שמירה",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-btn is-primary",
+     "r29": true
+    },
+    {
+     "label": "התנתקות",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 514,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/messages": {
+  "top": {
+   "n": 41,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row"
+    },
+    {
+     "kind": "overlaps-bottom-bar",
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 240,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפעילות הציבורית שלי בקהילה",
+     "tag": "a",
+     "w": 198,
+     "h": 44,
+     "cls": "wp-link",
+     "r29": false
+    },
+    {
+     "label": "✓ הודעות",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-chip mh-tab",
+     "r29": true
+    },
+    {
+     "label": "תגובות אליי",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-chip mh-tab",
+     "r29": true
+    },
+    {
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "tag": "button",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 514,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/notifications": {
+  "top": {
+   "n": 37,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 240,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 513,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|me/progress": {
+  "top": {
+   "n": 38,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "איך זה נראה לאורחים",
+     "tag": "a",
+     "w": 166,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-quiet",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 66,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 116,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "vh": 664,
+   "barTop": 594,
+   "lowestItem": "מפת האתר",
+   "lowestBottom": 514,
+   "coveredBy_px": 0
+  },
+  "afterScrollFlags": []
+ },
+ "iPhone 13|dark|panel": {
+  "top": {
+   "n": 41,
+   "bar": {
+    "top": 594,
+    "h": 60,
+    "left": 8,
+    "right": 382
+   },
+   "barItems": [
+    {
+     "label": "כאן · בבנייה · למנהל בלבד",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "שיתוף · מה מוצג כאן",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "רזיאל · בבנייה · למנהל בלבד",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "label": "עכשיו",
+     "w": 45,
+     "h": 50
+    },
+    {
+     "label": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+     "w": 45,
+     "h": 50
+    }
+   ],
+   "flags": [
+    {
+     "kind": "not-royal-family",
+     "label": "פתח ניווט",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "האזור האישי שלי",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace"
+    },
+    {
+     "kind": "not-royal-family",
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row"
+    },
+    {
+     "kind": "overlaps-bottom-bar",
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row"
+    }
+   ],
+   "items": [
+    {
+     "label": "פתח ניווט",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-mobile-menu-trigger sod29-gate-trigger",
+     "r29": false
+    },
+    {
+     "label": "SOD1820 · בית",
+     "tag": "a",
+     "w": 116,
+     "h": 56,
+     "cls": "sod29-header-crown",
+     "r29": false
+    },
+    {
+     "label": "מראה: לילה. בחר יום, קלף או לילה",
+     "tag": "button",
+     "w": 53,
+     "h": 44,
+     "cls": "sod29-theme-trigger",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי שלי",
+     "tag": "button",
+     "w": 44,
+     "h": 44,
+     "cls": "sod29-header-workspace",
+     "r29": false
+    },
+    {
+     "label": "האזור האישי",
+     "tag": "button",
+     "w": 240,
+     "h": 44,
+     "cls": "wp-head-action r29-btn is-gold",
+     "r29": true
+    },
+    {
+     "label": "השמורים והמחקר שלי",
+     "tag": "a",
+     "w": 149,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפנקס שלי",
+     "tag": "a",
+     "w": 88,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הדף שלי",
+     "tag": "a",
+     "w": 72,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "עורך הדף",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "פרופיל ותמונה",
+     "tag": "a",
+     "w": 105,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הודעות",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "מעקב ועדכונים",
+     "tag": "a",
+     "w": 110,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "ההתקדמות שלי",
+     "tag": "a",
+     "w": 113,
+     "h": 44,
+     "cls": "wp-nav-link",
+     "r29": false
+    },
+    {
+     "label": "הפעילות הציבורית שלי בקהילה",
+     "tag": "a",
+     "w": 198,
+     "h": 44,
+     "cls": "wp-link",
+     "r29": false
+    },
+    {
+     "label": "✓ הודעות",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-chip mh-tab",
+     "r29": true
+    },
+    {
+     "label": "תגובות אליי",
+     "tag": "button",
+     "w": 179,
+     "h": 44,
+     "cls": "r29-chip mh-tab",
+     "r29": true
+    },
+    {
+     "label": "דוד כהן 2 כ״א בכסלו ה׳תשפ״ז · 01.12.2026 ראיתי א",
+     "tag": "button",
+     "w": 366,
+     "h": 99,
+     "cls": "r29-card mh-row",
+     "r29": false
+    },
+    {
+     "label": "אינסטגרם (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פייסבוק (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "TikTok (נפתח בלשונית חדשה)",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "",
+     "r29": false
+    },
+    {
+     "label": "פוסטים",
+     "tag": "a",
+     "w": 51,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מימד חמש",
+     "tag": "a",
+     "w": 71,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אור הגאולה",
+     "tag": "a",
+     "w": 76,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "צ'אט הקהילה",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "סוד החשמל",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ארכיון",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ממצאים שפורסמו",
+     "tag": "a",
+     "w": 115,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העולם",
+     "tag": "a",
+     "w": 45,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מחשבון גימטריה מקצועי",
+     "tag": "a",
+     "w": 156,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דף המספר",
+     "tag": "a",
+     "w": 70,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "דילוגי אותיות",
+     "tag": "a",
+     "w": 86,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "בית המדרש",
+     "tag": "a",
+     "w": 77,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "ספריית הצפנים",
+     "tag": "a",
+     "w": 99,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "האזור שלי",
+     "tag": "a",
+     "w": 67,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "המחקר שלי",
+     "tag": "a",
+     "w": 78,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "העדכונים שלי",
+     "tag": "a",
+     "w": 89,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "כאן מתחילים",
+     "tag": "a",
+     "w": 87,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "קהילה",
+     "tag": "a",
+     "w": 44,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "אודות וצור קשר",
+     "tag": "a",
+     "w": 102,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מדיניות פרטיות",
+     "tag": "a",
+     "w": 100,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    },
+    {
+     "label": "מפת האתר",
+     "tag": "a",
+     "w": 74,
+     "h": 44,
+     "cls": "f29-link",
+     "r29": false
+    }
+   ]
+  },
+  "end": {
+   "scrollableMax": 1155,
+   "lastLabel": "מפת האתר",
+   "lastBottom": 523,
+   "barTop": 594,
+   "lastItemOverBar_px": 0
+  }
+ }
+}

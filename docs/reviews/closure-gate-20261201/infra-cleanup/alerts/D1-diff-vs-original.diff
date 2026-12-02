@@ -1,0 +1,112 @@
+--- production fn_health_watch() prosrc (md5 4402aaec222c60339ce551b5fe76c649)
++++ D1 fn_health_watch() prosrc (md5 f940e42ed88c52f703c96586ad7e8a8b)
+@@ -86,4 +86,14 @@
+   -- Storage egress observation guard. Provider billed Cached Egress remains UNKNOWN; this reads
+   -- only hourly OBSERVED_STORAGE_LOGS snapshots written into the existing analytics_cache.
++  -- ALERT DEDUPE (ZURIEL 2.12.2026, alerts proposal D1). One condition = one dedupe key in public.alert_state ('egress:sensor_stale',
++  -- 'egress:breach'). An immediate message (notify_admin) goes out ONLY for the first occurrence (24h window per key) and for an
++  -- escalation (higher level, or a score >= 2x the last alerted one). Repeats are counted in alert_state and reported once a day by
++  -- fn_admin_daily_digest_v1; recovery (2 consecutive clear ticks) is recorded here and in the digest, never as its own message.
++  -- Thresholds, message texts and the work_log shape of an immediate alert are exactly those of the previous version.
++  declare
++    v_gate text;
++    v_level integer;
++    v_score numeric;
++    v_breach boolean;
+   begin
+     v_egress := public.fn_storage_egress_observed_24h();
+@@ -94,14 +104,11 @@
+ 
+     if v_egress_latest_at is not null and v_egress_latest_at < now() - interval '2 hours' then
+-      if not exists (
+-        select 1 from public.work_log
+-        where topic = '🚨 ניטור Egress/Storage (אוטומטי)'
+-          and status = 'sensor_stale'
+-          and created_at > now() - interval '6 hours'
+-      ) then
+-        v_msg := format(
+-          'חיישן Storage Egress לא התעדכן מאז %s. אין לפרש חוסר נתונים כבריאות.',
+-          to_char(v_egress_latest_at at time zone 'Asia/Jerusalem','DD.MM HH24:MI')
+-        );
++      -- "Egress stuck": the sensor stopped reporting.
++      v_msg := format(
++        'חיישן Storage Egress לא התעדכן מאז %s. אין לפרש חוסר נתונים כבריאות.',
++        to_char(v_egress_latest_at at time zone 'Asia/Jerusalem','DD.MM HH24:MI')
++      );
++      v_gate := public.fn_alert_gate_v1('egress:sensor_stale', 'egress', 1, null, v_msg);
++      if v_gate in ('FIRST','ESCALATION') then
+         insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
+         values(current_date,'🚨 ניטור Egress/Storage (אוטומטי)',v_msg,'sensor_stale',
+@@ -109,15 +116,22 @@
+         begin perform public.notify_admin('🚨 סוד1820 — חיישן Egress תקוע' || chr(10) || v_msg); exception when others then null; end;
+       end if;
+-    elsif v_egress_latest_at is not null and (
+-      v_egress_hour >= 100 * 1024 * 1024
+-      or v_egress_24h >= 2::bigint * 1024 * 1024 * 1024
+-      or (v_egress_bot_share >= 0.50 and v_egress_hour >= 50 * 1024 * 1024)
+-    ) then
+-      if not exists (
+-        select 1 from public.work_log
+-        where topic = '🚨 ניטור Egress/Storage (אוטומטי)'
+-          and status in ('warn','critical')
+-          and created_at > now() - interval '1 hour'
+-      ) then
++      -- While the sensor is stale the breach state is unknown: it is neither recovered nor re-alerted here.
++    elsif v_egress_latest_at is not null then
++      -- Fresh sensor: a stale episode, if any, is over (recorded; reported once in the daily digest).
++      if public.fn_alert_gate_v1('egress:sensor_stale', 'egress', 0) = 'RECOVERED' then
++        insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
++        values(current_date,'🚨 ניטור Egress/Storage (אוטומטי)',
++          'חיישן Storage Egress חזר לדווח; התראת "חיישן תקוע" נסגרה. לא נשלחה הודעה נפרדת (מופיע בתמצית היומית).','recovered',
++          'מקור המדידה: OBSERVED_STORAGE_LOGS.');
++      end if;
++
++      v_breach := (
++        v_egress_hour >= 100 * 1024 * 1024
++        or v_egress_24h >= 2::bigint * 1024 * 1024 * 1024
++        or (v_egress_bot_share >= 0.50 and v_egress_hour >= 50 * 1024 * 1024)
++      );
++      if v_breach then
++        v_level := case when v_egress_hour >= 500 * 1024 * 1024 or v_egress_24h >= 5::bigint * 1024 * 1024 * 1024 then 2 else 1 end;
++        v_score := greatest(1, coalesce(v_egress_hour, 0) / (100 * 1024 * 1024), coalesce(v_egress_24h, 0) / (2::numeric * 1024 * 1024 * 1024));
+         v_msg := format(
+           'OBSERVED Storage Egress: מדידה אחרונה %s, נצפה %s בכיסוי %s/24 שעות (%s), bot share %s%%. provider Cached Egress billing אינו נמדד כאן.',
+@@ -128,13 +142,29 @@
+           round(v_egress_bot_share * 100,1)
+         );
+-        insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
+-        values(
+-          current_date,
+-          '🚨 ניטור Egress/Storage (אוטומטי)',
+-          v_msg,
+-          case when v_egress_hour >= 500 * 1024 * 1024 or v_egress_24h >= 5::bigint * 1024 * 1024 * 1024 then 'critical' else 'warn' end,
+-          'בדוק /2029/control → Media / Egress. בסיס: OBSERVED_STORAGE_LOGS, לא חשבונית provider.'
+-        );
+-        begin perform public.notify_admin('🚨 סוד1820 — חריגת Storage Egress' || chr(10) || v_msg); exception when others then null; end;
++        v_gate := public.fn_alert_gate_v1('egress:breach', 'egress', v_level, v_score, v_msg);
++        if v_gate in ('FIRST','ESCALATION') then
++          insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
++          values(
++            current_date,
++            '🚨 ניטור Egress/Storage (אוטומטי)',
++            v_msg,
++            case when v_level = 2 then 'critical' else 'warn' end,
++            'בדוק /2029/control → Media / Egress. בסיס: OBSERVED_STORAGE_LOGS, לא חשבונית provider.'
++          );
++          begin
++            perform public.notify_admin(
++              case when v_gate = 'ESCALATION' then '🚨 סוד1820 — החמרה בחריגת Storage Egress' else '🚨 סוד1820 — חריגת Storage Egress' end
++              || chr(10) || v_msg);
++          exception when others then null; end;
++        end if;
++      elsif v_breach is not null then
++        -- Healthy tick: a breach episode, if any, is over after 2 consecutive clear ticks (recorded; reported once in the digest).
++        if public.fn_alert_gate_v1('egress:breach', 'egress', 0) = 'RECOVERED' then
++          insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
++          values(current_date,'🚨 ניטור Egress/Storage (אוטומטי)',
++            format('חריגת Storage Egress הסתיימה (מדידה אחרונה %s, נצפה %s ב־24 שעות). לא נשלחה הודעה נפרדת (מופיע בתמצית היומית).',
++              pg_size_pretty(v_egress_hour::bigint), pg_size_pretty(v_egress_24h::bigint)),
++            'recovered', 'בסיס: OBSERVED_STORAGE_LOGS, לא חשבונית provider.');
++        end if;
+       end if;
+     end if;

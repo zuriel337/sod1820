@@ -1,0 +1,30 @@
+--- production cron.job 55 command (md5 ae327e8b102b27547f157e34e38c2ed9)
++++ D2 cron.job 55 command (md5 b45f26ee40ce7f9d9b1719f7b86288d4)
+@@ -20,5 +20,5 @@
+   IF v_mode NOT IN ('daily','preview','baseline') THEN RAISE EXCEPTION 'Unsupported post-watch mode'; END IF;
+   IF v_mode='daily' THEN
+-    IF extract(hour from (v_now at time zone 'Asia/Jerusalem'))<>9 THEN RETURN; END IF;
++    IF extract(hour from (v_now at time zone 'Asia/Jerusalem')) NOT IN (7,8,9) THEN RETURN; END IF; -- D2 (2.12.2026): window 07-09 (was 09 only) so the report exists before the 08:00 digest; the dedupe key makes later hours no-ops
+     v_day := (v_now at time zone 'Asia/Jerusalem')::date-1;
+     IF v_day<date '2026-09-07' THEN RETURN; END IF;
+@@ -143,16 +143,16 @@
+   IF v_user IS NULL THEN RAISE EXCEPTION 'No uniquely resolved configured admin inbox'; END IF;
+   insert into public.user_notifications(user_id,email,kind,title,body,link,source_topic,source_ref,channels_sent,dedupe_key)
+-    values(v_user,v_email,'post_watch_daily','מבחן חזרת קהל — עמך ישראל',v_body,'/amcha-israel-party-melech-hamashiach','traffic_intelligence','post:37034:'||v_mode||':'||v_day::text,array['in_app'],v_key)
++    values(v_user,v_email,'post_watch_daily','מבחן חזרת קהל — עמך ישראל',v_body,'/amcha-israel-party-melech-hamashiach','admin:post_watch_daily','post:37034:'||v_mode||':'||v_day::text,array['in_app'],v_key)
+     on conflict(dedupe_key) where dedupe_key is not null do nothing returning id into v_notice;
+   IF v_notice IS NULL THEN RETURN; END IF;
+   select target into v_target from public.admin_notify where channel='whatsapp' and enabled and target ~ '^[0-9]+@c\.us$' limit 1;
+   IF v_target IS NOT NULL THEN
+-    insert into public.bot_outbox(done_key,bot,chat_id,reply) values ('ti-watch:'||v_key||':'||v_target,'system',v_target,v_body) on conflict (done_key) do nothing;
+-    v_enqueued:=FOUND;
++    -- D2 (ZURIEL 2.12.2026): no immediate WhatsApp for this test; the daily digest (fn_admin_daily_digest_v1) carries the report.
++    v_enqueued:=false;
+     v_accepted:=false;
+     NULL;
+   END IF;
+   -- Store acceptance, not an invented delivery receipt; no address/token/raw transport error is retained.
+-  update public.analytics_cache set payload=payload||jsonb_build_object('notification_id',v_notice,'delivery',jsonb_build_object('in_app_created',true,'whatsapp_target_configured',v_target is not null,'whatsapp_enqueued',v_enqueued,'provider_accepted',false,'http_status',null,'delivery_receipt_confirmed',false)) where cache_key=v_key;
++  update public.analytics_cache set payload=payload||jsonb_build_object('notification_id',v_notice,'delivery',jsonb_build_object('in_app_created',true,'whatsapp_target_configured',v_target is not null,'whatsapp_enqueued',v_enqueued,'whatsapp_route','daily_digest','provider_accepted',false,'http_status',null,'delivery_receipt_confirmed',false)) where cache_key=v_key;
+ END;
+ $watch$;

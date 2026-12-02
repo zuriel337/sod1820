@@ -1,0 +1,20 @@
+{
+  "target": "edge function notify-reply-email (live version 2)",
+  "base_file": "evidence/notify-reply-email.index.ts.as-read",
+  "base_sha256": "164927436ca1c664d0827ed72403259256ff755be15150e1f352c23496d2823c",
+  "requires": "deploy_edge_function approval (ZURIEL, exact file + sha256) AND C1+C2-email-gate.sql applied first",
+  "edits": [
+    {
+      "id": "E1-target-list-through-gated-rpc",
+      "why": "select the rows to email through the DB gate (C2 notification_email_targets_v1: prefs.channels has 'email', not muted, ledger not revoked, notification not older than the last grant) instead of every kind=reply row",
+      "old_str": "const r=await fetch(`${SUPABASE_URL}/rest/v1/user_notifications?kind=eq.reply&email=not.is.null&channels_sent=not.cs.%7Bemail%7D&select=id,email,title,body,link,channels_sent&order=created_at.asc&limit=500`,{headers:{apikey:SERVICE_KEY,authorization:`Bearer ${SERVICE_KEY}`}});",
+      "new_str": "const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/notification_email_targets_v1`,{method:\"POST\",headers:{apikey:SERVICE_KEY,authorization:`Bearer ${SERVICE_KEY}`,\"content-type\":\"application/json\"},body:JSON.stringify({p_limit:500})});"
+    },
+    {
+      "id": "E2-revoke-link-in-footer",
+      "why": "every email tells the member why they get it and links to the page where the channel is switched off (/2029/me/notifications)",
+      "old_str": "לצפייה בשרשור ←</a></p></div></div>`;}",
+      "new_str": "לצפייה בשרשור ←</a></p><p style=\"text-align:center;font-size:12px;color:#a89c7c\">קיבלת הודעה זו כי הפעלת עדכוני מייל באזור האישי. <a href=\"${SITE}/2029/me/notifications\" style=\"color:#f0d879\">כיבוי עדכוני מייל</a></p></div></div>`;}"
+    }
+  ]
+}
