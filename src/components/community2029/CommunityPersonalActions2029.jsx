@@ -65,7 +65,7 @@ export default function CommunityPersonalActions2029({ row, rootId, href }) {
         {/* The same save and follow controls (icon + word, Royal family) as the post and the rest of the site: PersonalSaveButton2029 royal and WatchButton variant 2029 (the one bell glyph). */}
         <div className="sod29-community-personal-icons">
           <PersonalSaveButton2029 entity={entity} royal />
-          <WatchButton communityThread topic={`thread:${rootId}`} source="community_thread" label="מעקב" followLabel="עוקב" explainer="עדכון בפעמון כשתתווסף תגובה לשרשור" variant="2029" noPush followIO={followIO} />
+          <WatchButton communityThread topic={`thread:${rootId}`} source="community_thread" label="מעקב" followLabel="עוקב" variant="2029" noPush followIO={followIO} />
         </div>
       </> : <Link className="sod29-community-secondary" to={`/login?returnTo=${encodeURIComponent(href)}`}>כניסה לשמירה ולמעקב</Link>}
     </div> : null}
