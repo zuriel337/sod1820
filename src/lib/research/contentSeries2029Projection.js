@@ -269,12 +269,13 @@ export function buildContentSeriesCatalog2029(results = [], { homeOnly = false }
   };
 }
 
+const SERIES_POST_COLUMNS = "id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id";
 async function fetchSeriesPreview(spec, { client, limit, homeOnly, signal }) {
   const filter = contentSeriesAdmissionFilter(spec);
   if (!client || !filter) return { key: spec.key, rows: [], total: null, failed: true };
   let query = client
     .from("posts")
-    .select("id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id", { count: "exact" })
+    .select(SERIES_POST_COLUMNS, { count: "exact" })
     .or(filter)
     .or(publicPostOnlyFilter());
   if (homeOnly) query = query.eq("home_hidden", false);
@@ -384,4 +385,24 @@ export async function fetchContentSeriesMembers2029(seriesKey, { limit = 12, sig
   if (!spec) return [];
   const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: false, signal });
   return projectContentSeriesItems(read.rows, spec).items;
+}
+
+// The newest members of each FAMILY of one series (ZURIEL 2.12.2026: the flagship map's family rows must show their newest Post, not an empty note because the Post
+// is older than the Home's six-row window). Same admission filter, public boundary, order and projection as the catalog read; one small read per family category
+// (`perFamily` rows each), a family without a category is not read. Never throws: a family that fails to read stays as it was (empty).
+export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = null, perFamily = 4, client = null } = {}) {
+  const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
+  const filter = spec ? contentSeriesAdmissionFilter(spec) : null;
+  const categories = (spec?.families || []).map(family => family.category).filter(Boolean);
+  const reader = client || getPublicResearchClient();
+  if (!filter || !categories.length || !reader) return [];
+  const reads = await Promise.all(categories.map(category => {
+    let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("categories", [category]);
+    if (signal) query = query.abortSignal(signal);
+    return Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(perFamily) || 4, 8))))
+      .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  }));
+  const seen = new Set(), rows = [];
+  for (const row of reads.flat()) if (!seen.has(row?.id)) { seen.add(row?.id); rows.push(row); }
+  return projectContentSeriesItems(rows, spec).items;
 }

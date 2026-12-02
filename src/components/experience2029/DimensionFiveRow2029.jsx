@@ -5,7 +5,7 @@
 // 2029 form: "מימד חמש" is a SERIES (Doc37 DEC-SERIES-003/006: a consciousness series of the publisher בדרך לנצח, text, audio and video), so
 // the row is a view of that series like the Home's series floor: its members through the existing series reader (contentSeries2029Identity.js
 // owns the membership), its name linking to the series page (/2029/posts?series=dimension-five, the one series address) and its publisher.
-// No follow bell here: the series follow is closed in the public release, and the bell would add a chunk to the entry's map
+// The series' small follow bell (the Post's family, ZURIEL 2.12.2026) sits in the header; the footer loads on approach, so it adds nothing to the entry's map
 // (Speed Law). Colours, type and radius are the Royal layer's tokens in the three display modes.
 // Loaded on approach by the footer (Footer2029.jsx), never with the page; not on the Home, the Heichal or the Bible code (ZURIEL 29.11.2026).
 // Measured as a STORY (ZURIEL 29.11.2026: "כל סטורי צריך מדידה"): the story_2029 family (traffic_intelligence_law STORY 2029 EVENT FAMILY,
@@ -18,6 +18,7 @@ import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity
 import { thumb } from "../../lib/img.js";
 import { emit } from "../../lib/events.js";
 import { registerStorySpec2029 } from "../../lib/publicReadingStorySpec2029.js";
+import SeriesBell2029 from "./SeriesBell2029.jsx";
 import "./royal2029.css";
 import "./dimensionFive2029.css";
 
@@ -93,6 +94,7 @@ export default function DimensionFiveRow2029() {
     <div className="d5r29-head">
       <span className="d5r29-name"><Link className="d5r29-series" to={seriesHref}><span aria-hidden="true">🌀</span> {spec?.label || "מימד חמש"}</Link>
         {spec?.publisherLabel ? <small>סדרה · {spec.publisherLabel}</small> : <small>סדרה</small>}</span>
+      <SeriesBell2029 seriesKey={D5_SERIES_KEY} label={spec?.label || "מימד חמש"} source="footer_dimension_five_2029" />
       <Link className="d5r29-all" to={seriesHref}>לכל הפוסטים בסדרה <span aria-hidden="true">←</span></Link>
     </div>
     <ul className="d5r29-row">

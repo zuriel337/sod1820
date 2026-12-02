@@ -15,11 +15,12 @@ const components = source.slice(source.indexOf("// Latest published item of a se
 assert.ok(components.includes("function useHomeSeries") && components.includes("function HomeFlagshipRegion") && components.includes("function HomeOtherSeries") && components.includes("function PrimarySeriesCard"));
 const outfile = resolve(`.test-reality-map-home-${process.pid}.mjs`);
 await build({ stdin: { contents: `
-  import React, {useState,useEffect,useMemo} from 'react';
+  import React, {useState,useEffect,useMemo,useCallback,useRef} from 'react';
   import {CONTENT_SERIES_2029} from './src/lib/research/contentSeries2029Identity.js';
   import {seriesHomeTeaser2029, seriesHomeFamilies2029, seriesFamilyRows2029} from './src/lib/research/contentSeries2029Projection.js';
   const BRAND_LOCKUP_NAV_2029 = { src: '/brand/2029/canonical-lockup-128.webp', width: 128, height: 128, alt: 'x' };
   const fetchContentSeriesCatalog2029 = options => globalThis.__homeSeries.read(options);
+  const fetchContentSeriesFamilyMembers2029 = () => Promise.resolve(globalThis.__homeSeries.familyItems || []);
   const Link = ({to,...props}) => React.createElement('a', {...props,href:to});
   const Media = ({src, className}) => React.createElement('img', {src, alt:'', className});
   const PublicationTime = () => React.createElement('time');
@@ -149,27 +150,37 @@ test("hierarchy: logo and identity, then the title, then the leading sample, the
   await act(async () => { root.unmount(); });
 });
 
-test("family rows: each family shows the newest member of its OWN category, linking to that Post; members outside any family go to a short 'more' list; the sample stays outside", async () => {
+test("the card shows the three newest first ('הכי חדש במפה'); each family then shows the newest of its OWN category among the REST (its own read reaches Posts older than the window); nothing appears twice; the sample stays outside", async () => {
   const f = fixture(); let root;
+  // The family read (outside the Home's six-row window) found an old Post of "סוד 1820" that the catalog does not carry.
+  f.familyItems = [item("reality-map", 5, { title: "סוד ישן", categories: ["סוד 1820"], publishedAt: "2024-09-29T09:00:00Z" })];
   await act(async () => { root = Renderer.create(React.createElement(HomeSeriesCards)); });
-  const members = [item("reality-map", 9, { title: "מטריקס חדש", categories: ["הצופן בסרטים"], imageUrl: "https://example.test/9.jpg", publishedAt: "2026-11-05T09:00:00Z" }),
+  const members = [item("reality-map", 20, { title: "חדש א", categories: ["שבילי שפה"], publishedAt: "2026-12-02T09:00:00Z" }),
+    item("reality-map", 19, { title: "חדש ב", categories: ["שבילי שפה"], publishedAt: "2026-12-02T08:00:00Z" }),
+    item("reality-map", 18, { title: "חדש ג", categories: ["שבילי שפה"], publishedAt: "2026-12-01T09:00:00Z" }),
+    item("reality-map", 9, { title: "מטריקס חדש", categories: ["הצופן בסרטים"], imageUrl: "https://example.test/9.jpg", publishedAt: "2026-11-05T09:00:00Z" }),
     item("reality-map", 8, { title: "דיונון ישן יותר", categories: ["הצופן בסרטים"], publishedAt: "2026-10-20T09:00:00Z" }),
     item("reality-map", 4, { title: "שבילי שפה", categories: ["שבילי שפה", "רמזים חזקים"], publishedAt: "2026-10-01T09:00:00Z" }),
     item("reality-map", 2, { title: "ברכת כהנים", categories: ["גימטריה מרחבית"], publishedAt: "2026-08-01T09:00:00Z" })];
   await act(async () => { f.calls[0].resolve(catalog(members)); });
   assert.equal(f.calls[0].homeDisplay, true); assert.equal(f.calls[0].homeOnly, true);
   const products = root.root.findAll(node => node.props["data-home-rm-products"] === "true")[0];
+  const latest = products.findAll(node => node.props["data-home-rm-latest"] === "true")[0];
+  assert.deepEqual(latest.findAll(node => node.type === "a" && node.props["data-home-rm-item"]).map(node => node.props["data-home-rm-item"]), [20, 19, 18], "the three newest, newest first");
   const row = key => products.findAll(node => node.type === "div" && node.props["data-home-family"] === key)[0];
-  assert.equal(row("sod-1820").findAll(node => node.props["data-home-rm-item"]).length, 0, "no member of that category: the row keeps only its link");
-  const cipher = row("movies-cipher").findAll(node => node.type === "a" && node.props["data-home-rm-item"])[0];
-  assert.equal(cipher.props["data-home-rm-item"], 9); assert.equal(cipher.props.href, "/post-9", "the newest of the family");
+  const rowItem = key => row(key).findAll(node => node.type === "a" && node.props["data-home-rm-item"])[0];
+  assert.equal(rowItem("sod-1820").props["data-home-rm-item"], 5, "an old family member beyond the window now shows (the family read)");
+  const cipher = rowItem("movies-cipher");
+  assert.equal(cipher.props["data-home-rm-item"], 9); assert.equal(cipher.props.href, "/post-9", "the newest of the family among the rest");
   assert.ok(cipher.findAll(node => node.type === "img" && node.props.src === "https://example.test/9.jpg").length === 1, "thumbnail when the data has one");
   assert.equal(cipher.findAll(node => node.type === "time").length, 1, "publication date");
-  assert.equal(row("language-paths").findAll(node => node.type === "a" && node.props["data-home-rm-item"])[0].props.href, "/post-4");
-  const rest = products.findAll(node => node.type === "ul")[0];
-  assert.deepEqual(rest.findAll(node => node.type === "a" && node.props["data-home-rm-item"]).map(node => node.props["data-home-rm-item"]), [8, 2], "not shown by a row, newest first");
+  assert.equal(rowItem("language-paths").props.href, "/post-4", "the newest language-paths Post not already in the newest three");
+  const lists = products.findAll(node => node.type === "ul" && node.props["data-home-rm-latest"] !== "true");
+  assert.deepEqual(lists[0].findAll(node => node.type === "a" && node.props["data-home-rm-item"]).map(node => node.props["data-home-rm-item"]), [8, 2], "not shown by a row, newest first");
+  const all = products.findAll(node => node.type === "a" && node.props["data-home-rm-item"]).map(node => node.props["data-home-rm-item"]);
+  assert.equal(new Set(all).size, all.length, "no Post twice in the card");
   assert.equal(products.findAll(node => node.props["data-home-series-teaser"]).length, 0, "the sample is not part of the rows");
-  assert.equal(products.findAll(node => node.type === "h4")[0].children.some(child => child.type === "small" && child.children.join("") === "4"), true, "member count");
+  assert.equal(products.findAll(node => node.type === "h4").some(h4 => h4.children.some(child => child.type === "small" && child.children.join("") === "7")), true, "member count");
   await act(async () => { root.unmount(); });
 });
 
@@ -190,8 +201,10 @@ test("adding the tag adds a Post to the list and removing it removes the Post (m
 test("the sample is attached under its source Post's family row (שבילי שפה, post 5018): that row first, the sample inside it, no standalone sample", async () => {
   const f = fixture(); let root;
   await act(async () => { root = Renderer.create(React.createElement(HomeSeriesCards)); });
-  const members = [item("reality-map", 92, { title: "סוד", categories: ["סוד 1820"], publishedAt: "2026-11-05T09:00:00Z" }),
-    item("reality-map", 5018, { title: "שבילי שפה", categories: ["שבילי שפה"], publishedAt: "2026-07-09T09:00:00Z" })];
+  // Three newer Posts take the "הכי חדש במפה" block; the family rows (and the sample's attachment) work on the rest.
+  const members = [301, 302, 303].map((id, index) => item("reality-map", id, { title: `חדש ${id}`, categories: ["גימטריה מרחבית"], publishedAt: `2026-12-0${3 - index}T09:00:00Z` })).concat([
+    item("reality-map", 92, { title: "סוד", categories: ["סוד 1820"], publishedAt: "2026-11-05T09:00:00Z" }),
+    item("reality-map", 5018, { title: "שבילי שפה", categories: ["שבילי שפה"], publishedAt: "2026-07-09T09:00:00Z" })]);
   await act(async () => { f.calls[0].resolve(catalog(members)); });
   const article = root.root.findAll(node => node.type === "article" && node.props["data-home-series-primary"] === "true")[0];
   assert.match(String(article.props.className), /is-attached/);

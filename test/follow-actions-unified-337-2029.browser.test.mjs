@@ -124,7 +124,8 @@ test("Home and Post follow entries are one Royal action family in three presets 
         assert.ok(probe.radius >= 20, `${label} ${name}: a pill (${probe.radius})`);
         if (probe.hasText) assert.ok(probe.size >= 14 && probe.size <= 16, `${label} ${name}: 14-16px text (${probe.size})`);
       }
-      assert.equal(await page.locator('[data-fx="series-bell"] .h29-bell').evaluate(node => node.classList.contains("is-icon")), true, `${label}: the series bell is the icon button`);
+      assert.equal(await entries.series.textContent().then(text => text.trim()), "מעקב", `${label}: the series bell says "מעקב" while you do not follow`);
+      assert.equal(await entries.series.getAttribute("aria-pressed"), "false");
 
       // 2. the not-following primary equals the reference primary (computed), the quiet ones equal the reference quiet
       const look = locator => locator.evaluate(node => { const s = getComputedStyle(node); return { bg: s.backgroundImage + "|" + s.backgroundColor, color: s.color, border: s.borderTopColor, height: s.minHeight }; });
@@ -132,7 +133,7 @@ test("Home and Post follow entries are one Royal action family in three presets 
       assert.deepEqual(await look(entries.stream), refPrimary, `${label}: not following = the royal-blue primary`);
       assert.deepEqual(await look(entries.bar), refQuiet, `${label}: the Post bell = the quiet button`);
       assert.deepEqual(await look(entries.invite), refQuiet, `${label}: the invitation = the quiet button`);
-      assert.deepEqual(await look(entries.series), { ...refQuiet, height: (await look(entries.series)).height }, `${label}: the series bell = the quiet button`);
+      assert.deepEqual(await look(entries.series), refQuiet, `${label}: the series bell = the quiet button`);
 
       // 3. following: the state is a word and a filled bell, never colour alone; same quiet look; the engine is asked once
       await entries.stream.click();
@@ -146,16 +147,24 @@ test("Home and Post follow entries are one Royal action family in three presets 
       await entries.bar.focus(); await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab");
       assert.notEqual(await entries.bar.evaluate(node => getComputedStyle(node).outlineStyle), "none", `${label}: focus ring`);
 
-      // 5. the series sheet: a Royal dialog with the same follow control, closed by Escape with focus back on the bell
+      // 5. the series bell opens the Post's panel with ONE checkbox row; ticking it makes the bell itself say "עוקב" (no big button, no cancel button)
       await entries.series.click();
       const sheet = page.locator('[data-sheet="series-follow"]');
       await sheet.waitFor();
-      await sheet.locator(".sod29-watch .r29-btn.is-primary").waitFor();
-      assert.deepEqual(await look(sheet.locator(".sod29-watch .r29-btn")), refPrimary, `${label}: the series sheet follow = the royal-blue primary`);
+      await sheet.locator(".r29-check").waitFor();
+      assert.equal(await sheet.locator(".sod29-watch, .r29-btn.is-primary:not(:has-text(\"סגירה\"))").count(), 0, `${label}: no big follow button in the series panel`);
+      assert.equal(await sheet.locator(".r29-check").count(), 1);
+      const rowHeight = await sheet.locator(".r29-check").evaluate(node => node.getBoundingClientRect().height);
+      assert.ok(rowHeight >= 44, `${label}: check row ${rowHeight}`);
+      await sheet.locator(".r29-check").click();
+      await page.waitForFunction(() => window.__calls.some(call => call.topic === "series:dimension-five" && call.on === true));
       if (width === 390 && shots) await page.screenshot({ path: join(shots, `series-sheet-${theme}-390.png`) });
       await page.keyboard.press("Escape");
       await sheet.waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => document.activeElement?.className.includes("h29-bell")), true, `${label}: focus returns to the bell`);
+      await page.waitForFunction(() => document.querySelector('[data-fx="series-bell"] button.h29-bell')?.getAttribute("aria-pressed") === "true");
+      assert.equal(await entries.series.textContent().then(text => text.trim()), "עוקב", `${label}: the bell itself says the person follows`);
+      assert.equal(await entries.series.evaluate(node => node.querySelector("svg").getAttribute("fill")), "currentColor", `${label}: a filled bell, not colour alone`);
 
       // 6. the Post panel: checkbox rows (a multiple choice), 44px, the same engine
       await entries.bar.click();
@@ -165,7 +174,7 @@ test("Home and Post follow entries are one Royal action family in three presets 
       const rows = await panel.locator(".r29-check").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
       assert.ok(rows.length === 2 && rows.every(h => h >= 44), `${label}: check rows ${rows}`);
       await panel.locator(".r29-check").first().click();
-      await page.waitForFunction(() => window.__calls.length === 2);
+      await page.waitForFunction(() => window.__calls.length === 3);
       if (width === 390 && shots) await page.screenshot({ path: join(shots, `post-panel-${theme}-390.png`) });
       await page.keyboard.press("Escape");
       await panel.waitFor({ state: "detached" });

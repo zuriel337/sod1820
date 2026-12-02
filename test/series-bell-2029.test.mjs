@@ -24,7 +24,11 @@ test("states: closed actions and unsupported/unavailable series are inert with t
 });
 
 test("wiring: the bell uses the one canonical WatchButton and the existing series resolver; no series falls back to a category, author or post", () => {
-  assert.match(bellSource, /<WatchButton variant="2029" topic=\{`series:\$\{seriesKey\}`\}/);
+  assert.match(bellSource, /<WatchButton variant="check2029" topic=\{topic\}/);
+  assert.match(bellSource, /const topic = `series:\$\{seriesKey\}`;/);
+  assert.match(bellSource, /followIO=\{sharedFollowIO\}/, "the one shared follow I/O of the Post panel");
+  assert.match(bellSource, /aria-pressed=\{on\}/, "the bell says whether you follow (ZURIEL 2.12.2026)");
+  assert.doesNotMatch(bellSource, /variant="mini"|variant="2029"|ביטול מעקב/, "no big follow button and no cancel button in the panel");
   assert.match(bellSource, /fetchPostFollowTargets2029\(\{ scope: \{ kind: "series", key: seriesKey \} \}\)/);
   assert.doesNotMatch(bellSource, /cat:|author:|post:/);
   assert.match(bellSource, /if \(locked \|\| !open\) return undefined;/, "resolve only after opening the series sheet");

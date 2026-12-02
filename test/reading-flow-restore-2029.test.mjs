@@ -142,7 +142,10 @@ test("wiring: loaded on approach after the comments, and in the footer on demand
   const row = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
   assert.match(row, /const seriesHref = `\/2029\/posts\?series=\$\{encodeURIComponent\(D5_SERIES_KEY\)\}`/, "the series page, not a category");
   assert.doesNotMatch(row, /\/category\/|\/tag\//);
-  assert.doesNotMatch(row + await read("src/components/experience2029/DimensionFiveFeed2029.jsx"), /SeriesBell2029 seriesKey|import\("\.\/SeriesBell2029/, "no series bell chunk from the footer (entry map, Speed Law)");
+  // ZURIEL 2.12.2026: the footer row carries the series' small follow bell (the Post's family). It stays out of the entry map (Speed Law): the footer loads this row on approach.
+  assert.match(row, /<SeriesBell2029 seriesKey=\{D5_SERIES_KEY\}/, "the series' small follow bell in the footer row");
+  assert.match(await read("src/components/experience2029/Footer2029.jsx"), /React\.lazy\(\(\) => import\("\.\/DimensionFiveRow2029\.jsx"\)\)/, "the row (and its bell) load on approach, not with the entry");
+  assert.doesNotMatch(await read("src/components/experience2029/DimensionFiveFeed2029.jsx"), /SeriesBell2029 seriesKey|import\("\.\/SeriesBell2029/, "no bell in the player");
   const reader = await read("src/lib/research/contentSeries2029Projection.js");
   assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
 });

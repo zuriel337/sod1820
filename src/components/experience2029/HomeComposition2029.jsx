@@ -1,7 +1,7 @@
 // Approved Home composition (reference fa0e26f) inside the single System Frame.
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
-import React, { lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
@@ -9,7 +9,7 @@ import { getLatestPostCards, getHomeVideos } from "../../lib/supabase.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
 import { getHomeLaunchPostCards, getHomeStandalonePostCards, HOME_STANDALONE_LIMIT } from "../../lib/research/homeLaunchPosts2029.js";
-import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
+import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, fetchContentSeriesFamilyMembers2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { stripHtml } from "../../lib/format.js";
 import { levelNumbers } from "../../lib/ratings2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
@@ -19,6 +19,7 @@ const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 // "עולם הגילויים והתרומות" (ZURIEL 26.11.2026): a permanent section after the latest updates and the reality map; its code and its two readers load after the primary posts painted (Speed Law).
 const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
 const HomeOrGeulaStories2029 = lazy(() => import("./HomeOrGeulaStories2029.jsx"));
+const HomeExternalIntake2029 = lazy(() => import("./HomeExternalIntake2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
@@ -204,13 +205,24 @@ function SeriesLatestItem({ item, series }) {
 // member and without an approved sample it renders nothing; the series page link and the products list appear only once the
 // series has a member, so they never lead to an empty page. The list is the series' exact-tag membership, newest first by the
 // Post's publication date; nothing is admitted by title, author or category.
-function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
+const HOME_MAP_LATEST = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
+const isFreshMapItem = item => { const at = Date.parse(item?.publishedAt); return Number.isFinite(at) && Date.now() - at >= 0 && Date.now() - at < HOME_MAP_FRESH_MS; };
+function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [] }) {
   const items = Array.isArray(series?.items) ? series.items : [];
   if (!teaser && !items.length) return null;
   const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
   const open = items.length > 0;
   const total = Number.isFinite(Number(series?.total)) ? Number(series.total) : items.length;
-  const famAll = seriesFamilyRows2029(items, families);
+  // "הכי חדש במפה" (ZURIEL 2.12.2026): the three newest members, newest first. The family rows below are built from the REST (the family reads add each family's
+  // own newest even when it is older than the window), so a Post never appears twice in the card.
+  const latest = items.slice(0, HOME_MAP_LATEST);
+  const latestIds = new Set(latest.map(item => item.sourceRef || item.id));
+  const pool = [];
+  for (const item of [...items, ...(Array.isArray(extra) ? extra : [])]) {
+    const key = item.sourceRef || item.id;
+    if (!latestIds.has(key) && !pool.some(other => (other.sourceRef || other.id) === key)) pool.push(item);
+  }
+  const famAll = seriesFamilyRows2029(pool, families);
   // The sample IS an example of its source Post. When that Post is a member shown by a family row (today: שבילי שפה, post 5018), the sample
   // sits attached under that Post, that row comes first, and nothing is left empty beside it. Otherwise the sample stays on its own as before.
   const leadIndex = teaser ? famAll.rows.findIndex(row => row.item && row.item.sourceRef === teaser.sourceRef) : -1;
@@ -236,6 +248,14 @@ function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
     </div>
     {!attached ? sample : null}
     {open || families.length ? <section className="h29-rm-products h29-rm-fams" aria-label="הפוסטים במפה" data-home-rm-products="true">
+      {latest.length ? <><h4>הכי חדש במפה</h4>
+        <ul className="h29-rm-latest r29" aria-label="הכי חדש במפה" data-home-rm-latest="true">
+          {latest.map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-rm-item={item.id}>
+            <Media src={item.imageUrl} fallback="✦" className="h29-rm-thumb" slot="compact" />
+            <span><strong>{item.title}</strong><small>{item.author || "פוסט"} · <PublicationTime at={item.publishedAt} /></small></span>
+            {isFreshMapItem(item) ? <b className="r29-badge is-new">חדש</b> : null}
+          </Link></li>)}
+        </ul></> : null}
       <h4>מהמפה{open ? <small>{total}</small> : null}</h4>
       <div className="h29-fam-rows">
         {famView.rows.map((row, rowIndex) => <div className={`h29-fam-row${row.item ? "" : " is-bare"}${attached && rowIndex === 0 ? " is-lead" : ""}`} key={row.key} data-home-family={row.key}>
@@ -260,15 +280,33 @@ function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
 
 // One read of the series catalog serves both Home areas (the flagship region and the other series) AND the shared feed's details
 // (the reader shares one read; each series shows its own explicit count inside the 90-day window: `homeDisplay` in the series identity).
+const HOME_SERIES_REFRESH_MS = 5 * 60 * 1000;
 function useHomeSeries() {
-  const [state, setState] = useState({ series: [], loading: true, failed: false });
+  const [state, setState] = useState({ series: [], familyItems: [], loading: true, failed: false });
+  const lastRead = useRef(0);
+  const read = useCallback(signal => {
+    const primary = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary");
+    return Promise.all([
+      fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal }),
+      primary ? fetchContentSeriesFamilyMembers2029(primary.key, { signal }).catch(() => []) : Promise.resolve([]),
+    ]).then(([result, familyItems]) => {
+      if (signal.aborted) return;
+      lastRead.current = Date.now();
+      setState({ series: result.series, familyItems, loading: false, failed: false });
+    });
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
-    fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal: controller.signal })
-      .then(result => { if (!controller.signal.aborted) setState({ series: result.series, loading: false, failed: false }); })
-      .catch(() => { if (!controller.signal.aborted) setState({ series: [], loading: false, failed: true }); });
-    return () => controller.abort();
-  }, []);
+    read(controller.signal).catch(() => { if (!controller.signal.aborted) setState(previous => ({ series: previous.series, familyItems: previous.familyItems, loading: false, failed: previous.series.length === 0 })); });
+    // ZURIEL 2.12.2026: the map follows new Posts without a manual refresh: coming back to a tab that has been away for five minutes reads it again
+    // (the catalog's own one-minute cache decides whether that is a request); the old content stays until the new one arrives.
+    const onVisible = () => {
+      if (typeof document === "undefined" || document.visibilityState !== "visible" || Date.now() - lastRead.current < HOME_SERIES_REFRESH_MS) return;
+      read(controller.signal).catch(() => {});
+    };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+    return () => { controller.abort(); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible); };
+  }, [read]);
   return state;
 }
 
@@ -279,7 +317,7 @@ function HomeFlagshipRegion({ state, worldOpen }) {
   if (!primarySpec) return null;
   return <section className="h29-sec h29-flagship-section" aria-label="מפת המציאות" data-home-flagship="true">
     <div className="h29-series-grid" aria-busy={state.loading} data-home-public-series="true">
-      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={seriesHomeTeaser2029(primarySpec)} families={seriesHomeFamilies2029(primarySpec)} />
+      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={seriesHomeTeaser2029(primarySpec)} families={seriesHomeFamilies2029(primarySpec)} extra={state.familyItems} />
       {worldOpen && import.meta.env.VITE_MAP_READING_RELEASE === "true" ? <Link className="h29-series-more" to="/world?view=reality-map">לציר מפת המציאות ←</Link> : null}
     </div>
   </section>;
@@ -449,7 +487,8 @@ export default function HomeComposition2029({
   const primary = useHomeCompositionData({ includeWorld: !corePublic && worldOpen, primaryReader, heroAdmitted, notableAdmitted });
   const [discoveryRef, discoveryAdmitted] = useApproach2029(topReady);
   const [streamVideoRef, streamVideoAdmitted] = useApproach2029(topReady);
-  const [orGeulaRef, orGeulaAdmitted] = useApproach2029(topReady && worldOpen);
+  const [orGeulaRef, orGeulaAdmitted] = useApproach2029(topReady);
+  const [externalRef, externalAdmitted] = useApproach2029(topReady);
   const [siboniRef, siboniAdmitted] = useApproach2029(topReady);
   const [treasuryRef, treasuryAdmitted] = useApproach2029(topReady);
   const [videosRef, videosAdmitted] = useApproach2029(topReady && !corePublic);
@@ -466,6 +505,9 @@ export default function HomeComposition2029({
   const seriesState = useHomeSeries();
   const featured = useHomeFeaturedPost(treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
+  // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
+  const orGeulaState = publicReadingPath("/or-geula", { isAdmin: adminViewer });
+  const orGeulaOpen = !(orGeulaState === "closed" || orGeulaState === "missing");
   const midrashOpen = !(midrashState === "closed" || midrashState === "missing");
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
@@ -581,12 +623,13 @@ export default function HomeComposition2029({
 
     {arrivals && worldOpen ? <Reveal id="arrivals" admissionRef={worldRef}>{worldAdmitted || targetImageId ? arrivals : <p className="h29-note h29-stream-reserve" role="status">זרם המציאות ייטען כשתגיעו אליו</p>}</Reveal> : null}
 
-    {worldOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
+    {orGeulaOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
       {orGeulaAdmitted ? <Suspense fallback={null}><HomeOrGeulaStories2029 /></Suspense> : null}
     </Section> : null}
+    <div ref={externalRef} className="h29-external-slot">
+      {externalAdmitted ? <Suspense fallback={null}><HomeExternalIntake2029 postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow} /></Suspense> : null}
+    </div>
 
-    <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
-      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
 
     {!corePublic ? <Section title="חוקרים וכותבים">
       <div className="h29-anchors">
@@ -598,10 +641,8 @@ export default function HomeComposition2029({
     </Section> : null}
 
 
-    {entry}
     {continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
-    <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
 
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
@@ -614,6 +655,15 @@ export default function HomeComposition2029({
         {discoveryAdmitted ? <Suspense fallback={null}><DiscoveryCenter2029 /></Suspense> : null}
       </div>
     </section>
+    <details className="h29-more r29" data-home-more="true">
+      <summary className="r29-btn is-quiet">עוד באתר</summary>
+      <div className="h29-more-body">
+        <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
+      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
+        {entry}
+        <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
+      </div>
+    </details>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
   </div>;
 }
