@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useMatrixDrag } from "./useMatrixDrag.js";
 import { foldOptionsFor } from "../../lib/elsSplitMatrix.js";
 import { fitCellPx, fitWindow, freeCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
-import { elsMatrixLoadKey, savedMatrixMatchesAxis, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
+import { elsMatrixLoadKey, hasExactSavedMatrix, savedMatrixMatchesAxis, savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { parseElsHitKey, buildJourneyPromotion } from "../../lib/elsJourney.js";
 import { buildElsRazielMatrixContext } from "../../lib/research/elsRazielMatrixContext.js";
@@ -1130,7 +1130,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const cameraAxis = engineState?.axis?.hitId ? `${matrix?.id || ""}:${engineState.scope}:${engineState.axis.hitId}` : null;
   const savedLoadKey = matrixFirst ? elsMatrixLoadKey(matrix, researchLoad?.researchCommand === true ? null : researchLoad) : null;
   const savedLoadComplete = Boolean(savedLoadKey && completedLoadKey === savedLoadKey);
-  const progressiveLoading = compactWorkspace && Boolean(savedLoadKey && operations.load?.requestId === savedLoadKey
+  const exactSavedLocation = hasExactSavedMatrix(matrix);
+  const progressiveSavedOpen = compactWorkspace && exactSavedLocation;
+  const progressiveLoading = progressiveSavedOpen && Boolean(savedLoadKey && operations.load?.requestId === savedLoadKey
     && ["axis-ready", "restoring-findings"].includes(operations.load.status));
   const wordsPlan = useMemo(() => projectElsOpeningWords(progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace && !reducedCameraMotion),
     [progressivePlan, axisWords, cameraAxis, progressiveLoading, unifiedWorkspace, reducedCameraMotion]);
@@ -2478,7 +2480,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           }}>
           {matrixFirst && !fullscreen && !cameraFullscreen ? <header className={`els29-matrix-first-title${unifiedWorkspace ? " r29-hall els29-royal-title" : ""}`}>
             {unifiedWorkspace ? <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="els" /></span> : null}
-            <MatrixTitle>{matrixActive && !savedAxisMatches ? engineState.termRaw || engineState.term : matrix?.title || matrix?.search_term}</MatrixTitle>
+            <MatrixTitle>{matrixActive && !savedAxisMatches && engineState.provenance?.editId !== matrix?.id ? engineState.termRaw || engineState.term : matrix?.title || matrix?.search_term}</MatrixTitle>
             <span className={unifiedWorkspace ? "r29-chip" : undefined}>דילוג <bdi>{matrixActive ? engineState.axis?.skip : matrix?.skip_distance}</bdi></span>
             {compactWorkspace && !unifiedWorkspace && !presentationView ? <div className="els29-compact-actions">
               {compactProfiles}
@@ -2486,6 +2488,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 onClick={() => { pauseCamera(); beginWords(); }}>צפה בצופן</button>
             </div> : null}
           </header> : cameraFullscreen && unifiedWorkspace ? null : <>{matrixHeader}{matrixControls}</>}
+          {matrixFirst && unifiedWorkspace && matrix && !exactSavedLocation && !fullscreen && !cameraFullscreen && !presentationView
+            ? <p className="els29-native-notice" role="status">צופן ותיק · המיקום המקורי חסר. המטריצה נבנית מחיפוש מחדש לפי המונח והדילוג.</p> : null}
           {!inlinePlayer && (compactWorkspace ? activePresentation : matrixFirst || cameraAvailable) ? <div className="els29-matrix-presentation-controls" role="group" aria-label="מצלמה והצגת המטריצה">
             {compactPlayer}
             {matrixFirst && !compactWorkspace && !fullscreen && !cameraFullscreen ? <div className="els29-matrix-view-actions">
@@ -2821,7 +2825,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           full={classicOpen}
           hiddenBridge
           experience2029
-          progressiveOpen={compactWorkspace}
+          progressiveOpen={progressiveSavedOpen}
           engineOnly={!classicOpen}
           showResearchBusWhenHiddenBridge
           onState={handleEngineState}

@@ -3030,7 +3030,8 @@ test('native reliability: cancellation terminates discovery and cross workers; p
 
 test('native library: paginated existing records, legacy disclosure and account changes remain scoped',
   { skip: !canRun, timeout: 120000 }, async () => {
-  const server = await vite.createServer({ root, configFile: false, plugins: [libraryFixturePlugin(), react()], server: { host: '127.0.0.1', port: 0 } });
+  const server = await vite.createServer({ root, configFile: false, plugins: [libraryFixturePlugin(), react()],
+    define: { 'import.meta.env.VITE_ELS_UNIFIED_WORKSPACE': JSON.stringify('true') }, server: { host: '127.0.0.1', port: 0 } });
   let browser;
   try {
     await server.listen();
@@ -3079,11 +3080,16 @@ test('native library: paginated existing records, legacy disclosure and account 
     await page.waitForFunction(()=>document.querySelectorAll('.els29-library-card').length===1);
     await page.locator('.els29-library-card a').click();
     await page.waitForFunction(()=>window.__libraryMatrix?.id==='legacy');
+    const historical = page.locator('[data-fixture-matrix="legacy"]');
+    assert.equal(await historical.getAttribute('data-fixture-royal'), 'true');
+    assert.equal(await historical.getAttribute('data-fixture-matrix-first'), 'true');
+    await page.getByText('פרטי הצופן', { exact: true }).click();
     assert.match(await page.locator('.els29-saved-record').textContent(),/אינה שחזור מדויק/);
     assert.equal(await page.evaluate(()=>window.__libraryMatrix.start_index),null,'old anchors are never synthesized by the library');
     await page.getByText('התמונה המקורית שנשמרה',{exact:true}).click();
     assert.equal(await page.locator('.els29-saved-record img').isVisible(),true);
     await button(page,'לכל הצפנים').click();
+    await button(page,'הצפנים שלי').click();
     await page.waitForFunction(()=>document.querySelectorAll('.els29-library-card').length===24);
     await page.locator('.els29-library-card a').first().click();
     await page.waitForFunction(()=>window.__libraryMatrix?.id==='mine-0');
@@ -4782,6 +4788,29 @@ test('the published back-reading cipher uses the spaced title without inventing 
    await page.screenshot({path:join(process.env.ELS_COMPACT_AUTO_CAPTURE_DIR,'mi-shehakar-mobile.png')});
   }
  },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
+});
+
+test('a historical saved cipher gets the Royal matrix and disclosure without exact auto playback', { skip: !canRun, timeout: 90000 }, async () => {
+  await withNative({ width: 390, height: 844 }, async page => {
+    await page.evaluate(() => {
+      window.__fixtureMatrixFirst = true;
+      window.__fixtureCompactWorkspace = true;
+      window.__fixtureUnifiedWorkspace = true;
+      window.__openSavedMatrix({ id: 'historical-without-location', title: 'צופן ותיק לדוגמה', status: 'published', visibility: 'public',
+        search_term: 'תורהקדשה', scope: 'torah', skip_distance: 10065, start_index: null, direction: null, positions: {} });
+    });
+    const stage = page.locator('.els29-native-stage');
+    await stage.getByText(/המיקום המקורי חסר/).waitFor();
+    await stage.locator('[data-els-index]').first().waitFor();
+    await page.waitForFunction(() => document.querySelector('.els29-unified-actions .r29-btn.is-gold')?.disabled === false);
+    assert.equal(await page.locator('.els29-royal-query').isVisible(), true);
+    assert.equal(await stage.getByRole('heading', { name: 'צופן ותיק לדוגמה' }).count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('region', { name: 'שכבות הצופן השמור', exact: true }).count(), 0);
+    assert.equal(await page.evaluate(() => window.__state.axis.skip), 10065);
+    await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
+    await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).waitFor();
+  }, { realHost: true, loadGolden: false, researchProfile: false, mobile: true });
 });
 
 test('unified saved cipher keeps its Royal search above the matrix and discovery below it', { skip: !canRun, timeout: 150000 }, async () => {
