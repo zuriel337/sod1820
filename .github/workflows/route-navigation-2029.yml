@@ -1,6 +1,7 @@
 name: Route navigation 2029
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - src/App2029.jsx
@@ -28,6 +29,7 @@ concurrency:
 
 jobs:
   route-navigation-2029:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

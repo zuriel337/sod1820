@@ -2,6 +2,7 @@ name: Follow Identity Isolated DB Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/follow-identity-isolated-db-gate.yml'
       - 'tests/g3-f2/**'
@@ -32,6 +33,7 @@ concurrency:
 
 jobs:
   isolated-postgres17-auth-rls:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
