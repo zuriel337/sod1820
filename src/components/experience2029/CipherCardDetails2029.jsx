@@ -7,10 +7,9 @@ import "./cipherCardDetails2029.css";
 
 export function CipherCardImage2029({ row, width, className, fallbackText }) {
   const [failed, setFailed] = useState([]);
-  const matrix = row.saved_shape || row.positions?.shapeUrl;
   const sources = row.visibility === "public" ? [
-    // Image law (ZURIEL 2.12.2026): a card never falls back to the original image; the prepared preview, the saved matrix, a bounded rendition, or the placeholder.
-    cipherMediaPreview(row, width), matrix, thumb(row.image_url, width),
+    // Cards fetch a bounded rendition. The full saved matrix belongs to its opening.
+    cipherMediaPreview(row, width), thumb(row.saved_shape || row.positions?.shapeUrl, width), thumb(row.image_url, width),
   ] : [];
   const source = sources.find(url => url && !failed.includes(url));
   return <div className={`cipher-card-art ${className}`}>

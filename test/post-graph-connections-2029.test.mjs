@@ -78,3 +78,15 @@ test("Post details combine exact source claims and findings when the graph node 
   assert.equal(result.partial, true);
   assert.deepEqual(result.items.map(item => item.id), ["number-180", "finding-one"]);
 });
+
+test("a saved cipher on a post opens its exact admitted library address", async () => {
+  const options = {
+    readGraph: async () => ({ items: [] }),
+    readPublicFindings: async () => ({ rows: [] }),
+    readCalculations: async () => [],
+    readCipher: async slug => ({ kind: "codes", id: "saved-id", slug, href: "/codes/" + slug, title: "צופן" }),
+  };
+  const post = { id: 5047, cipher_slug: "saved-cipher" };
+  assert.equal((await readPublicPostConnections(post, options)).items[0].href, "/codes/saved-cipher");
+  assert.deepEqual((await readPublicPostConnections(post, { ...options, readCipher: async () => null })).items, []);
+});

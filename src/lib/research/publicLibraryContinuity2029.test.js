@@ -35,7 +35,8 @@ test("public cipher query always requires canonical published/public and omits p
   assert.equal(detail.limit, 2);
   assert.match(detail.select, /saved_shape:positions->>shapeUrl/);
   assert.match(detail.select, /,self_published,/);
-  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id/);
+  assert.doesNotMatch(detail.select, /(?:^|,)engine_detail(?:,|$)|owner_user_id/);
+  assert.match(detail.select, /proof_dir:engine_detail->>dir/);
   assert.deepEqual(publicLibraryQuery2029({ collection: "research" }).eq, { status: "published", visibility: "public", source: "research" });
 });
 
@@ -81,6 +82,24 @@ test("one canonical record stays one source; annotations do not invent source co
   assert.equal(projected.matrixState, "saved_image");
   assert.deepEqual(projected.exactLocator, { corpusId: "torah", startIndex: 100, skip: 1820, direction: "fwd" });
   assert.doesNotMatch(JSON.stringify(projected), /private_note|verified|stars|owner_user_id|sourceCount|hidden/);
+});
+
+test("only public details expose the recorded anchor numbers and the library can filter by any of them", () => {
+  const row = cipher({ primary_number: 1820, anchor_numbers: [1820, "1359", 1359, "", "2+2", null] });
+  assert.deepEqual(projectPublicCipher2029(row, { detail: true }).anchorNumbers, [1820, 1359]);
+  assert.equal(projectPublicCipher2029(row).anchorNumbers, undefined);
+  assert.equal(projectPublicCipher2029({ ...row, visibility: "private" }, { detail: true }), null);
+  assert.deepEqual(publicLibraryQuery2029({ anchor: 1359 }).or, ["primary_number.eq.1359,anchor_numbers.cs.{1359}"]);
+});
+
+test("a legacy direction requires exact matching engine evidence on the public detail", () => {
+  const row = cipher({ direction: "down", proof_engine: "fn_els_search", proof_dir: "1", proof_position_base: "0",
+    proof_start_index: "100", proof_skip: "1820", proof_corpus_id: "torah", proof_term: "תורה" });
+  const item = projectPublicCipher2029(row, { detail: true });
+  assert.equal(item.direction, "fwd");
+  assert.deepEqual(item.exactLocator, { corpusId: "torah", startIndex: 100, skip: 1820, direction: "fwd" });
+  assert.equal(projectPublicCipher2029({ ...row, proof_start_index: "101" }, { detail: true }).exactLocator, null);
+  assert.equal(projectPublicCipher2029(row).exactLocator, null);
 });
 
 test("signed, private, expired-token and external media URLs are never used as saved source images", () => {

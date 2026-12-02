@@ -33,7 +33,7 @@ test("Classic 2029 mounts a native workspace instead of exposing the old full if
 
   assert.match(nativeClassic, /data-els-native-classic="v4"/);
   assert.match(nativeClassic, /aria-label=\{unifiedWorkspace \? "חיפוש צופן חדש" : "חיפוש ELS"\}/);
-  assert.match(nativeClassic, /<MatrixControls state=\{engineState\} onControl=\{requestControl\} onContext=\{requestContext\} busy=\{searchPending \|\| \["searching", "verifying"\]\.includes\(operations\.findings\?\.status\)\} \/>/);
+  assert.match(nativeClassic, /<MatrixControls state=\{engineState\} onControl=\{requestControl\} busy=\{searchPending \|\| \["searching", "verifying"\]\.includes\(operations\.findings\?\.status\)\} \/>/);
   assert.match(nativeClassic, /<MatrixSnapshot state=\{displayState\}/);
   assert.match(nativeClassic, /<FindingsRail/);
 });
@@ -67,7 +67,8 @@ test("Native scope and simple cross search delegate to the canonical search path
   assert.match(nativeClassic, /searchRequest=\{searchRequest\}/);
   assert.match(nativeClassic, /requestSearch\("regular", \{ term, scope: activeScope \}\)/);
   assert.match(nativeClassic, /const queryScope = unifiedWorkspace \? draftScope \?\? activeScope : activeScope/);
-  assert.match(nativeClassic, /submitCross = \(scope = queryScope\)/);
+  assert.match(nativeClassic, /submitCross = \(scope = queryScope, \{\s*axis = clean\(query\) \|\| clean\(engineState\?\.termRaw \|\| engineState\?\.term\),\s*term = clean\(crossTerm\),\s*third = clean\(crossThirdTerm\),\s*\} = \{\}\)/);
+  assert.match(nativeClassic, /onSearchSuggestedPair=\{\(axis, term\) => submitCross\(operations\.search\.payload\.scope, \{ axis, term, third: "" \}\)\}/);
   assert.match(nativeClassic, /requestSearch\("cross", \{ axis, term, scope, radius: crossRadius, maxLetterGap: crossLetterGap \}\)/);
   assert.match(nativeClassic, /const \[crossLetterGap, setCrossLetterGap\] = useState\(0\)/);
   assert.match(nativeClassic, /switchScope\("torah"\)/);

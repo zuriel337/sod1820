@@ -242,7 +242,7 @@ function CipherShelf({ rows, hasMore }) {
       className="sod29-world-kind-card" to={import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
         ? savedMatrixWorkspaceHref(row, "classic") : row.href}>
       <CipherCardImage2029 className="sod29-world-cipher-art" width={320}
-        row={{ id: row.id, visibility: "public", status: "published", saved_shape: row.matrixImage, image_url: row.image }} />
+        row={{ id: row.id, visibility: "public", status: "published", saved_shape: row.matrixImage, saved_mini: row.miniImage, saved_library: row.libraryImage, image_url: row.image }} />
       <small>צופן שפורסם</small><CipherCardTitle2029 as="strong">{row.title}</CipherCardTitle2029>
       <CipherCardDate2029 label="נוסף" value={row.createdAt} />
       <p>{row.skip ? `דילוג ${row.skip}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>

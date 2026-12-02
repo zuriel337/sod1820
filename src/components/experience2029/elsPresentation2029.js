@@ -30,18 +30,40 @@ export function projectPresentation(state) {
     }
     if (indices.size) steps.push({ label: finding.t, indices: [...indices] });
   }
-  steps.forEach((step, order) => step.indices.forEach((index) => { if (!earliest.has(index)) earliest.set(index, order); }));
+  markFirstAppearance(steps, earliest);
   return { steps, earliest, key: JSON.stringify([state.scope, state.axis?.hitId, steps]) };
 }
 
-export function projectElsOpeningWords(plan, axisWords, axisKey, findingsPending, repeatAxis = false) {
+function markFirstAppearance(steps, earliest = new Map()) {
+  steps.forEach((step, order) => step.indices.forEach(index => { if (!earliest.has(index)) earliest.set(index, order); }));
+  return earliest;
+}
+
+export function projectElsFindingOrder(plan, edits) {
+  if (!edits || !plan.steps.length) return plan;
+  const [axis, ...findings] = plan.steps;
+  const remaining = new Map(findings.map(step => [step.label, step]));
+  for (const label of edits.omitted) remaining.delete(label);
+  const steps = [axis];
+  for (const label of edits.order) {
+    if (remaining.has(label)) steps.push(remaining.get(label));
+    remaining.delete(label);
+  }
+  steps.push(...remaining.values());
+  const earliest = markFirstAppearance(steps);
+  const omitted = new Set();
+  for (const step of findings) {
+    if (!edits.omitted.includes(step.label)) continue;
+    for (const index of step.indices) if (!earliest.has(index)) omitted.add(index);
+  }
+  return { steps, earliest, omitted, key: JSON.stringify([plan.key, edits.order, edits.omitted]) };
+}
+
+export function projectElsOpeningWords(plan, axisWords, axisKey, findingsPending, readWordsOnce = true) {
   const [axis, ...findings] = plan.steps;
   if (!axis) return plan;
-  const secondPass = repeatAxis && axisWords.length ? [...axisWords, axis] : [];
-  const steps = [axis, ...axisWords, ...secondPass, ...(findingsPending ? [] : findings)];
-  const earliest = new Map();
-  steps.forEach((step, n) => step.indices.forEach(index => { if (!earliest.has(index)) earliest.set(index, n); }));
-  return { steps, earliest, key: JSON.stringify([axisKey, axis.label, "words"]) };
+  const steps = [...(readWordsOnce && axisWords.length ? axisWords : [axis, ...axisWords]), ...(findingsPending ? [] : findings)];
+  return { steps, earliest: markFirstAppearance(steps), omitted: plan.omitted, key: JSON.stringify([axisKey, axis.label, "words"]) };
 }
 
 // The film is the same sequence of already admitted marks, advancing one cell
@@ -56,13 +78,11 @@ export function projectElsFilm(presentation, matrix) {
       steps.push({ label: word.label, indices: [index] });
     }
   }
-  return { steps, earliest, key: `${presentation.key}:film` };
+  return { steps, earliest, omitted: presentation.omitted, key: `${presentation.key}:film` };
 }
 
-// A camera frame is just a viewport change over the already-rendered occurrence.
-export function focusElsPresentationStep(view, step, { smooth = false, nearest = false } = {}) {
-  if (!view || !step?.indices.length) return false;
-  const viewport = view.getBoundingClientRect();
+function measureElsFrame(view, step) {
+  if (!view || !step?.indices.length) return null;
   let cells;
   if (step.indices.length <= 32) {
     cells = step.indices.map(index => view.querySelector(`[data-els-index="${index}"]`)).filter(Boolean);
@@ -72,28 +92,68 @@ export function focusElsPresentationStep(view, step, { smooth = false, nearest =
       .filter(cell => indices.has(Number(cell.dataset.elsIndex))).slice(0, 32);
   }
   const rects = cells.map(cell => cell.getBoundingClientRect());
-  if (!rects.length) return false;
+  if (!rects.length) return null;
   const left = Math.min(...rects.map(rect => rect.left));
   const right = Math.max(...rects.map(rect => rect.right));
   const top = Math.min(...rects.map(rect => rect.top));
   const bottom = Math.max(...rects.map(rect => rect.bottom));
-  if (nearest && left >= viewport.left && right <= viewport.right && top >= viewport.top && bottom <= viewport.bottom) return false;
+  const anchor = Number.isInteger(step.anchor) ? view.querySelector(`[data-els-index="${step.anchor}"]`)?.getBoundingClientRect() : null;
+  return { left, right, top, bottom, first: anchor || rects[0] };
+}
 
-  const first = rects[0];
-  const x = right - left > view.clientWidth ? (first.left + first.right) / 2 : (left + right) / 2;
-  const y = bottom - top > view.clientHeight ? (first.top + first.bottom) / 2 : (top + bottom) / 2;
-  const nextLeft = view.scrollLeft + x - viewport.left - view.clientWidth / 2;
-  const nextTop = view.scrollTop + y - viewport.top - view.clientHeight / 2;
+export function elsPresentationZoom(view, step, zoom) {
+  const bounds = measureElsFrame(view, step);
+  if (!bounds || view.clientWidth <= 24 || view.clientHeight <= 24) return zoom;
+  const { left, right, top, bottom } = bounds;
+  return zoom * Math.min(1, (view.clientWidth - 24) / (right - left), (view.clientHeight - 24) / (bottom - top));
+}
+
+// A camera frame is just a viewport change over the already-rendered occurrence.
+function revealOffset(start, end, firstStart, firstEnd, viewStart, viewEnd) {
+  if (start >= viewStart && end <= viewEnd) return 0;
+  if (end - start <= viewEnd - viewStart) return start < viewStart ? start - viewStart : end - viewEnd;
+  // This group cannot fit. Leave the view in place when its first letter is visible.
+  return firstStart < viewStart ? firstStart - viewStart : Math.max(0, firstEnd - viewEnd);
+}
+
+export function focusElsPresentationStep(view, step, { smooth = false, nearest = false } = {}) {
+  const bounds = measureElsFrame(view, step);
+  if (!bounds) return false;
+  const box = view.getBoundingClientRect();
+  const viewportLeft = box.left + view.clientLeft, viewportTop = box.top + view.clientTop;
+  const { left, right, top, bottom, first } = bounds;
+  const dx = nearest ? revealOffset(left, right, first.left, first.right, viewportLeft, viewportLeft + view.clientWidth)
+    : (right - left > view.clientWidth ? first.left + first.right : left + right) / 2 - viewportLeft - view.clientWidth / 2;
+  const dy = nearest ? revealOffset(top, bottom, first.top, first.bottom, viewportTop, viewportTop + view.clientHeight)
+    : (bottom - top > view.clientHeight ? first.top + first.bottom : top + bottom) / 2 - viewportTop - view.clientHeight / 2;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return true;
+  const nextLeft = view.scrollLeft + dx;
+  const nextTop = view.scrollTop + dy;
   // The folded view pages its existing corpus window at the edge on manual
   // scroll. A presentation stays inside the already-open window.
   if (view.classList.contains("els29-fold-scroll")) {
     const last = view.scrollHeight - view.clientHeight;
-    const withinWindow = last > 4 ? Math.max(2, Math.min(last - 2, nextTop)) : view.scrollTop;
+    const withinWindow = Math.abs(dy) >= 1 && last > 4 ? Math.max(2, Math.min(last - 2, nextTop)) : view.scrollTop;
     view.scrollTo({ left: nextLeft, top: withinWindow, behavior: smooth ? "smooth" : "instant" });
   } else {
     view.scrollTo({ left: nextLeft, top: nextTop, behavior: smooth ? "smooth" : "instant" });
   }
   return true;
+}
+
+export function projectElsDiscoveryScenes(scenes) {
+  return scenes.map(({ item, kind, related, shared }) => {
+    const label = item.label || item.term;
+    const context = kind === "intersection" ? "הצטלבות עם הציר" : kind === "parallel" ? "מקבילה לציר"
+      : kind === "phrase" ? "ביטוי" : null;
+    const anchor = Number.isInteger(shared) ? [shared] : [];
+    return {
+      label: context ? `${context} · ${label}` : label,
+      indices: item.positions,
+      cameraIndices: related.length ? [...new Set([...anchor, ...item.positions, ...related])] : null,
+      shared,
+    };
+  });
 }
 
 // Prefer the longest displayed secondary finding sharing a cell with the axis.

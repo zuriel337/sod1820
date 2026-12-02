@@ -32,6 +32,7 @@ const regions = [
  ['.els29-mode-selector','mode'],['.els29-native-query','search'],['#els29-discovery-panel','discovery'],
  ['#els29-context-panel','tools'],['.els29-native-toolstrip,.els29-native-side-context','tools'],['.els29-native-matrix-scroll','matrix'],
  ['.els29-native-stage','matrix_controls'],['.els29-native-bottom-controls','matrix_controls'],
+ ['.els29-matrix-secondary-tools','matrix_controls'],
 ];
 export function elsUiAction(event, root) {
   const node=event.target?.closest?.('button,a,summary,select,input,[role="button"]');

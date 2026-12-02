@@ -43,6 +43,7 @@ import { buildNumberCuration2029, fetchCurationCatalog2029 } from "../lib/resear
 import { DEFAULT_VERSE_GEMATRIA_LIMIT, fetchVersesByGematria } from "../lib/research/verseGematriaSources.js";
 import { GOLDEN_WORLD_JOURNEY_878 } from "../lib/research/worldJourneyProjection.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
@@ -233,6 +234,7 @@ function NumberPageBody({ resolvedAddress = null }) {
     ? () => shell.go("/heichal") : undefined;
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
+  const cipherAnchor = cipherAnchorNumber(root);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
 
   const focusScope = `${readerIdentity}:${root}:${urlFocus.expression}:${urlFocus.method}:${urlFocus.crossingPartner}:${urlFocus.explicit}`;
@@ -1424,7 +1426,8 @@ function NumberPageBody({ resolvedAddress = null }) {
       activityCount={activityCount}
       researchState={researchState}
       onOpenWorld={openWorld}
-      onOpenCipher={kind => shell.go(kind === "els_saved_from_number" ? "/els?library=public" : "/els")}
+      onOpenCipher={kind => shell.go(kind === "els_saved_from_number"
+        ? (cipherAnchor == null ? "/codes" : `/codes?anchor=${cipherAnchor}`) : "/code")}
       onOpenHeichal={openHeichal}
       onRazielAction={askRaziel}
       onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}

@@ -212,10 +212,11 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   }, [postToTool]);
 
   // 🎴 מעלה את כרטיס-הצופן (dataURL מהכלי) ל-Storage (bucket gallery, קריאה-ציבורית) → מחזיר URL קבוע.
-  //    מקור-אמת אחד לתמונה: שורה · ספרייה · OG-שיתוף, כולם מושכים את אותו image_url.
+  //    תמונת הפתיחה נשמרת ב-shapeUrl וגרסת השיתוף נשמרת ב-image_url.
   const uploadCipherCard = useCallback(async (dataUrl) => {
     try {
       const blob = await (await fetch(dataUrl)).blob();
+      if (blob.type !== "image/png") return null;
       const name = `sod1820/ciphers/c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.png`;
       const { error } = await supabase.storage.from("gallery").upload(name, blob, { contentType: "image/png", upsert: false });
       if (error) return null;
@@ -289,7 +290,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       const canUpdateNative = privateNative && contextMatrix?.owner_user_id === user?.id
         && contextMatrix?.visibility === "private" && !contextMatrix?.self_published
         && contextMatrix?.status !== "published" && savedMatrixMatchesAxis(contextMatrix, savedState);
-      let shape = d.shape, image = d.image;
+      let shape = d.shape, image = d.image, mini = null, library = null;
       if (native && !privateSave) {
         try {
           const { createElsPublicationMedia } = await import("./experience2029/elsMatrixCard2029.js");
@@ -298,13 +299,23 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           });
           shape = media.shape || shape;
           image = media.image || image;
+          mini = media.mini;
+          library = media.library;
         } catch { /* Existing engine image remains available if canvas drawing fails. */ }
       }
       if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
-      const shapeUrl = !privateSave && shape ? await uploadCipherCard(shape) : null;
-      const imageUrl = (!privateSave && image ? await uploadCipherCard(image) : null) || shapeUrl;
+      const [shapeUrl, shareUrl, miniUrl, libraryUrl] = privateSave ? [] : await Promise.all(
+        [shape, image, mini, library].map(asset => asset ? uploadCipherCard(asset) : null),
+      );
+      const priorMedia = editMatrix || (canUpdateNative ? contextMatrix : null);
+      const imageUrl = shareUrl || (priorMedia?.image_url ? null : shapeUrl) || null;
       const positions = { ...(canUpdateNative ? (editMatrix || contextMatrix).positions : privateClassic ? editMatrix?.positions : {}), findings: d.findings || [], postUrl: d.postUrl || "", postTitle: d.postTitle || "",
-        quality: d.quality || null, shapeUrl: shapeUrl || null, hideMain: !!d.hideMain, searchWindow: d.searchWindow || null, view: d.view || null };
+        quality: d.quality || null, shapeUrl: shapeUrl || priorMedia?.positions?.shapeUrl || null,
+        hideMain: !!d.hideMain, searchWindow: d.searchWindow || null, view: d.view || null };
+      if (!privateSave && (miniUrl || libraryUrl || editMatrix?.positions?.mediaVariants)) {
+        positions.mediaVariants = { ...editMatrix?.positions?.mediaVariants,
+          ...(miniUrl ? { mini: miniUrl } : {}), ...(libraryUrl ? { library: libraryUrl } : {}) };
+      }
       if (native && typeof saveRequest.axisReading === "string" && saveRequest.axisReading.length <= 200
         && elsAxisReadingMatches(savedState, saveRequest.axisReading)) positions.axisReading = saveRequest.axisReading;
       const engineDetail = buildEngineDetail(d, savedState);
