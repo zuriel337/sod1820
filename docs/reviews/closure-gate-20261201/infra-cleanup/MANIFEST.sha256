@@ -1,0 +1,5 @@
+cfd9fca95aa529e51202c17ad4396ac54e130b7c59bb21f4be977f4ee9af72ad  ci-draft-skip.patch
+b0f4b241c736ba5024f8f274dd7db22ed3d22f229de7533884df43abbec6869a  ci-npm-cache.patch
+e642fe1883cce2e93f50a837abadf4cf693338bfa60c2e9cf292bb5da4241617  kingdom-archive-guard.sh
+0ee1239cb20bc0cdfac50bbeb7b9279aa9fe7708f6869d7cfef4068cf54c8e91  vercel-ignore-step.md
+daaee92d4713ccc9c79895bdbb2570e111a203611104883ba6df0a800b7069d5  INFRA-CLEANUP-PACKAGE-20261202.md
