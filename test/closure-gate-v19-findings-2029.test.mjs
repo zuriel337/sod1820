@@ -27,7 +27,7 @@ test("owner: a live claim NEWER than the park still wins (the work resumed); an 
 });
 
 test("export: parked rows are rows of their own in both queries (the group's latest row may hide a park)", () => {
-  assert.match(WORKLOG_QUERY, /where status ~ 'PARKED'[^\n]*id not in \(select id from l\)/);
+  assert.match(WORKLOG_QUERY, /where status ~ 'PARKED' and created_at > now\(\) - interval '30 days' and task_key is not null\n/);
   assert.match(focusedWorklogQuery({ keys: ["#1641"] }), /status ~ 'PARKED'/);
 });
 
@@ -83,4 +83,10 @@ test("owner: a park row that names an open PR only as the context of a branch it
   const parkOther = { id: "p3", task_key: "PARK_Z", from_actor: "CLAUDE", created_at: "2026-12-02 16:00:00+00", had_claim: null, status: "PARKED; OVERLAP_DECISION_1640", topic: "השהיה", what_we_did: "claude/other\nסיבה: חפיפה ב־#1640\nבעלים: b\nתנאי חזרה: c", open_threads: "", assignment_scope: "" };
   assert.equal(ownerRecord(pr, [claim, parkOther]).taskKey, "CLAIM_Y");
   assert.equal(ownerRecord({ branch: "claude/other", kind: "branch", number: null }, [claim, parkOther]).taskKey, "PARK_Z");
+});
+
+test("owner: a park exported twice (aggregate of its group and the full row) is read from the full row", () => {
+  const full = { id: "p9", task_key: "PARK_G", from_actor: "CLAUDE", created_at: "2026-12-02 17:00:00+00", had_claim: null, status: "PARKED; OVERLAP", topic: "השהיה", what_we_did: "ccr-q\nסיבה: חפיפה\nבעלים: CLAUDE\nתנאי חזרה: אחרי מיזוג", open_threads: "", assignment_scope: "" };
+  const aggregate = { ...full, what_we_did: "paths: \nbranches: ccr-q\nprs: " };
+  for (const rows of [[aggregate, full], [full, aggregate]]) { const o = ownerRecord({ branch: "ccr-q", kind: "branch", number: null }, rows); assert.ok(o.parked.reason && o.parked.returnWhen); }
 });

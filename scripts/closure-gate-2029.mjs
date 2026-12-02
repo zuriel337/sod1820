@@ -113,7 +113,8 @@ export function ownerRecord(item, rows) {
   // A task that claimed the work (a BEFORE / CLAIM / IN_PROGRESS row, or an export flag that its group had one) is the owner; a report
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
-  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
+  // Equal time: the full row (a recorded park or an approval exported on its own) outranks the aggregate of its group.
+  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
   // v19 finding (World, 2.12.2026): a finished task's AFTER summary that merely names a branch (its group once held a claim) must not outrank the row that PARKED that branch.
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
   // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
@@ -442,9 +443,9 @@ union all
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
 union all
--- a recorded park is a row of its own: the group's latest row may be a later one of the same task, which would hide the park from the owner record (v19 finding, World 2.12.2026)
+-- a recorded park is a row of its own, in full: when it is also the group's latest row, that row carries only the aggregate (no reason, owner or return condition), and a later row of the same task would hide the park (v19 finding, World 2.12.2026)
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
-where status ~ 'PARKED' and created_at > now() - interval '30 days' and task_key is not null and id not in (select id from l)
+where status ~ 'PARKED' and created_at > now() - interval '30 days' and task_key is not null
 union all
 (select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from lg where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
 
