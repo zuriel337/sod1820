@@ -1,7 +1,7 @@
 -- PROPOSAL ONLY: NOT APPLIED, NOT RUN AGAINST THE DATABASE (2.12.2026). A DATA CHANGE to the canonical law table:
 -- needs ZURIEL's explicit approval of this exact file (sha256 of v19-section-95.txt: 80a0cee2c201ad54add661fea2d10f84635ce664433a3ec75b3fa7955bb98a8a) in a window where it can be dry-run first.
 -- Adds inter_agent_coordination_law v19 = v18 + section (95); v18 is deactivated, not deleted. deploy_on_request v4 is not touched.
--- UNTESTED: nodes may carry triggers or constraints (one active version per rule_id) that this draft has not met.
+-- GUARD CHECK (2.12.2026, read-only against the live trigger fn_rule_compaction_integrity_guard_v1 and the unique indexes; NOT run as a write): the guard refuses an INSERT whose metadata carries rule_guard, and the UPDATE below makes the guard add rule_guard to v18 in this same transaction, so v19 copies v18 metadata minus rule_guard. Supersession (v19 supersedes v18 in the same transaction), the single active version, and the self-owned canonical owner are satisfied by construction. Still UNTESTED as a write: needs the dry-run (BEGIN … ROLLBACK) in the window ZURIEL sets.
 begin;
 do $$
 begin
@@ -30,7 +30,8 @@ select type,
 8. לא נחסם: המשך עבודה קיימת של אותה משימה, עבודה עצמאית וביקורת בקריאה בלבד. השער אינו מחייב שחרור; הוא מבקש הכרעה.
 9. הקפאה: שורת יומן במפתח CLOSURE_GATE_FREEZE_337_20261201 מקפיאה פתיחת עבודות חדשות שאינן חיוניות; עבודות קיימות ושחרורים מאושרים ממשיכים. היא מוסרת רק בהחלטה מפורשת של ZURIEL.
 10. אכיפה: Hooks מקומיים (Claude: PreToolUse; כל סוכן: pre-commit ו־pre-push), צעד בבדיקה הנדרשת הקיימת (דיווח עד vars.CLOSURE_GATE_ENFORCE=1; ובאכיפה בדיקה שלא רצה אינה הצלחה) ושער האישור. גבולות: --no-verify, עריכה דרך shell, יצירת ענף ב־API, ואין אימות קריפטוגרפי של כותב; ההגנה שאינה ניתנת לעקיפה היא מיזוג ופריסה בידי ZURIEL בלבד.$s95$,
-       metadata, true, rule_id, 19, depends_on, 18, weight
+       (metadata - 'rule_guard') || jsonb_build_object('v19_closure_before_new_work', jsonb_build_object('human_gate','ZURIEL 2026-12-02','owner_check','EXTEND_EXISTING','no_new_system',true,'task_key','BRANCH_CLOSURE_ENFORCEMENT_337_20261201')),
+       true, rule_id, 19, depends_on, 18, weight
   from public.nodes where type='rule' and rule_id='inter_agent_coordination_law' and rule_version=18;
 do $$
 begin
