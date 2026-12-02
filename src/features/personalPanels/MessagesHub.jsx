@@ -7,6 +7,7 @@ import { dmInbox, dmThread, dmSend, repliesToMe, myContributions } from "../../l
 import { personalMessagesReturnHref, writerPersonalHref } from "../../lib/userCenter/writerPersonal2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
+import "./personalPanels2029.css";
 
 const PERSONAL_REPLY_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PERSONAL_REPLY_COMMUNITY_ORIGINS = new Set(["openweb", "community_2029"]);
@@ -29,17 +30,22 @@ export function personalReplyContext(row, returnTo = "/2029/me/messages") {
   return { kind: "research", label: "תרומה מחקרית", href: null };
 }
 
-// 📨 ההודעות שלי — שני טאבים: 💬 הודעות פרטיות (DM) · 🗣 תגובות לפוסטים ולתרומות.
+// The two views of the messages panel. Royal choice chips (aria-pressed), no emoji in the labels; the chosen one also shows a check mark (state is never colour alone).
+export const MESSAGE_TABS = [["dm", "הודעות"], ["replies", "תגובות אליי"]];
+
+// 📨 ההודעות שלי — שני טאבים: הודעות פרטיות (DM) · תגובות לפוסטים ולתרומות.
 export default function MessagesHub({ T, goto, initialDm = null, resolveWriterHref, messageNavigation = null }) {
   const [localTab, setLocalTab] = useState("dm");
   const tab = messageNavigation?.tab || localTab;
   const setTab = next => messageNavigation ? messageNavigation.onChange({ ...messageNavigation, tab: next }) : setLocalTab(next);
-  const tabBtn = (active) => ({ flex: 1, padding: "9px", borderRadius: 9, border: `1px solid ${active ? T.acc : T.line}`, background: active ? T.accSoft : T.card, color: active ? T.acc : T.sub, fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" });
   return (
     <div>
-      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-        <button onClick={() => setTab("dm")} style={tabBtn(tab === "dm")}>💬 הודעות</button>
-        <button onClick={() => setTab("replies")} style={tabBtn(tab === "replies")}>🗣 תגובות אליי</button>
+      <div className="mh-tabs" role="group" aria-label="סוג ההודעות">
+        {MESSAGE_TABS.map(([id, label]) => (
+          <button key={id} type="button" className="r29-chip mh-tab" aria-pressed={tab === id} onClick={() => setTab(id)}>
+            <span className="mh-tab-mark" aria-hidden="true">✓</span>{label}
+          </button>
+        ))}
       </div>
       {tab === "dm" ? <InboxPanel T={T} initialDm={initialDm} resolveWriterHref={resolveWriterHref} /> : <RepliesPanel T={T} goto={goto} messageNavigation={messageNavigation} />}
     </div>
@@ -110,7 +116,7 @@ function RepliesPanel({ T, goto, messageNavigation = null }) {
   const fmt = t => bilingualDateLabel(t) || "תאריך לא זמין";
   const contextNote = <p style={{ color: T.sub, fontSize: 14, lineHeight: 1.65, margin: "0 0 12px" }}>כאן מופיעות תגובות לפוסטים שלך בקהילה ולתרומות מחקריות. תגובות מהצ׳אט הוותיק יוצגו אחרי חיבור מאומת של הפרופיל הישן לחשבון.</p>;
   if (rows === null) return <div style={{ color: T.sub, fontSize: 13, padding: "8px 0" }}>טוען…</div>;
-  if (error && !rows.length) return <p role="alert">{error} <button type="button" onClick={() => setAttempt(value => value + 1)}>ניסיון נוסף</button></p>;
+  if (error && !rows.length) return <p role="alert">{error} <button type="button" className="r29-btn is-quiet" onClick={() => setAttempt(value => value + 1)}>ניסיון נוסף</button></p>;
   if (!rows.length) return (
     <>{contextNote}<div style={{ textAlign: "center", padding: "26px 14px", color: T.sub }}>
       <div style={{ fontSize: 30, marginBottom: 8 }}>🗣</div>
@@ -134,21 +140,20 @@ function RepliesPanel({ T, goto, messageNavigation = null }) {
           <div style={{ color: T.sub, fontSize: 12.5, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{r.body}</div>
           <div style={{ color: T.sub, fontSize: 10.5, marginTop: 3 }}>{fmt(r.created_at)}{link ? " · פתח ←" : ""}</div>
         </>);
-        const style = { display: "block", textAlign: "right", background: T.card, border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 12px", color: T.ink, fontFamily: "inherit", width: "100%", boxSizing: "border-box", cursor: link ? "pointer" : "default" };
+        const rowClass = "r29-card mh-row mh-reply";
         return link
-          ? <button key={r.id} data-reply-id={r.id} onClick={event => {
+          ? <button key={r.id} type="button" className={rowClass} data-reply-id={r.id} onClick={event => {
               const view = { tab: "replies", replyPages: pages, replyAnchor: r.id,
                 replyOffset: Math.max(-2000, Math.min(2000, Math.round(event.currentTarget.getBoundingClientRect().top))) };
               const returnTo = messageNavigation ? writerPersonalHref("messages", { returnTo: messageNavigation.returnTo, ...view }) : undefined;
               if (returnTo) messageNavigation.onChange(view);
               goto(personalReplyContext(r, returnTo).href);
-            }} style={style}>{inner}</button>
-          : <div key={r.id} style={style}>{inner}</div>;
+            }}>{inner}</button>
+          : <div key={r.id} className={rowClass}>{inner}</div>;
       })}
       {error ? <p role="alert">{error}</p> : null}
       {!done && (
-        <button onClick={loadMore} disabled={loadingMore || restoring}
-          style={{ background: "transparent", border: `1px solid ${T.line}`, color: T.sub, borderRadius: 10, padding: "9px 14px", fontFamily: "inherit", fontSize: 12.5, cursor: loadingMore ? "default" : "pointer", opacity: loadingMore ? 0.6 : 1 }}>
+        <button type="button" className="r29-btn is-quiet mh-more" onClick={loadMore} disabled={loadingMore || restoring} aria-busy={loadingMore || undefined}>
           {loadingMore ? "טוען…" : "טען תגובות ותיקות יותר ↓"}
         </button>
       )}
@@ -182,7 +187,7 @@ export function MyContributionsList({ T, goto }) {
           ? `תגובה${r.parent_title ? ` · על «${r.parent_title}»` : (r.parent_author ? ` · ל${r.parent_author}` : "")}`
           : (r.intent || "תרומה");
         return (
-          <button key={r.id} onClick={() => goto(linkFor(r))} style={{ display: "block", textAlign: "right", background: T.card, border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 12px", color: T.ink, fontFamily: "inherit", width: "100%", boxSizing: "border-box", cursor: "pointer" }}>
+          <button key={r.id} type="button" className="r29-card mh-row mh-contribution" onClick={() => goto(linkFor(r))}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2, flexWrap: "wrap" }}>
               <span style={{ fontSize: 11, fontWeight: 800, color: T.gold, background: T.accSoft, borderRadius: 999, padding: "1px 8px" }}>{r.is_reply ? "💬" : "✦"} {ctx}</span>
               <span style={{ color: T.sub, fontSize: 10.5 }}>{statusLabel(r.status)}</span>
@@ -252,7 +257,7 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
   if (active) {
     return (
       <div>
-        <button onClick={() => { threadVersion.current++; setActive(null); setMsgs(null); setText(""); setSendError(""); }} style={{ background: "none", border: "none", color: T.acc, fontWeight: 700, fontSize: 13, cursor: "pointer", padding: "0 0 10px" }}>→ לכל השיחות</button>
+        <button type="button" className="r29-btn is-quiet mh-back" onClick={() => { threadVersion.current++; setActive(null); setMsgs(null); setText(""); setSendError(""); }}>→ לכל השיחות</button>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <img src={active.avatar || genAvatar(active.name)} alt="" style={{ width: 30, height: 30, borderRadius: "50%", objectFit: "cover" }} />
           <span style={{ fontWeight: 800, fontSize: 14.5, color: T.ink }}>{active.name}</span>
@@ -264,9 +269,9 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
             : msgs.map(m => {
               const mine = m.from_user === user?.id;
               return (
-                <div key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", background: mine ? T.acc : T.card, color: mine ? "#fff" : T.ink, border: mine ? "none" : `1px solid ${T.line}`, borderRadius: mine ? "12px 12px 3px 12px" : "12px 12px 12px 3px", padding: "8px 12px" }}>
+                <div key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", background: mine ? (T.accBg || T.acc) : T.card, color: mine ? (T.onAcc || "#fff") : T.ink, border: mine ? "none" : `1px solid ${T.line}`, borderRadius: mine ? "12px 12px 3px 12px" : "12px 12px 12px 3px", padding: "8px 12px" }}>
                   <div style={{ fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{m.body}</div>
-                  <div style={{ fontSize: 10, opacity: .7, marginTop: 3, textAlign: "end" }}>{fmt(m.created_at)}</div>
+                  <div style={{ fontSize: 11, marginTop: 3, textAlign: "end" }}>{fmt(m.created_at)}</div>
                 </div>
               );
             })}
@@ -274,7 +279,7 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
         <div style={{ display: "flex", gap: 8 }}>
           <textarea aria-label="ההודעה שלך" disabled={busy} value={text} onChange={e => setText(e.target.value.slice(0, 4000))} rows={1} placeholder="כתוב הודעה…" onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
             style={{ flex: 1, boxSizing: "border-box", background: T.card, border: `1px solid ${T.line}`, borderRadius: 10, padding: "10px 12px", color: T.ink, fontFamily: "inherit", fontSize: 16, resize: "none", outline: "none" }} />
-          <button onClick={send} disabled={busy || !text.trim()} style={{ background: T.acc, color: "#fff", border: "none", borderRadius: 10, padding: "0 16px", fontWeight: 800, fontSize: 14, cursor: busy || !text.trim() ? "default" : "pointer", opacity: busy || !text.trim() ? .6 : 1, fontFamily: "inherit" }}>שלח</button>
+          <button type="button" className="r29-btn is-primary" onClick={send} disabled={busy || !text.trim()} aria-busy={busy || undefined}>שלח</button>
         </div>
         {sendError ? <p role="alert">{sendError}</p> : null}
       </div>
@@ -283,7 +288,7 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
 
   // ── רשימת שיחות ──
   if (list === null) return <div style={{ color: T.sub, fontSize: 13, padding: "8px 0" }}>טוען…</div>;
-  if (readError) return <p role="alert">{readError} <button type="button" onClick={loadList}>ניסיון נוסף</button></p>;
+  if (readError) return <p role="alert">{readError} <button type="button" className="r29-btn is-quiet" onClick={loadList}>ניסיון נוסף</button></p>;
   if (!list.length) return (
     <div style={{ textAlign: "center", padding: "26px 14px", color: T.sub }}>
       <div style={{ fontSize: 30, marginBottom: 8 }}>📨</div>
@@ -293,16 +298,17 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
   return (
     <div style={{ display: "grid", gap: 8 }}>
       {list.map(conv => (
-        <button key={conv.counterpart} onClick={() => openThread(conv)} style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "right", background: T.card, border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", fontFamily: "inherit", color: T.ink }}>
+        <button key={conv.counterpart} type="button" className="r29-card mh-row" onClick={() => openThread(conv)}>
           <img src={conv.avatar || genAvatar(conv.name)} alt="" style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", flex: "0 0 auto" }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {/* The date sits on the name line and wraps with it: a long bilingual date no longer squeezes the text column into a 99px row. */}
+          <div className="mh-conv-text">
+            <div className="mh-conv-head">
               <span style={{ fontWeight: 800, fontSize: 13.5 }}>{conv.name}</span>
-              {conv.unread > 0 && <span style={{ background: T.acc, color: "#fff", borderRadius: 999, fontSize: 10.5, fontWeight: 800, padding: "1px 7px" }}>{conv.unread}</span>}
+              {conv.unread > 0 && <span style={{ background: T.accBg || T.acc, color: T.onAcc || "#fff", borderRadius: 999, fontSize: 10.5, fontWeight: 800, padding: "1px 7px" }}>{conv.unread}</span>}
+              <span className="mh-conv-date" style={{ color: T.sub, fontSize: 10.5 }}>{fmt(conv.last_at)}</span>
             </div>
-            <div style={{ color: T.sub, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{conv.last_body}</div>
+            <div className="mh-conv-preview" style={{ color: T.sub, fontSize: 12 }}>{conv.last_body}</div>
           </div>
-          <span style={{ color: T.sub, fontSize: 10.5, flex: "0 0 auto" }}>{fmt(conv.last_at)}</span>
         </button>
       ))}
     </div>

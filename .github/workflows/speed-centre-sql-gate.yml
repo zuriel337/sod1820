@@ -5,6 +5,7 @@ name: Speed Centre SQL
 # previous definitions and proves both files refuse to run out of order.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20261117120000_speed_centre_web_vitals.sql'
       - 'supabase/proposed/ROLLBACK_20261117120000_speed_centre_web_vitals.sql'
@@ -37,6 +38,7 @@ concurrency:
 
 jobs:
   speed-centre-sql:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:

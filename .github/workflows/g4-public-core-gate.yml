@@ -2,6 +2,7 @@ name: G4 Public Core Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/g4-public-core-gate.yml'
       - '2029.html'
@@ -48,6 +49,7 @@ concurrency:
 
 jobs:
   public-core:
+    if: ${{ github.event.pull_request.draft != true }}
     # Retain the pinned browser/tests on its supported runner image.
     runs-on: ubuntu-24.04
     timeout-minutes: 10

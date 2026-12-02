@@ -46,6 +46,15 @@ test("the digest is order-independent and uses exactly the columns the gate read
   assert.equal(exportDigest(rows), expected);
 });
 
+test("a row exported twice under one id (group summary and full approval row) gives the same digest in either order, and the query orders ties by row hash", () => {
+  const full = row(5, { status: "ZURIEL_APPROVAL_RECORDED", what_we_did: "ציטוט: ... | ראש: abc" }), summary = row(5, { status: "ZURIEL_APPROVAL_RECORDED", what_we_did: "paths: x\nbranches: \nprs: #1" });
+  const rows = [row(1), full, summary];
+  assert.equal(exportDigest(rows), exportDigest([row(1), summary, full]));
+  assert.equal(verifyExport([...rows, meta(rows, ["#1"])]).rows.length, 3);
+  assert.equal(verifyExport([summary, row(1), full, meta(rows, ["#1"])]).rows.length, 3);
+  assert.match(focusedWorklogQuery({ keys: ["#1"], taskKey: "T" }), /order by f\.id::text, md5\(concat_ws\(/);
+});
+
 test("a focused export that does not know a newly opened PR or branch is unread (an unknown owner is never 'no owner')", () => {
   const rows = [row(1)], m = verifyExport([...rows, meta(rows, ["#1601", "codex/x1"])]).meta;
   assert.deepEqual(exportCoversItems(m, [{ number: 1601, branch: "codex/x1", label: "#1601" }]), { ok: true, missing: [] });

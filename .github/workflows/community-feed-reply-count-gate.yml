@@ -4,6 +4,7 @@ name: Community Feed Reply Count
 # refuse to run out of order.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20261116230000_community_feed_page_v2.sql'
       - 'supabase/proposed/ROLLBACK_20261116230000_community_feed_page_v2.sql'
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   reply-count:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     services:
       postgres:

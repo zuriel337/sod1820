@@ -2,6 +2,7 @@ name: ELS Core Compatibility Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20260916150900_g3_els_core_compatibility_extension_v1.sql'
       - 'supabase/migrations/20260916151000_g3_els_core_compatibility_truth_hardening_v1.sql'
@@ -102,6 +103,7 @@ concurrency:
 jobs:
   # Which browser lanes this change needs (scripts/els-gate-scope.mjs): full, frame or core. Read-only, seconds.
   els-scope:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -116,6 +118,7 @@ jobs:
         run: node scripts/els-gate-scope.mjs
 
   els-core-contracts:
+    if: ${{ github.event.pull_request.draft != true }}
     # Pin the generator toolchain as well as browser compatibility; newer Python/zlib
     # can produce different gzip bytes for identical canonical text.
     runs-on: ubuntu-24.04
@@ -406,7 +409,7 @@ jobs:
 
   # Preserve the existing check name; every child the scope requires and its exact coverage must succeed.
   els-core-compatibility:
-    if: ${{ always() }}
+    if: ${{ github.event.pull_request.draft != true && (always()) }}
     needs: [els-scope, els-core-contracts, els-browser-1, els-browser-2, els-browser-3, els-browser-frame]
     timeout-minutes: 10
     runs-on: ubuntu-24.04
