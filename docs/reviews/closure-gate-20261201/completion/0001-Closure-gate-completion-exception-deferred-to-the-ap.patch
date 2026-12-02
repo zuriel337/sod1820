@@ -1,0 +1,324 @@
+From e92da4db7edc007df011cfad7376de4168914ddc Mon Sep 17 00:00:00 2001
+From: claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:59:25 +0000
+Subject: [PATCH] Closure gate completion: exception deferred to the approval
+ gate in CI, ownership by claim, claim pattern, snapshot path, per-job
+ permissions, gate tests in the required check
+
+Enforcement only (no admin-centre files). Reads open PRs and check runs; reports unless vars.CLOSURE_GATE_ENFORCE=1.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H7739KpDFJ9rArHYbDjXFk
+---
+ .github/workflows/legacy-production-lock.yml  | 12 ++-
+ .../ci-1627/closure-step.yml                  |  3 +
+ scripts/closure-gate-2029.mjs                 | 45 ++++++---
+ test/closure-gate-completion-2029.test.mjs    | 99 +++++++++++++++++++
+ test/closure-gate-hardening-2029.test.mjs     |  2 +-
+ 5 files changed, 144 insertions(+), 17 deletions(-)
+ create mode 100644 test/closure-gate-completion-2029.test.mjs
+
+diff --git a/.github/workflows/legacy-production-lock.yml b/.github/workflows/legacy-production-lock.yml
+index 4b30cb66f..d3cf82699 100644
+--- a/.github/workflows/legacy-production-lock.yml
++++ b/.github/workflows/legacy-production-lock.yml
+@@ -9,8 +9,6 @@ on:
+ 
+ permissions:
+   contents: read
+-  pull-requests: read   # closure gate: open PRs (read only)
+-  checks: read          # closure gate: check runs of PR heads (read only)
+ 
+ # Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+ concurrency:
+@@ -21,6 +19,10 @@ jobs:
+   legacy-production-lock:
+     name: legacy-production-lock
+     runs-on: ubuntu-latest
++    permissions:
++      contents: read
++      pull-requests: read   # closure gate: open PRs (read only); this job only
++      checks: read          # closure gate: check runs of PR heads (read only); this job only
+     steps:
+       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+         with:
+@@ -46,6 +48,9 @@ jobs:
+         run: |
+           node --test test/release-receipt-2029.test.mjs
+           node scripts/release-receipt-2029.mjs
++      # The closure gate's own decisions, so that a change to the gate cannot pass without its acceptance cases (ZURIEL 2.12.2026).
++      - name: Closure gate acceptance cases
++        run: node --test test/closure-gate-2029.test.mjs test/closure-gate-hook-2029.test.mjs test/closure-gate-drill-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/closure-gate-completion-2029.test.mjs
+       # Closure gate (ZURIEL 1-2.12.2026; prepared for the owner of #1627). Reads open PRs and check runs only.
+       # Report-only until vars.CLOSURE_GATE_ENFORCE=1. In enforcement a check that did not run is not a pass: a missing script, a failed
+       # read of GitHub or git, or no verdict line all fail. CI covers PRs only (older open PRs, by commits); work without a PR, work-log
+@@ -73,6 +78,9 @@ jobs:
+             echo "no verdict line was printed" >> closure-gate.txt
+           fi
+           { echo "### Closure gate"; echo '```'; cat closure-gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
++          if grep -q "EXCEPTION_NEEDS_LOG_CHECK" closure-gate.txt; then
++            echo "::notice title=Closure gate::an exception is claimed; CI cannot read the work log. The approval gate (--merge-check) decides"
++          fi
+           if [ "$code" != "0" ]; then
+             echo "::warning title=Closure gate::the closure gate did not pass (exit $code; see the run summary)"
+             if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then exit "$code"; fi
+diff --git a/docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml b/docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml
+index c541ae1ad..7731427ac 100644
+--- a/docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml
++++ b/docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml
+@@ -25,6 +25,9 @@
+             echo "no verdict line was printed" >> closure-gate.txt
+           fi
+           { echo "### Closure gate"; echo '```'; cat closure-gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
++          if grep -q "EXCEPTION_NEEDS_LOG_CHECK" closure-gate.txt; then
++            echo "::notice title=Closure gate::an exception is claimed; CI cannot read the work log. The approval gate (--merge-check) decides"
++          fi
+           if [ "$code" != "0" ]; then
+             echo "::warning title=Closure gate::the closure gate did not pass (exit $code; see the run summary)"
+             if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then exit "$code"; fi
+diff --git a/scripts/closure-gate-2029.mjs b/scripts/closure-gate-2029.mjs
+index 2512a1de7..0e065c677 100644
+--- a/scripts/closure-gate-2029.mjs
++++ b/scripts/closure-gate-2029.mjs
+@@ -21,7 +21,7 @@
+ //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
+ import { execFileSync } from "node:child_process";
+ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+-import { dirname, join, normalize, resolve } from "node:path";
++import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
+ import { pathToFileURL } from "node:url";
+ 
+ export const REPO = "zuriel337/sod1820";
+@@ -31,6 +31,8 @@ export const RECENT_BRANCH_DAYS = 14;
+ export const READY_MERGE_STATES = Object.freeze(["clean", "has_hooks", "draft"]);  // GitHub mergeable_state; unknown/behind/blocked are not ready
+ export const FRESH_BASE_MAX_BEHIND = 30; // green checks on a base older than this are not the gates of what would merge today (§12: re-run before release)  // branches without a PR that are read as work items (budget)
+ export const FREEZE_TASK_KEY = "CLOSURE_GATE_FREEZE_337_20261201";
++// A claim-like status: the word stands on its own (IN_PROGRESS, BEFORE, CLAIM, WORKING); DEPLOY_IN_PROGRESS is not a claim.
++export const CLAIM_RE = /(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)|בעבודה/i;
+ export const APPROVAL_STATUS = "ZURIEL_APPROVAL_RECORDED";
+ export const MAX_OWNED_MENTIONS = 6;   // a row naming more PRs or branches than this is a report, not an ownership claim
+ 
+@@ -94,16 +96,22 @@ export function readyGates(checks, requiredList) {
+ // Owner record for a work item: the latest work-log row that names its branch or PR number (the canonical log; no new field).
+ export function ownerRecord(item, rows) {
+   const keys = [item.branch, item.number ? `#${item.number}` : null].filter(Boolean);
+-  // A broad report (a census naming many PRs or branches) is not ownership of each of them.
++  // A broad report (a census naming many PRs or branches) is not ownership of each of them; neither is a line that says "do not touch".
++  const NEGATED = /לא נוגע|אין לגעת|do[_ -]?not[_ -]?touch/i;
++  const textOf = r => [r.topic, r.what_we_did, r.open_threads, r.assignment_scope].map(x => String(x || "")).join("\n").split("\n").filter(l => !NEGATED.test(l)).join("\n");
+   const broad = t => new Set(t.match(/#\d{3,5}(?!\d)/g) || []).size > MAX_OWNED_MENTIONS || parseBranches(t).length > MAX_OWNED_MENTIONS;
+-  const hit = (rows || []).filter(r => { const t = `${r.topic || ""} ${r.what_we_did || ""} ${r.open_threads || ""} ${r.assignment_scope || ""}`; return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); })
+-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
++  const mentions = (rows || []).filter(r => { const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); });
++  // A task that claimed the work (a BEFORE / CLAIM / IN_PROGRESS row, or an export flag that its group had one) is the owner; a report
++  // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
++  const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
++  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
++  const claimers = mentions.filter(claimed).sort(byTime), hit = claimers[0] || mentions.sort(byTime)[0];
+   if (!hit) return null;
+   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
+   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
+     reason: (text.match(/סיבה\s*:\s*([^\n]+)/) || [])[1] || null, owner: (text.match(/בעלים\s*:\s*([^\n]+)/) || [])[1] || hit.from_actor || null,
+     returnWhen: (text.match(/תנאי חזרה\s*:\s*([^\n]+)/) || [])[1] || null } : null;
+-  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked };
++  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked, claim: claimed(hit) };
+ }
+ 
+ export function stageOf(item) {
+@@ -139,7 +147,7 @@ export function classifyItem(item, ctx) {
+     if (gates.pending.length) return { ...base, cls: "IN_PROGRESS", reasons: [`בדיקות רצות: ${gates.pending.length}`] };
+     reasons.push(gates.missing.length ? `בדיקות חובה שלא רצו בראש הזה: ${gates.missing.join(", ")}` : "בדיקות חובה לא ירוקות");
+   }
+-  if (owner && /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
++  if (owner && owner.claim && CLAIM_RE.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
+     return { ...base, cls: "IN_PROGRESS", reasons: [...reasons, `טענת בעלות פעילה: ${owner.actor} · ${owner.taskKey}`] };
+   return { ...base, cls: "AWAITING_DECISION", reasons: reasons.length ? reasons : ["אין בדיקות ירוקות מלאות ואין החלטה רשומה"] };
+ }
+@@ -163,7 +171,7 @@ export function activeClaims(rows, { now = Date.now() } = {}) {
+     if (Date.parse(first) < Date.parse(g.firstAt)) g.firstAt = first;
+     ids.forEach(i => g.ids.add(i));
+   }
+-  return [...groups.values()].filter(g => /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(g.latest.status || "") && !/WITHDRAWN|COMPLETED|CLOSED|AFTER_DONE|DONE\b/i.test(g.latest.status || ""))
++  return [...groups.values()].filter(g => CLAIM_RE.test(g.latest.status || "") && !/WITHDRAWN|COMPLETED|CLOSED|AFTER_DONE|DONE\b/i.test(g.latest.status || ""))
+     .map(g => { const r = g.latest, t = `${r.assignment_scope || ""}\n${r.topic || ""}\n${r.what_we_did || ""}\n${r.open_threads || ""}`;
+       return { id: r.id, ids: [...g.ids], taskKey: r.task_key, actor: r.from_actor, session: g.session, at: r.created_at, firstAt: g.firstAt, paths: parsePaths(t), branches: parseBranches(t),
+         expired: now - Date.parse(r.created_at) > CLAIM_WINDOW_HOURS * 36e5 }; });
+@@ -273,8 +281,13 @@ export function prGate({ number, body, items, contains }) {
+   }
+   for (const n of rel.dependsOn) if (items.some(i => i.number === n && i.kind === "pr")) resolved.push(`תלוי ב־#${n}: ימוזג אחריו`);
+   if (rel.exceptionWords && !rel.exceptionRef) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
++  // CI cannot read the work log, so it cannot tell a valid approval from a made-up id. It must not fail a PR that carries a real
++  // approval, and it must not pass one silently: it reports "EXCEPTION_NEEDS_LOG_CHECK" (exit 0, a notice) and the decision is made
++  // at the approval gate (--merge-check), which checks the recorded approval against the exact head and files. A made-up id passes
++  // CI and stops there.
+   const pendingException = Boolean(rel.exceptionRef && problems.length);
+-  return { verdict: problems.length ? (pendingException ? "EXCEPTION_NEEDS_LOG_CHECK" : "RESOLVE_OVERLAP") : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
++  if (pendingException) return { verdict: "EXCEPTION_NEEDS_LOG_CHECK", exit: 0, deferred: true, problems, resolved, exceptionRef: rel.exceptionRef };
++  return { verdict: problems.length ? "RESOLVE_OVERLAP" : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
+ }
+ 
+ // The closure block (AGENT_HANDOFF.md closing protocol), and the stage it claims checked against evidence.
+@@ -370,7 +383,8 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
+   if (me.cls !== "READY_FOR_APPROVAL") problems.push(`סיווג ${CLASSES[me.cls].he}: ${(me.reasons || [])[0] || ""}`);
+   if (!head) problems.push("לא הוצג ראש מדויק (SHA): אישור מיזוג הוא לראש מדויק (deploy_on_request v4)");
+   else if (!me.headFull || !me.headFull.startsWith(head) || head.length < 9) problems.push(`הראש שהוצג (${head.slice(0, 12)}) אינו הראש הנוכחי של #${number} (${me.head})`);
+-  if (!me.owner) problems.push("אין בעלים ביומן: אין שורה שמזכירה את ה־PR או את הענף (BEFORE או AFTER)");
++  if (!me.owner) problems.push("אין בעלים ביומן: אין שורה שמזכירה את ה־PR או את הענף");
++  else if (!me.owner.claim) problems.push(`אזכור אינו בעלות: ${me.owner.taskKey} (${me.owner.actor}) מזכיר את ה־PR אך לא טען עליו (BEFORE / CLAIM). מי שאחראי רושם שורת BEFORE או העברת בעלות`);
+   const ownerKey = me.owner ? `${me.owner.taskKey}|${me.owner.actor || ""}` : null;
+   for (const c of claims.filter(c => !c.expired && `${c.taskKey}|${c.actor || ""}` !== ownerKey && c.paths.some(p => (me.files || []).some(f => overlaps(p, f)))))
+     problems.push(`טענת בעלות של ${c.actor} (${c.taskKey}) חופפת לקבצי ה־PR`);
+@@ -395,16 +409,16 @@ t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did
+ m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
+ b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
+ p as (select task_key, from_actor, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor),
+-a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id from r group by task_key, from_actor),
++a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id, bool_or(status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)') had_claim from r group by task_key, from_actor),
+ l as (select distinct on (task_key, from_actor) id, task_key, from_actor, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, from_actor, created_at desc)
+-select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, left(l.status,120) status, l.topic,
++select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, a.had_claim, left(l.status,120) status, l.topic,
+   'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
+ from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor)
+ union all
+-select id, task_key, from_actor, created_at, created_at, array[id], null, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
++select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
+ where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
+ union all
+-(select id, task_key, from_actor, created_at, created_at, array[id], null, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
++(select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
+ 
+ // ── Readers (GitHub, git, files) ────────────────────────────────────────────────────────────────────────────────────────────
+ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 << 20 }).trim();
+@@ -604,7 +618,10 @@ function main(argv) {
+     const classes = Object.fromEntries(Object.entries(CLASSES).map(([k, c]) => [k, { he: c.he, release: c.release, action: c.action, proof: c.proof }]));
+     const out = { readAt: e.readAt, repo: REPO, main: e.main, production: e.production ? { sha: String(e.production.sha).slice(0, 9), verified: e.production.verified } : null,
+       worklogRead: e.worklogOk, classes, stages: STAGE_HE, prs };
+-    writeFileSync(argv[1], `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
++    const root = run("git", ["rev-parse", "--show-toplevel"]), target = resolve(process.cwd(), argv[1]), rel = relative(root, target);
++    if (rel.startsWith("..") || isAbsolute(rel) || rel.startsWith(".git") || !/\.js$/.test(rel)) { console.log("--snapshot כותב רק קובץ ‎.js‎ בתוך המאגר (לא ב־.git ולא מחוצה לו)"); return 1; }
++    mkdirSync(dirname(target), { recursive: true });   // inside the repository, validated above
++    writeFileSync(target, `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
+     console.log(`נכתב ${argv[1]} (${prs.length} פריטים)`); return 0;
+   }
+   if (mode === "--declare") {
+diff --git a/test/closure-gate-completion-2029.test.mjs b/test/closure-gate-completion-2029.test.mjs
+new file mode 100644
+index 000000000..3c043040d
+--- /dev/null
++++ b/test/closure-gate-completion-2029.test.mjs
+@@ -0,0 +1,99 @@
++// Closure gate completion (ZURIEL 2.12.2026, from handoff 02cf459f): an exception in CI, ownership by claim, the claim pattern, the snapshot
++// path, per-job permissions and the gate's own tests wired into the existing required check. Only the new cases.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync, spawnSync } from "node:child_process";
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { APPROVAL_STATUS, CLAIM_RE, activeClaims, classifyItem, evaluate, mergeCheck, ownerRecord, prGate } from "../scripts/closure-gate-2029.mjs";
++
++const GATE = new URL("../scripts/closure-gate-2029.mjs", import.meta.url).pathname;
++const NOW = Date.parse("2026-12-02T10:00:00Z");
++const at = min => new Date(NOW - min * 6e4).toISOString();
++const REQUIRED = ["legacy-production-lock", "live-contracts-2029"];
++const green = REQUIRED.map(name => ({ name, conclusion: "success", completedAt: at(60) }));
++const row = (o = {}) => ({ id: "00000000-0000-4000-8000-000000000001", task_key: "T", from_actor: "CLAUDE", created_at: at(10), status: "AFTER", topic: "", what_we_did: "", open_threads: "", ...o });
++const pr = (o = {}) => ({ kind: "pr", number: 1627, label: "#1627", branch: "claude/release-gates-automation-337", head: "aaaaaaaaaaaa", headFull: "a".repeat(40), headTime: at(300), files: [".github/workflows/x.yml"],
++  behind: 0, idleDays: 0, inMain: false, allPatchesInMain: false, absorbedPct: 0, checks: green, mergeable: "clean", dependsOn: [], body: "", ...o });
++
++test("1 an exception in CI: reported, never failed on, never silently passed; the approval gate decides against the log", () => {
++  const ref = "88888888-8888-4888-8888-888888888888";
++  const older = pr({ number: 1500, label: "#1500", branch: "gpt/old", headFull: "b".repeat(40), files: [".github/workflows/x.yml"], checks: [] });
++  const items = evaluate({ items: [older, pr({ body: `חריגה מאושרת: ${ref}` })], rows: null, required: REQUIRED }, { now: NOW }).items;
++  const withRef = prGate({ number: 1627, body: `חריגה מאושרת: ${ref}`, items, contains: () => false });
++  assert.deepEqual([withRef.verdict, withRef.exit, withRef.deferred], ["EXCEPTION_NEEDS_LOG_CHECK", 0, true], "a real approval must not fail the required check");
++  assert.ok(withRef.problems.length, "the overlap is still listed");
++  assert.equal(prGate({ number: 1627, body: "", items, contains: () => false }).exit, 3, "no exception: unresolved overlap still fails");
++  assert.equal(prGate({ number: 1627, body: "חריגה מאושרת: דחוף · ZURIEL", items, contains: () => false }).exit, 3, "words without a log id still fail");
++  // a made-up id passes CI and is stopped at the approval gate
++  const rows = [row({ id: "99999999-9999-4999-8999-999999999999", task_key: "REL", status: "BEFORE; IN_PROGRESS", what_we_did: "ענף claude/release-gates-automation-337 · #1627", had_claim: true })];
++  const e = evaluate({ items: [pr({ body: `חריגה מאושרת: ${ref}` })], rows, required: REQUIRED, worklogAt: at(2) }, { now: NOW });
++  const check = mergeCheck({ number: 1627, head: "a".repeat(12), items: e.items, claims: e.claims, worklogOk: true, worklogAt: e.worklogAt, approvals: e.approvals, now: NOW });
++  assert.equal(check.verdict, "APPROVAL_BLOCKED"); assert.match(check.problems.join(" "), /אינה תקפה/);
++  const approval = row({ id: ref, status: APPROVAL_STATUS, created_at: at(1), what_we_did: `ציטוט: "מאשר חריגה"\nסוג: חריגה-דחוף\nPR: #1627\nראש: ${"a".repeat(12)}\nתחום: .github/workflows\nתוקף עד: ${new Date(NOW + 864e5).toISOString()}` });
++  const e2 = evaluate({ items: [pr({ body: `חריגה מאושרת: ${ref}` })], rows: [...rows, approval], required: REQUIRED, worklogAt: at(2) }, { now: NOW });
++  assert.equal(mergeCheck({ number: 1627, head: "a".repeat(12), items: e2.items, claims: e2.claims, worklogOk: true, worklogAt: e2.worklogAt, approvals: e2.approvals, now: NOW }).verdict, "APPROVAL_READY");
++  // the CI step: the deferral is a visible notice, in report-only and in enforcement
++  const step = readFileSync(new URL("../docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml", import.meta.url), "utf8");
++  const run = step.split("run: |\n")[1].split("\n").map(l => l.replace(/^ {10}/, "")).join("\n");
++  for (const enforce of ["0", "1"]) {
++    const dir = mkdtempSync(join(tmpdir(), "closure-ex-"));
++    try {
++      mkdirSync(join(dir, "scripts")); writeFileSync(join(dir, "scripts/closure-gate-2029.mjs"), 'console.log("  חריגה מפנה לשורת יומן"); console.log("שער סגירה ל־PR: EXCEPTION_NEEDS_LOG_CHECK"); process.exit(0);');
++      const r = spawnSync("bash", ["-c", run], { cwd: dir, encoding: "utf8", env: { ...process.env, PR_NUMBER: "1627", CLOSURE_GATE_ENFORCE: enforce, GITHUB_STEP_SUMMARY: join(dir, "s.md") } });
++      assert.equal(r.status, 0, `enforce=${enforce}`); assert.match(r.stdout, /::notice title=Closure gate::an exception is claimed/);
++    } finally { rmSync(dir, { recursive: true, force: true }); }
++  }
++});
++
++test("2 ownership is a claim, not a mention: a report of another task, a 'do not touch' line and a handoff do not become the owner", () => {
++  const item = pr();
++  const claim = row({ id: "11111111-1111-4111-8111-111111111111", task_key: "RELEASE_GATES", status: "BEFORE; IN_PROGRESS", created_at: at(300), what_we_did: "ענף claude/release-gates-automation-337 · #1627" });
++  const laterReport = row({ id: "22222222-2222-4222-8222-222222222222", task_key: "BRANCH_CLOSURE", status: "AFTER; BRANCH-ONLY", created_at: at(20), what_we_did: "סדרת טלאים ל־#1627, מוכנה" });
++  const handoff = row({ id: "33333333-3333-4333-8333-333333333333", task_key: "AUDIT", from_actor: "GPT", status: "AFTER_REVIEW", created_at: at(5), what_we_did: "ביקורת על #1627" });
++  assert.equal(ownerRecord(item, [claim, laterReport, handoff]).taskKey, "RELEASE_GATES", "the claiming task, although others mention the PR later (the #1627 case)");
++  assert.equal(ownerRecord(item, [claim, laterReport, handoff]).claim, true);
++  const doNotTouch = row({ id: "44444444-4444-4444-8444-444444444444", task_key: "CLOSURE", status: "BEFORE; IN_PROGRESS", created_at: at(10), what_we_did: "תחום: scripts/\nלא נוגע: הענף של #1627 (בעליו אחר)" });
++  assert.equal(ownerRecord(item, [claim, doNotTouch]).taskKey, "RELEASE_GATES", "a 'do not touch' line is not a claim");
++  assert.equal(ownerRecord(item, [doNotTouch]), null, "and alone it names no owner");
++  const onlyMentions = ownerRecord(item, [laterReport, handoff]);
++  assert.equal(onlyMentions.claim, false, "mentions only: reported, but not an owner with a claim");
++  const exported = row({ id: "55555555-5555-4555-8555-555555555555", task_key: "REL", status: "AFTER; MERGED", had_claim: true, what_we_did: "ענף claude/release-gates-automation-337" });
++  assert.equal(ownerRecord(item, [exported]).claim, true, "the export flag says this task's group once claimed the work");
++  const e = evaluate({ items: [item], rows: [laterReport, handoff], required: REQUIRED, worklogAt: at(2) }, { now: NOW });
++  const check = mergeCheck({ number: 1627, head: "a".repeat(12), items: e.items, claims: e.claims, worklogOk: true, worklogAt: e.worklogAt, approvals: {}, now: NOW });
++  assert.match(check.problems.join(" "), /אזכור אינו בעלות/, "the approval gate asks for a claim or a recorded handoff of ownership");
++});
++
++test("3 a claim is a word of its own: DEPLOY_IN_PROGRESS is not a claim", () => {
++  for (const ok of ["BRANCH-ONLY; IN_PROGRESS", "BEFORE", "CLAIMED_WRITE_GPT", "WORKING", "IN_PROGRESS"]) assert.equal(CLAIM_RE.test(ok), true, ok);
++  for (const no of ["MERGED; DEPLOY_IN_PROGRESS; WINDOW_SQL_ONLY_SCHEDULED", "AFTER; MERGED", "NOT_IN_PROGRESS_YET"]) assert.equal(CLAIM_RE.test(no), false, no);
++  const deploy = row({ task_key: "REL", status: "MERGED; DEPLOY_IN_PROGRESS", what_we_did: "תחום: src/x/" });
++  assert.equal(activeClaims([deploy], { now: NOW }).length, 0, "a deploy status does not hold a scope");
++  const ctx = { worklogOk: true, rows: [deploy], required: REQUIRED, mergedSupersedes: {}, openNumbers: new Set() };
++  assert.notEqual(classifyItem(pr({ checks: [], branch: "x", body: "", files: ["src/x/a.js"] }), { ...ctx, rows: [{ ...deploy, what_we_did: "#1627" }] }).cls, "IN_PROGRESS");
++});
++
++test("4 --snapshot writes only a .js file inside the repository", t => {
++  const dir = mkdtempSync(join(tmpdir(), "closure-snap-")); t.after(() => rmSync(dir, { recursive: true, force: true }));
++  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
++  const state = join(dir, "state.json"); writeFileSync(state, JSON.stringify({ readAt: new Date().toISOString(), main: "abc", required: REQUIRED, items: [], rows: null }));
++  const snap = out => spawnSync(process.execPath, [GATE, "--snapshot", out, "--state", state], { cwd: dir, encoding: "utf8" });
++  for (const bad of ["../escape.js", join(tmpdir(), "closure-escape.js"), ".git/hooks/post-commit.js", "board.txt", ".github/x.yml"]) assert.equal(snap(bad).status, 1, bad);
++  assert.equal(existsSync(join(dir, "..", "escape.js")), false);
++  const good = snap("src/board.js"); assert.equal(good.status, 0, good.stdout + good.stderr); assert.match(readFileSync(join(dir, "src/board.js"), "utf8"), /CLOSURE_BOARD/);
++});
++
++test("5 wiring: the gate's own tests run in the existing required check, with permissions for that job only", () => {
++  const wf = readFileSync(new URL("../.github/workflows/legacy-production-lock.yml", import.meta.url), "utf8");
++  const files = readdirSync(new URL("../test/", import.meta.url)).filter(f => /^closure-gate-.*\.test\.mjs$/.test(f));
++  assert.ok(files.length >= 5);
++  for (const f of files) assert.ok(wf.includes(`test/${f}`), `${f} is run by legacy-production-lock`);
++  const top = wf.split("\njobs:")[0], job = wf.split("\njobs:")[1];
++  assert.doesNotMatch(top, /pull-requests:|checks:/, "no extra permission at the workflow level");
++  assert.match(job, /permissions:\n\s+contents: read\n\s+pull-requests: read[^\n]*\n\s+checks: read/, "extra read permissions on the job");
++  assert.doesNotMatch(wf, /permissions:[\s\S]{0,200}(write|admin)/i, "no write permission anywhere in this workflow");
++  const step = readFileSync(new URL("../docs/reviews/closure-gate-20261201/ci-1627/closure-step.yml", import.meta.url), "utf8");
++  assert.ok(wf.includes(step), "the workflow carries exactly the tested step");
++});
+diff --git a/test/closure-gate-hardening-2029.test.mjs b/test/closure-gate-hardening-2029.test.mjs
+index 28c705db7..39987bede 100644
+--- a/test/closure-gate-hardening-2029.test.mjs
++++ b/test/closure-gate-hardening-2029.test.mjs
+@@ -130,7 +130,7 @@ test("5b git hooks in enforcement mode: a missing script or node fails the commi
+ });
+ 
+ test("6 approval gate: ownership, live claims, work without a PR, exceptions against the log and the exact head — what CI cannot see", () => {
+-  const owner = row({ id: "44444444-4444-4444-8444-444444444444", task_key: "MINE", status: "AFTER", what_we_did: "ענף claude/x · #100 · תחום: src/a.js" });
++  const owner = row({ id: "44444444-4444-4444-8444-444444444444", task_key: "MINE", status: "AFTER", had_claim: true, what_we_did: "ענף claude/x · #100 · תחום: src/a.js" });
+   const ev = (rows, items) => evaluate({ items, rows, required: REQUIRED, mergedSupersedes: {}, worklogAt: at(5) }, { now: NOW });
+   const check = (e, o = {}) => mergeCheck({ number: 100, head: "a".repeat(12), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals, now: NOW, ...o });
+   let e = ev([owner], [pr()]);
+-- 
+2.43.0
+
