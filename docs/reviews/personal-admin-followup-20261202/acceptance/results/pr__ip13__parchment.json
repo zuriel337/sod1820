@@ -2290,6 +2290,912 @@
     "overlaps": []
    },
    "shot": null
+  },
+  {
+   "id": "follows-continuity",
+   "flow": "follows-continuity",
+   "nCtrls": 50,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 4911,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      49,
+      43,
+      35,
+      1
+     ],
+     "--pa29-muted": [
+      90,
+      78,
+      61,
+      1
+     ],
+     "--pa29-gold-ink": [
+      105,
+      74,
+      27,
+      1
+     ],
+     "--s29-brand-gold": [
+      128,
+      87,
+      14,
+      1
+     ],
+     "--s29-page": [
+      244,
+      237,
+      222,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      249,
+      238,
+      1
+     ]
+    },
+    "steps": 11,
+    "nItems": 119,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 4.03,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.34,
+      "minText": "קלף",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 6.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.53,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 31,
+      "min": 9.52,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.9,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 12.01,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.37,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 8,
+      "min": 5.33,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 7.47,
+      "minText": "סמן הכול כנקרא (3 מוצגים)",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 28,
+      "min": 5.51,
+      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 4,
+      "min": 6.37,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 5.65,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.22,
+      "minText": "פעולות מחקר",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 7.4,
+     "gold": 0.6,
+     "brownWarm": 0.9
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.13,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 3.48,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 3.2,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.53,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.52,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.23,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-needs-confirm",
+   "flow": "follows-needs-confirm",
+   "nCtrls": 50,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 4866,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      49,
+      43,
+      35,
+      1
+     ],
+     "--pa29-muted": [
+      90,
+      78,
+      61,
+      1
+     ],
+     "--pa29-gold-ink": [
+      105,
+      74,
+      27,
+      1
+     ],
+     "--s29-brand-gold": [
+      128,
+      87,
+      14,
+      1
+     ],
+     "--s29-page": [
+      244,
+      237,
+      222,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      249,
+      238,
+      1
+     ]
+    },
+    "steps": 11,
+    "nItems": 119,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 4.03,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.34,
+      "minText": "קלף",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 6.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.53,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 31,
+      "min": 9.52,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.9,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 12.01,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.37,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 7,
+      "min": 5.33,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 7.47,
+      "minText": "סמן הכול כנקרא (3 מוצגים)",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 29,
+      "min": 5.51,
+      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.37,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "button-primary": {
+      "n": 1,
+      "min": 6.66,
+      "minText": "הפעלת מייל",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 5.65,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.16,
+      "minText": "היכל",
+      "fails": 7
+     }
+    },
+    "palette": {
+     "blue": 8.4,
+     "gold": 0.6,
+     "brownWarm": 0.9
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 4.13,
+      "need": 4.5
+     },
+     {
+      "text": "לגלות",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.78,
+      "need": 4.5
+     },
+     {
+      "text": "לחקור",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "h2<section.f29-col<nav.f29-nav<div.f29-wrap",
+      "ratio": 2.6,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.16,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.16,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.23,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
+  },
+  {
+   "id": "follows-channels-not-ready",
+   "flow": "follows-channels-not-ready",
+   "nCtrls": 49,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 4767,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      49,
+      43,
+      35,
+      1
+     ],
+     "--pa29-muted": [
+      90,
+      78,
+      61,
+      1
+     ],
+     "--pa29-gold-ink": [
+      105,
+      74,
+      27,
+      1
+     ],
+     "--s29-brand-gold": [
+      128,
+      87,
+      14,
+      1
+     ],
+     "--s29-page": [
+      244,
+      237,
+      222,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      249,
+      238,
+      1
+     ]
+    },
+    "steps": 10,
+    "nItems": 118,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 4.03,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.34,
+      "minText": "קלף",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 6.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.53,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 31,
+      "min": 9.52,
+      "minText": "פוסט חדש: מפת המציאות — פרק 12",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.9,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 12.01,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.37,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 7,
+      "min": 5.33,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-other": {
+      "n": 1,
+      "min": 7.47,
+      "minText": "סמן הכול כנקרא (3 מוצגים)",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 29,
+      "min": 5.51,
+      "minText": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 3,
+      "min": 6.37,
+      "minText": "עוקב",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 5.65,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.16,
+      "minText": "בבנייה",
+      "fails": 5
+     }
+    },
+    "palette": {
+     "blue": 7.9,
+     "gold": 0.6,
+     "brownWarm": 0.9
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 3.97,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.34,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.16,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.25,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": {
+    "vh": 664,
+    "barTop": 594,
+    "barH": 60,
+    "scrollY": 3869,
+    "innerScroll": 0,
+    "lowestCtrl": "מפת האתר",
+    "lowestCtrlBottom": 514,
+    "ctrlGapToBar": 80,
+    "lowestContentBottom": 558,
+    "contentGapToBar": 36,
+    "overlaps": []
+   },
+   "shot": null
+  },
+  {
+   "id": "follows-read-failed",
+   "flow": "follows-read-failed",
+   "nCtrls": 40,
+   "overflowX": false,
+   "sw": 390,
+   "rootSw": 390,
+   "rootCw": 390,
+   "vw": 390,
+   "culprits": [],
+   "small": [],
+   "smallFrame": [],
+   "barSmall": [],
+   "ctrlOverlap": [],
+   "dupLabels": [],
+   "clippedBad": [],
+   "clippedIntended": 1,
+   "textOverlap": [],
+   "offscreenText": [],
+   "look": [
+    "sapphire"
+   ],
+   "nLook": 1,
+   "presetApplied": "parchment",
+   "lsLook": null,
+   "scrollH": 3723,
+   "url": "/2029/me/notifications",
+   "contrast": {
+    "named": {
+     "--s29-ink": [
+      49,
+      43,
+      35,
+      1
+     ],
+     "--pa29-muted": [
+      90,
+      78,
+      61,
+      1
+     ],
+     "--pa29-gold-ink": [
+      105,
+      74,
+      27,
+      1
+     ],
+     "--s29-brand-gold": [
+      128,
+      87,
+      14,
+      1
+     ],
+     "--s29-page": [
+      244,
+      237,
+      222,
+      1
+     ],
+     "--s29-panel": [
+      255,
+      249,
+      238,
+      1
+     ]
+    },
+    "steps": 8,
+    "nItems": 84,
+    "byKind": {
+     "header:other": {
+      "n": 3,
+      "min": 4.03,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:button-other": {
+      "n": 1,
+      "min": 14.34,
+      "minText": "קלף",
+      "fails": 0
+     },
+     "header:secondary": {
+      "n": 2,
+      "min": 6.95,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "header:button-gold": {
+      "n": 1,
+      "min": 6.53,
+      "minText": "האזור האישי",
+      "fails": 0
+     },
+     "main": {
+      "n": 14,
+      "min": 11.01,
+      "minText": "לא ניתן לקרוא את העדכונים כרגע. זה לא או",
+      "fails": 0
+     },
+     "gold-ink": {
+      "n": 1,
+      "min": 5.9,
+      "minText": "מעקב ועדכונים",
+      "fails": 0
+     },
+     "header:main": {
+      "n": 1,
+      "min": 12.01,
+      "minText": "העדכונים שלי",
+      "fails": 0
+     },
+     "bar:button-other": {
+      "n": 4,
+      "min": 6.81,
+      "minText": "כאן",
+      "fails": 0
+     },
+     "other": {
+      "n": 4,
+      "min": 5.33,
+      "minText": "אני עוקב",
+      "fails": 0
+     },
+     "button-quiet": {
+      "n": 2,
+      "min": 6.37,
+      "minText": "ניסיון נוסף",
+      "fails": 0
+     },
+     "secondary": {
+      "n": 16,
+      "min": 5.51,
+      "minText": "בחירה מפורשת שלך",
+      "fails": 0
+     },
+     "button-primary": {
+      "n": 1,
+      "min": 6.66,
+      "minText": "הפעלת מייל",
+      "fails": 0
+     },
+     "footer:main": {
+      "n": 24,
+      "min": 5.65,
+      "minText": "בית המדרש",
+      "fails": 0
+     },
+     "footer:other": {
+      "n": 10,
+      "min": 2.22,
+      "minText": "פעולות מחקר",
+      "fails": 5
+     }
+    },
+    "palette": {
+     "blue": 9.5,
+     "gold": 0.6,
+     "brownWarm": 0.8
+    },
+    "fails": [],
+    "frameFails": [
+     {
+      "text": "כי לה׳ המלוכה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<div<section.f29-brand<div.f29-wrap",
+      "ratio": 3.61,
+      "need": 4.5
+     },
+     {
+      "text": "היכל",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.1,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 3.1,
+      "need": 4.5
+     },
+     {
+      "text": "פעולות מחקר",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "span<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.22,
+      "need": 4.5
+     },
+     {
+      "text": "בבנייה",
+      "zone": "footer",
+      "kind": "other",
+      "cls": "",
+      "chain": "small<li.f29-closed<ul<section.f29-col",
+      "ratio": 2.23,
+      "need": 4.5
+     }
+    ],
+    "unconfirmedDropped": 0,
+    "confirmed": true
+   },
+   "bar": null,
+   "shot": null
   }
  ],
  "checks": [
@@ -2555,6 +3461,113 @@
     ],
     "loginCard": true
    }
+  },
+  {
+   "flow": "follows-continuity",
+   "name": "continuity member: email is \"פעיל\", the line says it continues as before, no new approval is asked, the only button is the stop",
+   "pass": true,
+   "detail": {
+    "status": "on",
+    "text": "מייל פעיל ממשיך לקבל מייל על תגובות אליך, כמו עד היום. זו המשכיות של שירות קיים, לא הסכמה חדשה. אפשר לבטל בכל רגע. תועדו 2 שליחות ב־30 הימים האחרונים (תיעוד שליחה, לא אישור שהגיעה). בלי בחירה שלך. ביטול הסכמה",
+    "buttons": [
+     "ביטול הסכמה"
+    ]
+   }
+  },
+  {
+   "flow": "follows-continuity",
+   "name": "push stays unavailable with no button",
+   "pass": true,
+   "detail": {
+    "status": "unavailable",
+    "text": "התראות דפדפן לא זמין עדיין עדיין לא זמין: אין שליחת התראות לדפדפן. נציע הפעלה רק כשתהיה. לא תועדה שליחה בערוץ הזה ב־30 הימים האחרונים.",
+    "buttons": []
+   }
+  },
+  {
+   "flow": "follows-continuity",
+   "name": "the stop writes one revoke (email, off, personal-area) and the screen reads the server back before showing \"כבוי\"",
+   "pass": true,
+   "detail": {
+    "phase": "follows-continuity",
+    "kind": "rpc:notification_channel_set_v1",
+    "channel": "email",
+    "on": false,
+    "source": "personal-area"
+   }
+  },
+  {
+   "flow": "follows-needs-confirm",
+   "name": "saved preference without a documented consent: \"נדרש אישור\", not \"פעיל\"; the one button asks for the consent",
+   "pass": true,
+   "detail": {
+    "status": "confirm",
+    "text": "מייל נדרש אישור נשמרה העדפה ישנה, אבל השרת לא ישלח מייל בלי הסכמה מתועדת. אשר כדי להמשיך. תועדו 2 שליחות ב־30 הימים האחרונים (תיעוד שליחה, לא אישור שהגיעה). הפעלת מייל",
+    "buttons": [
+     "הפעלת מייל"
+    ]
+   }
+  },
+  {
+   "flow": "follows-needs-confirm",
+   "name": "one explicit confirmation records the grant and the read-back shows \"פעיל\"",
+   "pass": true,
+   "detail": {
+    "phase": "follows-needs-confirm",
+    "kind": "rpc:notification_channel_set_v1",
+    "channel": "email",
+    "on": true,
+    "source": "personal-area"
+   }
+  },
+  {
+   "flow": "follows-channels-not-ready",
+   "name": "server not ready: nothing is switchable (0 buttons on email/push/whatsapp), honest line",
+   "pass": true,
+   "detail": {
+    "panel": "unavailable",
+    "rows": [
+     {
+      "ch": "in_app",
+      "status": "on",
+      "buttons": 0,
+      "line": "פעיל תמיד: «מה חדש»."
+     },
+     {
+      "ch": "email",
+      "status": "unavailable",
+      "buttons": 0,
+      "line": "ייפתח אחרי אישור שרת. עד אז כבוי."
+     },
+     {
+      "ch": "push",
+      "status": "unavailable",
+      "buttons": 0,
+      "line": "עדיין לא זמין: אין שליחת התראות לדפדפן. נציע הפעלה רק כשתהיה."
+     },
+     {
+      "ch": "whatsapp",
+      "status": "unavailable",
+      "buttons": 0,
+      "line": "ייפתח אחרי אישור שרת. עד אז כבוי."
+     }
+    ]
+   }
+  },
+  {
+   "flow": "follows-channels-not-ready",
+   "name": "no write was attempted",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "flow": "follows-read-failed",
+   "name": "failed reads say \"לא ניתן לקרוא ... זה לא אומר שאין כלום\" (updates and follows) with a retry button",
+   "pass": true,
+   "detail": [
+    "לא ניתן לקרוא את העדכונים כרגע. זה לא אומר שאין כלום. ניסיון נוסף",
+    "לא ניתן לקרוא את רשימת המעקב כרגע. זה לא אומר שאין כלום. ניסיון נוסף"
+   ]
   }
  ],
  "flows": {
@@ -3093,6 +4106,305 @@
    ],
    "calls": [],
    "seconds": 11
+  },
+  "follows-continuity": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "baseline:claim_research_lead": 1,
+    "users": 2,
+    "user_notifications": 4,
+    "dm_inbox": 1,
+    "notification_channel_state_v1": 2,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
+    "notification_channel_sending_v1": 2,
+    "contributors": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1,
+    "notification_channel_set_v1": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "follows-continuity",
+     "kind": "rpc:notification_channel_set_v1",
+     "channel": "email",
+     "on": false,
+     "source": "personal-area"
+    },
+    {
+     "phase": "follows-continuity",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "follows-continuity",
+     "kind": "rpc:notification_channel_sending_v1"
+    }
+   ],
+   "seconds": 22
+  },
+  "follows-needs-confirm": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "baseline:claim_research_lead": 1,
+    "users": 2,
+    "user_notifications": 4,
+    "dm_inbox": 1,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
+    "notification_channel_state_v1": 2,
+    "notification_channel_sending_v1": 1,
+    "contributors": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1,
+    "notification_channel_set_v1": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "follows-needs-confirm",
+     "kind": "rpc:notification_channel_set_v1",
+     "channel": "email",
+     "on": true,
+     "source": "personal-area"
+    },
+    {
+     "phase": "follows-needs-confirm",
+     "kind": "rpc:notification_channel_state_v1"
+    }
+   ],
+   "seconds": 22
+  },
+  "follows-channels-not-ready": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "user_notifications": 3,
+    "dm_inbox": 1,
+    "notification_channel_state_v1": 1,
+    "notification_channel_sending_v1": 1,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
+    "contributors": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "/rest/v1/rpc/notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "/rest/v1/rpc/notification_channel_sending_v1"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    }
+   ],
+   "seconds": 21
+  },
+  "follows-read-failed": {
+   "answered": {
+    "baseline:link_identity": 2,
+    "baseline:site_flags": 4,
+    "baseline:user_activity": 1,
+    "baseline:ingest_event": 1,
+    "baseline:track_visit": 1,
+    "users": 2,
+    "baseline:claim_research_lead": 1,
+    "user_notifications": 3,
+    "dm_inbox": 1,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
+    "notification_channel_state_v1": 1,
+    "notification_channel_sending_v1": 1,
+    "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
+   },
+   "unexpected": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "external-blocked",
+     "method": "GET",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    }
+   ],
+   "console": [
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/rest/v1/user_notifications?select=id%2Ckind%2Ctitle%2Cbody%2Clink%2Cread_at%2Ccreated_at%2Csource_topic&order=created_a"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+     "url": "/rest/v1/notification_prefs?select=topics%2Cchannels%2Cemail%2Cintensity%2Cmuted_until&user_id=eq.00000000-0000-4000-800"
+    }
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "phase": "load /2029/me/notifications",
+     "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap",
+     "err": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    }
+   ],
+   "calls": [
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:dm_inbox"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_state_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "rpc:notification_channel_sending_v1"
+    }
+   ],
+   "seconds": 17
   }
  },
  "errors": []
