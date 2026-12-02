@@ -130,7 +130,7 @@ test("5b git hooks in enforcement mode: a missing script or node fails the commi
 });
 
 test("6 approval gate: ownership, live claims, work without a PR, exceptions against the log and the exact head — what CI cannot see", () => {
-  const owner = row({ id: "44444444-4444-4444-8444-444444444444", task_key: "MINE", status: "AFTER", what_we_did: "ענף claude/x · #100 · תחום: src/a.js" });
+  const owner = row({ id: "44444444-4444-4444-8444-444444444444", task_key: "MINE", status: "AFTER", had_claim: true, what_we_did: "ענף claude/x · #100 · תחום: src/a.js" });
   const ev = (rows, items) => evaluate({ items, rows, required: REQUIRED, mergedSupersedes: {}, worklogAt: at(5) }, { now: NOW });
   const check = (e, o = {}) => mergeCheck({ number: 100, head: "a".repeat(12), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals, now: NOW, ...o });
   let e = ev([owner], [pr()]);

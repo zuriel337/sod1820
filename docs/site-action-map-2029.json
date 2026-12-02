@@ -167,6 +167,7 @@
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
     "test/auth-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
+    "test/closure-gate-hardening-2029.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
@@ -174,8 +175,7 @@
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
     "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/functional-preview-oauth.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -7968,7 +7968,7 @@
    "routesWithAnyTest": 11,
    "rpcs": 68,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 103
   },
   "services": {
    "routes": 9,
