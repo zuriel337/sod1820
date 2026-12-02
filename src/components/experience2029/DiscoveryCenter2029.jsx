@@ -63,27 +63,35 @@ export function DiscoveryTotals({ totals, includeActivity = true }) {
 
 function Credit({ name, slug }) {
   if (!name) return null;
-  if (CONTENT_SOURCES_2029[name]) return <>{name} · {CONTENT_SOURCES_2029[name]}</>;
+  const source = CONTENT_SOURCES_2029[name] || CONTENT_SOURCES_2029[Object.keys(CONTENT_SOURCES_2029).find(key => key.toLowerCase() === String(name).toLowerCase())];
+  if (source) return <>{name} · {source}</>;
   const href = writerHref(slug);
   return <>מאת {href ? <Link to={href}>{name}</Link> : name}</>;
 }
 
+// "חדש בעולם" (ZURIEL 2.12.2026): newest first; each row is one finding with its researcher's credit, both calendars and a link to the exact finding or cipher.
+// A NEW discovery and HISTORICAL material connected to the tree today are told apart in words and by badge (never by colour alone): the first carries the
+// date it was approved, the second the date it was connected and, apart from it, the date of its source.
 export function DiscoveryWorldActivity({ items }) {
   const [expanded, setExpanded] = useState(false);
   if (!items?.length) return null;
   return <section className="dc29-world r29 r29-hall" aria-labelledby="dc29-world-title" data-discovery-world-activity>
     <div className="dc29-head"><h3 id="dc29-world-title">חדש בעולם</h3><Link to="/stats#discovery-world-stats">לסטטיסטיקת הגילויים ←</Link></div>
     <ul className="dc29-world-list">
-      {(expanded ? items : items.slice(0, 5)).map(item => <li key={item.id} data-world-activity-kind={item.kind}>
+      {(expanded ? items : items.slice(0, 5)).map(item => <li key={item.id} data-world-activity-kind={item.kind} data-world-activity-source={item.source}>
         <Link className="dc29-world-finding" to={item.href}>
           {item.value != null ? <bdi className="dc29-n">{fmt(item.value)}</bdi> : null}
           <strong>{item.phrase}</strong>
         </Link>
-        <div className="dc29-world-meta"><span>{item.typeLabel} · {item.kindLabel}</span>
+        <div className="dc29-world-meta">
+          <span className={`r29-badge ${item.kind === "discovery" ? "is-new" : "is-updated"}`}>{item.kindLabel}</span>
+          <span>{item.typeLabel}</span>
           {item.creditName ? <span><Credit name={item.creditName} slug={item.creditSlug} /></span> : null}
         </div>
-        <time dateTime={item.at}>{dateOf(item.at, "home")}</time>
-        {item.sourceAt && item.sourceAt !== item.at ? <small>מועד המקור <time dateTime={item.sourceAt}>{dateOf(item.sourceAt, "stats")}</time></small> : null}
+        <div className="dc29-world-dates">
+          <span>{item.kind === "discovery" ? "נוסף" : "חובר לעץ"} <time dateTime={item.at}>{dateOf(item.at, "home")}</time></span>
+          {item.sourceAt && item.sourceAt !== item.at ? <small>מועד המקור <time dateTime={item.sourceAt}>{dateOf(item.sourceAt, "stats")}</time></small> : null}
+        </div>
       </li>)}
     </ul>
     {!expanded && items.length > 5 ? <button type="button" className="r29-btn is-quiet" onClick={() => setExpanded(true)}>

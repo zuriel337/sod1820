@@ -85,8 +85,8 @@
 .dc29-world > button { justify-self:start; }
 .dc29-world-finding { display:flex; align-items:center; gap:.55rem; min-block-size:44px; overflow-wrap:anywhere; }
 .dc29-world-finding strong { min-inline-size:0; color:var(--s29-ink); }
-.dc29-world-meta,.dc29-world-periods { display:flex; flex-wrap:wrap; gap:.2rem .6rem; }
-.dc29-world-meta,.dc29-world time,.dc29-world small { font-size:.82rem; line-height:1.5; color:var(--s29-muted); }
+.dc29-world-meta,.dc29-world-periods,.dc29-world-dates { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+.dc29-world-meta,.dc29-world-dates,.dc29-world time,.dc29-world small { font-size:.82rem; line-height:1.5; color:var(--s29-muted); }
 .dc29-world-meta a,.dc29-world-groups a { color:var(--s29-accent-text); text-decoration:underline; text-underline-offset:.2em; }
 .dc29-world-periods button { min-block-size:44px; }
 .dc29-world-periods [aria-pressed="true"] { border-color:var(--s29-accent-text); color:var(--s29-accent-text); }
