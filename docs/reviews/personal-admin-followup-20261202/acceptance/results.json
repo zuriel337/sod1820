@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T15:23:48.259Z",
+ "generatedAt": "2026-12-02T15:31:55.088Z",
  "runs": {
   "main|iPhone 13|dark": {
    "file": "main__ip13__dark.json",
@@ -1321,9 +1321,9 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 12
+        "b": "מה חדש",
+        "ox": 41,
+        "oy": 6
        }
       ]
      },
@@ -1353,19 +1353,25 @@
      },
      {
       "id": "messages-replies-all",
-      "n": 2,
+      "n": 3,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
+        "b": "תגובה קצרה 26",
+        "ox": 19,
+        "oy": 14
        },
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
+        "b": "תגובה קצרה 26",
+        "ox": 50,
+        "oy": 14
+       },
+       {
+        "a": "האזור האישי",
+        "b": "תגובה קצרה 26",
         "ox": 44,
-        "oy": 15
+        "oy": 14
        }
       ]
      },
@@ -1410,17 +1416,16 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
+       "SOD1820 · בית <> עורך הדף",
+       "SOD1820 · בית <> פרופיל ותמונה",
+       "SOD1820 · בית <> מעקב ועדכונים"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
+       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
+       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
       ]
      },
      {
@@ -1441,7 +1446,7 @@
      {
       "id": "research-note-editor",
       "fails": [
-       "2 [secondary] 2.16:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
+       "2 [main] 3.99:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
       ]
      }
     ],
@@ -1528,22 +1533,10 @@
       "n": 5
      },
      "main": {
-      "min": 8.27,
-      "text": "🔗 קישורים חיצוניים (עד 6)",
-      "screen": "page-editor",
-      "n": 40
-     },
-     "other": {
-      "min": 5.15,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 12
-     },
-     "secondary": {
-      "min": 2.16,
+      "min": 3.99,
       "text": "2",
       "screen": "research-note-editor",
-      "n": 22
+      "n": 64
      },
      "bar:button-other": {
       "min": 11.97,
@@ -1568,6 +1561,18 @@
       "text": "היכל",
       "screen": "research-data",
       "n": 10
+     },
+     "secondary": {
+      "min": 5.97,
+      "text": "עוקב",
+      "screen": "panel",
+      "n": 45
+     },
+     "other": {
+      "min": 5.15,
+      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "screen": "messages-thread",
+      "n": 9
      },
      "button-quiet": {
       "min": 10.06,
@@ -2005,20 +2010,14 @@
     ],
     "textOverlap": [
      {
-      "id": "follows-after-unfollow",
-      "n": 2,
+      "id": "follows-channel-consent",
+      "n": 1,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "העדכונים שלי",
-        "ox": 63,
-        "oy": 17
-       },
-       {
-        "a": "האזור האישי",
-        "b": "העדכונים שלי",
-        "ox": 22,
-        "oy": 17
+        "b": "מה חדש",
+        "ox": 41,
+        "oy": 6
        }
       ]
      },
@@ -2028,15 +2027,15 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
+        "b": "· תגובה בשיחה בקהילה",
+        "ox": 85,
+        "oy": 7
        },
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
+        "b": "· תגובה בשיחה בקהילה",
         "ox": 44,
-        "oy": 15
+        "oy": 7
        }
       ]
      },
@@ -2081,17 +2080,16 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
+       "SOD1820 · בית <> מעקב ועדכונים",
+       "SOD1820 · בית <> ההתקדמות שלי",
+       "מראה: יום. בחר יום, קלף או לילה <> ההתקדמות שלי"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
+       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
+       "האזור האישי שלי <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
       ]
      },
      {
@@ -2112,45 +2110,16 @@
      {
       "id": "research-data",
       "fails": [
-       "שמורים [secondary] 4.07:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 4.01:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 4.02:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "2 [other] 3.26:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.04:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.42:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "1 [secondary] 3.77:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
        "number [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
       "id": "research-note-editor",
       "fails": [
-       "שמורים [secondary] 4.07:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 3.97:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 4.02:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "2 [other] 3.26:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.04:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.42:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "phrase [button-other] 4.4:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
        "number [button-other] 3.71:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
        "phrase [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.46:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 3.52:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     },
-     {
-      "id": "research-empty",
-      "fails": [
-       "שמורים [secondary] 4.07:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 3.97:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 4.02:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "0 [other] 3.7:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 4.04:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.42:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "0 [secondary] 3.77:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
+       "phrase [button-other] 4.46:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -2528,19 +2497,7 @@
       "min": 6.28,
       "text": "לא ניתן לטעון את התיבה כרגע. ניסיון נוסף",
       "screen": "messages-inbox-failed",
-      "n": 40
-     },
-     "other": {
-      "min": 3.26,
-      "text": "2",
-      "screen": "research-data",
-      "n": 5
-     },
-     "secondary": {
-      "min": 3.52,
-      "text": "2",
-      "screen": "research-note-editor",
-      "n": 22
+      "n": 72
      },
      "bar:button-other": {
       "min": 4.54,
@@ -2566,11 +2523,23 @@
       "screen": "follows-guest",
       "n": 30
      },
+     "secondary": {
+      "min": 3.68,
+      "text": "שם משתמש (ציבורי)",
+      "screen": "profile",
+      "n": 43
+     },
      "header:main": {
       "min": 13.3,
       "text": "העדכונים שלי",
       "screen": "follows-main",
       "n": 1
+     },
+     "other": {
+      "min": 5.1,
+      "text": "קרדיטים",
+      "screen": "progress",
+      "n": 11
      },
      "button-quiet": {
       "min": 3.31,
@@ -3018,51 +2987,33 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
-       }
-      ]
-     },
-     {
-      "id": "follows-email-on",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "קלף",
-        "b": "מצב המשלוח לא נבדק",
-        "ox": 28,
-        "oy": 18
+        "b": "2 במעקב",
+        "ox": 27,
+        "oy": 12
        }
       ]
      },
      {
       "id": "messages-replies-all",
-      "n": 2,
+      "n": 3,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
-        "ox": 63,
-        "oy": 15
+        "b": "תגובה קצרה 26",
+        "ox": 19,
+        "oy": 14
        },
        {
         "a": "האזור האישי",
-        "b": "מספר ומחקר",
+        "b": "תגובה קצרה 26",
+        "ox": 50,
+        "oy": 14
+       },
+       {
+        "a": "האזור האישי",
+        "b": "תגובה קצרה 26",
         "ox": 44,
-        "oy": 15
+        "oy": 14
        }
       ]
      },
@@ -3107,17 +3058,16 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: קלף. בחר יום, קלף או לילה <> ההתקדמות שלי"
+       "SOD1820 · בית <> עורך הדף",
+       "SOD1820 · בית <> פרופיל ותמונה",
+       "SOD1820 · בית <> מעקב ועדכונים"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
-       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
+       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
+       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
       ]
      },
      {
@@ -3138,45 +3088,16 @@
      {
       "id": "research-data",
       "fails": [
-       "שמורים [secondary] 3.88:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 3.88:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 3.83:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "2 [other] 3.43:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.86:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.18:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "1 [secondary] 3.59:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
        "number [button-other] 3.38:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
       "id": "research-note-editor",
       "fails": [
-       "שמורים [secondary] 3.88:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 3.82:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 3.83:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "2 [other] 3.43:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.86:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.18:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "phrase [button-other] 4.17:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
        "number [button-other] 3.53:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
        "phrase [button-other] 3.66:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.26:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 3.34:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
-      ]
-     },
-     {
-      "id": "research-empty",
-      "fails": [
-       "שמורים [secondary] 3.88:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "במחקר עכשיו [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מוצמדים [secondary] 3.85:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אחרונים [secondary] 3.83:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "0 [other] 3.9:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "אוספים [secondary] 3.86:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
-       "מסונכרן לחשבון [secondary] 4.18:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "0 [secondary] 3.59:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
+       "phrase [button-other] 4.26:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -3503,7 +3424,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 3.97:1 need 4.5",
        "היכל [footer/other] 2.39:1 need 4.5",
-       "בבנייה [footer/other] 2.12:1 need 4.5",
+       "בבנייה [footer/other] 2.13:1 need 4.5",
        "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.25:1 need 4.5"
       ]
@@ -3554,19 +3475,7 @@
       "min": 5.77,
       "text": "לא ניתן לטעון את התיבה כרגע. ניסיון נוסף",
       "screen": "messages-inbox-failed",
-      "n": 40
-     },
-     "other": {
-      "min": 3.43,
-      "text": "2",
-      "screen": "research-data",
-      "n": 5
-     },
-     "secondary": {
-      "min": 3.34,
-      "text": "2",
-      "screen": "research-note-editor",
-      "n": 22
+      "n": 72
      },
      "bar:button-other": {
       "min": 4.33,
@@ -3592,11 +3501,23 @@
       "screen": "follows-guest",
       "n": 30
      },
+     "secondary": {
+      "min": 3.54,
+      "text": "שם משתמש (ציבורי)",
+      "screen": "profile",
+      "n": 43
+     },
      "header:main": {
       "min": 12.01,
       "text": "העדכונים שלי",
       "screen": "follows-main",
       "n": 1
+     },
+     "other": {
+      "min": 4.82,
+      "text": "קרדיטים",
+      "screen": "progress",
+      "n": 11
      },
      "button-quiet": {
       "min": 3.33,
@@ -3668,7 +3589,7 @@
      },
      {
       "id": "follows-email-on",
-      "blue": 7.6,
+      "blue": 7.5,
       "gold": 0.6,
       "brownWarm": 0.9
      },
@@ -3806,9 +3727,9 @@
     "external-blocked GET /css2": 21,
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
