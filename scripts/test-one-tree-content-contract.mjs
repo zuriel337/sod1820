@@ -11,6 +11,7 @@ export const ONE_TREE_ACCEPTANCE_TESTS = Object.freeze([
   'test/one-tree-connection-regressions-2029.test.mjs',
   'test/world-all-source-findings-2029.test.mjs',
   'test/world-public-finding-reader-2029.test.mjs',
+  'test/world-structured-research-2029.test.mjs',
   'test/world-public-reader-contract-2029.test.mjs',
   'test/gallery-source-findings-one-tree-2029.test.mjs',
   'test/gallery-editorial-reading-2029.test.mjs',

@@ -2812,6 +2812,7 @@
     "community_thread_updates",
     "convergence_meter",
     "convergences_for_author",
+    "fn_anagrams_engine",
     "fn_method_profile",
     "fn_method_value",
     "fn_name_in_tanach",
@@ -7281,6 +7282,12 @@
    ],
    "tests": []
   },
+  "fn_anagrams_engine": {
+   "routes": [
+    "/world"
+   ],
+   "tests": []
+  },
   "world_gematria_lexical_lookup_v1": {
    "routes": [
     "/world",
@@ -7720,7 +7727,7 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 49,
+   "rpcs": 50,
    "tableWrites": 33,
    "buttonLabels": 142
   },
