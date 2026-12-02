@@ -56,11 +56,11 @@ Read-only evidence (production, 2.12.2026, 90 days): 10 members were sent reply 
 |---|---|---|---|---|
 | A | 3 | `email` saved in `notification_prefs.channels` (their own earlier choice) | grant `legacy.prefs-email`, dated at their own `prefs.updated_at` | 6 |
 | B | 2 | active subscription, source `mailpoet-import`, never unsubscribed | grant `transitional.mailpoet-active` | 25 |
-| C | 4 | active subscription, source `site-signup`, never unsubscribed | grant `transitional.signup-active` | 39 |
+| C | 4 | active subscription created with the account (source `site-signup`: inserted by the account trigger `handle_new_user`, general purpose, no consent timestamp), never unsubscribed | grant `transitional.signup-active` | 39 |
 | D | 1 | subscription flagged inactive (`active=false`), never unsubscribed, source `mailpoet-import` | **held, nothing written** (possible prior opt-out) | 2 |
 | E / F / X | 0 | no subscription row / `unsubscribed_at` set / active from another source | held if any appear (the file stops on a count mismatch) | 0 |
 
-None of the 10 has a recorded `opening_updates_consented_at` or `site_updates_consented_at`; all subscription rows have the default purpose `general`. So the import is **not** a claim that they consented to this specific email: it records a documented prior relationship (their own saved choice, or an active subscription) and ZURIEL's decision to continue a service they already receive, with a visible stop in the personal area, instead of asking them to approve again. That is what the source tokens say.
+None of the 10 has a recorded `opening_updates_consented_at` or `site_updates_consented_at`; all subscription rows have the default purpose `general`. So the import is **not** a claim that they consented to this specific email. Class A rests on the member's own saved choice; class B on an active subscription imported from the old list; class C only on the subscription row that the account trigger created together with the account (no consent timestamp: a relationship, not a consent). The import records that documented relationship and ZURIEL's decision to continue a service they already receive, with a visible stop in the personal area, instead of asking them to approve again. That is what the source tokens say.
 
 Three tracks stay separate (they are different purposes and different consents):
 1. **Join greeting for a new account**, also to old list subscribers: one message at account creation; not touched by any file here (mailing package W1–W3/E1–E2).

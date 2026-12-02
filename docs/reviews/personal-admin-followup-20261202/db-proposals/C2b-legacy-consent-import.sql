@@ -10,8 +10,10 @@
 --
 --   class A  legacy.prefs-email            3 members: they chose email themselves earlier (email in notification_prefs.channels). Row dated at their own
 --                                          prefs.updated_at. Their saved channel stays the consent: removing it, or a revoke in the personal area, ends it.
---   class B  transitional.mailpoet-active  2 members: an active subscription imported from the old list (subscribers.source 'mailpoet-import'), never unsubscribed.
---   class C  transitional.signup-active    4 members: an active site sign-up (subscribers.source 'site-signup'), never unsubscribed.
+--   class B  transitional.mailpoet-active  2 members: an active subscription imported from the old mailing list (subscribers.source 'mailpoet-import'), never unsubscribed.
+--   class C  transitional.signup-active    4 members: an active subscription created when the account was created (subscribers.source 'site-signup': the account trigger handle_new_user
+--                                          inserted it, general purpose, no consent timestamp), never unsubscribed. It is evidence of the account and of the list they were put on,
+--                                          NOT an explicit consent to reply emails; that is why the token says 'transitional' and why the stop is one tap in the personal area.
 --            (B and C: the service they already receive continues; they are NOT asked to approve again; a revoke in the personal area ends it at once,
 --             and the reply email carries that link once the edge diff (stage 2) is deployed.)
 --   HELD (not imported, nothing granted for them; they get no reply email until they choose it themselves, and the personal area offers it):

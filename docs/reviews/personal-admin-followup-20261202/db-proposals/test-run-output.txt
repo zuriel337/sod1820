@@ -175,9 +175,9 @@ PASS before C2b: members who are served today (class A, B, C) are blocked by C2 
 PASS C2b refuses when the live counts differ from the approved ones (an unsubscribed member appeared: F=1)
      db: ERROR:  C2b guard: live counts A=3, B=2, C=4, held D=1, E=0, F=1, X=0 differ from the approved A=3, B=2, C=4, D=1, E=0, F=0, X=0: nothing is written; present the new counts to ZURIEL
 PASS the refused C2b wrote nothing
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:104: NOTICE:  C2b: wrote 9 documented grants (A=3, B=2, C=4); held without a grant: D=1
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:106: NOTICE:  C2b: wrote 9 documented grants (A=3, B=2, C=4); held without a grant: D=1
 PASS C2b applied: 3 legacy + 2 mailpoet + 4 signup grants, nothing else
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:104: NOTICE:  C2b: already applied (no candidates left, import rows exist): nothing written
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:106: NOTICE:  C2b: already applied (no candidates left, import rows exist): nothing written
 PASS C2b applied a second time: no new rows (idempotent)
 PASS held or excluded members got no grant: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)
 PASS N1 own earlier choice is untouched (still one row)
