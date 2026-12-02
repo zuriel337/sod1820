@@ -1,0 +1,259 @@
+/* Multi-path convergence (SpatialConvergenceStage2029): one row per path, lines converge into the value. Static by default. */
+.sod29-spatial-convergence__funnel{--sc-row:84px;display:grid;grid-template-columns:minmax(0,1fr) 44px 72px;align-items:stretch;min-width:0}
+.sod29-spatial-convergence__paths{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:var(--sc-row);min-width:0}
+.sod29-spatial-convergence__paths li{min-width:0;padding-block:4px}
+.sod29-spatial-convergence__paths button{width:100%;height:100%;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr auto;align-items:center;column-gap:8px;padding:6px 10px;border:1px solid var(--sms-line);border-radius:14px;background:var(--sms-panel-soft);color:var(--sms-ink);font:inherit;cursor:pointer;text-align:start}
+.sod29-spatial-convergence__paths button.is-focus{border-color:var(--sms-accent);box-shadow:0 4px 14px color-mix(in srgb,var(--sms-accent) 16%,transparent)}
+.sod29-spatial-convergence__paths li[data-status="no_phrase"] button,.sod29-spatial-convergence__paths li[data-status="unavailable"] button,.sod29-spatial-convergence__paths li[data-status="inconsistent"] button{border-style:dashed;opacity:.82}
+.sod29-spatial-convergence__phrase{display:grid;gap:0;min-width:0}
+.sod29-spatial-convergence__phrase b{font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.sod29-spatial-convergence__phrase b.is-missing{color:var(--sms-muted)}
+.sod29-spatial-convergence__phrase small,.sod29-spatial-convergence__status{font-size:14px;color:var(--sms-muted);font-variant-numeric:tabular-nums}
+.sod29-spatial-convergence__times{font-size:20px;color:var(--sms-muted)}
+.sod29-spatial-convergence__quantity b{font-size:22px;font-variant-numeric:tabular-nums}
+.sod29-spatial-convergence__status{grid-column:1/-1;line-height:1.2}
+.sod29-spatial-convergence__paths li[data-status="verified"] .sod29-spatial-convergence__status{color:var(--sms-accent-text)}
+.sod29-spatial-convergence__lines{width:100%;height:calc(var(--sc-row) * var(--sc-rows));transform:scaleX(-1);overflow:visible}
+.sod29-spatial-convergence__lines path{fill:none;stroke:var(--sms-accent);stroke-width:1.6;opacity:.85}
+.sod29-spatial-convergence__lines path[data-status="no_phrase"],.sod29-spatial-convergence__lines path[data-status="unavailable"],.sod29-spatial-convergence__lines path[data-status="inconsistent"]{stroke:var(--sms-muted);stroke-dasharray:4 4;opacity:.7}
+.sod29-spatial-convergence__lines path[data-lit="false"]{opacity:.15}
+.sod29-spatial-convergence__value{display:grid;align-content:center;justify-items:center;gap:2px;border:1px solid color-mix(in srgb,var(--sms-accent) 60%,var(--sms-line));border-radius:16px;background:color-mix(in srgb,var(--sms-glow) 12%,var(--sms-panel-soft));padding:6px 2px}
+.sod29-spatial-convergence__value strong{font-size:22px;color:var(--sms-accent-text);font-variant-numeric:tabular-nums}
+.sod29-spatial-convergence__value small{font-size:14px;color:var(--sms-muted);font-variant-numeric:tabular-nums}
+.sod29-spatial-convergence__focus{display:grid;gap:10px}
+.sod29-spatial-convergence__focus p{margin:0;display:grid;gap:3px;min-height:7.4em;align-content:start;overflow-wrap:anywhere}
+.sod29-spatial-convergence__focus p span,.sod29-spatial-convergence__focus p small{font-size:14px;color:var(--sms-muted)}
+.sod29-spatial-convergence__focus p strong{font-size:22px;font-variant-numeric:tabular-nums}
+.sod29-spatial-convergence__warn{color:var(--sms-accent-text)!important}
+.sod29-spatial-convergence__ledger{border:1px solid var(--sms-line);border-radius:12px;padding:0 10px}
+.sod29-spatial-convergence__ledger summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:16px}
+.sod29-spatial-convergence__ledger .sod29-spatial-method-stage{margin-bottom:10px}
+.sod29-spatial-method-stage.is-convergence .sod29-spatial-method-stage__actions{display:flex;gap:8px;flex-wrap:wrap}
+.sod29-spatial-method-stage.is-convergence .sod29-spatial-method-stage__actions button{min-height:44px}
+@media(max-width:420px){.sod29-spatial-convergence__funnel{grid-template-columns:minmax(0,1fr) 30px 58px}.sod29-spatial-convergence__phrase b,.sod29-spatial-convergence__quantity b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.sod29-spatial-convergence__lines path{transition:opacity .35s}}
+/* The World card styles every <p> inside a <details> at 13px; the engine ledger nested in the convergence view keeps the stage's 14px minimum. */
+.sod29-root.surface-world .sod29-world-spatial-body .is-convergence .sod29-spatial-convergence__ledger p{font-size:14px;line-height:1.5}
+
+.sod29-spatial-method-stage.is-convergence .sod29-spatial-method-stage__head small{display:block;min-height:3em}
+.sod29-spatial-convergence__ledger.is-reserved{min-height:54px;display:flex;align-items:center;font-size:14px;color:var(--sms-muted)}
+/* S4 convergence canvas: near-square on phones so the aspect-fitted fan is not surrounded by empty space. */
+.sod29-spatial-method-stage__s4[data-scene="convergence"]{height:clamp(260px,72vw,420px)}
+
+/* S4 lab (3060): toolbar, layer chips and the selected-part panel. DOM controls on the stage's own tokens; no new theme, no literal colors. */
+.sod29-spatial-lab{display:grid;gap:8px}
+.sod29-spatial-lab__bar,.sod29-spatial-lab__layers{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sod29-spatial-lab button:not(.r29-chip):not(.r29-btn),.sod29-spatial-lab__part button:not(.r29-chip):not(.r29-btn){min-height:44px;padding:6px 14px;border:1px solid var(--sms-line-strong);border-radius:999px;background:var(--sms-panel-soft);color:var(--sms-ink);font:inherit;cursor:pointer}
+.sod29-spatial-lab button[aria-pressed="true"]{border-color:var(--sms-accent);box-shadow:0 0 0 1px var(--sms-accent) inset}
+.sod29-spatial-lab__layers button{min-height:44px;font-size:15px}
+.sod29-spatial-convergence__funnel.is-lab{grid-template-columns:minmax(0,1fr)}
+.sod29-spatial-convergence__funnel.is-lab .sod29-spatial-convergence__paths{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:auto;gap:6px}
+.sod29-spatial-lab__part{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--sms-line);border-radius:14px;background:var(--sms-panel-soft);min-height:11em;align-content:start}
+.sod29-spatial-lab__part h4{margin:0;font-size:18px}
+.sod29-spatial-lab__part dl{margin:0;display:grid;gap:4px}
+.sod29-spatial-lab__part dl div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.sod29-spatial-lab__part dt{color:var(--sms-muted);font-size:14px}
+.sod29-spatial-lab__part dd{margin:0;font-variant-numeric:tabular-nums}
+.sod29-spatial-lab__part small,.sod29-spatial-lab__note{font-size:14px;color:var(--sms-muted);margin:0}
+.sod29-spatial-lab__note{color:var(--sms-accent-text)}
+.sod29-spatial-lab__sources{margin:0;font-size:15px}
+.sod29-spatial-lab__sources a{color:var(--sms-accent-text)}
+.sod29-spatial-lab__raziel{display:grid;gap:8px}
+.sod29-spatial-lab__raziel details{font-size:15px}
+.sod29-spatial-lab__raziel summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.sod29-spatial-lab__raziel ul{margin:6px 0;padding-inline-start:18px;display:grid;gap:6px}
+.sod29-spatial-lab__raziel li button{min-height:44px;padding:4px 12px}
+.sod29-spatial-method-stage__s4[data-scene="structure"]{height:clamp(320px,64vw,520px)}
+
+.sod29-spatial-convergence__funnel.is-lab .sod29-spatial-convergence__paths{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.sod29-spatial-convergence__funnel.is-lab .sod29-spatial-convergence__phrase b{font-size:19px}
+
+/* ROYAL mode of the 3D lab (ZURIEL 15.11: "רויאל, כחול מיוחד"). The frame, chips, buttons and rules are the SHARED Royal layer (experience2029/royal2029.css:
+   .r29 / .r29-hall / .r29-chip / .r29-btn / .r29-rule); the sapphire and gold are the canonical brand roles --s29-brand-sapphire / --s29-brand-gold.
+   The 3D stage is a dark "display case" in every theme preset (a sapphire-to-black ground), so gold and sapphire read the same in Day, Parchment and Night. */
+.sod29-spatial-lab-hall{--r29-hue:var(--r29-sapphire);display:grid;gap:12px;padding:14px;min-width:0}
+.sod29-spatial-lab-hall .sod29-spatial-lab__bar,.sod29-spatial-lab-hall .sod29-spatial-lab__layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px}
+.sod29-spatial-lab-hall .sod29-spatial-lab__bar :is(.r29-chip,.r29-btn),.sod29-spatial-lab-hall .sod29-spatial-lab__layers .r29-chip{--r29-hue:var(--r29-gold);padding:4px 10px;font-size:15px;justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-width:0}
+.sod29-spatial-lab-hall .sod29-spatial-lab__bar .r29-chip[aria-pressed="true"]{color:var(--s29-ink);font-weight:800}
+.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4{
+  border:1px solid color-mix(in srgb,var(--r29-gold) 52%,transparent);border-radius:var(--r29-radius-sm);
+  background:
+    radial-gradient(60% 46% at 50% 34%,color-mix(in oklab,var(--r29-sapphire) 46%,black),transparent 74%),
+    radial-gradient(90% 50% at 50% -8%,color-mix(in srgb,var(--r29-gold) 20%,transparent),transparent 62%),
+    radial-gradient(70% 40% at 50% 112%,color-mix(in oklab,var(--r29-sapphire) 40%,black),transparent 70%),
+    linear-gradient(180deg,color-mix(in oklab,var(--r29-sapphire) 20%,black),color-mix(in oklab,var(--r29-sapphire) 8%,black));
+  box-shadow:inset 0 0 0 3px color-mix(in oklab,var(--r29-sapphire) 10%,black),inset 0 0 0 4px color-mix(in srgb,var(--r29-gold) 30%,transparent),0 18px 44px -22px color-mix(in oklab,var(--r29-sapphire) 70%,black)}
+.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 58%,color-mix(in oklab,var(--r29-sapphire) 10%,black) 100%)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__funnel.is-lab{margin-top:2px}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button{border-color:color-mix(in srgb,var(--r29-gold) 30%,var(--s29-line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 11%,var(--s29-panel)),var(--s29-panel));
+  transition:border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button.is-focus{border-color:color-mix(in srgb,var(--r29-gold) 88%,transparent);
+  background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-sapphire) 34%,var(--s29-panel)),color-mix(in srgb,var(--r29-sapphire) 14%,var(--s29-panel)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 46%,transparent),0 8px 22px -10px color-mix(in srgb,var(--r29-sapphire) 90%,transparent)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__quantity b{color:var(--r29-gold-ink);font-family:var(--s29-font-numeric,inherit)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__phrase b{color:var(--s29-hero,var(--s29-ink));font-family:var(--s29-font-ui,inherit)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__phrase small{color:var(--s29-muted)}
+.sod29-spatial-lab-hall .sod29-spatial-lab__part{border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line));
+  background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--r29-sapphire) 22%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 10%,var(--s29-panel)),var(--s29-panel));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 8%,transparent)}
+.sod29-spatial-lab-hall .sod29-spatial-lab__part h4{color:var(--r29-gold-ink);letter-spacing:.02em}
+.sod29-spatial-lab-hall .sod29-spatial-lab__raziel .r29-btn.is-primary{--r29-hue:var(--r29-sapphire);justify-self:start;padding:0 20px;
+  border-color:color-mix(in srgb,var(--r29-gold) 60%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 70%,var(--s29-panel)),color-mix(in srgb,var(--r29-sapphire) 40%,var(--s29-panel)));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 8px 20px -8px color-mix(in srgb,var(--r29-sapphire) 90%,transparent)}
+.sod29-spatial-lab-hall .sod29-spatial-lab__raziel li button{background:transparent}
+.sod29-spatial-lab-hall .sod29-spatial-lab__title{display:grid;gap:6px;justify-items:center;text-align:center}
+.sod29-spatial-lab-hall .sod29-spatial-lab__title b{font-size:var(--s29-type-title,20px);letter-spacing:0;text-wrap:balance;color:var(--r29-gold-ink);font-weight:800;font-family:var(--s29-font-display,var(--s29-font-ui,inherit))}
+.sod29-spatial-lab-hall .sod29-spatial-lab__title .r29-rule{inline-size:min(260px,70%)}
+@media (prefers-reduced-motion:reduce){.sod29-spatial-lab-hall .sod29-spatial-convergence__paths button{transition:none}}
+@media (forced-colors:active){.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4{background:Canvas;border-color:CanvasText;box-shadow:none}.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4::after{display:none}}
+
+/* ============ ROYAL V2 (directions A · B · C) — same engine, model and data; presentation only. Typography = Design V2 tokens; colors = shared Royal roles. ============ */
+.sod29-spatial-lab-hall{--lab-amber:var(--r29-amber);--lab-ink:var(--s29-ink)}
+.sod29-spatial-lab-hall>*,.sod29-museum>*,.sod29-discovery>*,.sod29-research>*{min-width:0}
+.sod29-spatial-lab-hall :is(small,dt,dd,li,summary,td,th,caption,figcaption,em,.sod29-lab-hint){font-size:var(--s29-type-small,15px);line-height:1.5}
+.sod29-spatial-lab-hall :is(button,summary){font-size:var(--s29-type-ui,16px)}
+.sod29-lab-num{font-family:var(--s29-font-numeric,inherit);font-variant-numeric:tabular-nums}
+
+/* backdrop of the royal looks: deep black with a royal-brown (amber) warmth, sapphire depth behind the structure — a display case in every theme preset */
+.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4[data-look="royal"]{
+  background:
+    radial-gradient(62% 52% at 50% 40%,color-mix(in oklab,var(--r29-sapphire) 30%,black),transparent 76%),
+    radial-gradient(90% 55% at 50% -12%,color-mix(in oklab,var(--r29-amber) 26%,transparent),transparent 62%),
+    radial-gradient(80% 42% at 50% 116%,color-mix(in oklab,var(--r29-amber) 18%,black),transparent 72%),
+    linear-gradient(180deg,color-mix(in oklab,var(--r29-amber) 8%,black),color-mix(in oklab,var(--r29-amber) 3%,black))}
+.sod29-spatial-lab-hall .sod29-spatial-method-stage__s4[data-look="royal"]::after{background:radial-gradient(120% 90% at 50% 50%,transparent 52%,color-mix(in oklab,var(--r29-amber) 6%,black) 100%)}
+.sod29-spatial-method-stage__s4[data-scene="structure"]{height:clamp(400px,122vw,600px)}
+.sod29-spatial-lab-hall[data-direction="museum"] .sod29-spatial-method-stage__s4[data-scene="structure"]{height:clamp(430px,128vw,660px)}
+@media (min-width:900px){.sod29-spatial-method-stage__s4[data-scene="structure"]{height:clamp(480px,64vh,640px)}.sod29-spatial-lab-hall[data-direction="museum"] .sod29-spatial-method-stage__s4[data-scene="structure"]{height:clamp(520px,72vh,720px)}}
+
+/* direction switcher (experiment control; preview only) */
+.sod29-lab-directions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.sod29-lab-directions__label{color:var(--s29-muted);font-size:var(--s29-type-small,15px);flex:0 0 100%;text-align:center}
+.sod29-lab-directions .r29-chip{--r29-hue:var(--r29-gold);padding:4px 14px;min-height:44px;font-size:var(--s29-type-ui,16px)}
+.sod29-lab-directions .r29-chip b{font-family:var(--s29-font-numeric,inherit);color:var(--r29-gold-ink);margin-inline-end:4px}
+.sod29-lab-directions__brief{flex:0 0 100%;margin:0;text-align:center;color:var(--s29-muted);font-size:var(--s29-type-small,15px)}
+@media (max-width:520px){.sod29-lab-directions__name{display:none}.sod29-lab-directions .r29-chip{min-width:58px;justify-content:center;padding:4px 12px}.sod29-lab-directions .r29-chip b{margin:0}}
+
+/* three primary actions + secondary control */
+.sod29-lab-primary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.sod29-lab-primary>.r29-chip,.sod29-lab-primary .sod29-lab-more>summary{--r29-hue:var(--r29-gold);min-height:46px;padding:4px 18px;font-size:var(--s29-type-ui,16px);justify-content:center}
+.sod29-lab-primary>.r29-chip[aria-pressed="true"]{font-weight:800}
+.sod29-lab-more{position:relative}
+.sod29-lab-more>summary{font-size:var(--s29-type-ui,16px);font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:4px 16px;border-radius:999px;cursor:pointer;list-style:none;color:var(--s29-ink);
+  border:1px dashed color-mix(in srgb,var(--r29-gold) 44%,var(--s29-line));background:transparent}
+.sod29-lab-more>summary::-webkit-details-marker{display:none}
+.sod29-lab-more>summary::before{content:"⋯";font-size:1.3em;line-height:1;color:var(--r29-gold-ink)}
+.sod29-lab-more[open]>summary{border-style:solid;background:color-mix(in srgb,var(--r29-gold) 10%,var(--s29-panel))}
+.sod29-lab-primary .sod29-lab-more__body{position:absolute;z-index:3;inset-inline-start:0;margin-top:8px;min-width:min(320px,86vw);display:grid;gap:10px;padding:12px;border-radius:var(--r29-radius-sm);
+  border:1px solid color-mix(in srgb,var(--r29-gold) 46%,var(--s29-line));background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 14%,var(--s29-panel)),var(--s29-panel));box-shadow:var(--r29-shadow)}
+.sod29-lab-more__row{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){.sod29-lab-primary .sod29-lab-more{flex:0 0 100%}.sod29-lab-primary .sod29-lab-more__body{position:static;min-width:0;margin-top:8px}.sod29-lab-primary .sod29-lab-more>summary{justify-content:center;width:100%}}
+.sod29-lab-more__row .r29-chip,.sod29-lab-more__row .r29-btn{--r29-hue:var(--r29-gold);min-height:44px;font-size:var(--s29-type-ui,16px)}
+.sod29-museum__details.sod29-lab-more>summary,.sod29-discovery .sod29-lab-more>summary{border-radius:var(--r29-radius-sm)}
+.sod29-museum__details[open],.sod29-discovery .sod29-lab-more[open],.sod29-research .sod29-lab-more[open]{display:grid;gap:10px}
+
+/* path medals (A and B) */
+.sod29-lab-medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+.sod29-lab-hint{grid-column:1/-1;margin:0;color:var(--s29-muted);text-align:center}
+.sod29-lab-medal{display:grid;justify-items:center;gap:2px;min-height:64px;padding:8px 6px;border-radius:var(--r29-radius-sm);cursor:pointer;font:inherit;color:var(--s29-ink);text-align:center;
+  border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line));background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 14%,var(--s29-panel)),var(--s29-panel));
+  transition:border-color 160ms ease,box-shadow 160ms ease}
+.sod29-lab-medal__qty{font-size:var(--s29-type-ui,16px);font-weight:800;color:var(--r29-gold-ink)}
+.sod29-lab-medal__part{font-size:var(--s29-type-small,15px);line-height:1.25;color:var(--s29-muted)}
+.sod29-lab-medal[aria-pressed="true"]{border-color:color-mix(in srgb,var(--r29-gold) 90%,transparent);background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-sapphire) 38%,var(--s29-panel)),color-mix(in srgb,var(--r29-sapphire) 16%,var(--s29-panel)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 46%,transparent),0 10px 24px -12px color-mix(in srgb,var(--r29-sapphire) 90%,transparent)}
+.sod29-lab-medal[aria-pressed="true"] .sod29-lab-medal__part{color:var(--s29-ink)}
+.sod29-lab-medal[data-status]:not([data-status="verified"]){border-style:dashed}
+.sod29-lab-medal:focus-visible,.sod29-research__pick:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+
+/* A · museum cartouche */
+.sod29-museum,.sod29-discovery,.sod29-research{display:grid;gap:12px;min-width:0}
+.sod29-museum__cartouche{margin:0;max-inline-size:100%;overflow:hidden;display:grid;justify-items:center;gap:4px;padding:16px 14px;text-align:center;border-radius:var(--r29-radius-sm);
+  border:1px solid color-mix(in srgb,var(--r29-gold) 50%,transparent);
+  background:radial-gradient(90% 90% at 50% 0%,color-mix(in srgb,var(--r29-sapphire) 24%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in oklab,var(--r29-amber) 7%,var(--s29-panel)),var(--s29-panel));
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-gold) 24%,transparent)}
+.sod29-museum__cartouche figcaption{color:var(--r29-gold-ink);font-weight:800;letter-spacing:.04em}
+.sod29-museum__phrase{margin:0;font:800 var(--s29-type-title,26px)/1.15 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--s29-hero,var(--s29-ink))}
+.sod29-museum__equation{margin:0;max-inline-size:100%;font-size:clamp(18px,6.4vw,calc(var(--s29-type-title,22px) * 1.25));font-weight:800;color:var(--r29-gold-ink);white-space:nowrap}
+.sod29-museum__status{margin:0;color:var(--s29-muted);font-size:var(--s29-type-small,15px)}
+.sod29-museum__cartouche[data-status]:not([data-status="verified"]) .sod29-museum__equation{color:var(--s29-muted)}
+
+/* B · discovery */
+.sod29-discovery__head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sod29-discovery__head b{color:var(--r29-gold-ink);font-size:var(--s29-type-title,20px);font-family:var(--s29-font-display,var(--s29-font-ui,inherit))}
+.sod29-discovery__dots{display:inline-flex;gap:6px}
+.sod29-discovery__dots i{inline-size:10px;block-size:10px;border-radius:50%;border:1px solid color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+.sod29-discovery__dots i[data-on="true"]{background:var(--r29-gold);box-shadow:0 0 8px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-discovery__steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sod29-discovery__steps li{display:grid;gap:2px;padding:10px 14px;border-radius:var(--r29-radius-sm);border:1px solid color-mix(in srgb,var(--r29-gold) 26%,var(--s29-line));background:color-mix(in srgb,var(--r29-sapphire) 9%,var(--s29-panel))}
+.sod29-discovery__steps li[data-latest="true"]{border-color:color-mix(in srgb,var(--r29-gold) 80%,transparent);background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-sapphire) 30%,var(--s29-panel)),var(--s29-panel))}
+.sod29-discovery__steps small{color:var(--s29-muted)}
+.sod29-discovery__steps strong{font-size:calc(var(--s29-type-title,20px) * 1.1);color:var(--s29-hero,var(--s29-ink))}
+.sod29-discovery__steps li[data-kind="unverified"] strong,.sod29-discovery__steps li[data-kind="declared"] strong,.sod29-discovery__steps li[data-kind="missing"] strong{color:var(--s29-muted)}
+.sod29-discovery__steps em{font-style:normal;color:var(--s29-muted)}
+.sod29-discovery__final{margin:0;font-size:clamp(18px,6vw,calc(var(--s29-type-title,22px) * 1.2));font-weight:800;color:var(--r29-gold-ink)}
+.sod29-discovery__final span{font-size:var(--s29-type-small,15px);color:var(--s29-muted);font-weight:600}
+.sod29-discovery__actions{display:flex;flex-wrap:wrap;gap:8px}
+.sod29-discovery__actions .r29-btn{min-height:46px;font-size:var(--s29-type-ui,16px)}
+
+/* C · research lab */
+.sod29-research__tabs{display:flex;gap:8px;flex-wrap:wrap}
+.sod29-research__tabs .r29-chip{--r29-hue:var(--r29-gold);min-height:46px;padding:4px 20px;font-size:var(--s29-type-ui,16px)}
+.sod29-research__tabs .r29-chip[aria-selected="true"]{border-color:color-mix(in srgb,var(--r29-gold) 85%,transparent);background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--r29-gold) 30%,var(--s29-panel)),color-mix(in srgb,var(--r29-gold) 12%,var(--s29-panel)));font-weight:800}
+.sod29-research__panel{display:grid;gap:10px;padding:12px;border-radius:var(--r29-radius-sm);border:1px solid color-mix(in srgb,var(--r29-gold) 30%,var(--s29-line));background:linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) 9%,var(--s29-panel)),var(--s29-panel))}
+.sod29-research__scroll{overflow-x:auto}
+.sod29-research__table{width:100%;border-collapse:collapse}
+.sod29-research__table caption{text-align:start;color:var(--r29-gold-ink);font-weight:800;padding-bottom:6px}
+.sod29-research__table th,.sod29-research__table td{padding:8px 10px;text-align:start;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 16%,var(--s29-line));vertical-align:middle}
+.sod29-research__table thead th{color:var(--s29-muted);font-weight:700;white-space:nowrap}
+.sod29-research__table tr[data-selected="true"]{background:color-mix(in srgb,var(--r29-sapphire) 20%,transparent)}
+.sod29-research__table tr[data-status]:not([data-status="verified"]) td{color:var(--s29-muted)}
+.sod29-research__pick{min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line));background:transparent;color:var(--s29-ink);font:inherit;cursor:pointer;text-align:start}
+.sod29-research__pick[aria-pressed="true"]{border-color:var(--r29-gold);font-weight:800}
+.sod29-research__eq{margin:0;font-size:clamp(18px,6vw,calc(var(--s29-type-title,22px) * 1.2));font-weight:800;color:var(--r29-gold-ink)}
+@media (max-width:640px){
+  .sod29-research__table thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+  .sod29-research__table,.sod29-research__table tbody,.sod29-research__table tr,.sod29-research__table th,.sod29-research__table td{display:block}
+  .sod29-research__table tr{padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 22%,var(--s29-line))}
+  .sod29-research__table th[scope="row"]{border:0;padding:0 0 4px}
+  .sod29-research__table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px}
+  .sod29-research__table td::before{content:attr(data-label);color:var(--s29-muted)}
+}
+
+/* shared detail blocks */
+.sod29-lab-facts,.sod29-lab-source{margin:0;display:grid;gap:6px}
+.sod29-lab-facts>div,.sod29-lab-source>div{display:grid;gap:2px}
+.sod29-lab-facts dt,.sod29-lab-source dt{color:var(--s29-muted)}
+.sod29-lab-facts dd,.sod29-lab-source dd{margin:0}
+.sod29-lab-source a{color:var(--s29-accent-text,var(--r29-azure))}
+.sod29-lab-source__scope{display:block;color:var(--s29-muted)}
+.sod29-lab-note{margin:0;color:var(--s29-accent-text,var(--r29-azure))}
+.sod29-lab-raziel{display:grid;gap:8px}
+.sod29-lab-raziel .r29-btn.is-primary{justify-self:start;min-height:46px;padding:0 20px;font-size:var(--s29-type-ui,16px)}
+.sod29-lab-raziel ul{margin:6px 0;padding-inline-start:18px;display:grid;gap:6px}
+.sod29-lab-raziel summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.sod29-lab-raziel li .r29-btn{min-height:44px}
+@media (prefers-reduced-motion:reduce){.sod29-lab-medal{transition:none}}
+@media (forced-colors:active){.sod29-lab-medal,.sod29-museum__cartouche,.sod29-discovery__steps li,.sod29-research__panel{border:1px solid CanvasText;background:Canvas;box-shadow:none}}
+
+/* The World page styles details/summary/p inside its spatial body at 12–13px (a page-local scale below Design V2). Inside the lab the contract sizes win:
+   supporting copy >= --s29-type-small (15px), interactive labels >= --s29-type-ui (16px). Scoped to the lab hall only; the World page CSS is untouched. */
+.sod29-root.surface-world .sod29-world-spatial-body .sod29-spatial-lab-hall details p{font:400 var(--s29-type-small,15px)/1.55 var(--s29-font-ui);margin:3px 0 0}
+.sod29-root.surface-world .sod29-world-spatial-body .sod29-spatial-lab-hall summary{font:700 var(--s29-type-ui,16px)/1.4 var(--s29-font-ui)}
+.sod29-root.surface-world .sod29-world-spatial-body .sod29-spatial-lab-hall code{font-size:var(--s29-type-small,15px)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__ledger :is(p,small,span,em,summary,figcaption,label,li){font-size:var(--s29-type-small,15px)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__status,.sod29-spatial-lab-hall .sod29-spatial-convergence__phrase small{font-size:var(--s29-type-small,15px)}
+.sod29-spatial-lab-hall .sod29-spatial-lab__title .r29-rule{font-size:var(--s29-type-small,15px)}
+
+/* phones: the lab hall bleeds into the stage's padding and keeps a slim inner padding, so the 3D canvas gets as much of the narrow column as the page allows */
+@media (max-width:640px){
+  .sod29-spatial-lab-hall{margin-inline:-10px;padding:10px 8px}
+  .sod29-spatial-lab-hall .sod29-spatial-method-stage__s4{margin-inline:-2px}
+}
+.sod29-root.surface-world .sod29-world-spatial-body .is-convergence .sod29-spatial-lab-hall .sod29-spatial-convergence__ledger p{font-size:var(--s29-type-small,15px);line-height:1.5}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__ledger :is(.sod29-spatial-method-stage__focus,.sod29-spatial-method-stage__boundary) :is(strong,span,p){font-size:var(--s29-type-small,15px)}
+.sod29-spatial-lab-hall .sod29-spatial-convergence__ledger .sod29-spatial-method-stage__head :is(strong,span,small){font-size:var(--s29-type-small,15px)}
+@media (max-width:520px){.sod29-spatial-lab-hall .sod29-spatial-lab__title b{font-size:var(--s29-type-lead,18px)}.sod29-spatial-lab-hall .sod29-spatial-lab__title .r29-rule{display:none}}
