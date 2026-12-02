@@ -25,6 +25,7 @@ const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
+import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
 import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
 import { seriesLatestFace2029, seriesLatestMember2029 } from "../../lib/nowPublications2029.js";
@@ -342,11 +343,12 @@ function HomeWeekLine({ pulse, before }) {
   </span>;
 }
 
-// ZURIEL 2.12.2026: the opening carries the name and the search only (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
+// ZURIEL 2.12.2026: the opening carries the name, one gematria line (lib/research/homeGematriaLine2029.js) and the search (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
 function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
     <div><h1>{HOME_FIRST_WORDS.heading}</h1></div>
+    <HomeGematriaLine2029 />
     <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
 }

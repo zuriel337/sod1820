@@ -562,6 +562,11 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
   padding: clamp(12px, 3vw, 24px);
 }
 .h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
+.h29-gem-line { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-inline-size: 100%; min-inline-size: 0; text-decoration: none; color: var(--s29-ink); }
+.h29-gem-line-text { display: grid; min-inline-size: 0; line-height: 1.25; }
+.h29-gem-line-text small { color: var(--s29-muted); font-size: 13px; }
+.h29-gem-line-text strong { font: 700 16px/1.3 var(--s29-font-ui); overflow-wrap: anywhere; }
+.h29-gem-line:focus-visible { outline: 2px solid var(--s29-focus-ring, var(--s29-accent)); outline-offset: 3px; border-radius: 999px; }
 .h29-royal-search { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .h29-royal-search-row { display: flex; gap: 8px; }
 .h29-royal-search-row input { flex: 1; min-width: 0; min-height: 44px; }
@@ -583,6 +588,7 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-hero2 h2.k29-in, .h29-hero-copy h2 { margin: 0; font-size: clamp(19px, 3vw, 26px); color: var(--s29-ink); }
 @media (min-width: 761px) {
   .h29-royal-opening { grid-template-columns: auto 1fr minmax(240px, 1fr); }
+  .h29-gem-line { grid-column: 2; grid-row: 2; }
   .h29-royal-search { grid-column: auto; }
 }
 

@@ -41,6 +41,7 @@ function fixture() {
     import {BrowserRouter,useLocation} from 'react-router-dom';
     import {postArticleFramePaletteStyle2029,postArticleFrameConstantStyle2029} from '/src/lib/research/postArticleFrame2029.js';
     import HomeSearch2029 from '/src/components/experience2029/HomeSearch2029.jsx';
+    import HomeGematriaLine2029 from '/src/components/experience2029/HomeGematriaLine2029.jsx';
     import '/src/components/experience2029/royal2029.css';
     import '/src/components/experience2029/homeComposition2029.css';
     const preset=new URLSearchParams(location.search).get('theme')||'dark';
@@ -48,7 +49,7 @@ function fixture() {
     style.textContent='html,body{margin:0}*{box-sizing:border-box}.sod29-root{'+postArticleFramePaletteStyle2029(preset)+' '+postArticleFrameConstantStyle2029()+'background:var(--s29-page);color:var(--s29-ink);min-height:100vh;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}.sod29-input{background:var(--s29-panel-soft);color:var(--s29-ink);border:1px solid var(--s29-line);border-radius:999px;padding:0 14px;font:16px var(--s29-font-ui)}';
     document.head.append(style);
     function Where(){const l=useLocation();window.__where=l.pathname+l.search;return null;}
-    const opening=<section className='h29-royal-opening r29 r29-hall' data-home-royal-opening><span className='r29-medal' aria-hidden='true'>K</span><div><h1>כי לה׳ המלוכה</h1></div><HomeSearch2029 onNavigate={h=>window.__nav=(window.__nav||[]).concat(h)}/></section>;
+    const opening=<section className='h29-royal-opening r29 r29-hall' data-home-royal-opening><span className='r29-medal' aria-hidden='true'>K</span><div><h1>כי לה׳ המלוכה</h1></div><HomeGematriaLine2029/><HomeSearch2029 onNavigate={h=>window.__nav=(window.__nav||[]).concat(h)}/></section>;
     createRoot(document.getElementById('root')).render(<BrowserRouter><Where/><div className='sod29-root' data-frame-theme-preset={preset} dir='rtl' lang='he'>
       <div className='h29 h29-launch' data-r29-surface='front' id='front'>{opening}</div>
       <div id='plain'><section className='r29 r29-hall' style={{padding:12}}><h2>רפרנס ללא חזית</h2></section></div></div></BrowserRouter>);`;
@@ -80,6 +81,16 @@ test("Home opening: scopes route to the right pages; front halls are blue glass 
       await page.locator("[data-home-royal-opening]").waitFor();
       assert.equal(await page.locator("[data-home-royal-opening] p").count(), 0, `${label}: no tagline line`);
       assert.equal(await page.locator("h1").count(), 1);
+      const line = page.locator("[data-home-gematria-line]");
+      assert.equal(await line.count(), 1, `${label}: one gematria line`);
+      assert.equal((await line.locator(".r29-coin").textContent()).trim(), "1237");
+      assert.equal(await line.locator("strong").textContent(), "גדעון איזנקוט ראש הממשלה", `${label}: the phrase exactly as stored`);
+      assert.match(await line.getAttribute("href"), /^\/(?:2029\/)?number\/1237\?/, `${label}: opens the number page`);
+      const order = await page.evaluate(() => { const l = document.querySelector("[data-home-gematria-line]").getBoundingClientRect(), s = document.querySelector(".h29-royal-search").getBoundingClientRect(), c = document.querySelector("[data-home-gematria-line] .r29-coin").getBoundingClientRect();
+        return { above: l.bottom <= s.top + 1 || l.right <= s.left + 1 || l.left >= s.right - 1, coinH: c.height, coinW: c.width }; });
+      assert.ok(order.above, `${label}: the line is above the search (or beside it on a wide row)`);
+      if (width < 761) assert.ok(await page.evaluate(() => document.querySelector("[data-home-gematria-line]").getBoundingClientRect().bottom <= document.querySelector(".h29-royal-search").getBoundingClientRect().top + 1), `${label}: on a phone the line is above the search box`);
+      assert.ok(order.coinH >= 44, `${label}: coin target ${order.coinH}`);
       const search = page.getByRole("searchbox");
       assert.equal(await search.getAttribute("aria-label"), "חיפוש בפוסטים", `${label}: default scope = posts`);
       const chips = page.locator(".h29-royal-search-scopes .r29-chip");
