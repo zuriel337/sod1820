@@ -2731,14 +2731,19 @@ test('native save: private by default; publishing on my page is an explicit choi
   },{realHost:true});
  });
 
-test('unified research matrix places its controls beside or above it and keeps save and publish reachable',
+test('unified research matrix places its controls left or above and shows three verified findings',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
   for(const mobile of [false,true])await withNative({width:mobile?390:1440,height:900},async page=>{
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>{
       window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
       window.__openSavedMatrix({id:'research-layout-fixture',title:'תורה קדשה',search_term:'תורה קדשה',scope:'torah',
-        status:'published',visibility:'public',skip_distance:10065,start_index:50890,direction:'down',corpus_id:'0b022e8eef6f9c16',positions:{}});
+        status:'published',visibility:'public',skip_distance:10065,start_index:50890,direction:'fwd',corpus_id:'0b022e8eef6f9c16',
+        positions:{findings:[
+          {t:'התורה',sh:['20132_-1_131400'],color:'#2f9e5a'},
+          {t:'אמיתית',sh:['10066_-1_111271'],color:'#3b82d6'},
+          {t:'בריתאור',sh:['2_1_60935'],color:'#e0851b'},
+        ]}});
     });
     const rail=page.getByRole('group',{name:'מסך מלא ופריסת שורות',exact:true});
     const actions=page.getByRole('group',{name:'שמירה ופרסום',exact:true});
@@ -2746,6 +2751,15 @@ test('unified research matrix places its controls beside or above it and keeps s
     const publish=actions.getByRole('button',{name:'פרסם את הממצא',exact:true});
     await page.getByRole('button',{name:'פתח למחקר',exact:true}).click();
     await rail.waitFor();
+    const restored=await page.evaluate(()=>({
+      axis:window.__state.axis.hitId,
+      findings:window.__state.findings.map(finding=>[finding.t,finding.hits.filter(hit=>hit.verified&&hit.shown).map(hit=>hit.hitId)]),
+    }));
+    assert.deepEqual(restored,{axis:'10065_1_50890',findings:[
+      ['התורה',['20132_-1_131400']],['אמיתית',['10066_-1_111271']],['בריתאור',['2_1_60935']],
+    ]});
+    const stage=page.locator('.els29-native-stage');
+    assert.equal(await stage.locator('.is-finding[data-els-index="60941"]').count(),1);
     for(const width of mobile?[320,360,390,430]:[1440]){
       await page.setViewportSize({width,height:900});
       for(const theme of ['light','parchment','dark']){
@@ -2753,12 +2767,12 @@ test('unified research matrix places its controls beside or above it and keeps s
         const geometry=await rail.evaluate(element=>{
           const box=element.getBoundingClientRect();
           const matrix=element.nextElementSibling.getBoundingClientRect();
-          return {railLeft:box.left,railTop:box.top,railBottom:box.bottom,matrixRight:matrix.right,matrixTop:matrix.top,
+          return {railRight:box.right,railTop:box.top,railBottom:box.bottom,matrixLeft:matrix.left,matrixTop:matrix.top,
             matrixBottom:matrix.bottom,overflow:document.documentElement.scrollWidth>innerWidth};
         });
         if(mobile)assert.ok(geometry.railBottom<=geometry.matrixTop+1,JSON.stringify({width,theme,geometry}));
         else {
-          assert.ok(geometry.railLeft>=geometry.matrixRight-1,JSON.stringify(geometry));
+          assert.ok(geometry.railRight<=geometry.matrixLeft+1,JSON.stringify(geometry));
           assert.ok(geometry.railTop<geometry.matrixBottom,JSON.stringify(geometry));
         }
         assert.equal(geometry.overflow,false,`${width}/${theme}`);
@@ -2768,8 +2782,25 @@ test('unified research matrix places its controls beside or above it and keeps s
         }
       }
     }
+    const contextControls=page.getByRole('group',{name:mobile?'כלי המטריצה':'מחקר ליד המטריצה',exact:true});
+    for(const [label,heading] of [['תוצאות','תוצאות החיפוש'],['סריקה וממצאים','סריקה וממצאים']]){
+      const control=contextControls.getByRole('button',{name:label,exact:true});
+      const measurement=await control.evaluate(async element=>{
+        const {elsUiAction}=await import('/src/lib/research/elsTelemetry2029.js');
+        return elsUiAction({type:'click',target:element},element.closest('[data-els-native-telemetry]'));
+      });
+      assert.equal(measurement.region,'tools');
+      await control.click();
+      await page.locator('#els29-context-panel').getByText(heading,{exact:true}).waitFor();
+      await page.getByRole('button',{name:'סגור כלי מטריצה',exact:true}).click();
+      assert.equal(await control.evaluate(element=>element===document.activeElement),true);
+    }
     if(process.env.ELS_SCREENSHOT_DIR){
-      const stage=page.locator('.els29-native-stage');
+      if(!mobile)await stage.locator('.els29-native-matrix-scroll').evaluate(view=>{
+        const cells=Array.from(view.querySelectorAll('.is-axis,.is-finding'),element=>element.getBoundingClientRect());
+        const viewport=view.getBoundingClientRect();
+        view.scrollLeft+=(Math.min(...cells.map(cell=>cell.left))+Math.max(...cells.map(cell=>cell.right)))/2-(viewport.left+viewport.width/2);
+      });
       await stage.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,`els-research-matrix-${mobile?'mobile':'desktop'}.png`)});
     }
   },{realHost:true,loadGolden:false,mobile,tier:'registered'});
