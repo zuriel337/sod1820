@@ -3,7 +3,7 @@
  "base": "http://127.0.0.1:4173",
  "device": "Pixel 5",
  "preset": "light",
- "startedAt": "2026-12-02T15:58:04.759Z",
+ "startedAt": "2026-12-02T16:07:13.330Z",
  "screens": [
   {
    "id": "research-data",
@@ -47,9 +47,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -88,7 +88,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 7.57,
+      "min": 7.96,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -100,13 +100,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -272,9 +272,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -313,7 +313,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 7.57,
+      "min": 7.96,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -325,13 +325,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -510,9 +510,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -551,7 +551,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 7.57,
+      "min": 7.96,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -563,13 +563,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -735,9 +735,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -776,7 +776,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 7.57,
+      "min": 7.96,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -788,13 +788,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "השמורים והמחקר שלי",
       "fails": 0
      },
@@ -979,9 +979,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -1020,7 +1020,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1032,7 +1032,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -1044,7 +1044,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1074,7 +1074,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -1272,9 +1272,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -1313,7 +1313,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1325,7 +1325,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -1337,7 +1337,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1361,7 +1361,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -1503,9 +1503,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -1544,7 +1544,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1556,7 +1556,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -1568,7 +1568,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1592,7 +1592,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -1771,9 +1771,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -1812,7 +1812,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1824,7 +1824,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -1836,7 +1836,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -1866,7 +1866,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -1892,7 +1892,7 @@
     "palette": {
      "blue": 9.1,
      "gold": 0.5,
-     "brownWarm": 0.6
+     "brownWarm": 0.5
     },
     "fails": [],
     "frameFails": [
@@ -1990,9 +1990,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -2031,7 +2031,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2043,7 +2043,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -2055,7 +2055,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2203,9 +2203,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -2244,7 +2244,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2256,7 +2256,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -2268,7 +2268,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2298,7 +2298,7 @@
      },
      "button-quiet": {
       "n": 4,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -2416,9 +2416,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -2457,7 +2457,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2469,7 +2469,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -2481,7 +2481,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2511,7 +2511,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -2635,9 +2635,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -2676,7 +2676,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2688,7 +2688,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -2700,7 +2700,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2730,7 +2730,7 @@
      },
      "button-quiet": {
       "n": 3,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "עוקב",
       "fails": 0
      },
@@ -2878,9 +2878,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -2919,7 +2919,7 @@
      },
      "header:main": {
       "n": 2,
-      "min": 9.36,
+      "min": 9.67,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2931,7 +2931,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -2943,7 +2943,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "מעקב ועדכונים",
       "fails": 0
      },
@@ -2961,7 +2961,7 @@
      },
      "button-quiet": {
       "n": 2,
-      "min": 6.56,
+      "min": 8.4,
       "minText": "ניסיון נוסף",
       "fails": 0
      },
@@ -3115,9 +3115,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -3156,7 +3156,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3168,7 +3168,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -3180,7 +3180,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3346,9 +3346,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -3387,7 +3387,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3399,7 +3399,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -3411,7 +3411,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3423,9 +3423,9 @@
      },
      "button-quiet": {
       "n": 1,
-      "min": 3.88,
+      "min": 4.97,
       "minText": "→ לכל השיחות",
-      "fails": 1
+      "fails": 0
      },
      "bar:button-other": {
       "n": 4,
@@ -3463,24 +3463,7 @@
      "gold": 0.4,
      "brownWarm": 0.6
     },
-    "fails": [
-     {
-      "text": "→ לכל השיחות",
-      "kind": "button-quiet",
-      "cls": "r29-btn is-quiet",
-      "chain": "button.r29-btn<div<div<div",
-      "ratio": 3.88,
-      "worst": 3.36,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       195,
-       184,
-       181
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [
      {
       "text": "כי לה׳ המלוכה",
@@ -3650,9 +3633,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -3691,7 +3674,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3703,7 +3686,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -3715,7 +3698,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3853,9 +3836,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -3894,7 +3877,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -3906,7 +3889,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -3918,7 +3901,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4072,9 +4055,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -4113,7 +4096,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4125,7 +4108,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -4137,7 +4120,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4291,9 +4274,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -4332,7 +4315,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4344,7 +4327,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -4356,7 +4339,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4368,9 +4351,9 @@
      },
      "button-quiet": {
       "n": 1,
-      "min": 3.81,
+      "min": 4.88,
       "minText": "ניסיון נוסף",
-      "fails": 1
+      "fails": 0
      },
      "bar:button-other": {
       "n": 4,
@@ -4396,24 +4379,7 @@
      "gold": 0.6,
      "brownWarm": 1
     },
-    "fails": [
-     {
-      "text": "ניסיון נוסף",
-      "kind": "button-quiet",
-      "cls": "r29-btn is-quiet",
-      "chain": "button.r29-btn<p<div<div",
-      "ratio": 3.81,
-      "worst": 3.39,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       192,
-       183,
-       178
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [
      {
       "text": "כי לה׳ המלוכה",
@@ -4509,9 +4475,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -4550,7 +4516,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4562,7 +4528,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -4574,7 +4540,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4586,9 +4552,9 @@
      },
      "button-quiet": {
       "n": 1,
-      "min": 3.92,
+      "min": 5.02,
       "minText": "ניסיון נוסף",
-      "fails": 1
+      "fails": 0
      },
      "bar:button-other": {
       "n": 4,
@@ -4614,24 +4580,7 @@
      "gold": 0.6,
      "brownWarm": 1.1
     },
-    "fails": [
-     {
-      "text": "ניסיון נוסף",
-      "kind": "button-quiet",
-      "cls": "r29-btn is-quiet",
-      "chain": "button.r29-btn<p<div<div",
-      "ratio": 3.92,
-      "worst": 3.32,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       197,
-       185,
-       178
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [
      {
       "text": "כי לה׳ המלוכה",
@@ -4727,9 +4676,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -4768,7 +4717,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.36,
+      "min": 9.68,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4780,7 +4729,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -4792,7 +4741,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "הודעות",
       "fails": 0
      },
@@ -4804,9 +4753,9 @@
      },
      "button-quiet": {
       "n": 1,
-      "min": 3.88,
+      "min": 4.97,
       "minText": "→ לכל השיחות",
-      "fails": 1
+      "fails": 0
      },
      "bar:button-other": {
       "n": 4,
@@ -4838,24 +4787,7 @@
      "gold": 0.5,
      "brownWarm": 0.8
     },
-    "fails": [
-     {
-      "text": "→ לכל השיחות",
-      "kind": "button-quiet",
-      "cls": "r29-btn is-quiet",
-      "chain": "button.r29-btn<div<div<div",
-      "ratio": 3.88,
-      "worst": 3.36,
-      "need": 4.5,
-      "px": 16,
-      "est": false,
-      "bg": [
-       195,
-       184,
-       181
-      ]
-     }
-    ],
+    "fails": [],
     "frameFails": [
      {
       "text": "כי לה׳ המלוכה",
@@ -4969,9 +4901,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -5010,7 +4942,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 5.07,
+      "min": 5.33,
       "minText": "הדף שלי",
       "fails": 0
      },
@@ -5022,13 +4954,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "header:button-quiet": {
       "n": 1,
-      "min": 7.06,
+      "min": 9.04,
       "minText": "איך זה נראה לאורחים",
       "fails": 0
      },
@@ -5040,7 +4972,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "הדף שלי",
       "fails": 0
      },
@@ -5058,7 +4990,7 @@
      },
      "button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "צפייה בדף הציבורי",
       "fails": 0
      },
@@ -5212,9 +5144,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -5253,7 +5185,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 5.07,
+      "min": 5.33,
       "minText": "עורך הדף",
       "fails": 0
      },
@@ -5265,13 +5197,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "header:button-quiet": {
       "n": 1,
-      "min": 7.06,
+      "min": 9.04,
       "minText": "איך זה נראה לאורחים",
       "fails": 0
      },
@@ -5283,7 +5215,7 @@
      },
      "gold-ink": {
       "n": 1,
-      "min": 5.77,
+      "min": 7.39,
       "minText": "עורך הדף",
       "fails": 0
      },
@@ -5295,7 +5227,7 @@
      },
      "button-quiet": {
       "n": 2,
-      "min": 6.99,
+      "min": 8.96,
       "minText": "👁 תצוגה מקדימה ←",
       "fails": 0
      },
@@ -5443,9 +5375,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -5484,7 +5416,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 8.28,
+      "min": 8.69,
       "minText": "פרופיל ותמונה",
       "fails": 0
      },
@@ -5496,13 +5428,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "header:button-quiet": {
       "n": 1,
-      "min": 7.06,
+      "min": 9.04,
       "minText": "איך זה נראה לאורחים",
       "fails": 0
      },
@@ -5514,7 +5446,7 @@
      },
      "gold-ink": {
       "n": 3,
-      "min": 5.12,
+      "min": 6.56,
       "minText": "📷 העלאת תמונה מהמכשיר",
       "fails": 0
      },
@@ -5538,7 +5470,7 @@
      },
      "button-quiet": {
       "n": 2,
-      "min": 6.22,
+      "min": 7.97,
       "minText": "או הדבק קישור (URL)",
       "fails": 0
      },
@@ -5674,9 +5606,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -5715,7 +5647,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.37,
+      "min": 9.68,
       "minText": "הפנקס שלי",
       "fails": 0
      },
@@ -5727,7 +5659,7 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
@@ -5739,7 +5671,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.73,
+      "min": 7.34,
       "minText": "הפנקס שלי",
       "fails": 0
      },
@@ -5887,9 +5819,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -5928,7 +5860,7 @@
      },
      "header:main": {
       "n": 1,
-      "min": 9.24,
+      "min": 9.66,
       "minText": "ההתקדמות שלי",
       "fails": 0
      },
@@ -5940,13 +5872,13 @@
      },
      "header:button-gold": {
       "n": 1,
-      "min": 6.38,
+      "min": 8.17,
       "minText": "האזור האישי",
       "fails": 0
      },
      "header:button-quiet": {
       "n": 1,
-      "min": 7.06,
+      "min": 9.04,
       "minText": "איך זה נראה לאורחים",
       "fails": 0
      },
@@ -5958,7 +5890,7 @@
      },
      "gold-ink": {
       "n": 6,
-      "min": 5.78,
+      "min": 7.41,
       "minText": "ההתקדמות שלי",
       "fails": 0
      },
@@ -6153,9 +6085,9 @@
       1
      ],
      "--pa29-gold-ink": [
-      103,
-      81,
-      48,
+      74,
+      68,
+      60,
       1
      ],
      "--s29-brand-gold": [
@@ -6200,7 +6132,7 @@
      },
      "gold-ink": {
       "n": 2,
-      "min": 5.76,
+      "min": 7.38,
       "minText": "רחל לוי",
       "fails": 0
      },
@@ -6873,8 +6805,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 4,
     "baseline:track_visit": 4,
-    "baseline:claim_research_lead": 2,
     "users": 4,
+    "baseline:claim_research_lead": 2,
     "research_state_snapshot_v1": 3,
     "user_notifications": 3,
     "dm_inbox": 3,
@@ -6988,7 +6920,7 @@
      "kind": "rpc:dm_inbox"
     }
    ],
-   "seconds": 37
+   "seconds": 38
   },
   "research-empty": {
    "answered": {
@@ -7040,7 +6972,7 @@
      "kind": "rpc:dm_inbox"
     }
    ],
-   "seconds": 13
+   "seconds": 14
   },
   "research-fail": {
    "answered": {
@@ -7107,7 +7039,7 @@
      "expected": true
     }
    ],
-   "seconds": 41
+   "seconds": 42
   },
   "research-long-token": {
    "answered": {
@@ -7121,9 +7053,9 @@
     "research_state_snapshot_v1": 1,
     "user_notifications": 1,
     "dm_inbox": 1,
-    "baseline:posts": 3,
     "baseline:topic_cards_public": 1,
-    "baseline:world_group_source_arrivals_v2": 1
+    "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3
    },
    "unexpected": [
     {
@@ -7172,14 +7104,14 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 7,
     "dm_inbox": 2,
-    "notification_channel_state_v1": 3,
-    "notification_channel_sending_v1": 3,
     "notification_prefs": 2,
     "wa_account_links": 1,
+    "notification_channel_state_v1": 3,
+    "notification_channel_sending_v1": 3,
     "contributors": 2,
     "baseline:topic_cards_public": 1,
-    "baseline:world_group_source_arrivals_v2": 1,
     "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1,
     "watch_toggle": 1,
     "notification_channel_set_v1": 2
    },
@@ -7213,15 +7145,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
-    },
-    {
-     "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
     },
     {
      "phase": "follows-mark-all",
@@ -7277,7 +7209,7 @@
      "kind": "rpc:notification_channel_sending_v1"
     }
    ],
-   "seconds": 58
+   "seconds": 62
   },
   "follows-unfollow-failed": {
    "answered": {
@@ -7286,18 +7218,18 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
-    "notification_channel_state_v1": 1,
     "notification_prefs": 2,
     "wa_account_links": 1,
+    "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
     "contributors": 2,
     "baseline:topic_cards_public": 1,
-    "baseline:posts": 3,
     "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3,
     "watch_toggle": 1
    },
    "unexpected": [
@@ -7335,11 +7267,11 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "rpc:notification_channel_state_v1"
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
+     "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
@@ -7358,7 +7290,7 @@
      "kind": "prefs:read"
     }
    ],
-   "seconds": 19
+   "seconds": 20
   },
   "follows-guest": {
    "answered": {
@@ -7367,8 +7299,8 @@
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
     "baseline:topic_cards_public": 1,
-    "baseline:posts": 3,
-    "baseline:world_group_source_arrivals_v2": 1
+    "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3
    },
    "unexpected": [
     {
@@ -7400,7 +7332,7 @@
     }
    ],
    "calls": [],
-   "seconds": 11
+   "seconds": 12
   },
   "follows-continuity": {
    "answered": {
@@ -7413,9 +7345,9 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
+    "notification_channel_state_v1": 2,
     "notification_prefs": 1,
     "wa_account_links": 1,
-    "notification_channel_state_v1": 2,
     "notification_channel_sending_v1": 2,
     "contributors": 1,
     "baseline:topic_cards_public": 1,
@@ -7453,11 +7385,11 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
+     "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "rpc:notification_channel_state_v1"
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
@@ -7488,8 +7420,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
     "notification_prefs": 1,
@@ -7558,7 +7490,7 @@
      "kind": "rpc:notification_channel_sending_v1"
     }
    ],
-   "seconds": 21
+   "seconds": 22
   },
   "follows-channels-not-ready": {
    "answered": {
@@ -7571,14 +7503,14 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
-    "notification_prefs": 1,
-    "wa_account_links": 1,
     "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
     "contributors": 1,
     "baseline:topic_cards_public": 1,
-    "baseline:world_group_source_arrivals_v2": 1,
-    "baseline:posts": 3
+    "baseline:posts": 3,
+    "baseline:world_group_source_arrivals_v2": 1
    },
    "unexpected": [
     {
@@ -7620,15 +7552,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
-    },
-    {
-     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
     }
    ],
    "seconds": 20
@@ -7640,13 +7572,13 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "user_notifications": 3,
     "dm_inbox": 1,
+    "notification_channel_state_v1": 1,
     "notification_prefs": 1,
     "wa_account_links": 1,
-    "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -7692,18 +7624,18 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
+     "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "rpc:notification_channel_state_v1"
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
     }
    ],
-   "seconds": 16
+   "seconds": 17
   },
   "messages": {
    "answered": {
@@ -7716,11 +7648,11 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 5,
+    "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
     "baseline:world_group_source_arrivals_v2": 1,
-    "baseline:topic_cards_public": 1,
-    "api/contributor-self": 1,
     "dm_thread": 2,
+    "api/contributor-self": 1,
     "dm_send": 2,
     "replies_to_me": 2
    },
@@ -7812,7 +7744,7 @@
      "before": "2026-12-01T00:10:00.000Z"
     }
    ],
-   "seconds": 40
+   "seconds": 43
   },
   "messages-empty": {
    "answered": {
@@ -7826,8 +7758,8 @@
     "user_notifications": 1,
     "dm_inbox": 2,
     "baseline:topic_cards_public": 1,
-    "baseline:posts": 3,
     "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3,
     "replies_to_me": 1
    },
    "unexpected": [
@@ -7878,13 +7810,14 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 1,
     "dm_inbox": 4,
     "baseline:topic_cards_public": 1,
-    "baseline:posts": 3,
     "baseline:world_group_source_arrivals_v2": 1,
+    "baseline:posts": 3,
+    "notification_prefs": 1,
     "replies_to_me": 1,
     "api/contributor-self": 1,
     "dm_thread": 1
@@ -7942,6 +7875,10 @@
      "kind": "rpc:dm_inbox"
     },
     {
+     "phase": "load /2029/me/messages",
+     "kind": "prefs:read"
+    },
+    {
      "phase": "messages-inbox-failed",
      "kind": "rpc:dm_inbox"
     },
@@ -7962,7 +7899,7 @@
      "limit": 80
     }
    ],
-   "seconds": 26
+   "seconds": 27
   },
   "quick": {
    "answered": {
@@ -8116,23 +8053,23 @@
      "kind": "rpc:dm_inbox"
     }
    ],
-   "seconds": 69
+   "seconds": 71
   },
   "panel": {
    "answered": {
     "baseline:link_identity": 2,
-    "baseline:site_flags": 3,
+    "baseline:site_flags": 4,
     "baseline:user_activity": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "baseline:ingest_event": 2,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
+    "user_notifications": 2,
+    "dm_inbox": 1,
     "baseline:topic_cards_public": 2,
     "contributors": 2,
     "baseline:posts": 8,
     "baseline:world_group_source_arrivals_v2": 1,
-    "user_notifications": 2,
-    "dm_inbox": 1,
     "notification_prefs": 1,
     "profiles": 1
    },
@@ -8164,12 +8101,6 @@
     {
      "phase": "load /2029",
      "kind": "supabase-unmocked",
-     "method": "POST",
-     "url": "/rest/v1/rpc/fn_method_value"
-    },
-    {
-     "phase": "load /2029",
-     "kind": "supabase-unmocked",
      "method": "GET",
      "url": "/rest/v1/gematria_words?select=phrase%2Cragil%2Ccreated_at%2Cvisibility_changed_at&is_verified=eq.true&is_published=eq.true&or=%28is_encrypted.is.null%2Cis_encr"
     },
@@ -8178,6 +8109,12 @@
      "kind": "supabase-unmocked",
      "method": "GET",
      "url": "/rest/v1/research_contributions?select=id%2Cauthor_user_id%2Cauthor_contributor_id%2Cauthor_name%2Ccreated_at&status=eq.approved&created_at=gte.2026-11-25T16%3A"
+    },
+    {
+     "phase": "load /2029",
+     "kind": "supabase-unmocked",
+     "method": "POST",
+     "url": "/rest/v1/rpc/fn_method_value"
     },
     {
      "phase": "load /2029",
@@ -8217,9 +8154,9 @@
      "kind": "prefs:read"
     }
    ],
-   "seconds": 13
+   "seconds": 14
   }
  },
  "errors": [],
- "finishedAt": "2026-12-02T16:05:10.389Z"
+ "finishedAt": "2026-12-02T16:14:38.170Z"
 }
