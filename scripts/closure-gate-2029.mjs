@@ -121,7 +121,11 @@ export function ownerRecord(item, rows) {
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
   // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
   const parkedRow = r => item.kind !== "pr" && /PARKED|מושה/i.test(r.status || "");
-  const statements = mentions.filter(r => claimed(r) || parkedRow(r)).sort(byTime), hit = statements[0] || mentions.sort(byTime)[0];
+  // v19 finding (2.12.2026, again): an export aggregate carries a group's claim FLAG while its status is the group's LATEST row. A group that once claimed and then filed an AFTER summary naming another work item's PR
+  // is a historical claimant, not a live one; it must not outrank a live claim (or a recorded park) on that PR. Live statements decide first, historical claim groups only when no live statement exists.
+  const live = r => CLAIM_RE.test(r.status || "") || parkedRow(r);
+  const liveStatements = mentions.filter(live).sort(byTime), historical = mentions.filter(r => !live(r) && claimed(r)).sort(byTime);
+  const statements = liveStatements.length ? liveStatements : historical, hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
@@ -672,6 +676,25 @@ export function gateDirs(cwd = process.cwd()) {
   return { board: join(resolve(cwd, g("rev-parse", "--git-common-dir")), "closure-gate"), task: join(g("rev-parse", "--absolute-git-dir"), "closure-gate") };
 }
 
+// Merge receipts (ZURIEL 2.12.2026, after the #1650 merge ran although the gate had answered COORDINATION_UNVERIFIED): every `--merge-check` leaves the LAST verdict it gave
+// for a PR in the shared gate directory, READY or not. The merge guard in the Claude hook (scripts/closure-gate-hook-2029.mjs) lets a merge through only when the last
+// receipt of that PR is APPROVAL_READY for the exact head being merged, from an export no older than the approval limit, with no branch added since. Same directory and same
+// hook as every other gate decision; no second mechanism.
+export const MERGE_RECEIPT_FILE = "merge-receipts.json";
+// Names of the remote branches (names only: a branch that moved is known to the export, a branch that appeared is not). null when git cannot answer.
+export function remoteBranchNames(cwd = process.cwd()) {
+  try { return run("git", ["ls-remote", "--heads", "origin"], cwd).split("\n").filter(Boolean).map(l => l.split("\t")[1]?.replace(/^refs\/heads\//, "")).filter(Boolean).sort(); } catch { return null; }
+}
+export function mergeReceiptOf({ number, givenHead = null, item = null, verdict, exit, worklogAt = null, branches = null, now = Date.now() }) {
+  return { number, givenHead, headFull: item?.headFull || null, verdict, exit, worklogAt, branches, at: new Date(now).toISOString() };
+}
+export function readMergeReceipts(dir) { try { return JSON.parse(readFileSync(join(dir, MERGE_RECEIPT_FILE), "utf8")) || {}; } catch { return {}; } }
+export function writeMergeReceipt(dir, receipt) {
+  mkdirSync(dir, { recursive: true });
+  const all = readMergeReceipts(dir); all[String(receipt.number)] = receipt;   // the latest answer replaces the earlier one, READY or not
+  writeFileSync(join(dir, MERGE_RECEIPT_FILE), JSON.stringify(all));
+}
+
 // Enforcement mode of the LOCAL hooks (ZURIEL 2.12.2026): off = report only (never blocks local work), on = block per law v19 §95.
 // The one switch the git hooks and the CI step already read: git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1.
 export function enforcing(cwd = process.cwd(), env = process.env) {
@@ -819,7 +842,9 @@ function main(argv) {
     const v = mergeCheck({ number, head: arg(argv, "--head"), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals,
       contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false });
     v.problems.forEach(p => console.log(`  ${p}`)); v.notes.forEach(n => console.log(`  ${n}`));
-    console.log(`שער האישור: ${v.verdict}`); return v.exit;
+    console.log(`שער האישור: ${v.verdict}`);
+    try { writeMergeReceipt(gateDirs(cwd).board, mergeReceiptOf({ number, givenHead: arg(argv, "--head"), item: me, verdict: v.verdict, exit: v.exit, worklogAt: e.worklogAt || null, branches: e.branchNames !== undefined ? e.branchNames : remoteBranchNames(cwd) })); } catch (err) { console.log(`  אזהרה: קבלת המיזוג לא נשמרה (${String(err.message || err).slice(0, 80)}): ה־Hook יחסום מיזוג עד בדיקה חדשה`); }
+    return v.exit;
   }
   if (mode === "--scope") {
     const scope = listAfter(argv, "--scope").map(norm);

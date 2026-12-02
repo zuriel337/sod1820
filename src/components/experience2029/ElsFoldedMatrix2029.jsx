@@ -23,7 +23,8 @@ const rowHeight = el => {
 
 // Research mode only. Exact divisors of the axis skip put whole rows between its letters.
 // The engine provides both the rendered window and its identity for local discovery.
-export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onExit, onAxis, presentation, presentationPlan, initialProjection = null, restoreKey = null }) {
+export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onExit, onAxis, presentation, presentationPlan, highlightedFinding, initialProjection = null, restoreKey = null }) {
+  const highlightedCells = useMemo(() => new Set(highlightedFinding?.indices), [highlightedFinding]);
   const axisHitId = state?.axis?.hitId || null, scope = state?.scope || null;
   const axisLength = Number(state?.axis?.length) || 5;
   const zoom = Number(state?.ui?.zoom) || 1;
@@ -217,12 +218,14 @@ export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHi
             {Array.from(line).map((letter, c) => {
               const index = (data.r0 + r) * width + band.c0 + c;
               const revealAt = presentationPlan?.earliest.get(index);
-              const concealed = presentation && revealAt != null && revealAt > presentation.index;
+              const concealed = presentation && (presentationPlan?.omitted?.has(index) || revealAt != null && revealAt > presentation.index);
               const mark = concealed ? null : markAt.get(`${r}-${c}`);
               const start = mark?.start && mark.start[0] === r && mark.start[1] === c;
               const axisAction = mark?.axis ? onAxis : undefined;
               return <span key={c} className={`els29-native-cell${mark ? (mark.axis ? " is-axis" : " is-finding") : ""}${start ? " is-start" : ""}`}
                 data-els-index={index}
+                data-finding-current={mark && highlightedCells.has(index) || undefined}
+                data-discovery-shared={presentation?.mode === "discovery" && presentationPlan.steps[presentation.index]?.shared === index ? "true" : undefined}
                 data-focused-hit={mark?.hitId === band.hitId ? "" : undefined}
                 aria-hidden={axisAction && start ? undefined : true}
                 aria-label={axisAction && start ? "פתח פעולות לציר" : undefined}

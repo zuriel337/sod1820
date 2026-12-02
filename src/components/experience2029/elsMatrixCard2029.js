@@ -11,7 +11,7 @@ const HEADER = 112;
 
 // Layout and colors come from the same admitted matrix and Royal tokens as the reader.
 // PNG rendering changes neither the corpus nor the window's absolute positions.
-export function projectElsMatrixCard(state, theme = "dark") {
+export function projectElsMatrixCard(state, theme = "dark", { publication = false } = {}) {
   const matrix = state?.matrix;
   if (state?.verification?.state !== "MATCH" || !Array.isArray(matrix?.rows) || !matrix.rows.length
     || !Number.isSafeInteger(matrix.S) || matrix.S < 2 || !Number.isSafeInteger(matrix.cw) || matrix.cw < 1
@@ -23,7 +23,8 @@ export function projectElsMatrixCard(state, theme = "dark") {
     if (!state.ui?.hideMain || mark.type !== "main") marks.set(mark.i, mark);
   }
   const window = fitWindow({ ...matrix, mainCol: state.geometry?.mainCol },
-    [...marks.values()].map(mark => ({ i: mark.i, main: mark.type === "main" })));
+    [...marks.values()].map(mark => ({ i: mark.i, main: mark.type === "main" })),
+    undefined, publication ? { minCols: 9 } : undefined);
   const size = freeCellPx(window.cw, 1, { min: CARD_CELL_MIN });
   const stride = size + CELL_GAP;
   const wordTones = new Map();
@@ -36,7 +37,7 @@ export function projectElsMatrixCard(state, theme = "dark") {
     for (let c = window.c0; c < window.c0 + window.cw; c++) {
       const i = r * matrix.S + c;
       const mark = marks.get(i);
-      const fill = mark?.type === "main" ? wordTones.get(i) || palette.matrix.axis
+      const fill = mark?.type === "main" ? (!publication && wordTones.get(i)) || palette.matrix.axis
         : mark ? projectFindingColor(mark.color, palette) : null;
       row.push({ i, text: matrix.rows[r - matrix.r0][c - matrix.c0], fill, type: mark?.type || null });
     }
@@ -58,7 +59,7 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
   if (format === "download") return drawMatrix(canvas, card, lockup, true);
   if (!(format === "share" || format in mediaSizes)) return false;
   const matrix = card.bitmap || document.createElement("canvas");
-  if (!card.bitmap && !drawMatrix(matrix, card, null, false)) return false;
+  if (!card.bitmap && !drawMatrix(matrix, card, null, false, mediaSizes.opening)) return false;
   const context = canvas.getContext("2d");
   if (!context || !matrix.width || !matrix.height) return false;
   if (format !== "share") {
@@ -76,30 +77,30 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
   context.strokeStyle = palette.matrix.frame;
   context.lineWidth = 2;
   context.strokeRect(18, 18, 1164, 594);
-  const ratio = Math.min(518 / matrix.width, 514 / matrix.height);
+  const ratio = Math.min(606 / matrix.width, 526 / matrix.height);
   const width = Math.round(matrix.width * ratio), height = Math.round(matrix.height * ratio);
-  context.drawImage(matrix, 48 + (518 - width) / 2, 58 + (514 - height) / 2, width, height);
-  if (lockup?.naturalWidth) context.drawImage(lockup, 1014, 48, 120, 120 * lockup.naturalHeight / lockup.naturalWidth);
+  context.drawImage(matrix, 36 + (606 - width) / 2, 52 + (526 - height) / 2, width, height);
+  if (lockup?.naturalWidth) context.drawImage(lockup, 1024, 48, 110, 110 * lockup.naturalHeight / lockup.naturalWidth);
   context.direction = "rtl";
   context.textAlign = "right";
   context.textBaseline = "middle";
   context.fillStyle = palette.matrix.ink;
-  context.font = `700 54px ${TYPEFACE.display}`;
-  const titleWords = (String(card.title || "").trim().replace(/[!?]+$/u, "").trim() || "הצופן התנ״כי").split(/\s+/u);
+  context.font = `700 48px ${TYPEFACE.display}`;
+  const titleWords = (String(card.title || "").trim() || "הצופן התנ״כי").split(/\s+/u);
   const lines = [""];
   for (const word of titleWords) {
     const last = lines.length - 1;
     const combined = [lines[last], word].filter(Boolean).join(" ");
-    if (lines[last] && context.measureText(combined).width > 530) lines.push(word);
+    if (lines[last] && context.measureText(combined).width > 454) lines.push(word);
     else lines[last] = combined;
   }
   const title = lines.length > 3 ? [lines[0], lines[1], lines.slice(2).join(" ")] : lines;
-  title.forEach((line, i) => context.fillText(line, 1134, 224 + i * 60, 530));
+  title.forEach((line, i) => context.fillText(line, 1134, 219 + i * 55, 454));
   context.font = `500 28px ${TYPEFACE.ui}`;
   if (card.skip) context.fillText(`דילוג ${card.skip}`, 1134, 412);
   context.fillStyle = palette.matrix.axis;
   context.font = `700 35px ${TYPEFACE.display}`;
-  context.fillText(ELS_SHARE_INVITATION, 1134, 500, 530);
+  context.fillText(ELS_SHARE_INVITATION, 1134, 500, 454);
   context.direction = "ltr";
   context.font = `500 24px ${TYPEFACE.ui}`;
   context.fillText("sod1820.co.il", 1134, 551);
@@ -107,26 +108,35 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
 }
 
 export async function createElsPublicationMedia(state) {
-  const card = projectElsMatrixCard(state);
+  const card = projectElsMatrixCard(state, "dark", { publication: true });
   if (!card) return {};
   const brand = new Image();
   brand.src = BRAND_LOCKUP_HERO_2029.src;
   await Promise.all([brand.decode().catch(() => {}), document.fonts?.ready]);
+  const bitmap = document.createElement("canvas");
+  if (!drawMatrix(bitmap, card, null, false, mediaSizes.opening)) return {};
   const canvas = document.createElement("canvas");
-  const shape = drawElsMatrixCard(canvas, card, null, "opening") ? canvas.toDataURL("image/png") : null;
-  const image = drawElsMatrixCard(canvas, card, brand, "share") ? canvas.toDataURL("image/png") : null;
-  return { shape, image };
+  const encode = (variant, lockup = null) =>
+    drawElsMatrixCard(canvas, { ...card, bitmap }, lockup, variant) ? canvas.toDataURL("image/png") : null;
+  return {
+    shape: encode("opening"),
+    mini: encode("mini"),
+    library: encode("library"),
+    image: encode("share", brand),
+  };
 }
 
-function drawMatrix(canvas, card, lockup, withHeader) {
+function drawMatrix(canvas, card, lockup, withHeader, maximumSide = Infinity) {
   const ctx = canvas.getContext("2d");
   if (!ctx || !card) return false;
   const { palette, size, stride, window, rows } = card;
   const top = withHeader ? HEADER : 14;
   const width = withHeader ? card.width : window.cw * stride - CELL_GAP + 28;
   const height = withHeader ? card.height : top + rows.length * stride - CELL_GAP + 14;
-  canvas.width = width;
-  canvas.height = height;
+  const scale = Math.min(1, maximumSide / Math.max(width, height));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  ctx.scale(canvas.width / width, canvas.height / height);
   ctx.fillStyle = palette.matrix.surface;
   ctx.fillRect(0, 0, width, height);
   if (withHeader) {

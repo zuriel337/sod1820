@@ -1,11 +1,13 @@
 // Bounded public continuations over the existing els_records / nodes owners.
 // No engine, publication action, authenticated fallback or private research read.
 import { getBookReaderManifest } from "../../data/bookReader2029.js";
-import { cipherAnchorNumber, hasExactSavedMatrix } from "../elsSavedMatrix.js";
+import { cipherAnchorNumber, hasExactSavedMatrix, savedMatrixDirection } from "../elsSavedMatrix.js";
+import { savedCipherAnchors } from "./savedCipherContinuation.js";
 import { publicAuthorName } from "../publicIdentity.js";
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 
 const CIPHER_FIELDS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,image_url,description,author_name,source,created_at,status,visibility";
+const CIPHER_DETAIL_PROOF_FIELDS = ["engine", "position_base", "dir", "skip", "start_index", "corpus_id", "term"];
 const SAVED_QUALITY = "positions->quality";
 export const CIPHER_LIBRARY_SORT_2029 = Object.freeze({
   quality: [
@@ -53,7 +55,7 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
   if (term) filters.push(`search_term.ilike.%${term}%,title.ilike.%${term}%`);
   if (primaryAnchor != null) filters.push(`primary_number.eq.${primaryAnchor},anchor_numbers.cs.{${primaryAnchor}}`);
   return {
-    table: "els_records", select: `${CIPHER_FIELDS},primary_number,saved_shape:positions->>shapeUrl,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,saved_findings:positions->findings" : ""}`,
+    table: "els_records", select: `${CIPHER_FIELDS},primary_number,saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
     // (self_published, no approval). Both are public and indexable; lists and collections stay the central library only. A private row never matches.
     eq: exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
@@ -89,7 +91,9 @@ export function projectPublicCipher2029(row, { detail = false } = {}) {
   if (!slug || !id || !(library || page) || row.visibility !== "public") return null;
   const title = clean(row.title) || clean(row.search_term);
   if (!title) return null;
-  const exact = hasExactSavedMatrix(row);
+  const proof = detail ? Object.fromEntries(CIPHER_DETAIL_PROOF_FIELDS.map(field => [field, row[`proof_${field}`]])) : null;
+  const direction = savedMatrixDirection(row, proof);
+  const exact = hasExactSavedMatrix(row, direction);
   const image = publicNowMediaHref(row.image_url), matrixImage = publicNowMediaHref(row.saved_shape);
   const stored = { stars: row.quality_stars, score: row.quality_score, rarity: row.quality_rarity, rarityCapped: row.quality_capped };
   const quality = Number.isInteger(stored?.stars) && stored.stars >= 1 && stored.stars <= 5
@@ -102,11 +106,16 @@ export function projectPublicCipher2029(row, { detail = false } = {}) {
     description: clean(row.description), author: publicAuthorName(row.author_name), createdAt: clean(row.created_at) || null,
     term: clean(row.search_term), scope: ["torah", "tanakh"].includes(row.scope) ? row.scope : null,
     skip: Number.isSafeInteger(row.skip_distance) ? row.skip_distance : null,
-    direction: ["fwd", "back"].includes(row.direction) ? row.direction : null,
-    image, matrixImage, quality, primaryAnchor: cipherAnchorNumber(row.primary_number),
+    direction,
+    image, matrixImage,
+    miniImage: publicNowMediaHref(row.saved_mini), libraryImage: publicNowMediaHref(row.saved_library),
+    quality, primaryAnchor: cipherAnchorNumber(row.primary_number),
     authorType: row.source === "admin" ? "system" : ["community", "research"].includes(row.source) ? "researcher" : null,
-    exactLocator: exact ? { corpusId: row.corpus_id, startIndex: row.start_index, skip: row.skip_distance, direction: row.direction } : null,
+    exactLocator: exact ? { corpusId: row.corpus_id, startIndex: row.start_index, skip: row.skip_distance, direction } : null,
   };
+  if (detail && Array.isArray(row.anchor_numbers)) {
+    result.anchorNumbers = savedCipherAnchors(row);
+  }
   if (Object.hasOwn(CIPHER_ACTIVITY_LABELS, row.activity_kind) && row.activity_at) {
     result.activity = {
       kind: row.activity_kind,
@@ -229,6 +238,21 @@ export async function fetchPublicLibraryItem2029(kind, slug, options = {}) {
     return { ...item, readerState: available ? "ready" : external ? "external_source_reader_unavailable" : "public_source_file_unavailable", manifest: available || external ? item.manifest : null };
   }
   return item;
+}
+
+export async function fetchPublicCipherPosts2029(cipher, { signal } = {}) {
+  if (cipher?.kind !== "codes" || !["library", "page"].includes(cipher.tier) || !slugValue(cipher.slug)) return [];
+  const [{ getPublicResearchClient }, { isPublicPostReadingSource }, { publicPostHref }] = await Promise.all([
+    import("./researchViewMode.js"), import("./post2029ReadingProjection.js"), import("../publicPostUrls.js"),
+  ]);
+  let query = getPublicResearchClient().from("posts").select("id,title,slug,link,source,wp_id,tags,cipher_slug")
+    .eq("cipher_slug", cipher.slug).order("id", { ascending: false }).limit(12);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data || []).filter(post => post.cipher_slug === cipher.slug && isPublicPostReadingSource(post))
+    .map(post => ({ href: publicPostHref(post), title: clean(post.title), id: post.id }))
+    .filter(post => post.href && post.title);
 }
 
 export function publicLibraryMetadata2029({ kind = "codes", item = null, detail = false, loading = false, failed = false, collection = "published" } = {}) {

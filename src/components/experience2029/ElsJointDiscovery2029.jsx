@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { joinElsDiscovery, filterElsJointRows, sortElsJointRows, countElsJointRows, prepareElsReadingAddition } from "../../lib/research/elsJointDiscovery.js";
 import { elsLexiconWindowKey, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
 import "./elsJointDiscovery2029.css";
@@ -23,7 +23,7 @@ function describe(row) {
  * The container: state = the engine state, runs = the discovery panel's completed runs ({ words, language }: { key, mode, data }),
  * projection = the Fable reading projection, onFindingsChange = the host's findings update, onShow = focus a Fable finding on the matrix.
  */
-export default function ElsJointDiscovery2029({ state, runs = {}, projection = null, busy = false, hideForwardSource, color, onFindingsChange, onShow, selectedKey }) {
+export default function ElsJointDiscovery2029({ state, runs = {}, projection = null, busy = false, hideForwardSource, color, onFindingsChange, onShow, selectedKey, onFocusEngine, allResults = null }) {
   const [notice, setNotice] = useState("");
   const key = elsLexiconWindowKey(state);
   const all = Object.values(runs || {}).filter(run => run?.data);
@@ -55,12 +55,15 @@ export default function ElsJointDiscovery2029({ state, runs = {}, projection = n
     onFindingsChange?.(prepared.findings); setNotice(`${row.label} נשלח לאימות במנוע. מה שכבר מסומן במטריצה נשאר; רק מה שיאומת יתווסף.`);
   };
   return <ElsJointDiscoveryList assessment={assessment} rows={rows} current={all.every(run => run.key === key)} busy={busy} isAdded={isAdded} onAdd={add} notice={notice}
+    onFocusEngine={onFocusEngine} allResults={allResults}
     onShow={onShow ? row => onShow(row.fable.key) : null} selectedKey={selectedKey} hasDiscovery={fresh.length > 0} hasReading={!!projection?.findings?.length} />;
 }
 
-export function ElsJointDiscoveryList({ assessment = null, rows = [], current = true, busy = false, isAdded, onAdd, onShow, selectedKey, notice = "", hasDiscovery = false, hasReading = false }) {
+export function ElsJointDiscoveryList({ assessment = null, rows = [], current = true, busy = false, isAdded, onAdd, onShow, selectedKey, notice = "", hasDiscovery = false, hasReading = false, onFocusEngine, allResults }) {
   const [kind, setKind] = useState("els"), [source, setSource] = useState("all"), [sort, setSort] = useState("length"), [page, setPage] = useState(0);
   const [minLength, setMinLength] = useState(0), [verification, setVerification] = useState("all");
+  const resetFilters = () => { setMinLength(0); setVerification("all"); setKind("all"); setSource("all"); setPage(0); };
+  useEffect(() => { if (allResults) { resetFilters(); setSort("recommended"); } }, [allResults]);
   const counts = useMemo(() => countElsJointRows(rows), [rows]);
   const shown = useMemo(() => {
     const filtered = filterElsJointRows(rows, { kind, source }).filter(row => row.term.length >= minLength
@@ -71,11 +74,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
   const slice = shown.slice(at * PAGE, at * PAGE + PAGE);
   const pick = setter => value => { setter(value); setPage(0); };
   const hasResults = hasDiscovery || hasReading || rows.length > 0;
-  return <section className="els29-joint-discovery" aria-label="רשימת הממצאים המשותפת">
-    <h3>ממצאים · רשימה משותפת {hasResults ? <small>{shown.length}{shown.length !== rows.length ? ` מתוך ${rows.length}` : ""}</small> : null}</h3>
-    {assessment && hasResults ? <p aria-label="סיכום ממצאים">נאספו {assessment.counts.collected} · מאומתים {assessment.counts.verified} · ממתינים לאימות {assessment.counts.awaitingVerification} · מוסתרים בסינון {assessment.counts.collected - shown.length}{assessment.partial ? " · כיסוי חלקי" : ""}</p> : null}
-    {sort === "recommended" ? <p>מומלץ לבדיקה: מופעים מאומתים החוצים את הציר, אחריהם יתר המאומתים ואז מועמדים. בתוך כל קבוצה: קרבה ואורך. זה סדר עבודה, לא ציון משמעות או מובהקות.</p> : null}
-    {rows.length ? <>
+  const filters = <>
       <label className="els29-joint-sort">אורך מינימלי להצגה<select aria-label="אורך מינימלי להצגה" value={minLength} onChange={event => pick(setMinLength)(Number(event.target.value))}>
         <option value={0}>כל האורכים</option>{[3,5,7,10,12,16].map(n => <option key={n} value={n}>{n} אותיות ומעלה</option>)}
       </select></label>
@@ -83,7 +82,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
         <option value="all">הכול</option><option value="verified">מאומתים</option><option value="pending">ממתינים לאימות</option>
       </select></label>
       <p>מוצגים {shown.length} מתוך {rows.length}; {rows.length - shown.length} מוסתרים בסינון. האורך נספר באותיות, ללא רווחים; הוא אינו ציון איכות.</p>
-      <button type="button" onClick={() => { setMinLength(0); setVerification("all"); setKind("all"); setSource("all"); setPage(0); }}>נקה סינון</button>
+      <button type="button" onClick={resetFilters}>נקה סינון</button>
       <label className="els29-joint-sort">סוג תוצאות <select aria-label="סוג התוצאות" value={kind} onChange={event => pick(setKind)(event.target.value)}>
         {KINDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
@@ -94,7 +93,17 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
       <label className="els29-joint-sort">מיון <select aria-label="מיון הרשימה המשותפת" value={sort} onChange={event => pick(setSort)(event.target.value)}>
         {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
-    </> : null}
+    </>;
+  return <section className="els29-joint-discovery" aria-label="רשימת הממצאים המשותפת">
+    <h3>{allResults ? "ממצאים בסריקה" : "ממצאים · רשימה משותפת"} {hasResults ? <small>{shown.length}{shown.length !== rows.length ? ` מתוך ${rows.length}` : ""}</small> : null}</h3>
+    {assessment && hasResults ? <p aria-label="סיכום ממצאים">
+      {allResults ? `${assessment.counts.verified} מאומתים · ${assessment.counts.awaitingVerification} מועמדים`
+        : `נאספו ${assessment.counts.collected} · מאומתים ${assessment.counts.verified} · ממתינים לאימות ${assessment.counts.awaitingVerification} · מוסתרים בסינון ${assessment.counts.collected - shown.length}`}
+      {assessment.partial ? " · כיסוי חלקי" : ""}
+    </p> : null}
+    {sort === "recommended" && !allResults ? <p>מומלץ לבדיקה: מופעים מאומתים החוצים את הציר, אחריהם יתר המאומתים ואז מועמדים. בתוך כל קבוצה: קרבה ואורך. זה סדר עבודה, לא ציון משמעות או מובהקות.</p> : null}
+    {rows.length ? allResults ? <details className="els29-joint-quick-filters">
+      <summary>סינון ומיון</summary>{filters}</details> : filters : null}
     {hasResults && !shown.length ? <p>אין ממצאים להצגה בסינון הנוכחי.</p> : null}
     {current && !hasResults ? <p>הריצו סריקת גילוי כדי לראות כאן את הממצאים.</p> : null}
     {!current ? <p role="note">תוצאות מחלון קודם הוסתרו. אפשר לסרוק את החלון הנוכחי.</p> : null}
@@ -120,10 +129,12 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
           </span>
         </div>
         <div className="els29-joint-actions">
-          {row.fable && onShow ? <button type="button" disabled={row.fable.visibility === "outside" || row.fable.visibility === "mismatch"} aria-pressed={selectedKey === row.fable.key}
+          {added && row.engine && onFocusEngine ? <button type="button" disabled={busy} aria-label={`הצג במטריצה: ${row.label}`}
+            onClick={() => onFocusEngine(row.engine.item)}>הצג במטריצה</button>
+          : row.fable && onShow ? <button type="button" disabled={row.fable.visibility === "outside" || row.fable.visibility === "mismatch"} aria-pressed={selectedKey === row.fable.key}
             aria-label={`הצג במטריצה: ${row.label}`} onClick={() => onShow(row)}>{row.fable.visibility === "outside" ? "מחוץ לחלון" : "הצג"}</button> : null}
-          <button type="button" className="is-primary" disabled={!canAdd} aria-label={added ? `${row.label} כבר במטריצה` : addLabel}
-            title={fableOnly && row.fable?.visibility !== "full" ? "אפשר להוסיף רק ממצא שכולו בחלון התצוגה" : undefined} onClick={() => onAdd?.(row)}>{added ? "במטריצה" : "הוסף"}</button>
+          {allResults && added && onFocusEngine ? null : <button type="button" className="is-primary" disabled={!canAdd} aria-label={added ? `${row.label} כבר במטריצה` : addLabel}
+            title={fableOnly && row.fable?.visibility !== "full" ? "אפשר להוסיף רק ממצא שכולו בחלון התצוגה" : undefined} onClick={() => onAdd?.(row)}>{added ? "במטריצה" : "הוסף"}</button>}
         </div>
       </li>;
     })}</ul> : null}

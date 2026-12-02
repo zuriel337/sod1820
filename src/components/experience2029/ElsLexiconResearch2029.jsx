@@ -4,9 +4,9 @@ import { presentElsStructureFamilies } from "../../lib/research/elsStructurePres
 import { describeElsDiscoveryPlan, elsResearchNextStep } from "../../lib/research/elsResearchAssessment.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import CanonicalProgress from "../CanonicalProgress.jsx";
-import { elsLexiconWindowKey, ELS_LEXICON_PRESETS, expandElsLexiconPlan, filterElsForwardSource } from "../../lib/research/elsLexiconResearch.js";
+import { elsLexiconWindowKey, ELS_LEXICON_PRESETS, expandElsLexiconPlan, filterElsForwardSource, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
 import { elsStructureView, inspectElsStructures, isElsStructureMemberMarked, verifiedElsStructureCards, ELS_DISCOVERY_GROUP_LABELS } from "../../lib/research/elsStructureInspection.js";
-import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore } from "../../lib/research/elsDiscoveryStructureSources.js";
+import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore, selectElsDiscoveryScenes } from "../../lib/research/elsDiscoveryStructureSources.js";
 import ElsJointDiscovery2029 from "./ElsJointDiscovery2029.jsx";
 import ElsStructureResearch2029 from "./ElsStructureResearch2029.jsx";
 // Loaded on demand (Speed Law): the quality, notable-skip and angle panel only costs a request when its section is opened.
@@ -40,7 +40,7 @@ const defaultDiscoveryPlan = Object.freeze({ mode: "language", minLength: 5, max
 export default function ElsLexiconResearch2029({
   telemetrySource, state, scanWindow, visible, view, busy, response, onRequest, onRestore, onAdd, color, onFocus, onFindWords,
   onProgress, onOpenFable, onOpenDiscovery, projection, onShow, selectedKey, readingExtension, structureTools, onShowStructure, findingsOperation, viewNavigation, returnProjection, discoveryId, onQualityRun,
-  quickDiscovery, onQuickDiscoveryHandled, compactWorkflow = false,
+  quickDiscovery, onQuickDiscoveryHandled, compactWorkflow = false, onFocusEngine, allResults = null,
 }) {
   const [run, setRun] = useState(null), [notice, setNotice] = useState("");
   const [structureSort, setStructureSort] = useState("diverse");
@@ -60,11 +60,16 @@ export default function ElsLexiconResearch2029({
   const scanState = scanWindow === undefined ? state : scanWindow ? { ...state, geometry: scanWindow.geometry } : null;
   const key = elsLexiconWindowKey(scanState);
   const renderReadingExtension = () => readingExtension?.();
+  const finishQuick = (operation, message, results) => {
+    if (operation.quick) onQuickDiscoveryHandled?.(operation.quick, message, results);
+  };
   const cancel = (message = "המעקב הופסק ונשלחה בקשת ביטול למנוע. תוצאות מאוחרות לא יצורפו; אפשר להתחיל שוב בלחיצה.") => {
     queue.current = [];
-    if (!active.current) return;
-    active.current.telemetry?.cancel(); active.current.telemetry?.update("tracking_stopped");
-    request.current({ ...active.current.target, cancel: true }); active.current = null; setRun(null); setNotice(message);
+    const operation = active.current;
+    if (!operation) return;
+    operation.telemetry?.cancel(); operation.telemetry?.update("tracking_stopped");
+    request.current({ ...operation.target, cancel: true }); active.current = null; setRun(null); setNotice(message);
+    finishQuick(operation, message);
   };
   const pause = () => {
     const operation = active.current;
@@ -97,10 +102,13 @@ export default function ElsLexiconResearch2029({
   useEffect(() => {
     if (!active.current || response?.target?.scanId !== active.current.target.scanId || active.current.key !== key) return;
     if (response.pending) return;
-    const { key: runKey, previous, source, startedAt, target, sourceState, telemetry } = active.current; active.current = null; setRun(null);
+    const operation = active.current;
+    const { key: runKey, previous, source, startedAt, target, sourceState, telemetry, quick } = operation;
+    active.current = null; setRun(null);
     if (!response.ok) {
       telemetry?.update("failed");
       queue.current = []; setNotice(errors[response.reason] || errors["scan-failed"]);
+      finishQuick(operation, errors[response.reason] || errors["scan-failed"]);
       if (previous && response.reason === "continuation-unavailable") {
         const expired = { ...previous, data: { ...previous.data, continuation: null } };
         setDiscovery(current => ({ result: current.result === previous ? expired : current.result, runs: { ...current.runs, words: expired } }));
@@ -111,7 +119,8 @@ export default function ElsLexiconResearch2029({
     // The start snapshot owns this response. A changed UI can never lend it a new origin.
     if (source && !elsDiscoveryResponseMatches(source, response)) {
       telemetry?.update("failed");
-      queue.current = []; setNotice("תשובת הסריקה אינה תואמת למקור הבקשה; היא לא צורפה למטריצה."); return;
+      const message = "תשובת הסריקה אינה תואמת למקור הבקשה; היא לא צורפה למטריצה.";
+      queue.current = []; setNotice(message); finishQuick(operation, message); return;
     }
     telemetry?.update("done",{partial:response.coverage?.complete!==true,count:response.items?.length});
     const finished = { key: runKey, state: sourceState, data, source, id: previous?.id || target.scanId,
@@ -119,29 +128,41 @@ export default function ElsLexiconResearch2029({
     const mode = response.plan?.mode === "language" ? "language" : "words";
     setDiscovery(current => ({ result: finished, runs: { ...current.runs, [mode]: finished } }));
     setPage(0); setNotice("");
+    if (quick) {
+      const scenes = selectElsDiscoveryScenes(scanState, finished, quick.original, { hideForwardSource });
+      const candidates = scenes.map(scene => scene.item);
+      const prepared = candidates.length && prepareElsLexiconAdditions(scanState, response, candidates, color);
+      const requestId = prepared?.findings && onAdd?.(prepared.findings, { quick, scenes });
+      finishQuick(operation, Number.isInteger(requestId) ? "מאמת את הממצאים החדשים…"
+        : prepared?.error ? "לא ניתן לצרף את הממצאים לחלון הנוכחי."
+          : (scanState.findings?.length || 0) >= 24 ? "המטריצה כבר מכילה 24 ממצאים."
+            : "לא נמצאו ממצאים חדשים בחלון הזה.", response.items.length ? { windowKey: runKey, runId: finished.id } : null);
+    }
     const next = queue.current.shift();
     if (next) startPlan(next);
   }, [response, key]);
-  const startPlan = (selectedPlan, previous = null) => {
+  const startPlan = (selectedPlan, previous = null, quick = null) => {
     if (!visible || busy || !key || active.current) return;
     const target = { scanId: crypto.randomUUID(), hitId: state.axis.hitId, scope: state.scope, plan: { ...selectedPlan },
       ...(previous ? { resumeId: previous.data.continuation } : {}),
       ...(scanWindow ? { foldWindowId: scanWindow.id } : {}) };
-    const next = { key, target, previous, sourceState: scanState, telemetry:startElsTelemetry("discovery",{...telemetrySource,mode:"research",scope:state.scope}),
+    const next = { key, target, previous, quick, sourceState: scanState, telemetry:startElsTelemetry("discovery",{...telemetrySource,mode:"research",scope:state.scope}),
       source: previous?.source || captureElsDiscoverySource(state, scanState, returnProjection), startedAt: new Date().toISOString() };
     active.current = next; setRun(next); setNotice(""); onRequest(target);
   };
   const start = () => { queue.current = []; startPlan(plan); };
   const consumedQuickDiscovery = useRef(null);
   useEffect(() => {
-    if (!quickDiscovery || quickDiscovery === consumedQuickDiscovery.current || !visible || busy || !key) return;
+    if (!quickDiscovery || quickDiscovery === consumedQuickDiscovery.current || !visible || busy || !key || active.current) return;
     consumedQuickDiscovery.current = quickDiscovery;
-    onQuickDiscoveryHandled?.();
-    if (quickDiscovery.hitId !== state.axis.hitId || quickDiscovery.corpusId !== state.verification?.corpus_id) return;
+    if (quickDiscovery.hitId !== state.axis.hitId || quickDiscovery.corpusId !== state.verification?.corpus_id) {
+      onQuickDiscoveryHandled?.(quickDiscovery, "המופע השתנה. אפשר להפעיל גילוי במטריצה הנוכחית.");
+      return;
+    }
     setDiscoveryMode("language");
     setPlan(defaultDiscoveryPlan);
     queue.current = [];
-    startPlan(defaultDiscoveryPlan);
+    startPlan(defaultDiscoveryPlan, null, quickDiscovery);
   }, [quickDiscovery, visible, busy, key]);
   const startBoth = () => {
     const words = plan.mode === "language" ? { ...plan, mode: "words", minLength: 5, maxLength: 10 } : { ...plan, mode: "words" };
@@ -157,9 +178,12 @@ export default function ElsLexiconResearch2029({
   const data = result?.data, current = result?.key === key && !!key;
   const wordRun = runs.words?.key === key && key ? runs.words : null;
   const languageInspection = runs.language?.key === key ? runs.language?.data.languageInspection : null;
+  const quickReview = Boolean(allResults && result?.id === allResults);
+  const panelRuns = useMemo(() => quickReview
+    ? { language: result } : runs, [quickReview, result, runs]);
   // Findings/zoom notifications cannot repeat quadratic grouping when source/window did not change.
-  const presented = useMemo(() => projectElsDiscoveryStructures(scanState, runs, { hideForwardSource, excludedIds: excludedSourceIds }),
-    [key, state?.corpusLetters, runs, hideForwardSource, excludedSourceIds]);
+  const presented = useMemo(() => projectElsDiscoveryStructures(scanState, panelRuns, { hideForwardSource, excludedIds: excludedSourceIds }),
+    [key, state?.corpusLetters, panelRuns, hideForwardSource, excludedSourceIds]);
   const latestItems = data ? filterElsForwardSource(data.items, hideForwardSource) : [];
   const structures = presented.structures, groups = presented.groups;
   const inspection = useMemo(() => visible && view === "structures" ? inspectElsStructures(scanState) : null, [visible, view, scanState]);
@@ -333,20 +357,7 @@ export default function ElsLexiconResearch2029({
     </details>
     {!compactWorkflow ? scanProgress : null}
     </header>;
-  return <section hidden={!visible} className="els29-lexicon-research r29" aria-label="גילוי וקשרים במטריצה">
-    {compactWorkflow ? <>
-      {viewNavigation}
-      {scanProgress}
-      {view !== "continuation" ? <div className="els29-unified-discovery-options">
-        {onFindWords ? <button className="r29-btn" type="button" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה מסוימת</button> : null}
-        {onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>המשך עם פייבל</button> : null}
-        <details><summary>אפשרויות גילוי</summary>{discoveryOptions}</details>
-      </div> : null}
-      {view !== "continuation" ? renderReadingExtension() : null}
-    </> : <>{discoveryOptions}{viewNavigation}</>}
-    <div hidden={view !== "discovery"} id="els29-discovery-view">
-    <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p>
-    {data ? <details className="els29-discovery-report"><summary>דוח הסריקה האחרונה והכיסוי</summary><div aria-label="תוצאות הסריקה המילונית">
+  const scanReport = data ? <details className="els29-discovery-report"><summary>דוח הסריקה האחרונה והכיסוי</summary><div aria-label="תוצאות הסריקה המילונית">
       <p>המופע שנסרק: <bdi>{data.origin.term}</bdi> · {data.origin.corpus === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{data.origin.skip}</bdi>.</p>
       {!current ? <p role="note">התוצאה שייכת לחלון קודם. סרקו את החלון הנוכחי לפני הוספת ממצא.</p> : null}
       <p>{data.plan?.mode === "language" ? "בדיקת מדגם קווים — לא סריקה מלאה של החלון" : data.coverage.complete ? "הסריקה המוגדרת הושלמה"
@@ -371,9 +382,26 @@ export default function ElsLexiconResearch2029({
       {Object.entries(runs).map(([mode, scan]) => scan.key === key ? <p key={mode}>
         {scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {scan.data.coverage.completedRays}/{scan.data.coverage.totalRays} קווים
       </p> : null)}
-    </div></details> : null}
-    <ElsJointDiscovery2029 state={scanState} runs={runs} projection={projection} busy={busy || !!run}
-      hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey} />
+    </div></details> : null;
+  const discoveryActions = <div className="els29-unified-discovery-options">
+    {onFindWords ? <button className="r29-btn" type="button" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה מסוימת</button> : null}
+    {onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>המשך עם פייבל</button> : null}
+    <details><summary>אפשרויות גילוי</summary>{discoveryOptions}</details>
+  </div>;
+  return <section hidden={!visible} className="els29-lexicon-research r29" aria-label="גילוי וקשרים במטריצה">
+    {compactWorkflow ? <>
+      {viewNavigation}
+      {scanProgress}
+      {!quickReview && view !== "continuation" ? discoveryActions : null}
+      {view !== "continuation" ? renderReadingExtension() : null}
+    </> : <>{discoveryOptions}{viewNavigation}</>}
+    <div hidden={view !== "discovery"} id="els29-discovery-view" className={quickReview ? "els29-quick-review" : undefined}>
+    {!quickReview ? <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p> : null}
+    {!quickReview ? scanReport : null}
+    <ElsJointDiscovery2029 state={scanState} runs={panelRuns} projection={projection} busy={busy || !!run}
+      hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey}
+      onFocusEngine={onFocusEngine} allResults={quickReview ? allResults : null} />
+    {quickReview ? <>{scanReport}{discoveryActions}</> : null}
     </div>
     <div hidden={view !== "depth" && view !== "axis"} id="els29-depth-view">
       <p>הרחבת המחקר: קריאת Fable והצעות חלוקה. כל פעולה מופעלת במפורש.</p>
@@ -389,8 +417,10 @@ export default function ElsLexiconResearch2029({
     </div>
     <div hidden={view !== "structures"} id="els29-structures-view">
       <section aria-label="קשרים בין מופעים">
-        <p>קשרים בין הממצאים: חיתוכים, קווים, חזרות וקבוצות קרבה. מעבר לכאן אינו מפעיל סריקה נוספת.</p>
-        <p>הקבוצות משלבות את הסריקה האחרונה בכל מסלול וסריקות שמורות שצורפו במפורש, באותו מופע ובאותו חלון.</p>
+        {!quickReview ? <>
+          <p>קשרים בין הממצאים: חיתוכים, קווים, חזרות וקבוצות קרבה. מעבר לכאן אינו מפעיל סריקה נוספת.</p>
+          <p>הקבוצות משלבות את הסריקה האחרונה בכל מסלול וסריקות שמורות שצורפו במפורש, באותו מופע ובאותו חלון.</p>
+        </> : null}
         <details className="els29-structure-sources"><summary>מקורות לניתוח המבנים · {presented.included.length}/{presented.available.length}</summary>
           <p>בחירת המקורות משנה את ניתוח המבנים בלבד; הרשימה המשותפת שומרת את כל המועמדים שצורפו. לפני החלפת סריקה באותו מסלול אפשר לשמור אותה ולצרף אותה שוב.</p>
           {presented.available.map(source => <div key={source.id}>
@@ -401,7 +431,7 @@ export default function ElsLexiconResearch2029({
             <p>{source.run.data.coverage?.complete ? "הסריקה המוגדרת הושלמה" : "כיסוי חלקי"} · {source.run.data.coverage?.completedRays ?? "לא ידוע"}/{source.run.data.coverage?.totalRays ?? "לא ידוע"} קווים · עד {source.run.data.plan?.maxDistance} תאים · {source.run.data.plan?.minLength}–{source.run.data.plan?.maxLength} אותיות.</p>
           </div>)}
         </details>
-        {presented.included.length ? <div aria-label="כיסוי המבנים המשולבים">
+        {!quickReview && presented.included.length ? <div aria-label="כיסוי המבנים המשולבים">
           <p>{presented.entries.size} מועמדים ייחודיים מתוך {presented.collected} רשומות ב־{presented.included.length} סריקות; {presented.duplicates} חזרות נספרו פעם אחת. חזרה על אותו מופע אינה אישור עצמאי.</p>
           <p>{presented.analyzed} מתוך {presented.items.length} המועמדים הזמינים נבחרו לתקציב ניתוח המבנים הקיים; {presented.omittedFromStructures} לא השתתפו. {presented.filtered} הוסתרו במסנן המקור; {presented.invalid} נפסלו בגלל זהות או מיקום לא שלמים.</p>
           <p>קבוצה מוצגת החל מ־{presented.minMembers} מופעים, לפי הסף הנמוך במקורות הנבחרים. הכיסוי מוצג לכל סריקה בנפרד; אין לחבר אחוזים של אזורים חופפים.{presented.partial ? " חלק מהמקורות מספקים כיסוי חלקי בלבד." : ""}</p>

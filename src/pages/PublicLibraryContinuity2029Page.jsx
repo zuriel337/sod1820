@@ -1,5 +1,6 @@
 import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../components/experience2029/CipherCardDetails2029.jsx";
+import ElsSavedPoster2029 from "../components/experience2029/ElsSavedPoster2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -7,16 +8,17 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import BookSourceReader2029 from "../components/books2029/BookSourceReader2029.jsx";
-import { cipherLibrarySort2029, cipherSourceLabel, fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
+import { cipherLibrarySort2029, cipherSourceLabel, fetchPublicCipherPosts2029, fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../lib/research/publicLibraryContinuity2029.js";
 import { publicBookReadingLocation2029 } from "../lib/research/bookPublicReadingLocation2029.js";
 import { applySeo } from "../lib/seo.js";
 import ShareActions from "../components/ShareActions.jsx";
-import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { savedMatrixWorkspaceHref } from "../lib/elsSavedMatrix.js";
 import { BookCard, PreparationStatus } from "../components/books2029/BooksLibraryCards2029.jsx";
 import "./publicLibraryContinuity2029.css";
 
 const RESEARCH_PATH = `/codes/${encodeURIComponent("מחקר")}`;
 const AhavatTorahSystem2029Page = lazy(() => import("./AhavatTorahSystem2029Page.jsx"));
+const CipherComments = lazy(() => import("../components/experience2029/CipherComments2029.jsx"));
 const rootHref = (kind, collection) => kind === "books" ? "/books" : collection === "research" ? RESEARCH_PATH : "/codes";
 
 function returnHref(kind, collection, location) {
@@ -59,7 +61,7 @@ function usePublicReading(kind, slug, collection, query, offset, sort, anchor) {
 function PublicationImage({ src, title }) {
   const [failed, setFailed] = useState(null);
   if (!src || failed === src) return <FrameState kind="unavailable" title="תמונת המטריצה אינה זמינה לקריאה"><p>אפשר לקרוא את הפרסום ואת מראה־המקום השמור בהמשך העמוד.</p></FrameState>;
-  return <img src={src} alt={`תמונת המטריצה שפורסמה: ${title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(src)} />;
+  return <ElsSavedPoster2029 src={src} alt={`תמונת המטריצה שפורסמה: ${title}`} eager onError={() => setFailed(src)} />;
 }
 
 function LibraryCard({ item, returnTo, preparation }) {
@@ -70,7 +72,7 @@ function LibraryCard({ item, returnTo, preparation }) {
   return <article className="public-library29-card" data-public-source-ref={item.sourceRef || undefined}>
     <Link to={item.href} state={{ publicLibraryReturn: returnTo }}>
       <CipherCardImage2029 className="public-library29-card-art" width={540}
-        row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }} />
+        row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, saved_mini: item.miniImage, saved_library: item.libraryImage, image_url: item.image }} />
       <div className="public-library29-card-copy">
         <span className="public-library29-eyebrow">{cipherSourceLabel(item.authorType) || "צופן שפורסם"}</span>
         <CipherCardTitle2029 as="h2">{item.title}</CipherCardTitle2029>
@@ -86,43 +88,84 @@ function LibraryCard({ item, returnTo, preparation }) {
   </article>;
 }
 
+function CipherSourcePosts({ item }) {
+  const [posts, setPosts] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPublicCipherPosts2029(item, { signal: controller.signal }).then(
+      rows => { if (!controller.signal.aborted) setPosts(rows); },
+      () => { if (!controller.signal.aborted) setPosts([]); },
+    );
+    return () => controller.abort();
+  }, [item]);
+  if (!posts) return <p role="status">טוען פוסטים מקושרים…</p>;
+  return posts.length ? <ul aria-label="פוסטים מקושרים">{posts.map(post =>
+    <li key={post.id}><Link to={post.href}>{post.title}</Link></li>
+  )}</ul> : null;
+}
+
 function PublicCipher({ item }) {
   const { hash } = useLocation();
-  return <article className="public-library29-detail" data-public-source-ref={item.sourceRef}>
-    <header className="public-library29-source-head">
-      <span className="public-library29-eyebrow">פרסום צופן שמור</span>
-      <h2>{item.title}</h2>
-      <p className="public-library29-credit">{item.author}{item.createdAt ? ` · נשמר ${bilingualDateLabel(item.createdAt, "תאריך לא צוין")}` : ""}</p>
+  const discussionRef = useRef(null);
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const matrixHref = savedMatrixWorkspaceHref({ id: item.id }, "classic");
+  const matrixState = { cipherPoster: { recordId: item.id, src: item.matrixImage } };
+  const discussionHref = `${item.href}#cipher-research`;
+  useEffect(() => {
+    if (hash !== "#cipher-research") return undefined;
+    const frame = requestAnimationFrame(() => {
+      discussionRef.current?.scrollIntoView({ block: "start" });
+      discussionRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, item.id]);
+  return <article className="public-library29-detail public-library29-cipher-detail r29" data-public-source-ref={item.sourceRef}>
+    <header className="public-library29-source-head r29-card">
+      <h1>{item.title}</h1>
       <div className="public-library29-meta">
-        {item.term ? <span>ציר החיפוש: {item.term}</span> : null}
         {item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
+        {item.primaryAnchor ? <Link to={`/number/${item.primaryAnchor}`}>עוגן <bdi>{item.primaryAnchor}</bdi></Link> : null}
         <span>{item.scope === "tanakh" ? "תנ״ך" : item.scope === "torah" ? "תורה" : "היקף המקור לא צוין"}</span>
       </div>
+      <div className="public-library29-cipher-credit">
+        <span>{item.author || cipherSourceLabel(item.authorType)}</span>
+        <CipherCardDate2029 value={item.createdAt} label="נשמר" />
+      </div>
+      <Link className="r29-btn is-gold public-library29-matrix-entry" to={matrixHref} state={matrixState}>
+        <NavigationIcon2029 name="els" />כניסה למטריצה
+      </Link>
     </header>
-    {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} /><figcaption>תמונת המטריצה שנשמרה עם הפרסום.</figcaption></figure>
+    {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} /></figure>
       : <FrameState kind="unavailable" title="תצוגת המטריצה השמורה אינה זמינה"><p>הפרסום זמין לקריאה. לא נשמרה עבורו תמונת מטריצה ציבורית שניתן לפתוח כאן.</p></FrameState>}
     {item.quality ? <p className="public-library29-quality"><strong>איכות הצופן</strong> · <bdi>{item.quality.stars}/5</bdi> כוכבים
       {item.quality.rarity ? <> · נדירות שמורה <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</> : null}
       {" · הערכת המנוע"}</p> : null}
     <section className="public-library29-prose" id="description"><h3>הטקסט שפורסם עם הצופן</h3>{item.description ? <p>{item.description}</p> : <p>לא צורף לפרסום טקסט הסבר.</p>}</section>
     {item.annotations?.length ? <section className="public-library29-prose" id="findings"><span className="public-library29-eyebrow">סימונים נלווים לפרסום</span><h3>המילים שסומנו במטריצה</h3><p>אלו סימונים מתוך אותו פרסום. הקשר והמשמעות שלהם דורשים עיון; הם אינם מקורות עצמאיים נוספים.</p><ul className="public-library29-terms">{item.annotations.map(annotation => <li key={annotation.term}>{annotation.term}</li>)}</ul></section> : null}
-    <details className="public-library29-locator"><summary>פרטי המקור ומראה־המקום</summary><dl><div><dt>מזהה הפרסום</dt><dd><bdi>{item.sourceRef}</bdi></dd></div>
+    <details className="public-library29-locator" onToggle={event => setSourceOpen(event.currentTarget.open)}><summary>פרטי המקור ומראה־המקום</summary><dl><div><dt>מזהה הפרסום</dt><dd><bdi>{item.sourceRef}</bdi></dd></div>
       {item.exactLocator ? <><div><dt>מזהה קורפוס</dt><dd><bdi>{item.exactLocator.corpusId}</bdi></dd></div><div><dt>מיקום התחלה שמור</dt><dd><bdi>{item.exactLocator.startIndex}</bdi></dd></div><div><dt>כיוון הדילוג</dt><dd>{item.exactLocator.direction === "back" ? "לאחור" : "קדימה"}</dd></div></> : <div><dt>מראה־מקום</dt><dd>לא נשמר מראה־מקום מלא שניתן לשחזר במדויק.</dd></div>}
-    </dl></details>
+    </dl>{sourceOpen ? <CipherSourcePosts key={item.id} item={item} /> : null}</details>
     {/* Every public cipher (library or the owner's page) shares through the one existing share component, with its permanent address. */}
     <section className="public-library29-capability" data-experience-capability="cipher-share">
       <ShareActions type="code" url={`${typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin}${item.href}`} title={item.title}
-        image={item.matrixImage || null} entityId={item.id} sourceSurface="public-cipher-2029" force />
+        image={item.image || item.matrixImage || null} entityId={item.id} sourceSurface="public-cipher-2029" force />
     </section>
     <section className="public-library29-capability" data-experience-capability="cipher-classic-search">
       <h3>הצופן התנ״כי</h3>
       <div className="sod29-actions">
-        <Link className="sod29-action" to={`/code?mode=classic&record=${encodeURIComponent(item.id)}`}>פתיחת המטריצה האינטראקטיבית</Link>
+        <Link className="sod29-action" to={savedMatrixWorkspaceHref({ id: item.id }, "research")} state={matrixState}>פתח למחקר</Link>
+        <Link className="sod29-action" to={discussionHref}>תגובה לצופן</Link>
         {item.term ? <Link className="sod29-action" to={`/gematria?q=${encodeURIComponent(item.term)}`}>גימטריה של ציר הצופן</Link> : null}
         {item.primaryAnchor ? <Link className="sod29-action" to={`/number/${item.primaryAnchor}`}>מספר עוגן <bdi>{item.primaryAnchor}</bdi></Link> : null}
+        {item.anchorNumbers?.filter(number => number !== item.primaryAnchor).map(number =>
+          <Link key={number} className="sod29-action" to={`/number/${number}`}>מספר עוגן <bdi>{number}</bdi></Link>
+        )}
       </div>
     </section>
-    {hash === "#cipher-research" ? <section id="cipher-research" className="public-library29-capability" data-experience-capability="cipher-discussion-unavailable"><h3>הדיון המקושר לצופן</h3><p>הדיון סביב הפרסום אינו זמין בקורא הציבורי הזה כרגע. טקסט הצופן ומראה־המקום השמור שלו זמינים באותו עמוד.</p><a className="sod29-action" href="#description">לטקסט הפרסום</a></section> : null}
+    {hash === "#cipher-research" ? <section ref={discussionRef} tabIndex={-1} id="cipher-research" className="public-library29-capability" aria-label="תגובות לצופן">
+      <h2>תגובות לצופן</h2>
+      <Suspense fallback={<p role="status">טוען תגובות…</p>}><CipherComments key={item.id} cipherId={item.id} /></Suspense>
+    </section> : null}
   </article>;
 }
 
@@ -193,12 +236,13 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
   if (kind === "books" && item?.slug === "ahavat-torah" && item.readerState === "ready" && item.manifest && params.get("reader") !== "source") return <Suspense fallback={<Sod2029Shell surface="books" title="אהבת תורה"><FrameState kind="loading" title="פותח את קורא אהבת תורה">המקור הציבורי אומת; טוען את הקורא הקיים.</FrameState></Sod2029Shell>}>
     <AhavatTorahSystem2029Page publicReadOnly preparation={item.preparation?.[item.slug]} returnTo={returnHref(kind,selectedCollection,location)}/>
   </Suspense>;
-  return <Sod2029Shell surface={kind === "books" ? "books" : "els"} symbol={<NavigationIcon2029 name={kind === "books" ? "books" : "els"} />} eyebrow="קריאה במקורות" title={title}
+  const cipherDetail = kind === "codes" && Boolean(slug && item);
+  return <Sod2029Shell surface={kind === "books" ? "books" : "els"} introVariant={cipherDetail ? "none" : undefined} symbol={<NavigationIcon2029 name={kind === "books" ? "books" : "els"} />} eyebrow="קריאה במקורות" title={title}
     description={kind === "books" ? "פותחים ספר, מוצאים את המקום וממשיכים לקרוא במקור." : "חוזרים לצפנים שפורסמו, לטקסט ולמראה־המקום שנשמרו עמם."}>
     <main className="public-library29" dir="rtl" data-experience-capability={kind === "books" ? "public-book-library" : "public-cipher-library"}>
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
-      {kind === "codes" ? <SectionPulseSlot2029 weekly section="els" /> : null}
+      {cipherList ? <SectionPulseSlot2029 weekly section="els" /> : null}
       {cipherList && !researchCollection ? <LatestCipherRowSlot2029 layoutReady={data.status !== "loading"} library /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
       {cipherList ? <label className="public-library29-sort">מיון הספרייה

@@ -425,6 +425,31 @@ function installPublicReadingWorker(policy) {
         event.respondWith(fetch(new Request(url.href, { method: "GET", headers: { accept: "application/json" }, credentials: "omit", redirect: "error" })).catch(() => denied()));
         return;
       }
+      // Publish-time cipher images use the existing authenticated, insert-only gallery path.
+      if (req.method === "POST" && req.headers.get("x-upsert") === "false"
+        && /^\/storage\/v1\/object\/gallery\/sod1820\/ciphers\/c-[a-z0-9]{1,16}-[a-z0-9]{1,12}\.png$/.test(url.pathname)) {
+        event.respondWith((async () => {
+          if (url.search || req.headers.get("Content-Type") !== "image/png" || !req.body) return denied();
+          const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
+          const uid = await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal });
+          if (!uid || req.signal.aborted) return denied();
+          const reader = req.clone().body.getReader();
+          const prefix = new Uint8Array(8);
+          let length = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (length < prefix.length) prefix.set(value.subarray(0, prefix.length - length), length);
+            length += value.byteLength;
+            if (length > 1048576) { void reader.cancel().catch(() => {}); return denied(); }
+          }
+          if (length < 24) return denied();
+          const signature = new DataView(prefix.buffer);
+          if (signature.getUint32(0) !== 0x89504e47 || signature.getUint32(4) !== 0x0d0a1a0a) return denied();
+          return readFetch(req);
+        })().catch(() => denied()));
+        return;
+      }
       // Bible code (Classic mode): the engine verifies every candidate through the canonical bridge. The bridge is rate-limited,
       // traced and gated by the server flag, so it is open to visitors; the worker only admits its three operations with a bounded
       // JSON body and sends the public key (or the verified member's own session), never a role claim.

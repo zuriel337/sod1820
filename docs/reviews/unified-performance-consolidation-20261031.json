@@ -7338,6 +7338,15 @@
         "previous": {
           "note": "previous revision above"
         }
+      },
+      {
+        "at": "2026-12-02T22:10:00Z",
+        "task": "SPEED_MAP_DEF029_LINK_337_20261202",
+        "by": "CLAUDE (ZURIEL 2.12.2026: DEF-029 is linked from the canonical speed map, without duplicating the record; all future speed work is based on this map)",
+        "what": "Pointer only, no measurement and no count changed. Open stability finding DEF-029 (the page-help acceptance spec tests/page-help-behavior-2029.spec.cjs, Post at 1440px: the help button shifts about 66px sideways between open and close in some CI runs, hard-isolation gate) is recorded ONCE, in docs/SOD1820_FULL_PRODUCT_DEFECT_REGISTER.md; this map holds the link. State: unexplained and unsolved; the test was not weakened and no threshold was raised. Evidence is in the register entry (CI runs of 1644, 1630, 1648; local idle, parallel and instrumented runs). A future fix or a decision about the test is made against this map and recorded in the register.",
+        "previous": {
+          "note": "previous revision above"
+        }
       }
     ]
   },

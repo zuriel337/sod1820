@@ -5,6 +5,8 @@ import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { createRequire } from "node:module";
+import { nextFindingColor } from "../src/components/experience2029/elsFindingColors2029.js";
+import { DESIGN_V2_PALETTES } from "../src/lib/paletteTokens2029.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -38,9 +40,18 @@ function snapshot(row, proof) {
   }))) return null;
   const marks = positions.map(i => ({ i, type: "main" }));
   const sourceMarks = [];
+  const savedFindings = row.positions?.findings ?? [];
+  const assignedColors = [];
+  const savedColors = savedFindings.map(finding => {
+    const color = finding?.color || nextFindingColor(assignedColors, DESIGN_V2_PALETTES.dark);
+    assignedColors.push({ color });
+    return color;
+  });
   for (const finding of proof.findings) {
     if (!["match", "source_match"].includes(finding.state)) continue;
-    const color = row.positions?.findings?.[finding.termIndex]?.color;
+    const saved = savedFindings[finding.termIndex];
+    if (!Number.isInteger(finding.termIndex) || !saved || canon(saved.t ?? saved) !== canon(finding.term)) continue;
+    const color = savedColors[finding.termIndex];
     const letters = canon(finding.term);
     if (finding.positions.length !== letters.length || !finding.positions.every((index, i) =>
       index >= 0 && index < limit && index === finding.start + i * finding.dir * finding.skip && canon(corpus[index]) === letters[i])) continue;
@@ -81,13 +92,23 @@ const server = await createServer({ root, configFile: false, server: { host: "12
 let browser;
 try {
   await server.listen();
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium", headless: true });
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium",
+    headless: true, args: ["--disable-dev-shm-usage"],
+  });
   const page = await browser.newPage();
   await page.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
   await page.route("**/els-media-workbench", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>ELS</title>" }));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/els-media-workbench`);
   await page.evaluate(async () => {
     window.mediaRenderer = await import("/src/components/experience2029/elsMatrixCard2029.js");
+    window.focusPoster = (await import("/src/components/experience2029/elsSavedPosterFocus2029.js")).focusSavedElsPoster;
+    const fonts = [
+      new FontFace("Rubik", 'url("/fonts/Rubik-Hebrew.woff2")', { weight: "100 900", unicodeRange: "U+0590-05FF" }),
+      new FontFace("Rubik", 'url("/fonts/Rubik-Latin.woff2")', { weight: "100 900", unicodeRange: "U+0000-00FF, U+2000-206F" }),
+      new FontFace("Noto Sans Hebrew", 'url("/fonts/NotoSansHebrew-Bold.woff2")', { weight: "700" }),
+    ];
+    for (const font of await Promise.all(fonts.map(font => font.load()))) document.fonts.add(font);
     window.lockup = new Image();
     window.lockup.src = "/brand/2029/canonical-lockup-384.webp";
     await window.lockup.decode();
@@ -105,10 +126,11 @@ try {
     if (state || bitmap) {
       const rendered = await page.evaluate(async ({ state, bitmap, title, skip }) => {
         const { projectElsMatrixCard, drawElsMatrixCard } = window.mediaRenderer;
-        let card = projectElsMatrixCard(state);
+        let card = projectElsMatrixCard(state, "dark", { publication: true });
         if (!card && bitmap) {
           const image = new Image();
-          image.src = "data:image/png;base64," + bitmap;
+          const original = "data:image/png;base64," + bitmap;
+          image.src = await window.focusPoster(original).catch(() => null) || original;
           await image.decode();
           card = { title, skip, bitmap: image };
         }

@@ -23,6 +23,16 @@ test("Royal card keeps the absolute letters, the exact highlights and full heigh
   assert.equal(projectElsMatrixCard({ ...state, verification: { state: "PENDING" } }), null);
 });
 
+test("Publication crop keeps the original marked coordinates and zooms in on a narrow axis", () => {
+  const state = { termRaw: "צופן", verification: { state: "MATCH" }, axis: { skip: 24 }, matrix };
+  const full = projectElsMatrixCard(state);
+  const publication = projectElsMatrixCard(state, "dark", { publication: true });
+  const marked = card => card.rows.flat().filter(cell => cell.type).map(({ i, text, type }) => ({ i, text, type }));
+  assert.equal(full.window.cw, 18);
+  assert.equal(publication.window.cw, 9);
+  assert.deepEqual(marked(publication), marked(full));
+});
+
 test("film follows the signed reading order and lights an intersection once", () => {
   const state = {
     status: "ok", termRaw: "אות", verification: { state: "MATCH" },

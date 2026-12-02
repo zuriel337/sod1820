@@ -75,6 +75,7 @@ for (const profile of PROFILES) {
         await menu.locator('summary').click();
         const options = menu.locator('.sod29-community-personal-options');
         await options.waitFor();
+        if (process.env.SHOT_DIR && i < 3) await page.screenshot({ path: `${process.env.SHOT_DIR}/${profile[0]}-menu-${i}.png` });
         const box = await options.boundingBox(), vw = await page.evaluate(() => document.documentElement.clientWidth);
         assert.ok(box.x >= 0 && box.x + box.width <= vw, `menu ${i} inside the screen: x=${box.x} w=${box.width} vw=${vw}`);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no horizontal page scroll');

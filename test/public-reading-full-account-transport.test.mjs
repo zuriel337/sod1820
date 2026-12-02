@@ -22,13 +22,26 @@ function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchA
   return fetchAction?fetchAction(req):json({ok:true});
  },self:{location:{origin:SITE},addEventListener:(type,fn)=>{if(type==='fetch')listener=fn;}}};
  vm.runInNewContext(buildPublicReadingWorker('a'.repeat(40),{anonKey}),context);
- return {calls,async request(path,{method='POST',body={},jwt=token(),headers={},origin=API,omitApiKey=false}={}){
+ return {calls,async request(path,{method='POST',body={},raw,jwt=token(),headers={},origin=API,omitApiKey=false}={}){
   let response;
-  const request=new Request(origin+path,{method,headers:{Authorization:`Bearer ${jwt}`,...(!omitApiKey?{apikey:'publishable-synthetic'}:{}),...headers},...(method==='GET'||method==='HEAD'?{}:{body:JSON.stringify(body)}),signal});
+  const request=new Request(origin+path,{method,headers:{Authorization:`Bearer ${jwt}`,...(!omitApiKey?{apikey:'publishable-synthetic'}:{}),...headers},...(method==='GET'||method==='HEAD'?{}:{body:raw ?? JSON.stringify(body)}),signal});
   listener({request,respondWith(p){response=p;}});
   return response?await response:null;
  }};
 }
+test('cipher media uses the existing PNG insert path after member authentication', async () => {
+ const path='/storage/v1/object/gallery/sod1820/ciphers/c-a1-b2.png';
+ const headers={'Content-Type':'image/png','x-upsert':'false'};
+ const raw=Uint8Array.of(137,80,78,71,13,10,26,10,...Array(16).fill(0));
+ const member=worker({role:'member'});
+ assert.equal((await member.request(path,{headers,raw})).status,200);
+ assert.equal(member.calls.length,2,'principal verification, then one insert using the caller token');
+ assert.equal((await member.request(path,{headers:{...headers,'x-upsert':'true'},raw})).status,403);
+ assert.equal((await member.request(path,{headers,raw:'not a PNG'})).status,403);
+ assert.equal((await member.request(path,{headers,raw,jwt:token(a,'anon')})).status,403);
+ assert.equal((await member.request(path,{headers,raw,method:'PUT'})).status,403);
+ assert.equal(member.calls.filter(req=>req.url.endsWith(path)).length,1);
+});
 test('worker policy changed and exact callback alone consumes tab-bound PKCE',()=>{
  assert.equal(PUBLIC_READING_POLICY_ID,'public-reading-password-recovery-20261111');
  const storage={getItem(){},setItem(){},removeItem(){}};
