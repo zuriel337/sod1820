@@ -5,10 +5,12 @@ import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.js
 import WorldReadingSelection2029 from "../components/research/WorldReadingSelection2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
-import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEntryOpen, useRememberedOpen, useReturnPlace } from "../lib/returnPlace2029.js";
+import { wasReturnedEntry, worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -53,10 +55,17 @@ import {
 } from "../lib/research/worldResearchControl.js";
 import { RESEARCH_OPERATION_LABELS_HE, methodComponentStateLabelHe, sourceMethodStateLabelHe } from "../lib/research/researchFacetProjection.js";
 import { researchSourceOccurrenceKey } from "../lib/research/sourceBundleProjection.js";
-import { canonicalMediaPublicLabel, canonicalResearchPublicLabel, formatTanakhRef, formatVerseGematriaSuffix } from "../lib/presentation/canonicalPresentation.js";
+import { canonicalMediaPublicLabel, canonicalMethodPublicLabel, canonicalResearchPublicLabel, formatTanakhRef, formatVerseGematriaSuffix } from "../lib/presentation/canonicalPresentation.js";
 import { readWorldPublicPeopleIndex } from "../lib/research/worldPublicPeopleIndex.js";
 import { worldFindingPublicShare, worldFindingFollowTarget } from "../lib/research/worldFindingShare.js";
-import ShareActions from "../components/ShareActions.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import BellGlyph from "../components/BellGlyph.jsx";
+import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
+import { openBarShare } from "../lib/share/barShare2029.js";
+import { makeEntity } from "../lib/research/entity.js";
+import { entityIdentity } from "../lib/research/researchSyncState.js";
+import { personalActionsLocked } from "../lib/publicLaunch2029.js";
+import "../components/experience2029/postReadingActions2029.css";
 import WatchButton from "../components/WatchButton.jsx";
 import { numberExpressionFocusHref } from "../lib/research/numberExpressionFocus.js";
 import { humanContentTitle } from "../lib/presentation/contentTitle.js";
@@ -553,7 +562,7 @@ function WorldSourceStory({ research, shell, compact = false }) {
   }, [attempt]);
   const story = state.story;
   useEffect(() => {
-    if (!expanded || !story) return;
+    if (!expanded || !story || wasReturnedEntry()) return;
     const frame = requestAnimationFrame(() => {
       const element = document.getElementById(WORLD_SOURCE_STORY_ANCHOR);
       element?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -623,124 +632,173 @@ function WorldSourceStory({ research, shell, compact = false }) {
 
 export function PublicWorldFindingFocus({ finding, context, shell }) {
   const location = useLocation();
+  const auth = useAuth();
+  const research = useResearch();
+  const [actionNote, setActionNote] = useState("");
+  const readingEntry = `finding:${finding.sourceId}`;
+  const [followOpen, setFollowOpen] = useEntryOpen(`${readingEntry}:follow`);
+  const [evidenceOpen, onEvidenceToggle] = useRememberedOpen(`${readingEntry}:evidence`);
+  const [topicsOpen, onTopicsToggle] = useRememberedOpen(`${readingEntry}:topics`);
+  const [sourceOpen, onSourceToggle] = useRememberedOpen(`${readingEntry}:source`);
   const sourceRefs = [...new Set([
-    finding?.sourceRef,
-    ...(Array.isArray(finding?.sourceRefs) ? finding.sourceRefs : []),
-    ...(Array.isArray(finding?.occurrences)
-      ? finding.occurrences.flatMap((occurrence) => [
-        occurrence?.sourceRef,
-        ...(Array.isArray(occurrence?.sourceRefs) ? occurrence.sourceRefs : []),
-      ])
-      : []),
-  ].filter(Boolean).map(String))];
-  const occurrenceCount = Math.max(1, Number(finding?.occurrenceCount) || finding?.occurrences?.length || 1);
-  const contributor = (Array.isArray(finding?.contributors) && finding.contributors.length
-    ? finding.contributors
-    : [finding?.contributor]).filter(Boolean).join(" · ") || "ייחוס לא צוין";
-  const linkedTopic = finding?.linkedTopicRating || null;
-  const otherTopics = (Array.isArray(finding?.linkedTopicRatings) ? finding.linkedTopicRatings : [])
-    .filter((topic) => topic?.topicId !== linkedTopic?.topicId);
+    finding.sourceRef,
+    ...(finding.sourceRefs || []),
+    ...(finding.occurrences || []).flatMap((occurrence) => [occurrence.sourceRef, ...(occurrence.sourceRefs || [])]),
+  ].filter(Boolean))];
+  const occurrenceCount = finding.occurrenceCount || finding.occurrences?.length;
+  const contributor = [...new Set(finding.contributors?.length ? finding.contributors : [finding.contributor])]
+    .filter(Boolean).join(" · ");
+  const attribution = finding.attributionLabel || contributor;
+  const sourceContributor = finding.sourceContributor;
+  const sourceCreditMatches = sourceContributor && contributor === sourceContributor.label
+    && finding.recordedCalculation?.attachment && finding.presentation?.attributionState !== "resolved";
+  const sharedAttribution = sourceCreditMatches || (sourceContributor
+    && (!attribution || attribution.includes(sourceContributor.label)) && !attribution.includes("טרם אומתה"));
+  const topics = [...new Map([
+    finding.linkedTopicRating, ...(finding.linkedTopicRatings || []),
+  ].filter(Boolean).map((topic) => [topic.topicId || topic.href || topic.title, topic])).values()];
+  const [linkedTopic, ...otherTopics] = topics;
   const publicShare = worldFindingPublicShare(finding);
-  const linkedFollow = worldFindingFollowTarget(finding);
+  const linkedFollow = publicReadingActionsLocked(auth.isAdmin) ? null : worldFindingFollowTarget(finding);
   const returnHref = String(context?.returnTo?.href || "");
   const canReturnToBeitMidrash = /^\/beit-midrash(?:[/?#]|$)/.test(returnHref);
   const canReturnToGallery = isExactGalleryFindingReturn2029(returnHref, sourceRefs);
   const findingAnchor = `finding-${encodeURIComponent(String(finding.sourceId))}`;
-  const independentSources = finding?.independentSourceCount == null
-    ? "אין נתון"
-    : String(finding.independentSourceCount);
+  const calculation = finding.recordedCalculation;
+  const statement = finding.statement || "ממצא מחקר";
+  const summary = finding.secondary?.trim();
+  const repeatsCalculation = calculation && /^נטען כי הערך הגימטרי של הביטוי .+ הוא -?\d+\.?$/.test(summary || "");
+  const numberHref = finding.href?.startsWith("/") ? finding.href : null;
+  const extraNumbers = [...new Set(finding.documentedNumbers || [])].filter((value) => numberHref !== `/number/${value}`);
+  const verification = axisLabel(RESEARCH_VERIFICATION_LABELS_HE, finding.verification, null);
+  const verificationNotice = ["mismatch", "partial_match_with_mismatches", "partial_needs_review"].includes(finding.verification)
+    ? verification : null;
+  const evidenceLabel = finding.evidenceQuality?.label;
+  const hasSourceCount = Number.isInteger(finding.independentSourceCount);
+  const hasEvidenceLabel = Boolean(evidenceLabel && evidenceLabel !== "אין נתון" && evidenceLabel !== verification);
+  const hasEvidence = calculation || verification || hasEvidenceLabel || hasSourceCount;
+  const sourceHref = finding.exactSourceHref || finding.sourceHref;
+  const moreSourceLinks = [...new Set((finding.occurrences || []).map((occurrence) => occurrence.sourceHref)
+    .filter((href) => href && href !== sourceHref))];
+  const sourceAction = finding.sourceLocatorMissing ? "פתיחת הפוסט" : "פתיחת המקור";
+  const entity = publicShare && makeEntity({ type: "research_object", ref: finding.sourceId, title: statement,
+    link: finding.canonicalFindingHref, metadata: { sourceRef: finding.sourceRef, value: calculation?.value, method: calculation?.method } });
+  const canSave = entity && !auth.loading && (!personalActionsLocked(auth) || shell.openWorkspace) && research.saveItem;
+  const canResearch = entity && research.researchWorkspaceActive && research.addToResearch
+    && (research.researchActionsAvailable && auth.user?.id || shell.openWorkspace);
+  const inResearch = canResearch && research.cart?.some((item) => entityIdentity(item) === entityIdentity(entity));
+  const share = () => setActionNote(openBarShare({ ...publicShare, type: "finding",
+    entityId: publicShare.sourceId, sourceSurface: "world", label: "הממצא", channels: ["native", "copy"] }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
+  const add = () => {
+    if (!research.researchActionsAvailable || personalActionsLocked(auth) || !auth.user?.id) {
+      shell.openWorkspace?.();
+      return;
+    }
+    setActionNote(research.addToResearch(entity) ? "" : "לא ניתן להוסיף למחקר כרגע.");
+  };
+  const topicLink = (topic) => <>
+    <span>{topic.connectionState === "documented_attachment" ? "שיוך מתועד" : "נושא לבחינה"} · </span>
+    {topic.href ? <Link to={topic.href}>{topic.title}</Link> : <b>{topic.title}</b>}
+  </>;
 
-  return <section className="sod29-section sod29-world-all-research sod29-world-public-finding" aria-label="ממצא ציבורי בעולם">
-    <div className="sod29-section-head"><div><div className="sod29-kicker">ממצא ציבורי · מקור מדויק</div>
-      <h2>הממצא הציבורי</h2>
-      <p>הממצא נקרא מן ההקרנה הציבורית בלבד. חוזק, איכות ראיות, אימות ופרסום נשארים מדדים נפרדים ואינם ציון אמת.</p></div></div>
-    <article className="sod29-world-all-research-row" id={findingAnchor} tabIndex={-1}
-      data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
-      data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={finding.sourceHref}
+  return <section className="sod29-section sod29-world-public-finding" aria-labelledby={`${findingAnchor}-title`}>
+    <article className="sod29-world-public-finding-article" id={findingAnchor} tabIndex={-1}
+      data-world-return-anchor data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
+      data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={sourceHref}
       data-world-reader-topic={linkedFollow?.topic}>
-      <div className="sod29-world-all-research-row-head">
-        <div className="sod29-world-all-research-tags">
-          <span>{finding.typeLabel || RESEARCH_KIND_LABELS_HE[finding.kind] || "ממצא מחקר"}</span>
-          <span>{axisLabel(RESEARCH_ACCESS_LABELS_HE, finding.access, "גישה לא צוינה")}</span>
+      <header className="sod29-world-public-finding-lead">
+        <h2 id={`${findingAnchor}-title`}>{statement}</h2>
+        {calculation ? <p className="sod29-world-public-finding-equation" data-finding-calculation>
+          <bdi className="sod29-world-public-finding-expression">{calculation.expression}</bdi>
+          {numberHref ? <Link to={numberHref} data-world-reader-term={calculation.value}><bdi>{calculation.value}</bdi></Link>
+            : <bdi>{calculation.value}</bdi>}
+          <small>{canonicalMethodPublicLabel(calculation.method)}</small>
+        </p> : null}
+        {summary && !repeatsCalculation && summary !== statement ? <p className="sod29-world-public-finding-summary" data-long={summary.length > 125 || undefined}>{summary}</p> : null}
+
+        <div className="sod29-world-public-finding-byline">
+          {sharedAttribution ? <Link to={sourceContributor.href}>{sourceContributor.label}</Link>
+            : attribution ? <span>{attribution}</span> : null}
+          {sourceContributor && !sharedAttribution ? <Link to={sourceContributor.href}>מקור אצל {sourceContributor.label}</Link> : null}
+          {finding.statusLabel ? <span data-public-research-status={finding.status}>
+            {finding.publicationRecorded ? "פורסם" : finding.status === "approved" ? "מאושר במחקר" : finding.statusLabel}
+          </span> : null}
+          <ContentCardDate2029 label="נוסף למחקר" value={finding.createdAt} />
         </div>
-      </div>
 
-      <div className="sod29-world-finding-measures" aria-label="מדדי ממצא נפרדים">
-        <div><small>חוזק החיבור</small><strong>אין נתון ציבורי</strong></div>
-        <div><small>איכות הראיות</small><strong>{finding.evidenceQuality?.label || "אין נתון"}</strong></div>
-        <div><small>מקורות עצמאיים</small><strong>{independentSources}</strong></div>
-        <div><small>מצב בדיקה</small><strong>{axisLabel(RESEARCH_VERIFICATION_LABELS_HE, finding.verification, "מצב לא צוין")}</strong></div>
-        <div><small>מצב פרסום / ממשל</small><strong>{finding.statusLabel || axisLabel(RESEARCH_GOVERNANCE_LABELS_HE, finding.status, "לא צוין")}</strong></div>
-      </div>
-
-      {finding.statusLabel ? <span className={`sod29-research-status${finding.humanGateVerified ? "" : " is-unverified"}`}
-        data-public-research-status={finding.status}>{finding.statusLabel}</span> : null}
-      <strong>{finding.statement || "ממצא מחקר"}</strong>
-      {finding.secondary && finding.secondary !== finding.statement
-        ? <p className="sod29-world-all-research-secondary">{finding.secondary}</p>
-        : null}
-      {finding.contextLine ? <p className="sod29-world-all-research-secondary">{finding.contextLine}</p> : null}
-
-      <div className="sod29-world-all-research-meta">
-        <span>ייחוס · {finding.attributionLabel || contributor}</span>
-        <span>מקור · {finding.sourceLabel || "מקור מחקר"}</span>
-        <ContentCardDate2029 label="נוסף למחקר" value={finding.createdAt} />
-      </div>
-
-      {publicShare ? <div className="sod29-actions" aria-label="שיתוף הממצא הציבורי" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-        <ShareActions type="finding" url={publicShare.url} title={publicShare.title} image={publicShare.image}
-          entityId={publicShare.sourceId} sourceSurface="world" locale="he" compact force channels={["native", "copy"]} />
-        {linkedFollow ? <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          <WatchButton topic={linkedFollow.topic} source="world:linked_topic" label={"מעקב אחרי " + linkedFollow.title}
-            followLabel={"במעקב אחרי " + linkedFollow.title}
-            explainer="שמירת הנושא במרכז המעקבים. אין הבטחה להתראות עד שמסלול עדכונים וערוץ משלוח יאומתו."
-            variant="2029" noPush compact />
-          <small>מעקב בנושא נפרד משיתוף הממצא; לא מובטח משלוח התראות.</small>
+        {linkedTopic || calculation?.attachment || (numberHref && !calculation) || extraNumbers.length ? <div className="sod29-world-public-finding-tree" aria-label="הקשרים בעץ">
+          {linkedTopic ? <div>{topicLink(linkedTopic)}</div> : null}
+          {calculation?.attachment ? <span>חיבור בעץ לפי החישוב המתועד</span> : null}
+          {numberHref && !calculation ? <Link to={numberHref} data-world-reader-term={finding.value}>דף המספר {finding.value}</Link> : null}
+          {extraNumbers.map((value) => <Link key={value} to={`/number/${value}#number-world-public`}
+            data-world-reader-term={value}>דף המספר {value}</Link>)}
         </div> : null}
-      </div> : null}
 
-      {linkedTopic ? <div className="sod29-world-all-research-cluster">
-        <strong>{linkedTopic.connectionState === "documented_attachment" ? "הצמדה לצומת מספר נרשמה" : "נושא לבחינה"} · {linkedTopic.title}</strong>
-        <p>{linkedTopic.connectionState === "documented_attachment"
-          ? "ההצמדה רשומה; זמינות הצומת לא נבדקה כאן. זהו מד הנושא, לא מד הממצא ולא ציון אמת."
-          : "זהו נושא מוצע לבדיקה; הקשר לממצא עדיין לא הוכח."}</p>
-        {linkedTopic.href ? <Link className="sod29-action" to={linkedTopic.href}>פתח את הנושא ←</Link> : null}
-      </div> : null}
-      {otherTopics.length ? <details className="sod29-world-all-research-cluster" open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
-        <summary>נושאים נוספים · {otherTopics.length}</summary>
-        <ul>{otherTopics.map((topic) => <li key={topic.topicId}>
-          <span>{topic.connectionState === "documented_attachment" ? "הצמדה לצומת מספר נרשמה" : "נושא לבחינה"} · {topic.title}</span>
-          {topic.href ? <> · <Link to={topic.href}>פתח את הנושא</Link></> : null}
-        </li>)}</ul>
+        {sourceHref?.startsWith("/") ? <Link className="sod29-action primary sod29-world-public-finding-source"
+          to={sourceHref} state={worldReturnLinkState(`${location.pathname}${location.search}${location.hash}`)}>{sourceAction}</Link>
+          : sourceHref ? <a className="sod29-action primary sod29-world-public-finding-source"
+            href={sourceHref} target="_blank" rel="noreferrer">{sourceAction}</a> : null}
+      </header>
+
+      {verificationNotice ? <p className="sod29-world-public-finding-conflict" role="note">{verificationNotice}</p> : null}
+      {hasEvidence ? <details className="sod29-world-public-finding-evidence" open={evidenceOpen} onToggle={onEvidenceToggle}>
+        <summary>מה נבדק</summary>
+        <ul>
+          {calculation ? <li>החישוב המוצג אומת במנוע.</li> : null}
+          {verification && (!calculation || finding.verification !== "match") ? <li>מצב בדיקת הממצא · {verification}</li> : null}
+          {hasEvidenceLabel ? <li>איכות הראיות · {evidenceLabel}</li> : null}
+          {hasSourceCount ? <li>מקורות עצמאיים שתועדו · {finding.independentSourceCount}</li> : null}
+        </ul>
       </details> : null}
 
-      <div className="sod29-world-source-locator">
-        <strong>מקור וכתובת מדויקת</strong>
-        <details open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}>
-          <summary>פרטי המקור</summary>
-          <small>מזהה הממצא</small> <code dir="ltr">{finding.sourceId}</code>
-          {sourceRefs.length ? sourceRefs.map((sourceRef) => <code dir="ltr" key={sourceRef}>{sourceRef}</code>)
-            : <small>לא נשמר מזהה מקור נוסף</small>}
-        </details>
-        {occurrenceCount > 1 ? <small>{occurrenceCount} הופעות מקור נשמרו באשכול אחד; הן אינן נספרות כמקורות עצמאיים.</small> : null}
-        <div className="sod29-actions">
-          {finding.sourceHref ? <a className="sod29-action primary" href={finding.sourceHref} target="_blank" rel="noreferrer">פתח מקור ↗</a> : null}
-          {finding.href?.startsWith("/") ? <Link className="sod29-action" to={finding.href} data-world-reader-term={finding.value}>פתח את מספר הממצא ←</Link> : null}
-          {(finding.documentedNumbers || []).filter((value) => finding.href !== `/number/${value}`).map((value) => (
-            <Link className="sod29-action" key={value} to={`/number/${value}#number-world-public`}
-              data-world-reader-term={value}>דף המספר {value}</Link>
-          ))}
-          <WorldHeichalHandoff2029 id={finding.sourceId} type="research_object"
-            label={finding.statement} sourceRef={finding.sourceRef || sourceRefs[0]} />
-          <WorldExactReturn2029 href={new URLSearchParams(location.search).get("returnTo") || location.state?.returnTo} />
-          {canReturnToBeitMidrash ? <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>
-            חזרה מדויקת אל {context.returnTo.label || "בית המדרש"}
+      {otherTopics.length ? <details className="sod29-world-public-finding-details" open={topicsOpen} onToggle={onTopicsToggle}>
+        <summary>נושאים נוספים · {otherTopics.length}</summary>
+        <ul>{otherTopics.map((topic) => <li key={topic.topicId || topic.href || topic.title}>{topicLink(topic)}</li>)}</ul>
+      </details> : null}
+
+      {!sourceHref ? <p className="sod29-world-public-finding-note">אין כרגע קישור ציבורי למקור.</p> : null}
+      {finding.sourceLocatorMissing && sourceHref
+        ? <p className="sod29-world-public-finding-note">אפשר לקרוא את הפוסט. המיקום המדויק בתוכו עדיין לא זוהה.</p> : null}
+      <details className="sod29-world-public-finding-details" data-world-finding-source-details open={sourceOpen} onToggle={onSourceToggle}>
+        <summary>פרטי המקור{occurrenceCount > 1 ? ` · ${occurrenceCount} הופעות` : ""}</summary>
+        {occurrenceCount > 1 ? <p>הופעות חוזרות של הממצא נשמרו עם מזהי המקור שלהן.</p> : null}
+        {moreSourceLinks.length ? <ul>{moreSourceLinks.map((href, index) => <li key={href}>
+          <a href={href} target="_blank" rel="noreferrer">פתיחת מקור נוסף {index + 1}</a>
+        </li>)}</ul> : null}
+        {finding.sourceLabel ? <p>{finding.sourceLabel}</p> : null}
+        <small>מזהה הממצא</small> <code dir="ltr">{finding.sourceId}</code>
+        {sourceRefs.length ? <ul>{sourceRefs.map((ref) => <li key={ref}><code dir="ltr">{ref}</code></li>)}</ul> : null}
+      </details>
+
+      {canSave || publicShare || linkedFollow || canResearch ? <div className="r29 post-reading-actions" role="group" aria-label="פעולות לממצא">
+        <div className="post-reading-action-row sod29-world-public-finding-actions">
+          {canSave ? <PersonalSaveButton2029 entity={entity} royal /> : null}
+          {publicShare ? <button type="button" className="r29-btn is-quiet" aria-label="שיתוף" title="שיתוף" aria-haspopup="dialog" onClick={share}>
+            <NavigationIcon2029 name="share" size={18} /><span>שיתוף</span>
           </button> : null}
-          {canReturnToGallery ? <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>
-            חזרה לתמונה בגלריה
+          {linkedFollow ? <button type="button" className="r29-btn is-quiet" aria-label="מעקב" title="מעקב בנושא"
+            aria-expanded={followOpen} aria-controls={`${findingAnchor}-follow`} onClick={() => setFollowOpen(!followOpen)}>
+            <BellGlyph size={18} /><span>מעקב</span>
+          </button> : null}
+          {canResearch ? <button type="button" className="r29-btn is-quiet" aria-label={inResearch ? "במחקר" : "הוסף למחקר"}
+            title={inResearch ? "במחקר" : "הוסף למחקר"} aria-pressed={Boolean(inResearch)} disabled={inResearch} onClick={add}>
+            <NavigationIcon2029 name="research" size={18} /><span>{inResearch ? "במחקר" : "הוסף למחקר"}</span>
           </button> : null}
         </div>
-        {!finding.sourceHref ? <small>למקור הזה אין כתובת Web מאומתת; מזהה המקור נשמר בלי להמציא קישור.</small> : null}
+        {linkedFollow ? <div id={`${findingAnchor}-follow`} hidden={!followOpen} className="sod29-world-public-finding-follow">
+          {followOpen ? <WatchButton topic={linkedFollow.topic} source="world:linked_topic" label="מעקב" followLabel="במעקב"
+            explainer={`שמירת הנושא ״${linkedFollow.title}״ במרכז המעקבים. משלוח התראות תלוי בערוץ עדכונים מאומת.`}
+            variant="2029" noPush compact /> : null}
+        </div> : null}
+        {actionNote ? <p role="status">{actionNote}</p> : null}
+      </div> : null}
+      <div className="sod29-actions sod29-world-public-finding-actions">
+        <WorldHeichalHandoff2029 id={finding.sourceId} type="research_object"
+          label={statement} sourceRef={finding.sourceRef || sourceRefs[0]} />
+        <WorldExactReturn2029 href={new URLSearchParams(location.search).get("returnTo") || location.state?.returnTo} />
+        {canReturnToBeitMidrash || canReturnToGallery ? <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>
+          {canReturnToGallery ? "חזרה לתמונה בגלריה" : `חזרה מדויקת אל ${context.returnTo.label || "בית המדרש"}`}
+        </button> : null}
       </div>
     </article>
   </section>;
@@ -804,7 +862,7 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => window.cancelAnimationFrame(frame);
   }, [orbitMenuOpen]);
   useEffect(() => {
-    if (!location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
+    if (wasReturnedEntry() || !location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
     const frame = window.requestAnimationFrame(() => {
       const target = document.getElementById(location.hash.slice(1));
       target?.focus({ preventScroll: true });
@@ -871,8 +929,16 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => { alive = false; };
   }, [activeView, focusedPublicFindingId]);
 
+  const findingView = activeView === WORLD_LANDING_VIEW.FINDING && Boolean(focusedPublicFindingId);
+  useReturnPlace({
+    entryKey: location.key,
+    ready: findingView
+      ? publicFinding.id === focusedPublicFindingId && !publicFinding.loading
+      : !wantsUpdates || Boolean(landing.discovery || landing.discoveryError),
+  });
+
   useEffect(() => {
-    if (!publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
+    if (wasReturnedEntry() || !publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
     const suffix = encodeURIComponent(String(publicFinding.finding.sourceId));
     const anchor = `finding-${suffix}`;
     const handoff = `world-heichal-${suffix}`;
@@ -882,7 +948,7 @@ function LiveWorldLanding({ research, shell, context }) {
       (action || document.getElementById(anchor))?.scrollIntoView({ block: action ? "center" : "start" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeView, publicFinding.finding, location.hash]);
+  }, [activeView, publicFinding.finding, location.hash, location.key]);
 
   const contributorPromise = () => {
     if (!landingRequests.current.contributors) {
@@ -927,7 +993,7 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [wantsUpdates]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (location.hash !== "#world-public-updates" || !wantsUpdates) return;
+    if (wasReturnedEntry() || location.hash !== "#world-public-updates" || !wantsUpdates) return;
     document.getElementById("world-public-updates")?.scrollIntoView({ block: "start" });
   }, [location.hash, wantsUpdates, landing.discoveryLoading]);
 
@@ -1155,7 +1221,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
   const discoveryItems = Array.isArray(landing.discovery?.items) ? landing.discovery.items : [];
   useEffect(() => {
-    if (!location.hash.startsWith("#group-source-")) return;
+    if (wasReturnedEntry() || !location.hash.startsWith("#group-source-")) return;
     const element = document.getElementById(location.hash.slice(1));
     const card = element?.closest(".sod29-world-group-source");
     if (card) {
@@ -1411,7 +1477,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
       {searchSourcesFirst ? publicSourceSubjects : null}
-      <React.Suspense key="people" fallback={<p role="status">פותח אנשים ומקורות…</p>}>
+      <React.Suspense key="people" fallback={<p role="status" data-world-return-pending>פותח אנשים ומקורות…</p>}>
         <WorldPeopleSources2029 index={landing.contributors} loading={landing.contributorLoading}
           error={landing.contributorError} recentCounts={landing.discovery?.recentCounts || {}}
           focusedSourceRef={focusedContributorSourceRef} filterTarget={filterTarget} />
@@ -2465,7 +2531,7 @@ function WorldBody() {
   // projected into Anchored World only after an explicit "open in World" action.
   const view = new URLSearchParams(location.search).get("view");
   if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
-  if (view === "source-occurrence") return <React.Suspense fallback={<p role="status">פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
+  if (view === "source-occurrence") return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
   const explicitContext = view !== WORLD_LANDING_VIEW.REALITY_MAP && new URLSearchParams(location.search).get("focus") === "context";
   // Exact URL return works after reload without depending on a previous Provider subject.
   // The fragment is only a locator: the same canonical/public readers re-admit it.
