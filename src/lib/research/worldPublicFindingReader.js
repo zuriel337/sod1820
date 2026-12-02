@@ -8,6 +8,7 @@ import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { documentedClaimPartition } from "./worldFindingClusters.js";
+import { projectStructuredFindingEvidence } from "./structuredFindingEvidence.js";
 import { recordedFindingCalculation, sourceContainsFindingExpression, relatedFindingWording,
   readZviFindingNumberLink } from "./zviFindingEvidence.js";
 import {
@@ -244,12 +245,50 @@ async function readWorldPublicFindingById(id, publicClient) {
   const exactSourceHref = source.row && !fullscan
     ? worldChannelOccurrenceHref(researchObject.source_ref, { focusedFinding: wanted, via: sourceContributor ? "zvi" : null })
     : null;
+  const sourceIdentity = exactPublicSource(researchObject.source_ref);
+  const structuredSourceHref = !fullscan && !source.sourceLocatorMissing
+    ? exactSourceHref || (sourceIdentity?.family === "posts" && sourceIdentity.locator
+      ? source.sourceHref : sourceIdentity?.family === "gallery_images" ? source.sourceHref : null)
+    : null;
+  const structuredEvidence = projectStructuredFindingEvidence(researchObject, {
+    sourceHref: structuredSourceHref,
+    sourceText: source.row?.text,
+  });
   return { ...finding, documentedNumbers: documentedNumbers(researchObject), attributionLabel, sourceContributor, exactSourceHref,
     publicationRecorded: ["approved", "canonical"].includes(researchObject.status) && researchObject.meta?.governance?.published === true,
     sourceLocatorMissing: source.sourceLocatorMissing === true,
+    ...(structuredEvidence ? { structuredEvidence, structuredSourceHref } : {}),
     ...(sourceContributor ? { zviCluster: documentedClaimPartition(researchObject),
       expressionInSource: Boolean(recordedCalculation && sourceContainsFindingExpression(source.row.text, recordedCalculation.expression)) } : {}),
     ...(sourceHref ? { sourceHref } : {}), ...(recordedCalculation ? { recordedCalculation } : {}) };
+}
+
+export async function fetchPublicAnagramOccurrences(evidence, {
+  client = getPublicResearchClient(),
+} = {}) {
+  if (evidence?.kind !== "anagram" || evidence.expressions?.length !== 2) return [];
+  const { data, error } = await client.from("research_objects")
+    .select("id,kind,statement,source_ref,terms,relates,value,status,privacy_scope,engine_verified,engine_detail,meta")
+    .eq("kind", "relation").eq("privacy_scope", "public").eq("value", evidence.value)
+    .in("status", RESEARCH_VERIFIED_PUBLIC_STATUSES).contains("terms", evidence.expressions)
+    .order("id").limit(12);
+  if (error) throw error;
+  const matching = (data || []).filter((row) => row.terms?.length === 2 && researchRowDisplayPolicyOk(row));
+  const admitted = await publicDiscoverySources(client, matching, { exactPostReading: true });
+  const occurrences = new Map();
+  for (const row of matching) {
+    const source = exactPublicSource(row.source_ref);
+    if (!source) continue;
+    const key = postAdmissionKey(source, true);
+    const entry = admitted.get(key);
+    const href = source.family === "posts" ? entry?.unitHref
+      : entry?.sourceHref || (entry && source.family === "channel_updates"
+        ? worldChannelOccurrenceHref(row.source_ref, { focusedFinding: row.id }) : null);
+    if (!href || occurrences.has(key)
+      || projectStructuredFindingEvidence(row, { sourceHref: href })?.kind !== "anagram") continue;
+    occurrences.set(key, { id: row.id, href });
+  }
+  return [...occurrences.values()];
 }
 
 /**
