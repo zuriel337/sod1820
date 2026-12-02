@@ -57,7 +57,7 @@ export async function readConsentState(userId, { client = supabase } = {}) {
 
 // What the server WOULD send now, per channel, for this member only (C2 v2 notification_channel_sending_v1). The screen shows this, not just the saved preference.
 // Not deployed yet / not allowed by the transport = "unavailable" (never "nothing is sent"); a malformed answer = "failed".
-const BASES = ["explicit", "legacy_documented", "transitional_service"];
+const BASES = ["explicit", "member_saved_choice", "service_continuity"];
 export async function readSendingTruth(userId, { client = supabase } = {}) {
   if (!client || !userId) return { state: "unavailable" };
   try {
@@ -68,11 +68,12 @@ export async function readSendingTruth(userId, { client = supabase } = {}) {
     if (result?.error) return { state: "failed" };
     const d = result?.data, e = d?.email, w = d?.whatsapp, p = d?.push;
     if (!d || d.ok !== true || d.contract !== "notification_channel_sending_v1") return { state: "failed" };
-    if (!e || typeof e.allowed !== "boolean" || typeof e.documented !== "boolean" || !w || typeof w.allowed !== "boolean" || typeof w.linked !== "boolean" || !p || typeof p.allowed !== "boolean") return { state: "failed" };
+    if (!e || typeof e.allowed !== "boolean" || typeof e.explicit_consent !== "boolean" || !w || typeof w.allowed !== "boolean" || typeof w.linked !== "boolean" || !p || typeof p.allowed !== "boolean") return { state: "failed" };
     return { state: "ready",
-      email: { allowed: e.allowed, documented: e.documented, basis: BASES.includes(e.basis) ? e.basis : null,
+      // explicit consent (the member said yes) and a continuity decision (the operator keeps an existing service running) are two separate facts and are never merged.
+      email: { allowed: e.allowed, explicitConsent: e.explicit_consent, continuity: BASES.includes(e.continuity) ? e.continuity : null, basis: BASES.includes(e.basis) ? e.basis : null,
         since: typeof e.since === "string" && Number.isFinite(Date.parse(e.since)) ? e.since : null },
-      whatsapp: { allowed: w.allowed, documented: w.documented === true, linked: w.linked },
+      whatsapp: { allowed: w.allowed, explicitConsent: w.explicit_consent === true, linked: w.linked },
       // A push offer needs a real delivery path on the server; anything but an explicit true is "no path".
       push: { allowed: p.allowed === true && p.delivery_path === true, deliveryPath: p.delivery_path === true, reason: typeof p.reason === "string" ? p.reason : null } };
   } catch (error) { return { state: String(error?.code) === "42501" ? "unavailable" : "failed" }; }
@@ -163,15 +164,16 @@ export function buildChannelPanel({ principal = "registered", prefsChannels = nu
     const consentLine = fromServer?.consentAt ? `הסכמה נשמרה ב־${fmt(fromServer.consentAt)}.` : "נבחר בהעדפות. מועד ההסכמה לא תועד.";
 
     if (key === "email" && truth) {
-      // Server truth for email (C2 v2): sends only with a documented grant. A saved preference alone is shown as "needs your confirmation".
+      // Server truth for email (C2 v2): sends only on the member's explicit consent or an operator continuity decision. A saved preference alone is shown as "needs your confirmation".
       const t = truth.email;
       if (t.allowed) {
         row.status = "on"; row.action = revoke();
-        row.line = t.basis === "transitional_service" ? "ממשיך לקבל מייל על תגובות אליך, כמו עד היום, לפי ההרשמה הקיימת שלך. אפשר לבטל בכל רגע."
-          : t.basis === "legacy_documented" ? "ממשיך לפי בחירתך הקודמת במייל. אפשר לבטל בכל רגע."
+        // Consent and continuity are shown differently: "continuing" is the service as it was, never worded as a consent the member gave.
+        row.line = t.basis === "service_continuity" ? "ממשיך לקבל מייל על תגובות אליך, כמו עד היום. זו המשכיות של שירות קיים, לא הסכמה חדשה. אפשר לבטל בכל רגע."
+          : t.basis === "member_saved_choice" ? "ממשיך לפי בחירה שבחרת בעבר במייל (נשמרה לפני מנגנון ההסכמה). אפשר לבטל בכל רגע."
           : t.since ? `הסכמה נשמרה ב־${fmt(t.since)}.` : consentLine;
-      } else if (t.documented) {
-        row.status = "paused"; row.line = "ההסכמה קיימת, אבל כרגע לא נשלח מייל (השתקה, או בחירה שהוסרה בהעדפות)."; row.action = revoke();
+      } else if (t.explicitConsent || t.continuity) {
+        row.status = "paused"; row.line = "קיימת בחירה או המשכיות, אבל כרגע לא נשלח מייל (השתקה, או בחירה שהוסרה בהעדפות)."; row.action = revoke();
       } else if (preferred) {
         row.status = "confirm"; row.line = "נשמרה העדפה ישנה, אבל השרת לא ישלח מייל בלי הסכמה מתועדת. אשר כדי להמשיך.";
         if (serverReady) start();

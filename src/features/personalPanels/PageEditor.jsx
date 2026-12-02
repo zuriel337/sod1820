@@ -51,7 +51,7 @@ export function PageEditorSectionRow({ T, label, visible, index, count, onMove, 
   const title = sectionTitle(label);
   return (
     <div className="pe-section-row" style={{ display: "flex", alignItems: "center", gap: 8, background: T.bg, border: `1px solid ${T.line}`, borderRadius: 10, padding: "4px 10px" }}>
-      <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: visible ? T.ink : T.sub, opacity: visible ? 1 : .6 }}>{label}</span>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: visible ? T.ink : T.sub }}>{label}</span>
       <button type="button" className="r29-btn is-quiet is-icon" aria-label={moveLabel(-1, title)} disabled={index === 0} onClick={() => onMove(index, -1)}><span aria-hidden="true">↑</span></button>
       <button type="button" className="r29-btn is-quiet is-icon" aria-label={moveLabel(1, title)} disabled={index === count - 1} onClick={() => onMove(index, 1)}><span aria-hidden="true">↓</span></button>
       <button type="button" className="r29-chip pe-visibility" aria-pressed={visible} aria-label={visibilityLabel(title, visible)} onClick={() => onToggle(index)}>{visible ? "מוצג" : "מוסתר"}</button>

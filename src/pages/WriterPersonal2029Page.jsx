@@ -89,7 +89,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
   const writer = data.writer || { state: "unavailable" };
   const communityHref = user?.id ? communityPersonHref(`user:${user.id}`) : null;
   // The personal-area look (personalLook2029.css) warms the secondary text and gold inside the reused inline modules too; the canonical value is the fallback.
-  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: `var(--pa29-muted, ${P.inkSoft})`, line: P.border, acc: P.accentText,
+  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: `var(--pa29-muted, ${P.inkSoft})`, line: P.border, acc: P.accentText, accBg: P.accentBtn, onAcc: P.onAccent,
     accSoft: P.cardSoft, gold: `var(--pa29-gold-ink, ${P.brandGold})`, goldSoft: P.cardSoft };
   const setActive = (next, payload) => navigate(writerPersonalHref(next, { returnTo: returnHref, dm: payload?.dm }));
   const goto = (href) => { if (typeof href === "string" && href.startsWith("/") && !href.startsWith("//")) navigate(href); };

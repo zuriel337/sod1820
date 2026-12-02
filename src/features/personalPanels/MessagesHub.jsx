@@ -269,9 +269,9 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
             : msgs.map(m => {
               const mine = m.from_user === user?.id;
               return (
-                <div key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", background: mine ? T.acc : T.card, color: mine ? "#fff" : T.ink, border: mine ? "none" : `1px solid ${T.line}`, borderRadius: mine ? "12px 12px 3px 12px" : "12px 12px 12px 3px", padding: "8px 12px" }}>
+                <div key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", background: mine ? (T.accBg || T.acc) : T.card, color: mine ? (T.onAcc || "#fff") : T.ink, border: mine ? "none" : `1px solid ${T.line}`, borderRadius: mine ? "12px 12px 3px 12px" : "12px 12px 12px 3px", padding: "8px 12px" }}>
                   <div style={{ fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{m.body}</div>
-                  <div style={{ fontSize: 10, opacity: .7, marginTop: 3, textAlign: "end" }}>{fmt(m.created_at)}</div>
+                  <div style={{ fontSize: 11, marginTop: 3, textAlign: "end" }}>{fmt(m.created_at)}</div>
                 </div>
               );
             })}
@@ -304,7 +304,7 @@ function InboxPanel({ T, initialDm = null, resolveWriterHref }) {
           <div className="mh-conv-text">
             <div className="mh-conv-head">
               <span style={{ fontWeight: 800, fontSize: 13.5 }}>{conv.name}</span>
-              {conv.unread > 0 && <span style={{ background: T.acc, color: "#fff", borderRadius: 999, fontSize: 10.5, fontWeight: 800, padding: "1px 7px" }}>{conv.unread}</span>}
+              {conv.unread > 0 && <span style={{ background: T.accBg || T.acc, color: T.onAcc || "#fff", borderRadius: 999, fontSize: 10.5, fontWeight: 800, padding: "1px 7px" }}>{conv.unread}</span>}
               <span className="mh-conv-date" style={{ color: T.sub, fontSize: 10.5 }}>{fmt(conv.last_at)}</span>
             </div>
             <div className="mh-conv-preview" style={{ color: T.sub, fontSize: 12 }}>{conv.last_body}</div>

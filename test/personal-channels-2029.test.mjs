@@ -112,8 +112,8 @@ test("panel, server ready: consent is two steps (start, then an explicit confirm
 
 // What the server would send now (C2 v2 notification_channel_sending_v1), as the adapter hands it to the panel.
 const sendingReady = (over = {}) => ({ state: "ready",
-  email: { allowed: false, documented: false, basis: null, since: null, ...(over.email || {}) },
-  whatsapp: { allowed: false, documented: false, linked: false, ...(over.whatsapp || {}) },
+  email: { allowed: false, explicitConsent: false, continuity: null, basis: null, since: null, ...(over.email || {}) },
+  whatsapp: { allowed: false, explicitConsent: false, linked: false, ...(over.whatsapp || {}) },
   push: { allowed: false, deliveryPath: false, reason: "no_member_event_sender", ...(over.push || {}) } });
 const EMPTY = { state: "ready", size: 0, rows: [] };
 
@@ -123,33 +123,33 @@ test("readSendingTruth: unavailable when the function is not deployed or not all
   assert.equal((await readSendingTruth(USER, { client: rpcClient({ data: { ok: true, contract: "other" } }) })).state, "failed");
   assert.equal((await readSendingTruth(USER, { client: rpcClient({ data: { ok: true, contract: "notification_channel_sending_v1", email: { allowed: "yes" } } }) })).state, "failed");
   const client = rpcClient({ data: { ok: true, contract: "notification_channel_sending_v1",
-    email: { allowed: true, documented: true, basis: "transitional_service", since: "2026-12-03T08:00:00Z" },
-    whatsapp: { allowed: false, documented: false, linked: true }, push: { allowed: false, delivery_path: false, reason: "no_member_event_sender" } } });
+    email: { allowed: true, explicit_consent: false, continuity: "service_continuity", basis: "service_continuity", since: "2026-12-03T08:00:00Z" },
+    whatsapp: { allowed: false, explicit_consent: false, linked: true }, push: { allowed: false, delivery_path: false, reason: "no_member_event_sender" } } });
   const ok = await readSendingTruth(USER, { client });
   assert.deepEqual(client.calls, [{ name: "notification_channel_sending_v1", args: undefined }], "no argument: the server reads the caller from the session");
-  assert.deepEqual(ok, { state: "ready", email: { allowed: true, documented: true, basis: "transitional_service", since: "2026-12-03T08:00:00Z" },
-    whatsapp: { allowed: false, documented: false, linked: true }, push: { allowed: false, deliveryPath: false, reason: "no_member_event_sender" } });
+  assert.deepEqual(ok, { state: "ready", email: { allowed: true, explicitConsent: false, continuity: "service_continuity", basis: "service_continuity", since: "2026-12-03T08:00:00Z" },
+    whatsapp: { allowed: false, explicitConsent: false, linked: true }, push: { allowed: false, deliveryPath: false, reason: "no_member_event_sender" } });
   assert.equal((await readSendingTruth(USER, { client: rpcClient({ data: { ok: true, contract: "notification_channel_sending_v1",
-    email: { allowed: true, documented: true, basis: "made_up" }, whatsapp: { allowed: false, linked: false }, push: { allowed: true, delivery_path: false } } }) })).email.basis, null, "an unknown basis is not trusted");
-  const p = await readSendingTruth(USER, { client: rpcClient({ data: { ok: true, contract: "notification_channel_sending_v1", email: { allowed: false, documented: false },
+    email: { allowed: true, explicit_consent: true, basis: "made_up" }, whatsapp: { allowed: false, linked: false }, push: { allowed: true, delivery_path: false } } }) })).email.basis, null, "an unknown basis is not trusted");
+  const p = await readSendingTruth(USER, { client: rpcClient({ data: { ok: true, contract: "notification_channel_sending_v1", email: { allowed: false, explicit_consent: false },
     whatsapp: { allowed: false, linked: false }, push: { allowed: true, delivery_path: false } } }) });
   assert.equal(p.push.allowed, false, "push is allowed only when the server also says there is a delivery path");
   assert.equal((await readSendingTruth(USER, { client: rpcClient({ data: {} }, "33333333-3333-4333-8333-333333333333") })).state, "unavailable");
 });
 
-test("panel, email follows the server: a documented grant continues (three bases), a saved preference alone needs confirmation, a paused one says why", () => {
+test("panel, email follows the server: consent or continuity keeps it on (three bases), a saved preference alone needs confirmation, a paused one says why", () => {
   const base = { prefsChannels: ["email"], sample: EMPTY, wa: { state: "measured_empty" }, device: { supported: true, configured: true } };
   const documented = (email, serverEmail = { preferred: true, consentAction: "grant", consentAt: "2026-12-02T10:00:00Z", sent30d: 2 }) =>
     buildChannelPanel({ ...base, server: serverReady({ email: serverEmail }), sending: sendingReady({ email }) });
-  const transitional = row(documented({ allowed: true, documented: true, basis: "transitional_service", since: "2026-12-03T08:00:00Z" }, { preferred: false, consentAction: "grant", consentAt: "2026-12-03T08:00:00Z", sent30d: 5 }), "email");
+  const transitional = row(documented({ allowed: true, explicitConsent: false, continuity: "service_continuity", basis: "service_continuity", since: "2026-12-03T08:00:00Z" }, { preferred: false, consentAction: "grant", consentAt: "2026-12-03T08:00:00Z", sent30d: 5 }), "email");
   assert.equal(transitional.status, "on"); assert.equal(transitional.action.kind, "revoke");
-  assert.match(transitional.line, /כמו עד היום/); assert.match(transitional.line, /אפשר לבטל בכל רגע/);
+  assert.match(transitional.line, /כמו עד היום/); assert.match(transitional.line, /לא הסכמה חדשה/, "continuity is never worded as a consent the member gave"); assert.match(transitional.line, /אפשר לבטל בכל רגע/);
   assert.doesNotMatch(transitional.line, /אישור נוסף נדרש|אשר כדי/, "a served member is not asked to approve again");
-  const legacy = row(documented({ allowed: true, documented: true, basis: "legacy_documented", since: "2026-11-01T08:00:00Z" }), "email");
-  assert.equal(legacy.status, "on"); assert.match(legacy.line, /בחירתך הקודמת/);
-  const explicit = row(documented({ allowed: true, documented: true, basis: "explicit", since: "2026-12-02T10:00:00Z" }), "email");
+  const legacy = row(documented({ allowed: true, explicitConsent: false, continuity: "member_saved_choice", basis: "member_saved_choice", since: "2026-11-01T08:00:00Z" }), "email");
+  assert.equal(legacy.status, "on"); assert.match(legacy.line, /בחרת בעבר/);
+  const explicit = row(documented({ allowed: true, explicitConsent: true, basis: "explicit", since: "2026-12-02T10:00:00Z" }), "email");
   assert.match(explicit.line, /הסכמה נשמרה ב־/);
-  const paused = row(documented({ allowed: false, documented: true, basis: "explicit", since: "2026-12-02T10:00:00Z" }), "email");
+  const paused = row(documented({ allowed: false, explicitConsent: true, basis: null, since: null }), "email");
   assert.equal(paused.status, "paused"); assert.match(paused.line, /כרגע לא נשלח מייל/); assert.equal(paused.action.kind, "revoke");
   const needs = row(buildChannelPanel({ ...base, server: serverReady({ email: { preferred: true, consentAction: null, consentAt: null, sent30d: 0 } }), sending: sendingReady() }), "email");
   assert.equal(needs.status, "confirm", "an old saved preference is NOT shown as 'on': the server will not send");
@@ -175,7 +175,7 @@ test("panel: WhatsApp follows the server rule (preference + verified number + no
   assert.equal(unlinked.status, "needs"); assert.equal(unlinked.action.kind, "none");
   const linked = row(buildChannelPanel({ ...base, prefsChannels: [], sending: sendingReady({ whatsapp: { linked: true } }), wa: { state: "linked" } }), "whatsapp");
   assert.equal(linked.action.kind, "start");
-  const on = row(buildChannelPanel({ ...base, prefsChannels: ["whatsapp"], server: serverReady({ whatsapp: { preferred: true, consentAction: "grant", consentAt: "2026-12-02T10:00:00Z", sent30d: 1 } }), sending: sendingReady({ whatsapp: { allowed: true, documented: true, linked: true } }) }), "whatsapp");
+  const on = row(buildChannelPanel({ ...base, prefsChannels: ["whatsapp"], server: serverReady({ whatsapp: { preferred: true, consentAction: "grant", consentAt: "2026-12-02T10:00:00Z", sent30d: 1 } }), sending: sendingReady({ whatsapp: { allowed: true, explicitConsent: true, linked: true } }) }), "whatsapp");
   assert.equal(on.status, "on"); assert.equal(on.action.kind, "revoke");
   const noNumber = row(buildChannelPanel({ ...base, prefsChannels: ["whatsapp"], server: serverReady({ whatsapp: { preferred: true, consentAction: null, consentAt: null, sent30d: 0 } }), sending: sendingReady({ whatsapp: { allowed: false, linked: false } }) }), "whatsapp");
   assert.equal(noNumber.status, "paused"); assert.match(noNumber.line, /לא יישלח: אין מספר מאומת/);
