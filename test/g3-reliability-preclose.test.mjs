@@ -6,7 +6,7 @@ import {
   createRuntimeErrorCapture, RUNTIME_ERROR_LIMITS, installRuntimeErrorCapture, getSharedCapture,
   sanitizeText, sanitizeRoute, buildIncidentMeta, _resetSharedCaptureForTests,
 } from "../src/lib/runtimeErrorCapture.js";
-import { runCanary, readHeartbeat } from "../scripts/post-deploy-canary.mjs";
+import { runCanary, readHeartbeat, canarySummaryMarkdown } from "../scripts/post-deploy-canary.mjs";
 import { checkGate, CANARY_STATUS_CONTEXT } from "../scripts/release-canary-gate.mjs";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -189,4 +189,32 @@ test("canary truth includes external health-watch heartbeat before GitHub status
   assert.match(wf, /STATE="failure"/);
   assert.match(wf, /STATE="success"/);
   assert.match(wf, /statuses\/\$\{\{ steps\.target\.outputs\.sha \}\}/);
+});
+
+test("post-deploy evidence in one run: the guest check follows a successful Production canary, read-only, without secrets", () => {
+  const w = read(".github/workflows/post-deploy-canary.yml");
+  const job = w.slice(w.indexOf("\n  site-check:"));
+  assert.match(job, /\n    needs: canary\n/);
+  assert.match(job, /if: github\.event_name == 'deployment_status' && github\.event\.deployment_status\.state == 'success' && github\.event\.deployment\.environment == 'Production'/);
+  assert.match(job, /permissions:\n      contents: read\n/);
+  assert.match(job, /uses: \.\/\.github\/workflows\/site-check-2029\.yml/);
+  assert.doesNotMatch(job, /secrets:/);
+  assert.equal((w.match(/statuses\//g) || []).length, 1, "only the canary job writes the commit status");
+  assert.match(w.slice(w.indexOf("\n  canary:"), w.indexOf("\n  site-check:")), /concurrency:\n      group: post-deploy-canary\n      cancel-in-progress: false/);
+  const site = read(".github/workflows/site-check-2029.yml");
+  assert.match(site, /\n  workflow_call:\n    inputs:\n      paths:/);
+  assert.match(site, /\n  workflow_dispatch:\n/);
+  assert.doesNotMatch(site, /:\s*write\b/);
+});
+
+test("canary run summary: the same checks as one table, escaped, with the full SHA and an overall verdict", () => {
+  const md = canarySummaryMarkdown({ sha: "a".repeat(40), url: "https://sod1820.co.il", kind: "deploy", ok: false,
+    checks: [{ name: "a|b", ok: true, detail: "x\ny" }, { name: "sitemap_part_2", ok: false, detail: "timeout" }],
+    advisory: [{ name: "security_probe_denied", ok: false, detail: "report" }] });
+  assert.ok(md.includes("a".repeat(40)));
+  assert.match(md, /\| a\\\|b \| ok \| x y \|/);
+  assert.match(md, /\| sitemap_part_2 \| \*\*FAIL\*\* \| timeout \|/);
+  assert.match(md, /advisory · fail/);
+  assert.match(md, /overall: \*\*FAIL\*\*/);
+  assert.match(canarySummaryMarkdown({ sha: "b".repeat(40), url: "u", kind: "manual", ok: true, checks: [] }), /overall: \*\*PASS\*\*/);
 });
