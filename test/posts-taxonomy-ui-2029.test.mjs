@@ -87,16 +87,18 @@ test("the prayer category resolves only public sources and links directly to the
   const f = fixture(), calls = [];
   const query = {};
   for (const key of ["from", "select", "in", "or"]) query[key] = (...args) => { calls.push([key, ...args]); return query; };
-  query.abortSignal = () => Promise.resolve({ data: [post(31), { ...post(192), tags: ["טיוטה"] }] });
+  query.abortSignal = () => Promise.resolve({ data: [post(1075), post(31), post(154), { ...post(192), tags: ["טיוטה"] }] });
   f.prayerClient = query;
   const root = await mount("/category/תפילות");
   try {
     await settle(f, ready(31));
     const links = root.root.findByProps({ role: "navigation", "aria-label": "תפילות ומקורות לפי נושא" }).findAllByType("a");
-    assert.deepEqual(links.map(link => link.props.href), ["/fixture-31?unit=prayer-ending#prayer-ending"]);
+    assert.deepEqual(links.map(link => link.props.href), ["/fixture-31?unit=prayer-ending#prayer-ending", "/fixture-154", "/fixture-1075"]);
     assert.equal(f.seo.at(-1).path, "/category/תפילות");
     assert.equal(calls.filter(call => call[0] === "from").length, 1);
-    assert.equal(calls.find(call => call[0] === "in")[2].length, 14);
+    const requestedIds = calls.find(call => call[0] === "in")[2];
+    assert.equal(requestedIds.length, 21);
+    assert.equal(new Set(requestedIds).size, requestedIds.length);
     assert.match(calls.find(call => call[0] === "or")[1], /טיוטה/);
     assert.doesNotMatch(calls.find(call => call[0] === "select")[1], /content/);
   } finally { await act(async () => root.unmount()); }
