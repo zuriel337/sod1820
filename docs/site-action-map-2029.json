@@ -5367,6 +5367,99 @@
    ]
   },
   {
+   "path": "/admin",
+   "section": "other",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "AdminCenter2029Page"
+   ],
+   "files": [
+    "src/pages/AdminCenter2029Page.jsx"
+   ],
+   "rpcs": [
+    "admin_2029_analytics",
+    "admin_ai_cost",
+    "admin_ai_pulse",
+    "admin_ai_rate",
+    "admin_ai_recent",
+    "admin_command_center",
+    "admin_entries_daily",
+    "admin_real_traffic",
+    "admin_realtime_now",
+    "admin_recommendation_review",
+    "admin_retention",
+    "admin_search_wall_2029",
+    "admin_suggestions_list",
+    "admin_system_health",
+    "admin_user_journey",
+    "admin_users_overview",
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "get_work_log_current",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
+    "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
+    "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "שאל"
+   ],
+   "tests": [
+    "test/admin-center-2029.test.mjs",
+    "test/context-navigation-links-2029.test.mjs",
+    "test/edge-security-probe-20261126.test.mjs",
+    "test/measurement-identity-20261115.test.mjs",
+    "test/measurement-page-view-once-2029.test.mjs",
+    "test/number-fullpage-provenance-2029.test.mjs",
+    "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-release-2029.test.mjs",
+    "test/raziel-canonical-navigation-actions.test.mjs",
+    "test/system-feed-public-sources-2029.test.mjs",
+    "test/world-finding-share-og-2029.test.mjs"
+   ]
+  },
+  {
    "path": "*",
    "section": "other",
    "role": "guest+member+admin-actions",
@@ -5600,6 +5693,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": []
@@ -5667,6 +5761,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": []
@@ -5749,6 +5844,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -5808,6 +5904,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -5860,6 +5957,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -5922,6 +6020,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -6606,6 +6705,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -6668,6 +6768,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -6731,6 +6832,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -6811,6 +6913,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -6900,6 +7003,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": []
@@ -6950,6 +7054,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -7006,6 +7111,7 @@
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control",
+    "/admin",
     "*"
    ],
    "tests": [
@@ -7678,7 +7784,8 @@
   },
   "admin_2029_analytics": {
    "routes": [
-    "/2029/control"
+    "/2029/control",
+    "/admin"
    ],
    "tests": []
   },
@@ -7707,7 +7814,8 @@
   },
   "admin_search_wall_2029": {
    "routes": [
-    "/2029/control"
+    "/2029/control",
+    "/admin"
    ],
    "tests": [
     "test/search-log-2029.test.mjs"
@@ -7715,13 +7823,15 @@
   },
   "admin_suggestions_list": {
    "routes": [
-    "/2029/control"
+    "/2029/control",
+    "/admin"
    ],
    "tests": []
   },
   "admin_system_health": {
    "routes": [
-    "/2029/control"
+    "/2029/control",
+    "/admin"
    ],
    "tests": [
     "test/admin-system-health-contract.test.mjs",
@@ -7755,6 +7865,88 @@
    ],
    "tests": [
     "test/domain-actions-2029.test.mjs"
+   ]
+  },
+  "admin_ai_cost": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_ai_pulse": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_ai_rate": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_ai_recent": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_command_center": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_entries_daily": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/raziel-ordinary-route-contract.test.mjs"
+   ]
+  },
+  "admin_real_traffic": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_realtime_now": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_recommendation_review": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_retention": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_user_journey": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "admin_users_overview": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "get_work_log_current": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-center-2029.test.mjs"
    ]
   }
  },
@@ -7795,11 +7987,11 @@
    "buttonLabels": 116
   },
   "other": {
-   "routes": 11,
-   "routesWithAnyTest": 10,
-   "rpcs": 51,
+   "routes": 12,
+   "routesWithAnyTest": 11,
+   "rpcs": 68,
    "tableWrites": 36,
-   "buttonLabels": 103
+   "buttonLabels": 104
   },
   "services": {
    "routes": 9,

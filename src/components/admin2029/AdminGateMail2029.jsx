@@ -1,0 +1,146 @@
+// Gate: רשימת תפוצה ודיוור (subscription_funnel_law v22: "Newsletter/Email remains an existing channel under this Funnel owner.
+// Future broadcast delivery must reuse newsletter_campaigns + newsletter_sends"). No second mail system: compose → server dry run
+// (the authoritative eligibility, purpose.js canReceiveNewsletter) → test send → send only after a typed confirmation of the exact
+// batch. The function sends at most 45 recipients per run; a larger audience needs further explicit runs.
+import React, { useMemo, useState } from "react";
+import supabase, { sendNewsletter } from "../../lib/supabaseApi2029.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { SEND_CONFIRM_WORD, campaignHistory, mailingSummary, sendGate } from "../../lib/admin2029/adminFront2029.js";
+import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+
+const PURPOSES = [
+  { id: "site-updates", label: "עדכוני האתר (הסכמה מפורשת)" },
+  { id: "general", label: "רשימה כללית (כולל יבוא MailPoet)" },
+  { id: "site-openings", label: "פתיחת חלקי האתר" },
+];
+
+async function readSubscribers() {
+  const { data, error } = await supabase.from("subscribers")
+    .select("id,email,name,source,active,created_at,unsubscribed_at,email_purposes,site_updates_consented_at,opening_updates_consented_at")
+    .order("created_at", { ascending: false }).limit(5000);
+  if (error) throw error;
+  return data || [];
+}
+async function readCampaigns() {
+  const { data, error } = await supabase.from("newsletter_campaigns").select("id,subject,segment_source,recipients,sent,failed,status,created_at").order("created_at", { ascending: false }).limit(1000);
+  if (error) throw error;
+  return data || [];
+}
+
+// Display only — mirrors supabase/functions/newsletter-signup/purpose.js. The send decision is always the server's dry run.
+const eligible = (row, purpose) => row?.active === true && !row.unsubscribed_at && Array.isArray(row.email_purposes) && row.email_purposes.includes(purpose)
+  && (purpose !== "site-updates" || Boolean(row.site_updates_consented_at)) && (purpose !== "site-openings" || Boolean(row.opening_updates_consented_at));
+
+// Plain text with blank lines → paragraphs; http(s) links stay links. Anything else is escaped.
+export function bodyToHtml(text) {
+  const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  return String(text || "").trim().split(/\n{2,}/).filter(Boolean).map(par => `<p>${esc(par).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, "<br />")}</p>`).join("\n");
+}
+
+export default function AdminGateMail2029() {
+  const { user } = useAuth();
+  const [refresh, setRefresh] = useState(0);
+  const subs = useAdminRead(readSubscribers, [refresh]);
+  const camps = useAdminRead(readCampaigns, [refresh]);
+  const [query, setQuery] = useState("");
+  const summary = useMemo(() => subs.data ? mailingSummary(subs.data) : null, [subs.data]);
+  const byPurpose = useMemo(() => subs.data ? Object.fromEntries(PURPOSES.map(p => [p.id, subs.data.filter(row => eligible(row, p.id))])) : null, [subs.data]);
+  const unsubscribed = subs.data ? subs.data.filter(row => row.unsubscribed_at).length : null;
+  const shown = useMemo(() => (subs.data || []).filter(row => !query || `${row.email} ${row.name || ""} ${row.source || ""}`.toLowerCase().includes(query.toLowerCase())).slice(0, 60), [subs.data, query]);
+  const history = useMemo(() => camps.data ? campaignHistory(camps.data) : null, [camps.data]);
+
+  return <div className="adm29-gate-body" data-admin-mail="true">
+    <section className="adm29-panel" aria-label="רשימת התפוצה">
+      <div className="adm29-panel-head"><h3>רשימת התפוצה</h3><button type="button" className="r29-btn is-quiet" onClick={() => setRefresh(v => v + 1)}>רענן</button></div>
+      <ReadState state={subs} label="רשימת התפוצה">{() => <>
+        <div className="adm29-stats">
+          <Stat label="רשומות" value={fmt(summary.total)} /><Stat label="פעילות" value={fmt(summary.active)} />
+          <Stat label="חדשים בשבוע" value={fmt(summary.new7)} /><Stat label="חדשים בחודש" value={fmt(summary.new30)} />
+          <Stat label="ביטלו הרשמה" value={fmt(unsubscribed)} />
+        </div>
+        <h4>זכאות לפי מטרת הדיוור</h4>
+        <ul className="adm29-rows" data-admin-purposes="true">{PURPOSES.map(p => <li key={p.id}><span>{p.label}<small>פעיל, לא הוסר, המטרה רשומה{p.id !== "general" ? " והסכמה מתוארכת" : ""}</small></span><span className="adm29-num">{fmt(byPurpose[p.id].length)}</span></li>)}</ul>
+        <p className="adm29-warn">רוב הרשומות הפעילות ברשימה הכללית הגיעו מהאתר הישן או מיבוא MailPoet, בלי הסכמה מתוארכת לעדכוני האתר. {fmt(byPurpose["general"].filter(r => /mailpoet/i.test(r.source || "")).length)} מהזכאים לרשימה הכללית הם מיבוא MailPoet. בחירת קהל כללי היא החלטה שלך; ברירת המחדל כאן היא "עדכוני האתר".</p>
+        <details><summary>מקורות הרשמה ({summary.sources.length})</summary>
+          <ul className="adm29-rows">{summary.sources.map(row => <li key={row.source}><span><bdi>{row.source}</bdi></span><span className="adm29-num">{fmt(row.active)} / {fmt(row.total)}</span></li>)}</ul>
+        </details>
+        <details><summary>הנרשמים</summary>
+          <div className="adm29-form"><label>חיפוש<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="מייל, שם או מקור" /></label></div>
+          <ul className="adm29-rows">{shown.map(row => <li key={row.id}><span><bdi dir="ltr">{row.email}</bdi><small>{row.source || "—"} · {when(row.created_at)}{row.unsubscribed_at ? " · הוסר" : ""}</small></span><span className="sod29-chip">{row.active ? "פעיל" : "לא פעיל"}</span></li>)}</ul>
+          <p className="adm29-note">מוצגים עד 60. רשימה מלאה וייצוא אינם חלק מהשלב הזה.</p>
+        </details>
+      </>}</ReadState>
+    </section>
+
+    <Composer adminEmail={user?.email || ""} sources={summary?.sources || []} onSent={() => setRefresh(v => v + 1)} />
+
+    <section className="adm29-panel" aria-label="היסטוריית דיוור">
+      <h3>היסטוריית דיוור</h3>
+      <ReadState state={camps} label="היסטוריית הדיוור">{() => <>
+        {history.real.length ? null : <p className="adm29-note">אין עדיין שידורים בקריאה הזו.</p>}
+        <ul className="adm29-rows">{history.real.slice(0, 25).map(row => <li key={row.id}>
+          <span>{row.subject || "(ללא נושא)"}<small>{when(row.created_at)} · {row.segment_source || "כל הרשימה"} · {row.status}</small></span>
+          <span className="adm29-num">{fmt(row.sent)}/{fmt(row.recipients)}{Number(row.failed) ? ` · ${fmt(row.failed)} נכשלו` : ""}</span>
+        </li>)}</ul>
+        <p className="adm29-ok">מיילי ברכה אוטומטיים: {fmt(history.welcome.sent)} נשלחו ב־{fmt(history.welcome.runs)} הרצות{history.welcome.failed ? `, ${fmt(history.welcome.failed)} נכשלו` : ""} · האחרון {when(history.welcome.last)}.</p>
+        <p className="adm29-note">{fmt(history.emptyCount)} שורות ריקות (0 נמענים) נכתבו בידי תהליך הברכה השעתי ואינן מוצגות. לא נמחק דבר; זו החלטה הממתינה לך בשכבת העומק.</p>
+        <p className="adm29-note">פתיחות והקלקות לנמען נשמרות ב־newsletter_sends וב־email_events דרך nl-track. לשתי הטבלאות אין כרגע מדיניות קריאה למנהל, ולכן הן אינן מוצגות כאן. נדרשת החלטה על קורא מנהל.</p>
+      </>}</ReadState>
+    </section>
+  </div>;
+}
+
+function Composer({ adminEmail, sources, onSent }) {
+  const [subject, setSubject] = useState("");
+  const [text, setText] = useState("");
+  const [purpose, setPurpose] = useState("site-updates");
+  const [source, setSource] = useState("");
+  const [testEmail, setTestEmail] = useState(adminEmail);
+  const [dry, setDry] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [result, setResult] = useState(null);
+  const [confirm, setConfirm] = useState("");
+  const html = useMemo(() => bodyToHtml(text), [text]);
+  const changeAudience = fn => value => { fn(value); setDry(null); setConfirm(""); };
+  const gate = sendGate({ subject, html, dryRun: dry, purpose, source: source || null, confirmText: confirm });
+  const run = async (kind, body) => {
+    setBusy(kind); setResult(null);
+    try {
+      const data = await sendNewsletter({ subject, html, purpose, source: source || null, ...body });
+      if (data?.error) throw new Error(data.error);
+      if (kind === "dry") setDry({ ...data, purpose, source: source || null });
+      setResult({ kind, data });
+      if (kind === "send") { setConfirm(""); setDry(null); onSent(); }
+    } catch (error) { setResult({ kind, error: String(error?.message || error) }); }
+    finally { setBusy(null); }
+  };
+  return <section className="adm29-panel" aria-label="קמפיין חדש" data-admin-composer="true">
+    <h3>קמפיין חדש</h3>
+    <div className="adm29-form">
+      <label>נושא<input value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} /></label>
+      <div className="adm29-row">
+        <label>קהל<select value={purpose} onChange={e => changeAudience(setPurpose)(e.target.value)} data-admin-purpose="true">{PURPOSES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+        <label>מקור הרשמה (לא חובה)<select value={source} onChange={e => changeAudience(setSource)(e.target.value)}><option value="">כל המקורות</option>{sources.map(row => <option key={row.source} value={row.source}>{row.source}</option>)}</select></label>
+      </div>
+      <label>תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)<textarea value={text} onChange={e => setText(e.target.value)} /></label>
+    </div>
+    {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong><div dangerouslySetInnerHTML={{ __html: html }} /></div></details> : null}
+    <div className="adm29-row">
+      <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
+      <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
+      <button type="button" className="r29-btn is-quiet" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
+    </div>
+    {dry ? <p className="adm29-ok" data-admin-dry-count={dry.count}>השרת סופר {fmt(dry.count)} נמענים זכאים לקהל הזה. בכל הרצה נשלחים עד {fmt(dry.max_per_run)}.</p> : null}
+    {dry && dry.count > 0 ? <div className="adm29-warn" data-admin-send-gate="true">
+      <p>שליחה אמיתית תגיע ל־{fmt(gate.batch ?? Math.min(dry.count, dry.max_per_run || 45))} אנשים ותירשם ב־newsletter_campaigns. כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {fmt(Math.min(dry.count, dry.max_per_run || 45)).replace(/,/g, "")}</strong></p>
+      <div className="adm29-row adm29-form">
+        <input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="אישור שליחה" data-admin-send-confirm="true" />
+        <button type="button" className="r29-btn is-primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
+      </div>
+    </div> : null}
+    {result?.error ? <p className="adm29-warn" role="alert">הפעולה נכשלה: {result.error}</p> : null}
+    {result?.kind === "test" && !result.error ? <p className="adm29-ok">{result.data?.ok ? `נשלח ניסיון ל־${testEmail}` : `הניסיון לא נשלח: ${result.data?.error || "לא ידוע"}`}</p> : null}
+    {result?.kind === "send" && !result.error ? <p className="adm29-ok">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · נותרו {fmt(result.data?.remaining)} לסבבים הבאים (קמפיין {result.data?.campaign_id}).</p> : null}
+    <p className="adm29-note">השרת בודק מנהל, מטרה, פעילות והסרה בכל בקשה. כל מייל כולל קישור הסרה וכותרת List-Unsubscribe.</p>
+  </section>;
+}

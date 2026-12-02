@@ -54,6 +54,8 @@ const loadPost = () => import("./pages/Post2029Page.jsx");
 const Post2029Page = lazy(loadPost);
 const Video2029Page = lazy(() => import("./pages/Video2029Page.jsx"));
 const ControlPlane2029Page = lazy(() => import("./pages/ControlPlane2029Page.jsx"));
+// ADMIN_CENTER_UNIFIED_337: the administration centre entrance (front · gates · depth) over the existing Control Plane; admin only.
+const AdminCenter2029Page = lazy(() => import("./pages/AdminCenter2029Page.jsx"));
 const EntityHubPreviewPage = lazy(() => import("./pages/EntityHubPreviewPage.jsx"));
 const Campaign718Page2029 = lazy(() => import("./pages/Campaign718Page2029.jsx"));
 const EarlyAccess2029Page = lazy(() => import("./pages/EarlyAccess2029Page.jsx"));
@@ -293,7 +295,7 @@ function RouteEffects2029() {
     if (PUBLIC_READING_RELEASE) return undefined;
     if (integratedPreviewEnabled || (kingdomPreviewEnabled && pathname === "/2029/kingdom")) return undefined;
     // Internal Control Plane is operational/admin traffic, not public product analytics.
-    if (pathname.startsWith("/2029/control")) return undefined;
+    if (pathname.startsWith("/2029/control") || pathname === "/admin") return undefined;
     const timer = setTimeout(() => {
       trackPageview(pathname);
       trackMarketingPageview();
@@ -509,6 +511,7 @@ export default function App2029() {
               <Route path="/2029/number/:value" element={<Locked flag="lock_number" requireFlag homeHref="/2029">{publicFoundationPreview ? <NumberAddress2029Page /> : <Number2029Page />}</Locked>} />
               <Route path="/entity-hub-preview/:type/:key" element={<EntityHubPreviewPage />} />
               <Route path="/2029/control" element={<ControlEntry2029 />} />
+              <Route path="/admin" element={<AdminCenter2029Page />} />
               <Route path="*" element={<PublicServices2029Page kind="not-found" />} />
               </Routes></PublicReadingBoundary>
             </Suspense></RouteErrorBoundary2029>

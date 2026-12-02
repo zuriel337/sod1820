@@ -399,9 +399,10 @@ export async function discoveryMark(id, status) {
   const { data, error } = await supabase.rpc('discovery_event_mark', { p_id: id, p_status: status }); if (error) throw error; return data;
 }
 // ✉️ שליחת קמפיין — עוטף את send-newsletter (אדמין, Resend). source=null → כולם · dry_run → ספירה · test_email → בדיקה.
-export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false }) {
+// purpose: general (ברירת המחדל) · site-updates · site-openings — אותה הכרעת זכאות של הפונקציה (purpose.js canReceiveNewsletter).
+export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null }) {
   if (!supabase) return null;
-  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun } });
+  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}) } });
   if (error) throw error;
   return data;
 }
