@@ -1,15 +1,16 @@
 // Approved Home composition (reference fa0e26f) inside the single System Frame.
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
-import React, { lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
-import { getLatestPostCards, getHomeVideos } from "../../lib/supabase.js";
+import { getLatestPostCards } from "../../lib/supabase.js";
+import { readHomeVideos2029, homeVideoModels2029, HOME_VIDEO_WINDOW, HOME_VIDEOS_HREF } from "../../lib/homeVideos2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
 import { getHomeLaunchPostCards, getHomeStandalonePostCards, HOME_STANDALONE_LIMIT } from "../../lib/research/homeLaunchPosts2029.js";
-import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
+import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, fetchContentSeriesFamilyMembers2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { stripHtml } from "../../lib/format.js";
 import { levelNumbers } from "../../lib/ratings2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
@@ -19,11 +20,16 @@ const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 // "עולם הגילויים והתרומות" (ZURIEL 26.11.2026): a permanent section after the latest updates and the reality map; its code and its two readers load after the primary posts painted (Speed Law).
 const DiscoveryCenter2029 = lazy(() => import("./DiscoveryCenter2029.jsx"));
 const HomeOrGeulaStories2029 = lazy(() => import("./HomeOrGeulaStories2029.jsx"));
+const HomeExternalIntake2029 = lazy(() => import("./HomeExternalIntake2029.jsx"));
+const DimensionFiveRow2029 = lazy(() => import("./DimensionFiveRow2029.jsx"));
+const HomeRollingWindow2029 = lazy(() => import("./HomeRollingWindow2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
+import HomeSearch2029 from "./HomeSearch2029.jsx";
+import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
 import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
 import { seriesLatestFace2029, seriesLatestMember2029 } from "../../lib/nowPublications2029.js";
@@ -40,7 +46,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029 } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST } from "./PostLatestUpdates2029.jsx";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -104,7 +110,7 @@ function useHomeDeferredData({ includeWorld, videosAdmitted }) {
   useEffect(() => {
     if (!includeWorld || !videosAdmitted) return undefined;
     let live = true;
-    getHomeVideos({ limit: 6 }).then(videos => {
+    readHomeVideos2029().then(videos => {
       if (live) setState(current => ({ ...current, videos: videos || [], videosLoading: false }));
     }).catch(() => { if (live) setState(current => ({ ...current, videosLoading: false })); });
     return () => { live = false; };
@@ -136,13 +142,9 @@ function Media({ src, fallback, className = "", slot = "compact" }) {
 
 function homeUpdateMedia(model) {
   const image = homeMediaProps2029(model.thumb, "compact");
+  // Image law (ZURIEL 2.12.2026): a 44px thumbnail that fails to load is removed; it never falls back to the original image.
   return <img className="h29-live-thumb" {...image} width="44" height="44" alt="" loading="lazy" decoding="async"
-    onError={event => {
-      const img = event.currentTarget;
-      if (img.getAttribute("src") === model.thumb) return;
-      img.removeAttribute("srcset");
-      img.src = model.thumb;
-    }} />;
+    onError={event => { event.currentTarget.hidden = true; }} />;
 }
 
 function Reveal({ id, children, admissionRef }) {
@@ -202,13 +204,24 @@ function SeriesLatestItem({ item, series }) {
 // member and without an approved sample it renders nothing; the series page link and the products list appear only once the
 // series has a member, so they never lead to an empty page. The list is the series' exact-tag membership, newest first by the
 // Post's publication date; nothing is admitted by title, author or category.
-function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
+const HOME_MAP_LATEST = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
+const isFreshMapItem = item => { const at = Date.parse(item?.publishedAt); return Number.isFinite(at) && Date.now() - at >= 0 && Date.now() - at < HOME_MAP_FRESH_MS; };
+function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], windowSlot = null }) {
   const items = Array.isArray(series?.items) ? series.items : [];
-  if (!teaser && !items.length) return null;
+  if (!teaser && !items.length && !windowSlot) return null;
   const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
   const open = items.length > 0;
   const total = Number.isFinite(Number(series?.total)) ? Number(series.total) : items.length;
-  const famAll = seriesFamilyRows2029(items, families);
+  // "הכי חדש במפה" (ZURIEL 2.12.2026): the three newest members, newest first. The family rows below are built from the REST (the family reads add each family's
+  // own newest even when it is older than the window), so a Post never appears twice in the card.
+  const latest = items.slice(0, HOME_MAP_LATEST);
+  const latestIds = new Set(latest.map(item => item.sourceRef || item.id));
+  const pool = [];
+  for (const item of [...items, ...(Array.isArray(extra) ? extra : [])]) {
+    const key = item.sourceRef || item.id;
+    if (!latestIds.has(key) && !pool.some(other => (other.sourceRef || other.id) === key)) pool.push(item);
+  }
+  const famAll = seriesFamilyRows2029(pool, families);
   // The sample IS an example of its source Post. When that Post is a member shown by a family row (today: שבילי שפה, post 5018), the sample
   // sits attached under that Post, that row comes first, and nothing is left empty beside it. Otherwise the sample stays on its own as before.
   const leadIndex = teaser ? famAll.rows.findIndex(row => row.item && row.item.sourceRef === teaser.sourceRef) : -1;
@@ -232,8 +245,16 @@ function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
       {open ? <Link className="h29-series-name h29-rm-title" to={seriesHref}>{spec.label}</Link> : <h3 className="h29-series-name h29-rm-title">{spec.label}</h3>}
       <SeriesBell2029 seriesKey={spec.key} label={spec.label} />
     </div>
-    {!attached ? sample : null}
+    {!attached ? (sample || windowSlot) : null}
     {open || families.length ? <section className="h29-rm-products h29-rm-fams" aria-label="הפוסטים במפה" data-home-rm-products="true">
+      {latest.length ? <><h4>הכי חדש במפה</h4>
+        <ul className="h29-rm-latest r29" aria-label="הכי חדש במפה" data-home-rm-latest="true">
+          {latest.map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-rm-item={item.id}>
+            <Media src={item.imageUrl} fallback="✦" className="h29-rm-thumb" slot="compact" />
+            <span><strong>{item.title}</strong><small>{item.author || "פוסט"} · <PublicationTime at={item.publishedAt} /></small></span>
+            {isFreshMapItem(item) ? <b className="r29-badge is-new">חדש</b> : null}
+          </Link></li>)}
+        </ul></> : null}
       <h4>מהמפה{open ? <small>{total}</small> : null}</h4>
       <div className="h29-fam-rows">
         {famView.rows.map((row, rowIndex) => <div className={`h29-fam-row${row.item ? "" : " is-bare"}${attached && rowIndex === 0 ? " is-lead" : ""}`} key={row.key} data-home-family={row.key}>
@@ -258,26 +279,62 @@ function PrimarySeriesCard({ series, spec, teaser, families = [] }) {
 
 // One read of the series catalog serves both Home areas (the flagship region and the other series) AND the shared feed's details
 // (the reader shares one read; each series shows its own explicit count inside the 90-day window: `homeDisplay` in the series identity).
+const HOME_SERIES_REFRESH_MS = 5 * 60 * 1000;
 function useHomeSeries() {
-  const [state, setState] = useState({ series: [], loading: true, failed: false });
+  const [state, setState] = useState({ series: [], familyItems: [], loading: true, failed: false });
+  const lastRead = useRef(0);
+  const read = useCallback(signal => {
+    const primary = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary");
+    return Promise.all([
+      fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal }),
+      primary ? fetchContentSeriesFamilyMembers2029(primary.key, { signal }).catch(() => []) : Promise.resolve([]),
+    ]).then(([result, familyItems]) => {
+      if (signal.aborted) return;
+      lastRead.current = Date.now();
+      setState({ series: result.series, familyItems, loading: false, failed: false });
+    });
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
-    fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal: controller.signal })
-      .then(result => { if (!controller.signal.aborted) setState({ series: result.series, loading: false, failed: false }); })
-      .catch(() => { if (!controller.signal.aborted) setState({ series: [], loading: false, failed: true }); });
-    return () => controller.abort();
-  }, []);
+    read(controller.signal).catch(() => { if (!controller.signal.aborted) setState(previous => ({ series: previous.series, familyItems: previous.familyItems, loading: false, failed: previous.series.length === 0 })); });
+    // ZURIEL 2.12.2026: the map follows new Posts without a manual refresh: coming back to a tab that has been away for five minutes reads it again
+    // (the catalog's own one-minute cache decides whether that is a request); the old content stays until the new one arrives.
+    const onVisible = () => {
+      if (typeof document === "undefined" || document.visibilityState !== "visible" || Date.now() - lastRead.current < HOME_SERIES_REFRESH_MS) return;
+      read(controller.signal).catch(() => {});
+    };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+    return () => { controller.abort(); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible); };
+  }, [read]);
   return state;
 }
 
 // The primary series comes first (the owner's list order) in its own area right after the live updates.
-function HomeFlagshipRegion({ state, worldOpen }) {
+// ZURIEL 2.12.2026: the map card no longer carries the "BERESHIT = 86" sample; the videos uploaded to the system roll in its place (HomeRollingWindow2029). The sample's code and its approval
+// stay in the series identity; flipping this constant brings it back.
+const HOME_MAP_SAMPLE = false;
+// The window of the reality map card: the videos uploaded to the system (ZURIEL 2.12.2026). A video whose Post "עדכונים אחרונים" already shows is not rolled again.
+function HomeVideoWindow({ admitted, exclude = [] }) {
+  const [state, setState] = useState({ rows: [], loading: true });
+  useEffect(() => {
+    if (!admitted) return undefined;
+    let live = true;
+    readHomeVideos2029().then(rows => { if (live) setState({ rows, loading: false }); });
+    return () => { live = false; };
+  }, [admitted]);
+  const shown = useMemo(() => new Set((Array.isArray(exclude) ? exclude : []).map(model => postAddressSlug(model?.href)).filter(Boolean).map(String)), [exclude]);
+  const items = useMemo(() => homeVideoModels2029(state.rows, postHref).filter(video => !(video.slug && shown.has(String(postAddressSlug(video.href))))).slice(0, HOME_VIDEO_WINDOW), [state.rows, shown]);
+  if (!state.loading && !items.length) return null;
+  return <Suspense fallback={null}><HomeRollingWindow2029 items={items} loading={state.loading} label="הסרטים שלנו" family={{ href: HOME_VIDEOS_HREF }} linkLabel="לכל הסרטים" itemLabel="סרט" /></Suspense>;
+}
+function HomeFlagshipRegion({ state, worldOpen, exclude = [], admitted = true }) {
   const primarySpec = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null;
   const primarySeries = state.series.find(series => series.priorityLane === "primary") || null;
   if (!primarySpec) return null;
   return <section className="h29-sec h29-flagship-section" aria-label="מפת המציאות" data-home-flagship="true">
     <div className="h29-series-grid" aria-busy={state.loading} data-home-public-series="true">
-      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={seriesHomeTeaser2029(primarySpec)} families={seriesHomeFamilies2029(primarySpec)} />
+      <PrimarySeriesCard series={primarySeries} spec={primarySpec} teaser={HOME_MAP_SAMPLE ? seriesHomeTeaser2029(primarySpec) : null} families={seriesHomeFamilies2029(primarySpec)} extra={state.familyItems}
+        windowSlot={HOME_MAP_SAMPLE ? null : <HomeVideoWindow admitted={admitted} exclude={exclude} />} />
       {worldOpen && import.meta.env.VITE_MAP_READING_RELEASE === "true" ? <Link className="h29-series-more" to="/world?view=reality-map">לציר מפת המציאות ←</Link> : null}
     </div>
   </section>;
@@ -341,14 +398,14 @@ function HomeWeekLine({ pulse, before }) {
   </span>;
 }
 
-function HomeOpening() {
+// ZURIEL 2.12.2026: the opening carries the name, one gematria line (lib/research/homeGematriaLine2029.js) and the search (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
+function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
-    <div><h1>{HOME_FIRST_WORDS.heading}</h1><p>{HOME_FIRST_WORDS.tagline}</p></div>
-    <form className="h29-royal-search" action="/2029/posts" method="get" role="search" aria-label="חיפוש בפוסטים">
-      <input className="sod29-input" type="search" name="q" maxLength={160} required placeholder="חיפוש בפוסטים" aria-label="חיפוש בפוסטים" />
-      <button className="r29-btn is-primary" type="submit">חיפוש</button>
-    </form>
+    <div><h1>{HOME_FIRST_WORDS.heading}</h1>
+      <div className="h29-royal-cta"><Link className="r29-btn is-primary" to="/start">התחילו לחקור</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
+    <HomeGematriaLine2029 />
+    <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
 }
 
@@ -396,7 +453,7 @@ function HomeStandalonePosts({ exclude, admitted, admissionRef }) {
         : shown.map(post => <li className="h29-recent-item" data-home-standalone-post={post.slug} key={post.id}>
           <Link to={postHref(post.sourcePost)}>
             <Media src={post.poster} fallback="✦" className="h29-recent-thumb" slot="compact" />
-            <span><strong>{clean(post.title)}</strong>{post.excerpt ? <small className="h29-recent-excerpt">{post.excerpt}</small> : null}<PublicationTime at={post.publishedAt} /></span>
+            <span><strong>{clean(post.title)}</strong><PublicationTime at={post.publishedAt} /></span>
           </Link>
         </li>)}
     </ul>
@@ -447,15 +504,17 @@ export default function HomeComposition2029({
   const primary = useHomeCompositionData({ includeWorld: !corePublic && worldOpen, primaryReader, heroAdmitted, notableAdmitted });
   const [discoveryRef, discoveryAdmitted] = useApproach2029(topReady);
   const [streamVideoRef, streamVideoAdmitted] = useApproach2029(topReady);
-  const [orGeulaRef, orGeulaAdmitted] = useApproach2029(topReady && worldOpen);
+  const [orGeulaRef, orGeulaAdmitted] = useApproach2029(topReady);
+  const [externalRef, externalAdmitted] = useApproach2029(topReady);
   const [siboniRef, siboniAdmitted] = useApproach2029(topReady);
   const [treasuryRef, treasuryAdmitted] = useApproach2029(topReady);
   const [videosRef, videosAdmitted] = useApproach2029(topReady && !corePublic);
   const [summaryRef, summaryAdmitted] = useApproach2029(topReady);
   const [standaloneRef, standaloneAdmitted] = useApproach2029(topReady);
+  const [d5Ref, d5Admitted] = useApproach2029(topReady && !corePublic);
   const [worldRef, worldAdmitted] = useApproach2029(topReady && worldOpen);
   const [storyRef, storyAdmitted] = useApproach2029(topReady && !corePublic && worldOpen, { rootMargin: "0px" });
-  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted });
+  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted: videosAdmitted || (topReady && !corePublic) });
   const { user, isAdmin } = useAuth();
   const adminViewer = isAdmin === true && Boolean(user?.id);
   useEffect(() => { if (summaryAdmitted) onSummaryApproach?.(true); }, [summaryAdmitted, onSummaryApproach]);
@@ -464,9 +523,17 @@ export default function HomeComposition2029({
   const seriesState = useHomeSeries();
   const featured = useHomeFeaturedPost(treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
+  // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
+  const orGeulaState = publicReadingPath("/or-geula", { isAdmin: adminViewer });
+  const orGeulaOpen = !(orGeulaState === "closed" || orGeulaState === "missing");
   const midrashOpen = !(midrashState === "closed" || midrashState === "missing");
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
+  // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
+  const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
+  // The videos beyond the window's six (the window shows the first six in the owner's order, minus the ones "עדכונים אחרונים" already carries): none appears twice, none is dropped.
+  const updateSlugs = useMemo(() => new Set(updatesShown.map(model => postAddressSlug(model.href)).filter(Boolean).map(String)), [updatesShown]);
+  const stripVideos = useMemo(() => (data.videos || []).slice(HOME_VIDEO_WINDOW).filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs]);
   const navigate = useNavigate();
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
@@ -487,11 +554,33 @@ export default function HomeComposition2029({
     const href = link?.getAttribute("href");
     if (link && !link.hasAttribute("download") && (!link.target || link.target === "_self") && href?.startsWith("/") && !href.startsWith("//") && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(href);
   }}>
-    <HomeOpening />
-    <PostLatestUpdates2029 home postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
-      <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
-    </PostLatestUpdates2029>
-    <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} />
+    {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
+        then the updates and the map card stand side by side on a desktop and stack on a phone. */}
+    <div className="h29-band" data-home-band="true">
+      <HomeOpening onNavigate={onNavigate} />
+      <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
+        <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
+      </PostLatestUpdates2029>
+      <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
+    </div>
+    <Section label="כלים וכניסות">
+      <div className="h29-portions">
+        {calculator}
+        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
+          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
+        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
+        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
+        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
+        {!corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
+          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
+        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
+          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
+        {journeyLocked
+          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
+          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
+        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
+      </div>
+    </Section>
     <div ref={streamVideoRef} className="h29-stream-slot">
       {streamVideoAdmitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
     </div>
@@ -518,6 +607,12 @@ export default function HomeComposition2029({
 
     <HomeStandalonePosts exclude={standaloneExclude} admitted={standaloneAdmitted} admissionRef={standaloneRef} />
 
+    {/* "מימד חמש" in the middle of the page (ZURIEL 2.12.2026): the series' own scrolling strip of cards (the footer's row, a second surface "home"); it loads on approach, its place is kept,
+        and a Post that "עדכונים אחרונים" already shows is not repeated in it. The footer row is not drawn on the Home, so the series appears once. */}
+    {!corePublic ? <div ref={d5Ref} className="h29-d5-slot" data-home-dimension-five="true">
+      {d5Admitted ? <Suspense fallback={null}><DimensionFiveRow2029 surface="home" exclude={updateSlugs} /></Suspense> : null}
+    </div> : null}
+
     {!corePublic && worldOpen ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
       <p className="h29-note">מסודרות לפי מד ההתכנסות הקיים. המדדים נפרדים: איכות, חוזק וסימוני זהב ויהלום.</p>
       <div className="h29-notable" aria-busy={data.notableLoading}>
@@ -542,16 +637,15 @@ export default function HomeComposition2029({
     {story && worldOpen ? <Reveal id="story" admissionRef={storyRef}>{storyAdmitted ? story
       : <section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><p role="status">סיפור המטוס וכיווני הגילוי</p></section>}</Reveal> : null}
 
-    {!corePublic ? <Section label="סרטים">
+    {!corePublic && stripVideos.length ? <Section label="סרטים">
       <div className="h29-strips">
         <div ref={videosRef} className="h29-strip k29-rv">
           <div className="h29-sec-h"><h2>הסרטים האחרונים</h2><Link to="/2029/posts?category=וידאו">כל הסרטים ←</Link></div>
           <div className="h29-strip-row">
-            {data.videos.map((video) => <a key={video.yt || video.slug} className="h29-tile is-video" href={video.slug ? postHref(video) : "/2029/posts?category=וידאו"}>
+            {stripVideos.map((video) => <a key={video.yt || video.slug} className="h29-tile is-video" href={video.slug ? postHref(video) : "/2029/posts?category=וידאו"}>
               <Media src={video.poster_url || (video.yt ? `https://i.ytimg.com/vi/${video.yt}/hqdefault.jpg` : null)} fallback="▶" slot="tile" />
               <span>{clean(video.title)}</span>
             </a>)}
-            {!data.videosLoading && !data.videos.length ? <p className="h29-empty">אין סרטים להצגה כרגע.</p> : null}
           </div>
         </div>
       </div>
@@ -559,12 +653,13 @@ export default function HomeComposition2029({
 
     {arrivals && worldOpen ? <Reveal id="arrivals" admissionRef={worldRef}>{worldAdmitted || targetImageId ? arrivals : <p className="h29-note h29-stream-reserve" role="status">זרם המציאות ייטען כשתגיעו אליו</p>}</Reveal> : null}
 
-    {worldOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
+    {orGeulaOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
       {orGeulaAdmitted ? <Suspense fallback={null}><HomeOrGeulaStories2029 /></Suspense> : null}
     </Section> : null}
+    <div ref={externalRef} className="h29-external-slot">
+      {externalAdmitted ? <Suspense fallback={null}><HomeExternalIntake2029 postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow} /></Suspense> : null}
+    </div>
 
-    <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
-      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
 
     {!corePublic ? <Section title="חוקרים וכותבים">
       <div className="h29-anchors">
@@ -575,30 +670,12 @@ export default function HomeComposition2029({
       </div>
     </Section> : null}
 
-    <Section label="כלים וכניסות">
-      <div className="h29-portions">
-        {calculator}
-        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
-          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
-        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
-        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
-        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
-        {!corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
-          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
-        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
-          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
-        {journeyLocked
-          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
-          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
-        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
-      </div>
-    </Section>
 
-    {entry}
     {continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
-    <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
 
+    {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
+    <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
       {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
@@ -610,6 +687,14 @@ export default function HomeComposition2029({
         {discoveryAdmitted ? <Suspense fallback={null}><DiscoveryCenter2029 /></Suspense> : null}
       </div>
     </section>
+    <details className="h29-more r29" data-home-more="true">
+      <summary className="r29-btn is-quiet">עוד באתר</summary>
+      <div className="h29-more-body">
+        <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
+      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
+        {entry}
+      </div>
+    </details>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
   </div>;
 }

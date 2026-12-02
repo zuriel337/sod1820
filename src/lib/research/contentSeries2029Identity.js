@@ -94,6 +94,18 @@ export const CONTENT_SERIES_2029 = Object.freeze([
     // «הצופן בסרטים» family/category and keep their own author field; no copy and no invented publisher. Only these two ids are
     // admitted; the other category Posts of other publishers stay out until a separate decision. The PLAN37 record is pending.
     admission: Object.freeze({ approvedPostIds: Object.freeze([5003, 5004]), decisionRef: "ZURIEL/20261111/series-decision-7", plan37: "PENDING-PLAN37-RECORD" }),
+    // "מעבר לכוכבים" is a SUB-SERIES of "מימד חמש" (ZURIEL 2.12.2026): the Posts of the series that carry the exact tag. It lives inside its parent, in the existing series mechanism, so it is
+    // not a seventh series: no other consumer of this list sees a new row. Membership = the parent's admission AND the exact tag. It has NO follow: no bell, no database change (ZURIEL 2.12.2026).
+    subSeries: Object.freeze([
+      Object.freeze({
+        key: "beyond-the-stars",
+        label: "מעבר לכוכבים",
+        parent: "dimension-five",
+        membership: Object.freeze([Object.freeze({ field: "tags", value: "מעבר לכוכבים" })]),
+        decisionRef: "ZURIEL/20261202/home-close-337",
+        plan37: "PENDING-PLAN37-RECORD",
+      }),
+    ]),
     relationNote: "סדרת תודעה של בדרך לנצח; טקסט, אודיו ווידאו מותרים. 5003 ו־5004 בשיוך כפול באישור; פריטים אחרים של מפרסם אחר נשארים לבדיקת מיפוי.",
   }),
   Object.freeze({
@@ -166,6 +178,12 @@ export function hasExactMembership(row, spec) {
   ));
 }
 
+
+/** A sub-series by its own key (null when there is none). A sub-series is never a series: contentSeriesByKey does not return it. */
+export function contentSubSeriesByKey(key) {
+  for (const spec of CONTENT_SERIES_2029) for (const sub of spec.subSeries || []) if (sub.key === key) return sub;
+  return null;
+}
 
 export function contentSeriesByKey(key) {
   return CONTENT_SERIES_2029.find(spec => spec.key === key) || null;

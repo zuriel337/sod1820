@@ -5,7 +5,7 @@
 // 2029 form: "מימד חמש" is a SERIES (Doc37 DEC-SERIES-003/006: a consciousness series of the publisher בדרך לנצח, text, audio and video), so
 // the row is a view of that series like the Home's series floor: its members through the existing series reader (contentSeries2029Identity.js
 // owns the membership), its name linking to the series page (/2029/posts?series=dimension-five, the one series address) and its publisher.
-// No follow bell here: the series follow is closed in the public release, and the bell would add a chunk to the entry's map
+// The series' small follow bell (the Post's family, ZURIEL 2.12.2026) sits in the header; the footer loads on approach, so it adds nothing to the entry's map
 // (Speed Law). Colours, type and radius are the Royal layer's tokens in the three display modes.
 // Loaded on approach by the footer (Footer2029.jsx), never with the page; not on the Home, the Heichal or the Bible code (ZURIEL 29.11.2026).
 // Measured as a STORY (ZURIEL 29.11.2026: "כל סטורי צריך מדידה"): the story_2029 family (traffic_intelligence_law STORY 2029 EVENT FAMILY,
@@ -16,8 +16,10 @@ import { Link } from "react-router-dom";
 import { fetchContentSeriesMembers2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
 import { thumb } from "../../lib/img.js";
+import { postAddressSlug } from "../../lib/publicPostUrls.js";
 import { emit } from "../../lib/events.js";
 import { registerStorySpec2029 } from "../../lib/publicReadingStorySpec2029.js";
+import SeriesBell2029 from "./SeriesBell2029.jsx";
 import "./royal2029.css";
 import "./dimensionFive2029.css";
 
@@ -26,14 +28,17 @@ export const D5_ROW_LIMIT = 12;   // the old rail: the newest 16, drafts and for
 const FeedLazy = React.lazy(() => import("./DimensionFiveFeed2029.jsx"));
 
 registerStorySpec2029();
-const STORY = Object.freeze({ content_world: "dim5", entry_surface: "footer" });
+// The row has two surfaces (ZURIEL 2.12.2026: "פס כרטיסים נגלל למימד חמש באמצע העמוד"): the footer (every page but the Home) and the middle of the Home. The surface is
+// the story's entry_surface ("footer" | "home"), so each is measured on its own; the family's fields are tokens, so no new event type is needed.
+const SURFACES = Object.freeze({ footer: "footer", home: "home" });
 /** story_2029 event for a series item (index is its 1-based position in the rail or the player). */
-export function measureDimensionFiveStory2029(eventType, { item = null, index = null, dwellMs = null } = {}) {
-  emit("story_2029", eventType, { props: { ...STORY, item_ref: item?.id != null ? `post:${item.id}` : null, index, dwell_ms: dwellMs } });
+export function measureDimensionFiveStory2029(eventType, { item = null, index = null, dwellMs = null, surface = "footer" } = {}) {
+  emit("story_2029", eventType, { props: { content_world: "dim5", entry_surface: SURFACES[surface] || "footer", item_ref: item?.id != null ? `post:${item.id}` : null, index, dwell_ms: dwellMs } });
 }
 // impression: once per (item, entry, session), as the family defines it
-const IMPRESSIONS_KEY = "sod_story_impressions_dim5_footer";
-function firstImpression(id) {
+const impressionsKey = surface => `sod_story_impressions_dim5_${SURFACES[surface] || "footer"}`;
+function firstImpression(id, surface = "footer") {
+  const IMPRESSIONS_KEY = impressionsKey(surface);
   try {
     const seen = new Set(JSON.parse(sessionStorage.getItem(IMPRESSIONS_KEY) || "[]"));
     if (seen.has(String(id))) return false;
@@ -44,7 +49,7 @@ function firstImpression(id) {
 // The actions the story family has no event for (the full Post, share): entry_2029, the action and the position only.
 export const measureDimensionFive2029 = (eventType, props = {}) => emit("entry_2029", eventType, { props: { entry_surface: "footer", action_id: "dimension_five", ...props } });
 
-export default function DimensionFiveRow2029() {
+export default function DimensionFiveRow2029({ surface = "footer", exclude = null }) {
   const [state, setState] = useState({ loading: true, items: [] });
   const [open, setOpen] = useState(null);   // { index } while the player is open
   const rootRef = useRef(null);
@@ -54,7 +59,7 @@ export default function DimensionFiveRow2029() {
   useEffect(() => {
     const controller = new AbortController();
     fetchContentSeriesMembers2029(D5_SERIES_KEY, { limit: D5_ROW_LIMIT, signal: controller.signal })
-      .then(items => setState({ loading: false, items }))
+      .then(items => setState({ loading: false, items: exclude && exclude.size ? items.filter(item => !exclude.has(String(postAddressSlug(item.href)))) : items }))
       .catch(() => { if (!controller.signal.aborted) setState({ loading: false, items: [] }); });
     return () => controller.abort();
   }, []);
@@ -73,7 +78,7 @@ export default function DimensionFiveRow2029() {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
           if (!timers.has(item.id)) timers.set(item.id, setTimeout(() => {
             observer.unobserve(entry.target);
-            if (firstImpression(item.id)) measureDimensionFiveStory2029("impression", { item, index: index + 1 });
+            if (firstImpression(item.id, surface)) measureDimensionFiveStory2029("impression", { item, index: index + 1, surface });
           }, 1000));
         } else if (timers.has(item.id)) { clearTimeout(timers.get(item.id)); timers.delete(item.id); }
       }
@@ -86,13 +91,14 @@ export default function DimensionFiveRow2029() {
   if (!state.loading && !state.items.length) return null;
   const openAt = (event, index) => {
     event.preventDefault();
-    measureDimensionFiveStory2029("viewer_open", { item: state.items[index], index: index + 1 });
+    measureDimensionFiveStory2029("viewer_open", { item: state.items[index], index: index + 1, surface });
     setOpen({ index });
   };
-  return <section ref={rootRef} className="d5r29 r29" data-tone="violet" aria-label="מימד חמש — סרטונים" aria-busy={state.loading} data-dimension-five-row={state.loading ? "loading" : "ready"}>
+  return <section ref={rootRef} className="d5r29 r29" data-tone="violet" aria-label="מימד חמש — סרטונים" aria-busy={state.loading} data-dimension-five-row={state.loading ? "loading" : "ready"} data-dimension-five-surface={surface}>
     <div className="d5r29-head">
       <span className="d5r29-name"><Link className="d5r29-series" to={seriesHref}><span aria-hidden="true">🌀</span> {spec?.label || "מימד חמש"}</Link>
         {spec?.publisherLabel ? <small>סדרה · {spec.publisherLabel}</small> : <small>סדרה</small>}</span>
+      <SeriesBell2029 seriesKey={D5_SERIES_KEY} label={spec?.label || "מימד חמש"} source={surface === "home" ? "home_dimension_five_2029" : "footer_dimension_five_2029"} />
       <Link className="d5r29-all" to={seriesHref}>לכל הפוסטים בסדרה <span aria-hidden="true">←</span></Link>
     </div>
     <ul className="d5r29-row">
@@ -110,7 +116,7 @@ export default function DimensionFiveRow2029() {
         </li>)}
     </ul>
     {open ? <React.Suspense fallback={null}>
-      <FeedLazy items={state.items} startIndex={open.index} onClose={() => setOpen(null)} />
+      <FeedLazy items={state.items} startIndex={open.index} onClose={() => setOpen(null)} surface={surface} />
     </React.Suspense> : null}
   </section>;
 }
