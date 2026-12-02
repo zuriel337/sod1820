@@ -3,7 +3,7 @@
  "base": "http://127.0.0.1:4173",
  "device": "iPhone 13",
  "preset": "dark",
- "startedAt": "2026-12-02T15:23:44.509Z",
+ "startedAt": "2026-12-02T15:32:09.657Z",
  "screens": [
   {
    "id": "research-data",
@@ -295,8 +295,8 @@
      },
      "button-other": {
       "n": 29,
-      "min": 6.5,
-      "minText": "phrase",
+      "min": 6.99,
+      "minText": "הסר",
       "fails": 0
      },
      "footer:main": {
@@ -977,15 +977,21 @@
    "textOverlap": [
     {
      "a": "האזור האישי",
-     "b": "העדכונים שלי",
+     "b": "מה חדש, אחרי מי ומה אתם ",
      "ox": 63,
-     "oy": 17
+     "oy": 13
     },
     {
      "a": "האזור האישי",
-     "b": "העדכונים שלי",
+     "b": "מה חדש, אחרי מי ומה אתם ",
      "ox": 22,
-     "oy": 17
+     "oy": 13
+    },
+    {
+     "a": "לילה",
+     "b": "מה חדש, אחרי מי ומה אתם ",
+     "ox": 32,
+     "oy": 13
     }
    ],
    "offscreenText": [],
@@ -1211,26 +1217,7 @@
    "dupLabels": [],
    "clippedBad": [],
    "clippedIntended": 1,
-   "textOverlap": [
-    {
-     "a": "האזור האישי",
-     "b": "לא נבחר",
-     "ox": 22,
-     "oy": 18
-    },
-    {
-     "a": "האזור האישי",
-     "b": "לא נבחר",
-     "ox": 22,
-     "oy": 18
-    },
-    {
-     "a": "לילה",
-     "b": "מצב המשלוח לא נבדק",
-     "ox": 32,
-     "oy": 18
-    }
-   ],
+   "textOverlap": [],
    "offscreenText": [],
    "look": [
     "sapphire"
@@ -1430,11 +1417,8 @@
    "smallFrame": [],
    "barSmall": [],
    "ctrlOverlap": [
-    "SOD1820 · בית <> עורך הדף",
-    "SOD1820 · בית <> פרופיל ותמונה",
     "SOD1820 · בית <> מעקב ועדכונים",
     "SOD1820 · בית <> ההתקדמות שלי",
-    "מראה: לילה. בחר יום, קלף או לילה <> הודעות",
     "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
    ],
    "dupLabels": [],
@@ -3051,8 +3035,9 @@
    "smallFrame": [],
    "barSmall": [],
    "ctrlOverlap": [
-    "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
-    "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
+    "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+    "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+    "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
    ],
    "dupLabels": [],
    "clippedBad": [],
@@ -3060,21 +3045,15 @@
    "textOverlap": [
     {
      "a": "האזור האישי",
-     "b": "תגובה קצרה 26",
-     "ox": 19,
-     "oy": 14
+     "b": "מספר ומחקר",
+     "ox": 63,
+     "oy": 15
     },
     {
      "a": "האזור האישי",
-     "b": "תגובה קצרה 26",
-     "ox": 50,
-     "oy": 14
-    },
-    {
-     "a": "האזור האישי",
-     "b": "תגובה קצרה 26",
+     "b": "מספר ומחקר",
      "ox": 44,
-     "oy": 14
+     "oy": 15
     }
    ],
    "offscreenText": [],
@@ -5676,8 +5655,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 4,
     "baseline:track_visit": 4,
-    "baseline:claim_research_lead": 2,
     "users": 4,
+    "baseline:claim_research_lead": 2,
     "research_state_snapshot_v1": 3,
     "user_notifications": 3,
     "dm_inbox": 3,
@@ -5796,7 +5775,7 @@
      "kind": "prefs:read"
     }
    ],
-   "seconds": 40
+   "seconds": 39
   },
   "research-empty": {
    "answered": {
@@ -5805,8 +5784,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "research_state_snapshot_v1": 1,
     "user_notifications": 1,
     "dm_inbox": 1,
@@ -5910,7 +5889,7 @@
      "expected": true
     }
    ],
-   "seconds": 37
+   "seconds": 38
   },
   "research-long-token": {
    "answered": {
@@ -5919,8 +5898,8 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "research_state_snapshot_v1": 1,
     "user_notifications": 1,
     "dm_inbox": 1,
@@ -6093,10 +6072,10 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
-    "notification_channel_state_v1": 1,
     "notification_prefs": 2,
-    "wa_account_links": 1,
+    "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
+    "wa_account_links": 1,
     "contributors": 2,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6138,11 +6117,11 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "rpc:notification_channel_state_v1"
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
+     "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
@@ -6212,14 +6191,14 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
-    "notification_channel_state_v1": 2,
-    "notification_channel_sending_v1": 2,
     "notification_prefs": 1,
     "wa_account_links": 1,
+    "notification_channel_state_v1": 2,
+    "notification_channel_sending_v1": 2,
     "contributors": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6256,15 +6235,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
-    },
-    {
-     "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
     },
     {
      "phase": "follows-continuity",
@@ -6295,10 +6274,10 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 4,
     "dm_inbox": 1,
-    "notification_channel_state_v1": 2,
-    "notification_channel_sending_v1": 2,
     "notification_prefs": 1,
     "wa_account_links": 1,
+    "notification_channel_state_v1": 2,
+    "notification_channel_sending_v1": 2,
     "contributors": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6335,15 +6314,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
+    },
+    {
+     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
-    },
-    {
-     "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
     },
     {
      "phase": "follows-needs-confirm",
@@ -6374,10 +6353,10 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
-    "notification_prefs": 1,
-    "wa_account_links": 1,
     "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
+    "notification_prefs": 1,
+    "wa_account_links": 1,
     "contributors": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6423,15 +6402,15 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
-    },
-    {
-     "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
      "kind": "rpc:notification_channel_sending_v1"
+    },
+    {
+     "phase": "load /2029/me/notifications",
+     "kind": "prefs:read"
     }
    ],
    "seconds": 21
@@ -6447,9 +6426,9 @@
     "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 1,
+    "notification_channel_state_v1": 1,
     "notification_prefs": 1,
     "wa_account_links": 1,
-    "notification_channel_state_v1": 1,
     "notification_channel_sending_v1": 1,
     "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
@@ -6495,11 +6474,11 @@
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "prefs:read"
+     "kind": "rpc:notification_channel_state_v1"
     },
     {
      "phase": "load /2029/me/notifications",
-     "kind": "rpc:notification_channel_state_v1"
+     "kind": "prefs:read"
     },
     {
      "phase": "load /2029/me/notifications",
@@ -6515,12 +6494,12 @@
     "baseline:user_activity": 1,
     "baseline:ingest_event": 1,
     "baseline:track_visit": 1,
-    "baseline:claim_research_lead": 1,
     "users": 2,
+    "baseline:claim_research_lead": 1,
     "user_notifications": 3,
     "dm_inbox": 5,
-    "baseline:topic_cards_public": 1,
     "baseline:posts": 3,
+    "baseline:topic_cards_public": 1,
     "baseline:world_group_source_arrivals_v2": 1,
     "api/contributor-self": 1,
     "dm_thread": 2,
@@ -6672,7 +6651,7 @@
      "before": null
     }
    ],
-   "seconds": 10
+   "seconds": 11
   },
   "messages-failed": {
    "answered": {
@@ -6685,10 +6664,10 @@
     "users": 2,
     "user_notifications": 1,
     "dm_inbox": 4,
-    "baseline:posts": 3,
-    "notification_prefs": 1,
     "baseline:topic_cards_public": 1,
+    "baseline:posts": 3,
     "baseline:world_group_source_arrivals_v2": 1,
+    "notification_prefs": 1,
     "replies_to_me": 1,
     "api/contributor-self": 1,
     "dm_thread": 1
@@ -6924,10 +6903,10 @@
   "panel": {
    "answered": {
     "baseline:link_identity": 2,
-    "baseline:site_flags": 3,
+    "baseline:site_flags": 4,
     "baseline:user_activity": 1,
-    "users": 2,
     "baseline:claim_research_lead": 1,
+    "users": 2,
     "baseline:ingest_event": 2,
     "baseline:track_visit": 1,
     "user_notifications": 2,
@@ -7076,5 +7055,5 @@
   }
  },
  "errors": [],
- "finishedAt": "2026-12-02T15:29:43.537Z"
+ "finishedAt": "2026-12-02T15:38:08.709Z"
 }

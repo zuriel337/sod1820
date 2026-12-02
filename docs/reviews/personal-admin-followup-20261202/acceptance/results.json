@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T15:31:55.088Z",
+ "generatedAt": "2026-12-02T15:39:54.738Z",
  "runs": {
   "main|iPhone 13|dark": {
    "file": "main__ip13__dark.json",
@@ -1299,19 +1299,25 @@
     "textOverlap": [
      {
       "id": "follows-after-unfollow",
-      "n": 2,
+      "n": 3,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "העדכונים שלי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 63,
-        "oy": 17
+        "oy": 13
        },
        {
         "a": "האזור האישי",
-        "b": "העדכונים שלי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 22,
-        "oy": 17
+        "oy": 13
+       },
+       {
+        "a": "לילה",
+        "b": "מה חדש, אחרי מי ומה אתם ",
+        "ox": 32,
+        "oy": 13
        }
       ]
      },
@@ -1328,50 +1334,20 @@
       ]
      },
      {
-      "id": "follows-email-on",
-      "n": 3,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "האזור האישי",
-        "b": "לא נבחר",
-        "ox": 22,
-        "oy": 18
-       },
-       {
-        "a": "לילה",
-        "b": "מצב המשלוח לא נבדק",
-        "ox": 32,
-        "oy": 18
-       }
-      ]
-     },
-     {
       "id": "messages-replies-all",
-      "n": 3,
+      "n": 2,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
-        "ox": 19,
-        "oy": 14
+        "b": "מספר ומחקר",
+        "ox": 63,
+        "oy": 15
        },
        {
         "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
-        "ox": 50,
-        "oy": 14
-       },
-       {
-        "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
+        "b": "מספר ומחקר",
         "ox": 44,
-        "oy": 14
+        "oy": 15
        }
       ]
      },
@@ -1416,16 +1392,17 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
+       "SOD1820 · בית <> מעקב ועדכונים",
+       "SOD1820 · בית <> ההתקדמות שלי",
+       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
-       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
+       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
       ]
      },
      {
@@ -1548,7 +1525,7 @@
       "min": 5.22,
       "text": "2",
       "screen": "messages-inbox",
-      "n": 67
+      "n": 38
      },
      "footer:main": {
       "min": 6.41,
@@ -2010,14 +1987,38 @@
     ],
     "textOverlap": [
      {
+      "id": "follows-after-unfollow",
+      "n": 3,
+      "sample": [
+       {
+        "a": "האזור האישי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
+        "ox": 63,
+        "oy": 13
+       },
+       {
+        "a": "האזור האישי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
+        "ox": 22,
+        "oy": 13
+       },
+       {
+        "a": "יום",
+        "b": "מה חדש, אחרי מי ומה אתם ",
+        "ox": 19,
+        "oy": 13
+       }
+      ]
+     },
+     {
       "id": "follows-channel-consent",
       "n": 1,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
+        "b": "2 במעקב",
+        "ox": 27,
+        "oy": 12
        }
       ]
      },
@@ -2027,15 +2028,15 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "· תגובה בשיחה בקהילה",
-        "ox": 85,
-        "oy": 7
+        "b": "מספר ומחקר",
+        "ox": 63,
+        "oy": 15
        },
        {
         "a": "האזור האישי",
-        "b": "· תגובה בשיחה בקהילה",
+        "b": "מספר ומחקר",
         "ox": 44,
-        "oy": 7
+        "oy": 15
        }
       ]
      },
@@ -2080,16 +2081,17 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: יום. בחר יום, קלף או לילה <> ההתקדמות שלי"
+       "SOD1820 · בית <> עורך הדף",
+       "SOD1820 · בית <> פרופיל ותמונה",
+       "SOD1820 · בית <> מעקב ועדכונים"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
-       "האזור האישי שלי <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
+       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
       ]
      },
      {
@@ -2107,21 +2109,6 @@
      "light"
     ],
     "contrastFails": [
-     {
-      "id": "research-data",
-      "fails": [
-       "number [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "fails": [
-       "phrase [button-other] 4.4:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "number [button-other] 3.71:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.46:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
      {
       "id": "messages-thread",
       "fails": [
@@ -2506,10 +2493,10 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.52,
-      "text": "number",
-      "screen": "research-data",
-      "n": 32
+      "min": 6.26,
+      "text": "2",
+      "screen": "messages-inbox",
+      "n": 38
      },
      "footer:main": {
       "min": 6.2,
@@ -2987,33 +2974,51 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 12
+        "b": "עוד לא",
+        "ox": 14,
+        "oy": 18
+       }
+      ]
+     },
+     {
+      "id": "follows-email-on",
+      "n": 3,
+      "sample": [
+       {
+        "a": "האזור האישי",
+        "b": "לא נבחר",
+        "ox": 22,
+        "oy": 18
+       },
+       {
+        "a": "האזור האישי",
+        "b": "לא נבחר",
+        "ox": 22,
+        "oy": 18
+       },
+       {
+        "a": "קלף",
+        "b": "מצב המשלוח לא נבדק",
+        "ox": 28,
+        "oy": 18
        }
       ]
      },
      {
       "id": "messages-replies-all",
-      "n": 3,
+      "n": 2,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
-        "ox": 19,
-        "oy": 14
+        "b": "מספר ומחקר",
+        "ox": 63,
+        "oy": 15
        },
        {
         "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
-        "ox": 50,
-        "oy": 14
-       },
-       {
-        "a": "האזור האישי",
-        "b": "תגובה קצרה 26",
+        "b": "מספר ומחקר",
         "ox": 44,
-        "oy": 14
+        "oy": 15
        }
       ]
      },
@@ -3066,8 +3071,9 @@
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
-       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
+       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "SOD1820 · בית <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "האזור האישי שלי <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב"
       ]
      },
      {
@@ -3085,21 +3091,6 @@
      "parchment"
     ],
     "contrastFails": [
-     {
-      "id": "research-data",
-      "fails": [
-       "number [button-other] 3.38:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "fails": [
-       "phrase [button-other] 4.17:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "number [button-other] 3.53:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.66:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.26:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
-      ]
-     },
      {
       "id": "messages-thread",
       "fails": [
@@ -3424,7 +3415,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 3.97:1 need 4.5",
        "היכל [footer/other] 2.39:1 need 4.5",
-       "בבנייה [footer/other] 2.13:1 need 4.5",
+       "בבנייה [footer/other] 2.12:1 need 4.5",
        "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.25:1 need 4.5"
       ]
@@ -3484,7 +3475,7 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.38,
+      "min": 5.83,
       "text": "number",
       "screen": "research-data",
       "n": 32
@@ -3727,9 +3718,9 @@
     "external-blocked GET /css2": 21,
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
