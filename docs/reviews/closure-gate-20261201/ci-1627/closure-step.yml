@@ -25,6 +25,9 @@
             echo "no verdict line was printed" >> closure-gate.txt
           fi
           { echo "### Closure gate"; echo '```'; cat closure-gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "EXCEPTION_NEEDS_LOG_CHECK" closure-gate.txt; then
+            echo "::notice title=Closure gate::an exception is claimed; CI cannot read the work log. The approval gate (--merge-check) decides"
+          fi
           if [ "$code" != "0" ]; then
             echo "::warning title=Closure gate::the closure gate did not pass (exit $code; see the run summary)"
             if [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then exit "$code"; fi

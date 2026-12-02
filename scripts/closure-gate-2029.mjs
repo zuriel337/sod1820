@@ -21,7 +21,7 @@
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, normalize, resolve } from "node:path";
+import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const REPO = "zuriel337/sod1820";
@@ -31,6 +31,8 @@ export const RECENT_BRANCH_DAYS = 14;
 export const READY_MERGE_STATES = Object.freeze(["clean", "has_hooks", "draft"]);  // GitHub mergeable_state; unknown/behind/blocked are not ready
 export const FRESH_BASE_MAX_BEHIND = 30; // green checks on a base older than this are not the gates of what would merge today (§12: re-run before release)  // branches without a PR that are read as work items (budget)
 export const FREEZE_TASK_KEY = "CLOSURE_GATE_FREEZE_337_20261201";
+// A claim-like status: the word stands on its own (IN_PROGRESS, BEFORE, CLAIM, WORKING); DEPLOY_IN_PROGRESS is not a claim.
+export const CLAIM_RE = /(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)|בעבודה/i;
 export const APPROVAL_STATUS = "ZURIEL_APPROVAL_RECORDED";
 export const MAX_OWNED_MENTIONS = 6;   // a row naming more PRs or branches than this is a report, not an ownership claim
 
@@ -74,7 +76,8 @@ export function relationsOf(body) {
     continues: nums(/(?:המשך של|מעל|on top of|continues|stacked on)\s*#(\d+)/gi),
     dependsOn: nums(/(?:תלוי ב[־-]?|depends on|requires)\s*#(\d+)/gi),
     exceptionRef: (String(body || "").match(/חריגה מאושרת:\s*(?:work_log\s*)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i) || [])[1] || null,
-    exceptionWords: /חריגה מאושרת|approved exception/i.test(String(body || "")),
+    // A declaration ("חריגה מאושרת: ..." at the start of a line), not a mention: a PR that explains the feature must not be read as claiming one.
+    exceptionWords: /(^|\n)\s*[-*>]?\s*(חריגה מאושרת|approved exception)\s*:/i.test(String(body || "")),
   };
 }
 
@@ -94,16 +97,22 @@ export function readyGates(checks, requiredList) {
 // Owner record for a work item: the latest work-log row that names its branch or PR number (the canonical log; no new field).
 export function ownerRecord(item, rows) {
   const keys = [item.branch, item.number ? `#${item.number}` : null].filter(Boolean);
-  // A broad report (a census naming many PRs or branches) is not ownership of each of them.
+  // A broad report (a census naming many PRs or branches) is not ownership of each of them; neither is a line that says "do not touch".
+  const NEGATED = /לא נוגע|אין לגעת|do[_ -]?not[_ -]?touch/i;
+  const textOf = r => [r.topic, r.what_we_did, r.open_threads, r.assignment_scope].map(x => String(x || "")).join("\n").split("\n").filter(l => !NEGATED.test(l)).join("\n");
   const broad = t => new Set(t.match(/#\d{3,5}(?!\d)/g) || []).size > MAX_OWNED_MENTIONS || parseBranches(t).length > MAX_OWNED_MENTIONS;
-  const hit = (rows || []).filter(r => { const t = `${r.topic || ""} ${r.what_we_did || ""} ${r.open_threads || ""} ${r.assignment_scope || ""}`; return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); })
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+  const mentions = (rows || []).filter(r => { const t = textOf(r); return !broad(t) && keys.some(k => k.startsWith("#") ? new RegExp(`${k}(?!\\d)`).test(t) : t.includes(k)); });
+  // A task that claimed the work (a BEFORE / CLAIM / IN_PROGRESS row, or an export flag that its group had one) is the owner; a report
+  // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
+  const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
+  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
+  const claimers = mentions.filter(claimed).sort(byTime), hit = claimers[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
     reason: (text.match(/סיבה\s*:\s*([^\n]+)/) || [])[1] || null, owner: (text.match(/בעלים\s*:\s*([^\n]+)/) || [])[1] || hit.from_actor || null,
     returnWhen: (text.match(/תנאי חזרה\s*:\s*([^\n]+)/) || [])[1] || null } : null;
-  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked };
+  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked, claim: claimed(hit) };
 }
 
 export function stageOf(item) {
@@ -139,7 +148,7 @@ export function classifyItem(item, ctx) {
     if (gates.pending.length) return { ...base, cls: "IN_PROGRESS", reasons: [`בדיקות רצות: ${gates.pending.length}`] };
     reasons.push(gates.missing.length ? `בדיקות חובה שלא רצו בראש הזה: ${gates.missing.join(", ")}` : "בדיקות חובה לא ירוקות");
   }
-  if (owner && /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
+  if (owner && owner.claim && CLAIM_RE.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
     return { ...base, cls: "IN_PROGRESS", reasons: [...reasons, `טענת בעלות פעילה: ${owner.actor} · ${owner.taskKey}`] };
   return { ...base, cls: "AWAITING_DECISION", reasons: reasons.length ? reasons : ["אין בדיקות ירוקות מלאות ואין החלטה רשומה"] };
 }
@@ -163,7 +172,7 @@ export function activeClaims(rows, { now = Date.now() } = {}) {
     if (Date.parse(first) < Date.parse(g.firstAt)) g.firstAt = first;
     ids.forEach(i => g.ids.add(i));
   }
-  return [...groups.values()].filter(g => /IN_PROGRESS|BEFORE|CLAIM|WORKING|בעבודה/i.test(g.latest.status || "") && !/WITHDRAWN|COMPLETED|CLOSED|AFTER_DONE|DONE\b/i.test(g.latest.status || ""))
+  return [...groups.values()].filter(g => CLAIM_RE.test(g.latest.status || "") && !/WITHDRAWN|COMPLETED|CLOSED|AFTER_DONE|DONE\b/i.test(g.latest.status || ""))
     .map(g => { const r = g.latest, t = `${r.assignment_scope || ""}\n${r.topic || ""}\n${r.what_we_did || ""}\n${r.open_threads || ""}`;
       return { id: r.id, ids: [...g.ids], taskKey: r.task_key, actor: r.from_actor, session: g.session, at: r.created_at, firstAt: g.firstAt, paths: parsePaths(t), branches: parseBranches(t),
         expired: now - Date.parse(r.created_at) > CLAIM_WINDOW_HOURS * 36e5 }; });
@@ -273,8 +282,13 @@ export function prGate({ number, body, items, contains }) {
   }
   for (const n of rel.dependsOn) if (items.some(i => i.number === n && i.kind === "pr")) resolved.push(`תלוי ב־#${n}: ימוזג אחריו`);
   if (rel.exceptionWords && !rel.exceptionRef) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
+  // CI cannot read the work log, so it cannot tell a valid approval from a made-up id. It must not fail a PR that carries a real
+  // approval, and it must not pass one silently: it reports "EXCEPTION_NEEDS_LOG_CHECK" (exit 0, a notice) and the decision is made
+  // at the approval gate (--merge-check), which checks the recorded approval against the exact head and files. A made-up id passes
+  // CI and stops there.
   const pendingException = Boolean(rel.exceptionRef && problems.length);
-  return { verdict: problems.length ? (pendingException ? "EXCEPTION_NEEDS_LOG_CHECK" : "RESOLVE_OVERLAP") : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
+  if (pendingException) return { verdict: "EXCEPTION_NEEDS_LOG_CHECK", exit: 0, deferred: true, problems, resolved, exceptionRef: rel.exceptionRef };
+  return { verdict: problems.length ? "RESOLVE_OVERLAP" : "OK", exit: problems.length ? 3 : 0, problems, resolved, exceptionRef: rel.exceptionRef };
 }
 
 // The closure block (AGENT_HANDOFF.md closing protocol), and the stage it claims checked against evidence.
@@ -370,7 +384,8 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
   if (me.cls !== "READY_FOR_APPROVAL") problems.push(`סיווג ${CLASSES[me.cls].he}: ${(me.reasons || [])[0] || ""}`);
   if (!head) problems.push("לא הוצג ראש מדויק (SHA): אישור מיזוג הוא לראש מדויק (deploy_on_request v4)");
   else if (!me.headFull || !me.headFull.startsWith(head) || head.length < 9) problems.push(`הראש שהוצג (${head.slice(0, 12)}) אינו הראש הנוכחי של #${number} (${me.head})`);
-  if (!me.owner) problems.push("אין בעלים ביומן: אין שורה שמזכירה את ה־PR או את הענף (BEFORE או AFTER)");
+  if (!me.owner) problems.push("אין בעלים ביומן: אין שורה שמזכירה את ה־PR או את הענף");
+  else if (!me.owner.claim) problems.push(`אזכור אינו בעלות: ${me.owner.taskKey} (${me.owner.actor}) מזכיר את ה־PR אך לא טען עליו (BEFORE / CLAIM). מי שאחראי רושם שורת BEFORE או העברת בעלות`);
   const ownerKey = me.owner ? `${me.owner.taskKey}|${me.owner.actor || ""}` : null;
   for (const c of claims.filter(c => !c.expired && `${c.taskKey}|${c.actor || ""}` !== ownerKey && c.paths.some(p => (me.files || []).some(f => overlaps(p, f)))))
     problems.push(`טענת בעלות של ${c.actor} (${c.taskKey}) חופפת לקבצי ה־PR`);
@@ -395,16 +410,16 @@ t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did
 m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
 b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
 p as (select task_key, from_actor, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor),
-a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id from r group by task_key, from_actor),
+a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id, bool_or(status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)') had_claim from r group by task_key, from_actor),
 l as (select distinct on (task_key, from_actor) id, task_key, from_actor, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, from_actor, created_at desc)
-select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, left(l.status,120) status, l.topic,
+select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, a.had_claim, left(l.status,120) status, l.topic,
   'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
 from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor)
 union all
-select id, task_key, from_actor, created_at, created_at, array[id], null, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
+select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
 union all
-(select id, task_key, from_actor, created_at, created_at, array[id], null, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
+(select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
 
 // ── Readers (GitHub, git, files) ────────────────────────────────────────────────────────────────────────────────────────────
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 << 20 }).trim();
@@ -604,7 +619,10 @@ function main(argv) {
     const classes = Object.fromEntries(Object.entries(CLASSES).map(([k, c]) => [k, { he: c.he, release: c.release, action: c.action, proof: c.proof }]));
     const out = { readAt: e.readAt, repo: REPO, main: e.main, production: e.production ? { sha: String(e.production.sha).slice(0, 9), verified: e.production.verified } : null,
       worklogRead: e.worklogOk, classes, stages: STAGE_HE, prs };
-    writeFileSync(argv[1], `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
+    const root = run("git", ["rev-parse", "--show-toplevel"]), target = resolve(process.cwd(), argv[1]), rel = relative(root, target);
+    if (rel.startsWith("..") || isAbsolute(rel) || rel.startsWith(".git") || !/\.js$/.test(rel)) { console.log("--snapshot כותב רק קובץ ‎.js‎ בתוך המאגר (לא ב־.git ולא מחוצה לו)"); return 1; }
+    mkdirSync(dirname(target), { recursive: true });   // inside the repository, validated above
+    writeFileSync(target, `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
     console.log(`נכתב ${argv[1]} (${prs.length} פריטים)`); return 0;
   }
   if (mode === "--declare") {
