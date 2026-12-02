@@ -47,6 +47,18 @@ test("1 an exception in CI: reported, never failed on, never silently passed; th
   }
 });
 
+test("1b a mention of the phrase is not a claim: only a declaration line is read as an exception (the first real CI run flagged #1635 for describing the feature)", () => {
+  const items = evaluate({ items: [pr({ number: 1500, label: "#1500", branch: "gpt/old", headFull: "b".repeat(40), checks: [] }), pr({ number: 1635, label: "#1635", files: [".github/workflows/x.yml"] })], rows: null, required: REQUIRED }, { now: NOW }).items;
+  const prose = "## ממצאים\n1. חריגה מאושרת ב־CI מדווחת בהודעה (exit 0).\nהסבר על approved exception בלי נקודתיים.";
+  const quiet = evaluate({ items: [pr({ number: 1500, label: "#1500", branch: "gpt/old", headFull: "b".repeat(40), files: ["other.js"], checks: [] }), pr({ number: 1635, label: "#1635", files: [".github/workflows/x.yml"] })], rows: null, required: REQUIRED }, { now: NOW }).items;
+  assert.equal(prGate({ number: 1635, body: prose, items: quiet, contains: () => false }).verdict, "OK", "prose that mentions the phrase passes when nothing overlaps");
+  const overlapping = evaluate({ items: [pr({ number: 1500, label: "#1500", branch: "gpt/old", headFull: "b".repeat(40), checks: [] }), pr({ number: 1635, label: "#1635" })], rows: null, required: REQUIRED }, { now: NOW }).items;
+  assert.equal(prGate({ number: 1635, body: prose, items: overlapping, contains: () => false }).problems.some(p => /טקסט אינו אישור/.test(p)), false, "a mention adds no 'exception without a log id' problem");
+  assert.equal(prGate({ number: 1635, body: "חריגה מאושרת: דחוף · ZURIEL", items: overlapping, contains: () => false }).problems.some(p => /טקסט אינו אישור/.test(p)), true, "a declaration without a log id is still refused");
+  assert.equal(prGate({ number: 1635, body: "שורה ראשונה\n- חריגה מאושרת : דחוף", items: overlapping, contains: () => false }).problems.some(p => /טקסט אינו אישור/.test(p)), true, "also on a later line, with a list marker");
+  assert.ok(items.length === 2);
+});
+
 test("2 ownership is a claim, not a mention: a report of another task, a 'do not touch' line and a handoff do not become the owner", () => {
   const item = pr();
   const claim = row({ id: "11111111-1111-4111-8111-111111111111", task_key: "RELEASE_GATES", status: "BEFORE; IN_PROGRESS", created_at: at(300), what_we_did: "ענף claude/release-gates-automation-337 · #1627" });

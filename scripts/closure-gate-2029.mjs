@@ -76,7 +76,8 @@ export function relationsOf(body) {
     continues: nums(/(?:המשך של|מעל|on top of|continues|stacked on)\s*#(\d+)/gi),
     dependsOn: nums(/(?:תלוי ב[־-]?|depends on|requires)\s*#(\d+)/gi),
     exceptionRef: (String(body || "").match(/חריגה מאושרת:\s*(?:work_log\s*)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i) || [])[1] || null,
-    exceptionWords: /חריגה מאושרת|approved exception/i.test(String(body || "")),
+    // A declaration ("חריגה מאושרת: ..." at the start of a line), not a mention: a PR that explains the feature must not be read as claiming one.
+    exceptionWords: /(^|\n)\s*[-*>]?\s*(חריגה מאושרת|approved exception)\s*:/i.test(String(body || "")),
   };
 }
 
