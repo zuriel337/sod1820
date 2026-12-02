@@ -1511,6 +1511,13 @@ const realHostStubs = {
         owner_user_id:'fixture-owner',visibility:payload.isPublic?'public':'private',status:payload.isPublic?(window.__fixtureTier==='admin'?'published':'draft'):'draft',self_published:!!payload.isPublic,positions:payload.positions,description:payload.note,image_url:payload.imageUrl};
       if(old)Object.assign(old,row);else rows.push(row);return row.id;
     };
+    export const selfPublishMatrix=async(id,on)=>{
+      (window.__publishCalls||=[]).push({id,on});
+      const row=window.__savedRows?.find(item=>item.id===id);
+      if(!row||row.owner_user_id!=='fixture-owner'||window.__fixtureTier==='anon'||!['draft','pending'].includes(row.status))return {ok:false};
+      Object.assign(row,{self_published:on,visibility:on?'public':'private'});
+      return {ok:true,id,status:row.status,self_published:row.self_published,visibility:row.visibility};
+    };
     export const saveMatrixAnon=async payload=>{window.__anonymousSaves=(window.__anonymousSaves||0)+1;
       if(!window.__allowAnonymousSave)throw new Error('unexpected anonymous save');
       (window.__anonymousSaveCalls||=[]).push(structuredClone(payload));return 'anonymous-pending';};export const moderateMatrix=async()=>{};`,
@@ -1568,6 +1575,7 @@ async function withNative(viewport, run, options = {}) {
       if (fullFrame && (importer?.endsWith('/SystemFrame2029.jsx') || importer?.endsWith('/WorkspaceProjection2029.jsx')) && Object.hasOwn(frameStubs,id)) return '\0els-frame-stub:'+Object.keys(frameStubs).indexOf(id);   // the frame's personal panel moved to its own lazy module (16.11.2026): same isolation
       if (id.endsWith('/AuthContext.jsx')) return '\0els-host-stub:../lib/AuthContext.jsx';
       if (!realHost && id === '../TzofenEmbed.jsx' && importer?.endsWith('/ElsNativeClassic2029.jsx')) return '\0els-native-host';
+      if (importer?.endsWith('/ElsSavePanel2029.jsx') && id.endsWith('/elsMatrices.js')) return '\0els-host-stub:../lib/elsMatrices.js';
       if (realHost && importer?.endsWith('/TzofenEmbed.jsx') && Object.hasOwn(realHostStubs, id)) return '\0els-host-stub:' + id;
     },
     load(id) {
@@ -2721,6 +2729,88 @@ test('native save: private by default; publishing on my page is an explicit choi
     assert.equal(await receipt.locator('a[href^="/codes/"]').count(),0);
     assert.match(await receipt.innerText(),/פורסם בדף שלי/);
   },{realHost:true});
+ });
+
+test('unified research matrix places its controls beside or above it and keeps save and publish reachable',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
+  for(const mobile of [false,true])await withNative({width:mobile?390:1440,height:900},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
+      window.__openSavedMatrix({id:'research-layout-fixture',title:'תורה קדשה',search_term:'תורה קדשה',scope:'torah',
+        status:'published',visibility:'public',skip_distance:10065,start_index:50890,direction:'down',corpus_id:'0b022e8eef6f9c16',positions:{}});
+    });
+    const rail=page.getByRole('group',{name:'מסך מלא ופריסת שורות',exact:true});
+    const actions=page.getByRole('group',{name:'שמירה ופרסום',exact:true});
+    const save=actions.getByRole('button',{name:'שמירת הצופן',exact:true});
+    const publish=actions.getByRole('button',{name:'פרסם את הממצא',exact:true});
+    await page.getByRole('button',{name:'פתח למחקר',exact:true}).click();
+    await rail.waitFor();
+    for(const width of mobile?[320,360,390,430]:[1440]){
+      await page.setViewportSize({width,height:900});
+      for(const theme of ['light','parchment','dark']){
+        await page.evaluate(next=>window.__setThemePreset(next),theme);
+        const geometry=await rail.evaluate(element=>{
+          const box=element.getBoundingClientRect();
+          const matrix=element.nextElementSibling.getBoundingClientRect();
+          return {railLeft:box.left,railTop:box.top,railBottom:box.bottom,matrixRight:matrix.right,matrixTop:matrix.top,
+            matrixBottom:matrix.bottom,overflow:document.documentElement.scrollWidth>innerWidth};
+        });
+        if(mobile)assert.ok(geometry.railBottom<=geometry.matrixTop+1,JSON.stringify({width,theme,geometry}));
+        else {
+          assert.ok(geometry.railLeft>=geometry.matrixRight-1,JSON.stringify(geometry));
+          assert.ok(geometry.railTop<geometry.matrixBottom,JSON.stringify(geometry));
+        }
+        assert.equal(geometry.overflow,false,`${width}/${theme}`);
+        for(const action of [save,publish]){
+          const size=await action.evaluate(element=>({height:element.getBoundingClientRect().height,min:getComputedStyle(element).minBlockSize,zoom:element.currentCSSZoom}));
+          assert.ok(size.height>=50,JSON.stringify({width,theme,size}));
+        }
+      }
+    }
+    if(process.env.ELS_SCREENSHOT_DIR){
+      const stage=page.locator('.els29-native-stage');
+      await stage.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,`els-research-matrix-${mobile?'mobile':'desktop'}.png`)});
+    }
+  },{realHost:true,loadGolden:false,mobile,tier:'registered'});
+ });
+
+test('matrix publish requires consent and preserves the same record when publishing a saved draft',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:900},async page=>{
+    await unsavedPrivacyAxis(page);
+    const publish=page.getByRole('button',{name:'פרסם את הממצא',exact:true});
+    const save=page.getByRole('button',{name:'שמירת הצופן',exact:true});
+    const note=page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true});
+    const consent=page.getByRole('checkbox',{name:'פרסם בדף שלי (פתוח לכולם)',exact:true});
+    await publish.click();
+    const confirm=page.getByRole('button',{name:'פרסם בדף שלי',exact:true});
+    await note.fill('ממצא במטריצה שנבדקה בסביבה מבודדת.');
+    assert.equal(await confirm.isDisabled(),true);
+    assert.equal(await consent.isChecked(),false);
+    assert.equal(await page.evaluate(()=>window.__saveCalls?.length||0),0);
+    await consent.check();
+    assert.equal(await confirm.isEnabled(),true);
+    await save.click();
+    assert.equal(await consent.isChecked(),false);
+    assert.equal(await note.inputValue(),'ממצא במטריצה שנבדקה בסביבה מבודדת.');
+    await activate(page,'שמירת צופן');
+    const id=await page.waitForFunction(()=>window.__savedRows?.[0]?.id).then(handle=>handle.jsonValue());
+    assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
+    await publish.click();
+    await confirm.waitFor();
+    assert.equal(await page.evaluate(()=>window.__publishCalls?.length||0),0);
+    assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
+    await confirm.click();
+    await page.getByRole('link',{name:'פתח את הפרסום',exact:true}).waitFor();
+    assert.match(await page.locator('.els29-native-save-result').innerText(),/פורסם בדף שלי/);
+    const state=await page.evaluate(()=>({writes:window.__saveCalls.length,rows:window.__savedRows,publications:window.__publishCalls}));
+    assert.equal(state.writes,1);
+    assert.equal(state.rows.length,1);
+    assert.equal(state.rows[0].status,'draft');
+    assert.equal(state.rows[0].visibility,'public');
+    assert.deepEqual(state.publications,[{id,on:true}]);
+  },{realHost:true,mobile:true,tier:'registered'});
  });
 
 test('native save: private retry, same-record update and exact restore preserve findings without legacy dialogs or public uploads',

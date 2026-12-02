@@ -564,7 +564,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
             setResearchLoad({ ...item, researchNonce: crypto.randomUUID() }); }}
           onSearchStart={beginSearch} onSaved={row => {
             setSavedRevision(value => value + 1);
-            if (row?.id === savedRecord.row?.id) setSavedRecord(current => ({ ...current, row }));
+            if (row?.id) setSavedRecord(current => current.row?.id === row.id ? { ...current, row } : current);
           }} />
       </section>
 

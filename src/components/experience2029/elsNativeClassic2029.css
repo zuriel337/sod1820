@@ -1149,13 +1149,6 @@
   grid-template-columns:minmax(0,1fr);row-gap:8px
 }
 .is-unified-workspace:not(.is-fullscreen) .els29-native-stage-column{grid-area:1 / 1}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail{
-  display:flex;flex-direction:column;gap:4px
-}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-matrix-with-rail-body{order:-1}
-.is-unified-workspace:not(.is-fullscreen) .els29-native-side-rail{
-  display:flex;flex-wrap:wrap;justify-content:center;min-width:0;align-items:center
-}
 .is-unified-workspace:not(.is-fullscreen) .els29-native-toolstrip{
   grid-area:2 / 1;position:static;display:flex;flex-wrap:wrap;
   justify-content:center;max-width:none
@@ -1249,5 +1242,12 @@
   gap: .65rem;
   padding-block: .5rem;
 }
-.els29-local-draft :is(label, button), .els29-matrix-save :is(a, button) { min-height: 44px; }
+.els29-local-draft :is(label, button) { min-height: 44px; }
+.els29-matrix-save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.els29-matrix-save-actions > button.r29-btn { min-block-size: 50px; padding-inline: 18px; font-size: 16px; }
+.els29-matrix-save > a { min-height: 44px; }
+@media (max-width: 620px) {
+  .els29-matrix-save-actions { width: 100%; }
+  .els29-matrix-save-actions > .r29-btn { flex: 1 1 auto; }
+}
 .els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
