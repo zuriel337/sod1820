@@ -37,7 +37,11 @@ import {
 } from "../../lib/research/contextualCapabilities.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import ContactGateway from "./ContactGatewayOnDemand2029.jsx";
-import SurfaceContextRail2029 from "./SurfaceContextRail2029.jsx";
+// Fetch the context rail when its existing desktop slot or the administrator’s Here panel first opens.
+const LazyContextRail2029 = React.lazy(() => import("./SurfaceContextRail2029.jsx"));
+function SurfaceContextRail2029(props) {
+  return <React.Suspense fallback={null}><LazyContextRail2029 {...props} /></React.Suspense>;
+}
 // Preview-only (ZURIEL 12.11.2026): the left Companion returns on a series Post of the protected preview build. Elsewhere it stays unmounted.
 // Shell weight 3/8 (SHELL_WEIGHT_REDUCTION_20261118): parts of the frame that are not needed to draw a page load on demand, each
 // with its own empty Suspense so nothing else waits for it. The footer (with its newsletter form) is requested with the frame and drawn
