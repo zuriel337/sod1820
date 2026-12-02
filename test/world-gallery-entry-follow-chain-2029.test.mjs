@@ -73,14 +73,14 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //    "✓ ההתראות המיידיות הופעלו" (registering a device sends nothing; the server has no member-event push sender): it says "המכשיר נרשם. עוד לא נשלחות התראות." and the card
   //    explains that sending is switched on separately, with consent, in the personal area; the button is "רישום המכשיר הזה". No state, IO, consent, scope guard or request changed.
   //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
-  //  - WatchButton.jsx, personal-area audit (ZURIEL 2.12.2026, "אין להציע הפעלת Push לפני שקיים מסלול משלוח תקין"): ONE line. `pushReady` also requires PUSH_MEMBER_DELIVERY (src/lib/push.js, false until
+  //  - WatchButton.jsx, personal-area audit (ZURIEL 2.12.2026, "אין להציע הפעלת Push לפני שקיים מסלול משלוח תקין"): ONE line. `pushReady` also requires PUSH_MEMBER_DELIVERY (a local constant in WatchButton.jsx, false until
   //    a member-event push sender exists), so the post-follow "הפעל התראות" / "רישום המכשיר הזה" offer is not shown. No state, IO, consent, scope guard or request changed.
   //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
   // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   const pins={
     'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
-    'src/components/WatchButton.jsx':'d98fb447f21a5b1c09a032883ebd7d3f13a4232963b4254ef03e40d7fde2e03a',
+    'src/components/WatchButton.jsx':'a6037908d5e16735dde73d0f9fe4cb750fe4066570f932c444ddf06140ae3663',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
     'src/components/followCenter2029/watchControl2029.css':'4a7eaf99c3948b2632e90c30e4188bc6c3b7d01e0a2709b9c9c29043f79fb44b',
   };

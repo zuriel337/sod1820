@@ -217,8 +217,7 @@ test("PA1: the texts no longer claim what does not happen; PA2/D-P4 wiring", () 
   assert.match(controller, /consentLock/, "one consent change at a time");
   assert.match(controller, /on && channel === "push" && !\(sending\.state === "ready" && sending\.push\.deliveryPath === true\)\) return;/, "second lock: no push consent without a server delivery path");
   assert.match(controller, /io\.readSending\(userId\)/, "the screen reads what the server would send");
-  const push = read("src/lib/push.js");
-  assert.match(push, /export const PUSH_MEMBER_DELIVERY = false;/, "no device-registration offer until a member-event sender exists");
+  assert.match(read("src/components/WatchButton.jsx"), /const PUSH_MEMBER_DELIVERY = false;/, "no device-registration offer until a member-event sender exists");
   assert.match(read("src/components/WatchButton.jsx"), /const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported\(\);/);
   assert.match(controller, /setConsentAttempt\(value => value \+ 1\)/, "the screen reads the state back and does not trust its own click");
   assert.match(controller, /io\.pushEnable\(\{ userId, topics: \[\] \}\)[\s\S]*io\.setConsent\(userId, channel, on\)/, "push: the device subscribes first, the consent is recorded after");
