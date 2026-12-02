@@ -1,0 +1,5 @@
+pr	branch	head	action	evidence
+#1515	gpt/1514-gilui-quote-parent-proof-20261123	7ab24d1ff095	נסגר כמוחלף	git cherry: כל קומיט שווה לשינוי שכבר ב־main (הוכחה)
+#1516	gpt/1514-community-admission-on-main-8af2-20261123	fca93a022b8f	נסגר כמוחלף	git cherry: כל קומיט שווה לשינוי שכבר ב־main (הוכחה)
+#1476	claude/homepage-seo-review-u22e8a	e900a758d7ba	נסגר כמוחלף	100% מהשורות שהוא מוסיף כבר ב־main (אינדיקציה של השער; ראש הענף נשמר בארכיון)
+#1595	claude/world-return-exact-20261128	942d284014a5	נסגר כמוחלף ב־#1637	אותם 8 קבצים של #1595 כלולים ב־#1637, ושלושה מהם (historyEntryMemory2029, returnPlace2029, RouteScrollReset2029) בגרסה מאוחרת יותר; ראש הענף נשמר בארכיון

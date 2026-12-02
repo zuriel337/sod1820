@@ -1,0 +1,27 @@
+branch	head	idle_days	owner	class	reason
+ccr-75e77954-o5n0yu	6473ce18bde5	14	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 14 ימים, ללא PR וללא הכרעה
+ccr-dcadb071-v1z5ol-1405-evidence	094923e7dbbd	13	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 13 ימים, ללא PR וללא הכרעה
+ccr-dcadb071-v1z5ol-els-finding-share-contract	31fecd365680	14	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 14 ימים, ללא PR וללא הכרעה
+ccr-dcadb071-v1z5ol-research-crawler	06376776622e	14	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 14 ימים, ללא PR וללא הכרעה
+claude/fix-personal-save-sync-20261123	b6af043b0e90	10	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 10 ימים, ללא PR וללא הכרעה
+claude/footer-or-geula-link-20261124	f86ee94a79da	8	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 8 ימים, ללא PR וללא הכרעה
+claude/media-proxy-feasibility	efdb7d9a3747	7	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 7 ימים, ללא PR וללא הכרעה
+claude/open-index-law-privacy-20261124	ce81b973eace	8	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 8 ימים, ללא PR וללא הכרעה
+claude/research-sync-session-storage-fallback-20261123	9d1a6f020bab	10	CLAUDE	SUPERSEDED_CANDIDATE	ענף שלא עודכן 10 ימים; 100% מהשורות כבר ב־main (אינדיקציה); הבעלים מאמת ומוחק
+claude/save-storage-breakdown-20261123	dc6400982dcd	9	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+claude/sod1820-analytics-audit-y5ph01	d32ca082d618	12	CLAUDE	AWAITING_DECISION	ענף שלא עודכן 12 ימים, ללא PR וללא הכרעה
+codex/home-speed-consolidated-20261120	360c9208d0ce	13	Codex	AWAITING_DECISION	ענף שלא עודכן 13 ימים, ללא PR וללא הכרעה
+codex/reality-map-integration-review	3bd9d3c2cb0c	11	Codex	AWAITING_DECISION	ענף שלא עודכן 11 ימים, ללא PR וללא הכרעה
+gpt/canonical-contract-hierarchy-audit-20261123	48d2e8260923	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/community-emily-staff-recent-time-20261124	0426c09e1a7f	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/community-openweb-first-six-20261123	28e3d5d83cc2	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/community-openweb-first-six-20261123-review	29671c7a3871	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/community-openweb-first-six-20261123-testbuild	b9ca9c495894	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/els-1522-protected-preview-20261123	165f536cfdce	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/els-edge-v5-rollback-snapshot-20261123	178141f0f768	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
+gpt/issue-1448-meaningful-source-titles-20261120	d8bccb4243c5	12	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 12 ימים, ללא PR וללא הכרעה
+gpt/issue-1448-video-links-rebased-20261120	40e609f917d9	12	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 12 ימים, ללא PR וללא הכרעה
+gpt/lectures-speaker-only-open-20261122	72945e3f053d	10	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 10 ימים, ללא PR וללא הכרעה
+gpt/smart-knowledge-menu-preview-20261123	102ab7f81cf8	10	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 10 ימים, ללא PR וללא הכרעה
+gpt/sod1820-prompt-master-pilot-20261124	b9d4754910f4	8	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 8 ימים, ללא PR וללא הכרעה
+gpt/world-topic-navigation-inventory-20261123	6e6b2a648145	9	GPT (בעלים היסטורי; ZURIEL מכריע)	AWAITING_DECISION	ענף שלא עודכן 9 ימים, ללא PR וללא הכרעה
