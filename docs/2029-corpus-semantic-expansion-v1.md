@@ -1,5 +1,7 @@
 # SOD1820 — Corpus Baseline & Semantic Expansion V1
 
+תוכנית משנה לקליטת קורפוס במחקר. הרחבה תלויה במקורות ובייחוס לפי בעל הקליטה. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Status:** STACKED FOUNDATION BUILD · NOT MERGED · NOT DEPLOYED  
 **Program:** Research Synthesis / Calibration Foundation 2029  
 **Owner verdict:** **EXTEND_EXISTING**  

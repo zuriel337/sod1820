@@ -22,15 +22,21 @@ test("desktop pinned region: sticky ~78px, viewport-bounded internal scroll, Pos
   assert.match(restoreCss, /\.sod29-root\.surface-post \.sod29-surface-context-rail/);
   assert.match(restoreCss, /\.sod29-root\.surface-topic \.sod29-surface-context-rail/);
   assert.match(restoreCss, /position:sticky;\s*top:78px/);
-  assert.match(restoreCss, /max-height:calc\(100vh - 98px\)/);
+  // The viewport bound is no longer a fixed 98px: the rail ends above the floating bottom bar, so its height budget is the viewport minus its own top
+  // offset minus the bar's clearance token (100vh as the fallback, 100dvh where supported). The resting-position bound is pinned in topbar-crown-2029.test.mjs.
+  assert.match(restoreCss, /max-height:calc\(100vh - 78px - var\(--s29-island-clearance,90px\)\)/);
+  assert.match(restoreCss, /max-height:calc\(100dvh - 78px - var\(--s29-island-clearance,90px\)\)/);
   assert.match(restoreCss, /overflow-y:auto/);
   assert.match(restoreCss, /overflow-x:clip/);
 });
 
 test("single pinned region: one rail mounted by the shared frame, no second drawer/rail", () => {
-  // Same component: one pinned desktop mount + its own Bottom Context Sheet projection (sheet mode).
+  // ZURIEL 1.11: the Companion is hidden. The independent pinned rail and the
+  // existing mobile Context sheet are the only two projections.
   assert.equal((frame.match(/<SurfaceContextRail2029/g) || []).length, 2);
   assert.equal((frame.match(/<SurfaceContextRail2029\s+sheet/g) || []).length, 1);
+  assert.match(frame, /showContextRail \? <SurfaceContextRail2029/);
+  assert.doesNotMatch(frame, /<CompanionPanel2029|companionHasContext/);
   assert.doesNotMatch(post + topic, /<SurfaceContextRail2029|<ContextualInspector2029/);
 });
 
@@ -60,7 +66,10 @@ test("REST -> FOCUS -> exact return semantics", () => {
 
 test("rail points to in-body depth but does not duplicate it", () => {
   assert.match(rail, /sod29-surface-context-depth-pointer/);
-  assert.match(rail, /scrollIntoView/);
+  // the jump is ONE shared helper (SurfaceProgressSpine2029.revealAndScrollTo): it opens a closed <details> ancestor, then calls scrollIntoView
+  assert.match(rail, /revealAndScrollTo\(/);
+  assert.match(read("src/components/experience2029/SurfaceProgressSpine2029.jsx"), /export function revealAndScrollTo[\s\S]*scrollIntoView/);
+  assert.doesNotMatch(rail, /getElementById\([^)]*\)\??\.scrollIntoView/);
   assert.doesNotMatch(rail, /tier[123]|Tier[123]|dangerouslySetInnerHTML/);
   assert.doesNotMatch(rail, /getElementById\([^)]*\)\??\.(innerHTML|textContent|cloneNode)/);
 });

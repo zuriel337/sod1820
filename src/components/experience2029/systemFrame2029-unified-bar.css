@@ -1,10 +1,43 @@
 /* SOD1820 2029 · Unified frame projection of the approved Home composition (reference fa0e26f).
-   Presentation only, on the single System Frame: full-width bottom bar (context / Raziel at the
+   Presentation only, on the single System Frame: compact centered bottom island (context / Raziel at the
    physical center / typed Now), visible account entry in the top bar, and the approved Night/Day
    atmosphere. Colors come only from the palette owner through --s29-* variables. */
 
-.sod29-root.native-frame { --s29-bar-height: 72px; --s29-island-clearance: 100px; --s29-bar-hue: var(--s29-brand-gold); }
+.sod29-root.native-frame { --s29-bar-height: 64px; --s29-island-clearance: 90px; --s29-bar-hue: var(--s29-brand-gold); }
 .sod29-root.native-frame[data-frame-theme-preset="light"] { --s29-bar-hue: var(--s29-discovery); }
+
+/* ZURIEL 1.11: one small floating island, centered on phones and desktops.
+   Keep all five entries and 44px targets; no viewport-width strip. */
+.sod29-root.native-frame:has(.is-single-command-bar) { --s29-bar-height: 60px !important; --s29-island-clearance: 90px !important; }
+.sod29-root.native-frame .sod29-command-island.is-single-command-bar {
+  inset-inline: auto !important; left: 50% !important; right: auto !important; bottom: calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  transform: translateX(-50%) !important; width: min(330px,calc(100vw - 24px)) !important; max-width: calc(100vw - 24px) !important;
+  display: grid !important; grid-template-columns: repeat(5,minmax(44px,1fr)) !important;
+  grid-template-rows: auto !important; gap: 2px !important; border-radius: 999px !important;
+  border: 1px solid var(--s29-line-strong) !important; box-sizing: border-box;
+  background: var(--s29-panel);
+  padding: 4px 6px !important;
+}
+.sod29-root.native-frame .is-single-command-bar > button:not(.sod29-raziel-orb) {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 48px; height: auto; gap: 2px; padding: 3px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--s29-ink); cursor: pointer;
+}
+.is-single-command-bar > button > small { display: block !important; font-size: 14px; line-height: 1.2; }
+.is-single-command-bar > .sod29-raziel-orb { justify-self: center; margin: 0 !important; }
+.sod29-root.native-frame :is(.sod29-glass-locator,.sod29-surface-context-mobile-cue) { display: none !important; }
+.sod29-dock-progress { display: flex; gap: 2px; width: min(100%,64px); height: 3px; }
+.sod29-dock-progress i { flex: 1; background: var(--s29-line-strong); border-radius: 2px; }
+.sod29-dock-progress i.is-read { background: var(--s29-accent-text); }
+.sod29-dock-unread { position: absolute; top: 0; inset-inline-end: 8%; font-size: 12px; color: var(--s29-accent-text); }
+.sod29-command-island [aria-label="פעולות המערכת"] { position: relative; }
+.sod29-sheet-trail { padding-block: 8px; overflow-wrap: anywhere; }
+.sod29-frame-panel .sod29-now { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 4px; }
+/* A governed unavailable tool remains understandable instead of disappearing. */
+.sod29-root.native-frame .sod29-panel-actions-grid button[data-capability-state="locked"]:disabled { display: flex !important; }
+.sod29-root.native-frame .sod29-panel-actions-grid>:last-child:nth-child(odd){grid-column:1/-1}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab { width: auto; min-width: 0; min-height: 44px; padding: 4px; white-space: normal; }
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-label { display: block !important; font-size: 14px !important; line-height: 1.3; }
 
 /* Approved atmosphere: warm gold light over the black Night, discovery tint over Day. */
 .sod29-root.closed-shell.native-frame {
@@ -20,15 +53,15 @@
 
 /* Bottom bar */
 .sod29-root.native-frame .sod29-command-island.is-unified-bar {
-  inset-inline: 0; inset-block-end: 0; transform: none; width: auto; max-width: none;
-  min-height: var(--s29-bar-height);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
-  padding: 6px clamp(8px, 2vw, 22px) calc(6px + env(safe-area-inset-bottom, 0px));
-  border: 0; border-top: 1px solid var(--s29-line-strong); border-radius: 0;
+  position: fixed; inset-inline: auto; left: 50%; right: auto; inset-block-end: calc(10px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box;
+  min-height: 58px;
+  display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 2px;
+  padding: 4px 6px;
+  border: 1px solid var(--s29-line-strong); border-radius: 999px;
   background: color-mix(in srgb, var(--s29-panel) 97%, transparent);
   box-shadow: 0 -10px 30px color-mix(in srgb, var(--s29-page) 55%, transparent);
 }
-.sod29-root.number-page-route.native-frame .sod29-command-island.is-unified-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.sod29-root.number-page-route.native-frame .sod29-command-island.is-unified-bar:not(.is-single-command-bar) { grid-template-columns: auto auto auto; }
 .sod29-root.native-frame .sod29-bar-zone { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .sod29-root.native-frame .sod29-bar-zone.is-context { justify-content: flex-start; }
 .sod29-root.native-frame .sod29-bar-zone.is-actions { justify-content: flex-end; }
@@ -38,7 +71,7 @@
 .sod29-root.native-frame .sod29-bar-zone > button,
 .sod29-root.native-frame .sod29-bar-zone .sod29-command-actions > button,
 .sod29-root.number-page-route .sod29-bar-zone .sod29-number-island-action {
-  min-width: 52px; height: 52px; padding: 3px 8px; border: 0; border-radius: 16px; background: transparent;
+  min-width: 44px; height: 48px; padding: 3px; border: 0; border-radius: 16px; background: transparent;
   color: var(--s29-muted); display: grid; place-items: center; align-content: center; gap: 1px; cursor: pointer; flex: 0 0 auto;
 }
 .sod29-root.native-frame .sod29-bar-zone > button > span,
@@ -55,9 +88,9 @@
   color: var(--s29-ink); background: color-mix(in srgb, var(--s29-accent) 9%, transparent); transform: none;
 }
 
-/* Raziel: physical center of the bar, raised slightly above it. */
+/* Raziel: the physical centre of the bar, on the same centre line as the other four controls: the bar is one row (ZURIEL 5.11.2026; it used to be raised above the row on desktop). */
 .sod29-root.native-frame .sod29-command-island.is-unified-bar .sod29-raziel-orb.compact {
-  margin-block: -16px 0; box-shadow: 0 0 0 4px var(--s29-panel);
+  min-width: 48px; width: 48px; height: 48px; margin-block: 0; box-shadow: none;
 }
 
 /* Typed Now */
@@ -109,7 +142,7 @@
   .sod29-root.native-frame .sod29-now-tab { min-width: 40px; width: 40px; justify-content: center; padding: 0; }
   .sod29-root.native-frame .sod29-now-tab[aria-pressed="true"] { width: auto; padding: 0 10px; }
   .sod29-root.native-frame .sod29-now-tab[aria-pressed="true"] .sod29-now-label { display: inline; font-size: 13px; }
-  .sod29-root.native-frame .sod29-command-island.is-unified-bar .sod29-raziel-orb.compact { min-width: 56px; width: 56px; height: 56px; }
+  .sod29-root.native-frame .sod29-command-island.is-unified-bar .sod29-raziel-orb.compact { min-width: 48px; width: 48px; height: 48px; }
 }
 /* Research-trail pages on phones: the trail gets its own full-width row above the bar. */
 @media (max-width: 620px) {
@@ -156,20 +189,54 @@
   .sod29-root.native-frame .sod29-command-island.is-unified-bar:not(.has-context-trail) .sod29-bar-zone > button,
   .sod29-root.native-frame .sod29-command-island.is-unified-bar:not(.has-context-trail) .sod29-bar-zone .sod29-command-actions > button { min-width: 46px; height: 46px; border-radius: 50%; }
   .sod29-root.native-frame .sod29-command-island.is-unified-bar:not(.has-context-trail) .sod29-now-tab { min-width: 40px; padding: 0 12px; font-size: 13px; }
-  .sod29-root.native-frame .sod29-command-island.is-unified-bar:not(.has-context-trail) .sod29-raziel-orb.compact { margin-block: -14px 0; }
 }
 
 /* Side rail as a floating capsule (desktop), same language as the dock. The home glyph above the nav duplicated the Home item and is hidden when the rail is slim. */
 @media (min-width: 981px) {
   /* both side capsules share the same top and bottom so they read as one pair */
-  .sod29-root.closed-shell.native-frame { --s29-capsule-top: calc(var(--sod-review-offset, 0px) + 78px); --s29-capsule-bottom: calc(var(--s29-bar-height, 0px) + 12px); }
+  .sod29-root.closed-shell.native-frame { --s29-capsule-top: calc(var(--sod-review-offset, 0px) + 78px); --s29-capsule-bottom: 10px; }  /* ZURIEL 17.11.2026: both side capsules run to 10px from the bottom edge — the Command Island is centred and never overlaps them (checked 981 to 1920px) */
   .sod29-root.closed-shell.native-frame .sod29-sidebar {
     inset-block-start: var(--s29-capsule-top) !important; inset-block-end: var(--s29-capsule-bottom) !important;
     inset-inline-start: 8px !important; border: 1px solid var(--s29-line-strong); border-radius: 28px;
     height: auto !important; max-height: none !important;
     box-shadow: 0 14px 40px color-mix(in srgb, var(--s29-page) 60%, transparent);
   }
-    .sod29-root.closed-shell.native-frame .sod29-nav-link.active { box-shadow: inset -3px 0 0 var(--s29-brand-gold); }
+  /* The left context rail (the tree of the Post) is the other half of the pair: same top, bottom, edge gap, radius, border and shadow as the right rail.
+     It is fixed like the right rail; its grid column stays reserved, so the content does not move. */
+  .sod29-root.closed-shell.native-frame:is(.surface-post, .surface-topic) .sod29-surface-context-rail {
+    position: fixed !important; inset-block-start: var(--s29-capsule-top) !important; inset-block-end: auto !important;
+    left: 8px !important; right: auto !important; width: 286px; margin: 0 !important;
+    /* an explicit height from the same two tokens: a grid container does not stretch between top and bottom by itself */
+    height: calc(100dvh - var(--s29-capsule-top) - var(--s29-capsule-bottom)) !important; max-height: none !important;
+    border: 1px solid var(--s29-line-strong); border-radius: 28px; z-index: 18;
+    box-shadow: 0 14px 40px color-mix(in srgb, var(--s29-page) 60%, transparent);
+  }
+
+  /* ROYAL, SUBTLE (ZURIEL 17.11.2026): both side capsules take the personal area's own sapphire recipe (personalArea2029.css): a sapphire-tinted panel, a hairline sapphire
+     border, one faint gold hairline on the top edge and a soft sapphire shadow. Gold stays for the small things (the active dot, the kickers). The SAME three tokens feed
+     both rails in every theme, so the pair cannot drift apart. */
+  .sod29-root.closed-shell.native-frame {
+    --s29-rail-royal-border: color-mix(in srgb, var(--s29-brand-sapphire) 38%, var(--s29-line));
+    --s29-rail-royal-fill: linear-gradient(180deg, color-mix(in srgb, var(--s29-brand-sapphire) 12%, var(--s29-panel)), color-mix(in srgb, var(--s29-page) 40%, var(--s29-panel)));
+    /* ZURIEL 19.11.2026: no outer glow, like the top bar; the thin gold top line stays */
+    --s29-rail-royal-shadow: inset 0 1px 0 color-mix(in srgb, var(--s29-brand-gold) 16%, transparent);
+  }
+  .sod29-root.closed-shell.native-frame .sod29-sidebar,
+  .sod29-root.closed-shell.native-frame:is(.surface-post, .surface-topic) .sod29-surface-context-rail {
+    border: 1px solid var(--s29-rail-royal-border) !important;
+    background: var(--s29-rail-royal-fill) !important;
+    box-shadow: var(--s29-rail-royal-shadow) !important;
+  }
+  /* The verse band and the footer sit BETWEEN the two capsules (ZURIEL 17.11.2026): the left rail now runs to the bottom of the viewport, so a full-width band or footer
+     would run under it (the footer's left column was cut off). They take the same reserved width the page content already reserves for that rail. */
+  .sod29-root.closed-shell.native-frame:has(.sod29-main-stage.has-context-rail) :is(.sod29-living-ribbon, footer.f29) {
+    margin-inline-start: 8px;   /* the right capsule leaves 2px; 8px more gives the same 10px gap on both sides */
+    margin-inline-end: calc(var(--s29-context-rail-width, 286px) + 18px);   /* the left capsule's edge gap (8px) + its width + a 10px gap */
+  }
+  .sod29-root.closed-shell.native-frame .sod29-surface-context-rail .sod29-context-inspector-kicker { color: color-mix(in srgb, var(--s29-brand-gold) 78%, var(--s29-ink)); }
+  .sod29-root.closed-shell.native-frame .sod29-surface-context-rail :is(.sod29-surface-context-depth-pointer, .sod29-surface-context-deepen) {
+    border-color: color-mix(in srgb, var(--s29-brand-sapphire) 45%, var(--s29-line)); background: color-mix(in srgb, var(--s29-brand-sapphire) 12%, var(--s29-panel));
+  }
 }
 
 /* Three bars as one family (desktop): the top bar, the navigation rail and the left panel share one capsule language.
@@ -177,7 +244,7 @@
 .sod29-logo-toggle { display: none; }
 @media (min-width: 981px) {
   .sod29-root.closed-shell.native-frame {
-    --s29-rail-slim: calc(var(--s29-global-rail-width, 72px) - 16px); --s29-rail-open: 232px; --s29-header-height: 78px;
+    --s29-rail-slim: 62px; --s29-rail-open: var(--s29-context-rail-width, 286px); --s29-header-height: 78px;
     --s29-capsule-edge: color-mix(in srgb, var(--s29-brand-gold) 30%, var(--s29-line-strong));
   }
   .sod29-root.closed-shell.native-frame .sod29-header.closed-orientation {
@@ -186,11 +253,10 @@
     background: color-mix(in srgb, var(--s29-panel) 90%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     box-shadow: 0 14px 40px color-mix(in srgb, var(--s29-page) 60%, transparent);
   }
-  .sod29-root.closed-shell.native-frame .sod29-rail-identity { display: none; }
   .sod29-root.closed-shell.native-frame .sod29-sidebar { border-color: var(--s29-capsule-edge); }
   .sod29-root.closed-shell.native-frame.sidebar-collapsed .sod29-sidebar { inline-size: var(--s29-rail-slim); }
   .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-sidebar {
-    inline-size: var(--s29-rail-open); inset-block-start: calc(var(--sod-review-offset, 0px) + 10px) !important; padding-block-start: 76px;
+    inline-size: var(--s29-rail-open);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--s29-brand-gold) 22%, transparent), 0 20px 60px color-mix(in srgb, var(--s29-page) 70%, transparent);
   }
   .sod29-root.closed-shell.native-frame .sod29-logo-toggle {
@@ -206,32 +272,41 @@
   .sod29-root.closed-shell.native-frame .sod29-logo-toggle .sod29-discovery-gate { inline-size: 44px; flex: 0 0 44px; }
   .sod29-root.closed-shell.native-frame .sod29-logo-toggle .sod29-gate-menu,
   .sod29-root.closed-shell.native-frame .sod29-logo-toggle .sod29-gate-arcs { display: none; }
-  .sod29-root.closed-shell.native-frame .sod29-logo-name { display: flex; flex-direction: column; gap: 4px; max-inline-size: 0; opacity: 0; overflow: hidden; white-space: nowrap; text-align: start; transition: opacity 220ms ease, max-inline-size 340ms ease; }
-  .sod29-root.closed-shell.native-frame .sod29-logo-name b { font: 700 15px/1 var(--s29-font-ui); }
-  .sod29-root.closed-shell.native-frame .sod29-logo-name small { font: 400 11px/1 var(--s29-font-ui); color: var(--s29-muted); }
-  /* open: the logo becomes the head of the rail */
-  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-logo-toggle {
-    inline-size: var(--s29-rail-open); justify-content: flex-start; padding-inline: 14px; border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-    border-block-end: 1px solid color-mix(in srgb, var(--s29-brand-gold) 30%, transparent); border-end-start-radius: 0; border-end-end-radius: 0;
-  }
-  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-logo-toggle:hover { background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); }
-  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-logo-name { max-inline-size: 150px; opacity: 1; }
+  /* ZURIEL 18.11.2026: both side panels are one design under the top bar. The logo stays a coin beside the bar, the open rail keeps the capsule top and
+     the width of the left panel, a hover opens it over the page (rail-peek: the page keeps the slim column and does not move) and the pin keeps it open. */
+  .sod29-root.closed-shell.native-frame { --s29-rail-col: 72px; }
+  .sod29-root.closed-shell.native-frame.rail-peek { grid-template-columns: 72px minmax(0, 1fr); }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed):not(.rail-peek) { --s29-rail-col: calc(var(--s29-rail-open) + 16px); grid-template-columns: var(--s29-rail-col) minmax(0, 1fr); }
+  .sod29-root.closed-shell.native-frame .sod29-sidebar :is(.sod29-nav, .sod29-nav-group) { grid-template-columns: minmax(0, 1fr); }
+  .sod29-root.closed-shell.native-frame .sod29-nav-link > .sod29-nav-copy { min-inline-size: 0; flex: 1 1 auto; }
+  .sod29-root.closed-shell.native-frame .sod29-rail-utilities button:disabled { display: none; }
+  /* the foot of the rail: a column when slim; open, one row (personal area, then the tools and the pin as icons), so the whole list fits without an inner scroll */
+  .sod29-rail-foot { display: flex; flex-direction: column; gap: 12px; flex: none; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot { flex-direction: row; align-items: stretch; gap: 6px; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot .sod29-sidebar-workspace { flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; white-space: nowrap; overflow: hidden; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot .sod29-sidebar-workspace-copy { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot .sod29-rail-utilities { order: 2; display: flex; gap: 6px; border: 0; padding: 0; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot .sod29-rail-toggle { order: 3; }
+
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot :is(.sod29-rail-utilities button, .sod29-rail-toggle) { display: flex; inline-size: auto; min-inline-size: 44px; padding-inline: 8px; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot :is(.sod29-rail-utilities button:disabled, .sod29-rail-utilities .sod29-nav-copy, .sod29-rail-toggle > b) { display: none; }
+  .sod29-root.closed-shell.native-frame:not(.sidebar-collapsed) .sod29-nav-link { min-block-size: 42px; }
 }
-@media (prefers-reduced-motion: reduce) { .sod29-logo-toggle, .sod29-logo-name { transition: none !important; } }
-.sod29-root[data-frame-reduced-motion="true"] .sod29-logo-toggle, .sod29-root[data-frame-reduced-motion="true"] .sod29-logo-name { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .sod29-logo-toggle { transition: none !important; } }
+.sod29-root[data-frame-reduced-motion="true"] .sod29-logo-toggle { transition: none !important; }
 
 /* The three modes sit at the left end of the top bar and stay inside its 56px capsule. */
 @media (min-width: 981px) {
   .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets { display: flex; padding: 3px; gap: 3px; border-radius: 22px; }
-  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button { min-height: 38px; block-size: 38px; display: inline-flex; align-items: center; gap: 6px; padding-inline: 12px; border-radius: 18px; }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button { min-inline-size: 44px; min-block-size: 44px; block-size: 44px; display: inline-flex; align-items: center; gap: 6px; padding-inline: 12px; border-radius: 18px; }
   .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button span { font-size: 15px; }
-  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button b { font-size: 13px; }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button b { font-size: var(--s29-type-micro, 14px); }
   .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets button:hover { transform: none; }
 }
 
 /* Slim rail: the logo sits exactly in the middle of its coin (no gap beside the hidden name) and the active item is no wider than the rail's inner width. */
 @media (min-width: 981px) {
-  .sod29-root.closed-shell.native-frame.sidebar-collapsed .sod29-logo-toggle { gap: 0; }
+  .sod29-root.closed-shell.native-frame .sod29-logo-toggle { gap: 0; }
   .sod29-root.closed-shell.native-frame.sidebar-collapsed .sod29-nav { padding: 0; }
   .sod29-root.closed-shell.native-frame.sidebar-collapsed .sod29-nav-link,
   .sod29-root.closed-shell.native-frame.sidebar-collapsed .sod29-sidebar-workspace,
@@ -264,7 +339,6 @@
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-header.closed-orientation,
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-sidebar,
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame.sidebar-collapsed .sod29-logo-toggle,
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-companion,
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-command-island.is-unified-bar:not(.has-context-trail) {
     background: var(--s29-glass-bg); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
     border-color: var(--s29-glass-edge);
@@ -277,8 +351,6 @@
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-logo-toggle .sod29-gate-halo { display: none; }
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-logo-toggle .sod29-gate-artwork { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--s29-brand-gold) 38%, transparent)); }
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-logo-toggle:hover { background: var(--s29-glass-lift); border-color: color-mix(in srgb, var(--s29-ink) 26%, transparent); }
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame:not(.sidebar-collapsed) .sod29-logo-toggle { border-block-end-color: var(--s29-glass-edge); }
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame:not(.sidebar-collapsed) .sod29-logo-toggle:hover { background: color-mix(in srgb, var(--s29-ink) 5%, transparent); }
 
   /* active item: a lifted glass tile with one small gold dot, no gold fill and no side stripe */
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-nav-link.active {
@@ -299,15 +371,192 @@
   .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-theme-presets button.is-active {
     background: var(--s29-glass-lift); border-color: var(--s29-glass-edge); color: var(--s29-ink); box-shadow: inset 0 1px 0 var(--s29-glass-shine);
   }
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-companion-pin[aria-pressed="true"] { border-color: color-mix(in srgb, var(--s29-ink) 30%, transparent); }
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-companion-ico.is-on { border-color: color-mix(in srgb, var(--s29-ink) 30%, transparent); background: var(--s29-glass-lift); }
-  .sod29-root[data-frame-theme-preset="dark"].closed-shell.native-frame .sod29-companion.is-peek { box-shadow: inset 0 1px 0 var(--s29-glass-shine), 0 20px 60px color-mix(in srgb, var(--s29-page) 65%, transparent); }
 }
 
-/* Phone top bar: the three modes live in the navigation drawer (already there), and the orientation shows only the page name,
-   so the bar keeps menu, title, search and account without crowding. */
+.sod29-theme-options { display: contents; }
+.sod29-theme-presets .sod29-theme-trigger { display: none; }
+/* The header opens the existing three theme choices in a compact panel, on every screen (one rule set for phone and desktop, 19.11.2026). */
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets.is-header-control {
+    position: relative; display: flex; flex: 0 0 44px; inline-size: 44px; min-inline-size: 44px;
+    padding: 0; gap: 0; border: 0; border-radius: 14px; background: transparent;
+  }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-trigger {
+    display: inline-flex; inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-block-size: 44px;
+  }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .is-header-control .sod29-theme-options { display: none; }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .is-header-control.is-open .sod29-theme-options {
+    position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; z-index: 3;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    inline-size: 228px; max-inline-size: calc(100vw - 20px); padding: 6px;
+    border: 1px solid var(--s29-line-strong); border-radius: 16px; background: var(--s29-panel);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--s29-page) 60%, transparent);
+  }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .is-header-control .sod29-theme-options button {
+    display: grid !important; inline-size: auto; min-inline-size: 44px; block-size: 52px; min-block-size: 44px;
+    padding: 4px !important; border-radius: 12px;
+  }
 @media (max-width: 980px) {
-  .sod29-root.closed-shell.native-frame .sod29-header-actions .sod29-theme-presets { display: none; }
+  .sod29-root.closed-shell.native-frame .sod29-header-actions .is-header-control .sod29-theme-options button b {
+    font-size: var(--s29-type-micro, 14px);
+  }
   .sod29-root.closed-shell.native-frame .sod29-orientation > span:first-child,
   .sod29-root.closed-shell.native-frame .sod29-orientation > i:first-of-type { display: none; }
 }
+@media (max-width: 620px) {
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger { inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-block-size: 44px; }
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger .sod29-discovery-gate { inline-size: 42px; block-size: 42px; }
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger .sod29-gate-halo { inset: 0; inline-size: 42px; block-size: 42px; transform: none; }
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger .sod29-gate-arcs { inline-size: 42px; block-size: 42px; }
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger .sod29-gate-artwork { inset: 1px; }
+  .sod29-root.closed-shell.native-frame .sod29-mobile-menu-trigger .sod29-gate-menu {
+    inset-block-start: 0; inset-inline-end: 0; inline-size: 14px; block-size: 14px;
+    border-radius: 4px; background: var(--s29-panel);
+  }
+  .sod29-root.closed-shell.native-frame .sod29-orientation { min-inline-size: 0; overflow: hidden; }
+  .sod29-root.closed-shell.native-frame .sod29-orientation b { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Thin reading progress inside the existing context-trail row (real sections only); the 44px tap area opens the Context sheet. */
+.sod29-root.native-frame .sod29-reading-progress { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-inline-size: 44px; min-block-size: 44px; padding: 0 6px; background: none; border: 0; cursor: pointer; color: var(--s29-ink); }
+.sod29-root.native-frame .sod29-reading-progress-track { display: inline-flex; gap: 2px; inline-size: clamp(40px, 12vw, 96px); }
+.sod29-root.native-frame .sod29-reading-progress-track i { flex: 1 1 0; block-size: 3px; border-radius: 2px; background: var(--s29-line-strong); }
+.sod29-root.native-frame .sod29-reading-progress-track i.is-done { background: color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); }
+.sod29-root.native-frame .sod29-reading-progress-track i.is-now { background: var(--s29-brand-gold); }
+.sod29-root.native-frame .sod29-reading-progress:focus-visible { outline: 2px solid var(--s29-accent); outline-offset: 2px; border-radius: 8px; }
+@media (max-width: 620px) {
+  .sod29-root.native-frame .sod29-command-island.has-context-trail .sod29-reading-progress { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+}
+
+/* 1.11.2026: Tool/global mode share the physical center. Unequal action groups
+   wrap inside equal side columns; retain every labelled 44px target. */
+.sod29-root.native-frame .sod29-command-island.is-unified-bar[data-tool-owner] {
+  width: min(330px,calc(100vw - 24px));
+  grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr);
+}
+.sod29-root.native-frame .sod29-command-island[data-tool-owner] .sod29-bar-zone {
+  display: grid; grid-template-columns: repeat(2,minmax(44px,1fr)); gap: 2px;
+}
+.sod29-root.native-frame .sod29-command-island[data-tool-owner] .sod29-bar-zone > button {
+  min-width: 44px; width: 100%; height: auto; min-height: 48px;
+}
+.sod29-root.native-frame .sod29-command-island[data-tool-owner] .sod29-bar-zone > button > small {
+  white-space: normal; overflow-wrap: anywhere;
+}
+.sod29-root.native-frame.has-tool-dock { --s29-island-clearance: 142px; }
+/* The desktop rule above (`:not(:has(.has-context-trail))`, specificity 0,4,0) used to override this one (0,3,0), so with the tool dock open
+   at >=981px the clearance stayed 92px while the dock is ~108px tall plus its 14px offset: content scrolled "to the end" ended under the dock. */
+.sod29-root.native-frame.has-tool-dock:not(:has(.sod29-command-island.has-context-trail)) { --s29-island-clearance: 142px; }
+
+/* Now extends the same public feed; source filters stay inside its scroll area. */
+.sod29-now-source-filters{display:flex;gap:6px;flex-wrap:wrap;max-width:100%;margin-block:12px}
+.sod29-now-source-filters .sod29-action{min-height:44px;font-size:var(--s29-type-ui)}
+.sod29-now-source-filters [aria-pressed="true"]{border-color:var(--s29-accent-text);color:var(--s29-accent-text)}
+.sod29-now-source-row{padding:12px;border:1px solid var(--s29-line);border-radius:14px;margin-block:8px;min-width:0}
+.sod29-now-source-row summary{cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.sod29-now-source-row summary strong{font-size:var(--s29-type-ui)}
+.sod29-now-source-row summary small,.sod29-now-source-detail small{font-size:var(--s29-type-small);color:var(--s29-muted)}
+.sod29-now-source-detail p{font-size:var(--s29-type-body);line-height:1.65}
+
+/* The one canonical dock remains interactive above its own transient sheets.
+   Clearance is owned by the Frame token, including mobile safe-area. */
+.sod29-root.native-frame:has(.sod29-frame-backdrop) .sod29-command-island.is-unified-bar{z-index:1901}
+
+/* Reuse the adopted desktop glass on phone/tablet and the same palette tokens
+   in every preset. A contextual trail does not turn the dock opaque. */
+.sod29-root.closed-shell.native-frame{
+  --s29-glass-bg:color-mix(in srgb,var(--s29-ink) 6%,transparent);
+  --s29-glass-edge:color-mix(in srgb,var(--s29-ink) 14%,transparent);
+  --s29-glass-shine:color-mix(in srgb,var(--s29-ink) 12%,transparent);
+}
+.sod29-root.closed-shell.native-frame .sod29-header.closed-orientation,
+.sod29-root.closed-shell.native-frame .sod29-command-island.is-unified-bar{
+  background:var(--s29-glass-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border-color:var(--s29-glass-edge);
+  box-shadow:inset 0 1px 0 var(--s29-glass-shine),0 18px 48px color-mix(in srgb,var(--s29-page) 55%,transparent);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .sod29-root.closed-shell.native-frame .sod29-header.closed-orientation,
+  .sod29-root.closed-shell.native-frame .sod29-command-island.is-unified-bar{background:var(--s29-panel)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .sod29-root.closed-shell.native-frame .sod29-header.closed-orientation,
+  .sod29-root.closed-shell.native-frame .sod29-command-island.is-unified-bar{background:var(--s29-panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.sod29-root.native-frame .sod29-frame-backdrop{padding-block-end:calc(var(--s29-island-clearance,90px) + env(safe-area-inset-bottom,0px))}
+.sod29-root.native-frame .sod29-frame-panel{max-block-size:calc(100dvh - var(--s29-island-clearance,90px) - env(safe-area-inset-bottom,0px) - 20px)}
+
+/* Selected search control: quiet glass circle with one static gold ring. */
+.sod29-root.closed-shell.native-frame .sod29-header-search{
+  width:44px;min-width:44px;height:44px;min-height:44px;aspect-ratio:1;
+  grid-template-columns:1fr;place-items:center;padding:0;gap:0;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--s29-brand-gold) 72%,var(--s29-line-strong));
+  background:color-mix(in srgb,var(--s29-panel) 22%,transparent);color:var(--s29-ink);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
+  box-shadow:inset 0 1px 0 var(--s29-glass-shine);transform:none;animation:none;
+  transition:border-color .18s ease,background .18s ease;
+}
+.sod29-root.closed-shell.native-frame .sod29-header-search .sod29-search-mobile-icon{display:block;font-size:26px;line-height:1}
+.sod29-root.closed-shell.native-frame .sod29-header-search :is(.label,kbd,.sod29-search-pill-icon){display:none}
+.sod29-root.closed-shell.native-frame .sod29-header-search:is(:hover,[aria-expanded="true"]){
+  border-color:var(--s29-brand-gold);background:color-mix(in srgb,var(--s29-brand-gold) 10%,transparent);transform:none;
+}
+.sod29-root.closed-shell.native-frame .sod29-header-search:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .sod29-root.closed-shell.native-frame .sod29-header-search{background:var(--s29-panel)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .sod29-root.closed-shell.native-frame .sod29-header-search{background:var(--s29-panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .sod29-root.closed-shell.native-frame .sod29-header-search{transition:none}
+}
+
+/* the Post grid narrows its rail column to 248px up to 1180px: the fixed left rail follows the same width */
+@media (min-width: 981px) and (max-width: 1180px) {
+  .sod29-root.closed-shell.native-frame:is(.surface-post, .surface-topic) .sod29-surface-context-rail { width: 248px; }
+}
+
+/* The top bar names the ACTIVE unit inside the Post (one identity: post > unit); the small link returns to the Post's own scope. It is a segment of the existing orientation line, never a second bar. */
+.sod29-orientation .sod29-orientation-unit { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sod29-orientation .sod29-orientation-unit-name { color: var(--s29-brand-gold); max-inline-size: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.sod29-orientation .sod29-orientation-back { background: none; border: 0; padding: 0 4px; font: inherit; font-size: 12px; color: var(--s29-accent-text); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.sod29-orientation .sod29-orientation-back:focus-visible { outline: 2px solid var(--s29-focus, currentColor); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 720px) { .sod29-orientation .sod29-orientation-unit { display: none; } }
+
+/* ROYAL RAIL (ZURIEL 18.11.2026 "תעשה רויאל", within the approved Royal Living Icons direction of 14.10): gold kickers, a gold hairline with a
+   small diamond between the groups, icons in a gold tone at rest with a soft glow on hover, the current item in a gold-tinted tile, and the foot
+   as a seal row: the personal area with a gold-ringed avatar and the report and pin as round gold medallions. Colour only from the palette tokens. */
+@media (min-width: 981px) {
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar { --g: var(--s29-brand-gold); --gh: color-mix(in srgb, var(--g) 38%, transparent); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-group-title { color: color-mix(in srgb, var(--g) 82%, var(--s29-ink)); font-size: 12px; letter-spacing: .08em; }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-group + .sod29-nav-group { position: relative; border-top-color: transparent; background: linear-gradient(90deg, transparent, var(--gh), transparent) top / 100% 1px no-repeat; }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-group + .sod29-nav-group::before { content: ""; position: absolute; top: -3px; left: 50%; inline-size: 6px; block-size: 6px; background: var(--g); transform: translateX(-50%) rotate(45deg); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-icon { color: color-mix(in srgb, var(--g) 72%, var(--s29-ink)); transition: filter 180ms ease; }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar :is(a, button):hover .sod29-nav-icon { filter: drop-shadow(0 0 6px var(--gh)); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-link.active { background: color-mix(in srgb, var(--g) 11%, transparent); border-color: var(--gh); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g) 22%, transparent); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-link.active .sod29-nav-icon { color: var(--g); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-nav-building { border-color: var(--gh); color: color-mix(in srgb, var(--g) 80%, var(--s29-ink)); }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot :is(.sod29-rail-utilities button, .sod29-rail-toggle) {
+    inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-block-size: 44px; padding: 0; align-self: center; justify-content: center; border: 1px solid var(--gh); border-radius: 50%; background: transparent; color: var(--g);
+  }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame:not(.sidebar-collapsed) .sod29-rail-foot .sod29-sidebar-workspace { border-color: var(--gh); border-radius: 24px; padding-inline: 4px 10px; gap: 8px; font-size: 15px; }
+  .sod29-root[data-frame-theme-preset].closed-shell.native-frame .sod29-sidebar .sod29-sidebar-workspace :is(.sod29-user-avatar, img) { box-shadow: 0 0 0 1.5px var(--g); border-radius: 50%; }
+}
+/* One bar that expands upward (preview 19.11): an open expansion rests on the bar; its button bridges into it. */
+.sod29-root.native-frame{--s29-bar-w:min(460px,calc(100vw - 16px))}
+.sod29-root.native-frame .sod29-frame-backdrop.is-bar-expansion{align-items:flex-end;justify-content:center;padding:0 0 calc(72px + env(safe-area-inset-bottom,0px))}
+.sod29-root.native-frame .sod29-frame-backdrop.is-bar-expansion .sod29-frame-panel[data-bar-expansion]{width:var(--s29-bar-w);max-width:var(--s29-bar-w);height:auto;margin:0;border-radius:22px 22px 12px 12px;border-block-end:1px solid var(--s29-line-strong)}
+/* The bar in the royal surface family, compact (ZURIEL 19.11.2026): gold hairline frame and top sheen, a sapphire floor; same width as its expansions. */
+.sod29-root.native-frame .sod29-command-island.is-single-command-bar{width:var(--s29-bar-w)!important;max-width:var(--s29-bar-w)!important;border-color:color-mix(in srgb,var(--s29-brand-gold) 46%,var(--s29-line))!important}
+.sod29-root.closed-shell.native-frame .sod29-command-island.is-unified-bar{background:radial-gradient(70% 160% at 50% 130%,color-mix(in srgb,var(--s29-brand-sapphire) 20%,transparent),transparent 70%),var(--s29-glass-bg);
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 55%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--s29-brand-gold) 18%,transparent),0 18px 48px color-mix(in srgb,var(--s29-page) 55%,transparent)}
+.sod29-command-island.is-unified-bar::after{content:"";position:absolute;inset-inline:24%;top:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--s29-brand-gold) 85%,transparent),transparent)}
+.sod29-root.native-frame .sod29-command-island.is-single-command-bar[data-bar-expansion]{border-start-start-radius:16px!important;border-start-end-radius:16px!important}
+.sod29-root.native-frame .is-single-command-bar>button[aria-expanded="true"]:not(.sod29-raziel-orb){background:color-mix(in srgb,var(--s29-accent) 22%,transparent)}
+.is-single-command-bar>button[aria-expanded="true"]::before{content:"";position:absolute;inset-inline:8px;bottom:100%;height:10px;background:inherit;border-radius:6px 6px 0 0}
+.sod29-root.native-frame .sod29-frame-backdrop.is-bar-expansion .sod29-frame-panel:is([data-bar-expansion="here"],[data-bar-expansion="now"]){height:min(640px,calc(100dvh - 120px))}
+.is-single-command-bar>.sod29-dock-share svg{color:var(--s29-accent-text)}
+/* Night frame (ZURIEL 19.11.2026, Design V2 §14.9): the frame's surfaces read the palette's frame tone; pages and posts keep theirs. A no-op in Day and Parchment (frame = card). */
+:is(.sod29-header,.sod29-sidebar,.sod29-surface-context-rail,.sod29-command-island,.sod29-frame-panel,.sod29-mobile-drawer){--s29-panel:var(--s29-frame);--s29-panel-soft:var(--s29-frame-soft)}
+[data-frame-theme-preset="dark"] .sod29-command-island{--s29-glass-bg:color-mix(in srgb,var(--s29-frame) 90%,transparent)}

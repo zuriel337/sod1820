@@ -1,5 +1,7 @@
 # SOD1820 — Provider Orchestration / Minimum Sufficient Intelligence V1
 
+תוכנית משנה לסינתזה וכיול. מחירים, ספקים ומצב ההפעלה המתוארים בה הם צילומי זמן. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Status:** STACKED FOUNDATION BUILD · NOT MERGED · NOT DEPLOYED  
 **Parent:** Research Synthesis / Calibration 2029  
 **Owner verdict:** **EXTEND_EXISTING**

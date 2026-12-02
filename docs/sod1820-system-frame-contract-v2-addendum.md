@@ -1,7 +1,7 @@
 # SOD1820 — SYSTEM FRAME CONTRACT · 2027 ADAPTIVE V2 ADDENDUM
 
 **Owner lineage:** `docs/sod1820-system-frame-contract-v1.md`  
-**Status:** ADDITIVE SUPERSESSION ADDENDUM · EXTEND_EXISTING · HUMAN-GATE ZURIEL · BRANCH ONLY UNTIL MERGED  
+**Status:** ADDITIVE SUPERSESSION ADDENDUM · EXTEND_EXISTING · HUMAN-GATE ZURIEL · MERGED (in main; the former «BRANCH ONLY UNTIL MERGED» banner is historical)  
 **Date:** 2026-09-09  
 **W0 source:** `docs/w0-2027-final-reconciliation-v1.md` + independent challenge `work_log d3c26a5c-1a01-47b9-9147-a94430c65f3c`
 
@@ -19,7 +19,7 @@ The invariant remains:
 
 ### Product-language inheritance · 2026-09-13
 
-Public labels used by the System Frame consume the current `SOD1820_DESIGN_CONTRACT_V1.md` Naming / product language owner and current Master Roadmap. Retained v1 examples such as `עולם המספרים` / `עולם המספרים והגימטריה` are historical wording only and MUST NOT be restored as formal product/navigation names unless Human Gate explicitly renames them. Current numeric-family navigation uses `דף המספר` for the public Number/Phrase product and neutral family labels such as `מספרים` / `מספרים וגימטריה` where a grouping label is needed.
+Public labels used by the System Frame consume the Naming / product language law in `SOD1820_DESIGN_CONTRACT_V2.md` (carried from V1 on 11.11.2026; V1 keeps the historical copy) and the current Master Roadmap. Retained v1 examples such as `עולם המספרים` / `עולם המספרים והגימטריה` are historical wording only and MUST NOT be restored as formal product/navigation names unless Human Gate explicitly renames them. Current numeric-family navigation uses `דף המספר` for the public Number/Phrase product and neutral family labels such as `מספרים` / `מספרים וגימטריה` where a grouping label is needed.
 
 ---
 
@@ -382,6 +382,16 @@ This does **not** authorize a new global Notification Engine or merged truth tab
 
 The Home surface may show a richer `Global Now` projection; the Command Island may show a compact peek; My Workspace may expose history/management. These are multiple projections over owned capabilities, not duplicate attention systems.
 
+**Pin, new and motion in `Now` (ZURIEL 11.11.2026, dated addendum). [SUPERSEDED for the public stream by ZURIEL 25.11.2026, "No pin priority in the public stream" below; the text is kept as history. "Pinned ≠ new ≠ true" and the finite, reduced-motion-safe "new" pulse still hold.]** At most **one** pinned item, set with ZURIEL's approval, for **at most 72 hours** from the moment it is set. The expiry is shown on the item and the pin ends by itself; after it the item returns to its place by time. **Pinned ≠ new ≠ true**: a pin is attention, never verification. "New" is marked with a short, **finite** pulse only (never an endless blink) and with no motion when reduced motion is requested. A pin creates no store, no local flag and no duplicate: it is the same publication, at its own address, shown once (the pinned card is not repeated as a row). The first pin is the update of Post 5107 (code: `HOME_FEATURED_POST_2029.pin`), with its central message shown verbatim in "עכשיו · המרכז" on Home and in the `Now` sheet.
+
+**Series-latest mark in `Now` — exception for the reality-map series (ZURIEL 16.11.2026 [SUPERSEDED for ORDER by ZURIEL 25.11.2026: the series no longer leads the stream; its mark stays at the row's own time], dated addendum; the blink rule revised the same day).** The newest publication of the flagship series מפת המציאות (membership: the exact tag, Content Foundation Contract §12) is shown first in `Now` below any pinned item **and in the same place in the Home "עכשיו · המרכז" strip (one projection, even when the Post is already shown by the flagship region)**. When the newest thing is a registered unit of the Post, the row is shown **as that update** — the unit's own name as the title (for 5107: "ימין ושמאול תפרצי מדהים!!! רמזים חזקים ביותר"), the unit's time, a link straight to the unit, and "בפוסט: <the Post's title>" as the context line — with a small mark: a dot and the label "עדכון חדש" while it blinks, "העדכון האחרון" once the viewer has entered it. The dot **blinks until this viewer enters the update** (opens it from `Now` or opens the Post itself) and then **stays as a still dot** (no motion) for as long as it is the latest, until a newer publication of the series replaces it. "Entered" is the **existing per-browser seen state** (the same one that clears "חדש"), keyed per Post and per newest registered unit/update of that Post, so a new registered unit makes the dot blink again; nothing new is stored. The blink is therefore bounded per viewer by that viewer's own action rather than by a clock; it is the only mark with this behaviour, and the general rule above ("a short, finite pulse only, never an endless blink") is unchanged for every other "new" mark. Reduced motion removes the blink. It is a presentation of the series, **not a pin**: it counts toward no pin limit, creates no store, no local flag of its own and no duplicate row, and `pinned` is untouched. Code: `nowModels` / `seriesLatestSeenKey` in `src/lib/nowPublications2029.js`, `see` in `useSystemFeed2029.js`, the Post page effect in `Post2029Page.jsx`; styles `.sod29-nowpub-blink.is-blinking`; covered by `test/reality-map-now-projection-2029.test.mjs`.
+
+**No pin priority in the public stream (ZURIEL 25.11.2026, decision D2 — APPROVED by ZURIEL in the active conversation; implemented on a branch only, not merged or deployed).** The public stream of `Now` and of the Home "עדכונים אחרונים" is in **time order only**, newest first. No item is lifted, held past a bucket cap or shown as a central card because it is pinned: this removes (a) the owner's pin of at most 72 hours (11.11.2026), (b) the "last pin on top" order of owner and writer pins (12.11.2026), (c) the 24-hour writer pin in «הגילוי היומי», and (d) the series-latest-first order of the reality-map series (16.11.2026). **Nothing is deleted:** `featuredFeedItem`, `GROUP_WRITER_PINS_2029` and the pin fields of a row, `seriesLatestSeenKey` (the Post page) and `homePinnedCover2029` / `homePinnedLeadEarly2029` (preload) keep serving the domains that use them; only the public stream stops honouring pin order. The "חדש" mark stays a mark, never an order, and the reality-map series keeps its dedicated flagship area on the Home. Implementation seam: `withoutPin` in `feedRows` (`src/lib/systemFeed2029.js`) and `sortedNowModels` / `nowModels` (`src/lib/nowPublications2029.js`).
+
+**"עכשיו" as a centre of threads by source (ZURIEL 25.11.2026, decisions D1–D11 — APPROVED for planning and implementation on a branch; not merged, not deployed).** The window opens as **compact threads, one per source**. A source's thread shows its **latest update on top**, with its earlier publications opened on demand (only rows the window already holds; opening a thread fetches no history). **The sources are ordered by the time of their latest update: the source updated most recently is at the top of the list.** A second view, **"הכול · כרונולוגי"**, lists every publication in one time order, next to opening a single source (the existing source picker, by stable key, is kept). **Messages and replies that belong to one PROVEN thread are shown together under its root**: a discussion's approved replies are read through the existing community reader (`community_replies_page`, approved only) **only when the thread is opened**; group replies stay private until the group-reply proof (PR #1549's proposal v2, not applied) is applied by a separate approval. Private messages, replies not yet approved for publication and unauthorised material are never read or shown. The source identity, the writer, the date (Hebrew and Gregorian, `relative_time_display_law` v4), the "חדש" mark and the exact link to the content are kept; a row's picture or video preview is a **small thumbnail**, and a video plays on request only (the Or HaGeula video plays in place without its pictures, by the integrated c4f598a21). The construction note «האתר נבנה מבפנים…» and the button «הרשמה לעדכונים» close the window, the same note and the same button as the Home's (`BuildingSignupNote2029`); the button opens the existing sign-up component (`NewsletterSignup2029`, `subscription_funnel_law` v22) and reports only what the server answered. Implementation seam: `nowSourceThreads` and `homeUpdateColumns` (pure projections of the same models) in `src/lib/nowPublications2029.js`; `SourceThread` and `ThreadReplies` in `NowPublications2029.jsx`.
+
+**«דופק האתר» at the top of "עכשיו" (ZURIEL 25.11.2026 — APPROVED on a branch; reconnects the 21.11.2026 line; not merged, not deployed to Production).** One thin line (`NowPulseLine2029` in the fixed-height `NowPulseLineSlot2029`), above everything else in the window, fed by the **one existing public reader** (`research_pulse_2029`, through `readResearchPulse` and its cache) for a **fixed 168-hour window, one read**, named «השבוע האחרון» (no adaptive 24h/7d/30d). It shows only: **hot numbers** (links to their number pages, at most two, no event counts), the **trend of activity** (computations from `activity_2029`, taken from the server's own two halves of the window: the last 3.5 days against the 3.5 days before; a direction and a percentage, with the two counts in the tooltip and on a wide screen; these are events, never people), and an **entrance to «סטטיסטיקה»**. Traffic Intelligence v10–v12: aggregates above the server's privacy floor (10 events and 5 sessions) only; **no audience size, no totals, no per-section views, no per-post counts, no crawlers**; a part with no data is left out (never a zero, never invented) and a window with nothing usable says «אין עדיין נתונים מעל סף הפרטיות». Layout: one 44px line on a wide screen; on a phone **two thin rows** (title and statistics link; hot numbers and trend), a third thin row only at ≤370px; **no horizontal scroll and nothing hidden**; the slot reserves the height before and after the data arrives. The component loads on demand inside "עכשיו" (about 1.6KB JS and 0.8KB CSS gzip); no measurement change. The test `royal-connected-assets-2029` was narrowed for this one place only: the calculator pages still may not mount any pulse strip, and `NowPublications2029` must mount `NowPulseLineSlot2029` exactly once and no other pulse slot.
+
 ### 10.9 One transient surface at a time
 
 On constrained/mobile layouts, the System Frame must coordinate transient surfaces so Quick Inspect, Now, Raziel, Tools and Workspace overlays do not stack into competing modal layers.
@@ -397,6 +407,63 @@ Global Navigation communicates product structure. Adaptive Actions communicate a
 AI may prioritize which contextual tool/action is most useful for the current selection and research context, but stable navigation families and core command affordances remain user-learnable and recoverable.
 
 Future voice, keyboard, agentic or ambient interfaces should invoke the **same semantic commands**, not introduce a parallel control architecture.
+
+### 10.12 One bar that expands upward · Human Gate ZURIEL · 19.11.2026
+
+**Status:** the composition below is APPROVED by ZURIEL (19.11.2026). Exact visual values are
+PENDING PREVIEW (Design V2 §14.7). No merge, deployment, database write or flag change is approved
+by this section. Owner action: **EXTEND_EXISTING** (this addendum; visual language in Design V2 §14).
+
+1. **Entries.** The global bar holds five entries in this order: **כאן · שיתוף · רזיאל · עכשיו · עוד**.
+   Raziel stays at the physical center. “שיתוף” takes the slot of the former gimatria shortcut.
+   **Superseded:** the v1 working vocabulary `⌖ כאן | 123 מספר | ◉ עכשיו | ✦ רזיאל | ⋯ עוד`
+   (UPDATE 2026-09-07) and the 29.10.2026 order כאן | מספר | רזיאל | עכשיו | עוד.
+2. **Gimatria stays open.** Number/gimatria is a direct shortcut inside “עוד”, with its own
+   availability state (`lock_number`); it never moves behind the “כלים” lock.
+3. **Expansions.** “עוד”, “שיתוף” and “כאן” open an expansion that rests on the bar and is visually
+   attached to it, in the shared visual language. §10.9 applies: one expansion (one transient
+   surface) at a time; switching replaces the visible projection and keeps Research Context and
+   exact return. The bar's row stays reachable and keyboard-operable; each entry exposes whether
+   its expansion is open.
+4. **What each expansion holds.** “עוד”: actions, tools, search, the gimatria shortcut, the
+   personal area and installation. “שיתוף”: the one `ShareActions`, naming the exact page, result or
+   finding being shared (its title and address). “כאן”: context, selection and the page map with the
+   relevant actions. Existing permissions stay: “כאן”, actions and closed capabilities keep their
+   current gates; a new design opens nothing.
+5. **Visible operations.** An active operation shows a compact indicator attached to the bar:
+   operation, context, real phase and elapsed time, also while expansions are closed; activating it
+   opens the detail and the way back to the result. It is a projection of the existing operation
+   owners only (no task store, persistence or polling in the bar), uses the canonical progress model,
+   and never shows an invented percent.
+6. **Tool Mode.** Unchanged: a deep tool projects its actions into the same bar through
+   `SystemToolDock2029`, keeps Raziel and keeps a route back to the global bar.
+6a. **One width, one surface (ZURIEL, second round, 19.11.2026).** The bar and its expansions share one
+   width token (`--s29-bar-w`); an open expansion rests on the bar with joined corners; the bar uses the
+   compact royal surface of Design V2 §14.5. Panel titles are centered exactly. Focus moves into an
+   opened expansion, Escape closes it and returns focus to its bar entry, and the expansion does not
+   trap focus, so the bar row stays reachable.
+6b. **“עכשיו” is an expansion too (Human Gate ZURIEL · 19.11.2026).** “עכשיו” and the personal area it
+   holds open as an expansion of the same bar (one width, joined corners, a fixed height like “כאן”), not
+   as a separate centered window. In the bar the publications show as one list with inline expansion
+   (the 5.11.2026 wide desktop list-and-detail applies only where “עכשיו” is not opened from the bar).
+   The source row of “עכשיו” orders sources by their latest update in the window, newest first (the
+   first chip, on the right in RTL, after “הכול”); a known public group with nothing loaded stays listed
+   after them. **Superseded:** the fixed kind order of the 11.11.2026 source picker. The group
+   «כי לה׳ המלוכה — גימטריות» is hidden from “עכשיו” (no chip, none of its rows; presentation only).
+6c. **Rail and sources (Human Gate ZURIEL · 19.11.2026).** The navigation rail lists destinations only: site map,
+   email updates and privacy are not rail rows; they stay in the footer (“מידע” and the updates signup) and on
+   their own pages. A rail closed by hand (the × above it or its own button) stays closed while the pointer is
+   still over its column; hover opens it again only after the pointer has left that column. In “עכשיו”,
+   «הגילוי היומי» is one source: its channel updates and its group arrivals share the group's source key.
+6d. **One share window (Human Gate ZURIEL · 19.11.2026).** A share placed inside a page (a post, a finding, a result, an image,
+   a message) opens the bar's “שיתוף” expansion with exactly what it shares (`src/lib/share/barShare2029.js`: the same
+   ShareActions props, channels and telemetry); the page keeps one “שיתוף” entry, never its own channel row. What a page sends
+   (its card and “מה יישלח”) folds into one line so the buttons stay in view. Where no bar is mounted, the page keeps its own
+   ShareActions. The window also holds «שתפו בקהילה» (canonical_ui_components_law v13 §2: the existing composer through the
+   person's existing device draft, own words required before publishing; not a share event) and a QR code of the same link,
+   made on the device when asked. Not yet routed: the ELS matrix share and the Lightbox image link (share map C6).
+7. **Dependency.** The bar's “שיתוף” entry requires `canonical_ui_components_law` v13 (Design V2
+   §14.6) before any merge.
 
 ### 10.11 Acceptance implication for the first native 2029 frame
 

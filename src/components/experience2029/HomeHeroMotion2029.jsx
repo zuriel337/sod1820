@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { stripHtml } from "../../lib/format.js";
 import { postNumbers, realUpdate } from "../../lib/heroUpdate2029.js";
-import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import ConvergenceRatings2029 from "./ConvergenceRatings2029.jsx";
 import PostCategories2029 from "./PostCategories2029.jsx";
 import "./homeHeroMotion2029.css";
@@ -28,18 +28,21 @@ const readSeen = () => { try { return JSON.parse(storage("localStorage")?.getIte
 const writeSeen = (seen) => { try { storage("localStorage")?.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (_) { /* optional */ } };
 
 
-function useHeroData(lead) {
-  const [state, setState] = useState({ row: null, cards: [], loaded: false });
+function useHeroData(lead, includeWorld) {
+  const [state, setState] = useState(() => ({ row: lead?.sourcePost || null, cards: [], loaded: false }));
   useEffect(() => {
     if (!lead?.slug || !supabase) { setState({ row: null, cards: [], loaded: true }); return undefined; }
     let live = true;
     (async () => {
       let row = null; let cards = [];
       try {
-        const { data } = await supabase.from("posts").select("id,slug,date,modified,tags,categories").eq("slug", lead.slug).limit(1);
-        row = data?.[0] || null;
+        row = lead.sourcePost || null;
+        if (!row) {
+          const { data } = await supabase.from("posts").select("id,slug,date,modified,tags,categories,source,home_hidden").eq("slug", lead.slug).limit(1);
+          row = data?.[0] || null;
+        }
         const numbers = postNumbers(row?.tags);
-        if (numbers.length) {
+        if (includeWorld && numbers.length) {
           const result = await supabase.from("topic_cards_public").select(TOPIC_FIELDS).overlaps("numbers", numbers)
             .order("meter_score", { ascending: false, nullsFirst: false }).limit(3);
           cards = (result.data || []).map((card) => ({ id: String(card.id), slug: card.slug, label: card.title, numbers: card.numbers || [],
@@ -50,18 +53,18 @@ function useHeroData(lead) {
       if (live) setState({ row, cards, loaded: true });
     })();
     return () => { live = false; };
-  }, [lead?.slug]);
+  }, [lead?.slug, lead?.sourcePost, includeWorld]);
   return state;
 }
 
-export default function HomeHeroMotion2029({ lead, href }) {
-  const data = useHeroData(lead);
+export default function HomeHeroMotion2029({ lead, href, includeWorld = true }) {
+  const [open, setOpen] = useState(false);
+  const data = useHeroData(lead, includeWorld && open);
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const previewTools = import.meta.env.DEV || import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
   const demo = previewTools && params.get("pulse") === "demo";
   const replay = previewTools && params.get("replay") === "1";
   const [entering] = useState(() => replay || storage("sessionStorage")?.getItem(PLAYED_KEY) !== "1");
-  const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(readSeen);
   const heroRef = useRef(null);
 
@@ -85,18 +88,19 @@ export default function HomeHeroMotion2029({ lead, href }) {
 
   const updateText = !update ? null
     : update.kind === "demo" ? "הדגמה, לא עדכון אמיתי: כך תופיע הודעת עדכון קצרה על הפריט הראשי."
-    : `עודכן ${relativeTimeLabel(update.at)}`;
+    : `עודכן ${recordTimeLabel(update.at, "relative")}`;
 
-  return <section ref={heroRef} className={`h29-hero h29-hero2${entering ? " is-enter" : ""}${unseen ? " is-pulse" : ""}`} aria-label="העדכון האחרון" data-hero-motion={entering ? "enter" : "quiet"}>
-    {lead.poster ? <img className="h29-hero-img k29-in" style={{ "--i": 0 }} src={lead.poster} alt="" loading="eager" /> : null}
+  return <section ref={heroRef} className={`h29-hero h29-hero2${entering ? " is-enter" : ""}${unseen ? " is-pulse" : ""}`} aria-label="תיעוד האירועים" data-home-primary="ready" data-hero-motion={entering ? "enter" : "quiet"}>
+    {lead.poster ? <img className="h29-hero-img k29-in" style={{ "--i": 0 }} src={lead.poster} alt="" loading="lazy" /> : null}
     <div className="h29-hero-copy">
-      <div className="h29-kicker k29-in" style={{ "--i": 0 }}>העדכון האחרון</div>
-      <h1 className="k29-in" style={{ "--i": 1 }}>{clean(lead.title)}</h1>
+      <div className="h29-kicker k29-in" style={{ "--i": 0 }}>תיעוד האירועים · רמזי המערכת</div>
+      <h2 className="k29-in" style={{ "--i": 1 }}>{clean(lead.title)}</h2>
       {data.row?.categories?.length ? <div className="k29-in" style={{ "--i": 1 }}><PostCategories2029 categories={data.row.categories} /></div> : null}
 
       {update ? <p className="h29-hero-update k29-in" style={{ "--i": 2 }} role="status">
         <span className={`h29-dot${unseen ? " is-new" : ""}`} aria-hidden="true" />
         <span>{updateText}</span>
+        {update.targetHref ? <Link className="h29-hero-update-link" to={update.targetHref}>{update.label} ←</Link> : null}
         {update.kind === "post-modified" ? <small>המערכת עדיין לא מפרטת מה נוסף בטקסט.</small> : null}
       </p> : null}
 
@@ -108,22 +112,22 @@ export default function HomeHeroMotion2029({ lead, href }) {
 
       <div className="h29-actions k29-in" style={{ "--i": 4 }}>
         <Link className="h29-btn is-primary" to={href}>לקריאה ←</Link>
-        <Link className="h29-btn" to="/world">לעולם</Link>
-        <button type="button" className="h29-btn h29-hero-more" aria-expanded={open} aria-controls="h29-hero-detail" onClick={openDetail}>
-          {open ? "סגירת הפירוט" : "פירוט החיבורים והמקורות"}
-        </button>
+        {includeWorld ? <Link className="h29-btn" to="/world">לעולם</Link> : null}
+        {includeWorld ? <button type="button" className="h29-btn h29-hero-more" aria-expanded={open} aria-controls="h29-hero-detail" onClick={openDetail}>
+          {open ? "סגירת הפירוט" : "פרטים וחיבורים"}
+        </button> : null}
       </div>
 
-      {open ? <div id="h29-hero-detail" className="h29-hero-detail" role="region" aria-label="פירוט החיבורים והמקורות">
+      {includeWorld && open ? <div id="h29-hero-detail" className="h29-hero-detail" role="region" aria-label="פירוט החיבורים והמקורות">
         <h2>חיבורים</h2>
         {data.cards.length ? <ul>{data.cards.map((card) => <li key={card.id}>
           <Link to={`/topic/${encodeURIComponent(card.slug)}`}>{clean(card.label)}</Link>
-          <span>מספרים משותפים עם הפוסט: {card.shared.join(" · ") || "אין"}{card.approvedAt ? ` · אושר ${relativeTimeLabel(card.approvedAt)}` : ""}</span>
+          <span>מספרים משותפים עם הפוסט: {card.shared.join(" · ") || "אין"}{card.approvedAt ? ` · אושר ${recordTimeLabel(card.approvedAt)}` : ""}</span>
         </li>)}</ul> : <p>{data.loaded ? "המערכת לא מצאה כרגע התכנסות מאושרת שחולקת מספרים עם הפוסט." : "בודק…"}</p>}
         <p className="h29-hero-fine">החיבורים נגזרים ממספרים משותפים בין תגיות הפוסט לכרטיסי ההתכנסות הציבוריים. זו תוצאת חיפוש, לא הוכחה.</p>
         <h2>מקורות</h2>
         <ul>
-          <li><Link to={href}>הפוסט עצמו</Link><span>{data.row?.date ? `פורסם ${relativeTimeLabel(data.row.date)}` : ""}{data.row?.modified && data.row.modified !== data.row.date ? ` · עודכן ${relativeTimeLabel(data.row.modified)}` : ""}</span></li>
+          <li><Link to={href}>הפוסט עצמו</Link><span>{data.row?.date ? `פורסם ${recordTimeLabel(data.row.date)}` : ""}{data.row?.modified && data.row.modified !== data.row.date ? ` · עודכן ${recordTimeLabel(data.row.modified)}` : ""}</span></li>
         </ul>
         <h2>רכיבים שטרם מחושבים</h2>
         <ul className="h29-hero-na" aria-label="רכיבים שהמערכת עדיין לא מחשבת">

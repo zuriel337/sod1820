@@ -1,5 +1,6 @@
+import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
@@ -8,12 +9,15 @@ import { isRazielNextAction } from "../lib/research/razielActionContract.js";
 import { supabase } from "../lib/supabase.js";
 import { getVisitorId } from "../lib/visitorId.js";
 import { newInteractionId } from "../lib/research/interactionCorrelation.js";
+import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
 import { applySeo } from "../lib/seo.js";
 import GematriaOpeningProjection from "../components/heichal/GematriaOpeningProjection.jsx";
+import { HeichalGraphRelations2029, HeichalSelectedFinding2029, heichalEntityRequest, heichalFindingId } from "../components/heichal/HeichalTreeEvidence2029.jsx";
 import { fetchTanachVerseByOrdinal, TANACH_ORDINAL_SCOPE } from "../lib/research/tanachOrdinalSources.js";
+import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 
 const ACTIONS = [
-  { id: "calculate", label: "חשב", detail: "Gematria Calculator", to: "/research?tool=gematria", live: true },
+  { id: "calculate", label: "חשב", detail: "Gematria Calculator", to: "/2029/gematria", live: true },
   { id: "sources", label: "חפש במקורות", detail: "Books / Sources", to: "/books", live: true },
   { id: "text", label: "חקור טקסט", detail: "ELS / Biblical Cipher", to: "/els", live: true },
   { id: "world", label: "פתח בעולם", detail: "Research World", to: "/world", live: true },
@@ -112,19 +116,21 @@ function ScriptureDiscoveryPanel({ researchProjection, ordinalProjection, subjec
 }
 
 function NoContextEntry() {
+  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
   const research = useResearch();
   const shell = use2029Shell();
   const [query, setQuery] = useState("");
 
   const start = async (e) => {
     e?.preventDefault?.();
+    if (actionsLocked) return;
     const raw = query.trim();
     if (!raw) return;
     const numeric = /^\d+$/.test(raw);
     if (numeric) {
       const id = String(Number(raw));
       research.setResearchContext?.({
-        subject: { id, type: "number", label: id, href: `/2029/number/${id}` },
+        subject: { id, type: "number", label: id, href: `${NUMBER_PAGE_BASE}/${id}` },
         selection: { entityId: id, entityType: "number" },
         lens: "heichal",
         locale: "he",
@@ -169,8 +175,8 @@ function NoContextEntry() {
           <h2>היכל מתחיל משאלה,<br />לא מקיר של כלים.</h2>
           <div className="sod29-muted">קבע עוגן או כוונת מחקר. ה־Context Compiler ירכיב סביבם את היכולות המחוברות בלי לפתוח מערכת נפרדת לכל פעולה.</div>
           <form className="sod29-command-bar" onSubmit={start}>
-            <input className="sod29-input" value={query} onChange={e => setQuery(e.target.value)} placeholder="מספר, ביטוי או שאלה שממנה נתחיל" aria-label="נושא למחקר בהיכל" />
-            <button className="sod29-action primary" type="submit">קבע עוגן מחקר</button>
+            <input className="sod29-input" disabled={actionsLocked} value={query} onChange={e => setQuery(e.target.value)} placeholder="מספר, ביטוי או שאלה שממנה נתחיל" aria-label="נושא למחקר בהיכל" />
+            <button className="sod29-action primary" type="submit" disabled={actionsLocked}>{actionsLocked ? "פתיחת מחקר אינה זמינה בגרסה זו" : "קבע עוגן מחקר"}</button>
           </form>
         </div>
         <div className="sod29-orbit-map" aria-hidden="true">
@@ -189,20 +195,29 @@ function NoContextEntry() {
         {ACTIONS.map(a => a.live
           ? <Link className="sod29-card sod29-action-card" to={a.to} key={a.id}><h3>{a.label}</h3><p>{a.detail}</p><div className="sod29-actions"><span className="sod29-chip">מחובר</span></div></Link>
           : <div className="sod29-card sod29-action-card sod29-placeholder" key={a.id}><h3>{a.label}</h3><p>{a.detail}</p><div className="sod29-muted">ה־Foundation קיים; adapter/runtime של המצב הזה עדיין לא מחובר להיכל.</div></div>)}
-        <button className="sod29-card sod29-action-card sod29-card-button" onClick={() => shell.openRaziel()}><h3>✦ שאל את רזיאל</h3><p>אותו רזיאל ואותו Research Context — לא צ׳אט מקביל של ההיכל.</p></button>
+        <button className="sod29-card sod29-action-card sod29-card-button" disabled={actionsLocked || shell.razielLocked} onClick={() => { if (!actionsLocked) shell.openRaziel(); }}><h3>✦ שאל את רזיאל</h3><p>אותו רזיאל ואותו Research Context — לא צ׳אט מקביל של ההיכל.</p></button>
       </div>
     </section>
   </>;
 }
 
 function ActiveResearchEnvironment() {
+  const { isAdmin } = useAuth();
+  const location = useLocation();
   const research = useResearch();
   const shell = use2029Shell();
   const context = research.context || null;
   const subject = context?.subject;
-  const [state, setState] = useState({ loading: true, data: null, error: null });
+  const worldHandoff = isAdmin
+    && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
+  const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
+  const actionsLocked = publicReadingActionsLocked(isAdmin);
+  const [state, setState] = useState({ readKey: null, data: null, error: null });
   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
   const key = subject ? `${subject.type}:${subject.id}` : null;
+  const findingId = heichalFindingId(context);
+  const readRequest = useMemo(() => heichalEntityRequest({ subject, selection: context?.selection }), [subject, context?.selection]);
+  const readKey = !worldSource && readRequest ? `${subject.type}:${readRequest.nodeId || readRequest.key}` : null;
 
   useEffect(() => {
     research.updateResearchContext?.({ lens: "heichal" });
@@ -210,13 +225,12 @@ function ActiveResearchEnvironment() {
 
   useEffect(() => {
     let alive = true;
-    if (!subject?.id || !subject?.type) return () => { alive = false; };
-    setState({ loading: true, data: null, error: null });
-    fetchEntityHubProjection({ type: subject.type, key: subject.id, relationLimit: 100, researchLimit: 60, topicLimit: 12 })
-      .then(data => alive && setState({ loading: false, data, error: null }))
-      .catch(error => alive && setState({ loading: false, data: null, error }));
+    if (!readKey) return () => { alive = false; };
+    fetchEntityHubProjection({ ...readRequest, relationLimit: 100, researchLimit: 60, topicLimit: 12 })
+      .then(data => alive && setState({ readKey, data: data?.identity?.type === subject.type ? data : null, error: null }))
+      .catch(error => alive && setState({ readKey, data: null, error }));
     return () => { alive = false; };
-  }, [key]);
+  }, [readKey]); // The stable read key owns the projection, independent of selection details.
 
   useEffect(() => {
     // A new root clears any prior explicit ordinal probe. A bare number is NOT ordinal intent.
@@ -227,7 +241,7 @@ function ActiveResearchEnvironment() {
   const canProbeTorahOrdinal = Number.isSafeInteger(ordinalValue) && ordinalValue >= 1 && ordinalValue <= 5846;
 
   const runOrdinalDiscovery = async () => {
-    if (!canProbeTorahOrdinal || ordinalState.loading) return;
+    if (actionsLocked || !canProbeTorahOrdinal || ordinalState.loading) return;
     setOrdinalState({ loading: true, data: null, error: null });
     try {
       const data = await fetchTanachVerseByOrdinal(ordinalValue, { scope: TANACH_ORDINAL_SCOPE.TORAH });
@@ -241,7 +255,8 @@ function ActiveResearchEnvironment() {
     }
   };
 
-  const data = state.data;
+  const entityPending = Boolean(readKey && state.readKey !== readKey);
+  const data = readKey && state.readKey === readKey ? state.data : null;
   const counts = useMemo(() => ({
     findings: data?.research?.findings?.length || 0,
     relations: data?.graph?.relations?.length || 0,
@@ -249,7 +264,7 @@ function ActiveResearchEnvironment() {
   }), [data]);
 
   const addSubject = () => {
-    if (!subject) return;
+    if (actionsLocked || !subject) return;
     research.addToResearch?.({
       id: data?.identity?.nodeId ? `node:${data.identity.nodeId}` : `${subject.type}:${subject.id}`,
       type: subject.type,
@@ -261,6 +276,7 @@ function ActiveResearchEnvironment() {
   };
 
   const openRazielFromServerGatedResult = async () => {
+    if (actionsLocked) return;
     // The first real Result Bundle consumer is deliberately bounded to the public Number
     // runtime that owns gate + trace + caller-RLS on PR #701. Other subjects keep the
     // existing generic Raziel entry until their own canonical server runtime exists.
@@ -316,7 +332,7 @@ function ActiveResearchEnvironment() {
     <section className="sod29-section sod29-resume-panel">
       <div className="sod29-section-head">
         <div><div className="sod29-kicker">RESEARCH CONTEXT COMPILED</div><h2>{subject.label || subject.id}</h2><div className="sod29-muted">העוגן נשאר יציב; ה־Canvas והפעולות מתחלפים סביבו. בחירה בכלי אינה פתיחת אפליקציה חדשה.</div></div>
-        <div className="sod29-actions"><button className="sod29-action" onClick={addSubject}>＋ הוסף למחקר</button><button className="sod29-action" onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}>↩ חזרה מדויקת</button></div>
+        <div className="sod29-actions"><button className="sod29-action" disabled={actionsLocked} onClick={addSubject}>＋ הוסף למחקר</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}>↩ {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
       </div>
       <div className="sod29-spine" aria-label="Research Spine">
         <span>שורש · {subject.label || subject.id}</span>
@@ -330,16 +346,22 @@ function ActiveResearchEnvironment() {
       <div className="sod29-section-head"><div><div className="sod29-kicker">RESEARCH CANVAS</div><h2>משטח העבודה</h2><div className="sod29-muted">זהו המוקד: עובדות, ממצאים, מקורות וקשרים נאספים סביב אותו Root, עם Evidence Inspector לצדם.</div></div></div>
       <div className="sod29-two">
         <div className="sod29-canvas">
-          {state.loading ? <FrameState kind="loading" title="מרכיב את משטח המחקר" progress={{ phase: "מחבר את העוגן לנתוני המחקר", steps: [{ id: "anchor", label: "העוגן הפעיל נשמר", state: "done" }, { id: "projection", label: "קורא את ה־projection: קשרים, ממצאים ומקורות", state: "active" }], engagement: [{ id: "continuity", title: "העוגן לא הולך לאיבוד", detail: "אפשר להמשיך מאותה נקודה גם כשהעומק עוד נטען." }, { id: "truth", title: "אין תוכן מומצא בזמן ההמתנה", detail: "רק חומר שהגיע מה־owners הקנוניים יופיע בתוצאה." }] }}>ה־Context נשמר בזמן שהמערכת מרכיבה את התמונה העמוקה סביבו.</FrameState> : null}
-          {state.error ? <div className="sod29-state error">ה־Context נשמר, אבל ה־Entity adapter נכשל: {String(state.error?.message || state.error)}</div> : null}
-          {!state.loading && !state.error && !data ? <div className="sod29-state warn">יש Research Context פעיל, אך אין Graph identity לקריאה דרך ה־Entity adapter. ההיכל לא ממציא ישות. אפשר לעבוד עם Calculator/ELS/Source ולשמור את אותו root.</div> : null}
+          {worldSource ? <article className="sod29-card" aria-label="מקור מהעולם">
+            <h3>{subject.label}</h3><code dir="ltr">{worldSource}</code>
+            <button className="sod29-action" type="button" onClick={() => shell.returnExact()}>קריאת המקור בעולם</button>
+          </article> : null}
+          {findingId ? <HeichalSelectedFinding2029 key={findingId} findingId={findingId} onOpen={shell.go} /> : null}
+          {entityPending ? <FrameState kind="loading" title="מרכיב את משטח המחקר" progress={{ phase: "מחבר את העוגן לנתוני המחקר", steps: [{ id: "anchor", label: "העוגן הפעיל נשמר", state: "done" }, { id: "projection", label: "קורא את ה־projection: קשרים, ממצאים ומקורות", state: "active" }], engagement: [{ id: "continuity", title: "העוגן לא הולך לאיבוד", detail: "אפשר להמשיך מאותה נקודה גם כשהעומק עוד נטען." }, { id: "truth", title: "אין תוכן מומצא בזמן ההמתנה", detail: "רק חומר שהגיע מה־owners הקנוניים יופיע בתוצאה." }] }}>קורא קשרים, ממצאים ומקורות סביב העוגן שנבחר.</FrameState> : null}
+          {readKey && !entityPending && state.error ? <div className="sod29-state error">קריאת העוגן מן העץ נכשלה.</div> : null}
+          {!worldSource && !findingId && !entityPending && !(readKey && state.error) && !data ? <div className="sod29-state warn">לא נמצאה זהות עץ זמינה לעוגן שנבחר.</div> : null}
           {data ? <>
             <div className="sod29-grid">
               <div className="sod29-card"><div className="sod29-stat">{counts.findings}</div><div className="sod29-stat-label">Findings</div></div>
               <div className="sod29-card"><div className="sod29-stat">{counts.relations}</div><div className="sod29-stat-label">Relations</div></div>
               <div className="sod29-card"><div className="sod29-stat">{counts.sources}</div><div className="sod29-stat-label">Sources</div></div>
             </div>
-            {data.research?.findings?.length ? <div className="sod29-list" style={{ marginTop: 14 }}>{data.research.findings.slice(0, 8).map((f,i) => <div className="sod29-row" key={f.id || i}><div><strong>{f.statement || f.subject?.label || f.kind}</strong><small>{f.stage || f.kind || "research"} · {f.verification?.verification_state || "verification unknown"}</small></div></div>)}</div> : <div className="sod29-state" style={{ marginTop: 14 }}>אין Findings קריאים לעוגן הזה כרגע.</div>}
+            {data.research?.findings?.length ? <div className="sod29-list" style={{ marginTop: 14 }}>{data.research.findings.slice(0, 8).map((f,i) => <div className="sod29-row" key={f.id || i}><div><strong>{f.statement || f.subject?.label || f.kind}</strong><small>{f.stage || f.kind || "research"} · {f.verification?.verification_state || "verification unknown"}</small></div></div>)}</div> : <div className="sod29-state" style={{ marginTop: 14 }}>אין ממצאים קריאים לעוגן הזה כרגע.</div>}
+            <HeichalGraphRelations2029 key={readKey} data={data} />
           </> : null}
         </div>
 
@@ -378,17 +400,17 @@ function ActiveResearchEnvironment() {
     <section className="sod29-section">
       <div className="sod29-section-head"><div><div className="sod29-kicker">NEXT BEST ACTIONS</div><h2>מה אפשר לעשות עכשיו</h2><div className="sod29-muted">הפעולות נגזרות מההקשר ומהיכולות שכבר מחוברות; לא Toolbar קבוע של כל הכלים.</div></div></div>
       <div className="sod29-actions">
-        <Link className="sod29-action primary" to="/research?tool=gematria">חשב / בדוק שיטה</Link>
+        <Link className="sod29-action primary" to="/2029/gematria">חשב / בדוק שיטה</Link>
         {data?.sources?.length ? <Link className="sod29-action" to="/books">פתח מקורות</Link> : null}
         {canProbeTorahOrdinal ? (
-          <button className="sod29-action" onClick={runOrdinalDiscovery} disabled={ordinalState.loading}>
+          <button className="sod29-action" onClick={runOrdinalDiscovery} disabled={actionsLocked || ordinalState.loading}>
             {ordinalState.loading ? "בודק מיקום פסוק…" : `בדוק כפסוק #${ordinalValue} בתורה`}
           </button>
         ) : null}
         <Link className="sod29-action" to="/verse-gematria">חיפוש גימטריית פסוקים</Link>
         <Link className="sod29-action" to="/els">ELS</Link>
-        <Link className="sod29-action" to="/world">פתח בעולם</Link>
-        <button className="sod29-action" onClick={openRazielFromServerGatedResult}>✦ שאל את רזיאל</button>
+        {!findingId ? <button type="button" className="sod29-action" onClick={() => shell.go("/world?focus=context")}>פתח בעולם</button> : null}
+        <button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ שאל את רזיאל</button>
       </div>
     </section>
 
@@ -401,7 +423,7 @@ function ActiveResearchEnvironment() {
 
 export default function Heichal2029Page() {
   const research = useResearch();
-  useEffect(() => { applySeo({ title: "היכל · SOD1820", description: "סביבת המחקר העמוקה של SOD1820 2029", path: "/heichal" }); }, []);
+  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal", noindex: true }); }, []);
   const hasContext = Boolean(research.context?.subject);
-  return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="DEEP RESEARCH ENVIRONMENT" title="היכל" description="Context-Compiled Research Environment: אותו עוגן, אותו Research OS ואותו רזיאל — עם Canvas, Evidence, Findings ופעולות שמסתגלים למחקר.">{hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
+  return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">{hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
 }

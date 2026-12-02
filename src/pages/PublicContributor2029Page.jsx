@@ -1,0 +1,222 @@
+import CommunityHistorySeal2029 from "../components/community2029/CommunityHistorySeal2029.jsx";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { loadPublicContributor2029 } from "../components/contributor2029/loadPublicContributor2029.js";
+import { loadCommunityPerson2029 } from "../components/contributor2029/loadCommunityPerson2029.js";
+import { readContributorLocation, SECTIONS, selectContributorItems } from "../components/contributor2029/publicContributor2029Model.js";
+import { use2029Palette } from "../lib/palette2029.js";
+import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { writerProfileSchema2029 } from "../lib/research/contributorProfileAddress2029.js";
+import { applySeo, setJsonLd, removeJsonLd, SITE_URL } from "../lib/seo.js";
+import "./publicContributor2029.css";
+import ContributorCommunityActivity2029 from "../components/contributor2029/ContributorCommunityActivity2029.jsx";
+import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
+import PublicSourceCatalog2029 from "../components/contributor2029/PublicSourceCatalog2029.jsx";
+import ContributorPersonMedallion2029 from "../components/contributor2029/ContributorPersonMedallion2029.jsx";
+import { contributorPersonView2029 } from "../components/contributor2029/contributorPersonView2029.js";
+import ContributorActionsController2029 from "../components/contributor2029/ContributorActionsController2029.jsx";
+import { useContributorReading2029 } from "../components/contributor2029/ContributorReadingController2029.jsx";
+import QuickProfileAvatar2029 from "../components/contributor2029/QuickProfileAvatar2029.jsx";
+import WriterDiscoveryFocus2029 from "../components/contributor2029/WriterDiscoveryFocus2029.jsx";
+import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
+
+const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
+const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
+const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
+const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
+
+export function PublicContributor2029View(props) {
+  const avatarAction = props.view ? <QuickProfileAvatar2029 view={props.view} onSaved={props.onRetry} /> : null;
+  return props.view?.kind === "source_catalog" ? <PublicSourceCatalog2029 view={props.view} onRetry={props.onRetry} onCommunityReply={props.onCommunityReply} avatarAction={avatarAction} /> : <GeneralContributor2029View {...props} avatarAction={avatarAction} />;
+}
+
+function GeneralContributor2029View({ view, loading = false, error = false, onRetry, onCommunityReply, avatarAction, onLoadAll, loadingAll = false }) {
+  const P = use2029Palette();
+  const reading = useContributorReading2029(view, onRetry);
+  const person = useMemo(() => view ? contributorPersonView2029(view.personProjection, { overview: reading.overview, name: view.profile.name }) : null,
+    [view, reading.overview]);
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const sections = view?.sections || SECTIONS;
+  const context = readContributorLocation(location.search, typeof window !== "undefined" ? window.location.origin : "https://sod1820.co.il",
+    { defaultSection: view?.entrySection || "all", sections, returnHref: view?.entryReturnHref });
+  const activityFilter = view?.activitySections?.[context.section] || (context.section === "community" ? view?.communityFilter || "all" : null);
+  const selection = useMemo(() => selectContributorItems(view || { items: [] }, context.section, context.sort), [view, context.section, context.sort]);
+  const [limit, setLimit] = useState(12);
+  const selectedRef = useRef(null);
+  useEffect(() => { setLimit(12); }, [context.section, selection.sort]);
+  // The first screen holds the newest contributions only; sorting by oldest needs all of them, so they are read now (on demand).
+  useEffect(() => { if (view?.deferred && selection.sort === "oldest") onLoadAll?.(); }, [view?.deferred, selection.sort, onLoadAll]);
+  useEffect(() => {
+    if (context.item && view) {
+      selectedRef.current?.scrollIntoView({ block: "nearest" });
+      selectedRef.current?.focus({ preventScroll: true });
+    }
+  }, [context.item, view]);
+  const change = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value); else next.delete(key);
+    if (key === "section") { next.delete("item"); next.delete("sort"); }
+    setParams(next);
+  };
+  const selectedIndex = selection.rows.findIndex((item) => item.id === context.item);
+  const shown = selection.rows.slice(0, Math.max(limit, selectedIndex + 1));
+  const style = { "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-card": P.card,
+    "--pc-soft": P.cardSoft, "--pc-border": P.border, "--pc-accent": P.accentText,
+    "--pc-focus": P.focusRing || P.accent, "--pc-bg": P.pageBg,
+    "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery };
+  const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
+  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} aria-busy={loading} aria-labelledby="public-contributor-title">
+    {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
+      : view?.canonicalHref?.startsWith("/community/researcher/") ? <Link className="pc-return" to="/community/researchers">כל הכתבים והחוקרים</Link> : null}
+    {message ? <div className="pc-notice" role={error ? "alert" : "status"}>
+      <h1 id="public-contributor-title">{message}</h1>
+      {error && onRetry ? <button onClick={onRetry} type="button">ניסיון נוסף</button> : null}
+      {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}
+    </div> : <>
+      <header className="pc-profile">
+        <div className="pc-profile-copy"><p className="pc-eyebrow">{person?.eyebrow || "חבר קהילה"} · {view.contextLabel || "כתבים ומחקר"}</p>
+          <h1 id="public-contributor-title">{view.profile.name}</h1>
+          <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
+          {view.profile.role ? <p className="pc-role">{view.profile.role}</p> : null}
+          {view.profile.bio ? <p className="pc-bio">{view.profile.bio}</p> : null}
+          {view.firstPublicationAt ? <p className="pc-role">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p> : null}
+          <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
+        </div>
+        <ContributorPersonMedallion2029 person={person} name={view.profile.name} avatar={view.profile.avatar} bio={view.profile.bio}
+          links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" }]} avatarAction={avatarAction} />
+      </header>
+      {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
+      {reading.header}
+      <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
+      {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+      {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
+      {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
+      <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
+        {sections.map(([key, label]) => {
+          // A count is shown only when it is fully known: complete data and a section whose rows are all in the loaded view.
+          const known = !view.partial && !view.deferred && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
+          return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{known ? <bdi className="pc-count">{known}</bdi> : null}</button>;
+        })}
+      </nav>
+      <div className="pc-list-heading"><h2>{sections.find(([key]) => key === context.section)?.[1]}</h2>
+        {context.section !== "community" || activityFilter ? <label>מיון <select value={selection.sort} onChange={(event) => change("sort", event.target.value)}>
+          <option value="newest">החדש ביותר</option><option value="oldest">הישן ביותר</option>
+          {selection.canDiscuss ? <option value="discussed">המדובר ביותר</option> : null}
+          {selection.canStrength ? <option value="strength">החזקים תחילה</option> : null}
+        </select></label> : null}
+      </div>
+      {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey}
+        filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
+      {activityFilter ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
+        ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
+        : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
+        {shown.map((item) => {
+          const expanded = item.id === context.item;
+          const date = bilingualDateLabel(item.date);
+          return <article className="pc-item" key={item.id} ref={expanded ? selectedRef : null} tabIndex={-1}>
+            <div className="pc-item-meta"><span>{item.label || TYPE_LABELS[item.type]}</span>{date ? <time dateTime={item.date}>{recordTimePrefix(item)}{date}</time> : <span>תאריך לא זמין</span>}</div>
+            {item.communityBody
+              // A community message, exactly as the community shows it (same renderer, type and media previews), with a way into its thread.
+              ? <div className="pc-community-message">
+                  <CommunityMessageContent text={item.communityBody} />
+                  {item.href ? <Link className="pc-community-open" to={item.href} onClick={() => reading.recordOpen(item)}>לפתיחת ההודעה בקהילה ←</Link> : null}
+                </div>
+              : <h3>{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>}
+            <p className="pc-reason">{item.reason}</p>
+            {item.sourceOnly ? <p className="pc-source-state">מקור ללא ממצאים משויכים.</p> : null}
+            {item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
+            {item.type === "findings" ? <div className="pc-metrics">
+              {researchPublicStatusPresentation(item.publicStatus) ? <span className={`sod29-research-status${researchPublicStatusPresentation(item.publicStatus).verified ? "" : " is-unverified"}`}
+                data-public-research-status={item.publicStatus} title={researchPublicStatusPresentation(item.publicStatus).detail}>{researchPublicStatusPresentation(item.publicStatus).label}</span> : null}
+              <span>חוזק: {item.strength ?? "לא דורג"}</span><span>איכות: {item.quality ?? "לא דורג"}</span>
+              <span>{VERIFICATION[item.verification] || "לא הוצהר אימות"}</span>
+              {item.value !== null ? <Link to={`${NUMBER_PAGE_BASE}/${item.value}`}>מספר <bdi className="pc-number">{item.value}</bdi></Link> : null}
+            </div> : null}
+            <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
+            <div className="pc-item-actions">{reading.actions(item)}</div>
+            {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
+              {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+                sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
+                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
+                : item.summary ? <p className="pc-body">{item.summary}</p> : null}
+              {item.mediaUrl ? /\.(mp4|webm|mov|m4v)([?#]|$)/i.test(item.mediaUrl)
+                ? <video src={item.mediaUrl} controls preload="none" aria-label="סרטון מתוך המקור" />
+                : <a href={item.mediaUrl}><img src={item.mediaUrl} loading="lazy" alt={item.title} /></a> : null}
+              {item.passageLinks ? <>
+                <p className="pc-reason">{item.passageSourceLabel}</p>
+                <ul>{item.passageLinks.map((passage, index) => <li key={passage.href}>
+                  <a className="pc-open" href={passage.href}>{item.passageLinks.length === 1 ? "פתיחת הקטע במקור" : `פתיחת הודעה ${index + 1} במקור`} ↗</a>
+                </li>)}</ul>
+              </> : item.href ? <a className="pc-open" href={item.href}>{item.linkLabel || "פתיחת הפרסום המקורי"} ↗</a> : <p className="pc-reason">קישור מדויק לפרסום המקורי אינו זמין במידע שנטען.</p>}
+              {item.sourceHref ? <a className="pc-open" href={item.sourceHref}>פתיחת המקור ↗</a> : null}
+            </div> : null}
+          </article>;
+        })}
+      </div>}
+      {!activityFilter && (shown.length < selection.rows.length || view.deferred) ? <button className="pc-more" type="button" disabled={loadingAll} aria-busy={loadingAll}
+        onClick={() => { setLimit((value) => value + 12); if (view.deferred && shown.length + 12 >= selection.rows.length) onLoadAll?.(); }}>
+        {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null}
+      {!activityFilter && context.item && selectedIndex < 0 ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null}
+    </>}
+  </section>;
+}
+
+// Mounted by the existing frame at integration. This page adds no shell or global navigation.
+export default function PublicContributor2029Page({ communityAuthorKey = null, entryReturnHref = null, communityOwnProfileHref = null, onCommunityReply } = {}) {
+  const { slug: routeSlug } = useParams();
+  const slug = communityAuthorKey || routeSlug;
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({ key: null, loading: true, view: null, error: false });
+  useEffect(() => {
+    let current = true;
+    setState({ key: slug, loading: true, view: null, error: false });
+    // First screen: the newest contributions only (the rest on demand, below), shown in stages while it reads (onOpening).
+    const load = communityAuthorKey ? loadCommunityPerson2029 : loadPublicContributor2029;
+    let finished = false;
+    const onOpening = (view) => {
+      if (current && !finished) setState({ key: slug, loading: false, view, error: false });
+    };
+    load(slug, communityAuthorKey ? undefined : { complete: false, onOpening }).then((view) => {
+      finished = true;
+      if (current) setState({ key: slug, loading: false, view, error: false });
+    }).catch(() => {
+      finished = true;
+      if (current) setState((previous) => previous.key === slug && previous.view
+        ? { ...previous, view: { ...previous.view, opening: false, partial: true } }
+        : { key: slug, loading: false, view: null, error: true });
+    });
+    return () => { current = false; };
+  }, [slug, communityAuthorKey, attempt]);
+  // On demand: the complete lists, read once, replacing the first-screen view in place (the reader's position is kept).
+  const [loadingAll, setLoadingAll] = useState(false);
+  const loadAll = React.useCallback(() => {
+    if (loadingAll || communityAuthorKey || !state.view?.deferred || state.key !== slug) return;
+    setLoadingAll(true);
+    loadPublicContributor2029(slug, { complete: true })
+      .then((view) => { if (view) setState((prev) => prev.key === slug ? { ...prev, view } : prev); })
+      .catch(() => {})
+      .finally(() => setLoadingAll(false));
+  }, [loadingAll, communityAuthorKey, state.view?.deferred, state.key, slug]);
+  const active = state.key === slug ? state : { loading: true, view: null, error: false };
+  useEffect(() => {
+    if (active.loading) return;
+    applySeo({ title: active.view ? `${active.view.profile.name} — דף כותב` : "דף כותב", path: active.view?.canonicalHref || `/community/researcher/${encodeURIComponent(slug || "")}`,
+      description: active.view?.profile.bio || `הכתבים, המקורות והממצאים הציבוריים של ${active.view?.profile.name || "הכותב"}.`, noindex: !active.view || active.view.noindex === true });
+    if (!communityAuthorKey && active.view && !active.view.noindex) {
+      setJsonLd("sod-writer-profile-ld", writerProfileSchema2029(active.view.profile.name, SITE_URL + encodeURI(active.view.canonicalHref)));
+    }
+    if (communityAuthorKey && active.view) {
+      const heading = document.getElementById("public-contributor-title");
+      heading?.setAttribute("tabindex", "-1");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    }
+    return () => removeJsonLd("sod-writer-profile-ld");
+  }, [slug, communityAuthorKey, active.loading, active.view]);
+  return <PublicContributor2029View {...active} view={active.view ? { ...active.view, entryReturnHref,
+    ...(active.view.publicActions === false && communityOwnProfileHref
+      ? { publicLinks: [{ href: communityOwnProfileHref, label: "עריכת הפרופיל שלי" }] } : {}) } : null}
+    onCommunityReply={onCommunityReply} onRetry={() => setAttempt((value) => value + 1)} onLoadAll={loadAll} loadingAll={loadingAll} />;
+}

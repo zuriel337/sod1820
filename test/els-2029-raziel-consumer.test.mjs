@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { buildElsRazielSurfaceContext } from "../src/lib/research/elsRazielContext.js";
 
 const page = readFileSync(new URL("../src/pages/Els2029Page.jsx", import.meta.url), "utf8");
-const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
+// SHELL_WEIGHT_REDUCTION_20261118: the Raziel conversation panel moved unchanged from SystemFrame2029.jsx to RazielPanel2029.jsx (loaded when it opens); both together are the former frame file.
+const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/components/experience2029/RazielPanel2029.jsx", import.meta.url), "utf8");
 
 test("ELS opens the existing 2029 Raziel panel only from canonical MATCH-derived layers", () => {
   assert.match(page, /use2029Shell/);
@@ -14,8 +15,9 @@ test("ELS opens the existing 2029 Raziel panel only from canonical MATCH-derived
   assert.match(page, /elsSurfaceContext: surfaceContext/);
   assert.match(page, /surfaceContext\?\.occurrence\?\.occurrenceRef/);
   assert.doesNotMatch(page, /surfaceContext\?\.occurrence\?\.occurrenceId/);
-  assert.match(page, /disabled=\{!available\}/);
-  assert.doesNotMatch(page, /includeText:\s*true/);
+  assert.match(page, /disabled=\{!available \|\| shell\.razielLocked\}/);
+  assert.match(page, /buildElsRazielSurfaceContext\(\{[^\n]*includeText:\s*true/,
+    "the explicit ELS entry carries the selected phrase for canonical server replay");
   assert.doesNotMatch(page, /askRazielAdvanced|askRaziel\s*\(/);
 });
 
@@ -28,14 +30,16 @@ test("canonical System Frame Raziel consumer accepts bounded ELS context without
   assert.match(frame, /result\?\.contract === "els_2029_projection_v1"/);
   assert.match(frame, /result\?\.status === "OK"/);
   assert.match(frame, /result\?\.presentationPolicy === "exact_replay_v1"/);
-  assert.match(frame, /Context בלבד · הצגה\/קרבה חזותית אינה חוזק ראיה/);
+  assert.match(frame, /האותיות והמיקומים אומתו במנוע\. קרבה חזותית אינה מדד לחוזק הממצא/);
+  assert.doesNotMatch(frame, /dependency ref ·| · skip | · dir |Context בלבד/);
   assert.equal((frame.match(/function RazielProjection\(/g) || []).length, 1);
-  // RAZIEL_2029_NATIVE_CHAT_FAST_DEEP_V1: the single native chat uses the existing askRaziel transport (one call site).
+  // The frame submits through the one shared session. Transport remains behind the lazy session request seam.
   assert.doesNotMatch(frame, /askRazielAdvanced|functions\.invoke\(['"]ai-analyze/);
-  assert.equal((frame.match(/askRaziel\s*\(/g) || []).length, 1);
+  assert.equal((frame.match(/session\.submit\s*\(/g) || []).length, 1);
+  assert.equal((frame.match(/askRaziel\s*\(/g) || []).length, 0);
 });
 
-test("ELS Raziel panel stays context-only; native chat is user-initiated (no call on open) and sends no ELS text", () => {
+test("ELS Raziel panel stays context-only on open; native chat is user-initiated", () => {
   assert.match(frame, /data-raziel-native-chat="true"/);
   assert.doesNotMatch(frame, /השיחה המלאה עם רזיאל תחובר בהמשך/);
   assert.doesNotMatch(frame, /onClick=\{[^}]*askRaziel/);

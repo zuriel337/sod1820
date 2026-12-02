@@ -17,6 +17,13 @@ test('saved legacy skip 15 is recovered independently of the capped discovery sa
  assert.equal(c.f('אחרית',0).length,0);
 });
 
+test('the single canonical engine finds an exact skip above the page bridge ceiling',()=>{
+ const c=context([normalization,'const scopeN=()=>304805;',...['lb','fwdSetup','fwdScan','fixedSkipCandidates'].map(source),'this.f=fixedSkipCandidates;'].join('\n'),{T:letters});
+ const hits=c.f('תורה קדשה',10065);
+ assert.ok(hits.some(h=>h.skip===10065&&h.dir===1&&h.start===50890));
+ assert.ok(hits.every(h=>h.positions.every((p,k)=>letters[p]==='תורהקדשה'[k])));
+});
+
 test('axis dictionary scan finds both reading directions with correct displayed offsets and no palindrome duplicates',()=>{
  const c=context(normalization+'\n'+source('scanLineWords')+'\nthis.scan=scanLineWords;',{DICT:['המן','תורה','אבא']});
  const scan=c.scan(Array.from('תורהנמהאבא',(letter,i)=>({letter,i})),'ציר');
@@ -30,7 +37,7 @@ test('pending scope changes publish only the committed snapshot and rollback emi
  const previous={status:'ok',scope:'torah',axis:{hitId:'50_1_5'}};
  const c=context([source('searchUncommitted'),source('elsState'),source('operationStatus'),'this.read=elsState;this.finish=operationStatus;'].join('\n'),{
   _nativeSearchOperation:{kind:'search',requestId:7,status:'searching',startedAt:Date.now(),previousScope:'torah',previousState:previous},_nativeFindingsOperation:null,
-  st:{scope:'tanakh'},emitted:[],postHost:()=>{},updateScopeUI:()=>{},scopeN:()=>0,
+  st:{scope:'tanakh'},emitted:[],postHost:()=>{},updateScopeUI:()=>{},scopeN:()=>0,clearTimeout,
  });
  c.emitState=()=>c.emitted.push(c.st.scope);
  assert.equal(c.read(),previous);
@@ -42,7 +49,7 @@ test('finding projection pages after applying radius and keeps late selected hit
  const hits=Array.from({length:125},(_,i)=>({skip:2+i,dir:1,start:i,axisDistance:i%5,cost:0,v:'MATCH'}));
  const w={t:'משה',hits,total:125,inwin:125,nativeRevision:3,nativePage:1};
  const c=context(source('nativeFindingResults')+'\nthis.project=nativeFindingResults;',{
-  selectedHitsOf:()=>[hits[120]],shownHitsOf:()=>[hits[120]],isGov:h=>h.v==='MATCH',isSourceHit:()=>false,withinFindingRadius:h=>h.axisDistance===0,withinFindingSearchRadius:h=>h.axisDistance===0,hitKey:h=>`${h.skip}_${h.dir}_${h.start}`,
+  selectedHitsOf:()=>[hits[120]],shownHitsOf:()=>[hits[120]],isGov:h=>h.v==='MATCH',isSourceHit:()=>false,withinFindingRadius:h=>h.axisDistance===0,withinFindingSearchRadius:h=>h.axisDistance===0,hitKey:h=>`${h.skip}_${h.dir}_${h.start}`,occurrenceIdOf:()=>null,
  });
  const r=c.project(w);
  assert.equal(r.available,25);assert.equal(r.pageTotal,1);assert.equal(r.hits.length,25);

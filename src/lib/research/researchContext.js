@@ -156,15 +156,17 @@ function normalizeBottomTrail(value) {
 function normalizeSurfaceSections(value) {
   if (!Array.isArray(value)) return [];
   return value
-    .slice(0, 12)
+    .slice(0, 48)                                   // up to 12 sections and their children (postOutline2029)
     .map((item, index) => {
       if (!isObject(item)) return null;
       const label = cleanString(item.label);
       if (!label) return null;
+      const level = item.level === 2 && cleanString(item.parentId) ? 2 : null;
       return {
         id: cleanString(item.id) || `section-${index + 1}`,
         label,
         targetId: cleanString(item.targetId) || cleanString(item.id),
+        ...(level ? { level, parentId: cleanString(item.parentId) } : {}),
       };
     })
     .filter(Boolean);
@@ -322,4 +324,21 @@ export function mergeResearchContext(current, patch = {}) {
 export function researchContextSubjectKey(context) {
   const subject = normalizeResearchContext(context)?.subject;
   return subject ? `${subject.type}:${subject.id}` : null;
+}
+
+// Existing research destinations and their aliases. Reading routes retain exact-return
+// context, but do not admit background research cloud work.
+// Personal-library landing is not a research engine workspace. It may read an
+// authenticated user's existing saved research through ResearchProvider but must
+// not admit expensive research tools, guest cloud calls or new research stores.
+export function isPersonalResearchCloudRoute2029(pathname = "") {
+  return pathname === "/2029/me/research";
+}
+
+export function isResearchWorkspace2029(pathname = '', { heichalResearch = true } = {}) {
+  let path = String(pathname).replace(/\/+$/, '') || '/';
+  try { path = decodeURIComponent(path); } catch { return false; }
+  path = path.replace(/^\/2029(?=\/)/, '');
+  if (path === "/heichal" || path === "/היכל") return heichalResearch;
+  return /^\/(world|heichal|היכל|code|els|gematria|verse-gematria|calculator|calculator-pro|number)(\/|$)/.test(path);
 }

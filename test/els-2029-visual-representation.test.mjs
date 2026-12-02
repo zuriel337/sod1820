@@ -119,10 +119,11 @@ test("/els Research profile composes canonical replay projection/layers while Na
   assert.equal(src.includes("<Els2029Representation layers={replayLayers} profile={matrixProfile} />"), true);
   assert.doesNotMatch(src, /layeredProjection|effectiveLayers/);
   assert.match(src, /data-els-classic-2029="native-v1"/);
-  assert.match(src, /<ElsNativeClassic2029 initialSeed=\{savedRecord.row \? "" : classicSeed\} matrix=\{savedRecord.row\}\s/);
+  assert.match(src, /<ElsNativeWithRaziel[^>]*matrix=\{presentationMatrix \|\| legacyMatrix\}/);
+  assert.match(src, /return <ElsNativeClassic2029 \{\.\.\.props\}/);
   assert.equal((classic.match(/<TzofenEmbed/g) || []).length, 1);
   assert.match(classic, /onState=\{handleEngineState\}/);
-  assert.match(src, /\{researchProfile \? <div className="sod29-els-architecture">/);
+  assert.match(src, /\{advancedResearchProfile \? <div className="sod29-els-architecture">/);
   assert.doesNotMatch(src, /display: researchProfile \? "none" : "block"/);
   assert.doesNotMatch(src, /tzofen\.html|findAllAdaptive|function\s+findAll|els_search_core_v1/);
   assert.doesNotMatch(classic, /findAllAdaptive|function\s+findAll|els_search_core_v1|verifyBatch\(/);

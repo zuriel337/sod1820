@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { BRAND_LOCKUP_2029 } from "../lib/brandAssets2029.js";
-import { use2029Palette } from "../lib/palette.js";
+import { use2029Palette } from "../lib/palette2029.js";
 import { signupAttribution, visitorId } from "../lib/acquisition.js";
 import { SUPABASE_ANON, SUPABASE_URL } from "../lib/supabase.js";
 import { captureAcquisition, captureArrivalSource, track } from "../lib/tracking.js";
 import "./early-access-2029.css";
+// Only the public build wraps this landing in the frame; loading it on demand keeps the default entry graph unchanged.
+const Sod2029Shell = React.lazy(() => import("../components/experience2029/Sod2029Shell.jsx"));
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 
 const CAMPAIGN = "early-access-2029";
 const SIGNUP_SOURCE = "whatsapp-early-access-2029";
@@ -24,6 +27,7 @@ export default function EarlyAccess2029Page() {
 
   useEffect(() => {
     document.title = "SOD1820 — המערכת החדשה נבנית";
+    if (PUBLIC_READING_RELEASE) return;
     try {
       captureArrivalSource();
       captureAcquisition();
@@ -39,6 +43,7 @@ export default function EarlyAccess2029Page() {
 
   async function submitEmail(event) {
     event.preventDefault();
+    if (PUBLIC_READING_RELEASE) return;
     const value = email.trim().toLowerCase();
     if (!validEmail(value)) {
       setState("invalid");
@@ -91,18 +96,19 @@ export default function EarlyAccess2029Page() {
     "--c-brand-glow": P.brandGlow,
   };
 
-  return (
-    <main className="sod29-early-access" style={themeVars} dir="rtl">
+  const Content = PUBLIC_READING_RELEASE ? "article" : "main";
+  const landing = (
+    <Content className="sod29-early-access" style={themeVars} dir="rtl">
       <div className="sod29-early-access-ambient" aria-hidden="true" />
 
       <header className="sod29-early-access-brand">
-        <img
+        {!PUBLIC_READING_RELEASE && <img
           src={BRAND_LOCKUP_2029.src}
           width={BRAND_LOCKUP_2029.width}
           height={BRAND_LOCKUP_2029.height}
           alt={BRAND_LOCKUP_2029.alt}
           className="sod29-early-access-lockup"
-        />
+        />}
         <p>המערכת החדשה של סוד 1820</p>
       </header>
 
@@ -173,7 +179,7 @@ export default function EarlyAccess2029Page() {
         <h2 id="early-access-signup-title">קבלו עדכון כשהשלב הבא של המערכת נפתח.</h2>
         <p>השאירו מייל ונשלח לכם את העדכון הראשון כשהכלים החדשים נפתחים לציבור.</p>
 
-        {state === "new" || state === "exists" ? (
+        {PUBLIC_READING_RELEASE ? <p role="status">עמוד הקמפיין נשמר לקריאה. ההרשמה אינה זמינה בפריוויו הזה.</p> : state === "new" || state === "exists" ? (
           <div className="sod29-early-access-success" role="status">
             {state === "new" ? "נרשמתם ✓ העדכון הראשון בדרך אליכם." : "אתם כבר רשומים ✓ נתראה בעדכון הבא."}
           </div>
@@ -221,6 +227,9 @@ export default function EarlyAccess2029Page() {
       <footer className="sod29-early-access-footer">
         <span>SOD1820</span><span>·</span><span>המערכת החדשה נבנית עכשיו</span>
       </footer>
-    </main>
+    </Content>
   );
+  return PUBLIC_READING_RELEASE
+    ? <Sod2029Shell surface="home" title="גישה מוקדמת" introVariant="none">{landing}</Sod2029Shell>
+    : landing;
 }

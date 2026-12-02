@@ -4,11 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { track, getVisitorId } from "../lib/tracking.js";
 import { saveMatrix, saveMatrixAnon, getSavedMatrices, getMatrixById, moderateMatrix } from "../lib/elsMatrices.js";
-import { savedMatrixToItem, savedMatrixMatchesAxis } from "../lib/elsSavedMatrix.js";
+import { elsMatrixLoadKey, savedMatrixToItem, savedMatrixMatchesAxis, elsAxisReadingMatches } from "../lib/elsSavedMatrix.js";
 import { addContribution } from "../lib/contributions.js";
 import { supabase } from "../lib/supabase.js";
 import { thumb } from "../lib/img.js";
-import { newInteractionId } from "../lib/research/interactionCorrelation.js";
+import { newInteractionId, safeInteractionId } from "../lib/research/interactionCorrelation.js";
 import SubscribeGate from "./SubscribeGate.jsx";
 import { useUniversalWorkspace } from "../lib/research/useUniversalWorkspace.js";
 import { elsStateToUniversalFindings } from "../lib/research/universalFinding.js";
@@ -68,14 +68,26 @@ function rowToItem(m) {
 //    buildJourneyPromotion/buildJourneyRestore ({term,skip,start,dir,hitId,words,scope}) — נשלח לכלי
 //    דרך *אותו* מסלול "load-matrix" הקיים (לא מסלול-טעינה שני), כי הכלי כבר יודע לקרוא את השדות האלה.
 //    onLoadError נקרא כש-loadMatrix בכלי לא מצא את המונח/העוגן המדויק (postMessage type="load-error").
-export default function TzofenEmbed({ seed = "", full = false, matrix = null, fromTopic = null, onQuality = null, onState = null, hiddenBridge = false, engineOnly = false, experience2029 = false, showResearchBusWhenHiddenBridge = false, onGate = null, onOnboardingRequired = null, onOperation = null, lensRequest = null, onLens = null, controlRequest = null, searchRequest = null, cancelRequest = null, findingsRequest = null, findingControlRequest = null, actionRequest = null, saveRequest = null, onSaveResult = null, workspaceRequest = null, onWorkspaceAdded = null, contextRequest = null, journeyLoad = null, onLoadError = null }) {
+export default function TzofenEmbed({ seed = "", full = false, matrix = null, fromTopic = null, onQuality = null, onState = null, hiddenBridge = false, engineOnly = false, experience2029 = false, progressiveOpen = false, showResearchBusWhenHiddenBridge = false, onGate = null, onOnboardingRequired = null, onOperation = null, lensRequest = null, matrixWindowRequest = null, onLens = null, controlRequest = null, searchRequest = null, cancelRequest = null, findingsRequest = null, findingControlRequest = null, actionRequest = null, saveRequest = null, onSaveResult = null, workspaceRequest = null, onWorkspaceAdded = null, contextRequest = null, journeyLoad = null, onLoadError = null, exactSkipProbe = null, onExactSkipProbeResult = null, formsPreviewRequest = null, onFormsPreviewResult = null, onEngineReady = null }) {
   const { isAdmin, verified, user } = useAuth();
   const navigate = useNavigate();
   const tier = isAdmin ? "admin" : verified ? "registered" : "anon";
   const iframeRef = useRef(null);
+  const readyDocumentRef = useRef(null);
+  const exactProbeRef = useRef(null);
+  const searchDelivery = useRef(null);
+  const sendSearch = useCallback((request) => {
+    if (!request?.kind || !readyDocumentRef.current || readyDocumentRef.current !== iframeRef.current?.contentDocument) return;
+    if (searchDelivery.current === request) return;
+    searchDelivery.current = request;
+    iframeRef.current?.contentWindow?.postMessage(
+      { source: "sod-host", type: "native-search", request, requestId: request.seq }, window.location.origin);
+  }, []);
   const engineRequestsRef = useRef(new Map());
   useEffect(() => () => { for (const controller of engineRequestsRef.current.values()) controller.abort(); engineRequestsRef.current.clear(); }, []);
   const lastKeyRef = useRef(null);   // זהות-הצופן שנטענה לאחרונה — מונע טעינה-חוזרת מיותרת (סרט חוזר) על שינויי-שדה
+  const journeyKeyRef = useRef(null);
+  const pendingLoadRef = useRef(null);
   const findingsRef = useRef({ id: null, sig: null });   // 🎯 חתימת-הממצאים — לשליחת update-findings בלי טעינה-מלאה
   const [gate, setGate] = useState(null); // { reason: 'limit' | 'cross' }
   const gateDialogRef = useRef(null);
@@ -126,6 +138,10 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     //    לתוך cart/research_items הקיים (Pass 1), ומאפשר בעתיד "פתח מחדש" מדויק דרך journeyLoad.
     const snap = makeJourneySnapshot(d, {});
     if (snap) axisFinding.projection = { ...axisFinding.projection, journeySnapshot: snap };
+    // The same occurrence is one finding (its id is the engine's occurrence_id): saving it again in another spelling
+    // (התשפז / התשפ״ז) keeps the spelling it was first saved with for display.
+    const existing = [...workspace.findings, ...workspace.savedFindings, ...workspace.pinnedFindings].find(f => f?.id === axisFinding.id);
+    if (existing?.subject) axisFinding.subject = existing.subject;
     workspace.upsertFinding(axisFinding);
     setAddedToast(true);
     onWorkspaceAdded?.();
@@ -173,6 +189,18 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         { source: "sod-host", ...msg }, window.location.origin);
     } catch { /* noop */ }
   }, []);
+
+  // Queue explicit probes until this iframe document has registered its listener.
+  // A retry uses a new requestId. Repeat ready pings are not new user actions.
+  const sendExactSkipProbe = useCallback((request) => {
+    if (!request) return;
+    const document = iframeRef.current?.contentDocument;
+    if (!document || readyDocumentRef.current !== document) return;
+    const key = JSON.stringify(request), previous = exactProbeRef.current;
+    if (previous?.key === key && (previous.completed || previous.document === document)) return;
+    exactProbeRef.current = { key, document, requestId: request.requestId, completed: false };
+    postToTool({ type: "probe-exact-skip", request });
+  }, [postToTool]);
 
   // 🖼️ שולף את מטריצות-הענן המאושרות (els_records published) ומזרים אותן לכלי לגלריה
   const pushSavedMatrices = useCallback(async () => {
@@ -233,7 +261,12 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         && nrm(d.term) === nrm(contextMatrix.search_term)
         && Math.abs(d.skip || 0) === (contextMatrix.skip_distance || 0)
         && (d.scope || "torah") === (contextMatrix.scope || "torah"));
-      const editId = native ? null : (d.editId || (isReSave ? contextMatrix.id : null));
+      // An explicitly opened, owned private record must update its exact id. The
+      // native draft upsert remains for a newly created record that has no route id.
+      const nativeOpenedEditId = native && matrix?.id && savedMatrixMatchesAxis(matrix, savedState)
+        && matrix.owner_user_id === user?.id && matrix.visibility === "private"
+        && !matrix.self_published && matrix.status !== "published" ? matrix.id : null;
+      const editId = native ? nativeOpenedEditId : (d.editId || (isReSave ? contextMatrix.id : null));
       let editMatrix = null;
       if (editId) {
         editMatrix = editId === contextMatrix?.id ? contextMatrix : await getMatrixById(editId);
@@ -256,10 +289,24 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       const canUpdateNative = privateNative && contextMatrix?.owner_user_id === user?.id
         && contextMatrix?.visibility === "private" && !contextMatrix?.self_published
         && contextMatrix?.status !== "published" && savedMatrixMatchesAxis(contextMatrix, savedState);
-      const shapeUrl = !privateSave && d.shape ? await uploadCipherCard(d.shape) : null;
-      const imageUrl = (!privateSave && d.image ? await uploadCipherCard(d.image) : null) || shapeUrl;
-      const positions = { ...(canUpdateNative ? contextMatrix.positions : privateClassic ? editMatrix?.positions : {}), findings: d.findings || [], postUrl: d.postUrl || "", postTitle: d.postTitle || "",
+      let shape = d.shape, image = d.image;
+      if (native && !privateSave) {
+        try {
+          const { createElsPublicationMedia } = await import("./experience2029/elsMatrixCard2029.js");
+          const media = await createElsPublicationMedia({
+            ...savedState, displayTitle: saveRequest.title, axisReading: saveRequest.axisReading,
+          });
+          shape = media.shape || shape;
+          image = media.image || image;
+        } catch { /* Existing engine image remains available if canvas drawing fails. */ }
+      }
+      if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
+      const shapeUrl = !privateSave && shape ? await uploadCipherCard(shape) : null;
+      const imageUrl = (!privateSave && image ? await uploadCipherCard(image) : null) || shapeUrl;
+      const positions = { ...(canUpdateNative ? (editMatrix || contextMatrix).positions : privateClassic ? editMatrix?.positions : {}), findings: d.findings || [], postUrl: d.postUrl || "", postTitle: d.postTitle || "",
         quality: d.quality || null, shapeUrl: shapeUrl || null, hideMain: !!d.hideMain, searchWindow: d.searchWindow || null, view: d.view || null };
+      if (native && typeof saveRequest.axisReading === "string" && saveRequest.axisReading.length <= 200
+        && elsAxisReadingMatches(savedState, saveRequest.axisReading)) positions.axisReading = saveRequest.axisReading;
       const engineDetail = buildEngineDetail(d, savedState);
       // Native private saves retain the existing exact-identity upsert. Classic
       // updates retain server ownership/publication checks and never downgrade
@@ -272,12 +319,18 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         });
         if (!error) {
           postToTool({ type: "saved", ok: true, status: "updated" });
+          if (native) {
+            let row = null;
+            try { row = await getMatrixById(editId); } catch { /* the update committed; use the verified target */ }
+            if (row) nativeSavedRowRef.current = row;
+            completeNative({ ok: true, id: editId, row: row || editMatrix, status: "updated" });
+          }
           if (user) setSavedToast({ status: "updated" });   // 💾 קישור חוזר לדף-המחקר
           pushSavedMatrices();   // הצופן הקיים עודכן במקום → מרעננים את הגלריה בכלי
           return;
         }
         // עדכון נכשל: אם המשתמש התכוון *במפורש* לעדכן (editId מהכלי) — לא יוצרים כפילות שקטה, מדווחים כשל.
-        if (d.editId || privateSave) { postToTool({ type: "saved", ok: false }); return; }
+        if (d.editId || privateSave) { postToTool({ type: "saved", ok: false }); if (native) completeNative({ ok: false, error: "update_failed" }); return; }
         // אחרת (re-save היוריסטי לפי מונח/דילוג) → ממשיך לשמירה-חדשה/גרסה למטה
       }
 
@@ -304,13 +357,14 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           postToTool({ type: "saved", ok: true, status: row.status || "saved" });
           completeNative({ ok: true, id, row, status: row.status || "saved" }); return;
         }
-        const st = privateSave ? "draft" : isAdmin ? "published" : (isReSave ? "variant" : "pending");
+        const receipt = privateSave ? null : await getMatrixById(id).catch(() => null);
+        const st = privateSave ? "draft" : receipt?.status === "pending" && isReSave ? "variant" : receipt?.status || "saved";
         postToTool({ type: "saved", ok: true, status: st });
         // 🎉 כניסה 1: אחרי השמירה הראשונה — מודל-חגיגה להכנת-תיק. אחרת: טוסט-שמירה חוזר עם קישור לדף-המחקר.
         let firstTime = false;
         try { firstTime = !localStorage.getItem("sod_dossier_prompted_v1"); if (firstTime) localStorage.setItem("sod_dossier_prompted_v1", "1"); } catch { /* noop */ }
         if (firstTime && !privateSave) setDossierPrompt(true); else setSavedToast({ status: st });
-        if (isAdmin) pushSavedMatrices();   // אדמין → פורסם מיד → מרעננים את הגלריה בכלי
+        if (st === "published") pushSavedMatrices();
       } else {
         // 👤 לא-רשום: שמירה עם visitor_id → «ממתין לאישור» (לא מתפרסם מיד)
         await saveMatrixAnon({ ...common, visitorId: getVisitorId(), authorName: d.author || null });
@@ -325,12 +379,12 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   // Keep the listener registered through synchronous Research Bus renders during dispatch.
   // Read current props/callbacks without removing a listener before it receives that same event.
   const messageContextRef = useRef(null);
-  messageContextRef.current = { verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, saveRequest, onSaveResult };
+  messageContextRef.current = { onEngineReady, verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, progressiveOpen, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult };
 
   // האזנה להודעות הכלי: לחיצת-יד (ready→שולח דרגה) + רישום חיפושים + בקשת-שער + שמירה
   useEffect(() => {
     async function onMsg(e) {
-      const { verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, saveRequest, onSaveResult } = messageContextRef.current;
+      const { verified, experience2029, postTier, saveToCloud, user, pushSavedMatrices, matrix, postToTool, navigate, isAdmin, onQuality, onState, onGate, onOnboardingRequired, onOperation, onLens, lensRequest, matrixWindowRequest, searchRequest, findingsRequest, onLoadError, journeyLoad, progressiveOpen, saveRequest, onSaveResult, exactSkipProbe, onExactSkipProbeResult, formsPreviewRequest, onFormsPreviewResult } = messageContextRef.current;
       if (e.origin !== window.location.origin) return;
       // G3: origin alone is not enough — any same-origin window (other tab/iframe/script) could spoof the tool.
       // Accept only messages whose source is this component's own iframe window.
@@ -338,6 +392,15 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       if (!toolWin || e.source !== toolWin) return;
       const d = e.data;
       if (!d || d.source !== "tzofen") return;
+      if (d.type === "forms-preview-result") { onFormsPreviewResult?.(d); return; }
+      if (d.type === "exact-skip-probe-result") {
+        const probe = exactProbeRef.current;
+        if (!exactSkipProbe || !probe || probe.completed || probe.document !== toolWin.document
+          || probe.key !== JSON.stringify(exactSkipProbe) || d.requestId !== probe.requestId) return;
+        probe.completed = true;
+        onExactSkipProbeResult?.(d);
+        return;
+      }
       if (d.type === "engine-cancel") {
         for (const id of Array.isArray(d.requestIds) ? d.requestIds : []) engineRequestsRef.current.get(id)?.abort();
         return;
@@ -349,18 +412,23 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           if (requestId) postToTool({ type: "engine-result", requestId, ok: false, error: "invalid_request" });
           return;
         }
+        if (engineRequestsRef.current.has(requestId)) return;
         const controller = new AbortController();
-        engineRequestsRef.current.get(requestId)?.abort();
         engineRequestsRef.current.set(requestId, controller);
         try {
           const payload = d.payload && typeof d.payload === "object" ? d.payload : {};
           const { data, error } = await supabase.functions.invoke("els-search-bridge", {
-            body: { op, ...payload, interaction_id: newInteractionId() },
+            body: { ...payload, op, interaction_id: safeInteractionId(d.interactionId) || newInteractionId() },
             signal: controller.signal,
           });
           if (controller.signal.aborted) return;
           if (error) {
-            postToTool({ type: "engine-result", requestId, ok: false, error: "bridge_error" });
+            const response = error.context;
+            const status = response?.status;
+            const failure = await response?.json?.().catch(() => null);
+            const reason = status === 429 ? "rate_limited" : failure?.error === "backend_timeout" ? "backend_timeout"
+              : status >= 500 ? "backend_error" : status === 403 ? "auth_required" : status ? "invalid_request" : "network_error";
+            if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: reason });
             return;
           }
           postToTool({
@@ -372,27 +440,41 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
             rate: data?.rate ?? null,
           });
         } catch {
-          if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: "bridge_error" });
+          if (!controller.signal.aborted) postToTool({ type: "engine-result", requestId, ok: false, error: "network_error" });
         } finally {
           if (engineRequestsRef.current.get(requestId) === controller) engineRequestsRef.current.delete(requestId);
         }
         return;
       }
       if (d.type === "ready") {
+        messageContextRef.current.onEngineReady?.();   // Operation Visibility Law: the opening meter ends when the engine says it is ready
         postTier();   // 🤝 הכלי מוכן — עונים לו בדרגת-המשתמש (סוגר את מרוץ-הטעינה: מנהל לא נחסם)
+        // The tool retries ready until tier arrives. Replaying one-shot commands
+        // on every ping can cancel the verification they just started. A real
+        // iframe reload has a new Document even though its WindowProxy is stable.
+        if (readyDocumentRef.current === toolWin.document) return;
+        readyDocumentRef.current = toolWin.document;
         pushSavedMatrices();   // 🖼️ מזרים את מטריצות-הענן לגלריה בכלי
         // 🧭 Research Journey exact-reopen (ELS continuity gap-close): journeyLoad is a one-shot
         //    action, but if it was already set BEFORE the iframe finished loading (e.g. a page
         //    mounted straight into "?finding=<id>"), the effect below fired before the tool
         //    registered its message listener and the postMessage was silently dropped — same
         //    load race already handled for lensRequest just below. Resend it here too.
-        if (journeyLoad) postToTool({ type: "load-matrix", item: journeyLoad });
-        else if (matrix) postToTool({ type: "load-matrix", item: rowToItem(matrix) });   // 🔗 עמוד-צופן קנוני
+        if (journeyLoad || matrix) {
+          const loadKey = elsMatrixLoadKey(matrix, journeyLoad);
+          lastKeyRef.current = elsMatrixLoadKey(matrix);
+          journeyKeyRef.current = journeyLoad ? loadKey : null;
+          pendingLoadRef.current = loadKey;
+          postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, progressiveOpen, interactionId: newInteractionId() });
+        }
+        sendExactSkipProbe(exactSkipProbe);
+        if (formsPreviewRequest) postToTool({ type: "preview-forms-batch", requestId: formsPreviewRequest.requestId, expressions: formsPreviewRequest.expressions });
         // 📜 בקשת-Lens פעילה (למשל Verse) שנוצרה לפני שה-iframe סיים לטעון — נשלחת שוב עכשיו,
         //    אחרת ה-postMessage הראשון היה עלול לרדת לפני שהמנוע רשם את המאזין שלו (אותו מרוץ-טעינה).
+        if (matrixWindowRequest) postToTool({ type: "request-lens", lens: "matrix-window", target: matrixWindowRequest });
         if (lensRequest) postToTool({ type: "request-lens", lens: lensRequest.lens, target: lensRequest.target || {} });
-        if (searchRequest?.kind) postToTool({ type: "native-search", request: searchRequest, requestId: searchRequest.seq });
-        if (Array.isArray(findingsRequest?.findings)) postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq });
+        sendSearch(searchRequest);
+        if (Array.isArray(findingsRequest?.findings)) postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch, interactionId: findingsRequest.interactionId });
         return;
       }
       if (d.type === "state") {
@@ -411,6 +493,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       }
       if (d.type === "operation") {
         // Only engine acknowledgements drive search progress; React does not infer completion from state ticks.
+        if (d.kind === "load" && d.requestId !== pendingLoadRef.current) return;
         onOperation?.(d);
         return;
       }
@@ -460,7 +543,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         onOnboardingRequired?.(d);
       } else if (d.type === "load-error") {
         // 🧭 Research Journey (Pass 2): loadMatrix בכלי לא מצא את המונח/העוגן-המדויק (hitId/start+dir).
-        onLoadError?.(d);
+        if (!d.requestId || d.requestId === pendingLoadRef.current) onLoadError?.(d);
       }
     }
     window.addEventListener("message", onMsg);
@@ -483,7 +566,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     if (contextRequest) postToTool({ type: "native-context", delta: contextRequest.delta });
   }, [contextRequest, postToTool]);
   useEffect(() => {
-    if (cancelRequest) postToTool({ type: "native-cancel", kind: cancelRequest.kind, requestId: cancelRequest.requestId });
+    if (cancelRequest) postToTool({ type: "native-cancel", kind: cancelRequest.kind, requestId: cancelRequest.requestId, keepPartial: cancelRequest.keepPartial === true });
   }, [cancelRequest, postToTool]);
 
   // 📜 בקשת-Lens (Verse/Context וכל עדשה עתידית) — נשלחת בכל שינוי אמיתי של lensRequest (הפעלה/כיבוי,
@@ -492,6 +575,11 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     if (!lensRequest) return;
     postToTool({ type: "request-lens", lens: lensRequest.lens, target: lensRequest.target || {} });
   }, [lensRequest, postToTool]);
+
+  // A scan can cancel when the viewport moves. Send the layout on its own channel, so the cancel cannot replace it.
+  useEffect(() => {
+    if (matrixWindowRequest) postToTool({ type: "request-lens", lens: "matrix-window", target: matrixWindowRequest });
+  }, [matrixWindowRequest, postToTool]);
 
   // 🎛️ Native Classic one-shot controls — presentation-only allowlist בתוך ה-Tzofen הקנוני.
   useEffect(() => {
@@ -502,15 +590,14 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   // 🔎 Native Classic search requests stay separate from presentation controls.
   // The iframe remains the only search executor and reuses its canonical auth/gate/ranking paths.
   useEffect(() => {
-    if (!searchRequest?.kind) return;
-    postToTool({ type: "native-search", request: searchRequest, requestId: searchRequest.seq });
-  }, [searchRequest, postToTool]);
+    sendSearch(searchRequest);
+  }, [searchRequest, sendSearch]);
 
   // 🎯 Native findings edits reuse the existing update-findings path.
   // The tool normalizes, bounds, recomputes, recolors and emits the resulting governed state.
   useEffect(() => {
     if (!Array.isArray(findingsRequest?.findings)) return;
-    postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq });
+    postToTool({ type: "update-findings", findings: findingsRequest.findings, requestId: findingsRequest.seq, foldSearch: findingsRequest.foldSearch, interactionId: findingsRequest.interactionId });
   }, [findingsRequest, postToTool]);
 
   // A native save is sent once for its explicit user action.
@@ -525,25 +612,25 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   //    ⚠️ רק כשזהות-הצופן מתחלפת (id/מונח/דילוג/היקף) — לא על כל שינוי-שדה (סטטוס וכו'),
   //    אחרת שינוי-סטטוס היה מריץ מחדש את כל הצופן + סרט-הצופן ללא צורך.
   useEffect(() => {
-    if (!matrix) { lastKeyRef.current = null; return; }
-    const key = [matrix.id, matrix.search_term, matrix.skip_distance, matrix.scope, matrix.start_index, matrix.direction, matrix.corpus_id].join("|");
-    if (lastKeyRef.current === key) return;
-    lastKeyRef.current = key;
-    postToTool({ type: "load-matrix", item: rowToItem(matrix) });
-  }, [matrix, postToTool]);
+    const savedKey = elsMatrixLoadKey(matrix), journeyKey = elsMatrixLoadKey(null, journeyLoad);
+    const savedChanged = lastKeyRef.current !== savedKey, journeyChanged = journeyKeyRef.current !== journeyKey;
+    lastKeyRef.current = savedKey;
+    journeyKeyRef.current = journeyKey;
+    const loadKey = journeyKey ? (journeyChanged && journeyKey) : (savedChanged && savedKey);
+    if (!loadKey || !readyDocumentRef.current) return;
+    pendingLoadRef.current = loadKey;
+    postToTool({ type: "load-matrix", item: journeyLoad || rowToItem(matrix), loadKey, progressiveOpen, interactionId: newInteractionId() });
+  }, [matrix, journeyLoad, progressiveOpen, postToTool]);
 
-  // 🧭 Research Journey (Pass 2, elsJourney.js): שחזור-מדויק דרך *אותו* מסלול "load-matrix" — לא
-  //    מסלול-טעינה נפרד. journeyLoad הוא loadItem חד-פעמי (buildJourneyPromotion/buildJourneyRestore);
-  //    שולחים בכל אובייקט-loadItem חדש (זהות לפי JSON — לא מזהה יציב כמו matrix.id, כי כל שחזור/קידום
-  //    הוא אירוע-פעולה, לא מצב-נשמר-לאורך-זמן).
-  const journeyKeyRef = useRef(null);
   useEffect(() => {
-    if (!journeyLoad) { journeyKeyRef.current = null; return; }
-    const key = JSON.stringify(journeyLoad);
-    if (journeyKeyRef.current === key) return;
-    journeyKeyRef.current = key;
-    postToTool({ type: "load-matrix", item: journeyLoad });
-  }, [journeyLoad, postToTool]);
+    if (!exactSkipProbe) { exactProbeRef.current = null; return; }
+    sendExactSkipProbe(exactSkipProbe);
+  }, [exactSkipProbe, sendExactSkipProbe]);
+
+  useEffect(() => {
+    if (!formsPreviewRequest) return;
+    postToTool({ type: "preview-forms-batch", requestId: formsPreviewRequest.requestId, expressions: formsPreviewRequest.expressions });
+  }, [formsPreviewRequest, postToTool]);
 
   // 🎯 ממצאים עודכנו בפאנל-הניהול (הוסר/נוסף ממצא) — מרעננים את הצביעה בכלי בלי לטעון-מחדש 2.2MB.
   //    דילוג על הטעינה-הראשונה של כל צופן (load-matrix כבר צובע); שולחים רק כשהחתימה משתנה על אותו id.
@@ -709,9 +796,9 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
               <div style={{ fontFamily: "'Frank Ruhl Libre',serif", fontWeight: 800, fontSize: 14.5, lineHeight: 1.3 }}>
                 {savedToast.status === "updated" ? "עודכן בתיק המחקר שלך"
                   : savedToast.status === "draft" ? "נשמר אצלך באופן פרטי — לא נשלח לפרסום"
-                  : savedToast.status === "published" ? "פורסם לתיק המחקר — גלוי לחוקרים"
+                  : savedToast.status === "published" ? "הצופן פורסם בספריית הצפנים"
                   : savedToast.status === "variant" ? "נשמר כגרסה — ממתין לאישור"
-                  : "נשמר לתיק המחקר שלך — ממתין לאישור לפומבי"}
+                  : savedToast.status === "pending" ? "הצופן נשמר וממתין לאישור" : "הצופן נשמר בחשבון שלך"}
               </div>
               <div style={{ color: "#9fb2e6", fontSize: 11.5, marginTop: 1 }}>הצופן שמור בדף החוקר שלך.</div>
             </div>

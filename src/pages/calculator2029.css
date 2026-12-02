@@ -254,7 +254,7 @@
   flex: 0 0 auto;
   font-size: clamp(28px, 7vw, 48px);
   font-weight: 900;
-  color: var(--s29-accent);
+  color: var(--s29-accent-text);
 }
 
 .sod29-calc2029-actions {
@@ -301,21 +301,7 @@
   gap: 4px;
 }
 
-.sod29-calc2029-trace-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 
-.sod29-calc2029-trace-steps span {
-  border: 1px solid var(--s29-line);
-  border-radius: 999px;
-  padding: 6px 9px;
-  color: var(--s29-ink);
-  background: var(--s29-panel);
-  letter-spacing: 0;
-  font-size: 14px;
-}
 
 .sod29-calc2029-next {
   background: color-mix(in srgb, var(--s29-accent) 5%, var(--s29-panel-soft));
@@ -445,7 +431,7 @@
 }
 
 .sod29-calc-compare-b-result {
-  color: var(--s29-accent);
+  color: var(--s29-accent-text);
   font-size: 18px;
 }
 
@@ -618,7 +604,7 @@
 }
 
 .sod29-calc2029-handoff a {
-  color: var(--s29-accent);
+  color: var(--s29-accent-text);
   font-weight: 700;
   text-decoration: none;
 }

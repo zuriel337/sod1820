@@ -1,22 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import SpatialMethodStage2029 from '../gematria2029/SpatialMethodStage2029.jsx';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
 import { WORLD_SOURCE_DIRECTIONS, REVIEWED_SOURCE_WITNESSES, fetchWorldSourceConnections, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
 
-// Composite operands come from the canonical nested trace. Letter rendering stays with
-// the existing shared Stage; unsupported variants are never relabelled as ordinary Miluy.
-function CompositeTrace({ trace }) {
-  if (trace.trace_kind !== 'COMPOSITE') return null;
-  return <div data-composite-trace>
-    <p>פעולה מן המנוע: {trace.steps?.operator === 'diff' ? 'הפרש' : trace.steps?.operator}</p>
-    {(trace.steps?.components || []).map((component, index) => <p key={index}>
-      {component.component_method} · <b>{component.component_value}</b>
-    </p>)}
-    <p>תוצאת המנוע: <b>{trace.result}</b></p>
-  </div>;
-}
+const SpatialMethodStage2029 = React.lazy(() => import('../gematria2029/SpatialMethodStage2029.jsx'));
+
 function Witness({ witness, research, shell, select }) {
+  const [calculationOpen, setCalculationOpen] = useState(false);
   const { source } = witness;
   const remember = (calculation = null) => {
     select(witness);
@@ -58,19 +48,18 @@ function Witness({ witness, research, shell, select }) {
             {entry.expression} · {entry.method === 'קדמי' ? 'משולש (קדמי)' : entry.method} · {entry.verified.value}
           </button> : <p>{entry.expression} · {entry.method}: החישוב אינו זמין לאימות</p>}
         </div>)}
-        <details className="sod29-world-calculation-depth"><summary>כל השיטות ופירוט החישוב</summary>
-          {witness.calculations.map((entry, index) => <section key={index} data-calculation-detail={entry.method}>
+        <details className="sod29-world-calculation-depth" onToggle={(event) => setCalculationOpen(event.currentTarget.open)}><summary>כל השיטות ופירוט החישוב</summary>
+          {calculationOpen ? witness.calculations.map((entry, index) => <section key={index} data-calculation-detail={entry.method}>
             <h4>{entry.expression} · {entry.method === 'קדמי' ? 'משולש (קדמי)' : entry.method}</h4>
             {entry.verified ? <>
               <button className="sod29-action" onClick={() => calculate(entry.verified)}>לעיון בהיכל · {entry.verified.value}</button>
               <p>תוצאה {entry.verified.value} · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
-              <CompositeTrace trace={entry.verified.trace} />
-              <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method}
+              <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}><SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method}
                 trace={entry.verified.trace} expectedValue={entry.verified.value} depth="S2"
-                onOpenHeichal={() => calculate(entry.verified)} />
+                onOpenHeichal={() => calculate(entry.verified)} /></React.Suspense>
               <details><summary>פרטי המנוע והמקור</summary><code>{source.sourceRef}</code><pre>{JSON.stringify(entry.verified.trace, null, 2)}</pre></details>
             </> : <p>אין תוצאה מאומתת זמינה. הערך ההיסטורי המצוטט נשמר במקור.</p>}
-          </section>)}
+          </section>) : null}
         </details>
       </div> : null}
       <div className="sod29-actions">
@@ -93,8 +82,12 @@ function Witness({ witness, research, shell, select }) {
               <h4>{p.galleryName || `גלריה ${p.wpGalleryId}`} · מיקום שמור {p.ordering}</h4>
               <p>{p.originalName}</p><p className="sod29-world-original-caption">{p.originalCaption}</p>
               <p>{Object.values(p.originalCredit || {}).filter(Boolean).join(' · ')}</p>
-              {route?.href ? <a className="sod29-action" href={route.href} target="_blank" rel="noreferrer" onClick={() => remember()}>פתח את הגלריה המקורית בשלמותה</a> : null}
-              <small>הגלריה נפתחת בסדרה המקורי; מיקום התמונה נשמר כאן. תאריכי העלאה ותיקייה אינם תאריכי אירוע מאומתים.</small>
+              {route?.href ? <Link className="sod29-action" to={route.href} onClick={(event) => {
+                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                leave(route.href, { id: p.galleryImageId, type: 'image', label: p.originalName || witness.title, href: route.href });
+              }}>לתמונה המדויקת בגלריה ב־2029</Link> : <small>לא נשמר מיקום גלריה תקין לפתיחה.</small>}
+              <small>הסדר, הכיתוב והקרדיט המקוריים נשמרים. תאריכי העלאה ותיקייה אינם תאריכי אירוע מאומתים.</small>
             </section> : null;
           })}
         </details>
