@@ -42,7 +42,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029 } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST } from "./PostLatestUpdates2029.jsx";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -347,7 +347,8 @@ function HomeWeekLine({ pulse, before }) {
 function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
-    <div><h1>{HOME_FIRST_WORDS.heading}</h1></div>
+    <div><h1>{HOME_FIRST_WORDS.heading}</h1>
+      <div className="h29-royal-cta"><Link className="r29-btn is-primary" to="/start">התחילו לחקור</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
     <HomeGematriaLine2029 />
     <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
@@ -483,16 +484,36 @@ export default function HomeComposition2029({
   const lead = data.posts[0] || null;
   const [seen, setSeen] = useState(readSeen);
   const see = (key) => setSeen((current) => (current[key] ? current : markSeen(key, current)));
-  return <div className="h29 h29-launch" data-r29-surface="front" data-experience-capability="home-composition" onClickCapture={event => {
+  return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={event => {
     const link = event.target.closest?.("a[href]");
     const href = link?.getAttribute("href");
     if (link && !link.hasAttribute("download") && (!link.target || link.target === "_self") && href?.startsWith("/") && !href.startsWith("//") && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(href);
   }}>
     <HomeOpening onNavigate={onNavigate} />
-    <PostLatestUpdates2029 home postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
-      <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
-    </PostLatestUpdates2029>
-    <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} />
+    <div className="h29-band" data-home-band="true">
+      <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
+        <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
+      </PostLatestUpdates2029>
+      <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} />
+    </div>
+    <Section label="כלים וכניסות">
+      <div className="h29-portions">
+        {calculator}
+        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
+          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
+        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
+        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
+        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
+        {!corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
+          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
+        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
+          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
+        {journeyLocked
+          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
+          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
+        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
+      </div>
+    </Section>
     <div ref={streamVideoRef} className="h29-stream-slot">
       {streamVideoAdmitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
     </div>
@@ -576,24 +597,6 @@ export default function HomeComposition2029({
       </div>
     </Section> : null}
 
-    <Section label="כלים וכניסות">
-      <div className="h29-portions">
-        {calculator}
-        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
-          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
-        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
-        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
-        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
-        {!corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
-          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
-        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
-          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
-        {journeyLocked
-          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
-          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
-        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
-      </div>
-    </Section>
 
     {entry}
     {continuity}

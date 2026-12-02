@@ -27,12 +27,14 @@ test("the destinations are existing public addresses and an unusable term goes n
   assert.equal(homeSearchHref("number", "a\u0000b"), null);
 });
 
-test("the opening drops the tagline and keeps one h1; the Home is the front surface", () => {
+test("the opening drops the tagline and keeps one h1; the Home is royal brown (the blue role stays in the layer, unused by the Home)", () => {
   const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
   const opening = home.slice(home.indexOf("function HomeOpening"), home.indexOf("// Entrances (ZURIEL"));
   assert.doesNotMatch(opening, /tagline/);
   assert.match(opening, /<h1>\{HOME_FIRST_WORDS\.heading\}<\/h1>/);
-  assert.match(home, /className="h29 h29-launch" data-r29-surface="front"/);
+  assert.doesNotMatch(home, /data-r29-surface="front"/, "ZURIEL 2.12.2026 (\"רויאל חום\"): the Home is brown and gold; the front role is one attribute away");
+  assert.match(opening, /to="\/start"/);
+  assert.match(opening, /HOME_FIRST_WORDS\.series\.href/);
 });
 
 function fixture() {

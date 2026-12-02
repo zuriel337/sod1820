@@ -562,6 +562,10 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
   padding: clamp(12px, 3vw, 24px);
 }
 .h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
+/* The order of the Legacy royal home in today's design (ZURIEL 2.12.2026): the opening, then ONE band (the five newest updates beside the flagship card; stacked on a phone), then the tools. */
+.h29-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; align-items: start; }
+@container h29 (min-width: 821px) { .h29-band { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.h29-royal-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
 .h29-gem-line { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-inline-size: 100%; min-inline-size: 0; text-decoration: none; color: var(--s29-ink); }
 .h29-gem-line-text { display: grid; min-inline-size: 0; line-height: 1.25; }
 .h29-gem-line-text small { color: var(--s29-muted); font-size: 13px; }
