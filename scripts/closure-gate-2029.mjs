@@ -20,6 +20,7 @@
 //                                                           still valid (<=30 min, same main, no branch moved) is shown instead of re-read; --refresh forces a read
 //   --declare --task K --actor A --scope <paths> [--mode WRITE|READ_ONLY] [--claim-id id]
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
@@ -35,6 +36,9 @@ export const FREEZE_TASK_KEY = "CLOSURE_GATE_FREEZE_337_20261201";
 // A claim-like status: the word stands on its own (IN_PROGRESS, BEFORE, CLAIM, WORKING); DEPLOY_IN_PROGRESS is not a claim.
 export const CLAIM_RE = /(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)|בעבודה/i;
 export const APPROVAL_STATUS = "ZURIEL_APPROVAL_RECORDED";
+// A preservation ref (archive/…, created by the cleanup procedure) keeps history for restore. It carries the whole tree or a source package and is not work in progress:
+// read as a work item it "overlaps" every PR. It is never a claim, an owner or a candidate for closure by this gate.
+export const isPreservationRef = name => /^archive\//.test(String(name || ""));
 export const MAX_OWNED_MENTIONS = 6;   // a row naming more PRs or branches than this is a report, not an ownership claim
 
 // Classes decide what a session may do next. Age and silence are attributes, never a class: nothing is inferred to be abandoned.
@@ -404,9 +408,13 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
 
 // One row per task (latest status, actor, next step) with the paths, branches and PR numbers its rows named in 30 days, plus recorded
 // approvals and the freeze. Aggregated in SQL so the export stays small (read budget); the rows keep the shape the gate parses.
-export const WORKLOG_QUERY = `-- READ ONLY (inter_agent_coordination_law v18). Save the JSON result to a file and pass it as --worklog.
+const LOG_BASE = "select w.* from work_log w where w.archived = false and w.superseded_by_id is null and not exists (select 1 from work_log closure where closure.parent_assignment_id = w.id and closure.created_at >= w.created_at and closure.status ~ '^AFTER_.*(SCOPE_RELEASED|OWNERSHIP_RELEASED)' and w.status ~ '^BEFORE')";
+export const WORKLOG_QUERY = `-- READ ONLY (inter_agent_coordination_law v18). Pass the result file as --worklog (a result too large for the conversation is saved by the tool as a file: no copying).
+-- B1 (2.12.2026): the rows come from work_log itself (non-archived, non-superseded, claims not yet released), NOT from the view work_log_current: that view keeps only the latest 100 rows plus a narrow list of
+-- active statuses, so it hides older BEFORE/IN_PROGRESS claims and the freeze row from the gate.
 -- One row per task_key AND actor (two agents on one task_key are two holders): latest status, first row time, all row ids, session.
-with r as (select * from work_log_current where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
+with lg as (${LOG_BASE}),
+r as (select * from lg where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
 t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r),
 m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
 b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
@@ -417,10 +425,10 @@ select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.di
   'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
 from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor)
 union all
-select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from work_log_current
+select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
 union all
-(select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from work_log_current where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
+(select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), null, null, null from lg where task_key = '${FREEZE_TASK_KEY}' order by created_at desc limit 1);`;
 
 // ── Readers (GitHub, git, files) ────────────────────────────────────────────────────────────────────────────────────────────
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 << 20 }).trim();
@@ -499,15 +507,16 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
   const since = Math.floor(now / 1000) - RECENT_BRANCH_DAYS * 86400;
   for (const line of git("for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)\t%(committerdate:unix)").split("\n")) {
     const [name, sha, t] = line.split("\t");
-    if (!name || name === "HEAD" || name === "main" || prHeads.has(name) || Number(t) < since) continue;
+    if (!name || name === "HEAD" || name === "main" || isPreservationRef(name) || prHeads.has(name) || Number(t) < since) continue;
     let facts; try { facts = gitFacts(cwd, main, sha); } catch { facts = { inMain: false, allPatchesInMain: false, absorbedPct: null, behind: null, historyUnavailable: true, files: [] }; }
     if (facts.inMain) continue;
     items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, checks: [] });
   }
   const wl = worklogFile ? readWorklog(worklogFile) : { rows: null };
   const rows = wl.rows;
+  const exportMeta = wl.meta || null, exportProblem = wl.integrity === "mismatch" ? "ייצוא היומן פגום: מספר השורות או הגיבוב שלהן אינם תואמים לשורת הביקורת של המסד (העתקה שלא נאמנה או קובץ חתוך). לא נקרא; להריץ שוב ולהעביר את הקובץ שהכלי שמר." : null;
   let actionMap = null; try { actionMap = JSON.parse(readFileSync(join(cwd, "docs/site-action-map-2029.json"), "utf8")); } catch { /* meaning overlap then uses files and imports only */ }
-  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, actionMap, cwd };
+  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, exportMeta, exportProblem, actionMap, cwd };
 }
 
 // A work-log export counts only if it is a non-empty list of rows with timestamps. An error object, an empty list or a truncated
@@ -517,8 +526,90 @@ export function normalizeRows(raw) {
   if (!Array.isArray(rows) || rows.length === 0) return null;
   return rows.every(r => r && typeof r === "object" && Number.isFinite(Date.parse(r.created_at))) ? rows : null;
 }
+
+// B1 (ZURIEL 2.12.2026): the export reaches the gate WITHOUT hand copying. A result too large for the conversation is saved by the Supabase tool to a file
+// whose body is {"result":"...<untrusted-data-ID>[rows]</untrusted-data-ID>..."}; the gate reads that file as it is. A plain JSON list (the previous format) still works.
+export function exportPayload(text) {
+  let raw = JSON.parse(text);
+  if (raw && typeof raw === "object" && !Array.isArray(raw) && typeof raw.result === "string") {
+    // The tag that opens the DATA is the one followed by the JSON itself (the preamble also names the tag, followed by prose); the closing tag carries the same id.
+    const m = raw.result.match(/<untrusted-data-([^>]+)>\s*([\[{][\s\S]*?)\s*<\/untrusted-data-\1>/);
+    raw = m ? JSON.parse(m[2]) : null;
+  }
+  return raw;
+}
+
+// A focused export ends with one meta row computed by the database over the rows it returned: their count and a digest of their content. A copy that dropped,
+// added or altered a row (a hand transcription, a truncated file) cannot reproduce it, so it is "unread", never "read with a gap". Full legacy exports have no meta row.
+export const EXPORT_META_KEY = "__EXPORT_META__";
+const ROW_SEP = "\x1f";
+const rowDigestText = r => [r.id, r.task_key, r.from_actor, r.status, r.topic, r.what_we_did, r.open_threads, r.assignment_scope].filter(v => v !== null && v !== undefined).map(String).join(ROW_SEP);
+export function exportDigest(rows) {
+  const parts = rows.map(r => ({ id: String(r.id), h: createHash("md5").update(rowDigestText(r), "utf8").digest("hex") })).sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+  return createHash("md5").update(parts.map(x => x.h).join(""), "utf8").digest("hex");
+}
+export function verifyExport(rows) {
+  if (!Array.isArray(rows)) return { rows: null };
+  const meta = rows.find(r => r && r.task_key === EXPORT_META_KEY);
+  if (!meta) return { rows, meta: null };
+  const body = rows.filter(r => r !== meta);
+  const f = String(meta.what_we_did || ""), n = Number((f.match(/(?:^|;)n=(\d+)/) || [])[1]), digest = (f.match(/(?:^|;)digest=([0-9a-f]{32})/) || [])[1];
+  let keys = null; try { keys = JSON.parse(meta.open_threads); if (!Array.isArray(keys)) keys = null; } catch { keys = null; }
+  if (!Number.isInteger(n) || n !== body.length || !digest || digest !== exportDigest(body) || !keys) return { rows: null, integrity: "mismatch" };
+  return { rows: body, meta: { mode: (f.match(/(?:^|;)mode=(\w+)/) || [])[1] || "focused", keys: new Set(keys), n, at: meta.created_at } };
+}
+// A focused export only holds the rows that mention the open work it was built for: a PR or branch it does not know has an unread owner, not "no owner".
+export function exportCoversItems(meta, items) {
+  if (!meta) return { ok: true, missing: [] };
+  const missing = (items || []).filter(it => !((it.branch && meta.keys.has(it.branch)) || (it.number && meta.keys.has(`#${it.number}`)))).map(it => it.label || it.branch);
+  return { ok: !missing.length, missing };
+}
+
 export function readWorklog(file) {
-  try { return { rows: normalizeRows(JSON.parse(readFileSync(file, "utf8"))), at: statSync(file).mtime.toISOString() }; } catch { return { rows: null }; }
+  try {
+    const at = statSync(file).mtime.toISOString();
+    const rows = normalizeRows(exportPayload(readFileSync(file, "utf8")));
+    const v = verifyExport(rows);
+    return v.rows ? { rows: v.rows, meta: v.meta || null, at } : { rows: null, integrity: v.integrity || null };
+  } catch { return { rows: null }; }
+}
+
+// The focused export: the same per-task rows as the full export, kept only when the log can matter to a decision of the gate:
+//   a claim (the group's latest status is claim-like: the gate's activeClaims reads exactly that), the task being written,
+//   a row that names an open PR or recent branch (the owner record), the recorded approvals and the freeze. It is a superset of what ownerRecord,
+//   activeClaims and the approval gate read, built from the SAME columns, so no overlap the gate could see is dropped.
+export function focusedWorklogQuery({ keys, taskKey = null }) {
+  const list = [...new Set(keys || [])].filter(Boolean).sort();
+  const body = WORKLOG_QUERY.split("\n").filter(l => !l.startsWith("--")).join("\n").trim().replace(/;\s*$/, "");
+  const taskCond = taskKey ? "x.task_key = $t$" + String(taskKey).replace(/\$/g, "") + "$t$ or " : "";
+  // The pattern is built INSIDE the query from the one key list below (PR numbers by number, branches escaped), so the list that the gate later checks for coverage and the pattern cannot differ.
+  const esc = "regexp_replace(key, '([.*+?^$and{}()|\\[\\]\\\\])', '\\\\\\1', 'g')".replace("$and", "$");
+  return [
+    "-- READ ONLY, FOCUSED (B1, 2.12.2026). The result is saved to a file by the tool when it is large; pass that file as --worklog, no copying.",
+    "-- The last row is the export's own integrity row (count + digest of the rows); a damaged copy is refused by the gate.",
+    "with x as (" + body + "),",
+    "k as (select jsonb_array_elements_text($j$" + JSON.stringify(list) + "$j$::jsonb) key),",
+    "pat as (select coalesce('(' || string_agg(case when key ~ '^#[0-9]{3,5}$' then key || '(?![0-9])' else " + esc + " end, '|') || ')', '(?!x)x') p from k),",
+    "f as (select x.* from x where x.status = '" + APPROVAL_STATUS + "' or x.task_key = '" + FREEZE_TASK_KEY + "' or " + taskCond + "x.status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)|בעבודה'",
+    "  or (coalesce(x.topic,'')||E'\\n'||coalesce(x.what_we_did,'')||E'\\n'||coalesce(x.open_threads,'')||E'\\n'||coalesce(x.assignment_scope,'')) ~ (select p from pat)),",
+    "d as (select count(*) n, coalesce(md5(string_agg(md5(concat_ws(E'\\x1f', f.id::text, f.task_key, f.from_actor, f.status, f.topic, f.what_we_did, f.open_threads, f.assignment_scope)), '' order by f.id::text)), md5('')) digest from f)",
+    "select f.* from f",
+    "union all",
+    "select '00000000-0000-4000-8000-000000000000'::uuid, '" + EXPORT_META_KEY + "', 'GATE', now(), now(), array[]::uuid[], null, null::boolean, 'EXPORT_META', 'focused',",
+    "  'n='||d.n||';digest='||d.digest||';mode=focused', (select jsonb_agg(key order by key)::text from k), null from d;",
+  ].join("\n");
+}
+// Keys of the open work, from GitHub and git only (the same sources as the board, without reading checks).
+export function liveKeys({ cwd = process.cwd(), now = Date.now() } = {}) {
+  const git = (...a) => run("git", a, cwd);
+  git("fetch", "-q", "--no-tags", "origin");
+  const keys = new Set();
+  for (let p = 1; p < 10; p++) { const l = ghRetry(`repos/${REPO}/pulls?state=open&per_page=100&page=${p}`); l.forEach(x => { keys.add(`#${x.number}`); keys.add(x.head.ref); }); if (l.length < 100) break; }
+  const since = Math.floor(now / 1000) - RECENT_BRANCH_DAYS * 86400;
+  for (const line of git("for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(committerdate:unix)").split("\n")) {
+    const [name, t] = line.split("\t"); if (name && name !== "HEAD" && name !== "main" && !isPreservationRef(name) && Number(t) >= since) keys.add(name);
+  }
+  return [...keys];
 }
 
 // CI path (--pr): only this PR and the OLDER open PRs, their files from the API (retried), git work only for the ones that overlap.
@@ -588,14 +679,15 @@ export function boardReusable(board, { now = Date.now(), main = null, drift = nu
 }
 
 export function evaluate(state, { now = Date.now() } = {}) {
-  const worklogOk = normalizeRows(state.rows) !== null;
+  const coverage = exportCoversItems(state.exportMeta || null, state.items || []);
+  const worklogOk = normalizeRows(state.rows) !== null && coverage.ok;
   const ctx = { worklogOk, rows: state.rows || [], required: state.required || [], mergedSupersedes: state.mergedSupersedes || {}, openNumbers: new Set(state.items.filter(i => i.kind === "pr").map(i => i.number)) };
   const items = state.items.map(it => ({ ...it, ...classifyItem(it, ctx) }));
   const claims = worklogOk ? activeClaims(state.rows, { now }) : [];
   const approvals = worklogOk ? Object.fromEntries(state.rows.filter(r => r.status === APPROVAL_STATUS).map(r => [r.id, r])) : {};
   const freezeRow = worklogOk ? state.rows.filter(r => r.task_key === FREEZE_TASK_KEY).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] : null;
   const freeze = freezeRow ? { active: !/LIFTED/i.test(freezeRow.status || ""), since: freezeRow.created_at, id: freezeRow.id } : { active: null };
-  return { ...state, worklogOk, items, claims, approvals, freeze };
+  return { ...state, worklogOk, items, claims, approvals, freeze, exportGap: coverage.ok ? [] : coverage.missing };
 }
 
 // ── CLI ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -604,7 +696,7 @@ function listAfter(argv, name) { const i = argv.indexOf(name); if (i < 0) return
 function loadState(argv) {
   if (argv[0] === "--pr" && !arg(argv, "--state")) return readPrLight(Number(argv[1]));
   const file = arg(argv, "--state");
-  if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; } else if (!("rows" in s)) s.rows = null; return s; }
+  if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; s.exportMeta = r.meta || null; s.exportProblem = r.integrity === "mismatch" ? "ייצוא היומן פגום" : null; } else if (!("rows" in s)) s.rows = null; return s; }
   return readLiveState({ worklogFile: arg(argv, "--worklog") });
 }
 function printBoard(e) {
@@ -616,11 +708,11 @@ function printBoard(e) {
     for (const i of list.slice(0, 25)) console.log(`  ${i.label} · ${STAGE_HE[i.stage]} · ${i.branch} · ${i.reasons[0] || ""}${i.owner ? ` · בעלים: ${i.owner.actor}/${i.owner.taskKey}` : ""}`);
   }
 }
-function printStartTail(worklogOk) {
+function printStartTail(worklogOk, e = null) {
   const on = enforcing();
   console.log(`\nלפני כתיבה: node scripts/closure-gate-2029.mjs --scope <קבצים> --task <task_key> --actor <CLAUDE|GPT> --worklog <קובץ>`);
   console.log(`מצב השער המקומי (Hooks): ${on ? "אכיפה: פעולה שהשער עוצר נחסמת" : "דיווח: פעולה שהשער היה עוצר מדווחת ואינה נחסמת. דחיפה ל־main נחסמת תמיד"}.`);
-  if (!worklogOk) console.log(`היומן לא נקרא: הרץ את --worklog-query בקריאה (Supabase execute_sql), שמור JSON והעבר ב־--worklog. עד אז: COORDINATION_UNVERIFIED לכתיבה${on ? " (נעצרת)" : " (מדווח, לא נעצרת)"}.`);
+  if (!worklogOk) console.log((e?.exportProblem || (e?.exportGap?.length ? `הייצוא הממוקד אינו מכיר עבודה פתוחה חדשה (${e.exportGap.slice(0, 4).join(", ")}): להריץ שוב.` : "היומן לא נקרא: הרץ node scripts/closure-gate-2029.mjs --worklog-query --focus --task <key>, הרץ את ה־SQL בקריאה (Supabase execute_sql) והעבר ל־--worklog את הקובץ שהכלי שומר לתוצאה גדולה (בלי העתקה).")) + ` עד אז: COORDINATION_UNVERIFIED לכתיבה${on ? " (נעצרת)" : " (מדווח, לא נעצרת)"}.`);
 }
 // Session start (--start --cache): a valid picture is shown from the local copy; anything stale falls through to a fresh read.
 function reuseBoard() {
@@ -649,7 +741,10 @@ function afterOptions(argv, rows) {
 
 function main(argv) {
   const mode = argv[0];
-  if (mode === "--worklog-query") { console.log(WORKLOG_QUERY); return 0; }
+  if (mode === "--worklog-query") {
+    if (argv.includes("--focus")) { console.log(focusedWorklogQuery({ keys: liveKeys(), taskKey: arg(argv, "--task") })); return 0; }
+    console.log(WORKLOG_QUERY); return 0;
+  }
   if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8"), null, afterOptions(argv, null)); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
   if (mode === "--start" && argv.includes("--cache") && !argv.includes("--refresh") && !arg(argv, "--worklog") && !arg(argv, "--state")) { const r = reuseBoard(); if (r !== null) return r; }
   const e = evaluate(loadState(argv));
@@ -662,7 +757,7 @@ function main(argv) {
       writeFileSync(join(dir, "board.json"), JSON.stringify({ v: 2, production, readAt: e.readAt, main: e.main, worklogOk: e.worklogOk, worklogAt: e.worklogAt || null, items, claims: e.claims, approvals: e.approvals, freeze: e.freeze }));
       console.log(`נכתבה תמונת מצב לשערים המקומיים (${items.length} פריטים, יומן ${e.worklogOk ? "נקרא" : "לא נקרא"}).`);
     }
-    printStartTail(e.worklogOk);
+    printStartTail(e.worklogOk, e);
     return 0;
   }
   if (mode === "--board") { if (argv.includes("--json")) console.log(JSON.stringify(e.items.map(({ body, checks, ...i }) => i), null, 1)); else printBoard(e); return 0; }
