@@ -188,6 +188,13 @@ test("Home and the cipher library admit the same chronological shelf and refresh
         await worldRow.scrollIntoViewIfNeeded();
         await worldRow.getByText(initial[0], { exact: true }).waitFor();
         await assertCardLayout(worldRow, options.viewport.width);
+        await page.goto(origin + "/world?view=explore&kind=ciphers");
+        const worldShelf = page.getByRole("region", { name: "צפנים שפורסמו", exact: true });
+        const worldCard = worldShelf.locator(".sod29-world-kind-card").filter({ hasText: initial[0] });
+        await worldCard.waitFor();
+        assert.equal(await worldCard.locator(".cipher-card-date bdi").textContent(), "11.10.2026");
+        assert.match(await worldCard.locator(".cipher-card-art img").getAttribute("src"), /latest-shape-2/);
+        assert.equal(await worldCard.evaluate(card => card.scrollWidth <= card.clientWidth + 1), true);
         assert.deepEqual(engineRequests, [], "reading shelves never starts the cipher engine");
         await page.goto(origin + "/code");
         await page.getByRole("heading", { name: "הצופן התנ״כי", exact: true }).waitFor();
