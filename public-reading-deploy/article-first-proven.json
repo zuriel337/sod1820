@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-02T08:49:41.514Z",
- "base": "acb47d0f90e21bfefc0aff3af184eae3a9e8246a",
- "fingerprint": "0093b5e682d88f77d97d",
+ "generated": "2026-12-02T08:55:52.701Z",
+ "base": "13d10e0de72c17616591980566b4a1da7709a095",
+ "fingerprint": "512628efa43b3a6e8a34",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
