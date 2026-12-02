@@ -125,7 +125,8 @@ begin
   if v_uid is null then return jsonb_build_object('ok', false, 'reason', 'auth_required'); end if;
   if v_channel not in ('email', 'push', 'whatsapp') then return jsonb_build_object('ok', false, 'reason', 'bad_channel'); end if;
   if p_on is null then return jsonb_build_object('ok', false, 'reason', 'bad_value'); end if;
-  if v_source !~ '^[a-z0-9][a-z0-9_.-]{0,39}$' then return jsonb_build_object('ok', false, 'reason', 'bad_source'); end if;
+  -- (2.12.2026, C2 v2) a member-supplied source has NO dot: the tokens legacy.* / transitional.* are written only by the reviewed migration C2b, so a client can never forge a continuity basis.
+  if v_source !~ '^[a-z0-9][a-z0-9_-]{0,39}$' then return jsonb_build_object('ok', false, 'reason', 'bad_source'); end if;
 
   -- same per-identity lock watch_toggle takes, so a follow change and a channel change on one account are serialized
   perform pg_advisory_xact_lock(hashtextextended('user:' || v_uid::text || '|follow-identity', 0));

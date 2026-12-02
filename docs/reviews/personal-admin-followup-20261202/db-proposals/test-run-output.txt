@@ -101,11 +101,11 @@ PASS state contains no email, phone, endpoint or key
 == 7. C2 email gate ==
 PASS C2 refuses when an unknown trigger exists on user_notifications
      db: ERROR:  C2 guard: unexpected trigger set on user_notifications (trg_dummy,trg_user_notification_wa_project): stop
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:111: NOTICE:  trigger "trg_user_notification_email_gate_v1" for relation "public.user_notifications" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:143: NOTICE:  trigger "trg_user_notification_email_gate_v1" for relation "public.user_notifications" does not exist, skipping
 PASS C2 applied twice: one gate trigger next to the whatsapp projection
 PASS claim (what notify-reply-email does): A after her grant -> allowed, email recorded in channels_sent
 PASS claim: B after his grant -> allowed
-PASS claim: legacy member (email saved, no ledger row) -> allowed as before
+PASS claim: legacy member (email saved in prefs, NO ledger row) -> BLOCKED (v2: an old preference alone is not consent)
 PASS claim: a notification OLDER than As grant -> blocked (consent is prospective)
 PASS claim: ledger says revoke although prefs got email back by a direct write -> blocked
 PASS claim: muted member -> blocked
@@ -117,7 +117,7 @@ PASS the claim works again after the revert
 PASS recording whatsapp (outbox_mark_system path) for an un-consented email member is NOT affected
 PASS that row now records whatsapp only
 PASS targets RPC: every eligible row was already claimed above, so none are left
-PASS targets RPC: exactly the three allowed rows (not before-grant, revoked, muted, no-channel, no-prefs)
+PASS targets RPC: exactly the two allowed rows (not before-grant, revoked, muted, no-channel, no-prefs, nor the legacy member with no ledger row)
 PASS targets RPC honours the limit
 PASS authenticated cannot call notification_email_targets_v1
      db: ERROR:  permission denied for function notification_email_targets_v1
@@ -168,15 +168,62 @@ PASS draft: claim the other one
 PASS draft: nothing left to push
 PASS draft: members cannot call the push targets
      db: ERROR:  permission denied for function notification_push_targets_v1
+== 9b. C2 v2 + C2b: documented consent only, continuity for the members who are served today, the member's own revoke, sending truth ==
+PASS C2b dry run (read only): B=2 C=4 held D=1 as designed; A=5 = the 3 legacy members + 2 members who already have a ledger row (N1, bob), which only the real file can exclude
+PASS the dry run prints counts only: no id, no email
+PASS before C2b: members who are served today (class A, B, C) are blocked by C2 v2 alone: a preference or a subscription is not a ledger row
+PASS C2b refuses when the live counts differ from the approved ones (an unsubscribed member appeared: F=1)
+     db: ERROR:  C2b guard: live counts A=3, B=2, C=4, held D=1, E=0, F=1, X=0 differ from the approved A=3, B=2, C=4, D=1, E=0, F=0, X=0: nothing is written; present the new counts to ZURIEL
+PASS the refused C2b wrote nothing
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:104: NOTICE:  C2b: wrote 9 documented grants (A=3, B=2, C=4); held without a grant: D=1
+PASS C2b applied: 3 legacy + 2 mailpoet + 4 signup grants, nothing else
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:104: NOTICE:  C2b: already applied (no candidates left, import rows exist): nothing written
+PASS C2b applied a second time: no new rows (idempotent)
+PASS held or excluded members got no grant: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)
+PASS N1 own earlier choice is untouched (still one row)
+PASS class A grant is dated at the member own preference time, not at the import
+PASS C2b changed no row of notification_prefs, subscribers or user_notifications (md5 of every row, before and after)
+PASS a member cannot write the ledger directly
+     db: ERROR:  permission denied for table notification_channel_consent
+PASS after C2b: class A, B and C are served exactly as before, with no new approval from them
+PASS class D (inactive subscription, held) gets no reply email until they choose it
+PASS a member cannot forge the continuity source 'legacy.prefs-email' (C1 refuses a dot)
+PASS a member cannot forge the continuity source 'transitional.signup-active' (C1 refuses a dot)
+PASS the forged attempts left no ledger row
+PASS legacy member removes the saved email channel (any path): blocked at once
+PASS and putting it back restores it (the choice is theirs)
+PASS transitional member who muted notifications: blocked while muted
+PASS unmuted: served again
+PASS MC1 (transitional, no email in prefs) cancels in the personal area: a revoke row IS recorded
+PASS MC1 right after cancelling: blocked at once
+PASS MC1 chooses email again, explicitly
+PASS a reply created while MC1 was cancelled stays blocked after the new grant (prospective after a revoke)
+PASS a reply created after the re-grant is allowed
+PASS MC2 (transitional) confirms email in the personal area
+PASS the reply that arrived before the confirmation is still sent (the run of consent started at the import)
+PASS sending truth, class A member: email allowed, documented, basis legacy_documented
+PASS sending truth, class B member with no prefs row: email allowed, basis transitional_service
+PASS sending truth, held member: email NOT allowed, not documented, basis null
+PASS sending truth: push is never allowed and says why (no member-event sender): a push offer is not made before a delivery path exists
+PASS sending truth: whatsapp mirrors the existing projection rule (A is linked but does not prefer it now)
+PASS sending truth carries no address, number, id or endpoint
+PASS anon cannot call notification_channel_sending_v1
+     db: ERROR:  permission denied for function notification_channel_sending_v1
+PASS service_role cannot call notification_channel_sending_v1
+     db: ERROR:  permission denied for function notification_channel_sending_v1
+PASS the targets RPC never lists a held member
 == 10. rollbacks, in reverse order ==
 PASS AC2 rollback: the function is gone
+PASS C2b rollback: one revoke row appended for each of the 7 imported members still on the import grant (not for MC1, MC2, who chose since); nothing deleted
+PASS C2b rollback: an imported member is back to needing their own choice
+PASS C2b rollback twice: no further rows (idempotent)
 PASS C1 rollback refuses while C2 objects exist
      db: ERROR:  C1 rollback guard: C2 objects still exist (they read the ledger): roll back C2 first
 PASS C2 rollback: the trigger set on user_notifications has the original fingerprint
 PASS C2 rollback: all C2 functions are gone
 PASS C2 rollback: the original behaviour is back (the un-consented claim now succeeds again, as before C2)
 PASS C1 rollback refuses to drop a ledger that has rows
-     db: ERROR:  C1 rollback guard: the consent ledger holds 9 row(s). Archive them, then run: set sod.allow_ledger_drop = 'yes'; and re-run this file
+     db: ERROR:  C1 rollback guard: the consent ledger holds 29 row(s). Archive them, then run: set sod.allow_ledger_drop = 'yes'; and re-run this file
 PASS the ledger is intact after the refusal (same row count)
 PASS C1 rollback (with the explicit ledger flag): table and functions gone
 PASS ALL rollbacks done: the original objects, grants, RLS and policies are back to the production fingerprint (md5)
@@ -193,4 +240,4 @@ PASS patch(1) of the .diff onto the as-read source reproduces the proposed file
 PASS proposed source: no ungated select left, one gated RPC call, one revoke link
 PASS claimAndSend and resendSend (the claim-then-send logic) are byte-identical in the proposal
 PASS esbuild (syntax only, not Deno type-check): both the as-read and the proposed edge source parse as TypeScript
-ALL PASS (151)
+ALL PASS (191)

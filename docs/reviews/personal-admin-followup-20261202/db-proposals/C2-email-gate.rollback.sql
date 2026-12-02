@@ -17,8 +17,8 @@ begin
   end loop;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'public'
-                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1')
-                and coalesce(obj_description(p.oid, 'pg_proc'), '') not like 'C2-email-gate v1%') then
+                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1', 'fn_notification_consent_basis_v1', 'notification_channel_sending_v1')
+                and coalesce(obj_description(p.oid, 'pg_proc'), '') not like 'C2-email-gate v2%') then
     raise exception 'C2 rollback guard: a function with this proposal''s name is not this proposal''s: stop';
   end if;
 end $$;
@@ -26,7 +26,9 @@ end $$;
 drop trigger if exists trg_user_notification_email_gate_v1 on public.user_notifications;
 drop function if exists public.fn_user_notification_email_gate_v1();
 drop function if exists public.notification_email_targets_v1(integer);
+drop function if exists public.notification_channel_sending_v1();
 drop function if exists public.fn_notification_channel_allowed_v1(uuid, text, timestamptz);
+drop function if exists public.fn_notification_consent_basis_v1(text);
 
 do $$
 declare v_trg text;

@@ -1,8 +1,10 @@
-# 00 · README: DB and edge-function proposals for member channels and the admin evidence panel · 2.12.2026
+# 00 · README: DB and edge-function proposals for member channels and the admin evidence panel · 2.12.2026 (revised same day: C2 v2 + C2b)
 
 TO=ZURIEL (through the main agent). Project `linswmnnkjxvweumprav`. **Proposals only.** Nothing was applied, deployed or sent; no cron, secret, grant or policy was changed on production. Production was touched only by `execute_sql` SELECT/catalog reads (definitions, md5, policies, grants, cron command, aggregate counts, vault secret **names**) and `get_edge_function` (read).
 
-State ladder (§12): **DOCUMENTED and TESTED in an isolated local PostgreSQL 16** (151 checks, `test-run-output.txt`). Not IMPLEMENTED, not COMMITTED by me (the git tree belongs to another writer), not MERGED, not DEPLOYED, not LIVE, not VERIFIED on production.
+**Revision (ZURIEL, 2.12.2026, after the independent review):** a reply email goes out **only with explicit, documented consent**; an old preference alone is not consent. C2 was rewritten (v2) and **C2b** was added so that the members who are served today keep their service without being asked to approve again (their prior sign-up or saved choice is recorded once, with a visible stop). Production sending is unchanged until ZURIEL approves; nothing here stops or changes a send before that.
+
+State ladder (§12): **DOCUMENTED and TESTED in an isolated local PostgreSQL 16** (191 checks, `test-run-output.txt`). Not IMPLEMENTED, not COMMITTED by me (the git tree belongs to another writer), not MERGED, not DEPLOYED, not LIVE, not VERIFIED on production.
 
 ## 1. What is reused and what is new
 
@@ -11,7 +13,7 @@ State ladder (§12): **DOCUMENTED and TESTED in an isolated local PostgreSQL 16*
 | Where the choice lives | `notification_prefs.channels` (`email`, `push`, `whatsapp`), read at insert time by `fn_user_notification_wa_project` | one RPC `notification_channel_set_v1` that changes only `channels`, never `topics` (replaces the direct upsert of `saveNotificationPrefs`) |
 | Proof of an explicit choice | nothing | append-only table `notification_channel_consent` (user, channel, grant/revoke, source token, time) + `notification_channel_state_v1` (own state) |
 | WhatsApp | link flow `request_wa_link_code` / `verify_wa_link_code` / `unlink_my_wa`, the projection trigger, `bot_outbox`, `wa-system-outbox`, `outbox_mark_system` | nothing new beyond the C1 gate (`whatsapp_not_linked`) and cancelling already-queued pending rows on revoke |
-| Email | cron `reply-email-auto`, edge `notify-reply-email`, `channels_sent` | a DB gate on the claim (trigger) + a service-role target list RPC + two edits to the edge source |
+| Email | cron `reply-email-auto`, edge `notify-reply-email`, `channels_sent`, `subscribers` (read as evidence only) | a DB gate on the claim (trigger) that requires a documented ledger grant + a service-role target list RPC + `notification_channel_sending_v1` (what the server would send now, per channel) + a one-time reviewed import of the documented prior relationship (C2b) + two edits to the edge source |
 | Push | table `push_subscriptions`, `push_subscription_upsert_v1`, edge `send-push` (admin broadcast) | **nothing safe to build today: SPEC ONLY** (C3) |
 | Admin evidence | `admin_system_health`, `admin_command_center`, `admin_notify_get` read and **found unable** to carry it (see AC2 header) | one read-only function `admin_member_channel_evidence_v1` (aggregates, three tiers) |
 
@@ -19,9 +21,11 @@ No new queue, store, engine, agent or ranking system. The only new table is the 
 
 ## 2. Order
 
-Apply: **C1** → **C2-email-gate.sql** (stage 1, SQL only; stops unconsented reply mail at once) → *(optional, separate approval)* **edge deploy of notify-reply-email** (stage 2) → **AC2** (needs only C1, so it can come right after C1). C3 and C4 are not applied (spec and call order).
+Apply: **C1** → *(site with the personal-area channels, PR #1641, live: it is the only writer that records a choice in the ledger)* → **C2-email-gate.sql** → **C2b-legacy-consent-import.sql** *(immediately after C2, same window; its guard requires C2)* → *(optional, separate approval)* **edge deploy of notify-reply-email** (stage 2) → **AC2** (needs only C1, so it can come right after C1). C3 and C4 are not applied (spec and call order).
 
-Roll back in reverse: edge function (if deployed) → AC2 → C2 → C1. Each rollback file refuses to run if a later layer still exists, and C1's refuses to drop a ledger that has rows (flag `sod.allow_ledger_drop='yes'`, after archiving).
+Between C2 and C2b (seconds) a reply is held, never lost: it stays in the queue and is sent after C2b for the members it covers. Run the read-only `C2b-legacy-consent-dry-run.sql` first: it shows counts only (production, 2.12.2026: A=3, B=2, C=4, held D=1) and C2b stops on any other numbers.
+
+Roll back in reverse: edge function (if deployed) → AC2 → C2b → C2 → C1. Each rollback file refuses to run if a later layer still exists, and C1's refuses to drop a ledger that has rows (flag `sod.allow_ledger_drop='yes'`, after archiving).
 
 Every SQL file is one `begin … commit` transaction, re-checks its md5 guards first, and is idempotent (re-applying re-creates the same objects). Run each as its own call.
 
@@ -30,21 +34,23 @@ Every SQL file is one `begin … commit` transaction, re-checks its md5 guards f
 Approval sentences are what ZURIEL says; each names the exact file and hash, per §0.4 (an approval for one file is not an approval for another, and is consumed by use).
 
 ### C1 · `C1-channel-consent.sql`
-sha256 `6e3f255957bb2adc4576e20573e92630a16a1b4b91d68dd44c2b57d342cb2387`
+sha256 `3677d139ff53a7312fdf54d37f1966d99d87126e7c494343905b49b9b1c8da2b`
 Adds: the ledger table (RLS: owner SELECT only, no client INSERT/UPDATE/DELETE, append-only trigger that lets the account-erasure FK cascade through), `notification_channel_set_v1(channel, on, source)` and `notification_channel_state_v1()` (EXECUTE for `authenticated` only; revoked from PUBLIC, anon, service_role).
-Approval: «מאשר להחיל על הפרויקט `linswmnnkjxvweumprav` את הקובץ `C1-channel-consent.sql` (sha256 `6e3f255957bb2adc4576e20573e92630a16a1b4b91d68dd44c2b57d342cb2387`) כפי שהוא, בלי שינוי ובלי קובץ אחר.»
-Does NOT: replace any existing object (pins `fn_user_notification_wa_project`, `push_subscription_upsert_v1`, `verify_wa_link_code` by md5); send anything; touch cron, edge functions, policies or grants of existing tables; subscribe an email to the newsletter; grant anything for existing members (members who saved a channel earlier stay "legacy": allowed as today, counted by AC2); make the push channel work (see C3).
+Approval: «מאשר להחיל על הפרויקט `linswmnnkjxvweumprav` את הקובץ `C1-channel-consent.sql` (sha256 `3677d139ff53a7312fdf54d37f1966d99d87126e7c494343905b49b9b1c8da2b`) כפי שהוא, בלי שינוי ובלי קובץ אחר.»
+Does NOT: replace any existing object (pins `fn_user_notification_wa_project`, `push_subscription_upsert_v1`, `verify_wa_link_code` by md5); send anything; touch cron, edge functions, policies or grants of existing tables; subscribe an email to the newsletter; grant anything for existing members (that is C2b's reviewed job); accept a source token with a dot from a member (v2: a client can never forge `legacy.*` / `transitional.*`); make the push channel work (see C3).
 Rollback `C1-channel-consent.rollback.sql` sha256 `49a9a60c744847a451197e5fd6b1db782446081280a6b287c2845aeaf0a582e5`: «מאשר להחיל את `C1-channel-consent.rollback.sql` (sha256 `49a9a60c744847a451197e5fd6b1db782446081280a6b287c2845aeaf0a582e5`)»; if the ledger holds rows add: «ומאשר למחוק את יומן ההסכמות אחרי שנשמר עותק».
 
-### C2 · `C2-email-gate.sql` (stage 1, SQL) and `C2-notify-reply-email.proposed.index.ts` (stage 2, edge)
-`C2-email-gate.sql` sha256 `7aec20025cb1ba2d31ba9134fecc2b350fcd9ac29663a8238aa26883570b006d` · rollback `4a397c8410a69df1925d44810edddaba2172d638ba74165965d0c8ceb32f447f`
-`C2-notify-reply-email.proposed.index.ts` sha256 `ec64eed15b3f7caace541fe4e3338fd0443d3b9c19e07fc444392ebc5818d850` · diff `242af3cd6640d3ce8d4a9af6f1769e2eaaeae9dd9effa9576a761286b1697fc5` · edits `60c690bf18959738b3f3dcc3e32070c3dcc6fcf0c8cd6cddf2a14bae7559c9df` · analysis `C2-sender-gates.md` `3e845ab69ca27976fcbb74feab94096839c440c6a3edc7ec050bdbbcbc7e95c7`
-Stage 1 adds: `fn_notification_channel_allowed_v1` (the single "may this channel be used" rule, owner-only), a BEFORE UPDATE trigger that fires only when `email` is newly added to `channels_sent` and skips the update unless allowed, and `notification_email_targets_v1` (service_role only).
-Approval (SQL): «מאשר להחיל את `C2-email-gate.sql` (sha256 `7aec20025cb1ba2d31ba9134fecc2b350fcd9ac29663a8238aa26883570b006d`) אחרי C1, ואת החלטת החברים: אפשרות א (מי שאין לו העדפת מייל שמורה מפסיק לקבל מייל תגובה עד שיסמן).» (say ב or ג instead to change the decision; see C2 §5).
-Approval (edge): «מאשר `deploy_edge_function` של `notify-reply-email` מהקובץ `C2-notify-reply-email.proposed.index.ts` (sha256 `ec64eed15b3f7caace541fe4e3338fd0443d3b9c19e07fc444392ebc5818d850`), אחרי שהוחל C2-email-gate.sql, בלי שינוי cron או secrets.»
+### C2 · `C2-email-gate.sql` (v2, stage 1, SQL), C2b (continuity import) and `C2-notify-reply-email.proposed.index.ts` (stage 2, edge)
+`C2-email-gate.sql` sha256 `db8660410ec5d6e50cfd5a951615565486e7a9298e50dc09c9107b1797dbad01` · rollback `ffa31054c25ba13a880eb125c5a442907ab0ac5b4c829f933e6dd2b8e9c2ab85`
+`C2b-legacy-consent-import.sql` sha256 `689b2efa4d57fe6e65d51031e8dcdb32f20199e1f5be667fe5e190f1caea74f9` · rollback `cdb1ce017844ec0329b3f9bd554eef999a3edcf6281d70a435128da1664c3950` · read-only dry run `C2b-legacy-consent-dry-run.sql` sha256 `d9f2fe817969277c362a965fded39b65756b0ce7aa02af51e4acb435d561de3a`
+`C2-notify-reply-email.proposed.index.ts` sha256 `ec64eed15b3f7caace541fe4e3338fd0443d3b9c19e07fc444392ebc5818d850` · diff `242af3cd6640d3ce8d4a9af6f1769e2eaaeae9dd9effa9576a761286b1697fc5` · edits `60c690bf18959738b3f3dcc3e32070c3dcc6fcf0c8cd6cddf2a14bae7559c9df` · analysis `C2-sender-gates.md` `5a84292e665123e49755341bb3941027555052ca54e2565fe291869816f5bc15`
+C2 v2 adds: `fn_notification_consent_basis_v1` (explicit / legacy_documented / transitional_service, from the ledger source token), `fn_notification_channel_allowed_v1` (the single rule: **latest ledger action is a grant**, not muted, and the basis' own condition; owner-only), a BEFORE UPDATE trigger that fires only when `email` is newly added to `channels_sent` and skips the update unless allowed, `notification_email_targets_v1` (service_role only) and `notification_channel_sending_v1` (authenticated, own state: email allowed/documented/basis, whatsapp by the existing projection rule, push never allowed with reason `no_member_event_sender`).
+C2b writes, once, one `grant` row per member who is served today and has a documented basis: class A (3, `email` saved by themselves: `legacy.prefs-email`, dated at their own preference time), class B (2, active imported subscription: `transitional.mailpoet-active`), class C (4, active site sign-up: `transitional.signup-active`). Class D (1, subscription flagged inactive) is **held**: decision below. It writes nothing else (no prefs, subscribers or notifications; tested by md5 of every row), refuses on any other live counts, is idempotent, and its rollback appends revoke rows (nothing deleted).
+Approval (SQL, both files in one window): «מאשר להחיל על `linswmnnkjxvweumprav`, בסדר הזה, את `C2-email-gate.sql` (sha256 `db8660410ec5d6e50cfd5a951615565486e7a9298e50dc09c9107b1797dbad01`) ואחריו את `C2b-legacy-consent-import.sql` (sha256 `689b2efa4d57fe6e65d51031e8dcdb32f20199e1f5be667fe5e190f1caea74f9`) עם הספירות המאושרות בו (A=3, B=2, C=4, מוחזק D=1), אחרי C1 ואחרי שהאזור האישי עם בורר הערוצים (#1641) חי. החלטת מחלקה D: [מחזיקים / מייבאים כ־transitional.account-only].»
+Approval (edge): «מאשר `deploy_edge_function` של `notify-reply-email` מהקובץ `C2-notify-reply-email.proposed.index.ts` (sha256 `ec64eed15b3f7caace541fe4e3338fd0443d3b9c19e07fc444392ebc5818d850`), אחרי שהוחלו C2 ו־C2b, בלי שינוי cron או secrets.»
 Edge rollback: «מאשר `deploy_edge_function` של `notify-reply-email` מהקובץ `evidence/notify-reply-email.index.ts.as-read` (sha256 `164927436ca1c664d0827ed72403259256ff755be15150e1f352c23496d2823c`)».
-SQL rollback approval: «מאשר להחיל את `C2-email-gate.rollback.sql` (sha256 `4a397c8410a69df1925d44810edddaba2172d638ba74165965d0c8ceb32f447f`)» (after the edge rollback if stage 2 is live).
-Does NOT: change cron job 120, secrets, `notify_on_contribution`, `dispatch` or any in-app notification; send the one-time notice to the 7 members; cover any other mail sender (none audited besides this one); remove the direct write path of `channels`; confirm delivery. **Stage 1 alone has a known limit:** held rows stay in the old function's queue and could starve newer mail after about 100 held rows (about 45 days at the current rate); stage 2 removes it.
+SQL rollback approval: «מאשר להחיל את `C2b-legacy-consent-import.rollback.sql` (sha256 `cdb1ce017844ec0329b3f9bd554eef999a3edcf6281d70a435128da1664c3950`)» ואחריו «`C2-email-gate.rollback.sql` (sha256 `ffa31054c25ba13a880eb125c5a442907ab0ac5b4c829f933e6dd2b8e9c2ab85`)» (after the edge rollback if stage 2 is live).
+Does NOT: change cron job 120, secrets, `notify_on_contribution`, `dispatch` or any in-app notification; send any notice; carry the join greeting or the general mailing (separate tracks, see `C2-sender-gates.md` §5); read `subscribers` as marketing consent; cover any other mail sender (none audited besides this one); confirm delivery. **Stage 1 alone has a known limit:** held rows stay in the old function's queue and could starve newer mail after about 100 held rows (about 45 days at the old rate; far fewer rows are held now that C2b continues the served members); stage 2 removes it.
 
 ### C3 · `C3-push-projection.sql` (SPEC ONLY)
 sha256 `ec3bf4844ccbcbb91324e907ecfd1eb09a2e5be8ae1bb87d4d2643671a13aaba`
@@ -63,7 +69,7 @@ Approval: «מאשר להחיל את `AC2-admin-member-channel-evidence-v1.sql` 
 Does NOT: change `admin_system_health`, `admin_command_center` or `admin_notify_get`; return any id, name, email, phone, endpoint or message text (tested); claim delivery. The admin UI calls it next to `admin_system_health` (`src/lib/visits.js` pattern); that client change is separate.
 
 ### Test and evidence
-- `test-db-proposals-realpg.sh` sha256 `45602980fa840c351bbca9eb3ea63d8eef76d4d2e888c8060fde4627da3ca512` — throwaway PG16, port 54396, mktemp socket dir, cleanup trap, never touches Supabase. Output: `test-run-output.txt` sha256 `04c0a3a25b6145bb65ead216a4d7e7a8080c8f0bc195f7f89794cde499d83d4c` (**ALL PASS (151)**).
+- `test-db-proposals-realpg.sh` sha256 `0c49da74bd9698830ea0bfa8dc9d194be8742a15c829e57f121c436937377959` — throwaway PG16, port 54396, mktemp socket dir, cleanup trap, never touches Supabase. Output: `test-run-output.txt` sha256 `e41c223797d71bcda2fa2fdb6bc8bea3708e7ae64c56325df3fe5700de6216e0` (**ALL PASS (191)**). Section 9b runs C2 v2 + C2b on a fixture shaped like production (3 + 2 + 4 + 1 held, plus an own-choice member, a stale sender, a member without email, an unsubscribed member that makes C2b refuse).
 - `test-fixtures/prod-originals-20261202.sql` sha256 `ef8989e505c1cd63c27bd78bd2f1c921c083fb7ae1d93f804d884019fac68f84` — four production functions copied verbatim; the test asserts their md5 equals production (all four matched).
 - `evidence/notify-reply-email.index.ts.as-read` sha256 `164927436ca1c664d0827ed72403259256ff755be15150e1f352c23496d2823c`, `evidence/send-push.index.ts.as-read` sha256 `6080616c11a031b844f4b84a48b7c0d0042059a3039b04809d094613c01afa8b` — the sources exactly as `get_edge_function` returned them (live versions 2 and 12).
 
@@ -123,21 +129,21 @@ select string_agg(tgname, ',' order by tgname) from pg_trigger where tgrelid='pu
 
 ## 7. Open questions for ZURIEL
 
-1. **The 7 members** who got reply mail without a saved preference: option A (stop until they opt in, the default in the files), B (one-time notice, sent by you, not by any file) or C (keep as a service message with a visible stop; not written). C2 §5.
+1. **Class D (1 member)**: subscription flagged inactive (never unsubscribed), 2 reply emails in 90 days. Held by default. Import as `transitional.account-only`, or send a one-time service notice (not written)? `C2-sender-gates.md` §5. Also: **transitional grants have no expiry** in the file (they end only by the member's stop); do you want an end date or a re-confirmation after N months?
 2. **Push:** until a sender exists, may the UI offer the push channel at all? C1 can store the preference, but nothing sends. Recommendation: do not offer it as working (PA1 wording: "registered in this browser; sending is not active").
 3. **Push design:** new function `notify-member-push` (recommended) or a member mode inside `send-push`; and whether DM bodies may ever be in a push payload (the draft withholds them).
-4. **Prospective consent:** switching a channel on never releases older notifications (a reply written before the grant is never emailed). Acceptable?
+4. **Prospective consent:** an explicit grant never releases replies older than the start of the member's continuous consent (a reply written while the channel was off stays unsent after a later grant); a member continued by C2b keeps their earlier start. Acceptable?
 5. **Revoke cancels pending WhatsApp rows** by writing `status='expired'` into `bot_outbox` from the RPC. Accept that write, or revoke should only stop new ones?
 6. **WhatsApp unlink gap:** write `C1b` (trigger on `wa_account_links`) or rely on UI order (C4 §4)?
 7. **Erasure and export:** the ledger is deleted with the account (FK cascade). `export_my_data_v1` does not include it; adding it means replacing that function (a separate proposal with its own md5 guard).
-8. **Direct writes:** `saveNotificationPrefs` still upserts `channels` directly; until the client calls `notification_channel_set_v1`, new explicit choices appear in AC2 as `legacy_without_consent_row`. Column-locking `channels` is not proposed because the same upsert writes topics.
+8. **Direct writes:** `saveNotificationPrefs` still upserts `channels` directly. Under v2 a direct write no longer enables email (no ledger row = no email), so #1641 must be live before C2, and any other screen that writes `channels` directly will not enable mail either. Column-locking `channels` is not proposed because the same upsert writes topics.
 9. **Email footer:** E2 adds a plain link to `/2029/me/notifications`; a one-click `List-Unsubscribe` header would need an unauthenticated endpoint and is not proposed.
 
 ## 8. Approvals needed, by kind (summary)
 
 | Kind | Items |
 |---|---|
-| SQL apply (§0.4: DB/SQL/migrations, functions, grants) | C1, C2-email-gate.sql, AC2 (each separately; each rollback separately) |
+| SQL apply (§0.4: DB/SQL/migrations, functions, grants, ledger rows) | C1, C2-email-gate.sql with C2b (one window, in that order), AC2 (each separately; each rollback separately) |
 | `deploy_edge_function` | `notify-reply-email` from `C2-notify-reply-email.proposed.index.ts` (stage 2, optional but needed within about 45 days of stage 1); rollback = redeploy the as-read source |
 | cron change | none in these files (C3's design would need one, later) |
 | secrets / vault | none |
