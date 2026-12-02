@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T14:45:53.538Z",
+ "generatedAt": "2026-12-02T15:23:48.259Z",
  "runs": {
   "main|iPhone 13|dark": {
    "file": "main__ip13__dark.json",
@@ -1118,14 +1118,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 50,
-    "pass": 49,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 50,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -1139,8 +1133,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -1196,54 +1190,16 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 390,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -444,
-        "r": 378,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
@@ -1257,8 +1213,8 @@
      },
      {
       "id": "research-fail",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "follows-main",
@@ -1333,12 +1289,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ☾ לילה ר 5 5 חדשים אלי"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -1347,42 +1297,6 @@
      }
     ],
     "textOverlap": [
-     {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
      {
       "id": "follows-after-unfollow",
       "n": 2,
@@ -1407,9 +1321,33 @@
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "מה חדש",
-        "ox": 41,
-        "oy": 6
+        "b": "2 במעקב",
+        "ox": 27,
+        "oy": 12
+       }
+      ]
+     },
+     {
+      "id": "follows-email-on",
+      "n": 3,
+      "sample": [
+       {
+        "a": "האזור האישי",
+        "b": "לא נבחר",
+        "ox": 22,
+        "oy": 18
+       },
+       {
+        "a": "האזור האישי",
+        "b": "לא נבחר",
+        "ox": 22,
+        "oy": 18
+       },
+       {
+        "a": "לילה",
+        "b": "מצב המשלוח לא נבדק",
+        "ox": 32,
+        "oy": 18
        }
       ]
      },
@@ -1458,26 +1396,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -24,
-        "r": -13
-       },
-       {
-        "t": "אוספים",
-        "l": -42,
-        "r": 5
-       },
-       {
-        "t": "שמורים",
-        "l": -59,
-        "r": -8
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -1521,38 +1439,19 @@
     ],
     "contrastFails": [
      {
-      "id": "research-data",
+      "id": "research-note-editor",
       "fails": [
-       "הסר [button-other] 3.78:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket"
-      ]
-     },
-     {
-      "id": "messages-inbox",
-      "fails": [
-       "2 [button-other] 1.71:1 need 4.5 (16px) span<div.mh-conv-head<div.mh-conv-text<button.r29-card"
-      ]
-     },
-     {
-      "id": "messages-thread",
-      "fails": [
-       "תודה! זה עדיין בבדיקה. [other] 1.71:1 need 4.5 (16px) div<div<div<div",
-       "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026 [other] 1.47:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "page-editor",
-      "fails": [
-       "⭐ מובחרים (בראש) [secondary] 4.08:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset"
-      ]
-     },
-     {
-      "id": "panel",
-      "fails": [
-       "מחובר [other] 3.99:1 need 4.5 (12.5px) span.r29-badge<div.pa29-id<section.pa29-hall<div.pa29"
+       "2 [secondary] 2.16:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
       ]
      }
     ],
     "contrastFrameFails": [
+     {
+      "id": "research-data",
+      "fails": [
+       "היכל [footer/other] 2.57:1 need 4.5"
+      ]
+     },
      {
       "id": "follows-channel-consent",
       "fails": [
@@ -1617,10 +1516,10 @@
       "n": 1
      },
      "header:button-gold": {
-      "min": 9.21,
+      "min": 8.95,
       "text": "האזור האישי",
-      "screen": "research-data",
-      "n": 1
+      "screen": "research-note-editor",
+      "n": 2
      },
      "gold-ink": {
       "min": 6.11,
@@ -1632,19 +1531,19 @@
       "min": 8.27,
       "text": "🔗 קישורים חיצוניים (עד 6)",
       "screen": "page-editor",
-      "n": 87
+      "n": 40
      },
      "other": {
-      "min": 1.47,
+      "min": 5.15,
       "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
       "screen": "messages-thread",
       "n": 12
      },
      "secondary": {
-      "min": 4.08,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 2.16,
+      "text": "2",
+      "screen": "research-note-editor",
+      "n": 22
      },
      "bar:button-other": {
       "min": 11.97,
@@ -1653,10 +1552,10 @@
       "n": 12
      },
      "button-other": {
-      "min": 1.71,
+      "min": 5.22,
       "text": "2",
       "screen": "messages-inbox",
-      "n": 38
+      "n": 67
      },
      "footer:main": {
       "min": 6.41,
@@ -1665,10 +1564,10 @@
       "n": 48
      },
      "footer:other": {
-      "min": 3.14,
-      "text": "לגלות",
-      "screen": "follows-channel-consent",
-      "n": 20
+      "min": 2.57,
+      "text": "היכל",
+      "screen": "research-data",
+      "n": 10
      },
      "button-quiet": {
       "min": 10.06,
@@ -1710,15 +1609,15 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 8.4,
+      "blue": 8.3,
       "gold": 1.4,
-      "brownWarm": 17.3
+      "brownWarm": 16.6
      },
      {
       "id": "research-note-editor",
-      "blue": 8.2,
-      "gold": 1.3,
-      "brownWarm": 17.2
+      "blue": 8.5,
+      "gold": 1.4,
+      "brownWarm": 17.4
      },
      {
       "id": "research-empty",
@@ -1728,9 +1627,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 20.1,
-      "gold": 1,
-      "brownWarm": 28
+      "blue": 18.9,
+      "gold": 0.9,
+      "brownWarm": 29.7
      },
      {
       "id": "follows-main",
@@ -1766,7 +1665,7 @@
       "id": "follows-continuity",
       "blue": 7.2,
       "gold": 0.8,
-      "brownWarm": 34.8
+      "brownWarm": 35.2
      },
      {
       "id": "follows-needs-confirm",
@@ -1895,10 +1794,11 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 22,
+    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -1929,14 +1829,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -1950,8 +1844,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -2003,54 +1897,16 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 390,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -444,
-        "r": 378,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
@@ -2064,8 +1920,8 @@
      },
      {
       "id": "research-fail",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "follows-main",
@@ -2140,12 +1996,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ☀ יום ר 5 5 חדשים אליך"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -2154,42 +2004,6 @@
      }
     ],
     "textOverlap": [
-     {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
      {
       "id": "follows-after-unfollow",
       "n": 2,
@@ -2205,18 +2019,6 @@
         "b": "העדכונים שלי",
         "ox": 22,
         "oy": 17
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "2 במעקב",
-        "ox": 27,
-        "oy": 12
        }
       ]
      },
@@ -2265,26 +2067,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -24,
-        "r": -13
-       },
-       {
-        "t": "אוספים",
-        "l": -42,
-        "r": 5
-       },
-       {
-        "t": "שמורים",
-        "l": -59,
-        "r": -8
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -2299,9 +2081,9 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> מעקב ועדכונים",
-       "SOD1820 · בית <> ההתקדמות שלי",
-       "מראה: יום. בחר יום, קלף או לילה <> ההתקדמות שלי"
+       "SOD1820 · בית <> עורך הדף",
+       "SOD1820 · בית <> פרופיל ותמונה",
+       "SOD1820 · בית <> מעקב ועדכונים"
       ]
      },
      {
@@ -2337,12 +2119,8 @@
        "2 [other] 3.26:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "אוספים [secondary] 4.04:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 4.42:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "phrase [button-other] 3.65:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 3.56:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "עריכת פריט שמור [button-other] 4.09:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 3.64:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.68:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
+       "1 [secondary] 3.77:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+       "number [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -2355,10 +2133,11 @@
        "2 [other] 3.26:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "אוספים [secondary] 4.04:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 4.42:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "עריכת פריט שמור [button-other] 4.01:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 4.37:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 4.16:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "post [button-other] 3.48:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
+       "phrase [button-other] 4.4:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "number [button-other] 3.71:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 4.46:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "2 [secondary] 3.52:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
       ]
      },
      {
@@ -2377,8 +2156,7 @@
      {
       "id": "messages-thread",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.35:1 need 4.5 (16px) button.r29-btn<div<div<div",
-       "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026 [other] 4.27:1 need 4.5 (16px) div<div<div<div"
+       "→ לכל השיחות [button-quiet] 3.35:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      },
      {
@@ -2421,7 +2199,6 @@
       "id": "page-editor",
       "fails": [
        "👁 תצוגה מקדימה ← [button-quiet] 3.73:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
-       "⭐ מובחרים (בראש) [secondary] 2.85:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset",
        "➕ הוסף קישור [button-quiet] 3.81:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
       ]
      },
@@ -2436,23 +2213,21 @@
      {
       "id": "research-data",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
-       "לגלות [footer/other] 3.28:1 need 4.5",
-       "לחקור [footer/other] 2.86:1 need 4.5",
-       "היכל [footer/other] 2.56:1 need 4.5",
-       "בבנייה [footer/other] 2.56:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.33:1 need 4.5",
-       "בבנייה [footer/other] 2.37:1 need 4.5"
+       "כי לה׳ המלוכה [footer/other] 4.27:1 need 4.5",
+       "היכל [footer/other] 2.63:1 need 4.5",
+       "בבנייה [footer/other] 2.2:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.36:1 need 4.5",
+       "בבנייה [footer/other] 2.39:1 need 4.5"
       ]
      },
      {
       "id": "research-note-editor",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 2.64:1 need 4.5",
-       "לגלות [footer/other] 4.34:1 need 4.5",
-       "לחקור [footer/other] 4.01:1 need 4.5",
-       "היכל [footer/other] 3.02:1 need 4.5",
-       "בבנייה [footer/other] 3.01:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
+       "לגלות [footer/other] 2.96:1 need 4.5",
+       "לחקור [footer/other] 2.62:1 need 4.5",
+       "היכל [footer/other] 2.47:1 need 4.5",
+       "בבנייה [footer/other] 2.44:1 need 4.5",
        "פעולות מחקר [footer/other] 2.36:1 need 4.5",
        "בבנייה [footer/other] 2.37:1 need 4.5"
       ]
@@ -2471,11 +2246,11 @@
       "id": "research-fail",
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
-       "לגלות [footer/other] 3.14:1 need 4.5",
-       "לחקור [footer/other] 2.79:1 need 4.5",
-       "היכל [footer/other] 2.01:1 need 4.5",
-       "בבנייה [footer/other] 2.03:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.36:1 need 4.5",
+       "לגלות [footer/other] 2.74:1 need 4.5",
+       "לחקור [footer/other] 2.51:1 need 4.5",
+       "היכל [footer/other] 2.4:1 need 4.5",
+       "בבנייה [footer/other] 2.38:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.33:1 need 4.5",
        "בבנייה [footer/other] 2.37:1 need 4.5"
       ]
      },
@@ -2541,11 +2316,11 @@
       "id": "follows-continuity",
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
-       "לגלות [footer/other] 3.01:1 need 4.5",
-       "לחקור [footer/other] 2.71:1 need 4.5",
-       "היכל [footer/other] 2.5:1 need 4.5",
-       "בבנייה [footer/other] 2.48:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.33:1 need 4.5",
+       "לגלות [footer/other] 3.39:1 need 4.5",
+       "לחקור [footer/other] 3.12:1 need 4.5",
+       "היכל [footer/other] 2.68:1 need 4.5",
+       "בבנייה [footer/other] 2.68:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.36:1 need 4.5",
        "בבנייה [footer/other] 2.37:1 need 4.5"
       ]
      },
@@ -2750,10 +2525,10 @@
       "n": 1
      },
      "main": {
-      "min": 5.46,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 44
+      "min": 6.28,
+      "text": "לא ניתן לטעון את התיבה כרגע. ניסיון נוסף",
+      "screen": "messages-inbox-failed",
+      "n": 40
      },
      "other": {
       "min": 3.26,
@@ -2762,10 +2537,10 @@
       "n": 5
      },
      "secondary": {
-      "min": 2.85,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 3.52,
+      "text": "2",
+      "screen": "research-note-editor",
+      "n": 22
      },
      "bar:button-other": {
       "min": 4.54,
@@ -2774,10 +2549,10 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.48,
-      "text": "post",
-      "screen": "research-note-editor",
-      "n": 60
+      "min": 3.52,
+      "text": "number",
+      "screen": "research-data",
+      "n": 32
      },
      "footer:main": {
       "min": 6.2,
@@ -2788,8 +2563,8 @@
      "footer:other": {
       "min": 2.01,
       "text": "היכל",
-      "screen": "research-fail",
-      "n": 20
+      "screen": "follows-guest",
+      "n": 30
      },
      "header:main": {
       "min": 13.3,
@@ -2831,14 +2606,14 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 7.7,
+      "blue": 8.2,
       "gold": 0.6,
       "brownWarm": 0.8
      },
      {
       "id": "research-note-editor",
-      "blue": 7.5,
-      "gold": 0.5,
+      "blue": 7.7,
+      "gold": 0.6,
       "brownWarm": 0.8
      },
      {
@@ -2849,7 +2624,7 @@
      },
      {
       "id": "research-fail",
-      "blue": 8.1,
+      "blue": 7.6,
       "gold": 0.5,
       "brownWarm": 0.8
      },
@@ -3003,9 +2778,10 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
+    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
@@ -3037,14 +2813,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -3058,8 +2828,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -3111,54 +2881,16 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 390,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -444,
-        "r": 378,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
@@ -3172,8 +2904,8 @@
      },
      {
       "id": "research-fail",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "follows-main",
@@ -3248,12 +2980,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ▤ קלף ר 5 5 חדשים אליך"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -3262,42 +2988,6 @@
      }
     ],
     "textOverlap": [
-     {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
      {
       "id": "follows-after-unfollow",
       "n": 3,
@@ -3319,6 +3009,18 @@
         "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 28,
         "oy": 13
+       }
+      ]
+     },
+     {
+      "id": "follows-channel-consent",
+      "n": 1,
+      "sample": [
+       {
+        "a": "האזור האישי",
+        "b": "מה חדש",
+        "ox": 41,
+        "oy": 6
        }
       ]
      },
@@ -3391,26 +3093,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -24,
-        "r": -13
-       },
-       {
-        "t": "אוספים",
-        "l": -42,
-        "r": 5
-       },
-       {
-        "t": "שמורים",
-        "l": -59,
-        "r": -8
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -3463,14 +3145,8 @@
        "2 [other] 3.43:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "אוספים [secondary] 3.86:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 4.18:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "phrase [button-other] 3.47:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 3.41:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "עריכת פריט שמור [button-other] 3.9:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 3.49:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.66:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.47:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "post [button-other] 4.34:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.51:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
+       "1 [secondary] 3.59:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+       "number [button-other] 3.38:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -3483,13 +3159,11 @@
        "2 [other] 3.43:1 need 4.5 (16px) b<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "אוספים [secondary] 3.86:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 4.18:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
-       "phrase [button-other] 4.36:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.4:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "עריכת פריט שמור [button-other] 3.82:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "2 [secondary] 4.13:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.98:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "post [button-other] 3.31:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.41:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
+       "phrase [button-other] 4.17:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "number [button-other] 3.53:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 3.66:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 4.26:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "2 [secondary] 3.34:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
       ]
      },
      {
@@ -3551,7 +3225,6 @@
       "id": "page-editor",
       "fails": [
        "👁 תצוגה מקדימה ← [button-quiet] 3.74:1 need 4.5 (16px) button.r29-btn<div.pe-intro<fieldset<div",
-       "⭐ מובחרים (בראש) [secondary] 2.78:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset",
        "➕ הוסף קישור [button-quiet] 3.82:1 need 4.5 (16px) button.r29-btn<div<fieldset<div"
       ]
      },
@@ -3566,23 +3239,21 @@
      {
       "id": "research-data",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
-       "לגלות [footer/other] 3.4:1 need 4.5",
-       "לחקור [footer/other] 2.95:1 need 4.5",
-       "היכל [footer/other] 2.42:1 need 4.5",
-       "בבנייה [footer/other] 2.42:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.21:1 need 4.5",
-       "בבנייה [footer/other] 2.23:1 need 4.5"
+       "כי לה׳ המלוכה [footer/other] 3.94:1 need 4.5",
+       "היכל [footer/other] 2.52:1 need 4.5",
+       "בבנייה [footer/other] 2.09:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.22:1 need 4.5",
+       "בבנייה [footer/other] 2.25:1 need 4.5"
       ]
      },
      {
       "id": "research-note-editor",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 2.46:1 need 4.5",
-       "לגלות [footer/other] 4.44:1 need 4.5",
-       "לחקור [footer/other] 4.12:1 need 4.5",
-       "היכל [footer/other] 2.84:1 need 4.5",
-       "בבנייה [footer/other] 2.84:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
+       "לגלות [footer/other] 3.06:1 need 4.5",
+       "לחקור [footer/other] 2.69:1 need 4.5",
+       "היכל [footer/other] 2.32:1 need 4.5",
+       "בבנייה [footer/other] 2.3:1 need 4.5",
        "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.23:1 need 4.5"
       ]
@@ -3601,11 +3272,11 @@
       "id": "research-fail",
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
-       "לגלות [footer/other] 3.24:1 need 4.5",
-       "לחקור [footer/other] 2.87:1 need 4.5",
-       "היכל [footer/other] 1.89:1 need 4.5",
-       "בבנייה [footer/other] 1.92:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.22:1 need 4.5",
+       "לגלות [footer/other] 2.83:1 need 4.5",
+       "לחקור [footer/other] 2.6:1 need 4.5",
+       "היכל [footer/other] 2.26:1 need 4.5",
+       "בבנייה [footer/other] 2.24:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.21:1 need 4.5",
        "בבנייה [footer/other] 2.23:1 need 4.5"
       ]
      },
@@ -3672,11 +3343,11 @@
       "id": "follows-continuity",
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
-       "לגלות [footer/other] 3.11:1 need 4.5",
-       "לחקור [footer/other] 2.81:1 need 4.5",
-       "היכל [footer/other] 2.36:1 need 4.5",
-       "בבנייה [footer/other] 2.34:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.21:1 need 4.5",
+       "לגלות [footer/other] 3.48:1 need 4.5",
+       "לחקור [footer/other] 3.2:1 need 4.5",
+       "היכל [footer/other] 2.53:1 need 4.5",
+       "בבנייה [footer/other] 2.52:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.22:1 need 4.5",
        "בבנייה [footer/other] 2.23:1 need 4.5"
       ]
      },
@@ -3880,10 +3551,10 @@
       "n": 1
      },
      "main": {
-      "min": 5.2,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 44
+      "min": 5.77,
+      "text": "לא ניתן לטעון את התיבה כרגע. ניסיון נוסף",
+      "screen": "messages-inbox-failed",
+      "n": 40
      },
      "other": {
       "min": 3.43,
@@ -3892,10 +3563,10 @@
       "n": 5
      },
      "secondary": {
-      "min": 2.78,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 3.34,
+      "text": "2",
+      "screen": "research-note-editor",
+      "n": 22
      },
      "bar:button-other": {
       "min": 4.33,
@@ -3904,22 +3575,22 @@
       "n": 16
      },
      "button-other": {
-      "min": 3.31,
-      "text": "post",
-      "screen": "research-note-editor",
-      "n": 60
+      "min": 3.38,
+      "text": "number",
+      "screen": "research-data",
+      "n": 32
      },
      "footer:main": {
       "min": 5.65,
       "text": "בית המדרש",
-      "screen": "research-note-editor",
-      "n": 48
+      "screen": "research-data",
+      "n": 24
      },
      "footer:other": {
-      "min": 1.89,
+      "min": 1.9,
       "text": "היכל",
-      "screen": "research-fail",
-      "n": 20
+      "screen": "follows-guest",
+      "n": 30
      },
      "header:main": {
       "min": 12.01,
@@ -3961,15 +3632,15 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 7.1,
+      "blue": 7.6,
       "gold": 0.6,
       "brownWarm": 0.9
      },
      {
       "id": "research-note-editor",
-      "blue": 7,
-      "gold": 0.5,
-      "brownWarm": 0.8
+      "blue": 7.2,
+      "gold": 0.6,
+      "brownWarm": 0.9
      },
      {
       "id": "research-empty",
@@ -3979,9 +3650,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 7.2,
+      "blue": 6.7,
       "gold": 0.5,
-      "brownWarm": 1
+      "brownWarm": 0.9
      },
      {
       "id": "follows-main",
@@ -4015,7 +3686,7 @@
      },
      {
       "id": "follows-continuity",
-      "blue": 7.6,
+      "blue": 7.4,
       "gold": 0.6,
       "brownWarm": 0.9
      },
@@ -4168,14 +3839,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -4189,8 +3854,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -4242,59 +3907,21 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 393,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -441,
-        "r": 381,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "research-empty",
@@ -4379,12 +4006,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ☾ לילה ר 5 5 חדשים אלי"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -4394,74 +4015,26 @@
     ],
     "textOverlap": [
      {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
-     {
       "id": "follows-after-unfollow",
-      "n": 2,
+      "n": 3,
       "sample": [
        {
         "a": "האזור האישי",
-        "b": "האזור האישי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 63,
-        "oy": 13
+        "oy": 16
        },
        {
         "a": "האזור האישי",
-        "b": "האזור האישי",
+        "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 22,
-        "oy": 13
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "· על «מפת המציאות — פרק ",
-        "ox": 80,
-        "oy": 7
+        "oy": 16
        },
        {
-        "a": "האזור האישי",
-        "b": "· על «מפת המציאות — פרק ",
-        "ox": 38,
-        "oy": 7
+        "a": "לילה",
+        "b": "מה חדש, אחרי מי ומה אתם ",
+        "ox": 32,
+        "oy": 16
        }
       ]
      },
@@ -4492,26 +4065,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -21,
-        "r": -10
-       },
-       {
-        "t": "אוספים",
-        "l": -39,
-        "r": 8
-       },
-       {
-        "t": "שמורים",
-        "l": -45,
-        "r": 6
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -4526,16 +4079,17 @@
      {
       "id": "follows-unfollow-failed",
       "sample": [
-       "SOD1820 · בית <> עורך הדף",
-       "SOD1820 · בית <> פרופיל ותמונה",
-       "SOD1820 · בית <> מעקב ועדכונים"
+       "SOD1820 · בית <> מעקב ועדכונים",
+       "SOD1820 · בית <> ההתקדמות שלי",
+       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
       ]
      },
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
-       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
+       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
+       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "SOD1820 · בית <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
       ]
      },
      {
@@ -4552,33 +4106,7 @@
     "presetApplied": [
      "dark"
     ],
-    "contrastFails": [
-     {
-      "id": "messages-inbox",
-      "fails": [
-       "2 [button-other] 1.71:1 need 4.5 (16px) span<div.mh-conv-head<div.mh-conv-text<button.r29-card"
-      ]
-     },
-     {
-      "id": "messages-thread",
-      "fails": [
-       "תודה! זה עדיין בבדיקה. [other] 1.71:1 need 4.5 (16px) div<div<div<div",
-       "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026 [other] 1.47:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "page-editor",
-      "fails": [
-       "⭐ מובחרים (בראש) [secondary] 4.08:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset"
-      ]
-     },
-     {
-      "id": "panel",
-      "fails": [
-       "מחובר [other] 3.99:1 need 4.5 (12.5px) span.r29-badge<div.pa29-id<section.pa29-hall<div.pa29"
-      ]
-     }
-    ],
+    "contrastFails": [],
     "contrastFrameFails": [],
     "contrastByKindMin": {
      "header:main": {
@@ -4606,52 +4134,52 @@
       "n": 1
      },
      "header:button-gold": {
-      "min": 8.95,
+      "min": 9.21,
       "text": "האזור האישי",
-      "screen": "research-note-editor",
-      "n": 2
+      "screen": "research-data",
+      "n": 1
      },
      "gold-ink": {
       "min": 6.12,
       "text": "רחל לוי",
       "screen": "panel",
-      "n": 6
+      "n": 5
      },
      "main": {
-      "min": 8.66,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 74
+      "min": 12.55,
+      "text": "👤 שם התצוגה בדף",
+      "screen": "page-editor",
+      "n": 106
      },
      "other": {
-      "min": 1.47,
+      "min": 5.15,
       "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
       "screen": "messages-thread",
       "n": 12
      },
      "secondary": {
-      "min": 4.08,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 5.97,
+      "text": "עוקב",
+      "screen": "panel",
+      "n": 21
      },
      "bar:button-other": {
       "min": 12.21,
       "text": "כאן",
       "screen": "follows-main",
-      "n": 12
+      "n": 16
      },
      "button-other": {
-      "min": 1.71,
-      "text": "2",
-      "screen": "messages-inbox",
-      "n": 65
+      "min": 5.22,
+      "text": "המחקר והשמורים שלי",
+      "screen": "panel",
+      "n": 40
      },
      "footer:main": {
       "min": 6.33,
       "text": "ארכיון",
-      "screen": "research-data",
-      "n": 24
+      "screen": "research-note-editor",
+      "n": 48
      },
      "footer:other": {
       "min": 4.69,
@@ -4699,15 +4227,15 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 8.5,
+      "blue": 8.8,
       "gold": 1.1,
-      "brownWarm": 15.2
+      "brownWarm": 16.2
      },
      {
       "id": "research-note-editor",
-      "blue": 8.2,
+      "blue": 8.4,
       "gold": 1.1,
-      "brownWarm": 15.2
+      "brownWarm": 15.3
      },
      {
       "id": "research-empty",
@@ -4717,9 +4245,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 18.3,
-      "gold": 0.9,
-      "brownWarm": 24.3
+      "blue": 18.5,
+      "gold": 0.8,
+      "brownWarm": 26.6
      },
      {
       "id": "follows-main",
@@ -4735,7 +4263,7 @@
      },
      {
       "id": "follows-email-on",
-      "blue": 6.9,
+      "blue": 6.8,
       "gold": 0.6,
       "brownWarm": 45.7
      },
@@ -4868,10 +4396,11 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
+    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
@@ -4902,14 +4431,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -4923,8 +4446,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -4976,59 +4499,21 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 393,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -441,
-        "r": 381,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "research-empty",
@@ -5113,12 +4598,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ☀ יום ר 5 5 חדשים אליך"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -5127,42 +4606,6 @@
      }
     ],
     "textOverlap": [
-     {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
      {
       "id": "follows-after-unfollow",
       "n": 3,
@@ -5184,6 +4627,18 @@
         "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 19,
         "oy": 16
+       }
+      ]
+     },
+     {
+      "id": "follows-channel-consent",
+      "n": 1,
+      "sample": [
+       {
+        "a": "האזור האישי",
+        "b": "מה חדש",
+        "ox": 41,
+        "oy": 6
        }
       ]
      },
@@ -5213,26 +4668,6 @@
      }
     ],
     "offscreenText": [
-     {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -21,
-        "r": -10
-       },
-       {
-        "t": "אוספים",
-        "l": -39,
-        "r": 8
-       },
-       {
-        "t": "שמורים",
-        "l": -45,
-        "r": 6
-       }
-      ]
-     },
      {
       "id": "messages-inbox",
       "sample": [
@@ -5283,9 +4718,8 @@
        "אוספים [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 3.79:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "4 [secondary] 4.06:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.09:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "3 [secondary] 3.49:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
+       "post [button-other] 3.84:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -5295,12 +4729,8 @@
        "אוספים [secondary] 4.17:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 3.79:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "3 [secondary] 4.06:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "עריכת פריט שמור [button-other] 3.8:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 4.16:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.15:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "1 [secondary] 3.75:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.52:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.2:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket"
+       "3 [secondary] 3.68:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+       "number [button-other] 4.01:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -5315,8 +4745,7 @@
      {
       "id": "messages-thread",
       "fails": [
-       "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div",
-       "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026 [other] 4.27:1 need 4.5 (16px) div<div<div<div"
+       "→ לכל השיחות [button-quiet] 3.88:1 need 4.5 (16px) button.r29-btn<div<div<div"
       ]
      },
      {
@@ -5357,12 +4786,6 @@
       ]
      },
      {
-      "id": "page-editor",
-      "fails": [
-       "⭐ מובחרים (בראש) [secondary] 2.85:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset"
-      ]
-     },
-     {
       "id": "profile",
       "fails": [
        "שם משתמש (ציבורי) [secondary] 4.27:1 need 4.5 (16px) label<fieldset<div<div.wp-body"
@@ -5373,20 +4796,22 @@
      {
       "id": "research-data",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 2.35:1 need 4.5",
-       "היכל [footer/other] 3.17:1 need 4.5",
-       "בבנייה [footer/other] 3.17:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.89:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
+       "לגלות [footer/other] 2.83:1 need 4.5",
+       "לחקור [footer/other] 2.56:1 need 4.5",
+       "היכל [footer/other] 2.41:1 need 4.5",
+       "בבנייה [footer/other] 2.41:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.87:1 need 4.5",
        "בבנייה [footer/other] 2.89:1 need 4.5"
       ]
      },
      {
       "id": "research-note-editor",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 3.15:1 need 4.5",
-       "היכל [footer/other] 3.27:1 need 4.5",
-       "בבנייה [footer/other] 3.27:1 need 4.5",
-       "פעולות מחקר [footer/other] 2.87:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 2.44:1 need 4.5",
+       "היכל [footer/other] 3.2:1 need 4.5",
+       "בבנייה [footer/other] 3.2:1 need 4.5",
+       "פעולות מחקר [footer/other] 2.89:1 need 4.5",
        "בבנייה [footer/other] 2.89:1 need 4.5"
       ]
      },
@@ -5406,8 +4831,8 @@
       "id": "research-fail",
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.46:1 need 4.5",
-       "היכל [footer/other] 2.15:1 need 4.5",
-       "בבנייה [footer/other] 2.29:1 need 4.5",
+       "היכל [footer/other] 2.13:1 need 4.5",
+       "בבנייה [footer/other] 2.3:1 need 4.5",
        "פעולות מחקר [footer/other] 2.89:1 need 4.5",
        "בבנייה [footer/other] 2.89:1 need 4.5"
       ]
@@ -5676,10 +5101,10 @@
       "n": 4
      },
      "main": {
-      "min": 5.46,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "min": 6.39,
+      "text": "דוד כהן",
       "screen": "messages-thread",
-      "n": 26
+      "n": 44
      },
      "other": {
       "min": 3.63,
@@ -5688,28 +5113,28 @@
       "n": 5
      },
      "secondary": {
-      "min": 2.85,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 3.68,
+      "text": "3",
+      "screen": "research-note-editor",
+      "n": 22
      },
      "bar:button-other": {
       "min": 6.69,
       "text": "כאן",
       "screen": "follows-main",
-      "n": 12
+      "n": 16
      },
      "button-other": {
       "min": 3.52,
-      "text": "number",
-      "screen": "research-note-editor",
-      "n": 59
+      "text": "phrase",
+      "screen": "research-data",
+      "n": 30
      },
      "footer:main": {
       "min": 6.26,
       "text": "העולם",
       "screen": "research-fail",
-      "n": 48
+      "n": 72
      },
      "footer:other": {
       "min": 2.01,
@@ -5757,13 +5182,13 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 6.7,
+      "blue": 7,
       "gold": 0.5,
-      "brownWarm": 0.5
+      "brownWarm": 0.6
      },
      {
       "id": "research-note-editor",
-      "blue": 6.5,
+      "blue": 6.6,
       "gold": 0.5,
       "brownWarm": 0.5
      },
@@ -5775,9 +5200,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 8.4,
-      "gold": 0.6,
-      "brownWarm": 0.7
+      "blue": 7.5,
+      "gold": 0.5,
+      "brownWarm": 0.6
      },
      {
       "id": "follows-main",
@@ -5957,14 +5382,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -5978,8 +5397,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -6031,59 +5450,21 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 393,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -441,
-        "r": 381,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 369x25.6",
-       "אוסף ריק · 0 שמורים 369x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
-      "ctrlGap": 80,
-      "contentGap": 36
+      "ctrlGap": 81,
+      "contentGap": 37
      },
      {
       "id": "research-empty",
@@ -6168,12 +5549,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ▤ קלף ר 5 5 חדשים אליך"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -6183,62 +5558,20 @@
     ],
     "textOverlap": [
      {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 24,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
-     {
       "id": "follows-after-unfollow",
-      "n": 3,
+      "n": 2,
       "sample": [
        {
         "a": "האזור האישי",
         "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 63,
-        "oy": 16
-       },
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 22,
-        "oy": 16
+        "oy": 9
        },
        {
         "a": "קלף",
         "b": "מה חדש, אחרי מי ומה אתם ",
         "ox": 28,
-        "oy": 16
+        "oy": 9
        }
       ]
      },
@@ -6251,24 +5584,6 @@
         "b": "מה חדש",
         "ox": 41,
         "oy": 6
-       }
-      ]
-     },
-     {
-      "id": "messages-replies-all",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "· על «מפת המציאות — פרק ",
-        "ox": 80,
-        "oy": 7
-       },
-       {
-        "a": "האזור האישי",
-        "b": "· על «מפת המציאות — פרק ",
-        "ox": 38,
-        "oy": 7
        }
       ]
      },
@@ -6299,26 +5614,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -21,
-        "r": -10
-       },
-       {
-        "t": "אוספים",
-        "l": -39,
-        "r": 8
-       },
-       {
-        "t": "שמורים",
-        "l": -45,
-        "r": 6
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -6341,8 +5636,9 @@
      {
       "id": "messages-replies-all",
       "sample": [
-       "פתח ניווט <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר",
-       "האזור האישי שלי <> הקהילה מרים הגיב/ה · על «מפת המציאות — פרק 12» תגובה קצר"
+       "פתח ניווט <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר",
+       "פתח ניווט <> מספר ומחקר מרים הגיב/ה תגובה ארוכה מאוד שמרחיבה על ההצלב",
+       "SOD1820 · בית <> הקהילה יעקב בן־דוד הגיב/ה · תגובה בשיחה בקהילה תגובה קצר"
       ]
      },
      {
@@ -6367,10 +5663,9 @@
        "אוספים [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 3.65:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "4 [secondary] 3.83:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.69:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 3.9:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "3 [secondary] 3.32:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 4.45:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
+       "post [button-other] 3.65:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "phrase [button-other] 3.35:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
+       "2 [secondary] 4.31:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state"
       ]
      },
      {
@@ -6380,12 +5675,8 @@
        "אוספים [secondary] 3.98:1 need 4.5 (16px) small<span<div.sod29-workspace-pulse-stats<div.sod29-workspace-research-state",
        "מסונכרן לחשבון [secondary] 3.65:1 need 4.5 (16px) small.sod29-workspace-sync-note<div.sod29-workspace-research-state<div<div.wp-body",
        "3 [secondary] 3.83:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "עריכת פריט שמור [button-other] 3.62:1 need 4.5 (16px) button.sod29-workspace-unfollow<div<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "phrase [button-other] 3.96:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.05:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket",
-       "1 [secondary] 3.57:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
-       "number [button-other] 3.38:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list",
-       "הסר [button-other] 4.01:1 need 4.5 (16px) button.sod29-workspace-unfollow<li.sod29-workspace-follow-row<ul.sod29-workspace-list<section.sod29-workspace-research-bucket"
+       "3 [secondary] 3.49:1 need 4.5 (16px) small<div.sod29-workspace-section-head<section.sod29-workspace-research-bucket<div.sod29-workspace-research-state",
+       "number [button-other] 3.82:1 need 4.5 (16px) small<button.sod29-workspace-follow-open<li.sod29-workspace-follow-row<ul.sod29-workspace-list"
       ]
      },
      {
@@ -6442,12 +5733,6 @@
       ]
      },
      {
-      "id": "page-editor",
-      "fails": [
-       "⭐ מובחרים (בראש) [secondary] 2.78:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset"
-      ]
-     },
-     {
       "id": "profile",
       "fails": [
        "שם משתמש (ציבורי) [secondary] 4.09:1 need 4.5 (16px) label<fieldset<div<div.wp-body",
@@ -6459,9 +5744,11 @@
      {
       "id": "research-data",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 2.19:1 need 4.5",
-       "היכל [footer/other] 2.99:1 need 4.5",
-       "בבנייה [footer/other] 2.99:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
+       "לגלות [footer/other] 2.92:1 need 4.5",
+       "לחקור [footer/other] 2.63:1 need 4.5",
+       "היכל [footer/other] 2.27:1 need 4.5",
+       "בבנייה [footer/other] 2.27:1 need 4.5",
        "פעולות מחקר [footer/other] 2.71:1 need 4.5",
        "בבנייה [footer/other] 2.71:1 need 4.5"
       ]
@@ -6469,9 +5756,9 @@
      {
       "id": "research-note-editor",
       "fails": [
-       "כי לה׳ המלוכה [footer/other] 2.93:1 need 4.5",
-       "היכל [footer/other] 3.09:1 need 4.5",
-       "בבנייה [footer/other] 3.09:1 need 4.5",
+       "כי לה׳ המלוכה [footer/other] 2.27:1 need 4.5",
+       "היכל [footer/other] 3.02:1 need 4.5",
+       "בבנייה [footer/other] 3.02:1 need 4.5",
        "פעולות מחקר [footer/other] 2.71:1 need 4.5",
        "בבנייה [footer/other] 2.71:1 need 4.5"
       ]
@@ -6493,7 +5780,7 @@
       "fails": [
        "כי לה׳ המלוכה [footer/other] 4.13:1 need 4.5",
        "היכל [footer/other] 2.03:1 need 4.5",
-       "בבנייה [footer/other] 2.17:1 need 4.5",
+       "בבנייה [footer/other] 2.18:1 need 4.5",
        "פעולות מחקר [footer/other] 2.71:1 need 4.5",
        "בבנייה [footer/other] 2.71:1 need 4.5"
       ]
@@ -6762,10 +6049,10 @@
       "n": 4
      },
      "main": {
-      "min": 5.2,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
+      "min": 5.82,
+      "text": "דוד כהן",
       "screen": "messages-thread",
-      "n": 26
+      "n": 44
      },
      "other": {
       "min": 3.83,
@@ -6774,28 +6061,28 @@
       "n": 5
      },
      "secondary": {
-      "min": 2.78,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 15
+      "min": 3.49,
+      "text": "3",
+      "screen": "research-note-editor",
+      "n": 22
      },
      "bar:button-other": {
       "min": 6.09,
       "text": "כאן",
       "screen": "follows-main",
-      "n": 12
+      "n": 16
      },
      "button-other": {
-      "min": 3.38,
-      "text": "number",
-      "screen": "research-note-editor",
-      "n": 59
+      "min": 3.35,
+      "text": "phrase",
+      "screen": "research-data",
+      "n": 30
      },
      "footer:main": {
       "min": 5.69,
       "text": "העולם",
       "screen": "research-fail",
-      "n": 48
+      "n": 72
      },
      "footer:other": {
       "min": 1.89,
@@ -6843,13 +6130,13 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 6.1,
+      "blue": 6.4,
       "gold": 0.5,
-      "brownWarm": 0.6
+      "brownWarm": 0.7
      },
      {
       "id": "research-note-editor",
-      "blue": 6,
+      "blue": 6.1,
       "gold": 0.5,
       "brownWarm": 0.6
      },
@@ -6861,9 +6148,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 7.1,
-      "gold": 0.5,
-      "brownWarm": 0.8
+      "blue": 6.3,
+      "gold": 0.7,
+      "brownWarm": 0.7
      },
      {
       "id": "follows-main",
@@ -6873,7 +6160,7 @@
      },
      {
       "id": "follows-channel-consent",
-      "blue": 7.1,
+      "blue": 7,
       "gold": 0.6,
       "brownWarm": 0.7
      },
@@ -7012,7 +6299,6 @@
    },
    "unexpected": {
     "external-blocked GET /css2": 21,
-    "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
@@ -7047,14 +6333,8 @@
    "base": "http://127.0.0.1:4173",
    "checks": {
     "total": 49,
-    "pass": 48,
-    "failed": [
-     {
-      "flow": "research-fail",
-      "name": "the failure wording contains \"לא ניתן לקרוא\" (as ZURIEL phrased the expectation)",
-      "detail": null
-     }
-    ]
+    "pass": 49,
+    "failed": []
    },
    "flowErrors": [],
    "screens": 35,
@@ -7068,8 +6348,8 @@
      "fail": 0
     },
     "research-fail": {
-     "pass": 2,
-     "fail": 1
+     "pass": 3,
+     "fail": 0
     },
     "follows": {
      "pass": 10,
@@ -7121,54 +6401,16 @@
     }
    },
    "metrics": {
-    "overflowScreens": [
-     {
-      "id": "research-long-token",
-      "rootSw": 834,
-      "vw": 390,
-      "culprits": [
-       {
-        "tag": "div",
-        "cls": "",
-        "l": -444,
-        "r": 378,
-        "w": 822,
-        "t": "2 שמורים 0 במחקר עכשיו 0 מוצמד"
-       }
-      ]
-     }
-    ],
-    "smallTargetScreens": [
-     {
-      "id": "research-data",
-      "small": [
-       "ימי הבחירות והמספרים · 2 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-note-editor",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "small": [
-       "ימי הבחירות והמספרים · 1 שמורים 366x25.6",
-       "אוסף ריק · 0 שמורים 366x25.6"
-      ]
-     }
-    ],
+    "overflowScreens": [],
+    "smallTargetScreens": [],
     "smallFrame": [],
     "barSmall": [],
     "barOverlapScreens": [],
     "barGaps": [
      {
       "id": "research-data",
-      "ctrlGap": 81,
-      "contentGap": 37
+      "ctrlGap": 80,
+      "contentGap": 36
      },
      {
       "id": "research-after-reload",
@@ -7258,12 +6500,6 @@
     ],
     "clippedBad": [
      {
-      "id": "research-long-token",
-      "items": [
-       "div.sod29-root closed-shell native-frame x האזור האישי ☾ לילה ר 5 5 חדשים אלי"
-      ]
-     },
-     {
       "id": "panel",
       "items": [
        "section.sod29-focus-stage x גלה משהו משלך פתח מספר, ביטוי או נ",
@@ -7272,72 +6508,6 @@
      }
     ],
     "textOverlap": [
-     {
-      "id": "research-note-editor",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-after-reload",
-      "n": 1,
-      "sample": [
-       {
-        "a": "post",
-        "b": "הסר",
-        "ox": 27,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "research-long-token",
-      "n": 1,
-      "sample": [
-       {
-        "a": "finding",
-        "b": "הסר",
-        "ox": 29,
-        "oy": 22
-       }
-      ]
-     },
-     {
-      "id": "follows-after-unfollow",
-      "n": 2,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "העדכונים שלי",
-        "ox": 63,
-        "oy": 19
-       },
-       {
-        "a": "האזור האישי",
-        "b": "העדכונים שלי",
-        "ox": 22,
-        "oy": 19
-       }
-      ]
-     },
-     {
-      "id": "follows-channel-consent",
-      "n": 1,
-      "sample": [
-       {
-        "a": "האזור האישי",
-        "b": "מה חדש, אחרי מי ומה אתם ",
-        "ox": 39,
-        "oy": 10
-       }
-      ]
-     },
      {
       "id": "follows-after-revoke",
       "n": 2,
@@ -7413,26 +6583,6 @@
     ],
     "offscreenText": [
      {
-      "id": "research-long-token",
-      "sample": [
-       {
-        "t": "0",
-        "l": -24,
-        "r": -13
-       },
-       {
-        "t": "אוספים",
-        "l": -42,
-        "r": 5
-       },
-       {
-        "t": "שמורים",
-        "l": -59,
-        "r": -8
-       }
-      ]
-     },
-     {
       "id": "messages-inbox",
       "sample": [
        {
@@ -7444,6 +6594,14 @@
      }
     ],
     "ctrlOverlap": [
+     {
+      "id": "follows-after-unfollow",
+      "sample": [
+       "SOD1820 · בית <> מעקב ועדכונים",
+       "SOD1820 · בית <> ההתקדמות שלי",
+       "מראה: לילה. בחר יום, קלף או לילה <> ההתקדמות שלי"
+      ]
+     },
      {
       "id": "follows-unfollow-failed",
       "sample": [
@@ -7474,27 +6632,7 @@
     "presetApplied": [
      "dark"
     ],
-    "contrastFails": [
-     {
-      "id": "messages-thread",
-      "fails": [
-       "תודה! זה עדיין בבדיקה. [other] 1.71:1 need 4.5 (16px) div<div<div<div",
-       "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026 [other] 1.47:1 need 4.5 (16px) div<div<div<div"
-      ]
-     },
-     {
-      "id": "page-editor",
-      "fails": [
-       "⭐ מובחרים (בראש) [secondary] 4.08:1 need 4.5 (16px) span<div.pe-section-row<div<fieldset"
-      ]
-     },
-     {
-      "id": "panel",
-      "fails": [
-       "מחובר [other] 3.99:1 need 4.5 (12.5px) span.r29-badge<div.pa29-id<section.pa29-hall<div.pa29"
-      ]
-     }
-    ],
+    "contrastFails": [],
     "contrastFrameFails": [
      {
       "id": "follows-channels-not-ready",
@@ -7541,28 +6679,28 @@
       "n": 6
      },
      "main": {
-      "min": 8.66,
-      "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
-      "screen": "messages-thread",
-      "n": 92
+      "min": 12.42,
+      "text": "אוספים",
+      "screen": "research-data",
+      "n": 14
      },
      "other": {
-      "min": 1.47,
+      "min": 5.15,
       "text": "כ״ב בכסלו ה׳תשפ״ז · 02.12.2026",
       "screen": "messages-thread",
       "n": 14
      },
      "secondary": {
-      "min": 4.08,
-      "text": "⭐ מובחרים (בראש)",
-      "screen": "page-editor",
-      "n": 60
+      "min": 5.97,
+      "text": "עוקב",
+      "screen": "panel",
+      "n": 66
      },
      "button-other": {
-      "min": 1.71,
+      "min": 5.22,
       "text": "2",
       "screen": "messages-inbox",
-      "n": 37
+      "n": 66
      },
      "bar:button-other": {
       "min": 12.15,
@@ -7574,13 +6712,13 @@
       "min": 7.71,
       "text": "פוסטים",
       "screen": "messages-thread",
-      "n": 48
+      "n": 72
      },
      "footer:other": {
       "min": 4.22,
       "text": "לגלות",
       "screen": "follows-channels-not-ready",
-      "n": 20
+      "n": 30
      },
      "button-quiet": {
       "min": 10.73,
@@ -7622,15 +6760,15 @@
     "palette": [
      {
       "id": "research-data",
-      "blue": 7.5,
-      "gold": 1,
-      "brownWarm": 13.8
+      "blue": 7.7,
+      "gold": 1.1,
+      "brownWarm": 14.5
      },
      {
       "id": "research-note-editor",
-      "blue": 7.5,
+      "blue": 7.7,
       "gold": 1,
-      "brownWarm": 13.4
+      "brownWarm": 13.9
      },
      {
       "id": "research-empty",
@@ -7640,9 +6778,9 @@
      },
      {
       "id": "research-fail",
-      "blue": 20.6,
-      "gold": 0.9,
-      "brownWarm": 16.3
+      "blue": 17.7,
+      "gold": 0.8,
+      "brownWarm": 20.7
      },
      {
       "id": "follows-main",
@@ -7678,7 +6816,7 @@
       "id": "follows-continuity",
       "blue": 6.1,
       "gold": 0.5,
-      "brownWarm": 35.7
+      "brownWarm": 35.9
      },
      {
       "id": "follows-needs-confirm",
@@ -7706,7 +6844,7 @@
      },
      {
       "id": "messages-thread",
-      "blue": 20.5,
+      "blue": 20.7,
       "gold": 1,
       "brownWarm": 13.5
      },
@@ -7793,8 +6931,8 @@
     "supabase-unmocked POST /rest/v1/rpc/notification_prefs_guest_get_v1": 1,
     "supabase-unmocked HEAD /rest/v1/gematria_words": 2,
     "supabase-unmocked GET /rest/v1/gematria_words": 2,
-    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/research_contributions": 1,
+    "supabase-unmocked POST /rest/v1/rpc/fn_method_value": 1,
     "supabase-unmocked GET /rest/v1/els_records": 1,
     "supabase-unmocked GET /rest/v1/gallery_images": 1
    },
