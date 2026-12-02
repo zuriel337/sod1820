@@ -638,3 +638,11 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-treasure-gem-card img { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--s29-panel-soft); }
 .h29-treasure-gem-card { text-decoration: none; color: inherit; }
 .h29-treasure-gem-n { color: var(--s29-brand-gold); font-weight: 600; }
+
+/* Corners and insets (ZURIEL 2.12.2026: "תסדר פינות"): the "עדכונים אחרונים" hall had NO inner padding, so its rows and the signup button ran into the hall's frame and its rounded corners; it now has the
+   same 12px inset as the opening hall above it, and every row/button inside keeps the Royal radius. */
+.sod29-home-latest.rc29 { padding: 12px; }
+.sod29-home-latest.rc29 .rc29-head { padding-inline: 2px; }
+.sod29-home-latest .rc29-actions .r29-btn { border-radius: 999px; }
+/* The series bell stays the quiet Royal button of the family (the Post's bell is the same); following it reads "במעקב" in the button itself, so nothing has to be opened to learn the state. */
+.h29-bell.is-following { padding-inline: 10px; gap: 5px; }
