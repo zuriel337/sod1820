@@ -43,6 +43,12 @@ test("כאן keeps the admin context private and opens only the published Post o
   assert.match(readerPanel, /if \(!postNavigationSource\) return null;/);
   assert.match(readerPanel, /<PublicPostNavigation2029 source=\{postNavigationSource\}/);
   assert.doesNotMatch(readerPanel, /SurfaceContextRail2029|selectedRoyal|bottomTrail/);
+  const outline = readFileSync(new URL("../src/components/experience2029/PublicPostNavigation2029.jsx", import.meta.url), "utf8");
+  assert.match(frame, /surface === "post" && contextLocked && !authLoading/);
+  assert.match(frame, /publishedSource\?\.path === postPath && publishedSource\.source\.isConnected/);
+  assert.match(outline, /actions\?\.dataset\.postActionTarget === "posts:" \+ source\.dataset\.publicPostId/);
+  assert.match(outline, /source\.contains\(target\)/);
+  assert.doesNotMatch(outline, /SurfaceContextRail2029|selectedRoyal|bottomTrail/);
 });
 
 test("the full עוד panel keeps actions, tools, search and the personal area; sharing is the share-only panel", () => {

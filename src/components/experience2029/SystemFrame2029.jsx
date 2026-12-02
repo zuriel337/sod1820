@@ -53,7 +53,8 @@ const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
 const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
 const Footer2029 = React.lazy(() => import("./Footer2029.jsx"));
 const AccountLinkOffer2029 = React.lazy(() => import("./AccountLinkOffer2029.jsx"));
-const PublicPostNavigation2029 = React.lazy(() => import("./PublicPostNavigation2029.jsx"));
+const loadPostNavigation = () => import("./PublicPostNavigation2029.jsx");
+const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
 const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx"));
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
@@ -816,32 +817,18 @@ function SystemFrame2029Body({
   const currentHref = `${location.pathname}${location.search || ""}${location.hash || ""}`;
   const pageContext = useMemo(() => surfaceContextForRoute2029(context, { surface, pathname: location.pathname, search: location.search, intent: location.state?.sodResearchIntent }), [context, surface, location.pathname, location.search, location.state?.sodResearchIntent]);
   const [publishedSource, setPublishedSource] = useState(null);
-  const postPath = surface === "post" ? location.pathname + location.search : null;
-  const postRouteReady = postPath && pageContext?.dimensions?.surfaceContextHref === postPath;
+  const postPath = surface === "post" && contextLocked && !authLoading
+    && pageContext?.dimensions?.surfaceContextHref === location.pathname + location.search
+    ? pageContext.dimensions.surfaceContextHref : null;
   useEffect(() => {
-    setPublishedSource(null);
-    if (!postRouteReady || !contextLocked || authLoading) return;
-    const main = document.querySelector(".sod29-main-stage > main.sod29-content");
-    if (!main) return;
-    // The canonical action bar mounts only on a published post, outside draft, private stage and preview.
-    let currentSource = null;
-    const readSource = () => {
-      const article = main.querySelector("article.sod29-reading-post");
-      const source = article?.querySelector(":scope > .sod29-reading-layout > .sod29-reading-source");
-      const actions = article?.querySelector(":scope > header .sod29-post-actions-slot > [data-post-action-target]");
-      const valid = source && actions?.dataset.postActionTarget === "posts:" + source.dataset.publicPostId;
-      const next = valid ? source : null;
-      if (next !== currentSource) {
-        currentSource = next;
-        setPublishedSource(next ? { source: next, path: postPath } : null);
-      }
-    };
-    readSource();
-    const observer = new MutationObserver(readSource);
-    observer.observe(main, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [postPath, postRouteReady, contextLocked, authLoading]);
-  const postNavigationSource = contextLocked && !authLoading && postRouteReady && publishedSource?.path === postPath && publishedSource.source.isConnected ? publishedSource.source : null;
+    if (!postPath) return;
+    const lifetime = new AbortController();
+    loadPostNavigation().then(({ observePublishedSource }) => {
+      observePublishedSource(postPath, setPublishedSource, lifetime.signal);
+    }).catch(() => {});
+    return () => lifetime.abort();
+  }, [postPath]);
+  const postNavigationSource = postPath && publishedSource?.path === postPath && publishedSource.source.isConnected ? publishedSource.source : null;
   const hereLocked = contextLocked && !postNavigationSource;
   // The scope the top bar names: the Post, and the ACTIVE unit inside it when the Post holds units (one identity: post > unit > item). It exists only for the route of that Post;
   // a unit left over from another Post is never shown. "כל הפוסט" returns to the Post's own scope from its top (no unit parameter).
@@ -1476,10 +1463,8 @@ function SystemFrame2029Body({
     if (transientKind === TRANSIENT.INSPECT) return <PanelShell {...common} icon={inspectTarget?.type === "number" ? "123" : "◎"} kicker="בדיקה" title={contextDisplayTitle(pageContext, inspectTarget) || "בדיקה מהירה"}><React.Suspense fallback={<div role="status">טוען פריט…</div>}><InspectProjection target={inspectTarget} context={pageContext} surface={surface} onSetFocus={setResearchFocus} onSave={saveToLibrary} onAddResearch={addToResearch} isSaved={Boolean(inspectTarget && research.cloudConfirmed === true && (research.saved || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} inResearch={Boolean(inspectTarget && (research.cart || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} onOpenNumber={openNumber} onNeedHelp={openIssueReport} shareHref={shareHref} /></React.Suspense></PanelShell>;
     if (transientKind === TRANSIENT.CONTEXT && contextLocked) {
       if (!postNavigationSource) return null;
-      return <PanelShell {...common} expansion="here" icon="✦" kicker="כאן" title="ניווט ביחידות הפוסט">
-        <React.Suspense fallback={null}><PublicPostNavigation2029 source={postNavigationSource}
-          activeId={pageContext?.dimensions?.activeSectionId} onNavigate={closeTransient} /></React.Suspense>
-      </PanelShell>;
+      return <React.Suspense fallback={null}><PublicPostNavigation2029 source={postNavigationSource} panel={PanelShell}
+        {...common} activeId={pageContext?.dimensions?.activeSectionId} /></React.Suspense>;
     }
     if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon="✦" kicker="הקשר" title="כאן · מפת העמוד וההקשר">{selectedRoyal("here")}{bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<SurfaceContextRail2029
       sheet
