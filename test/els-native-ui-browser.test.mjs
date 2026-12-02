@@ -3827,7 +3827,11 @@ test('native folder: bounded recent cards, collapse, save refresh and library re
   assert.equal(await folder.locator('.els29-library-card').count(),4);
   const call=await page.evaluate(()=>window.__libraryCalls.at(-1));assert.deepEqual(call.range,[0,4]);
   assert.ok(!call.columns.split(',').includes('positions'),'card fetch excludes heavy saved geometry');
-  assert.match(await folder.textContent(),/נשמר ב־/);
+  const savedDate = folder.locator('time.cipher-card-date').first();
+  assert.equal(await savedDate.getAttribute('datetime'), '2026-10-09T12:00:00Z');
+  assert.equal(await savedDate.locator('.cipher-card-date-label').textContent(), 'נשמר');
+  assert.equal(await savedDate.locator('[lang="he"]').textContent(), 'כ״ח בתשרי ה׳תשפ״ז');
+  assert.equal(await savedDate.locator('bdi[dir="ltr"]').textContent(), '09.10.2026');
   assert.equal(await folder.getByText('צופן ותיק · חיפוש מחדש',{exact:true}).isVisible(),true,'legacy restore disclosure stays visible in compact mobile cards');
   await page.getByLabel('טיוטת חיפוש').fill('צוריאל');
   await button(page,'חיפוש לדוגמה').click();await page.waitForFunction(()=>document.querySelector('.els29-recent-toggle')?.getAttribute('aria-expanded')==='false');
