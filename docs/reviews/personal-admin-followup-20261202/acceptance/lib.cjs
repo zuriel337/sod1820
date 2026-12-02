@@ -59,7 +59,7 @@ function defaultState() {
       readFail: false, prefsFail: false, topics: ['author:רחל לוי', 'series:reality-map', 'number:1820'], channels: [],
       unfollowFail: false, consentMode: 'ready', // ready | missing | failed
       sendingMode: 'ready', // ready | missing | failed  (notification_channel_sending_v1, C2 v2)
-      email: { preferred: false, consentAt: null, ledger: null, basis: 'explicit' }, waLinked: false,
+      email: { preferred: false, consentAt: null, ledger: null, continuity: null }, waLinked: false,
     },
     dm: {
       inbox: [
@@ -253,19 +253,19 @@ async function install(page, st, log, { signedIn = true } = {}) {
         note(name); rec('rpc:' + name, { channel: b?.p_channel, on: b?.p_on, source: b?.p_source });
         if (st.notif.consentMode === 'missing') return miss();
         if (st.notif.setFail) return boom();
-        if (b.p_channel === 'email') { st.notif.email = { preferred: b.p_on, consentAt: '2026-12-02T12:00:00Z', ledger: b.p_on ? 'grant' : 'revoke', basis: 'explicit' }; }
+        if (b.p_channel === 'email') { st.notif.email = { preferred: b.p_on, consentAt: '2026-12-02T12:00:00Z', ledger: b.p_on ? 'grant' : 'revoke', continuity: st.notif.email.continuity }; }
         return J(route, { ok: true, channel: b.p_channel, on: b.p_on, at: '2026-12-02T12:00:00Z' });
       }
       case 'notification_channel_sending_v1': {
         note(name); rec('rpc:' + name, {});
         if (st.notif.sendingMode === 'missing') return miss();
         if (st.notif.sendingMode === 'failed') return boom();
-        const e = st.notif.email, documented = e.ledger === 'grant';
-        // the server rule (C2 v2): a documented grant; an explicit one also needs the channel in preferences; a transitional one does not
-        const allowed = documented && (e.basis === 'transitional_service' || e.basis === 'legacy_documented' ? true : e.preferred);
+        const e = st.notif.email, explicit = e.ledger === 'grant', cont = e.continuity && e.ledger !== 'revoke' ? e.continuity : null;
+        // the server rule (C2 v2): the member's explicit consent (needs the channel in preferences) OR an active continuity decision; the two are reported separately
+        const explicitActive = explicit && e.preferred, allowed = explicitActive || !!cont;
         return J(route, { ok: true, contract: 'notification_channel_sending_v1', generated_at: '2026-12-03T09:00:00Z',
-          email: { allowed, documented, basis: documented ? e.basis : null, since: documented ? (e.consentAt || '2026-12-03T08:00:00Z') : null },
-          whatsapp: { allowed: false, documented: false, linked: st.notif.waLinked }, push: { allowed: false, delivery_path: false, reason: 'no_member_event_sender' } });
+          email: { allowed, explicit_consent: explicit, continuity: cont, basis: explicitActive ? 'explicit' : cont, since: explicitActive ? (e.consentAt || null) : cont ? '2026-12-03T08:00:00Z' : null },
+          whatsapp: { allowed: false, explicit_consent: false, linked: st.notif.waLinked }, push: { allowed: false, delivery_path: false, reason: 'no_member_event_sender' } });
       }
       case 'update_my_page_config': { note(name); rec('rpc:' + name, { keys: Object.keys(b?.p_config || {}), sections: (b?.p_config?.sections || []).map(s => s.id + ':' + s.visible).join(',') }); return J(route, { ok: true }); }
       case 'link_identity': case 'ingest_event': case 'track_visit': case 'claim_research_lead': case 'claim_daily_credit': case 'claim_my_founding_grants': case 'claim_wa_activity_credits': case 'world_group_source_arrivals_v2': note('baseline:' + name); return J(route, 'null');

@@ -143,7 +143,7 @@ let browser;
     await waitFor(page, () => /השמורים עדיין לא סונכרנו|קורא את השמורים/.test(document.body.innerText) && !/קורא את השמורים מהחשבון/.test(document.body.innerText), null, 30000);
     await screen(S, 'research-fail', { flow: 'research-fail' });
     const t = await page.evaluate(() => document.body.innerText);
-    check('research-fail', 'failed read says "לא סונכרנו / לא התקבל אישור" and is NOT shown as an empty list', /השמורים עדיין לא סונכרנו/.test(t) && !/אין כאן עדיין פריטים|אין אוספים/.test(t), { text: (t.match(/השמורים עדיין לא סונכרנו[^\n]*\n?[^\n]*/) || [''])[0].slice(0, 160) });
+    check('research-fail', 'failed read says "לא סונכרנו / לא התקבל אישור" and is NOT shown as an empty list', /לא ניתן לקרוא את השמורים מהחשבון כרגע/.test(t) && /זה לא אומר שאין שמורים/.test(t) && !/אין כאן עדיין פריטים|אין אוספים/.test(t), { text: (t.match(/לא ניתן לקרוא את השמורים[^\n]*\n?[^\n]*/) || [''])[0].slice(0, 200) });
     check('research-fail', 'the failure wording contains "לא ניתן לקרוא" (as ZURIEL phrased the expectation)', /לא ניתן לקרוא/.test(t));
     st.research.mode = 'data';
     const btn = page.getByRole('button', { name: 'ניסיון סנכרון נוסף' });
@@ -234,14 +234,14 @@ let browser;
   });
 
   // a member served today by the continuity import (C2b): no new approval asked, a visible stop, read back after the stop
-  await withSession('follows-continuity', { mock: { notif: { email: { preferred: false, consentAt: '2026-12-03T08:00:00Z', ledger: 'grant', basis: 'transitional_service' } } } }, async (S) => {
+  await withSession('follows-continuity', { mock: { notif: { email: { preferred: false, consentAt: null, ledger: null, continuity: 'service_continuity' } } } }, async (S) => {
     const { page, st } = S;
     await open(S, '/2029/me/notifications', '[data-channel-panel="ready"]');
     await waitFor(page, () => document.querySelectorAll('.fc-chan').length >= 4, null, 12000);
     await sleep(600);
     await screen(S, 'follows-continuity', { flow: 'follows-continuity', end: false });
     const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.fc-chan')].map(r => [r.dataset.channel, { status: r.dataset.status, text: r.innerText.replace(/\s+/g, ' '), buttons: [...r.querySelectorAll('button')].map(b => b.innerText.trim()) }])));
-    check('follows-continuity', 'continuity member: email is "פעיל", the line says it continues as before, no new approval is asked, the only button is the stop', rows.email?.status === 'on' && /כמו עד היום/.test(rows.email.text) && rows.email.buttons.length === 1 && /ביטול הסכמה/.test(rows.email.buttons[0]) && !/אשר כדי/.test(rows.email.text), rows.email);
+    check('follows-continuity', 'continuity member: email is "פעיל", the line says it continues as before, no new approval is asked, the only button is the stop', rows.email?.status === 'on' && /כמו עד היום/.test(rows.email.text) && /לא הסכמה חדשה/.test(rows.email.text) && rows.email.buttons.length === 1 && /ביטול הסכמה/.test(rows.email.buttons[0]) && !/אשר כדי/.test(rows.email.text), rows.email);
     check('follows-continuity', 'push stays unavailable with no button', rows.push?.status === 'unavailable' && rows.push.buttons.length === 0, rows.push);
     const cs0 = st.calls.filter(c => c.kind === 'rpc:notification_channel_set_v1').length;
     await page.locator('.fc-chan[data-channel=email]').getByRole('button', { name: 'ביטול הסכמה: מייל' }).click();
@@ -251,7 +251,7 @@ let browser;
   });
 
   // an old saved preference WITHOUT a documented consent: the server will not send, and the screen says so instead of showing "on"
-  await withSession('follows-needs-confirm', { mock: { notif: { email: { preferred: true, consentAt: null, ledger: null, basis: 'explicit' } } } }, async (S) => {
+  await withSession('follows-needs-confirm', { mock: { notif: { email: { preferred: true, consentAt: null, ledger: null, continuity: null } } } }, async (S) => {
     const { page, st } = S;
     await open(S, '/2029/me/notifications', '[data-channel-panel="ready"]');
     await waitFor(page, () => document.querySelectorAll('.fc-chan').length >= 4, null, 12000);

@@ -73,7 +73,7 @@ create table if not exists public.notification_channel_consent (
   source     text        not null default 'personal-area' check (source ~ '^[a-z0-9][a-z0-9_.-]{0,39}$'),   -- a short token, never free text
   created_at timestamptz not null default now()
 );
-comment on table public.notification_channel_consent is 'C1-channel-consent v1: append-only ledger of explicit channel on/off actions by the account owner (no free text, no contact data)';
+comment on table public.notification_channel_consent is 'C1-channel-consent v1: append-only ledger of explicit channel on/off actions by the account owner ONLY (no free text, no contact data); decisions taken by the operator live elsewhere (C2 notification_continuity_decision)';
 create index if not exists notification_channel_consent_user_idx on public.notification_channel_consent (user_id, channel, created_at desc);
 
 alter table public.notification_channel_consent enable row level security;
@@ -125,8 +125,7 @@ begin
   if v_uid is null then return jsonb_build_object('ok', false, 'reason', 'auth_required'); end if;
   if v_channel not in ('email', 'push', 'whatsapp') then return jsonb_build_object('ok', false, 'reason', 'bad_channel'); end if;
   if p_on is null then return jsonb_build_object('ok', false, 'reason', 'bad_value'); end if;
-  -- (2.12.2026, C2 v2) a member-supplied source has NO dot: the tokens legacy.* / transitional.* are written only by the reviewed migration C2b, so a client can never forge a continuity basis.
-  if v_source !~ '^[a-z0-9][a-z0-9_-]{0,39}$' then return jsonb_build_object('ok', false, 'reason', 'bad_source'); end if;
+  if v_source !~ '^[a-z0-9][a-z0-9_.-]{0,39}$' then return jsonb_build_object('ok', false, 'reason', 'bad_source'); end if;
 
   -- same per-identity lock watch_toggle takes, so a follow change and a channel change on one account are serialized
   perform pg_advisory_xact_lock(hashtextextended('user:' || v_uid::text || '|follow-identity', 0));
@@ -175,7 +174,8 @@ begin
     if p_on then
       v_record := (not v_had) or v_last is distinct from 'grant';
     else
-      v_record := v_had or coalesce(v_last = 'grant', false);
+      -- (2.12.2026, C2 v2) a member's "no" is always recorded unless the last ledger action already is a revoke: it also ends a service-continuity decision (C2/C2b) that has no prefs entry at all
+      v_record := v_had or v_last is distinct from 'revoke';
     end if;
     if v_record then
       insert into public.notification_channel_consent (user_id, channel, action, source)

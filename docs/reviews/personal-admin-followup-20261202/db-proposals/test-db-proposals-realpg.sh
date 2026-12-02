@@ -198,9 +198,11 @@ check "$(J "$R7" ok)|$(J "$R7" reason)" 'false|push_not_subscribed' 'push grant 
 AS authenticated $A "select public.push_subscription_upsert_v1('https://push.example.test/ep-a','k256','kauth')" >/dev/null
 check "$(J "$(AS authenticated $A "select public.notification_channel_set_v1('push', true)")" ok)" true 'push grant WITH a subscription (written by the real push_subscription_upsert_v1) is accepted'
 
-# revoke of a never-granted channel is allowed and records nothing; a legacy channel is confirmed in the ledger on the first explicit grant
-R8=$(AS authenticated $B "select public.notification_channel_set_v1('push', false)")
-check "$(J "$R8" ok)|$(J "$R8" recorded)" 'true|false' 'revoking a channel that was never on: ok, nothing recorded'
+# (C2 v2) a member's "no" is recorded once as an explicit revoke even for a channel that was never on (it ends a service-continuity decision that has no prefs entry); a second "no" records nothing; a legacy channel is confirmed in the ledger on the first explicit grant
+R8=$(AS authenticated $N "select public.notification_channel_set_v1('push', false)")
+check "$(J "$R8" ok)|$(J "$R8" recorded)" 'true|true' 'revoking a channel that was never on: ok, recorded once as the member own explicit no'
+R8b=$(AS authenticated $N "select public.notification_channel_set_v1('push', false)")
+check "$(J "$R8b" ok)|$(J "$R8b" recorded)" 'true|false' 'a second no on the same channel records nothing'
 check "$(J "$(AS authenticated $B "select public.notification_channel_set_v1('email', true, 'settings-page')")" ok)" true 'B grants email (B had no prefs row: it is created)'
 check "$(Q -c "select topics::text||'|'||channels::text from public.notification_prefs where user_id='$B'")" '{}|{email}' 'B: prefs row created with EMPTY topics and email only'
 check "$(J "$(AS authenticated $R "select public.notification_channel_set_v1('email', true)")" recorded)" true 'a legacy channel (saved before the ledger) is confirmed in the ledger by an explicit grant'
@@ -332,7 +334,7 @@ check "$(AS service_role - "select count(*) from public.notification_push_target
 refused_as authenticated $A 'permission denied for function' 'draft: members cannot call the push targets' "select * from public.notification_push_targets_v1(5)"
 Q -c "drop function public.notification_push_targets_v1(integer), public.notification_push_subscriptions_v1(uuid), public.notification_push_claim_v1(uuid), public.notification_push_release_v1(uuid)"
 
-echo "== 9b. C2 v2 + C2b: documented consent only, continuity for the members who are served today, the member's own revoke, sending truth =="
+echo "== 9b. C2 v2 + C2b: explicit consent and an operator continuity decision are kept apart; continuity for the members served today; the member's own no; sending truth =="
 LA1=a0000000-0000-4000-8000-000000000201; LA2=a0000000-0000-4000-8000-000000000202; LA3=a0000000-0000-4000-8000-000000000203
 MB1=a0000000-0000-4000-8000-000000000211; MB2=a0000000-0000-4000-8000-000000000212
 MC1=a0000000-0000-4000-8000-000000000221; MC2=a0000000-0000-4000-8000-000000000222; MC3=a0000000-0000-4000-8000-000000000223; MC4=a0000000-0000-4000-8000-000000000224
@@ -360,14 +362,13 @@ insert into public.user_notifications(user_id,email,kind,title,body,channels_sen
 insert into public.notification_prefs(user_id,topics,channels) values ('$MN1','{}','{email}');
 insert into public.notification_channel_consent(user_id,channel,action,source) values ('$MN1','email','grant','personal-area');
 SQL
-# the dry run is read-only counts, and sees the ledger-less picture (members who already have a ledger row show up in A here; C2b itself excludes them)
 DR=$("${PSQL[@]}" -qtAX -f "$HERE/C2b-legacy-consent-dry-run.sql" | cut -d'|' -f1,2 | tr '\n' ' ')
-check "$DR" 'A|5 B|2 C|4 D|1 ' 'C2b dry run (read only): B=2 C=4 held D=1 as designed; A=5 = the 3 legacy members + 2 members who already have a ledger row (N1, bob), which only the real file can exclude'
+check "$DR" 'A|5 B|2 C|4 D|1 ' 'C2b dry run (read only): B=2 C=4 held D=1 as designed; A=5 = the 3 members with a saved choice + 2 who already have a ledger row (N1, bob), which only the real file can exclude'
 check "$(echo "$("${PSQL[@]}" -qtAX -f "$HERE/C2b-legacy-consent-dry-run.sql")" | grep -ci '@\|a0000000')" 0 'the dry run prints counts only: no id, no email'
 
 # 1. C2 v2 alone cuts them off: that is why C2b is one approval window with it
 nLA1=$(mk $LA1 'LA1 pending before import' "now()"); nMB1=$(mk $MB1 'MB1 pending before import' "now()"); nMC1=$(mk $MC1 'MC1 pending before import' "now()")
-check "$(claim $nLA1)|$(claim $nMB1)|$(claim $nMC1)" "||" 'before C2b: members who are served today (class A, B, C) are blocked by C2 v2 alone: a preference or a subscription is not a ledger row'
+check "$(claim $nLA1)|$(claim $nMB1)|$(claim $nMC1)" "||" 'before C2b: members served today (class A, B, C) are blocked by C2 v2 alone: a preference or a subscription is neither explicit consent nor a decision'
 # 2. a count that differs from the approved one writes nothing
 Q <<SQL
 insert into public.users(id,email,role,display_name) values ('$MF1','mf1@example.test','member','mf1');
@@ -375,80 +376,84 @@ insert into public.subscribers(email,source,active,unsubscribed_at) values ('mf1
 insert into public.user_notifications(user_id,email,kind,title,body,channels_sent,created_at) values ('$MF1','mf1@example.test','reply','served earlier','b',array['in_app','email'], now() - interval '3 days');
 SQL
 refused_file "$HERE/C2b-legacy-consent-import.sql" 'live counts' 'C2b refuses when the live counts differ from the approved ones (an unsubscribed member appeared: F=1)'
-check "$(Q -c "select count(*) from public.notification_channel_consent where source like 'legacy.%' or source like 'transitional.%'")" 0 'the refused C2b wrote nothing'
+check "$(Q -c "select count(*) from public.notification_continuity_decision")" 0 'the refused C2b wrote nothing'
 Q -c "delete from public.user_notifications where user_id='$MF1'"
 # 3. apply, twice
-FPDATA="$(Q -c "select md5(string_agg(p::text, '|' order by id)) from public.notification_prefs p")|$(Q -c "select md5(string_agg(s::text, '|' order by id)) from public.subscribers s")|$(Q -c "select md5(string_agg(n::text, '|' order by id)) from public.user_notifications n")"
+FPDATA="$(Q -c "select md5(string_agg(p::text, '|' order by id)) from public.notification_prefs p")|$(Q -c "select md5(string_agg(s::text, '|' order by id)) from public.subscribers s")|$(Q -c "select md5(string_agg(n::text, '|' order by id)) from public.user_notifications n")|$(Q -c "select md5(string_agg(k::text, '|' order by id)) from public.notification_channel_consent k")"
 F "$HERE/C2b-legacy-consent-import.sql"
-check "$(Q -c "select string_agg(source||'='||n, ',' order by source) from (select source, count(*) n from public.notification_channel_consent where source like 'legacy.%' or source like 'transitional.%' group by source) s")" 'legacy.prefs-email=3,transitional.mailpoet-active=2,transitional.signup-active=4' 'C2b applied: 3 legacy + 2 mailpoet + 4 signup grants, nothing else'
+check "$(Q -c "select string_agg(basis||'/'||reason||'='||n, ',' order by basis, reason) from (select basis, reason, count(*) n from public.notification_continuity_decision where action='decide' group by 1,2) s")" 'member_saved_choice/prefs-email=3,service_continuity/mailpoet-active=2,service_continuity/signup-account=4' 'C2b applied: 3 saved-choice + 2 mailpoet + 4 account-subscription continuity decisions, nothing else'
 F "$HERE/C2b-legacy-consent-import.sql"
-check "$(Q -c "select count(*) from public.notification_channel_consent where source like 'legacy.%' or source like 'transitional.%'")" 9 'C2b applied a second time: no new rows (idempotent)'
-check "$(Q -c "select count(*) from public.notification_channel_consent where user_id in ('$MD1','$MF1','$MN1','$MN2','$MN3') and (source like 'legacy.%' or source like 'transitional.%')")" 0 'held or excluded members got no grant: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)'
-check "$(Q -c "select count(*) from public.notification_channel_consent where user_id='$MN1' and channel='email'")" 1 'N1 own earlier choice is untouched (still one row)'
-check "$(Q -c "select (k.created_at = p.updated_at)::text from public.notification_channel_consent k join public.notification_prefs p using (user_id) where k.user_id='$LA1' and k.source='legacy.prefs-email'")" true 'class A grant is dated at the member own preference time, not at the import'
-check "$(Q -c "select md5(string_agg(p::text, '|' order by id)) from public.notification_prefs p")|$(Q -c "select md5(string_agg(s::text, '|' order by id)) from public.subscribers s")|$(Q -c "select md5(string_agg(n::text, '|' order by id)) from public.user_notifications n")" "$FPDATA" 'C2b changed no row of notification_prefs, subscribers or user_notifications (md5 of every row, before and after)'
-refused_as authenticated $LA1 'permission denied' 'a member cannot write the ledger directly' "insert into public.notification_channel_consent(user_id,channel,action,source) values ('$LA1','email','grant','legacy.prefs-email')"
-# 4. continuity: the same claim that notify-reply-email makes now succeeds for the served members, not for the held ones
+check "$(Q -c "select count(*) from public.notification_continuity_decision")" 9 'C2b applied a second time: no new rows (idempotent)'
+check "$(Q -c "select count(*) from public.notification_continuity_decision where user_id in ('$MD1','$MF1','$MN1','$MN2','$MN3')")" 0 'held or excluded members got no decision: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)'
+check "$(Q -c "select (c.created_at = p.updated_at)::text from public.notification_continuity_decision c join public.notification_prefs p using (user_id) where c.user_id='$LA1'")" true 'class A decision is dated at the member own preference time, not at the import'
+check "$(Q -c "select md5(string_agg(p::text, '|' order by id)) from public.notification_prefs p")|$(Q -c "select md5(string_agg(s::text, '|' order by id)) from public.subscribers s")|$(Q -c "select md5(string_agg(n::text, '|' order by id)) from public.user_notifications n")|$(Q -c "select md5(string_agg(k::text, '|' order by id)) from public.notification_channel_consent k")" "$FPDATA" 'C2b changed no row of notification_prefs, subscribers, user_notifications or the CONSENT LEDGER (md5 of every row, before and after): no consent was written for anyone'
+check "$(Q -c "select count(*) from public.notification_channel_consent where user_id in ('$LA1','$LA2','$LA3','$MB1','$MB2','$MC1','$MC2','$MC3','$MC4')")" 0 'none of the 9 has a consent-ledger row: a continuity decision is not recorded as consent'
+refused_as authenticated $LA1 'permission denied' 'a member cannot write the decision table' "insert into public.notification_continuity_decision(user_id,channel,action,basis,reason) values ('$LA1','email','decide','service_continuity','prefs-email')"
+refused_as authenticated $LA1 'permission denied' 'a member cannot even read the decision table' "select count(*) from public.notification_continuity_decision"
+refused_as service_role - 'permission denied' 'service_role cannot write the decision table' "insert into public.notification_continuity_decision(user_id,channel,action,basis,reason) values ('$LA1','email','decide','service_continuity','x')"
+refused_q 'append-only' 'the decision table is append-only (UPDATE refused)' -c "update public.notification_continuity_decision set reason='y'"
+refused_q 'append-only' 'the decision table is append-only (DELETE refused)' -c "delete from public.notification_continuity_decision"
+refused_as authenticated $LA1 'permission denied' 'a member cannot write the ledger directly' "insert into public.notification_channel_consent(user_id,channel,action,source) values ('$LA1','email','grant','x')"
+# 4. continuity: the claim notify-reply-email makes succeeds for the served members, not for the held ones
 check "$(claim $nLA1)|$(claim $nMB1)|$(claim $nMC1)" "$nLA1|$nMB1|$nMC1" 'after C2b: class A, B and C are served exactly as before, with no new approval from them'
 nMD1=$(mk $MD1 'MD1 pending' "now()"); nMC2=$(mk $MC2 'MC2 pending' "now()"); nLA2=$(mk $LA2 'LA2 pending' "now()")
-check "$(claim $nMD1)" "" 'class D (inactive subscription, held) gets no reply email until they choose it'
-# 5. what a member can and cannot forge
-for s in legacy.prefs-email transitional.signup-active; do
-  check "$(J "$(AS authenticated $MD1 "select public.notification_channel_set_v1('email', true, '$s')")" reason)" bad_source "a member cannot forge the continuity source '$s' (C1 refuses a dot)"
-done
-check "$(Q -c "select count(*) from public.notification_channel_consent where user_id='$MD1'")" 0 'the forged attempts left no ledger row'
-# 6. a legacy member's saved channel IS the consent: removing it by any path ends it at once; putting it back restores
+check "$(claim $nMD1)" "" 'class D (inactive subscription) stays held: no reply email until they choose it'
+# 5. a member's saved choice is the ground of class A: removing it by any path ends it at once; putting it back restores it
 Q -c "update public.notification_prefs set channels = array_remove(channels,'email') where user_id='$LA2'"
-check "$(claim $nLA2)" "" 'legacy member removes the saved email channel (any path): blocked at once'
+check "$(claim $nLA2)" "" 'saved-choice member removes the saved email channel (any path): blocked at once'
 Q -c "update public.notification_prefs set channels = array_append(channels,'email') where user_id='$LA2'"
 check "$(claim $nLA2)" "$nLA2" 'and putting it back restores it (the choice is theirs)'
-# 7. transitional: ledger-only, a mute pauses, a revoke ends, an explicit grant afterwards is prospective
+# 6. service continuity: ledger-free, a mute pauses it, the member's own no ends it, an explicit consent afterwards is prospective
 Q -c "update public.notification_prefs set muted_until = now() + interval '1 day' where user_id='$MB1'"
 nMB1b=$(mk $MB1 'MB1 pending muted' "now()")
-check "$(claim $nMB1b)" "" 'transitional member who muted notifications: blocked while muted'
+check "$(claim $nMB1b)" "" 'continuity member who muted notifications: blocked while muted'
 Q -c "update public.notification_prefs set muted_until = null where user_id='$MB1'"
 check "$(claim $nMB1b)" "$nMB1b" 'unmuted: served again'
-check "$(J "$(AS authenticated $MC1 "select public.notification_channel_set_v1('email', false)")" recorded)" true 'MC1 (transitional, no email in prefs) cancels in the personal area: a revoke row IS recorded'
-nMC1b=$(mk $MC1 'MC1 pending after cancel' "now()")
-check "$(claim $nMC1b)" "" 'MC1 right after cancelling: blocked at once'
-check "$(J "$(AS authenticated $MC1 "select public.notification_channel_set_v1('email', true)")" ok)" true 'MC1 chooses email again, explicitly'
-check "$(claim $nMC1b)" "" 'a reply created while MC1 was cancelled stays blocked after the new grant (prospective after a revoke)'
-nMC1c=$(mk $MC1 'MC1 pending after re-grant' "now()")
-check "$(claim $nMC1c)" "$nMC1c" 'a reply created after the re-grant is allowed'
-# MC2 confirms explicitly while still on the transitional basis: a reply that arrived between the import and the confirmation is NOT lost
+check "$(J "$(AS authenticated $MC1 "select public.notification_channel_set_v1('email', false)")" recorded)" true 'MC1 (continuity, no email in prefs) says no in the personal area: a revoke row IS recorded in the ledger'
+nMC1b=$(mk $MC1 'MC1 pending after the no' "now()")
+check "$(claim $nMC1b)" "" 'MC1 right after saying no: blocked at once (the continuity decision ends)'
+check "$(J "$(AS authenticated $MC1 "select public.notification_channel_set_v1('email', true)")" ok)" true 'MC1 chooses email again, explicitly (now a real consent in the ledger)'
+check "$(claim $nMC1b)" "" 'a reply created while MC1 had said no stays blocked after the new consent (prospective)'
+nMC1c=$(mk $MC1 'MC1 pending after the new consent' "now()")
+check "$(claim $nMC1c)" "$nMC1c" 'a reply created after the new consent is allowed'
+# MC2 confirms explicitly while the continuity decision is still active: a reply that arrived in between is NOT lost
 nMC2old=$(mk $MC2 'MC2 reply between import and confirm' "now()")
-check "$(J "$(AS authenticated $MC2 "select public.notification_channel_set_v1('email', true)")" ok)" true 'MC2 (transitional) confirms email in the personal area'
-check "$(claim $nMC2old)" "$nMC2old" 'the reply that arrived before the confirmation is still sent (the run of consent started at the import)'
-# 8. sending truth, per channel, for the caller only
+check "$(J "$(AS authenticated $MC2 "select public.notification_channel_set_v1('email', true)")" ok)" true 'MC2 (continuity) confirms email in the personal area (explicit consent now exists)'
+check "$(claim $nMC2old)" "$nMC2old" 'the reply that arrived before the confirmation is still sent (the continuity decision covered it)'
+# 7. sending truth, per channel, for the caller only; consent and continuity are separate facts
 SV=$(AS authenticated $LA1 "select public.notification_channel_sending_v1()")
-check "$(J "$SV" email,allowed)|$(J "$SV" email,documented)|$(J "$SV" email,basis)" 'true|true|legacy_documented' 'sending truth, class A member: email allowed, documented, basis legacy_documented'
+check "$(J "$SV" email,allowed)|$(J "$SV" email,explicit_consent)|$(J "$SV" email,continuity)|$(J "$SV" email,basis)" 'true|false|member_saved_choice|member_saved_choice' 'sending truth, saved-choice member: allowed, NO explicit consent, continuity = member_saved_choice'
 SV=$(AS authenticated $MB2 "select public.notification_channel_sending_v1()")
-check "$(J "$SV" email,allowed)|$(J "$SV" email,documented)|$(J "$SV" email,basis)" 'true|true|transitional_service' 'sending truth, class B member with no prefs row: email allowed, basis transitional_service'
+check "$(J "$SV" email,allowed)|$(J "$SV" email,explicit_consent)|$(J "$SV" email,continuity)|$(J "$SV" email,basis)" 'true|false|service_continuity|service_continuity' 'sending truth, subscription member with no prefs row: allowed, NO explicit consent, continuity = service_continuity (never shown as consent)'
+SV=$(AS authenticated $MC2 "select public.notification_channel_sending_v1()")
+check "$(J "$SV" email,allowed)|$(J "$SV" email,explicit_consent)|$(J "$SV" email,basis)" 'true|true|explicit' 'sending truth, a member who confirmed: explicit consent, basis explicit'
 SV=$(AS authenticated $MD1 "select public.notification_channel_sending_v1()")
-check "$(J "$SV" email,allowed)|$(J "$SV" email,documented)|$(Q -c "select (\$j\$$SV\$j\$::jsonb #> '{email,basis}') = 'null'::jsonb")" 'false|false|t' 'sending truth, held member: email NOT allowed, not documented, basis null'
+check "$(J "$SV" email,allowed)|$(J "$SV" email,explicit_consent)|$(Q -c "select (\$j\$$SV\$j\$::jsonb #> '{email,continuity}') = 'null'::jsonb")|$(Q -c "select (\$j\$$SV\$j\$::jsonb #> '{email,basis}') = 'null'::jsonb")" 'false|false|t|t' 'sending truth, held member: not allowed, no consent, no continuity, basis null'
 SV=$(AS authenticated $A "select public.notification_channel_sending_v1()")
 check "$(J "$SV" push,allowed)|$(J "$SV" push,delivery_path)|$(J "$SV" push,reason)" 'false|false|no_member_event_sender' 'sending truth: push is never allowed and says why (no member-event sender): a push offer is not made before a delivery path exists'
 check "$(J "$SV" whatsapp,allowed)|$(J "$SV" whatsapp,linked)" 'false|true' 'sending truth: whatsapp mirrors the existing projection rule (A is linked but does not prefer it now)'
 check "$(echo "$SV" | grep -ci '@\|a0000000\|972501234567\|endpoint')" 0 'sending truth carries no address, number, id or endpoint'
 refused_as anon - 'permission denied for function' 'anon cannot call notification_channel_sending_v1' "select public.notification_channel_sending_v1()"
 refused_as service_role - 'permission denied for function' 'service_role cannot call notification_channel_sending_v1' "select public.notification_channel_sending_v1()"
-TG=$(AS service_role - "select count(*) from public.notification_email_targets_v1(100) t join public.user_notifications n on n.id=t.id where n.user_id in ('$MD1','$MF1','$MN3')")
-check "$TG" 0 'the targets RPC never lists a held member'
+check "$(AS service_role - "select count(*) from public.notification_email_targets_v1(100) t join public.user_notifications n on n.id=t.id where n.user_id in ('$MD1','$MF1','$MN3')")" 0 'the targets RPC never lists a held member'
 
 echo "== 10. rollbacks, in reverse order =="
 F "$HERE/AC2-admin-member-channel-evidence-v1.rollback.sql"
 check "$(Q -c "select to_regprocedure('public.admin_member_channel_evidence_v1()') is null")" t 'AC2 rollback: the function is gone'
-LB=$(Q -c "select count(*) from public.notification_channel_consent")
+LB=$(Q -c "select count(*) from public.notification_continuity_decision")
+LL=$(Q -c "select count(*) from public.notification_channel_consent")
 F "$HERE/C2b-legacy-consent-import.rollback.sql"
-check "$(Q -c "select count(*) - $LB from public.notification_channel_consent")" 7 'C2b rollback: one revoke row appended for each of the 7 imported members still on the import grant (not for MC1, MC2, who chose since); nothing deleted'
+check "$(Q -c "select count(*) - $LB from public.notification_continuity_decision")|$(Q -c "select count(*) - $LL from public.notification_channel_consent")" '9|0' 'C2b rollback: one withdraw row appended for each of the 9 continuity decisions, nothing deleted, the consent ledger untouched'
 nLA3=$(mk $LA3 'LA3 after C2b rollback' "now()")
-check "$(claim $nLA3)" "" 'C2b rollback: an imported member is back to needing their own choice'
+check "$(claim $nLA3)" "" 'C2b rollback: a continued member is back to needing their own consent'
+nMC2z=$(mk $MC2 'MC2 after C2b rollback' "now()")
+check "$(claim $nMC2z)" "$nMC2z" 'C2b rollback: a member who gave explicit consent (MC2) is still served: the rollback never touches real consent'
 F "$HERE/C2b-legacy-consent-import.rollback.sql"
-check "$(Q -c "select count(*) - $LB from public.notification_channel_consent")" 7 'C2b rollback twice: no further rows (idempotent)'
+check "$(Q -c "select count(*) - $LB from public.notification_continuity_decision")" 9 'C2b rollback twice: no further rows (idempotent)'
 refused_file "$HERE/C1-channel-consent.rollback.sql" 'roll back C2 first' 'C1 rollback refuses while C2 objects exist'
 F "$HERE/C2-email-gate.rollback.sql"
 check "$(Q -c "$FP_TRG_SQL")" "$TR0" 'C2 rollback: the trigger set on user_notifications has the original fingerprint'
-check "$(Q -c "select count(*) from pg_proc where proname in ('fn_notification_channel_allowed_v1','notification_email_targets_v1','fn_user_notification_email_gate_v1','fn_notification_consent_basis_v1','notification_channel_sending_v1')")" 0 'C2 rollback: all C2 functions are gone'
+check "$(Q -c "select count(*) from pg_proc where proname in ('fn_notification_channel_allowed_v1','notification_email_targets_v1','fn_user_notification_email_gate_v1','fn_notification_continuity_basis_v1','notification_channel_sending_v1')")" 0 'C2 rollback: all C2 functions are gone'
 check "$(claim $nC)" "$nC" 'C2 rollback: the original behaviour is back (the un-consented claim now succeeds again, as before C2)'
 LC0=$(Q -c "select count(*) from public.notification_channel_consent")
 refused_file "$HERE/C1-channel-consent.rollback.sql" 'consent ledger holds' 'C1 rollback refuses to drop a ledger that has rows'

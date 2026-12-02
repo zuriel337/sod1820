@@ -55,7 +55,8 @@ PASS the in-flight row is marked sent by the original outbox_mark_system
 PASS channels_sent records whatsapp for that send (tier 2 evidence)
 PASS push grant WITHOUT a subscription is refused
 PASS push grant WITH a subscription (written by the real push_subscription_upsert_v1) is accepted
-PASS revoking a channel that was never on: ok, nothing recorded
+PASS revoking a channel that was never on: ok, recorded once as the member own explicit no
+PASS a second no on the same channel records nothing
 PASS B grants email (B had no prefs row: it is created)
 PASS B: prefs row created with EMPTY topics and email only
 PASS a legacy channel (saved before the ledger) is confirmed in the ledger by an explicit grant
@@ -101,7 +102,10 @@ PASS state contains no email, phone, endpoint or key
 == 7. C2 email gate ==
 PASS C2 refuses when an unknown trigger exists on user_notifications
      db: ERROR:  C2 guard: unexpected trigger set on user_notifications (trg_dummy,trg_user_notification_wa_project): stop
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:143: NOTICE:  trigger "trg_user_notification_email_gate_v1" for relation "public.user_notifications" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:112: NOTICE:  trigger "trg_continuity_decision_append_only_v1" for relation "public.notification_continuity_decision" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:175: NOTICE:  trigger "trg_user_notification_email_gate_v1" for relation "public.user_notifications" does not exist, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:97: NOTICE:  relation "notification_continuity_decision" already exists, skipping
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2-email-gate.sql:99: NOTICE:  relation "notification_continuity_decision_user_idx" already exists, skipping
 PASS C2 applied twice: one gate trigger next to the whatsapp projection
 PASS claim (what notify-reply-email does): A after her grant -> allowed, email recorded in channels_sent
 PASS claim: B after his grant -> allowed
@@ -168,42 +172,50 @@ PASS draft: claim the other one
 PASS draft: nothing left to push
 PASS draft: members cannot call the push targets
      db: ERROR:  permission denied for function notification_push_targets_v1
-== 9b. C2 v2 + C2b: documented consent only, continuity for the members who are served today, the member's own revoke, sending truth ==
-PASS C2b dry run (read only): B=2 C=4 held D=1 as designed; A=5 = the 3 legacy members + 2 members who already have a ledger row (N1, bob), which only the real file can exclude
+== 9b. C2 v2 + C2b: explicit consent and an operator continuity decision are kept apart; continuity for the members served today; the member's own no; sending truth ==
+PASS C2b dry run (read only): B=2 C=4 held D=1 as designed; A=5 = the 3 members with a saved choice + 2 who already have a ledger row (N1, bob), which only the real file can exclude
 PASS the dry run prints counts only: no id, no email
-PASS before C2b: members who are served today (class A, B, C) are blocked by C2 v2 alone: a preference or a subscription is not a ledger row
+PASS before C2b: members served today (class A, B, C) are blocked by C2 v2 alone: a preference or a subscription is neither explicit consent nor a decision
 PASS C2b refuses when the live counts differ from the approved ones (an unsubscribed member appeared: F=1)
      db: ERROR:  C2b guard: live counts A=3, B=2, C=4, held D=1, E=0, F=1, X=0 differ from the approved A=3, B=2, C=4, D=1, E=0, F=0, X=0: nothing is written; present the new counts to ZURIEL
 PASS the refused C2b wrote nothing
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:106: NOTICE:  C2b: wrote 9 documented grants (A=3, B=2, C=4); held without a grant: D=1
-PASS C2b applied: 3 legacy + 2 mailpoet + 4 signup grants, nothing else
-psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:106: NOTICE:  C2b: already applied (no candidates left, import rows exist): nothing written
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:110: NOTICE:  C2b: recorded 9 continuity decisions (A=3, B=2, C=4); held without a grant: D=1
+PASS C2b applied: 3 saved-choice + 2 mailpoet + 4 account-subscription continuity decisions, nothing else
+psql:/home/user/sod1820/docs/reviews/personal-admin-followup-20261202/db-proposals/C2b-legacy-consent-import.sql:110: NOTICE:  C2b: already applied (no candidates left, import rows exist): nothing written
 PASS C2b applied a second time: no new rows (idempotent)
-PASS held or excluded members got no grant: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)
-PASS N1 own earlier choice is untouched (still one row)
-PASS class A grant is dated at the member own preference time, not at the import
-PASS C2b changed no row of notification_prefs, subscribers or user_notifications (md5 of every row, before and after)
+PASS held or excluded members got no decision: D (inactive), F (unsubscribed), N1 (own choice), N2 (not served in 90 days), N3 (no email)
+PASS class A decision is dated at the member own preference time, not at the import
+PASS C2b changed no row of notification_prefs, subscribers, user_notifications or the CONSENT LEDGER (md5 of every row, before and after): no consent was written for anyone
+PASS none of the 9 has a consent-ledger row: a continuity decision is not recorded as consent
+PASS a member cannot write the decision table
+     db: ERROR:  permission denied for table notification_continuity_decision
+PASS a member cannot even read the decision table
+     db: ERROR:  permission denied for table notification_continuity_decision
+PASS service_role cannot write the decision table
+     db: ERROR:  permission denied for table notification_continuity_decision
+PASS the decision table is append-only (UPDATE refused)
+     db: ERROR:  notification_continuity_decision is append-only
+PASS the decision table is append-only (DELETE refused)
+     db: ERROR:  notification_continuity_decision is append-only
 PASS a member cannot write the ledger directly
      db: ERROR:  permission denied for table notification_channel_consent
 PASS after C2b: class A, B and C are served exactly as before, with no new approval from them
-PASS class D (inactive subscription, held) gets no reply email until they choose it
-PASS a member cannot forge the continuity source 'legacy.prefs-email' (C1 refuses a dot)
-PASS a member cannot forge the continuity source 'transitional.signup-active' (C1 refuses a dot)
-PASS the forged attempts left no ledger row
-PASS legacy member removes the saved email channel (any path): blocked at once
+PASS class D (inactive subscription) stays held: no reply email until they choose it
+PASS saved-choice member removes the saved email channel (any path): blocked at once
 PASS and putting it back restores it (the choice is theirs)
-PASS transitional member who muted notifications: blocked while muted
+PASS continuity member who muted notifications: blocked while muted
 PASS unmuted: served again
-PASS MC1 (transitional, no email in prefs) cancels in the personal area: a revoke row IS recorded
-PASS MC1 right after cancelling: blocked at once
-PASS MC1 chooses email again, explicitly
-PASS a reply created while MC1 was cancelled stays blocked after the new grant (prospective after a revoke)
-PASS a reply created after the re-grant is allowed
-PASS MC2 (transitional) confirms email in the personal area
-PASS the reply that arrived before the confirmation is still sent (the run of consent started at the import)
-PASS sending truth, class A member: email allowed, documented, basis legacy_documented
-PASS sending truth, class B member with no prefs row: email allowed, basis transitional_service
-PASS sending truth, held member: email NOT allowed, not documented, basis null
+PASS MC1 (continuity, no email in prefs) says no in the personal area: a revoke row IS recorded in the ledger
+PASS MC1 right after saying no: blocked at once (the continuity decision ends)
+PASS MC1 chooses email again, explicitly (now a real consent in the ledger)
+PASS a reply created while MC1 had said no stays blocked after the new consent (prospective)
+PASS a reply created after the new consent is allowed
+PASS MC2 (continuity) confirms email in the personal area (explicit consent now exists)
+PASS the reply that arrived before the confirmation is still sent (the continuity decision covered it)
+PASS sending truth, saved-choice member: allowed, NO explicit consent, continuity = member_saved_choice
+PASS sending truth, subscription member with no prefs row: allowed, NO explicit consent, continuity = service_continuity (never shown as consent)
+PASS sending truth, a member who confirmed: explicit consent, basis explicit
+PASS sending truth, held member: not allowed, no consent, no continuity, basis null
 PASS sending truth: push is never allowed and says why (no member-event sender): a push offer is not made before a delivery path exists
 PASS sending truth: whatsapp mirrors the existing projection rule (A is linked but does not prefer it now)
 PASS sending truth carries no address, number, id or endpoint
@@ -214,8 +226,9 @@ PASS service_role cannot call notification_channel_sending_v1
 PASS the targets RPC never lists a held member
 == 10. rollbacks, in reverse order ==
 PASS AC2 rollback: the function is gone
-PASS C2b rollback: one revoke row appended for each of the 7 imported members still on the import grant (not for MC1, MC2, who chose since); nothing deleted
-PASS C2b rollback: an imported member is back to needing their own choice
+PASS C2b rollback: one withdraw row appended for each of the 9 continuity decisions, nothing deleted, the consent ledger untouched
+PASS C2b rollback: a continued member is back to needing their own consent
+PASS C2b rollback: a member who gave explicit consent (MC2) is still served: the rollback never touches real consent
 PASS C2b rollback twice: no further rows (idempotent)
 PASS C1 rollback refuses while C2 objects exist
      db: ERROR:  C1 rollback guard: C2 objects still exist (they read the ledger): roll back C2 first
@@ -223,7 +236,7 @@ PASS C2 rollback: the trigger set on user_notifications has the original fingerp
 PASS C2 rollback: all C2 functions are gone
 PASS C2 rollback: the original behaviour is back (the un-consented claim now succeeds again, as before C2)
 PASS C1 rollback refuses to drop a ledger that has rows
-     db: ERROR:  C1 rollback guard: the consent ledger holds 29 row(s). Archive them, then run: set sod.allow_ledger_drop = 'yes'; and re-run this file
+     db: ERROR:  C1 rollback guard: the consent ledger holds 14 row(s). Archive them, then run: set sod.allow_ledger_drop = 'yes'; and re-run this file
 PASS the ledger is intact after the refusal (same row count)
 PASS C1 rollback (with the explicit ledger flag): table and functions gone
 PASS ALL rollbacks done: the original objects, grants, RLS and policies are back to the production fingerprint (md5)
@@ -240,4 +253,4 @@ PASS patch(1) of the .diff onto the as-read source reproduces the proposed file
 PASS proposed source: no ungated select left, one gated RPC call, one revoke link
 PASS claimAndSend and resendSend (the claim-then-send logic) are byte-identical in the proposal
 PASS esbuild (syntax only, not Deno type-check): both the as-read and the proposed edge source parse as TypeScript
-ALL PASS (191)
+ALL PASS (196)

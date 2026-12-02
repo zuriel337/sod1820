@@ -1,6 +1,6 @@
 -- C2-email-gate.rollback.sql
 -- ROLLBACK PROPOSAL for C2-email-gate.sql: NOT APPLIED, NOT RUN AGAINST THE DATABASE (2.12.2026). Same approval rule as the apply file.
--- After this file the claim PATCH of notify-reply-email is no longer gated in the database: the original (consent-blind) behaviour returns
+-- (The continuity decisions table stays, as evidence.) After this file the claim PATCH of notify-reply-email is no longer gated in the database: the original (consent-blind) behaviour returns
 -- exactly as it was. If the stage-2 edge diff was deployed, redeploy the as-read source first (evidence/notify-reply-email.index.ts.as-read),
 -- because the stage-2 function calls notification_email_targets_v1, which this file removes.
 begin;
@@ -17,7 +17,7 @@ begin
   end loop;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'public'
-                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1', 'fn_notification_consent_basis_v1', 'notification_channel_sending_v1')
+                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1', 'fn_notification_continuity_basis_v1', 'fn_continuity_decision_append_only_v1', 'notification_channel_sending_v1')
                 and coalesce(obj_description(p.oid, 'pg_proc'), '') not like 'C2-email-gate v2%') then
     raise exception 'C2 rollback guard: a function with this proposal''s name is not this proposal''s: stop';
   end if;
@@ -28,7 +28,9 @@ drop function if exists public.fn_user_notification_email_gate_v1();
 drop function if exists public.notification_email_targets_v1(integer);
 drop function if exists public.notification_channel_sending_v1();
 drop function if exists public.fn_notification_channel_allowed_v1(uuid, text, timestamptz);
-drop function if exists public.fn_notification_consent_basis_v1(text);
+drop function if exists public.fn_notification_continuity_basis_v1(uuid, text);
+-- The table notification_continuity_decision and its append-only function are LEFT in place on purpose: they are the record of the operator's decisions (append-only,
+-- no client privilege). Re-applying C2 re-uses them; withdraw the decisions with C2b's rollback first if they should stop applying.
 
 do $$
 declare v_trg text;

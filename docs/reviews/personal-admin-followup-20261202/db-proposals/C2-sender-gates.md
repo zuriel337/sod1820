@@ -37,37 +37,36 @@ Deploy order: C1 → #1641 live → `C2-email-gate.sql` → `C2b-legacy-consent-
 
 ## 4. The rule the gate applies (v2, one definition, `fn_notification_channel_allowed_v1`)
 
-ZURIEL, 2.12.2026: a reply email goes out only with explicit, documented consent; an old preference by itself is not enough. A reply email may be recorded as sent only if all hold:
+ZURIEL, 2.12.2026: a reply email goes out only on explicit consent or on an operator's continuity decision, and the two are never mixed. A reply email may be recorded as sent only if the member is not muted and one of these holds:
 
-1. the consent ledger (C1) has a row for (member, `email`) and its **latest action is a grant**. No row, or a revoke: never, whatever `notification_prefs.channels` says;
-2. `muted_until` is null or in the past;
-3. by the basis of that grant (told apart by its source token, `fn_notification_consent_basis_v1`):
-   - **explicit** (source without a dot, written only by the member through `notification_channel_set_v1`): `email` is in `channels`, and the reply is not older than the start of the continuous consent run (the first grant after the latest revoke): consent is prospective;
-   - **legacy_documented** (`legacy.*`, written only by C2b): `email` is still in `channels`: the member's own earlier choice is the consent, and removing it (any path) ends it;
-   - **transitional_service** (`transitional.*`, written only by C2b): nothing more; the member's revoke in the personal area (or a mute) ends it.
+1. **Explicit consent the member gave:** the consent ledger (C1, written only by the member through `notification_channel_set_v1`) has a row for (member, `email`) whose latest action is a grant, `email` is in `notification_prefs.channels`, and the reply is not older than the start of the continuous consent (prospective).
+2. **An active continuity decision** in its own table `notification_continuity_decision` (written only by the reviewed migration C2b, never by a client, append-only, no client privilege):
+   - `member_saved_choice`: the member's own earlier saved choice (email in prefs): holds while that saved channel stays;
+   - `service_continuity`: a service they already receive, with an active never-unsubscribed subscription row: holds until the member says no.
+   A "no" in the personal area (a ledger revoke after the decision), the operator's `withdraw` row, or a mute ends it. It is shown as continuing service, never as consent.
 
-C1 refuses a dot in a member-supplied source, so no client can forge `legacy.*` or `transitional.*` (tested).
+Nothing else sends: not an old preference without a decision, not a subscription, not an old list membership (tested).
 
-## 5. The members served today: no blanket stop (ZURIEL, 2.12.2026 clarification), continuity through C2b
+## 5. The members served today: no blanket stop, continuity by an operator decision, NOT consent
 
 Read-only evidence (production, 2.12.2026, 90 days): 10 members were sent reply email. All 10 have an account email.
 
-| Class | Members | Basis found | What C2b writes | Sends (90 d) |
+| Class | Members | Evidence found | What C2b records (continuity decision, not consent) | Sends (90 d) |
 |---|---|---|---|---|
-| A | 3 | `email` saved in `notification_prefs.channels` (their own earlier choice) | grant `legacy.prefs-email`, dated at their own `prefs.updated_at` | 6 |
-| B | 2 | active subscription, source `mailpoet-import`, never unsubscribed | grant `transitional.mailpoet-active` | 25 |
-| C | 4 | active subscription created with the account (source `site-signup`: inserted by the account trigger `handle_new_user`, general purpose, no consent timestamp), never unsubscribed | grant `transitional.signup-active` | 39 |
-| D | 1 | subscription flagged inactive (`active=false`), never unsubscribed, source `mailpoet-import` | **held, nothing written** (possible prior opt-out) | 2 |
-| E / F / X | 0 | no subscription row / `unsubscribed_at` set / active from another source | held if any appear (the file stops on a count mismatch) | 0 |
+| A | 3 | `email` saved by the member in `notification_prefs.channels` (their own earlier choice) | `member_saved_choice / prefs-email`, dated at their own `prefs.updated_at` | 6 |
+| B | 2 | active subscription imported from the old list (`mailpoet-import`), never unsubscribed | `service_continuity / mailpoet-active` | 25 |
+| C | 4 | active subscription created with the account by the account trigger `handle_new_user` (`site-signup`: general, no consent timestamp), never unsubscribed | `service_continuity / signup-account` | 39 |
+| D | 1 | subscription flagged inactive (`active=false`), never unsubscribed, `mailpoet-import` | **held, nothing written (ZURIEL, 2.12.2026: stays held)** | 2 |
+| E / F / X | 0 | no subscription row / `unsubscribed_at` set / active from another source | held if any appear (C2b stops on a count mismatch) | 0 |
 
-None of the 10 has a recorded `opening_updates_consented_at` or `site_updates_consented_at`; all subscription rows have the default purpose `general`. So the import is **not** a claim that they consented to this specific email. Class A rests on the member's own saved choice; class B on an active subscription imported from the old list; class C only on the subscription row that the account trigger created together with the account (no consent timestamp: a relationship, not a consent). The import records that documented relationship and ZURIEL's decision to continue a service they already receive, with a visible stop in the personal area, instead of asking them to approve again. That is what the source tokens say.
+None of the 10 has `opening_updates_consented_at` or `site_updates_consented_at`. **No class is recorded as consent**: classes B and C rest on a list membership or an automatic subscription that carries no consent, and class A on a saved choice that predates the ledger. The continuity decision keeps an existing service running without asking again and without rewriting anyone's history; the member's real consent exists only when the member gives it (ledger row) and the sending-truth function reports the two separately (`explicit_consent` vs `continuity`).
 
-Three tracks stay separate (they are different purposes and different consents):
-1. **Join greeting for a new account**, also to old list subscribers: one message at account creation; not touched by any file here (mailing package W1–W3/E1–E2).
-2. **Personal notifications on replies and messages** (this file, C2/C2b): per member, cancelable in the personal area, never marketing.
+Three tracks stay separate (different purposes, different consents):
+1. **Join greeting for a new account** (also to old list subscribers): one automatic service message at account creation, not marketing, not touched by these files (mailing package W1-W3/E1-E2).
+2. **Personal notifications on replies and messages** (C2/C2b): per member, cancelable in the personal area, never marketing.
 3. **General mailing**: only by the member's consent in `subscribers` (`email_purposes`, unsubscribe); C2b neither reads it as consent nor changes it.
 
-**Decision for ZURIEL (class D, 1 member):** hold (default, written), or import as `transitional.account-only`, or send a one-time service notice (not written; it is itself an email). Production sending is unchanged until ZURIEL approves C2 and C2b: nothing is stopped or changed by these files before that.
+Production sending is unchanged until ZURIEL approves C2 and C2b; nothing is stopped or changed by these files before that.
 
 ## 6. What this does NOT do
 

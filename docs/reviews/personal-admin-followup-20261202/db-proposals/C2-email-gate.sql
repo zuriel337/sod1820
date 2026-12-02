@@ -7,33 +7,30 @@
 -- PATCHing channels_sent and sends through Resend. It never reads notification_prefs. In the last 30 days: 72 reply emails, 10 recipients,
 -- 3 of them with an email preference saved.
 --
--- POLICY (ZURIEL, 2.12.2026): a reply email goes out ONLY with explicit, documented consent. An old preference by itself (prefs.channels) is NOT enough.
--- "Documented" means a row in the consent ledger (C1) whose latest action for (member, email) is a grant, of one of three kinds, told apart by the
--- source token (see fn_notification_consent_basis_v1):
---   explicit               the member's own grant in the personal area (any source token WITHOUT a dot: C1 refuses dotted tokens from clients).
---                          Needs the email channel in prefs, and is prospective: it never releases a reply created before the grant.
---   legacy_documented      legacy.*        written ONLY by the reviewed migration C2b for a member who made an explicit email choice before the ledger existed
---                          (email saved in prefs). Their saved channel is the consent: removing it, by any path, or revoking in the personal area ends it at once.
---   transitional_service   transitional.*  written ONLY by C2b for members who were already receiving reply emails as a service and hold a documented, active
---                          subscription (site sign-up or imported list, never unsubscribed): continuity WITHOUT asking them to approve again, recorded as ZURIEL's
---                          decision, ended at once by the member's revoke in the personal area (or a mute).
---   A member with NO ledger row, or whose last action is a revoke, gets nothing, whatever prefs.channels says.
+-- POLICY (ZURIEL, 2.12.2026): a reply email goes out ONLY on one of two separate grounds, and the two are never mixed:
+--   1. EXPLICIT CONSENT the member gave: a row in the consent ledger (C1, written only by the member through notification_channel_set_v1) whose latest action is a grant.
+--      Needs the email channel in prefs and is prospective (it never releases a reply created before the start of that consent).
+--   2. A CONTINUITY DECISION of the operator (ZURIEL) to keep an existing service running for members who already receive it. It is stored in its OWN table,
+--      notification_continuity_decision, NOT in the consent ledger, and it is never described as consent. It is written only by the reviewed migration C2b, never by a client.
+--        member_saved_choice  the member's own earlier saved choice (email in prefs) that predates the ledger: it holds while that saved channel stays; removing it ends it.
+--        service_continuity   members already receiving reply emails as a service who hold an active, never-unsubscribed subscription row: it holds until the member says no.
+--      A member's "no" (a revoke in the ledger, from the personal area) ends a continuity decision at once; so does the operator's withdraw row, and a mute.
+--   An old subscription or an old list membership is NEVER recorded as a consent. A member with neither ground gets nothing, whatever prefs.channels says.
 --
 -- WHAT THIS FILE DOES (stage 1, SQL only; no edge function is touched and nothing is deployed):
---   (a) fn_notification_consent_basis_v1(source) -> explicit | legacy_documented | transitional_service
---   (b) fn_notification_channel_allowed_v1(user, channel, notification_created_at): the ONE definition of "may this channel be used for this member" (rule above)
---   (c) a BEFORE UPDATE trigger on user_notifications that fires ONLY when 'email' is newly added to channels_sent (the claim PATCH of
---       notify-reply-email) and returns NULL (skips that one UPDATE) unless (b) allows it. The edge function then sees an empty PATCH result,
---       reports "dup" and does not send. Every OTHER update of channels_sent (the in_app default, 'whatsapp' recorded by outbox_mark_system,
---       the revert PATCH after a failed send) is untouched. Every send that does go out is still recorded in channels_sent by the same claim.
---   (d) notification_email_targets_v1(p_limit): service_role-only RPC returning exactly the rows notify-reply-email may send (stage 2, edge deploy).
---   (e) notification_channel_sending_v1(): the caller's OWN "what the server would do now" per channel, so the personal area shows the server's behaviour
---       and not just a saved preference: email (allowed, basis, documented), whatsapp (allowed by the existing projection rule, documented), push
---       (never allowed: there is no member-event sender yet). No address, number or endpoint.
+--   (a) notification_continuity_decision: append-only table (RLS on, no client privilege), written only by C2b
+--   (b) fn_notification_continuity_basis_v1(user, channel): the basis of an ACTIVE continuity decision, or null (owner-only)
+--   (c) fn_notification_channel_allowed_v1(user, channel, notification_created_at): the ONE definition of "may this channel be used for this member" (explicit OR continuity, not muted)
+--   (d) a BEFORE UPDATE trigger on user_notifications that fires ONLY when 'email' is newly added to channels_sent (the claim PATCH of notify-reply-email)
+--       and returns NULL (skips that one UPDATE) unless (c) allows it. The edge function then sees an empty PATCH result, reports "dup" and does not send.
+--       Every OTHER update of channels_sent (the in_app default, 'whatsapp' recorded by outbox_mark_system, the revert PATCH after a failed send) is untouched.
+--   (e) notification_email_targets_v1(p_limit): service_role-only RPC returning exactly the rows notify-reply-email may send (stage 2, edge deploy).
+--   (f) notification_channel_sending_v1(): the caller's OWN "what the server would do now" per channel: email (allowed, basis explicit | member_saved_choice | service_continuity,
+--       explicit_consent yes/no, continuity yes/no), whatsapp (existing projection rule), push (never: no member-event sender yet). No address, number or endpoint.
 --
--- PRODUCTION CONTINUITY: this file alone would stop reply emails for every member without a ledger row. It must therefore be applied TOGETHER WITH C2b (the
--- reviewed legacy import) in the SAME approval window, immediately AFTER this file (C2b's guard requires this file), so no member who is served today
--- is cut off (00-README.md section 2 gives the exact order; mail held for the few seconds between the two is not lost: it stays in the queue and is sent after C2b). Nothing here changes before ZURIEL approves.
+-- PRODUCTION CONTINUITY: this file alone would stop reply emails for every member who has no explicit consent. It must be applied TOGETHER WITH C2b in the SAME approval window,
+-- immediately AFTER this file (C2b's guard requires this file), so no member who is served today is cut off (00-README.md section 2 gives the order; mail held for the few
+-- seconds between the two is not lost: it stays in the queue and is sent after C2b). Nothing here changes before ZURIEL approves.
 --
 -- LIMIT OF STAGE 1 (do not skip this): the deployed function still selects held rows every 30 minutes (oldest first, first 100). Held rows never
 -- leave its queue, so after roughly 100 held rows the newest eligible mails could starve (rate seen: ~66 held per 30 days -> ~45 days).
@@ -77,26 +74,64 @@ begin
 
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'public'
-                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1', 'fn_notification_consent_basis_v1', 'notification_channel_sending_v1')
+                and p.proname in ('fn_notification_channel_allowed_v1', 'notification_email_targets_v1', 'fn_user_notification_email_gate_v1', 'fn_notification_continuity_basis_v1', 'fn_continuity_decision_append_only_v1', 'notification_channel_sending_v1')
                 and coalesce(obj_description(p.oid, 'pg_proc'), '') not like 'C2-email-gate v2%') then
     raise exception 'C2 guard: a function with one of this proposal''s names already exists and is not this proposal''s: stop';
   end if;
+  if to_regclass('public.notification_continuity_decision') is not null
+     and coalesce(obj_description(to_regclass('public.notification_continuity_decision'), 'pg_class'), '') not like 'C2-email-gate v2%' then
+    raise exception 'C2 guard: public.notification_continuity_decision exists and is not this proposal''s table: stop';
+  end if;
 end $$;
 
--- (a) the basis of a ledger row, from its source token. IMMUTABLE and pure: C1 refuses client tokens with a dot, so only the reviewed migration can write the other two.
-create or replace function public.fn_notification_consent_basis_v1(p_source text) returns text
-language sql immutable set search_path = public, pg_temp
-as $fn$
-  select case when p_source like 'legacy.%' then 'legacy_documented'
-              when p_source like 'transitional.%' then 'transitional_service'
-              else 'explicit' end
-$fn$;
-comment on function public.fn_notification_consent_basis_v1(text) is 'C2-email-gate v2: explicit | legacy_documented | transitional_service, from the ledger source token';
-revoke all on function public.fn_notification_consent_basis_v1(text) from public, anon, authenticated, service_role;
+-- (a) the operator's continuity decisions: NOT consent, NOT in the member's ledger. Append-only; written only by the reviewed migration C2b.
+create table if not exists public.notification_continuity_decision (
+  id          bigint generated always as identity primary key,
+  user_id     uuid        not null references public.users (id) on delete cascade,
+  channel     text        not null check (channel = 'email'),
+  action      text        not null check (action in ('decide', 'withdraw')),
+  basis       text        not null check (basis in ('member_saved_choice', 'service_continuity')),
+  reason      text        not null check (reason ~ '^[a-z0-9][a-z0-9_-]{0,39}$'),   -- a short token naming the evidence class (prefs-email, mailpoet-active, signup-account), never free text
+  decided_by  text        not null default 'ZURIEL' check (decided_by ~ '^[A-Za-z0-9_-]{1,40}$'),
+  created_at  timestamptz not null default now()
+);
+comment on table public.notification_continuity_decision is 'C2-email-gate v2: operator decisions to keep an existing service running (NOT member consent, NOT in the consent ledger); written only by C2b';
+create index if not exists notification_continuity_decision_user_idx on public.notification_continuity_decision (user_id, channel, id desc);
+alter table public.notification_continuity_decision enable row level security;
+revoke all on table public.notification_continuity_decision from public, anon, authenticated, service_role;   -- no policy and no privilege: only the owner (migrations, the definer functions below) touches it
 
--- (b) the single definition of "allowed". STABLE, owner-only: callable by the trigger and by the RPCs below, not by any API role.
---     "Prospective" for an explicit grant = the reply must be NEWER than the start of the CONTINUOUS consent run (the first grant after the latest revoke, ordered by the ledger id,
---     so equal timestamps inside one transaction cannot confuse it). A legacy/transitional grant that the member later confirmed keeps its earlier start: nobody loses a reply they were owed.
+create or replace function public.fn_continuity_decision_append_only_v1() returns trigger
+language plpgsql set search_path = public, pg_temp
+as $fn$
+begin
+  if tg_op = 'DELETE' and pg_trigger_depth() > 1 then return old; end if;   -- only the account-erasure FK cascade
+  raise exception 'notification_continuity_decision is append-only' using errcode = '42501';
+end $fn$;
+comment on function public.fn_continuity_decision_append_only_v1() is 'C2-email-gate v2: refuses UPDATE and direct DELETE on the continuity decisions';
+revoke all on function public.fn_continuity_decision_append_only_v1() from public, anon, authenticated, service_role;
+drop trigger if exists trg_continuity_decision_append_only_v1 on public.notification_continuity_decision;
+create trigger trg_continuity_decision_append_only_v1 before update or delete on public.notification_continuity_decision
+  for each row execute function public.fn_continuity_decision_append_only_v1();
+
+-- (b) the basis of an ACTIVE continuity decision (null if none): the latest decision row is 'decide', the member has not said no after it (a ledger revoke), and the basis' own condition holds.
+create or replace function public.fn_notification_continuity_basis_v1(p_user uuid, p_channel text) returns text
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $fn$
+  with d as (select c.action, c.basis, c.created_at from public.notification_continuity_decision c where c.user_id = p_user and c.channel = p_channel order by c.id desc limit 1)
+  select d.basis from d
+   where p_user is not null and d.action = 'decide'
+     and not exists (select 1 from public.notification_channel_consent k where k.user_id = p_user and k.channel = p_channel and k.action = 'revoke' and k.created_at >= d.created_at)
+     and (d.basis = 'service_continuity'
+          or exists (select 1 from public.notification_prefs np where np.user_id = p_user and p_channel = any (coalesce(np.channels, '{}'::text[]))))
+$fn$;
+comment on function public.fn_notification_continuity_basis_v1(uuid, text) is 'C2-email-gate v2: the basis of an active continuity decision, or null';
+revoke all on function public.fn_notification_continuity_basis_v1(uuid, text) from public, anon, authenticated, service_role;
+
+-- (c) the single definition of "allowed": the member's explicit consent OR an active continuity decision, and not muted. STABLE, owner-only.
+--     "Prospective" for explicit consent = the reply must be NEWER than the start of the CONTINUOUS explicit run (the first grant after the latest revoke, ordered by the ledger id).
 create or replace function public.fn_notification_channel_allowed_v1(p_user uuid, p_channel text, p_created timestamptz default null)
 returns boolean
 language sql
@@ -104,27 +139,24 @@ stable
 security definer
 set search_path = public, pg_temp
 as $fn$
-  with led as (select k.id, k.action, k.source, k.created_at from public.notification_channel_consent k where k.user_id = p_user and k.channel = p_channel),
+  with led as (select k.id, k.action, k.created_at from public.notification_channel_consent k where k.user_id = p_user and k.channel = p_channel),
        last as (select * from led order by id desc limit 1),
        run as (select min(g.created_at) as since from led g
                 where g.action = 'grant' and g.id > coalesce((select max(r.id) from led r where r.action = 'revoke'), 0)),
-       prefs as (select np.channels, np.muted_until, np.updated_at from public.notification_prefs np where np.user_id = p_user)
+       prefs as (select np.channels, np.muted_until from public.notification_prefs np where np.user_id = p_user)
   select p_user is not null
-     and exists (select 1 from last where action = 'grant')   -- no ledger row, or a revoke: never. An old preference alone is not consent.
      and not coalesce((select muted_until > now() from prefs), false)
-     and case public.fn_notification_consent_basis_v1((select source from last))
-           when 'explicit' then
-             exists (select 1 from prefs where p_channel = any (coalesce(channels, '{}'::text[])))
-             and (p_created is null or p_created >= (select since from run))
-           when 'legacy_documented' then   -- the member's own earlier choice IS the saved channel: removing it (any path) ends it
-             exists (select 1 from prefs where p_channel = any (coalesce(channels, '{}'::text[])))
-           else true                       -- transitional_service: continuity of a service they already receive; ended only by the member's revoke (ledger, above) or a mute
-         end
+     and (
+       ( exists (select 1 from last where action = 'grant')
+         and exists (select 1 from prefs where p_channel = any (coalesce(channels, '{}'::text[])))
+         and (p_created is null or p_created >= (select since from run)) )
+       or public.fn_notification_continuity_basis_v1(p_user, p_channel) is not null
+     )
 $fn$;
-comment on function public.fn_notification_channel_allowed_v1(uuid, text, timestamptz) is 'C2-email-gate v2: documented ledger grant (explicit prospective, or legacy/transitional continuity) + not muted + not revoked';
+comment on function public.fn_notification_channel_allowed_v1(uuid, text, timestamptz) is 'C2-email-gate v2: explicit member consent (prospective) OR an active operator continuity decision; not muted';
 revoke all on function public.fn_notification_channel_allowed_v1(uuid, text, timestamptz) from public, anon, authenticated, service_role;
 
--- (c) the DB-side gate on the claim PATCH
+-- (d) the DB-side gate on the claim PATCH
 create or replace function public.fn_user_notification_email_gate_v1() returns trigger
 language plpgsql
 security definer
@@ -147,7 +179,7 @@ create trigger trg_user_notification_email_gate_v1
   when (('email' = any (new.channels_sent)) and not ('email' = any (old.channels_sent)))
   execute function public.fn_user_notification_email_gate_v1();
 
--- (d) the target list for stage 2 (service role only)
+-- (e) the target list for stage 2 (service role only)
 create or replace function public.notification_email_targets_v1(p_limit integer default 100)
 returns table (id uuid, email text, title text, body text, link text, channels_sent text[])
 language sql
@@ -168,7 +200,7 @@ comment on function public.notification_email_targets_v1(integer) is 'C2-email-g
 revoke all on function public.notification_email_targets_v1(integer) from public, anon, authenticated, service_role;
 grant execute on function public.notification_email_targets_v1(integer) to service_role;
 
--- (e) what the server would do NOW for the caller's own channels. The personal area shows THIS, not the saved preference.
+-- (f) what the server would do NOW for the caller's own channels. The personal area shows THIS, not the saved preference.
 create or replace function public.notification_channel_sending_v1()
 returns jsonb
 language plpgsql
@@ -180,6 +212,9 @@ declare
   v_uid uuid := auth.uid();
   v_prefs record;
   v_email_last record;
+  v_cont text;
+  v_cont_at timestamptz;
+  v_explicit_active boolean;
   v_wa_last text;
   v_linked boolean;
 begin
@@ -187,6 +222,9 @@ begin
   select np.channels, np.muted_until into v_prefs from public.notification_prefs np where np.user_id = v_uid;
   select k.action, k.source, k.created_at into v_email_last from public.notification_channel_consent k
    where k.user_id = v_uid and k.channel = 'email' order by k.created_at desc, k.id desc limit 1;
+  v_cont := public.fn_notification_continuity_basis_v1(v_uid, 'email');
+  select c.created_at into v_cont_at from public.notification_continuity_decision c where c.user_id = v_uid and c.channel = 'email' order by c.id desc limit 1;
+  v_explicit_active := coalesce(v_email_last.action = 'grant', false) and ('email' = any (coalesce(v_prefs.channels, '{}'::text[])));
   select k.action into v_wa_last from public.notification_channel_consent k
    where k.user_id = v_uid and k.channel = 'whatsapp' order by k.created_at desc, k.id desc limit 1;
   v_linked := exists (select 1 from public.wa_account_links l where l.user_id = v_uid and l.verified_at is not null and coalesce(l.phone, '') ~ '^[0-9]{8,15}$');
@@ -194,13 +232,14 @@ begin
     'ok', true, 'contract', 'notification_channel_sending_v1', 'generated_at', now(),
     'email', jsonb_build_object(
       'allowed', public.fn_notification_channel_allowed_v1(v_uid, 'email', null),
-      'documented', coalesce(v_email_last.action = 'grant', false),
-      'basis', case when v_email_last.action = 'grant' then public.fn_notification_consent_basis_v1(v_email_last.source) else null end,
-      'since', case when v_email_last.action = 'grant' then v_email_last.created_at else null end),
+      'explicit_consent', coalesce(v_email_last.action = 'grant', false),      -- the member said yes (ledger); never inferred from a subscription or an old list
+      'continuity', v_cont,                                                    -- member_saved_choice | service_continuity | null: an operator decision, NOT consent
+      'basis', case when v_explicit_active then 'explicit' when v_cont is not null then v_cont else null end,
+      'since', case when v_explicit_active then v_email_last.created_at when v_cont is not null then v_cont_at else null end),
     'whatsapp', jsonb_build_object(
       -- the rule of the EXISTING projection trigger (fn_user_notification_wa_project): channel in prefs, not muted, a verified number
       'allowed', ('whatsapp' = any (coalesce(v_prefs.channels, '{}'::text[]))) and (v_prefs.muted_until is null or v_prefs.muted_until <= now()) and v_linked,
-      'documented', coalesce(v_wa_last = 'grant', false),
+      'explicit_consent', coalesce(v_wa_last = 'grant', false),
       'linked', v_linked),
     'push', jsonb_build_object('allowed', false, 'delivery_path', false, 'reason', 'no_member_event_sender'));
 end $fn$;
@@ -222,6 +261,8 @@ begin
      or has_function_privilege('authenticated', 'public.notification_email_targets_v1(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.fn_notification_channel_allowed_v1(uuid,text,timestamptz)', 'execute')
      or has_function_privilege('anon', 'public.notification_channel_sending_v1()', 'execute')
+     or has_function_privilege('authenticated', 'public.fn_notification_continuity_basis_v1(uuid,text)', 'execute')
+     or has_table_privilege('authenticated', 'public.notification_continuity_decision', 'select')
      or not has_function_privilege('authenticated', 'public.notification_channel_sending_v1()', 'execute')
      or not has_function_privilege('service_role', 'public.notification_email_targets_v1(integer)', 'execute') then
     raise exception 'C2 post-check: execute grants are not as designed: nothing is committed';

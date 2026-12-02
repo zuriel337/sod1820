@@ -23,6 +23,6 @@ c as (
               else 'X' end as cls
     from j)
 select cls, count(*) as members, sum(sends) as sends_90d,
-       case cls when 'A' then 'import: legacy.prefs-email' when 'B' then 'import: transitional.mailpoet-active' when 'C' then 'import: transitional.signup-active'
-                else 'HELD: no grant written (decision for ZURIEL)' end as action
+       case cls when 'A' then 'continuity decision: member_saved_choice' when 'B' then 'continuity decision: service_continuity (old list)' when 'C' then 'continuity decision: service_continuity (account subscription)'
+                else 'HELD: nothing written' end as action
   from c group by cls order by cls;
