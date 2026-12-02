@@ -36,8 +36,8 @@ export default function WatchControl2029({
     </div> : null}
     {confirmed && signedIn && pushOffered && !pushOn ? <div className="sod29-watch-card">
       <div className="sod29-watch-card-head"><IconTile2029 name="signal" purpose="ordinary" /><strong>התראה בדפדפן, אם תרצו</strong></div>
-      <p>זו בחירה נפרדת מהמעקב. היא פועלת רק במכשיר הזה ואפשר לבטל אותה.</p>
-      <button type="button" className="sod29-watch-btn r29-btn is-quiet" onClick={onTurnOnPush}>הפעלת התראות בדפדפן</button>
+      <p>בחירה נפרדת מהמעקב. הרישום חל על המכשיר הזה; השליחה בהסכמה, באזור האישי.</p>
+      <button type="button" className="sod29-watch-btn r29-btn is-quiet" onClick={onTurnOnPush}>רישום המכשיר הזה</button>
     </div> : null}
     {pushMsg ? <p className="sod29-watch-note" role="status">{pushMsg}</p> : null}
   </div>;

@@ -3,6 +3,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { loadOwnWriterIdentity } from "../../lib/userCenter/writerPersonal2029.js";
+import "./personalPanels2029.css";
 
 export function looksGenericName(name) {
   const n = (name || "").trim();
@@ -14,9 +15,9 @@ export function looksGenericName(name) {
 
 // 🎨 עורך-הדף — «ערוך את הדף שלי» תחת ✍️ היצירה. כותב/קורא update_my_page_config (RPC חי, allowlist).
 //    ה-allowlist כאן חייב להתאים במדויק ל-RPC אחרת השמירה נדחית. accent/emblem/bio מסונכרנים לעמודות.
-const PE_ACCENTS = ['#9c7a1e','#b07d16','#7a52c8','#127f70','#3f8a2f','#c0453c','#9a6a12','#1f6f9c','#8a6a1c','#8a5a2a','#2b6f9c','#d4af37'];
+export const PE_ACCENTS = ['#9c7a1e','#b07d16','#7a52c8','#127f70','#3f8a2f','#c0453c','#9a6a12','#1f6f9c','#8a6a1c','#8a5a2a','#2b6f9c','#d4af37'];
 const PE_EMBLEMS = ['👑','✦','🔤','🔠','🔢','📅','🌅','🕰️','📜','🛸','🔡','✡️','🧭','🔬','🧠','🧩','📖','📊','💎','🌍','🔍','🕯️','📚','✨','🌊','🔥','🎬','⭐'];
-const PE_SECTIONS = [
+export const PE_SECTIONS = [
   { id: 'highlights',       label: '⭐ מובחרים (בראש)' },
   { id: 'verified_gematrias', label: '🔢 הגימטריות המאומתות' },
   { id: 'events',           label: '📅 ציר פעילות ואירועים' },
@@ -27,6 +28,54 @@ const PE_SECTIONS = [
   { id: 'dossier',          label: '📁 תיק החוקר' },
   { id: 'links',            label: '🔗 קישורים חיצוניים' },
 ];
+
+// Accessible names (PA3, DESIGN V2 §14): a colour swatch is named by its colour (the hex string alone says nothing to a screen reader),
+// and every per-section control names the section it acts on, so 9 identical «↑»/«↓»/«מוצג» buttons stay distinguishable.
+// Pure functions: test/personal-buttons-2029.test.mjs exercises them directly.
+export const PE_ACCENT_NAMES = {
+  '#9c7a1e': 'זהב עתיק', '#b07d16': 'ענבר', '#7a52c8': 'סגול', '#127f70': 'טורקיז', '#3f8a2f': 'ירוק', '#c0453c': 'אדום',
+  '#9a6a12': 'זהב כהה', '#1f6f9c': 'כחול', '#8a6a1c': 'חאקי', '#8a5a2a': 'חום', '#2b6f9c': 'כחול ספיר', '#d4af37': 'זהב מלכותי',
+};
+export function accentLabel(hex, index) {
+  const name = PE_ACCENT_NAMES[String(hex || '').toLowerCase()];
+  return name ? `צבע ${name}` : `צבע ${index + 1}`;
+}
+// The section title without its decorative leading emoji («⭐ מובחרים (בראש)» → «מובחרים (בראש)»).
+export function sectionTitle(label) { return String(label || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+export const moveLabel = (dir, title) => `${dir < 0 ? 'הזז למעלה' : 'הזז למטה'}: ${title}`;
+export const visibilityLabel = (title, visible) => `${title}: ${visible ? 'מוצג' : 'מוסתר'}`;
+export const removeLinkLabel = (link, index) => `הסר קישור ${index + 1}${link?.label?.trim() ? `: ${link.label.trim()}` : ''}`;
+
+// One row of «מדורים — סדר ונראות»: the two move buttons and the visibility toggle, all Royal family (royal2029.css), each named after its section.
+export function PageEditorSectionRow({ T, label, visible, index, count, onMove, onToggle }) {
+  const title = sectionTitle(label);
+  return (
+    <div className="pe-section-row" style={{ display: "flex", alignItems: "center", gap: 8, background: T.bg, border: `1px solid ${T.line}`, borderRadius: 10, padding: "4px 10px" }}>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: visible ? T.ink : T.sub }}>{label}</span>
+      <button type="button" className="r29-btn is-quiet is-icon" aria-label={moveLabel(-1, title)} disabled={index === 0} onClick={() => onMove(index, -1)}><span aria-hidden="true">↑</span></button>
+      <button type="button" className="r29-btn is-quiet is-icon" aria-label={moveLabel(1, title)} disabled={index === count - 1} onClick={() => onMove(index, 1)}><span aria-hidden="true">↓</span></button>
+      <button type="button" className="r29-chip pe-visibility" aria-pressed={visible} aria-label={visibilityLabel(title, visible)} onClick={() => onToggle(index)}>{visible ? "מוצג" : "מוסתר"}</button>
+    </div>
+  );
+}
+
+// The 12 theme colours as Royal choice chips: named, pressed = lit in the swatch colour, and a visible check mark (state is never colour alone).
+export function PageEditorAccentPicker({ accent, onPick }) {
+  return (
+    <div className="pe-choices" role="group" aria-label="צבע-נושא">
+      {PE_ACCENTS.map((hex, i) => {
+        const selected = accent === hex;
+        return (
+          <button key={hex} type="button" className="r29-chip pe-swatch" data-accent={hex} aria-pressed={selected} aria-label={accentLabel(hex, i)}
+            style={{ "--r29-hue": hex }} onClick={() => onPick(hex)}>
+            <span className="pe-swatch-dot" aria-hidden="true" style={{ background: hex }}>{selected ? "✓" : null}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function PageEditor({ T, goto, onSaved, refreshUnavailable = false, readOnly = false }) {
   const { user } = useAuth();
   const [loaded, setLoaded] = useState(false);
@@ -117,15 +166,14 @@ export default function PageEditor({ T, goto, onSaved, refreshUnavailable = fals
   if (!loaded) return <div style={{ color: T.sub, fontSize: 13, padding: "10px 0" }}>טוען…</div>;
   if (readFailed) return <p role="alert">לא ניתן לקרוא את הגדרות הדף כרגע. השמירה חסומה כדי לשמור על ההגדרות הקיימות.</p>;
 
-  const chip = { border: `1px solid ${T.line}`, borderRadius: 999, padding: "7px 13px", fontSize: 12.5, fontWeight: 800, cursor: "pointer", background: T.bg, color: T.ink, fontFamily: "inherit" };
   const H = ({ children }) => <div style={{ fontSize: 13, fontWeight: 800, color: T.ink, margin: "16px 0 8px" }}>{children}</div>;
   const input = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, background: T.bg, border: `1px solid ${T.line}`, color: T.ink, fontFamily: "inherit", fontSize: 16, outline: "none" };
 
   return (
     <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-      <div style={{ fontSize: 12.5, color: T.sub, lineHeight: 1.7, marginBottom: 6 }}>
-        {readOnly ? "אפשר לצפות בפרטי הדף. שמירת שינויים אינה זמינה בגרסת התצוגה הזו." : "עצב את הדף הפומבי שלך. השינויים נשמרים ומופיעים לכל מבקר."}{" "}
-        {publicHref ? <button onClick={() => window.location.assign(`${publicHref}?view=public`)} style={{ background: "none", border: "none", color: T.acc, fontWeight: 800, cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: 12.5 }}>👁 תצוגה מקדימה ←</button> : null}
+      <div className="pe-intro" style={{ fontSize: 12.5, color: T.sub, lineHeight: 1.7, marginBottom: 6 }}>
+        <span>{readOnly ? "אפשר לצפות בפרטי הדף. שמירת שינויים אינה זמינה בגרסת התצוגה הזו." : "עצב את הדף הפומבי שלך. השינויים נשמרים ומופיעים לכל מבקר."}</span>
+        {publicHref ? <button type="button" className="r29-btn is-quiet" onClick={() => window.location.assign(`${publicHref}?view=public`)}>👁 תצוגה מקדימה ←</button> : null}
       </div>
 
       {/* 💡 נאדג' עדין — שם-תצוגה שנראה טכני (username/מייל גולמי, או "חוקר" הגנרי) */}
@@ -139,19 +187,12 @@ export default function PageEditor({ T, goto, onSaved, refreshUnavailable = fals
       <input value={displayName} onChange={e => setDisplayName(e.target.value.slice(0, 60))} placeholder="השם שיוצג בראש הדף שלך" style={input} />
 
       <H>🎨 צבע-נושא</H>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {PE_ACCENTS.map(hex => (
-          <button key={hex} onClick={() => setAccent(hex)} title={hex}
-            style={{ width: 30, height: 30, borderRadius: "50%", background: hex, cursor: "pointer",
-              border: accent === hex ? `3px solid ${T.ink}` : `2px solid ${T.line}`, boxShadow: accent === hex ? `0 0 0 2px ${hex}55` : "none" }} />
-        ))}
-      </div>
+      <PageEditorAccentPicker accent={accent} onPick={setAccent} />
 
       <H>✦ סמל</H>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      <div className="pe-choices" role="group" aria-label="סמל">
         {PE_EMBLEMS.map(e => (
-          <button key={e} onClick={() => setEmblem(emblem === e ? "" : e)}
-            style={{ ...chip, padding: "5px 9px", fontSize: 17, background: emblem === e ? T.accSoft : T.bg, borderColor: emblem === e ? T.acc : T.line }}>{e}</button>
+          <button key={e} type="button" className="r29-chip pe-emblem" aria-pressed={emblem === e} onClick={() => setEmblem(emblem === e ? "" : e)}>{e}</button>
         ))}
       </div>
 
@@ -164,12 +205,7 @@ export default function PageEditor({ T, goto, onSaved, refreshUnavailable = fals
       <div style={{ fontSize: 11.5, color: T.sub, marginBottom: 8 }}>הזז מדור למעלה/למטה או הסתר אותו מהדף שלך (מדור מוסתר לא נעלם — פשוט לא מוצג).</div>
       <div style={{ display: "grid", gap: 6 }}>
         {sections.map((s, i) => (
-          <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, background: T.bg, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}>
-            <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: s.visible ? T.ink : T.sub, opacity: s.visible ? 1 : .6 }}>{labelOf(s.id)}</span>
-            <button onClick={() => move(i, -1)} disabled={i === 0} style={{ ...chip, padding: "4px 9px", opacity: i === 0 ? .4 : 1 }}>↑</button>
-            <button onClick={() => move(i, 1)} disabled={i === sections.length - 1} style={{ ...chip, padding: "4px 9px", opacity: i === sections.length - 1 ? .4 : 1 }}>↓</button>
-            <button onClick={() => toggle(i)} style={{ ...chip, padding: "4px 11px", background: s.visible ? T.accSoft : T.bg, borderColor: s.visible ? T.acc : T.line, color: s.visible ? T.acc : T.sub }}>{s.visible ? "מוצג" : "מוסתר"}</button>
-          </div>
+          <PageEditorSectionRow key={s.id} T={T} label={labelOf(s.id)} visible={s.visible} index={i} count={sections.length} onMove={move} onToggle={toggle} />
         ))}
       </div>
 
@@ -179,10 +215,10 @@ export default function PageEditor({ T, goto, onSaved, refreshUnavailable = fals
           <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 6, alignItems: "center" }}>
             <input value={l.label} onChange={e => setLink(i, "label", e.target.value)} placeholder="כותרת" style={{ ...input, fontSize: 14 }} />
             <input value={l.url} onChange={e => setLink(i, "url", e.target.value)} placeholder="https://…" dir="ltr" style={{ ...input, fontSize: 14 }} />
-            <button onClick={() => rmLink(i)} style={{ ...chip, padding: "8px 11px", color: "#c0453c" }}>✕</button>
+            <button type="button" className="r29-btn is-quiet is-icon" aria-label={removeLinkLabel(l, i)} onClick={() => rmLink(i)}><span aria-hidden="true">✕</span></button>
           </div>
         ))}
-        {links.length < 6 && <button onClick={addLink} style={{ ...chip, justifySelf: "start" }}>➕ הוסף קישור</button>}
+        {links.length < 6 && <button type="button" className="r29-btn is-quiet pe-add-link" onClick={addLink}>➕ הוסף קישור</button>}
       </div>
 
       {msg && (
@@ -191,9 +227,11 @@ export default function PageEditor({ T, goto, onSaved, refreshUnavailable = fals
           {msg.kind === "ok" && refreshUnavailable ? "הדף נשמר. רענון הפרטים לא הושלם; אפשר להמשיך לערוך." : msg.text}
         </div>
       )}
-      <button onClick={save} disabled={busy || readOnly} style={{ width: "100%", marginTop: 14, background: T.acc, color: "#fff", border: "none", borderRadius: 11, padding: "13px 16px", minHeight: 48, fontFamily: "inherit", fontSize: 14, fontWeight: 800, cursor: busy || readOnly ? "default" : "pointer", opacity: busy || readOnly ? .7 : 1 }}>
-        {busy ? "שומר…" : "💾 שמור את הדף שלי"}
-      </button>
+      <div className="pe-save">
+        <button type="button" className="r29-btn is-primary is-block" onClick={save} disabled={busy || readOnly} aria-busy={busy || undefined}>
+          {busy ? "שומר…" : "💾 שמור את הדף שלי"}
+        </button>
+      </div>
     </fieldset>
   );
 }
