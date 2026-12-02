@@ -1,0 +1,2 @@
+Disposable PostgreSQL: 6 edges, 4 new nodes, 2 reused, 11 occurrences read as anon.
+Repeated apply no-op. Source drift rejected. Rollback restored 1dc6ce54aea5a7e451e37955188d47ebd315af39659844d8f98119df1687b56f.
