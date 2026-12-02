@@ -36,10 +36,10 @@ export async function fetchTanachTermOccurrences(term, { limit = 6 } = {}) {
   };
 }
 
-export async function fetchTanachPhraseOccurrences(term, { limit = 6 } = {}) {
+export async function fetchTanachPhraseOccurrences(term, { limit = 6, client = supabase } = {}) {
   const queryTerm = normalizeTanachLexicalQuery(term);
   if (!queryTerm) return { term: queryTerm, count: 0, items: [] };
-  const { data, error } = await supabase.rpc("fn_name_in_verse", { p_term: queryTerm });
+  const { data, error } = await client.rpc("fn_name_in_verse", { p_term: queryTerm });
   if (error) throw error;
   const items = trimItems(data?.items, limit).map((row) => ({
     type: "verse",
@@ -54,7 +54,7 @@ export async function fetchTanachPhraseOccurrences(term, { limit = 6 } = {}) {
   };
 }
 
-export async function fetchTanachNotarikon(term, { limit = 6 } = {}) {
+export async function fetchTanachNotarikon(term, { limit = 6, client = supabase } = {}) {
   const queryTerm = normalizeTanachLexicalQuery(term);
   if (!/^[א-תךםןףץ]{2,6}$/.test(queryTerm)) {
     return {
@@ -67,7 +67,7 @@ export async function fetchTanachNotarikon(term, { limit = 6 } = {}) {
       status: "not_applicable",
     };
   }
-  const { data, error } = await supabase.rpc("fn_notarikon", { p_word: queryTerm });
+  const { data, error } = await client.rpc("fn_notarikon", { p_word: queryTerm });
   if (error) throw error;
   return {
     term: queryTerm,

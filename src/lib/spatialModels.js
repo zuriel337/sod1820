@@ -108,8 +108,8 @@ export const SPATIAL_MODELS = [
   {
     slug: "yesharim-cube-3060",
     form: "קובייה + מחומש",
-    title: "3060 — קוביית ישר והתכנסות המחומש",
-    subtitle: "Golden specimen של multi-path spatial convergence",
+    title: "3060 — קוביית ישר והמחומש",
+    subtitle: "מסלולי החישוב של צבי סביב 3060",
     value: 3060,
     text: { quote: "יָשָׁר", ref: "קורפוס צבי · 10–25.8.2026" },
     gematria: [["ישר", 510], ["ברית", 612], ["טוב", 17], ["השגחה פרטית", 1020]],
@@ -139,11 +139,10 @@ export const SPATIAL_MODELS = [
         { operationKey: "multiply", expression: "765 × 4", result: 3060 },
         { operationKey: "multiply", expression: "1020 × 3", result: 3060 },
       ],
-      convergences: [{ value: 3060, independentPaths: 5 }],
       provenance: source("channel_updates:e68793a9-a7ae-46a5-8023-ca209dd8a65f", "channel_updates:39d0dba8-9fa1-4743-9ebc-4f7d5c155a0b", "channel_updates:64155afc-c205-42a8-8e74-0315ab93cda6", "channel_updates:94be5c72-3042-4c61-8fe7-134ce57b3edc"),
     },
     cube: { faceWord: "ישר", cols: 1, rows: 1, mode: "multiply", unit: 510, finalTitle: "3060", finalValue: 3060, reveal: [{ k: "6 × 510", big: false }, { k: "3060", big: true }, { k: "5 מסלולים", label: true }] },
-    midrash: "צבי מפרש את ההתכנסות כמעטפת ברית, חסד וזכות אבות. Spatial v2 שומר את הפרשנות בנפרד מחמשת מסלולי החישוב.",
+    midrash: "צבי מפרש את הקשרים בין המסלולים כמעטפת של ברית, חסד וזכות אבות.",
     image: null, postSlug: null, to1820: null,
   },
   {

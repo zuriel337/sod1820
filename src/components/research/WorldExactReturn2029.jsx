@@ -11,7 +11,8 @@ export function WorldExactReturn2029({ href }) {
   const number = /^\/(?:2029\/)?number\/\d+(?:\?[^#\\]*)?#number-deep-view$/;
   const finding = /^\/world\?finding=[0-9a-f-]{36}(?:#finding-[0-9a-f-]{36})?$/i;
   const source = /^\/world\?[^#\\]*#source-finding-[0-9a-f-]{36}$/i;
-  if (!world.test(href || "") && !number.test(href || "") && !finding.test(href || "") && !source.test(href || "")) return null;
+  const structured = /^\/world\?[^#\\]*#(?:finding-[0-9a-f-]{36}-structured(?:-(?:operand-\d+|operator-\d+|part-\d+|letter-[01]|excerpt|verse|occurrences|models|numbers))?|spatial-[a-z0-9-]+-operation-\d+)$/i;
+  if (![world, number, finding, source, structured].some((pattern) => pattern.test(href || ""))) return null;
   return <Link className="sod29-action" to={href} onClick={(event) => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || !canPopWorldReturn(href, location.state)) return;
