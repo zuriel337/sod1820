@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
+import { useReturnPlace } from "../../lib/returnPlace2029.js";
+import { wasReturnedEntry } from "../../lib/historyEntryMemory2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { exactSourceGapLabels, worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { readWorldExactSources } from "../../lib/research/worldExactSourceReader2029.js";
@@ -48,17 +50,18 @@ function WorldExactSourcePage2029() {
   const media = source?.media;
   const returnTo = params.get("returnTo") || location.state?.returnTo;
   const resumeOffset = location.state?.worldOrbitReadingOffset;
+  useReturnPlace({ entryKey: location.key, ready: !href || Boolean(records) });
 
   useEffect(() => {
     if (!result) return;
     const anchor = document.getElementById(location.hash.slice(1));
-    anchor?.scrollIntoView({ block: "start" });
+    if (!wasReturnedEntry()) anchor?.scrollIntoView({ block: "start" });
     if (!anchor || !source || result.state !== "ready") return;
     const point = worldOrbitSourcePoint(ref, returnTo, resumeOffset);
     if (!point) return;
 
     const readOffset = () => Math.max(0, Math.round(-anchor.getBoundingClientRect().top));
-    if (point.offset) window.scrollBy({ top: anchor.getBoundingClientRect().top + point.offset, behavior: "instant" });
+    if (point.offset && !wasReturnedEntry()) window.scrollBy({ top: anchor.getBoundingClientRect().top + point.offset, behavior: "instant" });
     let offset = readOffset();
     let timer;
     const save = () => {
@@ -81,6 +84,7 @@ function WorldExactSourcePage2029() {
   }, [result, source, ref, returnTo, location.hash, resumeOffset]);
 
   return <section className="sod29-section" id={href?.split("#")[1]} tabIndex={-1}
+    data-world-return-pending={href && !records ? true : undefined} data-world-return-anchor
     data-exact-source-state={result?.state || "loading"} data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
@@ -120,7 +124,7 @@ function AnchoredSources({ rows, labelForRow, backHref }) {
   const visible = rows.slice(0, limit);
   const [records, retry] = useExactSources(visible.filter((row) => typeof row.ref === "string").map((row) => row.ref), isAdmin);
   useEffect(() => {
-    if (!records || !location.hash.startsWith("#world-source-occurrence-")) return;
+    if (!records || wasReturnedEntry() || !location.hash.startsWith("#world-source-occurrence-")) return;
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
   }, [location.hash, records]);
 

@@ -9,6 +9,8 @@ import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publi
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEntryOpen, useRememberedOpen, useReturnPlace } from "../lib/returnPlace2029.js";
+import { wasReturnedEntry, worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -560,7 +562,7 @@ function WorldSourceStory({ research, shell, compact = false }) {
   }, [attempt]);
   const story = state.story;
   useEffect(() => {
-    if (!expanded || !story) return;
+    if (!expanded || !story || wasReturnedEntry()) return;
     const frame = requestAnimationFrame(() => {
       const element = document.getElementById(WORLD_SOURCE_STORY_ANCHOR);
       element?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -633,7 +635,11 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
   const auth = useAuth();
   const research = useResearch();
   const [actionNote, setActionNote] = useState("");
-  const [followOpen, setFollowOpen] = useState(false);
+  const readingEntry = `finding:${finding.sourceId}`;
+  const [followOpen, setFollowOpen] = useEntryOpen(`${readingEntry}:follow`);
+  const [evidenceOpen, onEvidenceToggle] = useRememberedOpen(`${readingEntry}:evidence`);
+  const [topicsOpen, onTopicsToggle] = useRememberedOpen(`${readingEntry}:topics`);
+  const [sourceOpen, onSourceToggle] = useRememberedOpen(`${readingEntry}:source`);
   const sourceRefs = [...new Set([
     finding.sourceRef,
     ...(finding.sourceRefs || []),
@@ -697,7 +703,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
 
   return <section className="sod29-section sod29-world-public-finding" aria-labelledby={`${findingAnchor}-title`}>
     <article className="sod29-world-public-finding-article" id={findingAnchor} tabIndex={-1}
-      data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
+      data-world-return-anchor data-world-public-finding={finding.sourceId} data-world-reader-finding={finding.sourceId}
       data-world-reader-source={finding.sourceRef || ""} data-world-reader-href={sourceHref}
       data-world-reader-topic={linkedFollow?.topic}>
       <header className="sod29-world-public-finding-lead">
@@ -728,12 +734,14 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
             data-world-reader-term={value}>דף המספר {value}</Link>)}
         </div> : null}
 
-        {sourceHref ? <a className="sod29-action primary sod29-world-public-finding-source"
-          href={sourceHref} target="_blank" rel="noreferrer">{sourceAction}</a> : null}
+        {sourceHref?.startsWith("/") ? <Link className="sod29-action primary sod29-world-public-finding-source"
+          to={sourceHref} state={worldReturnLinkState(`${location.pathname}${location.search}${location.hash}`)}>{sourceAction}</Link>
+          : sourceHref ? <a className="sod29-action primary sod29-world-public-finding-source"
+            href={sourceHref} target="_blank" rel="noreferrer">{sourceAction}</a> : null}
       </header>
 
       {verificationNotice ? <p className="sod29-world-public-finding-conflict" role="note">{verificationNotice}</p> : null}
-      {hasEvidence ? <details className="sod29-world-public-finding-evidence">
+      {hasEvidence ? <details className="sod29-world-public-finding-evidence" open={evidenceOpen} onToggle={onEvidenceToggle}>
         <summary>מה נבדק</summary>
         <ul>
           {calculation ? <li>החישוב המוצג אומת במנוע.</li> : null}
@@ -743,7 +751,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
         </ul>
       </details> : null}
 
-      {otherTopics.length ? <details className="sod29-world-public-finding-details">
+      {otherTopics.length ? <details className="sod29-world-public-finding-details" open={topicsOpen} onToggle={onTopicsToggle}>
         <summary>נושאים נוספים · {otherTopics.length}</summary>
         <ul>{otherTopics.map((topic) => <li key={topic.topicId || topic.href || topic.title}>{topicLink(topic)}</li>)}</ul>
       </details> : null}
@@ -751,7 +759,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
       {!sourceHref ? <p className="sod29-world-public-finding-note">אין כרגע קישור ציבורי למקור.</p> : null}
       {finding.sourceLocatorMissing && sourceHref
         ? <p className="sod29-world-public-finding-note">אפשר לקרוא את הפוסט. המיקום המדויק בתוכו עדיין לא זוהה.</p> : null}
-      <details className="sod29-world-public-finding-details" data-world-finding-source-details>
+      <details className="sod29-world-public-finding-details" data-world-finding-source-details open={sourceOpen} onToggle={onSourceToggle}>
         <summary>פרטי המקור{occurrenceCount > 1 ? ` · ${occurrenceCount} הופעות` : ""}</summary>
         {occurrenceCount > 1 ? <p>הופעות חוזרות של הממצא נשמרו עם מזהי המקור שלהן.</p> : null}
         {moreSourceLinks.length ? <ul>{moreSourceLinks.map((href, index) => <li key={href}>
@@ -769,7 +777,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
             <NavigationIcon2029 name="share" size={18} /><span>שיתוף</span>
           </button> : null}
           {linkedFollow ? <button type="button" className="r29-btn is-quiet" aria-label="מעקב" title="מעקב בנושא"
-            aria-expanded={followOpen} aria-controls={`${findingAnchor}-follow`} onClick={() => setFollowOpen((open) => !open)}>
+            aria-expanded={followOpen} aria-controls={`${findingAnchor}-follow`} onClick={() => setFollowOpen(!followOpen)}>
             <BellGlyph size={18} /><span>מעקב</span>
           </button> : null}
           {canResearch ? <button type="button" className="r29-btn is-quiet" aria-label={inResearch ? "במחקר" : "הוסף למחקר"}
@@ -854,7 +862,7 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => window.cancelAnimationFrame(frame);
   }, [orbitMenuOpen]);
   useEffect(() => {
-    if (!location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
+    if (wasReturnedEntry() || !location.state?.worldReadingJump || !["#world-reading", "#world-orbit"].includes(location.hash)) return undefined;
     const frame = window.requestAnimationFrame(() => {
       const target = document.getElementById(location.hash.slice(1));
       target?.focus({ preventScroll: true });
@@ -921,8 +929,16 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => { alive = false; };
   }, [activeView, focusedPublicFindingId]);
 
+  const findingView = activeView === WORLD_LANDING_VIEW.FINDING && Boolean(focusedPublicFindingId);
+  useReturnPlace({
+    entryKey: location.key,
+    ready: findingView
+      ? publicFinding.id === focusedPublicFindingId && !publicFinding.loading
+      : !wantsUpdates || Boolean(landing.discovery || landing.discoveryError),
+  });
+
   useEffect(() => {
-    if (!publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
+    if (wasReturnedEntry() || !publicFinding.finding || activeView !== WORLD_LANDING_VIEW.FINDING) return undefined;
     const suffix = encodeURIComponent(String(publicFinding.finding.sourceId));
     const anchor = `finding-${suffix}`;
     const handoff = `world-heichal-${suffix}`;
@@ -932,7 +948,7 @@ function LiveWorldLanding({ research, shell, context }) {
       (action || document.getElementById(anchor))?.scrollIntoView({ block: action ? "center" : "start" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeView, publicFinding.finding, location.hash]);
+  }, [activeView, publicFinding.finding, location.hash, location.key]);
 
   const contributorPromise = () => {
     if (!landingRequests.current.contributors) {
@@ -977,7 +993,7 @@ function LiveWorldLanding({ research, shell, context }) {
   }, [wantsUpdates]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (location.hash !== "#world-public-updates" || !wantsUpdates) return;
+    if (wasReturnedEntry() || location.hash !== "#world-public-updates" || !wantsUpdates) return;
     document.getElementById("world-public-updates")?.scrollIntoView({ block: "start" });
   }, [location.hash, wantsUpdates, landing.discoveryLoading]);
 
@@ -1205,7 +1221,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
   const discoveryItems = Array.isArray(landing.discovery?.items) ? landing.discovery.items : [];
   useEffect(() => {
-    if (!location.hash.startsWith("#group-source-")) return;
+    if (wasReturnedEntry() || !location.hash.startsWith("#group-source-")) return;
     const element = document.getElementById(location.hash.slice(1));
     const card = element?.closest(".sod29-world-group-source");
     if (card) {
@@ -1461,7 +1477,7 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {activeView === WORLD_LANDING_VIEW.SOURCES && !compactCorpus ? <>
       {searchSourcesFirst ? publicSourceSubjects : null}
-      <React.Suspense key="people" fallback={<p role="status">פותח אנשים ומקורות…</p>}>
+      <React.Suspense key="people" fallback={<p role="status" data-world-return-pending>פותח אנשים ומקורות…</p>}>
         <WorldPeopleSources2029 index={landing.contributors} loading={landing.contributorLoading}
           error={landing.contributorError} recentCounts={landing.discovery?.recentCounts || {}}
           focusedSourceRef={focusedContributorSourceRef} filterTarget={filterTarget} />
@@ -2515,7 +2531,7 @@ function WorldBody() {
   // projected into Anchored World only after an explicit "open in World" action.
   const view = new URLSearchParams(location.search).get("view");
   if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
-  if (view === "source-occurrence") return <React.Suspense fallback={<p role="status">פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
+  if (view === "source-occurrence") return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;
   const explicitContext = view !== WORLD_LANDING_VIEW.REALITY_MAP && new URLSearchParams(location.search).get("focus") === "context";
   // Exact URL return works after reload without depending on a previous Provider subject.
   // The fragment is only a locator: the same canonical/public readers re-admit it.
