@@ -32,8 +32,11 @@
   --r29-wash:8%;--r29-wash-open:14%;--r29-glow:20%;--r29-frame:50%;--r29-hair:34%;
   --pa29-gold-ink:color-mix(in oklab,var(--s29-brand-gold) 72%,var(--s29-ink));
   --pa29-gold-hi:color-mix(in oklab,var(--s29-brand-gold) 80%,var(--s29-ink));
-  --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 80%,var(--s29-brand-gold)) 84%,var(--s29-page));
+  /* Day and Parchment secondary text measured 3.2–3.9:1 on the translucent Royal surfaces (2.12.2026): set back toward the page by 6%, not 16%. */
+  --pa29-muted:color-mix(in oklab,color-mix(in oklab,var(--s29-ink) 92%,var(--s29-brand-gold)) 94%,var(--s29-page));
 }
+/* Quiet Royal buttons and form labels inside the area read in ink on Day and Parchment (3.3–3.8:1 before). Royal family and sizes unchanged; colour only. */
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .wp-layout[data-pa29-look] :is(.r29-btn.is-quiet,label,.wp-title){color:var(--s29-ink)}
 :where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.pa29,.wp-layout)[data-pa29-look="sapphire"]{
   --pa29-surface:color-mix(in oklab,var(--pa29-sapphire) 9%,var(--s29-panel));--pa29-surface-2:color-mix(in oklab,var(--pa29-sapphire) 4%,var(--s29-panel))}
 
