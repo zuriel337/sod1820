@@ -69,6 +69,9 @@ test('blocked storage records missing IDs without inventing a persistent browser
  const h=client({local:blocked,session:blocked});h.m.setMeasurementAuth(null);
  const ctx=h.m.captureMeasurement();assert.equal(ctx.visitorId,null);assert.equal(ctx.sessionId,null);
  assert.equal(readingMeasurementBody(h.m.measurementBody(ctx,'page','view')),true);
+ assert.equal(readingMeasurementBody(h.m.measurementBody(ctx,'page','view',{page_views_version:6})),true);
+ assert.equal(readingMeasurementBody(h.m.measurementBody(ctx,'page','view',{page_views_version:5})),false);
+ assert.equal(readingMeasurementBody(h.m.measurementBody(ctx,'page','view',{page_views_version:6,extra:1})),false);
 });
 
 test('public page labels retain public posts/numbers, redact queries and reject private routes',()=>{

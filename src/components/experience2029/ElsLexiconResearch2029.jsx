@@ -9,6 +9,8 @@ import { elsStructureView, inspectElsStructures, isElsStructureMemberMarked, ver
 import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore } from "../../lib/research/elsDiscoveryStructureSources.js";
 import ElsJointDiscovery2029 from "./ElsJointDiscovery2029.jsx";
 import ElsStructureResearch2029 from "./ElsStructureResearch2029.jsx";
+// Loaded on demand (Speed Law): the quality, notable-skip and angle panel only costs a request when its section is opened.
+const ElsQualityMeter2029 = React.lazy(() => import("./ElsQualityMeter2029.jsx"));
 import ElsSavedDiscovery2029 from "./ElsSavedDiscovery2029.jsx";
 import { captureElsDiscoverySource, elsSavedDiscoveryMatches, elsDiscoveryResponseMatches } from "../../lib/research/elsSavedDiscovery.js";
 import "./royal2029.css";
@@ -33,10 +35,12 @@ const structureFilters = [
 const belongsTo = (card, types) => !types.length || card.types.some(type => types.includes(type));
 const memberKey = card => card.members.map(member => `${member.term}:${member.hitId}`).sort().join("|");
 const sourceLabel = ({ run }) => `${run.data.plan?.mode === "language" ? "ביטויים" : "מילים"}${run.data.savedSnapshot ? " · שמורה" : ""}${run.startedAt ? ` · ${run.startedAt}` : ""}`;
+const defaultDiscoveryPlan = Object.freeze({ mode: "language", minLength: 5, maxLength: 16, maxDistance: 120, minMembers: 2 });
 
 export default function ElsLexiconResearch2029({
   telemetrySource, state, scanWindow, visible, view, busy, response, onRequest, onRestore, onAdd, color, onFocus, onFindWords,
-  onProgress, onOpenFable, onOpenDiscovery, projection, onShow, selectedKey, readingExtension, structureTools, onShowStructure, findingsOperation, viewNavigation, returnProjection, discoveryId,
+  onProgress, onOpenFable, onOpenDiscovery, projection, onShow, selectedKey, readingExtension, structureTools, onShowStructure, findingsOperation, viewNavigation, returnProjection, discoveryId, onQualityRun,
+  quickDiscovery, onQuickDiscoveryHandled, compactWorkflow = false,
 }) {
   const [run, setRun] = useState(null), [notice, setNotice] = useState("");
   const [structureSort, setStructureSort] = useState("diverse");
@@ -44,7 +48,8 @@ export default function ElsLexiconResearch2029({
   const [{ result, runs }, setDiscovery] = useState({ result: null, runs: {} });
   const [pendingStructure, setPendingStructure] = useState(null);
   const [inspectionVisited, setInspectionVisited] = useState(false);
-  const [plan, setPlan] = useState({ mode: "language", minLength: 5, maxLength: 16, maxDistance: 120, minMembers: 2 });
+  const [qualityVisited, setQualityVisited] = useState(false);
+  const [plan, setPlan] = useState(defaultDiscoveryPlan);
   const [hideForwardSource, setHideForwardSource] = useState(false);
   const [excludedSourceIds, setExcludedSourceIds] = useState([]);
   const languagePlan = plan.mode === "language";
@@ -54,6 +59,7 @@ export default function ElsLexiconResearch2029({
   const queue = useRef([]);
   const scanState = scanWindow === undefined ? state : scanWindow ? { ...state, geometry: scanWindow.geometry } : null;
   const key = elsLexiconWindowKey(scanState);
+  const renderReadingExtension = () => readingExtension?.();
   const cancel = (message = "המעקב הופסק ונשלחה בקשת ביטול למנוע. תוצאות מאוחרות לא יצורפו; אפשר להתחיל שוב בלחיצה.") => {
     queue.current = [];
     if (!active.current) return;
@@ -126,6 +132,17 @@ export default function ElsLexiconResearch2029({
     active.current = next; setRun(next); setNotice(""); onRequest(target);
   };
   const start = () => { queue.current = []; startPlan(plan); };
+  const consumedQuickDiscovery = useRef(null);
+  useEffect(() => {
+    if (!quickDiscovery || quickDiscovery === consumedQuickDiscovery.current || !visible || busy || !key) return;
+    consumedQuickDiscovery.current = quickDiscovery;
+    onQuickDiscoveryHandled?.();
+    if (quickDiscovery.hitId !== state.axis.hitId || quickDiscovery.corpusId !== state.verification?.corpus_id) return;
+    setDiscoveryMode("language");
+    setPlan(defaultDiscoveryPlan);
+    queue.current = [];
+    startPlan(defaultDiscoveryPlan);
+  }, [quickDiscovery, visible, busy, key]);
   const startBoth = () => {
     const words = plan.mode === "language" ? { ...plan, mode: "words", minLength: 5, maxLength: 10 } : { ...plan, mode: "words" };
     queue.current = [words];
@@ -230,8 +247,11 @@ export default function ElsLexiconResearch2029({
               onClick={() => showStructure(card)}>{ready ? "הצג את הקשר" : "אמת והצג קבוצה"}</button>
           </li>;
   };
-  return <section hidden={!visible} className="els29-lexicon-research r29" aria-label="גילוי וקשרים במטריצה">
-    <header className="els29-discovery-header r29-hall">
+  const scanProgress = run ? <CanonicalProgress compact title={run.target.plan.mode === "language" ? "בדיקת ביטויים" : "סריקה מילונית"} phase={progress?.phase === "scan" ? "בודק קווים בחלון" : "טוען ומאמת את אוצר הלשון"}
+    detail={Number.isInteger(liveCoverage?.remainingRays) ? coverageLabel(liveCoverage) : null}
+    current={liveCoverage?.completedRays ?? null} total={liveCoverage?.totalRays ?? null} onCancel={pause}
+    copy={run.target.plan.mode === "language" ? null : { cancel: "השהה סריקה" }} /> : null;
+  const discoveryOptions = <header className="els29-discovery-header r29-hall">
       <span className="els29-research-eyebrow">מחקר הצופן</span>
       <strong>גילוי במטריצה הפעילה</strong>
     <label>מה לגלות?<select aria-label="מסלול הגילוי" disabled={!!run} value={discoveryMode}
@@ -248,10 +268,10 @@ export default function ElsLexiconResearch2029({
         onClick={canResume ? () => startPlan(wordRun.data.plan, wordRun) : discoveryMode === "both" ? startBoth : start}>
         {canResume ? "המשך סריקה" : "התחל גילוי"}
       </button>
-      {onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>הרחב עם Fable</button> : onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null}
+      {!compactWorkflow ? onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>הרחב עם Fable</button> : onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null : null}
     </div>
-    {onOpenFable && onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null}
-    {readingExtension}
+    {!compactWorkflow && onOpenFable && onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null}
+    {!compactWorkflow ? renderReadingExtension() : null}
     <details className="els29-discovery-settings"><summary>פרטי הסריקה</summary>
       {key ? <p><bdi>{state.term}</bdi> · {state.scope === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{state.axis.skip}</bdi> · רווח שורות <bdi>{scanWindow?.rowGap ?? 0}</bdi> · רוחב <bdi>{scanState.geometry.S}</bdi></p> : null}
       <section aria-label="תמונת מצב המחקר">
@@ -311,12 +331,19 @@ export default function ElsLexiconResearch2029({
       <p>שורות, טורים ושני האלכסונים בשני הכיוונים. קבוצות נבנות רק מההתאמות שנשמרו: מקבילות עד 8 תאים עם תמיכה משותפת, המשכים עד 3 תאים, חיתוכים, חזרות, מסדרונות ואשכולות של 3 מופעים ומעלה עד 4 תאים בין כל זוג. עד 240 קבוצות, עד 8 מופעים בקבוצה.</p>
     </details>
     </details>
-    {run ? <CanonicalProgress compact title={run.target.plan.mode === "language" ? "בדיקת ביטויים" : "סריקה מילונית"} phase={progress?.phase === "scan" ? "בודק קווים בחלון" : "טוען ומאמת את אוצר הלשון"}
-      detail={Number.isInteger(liveCoverage?.remainingRays) ? coverageLabel(liveCoverage) : null}
-      current={liveCoverage?.completedRays ?? null} total={liveCoverage?.totalRays ?? null} onCancel={pause}
-      copy={run.target.plan.mode === "language" ? null : { cancel: "השהה סריקה" }} /> : null}
-    </header>
-    {viewNavigation}
+    {!compactWorkflow ? scanProgress : null}
+    </header>;
+  return <section hidden={!visible} className="els29-lexicon-research r29" aria-label="גילוי וקשרים במטריצה">
+    {compactWorkflow ? <>
+      {viewNavigation}
+      {scanProgress}
+      {view !== "continuation" ? <div className="els29-unified-discovery-options">
+        {onFindWords ? <button className="r29-btn" type="button" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה מסוימת</button> : null}
+        {onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>המשך עם פייבל</button> : null}
+        <details><summary>אפשרויות גילוי</summary>{discoveryOptions}</details>
+      </div> : null}
+      {view !== "continuation" ? renderReadingExtension() : null}
+    </> : <>{discoveryOptions}{viewNavigation}</>}
     <div hidden={view !== "discovery"} id="els29-discovery-view">
     <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p>
     {data ? <details className="els29-discovery-report"><summary>דוח הסריקה האחרונה והכיסוי</summary><div aria-label="תוצאות הסריקה המילונית">
@@ -409,6 +436,12 @@ export default function ElsLexiconResearch2029({
           onOpenDiscovery();
           requestAnimationFrame(() => scanButton.current?.focus());
         }} /> : null}
+    </details>
+    <details className="els29-quality-section" data-els-quality-section onToggle={event => { if (event.currentTarget.open) setQualityVisited(true); }}>
+      <summary>איכות הצופן, דילוגים מיוחדים וזוויות</summary>
+      {qualityVisited ? <React.Suspense fallback={<p role="status">טוען את נתוני האיכות…</p>}>
+        <ElsQualityMeter2029 state={state} busy={busy || !!run} onRunMc={onQualityRun} />
+      </React.Suspense> : null}
     </details>
     {structureTools}
     </div>

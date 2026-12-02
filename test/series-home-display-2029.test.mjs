@@ -49,17 +49,17 @@ test("Home and the feed's details share ONE read: both call the default public r
   assert.match(projection, /client === getPublicResearchClient\(\)/);
   assert.match(projection, /sharedCatalogRead\.homeOnly === homeOnly && now - sharedCatalogRead\.at < CATALOG_TTL_MS/);
   assert.match(feedSources, /fetchContentSeriesCatalog2029\(\{ client: api, limitPerSeries: 4, homeOnly: true, signal \}\)/, "the details keep their exact call (no change in the Now owner's file)");
-  assert.match(home, /fetchContentSeriesCatalog2029\(\{ homeOnly: true, homeDisplay: true, signal: controller\.signal \}\)/);
+  assert.match(home, /fetchContentSeriesCatalog2029\(\{ homeOnly: true, homeDisplay: true, signal(?:: controller\.signal)? \}\)/);
   assert.equal((home.match(/fetchContentSeriesCatalog2029\(/g) || []).length, 1, "Home reads the catalog once");
 });
 
-test("the feed hook reuses Home-loaded details (under a minute old) only for the first Now opening; retry, polling and reopening re-read", async () => {
+test("Home and the Post footer reuse recent site details, while opening Now requests all public details", async () => {
   const hook = await readFile(new URL("../src/components/experience2029/useSystemFeed2029.js", import.meta.url), "utf8");
-  assert.match(hook, /if \(!force && detailsFromHome\.current && Date\.now\(\) - detailsAt\.current < DETAILS_FRESH_MS\)/);
-  assert.match(hook, /useEffect\(\(\) => \{ if \(!nowOpen\) return undefined; return \(\) => \{ detailsFromHome\.current = false; \}; \}, \[nowOpen\]\);/, "closing Now consumes the reuse");
-  assert.match(hook, /const refreshNowDetails = useCallback\(\(\) => loadNowDetails\(true\)/);
-  assert.match(hook, /const requestNowDetails = useCallback\(\(\) => loadNowDetails\(false\)/);
-  assert.match(hook, /if \(enabled && \(nowOpen \|\| homeStrip\)\) loadNowDetails\(false\);/);
+  assert.match(hook, /siteUpdatesOnly && Date\.now\(\) - \(request\.at \?\? -Infinity\) < DETAILS_FRESH_MS/);
+  assert.match(hook, /if \(nowActive\.current\) loadDetails\("now"\)/);
+  assert.match(hook, /if \(frameEnabled\) loadDetails\("site"\)/);
+  assert.match(hook, /if \(enabled && homeStrip\) requestSiteUpdateDetails\(\);/);
+  assert.match(hook, /return \(\) => cancelDetails\("now"\);/);
 });
 
 test("option C helper: one row per family from the family's own category, 'soon' for a family without one, the rest returned", async () => {
@@ -72,8 +72,10 @@ test("option C helper: one row per family from the family's own category, 'soon'
   assert.deepEqual(out.rest.map(item => item.id), ["3", "1"], "newest first");
 });
 
-test("the Biblical-cipher logo (approved 8.11.2026, version 3) sits in the ciphers header only", async () => {
+test("Home places the canonical Biblical-cipher logo in the ciphers header", async () => {
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-  assert.equal((home.match(/src="\/els-logo\.png"/g) || []).length, 1);
-  assert.match(home, /<h2><img className="h29-sec-logo" src="\/els-logo\.png"[^>]*alt=""[^>]*\/>הצפנים האחרונים בתורה<\/h2>/);
+  const slot = await readFile(new URL("../src/components/experience2029/LatestCipherRowSlot2029.jsx", import.meta.url), "utf8");
+  assert.equal((home.match(/<LatestCipherRowSlot2029[^>]*showLogo/g) || []).length, 1);
+  assert.equal((slot.match(/NOW_SOURCE_LOGOS\.els\.src/g) || []).length, 1);
+  assert.match(slot, /<h2 id=\{heading\}>\{showLogo \? <img className="h29-sec-logo" src=\{NOW_SOURCE_LOGOS\.els\.src\}[^>]*alt=""[^>]*\/>/);
 });

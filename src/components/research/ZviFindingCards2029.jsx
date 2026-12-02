@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import ZviFindingOccurrences2029 from "./ZviFindingOccurrences2029.jsx";
@@ -53,12 +54,12 @@ export default function ZviFindingCards2029({
         {claimedNumber != null ? <span>מספר המופיע בממצא: {claimedNumber}</span> : null}
       </div>
       <span className="zvi-research__excerpt-label">תקציר הממצא · לחצו לקריאה</span>
-      <Link className="zvi-research__excerpt" to={row.findingHref} state={{ returnTo: readingReturn }}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
+      <Link className="zvi-research__excerpt" to={row.findingHref} state={worldReturnLinkState(readingReturn)}>{row.title || "ממצא ציבורי"}{row.summaryTruncated ? "…" : ""}</Link>
       {renderDate?.(row.createdAt)}
       {row.contributor ? <p className="zvi-research__byline">ייחוס ברשומה: <bdi>{row.contributor}</bdi></p> : null}
       {row.roleLabel ? <p className="zvi-research__note">{row.roleLabel}</p> : null}
       {row.ocrNeedsReview ? <p className="zvi-research__note">סריקת OCR — נדרשת בדיקה מול המקור; אינו ציטוט מאומת.</p> : null}
-      {sourceAllowed ? <div className="zvi-research__actions"><Link className="zvi-research__action" to={row.sourceHref} state={{ returnTo: readingReturn }}>פתיחת המקור</Link></div> : null}
+      {sourceAllowed ? <div className="zvi-research__actions"><Link className="zvi-research__action" to={row.sourceHref} state={worldReturnLinkState(readingReturn)}>פתיחת המקור</Link></div> : null}
       {HeichalFindingAction && exactSourceReturn ? <React.Suspense fallback={null}>
         <HeichalFindingAction findingId={row.id} title={row.title} sourceRef={row.sourceRef}
           findingHref={row.findingHref} returnHref={exactSourceReturn(row.id)} />
@@ -70,7 +71,7 @@ export default function ZviFindingCards2029({
           const allowed = showSource && occurrence.sourceHref
             && (typeof sourceHrefAllowed !== "function" || sourceHrefAllowed(occurrence.sourceHref));
           return <li key={occurrence.id}>
-            <Link to={occurrence.findingHref} state={{ returnTo: readingReturn }}>פריט {index + 1}</Link>
+            <Link to={occurrence.findingHref} state={worldReturnLinkState(readingReturn)}>פריט {index + 1}</Link>
             {occurrence.contributor ? <> · <bdi>{occurrence.contributor}</bdi></> : null}
             {occurrence.createdAt ? <> · {renderDate ? renderDate(occurrence.createdAt) : bilingualDateLabel(occurrence.createdAt)}</> : null}
             {researchPublicStatusPresentation(occurrence.publicationState) ? <> · {researchPublicStatusPresentation(occurrence.publicationState).label}</> : null}

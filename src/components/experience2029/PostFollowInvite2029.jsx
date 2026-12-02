@@ -1,4 +1,5 @@
 import React from "react";
+import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { openPostFollow, postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import { usePostFollowTargets, usePostFollowing } from "./postFollowShared2029.js";
@@ -15,6 +16,6 @@ export default function PostFollowInvite2029({ post }) {
   if (locked || !ready.length) return null;
   return <div className="post-follow-invite r29" role="group" aria-label="מעקב">
     <span>{following ? "אתה עוקב אחרי הפוסטים האלה" : "רוצה לדעת כשמתפרסם עוד כמו זה?"}</span>
-    <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" onClick={openPostFollow}>{following ? "ניהול המעקב" : "מעקב"}</button>
+    <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} onClick={openPostFollow}><BellGlyph size={18} filled={following === true} /> <span>{following ? "ניהול המעקב" : "מעקב"}</span></button>
   </div>;
 }

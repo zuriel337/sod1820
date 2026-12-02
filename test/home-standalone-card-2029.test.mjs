@@ -55,8 +55,7 @@ test("admitted: one bounded read, then at most six compact rows linked to their 
   assert.deepEqual(posts(root).map(node => node.props["data-home-standalone-post"]), ["post-1", "post-2", "post-4", "post-5", "post-6", "post-7"]);
   assert.deepEqual(posts(root).map(node => node.findAllByType("a")[0].props.href), ["/post/post-1", "/post/post-2", "/post/post-4", "/post/post-5", "/post/post-6", "/post/post-7"]);
   assert.ok(root.root.findAll(node => node.type === "section" && node.props["aria-label"] === "פוסטים אחרונים").length === 1, "the area is named פוסטים אחרונים");
-  assert.equal(posts(root)[0].findAll(node => node.type === "small" && /h29-recent-excerpt/.test(String(node.props.className))).length, 1, "short excerpt when the Post has one");
-  assert.equal(posts(root)[1].findAll(node => node.type === "small" && /h29-recent-excerpt/.test(String(node.props.className))).length, 0, "no excerpt, no empty line");
+  for (const row of posts(root)) assert.equal(row.findAll(node => node.type === "small").length, 0, "plain rows: title and time only, no excerpt that makes one row taller than its neighbour");
   assert.equal(skeletons(root).length, 0);
   assert.ok(root.root.findAll(node => node.type === "a" && node.props.href === "/2029/posts").length >= 1, "link to all posts");
   // An item that another Home source shows later is removed without another read.

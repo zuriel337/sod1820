@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const lock = readFileSync(new URL("../src/components/MaintenanceLock.jsx", import.meta.url), "utf8");
+const lock = readFileSync(new URL("../src/lib/featureState.js", import.meta.url), "utf8");
 const previewBuilder = readFileSync(new URL("../scripts/build-integrated-preview.mjs", import.meta.url), "utf8");
 
 test("the unlocked capability projection requires one explicit build-time Preview flag", () => {

@@ -15,65 +15,24 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { contentSeriesByKey, contentSeriesExclusionReason } from "../../lib/research/contentSeries2029Identity.js";
-import { publicPostHref } from "../../lib/publicPostUrls.js";
-import { hasSuppressedPublicPostTag } from "../../lib/research/publicPostBoundary.js";
-import { stripHtml } from "../../lib/format.js";
+import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
 import { shareVideoToStory } from "../../lib/share.js";
 import { FrameState } from "./Sod2029Shell.jsx";
 import { measureDimensionFive2029, measureDimensionFiveStory2029, D5_SERIES_KEY } from "./DimensionFiveRow2029.jsx";
+import { emit } from "../../lib/events.js";
+import { registerVideoSpec2029 } from "../../lib/publicReadingVideoSpec2029.js";
+import { measureVisiblePlayback } from "../../lib/visibleMediaPlayback2029.js";
 import "./dimensionFive2029.css";
 
-/** Pure: one series Post -> a player item, by the old player's rule, or null when the Post has no video or audio (it opens as a page). */
-export function dimensionFiveItem2029(post) {
-  const c = typeof post?.content === "string" ? post.content : "";
-  const base = { id: String(post?.id), slug: post?.slug, title: stripHtml(post?.title || ""), href: publicPostHref(post) || (post?.slug ? `/${post.slug}` : null) };
-  const mp4 = c.match(/https?:\/\/[^"'\s]+\.mp4/i);
-  if (mp4) {
-    const video = mp4[0];
-    const he = c.match(/src="([^"]+)"[^>]*srclang="he"/i) || c.match(/srclang="he"[^>]*src="([^"]+)"/i);
-    const en = c.match(/src="([^"]+)"[^>]*srclang="en"/i) || c.match(/srclang="en"[^>]*src="([^"]+)"/i);
-    return { ...base, kind: "video", video, poster: (c.match(/poster="([^"]+)"/i) || [])[1] || post.image_url || null,
-      he: (he && he[1]) || video.replace(/\.mp4$/i, ".he.vtt"), en: (en && en[1]) || video.replace(/\.mp4$/i, ".en.vtt") };
-  }
-  const audio = c.match(/https?:\/\/[^"'\s]+\.(?:m4a|mp3|aac|ogg)/i);
-  if (audio) return { ...base, kind: "audio", audio: audio[0], image: (c.match(/<img[^>]+src="([^"]+)"/i) || [])[1] || post.image_url || null, text: readableText(c) };
-  return null;
-}
+// The series reader and its media rule live in src/lib/research/dimensionFiveSeries2029.js (shared with the row in "עכשיו"); re-exported here.
+export { dimensionFiveItem2029, dimensionFivePlayable2029, readDimensionFiveSeries2029 } from "../../lib/research/dimensionFiveSeries2029.js";
+import { readDimensionFiveSeries2029 as readSeries } from "../../lib/research/dimensionFiveSeries2029.js";
 
-// The old player's reading text for an audio item: the Post's words as paragraphs, without media, credit and navigation lines. Plain text only.
-function readableText(html) {
-  const text = String(html || "")
-    .replace(/<\/(p|div|h[1-6]|li|blockquote|section|ul)>/gi, "\n\n").replace(/<br\s*\/?>/gi, "\n").replace(/<li[^>]*>/gi, "• ")
-    .replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
-    .replace(/\n{3,}/g, "\n\n").trim();
-  return text.split("\n").filter(line => { const t = line.trim(); return !/^🎵/.test(t) && !/מקור חזותי/.test(t) && !/^ראו גם/.test(t) && !/עוד מקוד המציאות/.test(t); })
-    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
-}
-
-/** Pure: the series' playable list, in the series' order (newest first): the series owner's admission and the public boundary, as the series projection. */
-export function dimensionFivePlayable2029(posts) {
-  const spec = contentSeriesByKey(D5_SERIES_KEY);
-  if (!spec) return [];
-  const seen = new Set();
-  return (Array.isArray(posts) ? posts : [])
-    .filter(post => post?.id != null && !seen.has(String(post.id)) && seen.add(String(post.id)) && contentSeriesExclusionReason(post, spec) == null && !hasSuppressedPublicPostTag(post))
-    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0) || String(a.id).localeCompare(String(b.id)))
-    .map(dimensionFiveItem2029).filter(Boolean);
-}
-
-let seriesRead2029 = null;   // one read per page, as the old player cached its list
-const readSeries = () => (seriesRead2029 ||= import("../../lib/supabaseApi2029.js").then(api => {
-  const spec = contentSeriesByKey(D5_SERIES_KEY);
-  const category = spec?.membership?.find(rule => rule.field === "categories")?.value;
-  return api.getPostsFromSupabase({ category, author: spec?.exactAuthor || null, limit: 60, orderBy: "date", stableOrder: true });
-}).then(result => dimensionFivePlayable2029(result?.posts)).catch(error => { seriesRead2029 = null; throw error; }));
-
-export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex = 0, onClose }) {
+export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex = 0, onClose, surface = "footer" }) {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, failed: false, list: [] });
   const [idx, setIdx] = useState(0);
-  const dialogRef = useRef(null), closeRef = useRef(null), videoRef = useRef(null), touch = useRef(null);
+  const dialogRef = useRef(null), closeRef = useRef(null), videoRef = useRef(null), audioRef = useRef(null), touch = useRef(null);
   const start = rowItems[startIndex] || null;
 
   useEffect(() => {
@@ -97,13 +56,13 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const current = shown.current; shown.current = null;
     if (!current || viewed.current.has(current.item.id)) return;
     viewed.current.add(current.item.id);
-    measureDimensionFiveStory2029("item_view", { item: current.item, index: current.index, dwellMs: Math.max(0, Math.round(performance.now() - current.since)) });
+    measureDimensionFiveStory2029("item_view", { surface, item: current.item, index: current.index, dwellMs: Math.max(0, Math.round(performance.now() - current.since)) });
   }, []);
-  const close = useCallback(() => { leaveItem(); measureDimensionFiveStory2029("close", { item: cur, index: at + 1 }); onClose?.(); }, [at, cur, leaveItem, onClose]);
+  const close = useCallback(() => { leaveItem(); measureDimensionFiveStory2029("close", { surface, item: cur, index: at + 1 }); onClose?.(); }, [at, cur, leaveItem, onClose, surface]);
   const go = useCallback((d, how = "button") => {
     if (!total) return;
-    if (how !== "ended") measureDimensionFiveStory2029(d > 0 ? "next" : "prev", { item: cur, index: at + 1 });
-    else if (at === total - 1 && !completed.current) { completed.current = true; measureDimensionFiveStory2029("complete", { item: cur, index: at + 1 }); }
+    if (how !== "ended") measureDimensionFiveStory2029(d > 0 ? "next" : "prev", { surface, item: cur, index: at + 1 });
+    else if (at === total - 1 && !completed.current) { completed.current = true; measureDimensionFiveStory2029("complete", { surface, item: cur, index: at + 1 }); }
     setIdx(i => (i + d + total) % total);
   }, [at, cur, total]);
   useEffect(() => {
@@ -111,6 +70,15 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [leaveItem]);
+
+  useEffect(() => {
+    const media = cur?.kind === "audio" ? audioRef.current : videoRef.current;
+    if (!media || !cur) return undefined;
+    return measureVisiblePlayback(media, playedMs => {
+      registerVideoSpec2029();
+      emit("video_2029", "playback_summary", { props: { provider: "native", entry_surface: surface, played_ms: playedMs } });
+    });
+  }, [cur]);
 
   // the shown item and its time; the Hebrew subtitles on, as before
   useEffect(() => {
@@ -155,11 +123,11 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const dy = (event.changedTouches[0]?.clientY ?? from) - from;
     if (Math.abs(dy) > 55) go(dy < 0 ? 1 : -1);   // swipe up = next
   };
-  const toPost = () => { if (!cur) return; leaveItem(); measureDimensionFive2029("d5_full_post", { target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
+  const toPost = () => { if (!cur) return; leaveItem(); measureDimensionFive2029("d5_full_post", { entry_surface: surface, target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
   const share = async () => {
     if (!cur) return;
     await shareVideoToStory({ url: new URL(cur.href, window.location.origin).href, text: cur.title, title: "מימד חמש · סוד 1820" });
-    measureDimensionFive2029("d5_share", { step_index: at + 1 });
+    measureDimensionFive2029("d5_share", { entry_surface: surface, step_index: at + 1 });
   };
   const label = contentSeriesByKey(D5_SERIES_KEY)?.label || "מימד חמש";
 
@@ -178,7 +146,7 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
         : cur.kind === "audio" ? <div key={cur.id} className="d5f29-audio">
           {cur.image ? <img src={cur.image} alt={cur.title} /> : null}
           <div className="d5f29-words">{cur.text}</div>
-          <audio key={`a${cur.id}`} src={cur.audio} autoPlay loop playsInline controls />
+          <audio ref={audioRef} key={`a${cur.id}`} src={cur.audio} autoPlay loop playsInline controls />
         </div>
         : <video key={cur.id} ref={videoRef} src={cur.video} poster={cur.poster || undefined} controls autoPlay playsInline crossOrigin="anonymous" onEnded={() => go(1, "ended")}>
           {cur.he ? <track kind="subtitles" src={cur.he} srcLang="he" label="עברית" default /> : null}
@@ -199,5 +167,3 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
   </div>, document.body);
 }
 
-// The same reader for the opened "מימד חמש" row in "עכשיו" (NowDimensionFive2029.jsx, ZURIEL 30.11.2026): one read per page, one media rule.
-export { readSeries as readDimensionFiveSeries2029 };

@@ -244,7 +244,36 @@ export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) 76px, 88px";
 // לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו ... צריך להיות קודם כל את הפרטים של הפוסט"). The cover stays the Post's image for cards and
 // sharing (image_url is unchanged); only the reading cover figure yields. One rule for the page and the first-document article.
 export function postReadingCoverYieldsToVideo2029(post) {
-  return typeof post?.content === "string" && /<video[\s>]/i.test(post.content);
+  const html = post?.content;
+  if (typeof html !== "string") return false;
+  if (/<video[\s>]/i.test(html)) return true;
+  return [...html.matchAll(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/gi)]
+    .some(([, , url]) => isPostVideoFrame2029(url));
+}
+
+function isPostVideoFrame2029(src) {
+  if (!src) return false;
+  try {
+    const { hostname, protocol } = new URL(src, "https://sod1820.co.il");
+    return protocol === "https:" && VIDEO_FRAME_HOST.test(hostname);
+  } catch { return false; }
+}
+
+function videoCoverKey2029(src) {
+  return src ? postVideoSourceKey2029(src).replace("/storage/v1/render/image/public/", "/storage/v1/object/public/") : "";
+}
+
+function markVideoCoverCopies2029(root, images, cover) {
+  if (!cover || (!root.querySelector("video") && ![...root.querySelectorAll("iframe[src],iframe[data-src]")]
+    .some(frame => isPostVideoFrame2029(frame.getAttribute("src") || frame.getAttribute("data-src"))))) return;
+  const coverKey = videoCoverKey2029(cover);
+  if (!coverKey) return;
+  for (const image of images) {
+    if (videoCoverKey2029(image.getAttribute("src")) !== coverKey) continue;
+    const parent = image.parentElement;
+    const wrap = parent && parent.children.length === 1 && !parent.textContent.trim() ? parent : image;
+    wrap.setAttribute("data-duplicate-cover", "true");
+  }
 }
 const bodyImageSizes = width => `(max-width: 760px) min(calc(100vw - 68px), ${width}px), min(680px, ${width}px)`;
 
@@ -262,6 +291,7 @@ export function postArticleImages2029(html, { cover = "", facts = null } = {}) {
     image.setAttribute("decoding", "async");
     if (clean(cover) || index > 0) image.setAttribute("loading", "lazy");
   });
+  markVideoCoverCopies2029(template.content, images, cover);
   markPostMediaRows2029(template.content);
   return template.innerHTML;
 }

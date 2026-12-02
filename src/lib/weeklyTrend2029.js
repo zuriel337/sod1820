@@ -30,8 +30,8 @@ const activityValue = (d, matches) => (Array.isArray(d?.activity) ? d.activity :
 
 /** Behaviour trends: this week (168h payload) against the average week before it (720h minus 168h). Null parts are left out, never drawn as zero. */
 export const BEHAVIOUR_TRENDS = Object.freeze([
-  { key: "compute", label: "חישובי גימטריה", matches: item => item?.surface === "activity_2029" && item.event_type === "compute", href: "/gematria" },
-  { key: "els", label: "חיפושי צופן", matches: item => item?.surface === "els" && (item.event_type === "search" || item.event_type === "cross_search"), href: "/code" },
+  { key: "compute", totalKey: "computes", label: "חישובי גימטריה", matches: item => item?.surface === "activity_2029" && item.event_type === "compute", href: "/gematria" },
+  { key: "els", totalKey: "els_searches", label: "חיפושי צופן", matches: item => item?.surface === "els" && (item.event_type === "search" || item.event_type === "cross_search"), href: "/code" },
   { key: "search", label: "חיפושים באתר", matches: item => item?.surface === "activity_2029" && item.event_type === "search" },
   { key: "save", label: "שמירות למחקר האישי", matches: item => item?.surface === "activity_2029" && item.event_type === "save" },
 ]);
@@ -42,14 +42,17 @@ export const priorWeeks = (dShort, dLong) => {
   return span > 0 && Number(dShort?.hours) > 0 ? span / Number(dShort.hours) : null;
 };
 
-export function behaviourTrends(d168, d336) {
-  if (!d168 || !d336 || d168.version !== 1 || d336.version !== 1) return [];
-  const weeks = priorWeeks(d168, d336);
+export function behaviourTrends(d168, d720, { requireMatchingTotals = false } = {}) {
+  if (!d168 || !d720 || d168.version !== 1 || d720.version !== 1) return [];
+  const weeks = priorWeeks(d168, d720);
   if (!weeks) return [];
   const floor = whole(d168.threshold?.events) && d168.threshold.events > 0 ? d168.threshold.events : BEHAVIOUR_FLOOR;
   const out = [];
   for (const spec of BEHAVIOUR_TRENDS) {
-    const recent = activityValue(d168, spec.matches), total = activityValue(d336, spec.matches), prior = total - recent;
+    const recent = activityValue(d168, spec.matches), total = activityValue(d720, spec.matches), prior = total - recent;
+    // A section badge displays the public total. Its comparison uses the same events in both windows.
+    if (requireMatchingTotals && (!spec.totalKey || d168.totals?.human?.[spec.totalKey] !== recent
+      || d720.totals?.human?.[spec.totalKey] !== total)) continue;
     const earlier = Math.round(prior / weeks);
     if (recent < floor || prior < floor || !(earlier >= floor)) continue;
     out.push({ key: spec.key, label: spec.label, href: spec.href || null, basis: "average", ...weeklyTrend(recent, earlier, { minEarlier: floor }) });

@@ -11,7 +11,7 @@ const outputs = [];
 async function compiled(entry, reading = true) {
   const outfile = resolve(`.test-closed-side-effects-${outputs.length}-${process.pid}.mjs`); outputs.push(outfile);
   const stub = {
-    'supabase.js': `const hit=(...args)=>{globalThis.__closedEffects.push(args);return Promise.resolve({});};export const supabase={from:table=>({insert:body=>hit(table,body)}),rpc:hit};export const getNotificationPrefs=()=>hit('follow-read');`,
+    'supabase.js': `const hit=(...args)=>{globalThis.__closedEffects.push(args);return Promise.resolve({});};export const supabase={from:table=>({insert:body=>hit(table,body)}),rpc:hit};export const getNotificationPrefs=()=>hit('follow-read');export const SUPABASE_URL='https://fixture.invalid';export const SUPABASE_ANON='fixture-anon';`,
     'visitorId.js': `export const getVisitorId=()=>{globalThis.__closedEffects.push(['visitor']);return 'fixture-visitor';};`,
     'identity.js': `export const getSodId=()=> 'fixture-person';export const appContext=()=> 'browser';export const sessionId=()=> 'fixture-session';`,
     'theme.js': 'export const F={heading:"sans-serif",body:"sans-serif"};',
@@ -82,11 +82,11 @@ test('reading errors remain locally visible, sanitized and deduplicated with zer
   } finally { console.warn = original; }
 });
 
-test('Legacy tracking retains its existing two sinks', async () => {
+test('Legacy tracking keeps ONE sink, the canonical emitter; the duplicate visitor_events table sink is retired (tracking.js: "retire only the duplicate sink")', async () => {
   globalThis.__closedEffects = []; globalThis.document = { cookie: 'vb=browser', referrer: '' };
   globalThis.window = { location: { pathname: '/legacy' } };
   globalThis.location = { pathname: '/legacy', search: '', host: 'fixture.invalid' };
   legacy.track('legacy', 'fixture', 'click'); await Promise.resolve();
-  assert.ok(globalThis.__closedEffects.some(x => x[0] === 'visitor_events'));
-  assert.ok(globalThis.__closedEffects.some(x => x[0] === 'ingest_event'));
+  assert.ok(globalThis.__closedEffects.some(x => x[0] === 'ingest_event'), 'the canonical emitter still receives the action');
+  assert.ok(!globalThis.__closedEffects.some(x => x[0] === 'visitor_events'), 'the retired duplicate table sink is not written');
 });

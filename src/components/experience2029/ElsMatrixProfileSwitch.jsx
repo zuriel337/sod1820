@@ -27,6 +27,7 @@ export default function ElsMatrixProfileSwitch({
   onChange,
   disabled = false,
   ariaLabel = "מצב מטריצה",
+  compact = false,
   // Public visitors get Research and Classic; Guided discovery stays with the administrator.
   allowed = null,
 }) {
@@ -40,7 +41,7 @@ export default function ElsMatrixProfileSwitch({
       data-profile={active.toLowerCase()}
       className="els29-profile-switch"
     >
-      {OPTIONS.filter((option) => !allowed || allowed.includes(option.key)).map((option) => {
+      {(compact ? [...OPTIONS].reverse() : OPTIONS).filter((option) => !allowed || allowed.includes(option.key)).map((option) => {
         const selected = active === option.key;
         return (
           <button
@@ -57,8 +58,8 @@ export default function ElsMatrixProfileSwitch({
               onChange?.(option.key);
             }}
           >
-            <span>{option.label}</span>
-            {option.key === ELS_MATRIX_PROFILE.CLASSIC ? <span className="els29-profile-free" lang="en" dir="ltr" aria-hidden="true">FREE</span> : null}
+            <span>{compact && option.key === ELS_MATRIX_PROFILE.CLASSIC ? "רגיל" : option.label}</span>
+            {!compact && option.key === ELS_MATRIX_PROFILE.CLASSIC ? <span className="els29-profile-free" lang="en" dir="ltr" aria-hidden="true">FREE</span> : null}
           </button>
         );
       })}

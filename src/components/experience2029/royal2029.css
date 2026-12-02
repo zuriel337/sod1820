@@ -64,6 +64,21 @@
 .r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
 
+/* FRONT SURFACE: royal-blue glass (ZURIEL 2.12.2026; Design V2 §14.12 amended). ONE additive role: an ancestor (or the hall itself) carrying data-r29-surface="front" re-weights the
+   hall's three corner lights and wash from the SAME tokens: sapphire and azure for the crown light and the body, gold as the ember at the floor and the ornament (sheen, medallion
+   rings, rule, coins). The floor takes the existing frame token (--s29-frame: the Night blue charcoal, §14.9; the panel in Day and Parchment). No new colour, no blur, no image. Rows stay warm. */
+:is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]){
+  --r29-hue:var(--r29-sapphire);--r29-wash:22%;--r29-glow:40%;--r29-frame:54%;--r29-hair:34%;
+  border-color:color-mix(in srgb,var(--r29-sapphire) var(--r29-frame),var(--r29-gold) 22%);
+  background:
+    radial-gradient(90% 55% at 50% -14%,color-mix(in srgb,var(--r29-azure) calc(var(--r29-glow) * .85),transparent),transparent 70%),
+    radial-gradient(75% 70% at 100% 0%,color-mix(in srgb,var(--r29-sapphire) var(--r29-glow),transparent),transparent 65%),
+    radial-gradient(80% 60% at 0% 112%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * .5),transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) var(--r29-wash),var(--s29-frame,var(--s29-panel))),color-mix(in srgb,var(--r29-sapphire) 7%,var(--s29-panel)))}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]){--r29-wash:12%;--r29-glow:24%}
+:is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]) :is(h1,h2){color:var(--r29-azure)}
+:is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]) .r29-medal{--r29-hue:var(--r29-sapphire)}
+
 /* Medallion: a gold-ringed disc holding an approved icon or logo. */
 .r29-medal{display:grid;place-items:center;flex:none;inline-size:var(--r29-medal,40px);block-size:var(--r29-medal,40px);border-radius:50%;overflow:hidden;
   color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink));

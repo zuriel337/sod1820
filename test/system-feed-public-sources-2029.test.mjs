@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {fetchSystemFeedPublicSources2029,publicChannelToSystemItem,publicGalleryToSystemItem,publicNowSourceHref,publicNowMediaHref} from '../src/lib/research/systemFeedPublicSources2029.js';
+import { publicCipherToSystemItem,fetchSystemFeedPublicSources2029,publicChannelToSystemItem,publicGalleryToSystemItem,publicNowSourceHref,publicNowMediaHref} from '../src/lib/research/systemFeedPublicSources2029.js';
 import {mergeSystemFeedItems,feedRows,feedSeenKey} from '../src/lib/systemFeed2029.js';
 const id='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const row={id,channel:'or-geula',status:'live',page_only:false,expires_at:null,created_at:'2026-11-01T10:00:00Z',text:'מקור ציבורי 1820',link_url:null};
@@ -34,7 +34,41 @@ test('Now and ticker retain one source identity and seen key; different numbers 
 });
 function fakeClient(results){const calls=[];return {calls,from(table){const ops=[];const q={};for(const name of['select','eq','or','not','order','limit','abortSignal'])q[name]=(...args)=>{ops.push([name,...args]);return q;};q.then=resolve=>{calls.push({table,ops});const channel=ops.find(x=>x[0]==='eq'&&x[1]==='channel')?.[2];return Promise.resolve(results[channel||table]||{data:[],error:null}).then(resolve);};return q;}};}
 test('all added reads are bounded GET-style select queries; one failure cannot turn into measured empty or erase independent sources',async()=>{
- const api=fakeClient({'or-geula':{data:[row],error:null},'site-news':{data:null,error:{code:'42501'}},'reality-code':{data:null,error:{message:'offline'}}});const result=await fetchSystemFeedPublicSources2029({client:api});assert.equal(api.calls.length,12,'5 channels + gallery + the one Human-Gated approved series occurrence + the 5 series post previews (same reader as Home; reality-map joined the four earlier series)');assert.equal(result.items.length,1);assert.equal(result.sourceStates.find(s=>s.source==='site-news').status,'access_filtered');assert.equal(result.sourceStates.find(s=>s.source==='reality-code').status,'failed');assert.equal(result.sourceStates.find(s=>s.source==='gilui-yomi').status,'measured_empty');
- for(const c of api.calls){assert.equal(c.ops[0][0],'select');assert.ok(c.ops.some(x=>x[0]==='limit'&&x[1]<=12));if(c.table==='posts'){assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]==='home_hidden'&&x[2]===false),'series previews keep the Home visibility rule');continue;}assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]===(c.table==='channel_updates'?'status':'published')));assert.ok(!JSON.stringify(c.ops).includes('metadata'));}
+ const api=fakeClient({'or-geula':{data:[row],error:null},'site-news':{data:null,error:{code:'42501'}},'reality-code':{data:null,error:{message:'offline'}}});const result=await fetchSystemFeedPublicSources2029({client:api});assert.equal(api.calls.length,13,'5 channels + gallery + the one Human-Gated approved series occurrence + the 5 series post previews (same reader as Home; reality-map joined the four earlier series) + ONE bounded read of the published library ciphers (ZURIEL 2.12.2026)');assert.equal(result.items.length,1);assert.equal(result.sourceStates.find(s=>s.source==='site-news').status,'access_filtered');assert.equal(result.sourceStates.find(s=>s.source==='reality-code').status,'failed');assert.equal(result.sourceStates.find(s=>s.source==='gilui-yomi').status,'measured_empty');
+ for(const c of api.calls){assert.equal(c.ops[0][0],'select');assert.ok(c.ops.some(x=>x[0]==='limit'&&x[1]<=12));if(c.table==='posts'){assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]==='home_hidden'&&x[2]===false),'series previews keep the Home visibility rule');continue;}assert.ok(c.ops.some(x=>x[0]==='eq'&&x[1]===(c.table==='channel_updates'||c.table==='els_records'?'status':'published')));assert.ok(!JSON.stringify(c.ops).includes('metadata'));}
 });
 test('canceling discards every partial result',async()=>{const api=fakeClient({'or-geula':{data:[row],error:null}}),ctl=new AbortController();ctl.abort();await assert.rejects(fetchSystemFeedPublicSources2029({client:api,signal:ctl.signal}),{name:'AbortError'});assert.ok(api.calls.every(c=>c.ops.some(x=>x[0]==='abortSignal'&&x[1]===ctl.signal)));});
+
+test('Now keeps its public gallery and channels while the site list asks for gallery images without channel threads', async () => {
+  const galleryRow = { id: other, source: 'update', published: 1, min_tier: 0, name: 'רשומת גלריה', image_url: null, stream_at: row.created_at };
+  const sources = { 'or-geula': { data: [row] }, gallery_images: { data: [galleryRow] } };
+  const now = fakeClient(sources), site = fakeClient({});
+  const full = await fetchSystemFeedPublicSources2029({ client: now });
+  const bounded = await fetchSystemFeedPublicSources2029({ client: site, siteUpdatesOnly: true });
+  const galleryOps = client => client.calls.find(call => call.table === 'gallery_images').ops;
+  assert.deepEqual(galleryOps(now).filter(([op]) => op === 'order').map(([, column]) => column), ['stream_at', 'created_at']);
+  assert.ok(!galleryOps(now).some(([, column]) => column === 'image_url'));
+  assert.ok(galleryOps(site).some(([op, column, comparator, value]) => op === 'not' && column === 'image_url' && comparator === 'is' && value === null));
+  assert.deepEqual(galleryOps(site).filter(([op]) => op === 'order').map(([, column]) => column), ['stream_at', 'created_at', 'id']);
+  assert.deepEqual(full.items.map(item => item.id), [`channel:${id}`, `gallery:${other}`]);
+  assert.ok(!site.calls.some(call => call.table === 'channel_updates'));
+  assert.deepEqual(bounded.sourceStates.map(state => state.source), ['gallery', 'series-posts', 'ciphers']);
+});
+
+test('a cipher published in the library is a site update: the library predicate in the query, a link to its own page, no author name', async () => {
+  const cid = '30000000-0000-4000-8000-000000000001';
+  const cipher = { id: cid, slug: 'שממשיח-72', title: 'שממשיח', image_url: 'https://x.supabase.co/storage/v1/object/public/media/m.jpg', created_at: '2026-12-01T10:00:00Z', status: 'published', visibility: 'public', home_hidden: false, author_name: 'אדם פרטי' };
+  const item = publicCipherToSystemItem(cipher);
+  assert.equal(item.id, `cipher:${cid}`); assert.equal(item.sourceKind, 'public_cipher'); assert.equal(item.publicState, 'published_cipher');
+  assert.equal(item.href, '/codes/' + encodeURIComponent('שממשיח-72')); assert.equal(item.label, 'שממשיח');
+  assert.doesNotMatch(JSON.stringify(item), /אדם פרטי|author/, 'a private author name never reaches the feed');
+  for (const bad of [{ status: 'hidden' }, { visibility: 'private' }, { home_hidden: true }, { slug: 'a/b' }, { slug: '' }, { title: '' }, { created_at: 'x' }, { id: 'nope' }]) assert.equal(publicCipherToSystemItem({ ...cipher, ...bad }), null, JSON.stringify(bad));
+  const api = fakeClient({ els_records: { data: [cipher] } });
+  const result = await fetchSystemFeedPublicSources2029({ client: api, siteUpdatesOnly: true });
+  const ops = api.calls.find(call => call.table === 'els_records').ops;
+  for (const need of [['eq', 'status', 'published'], ['eq', 'visibility', 'public'], ['or', 'home_hidden.is.null,home_hidden.eq.false']]) assert.ok(ops.some(op => JSON.stringify(op) === JSON.stringify(need)), JSON.stringify(need));
+  assert.ok(ops.some(op => op[0] === 'limit' && op[1] <= 6), 'bounded');
+  assert.ok(!/author_name/.test(ops.find(op => op[0] === 'select')[1]), 'the select does not even ask for the author');
+  assert.ok(result.items.some(item => item.id === `cipher:${cid}`));
+  assert.equal(result.sourceStates.find(state => state.source === 'ciphers').status, 'read');
+});

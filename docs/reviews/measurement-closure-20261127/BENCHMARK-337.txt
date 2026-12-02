@@ -1,0 +1,16 @@
+337 — PostgreSQL 17.12, 30.11.2026
+450,000 synthetic events in six partitions, 100,000 in the 28-day window.
+Production sizing inputs (catalog estimates) 452,716 total and 93,572 in the November partition.
+The original 28-day reading-flow query timed out at 45 seconds with the same event counts.
+Cold/hot here refer to the application cache. No production workload or raw records were used.
+
+All times in milliseconds:
+Run  Flow cold   Flow hot   Stats 720h cold   Stats 720h hot
+  1   2286.869      3.853          1411.660            8.511
+  2   1981.590      3.499          1434.713           11.258
+  3   2143.986      5.258          1281.843           13.320
+
+PASS both producers reused the existing cache.
+PASS current and historical calculation rankings are masked.
+PASS historic calculation count and public number-page totals remain available.
+Reproduce with bash supabase/proposed/page-views-v6-20261129/BENCHMARK.sh on disposable PostgreSQL 17.

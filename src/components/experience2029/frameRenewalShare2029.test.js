@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { transformWithOxc } from "vite";
 import { contactSourceHref } from "./contactSource2029.js";
-import { adminOpenClosedDestinations } from "./adminOpenDestinations2029.js";
 import { publicPageShareUrl, postAddressSlug } from "../../lib/publicPostUrls.js";
 
 const read = file => readFile(new URL(file, import.meta.url), "utf8");
@@ -103,16 +102,17 @@ test("ordinary contact and issue forms retain their existing emitters and option
     assert.match(text(gateway.render(gateway.ContactForm, props)), /קיבלנו, תודה/);
 
     const issue = await componentFixture("../IssueReport.jsx", ["IssueReport"], {
-      PUBLIC_READING_RELEASE: false, track: (...args) => events.push(args),
+      // 27.11.2026: an issue report goes to the support store (persistExplicitIssueReport), never to the analytics emitter (track).
+      PUBLIC_READING_RELEASE: false, persistExplicitIssueReport: async payload => { events.push(payload); }, track: () => { throw new Error("analytics must not receive an issue report"); },
     });
     const issueProps = { pathname: "/post/current?private=1#private", surface: "post", sourceHref, initialText: "my note" };
     const issueForm = issue.render(issue.IssueReport, issueProps);
     issueForm.props.onSubmit({ preventDefault() {} });
     issueForm.props.onSubmit({ preventDefault() {} });
-    assert.equal(events.length, 1, "the existing issue emitter remains idempotent");
-    assert.equal(events[0][3].path, "/post/current");
-    assert.equal(events[0][3].message, "my note");
-    assert.equal(events[0][3].source_href, withSource ? "https://preview.example/post/current?page=2" : undefined);
+    assert.equal(events.length, 1, "the support-store sender remains idempotent");
+    assert.equal(events[0].path, "/post/current");
+    assert.equal(events[0].message, "my note");
+    assert.equal(events[0].source_href, withSource ? "https://preview.example/post/current?page=2" : undefined);
   }
 });
 
@@ -150,7 +150,7 @@ test("global dock opens ShareActions directly with all approved choices and keep
       activeToolDock: null, shareHref: "https://sod1820.co.il/post/current", surface: "post", title: "Current", openAction() {}, openTools() {}, openSiteSearch() {},
       openWorkspace() {}, setTransient() {}, go() {}, setSystemDockMode() {}, user: null, profile: null,
       // The "עוד" panel also renders the administrator's list of still-closed destinations (#1214). This fixture is an ordinary visitor.
-      isAdmin: false, adminOpenClosedDestinations,
+      isAdmin: false,
       // "פעולות" and "כלים" closed · בבנייה (ZURIEL 11.11.2026): the frame passes the site_flags state of each to the panel.
       actionsFeature: { blocked: true }, toolsFeature: { blocked: true },
       // the gimatria shortcut and the research indicator of the expanding bar (preview 19.11)
@@ -163,7 +163,7 @@ test("global dock opens ShareActions directly with all approved choices and keep
     // ZURIEL 18.11.2026: the frame no longer hands its static shell title ("Current" here, "פוסט" live) to the share; ShareActions uses the
     // page's own SEO title once that page applied it (src/lib/share.js pageOwnShareTitle), so the words name the same item as the link.
     assert.equal(JSON.stringify(more.props.share), JSON.stringify({ href: context.shareHref, type: "post", surface: "post" }));
-    assert.equal(JSON.stringify(more.props.adminDestinations), "[]");
+    assert.equal(more.props.isAdmin, false);
     assert.equal(more.props.actionsBuilding, true); assert.equal(more.props.toolsBuilding, true);
   }
   // Inside the panel: the one ShareActions with every approved channel on the exact URL, and the tools tile only in the full panel.
@@ -176,7 +176,9 @@ test("global dock opens ShareActions directly with all approved choices and keep
   assert.match(source, /<GlobalLivingRibbon2029 \/>/);
   assert.match(source, /sourceHref: contactSourceHref\(location\)/);
   // afterContent (ZURIEL 16.11.2026, readable content first): away from the Home the feed's background reads wait for the page's content.
-  assert.match(source, /const feed = useSystemFeed2029\(\{ enabled: surface !== "control", nowOpen: transient\?\.kind === TRANSIENT\.ATTENTION, homeStrip: surface === "home" \&\& !\(corePublicViewer \&\& worldLocked\), afterContent: surface !== "home" \}\)/);
+  assert.match(source, /const feed = useSystemFeed2029\(\{ enabled: surface !== "control", nowOpen: transient\?\.kind === TRANSIENT\.ATTENTION, homeStrip: chatStory \|\| \(surface === "home" \&\& !\(corePublicViewer \&\& worldLocked\)\), afterContent: surface !== "home" \}\)/);
+  assert.match(source, /const chatStory = storyStage >= 3 \&\& location.pathname === "\/community\/chat" \&\& !worldLocked/);
+  assert.match(source, /const storyStage = import.meta.env.DEV \? .* : 0/);
   assert.match(source, /data-command-mode="tool"[\s\S]*activeToolDock\.actions\.slice\(0, 2\)[\s\S]*activeToolDock\.actions\.slice\(2, 4\)/);
   // ZURIEL 19.11.2026 (one expanding bar, preview): sharing has its own bar entry (openShare, the share-only panel above) and "עוד" holds actions,
   // tools, search, the personal area and the gimatria shortcut; test/dock-more-2029.test.mjs pins the five-control order.

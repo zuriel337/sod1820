@@ -10,6 +10,7 @@ import { fetchHomeSystemPulse2029 } from "../lib/research/home2029Projection.js"
 import { behaviourTrends, halfWeekTrends, addedTrends, weeklyTrend, trendText, trendArrow } from "../lib/weeklyTrend2029.js";
 import { useDiscoveryCenter, DiscoveryTotals, DiscoveryFeatured, DiscoveryLatest, DiscoveryContributions, DiscoveryWriters } from "../components/experience2029/DiscoveryCenter2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import OpenActivity2029 from "../components/experience2029/OpenActivity2029.jsx";
 import "./stats2029.css";
 
 // ZURIEL 29.11.2026: a strength meter instead of counts for the public (pulseLevels2029, researchPulse2029.js); the count is the administrator's.
@@ -96,6 +97,9 @@ export default function Stats2029Page() {
   useEffect(() => { if (open && !shown) setShown(true); }, [open, shown]);
   useEffect(() => { if (!d || grace) return undefined; const t = setTimeout(() => setGrace(true), 900); return () => clearTimeout(t); }, [Boolean(d), grace]);
   const human = d?.totals?.human || {}, unknown = d?.totals?.unknown || {};
+  // A number a person typed or computed is never listed: the server sends only a total behind a fixed mask (an older server answer, a list, is ignored).
+  const computedTotal = d?.computed && !Array.isArray(d.computed) && Number.isSafeInteger(d.computed.events) ? d.computed.events : 0;
+  const visitorFloor = d?.threshold?.floor_unit === "distinct_visitor";
   const crawlers = d?.crawlers;
   const added = d?.added || {};
   const sections = (d?.sections || []).filter(x => SECTIONS[x.section]);
@@ -128,10 +132,10 @@ export default function Stats2029Page() {
             <small>{pulseCount(t.recent)} {t.basis === "halves" ? "בחצי השבוע האחרון" : "השבוע"} · {pulseCount(t.earlier)} {t.basis === "halves" ? "בחצי השבוע שלפניו" : "בשבוע ממוצע קודם"}</small>
           </li>)}</ul>
         </section> : null}
-        {(d.numbers?.length || d.content?.length || d.computed?.length || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
+        {(d.numbers?.length || d.content?.length || computedTotal > 0 || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
           <h2 id="stats29-hot">חם עכשיו</h2>
           {d.numbers?.length ? (() => { const numbers = recentNumbers2029(d.numbers).slice(0, 12), levels = pulseLevels2029(numbers); return <><h3>המספרים שנפתחו לאחרונה</h3><ol className="stats29-chips" data-stats-numbers="recent">{numbers.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.events} unit="פתיחות" admin={admin} /></Link></li>)}</ol></>; })() : null}
-          {d.computed?.length ? (() => { const levels = pulseLevels2029(d.computed); return <><h3>הערכים שמחושבים הכי הרבה</h3><ol className="stats29-chips">{d.computed.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.events} unit="חישובים" admin={admin} /></Link></li>)}</ol></>; })() : null}
+          {computedTotal > 0 ? <><h3>חישובים אישיים</h3><ol className="stats29-chips"><li><span><b dir="ltr">*****</b><PulseMeter count={computedTotal} unit="חישובים" admin={admin} /></span></li></ol></> : null}
           {d.content?.length ? (() => { const levels = pulseLevels2029(d.content); return <><h3>הפוסטים שנקראים הכי הרבה</h3><ol className="stats29-list">{d.content.map(x => <li key={x.href}><Link to={x.href}>{x.title}</Link><PulseMeter level={levels.get(x)} count={x.events} unit="קריאות" admin={admin} /></li>)}</ol></>; })() : null}
           {d.phrases?.length ? (() => { const levels = pulseLevels2029(d.phrases); return <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value}</small><PulseMeter level={levels.get(x)} count={x.events} unit="בחירות" admin={admin} /></span></li>)}</ol></>; })() : null}
         </section> : null}
@@ -177,10 +181,11 @@ export default function Stats2029Page() {
             {/* One count of number-page opens, whatever address or site generation served them (ZURIEL 29.11.2026). */}
             <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" />
           </div>
-          {d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
+          {!visitorFloor && d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
         </section> : null}
-        <p className="stats29-note">כל רשימה מציגה רק פריטים שעברו 10 פעולות מ־5 ביקורים לפחות (וערך היסטורי רק מ־30 חישובים), כדי ששום פריט לא יצביע על אדם אחד. מספרים הם פעולות, לא אנשים; חיפושים פרטיים אינם מוצגים לעולם.
-          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) + "." : ""}</p>
+        <OpenActivity2029 />
+        <p className="stats29-note">רשימות הפופולריות מציגות פריטים עם 10 פעולות לפחות ו־{visitorFloor ? "5 מבקרים נפרדים" : "5 ביקורים"} לפחות. הספירות מתארות פעולות.
+          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) /* date-rule-exempt: operational snapshot clock */ + "." : ""}</p>
       </> : null}
     </main>
   </Sod2029Shell>;

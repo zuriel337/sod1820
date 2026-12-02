@@ -86,7 +86,7 @@ export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
   const params = new URLSearchParams(search);
   if (params.get("read") === "message") {
-    return <React.Suspense fallback={<p role="status">פותח את הודעת המקור…</p>}>
+    return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את הודעת המקור…</p>}>
       <WorldChannelOccurrence2029 sourceRef={props.focusedSourceRef} at={params.get("at")}
         focusedFinding={params.get("focusedFinding")} via={params.get("via")} />
     </React.Suspense>;
