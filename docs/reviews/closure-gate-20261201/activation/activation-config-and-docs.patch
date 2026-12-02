@@ -1,0 +1,81 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 5b438f611..0b4dc6a20 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -91,5 +91,30 @@
+       "mcp__claude-code-remote__unsubscribe_pr_activity",
+       "mcp__claude-code-remote__read_documentation"
+     ]
++  },
++  "hooks": {
++    "SessionStart": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "git config core.hooksPath .githooks; node scripts/closure-gate-2029.mjs --start --cache 2>/dev/null | head -40 || true",
++            "timeout": 120
++          }
++        ]
++      }
++    ],
++    "PreToolUse": [
++      {
++        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node scripts/closure-gate-hook-2029.mjs claude-pretool",
++            "timeout": 10
++          }
++        ]
++      }
++    ]
+   }
+ }
+diff --git a/AGENTS.md b/AGENTS.md
+index cfbf392fc..3c2a8c235 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -9,6 +9,7 @@
+ - בתחילת הסשן מאמתים גישה בקריאה לפרויקט Supabase הקנוני `linswmnnkjxvweumprav`. עדיפות ל־`sod1820_supabase_readonly`. אם משתמשים בחיבור הכללי מציינים זאת, מאמתים את היקף ההרשאות ומשתמשים בקריאה בלבד. אין לבקש סודות או להכניס `service_role` לסביבת Codex.
+ - מצב קוד מאמתים מול `origin/main` והענף בפועל. בפתיחה בודקים רק רשומות יומן הנוגעות למשימה. לקראת כתיבה מאמתים בעלות ב־`public.work_log_current` לפי תחום, קבצים ומשימות פעילות. **ONE SCOPE — ONE ACTIVE WRITER.** בענף מבודד עדיין נדרשת בעלות. בגישה חסרה או שאינה מתאימה מדווחים `COORDINATION_UNVERIFIED` וממשיכים רק בקריאה תחומה. במקרה של סתירה עוצרים ומדווחים לצוריאל.
+ - חוק `inter_agent_coordination_law` הפעיל מחייב דיווח בשיחה **TO=ZURIEL**. אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT. `GPT` הוא שם השחקן הקיים ביומן. רישום BEFORE/AFTER פסיבי נעשה רק בהרשאה, עם `to_actor=ZURIEL` ו־`dispatch_kind/state=NULL`. בחיבור לקריאה בלבד מוסרים בשיחה. דרישות המסירה ב־§0.5.
++- **שער הסגירה** (v19 §95): `git config core.hooksPath .githooks`; לפני כתיבה, ענף, commit או push: `node scripts/closure-gate-2029.mjs --start --cache --worklog <ייצוא היומן>` ו־`--declare --task <task_key> --actor GPT --scope <נתיבים>`. עבודה חופפת שלא הוכרעה עוצרת את התחום בלבד; עבודה עצמאית וקריאה בלבד אינן נחסמות. בלוק הסגירה במסירה עובר `--after`. [פירוט](docs/reviews/closure-gate-20261201/README.md).
+ - Codex מוביל מימוש שהוקצה לו. לביקורת מומחה מסבירים לצוריאל איזו הכרעה עשויה להשתנות. הפעלת סוכן נוסף דורשת הוראה מפורשת. כשאין אפשרות למסירת מומחה מדווחים `SPECIALIST_DISPATCH_UNAVAILABLE`. רשומה ביומן אינה מפעילה סשן.
+ 
+ ## גבולות כתיבה ושחרור
+diff --git a/AGENT_HANDOFF.md b/AGENT_HANDOFF.md
+index e1b99fe9f..2d39de82b 100644
+--- a/AGENT_HANDOFF.md
++++ b/AGENT_HANDOFF.md
+@@ -92,6 +92,17 @@ After meaningful work:
+ 5. preserve superseded history additively;
+ 6. rescan main/DB/work_log before declaring DONE/LIVE/CLOSED;
+ 7. leave `handoff_to` for any dependent actor.
++8. close the loop (law v19 §95): before writing, `node scripts/closure-gate-2029.mjs --scope <paths> --task <key> --actor <actor> --worklog <export>`; the AFTER carries the closure block and passes `--after`:
++   ```
++   ענף: <name>@<sha> · מאחורי main <n>
++   PR: #<n> · טיוטה|פתוח|סגור · <class> · <deploy_on_request state>
++   בעלות: <actor> · <task_key>
++   היסטוריה: מחליף / המשך של / הוחלף ב <PR|commit|work_log id>
++   מצב: PLANNED | IMPLEMENTED | MERGED | DEPLOYED | VERIFIED (only what the evidence shows)
++   פעולת סגירה: <exact action> · <who approves>
++   חוזה: <id> v<n> §<section> · IMPLEMENTED(<existing repo path>) | DECIDED(<ZURIEL work_log id>) | OPEN(<reason>)
++   ```
++   One contract line per contract that applies, or `חוזה: אין חוזה שחל · <reason>` (refused when UI files were touched). "Done" is refused while any line is OPEN. At the approval gate, `--merge-check <n> --head <sha>` checks ownership, live claims, work without a PR and recorded exceptions.
+ 
+ **Release record stages** (ZURIEL 1.12.2026). This applies `inter_agent_coordination_law` §13 (one BEFORE and one AFTER per scope), §20 (one handoff at session end) and §43 (one closing AFTER) to a release. It adds no record type, field or approval, and every merge, deploy or DB action still needs its own explicit approval of an exact SHA or statement. One task key per release scope (one approved PR or commit, DB statement set or bundle); unrelated analysis gets its own key. A release scope keeps at most:
+ - BEFORE: the claim, the scope, the base and the exact candidate head that will be presented for approval;
+diff --git a/CLAUDE.md b/CLAUDE.md
+index ffd797f45..ec41e1705 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -13,6 +13,7 @@
+ 3. בסיס העבודה הוא `origin/main` העדכני, או SHA שצוריאל ציין בסשן. מאמתים את קיומו, התאמתו ובעלות הכתיבה. מצב פריסה נקרא ב־Vercel. אישור בסיס אינו אישור שחרור (§0.4).
+ 4. למשימה שנוגעת במסמך 37 קוראים את הסעיף ב־`project_codex.id=37` ב־Supabase. המאסטר ומפת העבודה מפנים אליו. החלטות 12.xx נקראות לפי תאריך, והמאוחרת גוברת. מצב חי והרשאה נבדקים בנפרד.
+ 5. אם בסיס, הוראה, בעלות, יומן או ראיות סותרים זה את זה, עוצרים ומדווחים לצוריאל. עד להכרעה חל הכלל המגביל יותר.
++6. **שער הסגירה** (`inter_agent_coordination_law` v19 §95). אחרי `git config core.hooksPath .githooks`: לפני כתיבה, ענף, commit או push מריצים `node scripts/closure-gate-2029.mjs --start --cache --worklog <ייצוא היומן>` ואחר כך `--declare --task <task_key> --actor <actor> --scope <נתיבים>`. עבודה חופפת של משימה אחרת שלא הוכרעה עוצרת את התחום הזה בלבד; המשך עבודה קיימת, עבודה עצמאית וביקורת בקריאה בלבד אינם נחסמים. בסיום, בלוק הסגירה (ענף, PR, בעלות, היסטוריה, מצב, פעולת סגירה, חוזה) עובר `--after`, ו״הושלם״ אסור כשיש שורת חוזה OPEN. הפירוט: [שער הסגירה](docs/reviews/closure-gate-20261201/README.md).
+ 
+ ### 0.2 ענפים, PRs וסשנים ישנים
+ 
