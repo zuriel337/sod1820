@@ -68,16 +68,10 @@ function cleanSourceRefs(model) {
   return [...new Set(refs.map((ref) => String(ref || "").trim()).filter(Boolean))];
 }
 
-function convergencePathCount(model) {
-  const explicit = model?.spatial?.convergences?.find((item) => Number.isFinite(item?.independentPaths))?.independentPaths;
-  if (Number.isFinite(explicit)) return explicit;
-  return Math.max(1, Array.isArray(model?.spatial?.operations) ? model.spatial.operations.length : 0);
-}
-
 export function buildZviSpatialWorldProjection(models = SPATIAL_MODELS) {
   const cards = models.map((model) => {
     const sourceRefs = cleanSourceRefs(model);
-    const pathCount = convergencePathCount(model);
+    const operations = Array.isArray(model.spatial?.operations) ? model.spatial.operations : [];
     return {
       id: `spatial:${model.slug}`,
       slug: model.slug,
@@ -90,8 +84,8 @@ export function buildZviSpatialWorldProjection(models = SPATIAL_MODELS) {
       text: model.text || null,
       gematria: Array.isArray(model.gematria) ? model.gematria : [],
       structure: Array.isArray(model.structure) ? model.structure : [],
-      operations: Array.isArray(model.spatial?.operations) ? model.spatial.operations : [],
-      pathCount,
+      operations,
+      pathCount: operations.length,
       interpretation: model.midrash || null,
       source: {
         contributor: model.spatial?.provenance?.contributor || "צבי",

@@ -41,11 +41,12 @@ test("spatial showcase emits the shared public DTO without promoting legacy labe
   assert.ok(projection.occurrences.every((occurrence) => occurrence.sourceRef.startsWith("channel_updates:")));
 });
 
-test("3060 remains one model with five independent paths and all source occurrences", () => {
+test("3060 remains one model with five catalog paths and all source occurrences", () => {
   const card = ZVI_SPATIAL_WORLD.cards.find((item) => item.slug === "yesharim-cube-3060");
   assert.equal(card.pathCount, 5);
   assert.equal(card.operations.length, 5);
   assert.equal(card.source.occurrenceCount, 4);
+  assert.equal(card.source.independentSourceCount, null);
 });
 
 test("source occurrences are deduplicated without claiming source independence", () => {
@@ -56,11 +57,13 @@ test("source occurrences are deduplicated without claiming source independence",
     form: "shape",
     spatial: {
       operations: [{ expression: "1 × 1", result: 1 }],
+      convergences: [{ value: 1, independentPaths: 5 }],
       provenance: { contributor: "צבי", refs: ["source:a", "source:a", "source:b"] },
     },
   }]);
   assert.deepEqual(result.cards[0].source.refs, ["source:a", "source:b"]);
   assert.equal(result.cards[0].source.occurrenceCount, 2);
+  assert.equal(result.cards[0].pathCount, 1);
   assert.equal(result.cards[0].source.independentSourceCount, null);
 });
 
