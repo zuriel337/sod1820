@@ -6,6 +6,8 @@ import supabase from "../../lib/supabaseApi2029.js";
 import { CENSUS_20261201 } from "../../lib/admin2029/adminTree2029.js";
 import { CLOSURE_BOARD } from "../../lib/admin2029/closureBoard2029.js";
 import { WORK_BUCKETS, boardSummary, freezeState, workClosure } from "../../lib/admin2029/closure2029.js";
+import { getSystemHealth } from "../../lib/visits.js";
+import { serviceEvidence } from "../../lib/admin2029/serviceEvidence2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 // Open work from the existing admin-only reader of the work log (get_work_log_current checks role=admin in its body); columns and
@@ -56,20 +58,9 @@ async function readFlags() {
   return data || [];
 }
 
-const SERVICES = [
-  ["Supabase", "מסד, אימות, אחסון ו־Edge Functions", "פעיל"],
-  ["Vercel", "פריסה, דומיינים ו־Web Analytics", "פעיל · קורא ניתוח תנועה בשער האנליטיקס"],
-  ["Google Analytics 4", "סנכרון יומי (ga4-daily-server-sync)", "פעיל · נבדק בשער האנליטיקס"],
-  ["Google Search Console", "סנכרון יומי (gsc-daily-sync)", "פעיל · נבדק בשער האנליטיקס"],
-  ["Resend", "דיוור, ברכה ותשובות", "פעיל · נבדק בספירת נמענים"],
-  ["Anthropic", "רזיאל, ניתוחים ותמלול מטא־דאטה", "פעיל"],
-  ["WhatsApp", "קליטת ערוצים ובוטים", "פעיל · חלק מהבוטים כבויים"],
-  ["Meta / Facebook", "שיתוף ופרסום", "קיים · לא נבדק כאן"],
-  ["Microsoft Clarity", "הקלטות ומפות חום", "לא מחובר"],
-];
-
 export default function AdminGateSettings2029() {
   const flags = useAdminRead(readFlags, []);
+  const health = useAdminRead(getSystemHealth, []);
   return <div className="adm29-gate-body" data-admin-settings="true">
     <ClosurePanel />
     <section className="adm29-panel" aria-label="דגלי האתר">
@@ -86,7 +77,8 @@ export default function AdminGateSettings2029() {
     </section>
     <section className="adm29-panel" aria-label="שירותים מחוברים">
       <h3>שירותים מחוברים</h3>
-      <ul className="adm29-rows">{SERVICES.map(([name, role, state]) => <li key={name}><span>{name}<small>{role}</small></span><span className="sod29-chip">{state}</span></li>)}</ul>
+      <ReadState state={health} label="מצב השירותים">{d => <ul className="adm29-rows" data-admin-services="measured">{(serviceEvidence(d, when) || []).map(s => <li key={s.name} data-measured={s.measured}><span>{s.name}<small>{s.role}</small><small>{s.text}</small></span><span className="sod29-chip">{s.measured ? "נמדד" : "לא נבדק כאן"}</span></li>)}</ul>}</ReadState>
+      <p className="adm29-note">המצב נקרא מאותו קורא של שער הבריאות. «נמדד» אומר שנמצאה ראיה לריצה או לשימוש, לא שההודעות הגיעו.</p>
     </section>
     <section className="adm29-panel" aria-label="מנגנונים">
       <h3>מנגנוני המערכת</h3>

@@ -1,0 +1,401 @@
+diff --git a/.github/workflows/2029-isolation-gate.yml b/.github/workflows/2029-isolation-gate.yml
+index 93d5232b5..1c4149f10 100644
+--- a/.github/workflows/2029-isolation-gate.yml
++++ b/.github/workflows/2029-isolation-gate.yml
+@@ -2,6 +2,7 @@ name: 2029 Isolation Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - "src/lib/research/**"
+       - "src/components/research/**"
+@@ -104,6 +105,7 @@ concurrency:
+ 
+ jobs:
+   hard-isolation:
++    if: ${{ github.event.pull_request.draft != true }}
+     # Playwright 1.55 supports Ubuntu 24.04; latest can select unsupported 26.04.
+     runs-on: ubuntu-24.04
+     timeout-minutes: 20
+diff --git a/.github/workflows/agent-dispatch-contract-gate.yml b/.github/workflows/agent-dispatch-contract-gate.yml
+index ee20690bb..6bcacb71e 100644
+--- a/.github/workflows/agent-dispatch-contract-gate.yml
++++ b/.github/workflows/agent-dispatch-contract-gate.yml
+@@ -2,6 +2,7 @@ name: Agent Dispatch Contract Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - "supabase/migrations/*agent_event_dispatch_runtime*.sql"
+       - "supabase/migrations/*claude_code_routine_transport*.sql"
+@@ -24,6 +25,7 @@ concurrency:
+ 
+ jobs:
+   contract:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 8
+     steps:
+diff --git a/.github/workflows/community-feed-reply-count-gate.yml b/.github/workflows/community-feed-reply-count-gate.yml
+index 750483827..e3f5d91bc 100644
+--- a/.github/workflows/community-feed-reply-count-gate.yml
++++ b/.github/workflows/community-feed-reply-count-gate.yml
+@@ -4,6 +4,7 @@ name: Community Feed Reply Count
+ # refuse to run out of order.
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'supabase/migrations/20261116230000_community_feed_page_v2.sql'
+       - 'supabase/proposed/ROLLBACK_20261116230000_community_feed_page_v2.sql'
+@@ -20,6 +21,7 @@ concurrency:
+ 
+ jobs:
+   reply-count:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     services:
+       postgres:
+diff --git a/.github/workflows/community-reaction-visibility-gate.yml b/.github/workflows/community-reaction-visibility-gate.yml
+index e04f9b9b8..b007a8617 100644
+--- a/.github/workflows/community-reaction-visibility-gate.yml
++++ b/.github/workflows/community-reaction-visibility-gate.yml
+@@ -1,6 +1,7 @@
+ name: Community Reaction Visibility
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'supabase/migrations/20260808_forum_admin_reaction_boosts.sql'
+       - 'supabase/migrations/20261013062404_community_reaction_public_visibility_gate_v1.sql'
+@@ -17,6 +18,7 @@ concurrency:
+ 
+ jobs:
+   approved-visibility:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     services:
+       postgres:
+diff --git a/.github/workflows/dependency-upgrade-radar-v2-contract-gate.yml b/.github/workflows/dependency-upgrade-radar-v2-contract-gate.yml
+index 2ce8009cb..0836414c5 100644
+--- a/.github/workflows/dependency-upgrade-radar-v2-contract-gate.yml
++++ b/.github/workflows/dependency-upgrade-radar-v2-contract-gate.yml
+@@ -2,6 +2,7 @@ name: Dependency Upgrade Radar V2 Contract Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - "supabase/migrations/*g3_system_upgrade_radar*.sql"
+       - "test/dependency-upgrade-radar-v2-contract.test.mjs"
+@@ -21,6 +22,7 @@ concurrency:
+ 
+ jobs:
+   contract:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 8
+     steps:
+diff --git a/.github/workflows/els-core-compatibility-gate.yml b/.github/workflows/els-core-compatibility-gate.yml
+index bb5ff92cb..5ad870b65 100644
+--- a/.github/workflows/els-core-compatibility-gate.yml
++++ b/.github/workflows/els-core-compatibility-gate.yml
+@@ -2,6 +2,7 @@ name: ELS Core Compatibility Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'supabase/migrations/20260916150900_g3_els_core_compatibility_extension_v1.sql'
+       - 'supabase/migrations/20260916151000_g3_els_core_compatibility_truth_hardening_v1.sql'
+@@ -102,6 +103,7 @@ concurrency:
+ jobs:
+   # Which browser lanes this change needs (scripts/els-gate-scope.mjs): full, frame or core. Read-only, seconds.
+   els-scope:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+     outputs:
+@@ -116,6 +118,7 @@ jobs:
+         run: node scripts/els-gate-scope.mjs
+ 
+   els-core-contracts:
++    if: ${{ github.event.pull_request.draft != true }}
+     # Pin the generator toolchain as well as browser compatibility; newer Python/zlib
+     # can produce different gzip bytes for identical canonical text.
+     runs-on: ubuntu-24.04
+@@ -221,7 +224,7 @@ jobs:
+   # Keep the three runners' toolchain pins together; the final check requires all three reports.
+   els-browser-1:
+     needs: els-scope
+-    if: needs.els-scope.outputs.scope == 'full'
++    if: ${{ github.event.pull_request.draft != true && (needs.els-scope.outputs.scope == 'full') }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     env:
+@@ -267,7 +270,7 @@ jobs:
+ 
+   els-browser-2:
+     needs: els-scope
+-    if: needs.els-scope.outputs.scope == 'full'
++    if: ${{ github.event.pull_request.draft != true && (needs.els-scope.outputs.scope == 'full') }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     env:
+@@ -313,7 +316,7 @@ jobs:
+ 
+   els-browser-3:
+     needs: els-scope
+-    if: needs.els-scope.outputs.scope == 'full'
++    if: ${{ github.event.pull_request.draft != true && (needs.els-scope.outputs.scope == 'full') }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     env:
+@@ -365,7 +368,7 @@ jobs:
+   # real frame run here, in one job, instead of the three full shards.
+   els-browser-frame:
+     needs: els-scope
+-    if: needs.els-scope.outputs.scope == 'frame'
++    if: ${{ github.event.pull_request.draft != true && (needs.els-scope.outputs.scope == 'frame') }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     env:
+@@ -406,7 +409,7 @@ jobs:
+ 
+   # Preserve the existing check name; every child the scope requires and its exact coverage must succeed.
+   els-core-compatibility:
+-    if: ${{ always() }}
++    if: ${{ github.event.pull_request.draft != true && (always()) }}
+     needs: [els-scope, els-core-contracts, els-browser-1, els-browser-2, els-browser-3, els-browser-frame]
+     timeout-minutes: 10
+     runs-on: ubuntu-24.04
+diff --git a/.github/workflows/els-search-page-sql-gate.yml b/.github/workflows/els-search-page-sql-gate.yml
+index c01d2e3e0..fc11e54fe 100644
+--- a/.github/workflows/els-search-page-sql-gate.yml
++++ b/.github/workflows/els-search-page-sql-gate.yml
+@@ -5,6 +5,7 @@ name: ELS Search Page SQL
+ # compares the one-call answers with the reviewed body, and rolls back to the exact previous body.
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'supabase/migrations/20261118090000_els_search_page_work_budget_v1.sql'
+       - 'supabase/proposed/ROLLBACK_20261118090000_els_search_page_work_budget_v1.sql'
+@@ -23,6 +24,7 @@ concurrency:
+ 
+ jobs:
+   els-search-page-sql:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 15
+     services:
+diff --git a/.github/workflows/follow-identity-isolated-db-gate.yml b/.github/workflows/follow-identity-isolated-db-gate.yml
+index a17a8131b..2851d0c7d 100644
+--- a/.github/workflows/follow-identity-isolated-db-gate.yml
++++ b/.github/workflows/follow-identity-isolated-db-gate.yml
+@@ -2,6 +2,7 @@ name: Follow Identity Isolated DB Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - '.github/workflows/follow-identity-isolated-db-gate.yml'
+       - 'tests/g3-f2/**'
+@@ -32,6 +33,7 @@ concurrency:
+ 
+ jobs:
+   isolated-postgres17-auth-rls:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 25
+     env:
+diff --git a/.github/workflows/g4-public-core-gate.yml b/.github/workflows/g4-public-core-gate.yml
+index 8fa0e556a..be4291803 100644
+--- a/.github/workflows/g4-public-core-gate.yml
++++ b/.github/workflows/g4-public-core-gate.yml
+@@ -2,6 +2,7 @@ name: G4 Public Core Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - '.github/workflows/g4-public-core-gate.yml'
+       - '2029.html'
+@@ -48,6 +49,7 @@ concurrency:
+ 
+ jobs:
+   public-core:
++    if: ${{ github.event.pull_request.draft != true }}
+     # Retain the pinned browser/tests on its supported runner image.
+     runs-on: ubuntu-24.04
+     timeout-minutes: 10
+diff --git a/.github/workflows/media-release-batch-gate.yml b/.github/workflows/media-release-batch-gate.yml
+index a68cf033d..fecd68c7a 100644
+--- a/.github/workflows/media-release-batch-gate.yml
++++ b/.github/workflows/media-release-batch-gate.yml
+@@ -2,6 +2,7 @@ name: Media Release Batch Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'docs/sod1820-media-ingress-storage-convention-v1.md'
+       - 'scripts/media-path.mjs'
+@@ -24,6 +25,7 @@ concurrency:
+ 
+ jobs:
+   gate:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 15
+     steps:
+diff --git a/.github/workflows/observability-seo-gate.yml b/.github/workflows/observability-seo-gate.yml
+index 986813818..642baecfc 100644
+--- a/.github/workflows/observability-seo-gate.yml
++++ b/.github/workflows/observability-seo-gate.yml
+@@ -21,6 +21,7 @@ name: Observability/SEO Build Gate
+ # pull_request trigger below.
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     branches: [main]
+   workflow_dispatch: {}
+ 
+@@ -31,6 +32,7 @@ concurrency:
+ 
+ jobs:
+   gate:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@v4
+diff --git a/.github/workflows/research-sync-gate.yml b/.github/workflows/research-sync-gate.yml
+index 5f46d716e..bd9172e90 100644
+--- a/.github/workflows/research-sync-gate.yml
++++ b/.github/workflows/research-sync-gate.yml
+@@ -1,6 +1,7 @@
+ name: Research Sync Acceptance
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'src/lib/auth.js'
+       - 'src/lib/research/ResearchProvider.jsx'
+@@ -24,6 +25,7 @@ concurrency:
+ 
+ jobs:
+   personal-sync:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@v4
+@@ -56,6 +58,7 @@ jobs:
+ 
+   # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
+   journal-browser:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     steps:
+diff --git a/.github/workflows/route-navigation-2029.yml b/.github/workflows/route-navigation-2029.yml
+index 7a9e1c3a8..5d8b79ffb 100644
+--- a/.github/workflows/route-navigation-2029.yml
++++ b/.github/workflows/route-navigation-2029.yml
+@@ -1,6 +1,7 @@
+ name: Route navigation 2029
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     branches: [main]
+     paths:
+       - src/App2029.jsx
+@@ -17,6 +18,7 @@ concurrency:
+ 
+ jobs:
+   route-navigation-2029:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
+diff --git a/.github/workflows/sitewide-statistics-2029.yml b/.github/workflows/sitewide-statistics-2029.yml
+index 473f19ded..50fca371a 100644
+--- a/.github/workflows/sitewide-statistics-2029.yml
++++ b/.github/workflows/sitewide-statistics-2029.yml
+@@ -1,6 +1,7 @@
+ name: Sitewide Statistics 2029
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     branches: [main]
+     paths:
+       - 'src/**'
+@@ -26,6 +27,7 @@ concurrency:
+   cancel-in-progress: true
+ jobs:
+   isolated-acceptance:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 20
+     steps:
+diff --git a/.github/workflows/speed-centre-sql-gate.yml b/.github/workflows/speed-centre-sql-gate.yml
+index d5ee568c8..c31ded760 100644
+--- a/.github/workflows/speed-centre-sql-gate.yml
++++ b/.github/workflows/speed-centre-sql-gate.yml
+@@ -5,6 +5,7 @@ name: Speed Centre SQL
+ # previous definitions and proves both files refuse to run out of order.
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - 'supabase/migrations/20261117120000_speed_centre_web_vitals.sql'
+       - 'supabase/proposed/ROLLBACK_20261117120000_speed_centre_web_vitals.sql'
+@@ -37,6 +38,7 @@ concurrency:
+ 
+ jobs:
+   speed-centre-sql:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     services:
+diff --git a/.github/workflows/system-self-maintenance-contract-gate.yml b/.github/workflows/system-self-maintenance-contract-gate.yml
+index 05a7c4fef..25553d777 100644
+--- a/.github/workflows/system-self-maintenance-contract-gate.yml
++++ b/.github/workflows/system-self-maintenance-contract-gate.yml
+@@ -2,6 +2,7 @@ name: System Self Maintenance V1 Contract Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - "supabase/migrations/*system_self_maintenance*.sql"
+       - "test/system-self-maintenance-v1-contract.test.mjs"
+@@ -18,6 +19,7 @@ concurrency:
+ 
+ jobs:
+   contract:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 8
+     steps:
+diff --git a/.github/workflows/video-ingest-gate.yml b/.github/workflows/video-ingest-gate.yml
+index e9c3ebc70..28251aaf6 100644
+--- a/.github/workflows/video-ingest-gate.yml
++++ b/.github/workflows/video-ingest-gate.yml
+@@ -2,6 +2,7 @@ name: Video Ingest Gate
+ 
+ on:
+   pull_request:
++    types: [opened, synchronize, reopened, ready_for_review]
+     paths:
+       - "supabase/functions/video-migrate/**"
+       - "supabase/functions/agent-upload/**"
+@@ -42,6 +43,7 @@ concurrency:
+ 
+ jobs:
+   tiktok-source-resolver:
++    if: ${{ github.event.pull_request.draft != true }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:

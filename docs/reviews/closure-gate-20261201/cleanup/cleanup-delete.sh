@@ -22,7 +22,8 @@ while read -r ref commit; do
   got=$(git ls-remote origin "refs/heads/$ref" | cut -f1)
   [ "$got" = "$commit" ] || { echo "ARCHIVE REF MISSING OR DIFFERENT: $ref (server: ${got:-none}, expected $commit)"; bad=1; }
 done < <(python3 -c "import json,sys;[print(r,c) for r,c,n,ok in json.load(open(sys.argv[1]))]" "$HERE/archive-commits.json")
-got=$(git ls-remote origin refs/heads/archive/kingdom-source-6e4cc6d3 | cut -f1); [ "$got" = "4b9e31d3749a0954ecf32952585be4e22f4317e7" ] || { echo "KINGDOM SOURCE REF MISSING OR DIFFERENT"; bad=1; }
+got=$(git ls-remote origin refs/heads/archive/kingdom-source-6e4cc6d3 | cut -f1); # the ref carries the preservation commit 4b9e31d3 (head 6e4cc6d3 inside) and, since 2.12.2026, the Vercel guard child aeb888a0 (fast-forward); either is intact
+{ [ "$got" = "4b9e31d3749a0954ecf32952585be4e22f4317e7" ] || [ "$got" = "aeb888a0d7934ab5d8bd140d8a825c75d50e9b84" ]; } || { echo "KINGDOM SOURCE REF MISSING OR DIFFERENT"; bad=1; }
 [ $bad = 0 ] || { echo "STOP: the archive is not in place; nothing deleted"; exit 2; }
 # 1-2. per-branch checks
 git ls-remote --heads origin > /tmp/cleanup-heads.$$
