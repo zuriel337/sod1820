@@ -1,317 +1,74 @@
-# SOD1820 — MASTER ROADMAP v6.5 COMPACT
+# SOD1820 — מפת העבודה של 2029
 
-**Date:** 2026-09-22  
-**Status:** NAVIGATION / PRIORITY / GATES ONLY · **G2 CLOSED · G3 OPEN** · HUMAN-GATE CONTROLLED
+## חזון
 
-This Roadmap is not a rulebook, archive, change log, research store or owner body.
+קורא שנכנס לפוסט יכול לפתוח ממצא, לראות את המקור שלו ולחזור לשורה שממנה יצא. לזהות של הפוסט, היחידה והמקור יש משמעות אחת בבית, בעולם, בחיפוש ובאזור האישי. מהירות ופתיחות הן עקרונות שווי מעמד. התוכן הציבורי קריא גם למנועי חיפוש. כלי מחקר ו־AI נטענים לפי בחירה והרשאה. [מפת המהירות](docs/reviews/unified-performance-consolidation-20261031.json)
 
-## Current position
+הבית, העולם, ההיכל, העדכונים והפוסטים, הארכיון והאזור האישי הם יעדים לגולש. הבקרה פנימית. חיפוש, שיתוף, מעקב ורזיאל יכולים ללוות את אותו מסע דרך הבעלים הקיימים. מפת הדרכים קובעת סדר עבודה. למצב בפועל פונים ל[מסמך המצב](SOD1820_MASTER_STATE.md), ולשאלה מי רשאי להכריע פונים ל[מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md).
 
-**G2 — Foundation/Product capability reconciliation + Canonical Compaction: CLOSED.**
+<a id="program-order"></a>
 
-Human-Gate closure: **ZURIEL · 2026-09-15**.
+## סדר העבודה ושערי הקבלה
 
-Closure evidence:
+צוריאל אישר ב־30.11.2026 שהפוסטים מסודרים וסיים את קדימותם הזמנית בהקמה. סדר ההמשך חוזר לתוכנית הראשית. הפוסטים, דפי התגיות והחזרה ליחידה נשארים מסלולי רגרסיה כשנוגעים בהם. הסיווג מציין את מקומה של היכולת בתוכנית. הפעלה ושחרור כפופים לראיות ולאישור הרלוונטי.
 
-- active tree frozen at 86 active rules, 0 ownerless, 0 unclassified;
-- independent Claude fresh-agent challenge consumed;
-- North-Star absorption blocker patched into existing owners;
-- PR #467 merged to main at `27900d3f696a26cda598463a58bcff4e74d5832d`;
-- Observability/SEO Build Gate PASS;
-- Release Visual Gate PASS;
-- production deployment READY and public site HTTP-verified;
-- detailed gate: `audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md`.
+| מצב | יכולות, תלויות והמקור המפורט |
+|---|---|
+| נוכחי | אתר 2029, פוסטים, כניסה דרך הכתובות הציבוריות, המעטפת והבעלים הקיימים. מצב ייצור וקבלות ב[מסמך המצב](SOD1820_MASTER_STATE.md). תצוגות המעקב והמדידה ממשיכות במסירות השחרור המאושרות שלהן. |
+| הבא בתור | אחרי אימות התלויות של המסע, מסע ELS קנוני שניתן לשחזר. ההמשך המתוכנן הוא רזיאל בטקסט וכלים ומכלול מסעות G4. נדרשים מקור וקואורדינטות, הרשאה, כשל גלוי וחזרה מדויקת. החלטה זו מסדרת את התוכנית. [מפת התלויות והמבחנים](docs/2029-implementation-dependency-plan-v1.md) |
+| עתידי | אחרי G4 מתקדמים לזכאות ולכסף, לאנגלית באותן זהויות, ובהמשך לקול, חומר פרטי, מרחב, חדר מחקר, תיק מחקר, יצירה למדיה, Pulse ומעבר ערוצים. XR תלוי בקבלת מרחב תלת־ממדי. לכל יכולת תנאי כניסה וקבלה משלה. [תלויות G5 ואילך](docs/2029-implementation-dependency-plan-v1.md#later-gates) |
+| מוקפא | הפעלת סטורי אור הגאולה בשלוש הכניסות מחכה לקבלת המדידה ולאישור לכל שלב. החזרת סרגל צד קבוע ועננים קופצים נשארת בהמתנה. פרוטוטיפ מרחבי היסטורי משמש לעיון. [החלטות שימור](https://github.com/zuriel337/sod1820/pull/1621) |
+| מבוטל באישור | צוריאל סיים את הפעלת ממשק Legacy ב־5.11. נתונים, כתובות, מתאמי קריאה והיסטוריה נדרשים נשמרים. ב־30.11 הסתיימה עדיפות ״פוסטים תחילה״. החלטות הביטול נוגעות לממשק ולסדר העבודה בהתאמה. [קבלת הפרישה](docs/reviews/2029-legacy-removal-20261105/REMOVAL.md) |
 
-**Current phase: G3 — Foundation runtime / implementation.**
+G2 ו־G3 סגורים. בשלב המעבר ל־G4 מתחילים מהתלות שעליה נשען המסלול. לפי `foundation_closure_protocol_law`, עולים לשלב הבא כשהתלות התקבלה או נדחתה במפורש כבלתי חוסמת. פער שחוסם מסע חוזר לבעליו. מקיימים את השירותים הציבוריים הקיימים, זהויות המשתמשים, צ׳אט, שמירות, קישורים ומדיה. מצבי הזמינות הם OPEN / BUILDING / LATER / GATED לפי `site_flags_lock_law`. זהויות, כתובות, הרשאות וחזרה מדויקת משותפות לכל המשטחים. את סידור הניווט והעיצוב אפשר לשנות בעקבות קבלת מסע אמיתי. [תוכנית התלויות והקבלה](docs/2029-implementation-dependency-plan-v1.md)
 
-Detailed bottom-up execution/dependency plan: `docs/2029-implementation-dependency-plan-v1.md`.
+| שלב | מה צריך להוכיח כדי להתקדם |
+|---|---|
+| פוסטים — קבלה חוזרת בעת שינוי | אינדקס → פוסט → נושא, מספר, ספר או מקור → חזרה ליחידה שנבחרה. בודקים את FZ1073 ואת בנט/ברית מלח באותם רכיבים. זהות יחידה, תיקון מקור וייחוס מוכחים לפני קבלת המסלול. בקבלת דף תגית נדרשים התוכן המשויך לה ותצוגה רספונסיבית ברמת הפוסטים לפי Design V2. |
+| מסע בין משטחים | בית → עולם → נושא → פוסט → ספר או מספר → חזרה מדויקת. משחזרים בחירה אחרי רענון ואחרי פקיעת התחברות, לרבות החלונית בנייד מוגבל. בודקים אורח והרשאות, 320/390 פיקסלים ומחשב, מצבי לילה/יום/קלף, ניווט וזמינות. |
+| G4 — מסעות מוכחים | תוכנית היסוד מגדירה מסע ELS בר־שחזור, אחריו רזיאל בטקסט וכלים, ואז קבלת מכלול המסעות. המסגרת, הבית והעולם נבדקים במסעות החוצים אותם. מימוש או הפעלה של רזיאל וההיכל מצריכים החלטה נפרדת. כל מסע דורש נתונים אמיתיים או שחזור מתועד, כשל גלוי ואישור על היקף הקבלה. |
+| G5 — זכאות וכסף | קובעים חלוקה לחופשי, רשום, פרימיום ואשראי לפי תוצאות המסעות. לפני הפעלה כספית מוכיחים סמכות שרת, בעלות, אימות webhook, מניעת כפל, ספר תנועות, מגבלות והתאוששות. הזכאות אינה משנה את אמת הממצא. |
+| G6 — שפות | מקבלים תחילה מסע אנגלי שלם על אותן זהויות, מקורות, הרשאות, הקשר וחזרה. הרחבה לשפות נוספות מותנית בקבלת שפה, מדידת שימוש לרעה ושער חשיפה בינלאומית. |
+| G7 — קול, מדיה ומרחב | לכל יכולת נבחרת נדרשים זכאות וקבלת מסע משלה. יכולת פרטית או עתידית יכולה להישאר בהמתנה. |
+| G8 — שילוב ושחרור | קבלת עיצוב ושימושיות בין משטחים, הוכחת רציפות, סדר חבילות ונקודת חזרה. שחרור דורש החלטה מדויקת של צוריאל. |
 
-**Human-Gate implementation focus · 2026-09-22 — 2029 FIRST.**
+### בדיקות שחוצות את השלבים
 
-- product/UX engineering effort goes to the 2029 tree, not to improving the Legacy experience for temporary parity;
-- a Legacy UI/route may be frozen, hidden or explicitly unavailable during transition instead of receiving repair/polish when no current 2029 dependency requires that UI;
-- if a capability has no safe 2029 renderer yet, prefer a truthful `BUILDING / unavailable` state over maintaining two competing product runtimes;
-- **do not interpret this as blanket Legacy shutdown:** canonical engines, sources, ingress, writers, data/provenance and compatibility adapters remain live wherever 2029 still depends on them;
-- source/writer retirement still requires replacement proof + live-consumer proof under existing owners; destructive/permanent retirement and major route cutover remain Human-Gated;
-- target end-state: one 2029 product tree; Legacy survives only as bounded source/adapter/provenance until safely absorbed or retired.
+- **זהות וראיות.** מפות P0-A (פוסטים), P0-B (מופעי מקור מערוצים) והכרעת P0-C (גבול קליטת הקהילה) כבר תועדו. בודקים שינוי מאז הראיה ואת הצרכנים הפעילים. זהות, עצמאות ראיות או ייחוס פתוחים ב־P0 חוסמים מסע שתלוי בהם. P0-C קיבל קליטה לארכיון המחקר בהיקף המאושר. שומרים את הצ׳אט ואת ההיסטוריה הציבורית. מיפוי עומק P1–P3 יכול להידחות עד לפני השימוש בפועל. [מפות וגבולות](docs/reviews/url-continuity-plan-20261103/source-boundaries-evidence.md)
+- **מהירות ותפעול.** בכל מסע מודדים פתיחה ותגובה, p50/p95 לשרת ולכלים, מספר שאילתות וזמן מסד, מטמון, תעבורה, שגיאות, חלופות ועקבות ביצוע. אחרי G4 משווים לבדיקת השליפה ולמלאי G3, ומשחזרים בדיקות שליליות לשמירה, בעלות אדם, כותבים, מנועים וקליטת מדיה. שימור צבירות מאומת לפני ארכוב טלמטריה. [תוכנית התלויות](docs/2029-implementation-dependency-plan-v1.md)
+- **סגירת G4.** מאמתים חזרה מדויקת, אכיפת יחסים/מקור/כינויים בגרף, וקישור כותב מהימן לפני הסתמכות עליו. בודקים הבנה לגולש חדש, אמת, סיכוני SEO ושחרור, תפעול בידי אדם אחד וביקורת עצמאית. חשיפה קריטית שהתגלתה במסע מטופלת מיד אצל בעליה. שערי מעבר ציבורי כוללים הרשאות, קנרית, SEO, הפניות, רציפות, שחזור, כשל כלי רזיאל וגבולות בית/עולם ונושא/מספר. החלטת הפעלה נפרדת. [מטריצת הביקורת](audits/g4-gemini-cto-review/GEMINI_CTO_REVIEW_RECONCILIATION_V1.md) · [שערי האבטחה](docs/2029-security-hardening-gate-plan-v1.md)
+- **פתיחה לציבור ולמידה.** רישום משטח, חיווי ועדכונים, תנאי הפעלה ובקרה מינימלית קודמים לפתיחה. שירות מדידה חסר מציג חוסר זמינות. החלטות מוצר, כסף ושפה נשענות על מדידת הבטא הקיימת. [תוכנית הבקרה](docs/2029-control-plane-attention-observability-plan-v1.md) · [תוכנית הלמידה](docs/2029-public-beta-evidence-learning-plan-v1.md)
 
-**Release-semantics pointer:** the detailed dependency plan is navigation only. Release authority always resolves from the live owners. Active `deploy_on_request` **v2** + `inter_agent_coordination_law` **v13** provide standing Human-Gate authorization for routine gate-clean, dependency-clean releases; any older wording in planning/history that requires a fresh `תעלה` for every routine merge/deploy is superseded. Explicit Human Gate remains required for governed-truth canonicalization/publication where required, irreversible/destructive changes, pricing/economics, major Legacy→2029 cutover, privacy/security weakening, and permanent capability/history retirement.
+### היכן קוראים את תוכניות המשנה
 
-## 2029 North Star — owner pointers only
+| שאלה | מקור העבודה |
+|---|---|
+| מה נדרש ממסע ומהיכן מגיעים החומר והידע? | [תלויות וקבלה רוחבית](docs/2029-implementation-dependency-plan-v1.md), [ספרים ומקורות](docs/2029-books-status-map-he-v1.md), [מספר ולימוד](docs/2029-number-prime-lens-beit-midrash-plan-v1.md), [מסלול ELS](docs/planning/els-guided-discovery-program-v1.md). |
+| איך בודקים גילוי, חיפוש והגשת מדיה? | [גבולות חיפוש ואינדוקס](docs/2029-search-indexing-closure-map-v1.md), [עולם והתכנסות](docs/2029-world-convergence-seo-ai-discovery-plan-v1.md), [תעבורה והגשת מדיה](docs/2029-media-performance-delivery-map-v1.md). |
+| איזה שער תפעולי חל? | [אבטחה S0–S6](docs/2029-security-hardening-gate-plan-v1.md), [בקרה וחיווי](docs/2029-control-plane-attention-observability-plan-v1.md), [למידת בטא](docs/2029-public-beta-evidence-learning-plan-v1.md), [קבלת ניקיון התשתיות](docs/reviews/audit-remediation-20261106/README.md#clean-base-337). |
+| היכן נשמרו תכנון המחקר ומפות העתיד? | [כיול וסינתזה](docs/2029-research-synthesis-calibration-foundation-v1.md) וההתמחויות בספקים, קורפוס, שפות ולמידה המפורטות במפת התלויות. [מפת מוצר 2027](docs/sod1820-product-map-2027-v1.md) ו[מפת הידע](docs/sod-knowledge-navigation-map-v1.md) משמרות את היכולות ואת הדוגמאות המקוריות. |
 
-Detailed domain semantics live in owners, not here:
+## הכרעות מוצר ועבודה פתוחה
 
-- Unified Experience / Audio / Motion / Spatial projection → active `experience_governance_foundation_v1_law` **v7**;
-- Continuous Raziel Research Companion / multimodal voice readiness → active `raziel_companion_layer_law` **v3**;
-- Capability Fabric / bounded Context Compiler / Context Pack → active `research_strategy_layer_law` **v15** + Research Workspace;
-- Capability preservation / Premium-readiness / entitlement semantics → active `platform_tiers_law` **v4**;
-- Capability availability / building/open state → active `site_flags_lock_law` **v3**;
-- No Black Box / full execution trace / system recommendations → active `system_suggestions_law` **v3**;
-- Translation / source-language evidence integrity → active `content_translation_law` **v3**;
-- Personal Reality / authorized Person-Life relevance projection → active `person_foundation_contract_law` **v6**;
-- Contextual Source Gap / missing-source research task → active `research_intake_foundation_contract_law` **v9**.
+| נושא | החלטה והצעד שתלוי בה |
+|---|---|
+| פוסטים ועץ אחד | ‎#1472 הוא מקור החלטת הקריאה. ‎#1480 חיבר עוגן יחידה לבית, לעכשיו ולעולם. נותרו השלמת מקורות, שיוך דיון והכרעת צוריאל על היקף וניתוב התיבה הצפה. [החלטה](https://github.com/zuriel337/sod1820/pull/1472) · [מימוש](https://github.com/zuriel337/sod1820/pull/1480) |
+| העולם | מסמך 37, §§12.10.5–12.10.5.3, מגדיר את קליטת המקור והעיון. צבי הוא חתך הקבלה הראשון. הפתיחה מסיפור, מעבר למקור וחזרה לממצא נבדקו בפריוויו בהיקף המסירה. קבלת העולם לשחרור נשארת נפרדת. [ראיית המסלול](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#world-preview-20261129) |
+| הבית ושימור גולשים | אירוע מוביל, סדרות גלויות בשכבה הבאה, ״עכשיו״ נפתח מהסרגל. מיקום הפוסטים האחרונים ומימד חמש נשמר. חלונית המקור הישנה מוסתרת. ההקשר, ״עכשיו״ והטיקר פעילים. קודם מקבלים את המדידה, ובהמשך סטורי ממקור וקורא משותפים בסדר עכשיו → בית → צ׳אט, באישור לכל שלב. [החלטת המסגרת](docs/sod1820-system-frame-contract-v2-addendum.md) |
+| חיפוש, נושא וסרטון | 2029 Search / Video Discovery Foundation עוקב אחרי `source/asset → 2029 projection → 2029 route`. סף הבלטת התכנסות, אינדוקס גורף לנושאים והרחבת שני פיילוטי ההפניה טעונים מפקד וראיות SEO. יש לשמר סטטוסי 404/301/200 בגבול השרת ולשמור את תווך מדיניות הסורקים חופשי משאילתות מסד. [מפת כתובות](docs/w0-2027-route-seo-addressability-matrix-v1.md) · [סגירת חיפוש](docs/2029-search-indexing-closure-map-v1.md) |
+| מחשבון | תשתית אחת להיטל המקצועי ולהיטל הקהילתי. שלוש שיטות אנגליות אומתו. הפעלת שיטות אנגליות, ההכרעה ב־en_reverse_reduction, קבלת Agrippa/Latin וקישור מצב רחב טעונים החלטה. [תוכנית §5A.1](docs/2029-implementation-dependency-plan-v1.md) |
+| החלטות להמשך | נותרו מתאם קובץ/מדיה, העברת מזהי עקבות, ספק ומדידת קול, הרכב הבית, היקף אנגלית ומנות שחרור. פרישת כותב או מתאם מחייבת הוכחת מחליף וצרכנים. תכנון רזיאל וההיכל שמור אצל בעליהם. [רשימת ההכרעות המקורית](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_ROADMAP.md#L314-L340) |
 
-Historical Roadmap v5.6 remains provenance only. Normal routing starts from the current owner tree, not from the historical Roadmap body.
+## מקורות ההחלטות
 
-## G3 dependency spine — bottom-up, one tree
+ההבחנה בין תוכן, סדרה, מפת מציאות וזרם מציאות וששת צירי הסיווג נמצאים אצל [בעל התוכן, סעיף 12](SOD1820_CONTENT_FOUNDATION_CONTRACT.md).
 
-This is the implementation dependency order. Later capability may be preserved/visible as BUILDING before implementation, but it must not fork or bypass the lower layer it depends on.
+לשחזור החלטה משתמשים בשושלת יולי–אוגוסט ובגרסת המסמך שלפני הקיצור. במסמך 19 נמצא מפרט רזיאל, במסמך 21 טיוטת הארכיטקטורה ובמסמך 37 החלטות המוצר לפי תאריך. [שושלת עץ אחד](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#one-tree-history-337) · [המסמך המלא וראיות השחרורים](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#master-history-337)
 
-### A. Runtime foundation first
+## מסירות השחרור
 
-- Experience Context / capability projection seam;
-- server-authoritative availability + entitlement + budget/usage resolution before expensive I/O;
-- privacy / lifecycle / RLS / authorization boundaries;
-- event-driven background/agent execution, idempotency, cancellation, retry and provenance;
-- media/file intake/upload adapter + canonical artifact references;
-- **No Black Box full execution trace:** one root trace per material interaction; span tree across every engine/model/tool/DB/cache/network/media/background hop; multi-engine fan-out/fan-in visible; provider/model/version/resource/cost/outcome/replay provenance; 100% material-event coverage with privacy-safe payload references;
-- locale-ready semantic actions, identities and status states from the start.
+למסירת המדידה יש ראש ותנאי קבלה משלה. את מועד ההחלה מאמתים מול [בקשת השחרור 1621](https://github.com/zuriel337/sod1820/pull/1621).
 
-**G3 blocker:** Foundation Runtime is not considered closed if an admin cost/usage aggregate cannot drill down to the underlying root trace and individual span(s), including a three-engine workflow, without double-counting cost.
+**337 — ייצוב מדידה לפני הרחבת רצף הקריאה.** ממשיכים במסגרת #1589 ו־`page_views_v6`. חיתוך משותף עתידי לאחר קבלה ואישורים נפרדים. הפוסטים האחרונים נשארים בסוף הפוסט ומימד חמש בפוטר. אור הגאולה ייכנס דרך ״עכשיו״, עם מקור, קורא ונגן משותפים, בסדר חלון ״עכשיו״ → הבית → הצ׳אט החי. שלוש הכניסות הוכנו בענף באמצעות נגן ״עכשיו״ הפעיל. בניית ייצור נשארת בשלב אפס. כל הפעלה תלויה בקבלת המדידה ובאישור של השלב. עבודה שכבר אושרה מתקדמת במסלולה. [מסירת המדידה הקיימת](docs/reviews/measurement-closure-20261127/HANDOVER.md#337--מדידה-ורצף-קריאה).
 
-**Important:** localization architecture is foundational now; public English rollout is not first. We design every identity/action/context so locale can project later without changing capability identity.
-
-### B. Canonical engines and semantic outputs
-
-- Gematria / method registry and deterministic calculation owners;
-- Corpus / Books / Sources / exact-expression provenance;
-- callable ELS engine boundary + canonical corpus/coordinates/result provenance;
-- Research OS / Universal Finding / Result Bundle adapters;
-- Universal Resolve/Search/Command and Research Context transport.
-
-### C. 2029 semantic product skeleton
-
-Build the stable surfaces over the same lower contracts:
-
-- System Frame / Home;
-- World;
-- Heichal;
-- Number / Expression;
-- Books / Sources;
-- ELS;
-- Journey;
-- Posts / Updates;
-- Workspace / Personal Area;
-- canonical adaptive action slots for Listen / Raziel / Spatial / Deep Research / Brief / Media / Private Corpus / Pulse.
-
-### D. ELS 2029 is an early Golden dependency
-
-ELS is intentionally before broad language/media expansion because later experiences consume it.
-
-Dependency chain:
-
-`ELS engine/result contract → ELS 2029 surface → layered/spatial representation → Raziel-in-ELS text/context → guided/spoken ELS → high-end spatial/3D → research-to-media`
-
-The 3D renderer may evolve independently, but it never becomes an ELS truth/engine owner.
-
-### E. Raziel text/tool runtime before live voice
-
-- one Raziel identity + Research Context;
-- context-aware presence on ELS/World/Heichal/Journey/Post;
-- canonical tool/action execution with Explain-Why / Trace;
-- text continuity and graceful fallback proven before live microphone sessions.
-
-### F. English Golden Locale, then language expansion
-
-Actual English rollout belongs **after A–E are stable enough that the same identities/actions/results can be projected without forks**, and **before mass production of multilingual voice/media assets**.
-
-Order:
-
-`Hebrew canonical source → English Golden Locale → prove same capability/access/truth semantics → ar/es/fr/ru/pt/de rollout`
-
-English must not create English-specific ELS, Raziel, premium state, graph, research OS or feature flags. Translation remains representation; exact language-specific Expressions/calculations retain their own provenance.
-
-### G. Multimodal / premium richness
-
-Once the semantic core and English Golden Locale are stable:
-
-- Post Listen / cached authored narration;
-- Research Audio Brief;
-- Raziel Push-to-Talk;
-- Raziel full live voice + transcript/captions;
-- Private Research Corpus / uploads;
-- Explain What I Am Looking At;
-- Research Room / long-running bounded research;
-- Research Dossier export;
-- guided spatial research and high-end 3D;
-- Research-to-Media;
-- proactive Research Pulse;
-- cross-channel companion continuity;
-- XR/VR projection.
-
-These remain preserved capabilities under `platform_tiers_law v4`; defer != delete and only explicit Human Gate cancels/retires.
-
-## G3 opening order
-
-### 1. INTER-AGENT EVENT-DRIVEN DISPATCH RUNTIME — EARLY FOUNDATION/RUNTIME PRIORITY
-
-Owner: active `inter_agent_coordination_law` v13.
-
-Target flow:
-
-`assignment → dispatch event → agent claim/lease → live owner resolution → bounded execution → AFTER/result → wake originating controller → Human Gate only when required`
-
-Mandatory properties:
-
-- event-driven target, not ZURIEL-as-messenger and not manual polling as the operating model;
-- idempotency and duplicate suppression;
-- timeout / retry / failure / deferred / cancelled;
-- stale-lease recovery;
-- one-scope / one-active-writer protection;
-- provenance and exact AFTER/result linkage;
-- READ_ONLY specialist challenge may auto-dispatch when runtime exists;
-- WRITE remains governed;
-- routine gate-clean/dependency-clean merge/deploy may auto-release under active release owners; explicit Human Gate remains for governed-truth canonicalization/publication where required, irreversible/destructive changes, pricing/economics, major Legacy→2029 cutover, privacy/security weakening, and permanent capability/history retirement;
-- EXTEND_EXISTING only: no second Agent System, Queue authority, Coordination Store or Truth Store.
-
-Current state: **EVENT-DRIVEN GPT↔CLAUDE DISPATCH LIVE · STANDING DEPENDENCY-AWARE AUTO-RELEASE ACTIVE · CONTINUE COVERAGE/HARDENING IN G3**.
-
-### 2. AGENT MEDIA / FILE TOOL ADAPTER — EARLY FOUNDATION/RUNTIME PRIORITY
-
-Reuse the already-proven `AGENT_MEDIA_UPLOAD_BRIDGE_V1` / `agent-upload` ticket mechanism and current Media/Research Intake owners.
-
-Target:
-
-`receive/generated artifact → bounded destination intent → least-privilege single-use ticket → upload → hash/size/mime/reference verification → return canonical artifact reference`
-
-Rules:
-
-- same canonical action usable by GPT and CLAUDE;
-- artifact upload is separate from domain placement/binding;
-- Post / Reality Stream / Gallery / Brand / Research owners decide governed placement after reference return;
-- images are first Golden capability;
-- private Books/Documents remain a separate private-storage/RLS/retention lane;
-- wrong hash/mime/path/replay fails closed;
-- no reusable admin secret;
-- no second Upload System, Storage owner, media store or agent-specific upload path.
-
-Current state: **BRIDGE EXISTS · URL-RELAY IMAGE TRANSPORT LIVE · ONE-TREE MEDIA/PRIVATE INTAKE RELEASED VIA PR #499 · WORLD 2029 MEDIA PROJECTION RELEASED VIA PR #511 · PERFORMANCE/DELIVERY STANDARDIZATION STILL IN G3**.
-
-Media performance/delivery navigation: `docs/2029-media-performance-delivery-map-v1.md` — preserve `resize=contain`, static derivatives first, poster-only-before-video-intent, bounded representation classes, observable egress and no page-view derivative generation.
-
-### 3. Core runtime seams / safety before broad Goldens
-
-**Immediate 2029-only hardening sequence — LIVE / VERIFIED (23.9.2026):**
-
-`Operational Trace runtime → server capability/entitlement/budget gate → Experience Context as the real cross-surface seam → server/document SEO+AI metadata parity → Research Plan/Path resumability → cheap route/test/least-privilege cleanup`
-
-This dependency chain is now **MERGED · DEPLOYED · LIVE · VERIFIED** through main `5376523be8c4a81b42b428eab30b970e4506e797`, canonical Supabase and production. The next program dependency is **§4 Replayable capability / Golden fixtures**. Do not spend a sprint restoring Legacy UX to unblock it.
-
-- server-authoritative entitlement seam;
-- privacy/data-lifecycle enforcement;
-- Experience Context / capability projection seam;
-- usage/cost resource metering boundary;
-- root trace + parent/child span propagation through browser/server/edge/planner/engine/tool/storage/media;
-- per-span provider-native cost + ILS provenance + exact/estimated/unknown state;
-- three-engine parallel/sequential/synthesis acceptance with output-use attribution and no double-counting;
-- callable ELS boundary;
-- replay/idempotency/failure recovery;
-- canonical domain adapters where required;
-- implementation against frozen owners, not legacy UI authority.
-
-### 4. Replayable capability / Golden fixtures
-
-- replayable Research Context / Journey path for 878;
-- Year/Verse Journey source/witness/counting provenance;
-- canonical adapters for Research OS, Books/Sources, ELS, Person/Life, Number/World;
-- ELS result/coordinate/replay Golden fixture;
-- No-Black-Box fixtures: parallel three-engine synthesis, sequential escalation, cache hit, retry/continuation, timeout/cancel, unpriced model, partial failure, private-input redaction and cross-layer trace propagation;
-- exact return, Why-transition, provenance and failure/negative outcomes.
-
-### 5. Broader G3 product/runtime implementation
-
-- 2029 System Frame / Global Now/Home adapters;
-- World / Heichal / Number / Books / ELS / Journey / Post / Workspace semantic surfaces;
-- **World / Convergence SEO + AI Discovery:** World Discovery is LIVE as an independent discovery hub. **Human Gate correction:** Beit Midrash remains independently addressable and must not auto-route into World; the earlier Beit-Midrash→World cutover is superseded. `/topic/:slug` remains the canonical public Convergence identity. LIVE = World full Convergence catalog + native Topic 2029 renderer + hydrated canonical/meta/OG/structured-data projection. **DRIFT / NOW:** the initial 2029 HTML document still serves generic metadata to ordinary crawlers before hydration; server/document canonical/title/description/OG/JSON-LD parity must be closed before calling SEO/AI discovery foundation complete. Preserve existing indexability until Human Gate approves any bulk change. Detailed execution map: `docs/2029-world-convergence-seo-ai-discovery-plan-v1.md`;
-- **Number Mathematical / Prime Lens:** extend the released `number_math_profile` with bounded prime context/relations and one-tree numeric re-entry; Golden fixture `787 → prime index 138 → Number 138 → verified צמח=138`; Heichal consumes the same Context as a bounded Prime/Pattern deep-research lane, while Beit Midrash owns the learning explanation. `138` remains a curated strong-number / anchor candidate until a separate Human-Gate anchor decision. Detailed plan: `docs/2029-number-prime-lens-beit-midrash-plan-v1.md`;
-- internal 2029 Control Plane / Admin projection over existing domain/operations owners for Human Gate, health, media/storage, communications, publishing, security, cost and release — not a new truth/store owner and not Legacy WarRoom inheritance;
-- Legacy shutdown/absorption proceeds writer-by-writer only after replacement + live-consumer proof; **Legacy UX parity is not a G3 goal** and obsolete Legacy UI/routes may be frozen or made explicitly unavailable instead of repaired. Retiring a Legacy Experience never silently retires its capability, source data or canonical owner, and major Legacy→2029 cutover remains Human-Gated;
-- Follow/Attention delivery truth;
-- Raziel continuous research companion text/tool runtime;
-- ELS 2029 + spatial-ready projection, with explicit G3 acceptance:
-  - preserve canonical occurrence identity and replay inputs across renderers (corpus/version, start/positions/span, skip, direction and selected locus/path context as applicable);
-  - keep the minimal Glyph Identity separation explicit under the existing ELS/Experience owners: **Character Identity ≠ Textual Occurrence ≠ Glyph Representation ≠ font-specific outline ≠ Rendering Instance**;
-  - a future S3/S4 renderer may consume those identities/occurrences, but MUST NOT recompute ELS truth, mint canonical per-glyph entities, or treat visual proximity/depth as evidence;
-  - the renderer boundary must remain compatible with DOM/static accessibility fallback and later Canvas/SDF/atlas/instanced-GPU implementations without changing semantic identity;
-  - the isolated ~10k Hebrew-glyph performance proof is a **pre-S3/S4 implementation gate**, not a blocker for closing current G3 Foundation/runtime work;
-- canonical future-action slots that can show BUILDING without expensive I/O;
-- greenfield product surfaces consuming Foundation owners;
-- no inheritance obligation from legacy layout/IA.
-
-## Mandatory end-of-G3 gate
-
-Before G4, run:
-
-**G3 Implementation Compaction / Archive Pass**
-
-Detailed acceptance:
-`audits/g3-implementation-compaction/G3_IMPLEMENTATION_COMPACTION_ARCHIVE_GATE_V1.md`.
-
-It must retire/archive superseded G3 prototypes, reconcile branch/PR/migration/deploy state, remove stale active adapters/pointers, reconcile the live Legacy writer-shutdown matrix against verified 2029 replacements/consumers, preserve provenance and rerun fresh-agent/release-state acceptance.
-
-No-Black-Box acceptance is mandatory before G3 closes: every material new G3 runtime path must be trace-correlatable from aggregate cost/usage to root trace and individual spans, while raw private payloads remain protected.
-
-## Later program sequence
-
-### G4 — Golden Experiences
-
-Run representative real journeys and surfaces against live/replayable fixtures. No simulated PASS.
-
-Golden order should include ELS + Raziel/context before broad localization/media rollout.
-
-### G5 — Product / Entitlement Matrix
-
-Exact Free / Registered / Premium / Credits allocation after Goldens. Entitlement never changes truth quality.
-
-### G6 — English Golden Locale / multilingual projection acceptance
-
-Prove English over the same identities, capability/access state, Research Context, truth/provenance and product surfaces. Then expand the same projection contract to the remaining canonical locales.
-
-### G7 — Multimodal / spatial / premium experience activation
-
-Activate selected Voice/Audio/Private Corpus/Spatial/Media/Pulse/Cross-channel capabilities according to G5 entitlement and per-capability Golden acceptance. Capability may remain BUILDING/PARKED without deletion.
-
-### G8 — Global shell, design acceptance, release batching
-
-Complete cross-surface integration, measurable UX acceptance, parity/release proof and final deployment batches.
-
-## Stable product homes / navigation direction
-
-These are product homes, not semantic owners:
-
-- Home
-- World
-- Heichal
-- Updates / Posts
-- Archive
-- My Personal Area / Workspace
-- Internal Control Plane / Admin — internal-only Human-Gate and operations projection; not public navigation and not a semantic owner
-
-Global capabilities such as Raziel, Universal Resolve/Search/Command, Follow/Attention, Share and Journey may appear across surfaces without becoming separate top-level truth systems.
-
-## Open decisions that still matter
-
-Only decision-changing open items belong here:
-
-- exact remaining hardening/coverage mechanics for the G3 event-driven dispatcher, under `inter_agent_coordination_law` v13;
-- exact runtime integration mechanics for the existing agent media/file upload bridge beyond the live bounded image URL relay;
-- exact physical trace/span persistence + propagation mechanics that extend current AI/cost logs without creating disconnected telemetry;
-- exact runtime provider/routing implementation for voice/STT/TTS and usage metering; providers remain replaceable;
-- exact Home/Global Now composition;
-- final Convergence index-admission threshold after the public Topic census; preserve current `/topic/:slug` behavior until Human Gate approves any bulk deindex policy;
-- final Community/Forum disposition in the greenfield experience;
-- exact replacement gates and safe batching for Legacy writer retirement / major route cutover after 2029 consumer proof; Legacy UX maintenance/parity itself is no longer an objective;
-- exact Free/Registered/Premium/Credits allocation in G5;
-- exact English launch scope after Golden Locale acceptance;
-- release batching after acceptance.
-
-## Anti-inflation rule
-
-Do not add detailed contracts, audits, examples or research findings to this Roadmap.
-
-- domain semantics → owner;
-- project current state → Master;
-- research → Research OS;
-- coordination/release trace → work_log;
-- superseded detail → Archive;
-- Roadmap → navigation, sequence, gates, priority, explicit open decisions only.
+> **ארכיון (עודכן 8.11.2026):** תצלומי המצב 12.55–12.57 הוסרו מכאן והם היסטוריה: מסירת המדידה (12.57, ענף `gpt/2029-production-observability-reconnect-20261104`) מוזגה ל־`main` ב־PR #1198 (`11346873d`) והענף אינו מקור אמת (`CLAUDE.md` 0.2); הפריסה והראיות של 12.53–12.56 — [docs/reviews/main-live-state-reconciliation-20261104/README.md](docs/reviews/main-live-state-reconciliation-20261104/README.md). מצב חי נקרא מ־Vercel ומ־`origin/main` בזמן הפעולה (`CLAUDE.md`). הרשאות השחרור, קבלת שני החשבונות/H1 והדחיות שלא הוחלפו נשמרות.

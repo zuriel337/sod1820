@@ -1,4 +1,5 @@
 import { canonicalResearchPublicLabel } from "../presentation/canonicalPresentation.js";
+import { traceNumber } from "./gematriaTracePresentation.js";
 const clean = (value) => value == null ? "" : String(value).trim();
 
 export const GOLDEN_878_JOURNEY_ID = "golden:878:v1";
@@ -6,6 +7,19 @@ export const GOLDEN_878_JOURNEY_ID = "golden:878:v1";
 export function phraseOf(item) {
   if (typeof item === "string") return clean(item);
   return clean(item?.phrase || item?.label);
+}
+
+export function documentedNumberAnchorExpression(fact, root, families) {
+  const text = clean(fact);
+  if (!text.includes("=")) return "";
+  const candidate = clean(text.split("=").slice(1).join("="))
+    .replace(new RegExp(`^${root}\\s*`), "")
+    .replace(/\([^)]*\)\s*$/, "")
+    .trim();
+  // The anchor description is editorial prose. Use it as input only when
+  // its candidate is already a phrase in the number's documented families.
+  return (families || []).some((group) => (group?.phrases || []).some((row) => phraseOf(row) === candidate))
+    ? candidate : "";
 }
 
 export function methodKey(group) {
@@ -16,16 +30,8 @@ export function methodLabel(group) {
   return clean(group?.registry?.display_label || group?.display_label || group?.method || group?.method_key) || "שיטה";
 }
 
-export async function fetchNumberMethodProfile(expression) {
-  const phrase = clean(expression);
-  if (!phrase || /^\d+$/.test(phrase)) return [];
-  const { supabase } = await import("../supabase.js");
-  const { data, error } = await supabase.rpc("fn_method_profile", {
-    p_phrase: phrase,
-    p_depth: "value",
-  });
-  if (error) throw error;
-  const rows = (Array.isArray(data) ? data : []).map((row) => ({
+export function projectNumberMethodProfileRow(row) {
+  return {
     methodKey: clean(row?.method_key),
     displayLabel: clean(row?.display_label || row?.method_key) || "שיטה",
     category: clean(row?.category) || null,
@@ -33,18 +39,39 @@ export async function fetchNumberMethodProfile(expression) {
     lifecycleActive: row?.lifecycle_active !== false,
     requiredEntitlement: clean(row?.required_entitlement) || null,
     atomicOrComposite: clean(row?.atomic_or_composite) || null,
-    computedValue: Number.isFinite(Number(row?.computed_value)) ? Number(row.computed_value) : null,
-    definitionVersion: Number.isFinite(Number(row?.definition_version)) ? Number(row.definition_version) : null,
+    computedValue: traceNumber(row?.computed_value),
+    definitionVersion: traceNumber(row?.definition_version),
     dependencyRules: [],
-  })).filter((row) => row.methodKey);
+  };
+}
+
+export async function fetchNumberMethodProfile(expression, { client = null, registryRows = null } = {}) {
+  const phrase = clean(expression);
+  if (!phrase || /^\d+$/.test(phrase)) return [];
+  const activeClient = client || (await import("../supabase.js")).supabase;
+  if (!activeClient || typeof activeClient.rpc !== "function") {
+    throw new TypeError("numberMethodProfile: Supabase client with rpc() is required");
+  }
+  const { data, error } = await activeClient.rpc("fn_method_profile", {
+    p_phrase: phrase,
+    p_depth: "value",
+  });
+  if (error) throw error;
+  const rows = (Array.isArray(data) ? data : []).map(projectNumberMethodProfileRow).filter((row) => row.methodKey);
 
   const keys = rows.map((row) => row.methodKey);
   if (!keys.length) return rows;
-  const { data: registry, error: registryError } = await supabase
-    .from("gematria_methods")
-    .select("method_key,db_column,display_label,category,sub,soul,sort_order,mathematical_family,execution_kind,operator,derived_from,source_of_truth,dependency_rules,dependency_version")
-    .in("method_key", keys);
-  if (registryError) throw registryError;
+  let registry = Array.isArray(registryRows)
+    ? registryRows.filter(row => keys.includes(clean(row?.method_key)))
+    : null;
+  if (!registry) {
+    const { data, error: registryError } = await activeClient
+      .from("gematria_methods")
+      .select("method_key,db_column,display_label,category,sub,soul,sort_order,mathematical_family,execution_kind,operator,derived_from,source_of_truth,dependency_rules,dependency_version")
+      .in("method_key", keys);
+    if (registryError) throw registryError;
+    registry = data;
+  }
   const deps = new Map((registry || []).map((row) => [clean(row?.method_key), row]));
   return rows.map((row) => {
     const registryRow = deps.get(row.methodKey) || {};
@@ -55,7 +82,7 @@ export async function fetchNumberMethodProfile(expression) {
       category: clean(registryRow.category || row.category) || null,
       mathematicalFamily: clean(registryRow.mathematical_family || row.mathematicalFamily) || null,
       atomicOrComposite: clean(row.atomicOrComposite) || null,
-      sortOrder: Number.isFinite(Number(registryRow.sort_order)) ? Number(registryRow.sort_order) : null,
+      sortOrder: traceNumber(registryRow.sort_order),
       sub: clean(registryRow.sub) || null,
       soul: clean(registryRow.soul) || null,
       executionKind: clean(registryRow.execution_kind) || null,
@@ -63,7 +90,7 @@ export async function fetchNumberMethodProfile(expression) {
       derivedFrom: Array.isArray(registryRow.derived_from) ? registryRow.derived_from.map(clean).filter(Boolean) : [],
       sourceOfTruth: clean(registryRow.source_of_truth) || null,
       dependencyRules: Array.isArray(registryRow.dependency_rules) ? registryRow.dependency_rules : [],
-      dependencyVersion: Number.isFinite(Number(registryRow.dependency_version)) ? Number(registryRow.dependency_version) : null,
+      dependencyVersion: traceNumber(registryRow.dependency_version),
     };
   });
 }
@@ -88,24 +115,44 @@ function hiddenCrossAnagramKey(value) {
  * - a crossing is discovered live from the current expression, never from saved Topic/Research relations.
  * This is discovery/presentation only; it writes nothing and does not canonicalize a relation.
  */
-export async function fetchNumberHiddenCrossings(expression, methodProfile = [], { limit = 13 } = {}) {
+export async function fetchNumberHiddenCrossings(expression, methodProfile = [], { limit = 13, signal, client = null } = {}) {
   const phrase = clean(expression);
   if (!phrase || /^\d+$/.test(phrase)) return [];
   const profile = (Array.isArray(methodProfile) ? methodProfile : [])
-    .filter((row) => row?.dbColumn && Number.isFinite(Number(row?.computedValue)));
+    .filter((row) => row?.dbColumn && traceNumber(row?.computedValue) != null);
   const regular = profile.find((row) => row.methodKey === "רגיל" || row.displayLabel === "רגיל");
-  if (!regular?.dbColumn || !Number.isFinite(Number(regular.computedValue))) return [];
+  if (!regular?.dbColumn || traceNumber(regular.computedValue) == null) return [];
 
-  const { supabase } = await import("../supabase.js");
+  const supabase = client || (await import("../supabase.js")).supabase;
+  if(signal?.aborted)throw new DOMException("Cancelled","AbortError");
   const columns = [...new Set(["phrase", "lead_rank", "is_verified", ...profile.map((row) => row.dbColumn)])];
-  const { data, error } = await supabase
+  const query = supabase
     .from("gematria_words")
     .select(columns.join(","))
     .eq(regular.dbColumn, Number(regular.computedValue))
     .eq("is_verified", true)
+    .order("phrase", { ascending: true })
     .limit(250);
+  if(signal)query.abortSignal(signal);
+  const {data,error}=await query;
   if (error) throw error;
+  if(signal?.aborted)throw new DOMException("Cancelled","AbortError");
 
+  return deriveHiddenCrossings({ expression: phrase, methodProfile: profile, candidates: data, limit });
+}
+
+/**
+ * Pure hidden-crossing derivation (same-method only): a candidate qualifies only when it produces the SAME value
+ * as the expression under each listed method, and at least two methods remain after dependency/equivalence
+ * collapse. Anagrams are excluded. Cross-method equalities (A.method_X = B.method_Y) are never produced here.
+ */
+export function deriveHiddenCrossings({ expression = "", methodProfile = [], candidates = [], limit = 13 } = {}) {
+  const phrase = clean(expression);
+  const profile = (Array.isArray(methodProfile) ? methodProfile : [])
+    .filter((row) => row?.dbColumn && traceNumber(row?.computedValue) != null);
+  const regular = profile.find((row) => row.methodKey === "רגיל" || row.displayLabel === "רגיל");
+  if (!phrase || /^\d+$/.test(phrase) || !regular) return [];
+  const data = candidates;
   const selfKey = hiddenCrossAnagramKey(phrase);
   const representative = buildEquivalenceRepresentative(profile, phrase);
   const rows = [];
@@ -118,9 +165,9 @@ export async function fetchNumberHiddenCrossings(expression, methodProfile = [],
 
     const grouped = new Map();
     for (const method of profile) {
-      const candidateValue = Number(candidate?.[method.dbColumn]);
+      const candidateValue = traceNumber(candidate?.[method.dbColumn]);
       const ownValue = Number(method.computedValue);
-      if (!Number.isFinite(candidateValue) || candidateValue !== ownValue) continue;
+      if (candidateValue == null || candidateValue !== ownValue) continue;
       const group = representative(method.methodKey);
       const existing = grouped.get(group);
       if (!existing || (method.sortOrder ?? 9999) < (existing.sortOrder ?? 9999)) {
@@ -155,8 +202,8 @@ export async function fetchNumberHiddenCrossings(expression, methodProfile = [],
 
   rows.sort((a, b) => (
     b.methodCount - a.methodCount
-    || (a.leadRank ?? 999999) - (b.leadRank ?? 999999)
     || a.partner.length - b.partner.length
+    || (a.leadRank ?? 999999) - (b.leadRank ?? 999999)
     || a.partner.localeCompare(b.partner, "he")
   ));
   return rows.slice(0, Math.max(1, Math.min(Number(limit) || 13, 40)));
@@ -245,8 +292,8 @@ export function deriveCrossings({ families = [], expression = "", root = null, m
           partner,
           root: Number(root),
           methods: Object.freeze([
-            { methodKey: active.methodKey, methodLabel: active.methodLabel, value: Number(root) },
-            { methodKey: partnerMethodKey, methodLabel: methodLabel(group), value: Number(root) },
+            { methodKey: active.methodKey, methodLabel: active.methodLabel, value: Number(root), owner: target },
+            { methodKey: partnerMethodKey, methodLabel: methodLabel(group), value: Number(root), owner: partner },
           ]),
           methodCount: 2,
           explainWhy: `${target} דרך ${active.methodLabel} ו־${partner} דרך ${methodLabel(group)} נפגשים ב־${root}. זו הצלבה חישובית בין שיטות בלתי־תלויות בהקשר הזה; המשמעות המחקרית נשארת נפרדת.`,
@@ -288,7 +335,9 @@ export function deriveZeroScale({ zeroScale = null, root = null } = {}) {
 
 export function methodProfileEntry(profile, selectedMethodKey) {
   if (!Array.isArray(profile) || !profile.length) return null;
-  return profile.find((row) => row.methodKey === selectedMethodKey) || profile[0] || null;
+  return selectedMethodKey
+    ? profile.find((row) => row.methodKey === selectedMethodKey) || null
+    : profile[0] || null;
 }
 
 export function buildRazielMicro({
@@ -302,7 +351,7 @@ export function buildRazielMicro({
   const rootNumber = Number(root);
   const expr = clean(expression) || (Number.isSafeInteger(rootNumber) ? String(rootNumber) : "הפוקוס הנוכחי");
   const method = clean(selectedMethod) || "השיטה הפעילה";
-  const result = Number.isFinite(Number(activeResult)) ? Number(activeResult) : null;
+  const result = traceNumber(activeResult);
 
   const facts = [];
   if (result != null) facts.push(`${expr} · ${method} → ${result}`);

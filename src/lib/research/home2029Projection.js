@@ -1,8 +1,172 @@
+import { publicPostHref } from "../publicPostUrls.js";
 import { supabase } from "../supabase.js";
 import { getCurrentTemporalContext } from "../timeFlow.js";
 import { fetchCurationCatalog2029 } from "./curationProjection2029.js";
+import { fetchWorldLandingContributorProjection } from "./worldContributorLens.js";
+import { fetchWorldDiscoveryStream } from "./worldDiscoveryStream.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
+
+const PULSE_WINDOW_DAYS = 7;
+const PULSE_LATEST_LIMIT = 3;
+
+function publicWordQuery(columns, options = {}) {
+  return supabase
+    .from("gematria_words")
+    .select(columns, options)
+    .eq("is_verified", true)
+    .eq("is_published", true)
+    .or("is_encrypted.is.null,is_encrypted.eq.false");
+}
+
+function effectivePublicAt(row) {
+  const created = row?.created_at ? new Date(row.created_at).getTime() : 0;
+  const visible = row?.visibility_changed_at ? new Date(row.visibility_changed_at).getTime() : 0;
+  const ms = Math.max(created || 0, visible || 0);
+  return ms > 0 ? new Date(ms).toISOString() : null;
+}
+
+function mergeLatestPublicWords(...groups) {
+  const seen = new Set();
+  const out = [];
+  for (const row of groups.flat()) {
+    const phrase = clean(row?.phrase);
+    const value = Number(row?.ragil);
+    const publicAt = effectivePublicAt(row);
+    if (!phrase || !Number.isFinite(value) || !publicAt) continue;
+    const key = [phrase, value, publicAt].join("|");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ phrase, value, publicAt });
+  }
+  return out
+    .sort((a, b) => new Date(b.publicAt).getTime() - new Date(a.publicAt).getTime())
+    .slice(0, PULSE_LATEST_LIMIT);
+}
+
+export async function fetchHomeSystemPulse2029({ signal } = {}) {
+  const since = new Date(Date.now() - PULSE_WINDOW_DAYS * 86400000).toISOString();
+
+  const [
+    totalResult,
+    addedResult,
+    latestCreatedResult,
+    latestVisibilityResult,
+    contributionsResult,
+  ] = await Promise.all([
+    publicWordQuery("phrase", { count: "exact", head: true }),
+    // Rows that became public in the window = created OR made visible in it. One exact count of that union equals
+    // created + visibility - overlap, which used to cost three separate exact counts (three table scans) per Home view.
+    publicWordQuery("phrase", { count: "exact", head: true })
+      .or(`created_at.gte."${since}",visibility_changed_at.gte."${since}"`),
+    publicWordQuery("phrase,ragil,created_at,visibility_changed_at")
+      .order("created_at", { ascending: false, nullsFirst: false })
+      .limit(PULSE_LATEST_LIMIT),
+    publicWordQuery("phrase,ragil,created_at,visibility_changed_at")
+      .order("visibility_changed_at", { ascending: false, nullsFirst: false })
+      .limit(PULSE_LATEST_LIMIT),
+    supabase
+      .from("research_contributions")
+      .select("id,author_user_id,author_contributor_id,author_name,created_at", { count: "exact" })
+      .eq("status", "approved")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+  ].map(query => signal ? query.abortSignal(signal) : query));
+
+  const hasCorpusError = [totalResult, addedResult]
+    .some((result) => Boolean(result?.error));
+  const contributionsError = contributionsResult?.error || null;
+
+  const corpusTotal = hasCorpusError ? null : Number(totalResult.count || 0);
+  const corpusAdded7d = hasCorpusError
+    ? null
+    : Math.max(0, Number(addedResult.count || 0));
+
+  const latestWords = mergeLatestPublicWords(
+    latestCreatedResult?.error ? [] : (latestCreatedResult.data || []),
+    latestVisibilityResult?.error ? [] : (latestVisibilityResult.data || [])
+  );
+
+  const contributionRows = contributionsError ? [] : (contributionsResult.data || []);
+  const writers = new Set();
+  for (const row of contributionRows) {
+    const identity = row.author_contributor_id
+      || row.author_user_id
+      || clean(row.author_name)
+      || null;
+    if (identity) writers.add(String(identity));
+  }
+
+  return {
+    windowDays: PULSE_WINDOW_DAYS,
+    corpusTotal,
+    corpusAdded7d,
+    corpusLatestAt: latestWords[0]?.publicAt || null,
+    latestWords,
+    contributions7d: contributionsError ? null : Number(contributionsResult.count || 0),
+    writers7d: contributionsError ? null : writers.size,
+    // Journey/search/calculator counts intentionally stay out until their canonical public readers are live.
+    journeysToday: null,
+    searchesToday: null,
+    calculatorComputesToday: null,
+  };
+}
+
+export function projectHomeWorldPreviewItem(item) {
+  if (!item?.id || !item.kind) return null;
+  return {
+    id: item.id,
+    kind: item.kind,
+    sourceKind: item.sourceKind || null,
+    sourceLabel: item.sourceLabel || null,
+    sourceRef: item.sourceRef || null,
+    href: item.href || null,
+    label: item.label,
+    summary: item.summary,
+    fullText: item.fullText || null,
+    stateLabel: item.stateLabel || null,
+    publicState: item.publicState || null,
+    creator: item.creator,
+    creatorSlug: item.creatorSlug || null,
+    creatorHref: item.creatorHref || null,
+    sourceGroup: item.sourceGroup || null,
+    sourceGroupLabel: item.sourceGroupLabel || null,
+    media: item.media || null,
+    mediaHref: item.mediaHref || null,
+    thumbUrl: item.thumbUrl || null,
+    at: item.at,
+    arrivalAt: item.arrivalAt || null,
+    sourcePublishedAt: item.sourcePublishedAt || null,
+    recordedAt: item.recordedAt || null,
+    discoveredAt: item.discoveredAt || null,
+    sourceUpdatedAt: item.sourceUpdatedAt || null,
+    researchUpdatedAt: item.researchUpdatedAt || null,
+    researchCount: item.researchCount || 0,
+    slug: item.slug,
+    value: item.value,
+    numbers: item.numbers,
+  };
+}
+
+export async function fetchHomeWorldPreview2029() {
+  const contributors = await fetchWorldLandingContributorProjection().catch(() => null);
+  const publicPeople = Array.isArray(contributors?.people) ? contributors.people : [];
+  const discovery = await fetchWorldDiscoveryStream({ limit: 8, publicPeople });
+  return {
+    people: publicPeople.slice(0, 4).map((person) => ({
+      id: person.id,
+      slug: person.slug,
+      displayName: person.displayName,
+      role: person.role,
+      kind: person.kind,
+      meetingCount: Number(person.meetingCount || 0),
+    })),
+    items: (Array.isArray(discovery?.items) ? discovery.items : []).slice(0, 6).map(projectHomeWorldPreviewItem).filter(Boolean),
+    arrivals: (Array.isArray(discovery?.arrivals) ? discovery.arrivals : []).slice(0, 40).map(projectHomeWorldPreviewItem).filter(Boolean),
+    groupArrivals: discovery?.groupArrivals || null,
+  };
+}
 
 function stripTags(html = "") {
   return String(html)
@@ -78,7 +242,7 @@ async function fetchApprovedContributions(value) {
 async function fetchPublicPostFindings(value) {
   const { data, error } = await supabase
     .from("posts")
-    .select("id,title,slug,link,modified,date,author,ai_addition,space,home_hidden")
+    .select("id,title,slug,link,source,wp_id,modified,date,author,ai_addition,space,home_hidden")
     .eq("space", "core")
     .eq("home_hidden", false)
     .not("ai_addition", "is", null)
@@ -98,7 +262,7 @@ async function fetchPublicPostFindings(value) {
         value: Number(value),
         attribution: finding.contributor || clean(post.author) || "מקור הפוסט",
         sourceTitle: clean(post.title),
-        sourceHref: post.slug ? `/${post.slug}` : clean(post.link) || null,
+        sourceHref: post.slug ? publicPostHref(post) : null,
         occurredAt: post.modified || post.date || null,
       });
     }
@@ -123,7 +287,7 @@ const TREASURE_METHOD_FIELDS = Object.freeze([
   ["גדול", "gadol"],
   ["סידורי", "siduri"],
   ["מילוי", "miluy"],
-  ["קדמי", "kadmi"],
+  ["משולש", "kadmi"],
   ["אתב״ש", "atbash"],
   ["אלב״ם", "albam"],
   ["מסתתר", "misratar"],
@@ -184,13 +348,18 @@ async function fetchTemporalTreasures(catalog) {
   return out.slice(0, 3);
 }
 
-export async function fetchHome2029Projection() {
+export async function fetchHome2029Projection({ includeWorld = true, includeTemporal = true, includePulse = true, signal } = {}) {
+  const pulsePromise = includePulse ? fetchHomeSystemPulse2029({ signal }).catch(() => null) : Promise.resolve(null);
+  const worldPreviewPromise = includeWorld ? fetchHomeWorldPreview2029().catch(() => null) : Promise.resolve(null);
+  if (!includeTemporal) return { temporalNow: null, systemPulse: await pulsePromise, worldPreview: await worldPreviewPromise };
   const temporalContext = getCurrentTemporalContext();
   const value = Number(temporalContext?.hebrew?.year_value);
-  if (!Number.isSafeInteger(value)) return { temporalNow: null };
+  if (!Number.isSafeInteger(value)) return { temporalNow: null, systemPulse: await pulsePromise, worldPreview: await worldPreviewPromise };
 
+  if (signal?.aborted) throw new DOMException("Home summary canceled", "AbortError");
   const yearVerification = await verifyCurrentYear(temporalContext);
-  if (!yearVerification.verified) return { temporalNow: null };
+  if (signal?.aborted) throw new DOMException("Home summary canceled", "AbortError");
+  if (!yearVerification.verified) return { temporalNow: null, systemPulse: await pulsePromise, worldPreview: await worldPreviewPromise };
 
   const curationCatalog = await fetchCurationCatalog2029().catch(() => null);
   const [contributions, postFindings, treasures] = await Promise.all([
@@ -215,9 +384,11 @@ export async function fetchHome2029Projection() {
   const sourceCount = new Set(findings.map((row) => row.sourceKey)).size;
 
   // Materiality gate: Global Now should stay silent rather than manufacture a story.
-  if (sourceCount < 2 || findings.length < 2) return { temporalNow: null };
+  if (sourceCount < 2 || findings.length < 2) return { temporalNow: null, systemPulse: await pulsePromise, worldPreview: await worldPreviewPromise };
 
   return {
+    systemPulse: await pulsePromise,
+    worldPreview: await worldPreviewPromise,
     temporalNow: {
       kind: "temporal_now",
       publicLabel: "העת עכשיו",

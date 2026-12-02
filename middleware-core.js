@@ -1,4 +1,10 @@
-import { next } from '@vercel/edge';
+import { next, rewrite } from '@vercel/edge';
+import { isKnownSingleSegmentRoute, isSingleSegmentRoute, postSlugVariants } from './route-legitimacy.js';
+import { createPostDocumentGate, postDocumentBypassUrl, postDocumentGateCandidate, previewTestList, POST_DOCUMENT_FRESHNESS } from './post-document-freshness.js';
+import { createCountryPolicyCache, COUNTRY_POLICY_TIMING } from './edge-country-policy.js';
+import { createBigNumberEligibility, readBigNumberList, bigNumberUnavailableResponse } from './edge-big-number-eligibility.js';
+import { oldJourneyAddress, oldJourneyGoneResponse } from './edge-old-journey.js';
+import { createProbeAdmission, isSecurityProbe, probeDeniedResponse, probeLogBody, vercelOidcToken } from './edge-security-probe.js';
 
 // ── שומר-סף + לוג צד-שרת (Vercel Edge) ────────────────────────────────────────
 // רץ על כל ניווט-דף (כולל index.html הסטטי, שפונקציית API לא רואה).
@@ -21,12 +27,20 @@ import { next } from '@vercel/edge';
 
 export const config = {
   // רק ניווטי-דף: לא api/, לא assets/, ולא נתיב עם סיומת קובץ.
-  matcher: ['/((?!api/|assets/|.*\\.).*)'],
+  // שלוש הרשומות האחרונות (edge-security-probe.js): בדיוק נתיבי-הסריקה שיש בהם נקודה (‎.php, ‎.env, ‎.git ...),
+  // כדי שיגיעו לשומר-הסף ויירשמו; אף נכס-סטטי רגיל אינו תואם להן, ולכן אין עלות לגלישה רגילה.
+  matcher: [
+    '/((?!api/|assets/|.*\\.).*)',
+    '/(.*\\.[pP][hH][pP])',
+    '/\\.(env|git|aws|ssh|vscode|DS_Store)(.*)',
+    '/(.*)/\\.(env|git|aws|ssh|vscode|DS_Store)(.*)',
+  ],
 };
 
 const SUPABASE_URL = 'https://linswmnnkjxvweumprav.supabase.co';
 // מפתח anon ציבורי (זהה לזה שב-api/ga-insights.js · api/ga-sync.js) — בטוח להטמעה.
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM';
+export { ANON as SUPABASE_ANON_KEY };
 
 // 🌍 מדיניות-מדינה — אותו owner/table קיים, בלי מערכת מקבילה.
 // public.edge_blocked_countries מחזיק enabled + mode + strict_level.
@@ -35,25 +49,28 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 // mode=quarantine → browser עובר challenge מותאם-סיכון מקומי; אין lookup/API נוסף.
 // mode=monitor    → אין אכיפה נוספת, רק המדידה הרגילה.
 // cache קצר של 5 דקות כדי שאפשר יהיה להעלות/להוריד מינון מה-DB בלי deploy.
+// When a reader waits for the read is decided by edge-country-policy.js (ZURIEL 17.11.2026, test branch): a copy up to 5 minutes old is used as
+// before; an older one (up to 60 minutes) is used at once while ONE background read replaces it; only an instance with no usable copy waits for
+// the read, at most 3 s. On any read error the last copy is kept, or none (fail-open למדיניות מדינה; שכבות bot/path האחרות ממשיכות לפעול).
 const COUNTRY_POLICY_CACHE_MS = 5 * 60 * 1000;
-let COUNTRY_POLICIES = null, COUNTRY_POLICIES_AT = 0;
-async function countryPolicyMap() {
-  const now = Date.now();
-  if (COUNTRY_POLICIES && now - COUNTRY_POLICIES_AT < COUNTRY_POLICY_CACHE_MS) return COUNTRY_POLICIES;
-  try {
+const COUNTRY_POLICY = createCountryPolicyCache({
+  freshMs: COUNTRY_POLICY_CACHE_MS,
+  read: async () => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/edge_blocked_countries?select=code,mode,strict_level&enabled=eq.true`, {
       headers: { apikey: ANON, Authorization: 'Bearer ' + ANON },
+      signal: AbortSignal.timeout(COUNTRY_POLICY_TIMING.readTimeoutMs),
     });
+    if (!r.ok) return null;
     const arr = await r.json();
-    if (Array.isArray(arr)) {
-      COUNTRY_POLICIES = new Map(arr.map((row) => [
-        String(row.code || '').toUpperCase(),
-        { mode: String(row.mode || 'blocked'), strictLevel: Math.max(1, Math.min(3, Number(row.strict_level) || 1)) },
-      ]));
-      COUNTRY_POLICIES_AT = now;
-    }
-  } catch { /* fail-open למדיניות מדינה; שכבות bot/path האחרות ממשיכות לפעול */ }
-  return COUNTRY_POLICIES || new Map();
+    if (!Array.isArray(arr)) return null;
+    return new Map(arr.map((row) => [
+      String(row.code || '').toUpperCase(),
+      { mode: String(row.mode || 'blocked'), strictLevel: Math.max(1, Math.min(3, Number(row.strict_level) || 1)) },
+    ]));
+  },
+});
+async function countryPolicyMap(context) {
+  return COUNTRY_POLICY.get({ waitUntil: (promise) => context?.waitUntil?.(promise) });
 }
 
 function cookieValue(request, name) {
@@ -234,23 +251,87 @@ function bucketOf(p) {
   return 'other';
 }
 
-// 🔢 allowlist של מספרים-גדולים-עם-תוכן (>4 ספרות) — נשמר ב-cache ברמת-המודול (רענון כל שעה).
-// מספר-גדול שיש לו תוכן (מילה/צופן/עוגן) → מותר לבוטים ואינדוקס; מספר-גדול ריק → נחסם.
-let BIG_OK = null, BIG_OK_AT = 0;
-async function bigContentSet() {
+// 🔢 Crawler eligibility of big numbers (>4 digits): the canonical list is public.sitemap_numbers(), read through content_big_numbers().
+// Eligible → served; not eligible → 403 (as before); unknown (source down and no copy that may be relied on) → 503 + Retry-After, no-store
+// (ZURIEL 18.11.2026; see edge-big-number-eligibility.js for the timing and its measurements).
+const BIG_NUMBERS = createBigNumberEligibility({
+  read: () => readBigNumberList({
+    url: `${SUPABASE_URL}/rest/v1/rpc/content_big_numbers`,
+    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+  }),
+});
+
+// ── Route Legitimacy 2029 ────────────────────────────────────────────────────
+// סוגר את ה-soft-404 של /:slug לפני שה-SPA מחזיר index.html ב-200.
+// זה אינו bot/country policy: אותה תשובת 404 ניתנת לדפדפן ול-goodbot.
+// lookup רק ל-single-segment שאינו route/redirect ידוע; exact+indexed; cache קצר; כשל DB = fail-open.
+const POST_ROUTE_CACHE_MS = 10 * 60 * 1000;
+const POST_ROUTE_CACHE_MAX = 512;
+const POST_ROUTE_CACHE = new Map();
+// Upper bound on the crawler-path lookup (fail-open: the public document handler answers a genuine 404 by itself).
+const POST_ROUTE_LOOKUP_TIMEOUT_MS = 800;
+
+// Who still needs the edge lookup. A human browser's document request goes on to the public document handler, which reads the SAME exact post
+// (public boundary included) and answers 404 + noindex for a missing or suppressed post and 503 when the source is unavailable — so the edge lookup
+// only added one full Supabase round trip (measured 16.11.2026 at a US edge: median 154 ms per uncached lookup) to every Post document, old
+// addresses first. Crawlers keep the cheap, CDN-cacheable edge 404 (no function invocation per crawled miss), bounded by the timeout above.
+export function edgePostLookupRequired(kind) {
+  return kind === 'goodbot' || kind === 'ai';
+}
+
+async function publicPostSlugExists(path, { fresh = false } = {}) {
   const now = Date.now();
-  if (BIG_OK && now - BIG_OK_AT < 3600000) return BIG_OK;
+  const cached = POST_ROUTE_CACHE.get(path);
+  // A Post changed in the last 20 minutes (published, hidden, deleted, re-addressed) is looked up again: the memory of this instance must
+  // not keep answering "missing" for a Post just published, or "exists" for one just removed.
+  if (!fresh && cached && now - cached.at < POST_ROUTE_CACHE_MS) return cached.exists;
+
+  const { decoded, encodedLower } = postSlugVariants(path);
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/content_big_numbers`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_post_slug_exists`, {
       method: 'POST',
       headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-      body: '{}',
+      body: JSON.stringify({ p_slug: decoded, p_encoded_slug: encodedLower }),
+      signal: AbortSignal.timeout(POST_ROUTE_LOOKUP_TIMEOUT_MS),
     });
-    const arr = await r.json();
-    if (Array.isArray(arr)) { BIG_OK = new Set(arr.map(Number)); BIG_OK_AT = now; }
-  } catch { /* אם נכשל — נשארים עם ה-cache הקודם (או null → fail-closed בבדיקה) */ }
-  return BIG_OK;
+    if (!r.ok) return null;
+    const data = await r.json();
+    const exists = data === true;
+    if (POST_ROUTE_CACHE.size >= POST_ROUTE_CACHE_MAX) POST_ROUTE_CACHE.clear();
+    POST_ROUTE_CACHE.set(path, { exists, at: now });
+    return exists;
+  } catch {
+    return null;
+  }
 }
+
+// Post document freshness (ZURIEL 17.11.2026): the edge gate of post-document-freshness.js. One list per instance, read in the background
+// directly from the database's public read (as the policies above are), whenever this instance serves a Post and its list is older than
+// refreshAfterMs (S-55, one read in flight at most); never on a reader's critical path.
+const POST_DOCUMENT_GATE = createPostDocumentGate({
+  fetchList: async () => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${POST_DOCUMENT_FRESHNESS.listRpc}`, {
+      method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: '{}',
+      signal: AbortSignal.timeout(POST_DOCUMENT_FRESHNESS.fetchTimeoutMs) });
+    return r.ok ? r.json() : null;
+  },
+});
+
+function routeNotFoundResponse() {
+  const html = '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>העמוד לא נמצא · SOD1820</title></head><body><main style="font-family:system-ui,sans-serif;max-width:680px;margin:12vh auto;padding:24px;text-align:center"><h1>העמוד לא נמצא</h1><p>הכתובת שביקשתם אינה קיימת ב-SOD1820.</p><a href="/">חזרה לדף הראשי</a></main></body></html>';
+  return new Response(html, {
+    status: 404,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=60, s-maxage=300',
+      'x-robots-tag': 'noindex, follow',
+      'x-sod-route': 'not-found',
+    },
+  });
+}
+
+// Security probe recording (edge-security-probe.js): per-instance cap on the rows written to security_log.
+const PROBE_ADMISSION = createProbeAdmission();
 
 export default async function middleware(request, context) {
   const country = request.headers.get('x-vercel-ip-country') || 'XX';
@@ -275,9 +356,32 @@ export default async function middleware(request, context) {
   }
 
   let path = '/'; try { path = new URL(request.url).pathname; } catch { /* ignore */ }
+
+  // 🛡️ Security probes (wp-admin, .env, *.php ...): 403 before any database read, and one report to the edge function security-probe-log, which
+  // authenticates this deployment (Vercel OIDC) and writes security_log through log_security (service role only). Capped per instance
+  // (PROBE_ADMISSION); the 403 is never capped. No token -> no report (fail-open for the visitor; the missing rows trigger the silence alert).
+  if (isSecurityProbe(path)) {
+    const oidc = vercelOidcToken(request);
+    if (oidc && PROBE_ADMISSION()) {
+      context.waitUntil(
+        fetch(`${SUPABASE_URL}/functions/v1/security-probe-log`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' },
+          body: JSON.stringify(probeLogBody({ country, pathname: path, userAgent: uaRaw, forwardedFor: request.headers.get('x-forwarded-for'),
+            canaryProof: request.headers.get('x-sod-canary') })),
+          signal: AbortSignal.timeout(3000),
+        }).catch(() => {}),
+      );
+    }
+    return probeDeniedResponse();
+  }
+
   const isBot = kind !== 'browser';       // goodbot | ai | bot
+  // Old Journey address (/journey?from=…, GET/HEAD): the same light 410 for a browser and a crawler (ZURIEL 19.11.2026, edge-old-journey.js).
+  // It is exempt only from the expensive-path crawler block; bad bots and blocked countries are still refused below.
+  const oldJourney = oldJourneyAddress(request.method, request.url);
   const uaL = uaRaw.toLowerCase();
-  const policies = await countryPolicyMap();
+  const { policy: policies, state: policyState } = await countryPolicyMap(context);
   const countryPolicy = policies.get(String(country).toUpperCase()) || null;
 
   // ── מדיניות לפי סוג-תוכן + מדינה ──
@@ -286,17 +390,21 @@ export default async function middleware(request, context) {
   // 3) country mode=blocked → חסימה מלאה ל-browser/bot; goodbot/ai עוברים.
   // 4) strict/quarantine → browser בלבד מקבל progressive challenge; goodbot/ai עוברים.
   let blocked = false;
-  if (isBot && EXPENSIVE_PATH.test(path)) blocked = true;
+  if (isBot && EXPENSIVE_PATH.test(path) && !oldJourney) blocked = true;
   else if (kind === 'bot') blocked = true;
   if (countryPolicy?.mode === 'blocked' && kind !== 'goodbot' && kind !== 'ai') blocked = true;
 
   // 🤖 דף-מספר טהור מעל 4 ספרות: חוסמים בוט רק אם המספר **ריק** (לא ב-allowlist התוכן).
   //    מספר-גדול עם תוכן (מילה/צופן/עוגן) → מותר ומאונדקס (בקשת צוריאל). דף-ריק → נחסם.
   //    הכלל הקליינטי (noindex) לא מגיע לבוטים חסרי-JS, לכן האכיפה כאן בקצה.
+  //    בקשה שכבר נחסמה מסיבה עצמאית (בוט-רע, מסלול פרטי, מדינה) אינה פונה למקור הזכאות ושומרת על סיבת החסימה שלה.
+  //    מקור לא זמין וללא עותק שאפשר להסתמך עליו → 503 קל (לא מעבר חופשי ולא 403) — ZURIEL 18.11.2026.
   const bigNum = isBot && /^\/number\/\d{5,}$/.test(path) ? Number(path.slice(8)) : null;
-  if (bigNum != null) {
-    const ok = await bigContentSet();
-    if (!ok || !ok.has(bigNum)) blocked = true;   // אין תוכן (או cache לא זמין) → חסום
+  let bigNumUnknown = false;
+  if (bigNum != null && !blocked) {
+    const { decision } = await BIG_NUMBERS.get(bigNum);
+    if (decision === 'not_eligible') blocked = true;
+    else if (decision === 'unknown') bigNumUnknown = true;
   }
 
   // 📊 Crawl Intelligence — לבוטים בלבד: שם-בוט + דלי-תוכן + נחסם (crawl_daily, UPSERT מצטבר)
@@ -305,12 +413,13 @@ export default async function middleware(request, context) {
       fetch(`${SUPABASE_URL}/rest/v1/rpc/log_crawl`, {
         method: 'POST',
         headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_bot: botName(uaL), p_bucket: bucketOf(path), p_blocked: blocked }),
+        body: JSON.stringify({ p_bot: botName(uaL), p_bucket: bucketOf(path), p_blocked: blocked || bigNumUnknown }),
       }).catch(() => {}),
     );
   }
 
   if (blocked) return new Response('Access denied', { status: 403, headers: { 'cache-control': 'no-store' } });
+  if (bigNumUnknown) return bigNumberUnavailableResponse();
 
   // Adaptive STRICT חל רק על browser שלא נחסם בשכבות הקודמות.
   // cookie מקומי מוכיח רק שהדפדפן ביצע JS challenge; הוא אינו Human proof ואינו משנה TI classification.
@@ -329,6 +438,43 @@ export default async function middleware(request, context) {
     if (!hasQuarantineProof(request, country, risk)) return quarantineBrowserChallenge(country, level, risk);
   }
 
+  if (oldJourney) return oldJourneyGoneResponse(oldJourney.expression, request.method);
+
+  // Post document freshness: decided before the crawler existence lookup (which re-reads a recently changed Post) and applied at the end.
+  let docGate = null;
+  if (postDocumentGateCandidate(request.method, request.url)) {
+    docGate = await POST_DOCUMENT_GATE.decide(path, { testList: previewTestList(request) });
+    if (docGate.refresh) context.waitUntil(docGate.refresh());
+  }
+  const docChanged = docGate?.reason === 'changed' || docGate?.reason === 'all';
+
+  // Route legitimacy runs only after security/quarantine decisions. It does not alter CN/SG semantics.
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    // Crawlers only (see edgePostLookupRequired): a browser's document gets its 404 from the public document handler, one read later, not two.
+    const postLookup = edgePostLookupRequired(kind);
+    // Legacy single-segment containment remains for compatibility, but G3 targets /post/:slug.
+    if (postLookup && isSingleSegmentRoute(path) && !isKnownSingleSegmentRoute(path)) {
+      const exists = await publicPostSlugExists(path, { fresh: docChanged });
+      if (exists === false) return routeNotFoundResponse();
+      // null = Supabase unavailable/uncertain/timed out -> fail-open, preserving site availability.
+    }
+
+    // 2029 Post uses the same exact indexed slug owner — no second route-validity system.
+    const post2029 = path.match(/^\/post\/([^/]+)\/?$/);
+    if (postLookup && post2029) {
+      const exists = await publicPostSlugExists('/' + post2029[1], { fresh: docChanged });
+      if (exists === false) return routeNotFoundResponse();
+    }
+
+    // /video/:assetId is a 2029 public route. Reject impossible IDs without any DB I/O.
+    // A well-formed but missing id stays fail-closed/noindex in the Video owner until a cheap,
+    // bounded existence lookup can be proven without evaluating the heavy asset projection here.
+    const video2029 = path.match(/^\/video\/([^/]+)\/?$/);
+    if (video2029 && !/^[0-9a-f]{32}$/i.test(video2029[1])) {
+      return routeNotFoundResponse();
+    }
+  }
+
   // 🇮🇱 חושפים את מדינת-המבקר ללקוח (cookie vc) — לגידור מודעות ל-IL בלבד (בקשת צוריאל:
   //    פרסומות לא-צנועות הגיעו מתעבורה זרה). המודעות ממילא רק בפוסטים הישנים.
   // 🤖 חושפים גם את פסק-הבוט של הקצה (cookie vb=<kind>): browser=Unknown; goodbot/ai/bot=Bot.
@@ -337,5 +483,15 @@ export default async function middleware(request, context) {
   const outHeaders = new Headers();
   outHeaders.append('set-cookie', `vc=${country}; Path=/; Max-Age=86400; SameSite=Lax`);
   outHeaders.append('set-cookie', `vb=${kind}; Path=/; Max-Age=86400; SameSite=Lax`);
+  // How this request got the country policy (fresh | refresh | waited | fallback | none): lets a release be checked from outside, per region.
+  outHeaders.set('x-sod-country-policy', policyState);
+  if (docGate) outHeaders.set('x-sod-doc-gate', docGate.reason);
+  // A Post on the list of recent changes, or every Post while the list is missing or older than the lease: the origin builds it now. The
+  // reserved parameter gives the request an address no kept copy has, and the header tells the document function never to keep the answer.
+  if (docGate?.bypass) {
+    const forwarded = new Headers(request.headers);
+    forwarded.set('x-sod-doc-fresh', '1');
+    return rewrite(postDocumentBypassUrl(request.url), { headers: outHeaders, request: { headers: forwarded } });
+  }
   return next({ headers: outHeaders });
 }

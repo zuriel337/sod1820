@@ -1,198 +1,106 @@
-# SOD1820 — MASTER STATE v3 COMPACT
+# SOD1820 — מצב המערכת
 
-**Date:** 2026-09-15  
-**Status:** CURRENT DOCUMENTED STATE · **G2 CLOSED · G3 OPEN** · HUMAN-GATE CONTROLLED  
-**Canonical Supabase:** `linswmnnkjxvweumprav`  
-**G2 closure base release:** `27900d3f696a26cda598463a58bcff4e74d5832d`
+## מצב נוכחי
 
-## 1. Authority
+| תחום | מצב מתועד והיכן מאמתים |
+|---|---|
+| אתר ציבורי | 2029 משרת את הכתובות הציבוריות מאז 4.11.2026. החלטת צוריאל מ־5.11 סגרה את Legacy. שומרים זהות, מקורות, קישורים והרשאות בכל מעבר. את הגרסה המשרתת בקשות מזהים דרך הכינוי החי של Vercel והקומיט שממנו נבנתה. [ראיות המעבר](docs/reviews/main-live-state-reconciliation-20261104/README.md) |
+| שלבי התוכנית | צוריאל קיבל את G2 ב־15.9 ואת G3 ב־1.10. המעבר ל־G4 פתוח. ב־30.11 צוריאל קיבל את מצב הפוסטים וסיים את קדימותם הזמנית בהקמה. ראיית פריוויו, קבלת מסלול או חותם H1/A3 תקפים להיקף שנבדק. קבלת G4 הכוללת דורשת את מסעות הגולש ושערי התפעול שבמפת הדרכים. [סדר ותנאי קבלה](SOD1820_MASTER_ROADMAP.md) |
+| חוזים והוראות | קבלת שלב ה׳ במסד הקנוני מתועדת ברשומה `d8a3b07f-dba1-4a9e-90d0-6ea0d502ed88`. גרסה פעילה ובעלות נבדקות לפי מזהה החוק. הוראות פתיחת סשן ופעולות שחרור נצרכות ממסמכי הכניסה. [Codex](AGENTS.md) · [Claude](CLAUDE.md) |
+| קבלה שנותרה | הוכחת הרשאות, כיסוי כתובות ומדיה, שחזור, מוכנות הבקרה והיקף הקבלה הציבורית נבדקים מול הראיה העדכנית של כל תחום. היקף H1/A3, שער האבטחה S2 ושער הבקרה CP1 מתועדים ב[טבלת התנאים והראיות](docs/reviews/url-continuity-plan-20261103/coverage.md). לשחזור החלטות הזהות, ההרשמה והדיוור יש לעקוב אחר סעיפי מסמך 37 והקבלות המתוארכות. [המשכיות כתובות](docs/reviews/url-continuity-plan-20261103/transition-matrix.md) · [המשכיות החשבון](docs/reviews/personal-continuity-glass-number-20261103/README.md) |
+
+<a id="1-authority"></a>
+
+## סמכות ואימות
+
+צוריאל מאשר החלטות מוצר, פרסום ושינויי ייצור. מאמתים את החוזה והבעלות ב־Supabase הקנוני `linswmnnkjxvweumprav`, את הקוד ב־`origin/main`, ואת ההתנהגות בגרסה החיה או בסביבה שלה ניתנה הקבלה. מטלה מתחילה אצל בעל התחום ותלויותיו הישירות, עם מסירת `work_log_current` המתאימה. מקור הראיה ותאריך הבדיקה קובעים אילו טענות היא תומכת בהן. [מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md) · [נוהל בדיקת האתר](docs/site-check-2029.md)
+
+`DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`
+
+## ארכיטקטורה והכרעות מחייבות
+
+**Foundation → Projection → Experience.** הבית, העולם, ההיכל, הפוסטים, הארכיון והאזור האישי מציגים נתונים של אותם בעלים. מקור, יחידה, קשר, זמן, ייחוס ואישור נשמרים משכבת היסוד עד לממשק. שינויים בממשק 2029 כפופים ל־`experience_governance_foundation_v1_law`, למעטפת המשותפת ולעיצוב הפעיל. [מפת הבעלים](SOD1820_MASTER_OWNER_INDEX.md)
+
+| החלטה | משמעות בפועל | סמכות |
+|---|---|---|
+| עץ מציאות אחד | המסע שומר את זהות המקור, הקשר החיפוש ונקודת החזרה. לשינוי בהצגה משתמשים בהיטל של אותו עץ. | `reality_graph_law`, `research_workspace_law` |
+| מחקר ואמת | הקשר מחקר ותוכנית מחקר מורכבים מיכולות בעלות הרשאה. ממצא חסר מקור נשאר משימת מחקר עד לקליטת ראיה מזוהה. אמת, אימות, ממשל וגישה לפרסום הם ארבעה צירים נפרדים. | `research_strategy_layer_law`, `research_intake_foundation_contract_law`, `truth_axes_foundation_law` |
+| רזיאל וההיכל | רזיאל מלווה מחקר מתמשך בהקשר המורשה. המנוע הקנוני מבצע חישוב, רזיאל מנמק המלצה או עוצר, ואדם מכריע בקביעה ובפרסום. מסלול ההיכל שומר את זהות הממצא בדרך למטריצת ELS ובחזרה. | `raziel_companion_layer_law`, `raziel_routing_law`, `els_research_layer_law` |
+| אדם ופרטיות | חומר פרטי מסונן לפני הרכבת ההקשר. התאמה אישית משנה רלוונטיות. האמת הגלובלית משותפת. העברה מפרטי לציבורי דורשת פעולה מפורשת והכרעה אנושית. מעקב יזום, רלוונטיות מוסקת והצעת רזיאל נשמרים כשלושה מצבים מובחנים. | `person_foundation_contract_law`, `subscription_funnel_law`, `platform_tiers_law` |
+| הבית והזמן | לפי HOME-01 ו־HOME-03 במסמך 37, תיעוד האירוע מוביל בבית והסדרות גלויות בשכבה הבאה. מימד חמש הוא כיוון התוכן העתידי ואור הגאולה משמש תוכן תומך. בקהילה מותר זמן יחסי ביממה הראשונה עם גישה לזמן המלא. לעולם נשמר כלל התאריכים שלו. | מסמך 37, `relative_time_display_law`, `israel_time_law` |
+
+## היסטוריה וראיות לפי צורך
+
+| החלטה או בירור | ראיה קיימת |
+|---|---|
+| הקפאת הבעלים, סגירת G3 והחובות שקיבלו בעלים | [חותם G2](audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md) · [קבלת G3, חובות התחזוקה וראיות השחזור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_STATE.md#L366-L409) |
+| זהויות, SEO, הוראות שהוחלפו ותצלומי פריסה | [רצף קבלות נובמבר](docs/reviews/main-live-state-reconciliation-20261104/README.md) · [גרסת המצב המלאה לפני העריכה](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/SOD1820_MASTER_STATE.md) · [הארכיון שלפני G2](docs/archive/master-state/SOD1820_MASTER_STATE_V2_PRE_G2_COMPACTION_20260915.md) |
+
+<details>
+<summary>ארבע ראיות מתוארכות ממסמך 37 וגבולות הקבלה שנבדקו ב־31.10.2026</summary>
+
+**Scoped documented checkpoint · 2026-10-31 · World/Topics/Galleries, BRANCH ONLY:**
+the existing planning map `public.project_codex.id=37`, §12.10
+`STATE-MAP-WORLD-TOPIC-GALLERY-20261031`, now distinguishes approved contract,
+partial runtime, bounded tests and hosted Preview. Read back through the dedicated
+read-only connector: body MD5 `6b16163667a74a88e8d38c5309dc74fe`; previous body
+MD5 `34fda94a4542343d4e864646d4e98ee1` preserved in full and in order. DRAFT remains;
+the old §12.5 Gallery NOT_MAPPED label is superseded only by the 29/81 pilot,
+not by a whole-gallery migration or a new canonical route decision.
+
+Evidence baseline: branch `gpt/elections-world-seed-integration-20261030` at
+`e27447d85579d98d1d08048645a78089cb66fc3d`; handed-off protected Preview
+`dpl_G2J8kwRpL4u9RwhLsZnPeWWk3HuP` at
+`f8b611cfb5d49cd418be553266f75e4f64c7cdcd` (READY, target=null when checked).
+The later small image-share implementation is NOT in that Preview. This branch
+checkpoint is not evidence of a main merge, Production change, G4 closure or final
+site design. At that checkpoint the 22.10 Legacy Production lock in AGENTS.md was controlling; it is historical since the approved 4.11 cutover, and Legacy itself is retired (ZURIEL 5.11: no return; code kept in Git history only).
+
+Existing owners were live-verified: Reality Graph v8, canonical UI v11, Experience
+Governance v10. Runtime coverage/remaining work is kept in plan37 §12.10 rather
+than copied into a new master: generic finding→Topic coverage, novelty/seen,
+graph-backed story navigation, explainable meter, intake-to-destination and final
+cross-surface visual acceptance remain partial or unverified. Source references
+and historical part order are preserved; no source merge or renumbering.
+
+**Bounded runtime follow-up · 2026-10-31:** plan37 §12.11
+`STORY_TREE_SEQUENCE_RUNTIME_20261031` supersedes only the earlier story UI
+not-connected status. Code `241ae98bbdbaa3c50353dc895d2c3b2232f7d95b` connects the
+same bounded graph/public-post sequence to World and both Topic bodies, with
+explicit open/refresh, exact post return/reload and no inferred story-to-story
+edge. Existing plan body prefix MD5 `6b16163667a74a88e8d38c5309dc74fe` is preserved;
+new planning MD5 `9c7a7994390f135f6ec0779acd561c5f`. Bounded unit/browser/live-anon
+local-build tests passed. It is NOT in that Preview; no new hosted deployment,
+whole-corpus, final visual or Production acceptance is claimed. All other
+§12.10 gaps remain open; see the existing gallery receipt for evidence/limits.
+
+**Gallery continuation · 2026-10-31:** existing plan37 §12.12
+`GALLERY_2029_PUBLIC_EXPANSION_20261031`, MD5
+`df72132b708c640239555dd4e4025866`, preserves the previous entire prefix
+`9c7a7994390f135f6ec0779acd561c5f`. Native gallery locators/reader no longer
+require a29/81 allowlist (runtime `1ebd49358fe9dbf3c31dafb25530328581920754`).
+Every occurrence still requires public source admission; positive ID is not
+permission. Historical order/parts preserved, Legacy defaults unchanged.
+Live-anonymous local-build examples69/73/105 and empty102 passed390/1440;
+not proof of all106 galleries. No catalog/SEO route decision, tree promotion,
+source publication, new hosted Preview or Production change. Existing gaps remain.
+
+**Public gallery catalog · 2026-10-31:** existing plan37 §12.13
+`GALLERY_2029_PUBLIC_CATALOG_20261031`, MD5
+`72ac7de9c70334c61512cbbd98b8bd19`, preserves the entire previous prefix
+`df72132b708c640239555dd4e4025866`. Catalog `/world?view=gallery` now lists87
+currently public galleries using original IDs/names, eligible covers/counts,
+search/sort and exact gallery return; no inferred series. Runtime
+`9ded00ae7f9f20471e0d7638f690d50da7ce36e0` is in protected READY Preview
+`dpl_5E97MgTU4T5grf4uyUZ55DRrRfCd` (target=null), live-anonymous verified at
+390/1440 in light/parchment/dark. This supersedes only the catalog/not-hosted
+gap for included bounded slices, not proof of all106 gallery bodies or final
+design. Separate Posts session untouched; cross-gallery series seam and other
+§12.10 gaps remain open. No main/Production/product publication change.
+Evidence and exact coverage: existing gallery receipt, not a new owner.
 
 Live reality is resolved from:
 
 `canonical Supabase + origin/main + production where behavior matters`.
 
-This Master is documented current state, not an engine, registry, rulebook, research store, work log, or roadmap.
-
-Authority order for current-state reconciliation:
-
-`live DB + origin/main + this Master` > `Roadmap` > historical docs / archive / project memory / conversation history.
-
-Human Gate: **ZURIEL**.
-
-## 2. Operating architecture
-
-SOD1820 is one system:
-
-**Foundation → Projection → Experience**
-
-Core invariants:
-
-- one Reality Graph / One Tree;
-- one Research OS / Research Context substrate;
-- canonical domain owners, no parallel systems;
-- Truth / Verification / Governance / Publication-Access remain separate axes;
-- AI researches, calculates through canonical engines, ranks and recommends; it does not independently canonicalize or publish;
-- history is preserved, but history does not participate in normal routing unless explicitly needed.
-
-## 3. Current routing spine
-
-Normal project-task entry is:
-
-`natural language → intent/domain → SOD1820_MASTER_OWNER_INDEX.md → current owner → direct dependencies → relevant work_log_current → live verification`.
-
-Do not load all rules, full historical work_log, old audits, archived Master versions, or broad branch history by default.
-
-Canonical routing index: `SOD1820_MASTER_OWNER_INDEX.md`.
-
-Program navigation: `SOD1820_MASTER_ROADMAP.md`.
-
-Coordination/provenance: `work_log`; bounded startup surface: `work_log_current`.
-
-Atomic research/evidence: Research OS / `research_objects` and owner-governed research structures.
-
-## 4. G2 closure seal
-
-**G2 is CLOSED by Human Gate ZURIEL on 2026-09-15.**
-
-Final live compaction acceptance:
-
-- active rules before compaction: **249**;
-- active rules after freeze: **86**;
-- removed from normal active routing: **163**;
-- active rules classified: **86 / 86**;
-- active rules without canonical owner pointer: **0**;
-- active rules without compaction classification: **0**;
-- simultaneously-active duplicate rule families: **0**;
-- `work_log_current`: **340** rows after bounding/supersession cleanup;
-- historical rule/work-log provenance preserved; no history deleted.
-
-Independent fresh-agent challenge:
-
-- CLAUDE AFTER: `work_log.id=29c559b5-35c5-4e0f-a420-e4b6c4762456`;
-- routing/mechanics PASS across Gematria, ELS, Source/Book, Raziel, Person/Life, Publishing, Follow and Release;
-- one material semantic-absorption blocker was found and patched owner-first;
-- final owner versions after remediation: `inter_agent_coordination_law v13`, `research_workspace_law v3`, `research_strategy_layer_law v15`, `raziel_companion_layer_law v2`, `person_foundation_contract_law v6`, `research_intake_foundation_contract_law v9`.
-
-Release proof:
-
-- PR #467 merged to `main` at `27900d3f696a26cda598463a58bcff4e74d5832d`;
-- Observability/SEO Build Gate PASS;
-- Release Visual Gate PASS;
-- Vercel production deployment `dpl_GEwmYU1nwt9xSo2tYxZR7yKjZY7v` READY;
-- `https://sod1820.co.il/` returned HTTP 200 after release;
-- DB owner/routing compaction is LIVE and reverified.
-
-Recurring release blocker fixed during closure: the Observability/SEO gate now recognizes only explicit `SEO_GATE_RETIRED_ROUTE` compatibility stubs as retired instead of treating intentional legacy retirement as new SEO debt. Baseline remains for real active debt only.
-
-Detailed evidence:
-
-- `audits/g2-p0-containment/G2_CANONICAL_COMPACTION_ACTIVE_TREE_FREEZE_GATE_V1.md`
-- `audits/g2-p0-containment/G2_FINAL_COMPACTION_PASS1_20260915.md`
-- `audits/g2-p0-containment/G2_FINAL_COMPACTION_PASS2_CANDIDATE_20260915.md`
-
-## 5. Owner-family posture
-
-Owner families are routing/readability only. They do not become umbrella super-laws and do not copy child semantics.
-
-Primary families:
-
-- Foundation / Governance / Release
-- Agent Coordination
-- Research OS / Journey / Context
-- Research Intake / Source / Representation
-- Truth / Human Gate
-- Reality / World / Ranking / Temporal
-- Gematria / Numeric / Method Registry
-- ELS / Text Cipher
-- Raziel / Research Intelligence
-- Person / Personal / Privacy / Attention
-- Publication / Content / Media / Localization
-- Experience / System Frame / Design
-- Traffic / System Operations
-
-Exact owners are resolved from `SOD1820_MASTER_OWNER_INDEX.md` and reverified live when touched.
-
-## 6. Current material decisions
-
-- Future 2029 upper-layer experience has **zero mandatory legacy UI inheritance**. Preserve capability, identity, truth, provenance, privacy, history and Human decisions; do not preserve legacy interface authority merely because it exists.
-- Legacy 3D / Sulamot / Galaxy / spatial demo surfaces were retired from production on 2026-09-15. Future spatial work routes through current Research/Experience owners, not retired renderers.
-- Journey is a path/projection over existing identities, evidence and Research Context, not a second graph/store.
-- Raziel is one continuous companion/research-intelligence layer over the Research OS, not a second truth/context store.
-- Follow, inferred relevance and Raziel suggestion remain distinct.
-- Personal Reality is an authorized contextual projection; personal context may change relevance but never global truth.
-- Capability Fabric/Context Compiler are owner-qualified composition contracts, not a central capability registry or Context store.
-- Missing source evidence remains a Contextual Source Gap/research task until exact evidence is acquired; a recommendation is not evidence.
-- Dimension Five is the future-primary content direction; Or Geula remains preserved but strategically supporting/legacy.
-- Home/Global Now, Share, Personal Area, Follow/Attention and future G3 surfaces are projections over existing Foundation owners; their names do not create owners.
-
-## 7. Exact release language
-
-Never collapse:
-
-`DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`.
-
-Current G2 closure package state:
-
-- canonical DB compaction: **LIVE · VERIFIED**;
-- compact Master / Roadmap / Owner Index: **MERGED to main** in PR #467;
-- production corresponding to merge #467: **DEPLOYED · READY · HTTP-VERIFIED**;
-- G2 semantic/foundation phase: **CLOSED by ZURIEL Human Gate**.
-
-Historical release immediately before closure:
-
-- legacy spatial / 3D UI retirement: **MERGED · DEPLOYED · LIVE · VERIFIED** at `f1972c9944e6f0e7a094cc500dba5963221ea21d`.
-
-## 8. Current program position — G3 OPEN
-
-G3 is **Foundation runtime / implementation against the frozen current owners**.
-
-**Current live checkpoint · 23.9.2026:** the immediate 2029 Foundation hardening chain is **MERGED · DEPLOYED · LIVE · VERIFIED** at main `5376523be8c4a81b42b428eab30b970e4506e797`. Live canonical Supabase now includes Operational Trace persistence, the server capability/entitlement/budget gate, authenticated private Research Path save/resume/fork, and the bounded legacy Journey telemetry hardening; `ai-analyze` v36 emits the unified execution gate inside Operational Trace. Production Vercel for the same main SHA is READY. The next dependency is replayable Golden fixtures, not Legacy UX restoration.
-
-Opening priorities:
-
-1. **Inter-agent event-driven dispatch runtime** under `inter_agent_coordination_law v11` so work_log assignments can wake/claim GPT/CLAUDE without ZURIEL acting as messenger. This must preserve idempotency, lease/claim, duplicate suppression, timeout/retry/failure/deferred/cancelled, one-writer safety and provenance; it never auto-authorizes WRITE/merge/deploy/publish/canonicalization.
-2. **Agent media/file tool adapter** over the already-proven agent upload bridge so GPT/CLAUDE can receive/generated files, upload through least-privilege single-use tickets, verify hash/size/mime/reference, and return the canonical artifact reference. Domain placement remains owned by Post/Reality/Brand/Research owners. Private books/documents remain a separate private-storage/RLS lane.
-3. Core runtime seams: server-authoritative entitlement, privacy/data lifecycle, callable ELS boundary, replay/idempotency/failure recovery, canonical adapters.
-4. Replayable Goldens, beginning with existing locked 878 and Year/Verse carry-forwards.
-5. Broader greenfield product implementation consuming the frozen Foundation.
-
-Mandatory before leaving G3:
-
-`audits/g3-implementation-compaction/G3_IMPLEMENTATION_COMPACTION_ARCHIVE_GATE_V1.md`
-
-## 9. Future-admission rule — anti-inflation
-
-Every new piece of information has one smallest correct home:
-
-- **Master:** material architecture/state/closure/Human-Gate status + pointer only.
-- **Roadmap:** priority, navigation, mandatory gate, sequence, explicit open decision only.
-- **Owner body:** domain semantics / law / contract.
-- **Research OS:** findings, calculations, evidence, source work, procedures, anomalies.
-- **work_log:** assignment, writer state, coordination, execution, handoff, release provenance.
-- **Archive:** superseded/historical bodies and completed historical detail.
-
-**One Decision → One Canonical Body.** Other surfaces may point; they do not copy full semantic bodies.
-
-Before creating a new Law / Contract / System / Store / Engine / Registry / Graph / global owner: resolve the current owner first. Default verdict is `EXTEND_EXISTING`. A genuinely new owner requires proof that no existing owner can carry the responsibility without semantic conflict.
-
-## 10. Archive
-
-Pre-compaction Master v2 provenance is preserved immutably at commit/blob level and indexed by:
-
-`docs/archive/master-state/SOD1820_MASTER_STATE_V2_PRE_G2_COMPACTION_20260915.md`
-
-History is available on demand; it is not startup context.
-
-
----
-
-## 2026-09-22 — Number 2029 additive live surface · NO CUTOVER
-
-- **DOCUMENTED STATE:** PR #600 merged to `main` as `9665b66af64bc037e4019b59845c20d17f711035`; Vercel production deployment verified `READY`.
-- **LIVE ADDITIVE SURFACE:** `/2029/number/:value` is live as the new Number 2029 research/experience surface.
-- **NO NUMBER CUTOVER:** existing public `/number/*` routes/pages remain on the Legacy runtime and were not replaced, redirected, canonicalized to 2029, or otherwise cut over by this release.
-- **SEO / IDENTITY BOUNDARY:** the 2029 route remains a separate build/review surface; canonical public Number/Phrase product identity and `/number` entry family remain unchanged until a future explicit Human-Gate cutover decision.
-- **RELEASE CONTENT:** Living Number composition; six visible methods + bounded extra methods; live hidden-crossing focus with exact return to root; canonical verse-gematria presentation; canonical System Methods grouping; world-aware color tags; Living Number seal; day/night; mobile/accessibility; deep research/journey gates; presentation compaction without capability deletion.
-- **ACCEPTANCE:** Observability/SEO Build Gate = SUCCESS · Release Visual/Mobile/Accessibility = SUCCESS · 2029 Isolation/Browser = SUCCESS before merge.
-- **HUMAN GATE:** ZURIEL explicitly authorized release **without replacing any Number page**. A future `/number` cutover requires a separate explicit decision and parity/release verification.
-- **ROADMAP:** unchanged by this entry because no canonical Number-route cutover or program-stage transition occurred.
+</details>

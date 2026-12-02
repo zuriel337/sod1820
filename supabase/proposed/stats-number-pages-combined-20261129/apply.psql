@@ -1,0 +1,29 @@
+-- PROPOSAL ONLY (/stats: number pages and calculated values as one reading, ZURIEL 29.11.2026).
+-- Requires explicit ZURIEL approval for the exact SHA (CLAUDE.md 0.4). Not applied.
+-- Extends the existing TI producer fn_ti_activity_pulse2029 (same v2 cache key: rows written before the
+-- change simply lack number_history for at most 60 seconds and fall back to the previous lists).
+-- Grants unchanged (CREATE OR REPLACE); the public wrapper research_pulse_2029 is not touched. Revert: rollback.psql.
+\set ON_ERROR_STOP on
+begin;
+do $pre$ begin
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> '83b931888f51de9429367006c6608e9d' then
+    raise exception 'preimage drift: fn_ti_activity_pulse2029';
+  end if;
+  if to_regclass('public.page_views') is null or to_regclass('public.search_log') is null then
+    raise exception 'stats-number-pages: source table missing';
+  end if;
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute') then
+    raise exception 'stats-number-pages: producer must stay server-only';
+  end if;
+end $pre$;
+\ir fn_ti_activity_pulse2029.after.sql
+;
+do $post$ begin
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
+     or not has_function_privilege('anon','public.research_pulse_2029(integer)','execute') then
+    raise exception 'stats-number-pages: grant drift after apply';
+  end if;
+end $post$;
+-- Recompute now instead of serving a pre-change cache row.
+update public.analytics_cache set invalidated_at=now() where cache_key like 'ti_activity_pulse2029:v2:%';
+commit;

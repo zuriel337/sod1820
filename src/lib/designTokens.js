@@ -1,5 +1,5 @@
 // SOD1820 — Visual Foundation 2027
-// Implementation extension of SOD1820_DESIGN_CONTRACT_V1.md.
+// Implementation extension of SOD1820_DESIGN_CONTRACT_V2.md for 2029, with legacy-compatible exports preserved.
 // This module does not create a second design system. It fills token families
 // that were previously implicit/local while color remains owned by palette.js,
 // chrome color by chromeTheme.js, and world semantics by worlds.js.
@@ -27,6 +27,25 @@ export const RADIUS = Object.freeze({
   lg: 16,
   xl: 24,
   pill: 999,
+});
+
+export const TYPEFACE = Object.freeze({
+  // Each web face is followed by a local face with matched metrics (2029.html @font-face "Sod ... Fallback"): while a font is on its way, or if it
+  // never arrives, the text keeps the widths and line heights it will have, so nothing moves when it lands (ZURIEL 16.11.2026).
+  ui: "'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif",
+  body: "'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif",
+  display: "'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif",
+  numeric: "'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace",
+});
+
+export const TYPE_SCALE_V2 = Object.freeze({
+  micro: Object.freeze({ fontSize: 14, lineHeight: 1.45 }),
+  ui: Object.freeze({ fontSize: 16, lineHeight: 1.5 }),
+  small: Object.freeze({ fontSize: 16, lineHeight: 1.55 }),
+  body: Object.freeze({ fontSize: 18, lineHeight: 1.72 }),
+  lead: Object.freeze({ fontSize: 21, lineHeight: 1.62 }),
+  title: Object.freeze({ fontSize: 28, lineHeight: 1.28 }),
+  display: Object.freeze({ fontSize: 46, lineHeight: 1.12 }),
 });
 
 export const TYPE_SCALE = Object.freeze({
@@ -74,6 +93,9 @@ export const LAYOUT = Object.freeze({
   controlMinWidth: 44,
   focusRingWidth: 2,
   focusRingOffset: 2,
+  headerHeight: 68,
+  surfaceMapGap: 10,
+  surfaceMapEstimatedHeight: 64,
 });
 
 export const DIRECTION = Object.freeze({

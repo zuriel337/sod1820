@@ -1,7 +1,7 @@
 name: Observability/SEO Build Gate
 
 # SOD1820_OBSERVABILITY_SEO_BUILD_GATE_CI (2026-09-07) — EXTEND_EXISTING.
-# Wires the existing scripts/check-observability-seo-gate.mjs (built during
+# Wires the Observability/SEO build gate (the Legacy route-coverage script was removed with Legacy; built during
 # SITE_WIDE_OBSERVABILITY_SEO_REMEDIATION_V1) and the existing `npm run build`
 # into GitHub Actions. No new checker logic here — the script's own exit code
 # (0 = every in-scope public route has ROUTE_META or its own applySeo() call,
@@ -24,6 +24,11 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -37,8 +42,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Observability/SEO route coverage check
-        run: node scripts/check-observability-seo-gate.mjs
+      - name: Email OTP length compatibility
+        run: node --test src/lib/emailOtp.test.js
+
+      - name: G3 retention enforcement guards
+        run: |
+          node --test \
+            test/g3-retention-enforcement-contract.test.mjs \
+            test/g3-retention-enforcement-guard.test.mjs \
+            test/g3-telemetry-retention-120d-v2.test.mjs \
+            test/g3-telemetry-retention-120d-v2-snapshot-fix.test.mjs \
+            test/g3-capacity-growth-runtime.test.mjs
 
       - name: W2 Research contract tests
         run: |
@@ -50,14 +64,37 @@ jobs:
             src/lib/research/researchW2Executors.358.test.js \
             src/lib/research/researchComposerW2.canonical358.test.js \
             src/lib/research/researchW2FoundationHardening.test.js \
+            src/lib/research/researchUniversalIntake.test.js \
             src/lib/research/researchW2GematriaMultiAnchorControls.test.js \
             src/lib/research/numericRelationOperations.test.js \
+            src/lib/research/researchSynthesis.currentMain.test.js \
+            src/lib/research/razielActionContract.currentMain.test.js \
+            src/lib/research/corpusBaseline.test.js \
+            src/lib/research/gematriaRelationW2Executor.test.js \
+            src/lib/research/historicalAiBenchmark.test.js \
+            src/lib/research/providerOrchestration.test.js \
+            src/lib/research/researchCalibration.test.js \
+            src/lib/research/researchLearningPolicy.test.js \
             test/research-object-universal-finding.test.mjs
 
       - name: Canonical presentation regressions
         run: |
           node scripts/test_gematria_methods.mjs
-          node scripts/test_canonical_presentation.mjs
+
+      - name: Calculator 2029 interaction contract
+        run: npm run test:calculator-2029-golden
+
+      - name: Unified Video Projection 2029 acceptance
+        run: node scripts/test-unified-video-projection-2029.mjs
+
+      - name: Search Indexing 2029 closure acceptance
+        run: node scripts/test-search-indexing-2029.mjs
+
+      - name: Route Legitimacy 2029 acceptance
+        run: node scripts/test-route-legitimacy-2029.mjs
+
+      - name: G3 2029 video/search cutover acceptance
+        run: node scripts/test-g3-2029-video-search-cutover.mjs
 
       - name: Build
         run: npm run build

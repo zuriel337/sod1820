@@ -1,76 +1,123 @@
-import React, { useState } from "react";
-import { F } from "../theme.js";
-import { usePalette } from "../lib/palette.js";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { TYPEFACE } from "../lib/designTokens.js";
+import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { getVisitorId } from "../lib/tracking.js";
 import { supabase } from "../lib/supabase.js";
+import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutation.js";
 
 // 👍 ReactionBar — ריאקציות לתרומת-מחקר. עמודת reactions jsonb: { "👍": ["uid|v:visitor", …] }.
 // toggle דרך RPC (per-user/visitor), עדכון אופטימי. פתוח גם לאורח (v:<visitor>). מקור-אמת אחד.
 // 👑 בוסט-אדמין: reaction_boosts jsonb { "👍": N } — מונה נוסף שרק אדמין מעלה (admin_boost_reaction).
 //    סך-התצוגה = אורך-המערך + הבוסט → «רק אני כמנהל יכול לתת יותר מלייק אחד». האכיפה בשרת (role=admin).
-// variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק-יחיד לחיץ לשורת-פיד.
+// variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק לשורת-פיד, ודיסלייק מצטבר בקהילה.
 const EMOJIS = ["👍", "💡", "🔥", "🙏", "✨"];
 
-export default function ReactionBar({ id, reactions = {}, boosts = {}, compact = false, variant }) {
-  const P = usePalette();
+function ThumbOutline({ down = false }) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={down ? { transform: "rotate(180deg)" } : undefined} aria-hidden="true"><path d="M7 10H3v11h4M7 10l5-7c1.5 0 2 1 1.6 2.6L13 9h6a2 2 0 0 1 2 2.5l-1.7 7.9A2 2 0 0 1 17.3 21H7V10Z" /></svg>;
+}
+
+// Controlled design preview: never mount live auth/visitor/RPC behavior for fixtures.
+export default function ReactionBar(props) {
+  if (props.preview) {
+    const { count, selected, onToggle, iconOnly = false } = props.preview;
+    return <button type="button" className="sod29-community-like" aria-pressed={selected} aria-label={selected ? "ביטול לייק לדוגמה" : "אהבתי · לדוגמה"} onClick={onToggle}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 10H3v11h4M7 10l5-7c1.5 0 2 1 1.6 2.6L13 9h6a2 2 0 0 1 2 2.5l-1.7 7.9A2 2 0 0 1 17.3 21H7V10Z" /></svg>
+      {!iconOnly ? <span>אהבתי</span> : null}{Number.isFinite(count) ? <span className="sod29-community-like-count">{count}</span> : null}
+    </button>;
+  }
+  return <LiveReactionBar {...props} />;
+}
+
+function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, variant, allowBoost = true, allowDislike = false, requireAccount = false, repeatable = false, rowAppearance }) {
+  const P = use2029Palette();
   const { user, isAdmin } = useAuth();
-  const myKey = user?.id || ("v:" + getVisitorId());
+  const myKey = repeatable ? "community-repeatable-like" : user?.id || ("v:" + getVisitorId());
   const [rx, setRx] = useState(reactions || {});
   const [bx, setBx] = useState(boosts || {});   // 👑 בוסטים (אדמין)
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const errorId = useId();
+  const principal = useRef(null);
+  const identity = `${id}:${myKey}`;
+  principal.current = identity;
+  useEffect(() => {
+    principal.current = identity;
+    setRx(reactions || {}); setBx(boosts || {}); setBusy(false); setError("");
+    return () => { principal.current = null; };
+  }, [identity]);
 
   const boostOf = (e) => Number(bx[e]) || 0;
-  const count = (e) => (Array.isArray(rx[e]) ? rx[e].length : 0) + boostOf(e);   // סך = משתמשים + בוסט
-  const mine = (e) => Array.isArray(rx[e]) && rx[e].includes(myKey);
+  // OpenWeb's imported archive stores its historical 👍 count in reactions.likes.
+  // Display imported likes, existing per-identity reactions and the explicit
+  // additive Community counter without rewriting either older baseline.
+  const historicalLikes = Number(rx?.likes) > 0 ? Number(rx.likes) : 0;
+  const addedLikes = Math.max(0, Number(rx?.community_likes) || 0);
+  const historicalDislikes = Number(rx?.dislikes) > 0 ? Number(rx.dislikes) : 0;
+  const addedDislikes = Math.max(0, Number(rx?.community_dislikes) || 0);
+  const count = (e) => (Array.isArray(rx[e]) ? rx[e].length : 0)
+    + (e === "👍" ? historicalLikes + addedLikes : e === "👎" ? historicalDislikes + addedDislikes : 0) + boostOf(e);
+  const mine = (e) => !repeatable && Array.isArray(rx[e]) && rx[e].includes(myKey);
 
   const toggle = async (e) => {
-    if (busy || !id) return;
+    if (busy || !id || requireAccount && !user) return;
+    const owner = principal.current;
+    const current = () => principal.current === owner;
     setBusy(true);
-    setRx(prev => {
-      const arr = Array.isArray(prev[e]) ? [...prev[e]] : [];
-      const i = arr.indexOf(myKey);
-      if (i >= 0) arr.splice(i, 1); else arr.push(myKey);
-      return { ...prev, [e]: arr };
+    setError("");
+    const arr = Array.isArray(rx[e]) ? [...rx[e]] : [];
+    const i = arr.indexOf(myKey);
+    if (i >= 0) arr.splice(i, 1); else arr.push(myKey);
+    const additive = repeatable && (e === "👍" || e === "👎");
+    const counter = e === "👎" ? "community_dislikes" : "community_likes";
+    const visitor = e === "👎" ? "community-repeatable-dislike" : "community-repeatable-like";
+    const saved = await commitReactionMutation({
+      previous: rx,
+      optimistic: additive ? { ...rx, [counter]: (e === "👎" ? addedDislikes : addedLikes) + 1 } : { ...rx, [e]: arr },
+      request: () => supabase.rpc("toggle_contribution_reaction", { p_id: id, p_emoji: e, p_visitor: additive ? visitor : user ? null : getVisitorId() }),
+      apply: value => { if (current()) setRx(value); },
     });
-    try {
-      const { data } = await supabase.rpc("toggle_contribution_reaction", { p_id: id, p_emoji: e, p_visitor: user ? null : getVisitorId() });
-      if (data && typeof data === "object") setRx(data);
-    } catch { /* משאירים אופטימי */ }
-    setBusy(false);
+    if (current()) { if (!saved) setError("לא נשמרה התגובה. נסו שוב."); setBusy(false); }
   };
 
   // 👑 בוסט-אדמין — כל הקשה = עוד לייק (delta=+1) / הפחתה (delta=-1). נאכף בשרת ל-role='admin'.
   const boost = async (e, delta) => {
-    if (busy || !id || !isAdmin) return;
+    if (busy || !id || !isAdmin || !allowBoost) return;
+    const owner = principal.current;
+    const current = () => principal.current === owner;
     setBusy(true);
-    setBx(prev => ({ ...prev, [e]: Math.max(0, (Number(prev[e]) || 0) + delta) }));
-    try {
-      const { data } = await supabase.rpc("admin_boost_reaction", { p_id: id, p_emoji: e, p_delta: delta });
-      if (data && typeof data === "object") setBx(data);
-    } catch { /* משאירים אופטימי */ }
-    setBusy(false);
+    setError("");
+    const saved = await commitReactionMutation({
+      previous: bx,
+      optimistic: { ...bx, [e]: Math.max(0, (Number(bx[e]) || 0) + delta) },
+      request: () => supabase.rpc("admin_boost_reaction", { p_id: id, p_emoji: e, p_delta: delta }),
+      apply: value => { if (current()) setBx(value); },
+      isValid: isReactionBoostMap,
+    });
+    if (current()) { if (!saved) setError("לא נשמרה התגובה. נסו שוב."); setBusy(false); }
   };
+
+  const feedback = error ? <span id={errorId} role="alert" style={{ flexBasis: "100%", fontFamily: TYPEFACE.ui, fontSize: 13, color: P.accentDim }}>{error}</span> : null;
 
   // תצוגה קומפקטית (רשימת-פורום ישנה) — רק ריאקציות שקיימות, לא-לחיץ
   if (compact) {
     const active = EMOJIS.filter(e => count(e) > 0);
     if (!active.length) return null;
     return (
-      <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: P.accentDim, fontFamily: F.heading, fontSize: 12 }}>
+      <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12 }}>
         {active.map(e => <span key={e} style={{ display: "inline-flex", gap: 2 }}>{e}<span style={{ fontVariantNumeric: "tabular-nums" }}>{count(e)}</span></span>)}
       </span>
     );
   }
 
   // 🔘 מיני-כפתור בוסט-אדמין (➕/➖) — מוצג רק לאדמין, ליד הלייק
-  const adminBoost = (e) => isAdmin ? (
+  const adminBoost = (e) => isAdmin && allowBoost ? (
     <>
       <button onClick={(ev) => { ev.stopPropagation(); boost(e, 1); }} disabled={busy} title="עוד לייק (מנהל)"
-        style={{ cursor: busy ? "default" : "pointer", border: `1px solid ${P.border}`, background: "transparent", color: P.accentDim, borderRadius: 999, width: 22, height: 22, minWidth: 22, lineHeight: 1, fontFamily: F.heading, fontSize: 13, fontWeight: 900, padding: 0 }}>＋</button>
+        style={{ cursor: busy ? "default" : "pointer", border: `1px solid ${P.border}`, background: "transparent", color: P.accentDim, borderRadius: 999, width: 22, height: 22, minWidth: 22, lineHeight: 1, fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 900, padding: 0 }}>＋</button>
       {boostOf(e) > 0 && (
         <button onClick={(ev) => { ev.stopPropagation(); boost(e, -1); }} disabled={busy} title="הפחת לייק (מנהל)"
-          style={{ cursor: busy ? "default" : "pointer", border: `1px solid ${P.border}`, background: "transparent", color: P.accentDim, borderRadius: 999, width: 22, height: 22, minWidth: 22, lineHeight: 1, fontFamily: F.heading, fontSize: 13, fontWeight: 900, padding: 0 }}>－</button>
+          style={{ cursor: busy ? "default" : "pointer", border: `1px solid ${P.border}`, background: "transparent", color: P.accentDim, borderRadius: 999, width: 22, height: 22, minWidth: 22, lineHeight: 1, fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 900, padding: 0 }}>－</button>
       )}
     </>
   ) : null;
@@ -78,19 +125,24 @@ export default function ReactionBar({ id, reactions = {}, boosts = {}, compact =
   const pill = (e, on) => ({
     cursor: busy ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 4, borderRadius: 999, padding: "3px 10px",
     border: `1px solid ${on ? P.accent : P.border}`, background: on ? "rgba(212,175,55,0.15)" : "transparent",
-    color: on ? P.accentText : P.accentDim, fontFamily: F.heading, fontSize: 13, fontWeight: 700, lineHeight: 1,
+    color: on ? P.accentText : P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 700, lineHeight: 1,
   });
 
-  // 🟨 variant="row" — לייק-יחיד (👍) לחיץ לשורת-הפיד, + בוסט-אדמין. קליל, לא פותח את השורה.
+  // Community may expose its explicit additive dislike beside the existing like.
+  // Other row consumers and the five-reaction research bar keep their behavior.
   if (variant === "row") {
-    const e = "👍", c = count(e), on = mine(e);
     return (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
-        <button onClick={(ev) => { ev.stopPropagation(); toggle(e); }} disabled={busy} aria-pressed={on} title={on ? "בטל לייק" : "אהבתי"}
-          style={pill(e, on)}>
-          <span style={{ fontSize: 14 }}>{e}</span>{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
-        </button>
-        {adminBoost(e)}
+      <span style={{ display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
+        {(allowDislike && repeatable ? ["👍", "👎"] : ["👍"]).map(e => {
+          const c = count(e), on = mine(e);
+          const label = e === "👎" ? "הוסף דיסלייק" : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : repeatable ? "הוסף לייק" : on ? "בטל לייק" : "אהבתי";
+          return <button key={e} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={(ev) => { ev.stopPropagation(); toggle(e); }} disabled={busy || requireAccount && !user} aria-pressed={repeatable ? undefined : on} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
+          style={{ ...(rowAppearance === "thread" ? {} : pill(e, on)), minWidth: 44, minHeight: 44 }}>
+          {rowAppearance === "thread" ? <ThumbOutline down={e === "👎"} /> : <span style={{ fontSize: 14 }}>{e}</span>}{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
+        </button>;
+        })}
+        {adminBoost("👍")}
+        {feedback}
       </span>
     );
   }
@@ -101,12 +153,13 @@ export default function ReactionBar({ id, reactions = {}, boosts = {}, compact =
       {EMOJIS.map(e => {
         const c = count(e), on = mine(e);
         return (
-          <button key={e} onClick={() => toggle(e)} disabled={busy} aria-pressed={on} title={on ? "בטל" : "הגב"} style={pill(e, on)}>
+          <button key={e} onClick={() => toggle(e)} disabled={busy} aria-pressed={repeatable ? undefined : on} aria-describedby={error ? errorId : undefined} title={on ? "בטל" : "הגב"} style={pill(e, on)}>
             <span style={{ fontSize: 14 }}>{e}</span>{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
           </button>
         );
       })}
       {isAdmin && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginInlineStart: 2 }}>{adminBoost("👍")}</span>}
+      {feedback}
     </div>
   );
 }

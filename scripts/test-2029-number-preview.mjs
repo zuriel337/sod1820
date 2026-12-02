@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { deriveLeadingCrossing, deriveZeroScale } from "../src/lib/research/numberCoreProjection.js";
 import { buildNumberDeepViewProjection } from "../src/lib/research/numberDeepViewProjection.js";
 import { humanSystemMethodCard } from "../src/lib/research/numberSystemMethods.js";
+import { GOLDEN_WORLD_JOURNEY_878 } from "../src/lib/research/worldJourneyProjection.js";
 
 const read = (path) => fs.readFileSync(path, "utf8");
 const page = read("src/pages/Number2029Page.jsx");
@@ -12,6 +13,7 @@ const frame = read("src/components/experience2029/SystemFrame2029.jsx");
 const core = read("src/components/number2029/NumberCore2029.jsx");
 const coreCss = read("src/components/number2029/numberCore2029.css");
 const drawer = read("src/components/number2029/NumberDrawer2029.jsx");
+const drawerCss = read("src/components/number2029/numberDrawer2029.css");
 const coreProjection = read("src/lib/research/numberCoreProjection.js");
 const provider = read("src/lib/research/ResearchProvider.jsx");
 const deepView = read("src/components/number2029/NumberDeepView2029.jsx");
@@ -19,13 +21,18 @@ const deepViewCss = read("src/components/number2029/numberDeepView2029.css");
 const deepProjection = read("src/lib/research/numberDeepViewProjection.js");
 const livingWorld = read("src/components/number2029/NumberLivingWorld2029.jsx");
 const livingWorldCss = read("src/components/number2029/numberLivingWorld2029.css");
-const lightRoutes = read("src/lib/lightRoutes.js");
+const canonicalMedia = read("src/components/experience2029/CanonicalMediaImage2029.jsx");
+const canonicalMediaCss = read("src/components/experience2029/canonicalMediaImage2029.css");
 const vercel = JSON.parse(read("vercel.json"));
 const browserAcceptance = read("tests/world2029-release.spec.cjs");
 const methodLensModel = read("src/lib/research/methodLensProjection.js");
 const methodLensComponent = read("src/components/gematria2029/MethodLens2029.jsx");
 const calculator2029 = read("src/pages/Calculator2029Page.jsx");
 const calculatorCompare2029 = read("src/components/gematria2029/CalculatorCompare2029.jsx");
+const spatialMethodStage = read("src/components/gematria2029/SpatialMethodStage2029.jsx");
+const spatialMethodStageCss = read("src/components/gematria2029/spatialMethodStage2029.css");
+const gematriaReveal = read("src/components/gematria2029/GematriaReveal2029.jsx");
+const semanticAnimation = read("src/lib/research/semanticAnimationProjection.js");
 
 for (const required of [
   "Sod2029Shell",
@@ -67,16 +74,48 @@ assert.equal(coreProjection.includes("הצלבה · ${item.methods"), false, "ge
 assert.equal(fs.existsSync("src/lib/research/numberExpressionVerses.js"), false, "Number 2029 must not keep a parallel verse reader");
 assert.match(livingWorld, /formatTanakhRef/);
 assert.match(livingWorld, /formatVerseGematriaSuffix/);
+assert.match(livingWorld, /canonicalGraphRelationTitle/);
+assert.match(livingWorld, /canonicalFindingKindPublicLabel/);
+assert.match(livingWorld, /canonicalMediaPublicLabel/);
+assert.match(livingWorld, /onFocusContext/);
+assert.match(livingWorld, /Timeline2029/);
+assert.equal(/<Timeline2029[^>]*onSelect=/s.test(livingWorld), false, "timeline title navigation uses row.href, not onSelect");
+assert.match(livingWorld, /onInspect=\{onFocusContext \? \(row\) => onFocusContext/);
+assert.match(livingWorld, /locator: "#number-timeline-live"/);
+assert.match(page, /focusSurfaceContext/);
+assert.equal(/>graph-relation</.test(livingWorld), false, "internal graph-relation kind must never be public copy");
+assert.match(livingWorld, /CanonicalMediaFigure2029/);
+assert.match(canonicalMedia, /data-media-fit="preserve-whole-image"/);
+assert.match(canonicalMediaCss, /object-fit:contain!important/);
+assert.equal(/sod29-lw-feature-media>figure img\{[^}]*object-fit:cover/.test(livingWorldCss), false, "Number content media must preserve the whole image");
+assert.match(livingWorld, /sectionLabel: "ציר הזמן"/);
+assert.match(livingWorld, /sourceLabel: "ציר הזמן"/);
+assert.equal(livingWorld.includes("ציר ההתגלות"), false, "Number timeline must describe provenance discovery time, not imply an event timeline");
 assert.match(page, /verseGematriaRows/);
 assert.match(core, /RAZIEL MICRO/);
 assert.match(core, /סולם האפס/);
 assert.match(core, /הצלבה נסתרת/);
-assert.match(core, /METHOD INSPECTOR/);
+assert.match(core, /השיטה שבחרתם/);
 assert.match(core, /חישוב/);
 assert.match(core, /למד/);
 assert.match(core, /עולמות/);
-assert.match(core, /SPATIAL EXPLAIN · S2 LAYERED DEPTH/);
-assert.match(core, /data-miluy-spatial-explain/);
+assert.match(core, /SpatialMethodStage2029/);
+assert.equal(core.includes("function MiluySpatialExplain"), false, "Number must consume the shared Spatial Method Stage, not own a Milui renderer");
+assert.match(spatialMethodStage, /data-experience-capability="spatial-method-stage"/);
+assert.match(spatialMethodStage, /data-method-key=\{methodKey\}/);
+assert.match(spatialMethodStage, /isVerifiedMethodTrace/);
+assert.match(read("src/lib/research/gematriaTracePresentation.js"), /trace\.verification\?\.parity === true/);
+assert.match(spatialMethodStage, /HEBREW_LETTER_NAMES_ENGINE_DEFAULT/);
+for (const methodKey of ["רגיל","מילוי","מסתתר","קדמי"]) {
+  assert.equal(spatialMethodStage.includes(`"${methodKey}"`), true, `shared Spatial Method Stage missing method adapter: ${methodKey}`);
+}
+// משולש מילה (and the other prefix triangles) is drawn by the unified mathematical-structure view the same dispatcher reaches (ZURIEL 27.11.2026), not by a second dedicated stage
+assert.match(spatialMethodStage, /TraceFamilyStage2029/);
+assert.match(read("src/components/gematria2029/MethodStructure2029.jsx"), /CUMULATIVE_PREFIX/);
+assert.match(spatialMethodStage, /projectGematriaTrace/);
+assert.match(read("src/lib/research/gematriaTracePresentation.js"), /ADJACENT_DIFFERENCE/);
+assert.match(read("src/lib/research/gematriaTracePresentation.js"), /CUMULATIVE_PREFIX/);
+assert.match(spatialMethodStage, /ui_transitional_unverified/);
 assert.match(core, /traceDetail/);
 assert.match(core, /onOpenHeichal/);
 assert.match(coreProjection, /sub,soul/);
@@ -84,11 +123,34 @@ assert.match(coreProjection, /worlds:/);
 assert.match(drawer, /NumberCore2029/);
 assert.match(drawer, /fetchNumberMethodProfile/);
 assert.match(drawer, /traceDetail=\{trace\}/);
+assert.match(drawer, /data-contextual-number-surface="v1"/);
+assert.match(drawer, /data-contextual-number-mode=\{surfaceMode\}/);
+assert.match(drawer, /FOCUS · איך זה מחושב/);
+assert.match(drawer, /NUMBER PREVIEW · מה חי סביב המספר/);
+assert.match(drawer, /restoreOriginFocus/);
+assert.match(drawer, /data-experience-action="contextual-number-back"/);
+assert.match(drawer, /setSurfaceMode\("number"\)/);
+assert.match(drawer, /setSurfaceMode\("focus"\)/);
+assert.match(drawer, /updateContext = \(patch = \{\}, selectionOverride = null\)/);
+assert.match(drawer, /methodKey: nextProfile\?\.methodKey \|\| clean\(key\) \|\| null/);
+assert.match(drawer, /resultValue: nextProfile\?\.computedValue \?\? null/);
+assert.doesNotMatch(drawer, /requestAnimationFrame\(\(\) => updateContext\(\)\)/);
+assert.match(drawer, /requestedExpression \|\| \(targetNumber == null \? contextExpression : ""\)/);
+assert.match(drawer, /sameNumberPage \? parseNumberExpressionFocus\(location.search\) : null/);
+assert.match(drawerCss, /sod29-number-drawer-mode/);
+assert.match(core, /data-experience-action=\{compact \? "number-result-preview" : "number-result-page"\}/);
+assert.match(core, /onClick=\{\(\) => onOpenResult\(stageRoot\)\}/);
+assert.match(page, /onOpenResult=\{\(next\) => openNumberRoot\(next, \{ preserveFocus: true \}\)\}/);
+assert.match(frame, /data-experience-capability="contextual-sidecar"/);
+assert.match(frame, /data-desktop-projection="left-context-sidecar"/);
+assert.match(frame, /data-mobile-projection="bottom-context-sheet"/);
 assert.match(page, /traceDetail=\{trace\}/);
 assert.equal(page.includes('navigate("/heichal")'), false, "Number 2029 must not navigate to unopened Heichal");
 assert.equal(drawer.includes('go?.("/heichal"'), false, "Number Drawer must not navigate to unopened Heichal");
-assert.match(coreCss, /\.sod29-miluy-spatial/);
-assert.match(coreCss, /prefers-reduced-motion/);
+assert.match(spatialMethodStageCss, /\.sod29-spatial-method-stage/);
+assert.match(spatialMethodStageCss, /prefers-reduced-motion/);
+assert.match(spatialMethodStageCss, /var\(--s29-/);
+assert.equal(/#[0-9a-f]{3,8}/i.test(spatialMethodStageCss), false, "shared Spatial Method Stage must consume canonical semantic tokens, not own a hex palette");
 
 // Shared Method Lens 2029 — evidence-first, deterministic, same consumer in Calculator + Number.
 assert.match(methodLensModel, /getNumberLookup/);
@@ -119,8 +181,14 @@ assert.match(frame, /openNumber/);
 assert.match(frame, /capability === "number"/);
 assert.match(frame, /NumberDrawer2029/);
 assert.match(provider, /\(2029\\\/\)\?number/);
-assert.match(page, /GOLDEN_878_JOURNEY_ID\s*=\s*"golden:878:v1"/);
-assert.match(page, /navigate\("\/world"\)/);
+assert.match(page, /import \{ GOLDEN_WORLD_JOURNEY_878 \} from "\.\.\/lib\/research\/worldJourneyProjection\.js"/);
+assert.match(page, /GOLDEN_878_JOURNEY_ID\s*=\s*GOLDEN_WORLD_JOURNEY_878\.id/);
+assert.match(page, /GOLDEN_878_JOURNEY_OPEN\s*=\s*GOLDEN_WORLD_JOURNEY_878\.locked !== true/);
+assert.match(page, /if \(GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878\.rootValue/, "locked Golden 878 must not be preset from Number");
+assert.match(fs.readFileSync("src/lib/research/worldJourneyProjection.js", "utf8"), /id: "golden:878:v1"[\s\S]*locked: import\.meta\.env\?\.VITE_FUNCTIONAL_UNIFIED_PREVIEW !== "true"/);
+assert.equal(GOLDEN_WORLD_JOURNEY_878.locked, true, "non-functional builds retain the historical availability profile");
+assert.match(page, /journeySemanticId:\s*GOLDEN_878_JOURNEY_ID/);
+assert.match(page, /navigate\("\/world\?focus=context"\)/);
 assert.match(app, /path="\/2029\/number\/:value"/);
 assert.match(app, /Number2029Page/);
 
@@ -205,15 +273,13 @@ for (const required of [
   'מד ניווט חי',
   'מסע אישי',
   'המספר ומשפחתו',
-  'toggleTheme',
 ]) {
   assert.equal(livingWorld.includes(required), true, `Living Number renderer missing semantic capability: ${required}`);
 }
 assert.match(livingWorldCss, /prefers-reduced-motion/);
 assert.match(livingWorldCss, /var\(--s29-/);
 assert.equal(/#[0-9a-f]{3,8}/i.test(livingWorldCss), false, "Living Number page-local renderer must consume canonical theme tokens, not own a hex palette");
-assert.match(lightRoutes, /\/2029\\\/number/);
-assert.match(core, /style=\{compact \? NUMBER_CORE_PALETTE : undefined\}/);
+assert.doesNotMatch(core, /NUMBER_CORE_PALETTE/, "embedded Number core must inherit the selected Frame palette");
 assert.match(core, /data-experience-action="number-life-seal"/);
 assert.match(core, /data-experience-capability="number-system-methods"/);
 assert.equal(livingWorld.includes("sod29-lw-search"), false, "Living Number must not duplicate the NumberCore search");
@@ -290,8 +356,10 @@ for (const selector of new Set(numberBrowserSelectors)) {
   );
 }
 
-const rewrite = (vercel.rewrites || []).find((row) => row.source === "/2029/number/(.*)");
-assert.ok(rewrite, "missing isolated Number 2029 preview rewrite");
+const rewrite = (vercel.rewrites || []).find(
+  (row) => row.source === "/2029/number/(.*)" && !Array.isArray(row.has),
+);
+assert.ok(rewrite, "missing unconditional human Number 2029 preview rewrite");
 assert.equal(rewrite.destination, "/2029.html");
 
 assert.match(css, /prefers-reduced-motion/);
@@ -305,3 +373,14 @@ for (const visual of [
 }
 
 console.log("2029 Number preview acceptance: PASS");
+
+assert.doesNotMatch(drawer, /GematriaReveal2029/);
+assert.match(gematriaReveal, /buildSemanticAnimationProjection/);
+assert.match(gematriaReveal, /data-semantic-animation-version="1"/);
+assert.match(semanticAnimation, /Projection only: no arithmetic, DB, UI, renderer, or truth mutation/);
+
+{
+  const coreSrc = read("src/components/number2029/NumberCore2029.jsx");
+  assert.match(coreSrc, /stageCrossing\.partner\} · \{publicMethodLabel\(method\)\} = \{method\.value\}/, "crossing chips must label each operand explicitly");
+  console.log("Crossing operand ownership labels: PASS");
+}

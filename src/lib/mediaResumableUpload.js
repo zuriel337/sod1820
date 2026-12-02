@@ -16,12 +16,27 @@ export function encodeTusMetadata(metadata = {}) {
     .join(",");
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal?.aborted) {
+    reject(new DOMException("The operation was aborted", "AbortError"));
+    return;
+  }
+  const timer = setTimeout(() => {
+    signal?.removeEventListener?.("abort", abort);
+    resolve();
+  }, ms);
+  const abort = () => {
+    clearTimeout(timer);
+    signal?.removeEventListener?.("abort", abort);
+    reject(new DOMException("The operation was aborted", "AbortError"));
+  };
+  signal?.addEventListener?.("abort", abort, { once: true });
+});
 
-async function resumeOffset(uploadUrl, token, signal) {
-  const r = await fetch(uploadUrl, {
+async function resumeOffset(uploadUrl, token, signal, fetchImpl, requestHeaders) {
+  const r = await fetchImpl(uploadUrl, {
     method: "HEAD",
-    headers: { "Tus-Resumable": TUS_VERSION, "x-signature": token },
+    headers: { ...requestHeaders, "Tus-Resumable": TUS_VERSION, "x-signature": token },
     signal,
   });
   if (!r.ok) throw new Error(`tus_head_${r.status}`);
@@ -30,7 +45,7 @@ async function resumeOffset(uploadUrl, token, signal) {
   return offset;
 }
 
-export async function uploadResumableMedia(file, intent, { onProgress, signal, retryDelays = [0, 1000, 3000, 5000, 10000] } = {}) {
+export async function uploadResumableMedia(file, intent, { onProgress, signal, retryDelays = [0, 1000, 3000, 5000, 10000], fetchImpl = fetch, getRequestHeaders = null } = {}) {
   if (!file || typeof file.size !== "number") throw new Error("file_required");
   if (!intent?.tus?.endpoint || !intent?.signed_upload?.token) throw new Error("tus_intent_required");
   if (Number(intent.size) !== file.size) throw new Error("size_changed_after_intent");
@@ -44,9 +59,10 @@ export async function uploadResumableMedia(file, intent, { onProgress, signal, r
     contentType: intent.mime,
   });
 
-  const created = await fetch(intent.tus.endpoint, {
+  const created = await fetchImpl(intent.tus.endpoint, {
     method: "POST",
     headers: {
+      ...await getRequestHeaders?.(intent.tus.endpoint),
       "Tus-Resumable": TUS_VERSION,
       "Upload-Length": String(file.size),
       "Upload-Metadata": metadata,
@@ -67,14 +83,17 @@ export async function uploadResumableMedia(file, intent, { onProgress, signal, r
     let lastError;
 
     for (const delay of retryDelays) {
-      if (delay) await sleep(delay);
+      if (delay) await sleep(delay, signal);
       const attemptOffset = offset;
       const end = Math.min(attemptOffset + chunkSize, file.size);
       const chunk = file.slice(attemptOffset, end);
+      // Revalidate before each chunk; an account change is not a network retry.
+      const requestHeaders = await getRequestHeaders?.(uploadUrl);
       try {
-        const r = await fetch(uploadUrl, {
+        const r = await fetchImpl(uploadUrl, {
           method: "PATCH",
           headers: {
+            ...requestHeaders,
             "Tus-Resumable": TUS_VERSION,
             "Upload-Offset": String(attemptOffset),
             "Content-Type": "application/offset+octet-stream",
@@ -92,8 +111,9 @@ export async function uploadResumableMedia(file, intent, { onProgress, signal, r
         break;
       } catch (error) {
         lastError = error;
+        const resumeHeaders = await getRequestHeaders?.(uploadUrl);
         try {
-          const serverOffset = await resumeOffset(uploadUrl, token, signal);
+          const serverOffset = await resumeOffset(uploadUrl, token, signal, fetchImpl, resumeHeaders);
           if (serverOffset > file.size) throw new Error("tus_server_offset_too_large");
           offset = serverOffset;
           if (offset >= file.size) {
@@ -109,5 +129,23 @@ export async function uploadResumableMedia(file, intent, { onProgress, signal, r
     if (!patched) throw lastError || new Error("tus_patch_failed");
   }
 
-  return { ok: true, uploadUrl, bucket: intent.bucket, path: intent.path, size: file.size, mime: intent.mime };
+  // TUS completion is transport only. It is never governed DONE: only verifyUploadedMedia() (the
+  // media-upload-intent `verify` read-back) can return a verified receipt.
+  return { transport_complete: true, verified: false, uploadUrl, bucket: intent.bucket, path: intent.path, size: file.size, mime: intent.mime };
+}
+
+// Completion boundary: ask media-upload-intent to read the stored object back and compare it with the
+// declared intent. Resolves with the verified receipt, or throws — transport success alone never does.
+export async function verifyUploadedMedia(intent, { endpoint, accessToken, sha256, signal, fetchImpl = fetch } = {}) {
+  if (!endpoint || !accessToken) throw new Error("verify_endpoint_required");
+  const scope = intent?.scope || (intent?.bucket === "media" ? "public" : "submission");
+  const r = await fetchImpl(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ action: "verify", scope, path: intent.path, size: intent.size, mime: intent.mime, ...(sha256 ? { sha256 } : {}) }),
+    signal,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok !== true || d.verified !== true || !d.receipt || d.receipt.path !== intent.path) throw new Error(`media_not_verified:${d.error || (d.checks ? JSON.stringify(d.checks) : r.status)}`);
+  return d;
 }
