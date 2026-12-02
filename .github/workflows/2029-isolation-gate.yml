@@ -2,6 +2,7 @@ name: 2029 Isolation Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/lib/research/**"
       - "src/components/research/**"
@@ -104,6 +105,7 @@ concurrency:
 
 jobs:
   hard-isolation:
+    if: ${{ github.event.pull_request.draft != true }}
     # Playwright 1.55 supports Ubuntu 24.04; latest can select unsupported 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 20

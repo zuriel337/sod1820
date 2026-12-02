@@ -21,6 +21,7 @@ name: Observability/SEO Build Gate
 # pull_request trigger below.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
   workflow_dispatch: {}
 
@@ -31,6 +32,7 @@ concurrency:
 
 jobs:
   gate:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
