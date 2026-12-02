@@ -1,5 +1,4 @@
 import { canonicalPostCategories, postCategoryFilterNames } from "../postCategoryIdentity.js";
-import { publicPostUnitHref } from "../publicPostUrls.js";
 import { CONTENT_SERIES_2029 } from "./contentSeries2029Identity.js";
 import { PUBLIC_POST_SUPPRESSED_TAGS, hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 
@@ -20,22 +19,13 @@ export function postsTaxonomyScope2029(kind, value) {
   const series = CONTENT_SERIES_2029.find(spec => spec.membership.some(member => member.field === "categories" && member.value === key));
   // The entrance /category/וידאו and its results stay. The wording is for readers (no maintenance wording): it names the category and does not claim to be the list of all videos.
   const legacyVideo = key === "וידאו";
-  let sourceLink = null;
-  if (legacyVideo) sourceLink = { href: "/or-geula", label: "לסרטוני אור הגאולה במקור" };
-  if (key === "תפילות") {
-    // The prayer in post 31 already has an authored destination in the public reader.
-    sourceLink = {
-      href: publicPostUnitHref({ slug: "תפילה-לרפואה-של-רבי-שלמה-יהודה-הינוקא", source: "wordpress" }, "prayer-ending"),
-      label: "לנוסח התפילה לרפואה של הינוקא",
-    };
-  }
   return { kind, key,
     label: legacyVideo ? "וידאו" : key,
     compatibilityNote: legacyVideo
       ? "הפוסטים שבקטגוריה וידאו. סרטונים מופיעים גם בפוסטים אחרים."
       : series ? "זו קטגוריה של פוסטים. רשימת הסדרה מציגה רק פריטים ששיוכם לסדרה הוגדר." : null,
     seriesLink: series ? { href: `/2029/posts?series=${encodeURIComponent(series.key)}`, label: `לסדרת ${series.label}` } : null,
-    sourceLink,
+    sourceLink: legacyVideo ? { href: "/or-geula", label: "לסרטוני אור הגאולה במקור" } : null,
     mediaLinks: legacyVideo ? [{ href: "/2029/posts?media=video", label: "לפוסטים עם וידאו" }, { href: "/2029/posts?media=video&view=videos", label: "לכל הסרטונים" }] : null,
   };
 }
