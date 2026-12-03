@@ -71,3 +71,13 @@ export function declaredNumbersFromHtml2029(html, minCount = 3) {
   }
   return order.filter((value) => counts.get(value) >= minCount).sort((a, b) => counts.get(b) - counts.get(a) || order.indexOf(a) - order.indexOf(b));
 }
+
+// Editorial titles do not use dashes as separators (ZURIEL 3.12.2026 round 8): the part before a spaced dash ("A — B", "A – B", "A - B") or bar ("A | B") is the title,
+// every part after it is a subtitle line set by size, colour, line and spacing. Original spelling, quotes, identifiers and in-word hyphens ("י-הוה", "FZ1073") stay.
+export const TITLE_SEPARATOR_2029 = /\s+[\u2014\u2013]\s+|\s+-\s+|\s+\|\s+/;
+export function titleParts2029(title) {
+  const pieces = String(title ?? "").split(new RegExp(`(${TITLE_SEPARATOR_2029.source})`, "g"));
+  const parts = [], separators = [];
+  pieces.forEach((piece, index) => { (index % 2 ? separators : parts).push(piece); });
+  return parts.length > 1 && parts.every((part) => part.trim()) ? { parts: parts.map((part) => part.trim()), separators } : { parts: [clean(title)], separators: [] };
+}

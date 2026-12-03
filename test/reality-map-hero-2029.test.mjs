@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { declaredNumbersFromHtml2029, HERO_KINDS_2029, HERO_MEDALS_2029, realityMapHeroFor } from "../src/lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, HERO_KINDS_2029, HERO_MEDALS_2029, realityMapHeroFor, titleParts2029 } from "../src/lib/research/realityMapHero2029.js";
 
 // The opening of a reality-map Post (ZURIEL 3.12.2026 round 6; Design V2 §10). A projection of the existing header from facts the Post carries.
 
@@ -55,6 +55,13 @@ test("the story's numbers are the ones the Post itself keeps declaring, from its
   assert.deepEqual(declaredNumbersFromHtml2029(html, 1), ["631", "83", "14"], "a single digit is never an identity");
   assert.deepEqual(declaredNumbersFromHtml2029(null), []);
   assert.deepEqual(declaredNumbersFromHtml2029("<p>no numbers</p>"), []);
+});
+
+test("editorial titles split at a spaced dash or bar into a title and subtitle lines; in-word hyphens, quotes and identifiers stay", () => {
+  assert.deepEqual(titleParts2029("טיסה 1073 — 14,000 רגל, 363 | רמזים חזקים"), { parts: ["טיסה 1073", "14,000 רגל, 363", "רמזים חזקים"], separators: [" — ", " | "] });
+  assert.deepEqual(titleParts2029("בנט – לשון המאזניים?").parts, ["בנט", "לשון המאזניים?"]);
+  for (const keep of ["משיח י-הוה", "בן־דוד ״ימין״", "FZ1073", "— פתיחה", "שלום —", ""]) assert.equal(titleParts2029(keep).parts.length, 1, keep);
+  const t = titleParts2029("א — ב"); assert.equal(t.parts[0] + t.separators[0] + t.parts[1], "א — ב", "the separator text round-trips");
 });
 
 test("scope: the opening is wired only for the reality-map series and its CSS answers only to data-reality-map", () => {

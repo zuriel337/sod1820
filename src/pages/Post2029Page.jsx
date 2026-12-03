@@ -25,7 +25,7 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
-import { declaredNumbersFromHtml2029, realityMapHeroFor } from "../lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
 import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
@@ -1074,6 +1074,13 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       : String(post.date || post.modified || "").slice(0, 10);
   // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
   const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), hasVideo: postReadingCoverYieldsToVideo2029(post), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
+  // The title of a reality-map opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
+  // The separator text stays in the h1 (hidden from display and assistive technology), so the live title text is unchanged.
+  const heroTitleText = humanContentTitle(post.title, { max: 0 });
+  const heroTitle = mapHero ? titleParts2029(heroTitleText) : { parts: [heroTitleText], separators: [] };
+  const heroTitleNodes = heroTitle.parts.length > 1
+    ? heroTitle.parts.map((part, index) => index === 0 ? part : <React.Fragment key={index}><span className="sod29-title-sep" aria-hidden="true">{heroTitle.separators[index - 1]}</span><span className="sod29-title-sub">{part}</span></React.Fragment>)
+    : heroTitleText;
   const visibleSourceLabel = isBennettMaster
     ? "בנט · המשך לציר הבחירות"
     : isFz1073Master
@@ -1593,7 +1600,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       <div className="sod29-reading-hero-grid" {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
         {cover}
         <div className="sod29-reading-hero-copy">
-          <h1>{humanContentTitle(post.title, { max: 0 })}</h1>
+          <h1>{heroTitleNodes}</h1>
           {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapHero && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />

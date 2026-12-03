@@ -58,9 +58,26 @@ html[data-theme-2029="dark"] .sod29-main:has(.sod29-reading-post[data-reality-ma
 
 .sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(h2,h3)[data-sod-role="title"]::after{margin-inline:auto}
 
-/* centring by what is rendered: a short sentence is its own width, centred; a long one fills the line and starts at the reading edge */
-.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] > :is(p[data-sod-role="short"],p[data-map-essence]):not([data-sod-dup]){
-  inline-size:fit-content;max-inline-size:100%;margin-inline:auto;text-wrap:balance;
+/* THE FRONT OF A UNIT IS CENTRED AS A WHOLE (ZURIEL 3.12.2026 round 8): titles, rules and ornaments, short statements, gematria lines, tables and quotation blocks, including historical
+   content that was never marked by the new standard. A short statement is its own width, balanced, centred even when the stored copy pushed it to an edge (a stored inline
+   margin or alignment); the byline and long running text below are the only start-aligned parts. Depth (details, expansions) is not part of the front. */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(p[data-sod-role="short"],p[data-map-essence]):not([data-sod-signature],[data-sod-dup],details *){
+  text-align:center!important;inline-size:fit-content;max-inline-size:100%;margin-inline:auto!important;text-wrap:balance;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(table,blockquote):not(details *){
+  margin-inline:auto!important;inline-size:fit-content;max-inline-size:100%;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] table:not(details *) :is(th,td){text-align:center}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(h1,h2,h3)[data-sod-role="title"]{text-align:center!important}
+
+/* loading and operation status lines of the unit's own tools are part of the front: centred with it */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is([role="status"],.sod29-pu-sources-note):not(details *){text-align:center!important;margin-inline:auto!important;inline-size:fit-content;max-inline-size:100%}
+
+/* a title never keeps a dash or bar as a separator: the first part is the title; every later part is a subtitle line set by size, colour, line and spacing (text unchanged) */
+.sod29-reading-post[data-reality-map] :is(h1,h2,h3) .sod29-title-sep{display:none}
+.sod29-reading-post[data-reality-map] :is(h1,h2,h3) .sod29-title-sub{
+  display:block;margin-block-start:.3em;font-size:.62em;line-height:1.3;font-weight:700;letter-spacing:.01em;text-wrap:balance;text-shadow:none;
+  color:color-mix(in oklab,var(--uf,var(--hero-accent,var(--lf-1))) 62%,var(--lf-ink-base));-webkit-text-fill-color:currentColor;
 }
 
 /* the writer's signature is a byline: it starts at the reading edge (right in Hebrew, left in English), small and quiet, outside the centred front composition.

@@ -128,6 +128,31 @@ test("the writer's signature is marked as a byline; a statement that merely star
   assert.equal(sig.style.fontWeight, "800", "every other authored style stays");
 });
 
+test("a unit title never keeps a dash or bar as a separator: the first part is the title, later parts are subtitle lines, the text itself is unchanged", () => {
+  const html = (title) => `<section data-sod-unit="u1"><h2 data-sod-role="title">${title}</h2><p data-sod-role="short">x</p></section>`;
+  const f = JSON.stringify;
+  const heading = (title) => { const dom = new JSDOM(""); globalThis.document = dom.window.document; try { return JSDOM.fragment(realityMapLiveUnitsHtml2029(html(title))).querySelector("h2"); } finally { delete globalThis.document; } };
+  const h = heading("ממשלת אייזנקוט — מושבעת | 5787");
+  assert.equal(h.textContent, "ממשלת אייזנקוט — מושבעת | 5787", "the title text is unchanged");
+  assert.deepEqual([...h.querySelectorAll(".sod29-title-sub")].map((n) => n.textContent), ["מושבעת", "5787"]);
+  assert.equal(h.querySelectorAll(".sod29-title-sep[aria-hidden='true']").length, 2);
+  assert.equal(h.firstChild.nodeValue, "ממשלת אייזנקוט");
+  // in-word hyphens, maqaf, quotes and identifiers are original orthography and stay in the title
+  for (const keep of ["משיח י-הוה", "בן־דוד ״ימין״", "FZ1073 - חדש".replace(" - ", "-")]) assert.equal(heading(keep).querySelector(".sod29-title-sub"), null, keep);
+  // a dash at the edge is not a separator
+  assert.equal(heading("— פתיחה").querySelector(".sod29-title-sub"), null);
+  assert.equal(heading("שלום —").querySelector(".sod29-title-sub"), null);
+  assert.ok(f(h.outerHTML));
+});
+
+test("front shorts are centred: a stored inline !important edge alignment is dropped on the displayed copy only", () => {
+  const f = run(unit('<p data-sod-role="short" style="text-align:right!important;margin:0;font-weight:700">דוד = 14</p><p data-sod-role="short" style="text-align:center!important">מרכז</p>'));
+  const [a, b] = [...f.querySelectorAll("p[data-sod-role='short']")];
+  assert.equal(a.style.textAlign, "");
+  assert.equal(a.style.fontWeight, "700");
+  assert.equal(b.style.textAlign, "center");
+});
+
 test("scope: the transform is wired only to the reality-map series, and its CSS only answers to data-reality-map", () => {
   const page = fs.readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
   assert.match(page, /protoOn && realityMap\.active \? realityMapLiveUnitsHtml2029\(arranged\) : arranged/);

@@ -17,6 +17,7 @@
 //   5. Editorial emphasis: the first phrase of each result, and any phrase named in the unit's heading, is a key phrase (full family colour); the rest are calm.
 //   6. Words of a unit that are tied to one of its gematria phrases become links to the same destination, in the family colour (first occurrence per paragraph).
 import { numberExpressionFocusHref, isRegularMethodIdentity } from "./numberExpressionFocus.js";
+import { TITLE_SEPARATOR_2029 } from "./realityMapHero2029.js";
 
 const HEBREW = "א-ת";
 const rootOf = (value) => String(value).replace(/,/g, "").replace(/0+$/, "") || "0";
@@ -145,6 +146,33 @@ function linkKeywords(unit, words, doc, familyOf) {
   }
 }
 
+
+// A unit title never uses a dash or bar as a separator: the first part stays the title and each later part becomes a subtitle line (CSS sets size, colour and spacing).
+// The separator text stays in the document, hidden from the display and from assistive technology, so the title text itself is unchanged.
+function splitTitleSeparators(heading, doc) {
+  const separator = new RegExp(TITLE_SEPARATOR_2029.source);
+  if (!separator.test(heading.textContent || "") || heading.querySelector(".sod29-title-sub")) return;
+  let container = heading, split = false;
+  for (const node of [...heading.childNodes]) {
+    if (node.nodeType !== 3) { if (container !== heading) container.append(node); continue; }
+    let rest = node.nodeValue;
+    const hasNext = Boolean(node.nextSibling);
+    node.remove();
+    for (;;) {
+      const match = separator.exec(rest);
+      const before = match ? rest.slice(0, match.index) : rest;
+      if (before) container.append(doc.createTextNode(before));
+      if (!match) break;
+      const after = rest.slice(match.index + match[0].length);
+      if (container === heading && !clean(heading.textContent) || !clean(after) && !hasNext) { container.append(doc.createTextNode(match[0] + after)); break; }
+      const sep = doc.createElement("span"); sep.className = "sod29-title-sep"; sep.setAttribute("aria-hidden", "true"); sep.textContent = match[0];
+      const sub = doc.createElement("span"); sub.className = "sod29-title-sub";
+      heading.append(sep, sub); container = sub; split = true; rest = after;
+    }
+  }
+  if (split) heading.setAttribute("data-sod-title-split", "true");
+}
+
 // string -> string. Outside a browser (no DOM) the displayed copy passes through unchanged.
 export function realityMapLiveUnitsHtml2029(html) {
   if (!globalThis.document?.createElement || typeof html !== "string" || !html.includes("data-sod-unit")) return html;
@@ -166,6 +194,7 @@ export function realityMapLiveUnitsHtml2029(html) {
   for (const unit of [...units].reverse()) {
     const heading = unit.querySelector(":scope > :is(h2,h3)");
     const headingText = clean(heading?.textContent);
+    for (const title of own(unit, ":is(h2,h3)[data-sod-role='title']")) splitTitleSeparators(title, doc);
     const lead = heading?.querySelector(carrierSelector) || own(unit, carrierSelector)[0];
     const leadValue = lead ? carrierValue(lead) : null;
     if (leadValue != null) unit.setAttribute("data-fam", familyOf(leadValue));
@@ -197,6 +226,10 @@ export function realityMapLiveUnitsHtml2029(html) {
         return m && shown.has(`${clean(m[1])}|${numberOf(m[2])}`);
       });
       if (repeats) { p.setAttribute("data-sod-dup", "true"); p.hidden = true; }
+    }
+    // front text (a short statement) is centred: a stored inline !important that pushes it to an edge is dropped on the displayed copy only
+    for (const p of unit.querySelectorAll(":scope > p[data-sod-role='short']")) {
+      if (/text-align\s*:\s*(?:start|right|left|end|justify)\s*!important/i.test(p.getAttribute("style") || "")) { p.style.removeProperty("text-align"); if (!p.getAttribute("style")) p.removeAttribute("style"); }
     }
     // the writer's signature ("מאת יניב לוי", "By …") is a short byline, not a centred statement: it starts at the reading edge (CSS keys on this attribute)
     for (const p of unit.querySelectorAll(":scope > p")) {
