@@ -5470,6 +5470,7 @@
     "users.update"
    ],
    "buttons": [
+    "אשר והחל",
     "שאל"
    ],
    "tests": [
@@ -8020,7 +8021,7 @@
    "routesWithAnyTest": 11,
    "rpcs": 67,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 103
   },
   "services": {
    "routes": 9,

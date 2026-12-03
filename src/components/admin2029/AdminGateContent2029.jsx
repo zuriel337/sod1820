@@ -1,10 +1,12 @@
 // Gate: ניהול תוכן. Quick access only (ZURIEL 1.12.2026: "אין להציג את כל עולם המחקר בתוך מרכז הניהול. רק פעולות ניהול
 // וקישורים למקומות המתאימים"). Editing happens where the content lives (the admin unit editor inside the post, the World review,
 // the Heichal); this gate lists what was published lately and opens the right place.
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { getPostsFromSupabase } from "../../lib/supabaseApi2029.js";
 import { ReadState, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+
+const AdminCipherMediaBatch2029 = lazy(() => import("./AdminCipherMediaBatch2029.jsx"));
 
 const PLACES = [
   { to: "/2029/posts", label: "כל הפוסטים", note: "עריכה בתוך הפוסט: כלי היחידה למנהל" },
@@ -36,6 +38,7 @@ export default function AdminGateContent2029() {
         <p className="adm29-note">{fmt(d.total)} פוסטים ציבוריים. טיוטות ופוסטים שנותבו לפורום אינם ברשימה הזו.</p>
       </>}</ReadState>
     </section>
+    <Suspense fallback={null}><AdminCipherMediaBatch2029 /></Suspense>
     <section className="adm29-panel" aria-label="מדיה">
       <h3>מדיה וגלריה</h3>
       <p className="adm29-note">העלאה, אצירה ו־OCR קיימים בשרת (media-upload-intent, gallery-ocr, upload-image) וטרם חוברו לממשק 2029. חיבורם ממתין להחלטה על המקום: כאן או בתוך הפוסט.</p>
