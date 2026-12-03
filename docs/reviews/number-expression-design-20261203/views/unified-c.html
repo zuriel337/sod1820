@@ -237,6 +237,13 @@ svg text{font-family:inherit}
 .hbar span.n2{background:color-mix(in srgb,var(--accent) 22%,var(--cardSoft))}
 .hbar span b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
 @container st (max-width:520px){.hbar{flex-direction:column}.hbar span{width:100%!important}}
+
+/* מונה קומפקטי — רכיב משותף יחיד (תצוגה) */
+.cnt{display:inline-flex;align-items:baseline;gap:5px;max-width:100%;padding:3px 10px;border:1px solid var(--line,#8884);border-radius:999px;font-size:14px;white-space:nowrap}
+.cnt b{font-variant-numeric:tabular-nums;font-size:16px}
+.cnt-i{all:unset;cursor:pointer;font-size:12.5px;color:var(--accent,#1957D9);text-decoration:underline;padding:6px 4px;min-height:24px}
+.cnt-d{margin-top:8px;font-size:13px;line-height:1.6;border-top:1px dashed var(--line,#8884);padding-top:6px}
+.cnt-d p{margin:3px 0}
 </style></head><body>
 <div class="pv-bar" role="toolbar" aria-label="בקרות תצוגת עיצוב (לא חלק מהמוצר)">
  <b>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳)</b>
@@ -315,7 +322,7 @@ const stdIndex = {}; // ביטוי -> ערך (רגיל) מתוך הרשימות 
 Object.values(N).forEach(n=>{ n.std.list.forEach(t=>stdIndex[t]=n.v); });
 Object.values(PH).forEach(p=>stdIndex[p.t]=p.std);
 
-const S = { admin:false, theme:'night', vp:'desk', guest:true, state:'normal', open:'design', route:'gate', trail:[], subject:null, ai:{}, aiMode:'ok', quota:3, saved:{}, sheet:null, quick:null, toast:'', log:[], logOpen:false, modal:null, here:{} , compTab:'ctx', loadT:0, deepLens:'gem', mapMethod:'רגיל', tab:'eq', q:'' };
+const S = { admin:false, cnt:null, theme:'night', vp:'desk', guest:true, state:'normal', open:'design', route:'gate', trail:[], subject:null, ai:{}, aiMode:'ok', quota:3, saved:{}, sheet:null, quick:null, toast:'', log:[], logOpen:false, modal:null, here:{} , compTab:'ctx', loadT:0, deepLens:'gem', mapMethod:'רגיל', tab:'eq', q:'' };
 const FLAG = { heichal:true, raziel:true, journey:true }; // מצב חי (3.12.2026): lock_heichal / lock_raziel_site / lock_life_journey = enabled(נעול)
 
 /* ===== measurement (מציג בלבד — לא שולח כלום) ===== */
@@ -513,7 +520,7 @@ function phrasePage(k){
   const matrix = `<div class="hall flat" data-sec="כל השיטות"><div class="row"><b>הערך בכל שיטה</b><span class="badge">${rows.length}${p.isNew?' (נחשב ברגיל בלבד)':''}</span></div><div class="grid-eq" style="margin-top:8px">${rows.map(([m,v])=>`<a class="chip" href="#n-${v}" data-act="num" data-v="${v}"><span class="muted">${esc(m)}</span>${coin(v,'sm')}</a>`).join('')}</div>${p.isNew?'<p class="muted" style="font-size:12.5px;margin:8px 0 0">שאר השיטות יחושבו בלחיצה — במנוע הקנוני בלבד.</p>':''}</div>`;
   const head = `<div class="hall" data-sec="זהות"><div class="row"><h2 style="font-size:clamp(24px,4cqi,34px)">${esc(p.t)}</h2>${p.isNew?'<span class="badge disc">ביטוי חדש</span>':'<span class="badge">מאומת</span>'}<div class="sp"></div>${coin('= '+p.std,'lg')}<span class="badge">רגיל</span></div>${p.isNew?`<p class="muted" style="margin:8px 0 0">הביטוי חושב עכשיו ועוד לא נחקר. הוא יהפוך לדף ציבורי פתוח לאינדוקס רק אחרי קליטה וכותרת (עד אז <code>noindex</code>). שמירה למחקר או הצעה לאימות הן פעולות אנושיות — לא פרסום אוטומטי.</p>`:`<p class="muted" style="margin:8px 0 0">דף ביטוי עצמאי: כתובת, זהות ותוכן משלו. דף המספר ${p.std} הוא ישות נפרדת שאליה אפשר לעבור ולחזור.</p>`}<div style="margin-top:8px">${actions()}</div></div>`;
   const cont = `<div class="hall flat" data-sec="המשיכו"><div class="row"><button class="btn is-primary" data-act="deep" data-k="heichal">מצב מחקר (היכל)</button><button class="btn" data-act="stub" data-s="calc">פתחו במחשבון</button><button class="btn" data-act="stub" data-s="midrash">בית מדרש</button>${p.isNew?`<button class="btn" data-act="save">☆ שמרו למחקר</button>`:''}</div></div>`;
-  if(V==='C') return `<div class="page">${aiTop(head)}${crossBlock()}${label('עולם הנושא')}${worldsPhraseNote(p)}${label('הגימטריה לפי שיטות (משפחות המרשם)')}${worldsPhrase(p)}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}${label('היסטוריה ופעילות')}${historyPhrase(p)}</div>`;
+  if(V==='C') return `<div class="page">${aiTop(head)}${crossBlock()}${label('עולם הנושא')}${worldsPhraseNote(p)}${label('הגימטריה לפי שיטות (משפחות המרשם)')}${worldsPhrase(p)}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}${label('פעילות')}${historyPhrase(p)}</div>`;
   if(V==='A') return `<div class="page"><div class="split s2">${head}${aiBlock(false)}</div>${label('הערך בכל השיטות')}${matrix}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}</div>`;
   return `<div class="page">${aiBlock(true)}${head}<div class="atlas-main"><div>${matrix}</div><div>${eq}${cont}</div></div></div>`;
 }
@@ -633,12 +640,12 @@ function numberC(n){
    ${crossBlock()}
    ${pulseBlock(n)}
    ${poor?`<div class="hall flat" data-sec="מה כן יש"><b>מספר שקט — אבל לא סגור.</b><p class="muted" style="margin:4px 0 8px">${n.v} נושא ${n.phrases} ביטויים ו־${n.verses.n} פסוקים. הוא מוביל הלאה דרך הפירוק המתמטי והפסוקים.</p>${mathChips(n)}</div>`:''}
-   ${label('עולמות הנושא — ביטויים שווים לפי עולם')}${worldsThematic(n)}${label('הגימטריה לפי שיטות (משפחות המרשם)')}${worldsNumber(n)}
+   ${label(`העולמות החיים של ${n.v} — לפי חומר העץ`)}${worldsThematic(n)}${label('הגימטריה לפי שיטות (משפחות המרשם)')}${worldsNumber(n)}
    ${n.nb.length?treeTeaser(n):`<div class="hall flat" data-sec="טעימה מעץ החיבורים"><b>טעימה מעץ החיבורים</b>${tree(n,120)}</div>`}
    ${label('מה מצאנו על '+n.v)}${stories(n)}
    ${rulerPos(n)}
    ${poor?'':label('מהות מתמטית ומשפחות')+`<div class="hall flat" data-sec="מתמטיקה">${mathChips(n)}</div>`}
-   ${label('היסטוריה ופעילות')}${historyBlock(n.v)}
+   ${label('פעילות')}${historyBlock(n.v)}
    ${label('העמקה והמשך מסע — אותו הקשר')}${crossDoors(n)}
    <div class="row"><button class="btn is-primary" data-act="surprise">🎲 גלו לי משהו</button><button class="btn" data-act="go" data-r="gate">חיפוש חדש</button></div>
   </div>`;
@@ -845,25 +852,32 @@ function compPanel(ctx){
 /* עולמות נושאיים (worlds_color_law v2 · src/lib/worlds.js · nodes.metadata.world + gematria_words.world) */
 const WFAM={geula:['גאולה וקודש','#c9a227'],shem:['שמות הקודש ואלוהות','#d4af37'],din:['דין וסטרא אחרא','#d64545'],olam:['עולם ואקטואליה','#6b7a99']};
 const W2F={'גאולה':'geula','חתימות 1820':'geula','מקומות קדושים':'geula','תורה וקודש':'geula','שמות הקודש':'shem','מלחמה ותיקון':'din','אקטואליה ואומות':'olam','דמויות בנות-זמננו':'olam'};
-const WORLDS_REAL={
- 1237:{pool:31,noWorld:29,w:[['גאולה',5,['יהוה ישמח במשיחיו בעתה','תתגלה אלי משיח']],['מלחמה ותיקון',2,[]],['אקטואליה ואומות',1,[]],['תורה וקודש',1,[]]]},
- 1820:{pool:34,noWorld:28,w:[['גאולה',0,['המשיח בדרך צריך להתעורר','התגלות המשיח תריג','עת התגלותי כמשיח בימינו','פתרון הסוד תאריכי משיחי'],4],['חתימות 1820',2,['הנני עשה חדשה עתה תצמח'],1],['תורה וקודש',0,['יפיצו המכון לאמיתות התורה'],1]]},
- 424:{pool:37,noWorld:37,w:[['גאולה',3,[]],['דמויות בנות-זמננו',1,[]],['מקומות קדושים',1,[]]]},
- 631:{pool:13,noWorld:11,w:[['גאולה',1,['סיום תהליך הגאולה']],['שמות הקודש',0,['יהוה מצמיח אותי']]]}
+/* העולמות החיים של מספר = ישויות העץ המשויכות לעולם (nodes.metadata.world, fetchNumberWorlds → buildWorldCards: רק עולמות עם חומר חי מצורף) —
+   לצד שיוך ביטויי הגימטריה (gematria_words.world, גלוי לאורח). שני מקורות נפרדים, נקראו בקריאה בלבד 3.12.2026; בלי שיוך ידני בתצוגה.
+   כל שם עולם הוא שם קיים במסד; הצבע לפי worlds.js (WORLD_TO_FAMILY). עולם שאינו ממופה: צבע «כללי». נושאים (topic_cards_public) אינם עולמות — buildWorldCards מסנן אותם בלי ספירת חומר */
+const LIVE_WORLDS={
+ 1237:{pool:31,noWorld:29,w:[['גאולה',['הגולגולת של משיח בן דוד','יתנו לך כתר מלוכה','מושיע ישראל האחרון','מקדשך השלישי בימינו','תדר המשיח האחרון'],['יהוה ישמח במשיחיו בעתה','תתגלה אלי משיח'],2],['מלחמה ותיקון',['בני ישמעאל אחרית הימים','מלחמת השחרור'],[],0],['אקטואליה ואומות',['אתר הגרעין בפורדו'],[],0],['תורה וקודש',['תורת הצופן'],[],0]]},
+ 1820:{pool:34,noWorld:28,w:[['חתימות 1820',['מספר שמות יהוה בכל התורה','סוד אלף שמונה מאות עשרים כי לה המלוכה'],['הנני עשה חדשה עתה תצמח'],1],['גאולה',[],['המשיח בדרך צריך להתעורר','התגלות המשיח תריג','עת התגלותי כמשיח בימינו','פתרון הסוד תאריכי משיחי'],4],['תורה וקודש',[],['יפיצו המכון לאמיתות התורה'],1]]},
+ 424:{pool:37,noWorld:37,w:[['גאולה',['אני המשיח','משיח בן דוד','משיחינו'],[],0],['דמויות בנות-זמננו',['דונלד טראמפ'],[],0],['מקומות קדושים',['ציץ זהב טהור'],[],0]]},
+ 631:{pool:13,noWorld:11,w:[['גאולה',['מלך ישראל'],['סיום תהליך הגאולה'],1],['שמות הקודש',[],['יהוה מצמיח אותי'],1]]}
 };
+const PH_WORLD={'תדר המשיח האחרון':'גאולה','מלך ישראל':'גאולה'};
 function worldsThematic(n){
-  const d=WORLDS_REAL[n.v];
-  if(!d) return `<div class="hall flat" data-sec="עולמות נושא"><b>עוד אין עולם משויך למספר ${n.v}.</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">שיוך עולם נקבע על ישויות וביטויים (nodes.metadata.world / gematria_words.world); עד אז החומר גלוי בשאר הסעיפים. אין עולם מומצא.</p></div>`;
-  const card=([w,ent,ph,cnt])=>{ const f=WFAM[W2F[w]]||['כללי','#9a9285']; const total=cnt||ph.length;
-    return `<div class="wthem" style="--wc:${f[1]}" data-sec="עולם נושא · ${esc(w)}"><div class="row" style="gap:8px"><span class="wdot" aria-hidden="true"></span><b>${esc(w)}</b><span class="badge">${esc(f[0])}</span>${ent?`<span class="badge">${ent} ישויות</span>`:''}${total?`<span class="badge">${total} ביטויים</span>`:''}</div><div class="grid-eq" style="margin-top:6px">${ph.map(t=>phraseChip(t,n.v)).join('')||'<span class="muted" style="font-size:13px">הישויות בעולם נפתחות בדף העולם.</span>'}${cnt&&cnt>ph.length?`<button class="chip" data-act="deep-eq">+${cnt-ph.length} במצב מחקר</button>`:''}</div></div>`; };
-  return `<div class="wlist">${d.w.map(card).join('')}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">${d.noWorld} מתוך ${d.pool} הביטויים המאומתים של ${n.v} אינם משויכים לעולם (בכל מה שגלוי לציבור רק 710 מתוך 12,594 ביטויים משויכים לעולם — 5 עולמות בשימוש; במאגר כולו 1,341 מתוך 15,608). הצבע הוא צבע העולם (worlds_color_law v2), לא צבע תפקיד ולא דירוג.</p>`;
+  const d=LIVE_WORLDS[n.v];
+  if(!d) return `<div class="hall flat" data-sec="עולמות חיים"><b>עוד אין עולם חי למספר ${n.v}.</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">עולם נקבע על ישויות שבעץ (nodes.metadata.world) ועל ביטויי גימטריה משויכים, ורק כשיש חומר חי מצורף. אין שיוך מומצא, והחומר נשאר גלוי בשאר הסעיפים.</p></div>`;
+  const card=([w,ents,ph,gw])=>{ const f=WFAM[W2F[w]]||['כללי','#9a9285'];
+    const chips=[...ents,...ph.filter(t=>!ents.includes(t))].map(t=>phraseChip(t,n.v)).join('');
+    return `<div class="wthem" style="--wc:${f[1]}" data-w="${esc(w)}"><div class="row" style="gap:8px"><span class="wdot" aria-hidden="true"></span><b>${esc(w)}</b><span class="badge">${esc(f[0])}</span>${ents.length?`<span class="badge" title="nodes.metadata.world">${ents.length} ישויות בעץ</span>`:''}${gw?`<span class="badge" title="gematria_words.world">${gw} ביטויים משויכים</span>`:''}</div><div class="grid-eq" style="margin-top:6px">${chips||'<span class="muted" style="font-size:13px">הישויות בעולם נפתחות בדף העולם.</span>'}${gw&&gw>ph.length?`<button class="chip" data-act="deep-eq">+${gw-ph.length} במצב מחקר</button>`:''}</div></div>`; };
+  return `<div class="wlist">${d.w.map(card).join('')}</div><div class="row" style="margin-top:8px;gap:8px"><button class="chip" data-act="stub-s" data-k="world">פתח את העולם המלא</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">בחירת עולם משנה פוקוס, לא אמת. ${d.noWorld} מתוך ${d.pool} הביטויים המאומתים של ${n.v} אינם משויכים לעולם — לא משויך נשאר גלוי ולא מוצג כעולם. עולמות הם שם הנושא; <b>משפחות שיטות הגימטריה</b> (יסוד/עומק/מורכב/הקשר) הן ממד נפרד ומשלים — בסעיף הבא. הצבע הוא צבע העולם (worlds_color_law v2), לא צבע תפקיד ולא דירוג.</p>`;
 }
-function worldsPhraseNote(p){ return `<div class="hall flat" data-sec="עולם נושא"><b>עולם הביטוי: לא משויך עדיין</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">«${esc(p.t)}» אינו משויך לעולם נושאי (gematria_words.world ריק). הוא נשאר גלוי במלואו; השיוך נקבע על ידי בעלים/אוטומציה קנונית, לא בתצוגה.</p></div>`; }
+function worldsPhraseNote(p){ const w=PH_WORLD[p.t];
+  if(w){ const f=WFAM[W2F[w]]||['כללי','#9a9285']; return `<div class="hall flat wthem" style="--wc:${f[1]}" data-sec="עולם חי"><div class="row" style="gap:8px"><span class="wdot" aria-hidden="true"></span><b>העולם החי של הביטוי: ${esc(w)}</b><span class="badge">${esc(f[0])}</span><span class="badge" title="nodes.metadata.world">ישות בעץ</span></div><p class="muted" style="margin:4px 0 0;font-size:13.5px">«${esc(p.t)}» ישות בעץ המשויכת לעולם «${esc(w)}». (gematria_words.world של הביטוי עצמו ריק — מקור נפרד.)</p></div>`; }
+  return `<div class="hall flat" data-sec="עולם חי"><b>עולם הביטוי: לא משויך עדיין</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">«${esc(p.t)}» אינו משויך לעולם: אין ישות בעץ עם עולם, ו־gematria_words.world ריק. הוא נשאר גלוי במלואו; השיוך נקבע על ידי בעלים/אוטומציה קנונית, לא בתצוגה.</p></div>`; }
 
 /* פרופיל עוצמה — פרופיל, לא ציון (cross_vs_convergence_criteria v6 §5). אין סכום, אין ציון כולל, אין ערבוב פופולריות */
 const PIN={1820:3,1237:28,424:0,631:0,4029:0,9002:0};
 const RARE={1820:'0.4%',1237:'0.8%',424:'0.2%',631:'16.4%'};
-function layersOf(n){ const arr=[['ביטויים',n.phrases>0],['שיטות',n.methods>0],['פסוקים',n.verses&&n.verses.n>0],['פוסטים',n.posts&&n.posts.t&&n.posts.t.length>0],['קשרים בעץ',n.nb&&n.nb.length>0],['צפנים',!!n.cipher],['מתמטיקה',!!n.math],['עוגן',!!n.anchor],['עולמות',!!WORLDS_REAL[n.v]],['הצלבה',!!(CROSS_REAL.num[n.v]&&CROSS_REAL.num[n.v].lead)]]; return arr; }
+function layersOf(n){ const arr=[['ביטויים',n.phrases>0],['שיטות',n.methods>0],['פסוקים',n.verses&&n.verses.n>0],['פוסטים',n.posts&&n.posts.t&&n.posts.t.length>0],['קשרים בעץ',n.nb&&n.nb.length>0],['צפנים',!!n.cipher],['מתמטיקה',!!n.math],['עוגן',!!n.anchor],['עולמות',!!LIVE_WORLDS[n.v]],['הצלבה',!!(CROSS_REAL.num[n.v]&&CROSS_REAL.num[n.v].lead)]]; return arr; }
 function pulseBlock(n){
   const L=layersOf(n); const on=L.filter(x=>x[1]).length; const c=CROSS_REAL.num[n.v]; const rows=c&&c.rows||[]; const x3=rows.filter(r=>r[1].length>=3).length, x2=rows.length-x3;
   const dim=(k,v,t)=>`<span class="pdim" ${t?`title="${esc(t)}"`:''}><i>${k}</i><b>${v}</b></span>`;
@@ -886,33 +900,40 @@ const HIST={
  631:{old:33,ov:56,ev:74,ses:34,srch:136,raw:67,bots:18},
  4029:{old:0,ov:0,ev:0,ses:0,srch:0,raw:0,bots:0},9002:{old:0,ov:0,ev:0,ses:0,srch:0,raw:0,bots:0}
 };
+/* מונה קומפקטי (החלטת בעלים 3.12.2026 — נוסח לאישור): בתצוגה הראשית מונה קצר ובו יחידה אחת («26 צפיות»); הפירוט בלחיצה אחת.
+   צפיות = PAGE_VIEW אנושי קנוני (events: surface=page, event_type=view, מסווג human, לא בוט, _measurement_verified=2) מ־15.11.2026 22:27 UTC (תחילת זהות המספר ב־measurement.page_path).
+   מתחת לרצפה (10 אירועים ו־5 מבקרים; כאן סשנים כמקרב) — אין מונה ואין אפס. המונה הישן (page_views) אינו מסונן בוטים ואינו תואם — לא נסכם אליו. נקרא קריאת בלבד 3.12 */
+const CAN={ /* hv=צפיות human, hs=סשנים human, un=צפיות לא מסווגות כאנושיות (מוצגות בפירוט בלבד) */
+ 1820:{hv:9,hs:9,un:3},1237:{hv:15,hs:10,un:1},424:{hv:1,hs:1,un:4},631:{hv:26,hs:26,un:55},4029:{hv:0,hs:0,un:0},9002:{hv:0,hs:0,un:0}
+};
+const fmtN=x=>Number(x).toLocaleString('he-IL');
+const FLOOR_OK=(ev,vis)=>ev>=10&&vis>=5;
+function cntChip(key,num,unit){ return `<span class="cnt"><b>${fmtN(num)}</b> ${unit}</span><button class="cnt-i" data-act="cnt" data-k="${key}" aria-expanded="${S.cnt===key}" aria-label="פירוט המונה">פרטים</button>`; }
 function historyBlock(v){
-  const h=HIST[v]; if(!h) return '';
-  const none=!h.old&&!h.ev&&!h.srch&&!h.raw;
+  const h=HIST[v], c=CAN[v]; if(!h||!c) return '';
+  const key='n'+v, ok=FLOOR_OK(c.hv,c.hs);
   if(!S.admin){
-    /* ציבור: רמה, לא מספר (החלטת בעלים 29.11: «הציבור רואה רמה, מנהל רואה ספירה»; רצפת פרטיות 10 אירועים / 5 מבקרים) */
-    if(none||h.ses<5) return `<div class="hall flat hist" data-sec="היסטוריה"><b>עוד אין מספיק פעילות להצגת רמה.</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">רמת פעילות מוצגת רק מעל רצפת הפרטיות (לפחות 10 אירועים ו־5 מבקרים). אין מונה מומצא ואין אפס מעוצב.</p></div>`;
-    return `<div class="hall flat hist" data-sec="היסטוריה"><div class="row"><b>פעילות צופים</b><span class="badge" style="border-color:var(--gold);color:var(--gold)">הכי הרבה · השליש העליון</span></div>
-    <p class="muted" style="font-size:13.5px;margin:6px 0 0">בין 182 המספרים שעברו את רצפת הפרטיות, מספר זה נמצא בשליש העליון בפעילות צופים אנושיים לאורך זמן. הרמה היא תיאור של התעניינות — אינה ראיה מחקרית ואינה משפיעה על הסדר או על הכוח. הספירות מוצגות למנהל בלבד.</p></div>`;
+    const detail=S.cnt===key?`<div class="cnt-d" role="region" aria-label="פירוט מונה"><p><b>מה נספר:</b> צפיות אנושיות בדף המספר (מסווגות כאנושיות, ללא בוטים), מאז ${'15.11.2026'} — תחילת המדידה הקנונית עם זהות המספר.</p><p><b>לא נספרו כצפיות:</b> ${c.un?`${c.un} צפיות שלא סווגו כאנושיות (מוצגות כסכום בלבד), `:''}חיפושים וסריקות בוטים.</p><p><b>היסטוריה:</b> המונה הישן של האתר (${h.old}) כולל בוטים ואינו מסונן, ולכן אינו מחובר למספר. הוא נשמר ונגיש למנהל.</p></div>`:'';
+    if(!ok) return `<div class="hall flat hist" data-sec="פעילות"><div class="row"><b>פעילות</b><span class="muted" style="font-size:13.5px">עוד אין מספיק צפיות להצגת מונה</span></div></div>`;
+    return `<div class="hall flat hist" data-sec="פעילות"><div class="row" style="gap:10px">${cntChip(key,c.hv,'צפיות')}${h.srch>=10?`<span class="cnt"><b>${fmtN(h.srch)}</b> חיפושים</span>`:''}</div>${detail}</div>`;
   }
-  if(none) return `<div class="hall flat hist" data-sec="היסטוריה"><div class="row"><b>מנהל · אין פעילות מתועדת למספר ${v}</b><span class="badge disc">תצוגת מנהל</span></div><p class="muted" style="margin:4px 0 0;font-size:13.5px">המונה יתחיל מהצפייה הראשונה במדידה הקנונית (events).</p></div>`;
-  const tot=h.old+h.ev; const a=Math.max(4,Math.round(h.old/tot*100));
-  return `<div class="hall flat hist" data-sec="היסטוריה"><div class="row"><b>מנהל · צפיות אנושיות לפי מקור</b><span class="badge disc">תצוגת מנהל · לא לציבור</span></div>
-  <div class="hbar" role="img" aria-label="${h.old} צפיות במונה הישן ו־${h.ev} באירועים הקנוניים"><span style="width:${a}%"><b>${h.old}</b>מונה page_views · עד 1.8.2026</span><span class="n2" style="width:${100-a}%"><b>${h.ev}</b>events · ${h.ses} מבקרים אנושיים · 2.8–9.11 (זיהוי מספר בנתיב)</span></div>
-  <div class="grid-eq" style="margin-top:8px"><span class="badge">🔎 ${h.srch} חיפושים (search_log)</span><span class="badge disc" title="site_visits.is_bot — נספר בנפרד">🤖 ${h.bots} בוטים מתוך ${h.raw} פגיעות גולמיות</span>${h.ov?`<span class="badge" title="page_views חופף בין 2.8 ל־4.11 למדידה הקנונית — לא נוסף">${h.ov} חפיפה — לא נספרה</span>`:''}</div>
-  <p class="muted" style="font-size:12.5px;margin:6px 0 0">כלל חיבור (הצעה, טעונה SQL מאושר): מונה ישן עד 9.11 + מדידה קנונית מ־15.11, בלי כפל בחפיפה. <b>פער מדידה:</b> מאז 10.11 הנתיב <code>/number/:value</code> נמדד (18,120 אירועים) אך בלי זהות המספר בנתוני האירוע — אי אפשר לגזור ספירה לפי מספר; נדרש תיקון מדידה קיים (אירוע page/view עם מספר) לפני כל חיבור. אין סכום כולל בין מקורות.</p></div>`;
+  const tot=h.old+h.ev; const a=Math.max(4,Math.round(h.old/Math.max(1,tot)*100));
+  return `<div class="hall flat hist" data-sec="פעילות"><div class="row"><b>מנהל · פירוט המונה לפי מקור וסיווג</b><span class="badge disc">תצוגת מנהל · לא לציבור</span></div>
+  <div class="grid-eq" style="margin-top:8px"><span class="badge"><b>${fmtN(c.hv)}</b> צפיות אנושיות קנוניות · ${fmtN(c.hs)} סשנים · מ־15.11.2026${ok?'':' · מתחת לרצפה: אינו מוצג לציבור'}</span><span class="badge disc">${fmtN(c.un)} צפיות לא מסווגות כאנושיות · סכום בלבד</span><span class="badge">🔎 ${fmtN(h.srch)} חיפושים (search_log)</span><span class="badge disc" title="site_visits.is_bot">🤖 ${fmtN(h.bots)} בוטים מתוך ${fmtN(h.raw)} פגיעות גולמיות</span></div>
+  <div class="hbar" role="img" aria-label="${h.old} במונה page_views הישן, ${h.ev} באירועי המדידה הישנים"><span style="width:${a}%"><b>${h.old}</b>page_views · מונה ישן, ללא סינון בוטים · עד 4.11</span><span class="n2" style="width:${100-a}%"><b>${h.ev}</b>events · ${h.ses} סשנים · 2.8–9.11 (נתיב ספרתי)</span></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">חיבור שכבות היסטוריות למונה אחד רק כשהמדדים תואמים ואין כפילות: המונה הישן אינו מסנן בוטים ולכן <b>אינו</b> מחובר ל«צפיות»; חפיפה 2.8–4.11 (${h.ov}) מונה פעם אחת בלבד. זהות המספר באירועי <code>/number/:value</code> נושאת <code>props.measurement.page_path</code> החל מ־15.11.2026 22:27 UTC (1,787 צפיות עם מספר; 4,405 עם נתיב ביטוי או תבנית — ראו פער בתוכנית). 10.11–15.11 — אין זהות מספר.</p></div>`;
 }
 const HIST_PH={'תדר המשיח האחרון':9,'התגלות השם המפורש':19,'אור הזהר':4,'מלך ישראל':10};
 function historyPhrase(p){ const s=HIST_PH[p.t];
-  if(!S.admin) return `<div class="hall flat hist" data-sec="היסטוריה"><div class="row"><b>פעילות הביטוי</b></div><p class="muted" style="font-size:13.5px;margin:6px 0 0">${s!=null&&s>=10?'הביטוי נחפש לא מעט — רמה מוצגת בלבד, בלי מספרים.':'עוד אין מספיק פעילות להצגת רמה (רצפת פרטיות).'} הספירות מוצגות למנהל בלבד.</p></div>`;
-  return `<div class="hall flat hist" data-sec="היסטוריה"><div class="row"><b>מנהל · היסטוריית הביטוי</b><span class="badge disc">תצוגת מנהל</span></div><div class="grid-eq" style="margin-top:6px">${s!=null?`<span class="badge">🔎 ${s} חיפושים של הביטוי (search_log)</span>`:'<span class="badge">אין חיפושים מתועדים</span>'}<span class="badge disc">אין מונה צפיות היסטורי לביטוי — page_views מכיל רק מספרים ופוסטים</span></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">צפיות בדף ביטוי יימדדו באירועי page/view הקיימים בלבד; אין שחזור של מונה שלא היה.</p></div>`; }
+  if(!S.admin) return `<div class="hall flat hist" data-sec="פעילות"><div class="row" style="gap:10px">${s!=null&&s>=10?`<span class="cnt"><b>${fmtN(s)}</b> חיפושים</span>`:'<span class="muted" style="font-size:13.5px">עוד אין מספיק פעילות להצגת מונה</span>'}</div></div>`;
+  return `<div class="hall flat hist" data-sec="פעילות"><div class="row"><b>מנהל · פירוט הביטוי</b><span class="badge disc">תצוגת מנהל</span></div><div class="grid-eq" style="margin-top:6px">${s!=null?`<span class="badge">🔎 ${s} חיפושים של הביטוי (search_log — מקור legacy/provenance)</span>`:'<span class="badge">אין חיפושים מתועדים</span>'}<span class="badge disc">צפיות בדף ביטוי: נתיב הביטוי נשמר כטקסט חופשי ב־page_path ולכן אינו נספר לפי פריט קנוני (OPEN ACTIVITY TIER (1)) — ראו תוכנית</span></div></div>`; }
 
 /* ===== מטריצת שימור יכולות (שלב 4) — מקור · בעלים · מצב נוכחי · יעד · קבלת משתמש ===== */
 /* מצב נוכחי נקרא מהקוד ב־main e9a501cb0 + הענף (סימוני data-experience-capability, ייבואים) ומ־site_flags 3.12; לא אומת בדפדפן מול האתר החי (BAD_BOT) */
 const PRES_ROWS=[
  ['גימטריה','גימטריות שוות (ביטויים באותו ערך)','fn_number_lookup · number-regular-expressions · regular-visible-ledger','number_page_law v1','בקוד; lock_number פתוח','פתוח מיד, כל ביטוי לחיץ, מסודר לפי lead_rank','הספירה בדף = fn_number_lookup; לחיצה פותחת דף ביטוי; חזרה מדויקת'],
  ['גימטריה','לפי שיטות (משפחות המרשם: יסוד/עומק/מורכב/הקשר)','gematria_methods.category · gematriaPresentation.FAMILY_META','canonical_methods_registry_law v6','בקוד (number-system-methods, method-glance)','סעיף «לפי שיטות», כל שיטה לחיצה → הגדרה מהמרשם','כל 24 השיטות נגישות; אין שיטה בלי הגדרה; אטבח מסומן מורשת'],
- ['גימטריה','לפי עולמות נושאיים + צבע עולם','nodes.metadata.world · gematria_words.world · numberWorlds · worlds.js','worlds_color_law v2','בקוד (number-living-worlds, chips עם צבע עולם); שיוך עולם בפועל: 710 מתוך 12,594 ביטויים גלויים (1,341 מתוך 15,608 במאגר), 5 עולמות','סעיף «עולמות הנושא» בצבעי העולם, מעל «לפי שיטות»','חלוקה זהה לאתר הישן ולדף החי; אין עולם חדש; פער כיסוי שיוך מדווח'],
+ ['גימטריה','העולמות החיים של המספר (nodes.metadata.world) — ממד נפרד מהשיטות','fetchNumberWorlds · buildWorldCards · NumberLivingWorld2029 · worlds.js','worlds_color_law v2','בקוד (number-living-worlds: רק עולמות עם חומר חי; ספירת ישויות; «פתח את העולם המלא»); בפועל: 1237 → 4 עולמות (9 ישויות) · 424 → 3 (5) · 1820 → 1 «חתימות 1820» (2) · 631 → 1 (1) · 4029/9002 → אין. נושאים (topic_cards_public) אינם עולמות','סעיף «העולמות החיים של N» מעל «לפי שיטות», בצבע העולם, לצד גימטריות והצלבות; שיוך ביטויי גימטריה (gematria_words.world) כמקור נפרד','כל שם עולם קיים במסד; אין שיוך מומצא; לא משויך נשאר גלוי ולא מוצג כעולם; עולמות ושיטות הם שני סעיפים משלימים'],
  ['גימטריה','הצלבה נסתרת (מנגנון קנוני)','numberCoreProjection.fetchNumberHiddenCrossings','cross_vs_convergence_criteria v6','בקוד (number-hidden-crossing); הורצה אמיתית: 3.12','מרכזית בראש הדף; מוביל לפי lead_rank; תווית ברף/מועמדת','הרצה בפועל = התצוגה; פערי רף ותלות מדווחים לבעלים'],
  ['גימטריה','מפגש בין שיטות (cross_method_intersection)','numberCoreProjection.deriveCrossings','cross_vs_convergence_criteria v6 (§1ב)','בקוד (number-cross-method-intersection)','נשאר נפרד ובתווית שלו; לא מוצג כהצלבה נסתרת','התווית «מפגש בין שיטות» אינה «הצלבה נסתרת»'],
  ['גימטריה','התכנסויות / עץ התכנסויות','lock_convergence_tree · convergence_evidence','cross_vs_convergence_criteria v6 §3,5','נעול (lock_convergence_tree); «נבנה מחדש»','נפתח רק אחרי קבלה; עד אז טעימה מעץ החיבורים','לא נפתח; תנאי: קבלת עץ חדש'],
@@ -936,7 +957,7 @@ const PRES_ROWS=[
  ['מחקר','ניתוח AI','NumberAiAnalysis2029 · ai-analyze (kind=number)','ai_analyze_contract v4','קצר בלבד (400 טוקנים); long לא נשלח','מלא, מסודר, בלחיצה; long=true באישור נפרד','אין הפעלה בטעינה; מכסה גלויה לפני לחיצה'],
  ['מחקר','בית מדרש','Beit Midrash learning projection','Beit Midrash owner','בקוד; lock_books פתוח','דלת «העמקה» + חזרה מדויקת','חזרה לנקודה'],
  ['מחקר','מצב מחקר: עדשות, מפה, ממצאים שמורים','activity_2029 · Research Context','Research OS','בקוד','שמירה = פעולה אנושית בלבד','AI לא מקנוני ולא מפרסם'],
- ['מדידה','מונים והיסטוריה (ישן + חדש)','page_views · search_log · site_visits · events','traffic_intelligence_law v14','קיימים בנפרד; אין הקרנה בדף','בלוק היסטוריה: ארבעה מקורות נפרדים, ללא כפל','אין סכום כולל; בוטים בנפרד'],
+ ['מדידה','מונים והיסטוריה — מונה קומפקטי אחד','events (PAGE_VIEW אנושי) · page_views (היסטורי) · search_log · site_visits','traffic_intelligence_law v14 + נוסח עדכון 4יא (לאישור)','קיימים בנפרד: SectionPulse/ActivityPulse/NowPulseLine/Stats2029Page/CalculatorPulseLine — חמישה רינדורים','«N צפיות» + «פרטים» בלחיצה; רצפה נשמרת; המונה הישן נפרד ולא מחובר (כולל בוטים)','מונה קצר בלבד בתצוגה הראשית; פירוט בלחיצה אחת; אין חיפושים/סריקות כצפיות; מקור קנוני ורכיב משותף אחד'],
  ['מדידה','פרופיל עוצמה (דופק)','number-result-summary · pulse (stage)','cross_vs_convergence_criteria v6 §5, §13','בקוד: ספירות שכבות בלבד','פרופיל ממדים, ללא ציון; דופק מחקר רק עם ציר ראיות','אין ציון כולל; אין פופולריות כראיה'],
  ['מערכת','מעטפת, מלווה שמאלי, אי פקודה, חזרה מדויקת','System Frame · #1630 (מתאר פוסט)','System Frame contract v2','בקוד; המלווה לא מורכב מאז 1.11','מלווה מורכב לפי החלטת 3.12; בנייד גיליון הקשר','חזרה מדויקת נשמרת'],
  ['מערכת','שמירה, שיתוף, כניסה','activity_2029 · ShareActions','Personal Area owner','בקוד','אורח מוזמן; מחובר שומר פרטי','אין כתיבה ציבורית אוטומטית'],
@@ -1096,6 +1117,7 @@ document.addEventListener('click',e=>{
    case 'modal-close': S.modal=null; render(); break;
    case 'meas': S.modal='meas'; render(); break;
    case 'caps': S.modal='caps'; render(); break;
+   case 'cnt': S.cnt = S.cnt===t.dataset.k ? null : t.dataset.k; render(); break;
    case 'pres': S.modal='pres'; render(); break;
    case 'log': S.logOpen=!S.logOpen; render(); break;
    case 'journey': journeyNext(); break;
