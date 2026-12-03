@@ -82,7 +82,7 @@ function splitCalculationRow(p, doc) {
   return { phrase: clean(phrase.textContent), value, method, line, row: p, primary: true };
 }
 
-// A gematria line: <p class="sod29-gematria-line">phrase = <button data-result="N" data-method="...">N</button></p>
+// A gematria line is a p.sod29-gematria-line holding the phrase, an equals sign and one number control (data-result, data-method).
 function splitGematriaLine(p, doc) {
   if (p.querySelector("[data-sod-live-row]")) return null;
   const button = [...p.children].find((child) => /^(BUTTON|A)$/.test(child.tagName) && carrierValue(child) != null);
