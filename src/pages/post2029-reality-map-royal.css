@@ -72,17 +72,14 @@
 }
 .sod29-reading-post[data-reality-map] .sod29-update-stack-head strong{font:850 1.35rem/1.2 var(--rm-display);color:var(--rm-gold-ink)}
 .sod29-reading-post[data-reality-map] .sod29-update-stack-head span{color:var(--s29-muted)}
-/* time axes: the proven ADDED date is a struck gold badge; event and source days are quiet sapphire marks */
-.sod29-reading-post[data-reality-map] .sod29-update-added{
-  padding:3px 12px;border-radius:999px;font-weight:800;color:var(--s29-page);
-  background:linear-gradient(180deg,color-mix(in oklab,var(--r29-gold) 88%,white),var(--r29-gold));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 40%,transparent);
+/* time axes (ZURIEL 3.12.2026 round 7): update dates are small coloured TEXT, never a button or a pill. ADDED = gold ink, event = azure, source = violet; they are not links or controls */
+.sod29-reading-post[data-reality-map] :is(.sod29-update-added,.sod29-update-event,.sod29-update-source){
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:.82rem;font-weight:650;line-height:1.5;letter-spacing:.01em;
 }
+.sod29-reading-post[data-reality-map] .sod29-update-added{color:var(--rm-gold-ink)}
 .sod29-reading-post[data-reality-map] .sod29-update-added i{color:inherit}
-:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-update-added{color:#fff;background:color-mix(in oklab,var(--r29-gold) 78%,var(--s29-ink))}
-.sod29-reading-post[data-reality-map] :is(.sod29-update-event,.sod29-update-source){
-  padding:3px 11px;border-radius:999px;color:color-mix(in srgb,var(--r29-azure) 85%,var(--s29-ink));
-  border:1px solid color-mix(in srgb,var(--r29-sapphire) 55%,transparent);background:color-mix(in srgb,var(--r29-sapphire) 14%,var(--s29-panel));
-}
+.sod29-reading-post[data-reality-map] .sod29-update-event{color:color-mix(in oklab,var(--r29-azure) 78%,var(--s29-ink))}
+.sod29-reading-post[data-reality-map] .sod29-update-source{color:color-mix(in oklab,var(--r29-violet) 72%,var(--s29-ink))}
 .sod29-reading-post[data-reality-map] .sod29-update-meta i{color:var(--r29-gold)}
 .sod29-reading-post[data-reality-map] .sod29-story-divider{color:var(--rm-gold-ink)!important;font:750 .95rem/1 var(--rm-display);letter-spacing:.04em}
 .sod29-reading-post[data-reality-map] .sod29-story-divider span::before,.sod29-reading-post[data-reality-map] .sod29-story-divider span::after{content:"◆";margin-inline:10px;font-size:9px;color:var(--r29-gold)}

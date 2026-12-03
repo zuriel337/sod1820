@@ -5,15 +5,16 @@
 // It changes no stored word, number, date or credit, computes nothing, and consumes no new media. Title, dates and credit stay live text; any large numeral is decorative
 // CSS content, never a second copy, and a numeral that already stands in the title is never repeated behind it.
 //
-//   numeric      the Post declares a central number that the title does not already show: it becomes the opening's identity, as a large figure behind the title,
-//                or, when the title is long, as the medallion (a small coin) so that it never competes with the words
-//   media        the Post has its own cover and no such number: the one cover becomes the opening (no second copy)
-//   typographic  neither: the live title itself, large, with a quiet light
+//   media        the Post has its own cover: the one existing cover IS the opening, large, centred, shown once (final decision of 3.12.2026)
+//   video        the Post's video (or its poster) takes the stage in the body; the opening is a compact title above it
+//   numeric      no image, and the Post declares a central number the title does not already show: it is the opening's identity, as a large figure behind the title,
+//                or, when the title is long, a small coin
+//   typographic  no image and no such number: the live title itself, large, with a quiet light
 //
-// The medallion above the title is the designer's choice: the Post's own image, the document mark, the story number, or none.
+// The medallion above the title is optional and used only when it adds value (a long title's number coin); the cover is never repeated as a medallion.
 // Size varies with the content: a short number is larger than a long one, a short title is larger than a long one.
 
-export const HERO_KINDS_2029 = Object.freeze(["numeric", "media", "typographic"]);
+export const HERO_KINDS_2029 = Object.freeze(["numeric", "media", "typographic", "video"]);
 export const HERO_MEDALS_2029 = Object.freeze(["image", "icon", "number", "none"]);
 
 const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
@@ -43,15 +44,19 @@ function scaleFor(kind, focal, title) {
   return words <= 3 ? "l" : words <= 7 ? "m" : "s";
 }
 
-export function realityMapHeroFor({ title = "", hasCover = false, numbers = [] } = {}) {
+export function realityMapHeroFor({ title = "", hasCover = false, hasVideo = false, numbers = [] } = {}) {
+  // FINAL DECISION (ZURIEL 3.12.2026, round 7): the Post's own cover image IS its central opening, whatever numbers the Post declares. No medallion and no second copy of it.
+  if (hasCover) return { kind: "media", focal: null, scale: scaleFor("media", null, title), focalAs: null, medal: "none" };
+  // a video Post: the video (or its poster) already stands at the head of the body and takes the stage; the opening stays a compact title so the video is not pushed down
+  if (hasVideo) return { kind: "video", focal: null, scale: scaleFor("video", null, title), focalAs: null, medal: "none" };
+  // no image: a typographic opening, led by the story's number when the Post declares one the title does not already show
   const focal = storyNumber(numbers, title);
   if (focal) {
-    // a long title leaves no room behind it: the number becomes the medallion (when the Post has its own image, the image keeps the medallion and the number stays behind the title)
-    const asMedal = wordsOf(title) > 9 && !hasCover;
-    return { kind: "numeric", focal, scale: scaleFor("numeric", focal, title), focalAs: asMedal ? "medal" : "ghost", medal: asMedal ? "number" : hasCover ? "image" : "none" };
+    // a long title leaves no room behind it: the number becomes a small coin instead of a figure behind the words
+    const asMedal = wordsOf(title) > 9;
+    return { kind: "numeric", focal, scale: scaleFor("numeric", focal, title), focalAs: asMedal ? "medal" : "ghost", medal: asMedal ? "number" : "none" };
   }
-  if (hasCover) return { kind: "media", focal: null, scale: scaleFor("media", null, title), focalAs: null, medal: "none" };
-  return { kind: "typographic", focal: null, scale: scaleFor("typographic", null, title), focalAs: null, medal: "icon" };
+  return { kind: "typographic", focal: null, scale: scaleFor("typographic", null, title), focalAs: null, medal: "none" };
 }
 
 // The numbers a Post keeps returning to: those it declares itself (data-gem / data-result) at least `minCount` times, most frequent first, ties by first appearance.

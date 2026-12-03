@@ -198,6 +198,16 @@ export function realityMapLiveUnitsHtml2029(html) {
       });
       if (repeats) { p.setAttribute("data-sod-dup", "true"); p.hidden = true; }
     }
+    // the writer's signature ("מאת יניב לוי", "By …") is a short byline, not a centred statement: it starts at the reading edge (CSS keys on this attribute)
+    for (const p of unit.querySelectorAll(":scope > p")) {
+      const text = clean(p.textContent);
+      if (text.length <= 60 && /^(?:מאת|נכתב על ידי|By)(?::\s*|\s+)\S/.test(text) && !p.querySelector("[data-gem],[data-result]")) {
+        p.setAttribute("data-sod-signature", "true");
+        // the stored paragraph forces centring inline (an inline !important outranks any stylesheet): on the displayed copy only, the byline returns to the reading edge
+        p.style.removeProperty("text-align");
+        if (!p.getAttribute("style")) p.removeAttribute("style");
+      }
+    }
     for (const row of phrases) if (row.phrase.length >= 3 && !words.has(row.phrase)) words.set(row.phrase, row);
     unit.setAttribute("data-sod-live", "unit");
   }

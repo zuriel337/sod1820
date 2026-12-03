@@ -63,6 +63,14 @@ html[data-theme-2029="dark"] .sod29-main:has(.sod29-reading-post[data-reality-ma
   inline-size:fit-content;max-inline-size:100%;margin-inline:auto;text-wrap:balance;
 }
 
+/* the writer's signature is a byline: it starts at the reading edge (right in Hebrew, left in English), small and quiet, outside the centred front composition.
+   Long running text in expansions is start-aligned the same way (right in Hebrew, left in English); titles, rules and ornaments stay centred together. */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] > p[data-sod-signature]{
+  inline-size:auto!important;max-inline-size:100%;margin-inline:0!important;text-align:start!important;text-wrap:wrap;
+  font-size:.92rem;font-weight:600;color:var(--s29-muted)!important;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source :is(details,[data-sod-expansion],.sod29-update-stack) :is(p[data-sod-role="prose"],li){text-align:start!important}
+
 /* ───────────── Numbers and phrases in the unit: the family colour, always a link ───────────── */
 .sod29-reading-post[data-reality-map] .sod29-reading-source :is(a.sod-numlink,button.sod-numlink,a.sod29-kw)[data-fam]{
   color:var(--fam-ink)!important;-webkit-text-fill-color:currentColor;font-weight:800;

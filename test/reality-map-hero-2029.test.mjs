@@ -5,13 +5,17 @@ import { declaredNumbersFromHtml2029, HERO_KINDS_2029, HERO_MEDALS_2029, reality
 
 // The opening of a reality-map Post (ZURIEL 3.12.2026 round 6; Design V2 §10). A projection of the existing header from facts the Post carries.
 
-test("the opening follows the story: a declared central number the title does not show, else the Post's own cover, else the title", () => {
+test("final decision: the Post's own cover is its central opening; a video Post lets the video take the stage; no image gives a typographic opening", () => {
   const title = "בנט — לשון המאזניים";
+  // the cover leads whatever numbers the Post declares, with no medallion: it is never shown twice
+  assert.deepEqual(realityMapHeroFor({ title, hasCover: true, numbers: [631] }), { kind: "media", focal: null, scale: "m", focalAs: null, medal: "none" });
+  assert.equal(realityMapHeroFor({ title, hasCover: true, hasVideo: true }).kind, "media", "a cover that is shown stays the opening");
+  // a video Post (its cover yields to the video): a compact opening, the video follows
+  const video = realityMapHeroFor({ title, hasVideo: true, numbers: [631] });
+  assert.deepEqual([video.kind, video.medal, video.focal], ["video", "none", null]);
+  // no image: the story's number, else the title itself; the medallion is not used unless it adds value
   assert.deepEqual(realityMapHeroFor({ title, numbers: [631, 78] }), { kind: "numeric", focal: "631", scale: "m", focalAs: "ghost", medal: "none" });
-  assert.equal(realityMapHeroFor({ title, hasCover: true, numbers: [631] }).medal, "image");
-  assert.equal(realityMapHeroFor({ title, hasCover: true }).kind, "media");
-  assert.equal(realityMapHeroFor({ title, hasCover: false }).kind, "typographic");
-  assert.equal(realityMapHeroFor({ title, hasCover: false }).medal, "icon");
+  assert.deepEqual(realityMapHeroFor({ title }), { kind: "typographic", focal: null, scale: "m", focalAs: null, medal: "none" });
 });
 
 test("a number spotted in the title is NOT the choice, and a number the title already shows is never repeated behind it", () => {
@@ -37,7 +41,7 @@ test("a long title gives the number to the medallion instead of the space behind
     assert.ok(HERO_MEDALS_2029.includes(hero.medal));
     assert.ok(["l", "m", "s"].includes(hero.scale));
   }
-  assert.deepEqual(realityMapHeroFor(), { kind: "typographic", focal: null, scale: "l", focalAs: null, medal: "icon" });
+  assert.deepEqual(realityMapHeroFor(), { kind: "typographic", focal: null, scale: "l", focalAs: null, medal: "none" });
 });
 
 test("it is pure: no input is modified and nothing is computed from outside the title, the cover flag and the declared numbers", () => {

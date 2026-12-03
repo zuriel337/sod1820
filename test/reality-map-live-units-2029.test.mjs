@@ -118,6 +118,16 @@ test("it computes nothing: the displayed values are exactly the values the Post 
   assert.equal(out.querySelector(".sod29-gp").getAttribute("data-gem"), "690");
 });
 
+test("the writer's signature is marked as a byline; a statement that merely starts with the word or carries a number is not", () => {
+  const f = run(unit('<p data-sod-role="short" style="text-align:center!important;font-weight:800">מאת: יניב לוי</p><p data-sod-role="short">By Dana Cohen</p><p data-sod-role="short">מאתיים שנה אחרי</p><p data-sod-role="short">מאת <span data-gem="631">631</span></p><p data-sod-role="prose">' + "מאת ".repeat(30) + "</p>"));
+  const marked = [...f.querySelectorAll("[data-sod-signature]")].map((n) => n.textContent.trim());
+  assert.deepEqual(marked, ["מאת: יניב לוי", "By Dana Cohen"]);
+  assert.equal(f.querySelector("[data-sod-signature]").textContent.trim(), "מאת: יניב לוי", "the text itself is untouched");
+  const sig = f.querySelector("[data-sod-signature]");
+  assert.equal(sig.style.textAlign, "", "the forced inline centring is dropped on the displayed copy only");
+  assert.equal(sig.style.fontWeight, "800", "every other authored style stays");
+});
+
 test("scope: the transform is wired only to the reality-map series, and its CSS only answers to data-reality-map", () => {
   const page = fs.readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
   assert.match(page, /protoOn && realityMap\.active \? realityMapLiveUnitsHtml2029\(arranged\) : arranged/);

@@ -1073,7 +1073,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       ? "2026-09-30"
       : String(post.date || post.modified || "").slice(0, 10);
   // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
-  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
+  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), hasVideo: postReadingCoverYieldsToVideo2029(post), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
   const visibleSourceLabel = isBennettMaster
     ? "בנט · המשך לציר הבחירות"
     : isFz1073Master
@@ -1479,7 +1479,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const cover = coverItem ? <figure className="sod29-reading-cover" data-experience-capability="post-reading-cover">
     <CanonicalMediaFigure2029 item={coverItem} primary loading="eager" fetchPriority="high"
       srcSet={postImageRenditionSet2029(coverItem.imageUrl, documentImageFactsFor(post.id)) || undefined}
-      sizes={mapHero?.kind === "media" ? "(max-width: 760px) 92vw, 720px" : mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
+      sizes={mapHero?.kind === "media" ? "(max-width: 760px) 92vw, 860px" : mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
       alt={`פתח את תמונת הפוסט: ${coverItem.label}`} contextNote={null} />
   </figure> : null;
 
