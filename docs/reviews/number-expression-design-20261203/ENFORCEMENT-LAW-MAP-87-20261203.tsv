@@ -1,0 +1,88 @@
+rule_id	v_live	v_in_g1_snapshot_1211	owner_canonical	owner_family	named_impl_files	behavioral_tests_in_required_gate	structural_only_tests	behavioral_tests_not_in_required_gate	class	g1_drift	declared_implementation	example_test	note
+ai_analyze_contract	4	2	system_suggestions_law	system_intelligence	15	0	0	1	W0	version 2->4; text changed	-	test/ai-analyze-name-lab-truth-copy.test.mjs	-
+auto_share_uses_live_post_law	1	1	project_codex.publishing_conventions	publishing_content	0	0	0	0	N	-	rpc social_share_post	-	-
+big_number	2	1	project_codex.numeric_rule_family_index	numeric_research	6	0	1	0	S	version 1->2; text changed	-	scripts/test-g1-agent-routing-smoke.mjs	-
+bot_delivery_law	1	1	raziel_companion_layer_law	raziel_ai	5	0	0	0	I	-	bot_outbox, fn_outbox_bump, wa-uriel/wa-hatishbi	-	-
+brand_spelling_law	2	1	sod1820_canonical_identity_law	brand_design	4	0	0	0	I	version 1->2; owner changed; text changed	-	-	-
+canonical_colors_law	3	2	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	5	0	0	0	I	version 2->3; owner changed; text changed	src/lib/palette.js	-	-
+canonical_methods_registry_law	6	6	canonical_methods_registry_law	gematria	15	0	1	2	W0	-	-	src/lib/research/crossLanguageFinding.test.js	-
+canonical_ui_components_law	13	12	experience_governance_foundation_v1_law	experience_ui	12	3	1	2	G	version 12->13; text changed	/api/og + 10 canonical components	test/lock-actions-tools-2029.test.mjs	-
+content_translation_law	4	4	content_translation_law	localization	10	0	0	2	W0	-	video_translate(jsonb)	scripts/test-g3-canonical-data-inventory-projection.mjs	-
+convergence_blocklist_law	1	1	reality_graph_law	reality_graph	0	0	0	0	N	-	-	-	-
+corpus_admission_foundation_v1	1	1	research_intake_foundation_contract_law	research_intake	3	0	0	0	I	-	-	-	-
+cross_reference_is_not_disclosure	1	1	person_foundation_contract_law	security_privacy	0	0	0	0	N	-	-	-	-
+cross_vs_convergence_criteria	6	4	reality_graph_law	reality_graph	7	0	0	0	I	version 4->6; text changed	-	-	-
+decimal_point_join_law	1	1	project_codex.numeric_rule_family_index	numeric_research	0	0	0	0	N	-	-	-	-
+deploy_on_request	4	4	deploy_on_request	live_release_governance	18	0	1	3	G	-	-	test/system-self-maintenance-v1-contract.test.mjs	closure-gate acceptance suite (legacy-production-lock, required)
+els_research_layer_law	9	9	els_research_layer_law	els_cipher	14	0	1	3	W0	-	-	src/lib/research/nameLabFoundationCompletion.test.js	-
+els_seed_expansion_law	1	1	els_research_layer_law	els_cipher	2	0	0	0	I	-	-	-	-
+els_single_engine_law	2	2	els_research_layer_law	els_cipher	14	0	0	3	W	-	-	src/lib/research/researchComposerW2.358.test.js	-
+engine_governance_registry_authority_law	3	1	engine_governance_registry_authority_law	gematria	13	0	0	0	I	version 1->3; text changed	v_method_states, fn_method_is_*	-	-
+experience_governance_foundation_v1_law	11	10	experience_governance_foundation_v1_law	experience_ui	17	1	1	0	G	version 10->11; text changed	-	test/world-topic-gallery-state-map-2029.test.mjs	-
+foundation_closure_protocol_law	8	8	foundation_closure_protocol_law	foundation_governance	14	1	1	0	G	-	-	test/analytics-google-seo-closure-20261118.test.mjs	-
+gematria_auto_registry_law	3	2	project_codex.gematria_engine	gematria	7	0	0	2	W0	version 2->3; text changed	-	src/lib/research/unitPublishedHtml2029.test.js	-
+gematria_db_first_and_enrich_law	3	3	project_codex.gematria_engine	gematria	0	0	0	0	N	-	-	-	-
+gematria_engine_law	2	2	project_codex.gematria_engine	gematria	16	0	1	0	S	-	-	scripts/test-g1-agent-routing-smoke.mjs	-
+golden_entity_law	4	4	truth_axes_foundation_law	truth_governance	5	0	0	0	I	-	-	-	-
+graph_privacy_foundation_law	1	1	person_foundation_contract_law	security_privacy	4	0	0	0	I	-	-	-	-
+identity_architecture_law	1	1	person_foundation_contract_law	person_identity	8	0	0	0	I	-	-	-	-
+inter_agent_coordination_law	19	18	inter_agent_coordination_law	agent_governance	16	0	1	2	G	version 18->19; text changed	-	test/post-publishing-2029-chain.test.mjs	closure-gate acceptance suite (legacy-production-lock, required)
+israel_time_law	1	1	truth_axes_foundation_law	time_context	1	0	0	0	I	-	-	-	-
+ktiv_male_haser_repair_law	2	2	research_intake_foundation_contract_law	representation_taxonomy	0	0	0	0	N	-	-	-	-
+legacy_content_protocol	3	2	project_codex.publishing_conventions	publishing_content	8	0	1	1	W0	version 2->3; text changed	-	scripts/test-g3-canonical-data-inventory-projection.mjs	-
+live_state_resolution_law	3	3	live_state_sync_law	live_release_governance	4	0	1	1	W0	-	-	tests/sql/raziel_phase_m_cross_surface_golden_v1.sql	-
+live_state_sync_law	1	1	live_state_sync_law	live_release_governance	2	0	0	1	W0	-	-	src/lib/roadmapParser.test.js	-
+logo_integrity_law	4	3	sod1820_canonical_identity_law	brand_design	3	0	0	0	I	version 3->4; owner changed; text changed	-	-	-
+master_anchor_1820_law	1	1	reality_graph_law	reality_graph	0	0	0	0	N	-	-	-	-
+method_lifecycle	2	2	canonical_methods_registry_law	gematria	0	0	0	0	N	-	-	-	-
+method_priority	1	1	project_codex.gematria_engine	gematria	1	0	0	0	I	-	-	-	-
+mobile_acceptance_law	1	1	experience_governance_foundation_v1_law	experience_ui	1	0	0	0	I	-	-	-	-
+moment_clock_law	2	2	project_codex.numeric_rule_family_index	numeric_research	6	2	0	3	G	-	research_objects.meta.ext.rule_application	src/lib/research/goldenProjectorModes.test.js	-
+no_kolel_no_additions	1	1	project_codex.gematria_engine	gematria	0	0	0	0	N	-	-	-	-
+no_row_without_number_law	1	1	project_codex.numeric_rule_family_index	numeric_research	0	0	0	0	N	-	-	-	-
+number_page_law	1	1	project_codex.numeric_rule_family_index	numeric_research	0	0	1	0	S	-	-	scripts/test-g1-agent-routing-smoke.mjs	-
+person_foundation_contract_law	6	6	person_foundation_contract_law	person_identity	21	0	0	1	W	-	-	test/person-identity-bridge-foundation.test.mjs	-
+platform_tiers_law	6	5	platform_tiers_law	access_product	21	0	1	0	S	version 5->6; text changed	-	scripts/test-g1-agent-routing-smoke.mjs	-
+post_og_image_law	1	1	project_codex.publishing_conventions	publishing_content	3	0	0	1	W	-	api/og.js	test/post-publishing-2029-chain.test.mjs	-
+post_system_voice_law	1	1	project_codex.publishing_conventions	publishing_content	0	0	0	0	N	-	-	-	-
+preserve_linked_row	1	1	project_codex.publishing_conventions	publishing_content	0	0	0	0	N	-	table post_gematria_links	-	-
+raw_vs_curated	1	1	research_intake_foundation_contract_law	research_intake	0	0	0	0	N	-	raw_gematria / gematria_words	-	-
+raziel_companion_layer_law	3	3	raziel_companion_layer_law	raziel_ai	12	0	1	0	S	-	-	scripts/test-g1-agent-routing-smoke.mjs	-
+raziel_full_answer_and_route_law	4	3	raziel_companion_layer_law	raziel_ai	4	0	0	0	I	version 3->4; text changed	-	-	-
+raziel_group_privacy_law	1	1	raziel_companion_layer_law	raziel_ai	2	0	0	0	I	-	fn_raziel_context	-	-
+raziel_response_contract	1	1	raziel_companion_layer_law	raziel_ai	2	0	0	0	I	-	-	-	-
+raziel_routing_law	4	2	raziel_companion_layer_law	raziel_ai	19	0	0	0	I	version 2->4; text changed	fn_raziel_route	-	-
+raziel_voice_law	1	1	raziel_companion_layer_law	raziel_ai	0	0	0	0	N	-	-	-	-
+raziel_whatsapp_access_adapter_law	1	1	raziel_companion_layer_law	raziel_ai	0	0	0	0	N	-	-	-	-
+reality_graph_law	8	8	reality_graph_law	reality_graph	18	1	1	6	G	-	entity_types + 7 implementations	scripts/test-one-tree-content-contract.mjs	-
+reality_stream_law	1	1	reality_graph_law	reality_graph	1	0	0	0	I	-	src/lib/reality.js + 3 components	-	-
+relative_time_display_law	5	4	truth_axes_foundation_law	time_context	2	0	0	0	I	version 4->5; text changed	src/lib/relativeTime2029.js	-	-
+research_gold_hints_law	5	4	research_gold_hints_law	reality_world_ranking	16	0	0	1	W	version 4->5; text changed	-	scripts/test-2029-topic-surface.mjs	-
+research_intake_foundation_contract_law	14	13	research_intake_foundation_contract_law	research_intake	28	0	1	3	W	version 13->14; text changed	-	src/lib/research/researchComposerW2.runtime.test.js	-
+research_object_identity_invariant_law	4	2	docs/research-studio-v1-contract.md	research_os	6	0	0	0	I	version 2->4; text changed	-	-	-
+research_strategy_layer_law	18	17	research_strategy_layer_law	research_os	33	0	0	9	W	version 17->18; text changed	-	scripts/test-replayable-golden-no-black-box.mjs	-
+research_workspace_law	5	5	research_workspace_law	research_os	15	0	0	2	W0	-	-	test/g3-client-correlation.test.mjs	-
+root_exception	1	1	project_codex.numeric_rule_family_index	numeric_research	0	0	0	0	N	-	-	-	-
+shared_expression_extraction_contract_v1	1	1	research_intake_foundation_contract_law	research_intake	1	0	0	1	W0	-	-	test/expression-extract-boundary.test.mjs	-
+shitat_haechad_alef_law	2	1	project_codex.numeric_rule_family_index	numeric_research	14	3	0	5	G	version 1->2; text changed	-	src/lib/research/eventSystemMethodRuntime.test.js	-
+signal_vs_curation	2	2	truth_axes_foundation_law	truth_governance	1	0	0	0	I	-	-	-	-
+site_flags_lock_law	3	3	site_flags_lock_law	site_availability	14	1	0	0	G	-	-	test/lock-actions-tools-2029.test.mjs	-
+sod1820_canonical_identity_law	6	5	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	5	0	1	0	S	version 5->6; owner changed; text changed	-	scripts/test-g1-agent-routing-smoke.mjs	-
+source_video_publish_law	1	1	research_intake_foundation_contract_law	research_intake	2	0	0	0	I	-	video-migrate, storage-put-raw	-	-
+subscription_funnel_law	22	22	subscription_funnel_law	subscription_follow	24	0	1	1	W0	-	-	test/admin-system-health-contract.test.mjs	-
+system_suggestions_law	7	7	system_suggestions_law	system_intelligence	55	0	0	3	W	-	-	scripts/test-replayable-golden-no-black-box.mjs	-
+testimony_not_prophecy	1	1	els_research_layer_law	els_cipher	0	0	0	0	N	-	-	-	-
+traffic_intelligence_law	14	11	traffic_intelligence_law	traffic_analytics	69	2	1	9	G	version 11->14; text changed	-	test/bot-observability-migrations.test.mjs	-
+truth_axes_foundation_law	6	3	truth_axes_foundation_law	truth_governance	32	0	0	3	W	version 3->6; text changed	-	src/lib/research/researchW2FoundationHardening.test.js	-
+unified_credit_system	1	1	platform_tiers_law	access_product	1	0	0	0	I	-	-	-	-
+unified_tags_law	1	1	research_intake_foundation_contract_law	representation_taxonomy	0	0	0	0	N	-	-	-	-
+verify_seal_manual_only	3	3	truth_axes_foundation_law	truth_governance	1	0	0	0	I	-	-	-	-
+video_transcription_law	3	1	content_translation_law	localization	5	0	1	0	S	version 1->3; text changed	video_transcripts, VideoTranscript.jsx, video-transcribe	scripts/test-g1-agent-routing-smoke.mjs	-
+word_approval_required_law	1	1	research_intake_foundation_contract_law	research_intake	0	0	0	0	N	-	-	-	-
+work_log_authority_law	2	2	work_log_authority_law	live_release_governance	0	0	0	0	N	-	-	-	enforced by work_log_current / gate export, no test names the law
+workspace_layout_standard	2	2	research_workspace_law	research_os	1	0	0	0	I	-	-	-	-
+worlds_color_law	2	1	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	4	0	1	0	S	version 1->2; owner changed; text changed	-	scripts/test-g1-agent-routing-smoke.mjs	-
+writer_material_home_law	7	6	research_intake_foundation_contract_law	research_intake	6	1	0	0	G	version 6->7; text changed	-	test/writer-material-home-v7-proposal.test.mjs	-
+zero_navigation	1	1	project_codex.numeric_rule_family_index	numeric_research	4	3	0	3	G	-	-	src/lib/research/eventSystemMethodRuntime.test.js	-
+zero_scale_law	1	1	project_codex.numeric_rule_family_index	numeric_research	8	3	0	5	G	-	ZeroScaleLinks	src/lib/research/eventSystemMethodRuntime.test.js	-
+zuriel_surname_privacy_law	1	1	person_foundation_contract_law	security_privacy	1	0	0	0	I	-	-	-	-
