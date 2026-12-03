@@ -145,3 +145,38 @@ html[data-theme-2029="dark"] .sod29-main:has(.sod29-reading-post[data-reality-ma
   .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp{transition:none}
   .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp:hover{transform:none}
 }
+
+/* ───────────── Rotating opening (ZURIEL 3.12.2026, round 10): figure[data-sod-rotator="N"] shows N of the Post's OWN images one after another at the start
+   (here: 1,400 votes, the 14th floor, 14,000 votes). CSS only: no script, no measurement, a fixed stage (aspect-ratio) so CLS stays 0, images carry width/height.
+   Every slide stays in the document with its alt text and link (screen readers read all of them); the motion pauses on hover and focus, stops after a few rounds,
+   and is off under prefers-reduced-motion, where the slides are simply listed. No new media: the figure only repeats images the Post already carries. ───────────── */
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator]{
+  --rot-dur:18s;--rot-slot:6s;
+  position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);margin:clamp(14px,2.4vw,26px) auto;inline-size:min(100%,760px);aspect-ratio:16/10;overflow:hidden;
+  border-radius:var(--r29-radius);border:1px solid color-mix(in srgb,var(--lf-1) 28%,var(--s29-line));
+  background:color-mix(in oklab,var(--lf-floor) 92%,black);box-shadow:0 22px 50px -26px color-mix(in srgb,var(--s29-page) 90%,transparent);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]{
+  grid-area:1/1;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;margin:0;opacity:0;min-block-size:0;overflow:hidden;
+  animation:sod29-rot-3 var(--rot-dur) linear 4 backwards;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]:first-child{opacity:1}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]:nth-child(1){animation-delay:-.9s}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]:nth-child(2){animation-delay:5.1s}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]:nth-child(3){animation-delay:11.1s}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator]:is(:hover,:focus-within) [data-sod-rotator-slide]{animation-play-state:paused}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide] a{display:block;min-block-size:0;overflow:hidden}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide] img{
+  display:block;inline-size:100%;block-size:100%;object-fit:contain;margin:0;border-radius:0;background:color-mix(in oklab,var(--lf-floor) 80%,black);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] figcaption{
+  margin:0;padding:8px 14px 10px;text-align:center!important;font-size:1rem;
+  color:color-mix(in oklab,var(--lf-1) 40%,var(--lf-ink-base));
+  background:color-mix(in oklab,var(--lf-floor) 86%,black);border-block-start:1px solid color-mix(in srgb,var(--lf-1) 22%,var(--s29-line));
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] figcaption b{font-size:1.5em;font-weight:800;color:color-mix(in oklab,var(--lf-1) 72%,white)}
+@keyframes sod29-rot-3{0%{opacity:0}5%{opacity:1}30%{opacity:1}35%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator]{display:block;aspect-ratio:auto;overflow:visible;border:0;background:none;box-shadow:none}
+  .sod29-reading-post[data-reality-map] .sod29-reading-source figure[data-sod-rotator] [data-sod-rotator-slide]{animation:none;opacity:1;margin-block-end:14px;aspect-ratio:16/10;overflow:hidden;border-radius:var(--r29-radius)}
+}

@@ -158,7 +158,7 @@ test("scope: the transform is wired only to the reality-map series, and its CSS 
   assert.match(page, /protoOn && realityMap\.active \? realityMapLiveUnitsHtml2029\(arranged\) : arranged/);
   assert.equal((page.match(/realityMapLiveUnitsHtml2029\(/g) || []).length, 1);
   const css = fs.readFileSync(new URL("../src/pages/post2029-reality-map-units.css", import.meta.url), "utf8");
-  const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").split("}").map((rule) => rule.split("{")[0].trim()).filter((s) => s && !s.startsWith("@"));
+  const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").split("}").map((rule) => rule.split("{")[0].trim()).filter((s) => s && !s.startsWith("@"));
   assert.ok(selectors.length > 10);
   for (const selector of selectors) assert.match(selector, /data-reality-map/, `unscoped selector: ${selector.slice(0, 80)}`);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "no literal colour: every colour is a role of the Royal palette");
@@ -182,4 +182,22 @@ test("a method name written in the content is kept as text and reused by the lay
   assert.match(rows[0].querySelector("a.sod29-gp").getAttribute("href"), /method=/, "the focus link carries the method");
   // the text is in the source whichever surface renders it: the words follow the number
   assert.match(html, /<\/button> <small class="sod29-gm">מסתתר<\/small>/);
+});
+
+test("rotating opening: the figure is plain content, the layer leaves it intact, and its CSS is scoped, still, and reduced-motion safe", () => {
+  const slide = (id, n) => `<div data-sod-rotator-slide><a href="#${id}"><img src="https://x.test/${n}.jpg" alt="תמונה ${n}" width="10" height="6"></a><figcaption><b>${n}</b> קולות</figcaption></div>`;
+  const rotator = `<figure data-sod-rotator="3" aria-label="שלוש התחנות">${slide("a", 1400)}${slide("b", 14)}${slide("c", 14000)}</figure>`;
+  const out = run(rotator + unit(row("דוד", 14)));
+  const figure = out.querySelector("figure[data-sod-rotator]");
+  assert.ok(figure, "the figure stays in the displayed copy");
+  assert.equal(figure.querySelectorAll("[data-sod-rotator-slide]").length, 3, "every slide stays in the document");
+  assert.equal(figure.querySelectorAll("img[alt]").length, 3, "every image keeps its alt text");
+  assert.deepEqual([...figure.querySelectorAll("a")].map((a) => a.getAttribute("href")), ["#a", "#b", "#c"], "links are untouched");
+  assert.equal(figure.closest("section[data-sod-unit]"), null, "the rotator is not turned into a unit");
+  const css = fs.readFileSync(new URL("../src/pages/post2029-reality-map-units.css", import.meta.url), "utf8");
+  assert.match(css, /figure\[data-sod-rotator\]/);
+  assert.match(css, /@keyframes sod29-rot-3/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[\s\S]*?figure\[data-sod-rotator\] \[data-sod-rotator-slide\]\{animation:none;opacity:1/, "no motion under reduced motion; the slides are listed");
+  assert.match(css, /figure\[data-sod-rotator\]:is\(:hover,:focus-within\) \[data-sod-rotator-slide\]\{animation-play-state:paused\}/, "the motion pauses on hover and focus");
+  assert.match(css, /aspect-ratio:16\/10/, "a fixed stage, so the layout does not shift");
 });
