@@ -9,9 +9,9 @@ assert.ok(pw,'Browser required; never skip Community acceptance');
 const executablePath=process.env.CHROMIUM_PATH||process.env.CHROMIUM_EXECUTABLE_PATH;
 const id=n=>`11111111-1111-4111-8111-${String(n).padStart(12,'0')}`;
 for(const width of [390,1280])for(const viewer of ['guest','member']){
- test(`${width}px ${viewer}: repeatable dislikes, separate likes, reload and failed-write rollback`,{timeout:90000},async()=>{
+ test(`${width}px ${viewer}: one member dislike, repeatable likes for everyone, reload and failed-write rollback`,{timeout:90000},async()=>{
   const rows=['openweb','community_2029'].map((origin,i)=>({id:id(i+1),origin,parent_id:null,author_name:'בודק תגובות',title:null,body:'הודעת בדיקה לספירת תגובות',created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:2,reactions:{likes:27,dislikes:8,'👍':['v:old'],community_likes:2,community_dislikes:3}}));
-  const received=[];let fail=false,viewerId;
+  const received=[], disliked=new Set();let fail=false,viewerId;
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname==='/rest/v1/users'){const user=viewerId?{id:viewerId,role:'member',display_name:'בודק'}:null;return {body:headers.accept?.includes('application/vnd.pgrst.object+json')?user:user?[user]:[]};}
    if(url.pathname==='/rest/v1/rpc/community_feed_page'||url.pathname==='/rest/v1/rpc/community_feed_page_v2')return {body:rows};
@@ -20,9 +20,19 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    if(url.pathname==='/rest/v1/rpc/toggle_contribution_reaction'){
     const args=JSON.parse(body);received.push(args);
     if(fail)return {status:503,body:{message:'synthetic write unavailable'}};
-    const row=rows.find(r=>r.id===args.p_id),key=args.p_emoji==='👎'?'community_dislikes':'community_likes';
-    assert.equal(args.p_visitor,args.p_emoji==='👎'?'community-repeatable-dislike':'community-repeatable-like');
-    row.reactions={...row.reactions,[key]:row.reactions[key]+1};return {body:row.reactions};
+    const row=rows.find(r=>r.id===args.p_id);
+    if(args.p_emoji==='👎'){
+     assert.ok(viewerId && headers.authorization?.startsWith('Bearer ey'), 'dislike forwards member credentials');
+     assert.equal(args.p_visitor,null);
+     if(!disliked.has(args.p_id)){
+      disliked.add(args.p_id);
+      row.reactions={...row.reactions,community_dislikes:row.reactions.community_dislikes+1};
+     }
+     return {body:{...row.reactions,community_disliked_by_me:true}};
+    }
+    assert.equal(args.p_visitor,'community-repeatable-like');
+    row.reactions={...row.reactions,community_likes:row.reactions.community_likes+1};
+    return {body:row.reactions};
    }
    return null;
   }});
@@ -39,55 +49,69 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    }
    const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
    await page.goto(fixture.origin+'/community/chat',{waitUntil:'domcontentloaded'});
-   const dislikes=page.getByRole('button',{name:'הוסף דיסלייק',exact:true});
+   const member=viewer==='member';
+   const availableLabel=member?'הוסף דיסלייק':'יש להתחבר כדי לסמן דיסלייק';
+   const available=page.getByRole('button',{name:availableLabel,exact:true});
+   const selected=page.getByRole('button',{name:'סומן דיסלייק',exact:true});
+   const allDislikes=page.getByRole('button',{name:/דיסלייק/});
    const likes=page.getByRole('button',{name:'הוסף לייק',exact:true});
-   // A signed-in page may briefly remount its feed while Auth verifies the principal.
-   // Keep the exact two-buttons assertion, but wait for the complete invariant,
-   // not the first transient button. Never pass on a single missing reaction.
-   try {
-    await page.waitForFunction(() =>
-     document.querySelectorAll('button[aria-label="הוסף דיסלייק"]').length === 2
-     && document.querySelectorAll('button[aria-label="הוסף לייק"]').length === 2,
-     null, { timeout: 20000 });
-   } catch (error) {
-    // Synthetic fixture only. Diagnostics explain missing feed vs locked actions.
-    const evidence = await page.evaluate(() => ({
-     dislikes: document.querySelectorAll('button[aria-label="הוסף דיסלייק"]').length,
-     likes: document.querySelectorAll('button[aria-label="הוסף לייק"]').length,
-     reactionContainers: document.querySelectorAll('.sod29-community-reactions').length,
-     threads: document.querySelectorAll('.sod29-community-thread').length,
-     notices: [...document.querySelectorAll('[role="alert"],[role="status"]')].slice(0,5).map(n => n.textContent?.trim().slice(0,140)),
-    }));
-    throw new Error(`Community reaction controls unavailable after account handoff: ${JSON.stringify({width,viewer,evidence,errors})}`, { cause: error });
-   }
-   assert.equal(await dislikes.count(),2);
+   const expectCount=async(label,index,count)=>page.waitForFunction(({label,index,count})=>{
+    const button=[...document.querySelectorAll('button[aria-label]')].filter(b=>b.getAttribute('aria-label')===label)[index];
+    return button?.textContent.trim()===String(count);
+   },{label,index,count},{timeout:20000});
+   await expectCount(availableLabel,1,11);
+   assert.equal(await allDislikes.count(),2);
    assert.equal(await likes.count(),2);
    for(let i=0;i<2;i++){
-    assert.equal((await dislikes.nth(i).innerText()).trim(),'11');assert.equal((await likes.nth(i).innerText()).trim(),'30');
-    assert.equal(await dislikes.nth(i).getAttribute('aria-pressed'),null,'additive counter has no selected/toggled state');
-    const a=await likes.nth(i).boundingBox(),b=await dislikes.nth(i).boundingBox();
-    assert.ok(Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120,'like and dislike are adjacent, on one row');
-    for(let j=1;j<=3;j++){
-     await dislikes.nth(i).click();
-     await page.waitForFunction(({i,n})=>{const b=document.querySelectorAll('button[aria-label="הוסף דיסלייק"]')[i];return b&&!b.disabled&&b.textContent.trim()===String(n);},{i,n:11+j});
+    const dislike=allDislikes.nth(i),like=likes.nth(i);
+    assert.equal((await dislike.innerText()).trim(),'11');
+    assert.equal(await dislike.isEnabled(),member);
+    const a=await like.boundingBox(),b=await dislike.boundingBox();
+    assert.ok(Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120,'like and dislike are adjacent');
+    if(member){
+     await dislike.click();
+     await expectCount('סומן דיסלייק',i,12);
+     assert.equal(await selected.nth(i).getAttribute('aria-pressed'),'true');
+     assert.equal(await selected.nth(i).isDisabled(),true);
     }
-    assert.equal((await likes.nth(i).innerText()).trim(),'30','dislikes never subtract likes');
-    await likes.nth(i).click();
-    await page.waitForFunction(i=>{const b=document.querySelectorAll('button[aria-label="הוסף לייק"]')[i];return b&&!b.disabled&&b.textContent.trim()==='31';},i);
-    assert.equal((await dislikes.nth(i).innerText()).trim(),'14');
+    assert.equal((await like.innerText()).trim(),'30','a dislike does not alter the likes');
+    for(let n=31;n<=33;n++){
+     const committed=page.waitForResponse(r=>r.url().endsWith('/toggle_contribution_reaction')&&r.status()===200);
+     await like.click();
+     await committed;
+     await expectCount('הוסף לייק',i,n);
+    }
+    assert.equal((await dislike.innerText()).trim(),member?'12':'11');
+    if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
-   assert.equal(received.length,8,'every accepted click reaches the existing RPC');
-   for(const row of rows){assert.equal(row.reactions.likes,27);assert.equal(row.reactions.dislikes,8);assert.deepEqual(row.reactions['👍'],['v:old']);}
-   await page.reload({waitUntil:'domcontentloaded'});await dislikes.first().waitFor({timeout:20000});
-   assert.equal((await dislikes.first().innerText()).trim(),'14');assert.equal((await likes.first().innerText()).trim(),'31');
-   fail=true;await dislikes.first().click();await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
-   assert.equal((await dislikes.first().innerText()).trim(),'14','failed optimistic increment is undone');
-   assert.equal((await likes.first().innerText()).trim(),'31');assert.equal(received.length,9);
-   assert.equal(rows[0].reactions.community_dislikes,6,'failed request never persisted');
-   fail=false;await dislikes.first().click();
-   await page.waitForFunction(()=>{const b=document.querySelector('button[aria-label="הוסף דיסלייק"]');return b&&!b.disabled&&b.textContent.trim()==='15';});
-   assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0,'successful retry clears feedback');
+   assert.equal(received.length,member?8:6);
+   for(const row of rows){
+    assert.equal(row.reactions.likes,27);
+    assert.equal(row.reactions.dislikes,8);
+    assert.deepEqual(row.reactions['👍'],['v:old']);
+   }
+   await page.reload({waitUntil:'domcontentloaded'});
+   await expectCount(availableLabel,1,member?12:11);
+   if(member){
+    await available.first().click();
+    await expectCount('סומן דיסלייק',0,12);
+    assert.equal(disliked.size,2,'repeat after reload does not add a vote');
+   }
+   fail=true;
+   await likes.first().click();
+   await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
+   assert.equal((await likes.first().innerText()).trim(),'33','failed optimistic increment is undone');
+   assert.equal(rows[0].reactions.community_likes,5);
+   fail=false;
+   const retried=page.waitForResponse(r=>r.url().endsWith('/toggle_contribution_reaction')&&r.status()===200);
+   await likes.first().click();
+   await retried;
+   await expectCount('הוסף לייק',0,34);
+   assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0);
    if(viewer==='member')assert.ok(fixture.auth.log.some(r=>r.path==='/user'&&r.status===200),'member session actually verified');
+   if(process.env.COMMUNITY_REACTION_SCREENSHOTS){
+    await page.screenshot({path:`${process.env.COMMUNITY_REACTION_SCREENSHOTS}/community-${width}-${viewer}.png`,animations:'disabled'});
+   }
    assert.deepEqual(errors,[]);await context.close();
   }finally{await browser.close();await fixture.close();}
  });

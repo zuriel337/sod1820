@@ -10,7 +10,7 @@ import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutat
 // toggle דרך RPC (per-user/visitor), עדכון אופטימי. פתוח גם לאורח (v:<visitor>). מקור-אמת אחד.
 // 👑 בוסט-אדמין: reaction_boosts jsonb { "👍": N } — מונה נוסף שרק אדמין מעלה (admin_boost_reaction).
 //    סך-התצוגה = אורך-המערך + הבוסט → «רק אני כמנהל יכול לתת יותר מלייק אחד». האכיפה בשרת (role=admin).
-// variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק לשורת-פיד, ודיסלייק מצטבר בקהילה.
+// variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק לשורת-פיד ודיסלייק לקהילה.
 const EMOJIS = ["👍", "💡", "🔥", "🙏", "✨"];
 
 function ThumbOutline({ down = false }) {
@@ -31,8 +31,9 @@ export default function ReactionBar(props) {
 
 function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, variant, allowBoost = true, allowDislike = false, requireAccount = false, repeatable = false, rowAppearance }) {
   const P = use2029Palette();
-  const { user, isAdmin } = useAuth();
-  const myKey = repeatable ? "community-repeatable-like" : user?.id || ("v:" + getVisitorId());
+  const { user, verified, isAdmin } = useAuth();
+  const registered = Boolean(user?.id && user.is_anonymous !== true && verified);
+  const myKey = user?.id || (repeatable ? "community-guest" : ("v:" + getVisitorId()));
   const [rx, setRx] = useState(reactions || {});
   const [bx, setBx] = useState(boosts || {});   // 👑 בוסטים (אדמין)
   const [busy, setBusy] = useState(false);
@@ -57,10 +58,11 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   const addedDislikes = Math.max(0, Number(rx?.community_dislikes) || 0);
   const count = (e) => (Array.isArray(rx[e]) ? rx[e].length : 0)
     + (e === "👍" ? historicalLikes + addedLikes : e === "👎" ? historicalDislikes + addedDislikes : 0) + boostOf(e);
-  const mine = (e) => !repeatable && Array.isArray(rx[e]) && rx[e].includes(myKey);
+  const mine = (e) => repeatable ? e === "👎" && rx.community_disliked_by_me === true : Array.isArray(rx[e]) && rx[e].includes(myKey);
 
   const toggle = async (e) => {
-    if (busy || !id || requireAccount && !user) return;
+    const dislike = repeatable && e === "👎";
+    if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))) return;
     const owner = principal.current;
     const current = () => principal.current === owner;
     setBusy(true);
@@ -68,14 +70,17 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     const arr = Array.isArray(rx[e]) ? [...rx[e]] : [];
     const i = arr.indexOf(myKey);
     if (i >= 0) arr.splice(i, 1); else arr.push(myKey);
-    const additive = repeatable && (e === "👍" || e === "👎");
-    const counter = e === "👎" ? "community_dislikes" : "community_likes";
-    const visitor = e === "👎" ? "community-repeatable-dislike" : "community-repeatable-like";
+    const additive = repeatable && e === "👍";
     const saved = await commitReactionMutation({
       previous: rx,
-      optimistic: additive ? { ...rx, [counter]: (e === "👎" ? addedDislikes : addedLikes) + 1 } : { ...rx, [e]: arr },
-      request: () => supabase.rpc("toggle_contribution_reaction", { p_id: id, p_emoji: e, p_visitor: additive ? visitor : user ? null : getVisitorId() }),
-      apply: value => { if (current()) setRx(value); },
+      // Another device may have already recorded the dislike. Use the server count.
+      optimistic: dislike ? rx : additive ? { ...rx, community_likes: addedLikes + 1 } : { ...rx, [e]: arr },
+      request: () => supabase.rpc("toggle_contribution_reaction", {
+        p_id: id, p_emoji: e, p_visitor: additive ? "community-repeatable-like" : user ? null : getVisitorId(),
+      }),
+      apply: value => {
+        if (current()) setRx(rx.community_disliked_by_me ? { ...value, community_disliked_by_me: true } : value);
+      },
     });
     if (current()) { if (!saved) setError("לא נשמרה התגובה. נסו שוב."); setBusy(false); }
   };
@@ -128,15 +133,18 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     color: on ? P.accentText : P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 700, lineHeight: 1,
   });
 
-  // Community may expose its explicit additive dislike beside the existing like.
+  // Community pairs its repeatable like with one dislike per registered account.
   // Other row consumers and the five-reaction research bar keep their behavior.
   if (variant === "row") {
     return (
       <span style={{ display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
         {(allowDislike && repeatable ? ["👍", "👎"] : ["👍"]).map(e => {
           const c = count(e), on = mine(e);
-          const label = e === "👎" ? "הוסף דיסלייק" : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : repeatable ? "הוסף לייק" : on ? "בטל לייק" : "אהבתי";
-          return <button key={e} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={(ev) => { ev.stopPropagation(); toggle(e); }} disabled={busy || requireAccount && !user} aria-pressed={repeatable ? undefined : on} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
+          const dislike = e === "👎";
+          const label = dislike
+            ? !registered ? "יש להתחבר כדי לסמן דיסלייק" : on ? "סומן דיסלייק" : "הוסף דיסלייק"
+            : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : repeatable ? "הוסף לייק" : on ? "בטל לייק" : "אהבתי";
+          return <button type="button" key={e} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={(ev) => { ev.stopPropagation(); toggle(e); }} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))} aria-pressed={repeatable && !dislike ? undefined : on} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
           style={{ ...(rowAppearance === "thread" ? {} : pill(e, on)), minWidth: 44, minHeight: 44 }}>
           {rowAppearance === "thread" ? <ThumbOutline down={e === "👎"} /> : <span style={{ fontSize: 14 }}>{e}</span>}{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
         </button>;

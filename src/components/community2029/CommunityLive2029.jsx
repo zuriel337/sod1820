@@ -9,7 +9,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useAuth } from "../../lib/AuthContext.jsx";
 import AccountEntry2029 from "../auth2029/AccountEntry2029.jsx";
 import { clearGuestPost, peekGuestPost, stashGuestPost } from "../../lib/community/communityGuestPost.js";
-import { fetchGuestUnreviewed, guestBodyHasLink, guestPublishErrorMessage, publishGuestCommunityMessage, reviewGuestMessage } from "../../lib/community/communityGuestApi.js";
+import { fetchGuestUnreviewed, reviewGuestMessage } from "../../lib/community/communityGuestApi.js";
 import { typingLabel } from "../../lib/community/communityTyping.js";
 import { useCommunityTyping2029 } from "./useCommunityTyping2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../../lib/publicReadingRelease2029.js";
@@ -510,13 +510,10 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   const [notice, setNotice] = useState("");
   const [composerExpanded, setComposerExpanded] = useState(false);
   const [publishedFeedRefresh, setPublishedFeedRefresh] = useState(0);
-  // A guest cannot publish: the primary action becomes a one-step community signup
-  // and the written message is published automatically as soon as it completes.
+  // Guests can keep a draft and publish it after signing in.
   const [joinOpen, setJoinOpen] = useState(false);
-  const guestMustJoin = (PUBLIC_READING_PRODUCTION_ARTIFACT || import.meta.env.VITE_INTEGRATED_PREVIEW === "true") && !user;
+  const guestMustJoin = !user?.id || user.is_anonymous === true;
   const guestPublishing = useRef(false);
-  const [guestWebsite, setGuestWebsite] = useState("");
-  const [guestSending, setGuestSending] = useState(false);
   const [guestPending, setGuestPending] = useState(() => []);
   const guestUnreviewedIds = useMemo(() => new Set(guestPending.map(item => item.id)), [guestPending]);
   const [guestModerationItems, setGuestModerationItems] = useState(() => NO_GUEST_MODERATION.items);
@@ -589,7 +586,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   const onModerationChanged = useCallback(() => { setModerationVersion(value => value + 1); setThreadRefresh(value => value + 1); setPublishedFeedRefresh(value => value + 1); }, []);
   const guestModeration = useMemo(() => ({ items: guestModerationItems, changed: onModerationChanged }), [guestModerationItems, onModerationChanged]);
   const { typingPeople, notifyTyping } = useCommunityTyping2029({ enabled: !actionsLocked && !memberId && !claimId });
-  const composerPrincipal = actionsLocked ? null : user?.id || null;
+  const composerPrincipal = actionsLocked || guestMustJoin ? null : user.id;
   const activeComposerPrincipal = useRef(composerPrincipal);
   activeComposerPrincipal.current = composerPrincipal;
   useLayoutEffect(() => {
@@ -946,11 +943,11 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   // offers the one-step signup instead of staying disabled and silent.
   const [guestAttachHint, setGuestAttachHint] = useState(false);
   const clickAttach = () => {
-    if (!user) { setGuestAttachHint(true); setComposerExpanded(true); return; }
+    if (guestMustJoin) { setGuestAttachHint(true); setComposerExpanded(true); return; }
     attachmentRef.current?.click();
   };
   const pickAttachments = (event) => {
-    if (actionsLocked) return;
+    if (actionsLocked || guestMustJoin) return;
     setComposerExpanded(true);
     setAttachmentError("");
     const selected = Array.from(event.target.files || []);
@@ -963,7 +960,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     } catch (err) { setAttachmentError(err.message); }
   };
   const submit = async () => {
-    if (actionsLocked || authLoading || user && !authVerified) return;
+    if (actionsLocked || authLoading || (!guestMustJoin && !authVerified)) return;
     const body = draft.trim();
     if ((!plainMessageText(draft).trim() && !attachments.length) || !communityShareOwnWords(draft) || sending || replyTo?.draftRestoring || replyTo?.draftUnavailable) return;
     if (guestMustJoin) {
@@ -993,7 +990,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
         setReplyCounts((current) => { const next = { ...current }; delete next[replyTo.id]; return next; });
         setThreadRefresh((current) => current + 1);
       }
-      draftCache.clear(); setAttachments([]); setComposerExpanded(false); setNotice(user ? "ההודעה פורסמה." : "ההודעה נשלחה לבדיקה.");
+      draftCache.clear(); setAttachments([]); setComposerExpanded(false); setNotice("ההודעה פורסמה.");
       if (user && !replyTo && !threadFocus) {
         // Show an accepted new root in the newest public window. A retained
         // search (including a different YouTube share token) or old/liked window
@@ -1013,35 +1010,10 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     return () => clearInterval(timer);
   }, [refreshGuestUnreviewed, canModerateGuests, user, publishedFeedRefresh, threadRefresh, rows.length]);
 
-  // A guest publishes at once, as "אורח", text only. The server enforces limits.
-  const publishAsGuest = async () => {
-    if (!guestMustJoin || authLoading || guestSending || sending) return;
-    if (!replyTo?.id) { setNotice(guestPublishErrorMessage({ message: "reply_only" })); return; }
-    const body = draft.trim();
-    if (!plainMessageText(draft).trim() || !communityShareOwnWords(draft) || replyTo?.draftRestoring || replyTo?.draftUnavailable) return;
-    if (guestBodyHasLink(body)) { setNotice(guestPublishErrorMessage({ message: "links_not_allowed" })); return; }
-    setGuestSending(true); setNotice("");
-    try {
-      await publishGuestCommunityMessage({ body, parentId: replyTo?.id || null, website: guestWebsite });
-      clearGuestPost(window.localStorage);
-      if (replyTo) {
-        requestedReplyCounts.current.delete(replyTo.id);
-        setReplyCounts((current) => { const next = { ...current }; delete next[replyTo.id]; return next; });
-        setThreadRefresh((current) => current + 1);
-      }
-      draftCache.clear(); setComposerExpanded(false); setJoinOpen(false); setNotice("התגובה פורסמה כאורח.");
-      if (!replyTo && !threadFocus) {
-        setParams(current => { const next = new URLSearchParams(current); next.delete("q"); next.delete("sort"); next.delete("sourceSort"); return next; }, { replace: true });
-        setPublishedFeedRefresh(value => value + 1);
-      } else await loadPage(0, true);
-    } catch (error) { setNotice(guestPublishErrorMessage(error)); }
-    finally { setGuestSending(false); }
-  };
-
   // Completes the guest flow, also after an OAuth redirect: the signed-in account
   // publishes the message that was waiting on this device, exactly once.
   useEffect(() => {
-    if (!user || !authVerified || authLoading || actionsLocked || guestPublishing.current) return;
+    if (guestMustJoin || !authVerified || authLoading || actionsLocked || guestPublishing.current) return;
     const pending = peekGuestPost(window.localStorage);
     if (!pending) return;
     guestPublishing.current = true;
@@ -1062,7 +1034,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
         if (activeComposerPrincipal.current === principal) setNotice("נרשמתם לקהילה, אבל לא הצלחנו לפרסם את ההודעה. ההודעה נשמרה במכשיר, נסו לרענן את העמוד.");
       } finally { guestPublishing.current = false; }
     })();
-  }, [user?.id, authVerified, authLoading, actionsLocked]);
+  }, [user?.id, guestMustJoin, authVerified, authLoading, actionsLocked]);
 
   guestReviewHolder.current = guestReview;
   guestModerationHolder.current = guestModeration;
@@ -1119,13 +1091,12 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
           {attachments.length ? <ul className="sod29-community-attachment-list">{attachments.map((item, index) => <DraftAttachment key={`${item.file.name}-${index}`} item={item} disabled={sending} onRemove={() => { draftCache.setHasFiles(attachments.length > 1); setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index)); }} />)}</ul> : null}
           {attachmentError ? <p className="sod29-community-status" role="alert">{attachmentError}</p> : null}
           {guestAttachHint && !user ? <p className="sod29-community-status" role="status" data-guest-attach-hint="true">צירוף תמונות וקבצים זמין לחברי הקהילה. <Link to={`/login?returnTo=${encodeURIComponent(communityAccountReturnHref(window.location))}`}>נרשמים בשנייה ←</Link></p> : null}
-          {guestMustJoin && !replyTo?.id && (!compactComposer || composerOpen) ? <p className="sod29-community-status" role="note" data-guest-reply-only="true">אורחים יכולים להגיב על הודעה קיימת (״השב״). פתיחת שיחה חדשה — לחברי הקהילה.</p> : null}
+          {guestMustJoin && !replyTo?.id && (!compactComposer || composerOpen) ? <p className="sod29-community-status" role="note" data-guest-registration-required="true">כדי לפרסם הודעה או תגובה בקהילה, יש להירשם או להתחבר.</p> : null}
           {/* «שתפו בקהילה» (v8 §2): a link to the site needs the person's own words before it is published. */}
           {draft && !communityShareOwnWords(draft) ? <p className="sod29-community-own-words" role="status">כתבו כמה מילים משלכם (מחשבה, שאלה או הסבר) לצד הקישור, ואז אפשר לפרסם.</p> : null}
           {!compactComposer || composerOpen ? <div className="sod29-community-composer-bottom"><small>{plainMessageText(draft).length}/1500</small><div className="sod29-community-composer-actions" data-guest={guestMustJoin ? "true" : undefined}>
-            {guestMustJoin && replyTo?.id ? <button type="button" className="sod29-community-primary" data-guest-publish="true" disabled={!plainMessageText(draft).trim() || !communityShareOwnWords(draft) || guestSending || sending || authLoading || replyTo?.draftRestoring || replyTo?.draftUnavailable} onClick={publishAsGuest}>{guestSending ? "מפרסם…" : "תגובה כאורח"}</button> : null}
-            <button type="button" className={guestMustJoin ? "sod29-community-join-link" : "sod29-community-primary"} disabled={(!plainMessageText(draft).trim() && (guestMustJoin || !attachments.length)) || !communityShareOwnWords(draft) || sending || authLoading || replyTo?.draftRestoring || replyTo?.draftUnavailable} data-guest-join={guestMustJoin ? "true" : undefined} onClick={submit}>{sending ? "שולח…" : guestMustJoin ? "להירשם ולפרסם בשמי ←" : "פרסום"}</button>
-            {guestMustJoin ? <input className="sod29-community-sr-only" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={guestWebsite} onChange={event => setGuestWebsite(event.target.value)} /> : null}</div></div> : null}
+            <button type="button" className={guestMustJoin ? "sod29-community-join-link" : "sod29-community-primary"} disabled={(!plainMessageText(draft).trim() && (guestMustJoin || !attachments.length)) || !communityShareOwnWords(draft) || sending || authLoading || (!guestMustJoin && !authVerified) || replyTo?.draftRestoring || replyTo?.draftUnavailable} data-guest-join={guestMustJoin ? "true" : undefined} onClick={submit}>{sending ? "שולח…" : guestMustJoin ? "להירשם ולפרסם בשמי ←" : "פרסום"}</button>
+          </div></div> : null}
           {(draft.length > 0 || replyTo || draftCache.reattach) && draftCache.status !== "idle" ? <div className="sod29-community-draft-state" data-draft-state={draftCache.status} role="status">
             <span>{draftCache.status === "unavailable" ? "לא ניתן לשמור את הטיוטה במכשיר הזה כרגע." : draftCache.reattach ? "טיוטת הטקסט שוחזרה. יש לצרף קבצים מחדש." : draftCache.status === "restored" ? "הטיוטה שוחזרה מהמכשיר הזה" : "טיוטה נשמרה במכשיר הזה"}</span>
             <button type="button" className="sod29-community-text-action" disabled={sending} onClick={() => { draftCache.clear(); setAttachments([]); setComposerExpanded(false); }}>מחיקת טיוטה</button>
