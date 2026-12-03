@@ -969,6 +969,10 @@
       "destination": "/2029.html"
     },
     {
+      "source": "/admin",
+      "destination": "/2029.html"
+    },
+    {
       "source": "/entity-hub-preview/(.*)/(.*)",
       "destination": "/2029.html"
     },
@@ -1103,6 +1107,15 @@
     },
     {
       "source": "/2029/control",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
       "headers": [
         {
           "key": "X-Robots-Tag",
