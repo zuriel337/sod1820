@@ -2784,3 +2784,37 @@
 @media(max-width:405px){
   .sod29-number-v11-regular-rail.is-loading .sod29-number-v11-regular-head{min-height:70px}
 }
+
+/* ===== Number scope: Royal Sapphire (Design V2 §6.1, ZURIEL 3.12.2026) =====
+   The palette owner (paletteTokens2029.js, role "number_focus") exposes --n29-* on the frame root; this block ONLY maps those roles onto the
+   --s29-* roles inside the Number content area (number page, phrase/expression page, number drawer). The frame, Day and Parchment values
+   (the --n29-* roles equal the preset's own roles there), world colours and verification/status colours are not touched. No hex lives here. */
+.sod29-root :is(.sod29-number-page,.sod29-number-drawer2029,.sod29-number-drawer-empty){
+  --s29-page:var(--n29-page);
+  --s29-panel:var(--n29-panel);
+  --s29-panel-soft:var(--n29-panel-soft);
+  --s29-panel-grad:var(--n29-panel-grad);
+  --s29-line:var(--n29-line);
+  --s29-line-strong:var(--n29-line-strong);
+  --s29-ink:var(--n29-ink);
+  --s29-muted:var(--n29-muted);
+  --s29-accent:var(--n29-accent);
+  --s29-accent-text:var(--n29-accent-text);
+  --s29-accent-btn:var(--n29-accent-btn);
+  --s29-on-accent:var(--n29-on-accent);
+  --s29-hero:var(--n29-hero);
+  --s29-glow:var(--n29-glow);
+  --s29-brand-gold:var(--n29-brand-gold);
+}
+/* The primary action's fill is 2.0:1 against the page, so its boundary is one solid gold hairline (WCAG 1.4.11); the label stays pearl. */
+.sod29-root :is(.sod29-number-page,.sod29-number-drawer2029,.sod29-number-drawer-empty) .r29-btn.is-primary{border-color:var(--n29-btn-border)}
+:root[data-theme-2029="dark"] .sod29-root .sod29-number-page{
+  background:radial-gradient(120% 46% at 50% -4%,color-mix(in srgb,var(--n29-accent) 48%,transparent),transparent 64%),var(--n29-page);
+  border-radius:20px;
+}
+:root[data-theme-2029="dark"] .sod29-root :is(.sod29-number-page,.sod29-number-drawer2029) :is(.r29-btn,[role="tab"])[aria-pressed="true"],
+:root[data-theme-2029="dark"] .sod29-root :is(.sod29-number-page,.sod29-number-drawer2029) [role="tab"][aria-selected="true"]{
+  background:var(--n29-selected);
+  border-color:var(--n29-brand-gold);
+  color:var(--n29-brand-gold);
+}

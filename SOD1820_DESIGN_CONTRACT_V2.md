@@ -42,7 +42,7 @@ Background #F4F7FC · Surface #FFFFFF · Primary #315DD5 · Action text #2454B8 
 Background #F4EDDE · Surface #FFF9EE · Primary #315DD5 · Action text #284E9F · Secondary #764B87 · Discovery #176965 · Text #312B23.
 
 ### Night
-Background #0B0B0C · Surface #171719 · Raised/soft #202023 · Primary #315DD5 · Action text #A8C7FF · Secondary #C2A8FA · Discovery #69DED7 · Text #F5F5F0 · Secondary text #C6C6C1. Bounded content surfaces may mix Crown gold into the surface at 6% to preserve the selected black-brown warmth.
+Background #0B0907 · Surface #17120E · Raised/soft #211A13 · Primary #315DD5 · Action text #A8C7FF · Secondary #C2A8FA · Discovery #69DED7 · Text #F5F5F0 · Secondary text #C6C6C1. Bounded content surfaces may mix Crown gold into the surface at 6% to preserve the selected black-brown warmth.
 
 ### Selected Day and shared finishing · ZURIEL 11.10.2026
 Modern Day follows the light color treatment of review option 7, with cool white surfaces and restrained turquoise tint. This selects colors only; it does not move the global tools above the content. Parchment remains available through the same theme store.
@@ -130,11 +130,21 @@ An environment must never force a fourth theme or silently override the user pre
 - **Day and Parchment:** Retain the approved Modern Day and Parchment identities and the user's selected three-mode control `יום | קלף | לילה`. Number remains a research experience in both modes, but the Night blue override must not replace their backgrounds or user preference.
 - **Semantic and accessibility safeguards:** Royal-blue actions, violet/Raziel depth, cyan discovery, Crown sapphire/gold identity and true status/research-strength indicators keep their existing separate meanings. A blue Number backdrop, light/glow and gold decoration are **not** proof, verification or quality rankings. Preserve sufficient contrast, touch targets ≥44×44px, text minima from §5, keyboard focus, RTL and reduced-motion behavior.
 
+#### 6.1.1 Night Number "Royal Sapphire" reference values · Human Gate ZURIEL · 3.12.2026
+
+Scope: the Number surface (`/number/:value`), the Phrase/Expression surface and the Number drawer/inspector, **Night preset only**, through the existing palette owner (`paletteTokens2029.js`, role `number_focus`, values `NUMBER_ROYAL_NIGHT_V2`). Not a fourth theme and not a second palette store. The system frame, Day and Parchment, world colours, verification/status colours, the focus ring and Raziel violet are unchanged.
+
+- Page `#0B1220` (sapphire black) · surface `#101D33` (deep sapphire) · royal reddish-brown accent `#30201C` (selected/pressed state surfaces only) · royal gold `#D4AF37` (thin frames, titles, role marks) · light gold `#F6E27A` (numbers) · primary action fill `#254779` (royal blue) · text `#E5E7EB` (pearl). Soft surface and soft text are sRGB mixes of these roles (`#254779` 26% over `#101D33` = `#152845`; `#E5E7EB` 76% over `#0B1220` = `#B1B4BA`), never new hues.
+- Frames are one thin 1px gold hairline; no doubled rings, no bright blue inside the scope, no empty bands.
+- `#254779` is 2.0:1 against the page and 1.8:1 against the surface. The primary action therefore always carries a solid gold hairline (`#D4AF37`, 8.9:1) as its boundary (WCAG 1.4.11) and a pearl label (7.5:1). Gold text never sits on `#254779` (4.43:1). `#30201C` is a surface only, never a boundary or a text colour.
+- Glow, gold and blue remain decoration and are never proof, verification or quality (§6.1 safeguard above).
+
 ### 6.2 Cross-session rollout of the same decision
 
 - **Contract first:** All component-specific work sessions read this canonical V2 from current `origin/main` and report which revision they used. Existing §4/§8 compact-and-precise styling applies across the product; only the Night Number projection is specially blue.
 - **Single color owner before consumers:** Any missing semantic palette roles are implemented by the existing palette/System Frame owner once; other sessions consume them, without local hard-coded page palettes or duplicate contract files. Concurrent branches with overlapping shared files must be coordinated before integration.
 - **Scope per session:** Number session owns Number page and its existing contextual Number projection; Home/Post/Calculator/Community/other sessions polish only their assigned surfaces against the unchanged three presets. No changes to research truth, calculations, access, content or Brand assets are authorized by this visual approval.
+- **Number scope token (3.12.2026):** the Number-scoped roles live in the palette owner only and reach the page as `--n29-*` variables on the frame root; the Number CSS maps them onto `--s29-*` inside the Number content area and defines no hex. `test/palette-design-v2-roles.test.mjs` pins the reference values, the unchanged Day/Parchment/frame/world roles and the contrast pairs above.
 - **Proof before merge/release:** Each session returns its precise branch/commit, working Preview URL and actual mobile/desktop screenshots in **Day, Parchment and Night**, including a Number page and a Number opened within a black-brown Night host where relevant. Compare 320/390px and desktop, keyboard/focus, text contrast, no horizontal overflow, preserved reading/return and reduced-motion as in §12. A static mockup or passing build alone is not visual acceptance. Human review and existing CI/release gates still control deployment.
 
 ## 7. Brand boundary

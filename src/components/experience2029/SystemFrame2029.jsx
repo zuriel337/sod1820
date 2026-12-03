@@ -920,6 +920,8 @@ function SystemFrame2029Body({
   }, [surface, arrival, orientation.mode, orientation.manifest]);
 
   const palette = use2029Palette(experience?.experience?.environmentRole || null);
+  // Number-scoped roles (Design V2 §6.1): exposed as --n29-* only; CSS applies them inside the Number content area, never to the frame.
+  const numberPalette = use2029Palette("number_focus");
 
   const contextTarget = useMemo(() => targetFromContext(pageContext), [pageContext]);
   const activeTarget = ephemeralSelection || contextTarget;
@@ -1361,6 +1363,23 @@ function SystemFrame2029Body({
     "--s29-glow": palette.glow,
     "--s29-on-accent": palette.onAccent,
     "--s29-accent-btn": palette.accentBtn,
+    "--n29-page": numberPalette.pageBg,
+    "--n29-panel": numberPalette.card,
+    "--n29-panel-soft": numberPalette.cardSoft,
+    "--n29-panel-grad": numberPalette.cardGrad,
+    "--n29-line": numberPalette.border,
+    "--n29-line-strong": numberPalette.borderStrong,
+    "--n29-ink": numberPalette.ink,
+    "--n29-muted": numberPalette.inkSoft,
+    "--n29-accent": numberPalette.accent,
+    "--n29-accent-text": numberPalette.accentText,
+    "--n29-accent-btn": numberPalette.accentBtn,
+    "--n29-on-accent": numberPalette.onAccent,
+    "--n29-hero": numberPalette.heroNum,
+    "--n29-glow": numberPalette.glow,
+    "--n29-brand-gold": numberPalette.brandGold,
+    "--n29-selected": numberPalette.accentSelected,
+    "--n29-btn-border": numberPalette.accentBtnBorder,
     "--s29-radius": `${RADIUS.xl}px`,
     "--s29-control-min": `${LAYOUT.controlMinHeight}px`,
     "--s29-header-height": `${LAYOUT.headerHeight}px`,
@@ -1385,7 +1404,7 @@ function SystemFrame2029Body({
     "--s29-raziel-glow": RAZIEL_PRESENCE.glow,
     "--s29-raziel-cycle": `${RAZIEL_PRESENCE.cycleMs}ms`,
     fontFamily: TYPEFACE.body,
-  }), [palette, experience.motion.timing.duration]);
+  }), [palette, numberPalette, experience.motion.timing.duration]);
 
   const transientKind = transient?.kind || null;
   useEffect(() => {

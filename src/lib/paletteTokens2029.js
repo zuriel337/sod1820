@@ -132,9 +132,45 @@ const RESEARCH_LAB_V2 = Object.freeze({
   }),
 });
 
+// Number surface scope (Design V2 §6.1 "Royal Sapphire", ZURIEL 3.12.2026). Applies ONLY to the Number content area: the number page, the
+// phrase/expression page and the number drawer. The system frame, Day and Parchment colours, world colours and verification/status colours
+// are not changed (a Number-scoped override, never a fourth theme and never a second palette store).
+// Night reference values: #0B1220 sapphire black page · #101D33 deep sapphire surface · #30201C royal reddish-brown accent surface
+// (selected/pressed state only) · #D4AF37 royal gold (thin frames, titles) · #F6E27A light gold (numbers) · #254779 royal blue primary action · #E5E7EB pearl text.
+// cardSoft / inkSoft are the sRGB mixes #254779 26% over #101D33 and #E5E7EB 76% over #0B1220 (no new hue).
+// #254779 is only 2.0:1 against the page and 1.8:1 against the surface, so a primary action carries a solid gold hairline (accentBtnBorder, 8.9:1)
+// and a pearl label (7.5:1). Gold text never sits on #254779 (4.43:1). #30201C is a surface, never a boundary or text colour.
+export const NUMBER_ROYAL_NIGHT_V2 = Object.freeze({
+  pageBg: "#0B1220",
+  card: "#101D33",
+  cardSoft: "#152845",
+  cardRaised: "#152845",
+  cardGrad: "linear-gradient(145deg, #152845, #101D33)",
+  border: "rgba(212,175,55,0.22)",
+  borderStrong: "rgba(212,175,55,0.42)",
+  ink: "#E5E7EB",
+  inkSoft: "#B1B4BA",
+  accent: "#254779",
+  accentText: "#E5E7EB",
+  accentBtn: "#254779",
+  onAccent: "#E5E7EB",
+  heroNum: "#F6E27A",
+  glow: "rgba(37,71,121,0.38)",
+  brandGold: "#D4AF37",
+  accentSelected: "#30201C",
+  accentBtnBorder: "#D4AF37",
+});
+// Day and Parchment keep their own palettes; the two extra roles resolve to their existing look.
+const NUMBER_FOCUS_V2 = Object.freeze({
+  light: Object.freeze({ accentSelected: DESIGN_V2_PALETTES.light.cardSoft, accentBtnBorder: "transparent" }),
+  parchment: Object.freeze({ accentSelected: DESIGN_V2_PALETTES.parchment.cardSoft, accentBtnBorder: "transparent" }),
+  dark: NUMBER_ROYAL_NIGHT_V2,
+});
+
 export function resolve2029Palette(preset = "dark", environmentRole = null) {
   const key = DESIGN_V2_PALETTES[preset] ? preset : "dark";
   const base = DESIGN_V2_PALETTES[key];
+  if (environmentRole === "number_focus") return Object.freeze({ ...base, ...NUMBER_FOCUS_V2[key], environmentRole: "number_focus" });
   if (environmentRole !== "research_lab") return base;
   return Object.freeze({ ...base, ...RESEARCH_LAB_V2[key], environmentRole: "research_lab" });
 }

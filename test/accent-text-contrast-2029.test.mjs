@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { DESIGN_V2_PALETTES } from "../src/lib/palette2029.js";
+import { DESIGN_V2_PALETTES, resolve2029Palette } from "../src/lib/palette2029.js";
 
 // `--s29-accent` is the action FILL role (royal blue). In Night it is only about 3:1 on the card, so it may
 // not be used as a text colour. Text uses `--s29-accent-text`. Graphic glyphs may keep the fill role (3:1).
@@ -13,6 +13,16 @@ for (const [preset, palette] of Object.entries(DESIGN_V2_PALETTES)) {
   for (const surface of [palette.card, palette.pageBg]) assert.ok(ratio(palette.accent, surface) >= 3, `${preset} accent as graphic on ${surface}`);
 }
 assert.ok(ratio(DESIGN_V2_PALETTES.dark.accent, DESIGN_V2_PALETTES.dark.card) < 4.5, "the Night fill role is not a text role (guard premise)");
+
+// Number scope (Design V2 §6.1): the pearl text role holds 4.5:1 on every Number surface in every preset, and the scope CSS carries no hex of its own.
+for (const preset of Object.keys(DESIGN_V2_PALETTES)) {
+  const nf = resolve2029Palette(preset, "number_focus");
+  for (const surface of [nf.card, nf.cardSoft, nf.pageBg]) assert.ok(ratio(nf.accentText, surface) >= 4.5, `${preset} Number accentText on ${surface}`);
+}
+const scopeCss = readFileSync("src/components/number2029/numberCore2029.css", "utf8");
+const scopeBlock = scopeCss.slice(scopeCss.indexOf("/* ===== Number scope: Royal Sapphire"));
+assert.ok(scopeBlock.length > 200, "the Number scope block exists");
+assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(scopeBlock.replace(/\/\*[\s\S]*?\*\//g, "")), "the Number scope CSS reads palette roles and defines no hex");
 
 const GRAPHIC_ALLOWLIST = [/^\.sod29-glyph-flat\s*\{/];
 const files = [];
