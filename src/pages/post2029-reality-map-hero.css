@@ -63,7 +63,7 @@
 /* the date in Hebrew and Gregorian, and the credit: always visible, one quiet centred line */
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-byline{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;margin:0;text-align:center;
-  font-size:clamp(13px,1.4vw,15px);line-height:1.6;font-weight:600;color:var(--s29-muted);
+  font-size:clamp(13px,1.4vw,15px);line-height:1.6;font-weight:600;color:color-mix(in srgb,var(--s29-muted) 72%,var(--s29-ink));
 }
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-credit{
   color:color-mix(in srgb,var(--hero-accent) 58%,var(--s29-ink));font-weight:700;
