@@ -153,3 +153,30 @@ test("park: negative cases — no full row, an incomplete row, a live claim afte
   const pr = { kind: "pr", number: 1640, branch: "x" };
   assert.notEqual(ownerRecord(pr, [fullPark, { ...aggregate, what_we_did: "#1640" }])?.id, "full", "a park never decides for an open PR");
 });
+
+// 3.12.2026 (#1475): a PR that the owner PARKED stays parked when an older task group that once claimed it (and filed an AFTER summary naming it) is exported as a historical claimant.
+const parkedPr = { id: "cf926ca4", task_key: "PARKED_337_20261202_1475", from_actor: "CLAUDE", created_at: "2026-12-02 11:50:48+00", had_claim: null, status: "PARKED; CLEANUP_PACKAGE_337_20261202", topic: "השהיה מתועדת: #1475 gpt/royal-one-design-contract-matrix-20261121", what_we_did: "#1475 gpt/royal-one-design-contract-matrix-20261121\nהחלטה: אושר.", open_threads: "סיבה: טיוטה ישנה\nבעלים: GPT (בעלים היסטורי; ZURIEL מכריע)\nתנאי חזרה: בקשת חידוש מ־ZURIEL", assignment_scope: "" };
+const historicalGroup = { id: "9f8a6fe6", task_key: "HOME_SHARED_UPDATES_337", from_actor: "GPT", created_at: "2026-12-02 12:30:00+00", had_claim: true, status: "AFTER_SCOPE_RELEASED", topic: "מסירה", what_we_did: "שוחרר התחום.\nראה גם PR #1475", open_threads: "", assignment_scope: "" };
+const pr1475 = { branch: "gpt/royal-one-design-contract-matrix-20261121", kind: "pr", number: 1475 };
+
+test("owner: a PR's own recorded park outranks a historical claimant group that only names the PR", () => {
+  for (const rows of [[parkedPr, historicalGroup], [historicalGroup, parkedPr]]) {
+    const o = ownerRecord(pr1475, rows);
+    assert.equal(o.taskKey, parkedPr.task_key);
+    assert.ok(o.parked && o.parked.reason && o.parked.owner && o.parked.returnWhen);
+  }
+});
+
+test("owner: a park whose subject is another PR does not park this one (the number only appears in its reason)", () => {
+  const parkOther = { ...parkedPr, id: "po", task_key: "PARKED_X_1581", topic: "השהיה: #1581", what_we_did: "#1581 claude/other\nסיבה: חפיפה עם #1475", open_threads: "סיבה: חפיפה עם #1475\nבעלים: b\nתנאי חזרה: c" };
+  assert.equal(ownerRecord(pr1475, [parkOther, historicalGroup]).taskKey, historicalGroup.task_key);
+});
+
+test("owner: a live claim newer than the PR's park wins (work resumed); an incomplete park is not recorded as parked", () => {
+  const resumed = { id: "rs", task_key: "RESUME_1475", from_actor: "CLAUDE", created_at: "2026-12-03 09:00:00+00", had_claim: true, status: "IN_PROGRESS; CLAIM", topic: "חידוש", what_we_did: "#1475 חודש בהוראת ZURIEL", open_threads: "", assignment_scope: "" };
+  assert.equal(ownerRecord(pr1475, [parkedPr, historicalGroup, resumed]).taskKey, "RESUME_1475");
+  const incomplete = { ...parkedPr, open_threads: "סיבה: טיוטה ישנה" };
+  const o = ownerRecord(pr1475, [incomplete, historicalGroup]);
+  assert.equal(o.taskKey, incomplete.task_key);
+  assert.ok(!(o.parked && o.parked.reason && o.parked.owner && o.parked.returnWhen && o.parked.returnWhen.length), "no return condition: not a complete park");
+});
