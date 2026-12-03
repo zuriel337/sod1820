@@ -602,18 +602,37 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
 .rm4 .more4{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:12px;color:var(--mute)}
 .rm4 .more4 a{color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold)}
 /* אוצר המלוכה */
-.tr4 .trg{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto;gap:12px;margin-top:18px;align-items:stretch}
-.tr4 .tc{position:relative;display:block;border-radius:14px;overflow:hidden;background:#0a1030;isolation:isolate;min-height:140px}
-.tr4 .tc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;opacity:.72}
-.tr4 .tc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,11,36,.0) 10%,rgba(5,11,36,.94) 78%)}
-.tr4 .tc .tv{position:absolute;z-index:2;inset-inline:11px;bottom:9px;color:#f6efdc}
-.tr4 .tc .tv b{text-shadow:0 2px 14px rgba(5,11,36,.9);display:block;font-weight:900;font-size:clamp(34px,10.5vw,52px);line-height:.9;letter-spacing:-.04em;color:var(--gold2)}
-.tr4 .tc .tv span{display:block;font-size:11px;opacity:.9;margin-top:3px;line-height:1.3}
-.tr4 .tc.t1{grid-row:1/3;min-height:290px}
-.tr4 .tc.t4{grid-column:1/-1;min-height:150px;height:150px}
-.tr4 .tc.t4 img{object-position:top}
-.tr4 .tc.t1 .tv b{font-size:clamp(54px,17vw,84px)}
-.tr4 .tc.t1 img{object-position:center}
+/* סרטונים */
+.vd4 .vr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -22px 0;padding:2px 22px 8px;scrollbar-width:none}
+.vd4 .vr::-webkit-scrollbar{display:none}
+.vd4 .vc{flex:0 0 66%;max-width:270px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.vd4 .pz{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:9/13;background:#05081a;box-shadow:inset 0 0 0 1px var(--line)}
+.vd4 .pz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vd4 .pz::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,11,36,.7))}
+.vd4 .pl{position:absolute;z-index:2;inset:50% auto auto 50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(5,11,36,.62);border:2px solid var(--gold2);box-shadow:0 0 24px rgba(232,194,106,.45)}
+.vd4 .pl::before{content:"";position:absolute;inset:16px 15px 16px 20px;background:var(--gold2);clip-path:polygon(0 0,100% 50%,0 100%)}
+.vd4 .du{position:absolute;z-index:2;bottom:9px;inset-inline-end:10px;font-style:normal;font-size:11.5px;font-weight:700;color:#f6efdc}
+.vd4 .tx b{display:block;font-size:17px;font-weight:800;line-height:1.25}
+.vd4 .tx small{display:block;font-size:11.5px;color:var(--mute);line-height:1.45;margin-top:2px}
+.vd4 .tg{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:5px}
+.vd4 .tg u{text-decoration:none;font-size:10.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.vd4 .ln{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:6px;font-size:13px;font-weight:700}
+.vd4 .ln a{color:var(--gold);border-bottom:1px solid var(--gold)}
+.vd4 .more4{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:12px;color:var(--mute)}
+.vd4 .more4 a{color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold)}
+/* אוצר המלוכה — שלושה אוצרות */
+.tr4 .trg{display:flex;flex-direction:column;gap:20px;margin-top:18px}
+.tr4 .tk .im{display:block;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 0 26px rgba(232,194,106,.18);background:#eefcff}
+.tr4 .tk .im img{display:block;width:100%;height:auto}
+.tr4 .tk .tx b{display:block;font-weight:900;font-size:clamp(24px,7.4vw,32px);line-height:1.1;margin-top:10px;color:var(--gold)}
+.tr4 .tk .cs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--mute)}
+.tr4 .tk .cs i{font-style:normal;font-weight:900;font-size:15px;color:var(--ink)}
+.tr4 .tk .q3{font-size:15px}
+.tr4 .trr{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tr4 .trr a{position:relative;display:block;border-radius:12px;overflow:hidden;min-height:110px;background:#0a1030}
+.tr4 .trr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.6}
+.tr4 .trr b{position:absolute;inset-inline:10px;bottom:30px;font-weight:900;font-size:30px;line-height:1;color:var(--gold2);z-index:2}
+.tr4 .trr small{position:absolute;inset-inline:10px;bottom:6px;font-size:10px;color:#f6efdc;z-index:2;line-height:1.3}
 .tr4 .more4{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:12px;color:var(--mute)}
 .tr4 .more4 a{color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold)}
 /* חוט המספרים */
@@ -717,6 +736,9 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
 .rm4 .rmo img{width:92px;height:62px;object-fit:cover;border-radius:10px;display:block}
 .rm4 .rmo b{display:block;font-weight:800;font-size:16px;line-height:1.25}
 .rm4 .rmo small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.4}
+
+.tr4 .big3{font-size:clamp(72px,24vw,112px)}
+.tr4 .fn4{font-size:11.5px;color:var(--mute);margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -750,7 +772,6 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
     <svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22 L6 7 L14 15 L20 3 L26 15 L34 7 L37 22 Z M3 24h34"/></svg>
     <small>כי לה׳ המלוכה</small>
     <h1>גלו עולם של רמזים</h1><p class="h4sub">מספרים שמדברים, צפנים שמסתתרים, וגאולה שמתקרבת.</p>
-    <div class="fw" id="h4-rot" aria-live="off"><a href="https://sod1820.co.il/number/1237">1237 · הגימטריה של קנדרו</a></div>
     <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>פוסטים · מספר או גימטריה</span></div>
     <nav class="ent3" aria-label="כניסות"><a href="https://sod1820.co.il/beit-midrash">בית המדרש</a><a href="https://sod1820.co.il/2029/journey">מסע החיים</a><a href="https://sod1820.co.il/world">העולם</a><a href="https://sod1820.co.il/codes">הצפנים</a><a href="https://sod1820.co.il/community">קהילה</a></nav>
   </div>
@@ -769,12 +790,23 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
   <div class="more4"><span>ששת העדכונים האחרונים בסדרה</span><a href="https://sod1820.co.il/2029/posts?series=reality-map">כל מפת המציאות ←</a></div>
 </section>
 
-<!-- אוצר המלוכה — רכיב הגימטריות הקנוני -->
+<!-- סרטוני הרמזים — מיד אחרי מפת המציאות -->
+<section class="sc vd4" id="vd4" aria-label="סרטוני הרמזים">
+  <div class="ey">סרטוני הרמזים</div>
+  <h2>הסרטים שלנו</h2>
+  <div class="vr" id="vr4"></div>
+  <div class="more4"><span>הסרטים כפי שמוצגים בבית הקיים</span><a href="https://sod1820.co.il/2029/posts?category=וידאו">לכל הסרטים ←</a></div>
+</section>
+
+<!-- אוצר המלוכה — שלוש הגימטריות מהאוצרות (treasure=true) -->
 <section class="sc tr4" id="tr4" aria-label="אוצר המלוכה">
   <div class="ey">אוצר המלוכה</div>
-  <h2>גימטריות מהאוצר</h2>
+  <div class="big3 rv" style="color:var(--gold)">1820</div>
+  <div class="lb3">שלושה אוצרות, מספר אחד</div>
   <div class="trg" id="trg4"></div>
-  <div class="more4"><span id="trn4">הגימטריות האחרונות שנוספו לגלריה</span><a href="https://sod1820.co.il/archive?tab=cascade">לכל האוצר ←</a></div>
+  <p class="fn4">* ״מילוי דמילוי גדול״ מופיע בתמונה ואינו אחת מתשע השיטות, ולכן לא אומת במנוע. שאר הערכים אומתו בחישוב מחדש במנוע הקיים.</p>
+  <div class="more4"><span>האוצרות שסומנו ידנית בגלריה</span><a href="https://sod1820.co.il/archive?tab=cascade">לכל האוצר ←</a></div>
+  <details class="x3"><summary>נוספו לאחרונה לגלריה</summary><div class="trr" id="trr4"></div></details>
 </section>
 
 
@@ -892,10 +924,10 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
   <h3 class="vw4">מאות אלפי צפיות בסרטוני הרמזים</h3>
   <span class="gt" id="gt4">תצוגה מקדימה · יפורסם רק לאחר אימות נתוני הצפייה</span>
   <div class="cf" role="group" aria-label="סינון צפנים" id="cf4">
-    <button aria-pressed="true" data-g="all">הכול</button><button aria-pressed="false" data-g="msh">יום משיח בא</button><button aria-pressed="false" data-g="pln">מטוס</button><button aria-pressed="false" data-g="hth">החות׳ים ואיראן</button><button aria-pressed="false" data-g="s18">סוד 1820</button>
+    <button aria-pressed="true" data-g="all">הכול</button><button aria-pressed="false" data-g="msh">יום משיח בא</button><button aria-pressed="false" data-g="hth">החות׳ים ואיראן</button><button aria-pressed="false" data-g="s18">סוד 1820</button>
   </div>
   <div class="cr" id="cr4"></div>
-  <div class="nt4">צפנים וסרטונים מהארכיון שלנו, עם התיוגים שלהם. מה שרשום בכותרת פוסט הוא טענת הפוסט — לא ממצא מאומת.</div>
+  <div class="nt4">צפנים מהארכיון שלנו, עם התיוגים שלהם. הסרטונים בשורת ״הסרטים שלנו״ למעלה. המטריצה למעלה להמחשה בלבד — לא ממצא.</div>
   <div class="sub4">
     <div class="big3 s3">הירשמו לעדכונים</div>
     <div class="f"><input type="email" placeholder="המייל שלכם" aria-label="הירשמו לעדכונים" disabled><a href="#" onclick="return false">אני בפנים ←</a></div>
@@ -1524,11 +1556,13 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
 
 <main class="view" id="compare">
   <h1>סבב 4 — מה השתנה מול סבב 3</h1>
-  <div class="rec"><b>אותו כיוון אמנותי, מעמיק:</b> שפת גילויים ורמזים, מפת המציאות ואוצר המלוכה כמדורים חזותיים, במת צופן עם צפנים וסרטונים אמיתיים, שער לאזור המחקר, דופק חזותי עם מספר כמותי יחיד, וחוט המספרים. כל סעיף כאן הוא פריוויו סטטי בענף בלבד.</div>
+  <div class="rec"><b>אותו כיוון אמנותי, מעמיק:</b> שפת גילויים ורמזים, מפת המציאות, שלושת הסרטים ואוצר המלוכה כמדורים חזותיים, במת צופן עם צפנים אמיתיים, שער לאזור המחקר, דופק חזותי עם מספר כמותי יחיד, וחוט המספרים. כל סעיף כאן הוא פריוויו סטטי בענף בלבד.</div>
   <table><tr><th>נושא</th><th>סבב 3</th><th>סבב 4</th></tr>
   <tr><td>כותרת הפתיחה</td><td>״התחילו לחקור״</td><td>״גלו עולם של רמזים״; ״מחקר״ נשאר רק בכניסה לאזור המחקר</td></tr>
   <tr><td>מפת המציאות</td><td>חלון קשת אחד בפתיחה</td><td>שישה עדכונים אחרונים אחרי פרומו בנט ולפני הזרם: תמונה, כותרת קצרה, תאריך לועזי ועברי, קישור מדויק</td></tr>
-  <tr><td>אוצר המלוכה</td><td>שורה ב״יש עוד״</td><td>מדור: הגימטריות האחרונות מרכיב האוצר הקנוני, עם תמונה, ערך ותאריך</td></tr>
+  <tr><td>אוצר המלוכה</td><td>שורה ב״יש עוד״</td><td>מדור: שלוש הגימטריות מהאוצרות (יום · עת, מלכות בית דוד, הנני עשה חדשה), כולן 1820, עם התמונות וערכים שחושבו מחדש</td></tr>
+  <tr><td>סרטונים</td><td>—</td><td>שלושה סרטים מיד אחרי מפת המציאות (יום משיח בא, צופן החותים, סרטון המטוס)</td></tr>
+  <tr><td>שורת ההירו</td><td>״1237 · הגימטריה של קנדרו״</td><td>הוסרה</td></tr>
   <tr><td>הצופן התנ״כי</td><td>מטריצה להמחשה + הזמנה</td><td>במה: שאיפה, כותרת צפיות (מושהית עד אימות), 8 צפנים וסרטונים לפי קבוצות, הזמנה ״הירשמו לעדכונים״</td></tr>
   <tr><td>אזור המחקר / בבנייה</td><td>פסקת בנייה</td><td>שער אמנותי: ״למעבר לאזור המחקר״ · ״בבנייה — שווה לחכות״; ההרשאות והדגלים ללא שינוי</td></tr>
   <tr><td>דופק</td><td>מספרים ונתונים</td><td>מספר כמותי אחד (חישובי גימטריה השבוע); מספרים מבוקשים ודפים פופולריים כעוצמה בלבד; דירוג בתוך כל תקופה</td></tr>
@@ -1586,11 +1620,12 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
   <h2>מקורות וגבולות</h2>
   <ul>
   <li><b>מפת המציאות:</b> שישה פוסטים לפי התגית המדויקת ״מפת המציאות״ (הגבול של הבית: 6), בלי הפוסט של בנט שמוצג כפרומו. תאריכים מעמודת <code>date</code> של הפוסט; קישורים לפי ה־slug. ״שמעון חיימוב״ מופיע כתגית בפוסטים — מסומן כתגית, לא כניסוח שלנו.</li>
-  <li><b>אוצר המלוכה:</b> אותה בחירה של הרכיב הקנוני (<code>HomeTreasureGematria2029</code>): תמונות גימטריה מפורסמות, חזית ציבורית, לפי תאריך הממצא. מוצגות 786 (13.7.2026), 2137 (23.4.2026), 1237 (1.4.2026), 878 (5.6.2025); כפילויות של אותו ערך הוסרו.</li>
-  <li class="no"><b>״שלוש הגימטריות מהתצוגה הקודמת״ — לא הוכח.</b> אין בהיסטוריה שמירה של התצוגה הישנה, ולכן לא ניחשתי. נשמר הרכיב הקנוני; צריך לאשר מי השלוש.</li>
-  <li class="no"><b>״מאות אלפי צפיות בסרטוני הרמזים״ — לא אומת.</b> אין בבסיס הנתונים מוני צפיות של סרטוני היוטיוב, והיוטיוב אינו נגיש מסביבת העבודה. הכותרת מוצגת כתצוגה מקדימה עם תווית ״יפורסם רק לאחר אימות״. מקור אפשרי: נתוני הערוץ ב־YouTube Studio.</li>
-  <li><b>הצפנים:</b> יום משיח בא 583 (רשומה <code>f9ebda77</code>, 21.7.2026) ופוסט הסרטון 1; חותים צהל 5784 (<code>fd5a67c6</code>) ופוסט 140 (כותרת הפוסט טוענת למיליוני צפיות — טענה, לא אומתה); משיח טבת עשירי 1820 (<code>ed87c3f7</code>) ובן יוסף 1820 (<code>2a85bf6c</code>, תרומת קהילה); אשלים מלאכה (פוסט 5047). הרשומה הפרטית של 583 לא מוצגת.</li>
-  <li class="no"><b>המטוס:</b> אין רשומת צופן דילוג למטוס; הפריט הוא פוסט 5112 (גימטריה ורמזים), מסומן כך. ״הסרטון שהכנתי״ לא אותר ברשומת הפוסט — צריך לציין איזה.</li>
+  <li><b>אוצר המלוכה — שלוש הגימטריות אותרו.</b> ה״אוצרות״ של ה־Legacy (<code>TreasuresHome</code>, <code>getTreasures</code>) הם התמונות שסומנו <code>treasure=true</code>: בדיוק שלוש, כולן 1820. (1) <b>יום · עת</b> (<code>b3345755</code>, גלריה 29): יום רגיל 56, משולש 221, ריבוע 82, מילוי 122; עת במשולש 1820. (2) <b>מלכות בית דוד תצמח השנה</b> (<code>7e3d4fbe</code>, גלריה 15) = 1820. (3) <b>הנני עשה חדשה עתה תצמח</b> (<code>62139012</code>, גלריה 15) = 1820. הערכים חושבו מחדש במנוע הקיים והתאימו לתמונות; ״מילוי דמילוי גדול 1820״ ליום מופיע בתמונה בלבד (שיטה מחוץ לתשע) ולא אומת. הטקסטים הם שלך, מתיאור התמונות. תאריכי הגלריה ברמת חודש בלבד.</li>
+  <li class="no"><b>הרכיב הקנוני בקוד</b> (<code>HomeTreasureGematria2029</code>) מציג את הגימטריות האחרונות לפי תאריך, ומקבל רק <code>published=1</code>. שניים מהשלושה (2 ו־3) הם <code>published=2</code> ולכן אינם עוברים אותו כפי שהוא; מימוש יצטרך החלטה. האחרונות (786, 2137, 1237, 878) נשארו בתוך ״נוספו לאחרונה לגלריה״.</li>
+  <li class="no"><b>״מאות אלפי צפיות בסרטוני הרמזים״ — לא אומת.</b> אין בבסיס הנתונים מוני צפיות של יוטיוב, ויוטיוב אינו נגיש מהסביבה. הטענה מופיעה רק כטקסט בכותרת רשומת הסרטון בבית (<code>home_videos</code>: ״הצופן שזכה למאות אלפי צפיות״). הכותרת מוצגת כתצוגה מקדימה עם תווית ״יפורסם רק לאחר אימות״.</li>
+  <li><b>הסרטים אחרי מפת המציאות:</b> שלושה — יום משיח בא (<code>home_videos</code> #2), צופן החותים (#1), וסרטון מתוך פוסט המטוס 5112 (<code>final-20261001-v4.mp4</code>; בפוסט יש גם <code>original.mp4</code>, נבחר ה־final). התמונות הן פריימים מהסרטונים; הפריוויו אינו מנגן וידאו (CSP) והכרטיס מוביל לפוסט.</li>
+  <li><b>הצפנים:</b> יום משיח בא 583 (<code>f9ebda77</code>, 21.7.2026); חותים צהל 5784 (<code>fd5a67c6</code>); משיח טבת עשירי 1820 (<code>ed87c3f7</code>) ובן יוסף 1820 (<code>2a85bf6c</code>, תרומת קהילה); אשלים מלאכה (פוסט 5047). הרשומה הפרטית של 583 לא מוצגת.</li>
+  <li class="no"><b>המטוס:</b> אין רשומת צופן דילוג למטוס, ולכן אין כרטיס מטוס בבמת הצפנים; הסרטון שלו בשורת הסרטים.</li>
   <li class="no"><b>סוד 1820:</b> שתי רשומות. מוצגות שתיהן, הראשונה היא של sod1820. צריך להכריע איזו מייצגת.</li>
   <li><b>אזור המחקר:</b> הקישור ל־<code>/research</code> נשאר כפי שהוא; <code>lock_research</code> נעול לאורח והנתיב מוגדר רק בתנאי הבנייה הקיימים. העיצוב לא פותח דבר.</li>
   <li><b>הדופק:</b> 1,051 חישובי גימטריה אנושיים ב־168 השעות האחרונות (<code>research_pulse_2029(168)</code>) — המספר הכמותי היחיד. מספרים מבוקשים ודפים נראים כעוצמה בלבד. הדירוג הוא מקום בתוך כל תקופה; ״היסטוריה״ היא רשימת הערכים של המנוע (חיפושים ישנים וחישובים שנמדדו), לא מדד נפרד של האתר הקודם; 1237 מופיע בשתיהן. מנוע המדידה לא שונה.</li>
@@ -1600,9 +1635,9 @@ details.x3>*:not(summary){margin-top:12px;font-size:14px;line-height:1.5}
   <li><b>שפה:</b> שינוי הנוסח הקיים בקוד (<code>homePublicWords2029.js</code>, חוזה #1470) הוא מימוש בלבד.</li>
   </ul>
   <h2>החלטות לצוריאל (סבב 4)</h2>
-  <ul><li>אישור הכיוון של סבב 4 ואיזו שלוש גימטריות מהתצוגה הקודמת.</li>
+  <ul><li>אישור הכיוון של סבב 4, ושלוש הגימטריות (1820) כפי שאותרו.</li>
   <li>מקור לנתוני הצפייה בסרטונים, והאם להציג את הכותרת.</li>
-  <li>איזה צופן מייצג את סוד 1820, ומהו הסרטון והצופן של המטוס.</li>
+  <li>איזה צופן מייצג את סוד 1820, ואם הסרטון הנכון של המטוס הוא ה־final.</li>
   <li>המשך לפי השער הקיים: אישור מימוש בענף ייעודי; <code>closure-gate-hardening</code> #8; תיאום <code>codex/els-*</code>; פריוויו מתארח רק באישור נפרד.</li></ul>
   <hr style="border:0;border-top:1px solid rgba(255,255,255,.2);margin:30px 0 4px">
 
@@ -2142,9 +2177,6 @@ const IX=[['מספרים',[['1820','/number/1820',1],['631','/number/631',1],['7
  ['אישי',[['מתחילים כאן','/2029/journey'],['מסע החיים','/2029/journey'],['האזור האישי שלי','/2029'],['המשך מהמקום האחרון','/2029']]],
  ['מידע',[['מפת האתר','/map'],['סטטיסטיקה מלאה','/stats'],['ספריית הצפנים','/codes'],['מחשבון מקצועי','/gematria'],['ממצאים שפורסמו','/findings'],['שביעי באוקטובר','/topic/gapfill-718']]]];
 document.getElementById('ix4b').innerHTML=IX.map(([h,a])=>`<div class="g"><h3>${h}</h3><p>${a.map(([t,u,n])=>`<a class="${n?'n':''}" href="${S}${u}">${t}</a>`).join('')}</p></div>`).join('');
-/* הירו */
-const HR3=[['1237 · הגימטריה של קנדרו','/number/1237'],['גדעון איזנקוט ראש הממשלה','/number/1237'],['כי לה׳ המלוכה','/']];let h3i=0;const h3e=document.getElementById('h4-rot');h3e.style.transition='opacity .4s';
-const h3t=setInterval(()=>{h3i++;if(h3i>=HR3.length){clearInterval(h3t);return}h3e.style.opacity=0;setTimeout(()=>{h3e.innerHTML=`<a href="${S}${HR3[h3i][1]}">${HR3[h3i][0]}</a>`;h3e.style.opacity=.9},400)},3600);
 
 /* מפת המציאות — ששת העדכונים האחרונים (תגית מדויקת "מפת המציאות") */
 const RM=[
@@ -2158,13 +2190,30 @@ const refDay=new Date('2026-12-03T12:00:00Z');
 document.getElementById('rmg4').innerHTML=RM.slice(0,3).map((x,i)=>{const nw=(refDay-new Date(x.d+'T12:00:00Z'))/864e5<=7;
  return `<a class="rc ${i===0?'big':''} rv" href="${S}/post/${x.s}">${nw?'<i class="nw">חדש</i>':''}<img src="img/${x.i}" alt="" loading="${i<2?'eager':'lazy'}"><div class="tx"><b>${x.t}</b><small>${x.sub}<br>${D(x.d)}</small><div class="ch">${x.tg.map(g=>`<u>${g}</u>`).join('')}</div></div></a>`}).join('');
 document.getElementById('rmo4').innerHTML=RM.slice(3).map(x=>`<a class="rv" href="${S}/post/${x.s}"><img src="img/${x.i}" alt="" loading="lazy"><div><b>${x.t}</b><small>${x.sub}<br>${D(x.d)}</small></div></a>`).join('');
-/* אוצר המלוכה — הגימטריות מרכיב האוצר הקנוני (gallery_images, image_type=gematria, אחרונות לפי תאריך הממצא) */
+/* סרטוני הרמזים — שלושה סרטים מהבית הקיים (home_videos) ומפוסט המטוס */
+const VD=[
+ {t:'צופן התורה לקראת חג השבועות',sub:'״יום משיח בא״',img:'r4_v_msh.jpg',dur:'1:42',d:'2026-05-19',tg:['צופן דילוג 583','יום משיח בא'],ln:[['לפוסט','/post/%d7%a6%d7%95%d7%a4%d7%9f-%d7%9e%d7%93%d7%94%d7%99%d7%9d-%d7%91%d7%aa%d7%95%d7%a8%d7%94-%d7%99%d7%95%d7%9d-%d7%9e%d7%a9%d7%99%d7%97-%d7%91%d7%90-%d7%94%d7%a4%d7%aa%d7%a2%d7%95%d7%aa-%d7%a8%d7%91'],['לצופן','/codes/'+encodeURI('יום-משיח-בא-583')]]},
+ {t:'צופן החותים בתורה',sub:'בדילוג 5784 · חותים ואיראן',img:'r4_v_hth.jpg',dur:'2:18',d:'2024-01-04',tg:['חותים','איראן','דילוג 5784'],ln:[['לפוסט','/post/%d7%a6%d7%95%d7%a4%d7%9f-%d7%9e%d7%93%d7%94%d7%99%d7%9d-%d7%91%d7%aa%d7%95%d7%a8%d7%94-%d7%91%d7%93%d7%99%d7%9c%d7%95%d7%92-5784-%d7%97%d7%95%d7%aa%d7%99%d7%9d-%d7%90%d7%99%d7%a8%d7%9f-%d7%92%d7%90'],['לצופן','/codes/'+encodeURI('חותים-צהל-5784')]]},
+ {t:'מה קרה שם? רגע אחר רגע',sub:'טיסה 1073 · 14,000 = 14 · דוד. כולל קטעי חדשות',img:'r4_v_pln.jpg',dur:'1:14',d:'2026-09-30',tg:['מטוס','14000','דוד'],ln:[['לפוסט','/post/flydubai-fz1073-363-14000-remzei-geula']]}];
+document.getElementById('vr4').innerHTML=VD.map(x=>`<article class="vc rv"><a class="pz" href="${S}${x.ln[0][1]}" aria-label="${x.t}"><img src="img/${x.img}" alt="" loading="lazy"><i class="pl" aria-hidden="true"></i><em class="du">${x.dur}</em></a><div class="tx"><b>${x.t}</b><small>${x.sub}</small><div class="tg">${x.tg.map(g=>`<u>${g}</u>`).join('')}</div><small>${D(x.d)}</small><div class="ln">${x.ln.map(l=>`<a href="${S}${l[1]}">${l[0]} ←</a>`).join('')}</div></div></article>`).join('');
+/* אוצר המלוכה — שלוש הגימטריות מ״אוצרות הגילוי״ (gallery_images.treasure=true); התאריך לפי חודש הגלריה */
 const TR=[
- {id:'424fd753-2609-4696-a26f-bc9f012080d4',wg:105,v:786,n:'שי ג׳ינפינג על צפון קוריאה: «לא משנה מה יקרה» · תשפ״ו · כתר עליון',d:'2026-07-13',i:'r4_gm786.jpg'},
+ {id:'b3345755-bbef-4dc4-a321-4e637869c0d3',wg:29,i:'r4_t1.jpg',ph:'יום · עת',mo:'אפריל 2019',
+  ch:[['יום · רגיל','56'],['משולש','221'],['ריבוע','82'],['מילוי','122'],['מילוי דמילוי גדול','1820*'],['עת · משולש','1820']],
+  q:'מתי היום הזה ?? יום = 1820 · עת = 1820 במשולש… יום הגאולה הוא יום אשר הוא לא יום ולא לילה, הוא יום ארוך כנאמר בנבואת זכריה י״ד (14).'},
+ {id:'7e3d4fbe-2eaa-41c3-92ba-708f5e10ad56',wg:15,i:'r4_t2.jpg',ph:'מלכות בית דוד תצמח השנה',mo:'דצמבר 2015',
+  ch:[['רגיל','1820'],['גדול','1820'],['משולש','6926'],['ריבוע','4229'],['מילוי','3944']],
+  q:'הגאולה מעל הזמן. שכותבים השנה נקבל 1820.'},
+ {id:'62139012-e209-4270-89e5-442ea86286b3',wg:15,i:'r4_t3.jpg',ph:'הנני עשה חדשה עתה תצמח',mo:'יולי 2023',
+  ch:[['רגיל','1820'],['גדול','1820'],['משולש','7057'],['ריבוע','4717'],['מילוי','3558']],
+  q:'הנבואה המפורסמת בדיוק בגימטריה 1820 = סוד הויה… 358 = משיח… הבורא אומר לנו שצמיחת הגאולה תעשה דרך החדשות ודרך המספר הקדוש 1820, מהות ושם האתר הזה.'}];
+document.getElementById('trg4').innerHTML=TR.map(x=>`<article class="tk rv"><a class="im" href="${S}/world?view=gallery&gallery=${x.wg}&image=${x.id}#gallery-source-${x.id}"><img src="img/${x.i}" alt="${x.ph}" loading="lazy"></a><div class="tx"><b>${x.ph}</b><div class="cs">${x.ch.map(([k,v])=>`<span>${k} <i>${v}</i></span>`).join('')}</div><p class="q3">${x.q}<small>${x.mo} · רמז מהאוצר</small></p></div></article>`).join('');
+const TRR=[
+ {id:'424fd753-2609-4696-a26f-bc9f012080d4',wg:105,v:786,n:'שי ג׳ינפינג על צפון קוריאה: «לא משנה מה יקרה»',d:'2026-07-13',i:'r4_gm786.jpg'},
  {id:'115e8e0c-ad44-4d82-bd07-cb1405d32427',wg:81,v:2137,n:'גימטריה',d:'2026-04-23',i:'r4_gm2137a.jpg'},
  {id:'5d1ee91c-96b9-4897-800e-0026f46d5d7b',wg:81,v:1237,n:'גימטריה',d:'2026-04-01',i:'r4_gm1237.jpg'},
  {id:'76bb8c29-4fa5-4e9c-8144-d8ac92d31b07',wg:96,v:878,n:'גימטריה',d:'2025-06-05',i:'r4_gm878.jpg'}];
-document.getElementById('trg4').innerHTML=TR.map((x,i)=>`<a class="tc t${i+1} rv" href="${S}/world?view=gallery&gallery=${x.wg}&image=${x.id}#gallery-source-${x.id}"><img src="img/${x.i}" alt="" loading="lazy"><div class="tv"><b>${x.v}</b><span>${x.n}<br>${D(x.d)}</span></div></a>`).join('');
+document.getElementById('trr4').innerHTML=TRR.map(x=>`<a href="${S}/world?view=gallery&gallery=${x.wg}&image=${x.id}#gallery-source-${x.id}"><img src="img/${x.i}" alt="" loading="lazy"><b>${x.v}</b><small>${x.n}<br>${D(x.d)}</small></a>`).join('');
 /* חוט המספרים — מתגיות הפוסטים */
 const NP=[
  ['bennett-balance-14-1400-14000-20261203','בנט — לשון המאזניים? 14, 1,400 ו־14,000','2026-12-03',['14','14000','631']],
@@ -2194,11 +2243,8 @@ w4.innerHTML=L.slice(0,16*6).map((c,i)=>`<span style="--d:${((i%16)+Math.floor(i
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){w4.querySelectorAll('span').forEach(x=>x.classList.add('sw'));o.disconnect()}},{threshold:.3}).observe(w4);
 const CI=[
  {g:'msh',gp:'יום משיח בא',k:'צופן · דילוג 583',t:'יום משיח בא',sub:'בדילוג 583, בהיפוך 385 = שכינה, עם המילים האר חשך (לפי תיאור הרשומה)',i:'r4_ci583.jpg',tg:['דילוג 583','האר חשך'],d:'2026-07-21',ln:[['לצופן','/codes/'+encodeURI('יום-משיח-בא-583')]]},
- {g:'msh',gp:'יום משיח בא',k:'סרטון',t:'צופן התורה לקראת חג השבועות',sub:'יום משיח בא + האר חשך תשפו + חג שבועות',i:'r4_vp1.jpg',tg:['הצופן התנכי','משיח','פסח שבועות'],d:'2026-05-19',ln:[['לפוסט','/post/'+'%d7%a6%d7%95%d7%a4%d7%9f-%d7%9e%d7%93%d7%94%d7%99%d7%9d-%d7%91%d7%aa%d7%95%d7%a8%d7%94-%d7%99%d7%95%d7%9d-%d7%9e%d7%a9%d7%99%d7%97-%d7%91%d7%90-%d7%94%d7%a4%d7%aa%d7%a2%d7%95%d7%aa-%d7%a8%d7%91'],['לסרטון','https://www.youtube.com/watch?v=PAzHf6Flzsk',1]]},
- {g:'pln',gp:'המטוס',k:'גימטריה ורמזים',t:'טיסה 1073 — 14,000 רגל, 363',sub:'אין רשומת צופן דילוג למטוס; הסרטון שהוכן לא אותר ברשומת הפוסט.',i:'r4_rm5112.jpg',tg:['363','14000','1073','משיח'],d:'2026-09-30',ln:[['לפוסט','/post/flydubai-fz1073-363-14000-remzei-geula']]},
- {g:'hth',gp:'החות׳ים ואיראן',k:'צופן · דילוג 5784',t:'חותים צהל',sub:'בדילוג 5784 · הוספה: נריה דויטש',i:'r4_ci5784.jpg',tg:['דילוג 5784','חותים','צהל'],d:'2026-08-10',ln:[['לצופן','/codes/'+encodeURI('חותים-צהל-5784')]]},
- {g:'hth',gp:'החות׳ים ואיראן',k:'סרטון',t:'צופן חותים חדש בדילוג 5785',sub:'חותים · איראן. כותרת הפוסט מדברת על מיליוני צפיות — לא אומת.',i:'r4_vp140.jpg',tg:['חותים','איראן','363','צמח'],d:'2024-01-04',ln:[['לפוסט','/post/%d7%a6%d7%95%d7%a4%d7%9f-%d7%9e%d7%93%d7%94%d7%99%d7%9d-%d7%91%d7%aa%d7%95%d7%a8%d7%94-%d7%91%d7%93%d7%99%d7%9c%d7%95%d7%92-5784-%d7%97%d7%95%d7%aa%d7%99%d7%9d-%d7%90%d7%99%d7%a8%d7%9f-%d7%92%d7%90']]},
- {g:'s18',gp:'סוד 1820',k:'צופן · דילוג 1820',t:'משיח טבת עשירי',sub:'הצופן המדהים בדילוג 1820',i:'r4_ci1820.jpg',tg:['דילוג 1820'],d:'2026-07-21',ln:[['לצופן','/codes/'+encodeURI('משיח-טבת-עשירי-1820')]]},
+   {g:'hth',gp:'החות׳ים ואיראן',k:'צופן · דילוג 5784',t:'חותים צהל',sub:'בדילוג 5784 · הוספה: נריה דויטש',i:'r4_ci5784.jpg',tg:['דילוג 5784','חותים','צהל'],d:'2026-08-10',ln:[['לצופן','/codes/'+encodeURI('חותים-צהל-5784')]]},
+  {g:'s18',gp:'סוד 1820',k:'צופן · דילוג 1820',t:'משיח טבת עשירי',sub:'הצופן המדהים בדילוג 1820',i:'r4_ci1820.jpg',tg:['דילוג 1820'],d:'2026-07-21',ln:[['לצופן','/codes/'+encodeURI('משיח-טבת-עשירי-1820')]]},
  {g:'s18',gp:'סוד 1820',k:'צופן קהילה',t:'בן יוסף',sub:'בדילוג 1820 · הוסיף: יניב לוי',txt:1,tg:['דילוג 1820','קהילה'],d:'2026-09-01',ln:[['לצופן','/codes/'+encodeURI('בןיוסף-1820')]]},
  {g:'oth',gp:'עוד סרטון צופן',k:'צופן + סרטון',t:'אשלים מלאכה בהתשפ״ו',sub:'«בית ה׳ ירד בשנת תשפ״ו» · בדילוג אותיות בספר שמות',i:'r4_vp5047.jpg',tg:['צופן','גאולה','תשפו'],d:'2026-08-11',ln:[['לפוסט','/post/'+'צופן-מדהים-בתורה-הקדושה']]}];
 document.getElementById('cr4').innerHTML=CI.map(x=>`<article class="cc ${x.txt?'txt':''}" data-g="${x.g}"><div class="im">${x.txt?'1820':`<img src="img/${x.i}" alt="" loading="lazy">`}<i class="k">${x.k}</i></div><div class="tx"><span class="gp">${x.gp}</span><b>${x.t}</b><small>${x.sub}</small><div class="tg">${x.tg.map(g=>`<u>${g}</u>`).join('')}</div><small>${D(x.d)}</small><div class="ln">${x.ln.map(l=>`<a href="${l[2]?'':S}${l[1]}"${l[2]?' rel="noopener" target="_blank"':''}>${l[0]} ${l[2]?'↗':'←'}</a>`).join('')}</div></div></article>`).join('');
