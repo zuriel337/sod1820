@@ -1,0 +1,96 @@
+/* The opening (Hero) of a reality-map Post (ZURIEL 3.12.2026 round 6; Design V2 §10 Hero projection, §14.3 centring, §14.14).
+   SCOPE: the Post header only when the Post carries data-reality-map AND Post2029Page marked its header (data-hero-kind, from realityMapHero2029.js).
+   It is the EXISTING header drawn from the Post's own content: the live title, the Hebrew and Gregorian date, the credit and the one cover stay real, live elements.
+   The large number or letters are decorative CSS content (no second copy of the title, no new media). Colours are roles of the Royal palette (--lf-* of
+   post2029-reality-map-units.css); nothing is fixed to a number. CSS-only, fixed room before load: CLS stays 0. Actions keep the canonical .r29-btn family (§14.4). */
+
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{
+  --hero-accent:var(--lf-1);
+  position:relative;isolation:isolate;overflow:hidden;text-align:center;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  inline-size:min(980px,100%);margin-inline:auto;
+  padding:clamp(22px,4vw,46px) clamp(14px,3.4vw,44px);border-radius:calc(var(--r29-radius) + 6px);
+  border:1px solid color-mix(in srgb,var(--hero-accent) 30%,var(--s29-line));
+  background:
+    radial-gradient(70% 62% at 50% 0%,color-mix(in srgb,var(--hero-accent) calc(var(--lf-glow) * .8),transparent),transparent 74%),
+    radial-gradient(58% 70% at 100% 112%,color-mix(in srgb,var(--r29-violet-deep) calc(var(--lf-glow) * 1.1),transparent),transparent 70%),
+    linear-gradient(180deg,var(--lf-floor),color-mix(in oklab,var(--lf-floor) 86%,var(--s29-panel)));
+  box-shadow:0 30px 70px -36px color-mix(in srgb,var(--s29-page) 92%,transparent);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="letters"]{--hero-accent:var(--lf-3)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--hero-accent:var(--lf-5)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"]{--hero-accent:var(--lf-2)}
+
+/* the large focal numeral / letters: decorative, centred, behind the title; the empty alternative keeps it out of the reading order */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{
+  content:attr(data-hero-focal);content:attr(data-hero-focal) / "";
+  position:absolute;z-index:-1;inset-inline:0;inset-block-start:min(44%,15rem);transform:translateY(-50%);inline-size:auto;block-size:auto;opacity:1;
+  display:block;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none;
+  font-weight:900;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hero-accent) 26%,transparent),color-mix(in srgb,var(--hero-accent) 3%,transparent) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:2px color-mix(in srgb,var(--hero-accent) 46%,transparent);
+  font-size:clamp(120px,27vw,300px);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal][data-hero-scale="m"]::before{font-size:clamp(96px,21vw,232px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal][data-hero-scale="s"]::before{font-size:clamp(64px,14vw,158px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]{min-block-size:clamp(250px,34vw,372px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"]{min-block-size:clamp(180px,22vw,260px)}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hero-accent) 24%,transparent),color-mix(in srgb,var(--hero-accent) 4%,transparent) 88%);
+  -webkit-background-clip:text;background-clip:text;
+}
+
+/* the copy: one centred column; the title is the live h1 and carries the hierarchy */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-grid{inline-size:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.6vw,18px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy{
+  inline-size:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vw,12px);text-align:center;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy>h1{
+  inline-size:100%;margin:0 auto;text-align:center;text-wrap:balance;font-weight:900;
+  font-size:clamp(27px,3.9vw,46px);line-height:1.16;
+  text-shadow:0 0 38px color-mix(in srgb,var(--hero-accent) 34%,transparent);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"][data-hero-scale="l"] .sod29-reading-hero-copy>h1{font-size:clamp(34px,5.6vw,66px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"][data-hero-scale="m"] .sod29-reading-hero-copy>h1{font-size:clamp(30px,4.6vw,54px)}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy>h1{text-shadow:none}
+/* the ornament belongs to the title: centred under it, in the opening's own light */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy>h1::after{
+  content:"";display:block;inline-size:clamp(70px,14vw,140px);block-size:2px;margin:clamp(10px,1.6vw,16px) auto 0;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--hero-accent),transparent);
+}
+
+/* the date in Hebrew and Gregorian, and the credit: always visible, one quiet centred line */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-byline{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;margin:0;text-align:center;
+  font-size:clamp(13px,1.4vw,15px);line-height:1.6;font-weight:600;color:var(--s29-muted);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-credit{
+  color:color-mix(in srgb,var(--hero-accent) 58%,var(--s29-ink));font-weight:700;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-credit::before{
+  content:"";display:inline-block;inline-size:4px;block-size:4px;margin-inline-end:14px;vertical-align:middle;transform:rotate(45deg);background:var(--hero-accent);opacity:.8;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-modified{opacity:.8}
+
+/* categories, details, the learn mark and the actions: centred, equal rhythm; the learn mark follows the details */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy>.sod29-post-details{inline-size:min(100%,640px);text-align:center}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-post-details>summary{inline-size:fit-content;max-inline-size:100%;margin-inline:auto;justify-content:center;gap:10px 16px;flex-wrap:wrap}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy .sod29-learn-mark-trigger{order:5}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy .sod29-learn-mark-disclosure{order:6;max-inline-size:520px;justify-self:center}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-post-actions-slot{inline-size:100%;display:flex;justify-content:center;order:7}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .post-reading-action-row{justify-content:center}
+
+/* the cover: ONE figure, never twice. As the opening itself (media) it is a centred banner; beside a numeric or letters opening it stays the small medallion */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{
+  inline-size:min(100%,720px);block-size:auto!important;max-block-size:none!important;height:auto!important;aspect-ratio:16/8;border-radius:calc(var(--r29-radius) + 2px);overflow:hidden;margin-inline:auto;
+  border:1px solid color-mix(in srgb,var(--hero-accent) 40%,var(--s29-line));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--hero-accent) 10%,transparent),0 24px 50px -28px color-mix(in srgb,var(--s29-page) 94%,transparent);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover :is(.sod29-canonical-media-figure,.sod29-canonical-media-image){inline-size:100%;block-size:100%}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover .sod29-canonical-media-image.is-primary{object-fit:cover!important;border-radius:0}
+
+@media (max-width:560px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
+}
