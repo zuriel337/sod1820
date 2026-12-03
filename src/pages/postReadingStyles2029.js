@@ -7,6 +7,7 @@ import "./post2029-semantic.css";
 // The shared Royal layer is opt-in (.r29): importing it changes nothing until an element carries .r29 (here: a series Post).
 import "../components/experience2029/royal2029.css";
 import "./post2029-reality-map-royal.css";
+import "./post2029-reality-map-units.css";
 
 export function postReadingClassName(extra = "") {
   return extra ? `sod29-reading-post ${extra}` : "sod29-reading-post";

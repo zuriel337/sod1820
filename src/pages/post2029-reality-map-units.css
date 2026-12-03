@@ -1,0 +1,113 @@
+/* LIVE CONTENT UNITS of the reality-map series (ZURIEL 3.12.2026; Design V2 §14.14; publishing_conventions "LIVE CONTENT UNITS · REALITY-MAP SERIES").
+   SCOPE: only a Post that carries data-reality-map AND whose units were marked by realityMapLiveUnits2029.js (data-sod-live). No other Post, page or surface changes.
+   NO parallel palette: every colour is a role of the canonical Royal layer (--r29-*, resolved per preset by the frame). A number family index (data-fam 1..6) is
+   assigned per Post by order of first appearance (realityMapLiveUnits2029.js): it is a relation inside the Post, never a colour fixed to a number across the site.
+   CSS-first and layout-stable: the centring of short text is a shrink-wrapped, balanced block (no measurement, no script), so CLS stays 0.
+   Source colours stay as stored; this layer overrides them for display only. Contrast is checked per preset (docs/reviews/design-live-units-20261203/). */
+
+.sod29-reading-post[data-reality-map]{
+  --lf-1:var(--r29-gold);--lf-2:var(--r29-teal);--lf-3:var(--r29-violet);--lf-4:var(--r29-rose);--lf-5:var(--r29-azure);--lf-6:var(--r29-amber);
+  --lf-ink-mix:80%;--lf-ink-base:white;
+  --lf-floor:color-mix(in oklab,var(--r29-sapphire) 34%,black);
+  --lf-glow:var(--r29-glow);
+}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map]{
+  --lf-ink-mix:58%;--lf-ink-base:var(--s29-ink);
+  --lf-floor:color-mix(in srgb,var(--r29-sapphire) 8%,var(--s29-panel));
+}
+.sod29-reading-post[data-reality-map] [data-fam="1"]{--fam:var(--lf-1)}
+.sod29-reading-post[data-reality-map] [data-fam="2"]{--fam:var(--lf-2)}
+.sod29-reading-post[data-reality-map] [data-fam="3"]{--fam:var(--lf-3)}
+.sod29-reading-post[data-reality-map] [data-fam="4"]{--fam:var(--lf-4)}
+.sod29-reading-post[data-reality-map] [data-fam="5"]{--fam:var(--lf-5)}
+.sod29-reading-post[data-reality-map] [data-fam="6"]{--fam:var(--lf-6)}
+.sod29-reading-post[data-reality-map] [data-fam]{--fam-ink:color-mix(in oklab,var(--fam) var(--lf-ink-mix),var(--lf-ink-base))}
+
+/* ───────────── The unit: an open, living composition (no card chrome of its own), lit by the colour of its lead family ───────────── */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"][data-sod-unit]{
+  --uf:var(--fam,var(--lf-1));
+  position:relative;isolation:isolate;margin-block:clamp(14px,2.4vw,26px);
+  padding:clamp(18px,3vw,34px) clamp(14px,3vw,36px);border-radius:var(--r29-radius);
+  border:1px solid color-mix(in srgb,var(--uf) 24%,var(--s29-line));border-inline-start:1px solid color-mix(in srgb,var(--uf) 24%,var(--s29-line));
+  background:
+    radial-gradient(72% 52% at 50% -10%,color-mix(in srgb,var(--uf) calc(var(--lf-glow) * .55),transparent),transparent 72%),
+    radial-gradient(60% 60% at 100% 108%,color-mix(in srgb,var(--r29-violet-deep) calc(var(--lf-glow) * .9),transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in oklab,var(--lf-floor) 100%,transparent),color-mix(in oklab,var(--lf-floor) 88%,var(--s29-panel)));
+  box-shadow:0 22px 50px -26px color-mix(in srgb,var(--s29-page) 90%,transparent);
+  color:var(--s29-ink);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"][data-sod-unit]::before{
+  content:"";position:absolute;z-index:-1;inset-inline:14%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--uf) 88%,white),transparent);
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(h2,h3)[data-sod-role="title"]{
+  text-align:center!important;text-wrap:balance;margin-inline:auto;
+  color:color-mix(in oklab,var(--uf) 46%,var(--lf-ink-base))!important;-webkit-text-fill-color:currentColor;
+  text-shadow:0 0 34px color-mix(in srgb,var(--uf) 30%,transparent);
+}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(h2,h3)[data-sod-role="title"]{text-shadow:none;color:color-mix(in oklab,var(--uf) 55%,var(--s29-ink))!important}
+
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] :is(h2,h3)[data-sod-role="title"]::after{margin-inline:auto}
+
+/* centring by what is rendered: a short sentence is its own width, centred; a long one fills the line and starts at the reading edge */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] > :is(p[data-sod-role="short"],p[data-map-essence]):not([data-sod-dup]){
+  inline-size:fit-content;max-inline-size:100%;margin-inline:auto;text-wrap:balance;
+}
+
+/* ───────────── Numbers and phrases in the unit: the family colour, always a link ───────────── */
+.sod29-reading-post[data-reality-map] .sod29-reading-source :is(a.sod-numlink,button.sod-numlink,a.sod29-kw)[data-fam]{
+  color:var(--fam-ink)!important;-webkit-text-fill-color:currentColor;font-weight:800;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] a.sod29-kw{
+  text-decoration:none;border-block-end:1.5px solid color-mix(in srgb,var(--fam) 55%,transparent);padding-block-end:.5px;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] a.sod29-kw:hover{background:color-mix(in srgb,var(--fam) 20%,transparent)}
+
+/* ───────────── Equal gematria: one expression per line, centred; the phrase and the number are two links ───────────── */
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] p[data-sod-live="row"]{
+  display:flex!important;flex-direction:column;align-items:center;gap:2px;margin:8px auto!important;padding:0!important;inline-size:auto!important;max-inline-size:100%;
+  border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;text-align:center!important;font-size:inherit;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"] p[data-sod-dup]{display:none!important}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;max-inline-size:100%}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp{
+  display:inline-flex!important;align-items:center;min-block-size:44px;min-inline-size:0;padding:4px 18px!important;border-radius:14px;
+  font-weight:700;font-size:1.05rem;line-height:1.3;text-decoration:none!important;white-space:normal;text-align:center;
+  color:var(--fam-ink)!important;-webkit-text-fill-color:currentColor;
+  background:color-mix(in srgb,var(--fam) 12%,transparent)!important;border:1px solid color-mix(in srgb,var(--fam) 44%,transparent)!important;
+  transition:transform .15s,background .15s;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp b{color:inherit!important;-webkit-text-fill-color:currentColor;font-weight:inherit}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--fam) 22%,transparent)!important}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-geq{color:color-mix(in srgb,var(--fam-ink) 70%,transparent);font-weight:500}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gn{
+  display:inline-flex!important;align-items:center;min-block-size:44px;min-inline-size:44px;padding:0 .12em!important;
+  font-size:1.55rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-decoration:none!important;
+  color:var(--fam-ink)!important;-webkit-text-fill-color:currentColor;background:none!important;border:0!important;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gn strong{color:inherit!important;-webkit-text-fill-color:currentColor;font-weight:inherit}
+/* hierarchy: a key phrase keeps the full family colour; the others are calm and the number alone carries the family */
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-emph="calm"] .sod29-gp{
+  color:var(--s29-ink)!important;background:transparent!important;border-color:color-mix(in srgb,var(--fam) 24%,transparent)!important;font-weight:500;
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-emph="calm"] .sod29-gn{font-size:1.3rem;font-weight:800}
+/* the method name: only for a method that is not regular gematria, quiet, under the line */
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-live="row"] > small.sod29-gm{
+  display:inline-flex;align-items:center;gap:10px;margin:0;font-weight:400;letter-spacing:.08em;
+  color:color-mix(in oklab,var(--fam-ink) 62%,var(--s29-muted));
+}
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-live="row"] > small.sod29-gm[hidden]{display:none}
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-live="row"] > small.sod29-gm::before,
+.sod29-reading-post[data-reality-map] .sod29-reading-source p[data-sod-live="row"] > small.sod29-gm::after{
+  content:"";inline-size:22px;block-size:1px;background:color-mix(in srgb,var(--fam) 42%,transparent);
+}
+
+@media (max-width:560px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-live="unit"][data-sod-unit]{padding-inline:12px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl{gap:8px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gn{font-size:1.35rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp{transition:none}
+  .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-gl .sod29-gp:hover{transform:none}
+}
