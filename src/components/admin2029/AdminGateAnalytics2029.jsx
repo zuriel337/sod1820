@@ -1,5 +1,7 @@
 // Gate: אנליטיקס. Internal measurement first (traffic_intelligence_law: traffic_daily / human entrances), then the site actions and
-// the external providers through the existing OperationalMetrics2029 (GA4 · Search Console · Vercel), then the private search wall.
+// the external providers through the existing OperationalMetrics2029 (GA4 · Search Console · Vercel), then a door to the private search wall.
+// The wall itself stays in the Control Plane only: test/search-log-2029.test.mjs allows exactly that one console to import it, because
+// what visitors type is private. This gate links there and never imports or renders the wall.
 // Every source is shown separately and in its own window; numbers from different providers are never added together.
 import React, { Suspense, lazy, useMemo, useState } from "react";
 import { getRealTraffic, getRealtimeNow, getRetention } from "../../lib/supabaseApi2029.js";
@@ -8,7 +10,6 @@ import { RANGES, daysToCover, israelDay, rangeBounds, sumRange } from "../../lib
 import { Bars, KeyRows, ReadState, Reading, Stat, fmt, pct, useAdminRead } from "./adminShared2029.jsx";
 
 const OperationalMetrics2029 = lazy(() => import("../experience2029/OperationalMetrics2029.jsx"));
-const SearchWall2029 = lazy(() => import("../experience2029/SearchWall2029.jsx"));
 
 export default function AdminGateAnalytics2029({ principal }) {
   const today = israelDay();
@@ -22,7 +23,6 @@ export default function AdminGateAnalytics2029({ principal }) {
   const traffic = useAdminRead(() => getRealTraffic(sourceDays), [sourceDays]);
   const retention = useAdminRead(() => getRetention(30), []);
   const [providers, setProviders] = useState(false);
-  const [wall, setWall] = useState(false);
   const summary = useMemo(() => days.data ? sumRange(days.data, bounds) : null, [days.data, bounds.from, bounds.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const chart = useMemo(() => days.data ? sumRange(days.data, { from: range === "custom" ? bounds.from : rangeBounds("month", today).from, to: bounds.to }).rows : [], [days.data, range, bounds.from, bounds.to, today]);
 
@@ -91,9 +91,9 @@ export default function AdminGateAnalytics2029({ principal }) {
     <section className="adm29-panel" aria-label="חיפושים">
       <div className="adm29-panel-head">
         <h3>חיפושי גולשים</h3>
-        <button type="button" className="r29-btn is-quiet" aria-expanded={wall} onClick={() => setWall(v => !v)} data-admin-search-wall="true">{wall ? "סגירה" : "קיר החיפושים"}</button>
+        <a className="r29-btn is-quiet" href="/2029/control" data-admin-search-wall="true">קיר החיפושים במסוף הבקרה</a>
       </div>
-      {wall ? <Suspense fallback={<Reading label="פותח את קיר החיפושים" />}><SearchWall2029 /></Suspense> : null}
+      <p className="adm29-note">מה שגולשים הקלידו הוא פרטי ונשאר במסוף הבקרה בלבד.</p>
     </section>
   </div>;
 }

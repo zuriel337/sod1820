@@ -81,6 +81,7 @@ const DECISIONS = {
   "/2029/kingdom": { kind: "closed" },
   "/2029/journey": { kind: "closed" },
   "/2029/control": { kind: "closed" },
+  "/admin": { kind: "closed", note: "administration centre entrance: admin only, same closed document as the Control Plane" },
   "/2029/me/:module": { kind: "closed" },
   "/archive": { kind: "source-directory" },
   "/timeline": { kind: "source-directory" },

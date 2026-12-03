@@ -5417,7 +5417,6 @@
     "admin_realtime_now",
     "admin_recommendation_review",
     "admin_retention",
-    "admin_search_wall_2029",
     "admin_suggestions_list",
     "admin_system_health",
     "admin_user_journey",
@@ -7845,8 +7844,7 @@
   },
   "admin_search_wall_2029": {
    "routes": [
-    "/2029/control",
-    "/admin"
+    "/2029/control"
    ],
    "tests": [
     "test/search-log-2029.test.mjs"
@@ -8020,7 +8018,7 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 68,
+   "rpcs": 67,
    "tableWrites": 36,
    "buttonLabels": 102
   },
