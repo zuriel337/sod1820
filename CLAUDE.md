@@ -240,6 +240,13 @@ For Gematria / numeric verification, use canonical registered engines/functions/
 
 For the Git checks in §0.1, use `git fetch origin --prune`, `git rev-parse origin/main`, `git status --porcelain` and `git rev-list --left-right --count HEAD...origin/main`. Recheck a feature branch's base before merge. Preserve unknown or dirty worktrees. Run `npm run build` unless the scope defines a narrower or stronger test. For shell or frame edits use the Speed Law above. For live browser work use §0.6.
 
+**בדיקות מקדימות וריכוז דחיפות (למידה מכשלי CI · 337 · הצעה בענף, לא מוזגה).** בחלון 1–3.12.2026 (1,200 ריצות) 42% מהכשלים העצמאיים אפשר היה לתפוס מקומית, ו־44% מהדחיפות באו בתוך 15 דקות מהקודמת באותו ענף (כל דחיפה מפעילה את כל השערים ומבטלת את הריצה הקודמת).
+- לפני push: `node scripts/closure-gate-2029.mjs --ci-learn --preflight <הקבצים ששונו>` מציג רק את הבדיקות הממוקדות שנוגעות בהם (מפת פעולות, חבילת השער, תקציב מעטפת, רשימות SQL) ואת זמנן. מריצים אותן, לא את כל הסוויטה.
+- מרכזים שינויים: קומיט ודחיפה אחת לפעולה שלמה, אחרי שהבדיקות הממוקדות עברו. לא רצף של דחיפות קטנות כדי "לראות מה CI אומר". אין הגבלה על תדירות; היא נמדדת בלבד.
+- בבלוק הסגירה שורה לכל בדיקה נדרשת: `בדיקה מקדימה: <מזהה> · PASSED@<sha של הראש>` (הצהרה, השער אינו מריץ מחדש; בדיקה שרצה על קומיט אחר אינה נספרת). הערה כברירת מחדל; בעיה במצב אכיפה (`CLOSURE_GATE_PREFLIGHT=1`).
+- כשל ב־CI: מסווגים לפי הלוג (`--ci-learn`), מתקנים את הסיבה ודוחפים פעם אחת. הרצה חוזרת נעשית ידנית, פעם אחת, על אותו SHA, ונרשמת מעצמה בטבלת ההרצות החוזרות של `--ci-learn` (ניסיונות ותוצאה). אין הרצה חוזרת אוטומטית, ואין לדלג, להחליש או לבטל בדיקה כדי לעבור.
+- התוצאות (משפחת הכשל, מה נתפס מקומית ומה לא) נרשמות בדוח המסירה (§0.5) בשורת "בדיקות ותוצאות CI".
+
 ## 10. Work log / coordination
 
 Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information; activation requires ZURIEL's instruction.

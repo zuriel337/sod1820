@@ -26,7 +26,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statS
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { briefing, buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
-import { analyze, collectHistory, preflightFor, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
+import { analyze, collectHistory, preflightFor, preflightGate, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
 import { compatGate, proveImportOnly, weakOverlapDecision } from "./lib/overlapProof2029.mjs";
 import { LEASE_EXPERIMENT_QUERY } from "./lib/leaseExperiment2029.mjs";
 import { arbitrate, freshOwnership, generationOf, leasePolicy, leaseRow, leaseRowSql, overlapStrength, releaseDecision, rescuePlan, revalidate, takeoverOf, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
@@ -73,6 +73,11 @@ export function leaseOptions(cwd = process.cwd(), env = process.env, { force = f
     const t = Date.parse(worklogAt); activity.logAgeMin = Number.isFinite(t) ? (now - t) / 6e4 : Infinity;
   }
   return { activity, policy };
+}
+// Preflight evidence is a note until ZURIEL switches it on (CLOSURE_GATE_PREFLIGHT=1 or `git config closure-gate.preflight true`): a missing line is then a problem in the closing block.
+export function preflightEnforced(cwd = process.cwd(), env = process.env) {
+  if (env.CLOSURE_GATE_PREFLIGHT === "1") return true;
+  try { return run("git", ["config", "--get", "closure-gate.preflight"], cwd) === "true"; } catch { return false; }
 }
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -500,7 +505,10 @@ export function afterGate(text, evidence = null, options = {}) {
   // Compatibility re-check (overlap policy, OFF unless the lease policy opens import-only overlaps): a changed export contract with importers nobody touched needs a recorded re-check.
   const compat = options.overlapPolicy && touched ? compatGate(text, { touchedFiles: touched, ...options.overlapPolicy }) : null;
   if (compat) problems.push(...compat.problems);
-  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof, compat };
+  // Preflight evidence (CI learning): the cheap local checks that CI would otherwise be the first to run, named in the block with the head they passed on. A note unless `options.preflight.enforce`.
+  const preflight = options.preflight && touched ? preflightGate(text, { files: touched, head: options.headSha || claimedHead, enforce: !!options.preflight.enforce }) : null;
+  if (preflight) problems.push(...preflight.problems);
+  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof, compat, preflight };
 }
 
 // The approval gate (the moment ZURIEL approves an exact merge). CI cannot read the work log; this can. It checks what CI cannot:
@@ -996,6 +1004,7 @@ function afterOptions(argv, rows) {
     actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson(BASELINE_PATH), failClosed: true,
     baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(root, baseRef, p).text ?? null,
     runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); },
+    headSha: (() => { try { return run("git", ["rev-parse", "HEAD"], root); } catch { return null; } })(), preflight: { enforce: preflightEnforced(root) },
     overlapPolicy: leaseOptions(root)?.policy?.weakOverlapOpens ? { readBase: f => { const r = readAtRef(root, baseRef, f); return r.ok ? r.text : undefined; },
       readNow: f => { try { return readFileSync(join(root, f), "utf8"); } catch (err) { return err?.code === "ENOENT" ? null : undefined; } }, dependents: f => dependentsOf(root, [f]), fileExists: f => existsSync(join(root, f)) } : null };
 }
@@ -1031,7 +1040,8 @@ function main(argv) {
     // Read-only lens on the CI history (scripts/lib/ciFailureFamilies2029.mjs): `--ci-learn <export.json>` reads a saved collection; `--ci-learn --fetch [--runs N]` collects with `gh api`.
     const file = argv[1] && !argv[1].startsWith("--") ? argv[1] : null; let data;
     try { data = file ? JSON.parse(readFileSync(file, "utf8")) : argv.includes("--fetch") ? collectHistory({ json: p => JSON.parse(run("gh", ["api", p])), text: p => run("gh", ["api", p]) }, { repo: REPO, limit: Number(arg(argv, "--runs", "300")) }) : null; } catch (err) { console.log(`הקריאה נכשלה: ${String(err.message || err).slice(0, 120)}`); return 1; }
-    if (!data) { console.log("שימוש: --ci-learn <קובץ.json> | --ci-learn --fetch [--runs N] [--save קובץ]"); return 1; }
+    if (!data && argv.includes("--preflight")) { const fl = listAfter(argv, "--preflight").map(norm); const pf = preflightFor(fl); if (!pf.length) console.log("אין בדיקה מקדימה ממוקדת לקבצים האלה (CI הוא הבדיקה הראשונה)."); for (const c of pf) console.log(`  ${c.id}: ${c.run} · כ־${c.seconds} שניות${c.needs ? ` · דורש ${c.needs}` : ""} · ${c.why}\n    שורה לבלוק הסגירה: בדיקה מקדימה: ${c.id} · PASSED@<sha הראש>`); return 0; }
+    if (!data) { console.log("שימוש: --ci-learn <קובץ.json> | --ci-learn --fetch [--runs N] [--save קובץ] | --ci-learn --preflight <קבצים>"); return 1; }
     if (arg(argv, "--save")) writeFileSync(arg(argv, "--save"), JSON.stringify(data));
     const a = analyze(data); reportLines(a).forEach(l => console.log(l));
     console.log("כללים (לפי מספר עבודות):"); for (const [id, r] of Object.entries(a.rules)) console.log(`  ${String(r.jobs).padStart(3)} ${id} · ${r.family} · ${r.minutes} דקות · נקודת מניעה: ${r.at}`);
@@ -1155,6 +1165,7 @@ function main(argv) {
     if (v.runProof?.head) { try { const d = gateDirs().board; mkdirSync(d, { recursive: true }); writeFileSync(join(d, "capability-runs.json"), JSON.stringify({ head: v.runProof.head, local: v.runProof.local || {} })); } catch { /* receipts are a convenience for --merge-check */ } }
     v.capability?.notes.forEach(n => console.log(`  ${n}`));
     v.compat?.notes.forEach(n => console.log(`  ${n}`));
+    v.preflight?.notes.forEach(n => console.log(`  ${n}`));
     // Release only on a proper FINAL handoff (lease on or shadow): an interim handoff prints a renewal row; the gate never writes the log.
     if (leaseMode(process.cwd()) !== "off") {
       let unpushed = 0, dirty = false; try { unpushed = Number(run("git", ["rev-list", "--count", "@{u}..HEAD"])); } catch { /* no upstream: unknown, counted as unpushed below */ unpushed = 1; } try { dirty = run("git", ["status", "--porcelain"]) !== ""; } catch { /* unknown */ }

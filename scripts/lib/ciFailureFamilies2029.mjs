@@ -104,9 +104,58 @@ export function analyze({ runs = [], failedJobs = [], evidence = {} }) {
     families: Object.fromEntries(Object.entries(fam).map(([k, v]) => [k, { ...v, minutes: round(v.minutes), branches: v.branches.size }])),
     rules: Object.fromEntries(Object.entries(rules).sort((a, b) => b[1].jobs - a[1].jobs).map(([k, v]) => [k, { ...v, minutes: round(v.minutes) }])),
     cost: { failedRunWallMinutes: round(total(failedRuns.map(dur))), cancelledRunWallMinutes: round(total(cancelled.map(dur))), failedJobWallMinutes: round(total(roots.map(j => j.minutes))), medianMinutesFailedRun: round(median(failedRuns.map(dur))) },
+    ledger: rerunLedger(runs, jobs), pushes: pushMetrics(runs), repeated: repeatedFailures(roots),
     rework: { failureCycles: cycles, laterGreenOnNewSha: toGreen.length, neverGreenInWindow: neverGreen, medianMinutesToGreen: round(median(toGreen)), p90MinutesToGreen: round(pct(toGreen, 0.9)), churnLines: churn.sort((a, b) => b.failures - a.failures).slice(0, 8) },
     jobs,
   };
+}
+
+// ---- rerun ledger, push metrics, repeated failures (measurement only: nothing here reruns, limits or blocks anything) ----------------------------------------------------------------
+// A rerun is registered, never triggered: the entry says what was rerun, what each attempt concluded and what the outcome means. The reason for a rerun is not in the API; the failed jobs' families are.
+// `runs[].attempts` ([{n, conclusion}] of the earlier attempts) is filled by collectHistory; a run with run_attempt > 1 and no attempts is still listed (outcome from the latest attempt only).
+export function rerunLedger(runs, jobs = []) {
+  const famOf = new Map(); for (const j of jobs) if (!j.derived && j.family) (famOf.get(j.run) || famOf.set(j.run, new Set()).get(j.run)).add(j.family);
+  const out = [];
+  for (const r of runs) {
+    if ((r.run_attempt || 1) < 2) continue;
+    const earlier = (r.attempts || []).map(a => a.conclusion || "none"), final = r.conclusion || "none", failedBefore = earlier.includes("failure");
+    const outcome = failedBefore && final === "success" ? "RECOVERED_ON_SAME_SHA" : earlier.length && earlier.every(c => c === "failure") && final === "failure" ? "STILL_FAILING"
+      : earlier.includes("success") ? "RERUN_OF_SUCCESS" : earlier.includes("cancelled") ? "CANCELLED_THEN_RERUN" : !earlier.length ? (final === "success" ? "PASSED_ON_RERUN_ATTEMPT_UNKNOWN" : "UNKNOWN_EARLIER_ATTEMPTS") : "OTHER";
+    out.push({ run: r.id, workflow: r.name, branch: r.head_branch, sha: String(r.head_sha || "").slice(0, 9), attempt: r.run_attempt, attempts: [...earlier, final], outcome, families: [...(famOf.get(r.id) || [])] });
+  }
+  return { entries: out, count: out.length, recovered: out.filter(e => e.outcome === "RECOVERED_ON_SAME_SHA").length, stillFailing: out.filter(e => e.outcome === "STILL_FAILING").length };
+}
+// Pushes = distinct head shas per branch, ordered by the first run seen for each. A burst is a push within `burstMinutes` of the previous push to the same branch: each one starts every gate again
+// and cancels the previous run, so a burst is the cost that consolidating changes before a push would remove. Measured only: there is no limit on push frequency.
+export function pushMetrics(runs, { burstMinutes = 15 } = {}) {
+  const byBranch = new Map();
+  for (const r of runs) { if (!r.head_branch || !r.head_sha) continue; const m = byBranch.get(r.head_branch) || byBranch.set(r.head_branch, new Map()).get(r.head_branch); const t = Date.parse(r.created_at); if (!m.has(r.head_sha) || t < m.get(r.head_sha)) m.set(r.head_sha, t); }
+  const gaps = [], per = []; let pushes = 0, bursts = 0;
+  for (const [b, m] of byBranch) { const ts = [...m.values()].filter(Number.isFinite).sort((x, y) => x - y); pushes += ts.length; per.push({ branch: b, pushes: ts.length }); for (let i = 1; i < ts.length; i++) { const g = (ts[i] - ts[i - 1]) / 6e4; gaps.push(g); if (g <= burstMinutes) bursts++; } }
+  const all = runs.map(r => Date.parse(r.created_at)).filter(Number.isFinite), days = all.length ? Math.max(1, (Math.max(...all) - Math.min(...all)) / 864e5) : 0;
+  return { pushes, branches: byBranch.size, windowDays: round(days), pushesPerDay: days ? round(pushes / days) : null, medianMinutesBetweenPushes: round(median(gaps)), bursts, burstMinutes, burstShare: gaps.length ? round(bursts / gaps.length, 2) : null,
+    busiest: per.sort((a, b) => b.pushes - a.pushes).slice(0, 5) };
+}
+// The same failure signature (job + rule) on the same branch more than once: the fix did not hold, or was pushed before the cause was understood.
+export function repeatedFailures(roots) {
+  const m = new Map(); for (const j of roots) { const b = j.run_?.head_branch; if (!b) continue; const k = `${b}|${j.job}|${j.rule}`; m.set(k, (m.get(k) || 0) + 1); }
+  const rep = [...m.entries()].filter(([, n]) => n > 1).map(([k, n]) => { const [branch, job, rule] = k.split("|"); return { branch, job, rule, times: n }; }).sort((a, b) => b.times - a.times);
+  return { signatures: rep.length, extraFailures: rep.reduce((s, x) => s + x.times - 1, 0), top: rep.slice(0, 5) };
+}
+
+// ---- preflight evidence in the closing block --------------------------------------------------------------------------------------------------------------------------------------------
+// For the files a change touched, PREFLIGHT lists the cheap local checks that CI would otherwise be the first to run. The closing block names each one: `בדיקה מקדימה: <id> · PASSED@<sha>`.
+// It is an ATTESTATION (the gate does not run the command): the sha must be the claimed head, so a check run on an earlier commit does not count. A note by default; a problem with `enforce`.
+export function preflightGate(text, { files = [], head = null, enforce = false } = {}) {
+  const req = preflightFor(files), t = String(text || ""), problems = [], notes = [];
+  const lines = [...t.matchAll(/בדיקה מקדימה:\s*([\w-]+)\s*·\s*(PASSED|FAILED|SKIPPED)(?:@([0-9a-f]{7,40}))?/g)].map(m => ({ id: m[1], result: m[2], sha: m[3] || null }));
+  for (const c of req) {
+    const l = lines.find(x => x.id === c.id), say = m => (enforce ? problems : notes).push(m);
+    if (!l) say(`בדיקה מקדימה ${c.id} חסרה בבלוק (${c.run}, כ־${c.seconds} שניות${c.needs ? `, דורש ${c.needs}` : ""}): ${c.why}`);
+    else if (l.result !== "PASSED") say(`בדיקה מקדימה ${c.id}: ${l.result}`);
+    else if (!l.sha || !head || !(head.startsWith(l.sha) || l.sha.startsWith(head))) say(`בדיקה מקדימה ${c.id}: PASSED אינה צמודה לראש הנטען${l.sha ? ` (${l.sha.slice(0, 9)} מול ${String(head || "?").slice(0, 9)})` : " (חסר @sha)"}`);
+  }
+  return { required: req.map(c => c.id), problems, notes };
 }
 
 // Which tests read these files (by path, or by the base name of a module) — the contracts to know before editing them. `tests` is {path: text}.
@@ -155,6 +204,8 @@ export function collectHistory(api, { repo, limit = 300 } = {}) {
     if (list.length < per) break;
   }
   runs.length = Math.min(runs.length, limit);
+  // The earlier attempts of a rerun run: `filter=latest` shows only the last one, so the failure that preceded a pass is read from the attempt itself (bounded; read-only).
+  for (const r of runs.filter(x => (x.run_attempt || 1) > 1).slice(0, 60)) { r.attempts = []; for (let n = 1; n < r.run_attempt; n++) { try { const a = api.json(`repos/${repo}/actions/runs/${r.id}/attempts/${n}`); r.attempts.push({ n, conclusion: a?.conclusion || null }); } catch { r.attempts.push({ n, conclusion: null }); } } }
   const failedJobs = [], evidence = {};
   for (const r of runs.filter(x => x.conclusion === "failure")) {
     const js = api.json(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=100&filter=latest`)?.jobs || [];
@@ -175,5 +226,9 @@ export function reportLines(a) {
   for (const k of FAMILY_KEYS) { const v = f[k]; if (k === "DUPLICATE_WORK") out.push(`${FAMILIES[k].he}: ${v.jobs} ריצות שבוטלו · ${v.minutes} דקות קיר`); else out.push(`${FAMILIES[k].he}: ${v.jobs} עבודות · ${v.minutes} דקות קיר · ${v.branches} ענפים${v.late ? ` · מתוכן ${v.late} שאפשר היה להריץ מקומית לפני הדחיפה` : ""}${k === "FLAKY" ? ` · מאושרות בהרצה חוזרת על אותו SHA: ${a.confirmedFlaky} (שאר החשד)` : ""}`); }
   out.push(`עבודה חוזרת: ${a.rework.failureCycles} מחזורי כשל · ${a.rework.laterGreenOnNewSha} הגיעו לירוק ב־SHA חדש · חציון ${a.rework.medianMinutesToGreen} דקות עד ירוק, P90 ${a.rework.p90MinutesToGreen} · ${a.rework.neverGreenInWindow} לא הגיעו בחלון`);
   out.push(`עלות: ${a.cost.failedRunWallMinutes} דקות קיר בריצות שנכשלו, ${a.cost.cancelledRunWallMinutes} בריצות שבוטלו (זמן קיר, לא חיוב ריצנים)`);
+  const L = a.ledger, P = a.pushes, R = a.repeated;
+  if (L) out.push(`הרצות חוזרות (רישום, לא הפעלה): ${L.count} · התאוששו על אותו SHA ${L.recovered} · עדיין נכשלות ${L.stillFailing}${L.entries.slice(0, 3).map(e => `\n    #${e.run} ${e.workflow} · ${e.branch} · ${e.sha} · ניסיונות ${e.attempts.join("→")} · ${e.outcome}${e.families.length ? ` · ${e.families.join(",")}` : ""}`).join("")}`);
+  if (P) out.push(`דחיפות: ${P.pushes} ב־${P.branches} ענפים · ${P.pushesPerDay ?? "—"} ליום · חציון ${P.medianMinutesBetweenPushes ?? "—"} דקות בין דחיפות באותו ענף · ${P.bursts} דחיפות בתוך ${P.burstMinutes} דקות מהקודמת (${P.burstShare == null ? "—" : Math.round(P.burstShare * 100) + "%"} מהמרווחים) · אין הגבלה, מדידה בלבד`);
+  if (R) out.push(`כשלים חוזרים: ${R.signatures} חתימות (ענף+עבודה+כלל) נכשלו יותר מפעם · ${R.extraFailures} כשלים עודפים${R.top.length ? ` · הגבוה: ${R.top[0].branch} · ${R.top[0].job} · ${R.top[0].times}×` : ""}`);
   return out;
 }

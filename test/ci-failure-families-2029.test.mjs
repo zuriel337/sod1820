@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FAMILIES, FAMILY_KEYS, RULES, analyze, classifyJob, collectHistory, evidenceLines, preflightFor, reportLines, testsPinning } from "../scripts/lib/ciFailureFamilies2029.mjs";
+import { FAMILIES, FAMILY_KEYS, RULES, analyze, classifyJob, collectHistory, evidenceLines, preflightFor, preflightGate, pushMetrics, repeatedFailures, rerunLedger, reportLines, testsPinning } from "../scripts/lib/ciFailureFamilies2029.mjs";
 
 const job = (name, step, lines) => classifyJob({ job: name, steps: [step], lines });
 const T0 = Date.parse("2026-12-03T10:00:00Z"), at = m => new Date(T0 + m * 6e4).toISOString();
@@ -150,4 +150,54 @@ test("13 the gate command: usage without input, a report from a saved export, an
   const ok = gate([f]); assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /בדיקה שבוצעה מאוחר מדי: 1 עבודות/); assert.match(ok.stdout, /stale-generated-map/); assert.match(ok.stdout, /אובדן יכולת: 0 עבודות/);
   assert.match(ok.stdout, /מאושרות בהרצה חוזרת על אותו SHA: 0/);
+});
+
+// ---- 337, 4.12.2026: rerun ledger, push metrics, repeated failures, preflight evidence in the closing block ------------------------------------------------------------------------------
+test("14 RERUN LEDGER registers reruns and their outcome, and never triggers one", () => {
+  const rec = run({ id: 1, run_attempt: 2, conclusion: "success", attempts: [{ n: 1, conclusion: "failure" }], head_sha: "aaaaaaaaaaaa" });
+  const still = run({ id: 2, run_attempt: 3, conclusion: "failure", attempts: [{ n: 1, conclusion: "failure" }, { n: 2, conclusion: "failure" }] });
+  const ofGreen = run({ id: 3, run_attempt: 2, conclusion: "success", attempts: [{ n: 1, conclusion: "success" }] });
+  const unknown = run({ id: 4, run_attempt: 2, conclusion: "success" });
+  const first = run({ id: 5, run_attempt: 1, conclusion: "failure" });
+  const L = rerunLedger([rec, still, ofGreen, unknown, first], [{ run: 2, family: "FLAKY", derived: false }]);
+  assert.deepEqual(L.entries.map(e => [e.run, e.outcome]), [[1, "RECOVERED_ON_SAME_SHA"], [2, "STILL_FAILING"], [3, "RERUN_OF_SUCCESS"], [4, "PASSED_ON_RERUN_ATTEMPT_UNKNOWN"]]);
+  assert.deepEqual([L.count, L.recovered, L.stillFailing], [4, 1, 1]); assert.deepEqual(L.entries[1].families, ["FLAKY"]); assert.equal(L.entries[0].sha, "aaaaaaaaa");
+  assert.ok(!L.entries.some(e => e.run === 5), "a first attempt is not a rerun");
+  assert.ok(!/rerun|workflow_dispatch|POST/i.test(JSON.stringify(Object.keys(L))), "the ledger has no action");
+});
+test("15 collectHistory reads the earlier attempts of rerun runs (read-only, bounded) so a recovery on the same SHA is evidence and not a guess", () => {
+  const calls = [];
+  const api = { json: p => { calls.push(p); if (/actions\/runs\?/.test(p)) return { workflow_runs: [{ id: 7, name: "W", conclusion: "success", head_branch: "b", head_sha: "s", created_at: at(0), updated_at: at(4), run_attempt: 3, event: "push" }, { id: 8, name: "W", conclusion: "success", head_branch: "b", head_sha: "t", created_at: at(5), updated_at: at(9), run_attempt: 1, event: "push" }] };
+    if (/attempts\/1$/.test(p)) return { conclusion: "failure" }; if (/attempts\/2$/.test(p)) return { conclusion: "cancelled" }; return { jobs: [] }; }, text: () => "" };
+  const h = collectHistory(api, { repo: "o/r", limit: 10 });
+  assert.deepEqual(h.runs.find(r => r.id === 7).attempts, [{ n: 1, conclusion: "failure" }, { n: 2, conclusion: "cancelled" }]); assert.equal(h.runs.find(r => r.id === 8).attempts, undefined);
+  assert.ok(calls.every(c => !/rerun|cancel$|POST/i.test(c)), "only GET reads of attempts");
+});
+test("16 PUSH METRICS measure frequency, bursts and repeated failures; they limit nothing", () => {
+  const R = (branch, sha, m, o = {}) => run({ head_branch: branch, head_sha: sha, created_at: at(m), conclusion: "success", ...o });
+  const runs = [R("b1", "s1", 0), R("b1", "s1", 1), R("b1", "s2", 5), R("b1", "s3", 200), R("b2", "t1", 10), R("b2", "t2", 400)];
+  const P = pushMetrics(runs, { burstMinutes: 15 });
+  assert.deepEqual([P.pushes, P.branches, P.bursts, P.burstShare], [5, 2, 1, 0.33]); assert.equal(P.busiest[0].branch, "b1"); assert.equal(P.medianMinutesBetweenPushes, 195);
+  assert.equal("limit" in P || "max" in P, false);
+  const root = (b, j, rule) => ({ run_: { head_branch: b }, job: j, rule });
+  const rep = repeatedFailures([root("b1", "j", "source-pin"), root("b1", "j", "source-pin"), root("b1", "j", "source-pin"), root("b2", "j", "source-pin"), root("b1", "k", "hash-pin")]);
+  assert.deepEqual([rep.signatures, rep.extraFailures, rep.top[0].times], [1, 2, 3]);
+  const a = analyze({ runs, failedJobs: [] }); assert.ok(a.pushes && a.ledger && a.repeated); assert.ok(reportLines(a).some(l => /דחיפות: 5 ב־2 ענפים/.test(l) && /אין הגבלה/.test(l)));
+});
+test("17 PREFLIGHT EVIDENCE in the closing block: a note by default, a problem when switched on; PASSED must be on the claimed head; nothing required when no check applies", () => {
+  const files = ["scripts/lib/capabilityGate2029.mjs", "src/pages/Home2029Page.jsx"], head = "0123456789abcdef";
+  const none = preflightGate("", { files, head }); assert.deepEqual(none.required.sort(), ["action-map", "gate-suite"]); assert.equal(none.problems.length, 0); assert.equal(none.notes.length, 2);
+  const on = preflightGate("", { files, head, enforce: true }); assert.equal(on.problems.length, 2); assert.equal(on.notes.length, 0);
+  const full = "בדיקה מקדימה: action-map · PASSED@0123456\nבדיקה מקדימה: gate-suite · PASSED@0123456789abcdef";
+  assert.deepEqual(preflightGate(full, { files, head, enforce: true }), { required: none.required, problems: [], notes: [] });
+  assert.match(preflightGate("בדיקה מקדימה: action-map · PASSED@aaaaaaa\nבדיקה מקדימה: gate-suite · PASSED@0123456", { files, head, enforce: true }).problems[0], /אינה צמודה לראש/, "a check run on another commit does not count");
+  assert.match(preflightGate("בדיקה מקדימה: action-map · PASSED\nבדיקה מקדימה: gate-suite · PASSED@0123456", { files, head, enforce: true }).problems[0], /חסר @sha/);
+  assert.match(preflightGate("בדיקה מקדימה: action-map · FAILED@0123456\nבדיקה מקדימה: gate-suite · PASSED@0123456", { files, head, enforce: true }).problems[0], /FAILED/);
+  assert.deepEqual(preflightGate("", { files: ["docs/x.md"], head, enforce: true }), { required: [], problems: [], notes: [] }, "no applicable check: nothing is demanded");
+});
+test("18 afterGate carries the preflight result only when the closing options ask for it (default result unchanged)", async () => {
+  const { afterGate } = await import("../scripts/closure-gate-2029.mjs");
+  const off = afterGate("x", null, { touchedFiles: ["src/pages/Home2029Page.jsx"] }); assert.equal(off.preflight, null);
+  const note = afterGate("x", null, { touchedFiles: ["src/pages/Home2029Page.jsx"], preflight: { enforce: false }, headSha: "0123456789" }); assert.equal(note.preflight.notes.length, 1); assert.ok(!note.problems.some(p => /בדיקה מקדימה/.test(p)));
+  const hard = afterGate("x", null, { touchedFiles: ["src/pages/Home2029Page.jsx"], preflight: { enforce: true }, headSha: "0123456789" }); assert.ok(hard.problems.some(p => /בדיקה מקדימה action-map/.test(p)));
 });
