@@ -37,7 +37,11 @@ import {
 } from "../../lib/research/contextualCapabilities.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import ContactGateway from "./ContactGatewayOnDemand2029.jsx";
-import SurfaceContextRail2029 from "./SurfaceContextRail2029.jsx";
+// Fetch the context rail when its existing desktop slot or the administrator’s Here panel first opens.
+const LazyContextRail2029 = React.lazy(() => import("./SurfaceContextRail2029.jsx"));
+function SurfaceContextRail2029(props) {
+  return <React.Suspense fallback={null}><LazyContextRail2029 {...props} /></React.Suspense>;
+}
 // Preview-only (ZURIEL 12.11.2026): the left Companion returns on a series Post of the protected preview build. Elsewhere it stays unmounted.
 // Shell weight 3/8 (SHELL_WEIGHT_REDUCTION_20261118): parts of the frame that are not needed to draw a page load on demand, each
 // with its own empty Suspense so nothing else waits for it. The footer (with its newsletter form) is requested with the frame and drawn
@@ -53,6 +57,8 @@ const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
 const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
 const Footer2029 = React.lazy(() => import("./Footer2029.jsx"));
 const AccountLinkOffer2029 = React.lazy(() => import("./AccountLinkOffer2029.jsx"));
+const loadPostNavigation = () => import("./PublicPostNavigation2029.jsx");
+const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
 const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx"));
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
@@ -814,6 +820,20 @@ function SystemFrame2029Body({
   const context = research.context || null;
   const currentHref = `${location.pathname}${location.search || ""}${location.hash || ""}`;
   const pageContext = useMemo(() => surfaceContextForRoute2029(context, { surface, pathname: location.pathname, search: location.search, intent: location.state?.sodResearchIntent }), [context, surface, location.pathname, location.search, location.state?.sodResearchIntent]);
+  const [publishedSource, setPublishedSource] = useState(null);
+  const postPath = surface === "post" && contextLocked && !authLoading
+    && pageContext?.dimensions?.surfaceContextHref === location.pathname + location.search
+    ? pageContext.dimensions.surfaceContextHref : null;
+  useEffect(() => {
+    if (!postPath) return;
+    const lifetime = new AbortController();
+    loadPostNavigation().then(({ observePublishedSource }) => {
+      observePublishedSource(postPath, setPublishedSource, lifetime.signal);
+    }).catch(() => {});
+    return () => lifetime.abort();
+  }, [postPath]);
+  const postNavigationSource = postPath && publishedSource?.path === postPath && publishedSource.source.isConnected ? publishedSource.source : null;
+  const hereLocked = contextLocked && !postNavigationSource;
   // The scope the top bar names: the Post, and the ACTIVE unit inside it when the Post holds units (one identity: post > unit > item). It exists only for the route of that Post;
   // a unit left over from another Post is never shown. "כל הפוסט" returns to the Post's own scope from its top (no unit parameter).
   const activeUnitScope = useMemo(() => {
@@ -1031,7 +1051,7 @@ function SystemFrame2029Body({
   }, []);
 
   const openTransient = useCallback((kind, payload = null) => {
-    if (kind === TRANSIENT.CONTEXT && contextLocked) return;
+    if (kind === TRANSIENT.CONTEXT && hereLocked) return;
     // Switching an existing sheet must keep its persistent entry as the return
     // target; an inner tab/search button disappears when that sheet changes.
     if (!document.activeElement?.closest?.(".sod29-frame-panel")) {
@@ -1042,7 +1062,7 @@ function SystemFrame2029Body({
     }
     setTransient({ kind, payload });
     setNavOpen(false);
-  }, [navOpen, completeSurfaceEntry, contextLocked]);
+  }, [navOpen, completeSurfaceEntry, hereLocked]);
 
   // ZURIEL 15.11: restore the existing guest invitation (30 s of reading). ZURIEL 29.11: never on a Post (any address form):
   // a Post shows its content at once; the window opens there only from the reader's own "עדכונים" entry.
@@ -1369,8 +1389,8 @@ function SystemFrame2029Body({
 
   const transientKind = transient?.kind || null;
   useEffect(() => {
-    if ((razielLocked && transientKind === TRANSIENT.RAZIEL) || (contextLocked && transientKind === TRANSIENT.CONTEXT)) setTransient(null);
-  }, [razielLocked, contextLocked, transientKind]);
+    if ((razielLocked && transientKind === TRANSIENT.RAZIEL) || (hereLocked && transientKind === TRANSIENT.CONTEXT)) setTransient(null);
+  }, [razielLocked, hereLocked, transientKind]);
   const numberPageRoute = surface === "number" && /^\/(?:2029\/)?number\/[^/]+\/?$/.test(location.pathname);
   const subjectHref = pageContext?.subject?.href || "";
   const postTrail = surface === "post"
@@ -1445,7 +1465,12 @@ function SystemFrame2029Body({
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
     }
     if (transientKind === TRANSIENT.INSPECT) return <PanelShell {...common} icon={inspectTarget?.type === "number" ? "123" : "◎"} kicker="בדיקה" title={contextDisplayTitle(pageContext, inspectTarget) || "בדיקה מהירה"}><React.Suspense fallback={<div role="status">טוען פריט…</div>}><InspectProjection target={inspectTarget} context={pageContext} surface={surface} onSetFocus={setResearchFocus} onSave={saveToLibrary} onAddResearch={addToResearch} isSaved={Boolean(inspectTarget && research.cloudConfirmed === true && (research.saved || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} inResearch={Boolean(inspectTarget && (research.cart || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} onOpenNumber={openNumber} onNeedHelp={openIssueReport} shareHref={shareHref} /></React.Suspense></PanelShell>;
-    if (transientKind === TRANSIENT.CONTEXT) return contextLocked ? null : <PanelShell {...common} activity={expansionActivity} expansion="here" icon="✦" kicker="הקשר" title="כאן · מפת העמוד וההקשר">{selectedRoyal("here")}{bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<SurfaceContextRail2029
+    if (transientKind === TRANSIENT.CONTEXT && contextLocked) {
+      if (!postNavigationSource) return null;
+      return <React.Suspense fallback={null}><PublicPostNavigation2029 source={postNavigationSource} panel={PanelShell}
+        {...common} activeId={pageContext?.dimensions?.activeSectionId} /></React.Suspense>;
+    }
+    if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon="✦" kicker="הקשר" title="כאן · מפת העמוד וההקשר">{selectedRoyal("here")}{bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<SurfaceContextRail2029
       sheet
       surface={surface}
       context={pageContext}
@@ -1691,8 +1716,12 @@ function SystemFrame2029Body({
 
         {unifiedGlobalDock ? <div className="sod29-command-island is-unified-bar is-single-command-bar" role="toolbar" aria-label="מסלול המחקר והפעולות הזמינות עכשיו" data-raziel-anchor="center" data-command-mode="global" data-bar-expansion={barExpansion || undefined}>
           {hasActivity && !barExpansion ? <React.Suspense fallback={null}><ResearchActivity2029 task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null}
-          <button type="button" className="sod29-dock-here" disabled={contextLocked} title={contextLocked ? "כאן בבנייה · למנהל בלבד" : "כאן בבנייה · גישת מנהל"} onClick={() => openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"} aria-label={contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"} aria-haspopup="dialog" aria-expanded={transientKind === TRANSIENT.CONTEXT} data-reading-progress={readingProgress ? `${readingProgress.index}/${readingProgress.total}` : undefined}>
-            <NavigationIcon2029 name="layers" /><small>כאן</small><span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>
+          <button type="button" className="sod29-dock-here" disabled={hereLocked}
+            title={postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : "כאן בבנייה · גישת מנהל"}
+            onClick={() => openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
+            aria-label={postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
+            aria-haspopup="dialog" data-reading-progress={!contextLocked && readingProgress ? `${readingProgress.index}/${readingProgress.total}` : undefined}>
+            <NavigationIcon2029 name="layers" /><small>כאן</small>{postNavigationSource ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
             {!contextLocked && readingProgress ? <span className="sod29-dock-progress" aria-hidden="true">{readingProgress.ids.map((id,i) => <i key={id} className={i < readingProgress.index ? "is-read" : ""} />)}</span> : null}
           </button>
           {/* ZURIEL 19.11.2026 (preview of the one expanding bar): "שיתוף" takes the gimatria place; gimatria is a direct tile in "עוד". */}

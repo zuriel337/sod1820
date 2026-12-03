@@ -14,13 +14,14 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { boardDrift, enforcing, gateDirs, scopeGate } from "./closure-gate-2029.mjs";
+import { APPROVAL_LOG_MAX_AGE_MIN, boardDrift, enforcing, gateDirs, readMergeReceipts, remoteBranchNames, scopeGate } from "./closure-gate-2029.mjs";
 
 // Two modes (ZURIEL 2.12.2026). REPORT (the default; git config closure-gate.enforce unset, CLOSURE_GATE_ENFORCE unset): what the gate would stop is
 // reported on stderr and local work continues. ENFORCEMENT (git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1): it is stopped, per law v19 §95.
 // HARD verdicts stop in BOTH modes: a direct push to main (merge and deploy stay ZURIEL's, deploy_on_request v4) and an agent's own READ_ONLY declaration.
 // The freeze is not a block in either mode (the gate states it and ZURIEL decides what is essential): it is shown whenever a branch is opened.
-export const HARD_VERDICTS = Object.freeze(["PUSH_TO_MAIN", "READ_ONLY"]);
+// A merge that the last `--merge-check` of its PR did not clear is the third HARD verdict (ZURIEL 2.12.2026, after #1650): see mergeDecision.
+export const HARD_VERDICTS = Object.freeze(["PUSH_TO_MAIN", "READ_ONLY", "MERGE_BLOCKED"]);
 export const FRESH_HOURS = Object.freeze({ write: 4, branch: 0.5, commit: 0.5, push: 0.5 });
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 const BRANCH_CMD = /\bgit\s+(?:-C\s+\S+\s+)?(?:checkout\s+(?:-[bB])\b|switch\s+(?:-c|-C|--create)\b|branch\s+(?!-)[\w./-]+|worktree\s+add\s+(?:\S+\s+)*-[bB]\b)/;
@@ -49,6 +50,49 @@ export function pushTargetsMain(cmd, branchNow = null) {
   return !refs.length && onMain;
 }
 
+// A merge of a pull request: `gh api -X PUT repos/o/r/pulls/N/merge [-f sha=<head>]`, `gh pr merge N`, a `curl -X PUT .../pulls/N/merge`, or the GitHub MCP tool.
+// Reads, edits, closes and comments of the same PR are not merges. Returns null for anything else.
+const MERGE_URL = /\bpulls\/(\d+)\/merge\b/;
+export function mergeIntentOf(tool, input = {}) {
+  if (tool === "mcp__github__merge_pull_request") {
+    const n = Number(input.pullNumber ?? input.pull_number ?? input.number), sha = String(input.sha ?? input.head_sha ?? input.expected_head_sha ?? "").trim() || null;
+    return { kind: "merge", number: Number.isInteger(n) && n > 0 ? n : null, sha, command: tool };
+  }
+  if (tool !== "Bash") return null;
+  const cmd = String(input.command || "");
+  const put = /(?:^|[\s;&|(])(?:-X\s*|--method[\s=]+|--request[\s=]+)PUT\b/i.test(cmd);
+  const api = /\b(?:gh\s+api|curl)\b/.test(cmd);
+  const url = cmd.match(MERGE_URL);
+  const ghPr = cmd.match(/\bgh\s+pr\s+merge\b\s*(?:[^;&|\n]*?)(\d+)?(?:\s|$)/);
+  if (!(api && put && url) && !ghPr) return null;
+  const shaM = cmd.match(/(?:-[fF]|--raw-field|--field)\s+sha=([0-9a-fA-F]+)/) || cmd.match(/--match-head-commit\s+([0-9a-fA-F]+)/) || cmd.match(/["']sha["']\s*:\s*["']([0-9a-fA-F]+)["']/);
+  const n = url ? Number(url[1]) : (ghPr?.[1] ? Number(ghPr[1]) : null);
+  return { kind: "merge", number: Number.isInteger(n) && n > 0 ? n : null, sha: shaM ? shaM[1].toLowerCase() : null, command: cmd };
+}
+
+// The merge guard. A merge goes through only when the LAST `--merge-check` of that PR said APPROVAL_READY for the exact head being merged,
+// from a work-log export that is still within the approval limit, and no branch has appeared since that check. Everything else is blocked in BOTH modes
+// (merge stays ZURIEL's, deploy_on_request v4; the guard only makes the gate's own answer binding): no check, a check that did not clear (any verdict other than
+// APPROVAL_READY, including COORDINATION_UNVERIFIED and UNKNOWN_PR), a merge that does not name the head, a different head, a stale export, a new or unverifiable branch list.
+export function mergeDecision({ intent, receipts = {}, branchesNow = null, now = Date.now() }) {
+  const deny = (code, message) => ({ allow: false, code: 2, verdict: "MERGE_BLOCKED", reason: code, message: `שער המיזוג (${code}): ${message}` });
+  if (!intent.number) return deny("MERGE_PR_UNPARSED", "לא ניתן לזהות איזה PR ממוזג, ולכן אי אפשר להוכיח שנבדק. מיזוג רק בפקודה שמכילה את מספר ה־PR ואת ה־sha המדויק.");
+  const r = receipts[String(intent.number)];
+  const how = `node scripts/closure-gate-2029.mjs --merge-check ${intent.number} --head <sha מלא> --worklog <ייצוא טרי>`;
+  if (!r) return deny("MERGE_NOT_CHECKED", `#${intent.number} לא נבדק בשער האישור. להריץ: ${how}, ולמזג רק כשהתוצאה APPROVAL_READY.`);
+  if (r.verdict !== "APPROVAL_READY") return deny("MERGE_NOT_READY", `התשובה האחרונה של השער ל־#${intent.number} היא ${r.verdict}, לא APPROVAL_READY (${r.at}). עוצרים, מדווחים ל־ZURIEL, ומריצים בדיקה חדשה אחרי הסדרת החסם.`);
+  if (!intent.sha) return deny("MERGE_NO_EXACT_HEAD", `המיזוג אינו מצמיד ראש: להוסיף -f sha=<${(r.headFull || "").slice(0, 12) || "ראש מלא"}…> כדי שגיטהאב ידחה מיזוג של ראש אחר.`);
+  if (!r.headFull || intent.sha.length < 40 || String(intent.sha).toLowerCase() !== String(r.headFull).toLowerCase()) return deny("MERGE_HEAD_CHANGED", `ה־sha שבפקודה (${intent.sha.slice(0, 12)}) אינו הראש המלא שהשער אישר (${String(r.headFull || "לא נשמר").slice(0, 12)}). מיזוג רק לראש מלא ומדויק; אחרי שינוי ראש חוזרים על הבדיקה.`);
+  const wl = Date.parse(r.worklogAt);
+  if (!Number.isFinite(wl) || now - wl > APPROVAL_LOG_MAX_AGE_MIN * 60000) return deny("MERGE_STALE_EXPORT", `ייצוא היומן שהשער קרא ישן מ־${APPROVAL_LOG_MAX_AGE_MIN} דקות או ללא זמן. ייצוא טרי ובדיקה חוזרת לפני המיזוג.`);
+  const at = Date.parse(r.at);
+  if (!Number.isFinite(at) || now - at > APPROVAL_LOG_MAX_AGE_MIN * 60000) return deny("MERGE_STALE_CHECK", `הבדיקה האחרונה של #${intent.number} ישנה מ־${APPROVAL_LOG_MAX_AGE_MIN} דקות. בדיקה חוזרת לפני המיזוג.`);
+  if (!Array.isArray(r.branches) || !Array.isArray(branchesNow)) return deny("MERGE_BRANCHES_UNVERIFIED", "אי אפשר לאמת שלא נוסף ענף מאז הבדיקה (רשימת הענפים לא נקראה). בדיקה חוזרת כשהרשת זמינה.");
+  const known = new Set(r.branches), added = branchesNow.filter(b => !known.has(b));
+  if (added.length) return deny("MERGE_NEW_BRANCH", `נוסף ענף מאז בדיקת השער (${added.slice(0, 3).join(", ")}). הייצוא אינו מכיר אותו: ייצוא טרי ובדיקה חוזרת לפני המיזוג.`);
+  return { allow: true, code: 0, verdict: "MERGE_CLEARED" };
+}
+
 // What the agent is about to do, from a Claude PreToolUse payload. Unknown tools are not gated.
 export function intentOf(payload, root, branchNow = null) {
   const tool = payload?.tool_name, input = payload?.tool_input || {};
@@ -60,6 +104,8 @@ export function intentOf(payload, root, branchNow = null) {
     if (rel.startsWith(".git/") || rel === ".git") return { kind: "none" };
     return { kind: "write", paths: [rel] };
   }
+  const merge = mergeIntentOf(tool, input);
+  if (merge) return merge;
   if (tool === "Bash") {
     const cmd = String(input.command || "");
     if (BRANCH_CMD.test(cmd)) return { kind: "branch", command: cmd, name: newBranchName(cmd) };
@@ -72,9 +118,10 @@ const inside = (scope, p) => scope.some(s => p === s.replace(/\/$/, "") || p.sta
 
 // One decision for every hook. `drift` lists branches that moved since the picture; `branchNow` is the checked-out branch;
 // `pushes` is [{ remoteBranch, files }] for a push. Returns { allow, code, verdict, message }.
-export function decide({ intent, board, task, now = Date.now(), paths = [], drift = [], branchNow = null, pushes = null, enforce = true }) {
+export function decide({ intent, board, task, now = Date.now(), paths = [], drift = [], branchNow = null, pushes = null, enforce = true, receipts = {}, branchesNow = null }) {
   const kind = intent.kind;
   if (kind === "none") return { allow: true, code: 0 };
+  if (kind === "merge") return mergeDecision({ intent, receipts, branchesNow, now });
   const block = (verdict, message) => (enforce || HARD_VERDICTS.includes(verdict)) ? { allow: false, code: 2, verdict, message } : { allow: true, code: 0, report: true, verdict, message };
   if (kind === "push" && (intent.toMain || (pushes || []).some(p => /^(main|master)$/.test(p.remoteBranch)))) return { allow: false, code: 2, verdict: "PUSH_TO_MAIN", message: "שער הסגירה: דחיפה ישירה ל־main אסורה בכל מצב. מיזוג ופריסה הם אישור מפורש של ZURIEL לראש מדויק (deploy_on_request v4)." };
   if (task?.mode === "READ_ONLY") return block("READ_ONLY", "המשימה הוכרזה READ_ONLY: אין כתיבה, ענף, commit או push. לשינוי: הכרזה מחדש עם --mode WRITE אחרי בדיקת השער.");
@@ -140,7 +187,9 @@ function main(argv) {
     pushes = pushedRefs(root, text).filter(p => !p.deletion); intent = pushes.length ? { kind: "push" } : { kind: "none" };
   } else { console.error("שימוש: claude-pretool | git-pre-commit | git-pre-push"); return 1; }
   const heavy = intent.kind !== "none" && intent.kind !== "write";
-  const d = decide({ intent, board, task, paths, pushes, drift: heavy ? driftOf(root, board) : [], branchNow: git(root, "rev-parse", "--abbrev-ref", "HEAD"), enforce: enforcing(root) });
+  const isMerge = intent.kind === "merge";
+  const d = decide({ intent, board, task, paths, pushes, drift: heavy && !isMerge ? driftOf(root, board) : [], branchNow: git(root, "rev-parse", "--abbrev-ref", "HEAD"), enforce: enforcing(root),
+    receipts: isMerge ? readMergeReceipts(dirs.board) : {}, branchesNow: isMerge ? remoteBranchNames(root) : null });
   if (d.report) { console.error(`[שער הסגירה · מצב דיווח, לא חוסם] ${d.message}`); return 0; }
   if (d.allow) { if (intent.kind === "branch" && d.notes?.length) console.error(`שער הסגירה: ${d.notes.join(" · ")}`); return 0; }
   console.error(d.message);

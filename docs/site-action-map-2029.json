@@ -121,7 +121,6 @@
     "העתק קישור",
     "הפעל התראות",
     "השהיית תנועת המטריצה",
-    "התראות",
     "חזרה לשיחה",
     "חיפוש",
     "לכל המקורות ב״עכשיו״ ←",
@@ -164,7 +163,6 @@
     "שתף כתמונה",
     "→ חזרה לשיחות",
     "📖 לפוסט המלא",
-    "🔔 או קבלו התראות מיידיות בדפדפן",
     "🔗"
    ],
    "tests": [
@@ -173,13 +171,13 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/closure-gate-hardening-2029.test.mjs",
     "test/content-first-2029.test.mjs",
+    "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-raziel-responsive-browser.test.mjs",
-    "test/follow-center-data-2029.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/follow-center-data-2029.test.mjs"
    ]
   },
   {
@@ -321,12 +319,12 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
     "השהיית תנועת המטריצה",
     "התחברות",
-    "התראות",
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חזרה לשיחה",
@@ -550,25 +548,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
@@ -1670,12 +1662,16 @@
    ],
    "rpcs": [
     "add_contribution",
+    "admin_research_feed",
     "ai_signal",
     "award_share_credit",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
+    "fn_method_value",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "notification_prefs_guest_get_v1",
@@ -1687,15 +1683,22 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "631",
+    "78",
+    "הבחירות",
     "הוסף למחקר",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
     "העתק קישור",
     "חידוש הטעינה",
+    "מלח",
+    "מלך ישראל",
     "ניסיון טעינה נוסף",
+    "נפתלי בנט",
     "סגור — בהכנה",
     "עבור",
     "פתח",
+    "רגיל",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1725,12 +1728,16 @@
    ],
    "rpcs": [
     "add_contribution",
+    "admin_research_feed",
     "ai_signal",
     "award_share_credit",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
+    "fn_method_value",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "notification_prefs_guest_get_v1",
@@ -1742,15 +1749,22 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "631",
+    "78",
+    "הבחירות",
     "הוסף למחקר",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
     "העתק קישור",
     "חידוש הטעינה",
+    "מלח",
+    "מלך ישראל",
     "ניסיון טעינה נוסף",
+    "נפתלי בנט",
     "סגור — בהכנה",
     "עבור",
     "פתח",
+    "רגיל",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1780,25 +1794,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/content-first-2029.browser.mjs",
@@ -1837,25 +1845,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -1893,25 +1895,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -1950,25 +1946,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/footer-2029.test.mjs",
@@ -2075,6 +2065,7 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
@@ -4080,10 +4071,10 @@
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
+    "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
     "הקודם",
-    "התראות",
     "זיהוי מספרים וביטויים",
     "חזרה ליחידה ↺",
     "חפש",
@@ -4118,8 +4109,7 @@
     "תלת־ממד",
     "← כל הפוסט",
     "✕",
-    "✕ סגירה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "✕ סגירה"
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
@@ -4187,6 +4177,7 @@
    ],
    "rpcs": [
     "add_contribution",
+    "admin_research_feed",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -4198,9 +4189,11 @@
     "community_reply_counts",
     "community_thread_updates",
     "fn_method_profile",
+    "fn_method_value",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -4218,17 +4211,24 @@
     "users.update"
    ],
    "buttons": [
+    "631",
+    "78",
+    "הבחירות",
     "הוסף למחקר",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
     "העתק קישור",
     "חידוש הטעינה",
+    "מלח",
+    "מלך ישראל",
     "ניסיון טעינה נוסף",
+    "נפתלי בנט",
     "סגור — בהכנה",
     "סנכרון מחדש ושמירה",
     "עבור",
     "פינוי ושמירה",
     "פתח",
+    "רגיל",
     "שתף",
     "שתף כתמונה"
    ],
@@ -4276,6 +4276,7 @@
    ],
    "rpcs": [
     "add_contribution",
+    "admin_research_feed",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -4287,9 +4288,11 @@
     "community_reply_counts",
     "community_thread_updates",
     "fn_method_profile",
+    "fn_method_value",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -4307,17 +4310,24 @@
     "users.update"
    ],
    "buttons": [
+    "631",
+    "78",
+    "הבחירות",
     "הוסף למחקר",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
     "העתק קישור",
     "חידוש הטעינה",
+    "מלח",
+    "מלך ישראל",
     "ניסיון טעינה נוסף",
+    "נפתלי בנט",
     "סגור — בהכנה",
     "סנכרון מחדש ושמירה",
     "עבור",
     "פינוי ושמירה",
     "פתח",
+    "רגיל",
     "שתף",
     "שתף כתמונה"
    ],
@@ -4362,19 +4372,26 @@
    ],
    "rpcs": [
     "add_contribution",
+    "admin_research_feed",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
     "fn_method_profile",
+    "fn_method_value",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
     "gematria_api",
+    "gematria_method_trace",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -4401,11 +4418,16 @@
     "users.update"
    ],
    "buttons": [
+    "631",
+    "78",
     "×",
     "בדוק את המופעים שנבחרו",
     "בדוק מבנים בממצאים שנבחרו",
     "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
     "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
+    "הבחירות",
     "הגדל חלון",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
@@ -4431,6 +4453,7 @@
     "חלון החיפוש",
     "חפש את הבחירה כציר",
     "חפש במטריצה",
+    "חפש הצלבה",
     "חפש והוסף מילה למטריצה",
     "חפש מילה",
     "חפש מילה מסוימת",
@@ -4438,14 +4461,19 @@
     "יציאה ממסך מלא",
     "כלי מחקר",
     "כן, נקה הקשר",
+    "לכל הגילויים",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
+    "מלח",
+    "מלך ישראל",
     "מקור הממצא הנבחר",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
+    "נפתלי בנט",
     "נקה סימונים",
+    "נקה סינון",
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סימון הציר הראשי",
@@ -4459,6 +4487,7 @@
     "פעולות לציר הנבחר",
     "צפה בצופן",
     "צפיפות סביב אותיות הציר והממצאים המאומתים",
+    "רגיל",
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
@@ -5386,25 +5415,19 @@
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "push_subscription_delete_v1",
-    "push_subscription_upsert_v1",
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
-    "push_subscriptions.delete",
-    "push_subscriptions.upsert",
     "subscribers.insert",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "התראות",
-    "פתיחה",
-    "🔔 או קבלו התראות מיידיות בדפדפן"
+    "פתיחה"
    ],
    "tests": [
     "test/admitted-numbers-2029.test.mjs",
@@ -5505,10 +5528,15 @@
    "routes": [
     "/2029",
     "/",
+    "/codes",
+    "/codes/:slug",
     "/:slug",
     "/world",
     "/topic/:slug",
-    "/post/:slug"
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
    ],
    "tests": [
     "test/public-source-invitation-2029.test.mjs"
@@ -5957,6 +5985,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/code",
     "/community/researcher/:slug"
    ],
    "tests": []
@@ -5992,6 +6021,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/code",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -6083,6 +6113,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/code",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -6142,6 +6173,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/code",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -6260,6 +6292,8 @@
     "/gallery",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/:slug",
     "/2029/preview",
     "/2029/gematria",
@@ -6300,13 +6334,18 @@
    "routes": [
     "/2029",
     "/",
+    "/codes",
+    "/codes/:slug",
     "/:slug",
     "/2029/home-preview",
     "/melech-hamisparim/718",
     "/stats",
     "/world",
     "/topic/:slug",
-    "/post/:slug"
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
    ],
    "tests": [
     "test/auth-2029.browser.py",
@@ -6506,6 +6545,8 @@
     "/number/:value",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
@@ -6516,6 +6557,9 @@
     "/topic/:slug",
     "/research",
     "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/code",
     "/heichal",
     "/היכל",
     "/2029/number/:value",
@@ -7088,14 +7132,8 @@
   "push_subscription_delete_v1": {
    "routes": [
     "/",
-    "/number",
-    "/privacy",
-    "/unsubscribe",
-    "/updates",
-    "/map",
     "/2029/preview/follow-center",
-    "/world",
-    "*"
+    "/world"
    ],
    "tests": [
     "test/def001-email-exposure-contract.test.mjs",
@@ -7107,14 +7145,8 @@
   "push_subscription_upsert_v1": {
    "routes": [
     "/",
-    "/number",
-    "/privacy",
-    "/unsubscribe",
-    "/updates",
-    "/map",
     "/2029/preview/follow-center",
-    "/world",
-    "*"
+    "/world"
    ],
    "tests": [
     "test/def001-email-exposure-contract.test.mjs",
@@ -7762,21 +7794,21 @@
    "routesWithAnyTest": 2,
    "rpcs": 52,
    "tableWrites": 34,
-   "buttonLabels": 139
+   "buttonLabels": 137
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 32,
    "tableWrites": 31,
-   "buttonLabels": 126
+   "buttonLabels": 125
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 36,
-   "tableWrites": 33,
-   "buttonLabels": 84
+   "rpcs": 34,
+   "tableWrites": 31,
+   "buttonLabels": 82
   },
   "world-library": {
    "routes": 13,
@@ -7797,28 +7829,28 @@
    "routesWithAnyTest": 10,
    "rpcs": 51,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 101
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 29,
-   "tableWrites": 7,
-   "buttonLabels": 19
+   "rpcs": 27,
+   "tableWrites": 5,
+   "buttonLabels": 11
   },
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 35,
+   "rpcs": 38,
    "tableWrites": 5,
-   "buttonLabels": 87
+   "buttonLabels": 113
   },
   "books": {
    "routes": 5,
    "routesWithAnyTest": 4,
-   "rpcs": 24,
+   "rpcs": 26,
    "tableWrites": 5,
-   "buttonLabels": 30
+   "buttonLabels": 44
   },
   "auth": {
    "routes": 2,

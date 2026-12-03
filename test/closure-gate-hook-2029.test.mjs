@@ -127,7 +127,7 @@ test("two modes: report never stops local work; enforcement stops per the gate; 
     assert.equal(decide({ intent: { kind: "push" }, board: board(), task: task(), pushes: [{ remoteBranch: "main", files: ["src/new/y.js"] }], enforce }).verdict, "PUSH_TO_MAIN", "a push list that carries main (git pre-push)");
     assert.equal(decide({ intent: { kind: "none" }, board: null, task: null, enforce }).allow, true, "reading is never stopped");
   }
-  assert.deepEqual([...HARD_VERDICTS].sort(), ["PUSH_TO_MAIN", "READ_ONLY"]);
+  assert.deepEqual([...HARD_VERDICTS].sort(), ["MERGE_BLOCKED", "PUSH_TO_MAIN", "READ_ONLY"]);   // MERGE_BLOCKED: a merge the last --merge-check did not clear (test/closure-gate-merge-guard-2029.test.mjs)
   assert.equal(decide({ intent: { kind: "branch" }, board: board(), task: task(), enforce: false }).notes.some(n => /הקפאה פעילה/.test(n)), true, "the freeze is stated when a branch is opened, in report mode too");
 });
 

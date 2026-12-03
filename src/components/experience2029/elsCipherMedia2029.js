@@ -1,6 +1,5 @@
 import { thumb } from "../../lib/img.js";
-
-const mashiachTevetAsiriId = "ed87c3f7-69a3-4ce9-9b93-a1f1985143a9";
+import { publicNowMediaHref } from "../../lib/research/systemFeedPublicSources2029.js";
 
 // Approved review images already drawn from these public, verified occurrences.
 // Visibility and placement still come exclusively from the library reader.
@@ -13,10 +12,10 @@ const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "tr
 export function cipherMediaPreview(row, width) {
   if (row?.visibility !== "public") return null;
   const savedMatrix = row.saved_shape || row.positions?.shapeUrl;
-  // This cipher's saved capture preserves the original window and finding colors.
-  if (row.status === "published" && row.id === mashiachTevetAsiriId && typeof savedMatrix === "string" && savedMatrix) {
-    return width <= 320 ? thumb(savedMatrix, width) : savedMatrix;
-  }
+  const shelf = width <= 320 ? row.saved_mini || row.positions?.mediaVariants?.mini
+    : row.saved_library || row.positions?.mediaVariants?.library;
+  const recorded = publicNowMediaHref(shelf);
+  if (recorded) return /\.png(?:\?|$)/i.test(recorded) ? thumb(recorded, width) : recorded;
   const review = row.status === "published" ? reviewedStripImages[row.id] : null;
   return thumb(savedMatrix || row.image_url, width) || review || null;
 }

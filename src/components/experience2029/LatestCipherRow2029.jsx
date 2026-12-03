@@ -51,8 +51,8 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpen(item); }
           } : undefined}
           state={pathname === "/codes" ? { publicLibraryReturn: pathname + search + hash } : undefined}>
-          <CipherCardImage2029 className="cipher-latest-image" width={compact ? 240 : 540}
-            row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, image_url: item.image }} />
+          <CipherCardImage2029 className="cipher-latest-image" width={compact ? 240 : 320}
+            row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, saved_mini: item.miniImage, saved_library: item.libraryImage, image_url: item.image }} />
           <CipherCardTitle2029 as="strong">{item.title}</CipherCardTitle2029>
           {!compact ? <span className="cipher-latest-meta">
             {item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}

@@ -5,7 +5,7 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
 // Cards need metadata only. The full saved positions are fetched on explicit open.
-const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_shape:positions->>shapeUrl";
+const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
 const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
 
 // The native library reads the same rows under the caller's RLS. Pagination never

@@ -1,10 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { elsLexiconWindowKey } from "../src/lib/research/elsLexiconResearch.js";
-import { projectElsDiscoveryStructures, compatibleElsDiscoveryRuns, prepareElsStructureAdditions, prepareElsStructureRestore } from "../src/lib/research/elsDiscoveryStructureSources.js";
+import { projectElsDiscoveryStructures, compatibleElsDiscoveryRuns, prepareElsStructureAdditions, prepareElsStructureRestore, selectElsDiscoveryScenes } from "../src/lib/research/elsDiscoveryStructureSources.js";
 import { buildSavedElsDiscovery, readSavedElsDiscovery } from "../src/lib/research/elsSavedDiscovery.js";
 
 import { state, fixtures } from "./fixtures/els-discovery-structures.mjs";
+
+test("quick discovery presents different actual structures and never borrows them from a stale run", () => {
+  const s = state(), run = fixtures(s).language;
+  const [parallel, template] = run.data.items;
+  const crossing = { ...template, start: 506, hitId: "101_1_506", positions: template.positions.map(index => index - 5) };
+  const phrase = { ...parallel, start: 405, skip: 1, hitId: "1_1_405", kind: "source", positions: Array.from({ length: parallel.term.length }, (_, i) => 405 + i) };
+  run.data.items = [parallel, crossing, phrase];
+  const axis = [510, 610, 710, 810, 910];
+  const scenes = selectElsDiscoveryScenes(s, run, new Set(axis));
+  assert.deepEqual(scenes.map(({ kind, item }) => [kind, item.hitId]), [
+    ["phrase", phrase.hitId], ["intersection", crossing.hitId], ["parallel", parallel.hitId],
+  ]);
+  assert.equal(scenes[1].shared, 910);
+  assert.deepEqual(scenes[2].related, axis);
+  assert.equal(selectElsDiscoveryScenes(s, { ...run, key: "old-window" }, new Set(axis)).length, 0);
+  assert.equal(selectElsDiscoveryScenes(s, run, new Set([...axis, ...parallel.positions])).some(scene => scene.kind === "parallel"), false);
+});
 
 test("cross-run structures deduplicate canonical occurrences, retain provenance and never sum coverage", () => {
   const s = state(), runs = fixtures(s), view = projectElsDiscoveryStructures(s, runs);
