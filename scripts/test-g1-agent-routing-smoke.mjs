@@ -421,9 +421,12 @@ const RETIRED_WITHOUT_SUCCESSOR = ['agent_onboarding_law', 'corpus_admission_lif
 // provenance exception of the 9.10.2026 baseline); the Owner Index routes visual language to V2 and calls V1 "preserved Legacy
 // provenance". The mapping decision (register V1 as the Brand Core provenance owner, or move the five laws in new versions) belongs
 // to the contracts session and ZURIEL. Any OTHER unregistered document owner is refused.
-const DOCUMENT_OWNERS_NOT_IN_INDEX = ['SOD1820_DESIGN_CONTRACT_V1.md'];
+// 3.12.2026 (ZURIEL, 337-א): the newest snapshot (20261203) no longer names V1 as the owner of any active law (the Brand Core laws moved to V2 and
+// sod1820_canonical_identity_law), so the CURRENT gap list is empty. The 12.11 fixture is history and keeps its recorded gap.
+const DOCUMENT_OWNERS_NOT_IN_INDEX_HISTORICAL = ['SOD1820_DESIGN_CONTRACT_V1.md'];
+const DOCUMENT_OWNERS_NOT_IN_INDEX = [];
 const registeredDocs = registeredDocumentOwners(index);
-const ENFORCE_CTX = { index, fileExists, codexSlugs, retiredWithoutSuccessor: RETIRED_WITHOUT_SUCCESSOR, unregisteredDocumentOwners: DOCUMENT_OWNERS_NOT_IN_INDEX };
+const ENFORCE_CTX = { index, fileExists, codexSlugs, retiredWithoutSuccessor: RETIRED_WITHOUT_SUCCESSOR, unregisteredDocumentOwners: DOCUMENT_OWNERS_NOT_IN_INDEX_HISTORICAL };
 const CURRENT_CTX = { index, fileExists, codexSlugs: currentCodex, retiredWithoutSuccessor: RETIRED_WITHOUT_SUCCESSOR, unregisteredDocumentOwners: DOCUMENT_OWNERS_NOT_IN_INDEX };
 const clone = x => JSON.parse(JSON.stringify(x));
 const REF = 'work_log:a3d65374-a73a-4131-a00f-d3a050851064';
@@ -784,10 +787,13 @@ test('ROUND 3 · a document owner must be REGISTERED in the Owner Index, not mer
   // the named known gap: without the explicit list the real 12.11 tree is refused for exactly that document, and for nothing else
   const withoutGap = validateLawsSnapshot(lawsSnapshot, { ...ENFORCE_CTX, unregisteredDocumentOwners: [] });
   assert.equal(withoutGap.length, 5); for (const m of withoutGap) assert.match(m, /owner document SOD1820_DESIGN_CONTRACT_V1\.md exists but is not registered/);
-  for (const d of DOCUMENT_OWNERS_NOT_IN_INDEX) { // the list may only shrink: every entry is still an owner AND still unregistered
-    assert.ok(currentLaws.active.some(l => l.owner === d), 'known gap entry no longer owns a law; remove it: ' + d);
+  for (const d of DOCUMENT_OWNERS_NOT_IN_INDEX_HISTORICAL) { // the historical list is frozen: the 12.11 tree still has it as an owner
+    assert.ok(lawsSnapshot.active.some(l => l.owner === d), 'the 12.11 record still names it: ' + d);
     assert.ok(!registeredDocs.has(d), 'known gap entry is registered now; remove it: ' + d);
   }
+  assert.deepEqual(DOCUMENT_OWNERS_NOT_IN_INDEX, [], 'the CURRENT gap list is empty and may never grow back');
+  assert.ok(!currentLaws.active.some(l => l.owner === 'SOD1820_DESIGN_CONTRACT_V1.md'), 'no active law names V1 as its owner in the newest snapshot');
+  assert.deepEqual(validateLawsSnapshot(currentLaws, { ...CURRENT_CTX, unregisteredDocumentOwners: [] }), [], 'the newest snapshot passes with no known gap at all');
   // authorization: a document that becomes an owner for the first time needs D|<path>|work_log:<uuid>|date (authenticity: human gate)
   const next = clone(lawsSnapshot); const t = next.active.find(l => l.rule_id === 'platform_tiers_law'); t.version = 6; t.md5 = 'abcdefabcdef'; t.owner = 'SOD1820_DESIGN_CONTRACT_V2.md';
   assert.deepEqual(validateLawsSnapshot(next, ENFORCE_CTX), [], 'V2 is registered, so the newer snapshot alone is valid');

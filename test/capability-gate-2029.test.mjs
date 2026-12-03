@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { APPROVAL, DOMAINS, buildLocalRuns, capabilityGate, citedTests, decisionRow, domainsOfFiles, evidenceKind, integrity, jobsMentioning, parseCapabilityLines, proofOf,
-  protectedTests, relevance, sectionSurface, surfaceRegressions, weakening } from "../scripts/lib/capabilityGate2029.mjs";
+  labelDrift, protectedTests, relevance, sectionSurface, surfaceRegressions, weakening } from "../scripts/lib/capabilityGate2029.mjs";
 import { APPROVAL_STATUS, afterGate, mergeCheck } from "../scripts/closure-gate-2029.mjs";
 
 const read = f => { try { return readFileSync(new URL(`../${f}`, import.meta.url), "utf8"); } catch { return null; } };
@@ -115,7 +115,7 @@ test("6 DECISION on a real removal: the row must name the removed item; a row fo
   assert.deepEqual(surfaceRegressions(m, b(D1), { rows: [row()], now: NOW }).filter(r => r.item === "/number"), [], "the exact, valid, unexpired row retires exactly that route");
   const m2 = clone(m); m2.routes = m2.routes.filter(r => !(r.section === "gematria-numbers" && r.path === "/number/:value"));
   assert.ok(surfaceRegressions(m2, b(D1), { rows: [row()], now: NOW }).some(r => r.item === "/number/:value"), "one decision does not cover a second removal");
-  for (const [kind, field] of [["rpcs", "rpcs"], ["writes", "writes"], ["labels", "buttons"]]) {
+  for (const [kind, field] of [["rpcs", "rpcs"], ["writes", "writes"]]) {
     const gone = baseline.sections["gematria-numbers"][kind][0], mm = clone(map);
     for (const r of mm.routes.filter(r => r.section === "gematria-numbers")) r[field] = (r[field] || []).filter(x => x !== gone);
     if (!sectionSurface(mm, "gematria-numbers")[kind].includes(gone)) assert.ok(surfaceRegressions(mm, baseline).some(r => r.kind === kind && r.item === gone), `${kind} ${gone}`);
@@ -203,6 +203,11 @@ test("11 every domain routes a representative changed file and demands a matchin
   assert.deepEqual(domainsOfFiles(["docs/reviews/closure-gate-20261201/permission-separation/PERMISSION-SEPARATION-PLAN-20261203.md", "docs/reviews/x/ruleset-protect-main-BEFORE.json"]), {});
   assert.ok(domainsOfFiles(["src/lib/permissionPolicy.js"]).permissions, "src code with the word still routes");
   assert.ok(domainsOfFiles(["supabase/migrations/20261203_policy.sql"]).permissions, "supabase still routes");
+  // ZURIEL 3.12.2026: pure evidence and planning only. A binding contract or a preview served for product acceptance keeps routing, even under docs/reviews
+  assert.ok(domainsOfFiles(["docs/reviews/x/permission-contract-v2.md"]).permissions, "a contract still routes");
+  assert.ok(domainsOfFiles(["docs/reviews/x/permission-law-amendment.md"]).permissions, "a law text still routes");
+  assert.ok(domainsOfFiles(["docs/reviews/x/preview/permission-admin.md"]).permissions, "a preview folder still routes");
+  assert.ok(domainsOfFiles(["docs/reviews/x/admin-preview-policy.json"]).permissions, "a preview file still routes");
   const stem = f => f.split("/").pop().replace(/\.[^.]+$/, "");
   for (const d of ["english", "seo", "research", "permissions", "speed"]) {
     const f = sample[d], named = { [`test/${d}-named.test.mjs`]: `import { x } from '../src/lib/x.js'; /* ${stem(f)} */ assert.ok(x);` };
@@ -269,4 +274,26 @@ test("15 against the base commit: the committed baseline did not shrink and no p
   const baseText = git("show", `${rev}:scripts/capability-baseline-2029.json`);
   const ig = integrity({ baseBaseline: baseText == null ? null : JSON.parse(baseText), baseline, readBase: p => git("show", `${rev}:${p}`), readHead: read, rows: undefined, now: NOW, failClosed: true });
   assert.deepEqual(ig.problems, []);
+});
+
+test("16 APPEARANCE IS NOT A CAPABILITY (ZURIEL 3.12.2026): a renamed or removed label, with the route, RPC and write kept, is a note and never a problem; a lost action still is", () => {
+  const m = clone(map);
+  for (const r of m.routes.filter(r => r.section === "gematria-numbers")) r.buttons = (r.buttons || []).map(l => `${l} ✦ חדש`);
+  assert.deepEqual(surfaceRegressions(m, baseline), [], "renaming every button label is not a regression");
+  const drift = labelDrift(m, baseline);
+  assert.ok(drift.length && drift[0].count > 0, "the drift is reported");
+  const g = capabilityGate("", { files: ["docs/x.md"], readFile: file, actionMap: m, baseline, rows: undefined, failClosed: false });
+  assert.deepEqual(g.problems.filter(p => /שימור יכולות/.test(p)), []);
+  assert.ok(g.notes.some(n => /תוויות כפתור השתנו או נעלמו/.test(n) && /אינה גריעת יכולת/.test(n)), "a note says so");
+  const gone = baseline.sections["gematria-numbers"].rpcs[0], m2 = clone(m);
+  for (const r of m2.routes.filter(r => r.section === "gematria-numbers")) r.rpcs = (r.rpcs || []).filter(x => x !== gone);
+  assert.ok(surfaceRegressions(m2, baseline).some(r => r.kind === "rpcs" && r.item === gone), "the action itself is still protected");
+  // trimming recorded labels in the baseline is not a shrinking of the baseline; trimming an RPC is
+  const trimmed = clone(baseline); trimmed.sections["gematria-numbers"].labels = trimmed.sections["gematria-numbers"].labels.slice(1);
+  assert.deepEqual(integrity({ baseBaseline: baseline, baseline: trimmed, readBase: file, readHead: file, rows: undefined, now: NOW }).problems, []);
+  const trimmedRpc = clone(baseline); trimmedRpc.sections["gematria-numbers"].rpcs = trimmedRpc.sections["gematria-numbers"].rpcs.slice(1);
+  assert.ok(integrity({ baseBaseline: baseline, baseline: trimmedRpc, readBase: file, readHead: file, rows: undefined, now: NOW }).problems.length, "trimming an RPC is");
+  // a protected test may be re-pointed at new wording: same cases, same assertions, same kind is not a weakening
+  assert.deepEqual(weakening('test("a", () => { assert.equal(x, "ישן"); });', 'test("a", () => { assert.equal(x, "חדש"); });'), []);
+  assert.ok(weakening('test("a", () => { assert.equal(x, 1); assert.equal(y, 2); });', 'test("a", () => { assert.equal(x, 1); });').length, "dropping an assertion still is");
 });

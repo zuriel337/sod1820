@@ -50,7 +50,8 @@ export const DOMAINS = Object.freeze({
 
 // Review evidence (a dated document or data snapshot under docs/reviews/) describes a decision; it is not a capability. Routing it by a word in its file name
 // ("permission-separation") made a plan document demand a behaviour test. Only that narrow class is exempt: code, supabase/ and the contract documents route as before.
-const REVIEW_EVIDENCE = /^docs\/reviews\/.+\.(?:md|json|tsv|txt|pem)$/;
+// Not exempt, by ZURIEL's decision of 3.12.2026: a binding contract (name says contract / law / חוזה) and any preview served for product acceptance (name or folder says preview / prototype / mockup).
+const REVIEW_EVIDENCE = /^docs\/reviews\/(?!.*(?:contract|\blaw\b|_law|-law|חוזה|preview|prototype|mock-?up)).+\.(?:md|json|tsv|txt|pem)$/i;
 export function domainsOfFiles(files) {
   const hit = {};
   for (const f of files || []) if (!REVIEW_EVIDENCE.test(f)) for (const [id, d] of Object.entries(DOMAINS)) if (d.files.some(re => re.test(f))) (hit[id] ||= []).push(f);
@@ -63,7 +64,19 @@ export function sectionSurface(actionMap, section) {
   const uniq = xs => [...new Set(xs)].sort();
   return { routes: uniq(routes.map(r => r.path)), rpcs: uniq(routes.flatMap(r => r.rpcs || [])), writes: uniq(routes.flatMap(r => r.writes || [])), labels: uniq(routes.flatMap(r => r.buttons || [])) };
 }
-export const SURFACE_KINDS = Object.freeze([["routes", "נתיב"], ["rpcs", "RPC"], ["writes", "כתיבה לטבלה"], ["labels", "תווית כפתור"]]);
+// ZURIEL, 3.12.2026: the gate preserves actions, data, relations, engines and approved access; it does not freeze how the site looks or the words on it. A label,
+// composition, colour, icon or component shape may change while the action and its meaning stay. So the surface that is locked is the route, the RPC and the
+// table write; labels are recorded in the baseline as an indication only (see labelDrift), never as a requirement.
+export const SURFACE_KINDS = Object.freeze([["routes", "נתיב"], ["rpcs", "RPC"], ["writes", "כתיבה לטבלה"]]);
+export function labelDrift(actionMap, baseline) {
+  const out = [];
+  for (const [section, base] of Object.entries(baseline?.sections || {})) {
+    const cur = new Set(sectionSurface(actionMap, section).labels);
+    const gone = (base.labels || []).filter(l => !cur.has(l));
+    if (gone.length) out.push({ section, count: gone.length, sample: gone.slice(0, 3) });
+  }
+  return out;
+}
 
 // ── Decisions: a row is valid for THIS removal only ───────────────────────────────────────────────────────────────────────
 // A decision row is the existing ZURIEL approval record (status ZURIEL_APPROVAL_RECORDED; lines "סוג:", "תחום:", "תוקף עד:"). It must be of the stated type,
@@ -250,6 +263,7 @@ export function capabilityGate(text, { files = null, readFile = null, actionMap 
   }
   if (actionMap && baseline) {
     const reg = surfaceRegressions(actionMap, baseline, { rows, now });
+    for (const d of labelDrift(actionMap, baseline)) notes.push(`${d.section}: ${d.count} תוויות כפתור השתנו או נעלמו (למשל "${d.sample.join('", "')}"). זו אינה גריעת יכולת כל עוד הנתיב, ה־RPC והכתיבה נשמרו`);
     for (const r of reg.slice(0, 6)) problems.push(`שימור יכולות (${r.section}): ${r.he} "${r.item}" נעלם ממפת הפעולות${r.why ? ` (${r.why})` : " ואין החלטת ZURIEL ברשימת retired"}`);
     if (reg.length > 6) problems.push(`ועוד ${reg.length - 6} פריטי יכולת שנעלמו`);
     const ig = integrity({ baseBaseline, baseline, readBase, readHead: readFile, rows, now, failClosed });

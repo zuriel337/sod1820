@@ -1,5 +1,5 @@
 {
- "note": "Capability baseline for the calibration sections (the number page and the world). Source: docs/site-action-map-2029.json. A route, RPC, table write or button label recorded here may not disappear from the action map unless it is listed in `retired` with the work_log row id of ZURIEL's decision. Raising or trimming a list by hand is a ZURIEL decision. `evidence` is an indicator by file kind and workflow name reference, not proof of a passing run.",
+ "note": "Capability baseline for the calibration sections (the number page and the world). Source: docs/site-action-map-2029.json. What it preserves: ACTIONS, DATA, RELATIONS and ACCESS. A route, an RPC or a table write recorded here may not disappear from the action map unless it is listed in `retired` with the work_log row id of ZURIEL's decision. It does NOT freeze how the site looks or the words on it (ZURIEL, 3.12.2026): `labels` is an indication only, a changed or removed label is reported as a note and is never a regression while the route, RPC and write remain; composition, colour, icon and component shape are not recorded at all. Raising or trimming a list by hand is a ZURIEL decision. `evidence` is an indicator by file kind and workflow name reference, not proof of a passing run.",
  "as_of": "2026-11-30",
  "source": "docs/site-action-map-2029.json",
  "sections": {

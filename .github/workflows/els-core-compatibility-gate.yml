@@ -37,6 +37,8 @@ on:
       - 'src/components/experience2029/els2029-representation.css'
       - 'test/els-2029-*.test.mjs'
       - 'test/els-raziel-context.test.mjs'
+      - 'test/els-occurrence-identity.test.mjs'
+      - 'test/els-raziel-guided-planning.test.mjs'
       - 'test/els-host-bridge.test.mjs'
       - 'test/els-search-bridge.test.mjs'
       - 'supabase/migrations/20260930123615_g3_els_verify_batch_v1.sql'
@@ -158,6 +160,9 @@ jobs:
 
       - name: Adaptive router + browser truth-authority census
         run: node --test test/els-adaptive-router.test.mjs test/els-browser-truth-census.test.mjs test/els-window-directions.test.mjs test/els-search-parity-repairs.test.mjs
+
+      - name: Occurrence identity and Raziel guided planning (337, existing behaviour tests connected by owner)
+        run: node --test test/els-occurrence-identity.test.mjs test/els-raziel-guided-planning.test.mjs
 
       - name: Registered ELS access security acceptance
         run: node --test test/els-registered-advanced-access.test.mjs

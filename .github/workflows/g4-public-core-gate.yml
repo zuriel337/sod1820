@@ -22,6 +22,12 @@ on:
       - 'api/sitemap-public.js'
       - 'test/public-launch-seo-gates.test.mjs'
       - 'test/post-comments-2029.test.mjs'
+      - 'test/community-calculator-equals-2029.test.mjs'
+      - 'test/gallery-history-quiet-share-2029.test.mjs'
+      - 'test/gallery-shared-reading-position-2029.test.mjs'
+      - 'test/gallery-source-findings-one-tree-2029.test.mjs'
+      - 'test/public-history-reading-2029.test.mjs'
+      - 'test/public-menu-sections-2029.test.mjs'
       - 'src/components/MaintenanceLock.jsx'
       - 'src/components/experience2029/**'
       - 'src/components/number2029/**'
@@ -65,6 +71,8 @@ jobs:
           VITE_HOME_2029_ENABLED: "true"
       - name: Public capability metadata and Community reader acceptance
         run: node --test test/public-launch-seo-gates.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
+      - name: Existing behaviour tests of the calculator equals, gallery reading and public menu (337, connected by owner; each passes locally on the exact head)
+        run: node --test test/community-calculator-equals-2029.test.mjs test/gallery-history-quiet-share-2029.test.mjs test/gallery-shared-reading-position-2029.test.mjs test/gallery-source-findings-one-tree-2029.test.mjs test/public-history-reading-2029.test.mjs test/public-menu-sections-2029.test.mjs
       - run: node --test src/lib/research/worldGroupSource.test.js
       - name: Group source v3 real HTTP role acceptance on disposable fixtures
         run: bash scripts/test-world-group-source-http.sh
