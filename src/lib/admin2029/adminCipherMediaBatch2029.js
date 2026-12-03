@@ -1,5 +1,8 @@
 // Both archive versions use the same frozen server transaction approval.
 export const CIPHER_MEDIA_APPROVAL_SHA256 = "83bb893de4b0e97899105035b9d7ef78f55e8b15ba2d9c78dfa9b6e8fa2f0096";
+export const CIPHER_MEDIA_DRIVE_ACTION = "apply_approved_cipher_media_337";
+export const CIPHER_MEDIA_DRIVE_ARCHIVE_SIZE = 3317029;
+export const CIPHER_MEDIA_DRIVE_ID_PATTERN = /^[A-Za-z0-9_-]{20,80}$/;
 const APPROVED_ARCHIVES = [
   {
     size: 3350096,
@@ -7,7 +10,7 @@ const APPROVED_ARCHIVES = [
     manifestSha256: "83bb893de4b0e97899105035b9d7ef78f55e8b15ba2d9c78dfa9b6e8fa2f0096",
   },
   {
-    size: 3317029,
+    size: CIPHER_MEDIA_DRIVE_ARCHIVE_SIZE,
     sha256: "91f2ebfc62d405bd4fdf7427d369f23ad9e147fcbfc9634ed75b6a58b467f0d7",
     manifestSha256: "d5fda882f371ca4a136067c8e33fc46fb933984c3d4fdeb0625000de2f78dec9",
   },
@@ -80,12 +83,29 @@ async function callTransaction(client, apply) {
   if (result.error?.code === "PGRST202") throw new Error("gate_unavailable");
   if (result.error?.code === "42501") throw new Error("admin_required");
   if (result.error) throw new Error("transaction_refused");
-  if (result.data?.approvalSha256 !== CIPHER_MEDIA_APPROVAL_SHA256
-    || result.data.checked !== CIPHER_COUNT || result.data.assets !== IMAGE_COUNT
-    || (apply && result.data.changed + result.data.alreadyApplied !== CIPHER_COUNT)) {
+  return checkedReceipt(result.data, apply);
+}
+
+function checkedReceipt(data, apply) {
+  if (data?.approvalSha256 !== CIPHER_MEDIA_APPROVAL_SHA256
+    || data.checked !== CIPHER_COUNT || data.assets !== IMAGE_COUNT
+    || (apply && data.changed + data.alreadyApplied !== CIPHER_COUNT)) {
     throw new Error("invalid_receipt");
   }
-  return result.data;
+  return data;
+}
+
+export async function requestApprovedCipherMediaFromDrive(client, driveId) {
+  const result = await client.functions.invoke("media-upload-intent", {
+    body: { action: CIPHER_MEDIA_DRIVE_ACTION, driveId },
+  });
+  if (result.error) {
+    const response = result.error.context;
+    if (response?.status === 401 || response?.status === 403) throw new Error("admin_required");
+    const payload = response instanceof Response ? await response.json().catch(() => null) : null;
+    throw new Error(payload?.error || "drive_unavailable");
+  }
+  return checkedReceipt(result.data, true);
 }
 
 export async function applyApprovedCipherMedia(client, assets, onProgress = () => {}, readPublic = fetch) {
