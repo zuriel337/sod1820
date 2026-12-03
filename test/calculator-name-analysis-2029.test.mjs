@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildNameAnalysisFactPack, splitNameWords, NAME_ANALYSIS_LIMITS } from "../src/lib/research/nameAnalysisFactPack2029.js";
+import { loadNameAnalysisEvidence, loadEquals } from "../src/lib/research/nameAnalysisEvidence2029.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const comp = read("src/components/gematria2029/CalculatorNameAnalysis2029.jsx");
 const pack = read("src/lib/research/nameAnalysisFactPack2029.js");
+const evidence = read("src/lib/research/nameAnalysisEvidence2029.js");
 const page = read("src/pages/CalculatorPro2029Page.jsx");
 const edge = read("supabase/functions/ai-analyze/index.ts");
 const api = read("src/lib/aiAnalysis.js");
@@ -17,9 +19,10 @@ const methods = [
   { methodKey: "תצוגה", label: "תצוגה", computedValue: 5, previewOnly: true },
 ];
 const words = [
-  { word: "דני", methods: [{ methodKey: "רגיל", label: "רגיל", computedValue: 64 }, { methodKey: "אחר", label: "אחר", computedValue: 9 }] },
-  { word: "ממן", methods: [{ methodKey: "רגיל", label: "רגיל", computedValue: 90 }] },
+  { word: "דני", methods: [{ methodKey: "רגיל", label: "רגיל", computedValue: 64 }, { methodKey: "אחר", label: "אחר", computedValue: 9 }], equals: { methodLabel: "רגיל", value: 64, total: 13, phrases: ["אדם חוה", "דודי לי"] } },
+  { word: "ממן", methods: [{ methodKey: "רגיל", label: "רגיל", computedValue: 90 }], equals: { methodLabel: "רגיל", value: 90, total: 0, phrases: [] } },
 ];
+const equals = { methodLabel: "רגיל", value: 130, total: 5, phrases: ["יחס הזהב זמן", "בחגוי הסלע", "פקיד"] };
 
 test("splitNameWords: Hebrew tokens only, deduped, bounded", () => {
   assert.deepEqual(splitNameWords("דני ממן"), ["דני", "ממן"]);
@@ -28,36 +31,72 @@ test("splitNameWords: Hebrew tokens only, deduped, bounded", () => {
   assert.equal(splitNameWords("א ב ג ד ה ו").length, NAME_ANALYSIS_LIMITS.words);
 });
 
-test("fact pack passes engine values verbatim: whole name + per-word, only methods shown for the whole name", () => {
-  const p = buildNameAnalysisFactPack({ expression: "דני ממן", methods, words });
+test("fact pack passes engine values and verified phrases verbatim: whole name + per-word", () => {
+  const p = buildNameAnalysisFactPack({ expression: "דני ממן", methods, words, equals });
   assert.match(p.facts, /רגיל=130/);
   assert.match(p.facts, /מילוי=400/);
   assert.doesNotMatch(p.facts, /ריק=|תצוגה=/, "empty and preview-only rows never reach the AI");
   assert.match(p.facts, /דני — רגיל=64/);
   assert.match(p.facts, /ממן — רגיל=90/);
   assert.doesNotMatch(p.facts, /אחר=9/, "a per-word method that the whole-name row does not show is dropped");
+  assert.match(p.facts, /ביטויים בעלי אותו ערך כמו "דני ממן" \(רגיל=130; 5 במאגר\): יחס הזהב זמן, בחגוי הסלע, פקיד\./);
+  assert.match(p.facts, /ביטויים בעלי אותו ערך כמו "דני" \(רגיל=64; 13 במאגר\): אדם חוה, דודי לי\./);
+  assert.match(p.facts, /ביטויים בעלי אותו ערך כמו "ממן" \(רגיל=90\): לא נמצאו במאגר\./, "a loaded-but-empty list is stated, not hidden");
   assert.equal(buildNameAnalysisFactPack({ expression: "", methods }), null);
   assert.equal(buildNameAnalysisFactPack({ expression: "דני", methods: [] }), null);
 });
 
-test("fact pack is bounded under the server cap and never cuts a value in half", () => {
+test("no phrases loaded (null) adds no phrase line; the analysis is built on the values alone", () => {
+  const p = buildNameAnalysisFactPack({ expression: "מרים", methods });
+  assert.doesNotMatch(p.facts, /ביטויים בעלי אותו ערך/);
+  assert.match(p.facts, /רגיל=130/);
+});
+
+test("fact pack is bounded under the server cap, sheds detail before dropping a component, never cuts a value in half", () => {
   const many = Array.from({ length: 30 }, (_, i) => ({ methodKey: `m${i}`, label: `שיטה ארוכה מאוד מספר ${i}`, computedValue: 100000 + i }));
-  const bigWords = Array.from({ length: 4 }, (_, i) => ({ word: `מילה${"א".repeat(i)}`, methods: many }));
-  const p = buildNameAnalysisFactPack({ expression: "אאא בבב גגג דדד", methods: many, words: bigWords });
+  const long = Array.from({ length: 12 }, (_, i) => `ביטוי ארוך מאוד מספר ${i} עם כמה מילים`);
+  const bigWords = Array.from({ length: 4 }, (_, i) => ({ word: `מילה${"א".repeat(i)}`, methods: many, equals: { methodLabel: "שיטה", value: 777, total: 99, phrases: long } }));
+  const p = buildNameAnalysisFactPack({ expression: "אאא בבב גגג דדד", methods: many, words: bigWords, equals: { methodLabel: "שיטה", value: 888, total: 99, phrases: long } });
   assert.ok(p.facts.length <= NAME_ANALYSIS_LIMITS.chars);
   assert.ok(p.facts.length <= 2000, "ai-analyze slices facts at 2000 chars");
-  assert.ok((p.facts.match(/רגיל|שיטה ארוכה/g) || []).length > 0);
+  assert.ok(!/ביטוי ארוך מאוד מספר \d+ עם כמה מ?$/.test(p.facts), "a phrase is never cut in half");
+  assert.match(p.facts, /ביטויים בעלי אותו ערך כמו "אאא בבב גגג דדד"/, "the whole-name phrases survive the shrinking");
 });
 
-test("no arithmetic in the fact builder (values pass through; per-word values are engine rows)", () => {
-  assert.doesNotMatch(pack.replace(/\/\/.*$/gm, ""), /reduce\(|Math\.|[^=!<>]=\s*\w+\s*[+*]\s*\w+;/);
+test("no arithmetic in the fact builder or the evidence loader", () => {
+  const code = (src) => src.replace(/\/\/.*$/gm, "");
+  assert.doesNotMatch(code(pack), /reduce\(|Math\.|[^=!<>]=\s*\w+\s*[+*]\s*\w+;/);
+  assert.doesNotMatch(code(evidence), /reduce\(|Math\.|[^=!<>]=\s*\w+\s*[+*]\s*\w+;/);
 });
 
-test("no provider call on render: analyze only inside the click handler; no prompt/router/store here", () => {
+test("evidence loader reuses the calculator's own reads: one lookup per value, same-method verified, anagrams and the typed name excluded", async () => {
+  const lookupCalls = [];
+  const row = (phrase, method = "רגיל", extra = {}) => ({ phrase, method, value: 0, is_verified: true, method_governed: true, method_active: true, ...extra });
+  const lookup = async (value) => {
+    lookupCalls.push(value);
+    return {
+      194: [row("דני ממן"), row("ממן דני"), row("פקיד"), row("צדק"), row("מילוי בלבד", "מילוי"), row("לא מאומת", "רגיל", { is_verified: false })],
+      64: [row("דין"), row("אדם חוה"), row("נבואה")],
+      130: [row("סיני")],
+    }[value] || [];
+  };
+  const profiles = { דני: [{ methodKey: "רגיל", displayLabel: "רגיל", computedValue: 64 }], ממן: [{ methodKey: "רגיל", displayLabel: "רגיל", computedValue: 130 }] };
+  const fetchProfile = async (word) => profiles[word];
+  const out = await loadNameAnalysisEvidence({ expression: "דני ממן", selection: { methodKey: "רגיל", methodLabel: "רגיל", resultValue: 194 } }, { fetchProfile, lookup });
+  assert.deepEqual(out.equals.phrases.sort(), ["פקיד", "צדק"], "typed name, its anagram, other methods and unverified rows are excluded");
+  assert.equal(out.equals.value, 194);
+  assert.deepEqual(out.words.map((w) => [w.word, w.equals.phrases]), [["דני", ["אדם חוה", "נבואה"]], ["ממן", ["סיני"]]], "'דין' is an anagram of 'דני'");
+  assert.deepEqual([...lookupCalls].sort((a, b) => a - b), [64, 130, 194]);
+  assert.equal(await loadEquals({ expression: "x", methodKey: "", value: 5 }), null);
+  assert.equal(await loadEquals({ expression: "x", methodKey: "רגיל", value: 5 }, { lookup: async () => { throw new Error("down"); } }), null, "a failed read only drops the phrases");
+});
+
+test("no provider call on render: analyze only inside the click handler; reads happen only on the click; no prompt/router/store here", () => {
   assert.equal([...comp.matchAll(/analyze\(/g)].length, 1);
+  assert.equal([...comp.matchAll(/loadNameAnalysisEvidence\(/g)].length, 1);
   assert.match(comp, /const run = async/);
-  for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(/);
-  assert.doesNotMatch((comp + pack).replace(/\/\/.*$/gm, ""), /functions\.invoke|KIND_HINT|SYSTEM\s*=|api\.anthropic|generativelanguage|localStorage|sessionStorage/);
+  for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(|loadNameAnalysisEvidence\(/);
+  assert.doesNotMatch((comp + pack + evidence).replace(/\/\/.*$/gm, ""), /functions\.invoke|KIND_HINT|SYSTEM\s*=|api\.anthropic|generativelanguage|localStorage|sessionStorage/);
 });
 
 test("two lenses over the single entry point: word=name_lab (existing), destiny=name_destiny; person name is not logged", () => {
@@ -66,7 +105,6 @@ test("two lenses over the single entry point: word=name_lab (existing), destiny=
   assert.match(comp, /persistAnalysis: false/);
   assert.match(comp, /from "\.\.\/\.\.\/lib\/aiAnalysis\.js"/);
   assert.match(api, /again, persistAnalysis \}\)/, "undefined falls to getAiAnalysis default (true): other callers are unchanged");
-  
 });
 
 test("mounted once in the Pro calculator, lazy (Speed Law), behind the same action lock as the AI analysis", () => {
@@ -74,18 +112,24 @@ test("mounted once in the Pro calculator, lazy (Speed Law), behind the same acti
   assert.match(page, /const CalculatorNameAnalysis2029 = React\.lazy\(\(\) => import\("\.\.\/components\/gematria2029\/CalculatorNameAnalysis2029\.jsx"\)\);/);
   assert.doesNotMatch(page, /^import CalculatorNameAnalysis2029/m);
   assert.match(page, /canonicalSelection && !actionsLocked && info\.hebrewApplicable && !isNumeric/);
+  assert.match(page, /selection=\{canonicalSelection\}/);
 });
 
-test("ai-analyze: name_destiny is its own kind with its own system prompt; name_lab and the shared SYSTEM are unchanged", () => {
+test("ai-analyze: name_destiny is its own kind and prompt; name_lab keeps its word-only guard; the shared SYSTEM is unchanged", () => {
   assert.match(edge, /const SYSTEM_NAME_DESTINY =/);
   assert.match(edge, /name_destiny: "/);
   assert.match(edge, /const baseSystem = kind === "name_destiny" \? SYSTEM_NAME_DESTINY : SYSTEM;/);
   assert.match(edge, /sys = baseSystem \+ metatronRulesBlock\(mtx\);/);
   const destiny = edge.slice(edge.indexOf("const SYSTEM_NAME_DESTINY ="), edge.indexOf("const SYSTEM_GUIDE ="));
-  assert.match(destiny, /אל תחשב גימטריה בעצמך/);
+  assert.match(destiny, /אל תחבר, תחסיר או תשווה מספרים/, "no arithmetic, remainders or differences");
+  assert.match(destiny, /אל תסיק תכונה מסוג השיטה או מגודל המספר/, "traits come from the phrases, not from the method type");
+  assert.match(destiny, /אל תמציא ביטויים/);
   assert.match(destiny, /לא קביעה על אדם ולא ניבוי/);
   assert.match(destiny, /תאריכים או אירועים עתידיים/);
   assert.match(destiny, /בריאות, מוות, נישואין, ילדים או כסף/);
+  assert.match(destiny, /אל תתייחס למבנה הקלט/, "no meta commentary about the input");
+  assert.match(destiny, /״החוט המשותף —״, ״אופי —״, ״ייעוד —״, ״מסר —״/);
   assert.match(edge, /name_lab: "מעבדת-שם:[^"]*לא כאל אדם/, "the existing name_lab word-only guard stays");
+  assert.match(edge, /name_lab: "[^"]*בלי לחשב מספרים \(גם לא שארית או הפרש\)/, "name_lab: additive same-value-phrases sentence");
   assert.match(edge, /ואל תסיק מהן על אדם/, "the name_lab facts prefix stays");
 });

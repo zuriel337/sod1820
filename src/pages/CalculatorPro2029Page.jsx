@@ -677,7 +677,7 @@ function ProExperience() {
 
           {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
             <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
-              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} methods={displayHebrewRows} />
+              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
             </React.Suspense>
           ) : null}
 

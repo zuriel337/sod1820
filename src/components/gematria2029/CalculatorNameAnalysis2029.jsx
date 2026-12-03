@@ -1,53 +1,48 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
-import { buildNameAnalysisFactPack, splitNameWords } from "../../lib/research/nameAnalysisFactPack2029.js";
+import { buildNameAnalysisFactPack } from "../../lib/research/nameAnalysisFactPack2029.js";
+import { loadNameAnalysisEvidence } from "../../lib/research/nameAnalysisEvidence2029.js";
 import { emit } from "../../lib/events.js";
 
 // Name analysis in the Pro calculator: two explicit lenses over ONE bounded engine fact pack.
 //   word    → kind=name_lab     "the name as a word" (existing, deployed contract: no claims about a person)
 //   destiny → kind=name_destiny "character & destiny" as a traditional reading (ZURIEL/owner decision 3.12.2026)
+// Material = the whole-name method values + the verified phrases that share the name's value (and each component's value).
 // Zero provider calls on render, selection change or timers: every call is a click through the one entry point
 // (aiAnalysis.analyze → ai-analyze). The name of a person is never copied to the style-learning log (persistAnalysis:false).
 // Session memo is module-local (no new store). The fact builder computes nothing; per-word values are engine values.
 const sessionMemo = new Map();
 const LENSES = Object.freeze({
-  word: Object.freeze({ kind: "name_lab", button: "ניתוח השם", busy: "מנתח את השם…", title: "ניתוח השם כמילה", note: "השם כמילה: ערכים, רכיבים ורמז לשוני־תרבותי." }),
+  word: Object.freeze({ kind: "name_lab", button: "ניתוח השם", busy: "מנתח את השם…", title: "ניתוח השם כמילה", note: "השם כמילה: מה משותף לביטויים ששווים לו, ומסר פרשני. לא קביעה על אדם." }),
   destiny: Object.freeze({ kind: "name_destiny", button: "אופי וייעוד", busy: "קורא את השם…", title: "אופי וייעוד", note: "קריאה מסורתית של השם (״שמא גרים״) — הזמנה למחשבה, לא ניבוי ולא קביעה על אדם." }),
 });
 
-// One canonical engine call per word (the same RPC the calculator itself uses). Failure of one word only drops that word.
-async function loadWordRows(expression) {
-  const words = splitNameWords(expression);
-  if (words.length < 2) return [];
-  const { fetchNumberMethodProfile } = await import("../../lib/research/numberCoreProjection.js");
-  const settled = await Promise.allSettled(words.map((word) => fetchNumberMethodProfile(word)));
-  return words.map((word, index) => (settled[index].status === "fulfilled" ? { word, methods: settled[index].value } : null)).filter(Boolean);
-}
-
-export default function CalculatorNameAnalysis2029({ expression, methods = [], surface = "calculator-pro-2029" }) {
+export default function CalculatorNameAnalysis2029({ expression, selection = null, methods = [], surface = "calculator-pro-2029" }) {
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(null);
   const alive = useRef(true);
   const requestRef = useRef(0);
+  const methodKey = selection?.methodKey || "";
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     requestRef.current += 1;
     setBusy(null);
-    setResults({ word: sessionMemo.get(`word|${expression}`) || null, destiny: sessionMemo.get(`destiny|${expression}`) || null });
-  }, [expression]);
+    setResults({ word: sessionMemo.get(`word|${expression}|${methodKey}`) || null, destiny: sessionMemo.get(`destiny|${expression}|${methodKey}`) || null });
+  }, [expression, methodKey]);
   if (!expression || !methods.length) return null;
 
   const run = async (lens, again = false) => {
     if (busy) return;
-    const memoKey = `${lens}|${expression}`;
+    const memoKey = `${lens}|${expression}|${methodKey}`;
     if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [lens]: sessionMemo.get(memoKey) })); return; }
     const id = ++requestRef.current;
     setBusy(lens);
     emit("calculator_2029", "name_analysis_requested", { props: { surface, lens, again } });
     let out = null;
     try {
-      const words = await loadWordRows(expression);
-      const pack = buildNameAnalysisFactPack({ expression, methods, words });
+      // Engine reads (per-word values + verified same-value phrases) happen only now, on the click.
+      const evidence = await loadNameAnalysisEvidence({ expression, selection });
+      const pack = buildNameAnalysisFactPack({ expression, methods, words: evidence.words, equals: evidence.equals });
       if (pack) {
         out = await analyze({ subject: pack.subject, kind: LENSES[lens].kind, engine: "claude", fast: true, again, facts: pack.facts, persistAnalysis: false });
       }
