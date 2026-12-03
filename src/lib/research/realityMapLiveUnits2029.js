@@ -88,13 +88,16 @@ function splitGematriaLine(p, doc) {
   const button = [...p.children].find((child) => /^(BUTTON|A)$/.test(child.tagName) && carrierValue(child) != null);
   if (!button) return null;
   const first = p.firstChild;
-  if (!first || first.nodeType !== 3 || [...p.childNodes].some((node) => node !== first && node !== button && !(node.nodeType === 3 && !clean(node.nodeValue)))) return null;
+  // The method name may be written in the content itself, after the number, as <small class="sod29-gm">method</small>: it stays readable and indexable on every
+  // surface that does not use this layer, and this layer then shows that very element (never a second copy).
+  const authored = [...p.children].find((child) => child.tagName === "SMALL" && child.classList.contains("sod29-gm")) || null;
+  if (!first || first.nodeType !== 3 || [...p.childNodes].some((node) => node !== first && node !== button && node !== authored && !(node.nodeType === 3 && !clean(node.nodeValue)))) return null;
   const text = clean(first.nodeValue);
   if (!text.endsWith("=")) return null;
   const phrase = clean(text.slice(0, -1));
   if (!phrase) return null;
   const value = carrierValue(button);
-  const method = methodOf(button);
+  const method = methodOf(button) || clean(authored?.textContent);
   const href = numberExpressionFocusHref(value, { expression: phrase, method: method || null });
   const link = doc.createElement("a");
   link.className = "sod29-gp"; link.setAttribute("href", href); link.setAttribute("data-gem", String(value));
@@ -107,7 +110,10 @@ function splitGematriaLine(p, doc) {
   first.remove();
   line.append(link, equals, button);
   p.prepend(line);
-  if (method && !isRegularMethodIdentity(method)) {
+  if (authored) {
+    if (isRegularMethodIdentity(authored.textContent)) authored.hidden = true; // regular gematria shows no method name; the text stays in the content
+    p.append(authored); // after the line, in the same place the generated label takes
+  } else if (method && !isRegularMethodIdentity(method)) {
     const label = doc.createElement("small");
     label.className = "sod29-gm"; label.textContent = method;
     p.append(label);

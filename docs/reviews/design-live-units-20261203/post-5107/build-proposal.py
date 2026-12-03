@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 # Builds the PROPOSED stored content of Post 5107 (nothing is written to the database) and the exact change list.
 import re, json, hashlib, sys
-D = '/tmp/claude-0/-home-user-sod1820/30c8e660-459c-560d-bf26-1541c0fe139e/scratchpad/rm/'
-before = open(D + 'post5107.content.html', encoding='utf8').read()
+import os
+D = os.path.dirname(os.path.abspath(__file__)) + '/'
+before = open(D + 'BEFORE-stored-content-20261203.html', encoding='utf8').read()
 after = before
 changes = []
 
 def sha(s): return hashlib.sha256(s.encode('utf8')).hexdigest()
 
 def btn(value, method, expr):
+    # The method name stays READABLE TEXT in the content for every method that is not regular gematria (round 9, ZURIEL 3.12.2026): after the number,
+    # as <small class="sod29-gm">. Surfaces that do not use the reality-map layer (feed, search snippet, RSS, article-first, plain HTML) read
+    # "phrase = N method"; the layer reuses this very element as its label, so it is never shown twice.
+    label = '' if method == 'רגיל' else f' <small class="sod29-gm">{method}</small>'
     return (f'<button type="button" class="sod-numlink" data-gem="{value}" data-contextual-number-focus="true" '
-            f'data-result="{value}" data-method="{method}" data-expression="{expr}">{value}</button>')
+            f'data-result="{value}" data-method="{method}" data-expression="{expr}">{value}</button>{label}')
 
 def apply(group, old, new, note):
     global after
@@ -52,11 +57,11 @@ replace_line('B', 'חכמה', 271, 'משולש', 'חכמה = 271: method משו�
 old = re.search(r'<p style="([^"]*)">רוסיה איראן סין ארהב = <span data-gem="1237">1237</span> מסתתר</p>', after)
 style = old.group(1)
 apply('B', old.group(0), f'<p class="sod29-gematria-line" style="{style}">רוסיה איראן סין ארהב = {btn(1237, "מסתתר", "רוסיה איראן סין ארהב")}</p>',
-      'רוסיה איראן סין ארהב = 1237: the word "מסתתר" moves from after the number into the method field (engine: misratar = 1237, regular = 871); the label is shown by the display layer under the line')
+      'רוסיה איראן סין ארהב = 1237: the word "מסתתר" stays as readable text after the number (now a small label element) and is also carried in data-method (engine: misratar = 1237, regular = 871)')
 for phrase, reg in (('התחלת הגאולה', 893), ('התגלות', 844)):
     old = re.search(r'<p style="([^"]*)">' + re.escape(phrase) + r' = <span data-gem="1237">1237</span></p>', after)
     apply('B', old.group(0), f'<p class="sod29-gematria-line" style="{old.group(1)}">{phrase} = {btn(1237, "מסתתר", phrase)}</p>',
-          f'{phrase} = 1237: method מסתתר added (engine: misratar = 1237, regular = {reg}); without it the line reads as regular gematria')
+          f'{phrase} = 1237: method מסתתר added as readable text and in data-method (engine: misratar = 1237, regular = {reg}); without it the line reads as regular gematria')
 old = re.search(r'<p style="([^"]*)">גדעון איזנקוט ראש הממשלה = <span data-gem="1237">1237</span></p>', after)
 apply('B', old.group(0), f'<p class="sod29-gematria-line" style="{old.group(1)}">גדעון איזנקוט ראש הממשלה = {btn(1237, "רגיל", "גדעון איזנקוט ראש הממשלה")}</p>',
       'גדעון איזנקוט ראש הממשלה = 1237: method רגיל (engine regular = 1237)')
@@ -76,13 +81,18 @@ apply('B', old.group(0), new, 'בראשית א׳, א׳ = 2701: the expression is
 # משיח י-הוה: the phrase is the expression, משולש is the method (engine kadmi = 1437; regular = 384); spelling kept
 old = re.search(r'<p style="([^"]*)">משיח י-הוה — משולש = 1437</p>', after)
 apply('B', old.group(0), f'<p class="sod29-gematria-line" style="{old.group(1)}">משיח י-הוה = {btn(1437, "משולש", "משיח י-הוה")}</p>',
-      'משיח י-הוה — משולש = 1437: the separator dash and the method word move to the method field (engine kadmi = 1437, regular = 384); the spelling י-הוה is kept')
+      'משיח י-הוה — משולש = 1437: the method word stays as readable text after the number and in data-method; only the separator dash before it is dropped (engine kadmi = 1437, regular = 384); the spelling י-הוה is kept')
 
 # the first triplet: expression / method / result are one record
 m = re.search(r'(<p style="([^"]*)"><b>הביטוי:</b> ימין ושמאול תפרצי</p>\n<p style="[^"]*"><b>השיטה:</b> מילוי</p>\n<p style="[^"]*"><b>התוצאה:</b> <span data-gem="2026">2026</span></p>)', after)
 apply('B', m.group(1), f'<p class="sod29-gematria-line" style="{m.group(2)}">ימין ושמאול תפרצי = {btn(2026, "מילוי", "ימין ושמאול תפרצי")}</p>',
       'הביטוי / השיטה / התוצאה (ימין ושמאול תפרצי · מילוי · 2026): one row, method מילוי (engine miluy = 2026). The spelling שמאול is kept (שמאל gives miluy 2004). The labels "הביטוי / השיטה / התוצאה" are structure labels and are not kept')
 
-open(D + 'post5107.proposed.html', 'w', encoding='utf8').write(after)
-json.dump({'beforeSha256': sha(before), 'afterSha256': sha(after), 'beforeChars': len(before), 'afterChars': len(after), 'changes': changes}, open(D + 'changes5107.json', 'w'), ensure_ascii=False, indent=1)
+# the second triplet: תפרצי בתשפז · ריבוע · 5787. Verified read-only with the canonical function public.fn_ribua('תפרצי בתשפז') = 5787 (registry method "ריבוע")
+m = re.search(r'(<p style="([^"]*)"><b>הביטוי:</b> תפרצי בתשפז</p>\n<p style="[^"]*"><b>השיטה:</b> ריבוע</p>\n<p style="[^"]*"><b>התוצאה:</b> <span data-gem="5787">5787</span></p>)', after)
+apply('B', m.group(1), f'<p class="sod29-gematria-line" style="{m.group(2)}">תפרצי בתשפז = {btn(5787, "ריבוע", "תפרצי בתשפז")}</p>',
+      'הביטוי / השיטה / התוצאה (תפרצי בתשפז · ריבוע · 5787): one row, method ריבוע (canonical fn_ribua = 5787; the nine-method gematria_api does not return this method, the registry lists it as ריבוע). The labels are structure labels and are not kept; the method name stays as readable text')
+
+open(D + 'AFTER-proposed-content.html', 'w', encoding='utf8').write(after)
+json.dump({'beforeSha256': sha(before), 'afterSha256': sha(after), 'beforeChars': len(before), 'afterChars': len(after), 'changes': changes}, open(D + 'changes.json', 'w'), ensure_ascii=False, indent=1)
 print('changes', len(changes), 'before', sha(before), len(before), 'after', sha(after), len(after))

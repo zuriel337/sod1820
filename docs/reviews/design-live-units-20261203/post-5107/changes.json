@@ -1,8 +1,8 @@
 {
  "beforeSha256": "7b894861e166ba3f3da37609d1325563889ebf470666565a2d7dbc47ba444677",
- "afterSha256": "47dcf08ea5f38ae105fc316722550a917f512da2db22aba0d6f07f7fe23a3aa8",
+ "afterSha256": "ed5c8dddadfd9b463f98296fe43d21fcb00cbef98c001fa5f690c6586b4016aa",
  "beforeChars": 27600,
- "afterChars": 32375,
+ "afterChars": 32622,
  "changes": [
   {
    "group": "A",
@@ -110,25 +110,25 @@
    "group": "B",
    "note": "חכמה = 271: method משולש (registry display label of the engine method kadmi; engine: kadmi = 271, regular = 73)",
    "before": "<p style=\"text-align:center!important;font-size:clamp(1.45rem,5.2vw,2.4rem);margin:5px 0;font-weight:850\">חכמה = 271</p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:clamp(1.45rem,5.2vw,2.4rem);margin:5px 0;font-weight:850\">חכמה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"271\" data-contextual-number-focus=\"true\" data-result=\"271\" data-method=\"משולש\" data-expression=\"חכמה\">271</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:clamp(1.45rem,5.2vw,2.4rem);margin:5px 0;font-weight:850\">חכמה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"271\" data-contextual-number-focus=\"true\" data-result=\"271\" data-method=\"משולש\" data-expression=\"חכמה\">271</button> <small class=\"sod29-gm\">משולש</small></p>"
   },
   {
    "group": "B",
-   "note": "רוסיה איראן סין ארהב = 1237: the word \"מסתתר\" moves from after the number into the method field (engine: misratar = 1237, regular = 871); the label is shown by the display layer under the line",
+   "note": "רוסיה איראן סין ארהב = 1237: the word \"מסתתר\" stays as readable text after the number (now a small label element) and is also carried in data-method (engine: misratar = 1237, regular = 871)",
    "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">רוסיה איראן סין ארהב = <span data-gem=\"1237\">1237</span> מסתתר</p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">רוסיה איראן סין ארהב = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"רוסיה איראן סין ארהב\">1237</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">רוסיה איראן סין ארהב = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"רוסיה איראן סין ארהב\">1237</button> <small class=\"sod29-gm\">מסתתר</small></p>"
   },
   {
    "group": "B",
-   "note": "התחלת הגאולה = 1237: method מסתתר added (engine: misratar = 1237, regular = 893); without it the line reads as regular gematria",
+   "note": "התחלת הגאולה = 1237: method מסתתר added as readable text and in data-method (engine: misratar = 1237, regular = 893); without it the line reads as regular gematria",
    "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התחלת הגאולה = <span data-gem=\"1237\">1237</span></p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התחלת הגאולה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"התחלת הגאולה\">1237</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התחלת הגאולה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"התחלת הגאולה\">1237</button> <small class=\"sod29-gm\">מסתתר</small></p>"
   },
   {
    "group": "B",
-   "note": "התגלות = 1237: method מסתתר added (engine: misratar = 1237, regular = 844); without it the line reads as regular gematria",
+   "note": "התגלות = 1237: method מסתתר added as readable text and in data-method (engine: misratar = 1237, regular = 844); without it the line reads as regular gematria",
    "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התגלות = <span data-gem=\"1237\">1237</span></p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התגלות = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"התגלות\">1237</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">התגלות = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1237\" data-contextual-number-focus=\"true\" data-result=\"1237\" data-method=\"מסתתר\" data-expression=\"התגלות\">1237</button> <small class=\"sod29-gm\">מסתתר</small></p>"
   },
   {
    "group": "B",
@@ -140,7 +140,7 @@
    "group": "B",
    "note": "עופר וינטר / \"מילוי = 1820\" (the word מילוי is a method label, not a phrase to value: engine regular of \"מילוי\" = 96): one row, method מילוי (engine miluy = 1820)",
    "before": "<p style=\"text-align:center!important;font-size:clamp(1.5rem,5.2vw,2.4rem);margin:0;font-weight:900\">עופר וינטר</p>\n<p style=\"text-align:center!important;font-size:1rem;opacity:.76;margin:4px 0 0\">מילוי = 1820</p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1rem;opacity:.76;margin:4px 0 0\">עופר וינטר = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1820\" data-contextual-number-focus=\"true\" data-result=\"1820\" data-method=\"מילוי\" data-expression=\"עופר וינטר\">1820</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1rem;opacity:.76;margin:4px 0 0\">עופר וינטר = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1820\" data-contextual-number-focus=\"true\" data-result=\"1820\" data-method=\"מילוי\" data-expression=\"עופר וינטר\">1820</button> <small class=\"sod29-gm\">מילוי</small></p>"
   },
   {
    "group": "B",
@@ -150,15 +150,21 @@
   },
   {
    "group": "B",
-   "note": "משיח י-הוה — משולש = 1437: the separator dash and the method word move to the method field (engine kadmi = 1437, regular = 384); the spelling י-הוה is kept",
+   "note": "משיח י-הוה — משולש = 1437: the method word stays as readable text after the number and in data-method; only the separator dash before it is dropped (engine kadmi = 1437, regular = 384); the spelling י-הוה is kept",
    "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0 22px;font-weight:700\">משיח י-הוה — משולש = 1437</p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0 22px;font-weight:700\">משיח י-הוה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1437\" data-contextual-number-focus=\"true\" data-result=\"1437\" data-method=\"משולש\" data-expression=\"משיח י-הוה\">1437</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0 22px;font-weight:700\">משיח י-הוה = <button type=\"button\" class=\"sod-numlink\" data-gem=\"1437\" data-contextual-number-focus=\"true\" data-result=\"1437\" data-method=\"משולש\" data-expression=\"משיח י-הוה\">1437</button> <small class=\"sod29-gm\">משולש</small></p>"
   },
   {
    "group": "B",
    "note": "הביטוי / השיטה / התוצאה (ימין ושמאול תפרצי · מילוי · 2026): one row, method מילוי (engine miluy = 2026). The spelling שמאול is kept (שמאל gives miluy 2004). The labels \"הביטוי / השיטה / התוצאה\" are structure labels and are not kept",
    "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>הביטוי:</b> ימין ושמאול תפרצי</p>\n<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>השיטה:</b> מילוי</p>\n<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>התוצאה:</b> <span data-gem=\"2026\">2026</span></p>",
-   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">ימין ושמאול תפרצי = <button type=\"button\" class=\"sod-numlink\" data-gem=\"2026\" data-contextual-number-focus=\"true\" data-result=\"2026\" data-method=\"מילוי\" data-expression=\"ימין ושמאול תפרצי\">2026</button></p>"
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">ימין ושמאול תפרצי = <button type=\"button\" class=\"sod-numlink\" data-gem=\"2026\" data-contextual-number-focus=\"true\" data-result=\"2026\" data-method=\"מילוי\" data-expression=\"ימין ושמאול תפרצי\">2026</button> <small class=\"sod29-gm\">מילוי</small></p>"
+  },
+  {
+   "group": "B",
+   "note": "הביטוי / השיטה / התוצאה (תפרצי בתשפז · ריבוע · 5787): one row, method ריבוע (canonical fn_ribua = 5787; the nine-method gematria_api does not return this method, the registry lists it as ריבוע). The labels are structure labels and are not kept; the method name stays as readable text",
+   "before": "<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>הביטוי:</b> תפרצי בתשפז</p>\n<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>השיטה:</b> ריבוע</p>\n<p style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\"><b>התוצאה:</b> <span data-gem=\"5787\">5787</span></p>",
+   "after": "<p class=\"sod29-gematria-line\" style=\"text-align:center!important;font-size:1.08rem;margin:4px 0;font-weight:700\">תפרצי בתשפז = <button type=\"button\" class=\"sod-numlink\" data-gem=\"5787\" data-contextual-number-focus=\"true\" data-result=\"5787\" data-method=\"ריבוע\" data-expression=\"תפרצי בתשפז\">5787</button> <small class=\"sod29-gm\">ריבוע</small></p>"
   }
  ]
 }

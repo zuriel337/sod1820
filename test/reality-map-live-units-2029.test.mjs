@@ -163,3 +163,23 @@ test("scope: the transform is wired only to the reality-map series, and its CSS 
   for (const selector of selectors) assert.match(selector, /data-reality-map/, `unscoped selector: ${selector.slice(0, 80)}`);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "no literal colour: every colour is a role of the Royal palette");
 });
+
+test("a method name written in the content is kept as text and reused by the layer, never shown twice", () => {
+  const authored = (phrase, value, method) =>
+    `<p class="sod29-gematria-line" data-sod-role="short">${phrase} = <button type="button" class="sod-numlink" data-contextual-number-focus="true" data-result="${value}" data-method="${method}" data-expression="${phrase}">${value}</button> <small class="sod29-gm">${method}</small></p>`;
+  const html = unit(authored("התגלות", 1237, "מסתתר") + authored("דוד", 14, "רגיל") + row("רוסיה איראן", 871, "מסתתר"));
+  const out = run(html);
+  const rows = [...out.querySelectorAll("p[data-sod-live=row]")];
+  assert.equal(rows.length, 3, "the authored label does not stop the row from being built");
+  const labels = (p) => [...p.querySelectorAll("small.sod29-gm")];
+  assert.equal(labels(rows[0]).length, 1, "one label, the authored one, not a second generated copy");
+  assert.equal(labels(rows[0])[0].textContent, "מסתתר");
+  assert.equal(labels(rows[0])[0].hidden, false);
+  assert.equal(labels(rows[0])[0].parentElement, rows[0], "the label sits in the row, after the line");
+  assert.equal(labels(rows[1]).length, 1);
+  assert.equal(labels(rows[1])[0].hidden, true, "regular gematria shows no method name; the text stays in the content");
+  assert.equal(labels(rows[2]).length, 1, "a line with only data-method still gets its generated label (older content)");
+  assert.match(rows[0].querySelector("a.sod29-gp").getAttribute("href"), /method=/, "the focus link carries the method");
+  // the text is in the source whichever surface renders it: the words follow the number
+  assert.match(html, /<\/button> <small class="sod29-gm">מסתתר<\/small>/);
+});
