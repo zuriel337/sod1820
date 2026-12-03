@@ -221,7 +221,10 @@ begin
       v_reactions := jsonb_set(v_reactions, '{community_dislike_receipts}', v_receipts || to_jsonb(v_receipt));
       v_reactions := jsonb_set(v_reactions, '{community_dislikes}',
         to_jsonb(greatest(coalesce((v_reactions->>'community_dislikes')::bigint,0),0) + 1));
-      update public.research_contributions set reactions = v_reactions where id = p_id;
+      update public.research_contributions set reactions = v_reactions, last_activity_at = now() where id = p_id;
+      if v_parent is not null then
+        update public.research_contributions set last_activity_at = now() where id = v_parent;
+      end if;
     end if;
     return (v_reactions - 'community_dislike_receipts') || '{"community_disliked_by_me":true}'::jsonb;
   end if;

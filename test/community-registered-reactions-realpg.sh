@@ -69,12 +69,17 @@ same "$(sql -c "$guest_headers $like $like")" $'4\n5' 'two successive guest like
 same "$(sql -c "set test.uid='$account'; $like $like")" $'6\n7' 'two successive registered likes add two'
 deny "set request.headers = '{\"cf-connecting-ip\":\"203.0.113.9\"}'; $like" community_write_blocked 'existing blocked-network rule still applies to guest likes'
 first="set test.uid='$account'; select public.toggle_contribution_reaction('$msg','👎',null)->>'community_dislikes'"
+sql -c "update public.research_contributions set last_activity_at='2000-01-01' where id='$msg'"
 sql -c "$first" > "$outputs/first.out" &
 p1=$!
 sql -c "$first" > "$outputs/second.out" &
 p2=$!
 wait "$p1"; wait "$p2"
 same "$(cat "$outputs/first.out" "$outputs/second.out")" $'3\n3' 'two simultaneous sessions on same account produce one new dislike'
+activity="$(sql -c "select last_activity_at from public.research_contributions where id='$msg'")"
+[[ "$activity" != 2000-01-01* ]]
+sql -c "$first" >/dev/null
+same "$(sql -c "select last_activity_at from public.research_contributions where id='$msg'")" "$activity" 'only a recorded dislike updates the existing activity timestamp'
 same "$(sql -c "set test.uid='$second'; select public.toggle_contribution_reaction('$msg','👎',null)->>'community_dislikes'")" 4 'another account can dislike the same message once'
 same "$(sql -c "select (reactions->>'likes')||'/'||(reactions->>'dislikes')||'/'||(reactions->>'community_likes')||'/'||jsonb_array_length(reactions->'community_dislike_receipts') from public.research_contributions where id='$msg'")" 7/5/7/2 'old counts survive and two opaque receipts record the new votes'
 same "$(sql -c "set test.uid='$account'; select public.toggle_contribution_reaction('$msg','👎',null) ? 'community_disliked_by_me'")" t 'only the write response acknowledges the caller dislike'
