@@ -46,16 +46,36 @@ if sys.argv[2]=='index':
     assert len(rows)==1, rows; a=rows[0]; open(q,'w').write(t.replace(a, a.replace('**2029 ACTIVE**','**2029 ACTIVE** (v2.1, 12.11.2026)')))
 PY
 }
-snap_next() { py "$1" "${2:-20261113}" <<'PY'
-import sys; d=sys.argv[1]+'/audits/g1-agent-entry/'; s=open(d+'G1_LAWS_ACTIVE_SNAPSHOT_20261112.txt').read().split('\n'); mode=sys.argv[2]
+# 3.12.2026: the scenarios start from the NEWEST dated record of the base (the rule: a successor must be dated after it) and write a successor
+# one day later; a newer record that lands later is picked up with no edit here. The retired law that is "activated again" is agent_onboarding_law
+# (a retired row that every record carries); versions are read from the record, never hard-coded.
+# DOCNEW (3.12.2026): a document that the Owner Index registers, that owns no law in the newest dated record and has no D| approval yet
+# (the scenarios R10b/R10c need "a registered document becomes an owner for the first time"; V2 became one on 3.12.2026 with its own D| approval).
+DOCNEW=$(py "$WT" <<'PY'
+import sys, re, os, glob; r=sys.argv[1]
+oi=open(r+'/SOD1820_MASTER_OWNER_INDEX.md',encoding='utf8').read()
+snap=open(sorted(glob.glob(r+'/audits/g1-agent-entry/G1_LAWS_ACTIVE_SNAPSHOT_*.txt'))[-1]).read().split('\n')
+owners={l.split('|')[3] for l in snap if l.startswith(('L|','R|'))}; appr=open(r+'/audits/g1-agent-entry/G1_LAW_APPROVALS.txt').read()
+c=[m.group(1) for m in re.finditer(r'`([A-Za-z0-9_./-]+\.md)`',oi) if os.path.exists(r+'/'+m.group(1)) and m.group(1) not in owners and ('D|'+m.group(1)+'|') not in appr]
+print(c[0] if c else '')
+PY
+)
+[ -n "$DOCNEW" ] || { echo "MISMATCH setup: no registered document is free to become a first-time owner"; exit 1; }
+export DOCNEW
+snap_next() { py "$1" "${2:-AUTO}" <<'PY'
+import sys, glob, os, datetime; d=sys.argv[1]+'/audits/g1-agent-entry/'
+files=sorted(glob.glob(d+'G1_LAWS_ACTIVE_SNAPSHOT_*.txt')); latest=os.path.basename(files[-1])[len('G1_LAWS_ACTIVE_SNAPSHOT_'):-4]
+s=open(files[-1]).read().split('\n'); mode=sys.argv[2]
+succ_date=sys.argv[3] if sys.argv[3]!='AUTO' else (datetime.datetime.strptime(latest,'%Y%m%d')+datetime.timedelta(days=1)).strftime('%Y%m%d')
+def ver(rule): return int(next(l for l in s if l.startswith('L|'+rule+'|')).split('|')[2])
 if mode=='activate':
-    s=[l for l in s if not l.startswith('R|ai_quota_law|')]; s.append('L|ai_quota_law|4|platform_tiers_law|ai|0123456789aa')
-elif mode=='owner': s=[('L|platform_tiers_law|5|reality_graph_law|'+'|'.join(l.split('|')[4:]) if l.startswith('L|platform_tiers_law|') else l) for l in s]
+    s=[l for l in s if not l.startswith('R|agent_onboarding_law|')]; s.append('L|agent_onboarding_law|2|platform_tiers_law|ai|0123456789aa')
+elif mode=='owner': s=[('L|platform_tiers_law|'+str(ver('platform_tiers_law'))+'|reality_graph_law|'+'|'.join(l.split('|')[4:]) if l.startswith('L|platform_tiers_law|') else l) for l in s]
 elif mode=='body': s=[('|'.join(l.split('|')[:5])+'|eeeeeeeeeeee' if l.startswith('L|number_page_law|') else l) for l in s]
 elif mode in ('bump-bad-owner','bump-codex-owner','bump-ok','doc-unregistered','doc-new'):
     owner={'bump-bad-owner':'never_existed_law','bump-codex-owner':'project_codex.invented_item','bump-ok':'platform_tiers_law',
-           'doc-unregistered':'AGENTS.md','doc-new':'SOD1820_DESIGN_CONTRACT_V2.md'}[mode]
-    s=[('L|platform_tiers_law|6|'+owner+'|'+l.split('|')[4]+'|abcdefabcdef' if l.startswith('L|platform_tiers_law|') else l) for l in s]
+           'doc-unregistered':'AGENTS.md','doc-new':os.environ['DOCNEW']}[mode]
+    s=[('L|platform_tiers_law|'+str(ver('platform_tiers_law')+1)+'|'+owner+'|'+l.split('|')[4]+'|abcdefabcdef' if l.startswith('L|platform_tiers_law|') else l) for l in s]
 elif mode in ('cycle','deep-ok','deep-broken'):
     # round 3: the first child of a self-owned root, that root, and another self-owned root (read from the real 12.11 record)
     L=[l.split('|') for l in s if l.startswith('L|')]; own={f[1]:f[3] for f in L}
@@ -67,12 +87,12 @@ elif mode in ('cycle','deep-ok','deep-broken'):
     else:
         s=[(bump(l,child) if l.startswith('L|'+other+'|') else l) for l in s]                         # other -> child -> root
         if mode=='deep-broken':                                                                        # ... and the child now hangs under a retired law
-            s=[(bump(l,'ai_quota_law') if l.startswith('L|'+child+'|') else l) for l in s]
+            s=[(bump(l,'agent_onboarding_law') if l.startswith('L|'+child+'|') else l) for l in s]
 elif mode in ('succ-silent','succ-routed'):
     src='retired_routing_v1:work_log:a3d65374-a73a-4131-a00f-d3a050851064' if mode=='succ-routed' else ''
     assert any(l=='R|agent_onboarding_law|1|-|' for l in s)
     s=[('R|agent_onboarding_law|1|inter_agent_coordination_law|'+src if l=='R|agent_onboarding_law|1|-|' else l) for l in s]
-open(d+'G1_LAWS_ACTIVE_SNAPSHOT_'+sys.argv[3]+'.txt','w').write('\n'.join(s))
+open(d+'G1_LAWS_ACTIVE_SNAPSHOT_'+succ_date+'.txt','w').write('\n'.join(s))
 PY
 }
 reset; expect S0 PASS '' "no change"
@@ -88,9 +108,9 @@ reset; edit_v2 index; commit s8; expect S8 PASS '' "registered contract change w
 reset; printf 'L|x|1|y|z|0\n' >> "$WT/audits/g1-agent-entry/G1_LAWS_ACTIVE_SNAPSHOT_20261112.txt"; commit s9; expect S9 FAIL 'dated record edited in place' "dated laws snapshot edited in place"
 reset; printf 'docs/new-gaming-contract.md\n' >> "$WT/audits/g1-agent-entry/G1_CONTRACT_FILES_BASELINE_20261112.txt"; printf '# x\n' > "$WT/docs/new-gaming-contract.md"; commit s10; expect S10 FAIL 'added to the frozen baseline|edited in place' "a new file hidden by adding it to the frozen baseline"
 reset; snap_next activate; commit s11; expect S11 FAIL 'activated again without a recorded approval' "new snapshot activates a retired law without approval"
-reset; snap_next activate; printf 'A|ai_quota_law|work_log:a3d65374-a73a-4131-a00f-d3a050851064|2026-11-13\n' >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit s12; expect S12 PASS '' "same, with a well-formed approval (authenticity stays a human gate)"
-reset; snap_next activate; printf 'A|ai_quota_law|ZURIEL said yes|2026-11-13\n' >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit s12b; expect S12b FAIL 'not work_log:<uuid>' "same, with an invented approval text"
-reset; snap_next owner; commit s13; expect S13 FAIL 'owner changed in place at v5' "new snapshot changes an owner at the same version"
+reset; snap_next activate; printf 'A|agent_onboarding_law|work_log:a3d65374-a73a-4131-a00f-d3a050851064|2026-11-13\n' >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit s12; expect S12 PASS '' "same, with a well-formed approval (authenticity stays a human gate)"
+reset; snap_next activate; printf 'A|agent_onboarding_law|ZURIEL said yes|2026-11-13\n' >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit s12b; expect S12b FAIL 'not work_log:<uuid>' "same, with an invented approval text"
+reset; snap_next owner; commit s13; expect S13 FAIL 'owner changed in place at v[0-9]+' "new snapshot changes an owner at the same version"
 reset; snap_next body; commit s14; expect S14 FAIL 'text changed in place at v1' "new snapshot edits a body without a new version"
 reset; py <<'PY'
 import sys,json; p=sys.argv[1]+'/docs/reviews/g1-rule-guard-cl16-20261112/apply-plan.json'; d=json.load(open(p))
@@ -124,14 +144,14 @@ reset; add_oi '| paid AI quota (history) | `ai_quota_law` — RETIRED, successor
 reset; printf "SELECT '--'; CREATE TABLE public.g1_probe (id int);\n" > "$WT/supabase/migrations/29991231000001_g1_probe.sql"; commit r7; expect R7 FAIL 'new table public.g1_probe has no "-- OWNER-CHECK:"' "a table hidden after a '--' inside a string"
 reset; printf -- "-- OWNER-CHECK: EXTEND_EXISTING traffic_intelligence_law OPERATIONAL_RUNTIME\ncreate table public.g1_store (id int);\n" > "$WT/supabase/migrations/29991231000002_g1_store.sql"; commit r8; expect R8 FAIL 'permission to create a new store is separate' "new store under an existing owner without a store permission"
 reset; printf -- "-- OWNER-CHECK: EXTEND_EXISTING traffic_intelligence_law OPERATIONAL_RUNTIME APPROVAL:%s\ncreate table public.g1_store (id int);\n" "$APPR" > "$WT/supabase/migrations/29991231000002_g1_store.sql"; commit r8b; expect R8b PASS '' "same, with owner, classification and store permission"
-reset; snap_next bump-ok 20261101; commit r9; expect R9 FAIL 'must be dated after G1_LAWS_ACTIVE_SNAPSHOT_20261112' "a back-dated snapshot is added"
+reset; snap_next bump-ok 20261101; commit r9; expect R9 FAIL 'must be dated after G1_LAWS_ACTIVE_SNAPSHOT_20261203' "a back-dated snapshot is added"
 # ── Round 3 (new main-audit session on b0f471dcd): registered document owners, the owner chain, SELECT ... INTO, successor sources ──
 reset; snap_next doc-unregistered; commit r10; expect R10 FAIL 'platform_tiers_law: owner document AGENTS.md exists but is not registered as an owner in the Owner Index' "newer snapshot: owner is an existing file that is not a registered owner"
-reset; snap_next doc-new; commit r10b; expect R10b FAIL 'SOD1820_DESIGN_CONTRACT_V2.md: new document owner without a recorded approval' "newer snapshot: a registered document becomes an owner for the first time, no approval"
-reset; snap_next doc-new; printf 'D|SOD1820_DESIGN_CONTRACT_V2.md|%s|2026-11-13\n' "$APPR" >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit r10c; expect R10c PASS '' "same, with a well-formed approval line (authenticity: human gate)"
+reset; snap_next doc-new; commit r10b; expect R10b FAIL "$DOCNEW: new document owner without a recorded approval" "newer snapshot: a registered document becomes an owner for the first time, no approval"
+reset; snap_next doc-new; printf 'D|%s|%s|2026-11-13\n' "$DOCNEW" "$APPR" >> "$WT/audits/g1-agent-entry/G1_LAW_APPROVALS.txt"; commit r10c; expect R10c PASS '' "same, with a well-formed approval line (authenticity: human gate)"
 reset; snap_next cycle; commit r11; expect R11 FAIL 'ownership chain is a cycle' "newer snapshot: a root moves under its own child (every link is an active law)"
 reset; snap_next deep-ok; commit r11b; expect R11b PASS '' "newer snapshot: a chain of depth 2 that ends at a self-owned root"
-reset; snap_next deep-broken; commit r11c; expect R11c FAIL 'ownership chain reaches .*, whose owner ai_quota_law is a retired law' "newer snapshot: a child of a child of a retired owner"
+reset; snap_next deep-broken; commit r11c; expect R11c FAIL 'ownership chain reaches .*, whose owner agent_onboarding_law is a retired law' "newer snapshot: a child of a child of a retired owner"
 reset; printf "select 1 as id into public.g1_into_store;\n" > "$WT/supabase/migrations/29991231000003_g1_into.sql"; commit r12; expect R12 FAIL 'new table public.g1_into_store has no "-- OWNER-CHECK:"' "a table created by a top-level SELECT ... INTO"
 reset; printf -- "-- OWNER-CHECK: EXTEND_EXISTING traffic_intelligence_law OPERATIONAL_RUNTIME APPROVAL:%s\nselect 1 as id into public.g1_into_store;\n" "$APPR" > "$WT/supabase/migrations/29991231000003_g1_into.sql"; commit r12b; expect R12b PASS '' "same, with owner, classification and store permission"
 reset; printf 'do $$ declare v int; begin select 1 into v; end $$;\n' > "$WT/supabase/migrations/29991231000004_g1_into_var.sql"; commit r12c; expect R12c PASS '' "SELECT ... INTO a PL/pgSQL variable is not a store"
@@ -150,16 +170,16 @@ latest = max(directory.glob(prefix + '[0-9]' * 8 + '.txt'))
 next_date = datetime.strptime(latest.stem[len(prefix):], '%Y%m%d') + timedelta(days=1)
 next_record = directory / (prefix + next_date.strftime('%Y%m%d') + '.txt')
 L = latest.read_text().splitlines()
-if sys.argv[2]=='add': L.append('F|src/lib/g1ProofReader.js|ai_quota_law|platform_tiers_law')
+if sys.argv[2]=='add': L.append('F|src/lib/g1ProofReader.js|zuriel_focus_law|truth_axes_foundation_law')
 elif sys.argv[2]=='drop':
     n=len(L); L=[l for l in L if l!='F|src/components/SubscribeGate.jsx|subscribe_gate_law|subscription_funnel_law']; assert len(L)==n-1
     p=sys.argv[1]+'/src/components/SubscribeGate.jsx'; t=open(p).read(); assert 'subscribe_gate_law' in t; open(p,'w').write(t.replace('subscribe_gate_law','subscription_funnel_law'))
 next_record.write_text('\n'.join(L)+'\n')
 PY
 }
-reset; printf 'export const quotaOwner = "ai_quota_law";\n' > "$WT/src/lib/g1ProofReader.js"; commit r15; expect R15 FAIL 'src/lib/g1ProofReader.js: names retired law ai_quota_law; its recorded successor is platform_tiers_law' "new runtime code names a retired law"
-reset; printf 'export const quotaOwner = "platform_tiers_law";\n' > "$WT/src/lib/g1ProofReader.js"; commit r15b; expect R15b PASS '' "the same code names the recorded successor"
-reset; printf 'export const quotaOwner = "ai_quota_law";\n' > "$WT/src/lib/g1ProofReader.js"; refs_next add; commit r15c; expect R15c FAIL 'src/lib/g1ProofReader.js \| ai_quota_law was added \(the record may only shrink' "the new reference is hidden by adding it to a newer record"
+reset; printf 'export const quotaOwner = "zuriel_focus_law";\n' > "$WT/src/lib/g1ProofReader.js"; commit r15; expect R15 FAIL 'src/lib/g1ProofReader.js: names retired law zuriel_focus_law; its recorded successor is truth_axes_foundation_law' "new runtime code names a retired law"
+reset; printf 'export const quotaOwner = "truth_axes_foundation_law";\n' > "$WT/src/lib/g1ProofReader.js"; commit r15b; expect R15b PASS '' "the same code names the recorded successor"
+reset; printf 'export const quotaOwner = "zuriel_focus_law";\n' > "$WT/src/lib/g1ProofReader.js"; refs_next add; commit r15c; expect R15c FAIL 'src/lib/g1ProofReader.js \| zuriel_focus_law was added \(the record may only shrink' "the new reference is hidden by adding it to a newer record"
 reset; refs_next drop; commit r15d; expect R15d PASS '' "an existing reader is repointed to the successor and a newer, smaller record is published"
 [ $COUNT -eq $EXPECTED_SCENARIOS ] || { echo "MISMATCH: $COUNT scenarios ran, $EXPECTED_SCENARIOS expected"; MISMATCH=1; }
 [ $MISMATCH -eq 0 ] && echo "RESULT: every scenario behaved as expected ($COUNT)" || echo "RESULT: UNEXPECTED OUTCOME(S) — see MISMATCH lines"
