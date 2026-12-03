@@ -453,6 +453,57 @@
      ]
     }
    ]
+  },
+  {
+   "id": "number",
+   "label": "דף המספר",
+   "rpcs": [],
+   "tables": [],
+   "scenarios": [
+    {
+     "id": "number.open",
+     "label": "חיפוש מספר ופתיחת דף המספר, מחשב ונייד 390",
+     "role": "guest",
+     "results": [],
+     "blocker": "בדיקות הדפדפן הקיימות (Mobile + Accessibility Acceptance על /entity-hub-preview/number/1237; test/community-single-emblem-2029.browser.mjs) אינן מריצות את מסלול הגולש בריצה מבודדת: נדרש מקור מוגש וקריאה בלבד בלי כתיבה לייצור"
+    },
+    {
+     "id": "number.visible-content",
+     "label": "תוכן גלוי, קישורי a href וכותרת/תיאור משלו (SEO) בדף מספר עם חומר",
+     "role": "guest",
+     "results": [],
+     "blocker": "בדיקות הדפדפן הקיימות (Mobile + Accessibility Acceptance על /entity-hub-preview/number/1237; test/community-single-emblem-2029.browser.mjs) אינן מריצות את מסלול הגולש בריצה מבודדת: נדרש מקור מוגש וקריאה בלבד בלי כתיבה לייצור"
+    },
+    {
+     "id": "number.save-share",
+     "label": "שמירה ושיתוף מדף המספר, רענון ושחזור (חשבון סינתטי בלבד)",
+     "role": "member",
+     "results": [],
+     "blocker": "בדיקות הדפדפן הקיימות (Mobile + Accessibility Acceptance על /entity-hub-preview/number/1237; test/community-single-emblem-2029.browser.mjs) אינן מריצות את מסלול הגולש בריצה מבודדת: נדרש מקור מוגש וקריאה בלבד בלי כתיבה לייצור; כתיבה בייצור דורשת אישור נפרד לפי 0.4"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "label": "עולם",
+   "rpcs": [],
+   "tables": [],
+   "scenarios": [
+    {
+     "id": "world.open",
+     "label": "פתיחת עולם מהספרייה, מחשב ונייד 390",
+     "role": "guest",
+     "results": [],
+     "blocker": "test/site-navigation-destinations-2029.browser.mjs ו־test/central-els-hint-media-world-2029.browser.test.mjs קיימות ואינן מחוברות לריצה מבודדת; נדרש מקור מוגש וקריאה בלבד"
+    },
+    {
+     "id": "world.visible-content",
+     "label": "חומר העולם גלוי, ניווט בין עולמות וקישורים תקפים",
+     "role": "guest",
+     "results": [],
+     "blocker": "test/site-navigation-destinations-2029.browser.mjs ו־test/central-els-hint-media-world-2029.browser.test.mjs קיימות ואינן מחוברות לריצה מבודדת; נדרש מקור מוגש וקריאה בלבד"
+    }
+   ]
   }
  ]
 }

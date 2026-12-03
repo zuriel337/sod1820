@@ -25,6 +25,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { capabilityGate } from "./lib/capabilityGate2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -387,15 +388,19 @@ export function afterGate(text, evidence = null, options = {}) {
   if (evidence && claimed && STAGES.indexOf(claimed) > STAGES.indexOf(evidence.stage)) problems.push(`נטען ${claimed} אבל הראיות מראות ${evidence.stage} (${evidence.why})`);
   // A stage above "implemented" cannot be taken on trust: without evidence read from git and GitHub it is unverified.
   if (!evidence && claimed && STAGES.indexOf(claimed) > STAGES.indexOf("IMPLEMENTED")) problems.push(`נטען ${claimed} ואין ראיה שנקראה מ־git ומ־GitHub: לא מאומת`);
-  const contracts = contractGate(text, { claimed, done: doneWords, files: evidence?.files || null, ...options });
+  const touched = evidence?.files || options.touchedFiles || null;
+  const contracts = contractGate(text, { claimed, done: doneWords, files: touched, ...options });
   problems.push(...contracts.problems);
-  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts };
+  // Capability preservation (3.12.2026): behavioural evidence per touched domain, and the action-map surface against its baseline.
+  const capability = capabilityGate(text, { files: touched, readFile: options.readFile || null, actionMap: options.actionMap || null, baseline: options.capabilityBaseline || null });
+  problems.push(...capability.problems);
+  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability };
 }
 
 // The approval gate (the moment ZURIEL approves an exact merge). CI cannot read the work log; this can. It checks what CI cannot:
 // who owns the work, overlap with work that has no PR and with live claims, exceptions against recorded approvals, the exact head.
 export const APPROVAL_LOG_MAX_AGE_MIN = 30;
-export function mergeCheck({ number, head = null, items, claims, worklogOk, worklogAt = null, approvals = {}, contains = () => false, now = Date.now() }) {
+export function mergeCheck({ number, head = null, items, claims, worklogOk, worklogAt = null, approvals = {}, contains = () => false, now = Date.now(), capability = null }) {
   const me = items.find(i => i.number === number);
   if (!me) return { verdict: "UNKNOWN_PR", exit: 1, problems: [`#${number} לא נמצא בין העבודות הפתוחות`], notes: [] };
   if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, problems: ["היומן לא נקרא: הבעלות לא אומתה, ואין להציג את הראש לאישור"], notes: [] };
@@ -424,6 +429,8 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
   else if (rel.exceptionWords) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
   const contractLines = parseContractLines(me.body);
   if (contractLines.length) { const cg = contractGate(me.body, {}); if (cg.open.length) notes.push(`דרישות חוזה פתוחות ב־PR (${cg.open.length}): ${cg.open.map(c => c.id + " " + c.section).slice(0, 3).join(", ")} — מיזוג עבודה חלקית מותר; אין להכריז עליה שהושלמה`); problems.push(...cg.problems.filter(p => !/הושלם/.test(p))); }
+  // Capability preservation (3.12.2026), opt-in: the PR body must carry a behavioural line for each domain the PR's files touch.
+  if (capability && (me.files || []).length) { const cap = capabilityGate(me.body || "", { files: me.files, readFile: capability.readFile || null, actionMap: capability.actionMap || null, baseline: capability.baseline || null }); problems.push(...cap.problems); notes.push(...cap.notes.filter(n => !/לא נקרא/.test(n)).slice(0, 4)); }
   return { verdict: problems.length ? "APPROVAL_BLOCKED" : "APPROVAL_READY", exit: problems.length ? 3 : 0, problems, notes };
 }
 
@@ -778,11 +785,24 @@ function reuseBoard() {
   printStartTail(board.worklogOk === true);
   return 0;
 }
+// The test files named in a PR body are read from the working tree, which is the PR head only when the checkout IS that head; otherwise the kind
+// of the cited test is not read (a note) and the line's presence and the surface check still apply.
+function capabilityOf(cwd, me) {
+  let atHead = false; try { atHead = !!me?.headFull && run("git", ["rev-parse", "HEAD"], cwd) === me.headFull; } catch { /* no repository */ }
+  const readJson = f => { try { return JSON.parse(readFileSync(join(cwd, f), "utf8")); } catch { return null; } };
+  return { readFile: atHead ? (f => { try { return readFileSync(join(cwd, f), "utf8"); } catch { return null; } }) : null, actionMap: atHead ? readJson("docs/site-action-map-2029.json") : null, baseline: readJson("scripts/capability-baseline-2029.json") };
+}
 function afterOptions(argv, rows) {
   const rulesFile = arg(argv, "--rules"); let rules = null;
   if (rulesFile) { try { const raw = JSON.parse(readFileSync(rulesFile, "utf8")); rules = Array.isArray(raw) ? raw : (raw.result || raw.rows || null); } catch { rules = null; } }
   let root = process.cwd(); try { root = run("git", ["rev-parse", "--show-toplevel"]); } catch { /* not in a repository */ }
-  return { rows, rules, fileExists: f => existsSync(join(root, f)) };
+  const readJson = f => { try { return JSON.parse(readFileSync(join(root, f), "utf8")); } catch { return null; } };
+  // Files the work changed against main: the closing block may name no board item, so the touched domains come from git itself.
+  let touchedFiles = null;
+  try { touchedFiles = run("git", ["diff", "--name-only", "origin/main...HEAD"]).split("\n").filter(Boolean); } catch { /* origin/main unavailable */ }
+  if (touchedFiles) { try { touchedFiles = [...new Set([...touchedFiles, ...run("git", ["status", "--porcelain"]).split("\n").map(l => l.slice(3).replace(/^"|"$/g, "")).filter(Boolean)])]; } catch { /* keep the committed list */ } }
+  return { rows, rules, fileExists: f => existsSync(join(root, f)), readFile: f => { try { return readFileSync(join(root, f), "utf8"); } catch { return null; } }, touchedFiles,
+    actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson("scripts/capability-baseline-2029.json") };
 }
 
 function main(argv) {
@@ -840,7 +860,7 @@ function main(argv) {
   if (mode === "--merge-check") {
     const number = Number(argv[1]), cwd = e.cwd || process.cwd(), me = e.items.find(i => i.number === number);
     const v = mergeCheck({ number, head: arg(argv, "--head"), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals,
-      contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false });
+      contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false, capability: capabilityOf(cwd, me) });
     v.problems.forEach(p => console.log(`  ${p}`)); v.notes.forEach(n => console.log(`  ${n}`));
     console.log(`שער האישור: ${v.verdict}`);
     try { writeMergeReceipt(gateDirs(cwd).board, mergeReceiptOf({ number, givenHead: arg(argv, "--head"), item: me, verdict: v.verdict, exit: v.exit, worklogAt: e.worklogAt || null, branches: e.branchNames !== undefined ? e.branchNames : remoteBranchNames(cwd) })); } catch (err) { console.log(`  אזהרה: קבלת המיזוג לא נשמרה (${String(err.message || err).slice(0, 80)}): ה־Hook יחסום מיזוג עד בדיקה חדשה`); }

@@ -1,0 +1,88 @@
+rule_id	v_live	owner_canonical	owner_family	enforcement_mode	mode_basis	existing_behavioral_in_required	existing_structural	existing_behavioral_not_required	example_existing_test	g1_drift	next_step
+ai_analyze_contract	4	system_suggestions_law	system_intelligence	RT	חוזה מנוע ה־Edge: עלות, השלמה, אי־תלות במודל	0	0	1	test/ai-analyze-name-lab-truth-copy.test.mjs	version 2->4; text changed	WIRE_EXISTING_TEST
+auto_share_uses_live_post_law	1	project_codex.publishing_conventions	publishing_content	RT	ה־RPC קורא את מצב הפוסט החי בעת השיתוף	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+big_number	2	project_codex.numeric_rule_family_index	numeric_research	DO	מודל נתונים (שורש+ענפים); נאכף דרך חוק דף המספר	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	version 1->2; text changed	NONE
+bot_delivery_law	1	raziel_companion_layer_law	raziel_ai	RT	אימות שליחה ותור יציאה בבוט	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+brand_spelling_law	2	sod1820_canonical_identity_law	brand_design	ST	סריקת כתיב המותג בקוד ובתוכן	0	0	0	-	version 1->2; owner changed; text changed	OWNER_CONFIRMS_EVIDENCE
+canonical_colors_law	3	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	CI	בדיקות פלטה וניגודיות	0	0	0	-	version 2->3; owner changed; text changed	OWNER_CONFIRMS_EVIDENCE
+canonical_methods_registry_law	6	canonical_methods_registry_law	gematria	DB	gematria_methods כמקור אמת	0	1	2	src/lib/research/crossLanguageFinding.test.js	-	OWNER_CONFIRMS_SQL_EVIDENCE
+canonical_ui_components_law	13	experience_governance_foundation_v1_law	experience_ui	CI	משפחת כפתורים ורכיבים קנוניים	3	1	2	test/lock-actions-tools-2029.test.mjs	version 12->13; text changed	NONE
+content_translation_law	4	content_translation_law	localization	RT	תוכן translation-ready בנתיב השמירה	0	0	2	scripts/test-g3-canonical-data-inventory-projection.mjs	-	WIRE_EXISTING_TEST
+convergence_blocklist_law	1	reality_graph_law	reality_graph	RT	רשימת חסימה בבניית התכנסות/פוסט	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+corpus_admission_foundation_v1	1	research_intake_foundation_contract_law	research_intake	DB	שער קבלה לקורפוס בכתיבה ל־gematria_words	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+cross_reference_is_not_disclosure	1	person_foundation_contract_law	security_privacy	DB	הקרנות ו־RLS שאינן חושפות חומר פרטי	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+cross_vs_convergence_criteria	6	reality_graph_law	reality_graph	DO	סמנטיקה אחת; נאכפת דרך reality_graph_law	0	0	0	-	version 4->6; text changed	NONE
+decimal_point_join_law	1	project_codex.numeric_rule_family_index	numeric_research	OR	כלי פרשנות מחקרי	0	0	0	-	-	NONE
+deploy_on_request	4	deploy_on_request	live_release_governance	PG	אישור מפורש לכל מיזוג ופריסה; שער המיזוג	0	1	3	test/system-self-maintenance-v1-contract.test.mjs	-	NONE
+els_research_layer_law	9	els_research_layer_law	els_cipher	RT	ELS כשכבת אימות במנוע המחקר	0	1	3	src/lib/research/nameLabFoundationCompletion.test.js	-	WIRE_EXISTING_TEST
+els_seed_expansion_law	1	els_research_layer_law	els_cipher	OR	כלל עבודה מחקרי: מרחיבים לפני פרשנות	0	0	0	-	-	NONE
+els_single_engine_law	2	els_research_layer_law	els_cipher	ST	מנוע אחד, ללא מנוע מקביל	0	0	3	src/lib/research/researchComposerW2.358.test.js	-	OWNER_CONFIRMS_EVIDENCE
+engine_governance_registry_authority_law	3	engine_governance_registry_authority_law	gematria	DB	הרישום הוא הסמכות; SCANNABLE שער נפרד	0	0	0	-	version 1->3; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+experience_governance_foundation_v1_law	11	experience_governance_foundation_v1_law	experience_ui	CI	טעינה ממוקדת, תקציב מעטפת ושימור יכולות	1	1	0	test/world-topic-gallery-state-map-2029.test.mjs	version 10->11; text changed	NONE
+foundation_closure_protocol_law	8	foundation_closure_protocol_law	foundation_governance	PG	סגירה מלמטה למעלה ושער הסגירה	1	1	0	test/analytics-google-seo-closure-20261118.test.mjs	-	NONE
+gematria_auto_registry_law	3	project_codex.gematria_engine	gematria	DB	קליטה אוטומטית ל־gematria_words	0	0	2	src/lib/research/unitPublishedHtml2029.test.js	version 2->3; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+gematria_db_first_and_enrich_law	3	project_codex.gematria_engine	gematria	OR	כלל עבודה לסוכן/בוט: מאגר קודם	0	0	0	-	-	NONE
+gematria_engine_law	2	project_codex.gematria_engine	gematria	CI	מחשבון: בדיקות זהב ושער אימות קנוני	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	-	OWNER_CONFIRMS_EVIDENCE
+golden_entity_law	4	truth_axes_foundation_law	truth_governance	OR	אוצרות אינה אמת; החלטת Human Gate	0	0	0	-	-	NONE
+graph_privacy_foundation_law	1	person_foundation_contract_law	security_privacy	DB	בעלות פרטיות בגרף ב־RLS וב־RPC	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+identity_architecture_law	1	person_foundation_contract_law	person_identity	DB	אנונימי→חשבון: אימות והרשאות	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+inter_agent_coordination_law	19	inter_agent_coordination_law	agent_governance	PG	שער הסגירה, Hooks ויומן העבודה	0	1	2	test/post-publishing-2029-chain.test.mjs	version 18->19; text changed	NONE
+israel_time_law	1	truth_axes_foundation_law	time_context	RT	שעון ישראל בכל חותמת וזמן	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+ktiv_male_haser_repair_law	2	research_intake_foundation_contract_law	representation_taxonomy	RT	וריאנטים כתיביים במנוע	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+legacy_content_protocol	3	project_codex.publishing_conventions	publishing_content	DO	תאימות היסטורית לפי צורך; ללא מערכת פעילה	0	1	1	scripts/test-g3-canonical-data-inventory-projection.mjs	version 2->3; text changed	NONE
+live_state_resolution_law	3	live_state_sync_law	live_release_governance	PG	מצב חי נקבע מהמקור החי (פתיחת סשן)	0	1	1	tests/sql/raziel_phase_m_cross_surface_golden_v1.sql	-	NONE
+live_state_sync_law	1	live_state_sync_law	live_release_governance	PG	מקומי אינו מצב חי (פתיחת סשן)	0	0	1	src/lib/roadmapParser.test.js	-	NONE
+logo_integrity_law	4	sod1820_canonical_identity_law	brand_design	ST	לוגו כחתימה בלתי נפרדת	0	0	0	-	version 3->4; owner changed; text changed	OWNER_CONFIRMS_EVIDENCE
+master_anchor_1820_law	1	reality_graph_law	reality_graph	OR	סמנטיקת מוצר: בולט כשאמיתי	0	0	0	-	-	NONE
+method_lifecycle	2	canonical_methods_registry_law	gematria	DB	מחזור חיי שיטה במרשם	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+method_priority	1	project_codex.gematria_engine	gematria	RT	עדיפות מחקר בחיפוש	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+mobile_acceptance_law	1	experience_governance_foundation_v1_law	experience_ui	CI	Mobile + Accessibility Acceptance (320/360/390)	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+moment_clock_law	2	project_codex.numeric_rule_family_index	numeric_research	CI	שעון 24/12 ושיטת הרגע	2	0	3	src/lib/research/goldenProjectorModes.test.js	-	NONE
+no_kolel_no_additions	1	project_codex.gematria_engine	gematria	RT	ללא כולל במנוע החישוב	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+no_row_without_number_law	1	project_codex.numeric_rule_family_index	numeric_research	RT	שורה מציגה ערך גימטרי	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+number_page_law	1	project_codex.numeric_rule_family_index	numeric_research	CI	דף המספר: מקרה כיול ראשון	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	-	OWNER_CONFIRMS_EVIDENCE
+person_foundation_contract_law	6	person_foundation_contract_law	person_identity	DB	הקרנת אדם בבסיס הנתונים	0	0	1	test/person-identity-bridge-foundation.test.mjs	-	OWNER_CONFIRMS_SQL_EVIDENCE
+platform_tiers_law	6	platform_tiers_law	access_product	DB	זכאות ומכסות ב־RLS/RPC ובדגלים	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	version 5->6; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+post_og_image_law	1	project_codex.publishing_conventions	publishing_content	RT	תמונת OG כרסטר באחסון	0	0	1	test/post-publishing-2029-chain.test.mjs	-	WIRE_EXISTING_TEST
+post_system_voice_law	1	project_codex.publishing_conventions	publishing_content	OR	קול המערכת: לשון רבים	0	0	0	-	-	NONE
+preserve_linked_row	1	project_codex.publishing_conventions	publishing_content	DB	שימור שורה מקושרת בניקוי כפילויות	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+raw_vs_curated	1	research_intake_foundation_contract_law	research_intake	DB	הפרדת גולמי ממאוצר	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+raziel_companion_layer_law	3	raziel_companion_layer_law	raziel_ai	DO	שכבת מלווה; נאכפת דרך חוקי רזיאל	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	-	NONE
+raziel_full_answer_and_route_law	4	raziel_companion_layer_law	raziel_ai	RT	מענה מלא ושער השלמה ב־Edge	0	0	0	-	version 3->4; text changed	OWNER_CONFIRMS_EVIDENCE
+raziel_group_privacy_law	1	raziel_companion_layer_law	raziel_ai	RT	פרטיות קבוצה מול DM	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+raziel_response_contract	1	raziel_companion_layer_law	raziel_ai	RT	הממשק מרנדר את מה שקיבל	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+raziel_routing_law	4	raziel_companion_layer_law	raziel_ai	RT	ניתוב בחוזה קשיח	0	0	0	-	version 2->4; text changed	OWNER_CONFIRMS_EVIDENCE
+raziel_voice_law	1	raziel_companion_layer_law	raziel_ai	OR	פרסונה אחת	0	0	0	-	-	NONE
+raziel_whatsapp_access_adapter_law	1	raziel_companion_layer_law	raziel_ai	DB	raziel_access ב־wa_vip_senders	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+reality_graph_law	8	reality_graph_law	reality_graph	CI	גרף אחד, מרכז ישות	1	1	6	scripts/test-one-tree-content-contract.mjs	-	NONE
+reality_stream_law	1	reality_graph_law	reality_graph	RT	זרם המציאות כעדשה אחת	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+relative_time_display_law	5	truth_axes_foundation_law	time_context	RT	תאריך עברי ולועזי בכל משטח זמן	0	0	0	-	version 4->5; text changed	OWNER_CONFIRMS_EVIDENCE
+research_gold_hints_law	5	research_gold_hints_law	reality_world_ranking	RT	דירוג ואוצרות מוסברים	0	0	1	scripts/test-2029-topic-surface.mjs	version 4->5; text changed	WIRE_EXISTING_TEST
+research_intake_foundation_contract_law	14	research_intake_foundation_contract_law	research_intake	DB	חוזה קליטה	0	1	3	src/lib/research/researchComposerW2.runtime.test.js	version 13->14; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+research_object_identity_invariant_law	4	docs/research-studio-v1-contract.md	research_os	DB	זהות אובייקט מחקר	0	0	0	-	version 2->4; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+research_strategy_layer_law	18	research_strategy_layer_law	research_os	RT	שכבת אסטרטגיית מחקר	0	0	9	scripts/test-replayable-golden-no-black-box.mjs	version 17->18; text changed	WIRE_EXISTING_TEST
+research_workspace_law	5	research_workspace_law	research_os	RT	סביבת מחקר	0	0	2	test/g3-client-correlation.test.mjs	-	WIRE_EXISTING_TEST
+root_exception	1	project_codex.numeric_rule_family_index	numeric_research	DO	סיווג מספרים; נאכף דרך חוק דף המספר	0	0	0	-	-	NONE
+shared_expression_extraction_contract_v1	1	research_intake_foundation_contract_law	research_intake	ST	שיטת חילוץ אחת	0	0	1	test/expression-extract-boundary.test.mjs	-	OWNER_CONFIRMS_EVIDENCE
+shitat_haechad_alef_law	2	project_codex.numeric_rule_family_index	numeric_research	CI	שיטת האחד	3	0	5	src/lib/research/eventSystemMethodRuntime.test.js	version 1->2; text changed	NONE
+signal_vs_curation	2	truth_axes_foundation_law	truth_governance	OR	אות מול אוצרות	0	0	0	-	-	NONE
+site_flags_lock_law	3	site_flags_lock_law	site_availability	CI	דגלי יכולת: חוק אחד שרשרת אחת	1	0	0	test/lock-actions-tools-2029.test.mjs	-	NONE
+sod1820_canonical_identity_law	6	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	ST	זהות המותג	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	version 5->6; owner changed; text changed	NONE
+source_video_publish_law	1	research_intake_foundation_contract_law	research_intake	OR	פרסום סרטון מקור לפי הוראה	0	0	0	-	-	NONE
+subscription_funnel_law	22	subscription_funnel_law	subscription_follow	RT	מנוע משפך אחד	0	1	1	test/admin-system-health-contract.test.mjs	-	WIRE_EXISTING_TEST
+system_suggestions_law	7	system_suggestions_law	system_intelligence	RT	המערכת מציעה ואינה משנה את עצמה	0	0	3	scripts/test-replayable-golden-no-black-box.mjs	-	WIRE_EXISTING_TEST
+testimony_not_prophecy	1	els_research_layer_law	els_cipher	OR	ניסוח רשמי של הצופן	0	0	0	-	-	NONE
+traffic_intelligence_law	14	traffic_intelligence_law	traffic_analytics	CI	הגדרות המדידה	2	1	9	test/bot-observability-migrations.test.mjs	version 11->14; text changed	NONE
+truth_axes_foundation_law	6	truth_axes_foundation_law	truth_governance	ST	ארבעה צירים נפרדים	0	0	3	src/lib/research/researchW2FoundationHardening.test.js	version 3->6; text changed	OWNER_CONFIRMS_EVIDENCE
+unified_credit_system	1	platform_tiers_law	access_product	DB	קרדיט אחד, ספר חשבונות	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+unified_tags_law	1	research_intake_foundation_contract_law	representation_taxonomy	DB	tags כמקור אמת	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+verify_seal_manual_only	3	truth_axes_foundation_law	truth_governance	RT	חותם אימות ידני בלבד	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+video_transcription_law	3	content_translation_law	localization	DB	video_transcripts כמקור אמת	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	version 1->3; text changed	OWNER_CONFIRMS_SQL_EVIDENCE
+word_approval_required_law	1	research_intake_foundation_contract_law	research_intake	DB	is_verified=false עד אישור אדמין	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+work_log_authority_law	2	work_log_authority_law	live_release_governance	DB	הרשאות get_work_log_current (SECURITY DEFINER)	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE
+workspace_layout_standard	2	research_workspace_law	research_os	RT	אזורים סמנטיים ופריסה מתאימה	0	0	0	-	-	OWNER_CONFIRMS_EVIDENCE
+worlds_color_law	2	SOD1820_DESIGN_CONTRACT_V2.md	brand_design	ST	פלטת עולמות אחת (src/lib/worlds.js)	0	1	0	scripts/test-g1-agent-routing-smoke.mjs	version 1->2; owner changed; text changed	NONE
+writer_material_home_law	7	research_intake_foundation_contract_law	research_intake	CI	בית חומר כתב	1	0	0	test/writer-material-home-v7-proposal.test.mjs	version 6->7; text changed	NONE
+zero_navigation	1	project_codex.numeric_rule_family_index	numeric_research	CI	האפס הנע	3	0	3	src/lib/research/eventSystemMethodRuntime.test.js	-	NONE
+zero_scale_law	1	project_codex.numeric_rule_family_index	numeric_research	CI	זיקת האפסים	3	0	5	src/lib/research/eventSystemMethodRuntime.test.js	-	NONE
+zuriel_surname_privacy_law	1	person_foundation_contract_law	security_privacy	DB	blocklist וניקוי בצינורות הקליטה	0	0	0	-	-	OWNER_CONFIRMS_SQL_EVIDENCE

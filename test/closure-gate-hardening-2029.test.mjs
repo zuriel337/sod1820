@@ -186,14 +186,16 @@ test("8 contract versus implementation: no completion while a relevant requireme
   const ev = { stage: "VERIFIED", why: "x", files: ["src/pages/Home2029Page.jsx", "src/components/followCenter2029/WatchControl2029.jsx"] };
   const impl = "חוזה: canonical_ui_components_law v13 §3 · IMPLEMENTED(test/button-family-guard-2029.test.mjs)";
   const follow = "חוזה: subscription_funnel_law v22 §WatchButton-קנוני-יחיד · IMPLEMENTED(src/components/WatchButton.jsx)";
+  // Capability preservation (3.12.2026): the same UI files now also need a behavioural line per touched domain (see capability-gate-2029.test.mjs).
+  const cap = ["שימור יכולות: design · PRESERVED(test/footer-2029.test.mjs)", "שימור יכולות: buttons · PRESERVED(test/footer-2029.test.mjs)"];
   const fileExists = f => ["test/button-family-guard-2029.test.mjs", "src/components/WatchButton.jsx"].includes(f);
   const opts = { fileExists };
   // the reference case as it stands: home draws variant 2029, a post opens a dialog with check2029 — an OPEN requirement
   const openLine = "חוזה: subscription_funnel_law v22 §WatchButton-קנוני-יחיד · OPEN(בית: variant 2029; פוסט: כפתור מעקב שפותח דיאלוג עם check2029; אין בדיקת אחידות)";
-  assert.equal(afterGate(block("VERIFIED", impl, follow, "הושלם"), ev, opts).verdict, "OK");
+  assert.equal(afterGate(block("VERIFIED", impl, follow, ...cap, "הושלם"), ev, opts).verdict, "OK");
   const blocked = afterGate(block("VERIFIED", impl, openLine, "הושלם"), ev, opts);
   assert.equal(blocked.verdict, "INCOMPLETE"); assert.match(blocked.problems.join(" "), /הושלם.*דרישות חוזה פתוחות.*subscription_funnel_law/, "done is blocked by an OPEN requirement");
-  assert.equal(afterGate(block("IMPLEMENTED · BRANCH-ONLY", impl, openLine), { ...ev, stage: "IMPLEMENTED" }, opts).verdict, "OK", "honest partial work may be reported without 'done'");
+  assert.equal(afterGate(block("IMPLEMENTED · BRANCH-ONLY", impl, openLine, ...cap), { ...ev, stage: "IMPLEMENTED" }, opts).verdict, "OK", "honest partial work may be reported without 'done'");
   assert.match(afterGate(block("IMPLEMENTED", "חוזה: אין חוזה שחל · משימה פנימית"), { ...ev, stage: "IMPLEMENTED" }, opts).problems.join(" "), /אינו תקף/, "'no contract applies' is refused when UI files were touched");
   assert.match(afterGate(block("IMPLEMENTED", impl), { ...ev, stage: "IMPLEMENTED" }, opts).problems.join(" "), /subscription_funnel_law/, "a follow/watch file needs the follow owner's line");
   assert.match(afterGate(block("IMPLEMENTED"), { ...ev, stage: "IMPLEMENTED", files: ["scripts/x.mjs"] }, opts).problems.join(" "), /חסרה שורת חוזה/, "silence is not 'no contract applies'");
