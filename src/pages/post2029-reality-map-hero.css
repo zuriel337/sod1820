@@ -91,6 +91,8 @@
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover .sod29-canonical-media-image.is-primary{object-fit:cover!important;border-radius:0}
 
 @media (max-width:560px){
+  /* on a phone the numeral sits behind the title and is quieter, so it never competes with the date and the chips */
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{inset-block-start:min(33%,12rem);-webkit-text-stroke-width:1.25px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
 }
