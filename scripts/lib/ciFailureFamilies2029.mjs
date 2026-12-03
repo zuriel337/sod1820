@@ -1,0 +1,179 @@
+// CI failure families (task family 337, 3.12.2026). Reads what CI already records — runs, failed jobs, the lines of their logs — and answers three questions:
+//   1. which family does a failure belong to (code, contract, capability loss, flaky, infrastructure, duplicate work, a check that ran too late),
+//   2. what would have prevented it, and at which point (before the work starts, at declaration, before push, in the closure block, or only in CI),
+//   3. what did it cost (wall-clock minutes, reruns, rework cycles).
+// Pure functions, no network, no writes. It is a lens on the existing gates, not a new gate: nothing here blocks, skips, reruns or relaxes a test.
+// "Cost" is wall-clock time of failed jobs and runs, not billed runner minutes (jobs run in parallel and billing rounds up).
+
+export const FAMILIES = Object.freeze({
+  CODE: { he: "כשל קוד", about: "התנהגות או בנייה שבורה בקוד שהשתנה" },
+  CONTRACT: { he: "כשל חוזה", about: "בדיקה שמצמידה חוזה (טקסט מקור, תקציב, רשימה סגורה, SQL, אכיפה) והשינוי הפר אותו" },
+  CAPABILITY_LOSS: { he: "אובדן יכולת", about: "שער השימור מצא יכולת שנגרעה בלי החלטה" },
+  FLAKY: { he: "בדיקה בלתי יציבה", about: "כשל שנראה כזמן קצוב או מרוץ ולא כהפרה; מאושר רק אם הרצה חוזרת על אותו SHA עברה" },
+  INFRA: { he: "כשל תשתית", about: "רשת, רג׳יסטרי, מגבלת קצב, ריצן או דיסק" },
+  DUPLICATE_WORK: { he: "עבודה כפולה", about: "ריצה שבוטלה כי נדחפה חדשה, או אותה סיבת שורש שנתקנה בכמה ענפים" },
+  LATE_RUN: { he: "בדיקה שבוצעה מאוחר מדי", about: "בדיקה דטרמיניסטית וזולה שאפשר היה להריץ לפני הדחיפה, ונתפסה רק ב־CI" },
+});
+export const FAMILY_KEYS = Object.freeze(Object.keys(FAMILIES));
+// A job that only reports the verdict of its siblings: its failure is not a cause, so it is attributed to the sibling and not counted twice.
+const AGGREGATE_STEPS = /^Require all contract and browser jobs$|^Enforce canary outcome$/i;
+
+// Ordered; the first rule whose pattern matches the evidence wins. `at` is where the same check could have run:
+//   START (before work: know the contracts), DECLARE (scope is known), PRE_PUSH (seconds, local), AFTER (closure block), BUILD (a build is needed first), CI (only CI can).
+// Patterns look at the log lines only, never at a step's name (a step called "capability sources" is not a capability loss).
+export const RULES = Object.freeze([
+  { id: "infra-network", family: "INFRA", re: /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|rate limit exceeded|API rate limit|No space left on device|runner has received a shutdown signal|lost communication with the server|npm ERR! (?:network|code E(?:CONN|TIMEDOUT|AI_AGAIN))|Unable to (?:download|resolve)|\b50[234]\b (?:Bad Gateway|Service Unavailable|Gateway Time-?out)|TLS handshake/i,
+    at: "CI", prevent: "לא לתקן קוד. הרצה חוזרת אחת רשומה (סיבה, מזהה ריצה), ולא נספרת נגד הענף; שלוש בשבוע באותו שלב נפתחות כמשימת תשתית לבעלים" },
+  { id: "capability-loss", family: "CAPABILITY_LOSS", re: /שימור יכולות|נגרעה יכולת|capability[- ]?(?:loss|regression)|surface regression[s]? found|REMOVED_WITHOUT_DECISION/i,
+    at: "DECLARE", prevent: "בהצהרה: להציג את היכולות והחוזים בתחום (שער היכולות כבר מחשב אותם), ולהחליט מראש מה נשמר; בסגירה: שורת שימור יכולות עם בדיקה שרצה על הקומיט" },
+  { id: "stale-generated-map", family: "LATE_RUN", re: /site-action-map-2029\.json is stale|map-site-actions-2029\.mjs --check|generated .* is stale|is stale: run node scripts\//i,
+    at: "PRE_PUSH", prevent: "לפני push: node scripts/map-site-actions-2029.mjs --check (שניות); אם התיישן, להריץ בלי --check ולהוסיף לקומיט. נגזרת, לא נכתבת ביד" },
+  { id: "shell-budget", family: "CONTRACT", re: /shell budget: FAIL|public_reading_shell_budget_failed/i, late: true,
+    at: "BUILD", prevent: "חוק המהירות סעיף 2: npm run build על העץ הסופי לפני מסירה (השער רץ ב־postbuild). בהצהרה: אם התחום מייבא את המעטפת (Sod2029Shell, SystemFrame2029) לציין שנדרשת בנייה. אסור להעלות baseline" },
+  { id: "rule-or-sql-guard", family: "CONTRACT", re: /rule guard|rule-tree-writers|SQL files that mention public\.nodes|GROUP_REPLY_PROOF|precondition: v\d+ already exists|SQL \d+ checks|settled snapshot lives/i,
+    at: "DECLARE", prevent: "בהצהרה על SQL/מיגרציה: לפתוח את רשימות ההתאמה של השער (cl16-rule-tree-writers.json וכד׳) ולעדכן אותן באותו קומיט" },
+  { id: "enforcement-scenarios", family: "CONTRACT", re: /UNEXPECTED OUTCOME|MISMATCH|review branches are an exact, recorded allowlist|exact, recorded allowlist/i,
+    at: "PRE_PUSH", prevent: "שינוי בקוד האכיפה: node --test על חבילת השער לפני push (דקות ספורות); רשימות מותרים נרשמות, לא נגזרות מתבנית" },
+  { id: "hash-pin", family: "CONTRACT", re: /expected: '[0-9a-f]{16,}'/i, late: true,
+    at: "DECLARE", prevent: "בדיקה שמצמידה גיבוב של קובץ או תוצר נגזר: בהצהרה לרשום אותה (testsPinning); אם השינוי מכוון — לעדכן את הגיבוב באותו קומיט, ולא להחליש את הבדיקה" },
+  { id: "source-pin", family: "CONTRACT", re: /The input did not match the regular expression|^\s*expected: \/[^/].*\/[a-z]*,?\s*$|ERR_ASSERTION[^\n]*(?:regular expression|\bmatch\b)/im, late: true,
+    at: "DECLARE", prevent: "בהצהרה: לרשום אילו בדיקות קוראות את הקבצים בתחום (testsPinning); לפני push להריץ רק אותן. שינוי מכוון בקוד מחייב עדכון הבדיקה שמצמידה אותו באותו קומיט" },
+  { id: "browser-timeout", family: "FLAKY", re: /Timeout \d+ms exceeded|TimeoutError|locator\.(?:waitFor|click): Timeout|page\.waitForFunction: Timeout/i,
+    at: "CI", prevent: "לא להסתיר ולא להחליש. הרצה חוזרת על אותו SHA מתועדת: אם עברה — FLAKY מאושרת עם שם הבדיקה; אם נכשלה — כשל קוד. שתי הכרעות מאושרות באותה בדיקה בשבועיים פותחות משימת ייצוב לבעליה" },
+  { id: "behavior-assertion", family: "CODE", re: /not ok \d+|test:fail|✖ |expect\((?:received|locator|scrollWidth|page)|FAIL |\b\d+ failed\b|\bfailed\b.*\d+ passed|expected:\s*\d|expected: (?:true|false|\[)/i,
+    at: "AFTER", prevent: "בדיקת דפדפן מוכרת אינה רצה בשער המקומי: לפני מסירה להפעיל את עבודת ה־CI שמכסה את הקבצים ששונו ולצרף את מזהה הריצה על ה־SHA" },
+]);
+export const FALLBACK = Object.freeze({ id: "unclassified", family: "CODE", at: "AFTER", prevent: "לא סווג: נקרא ידנית ונוסף כלל כשהסיבה ברורה" });
+
+export function classifyJob({ job = "", steps = [], lines = [] } = {}) {
+  const step = (steps || [])[0] || "";
+  if (AGGREGATE_STEPS.test(step)) return { family: null, rule: "aggregate", derived: true, at: "CI", prevent: "תוצאה נגזרת של עבודות אחיות בריצה; הסיבה נרשמת על האחות", confidence: "high" };
+  const text = (lines || []).join("\n");
+  for (const r of RULES) if (r.re.test(text)) return { family: r.family, rule: r.id, derived: false, at: r.at, late: !!r.late, prevent: r.prevent, confidence: r.family === "FLAKY" ? "suspected" : r.id === "behavior-assertion" ? "medium" : "high" };
+  return { family: FALLBACK.family, rule: FALLBACK.id, derived: false, at: FALLBACK.at, prevent: FALLBACK.prevent, confidence: "low" };
+}
+
+const mins = (a, b) => { const x = Date.parse(a), y = Date.parse(b); return Number.isFinite(x) && Number.isFinite(y) && y >= x ? (y - x) / 6e4 : 0; };
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
+const round = (n, d = 1) => n == null ? null : Math.round(n * 10 ** d) / 10 ** d;
+
+// runs: GitHub run objects ({id,name,conclusion,head_branch,head_sha,created_at,updated_at,run_started_at,run_attempt,event}).
+// failedJobs: [{job, job_id, run, started, completed, steps:[failed step]}]; evidence: Map|object job_id -> lines.
+export function analyze({ runs = [], failedJobs = [], evidence = {} }) {
+  const ev = id => evidence instanceof Map ? evidence.get(id) : evidence[id];
+  const runById = new Map(runs.map(r => [r.id, r]));
+  const dur = r => mins(r.run_started_at || r.created_at, r.updated_at);
+  // per job
+  const byRunJobs = new Map();
+  const jobs = failedJobs.map(j => ({ ...j, run_: runById.get(j.run), minutes: mins(j.started, j.completed), ...classifyJob({ job: j.job, steps: j.steps, lines: ev(j.job_id) || [] }) }));
+  for (const j of jobs) (byRunJobs.get(j.run) || byRunJobs.set(j.run, []).get(j.run)).push(j);
+  // an aggregate job takes the family of the first real failure in its run; if there is none it stays unattributed (never invented)
+  for (const j of jobs) if (j.derived) { const cause = (byRunJobs.get(j.run) || []).find(x => !x.derived); j.family = cause?.family ?? null; j.derivedFrom = cause?.job_id ?? null; }
+  const roots = jobs.filter(j => !j.derived);
+  // same sha, same workflow: a failure followed by a success on that very sha = confirmed rerun recovery (the only proof of instability)
+  const key = r => `${r.head_sha}|${r.name}`, groups = new Map();
+  for (const r of runs) (groups.get(key(r)) || groups.set(key(r), []).get(key(r))).push(r);
+  const recovered = new Set();
+  for (const [k, g] of groups) { g.sort((a, b) => a.created_at < b.created_at ? -1 : 1); const f = g.find(r => r.conclusion === "failure"); if (f && g.some(r => r.conclusion === "success" && r.created_at > f.created_at)) recovered.add(k); }
+  for (const j of roots) if (j.family === "FLAKY" && j.run_ && recovered.has(key(j.run_))) { j.confidence = "confirmed"; j.confirmedByRerun = true; }
+  // the same signature on more than one branch = one root cause paid for several times
+  const sigBranches = new Map();
+  for (const j of roots) { const b = j.run_?.head_branch; if (!b) continue; const s = `${j.job}|${j.rule}`; (sigBranches.get(s) || sigBranches.set(s, new Set()).get(s)).add(b); }
+  for (const j of roots) { const s = sigBranches.get(`${j.job}|${j.rule}`); j.repeatedOnBranches = s && s.size > 1 ? s.size : 0; }
+  // run-level
+  const failedRuns = runs.filter(r => r.conclusion === "failure"), cancelled = runs.filter(r => r.conclusion === "cancelled");
+  const newerSameLine = r => runs.some(x => x.id !== r.id && x.name === r.name && x.head_branch === r.head_branch && x.created_at > r.created_at);
+  const superseded = cancelled.filter(newerSameLine);
+  const sameShaTwice = [...groups.values()].filter(g => g.length > 1 && new Set(g.map(r => r.event)).size > 1).length;
+  // rework: after a failure on a (branch, workflow), how long until the next success on a different sha
+  const lines = new Map(); for (const r of runs) if (r.head_branch) (lines.get(`${r.head_branch}|${r.name}`) || lines.set(`${r.head_branch}|${r.name}`, []).get(`${r.head_branch}|${r.name}`)).push(r);
+  const toGreen = []; let cycles = 0, neverGreen = 0; const churn = [];
+  for (const [k, g] of lines) { g.sort((a, b) => a.created_at < b.created_at ? -1 : 1); let n = 0; for (let i = 0; i < g.length; i++) if (g[i].conclusion === "failure") { cycles++; n++; const nx = g.slice(i + 1).find(x => x.head_sha !== g[i].head_sha && x.conclusion === "success"); if (nx) toGreen.push(mins(g[i].created_at, nx.created_at)); else neverGreen++; } if (n >= 3) churn.push({ line: k, failures: n }); }
+  const fam = {}; for (const f of FAMILY_KEYS) fam[f] = { jobs: 0, minutes: 0, branches: new Set(), derived: 0, late: 0, repeated: 0 };
+  for (const j of jobs) { const f = j.family; if (!f) continue; const t = fam[f]; if (j.derived) { t.derived++; continue; } t.jobs++; t.minutes += j.minutes; if (j.run_?.head_branch) t.branches.add(j.run_.head_branch); if (j.late) t.late++; if (j.repeatedOnBranches) t.repeated++; }
+  fam.DUPLICATE_WORK.jobs = superseded.length; fam.DUPLICATE_WORK.minutes = superseded.reduce((s, r) => s + dur(r), 0);
+  const rules = {}; for (const j of roots) { const r = rules[j.rule] ||= { family: j.family, jobs: 0, minutes: 0, at: j.at, prevent: j.prevent, late: !!j.late }; r.jobs++; r.minutes += j.minutes; }
+  const total = n => n.reduce((s, x) => s + x, 0);
+  return {
+    runs: runs.length, window: { from: runs.map(r => r.created_at).sort()[0] ?? null, to: runs.map(r => r.created_at).sort().at(-1) ?? null },
+    conclusions: runs.reduce((m, r) => (m[r.conclusion || "none"] = (m[r.conclusion || "none"] || 0) + 1, m), {}),
+    failedRuns: failedRuns.length, cancelledRuns: cancelled.length, supersededCancels: superseded.length, reruns: runs.filter(r => (r.run_attempt || 1) > 1).length, sameShaDifferentEvents: sameShaTwice,
+    failedJobs: jobs.length, rootJobs: roots.length, derivedJobs: jobs.length - roots.length, unclassifiedRoots: roots.filter(j => j.rule === "unclassified").length, lowConfidenceRoots: roots.filter(j => j.confidence === "low").length,
+    recoveredOnSameSha: recovered.size, confirmedFlaky: roots.filter(j => j.confirmedByRerun).length,
+    families: Object.fromEntries(Object.entries(fam).map(([k, v]) => [k, { ...v, minutes: round(v.minutes), branches: v.branches.size }])),
+    rules: Object.fromEntries(Object.entries(rules).sort((a, b) => b[1].jobs - a[1].jobs).map(([k, v]) => [k, { ...v, minutes: round(v.minutes) }])),
+    cost: { failedRunWallMinutes: round(total(failedRuns.map(dur))), cancelledRunWallMinutes: round(total(cancelled.map(dur))), failedJobWallMinutes: round(total(roots.map(j => j.minutes))), medianMinutesFailedRun: round(median(failedRuns.map(dur))) },
+    rework: { failureCycles: cycles, laterGreenOnNewSha: toGreen.length, neverGreenInWindow: neverGreen, medianMinutesToGreen: round(median(toGreen)), p90MinutesToGreen: round(pct(toGreen, 0.9)), churnLines: churn.sort((a, b) => b.failures - a.failures).slice(0, 8) },
+    jobs,
+  };
+}
+
+// Which tests read these files (by path, or by the base name of a module) — the contracts to know before editing them. `tests` is {path: text}.
+export function testsPinning(paths, tests) {
+  const out = [];
+  const names = paths.map(p => ({ p, base: p.split("/").pop().replace(/\.[^.]+$/, ""), full: p }));
+  for (const [file, text] of Object.entries(tests)) {
+    const hit = names.filter(n => text.includes(n.full) || (n.base.length >= 6 && new RegExp(`\\b${n.base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)));
+    if (hit.length) out.push({ test: file, files: hit.map(h => h.p), reads: /readFileSync|fs\.read|import\(.*\?raw|\?raw/.test(text) ? "מקור" : "התנהגות" });
+  }
+  return out.sort((a, b) => b.files.length - a.files.length || a.test.localeCompare(b.test));
+}
+
+// Checks that are cheap, deterministic and tied to a kind of file: what to run before push, so that CI is not the first place they run.
+// Each entry names an existing script; nothing here is new tooling.
+export const PREFLIGHT = Object.freeze([
+  { id: "action-map", when: /^(?:src\/|scripts\/map-site-actions|docs\/site-action-map)/, run: "node scripts/map-site-actions-2029.mjs --check", seconds: 10, why: "מפת הפעולות נגזרת מהקוד; התיישנות נתפסה רק ב־CI, בשישה ענפים בחלון 1–3.12.2026", needs: "vite (npm ci)" },
+  { id: "shell-budget", when: /^src\/(?:components\/)?(?:Sod2029Shell|SystemFrame2029)|^src\/.*(?:Shell2029|SystemFrame2029)/, run: "npm run build", seconds: 240, why: "תקציב המעטפת רץ ב־postbuild בלבד (חוק המהירות 2); אין להעלות baseline" },
+  { id: "gate-suite", when: /^scripts\/(?:closure-gate|lib\/(?:capabilityGate|ownershipLease|ciFailureFamilies))|^test\/(?:closure-gate|capability-gate|ownership-lease|ci-failure)/, run: "node --test test/closure-gate-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/capability-gate-2029.test.mjs", seconds: 30, why: "שינוי בקוד האכיפה: שערי החוזה רצים בכל PR" },
+  { id: "sql-lists", when: /^(?:supabase\/|sql\/).*\.sql$|rule-tree-writers/, run: "node --test test/ --test-name-pattern=\"rule guard\"", seconds: 60, why: "רשימות ההתאמה של כללי ה־SQL נבדקות ב־security-sql-contracts" },
+]);
+export function preflightFor(paths) {
+  return PREFLIGHT.filter(c => paths.some(p => c.when.test(p))).map(({ id, run, seconds, why, needs }) => ({ id, run, seconds, why, ...(needs ? { needs } : {}) }));
+}
+
+// ---- evidence and collection (fetchers are injected: tests pass fakes, the gate passes `gh api`) ----
+
+const NOISE = /INEFFECTIVE_DYNAMIC_IMPORT|dist\/assets|\bkB\b|^\s*at |node:internal|^\(!\)|^##\[(?:group|endgroup|debug|command)\]/;
+const SIGNAL = /##\[error\]|not ok \d+|test:fail|✖ |expect\((?:received|locator|scrollWidth|page)|\b\d+ failed\b|AssertionError|ERR_ASSERTION|expected: |is stale|shell budget: FAIL|public_reading_shell_budget_failed|MISMATCH|UNEXPECTED OUTCOME|Timeout \d+ms|TimeoutError|ECONN|ETIMEDOUT|ENOTFOUND|rate limit|No space left|FAIL /i;
+// The lines of a job log that say why it failed: those near the first error mark plus every explicit failure line, build noise removed, bounded.
+export function evidenceLines(logText, { max = 14 } = {}) {
+  const L = String(logText || "").replace(/\r/g, "").split("\n").map(l => l.replace(/^\S+Z /, "").replace(/\x1b\[[0-9;]*m/g, "").replace(/\[\d+[A-Z]/g, "").trim()).filter(l => l && !NOISE.test(l));
+  const e = L.findIndex(l => l.startsWith("##[error]"));
+  const near = new Set((e < 0 ? [] : L.slice(Math.max(0, e - 80), e + 1)).filter(l => SIGNAL.test(l)));
+  const all = L.filter(l => /test:fail|✖ |expect\((?:received|locator|scrollWidth|page)|\b\d+ failed\b|is stale|shell budget: FAIL|public_reading_shell_budget_failed|Timeout \d+ms|TimeoutError/.test(l));
+  return [...new Set([...all, ...near])].slice(0, max).map(l => l.slice(0, 200));
+}
+
+// Runs of the window, their failed jobs and the evidence lines. `api.json(path)` -> parsed JSON, `api.text(path)` -> raw text. Read-only, bounded by `limit` runs.
+export function collectHistory(api, { repo, limit = 300 } = {}) {
+  const runs = []; const per = 100;
+  for (let page = 1; runs.length < limit; page++) {
+    const r = api.json(`repos/${repo}/actions/runs?per_page=${per}&page=${page}`);
+    const list = r?.workflow_runs || []; if (!list.length) break;
+    for (const x of list) runs.push({ id: x.id, name: x.name, conclusion: x.conclusion, event: x.event, head_branch: x.head_branch, head_sha: x.head_sha, created_at: x.created_at, run_started_at: x.run_started_at, updated_at: x.updated_at, run_attempt: x.run_attempt });
+    if (list.length < per) break;
+  }
+  runs.length = Math.min(runs.length, limit);
+  const failedJobs = [], evidence = {};
+  for (const r of runs.filter(x => x.conclusion === "failure")) {
+    const js = api.json(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=100&filter=latest`)?.jobs || [];
+    for (const j of js.filter(x => x.conclusion === "failure")) {
+      failedJobs.push({ job: j.name, job_id: j.id, run: r.id, started: j.started_at, completed: j.completed_at, steps: (j.steps || []).filter(s => s.conclusion === "failure").map(s => s.name) });
+      try { evidence[j.id] = evidenceLines(api.text(`repos/${repo}/actions/jobs/${j.id}/logs`)); } catch { evidence[j.id] = []; }
+    }
+  }
+  return { runs, failedJobs, evidence };
+}
+
+// Plain-language report lines (Hebrew), the numbers as they are; what was not measured is said.
+export function reportLines(a) {
+  const f = a.families, pc = (n, d) => d ? `${Math.round(100 * n / d)}%` : "—";
+  const out = [];
+  out.push(`חלון: ${a.window.from?.slice(0, 16) || "?"} עד ${a.window.to?.slice(0, 16) || "?"} · ${a.runs} ריצות · ${a.failedRuns} נכשלו (${pc(a.failedRuns, a.runs)}) · ${a.cancelledRuns} בוטלו (${a.supersededCancels} כי נדחפה ריצה חדשה לאותו ענף ותהליך) · ${a.reruns} הרצות חוזרות`);
+  out.push(`עבודות שנכשלו: ${a.failedJobs} · מהן סיבות עצמאיות ${a.rootJobs} ונגזרות ${a.derivedJobs} (עבודת אגרגציה שאינה סיבה) · לא סווגו: ${a.unclassifiedRoots}`);
+  for (const k of FAMILY_KEYS) { const v = f[k]; if (k === "DUPLICATE_WORK") out.push(`${FAMILIES[k].he}: ${v.jobs} ריצות שבוטלו · ${v.minutes} דקות קיר`); else out.push(`${FAMILIES[k].he}: ${v.jobs} עבודות · ${v.minutes} דקות קיר · ${v.branches} ענפים${v.late ? ` · מתוכן ${v.late} שאפשר היה להריץ מקומית לפני הדחיפה` : ""}${k === "FLAKY" ? ` · מאושרות בהרצה חוזרת על אותו SHA: ${a.confirmedFlaky} (שאר החשד)` : ""}`); }
+  out.push(`עבודה חוזרת: ${a.rework.failureCycles} מחזורי כשל · ${a.rework.laterGreenOnNewSha} הגיעו לירוק ב־SHA חדש · חציון ${a.rework.medianMinutesToGreen} דקות עד ירוק, P90 ${a.rework.p90MinutesToGreen} · ${a.rework.neverGreenInWindow} לא הגיעו בחלון`);
+  out.push(`עלות: ${a.cost.failedRunWallMinutes} דקות קיר בריצות שנכשלו, ${a.cost.cancelledRunWallMinutes} בריצות שבוטלו (זמן קיר, לא חיוב ריצנים)`);
+  return out;
+}

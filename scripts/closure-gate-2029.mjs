@@ -26,7 +26,24 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
+import { analyze, collectHistory, preflightFor, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
+import { arbitrate, leasePolicy, leaseRow, leaseRowSql, overlapStrength, revalidate, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
 
+// Ownership lease (scripts/lib/ownershipLease2029.mjs). OFF unless CLOSURE_GATE_LEASE=1 or `git config closure-gate.lease true`; ZURIEL adopts it, not the session.
+export function leaseEnabled(cwd = process.cwd(), env = process.env) {
+  if (env.CLOSURE_GATE_LEASE === "1") return true;
+  try { return run("git", ["config", "--get", "closure-gate.lease"], cwd) === "true"; } catch { return false; }
+}
+// The remote tip's commit time of every branch: a push is the sign of life other sessions can see.
+export function branchActivity(cwd = process.cwd()) {
+  const branches = {};
+  try { for (const l of run("git", ["for-each-ref", "--format=%(refname:lstrip=3)\t%(committerdate:iso-strict)", "refs/remotes/origin"], cwd).split("\n")) { const [b, t] = l.split("\t"); if (b && t && b !== "HEAD") branches[b] = t; } } catch { /* no repository: no activity signal, the log row decides */ }
+  return { branches };
+}
+export function leaseOptions(cwd = process.cwd(), env = process.env, { force = false } = {}) {
+  if (!force && !leaseEnabled(cwd, env)) return null;
+  return { activity: branchActivity(cwd), policy: leasePolicy({ ttlHours: env.CLOSURE_GATE_LEASE_TTL_HOURS ? Number(env.CLOSURE_GATE_LEASE_TTL_HOURS) : undefined }) };
+}
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
 export const CLAIM_WINDOW_HOURS = 72;  // an active claim without a later row older than this is reported, not silently dropped
@@ -264,13 +281,23 @@ function relatedBy(scope, files, { imports, surfaces }) {
 }
 
 // Session start / before writing. Blocks only writing in this scope, only for overlapping undecided work of another task.
-export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, now = Date.now() }) {
+export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, lease = null, now = Date.now() }) {
   if (mode === "READ_ONLY") return { verdict: "ALLOWED_READ_ONLY", exit: 0, notes: ["ביקורת וקריאה אינן נחסמות"] };
   if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, notes: ["היומן לא נקרא: אין לטעון שהתיאום נבדק. כתיבה בתחום הזה נעצרת; קריאה ותחומים שאין בהם ספק נמשכים"] };
+  // Ownership lease (OFF unless `lease` is given; see scripts/lib/ownershipLease2029.mjs): a claim's age is read from its last sign of life (a log row or a push to its branch),
+  // and a lapsed claim does not block. A lapse is not a closure. With `lease` null every line below behaves exactly as before.
+  if (lease) claims = withLeases(claims, { activity: lease.activity, now, policy: lease.policy });
   const who = { taskKey, actor, claimId, session, strict: strictOwnership };
   // Duplicate ownership: the same task_key held by someone who is not me (another actor, or another session of the same actor).
   const sameKey = claims.filter(c => c.taskKey === taskKey && !c.expired);
   const mineClaims = sameKey.filter(c => holdsClaim(c, who)), foreignKey = sameKey.filter(c => !mineClaims.includes(c));
+  // withLeases marks a lapsed claim `expired`, so the returning holder's own claim is looked up among the lapsed ones, not in mineClaims.
+  const mineLapsed = lease ? claims.filter(c => c.taskKey === taskKey && c.expired && c.lease?.state === "LAPSED" && holdsClaim(c, who)) : [];
+  if (lease && !mineClaims.length && mineLapsed.length) {
+    // A session that comes back after its lease ran out does not get its old priority: if the scope was taken meanwhile it has lost it (whatever its first row says).
+    const rv = revalidate({ claims, taskKey, actor, session, claimId, overlaps });
+    if (rv.verdict === "TAKEN_OVER") return { verdict: "LEASE_TAKEN_OVER", exit: 3, rivalClaims: rv.by, blocking: [], continuing: [], notes: rv.instructions };
+  }
   const myFirst = mineClaims.length ? Math.min(...mineClaims.map(c => Date.parse(c.firstAt))) : Infinity;
   const earlierForeign = foreignKey.filter(c => Date.parse(c.firstAt) < myFirst || (Date.parse(c.firstAt) === myFirst && c.id < mineClaims[0]?.id));
   if (earlierForeign.length) return { verdict: "DUPLICATE_OWNERSHIP", exit: 3, rivalClaims: earlierForeign, blocking: [], continuing: [],
@@ -282,21 +309,29 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
     if (!by.length) continue;
     if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
     if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
+    if (lease?.policy?.weakOverlapOpens && overlapStrength(by) === "WEAK") { notes.push(...weakOverlapObligations(it.label)); continue; }
     blocking.push({ ...it, by });
   }
   const raceId = claimId || mineClaims[0]?.ids[0] || null;   // my own claim, by id or by (task, actor, session)
-  const race = raceId ? claimRace(claims, raceId) : null;
+  const race = raceId ? (lease ? arbitrate(claims, raceId, overlaps) : claimRace(claims, raceId)) : null;
   // Claims that lost the race to mine are theirs to withdraw; they do not block the earlier claim.
   const lostToMe = new Set(race?.verdict === "WON" ? race.later.map(c => c.id) : []);
   const rivalClaims = claims.filter(c => !holdsClaim(c, who) && !c.expired && !lostToMe.has(c.id) && c.paths.some(p => scope.some(s => overlaps(p, s))));
-  for (const c of claims.filter(c => !holdsClaim(c, who) && c.expired && c.paths.some(p => scope.some(s => overlaps(p, s))))) notes.push(`טענת בעלות ישנה (${c.taskKey}, ${c.actor}) ללא שורה מאוחרת: מדווח לבעלים, לא נחשב נטוש`);
+  const lapsedHere = claims.filter(c => !holdsClaim(c, who) && c.expired && c.paths.some(p => scope.some(s => overlaps(p, s))));
+  if (!lease) for (const c of lapsedHere) notes.push(`טענת בעלות ישנה (${c.taskKey}, ${c.actor}) ללא שורה מאוחרת: מדווח לבעלים, לא נחשב נטוש`);
+  const takeovers = [];
+  if (lease) for (const c of lapsedHere) {
+    const plan = takeoverPlan(c, { scope, items, overlaps, otherLapsed: lapsedHere });
+    if (!plan.allowed) return { verdict: "ESCALATE_ZURIEL", exit: 3, blocking: [], rivalClaims: [c], continuing: [], notes: [...notes, `החכירה של ${c.actor}/${c.taskKey} פקעה (לא נסגרה), אך אי אפשר לתפוס בבטחה: ${plan.escalate}`] };
+    takeovers.push({ claim: c, plan }); notes.push(`חכירת ${c.actor}/${c.taskKey} פקעה (${c.lease.ageMin} דקות בלי סימן חיים, אחרון: ${c.lease.by}). תפיסה מותרת ללא הכרעה; חובה: ${plan.obligations.join("; ")}`);
+  }
   // An exception covers this scope only with a valid recorded approval for it (no PR yet: no head to bind).
   const exc = Object.values(approvals).map(row => verifyApproval(row, { scope, taskKey, now })).find(v => v.valid);
   if (freeze?.active && !continuing.length) notes.push("הקפאה פעילה: עבודה חדשה נפתחת רק אם היא חיונית (תקלה דחופה או בלתי תלויה באישור). השער אינו מכריע חיוניות; ZURIEL מכריע");
   if (race?.verdict === "LOST_RACE") return { verdict: "LOST_CLAIM_RACE", exit: 3, blocking, rivalClaims: race.earlier, continuing, notes: [...notes, "טענה מוקדמת יותר על אותו תחום: לרשום WITHDRAWN ולא לכתוב"] };
   if ((blocking.length || rivalClaims.length) && exc) return { verdict: "EXCEPTION_APPROVED", exit: 0, blocking, rivalClaims, continuing, exception: exc.approval, notes: [...notes, `חריגה מאושרת ${exc.approval.id}: ${exc.approval.kind}; לא נוגעים בשחרורים שבתור`] };
   if (blocking.length || rivalClaims.length) return { verdict: "DECIDE_OR_FINISH_FIRST", exit: 3, blocking, rivalClaims, continuing, notes };
-  return { verdict: continuing.length ? "CONTINUE_EXISTING" : "OPEN", exit: 0, blocking, rivalClaims, continuing, notes };
+  return { verdict: continuing.length ? "CONTINUE_EXISTING" : takeovers.length ? "TAKEOVER_OPEN" : "OPEN", exit: 0, blocking, rivalClaims, continuing, notes, takeovers };
 }
 
 // CI: a PR that overlaps OLDER open PRs resolves it by commits (the newer PR names the older work): it contains the work it says it replaces or continues; words are not enough.
@@ -856,6 +891,15 @@ function afterOptions(argv, rows) {
     runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); } };
 }
 
+// Test files that read the files of a scope (by path or module name), read from the repository's test directory: bounded, read-only.
+function pinningTests(cwd, scope) {
+  try {
+    const dir = join(cwd, "test"); const tests = {};
+    for (const f of readdirSync(dir)) if (/\.(?:test|browser)\.mjs$|\.test\.js$/.test(f)) { const st = statSync(join(dir, f)); if (st.size < 400_000) tests[`test/${f}`] = readFileSync(join(dir, f), "utf8"); }
+    return testsPinning(scope.filter(p => /\.(?:jsx?|mjs|css|json)$/.test(p)), tests);
+  } catch { return []; }
+}
+
 function main(argv) {
   const mode = argv[0];
   if (mode === "--worklog-query") {
@@ -864,6 +908,16 @@ function main(argv) {
   }
   if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8"), null, afterOptions(argv, null)); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
   if (mode === "--start" && argv.includes("--cache") && !argv.includes("--refresh") && !arg(argv, "--worklog") && !arg(argv, "--state")) { const r = reuseBoard(); if (r !== null) return r; }
+  if (mode === "--ci-learn") {
+    // Read-only lens on the CI history (scripts/lib/ciFailureFamilies2029.mjs): `--ci-learn <export.json>` reads a saved collection; `--ci-learn --fetch [--runs N]` collects with `gh api`.
+    const file = argv[1] && !argv[1].startsWith("--") ? argv[1] : null; let data;
+    try { data = file ? JSON.parse(readFileSync(file, "utf8")) : argv.includes("--fetch") ? collectHistory({ json: p => JSON.parse(run("gh", ["api", p])), text: p => run("gh", ["api", p]) }, { repo: REPO, limit: Number(arg(argv, "--runs", "300")) }) : null; } catch (err) { console.log(`הקריאה נכשלה: ${String(err.message || err).slice(0, 120)}`); return 1; }
+    if (!data) { console.log("שימוש: --ci-learn <קובץ.json> | --ci-learn --fetch [--runs N] [--save קובץ]"); return 1; }
+    if (arg(argv, "--save")) writeFileSync(arg(argv, "--save"), JSON.stringify(data));
+    const a = analyze(data); reportLines(a).forEach(l => console.log(l));
+    console.log("כללים (לפי מספר עבודות):"); for (const [id, r] of Object.entries(a.rules)) console.log(`  ${String(r.jobs).padStart(3)} ${id} · ${r.family} · ${r.minutes} דקות · נקודת מניעה: ${r.at}`);
+    return 0;
+  }
   const e = evaluate(loadState(argv));
   if (mode === "--start") {
     printBoard(e);
@@ -892,6 +946,31 @@ function main(argv) {
     writeFileSync(target, `// Generated by scripts/closure-gate-2029.mjs --snapshot. A picture of open work for /admin; the authority stays in the work log, GitHub and ZURIEL.\nexport const CLOSURE_BOARD = Object.freeze(${JSON.stringify(out)});\n`);
     console.log(`נכתב ${argv[1]} (${prs.length} פריטים)`); return 0;
   }
+  if (mode === "--lease") {
+    const sub = argv[1], cwd = e.cwd || process.cwd(), L = leaseOptions(cwd, process.env, { force: true }), on = leaseEnabled(cwd);
+    const task = arg(argv, "--task"), actor = arg(argv, "--actor", "CLAUDE"), session = arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, claimId = arg(argv, "--claim-id");
+    const scope = listAfter(argv, "--scope").map(norm), claims = withLeases(e.claims || [], { activity: L.activity, policy: L.policy });
+    let branch = arg(argv, "--branch"), head = null; try { branch = branch || run("git", ["rev-parse", "--abbrev-ref", "HEAD"], cwd); head = run("git", ["rev-parse", "HEAD"], cwd); } catch { /* no repository */ }
+    console.log(`חכירת בעלות: ${on ? "פעילה (מתג דלוק)" : "כבויה (לא מופעלת בשער; הפקודות כאן מידע והכנת שורות בלבד)"} · TTL ${L.policy.ttlHours} שעות + ${L.policy.graceMinutes} דקות`);
+    if (sub === "status") {
+      for (const c of claims) console.log(`  ${c.lease.state.padEnd(6)} ${c.actor}/${c.taskKey}${c.session ? "/" + c.session : ""} · סימן חיים אחרון ${c.lease.lastSignalAt || "—"} (${c.lease.by}) · פוקעת ${c.lease.expiresAt || "—"}`);
+      if (!claims.length) console.log("  אין טענות פעילות ביומן"); return 0;
+    }
+    if (sub === "revalidate") {
+      if (!task) { console.log("--lease revalidate דורש --task"); return 1; }
+      let unpushed = 0, dirty = false;
+      try { unpushed = Number(run("git", ["rev-list", "--count", `origin/${branch}..HEAD`], cwd)); } catch { /* branch not on the remote: everything is unpushed */ unpushed = branch ? Number(run("git", ["rev-list", "--count", "origin/main..HEAD"], cwd)) : 0; }
+      try { dirty = run("git", ["status", "--porcelain"], cwd) !== ""; } catch { /* unknown */ }
+      const v = revalidate({ claims, taskKey: task, actor, session, claimId, overlaps, unpushed, dirty });
+      console.log(`אימות מחדש: ${v.verdict}`); (v.instructions || []).forEach(i => console.log(`  ${i}`)); return v.exit;
+    }
+    if (["claim", "renew", "release", "takeover"].includes(sub)) {
+      if (!task) { console.log(`--lease ${sub} דורש --task`); return 1; }
+      console.log(`  שורת ${sub} לרישום ביומן (השער אינו כותב ליומן; הרצה בשאילתה רגילה של הסוכן):`);
+      console.log(leaseRowSql(leaseRow(sub, { taskKey: task, actor, session, scope, branch, head, claimId }))); return 0;
+    }
+    console.log("שימוש: --lease status | revalidate | claim | renew | release | takeover  [--task K --actor A --session S --scope <נתיבים> --branch b --claim-id id]"); return 1;
+  }
   if (mode === "--declare") {
     const scope = listAfter(argv, "--scope").map(norm), task = arg(argv, "--task"), actor = arg(argv, "--actor"), m = arg(argv, "--mode", "WRITE");
     if (!task || !actor || (!scope.length && m !== "READ_ONLY")) { console.log("--declare דורש --task, --actor ו־--scope (או --mode READ_ONLY)"); return 1; }
@@ -900,12 +979,16 @@ function main(argv) {
     const branch = arg(argv, "--branch") || current;
     // Strict ownership: a declaration over a task_key that someone holds must bring the claim id or session of the claim it continues.
     const v = scopeGate({ scope, taskKey: task, actor, mode: m, items: e.items, claims: e.claims, worklogOk: e.worklogOk, approvals: e.approvals,
-      imports: importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze });
+      imports: importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze, lease: leaseOptions(cwd) });
     console.log(`שער סגירה: ${v.verdict}`);
     (v.notes || []).forEach(n => console.log(`  ${n}`));
     if (v.exit !== 0) { (v.blocking || []).forEach(b => console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he}`)); return v.exit; }
     const dir = gateDirs(cwd).task; mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, declaredAt: new Date().toISOString(), verdict: v.verdict }));
+    for (const t of v.takeovers || []) console.log(`  שורת takeover לרישום ביומן (השער אינו כותב ליומן):\n${leaseRowSql(leaseRow("takeover", { taskKey: task, actor, session, scope, branch, lapsedClaim: t.claim }))}`);
+    // What CI has repeatedly found only after the push, as a list of cheap checks to run first. Information only: it blocks nothing and replaces nothing (ciFailureFamilies2029).
+    const pre = preflightFor(scope); if (pre.length) { console.log("  בדיקות מקדימות מומלצות לפני push (ב־CI נתפסו מאוחר):"); pre.forEach(c => console.log(`    ${c.run}  (~${c.seconds}ש׳${c.needs ? ", דורש " + c.needs : ""}) — ${c.why}`)); }
+    const pinned = pinningTests(cwd, scope); if (pinned.length) console.log(`  בדיקות שקוראות את הקבצים בתחום (${pinned.length}; ${pinned.filter(t => t.reads === "מקור").length} מצמידות טקסט מקור): ${pinned.slice(0, 8).map(t => t.test).join(", ")}${pinned.length > 8 ? " …" : ""}`);
     console.log(`הוכרזה משימה ${task} (${m}) על ${scope.join(", ") || "קריאה בלבד"}${branch ? ` בענף ${branch}` : ""}.`); return 0;
   }
   if (mode === "--merge-check") {
@@ -922,7 +1005,7 @@ function main(argv) {
     const cwd = e.cwd || process.cwd();
     const imports = e.importsSnapshot ? new Map(Object.entries(e.importsSnapshot).map(([k, v]) => [k, new Set(v)])) : importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]);
     const v = scopeGate({ scope, taskKey: arg(argv, "--task"), actor: arg(argv, "--actor"), mode: arg(argv, "--mode", "WRITE"), items: e.items, claims: e.claims, worklogOk: e.worklogOk,
-      rows: e.rows || [], approvals: e.approvals, imports, surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze });   // read side: not strict; --declare is
+      rows: e.rows || [], approvals: e.approvals, imports, surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze, lease: leaseOptions(cwd) });   // read side: not strict; --declare is
     for (const b of v.blocking || []) console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he} · לפי ${b.by.join(", ")} · ${CLASSES[b.cls].action}`);
     for (const c of v.rivalClaims || []) console.log(`  טענת בעלות של ${c.actor} (${c.taskKey}) על אותו תחום מ־${c.at}`);
     for (const c of v.continuing || []) console.log(`  המשך עבודה קיימת: ${c.label}`);
