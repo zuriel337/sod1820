@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סוד 1820 · דף הבית — שתי חלופות אמנותיות (פריוויו סטטי, לא מוצר חי)</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ───────── בסיס משותף: גופן Rubik בלבד (מהמערכת הקיימת, חוק מהירות §5) ───────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:Rubik,"Noto Sans Hebrew",system-ui,sans-serif;background:#02050f;color:#eee;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:460px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ערכות: לילה / יום / קלף — פלטה אחת, משתני CSS בלבד */
+[data-theme=night]{--bg:#050b24;--bg2:#0a1640;--bg3:#101f57;--ink:#f3ecd8;--mute:#a7b2d8;--gold:#e8c26a;--gold2:#f6dd9b;--line:rgba(232,194,106,.28);--hi:#6fd8d0;--vio:#a592ee;--rose:#f08a6a;
+ --c1:#0b1a55;--o1:#f3ecd8;--c2:#c9a24a;--o2:#1a1204;--c3:#0f6a73;--o3:#eafffd;--c4:#3b2a86;--o4:#f0ebff;--c5:#6a2f14;--o5:#ffe9d2}
+[data-theme=day]{--bg:#fbf6ea;--bg2:#fffaf0;--bg3:#efe6d0;--ink:#0c1a45;--mute:#4a5887;--gold:#8f6200;--gold2:#6e4a00;--line:rgba(12,26,69,.22);--hi:#08706b;--vio:#5236b0;--rose:#b8431c;
+ --c1:#14308f;--o1:#ffffff;--c2:#f3c64d;--o2:#1c1400;--c3:#19b3a8;--o3:#00201e;--c4:#7a5cf0;--o4:#ffffff;--c5:#c2410c;--o5:#ffffff}
+[data-theme=parchment]{--bg:#ecdcb8;--bg2:#f4e9cb;--bg3:#e0cc9d;--ink:#2b1a08;--mute:#6a5230;--gold:#7d4f00;--gold2:#5c3a00;--line:rgba(43,26,8,.25);--hi:#1e6e63;--vio:#59388f;--rose:#9c3a14;
+ --c1:#1c2f6b;--o1:#f5e9c8;--c2:#d9a93a;--o2:#2a1a00;--c3:#2f8a7e;--o3:#f5ffee;--c4:#6a4aa0;--o4:#fbf0ff;--c5:#8a4b22;--o5:#fff0d8}
+
+/* ───────── מסגרת הפריוויו (לא חלק מהמוצר) ───────── */
+.pv{position:sticky;top:0;z-index:50;display:flex;gap:2px;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(2,5,15,.94);backdrop-filter:blur(8px);font-size:12px;color:#cfd6f3;border-bottom:1px solid rgba(255,255,255,.1)}
+.pv nav{display:flex;gap:2px;flex:1}
+.pv nav a,.pv .th button{padding:7px 9px;border-radius:99px;white-space:nowrap}
+.pv nav a[aria-current=true]{background:#e8c26a;color:#160f00;font-weight:700}
+.pv .th{display:flex;gap:0}
+.pv .th button[aria-pressed=true]{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
+.view{display:none}.view.on{display:block}
+.stamp{font-size:11px;color:#9aa5cf;text-align:center;padding:6px 12px;background:#02050f}
+
+/* ───────── תנועה: פעם אחת, בלי לולאה, כיבוד reduced-motion ───────── */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}*{animation:none!important;scroll-behavior:auto!important}}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 0 var(--hi);animation:pl 1.8s ease-out 3}
+@keyframes pl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hi) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+
+/* ═════════════ חלופה א׳ — התערוכה החיה ═════════════ */
+#alt-a{background:var(--bg);color:var(--ink)}
+#alt-a .sc{position:relative;padding:44px 22px}
+#alt-a .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:500}
+#alt-a h2{font-weight:800;font-size:30px;line-height:1.1;margin-top:6px}
+#alt-a .lead{color:var(--mute);font-size:14px;margin-top:8px;max-width:34ch}
+.a-top{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;position:relative;z-index:3}
+.a-top b{font-weight:800;letter-spacing:.06em;font-size:15px}
+.a-top span{font-size:12px;color:var(--mute)}
+.a-open{position:relative;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.a-open .bgimg{position:absolute;inset:0;background:url(img/bennett-cover_s.jpg) 38% 20%/cover;opacity:.9}
+.a-open::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,11,36,.78) 0%,rgba(5,11,36,.05) 28%,rgba(5,11,36,.12) 48%,var(--bg) 96%)}
+[data-theme=day] .a-open::before{background:linear-gradient(180deg,rgba(251,246,234,.92) 0%,rgba(251,246,234,.0) 30%,rgba(251,246,234,.1) 50%,var(--bg) 96%)}
+[data-theme=parchment] .a-open::before{background:linear-gradient(180deg,rgba(236,220,184,.92) 0%,rgba(236,220,184,0) 30%,rgba(236,220,184,.1) 50%,var(--bg) 96%)}
+.a-open .in{position:relative;z-index:2;padding:0 22px 30px}
+.a-open .crown{position:absolute;z-index:2;top:62px;inset-inline:0;text-align:center}
+.a-open .crown small{display:block;font-size:13px;letter-spacing:.3em;color:var(--gold);font-weight:500}
+.a-open .crown .rot{height:20px;margin-top:6px;font-size:12px;color:var(--ink);opacity:.85}
+.a-flag{font-size:13px;color:var(--gold);letter-spacing:.14em;font-weight:500}
+.a-open h1{font-weight:900;font-size:clamp(46px,16vw,70px);line-height:.95;margin:4px 0 8px;letter-spacing:-.02em}
+.a-open h1 i{font-style:normal;color:var(--gold)}
+.a-open .meta{font-size:13px;color:var(--mute)}
+.a-search{display:flex;gap:10px;align-items:center;margin-top:20px;border-bottom:1px solid var(--line);padding-bottom:8px;color:var(--mute);font-size:15px}
+.a-search svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:2}
+
+/* פרומו */
+.a-promo{padding-top:8px}
+.lad{margin-top:18px}
+.lad button{display:block;width:100%;position:relative;padding:2px 0;border-top:1px solid var(--line)}
+.lad button .n{display:block;font-weight:200;line-height:.95;letter-spacing:-.03em;color:var(--ink);transition:color .4s,letter-spacing .4s}
+.lad button .t{display:block;font-size:12.5px;color:var(--mute);padding-bottom:8px}
+.lad button[aria-expanded=true] .n{color:var(--gold);font-weight:800}
+.lad .k0 .n{font-size:54px}.lad .k1 .n{font-size:84px}.lad .k2 .n{font-size:118px}.lad .k3 .n{font-size:clamp(76px,24.5vw,112px)}
+.lad .open{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
+.lad .open>div{overflow:hidden}
+.lad .open.on{grid-template-rows:1fr}
+.lad figure{margin:0 0 6px;position:relative}
+.lad figure img{width:100%;max-height:230px;object-fit:cover;object-position:top;filter:saturate(.9)}
+.lad figcaption{font-size:13px;color:var(--ink);padding:8px 0 14px;max-width:38ch}
+.lad figcaption b{color:var(--gold)}
+.lad .noimg{padding:12px 0 18px;font-size:13px;color:var(--mute)}
+.a-631{margin-top:28px;text-align:center;position:relative}
+.a-631 .big{font-weight:900;font-size:clamp(110px,40vw,170px);line-height:.9;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#7a5a14);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.04em}
+.a-631 p{font-size:13.5px;color:var(--mute);max-width:30ch;margin:6px auto 0}
+.a-631 p b{color:var(--ink)}
+.lnk{display:inline-block;margin-top:14px;color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:2px}
+
+/* עכשיו */
+.a-now{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.nowrows{margin-top:14px}
+.nr{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.nr .pulse{margin-top:7px}
+.nr .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);margin:8px 4px 0}
+.nr h3{font-size:15.5px;font-weight:500;line-height:1.3}
+.nr small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px}
+.nr .new{color:var(--hi);font-weight:700;margin-inline-end:6px}
+.more{margin-top:6px;color:var(--gold);font-size:13.5px;font-weight:500}
+.nowrows .xtra{display:none}.nowrows.all .xtra{display:grid}
+
+/* נהר */
+.a-river{padding-inline:0}
+.a-river>.hd{padding:0 22px}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 22px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.frame{flex:0 0 74%;scroll-snap-align:center;position:relative;min-width:0;aspect-ratio:3/4.3;overflow:hidden}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,11,36,.1) 40%,rgba(5,11,36,.88))}
+.frame .cap{position:absolute;z-index:2;inset-inline:14px;bottom:12px;color:#f6efdc}
+.frame .num{font-weight:900;font-size:62px;line-height:.9;color:var(--gold2);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.frame .cap p{font-size:12.5px;line-height:1.35;margin-top:4px;opacity:.95}
+.dots{display:flex;gap:6px;padding:10px 22px;color:var(--mute);font-size:12px;justify-content:space-between}
+
+/* סדרות */
+.ser a{display:grid;grid-template-columns:1fr 78px;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.ser a:first-child{border-top:0}
+.ser .nm{font-weight:800;font-size:27px;line-height:1.05}
+.ser .nm.fl{color:var(--gold);font-size:34px}
+.ser .lt{font-size:12.5px;color:var(--mute);margin-top:4px}
+.ser img{width:78px;height:78px;object-fit:cover;border-radius:50%;filter:saturate(.85)}
+.ser .ph{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--gold),var(--bg3));opacity:.8}
+
+/* ממצא 1011 */
+.a-find{background:radial-gradient(120% 70% at 50% 0%,var(--bg3),var(--bg))}
+.find-n{font-weight:900;font-size:clamp(96px,34vw,148px);line-height:.9;color:var(--gold);letter-spacing:-.04em;margin-top:12px}
+.find-n.s{font-weight:200;color:var(--ink);font-size:clamp(70px,24vw,110px);margin-top:24px}
+.find-l{list-style:none;margin-top:6px}
+.find-l li{font-size:17px;padding:6px 0;border-top:1px solid var(--line);font-weight:300}
+.find-l li:first-child{border-top:0}
+.find-l li b{font-weight:700;color:var(--gold)}
+.find-p{font-size:13.5px;color:var(--mute);margin-top:18px;max-width:36ch}
+
+/* מחשבון */
+.calc{margin-top:16px}
+.calc input{width:100%;background:none;border:0;border-bottom:2px solid var(--gold);color:var(--ink);font:800 34px Rubik;padding:6px 0;text-align:right}
+.calc input:focus{outline:none;border-color:var(--hi)}
+.calc .res{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+.calc .res div{padding-top:8px}
+.calc .res b{display:block;font-weight:800;font-size:28px;color:var(--gold);line-height:1}
+.calc .res span{font-size:11.5px;color:var(--mute)}
+.calc .nt{font-size:12px;color:var(--mute);margin-top:12px}
+
+/* צופן */
+.els{margin-top:14px;direction:rtl;display:grid;grid-template-columns:repeat(16,1fr);font-weight:300;font-size:15.5px;line-height:1.9;text-align:center;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.els span{position:relative}
+.els span.hi{color:var(--gold);font-weight:800}
+.js .els span.sw{animation:sw 1.6s ease-out 1 both;animation-delay:var(--d)}
+@keyframes sw{0%{color:var(--hi);text-shadow:0 0 14px var(--hi);transform:scale(1.5)}100%{transform:none}}
+.cl{margin-top:20px}
+.cl a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.cl .sk{font-weight:800;font-size:23px;color:var(--gold);min-width:3.2ch}
+.cl .st{font-size:12px;color:var(--mute);white-space:nowrap}
+
+/* ספר */
+.book{display:grid;grid-template-columns:1fr;gap:12px}
+.book img{width:100%;max-height:190px;object-fit:cover;filter:saturate(.95)}
+.book .nums{font-weight:200;font-size:44px;letter-spacing:-.02em;color:var(--gold)}
+
+/* התכנסויות */
+.gth a{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gth .gn{font-weight:900;font-size:40px;line-height:1;color:var(--gold)}
+.gth .gt{font-size:13.5px}
+.gth .gt small{display:block;color:var(--mute);font-size:11.5px}
+
+/* פוסטים/רשימות דקות */
+.thin a{display:block;padding:10px 0;border-top:1px solid var(--line)}
+.thin h3{font-size:15px;font-weight:500;line-height:1.3}
+.thin small{font-size:11.5px;color:var(--mute)}
+.pic{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pic img{width:96px;height:64px;object-fit:cover}
+.pic h3{font-size:15px;font-weight:500;line-height:1.3}
+.pic small{font-size:11.5px;color:var(--mute)}
+
+/* כניסות */
+.ent{display:grid;gap:0}
+.ent a{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+.ent a b{font-weight:800;font-size:24px}
+.ent a span{font-size:12.5px;color:var(--mute)}
+.ent a em{font-style:normal;color:var(--gold);font-size:20px}
+.sig{display:flex;gap:12px;align-items:center;margin-top:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.sig input{flex:1;background:none;border:0;color:var(--ink);font:16px Rubik}
+.sig input:focus{outline:none}
+.sig a{color:var(--gold);font-weight:700;font-size:14px}
+.build{font-size:12.5px;color:var(--mute);margin-top:22px;padding-top:12px;border-top:1px dashed var(--line)}
+.build i{display:block;height:3px;background:var(--line);margin-top:8px}
+.build i::after{content:"";display:block;height:100%;width:62%;background:var(--gold)}
+.foot{padding:26px 22px 60px;text-align:center;font-size:12px;color:var(--mute)}
+
+/* ═════════════ חלופה ב׳ — הטפיסטרי המלכותי ═════════════ */
+#alt-b{background:var(--bg);color:var(--ink)}
+.b-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 10px}
+.b-top b{font-weight:900;font-size:19px;letter-spacing:.02em}
+.b-top b i{font-style:normal;color:var(--gold)}
+.b-top .s{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:2px 4px 3px;min-width:46%}
+.b-flag{padding:0 18px;display:flex;align-items:baseline;justify-content:space-between}
+.b-flag h1{font-weight:900;font-size:35px;line-height:1.05}
+.b-flag h1 i{font-style:normal;color:var(--gold)}
+.b-flag span{font-size:12px;color:var(--mute)}
+.deck-wrap{position:relative;margin:12px 0 0}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0;direction:rtl}
+.deck::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;min-width:0;height:min(76svh,620px);position:relative;overflow:hidden;border-radius:46% 46% 0 0/14% 14% 0 0;color:var(--on,#fff);background:var(--bgc,var(--c1))}
+.sl .bg{position:absolute;inset:0;background-size:cover;background-position:center;mix-blend-mode:luminosity;opacity:.55}
+.sl .tx{position:absolute;inset:0;padding:15% 24px 30px;display:flex;flex-direction:column;justify-content:flex-end}
+.sl .k{font-size:12px;letter-spacing:.14em;font-weight:500;opacity:.85}
+.sl .nm{font-weight:900;line-height:.82;letter-spacing:-.05em;font-size:clamp(130px,52vw,230px)}
+.sl .nm.o{color:transparent;-webkit-text-stroke:2px currentColor}
+.sl .ln{font-size:18px;font-weight:500;line-height:1.3;max-width:20ch;margin-top:10px}
+.sl .sm{font-size:12.5px;opacity:.85;margin-top:6px}
+.sl.cov .tx{justify-content:flex-end}
+.sl.cov .bg{mix-blend-mode:normal;opacity:1;background-position:35% 30%}
+.sl.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,40,.55),transparent 35%,rgba(5,10,40,.85))}
+.sl.cov .tx{z-index:2}
+.sl.cov h2{font-weight:900;font-size:36px;line-height:1.05}
+.segs{position:absolute;z-index:6;top:10px;inset-inline:18px;display:flex;gap:4px}
+.segs button{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35);position:relative;overflow:hidden}
+.segs button::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.segs button.done::after{transform:scaleX(1)}
+.deckctl{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;font-size:12.5px;color:var(--mute)}
+.deckctl button{color:var(--gold);font-weight:700}
+.b-sum{padding:4px 18px 26px;font-size:14.5px;max-width:46ch}
+.b-sum b{color:var(--gold)}
+.band{position:relative;padding:44px 18px;background:var(--bgc);color:var(--on)}
+.band.arch{border-radius:46% 46% 0 0/22px 22px 0 0;margin-top:-1px}
+.band h2{font-weight:900;font-size:28px;line-height:1.05}
+.band .ey{font-size:12px;letter-spacing:.14em;font-weight:500;opacity:.8}
+.band .lead{font-size:13.5px;opacity:.88;margin-top:6px;max-width:34ch}
+.c1{--bgc:var(--c1);--on:var(--o1)}.c2{--bgc:var(--c2);--on:var(--o2)}.c3{--bgc:var(--c3);--on:var(--o3)}.c4{--bgc:var(--c4);--on:var(--o4)}.c5{--bgc:var(--c5);--on:var(--o5)}
+.c0{--bgc:var(--bg);--on:var(--ink)}
+/* חוט המציאות */
+.thread{position:relative;margin-top:18px;padding-inline-start:26px}
+.thread::before{content:"";position:absolute;inset-block:6px 0;inset-inline-start:6px;width:2px;background:linear-gradient(180deg,currentColor,transparent);opacity:.45}
+.th-i{position:relative;padding:0 0 18px}
+.th-i::before{content:"";position:absolute;inset-inline-start:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 3px var(--bgc)}
+.th-i.live::before{background:var(--hi)}
+.th-i time{font-size:11.5px;opacity:.8;letter-spacing:.04em;display:block}
+.th-i h3{font-weight:700;font-size:18px;line-height:1.25;margin-top:1px}
+.th-i small{font-size:12px;opacity:.78}
+.th-i.xtra{display:none}.thread.all .th-i.xtra{display:block}
+/* פסיפס סדרות */
+.mos{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:104px;gap:0}
+.mos a{position:relative;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--bgc);color:var(--on)}
+.mos a .im{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.3;mix-blend-mode:multiply}
+[data-theme=night] .mos a .im{mix-blend-mode:luminosity;opacity:.38}
+.mos a b,.mos a small{position:relative;z-index:2}
+.mos a b{font-weight:900;font-size:21px;line-height:1.05}
+.mos a small{font-size:11.5px;opacity:.9;line-height:1.25;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mos .w2{grid-column:span 2}.mos .h2{grid-row:span 2}.mos .h3{grid-row:span 3}
+.mos .fl b{font-size:34px}
+/* נהר מקוטע */
+.rvm{columns:2;column-gap:10px;margin-top:20px}
+.rvm figure{break-inside:avoid;margin:0 0 10px;position:relative}
+.rvm img{width:100%;height:auto}
+.rvm .seal{position:absolute;inset-inline-start:-6px;bottom:-8px;min-width:64px;height:64px;padding:0 8px;border-radius:99px;background:var(--c2);color:var(--o2);font-weight:900;font-size:24px;display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.rvm figcaption{font-size:12px;line-height:1.3;padding:14px 2px 4px;opacity:.92}
+/* 1011 */
+.b-big{font-weight:900;font-size:clamp(84px,33vw,140px);line-height:.85;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px currentColor}
+.b-big.f{color:var(--c2);-webkit-text-stroke:0}
+.b-ph{list-style:none;margin-top:10px}
+.b-ph li{font-size:17px;font-weight:500;padding:5px 0;display:flex;gap:10px;align-items:baseline}
+.b-ph li::before{content:"=";color:var(--c2);font-weight:900}
+/* מחשבון/צופן ב׳ */
+.bcalc input{width:100%;background:rgba(255,255,255,.14);border:0;border-radius:99px;color:inherit;font:800 28px Rubik;padding:10px 20px;text-align:center;margin-top:14px}
+.bcalc input:focus{outline:2px solid currentColor}
+.bcalc .res{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:16px}
+.bcalc .res div{text-align:center}
+.bcalc .res b{display:block;font-size:34px;font-weight:900;line-height:1}
+.bcalc .res span{font-size:11.5px;opacity:.85}
+.belsw{margin-top:14px;display:grid;grid-template-columns:repeat(16,1fr);direction:rtl;font-weight:500;font-size:15.5px;line-height:1.9;text-align:center;opacity:.95}
+.belsw span.sw{animation:swb 2.2s ease-out 1 both;animation-delay:var(--d)}
+@keyframes swb{0%{opacity:.25}40%{color:var(--c2);transform:scale(1.4)}100%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
+.chips a{font-weight:800;font-size:20px}
+.chips a small{font-weight:400;font-size:11.5px;opacity:.85;margin-inline-start:5px}
+.b-list a{display:block;padding:11px 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.b-list h3{font-size:16px;font-weight:600;line-height:1.3}
+.b-list small{font-size:11.5px;opacity:.8}
+.b-ent{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.b-ent a{padding:20px 14px;font-weight:900;font-size:22px;line-height:1.1;display:block}
+.b-ent a small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:4px}
+
+/* ═════════════ דף המלצה והערות ═════════════ */
+#notes{background:#0b1030;color:#e8ecfa;padding:22px 18px 80px;font-size:14.5px}
+#notes h1{font-size:26px;font-weight:800;line-height:1.15}
+#notes h2{font-size:18px;font-weight:700;margin-top:28px;color:#e8c26a}
+#notes p,#notes li{margin-top:8px;color:#cfd6f3}
+#notes ul{padding-inline-start:20px}
+#notes .rec{margin-top:16px;padding:14px 16px;border-inline-start:4px solid #e8c26a;background:rgba(232,194,106,.1)}
+#notes table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+#notes td,#notes th{padding:7px 6px;border-top:1px solid rgba(255,255,255,.14);text-align:right;vertical-align:top}
+#notes th{color:#9aa5cf;font-weight:500}
+#notes code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.ok{color:#6fd8d0}.no{color:#f08a6a}
+</style>
+</head>
+<body>
+<div class="pv">
+  <nav aria-label="מעבר בין החלופות">
+    <a href="#alt-a" data-v="alt-a">א׳ · התערוכה החיה</a>
+    <a href="#alt-b" data-v="alt-b">ב׳ · הטפיסטרי</a>
+    <a href="#notes" data-v="notes">המלצה</a>
+  </nav>
+  <div class="th" role="group" aria-label="ערכת צבע (שלוש הערכות הקיימות)">
+    <button data-t="night" aria-pressed="true">לילה</button>
+    <button data-t="day" aria-pressed="false">יום</button>
+    <button data-t="parchment" aria-pressed="false">קלף</button>
+  </div>
+</div>
+<div class="stamp">פריוויו סטטי לבחירה — לא מוצר חי, לא נפרס, בלי חיבור למסד. תוכן אמיתי מהבית ומפוסט 5157 (הצעה).</div>
+
+<div class="wrap">
+
+<!-- ════════════════════════ חלופה א׳ ════════════════════════ -->
+<main class="view" id="alt-a">
+  <header class="a-top"><b>סוד 1820</b><span>דף הבית</span></header>
+
+  <section class="a-open" aria-label="פתיחה — מפת המציאות">
+    <div class="bgimg" role="img" aria-label="מאזניים מוזהבות ומספר 1400 מעל בנט, שמי לילה כחולים"></div>
+    <div class="crown"><small>כי לה׳ המלוכה</small><div class="rot" id="a-rot" aria-live="off">1237 · הגימטריה של קנדרו</div></div>
+    <div class="in">
+      <div class="a-flag rv">סדרת הדגל · הכי חדש במפה</div>
+      <h1 class="rv" style="--d:.1s">מפת<br><i>המציאות</i></h1>
+      <p class="meta rv" style="--d:.2s">בנט — לשון המאזניים? 14, 1,400 ו־14,000 · כ״ג בכסלו ה׳תשפ״ז · 03.12.2026</p>
+      <div class="a-search rv" style="--d:.3s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>חיפוש · מספר, גימטריה, פוסט…</span></div>
+    </div>
+  </section>
+
+  <section class="sc a-promo" id="a-promo">
+    <div class="eyebrow rv">פרומו · הפוסט האחרון</div>
+    <h2 class="rv" style="--d:.05s">משפחה אחת של מספרים</h2>
+    <p class="lead rv" style="--d:.1s">לוחצים על מספר ופותחים את הרגע שמאחוריו. הכול כבר כתוב כאן — הלחיצה רק מעמיקה.</p>
+    <div class="lad" id="a-lad"></div>
+    <div class="a-631 rv">
+      <div class="big">631</div>
+      <p><b>נפתלי בנט = מלך ישראל = הבחירות</b> — בגימטריה רגילה. ו־<b>דוד = 14</b> · 1,400 = 14×100 · 14,000 = 14×1,000.</p>
+      <a class="lnk" href="#" onclick="return false">לקריאת הפוסט המלא ←</a>
+    </div>
+  </section>
+
+  <section class="sc a-now" id="a-now">
+    <div class="eyebrow"><span class="pulse"></span> &nbsp;עכשיו · חי</div>
+    <h2>מה קורה ברגע זה במערכת</h2>
+    <div class="nowrows" id="a-nowrows"></div>
+    <button class="more" id="a-more">עוד 5 עדכונים ↓</button>
+  </section>
+
+  <section class="sc a-river" id="a-river">
+    <div class="hd"><div class="eyebrow">זרם המציאות</div><h2>רגעים, מספרים וסיפורים</h2><p class="lead">גוללים בתמונות, ופותחים את המקור כדי להעמיק.</p></div>
+    <div class="strip" id="a-strip"></div>
+    <div class="dots"><span>בתצוגה: 1 מתוך 12</span><a href="#" onclick="return false" style="color:var(--gold)">לכל הגלריות ←</a></div>
+  </section>
+
+  <section class="sc" id="a-series">
+    <div class="eyebrow">מהסדרות והכותבים</div>
+    <h2>שישה עולמות, בית אחד</h2>
+    <div class="ser" id="a-ser" style="margin-top:14px"></div>
+  </section>
+
+  <section class="sc a-find" id="a-find">
+    <div class="eyebrow">ממצא · תיעוד אירועים</div>
+    <h2>ממשלת אייזנקוט מושבעת — הרוב לגוש השינוי: 67 חברי כנסת</h2>
+    <div class="find-n rv">1011</div>
+    <ul class="find-l"><li><b>10.11.2026</b> — יום השבעת הכנסת ה־26</li><li>המשיח פועל במעשים</li><li>הגאלה תבא בהיסח הדעת</li><li>קץ זוהמת הנחש</li><li>איראן ארהב ישראל</li></ul>
+    <div class="find-n s rv">1234</div>
+    <ul class="find-l"><li>ממשלת משיח בן דוד</li><li>התגלות השכינה</li></ul>
+    <p class="find-p">46 הוא היפוך של 64 — דין. וכשהופכים את המבט, מה שנראה דין מתגלה כרחמים: סוד הבינה, 67. (קריאה מספרית, לא חלוקת המנדטים הרשמית.)</p>
+  </section>
+
+  <section class="sc" id="a-calc">
+    <div class="eyebrow">גימטריה · חישוב מיידי</div>
+    <h2>כתוב משהו. השיטות נדלקות.</h2>
+    <div class="calc"><input id="a-in" value="נפתלי בנט" aria-label="הקלד מילה או ביטוי" autocomplete="off"><div class="res" id="a-res"></div><p class="nt">הדגמה בלבד, ארבע שיטות מתוך תשע. האימות הסופי בדף המספר.</p></div>
+  </section>
+
+  <section class="sc a-els" id="a-els">
+    <div class="eyebrow">חיפוש בצופן התנ״כי · AI · מנוע חיפוש עוצמתי</div>
+    <h2>אותיות שנושמות</h2>
+    <div class="els" id="a-els-g" aria-hidden="true"></div>
+    <p class="lead">מטריצה להמחשה.</p>
+    <a class="lnk" href="#" onclick="return false">פתח את הצופן ←</a>
+    <div class="cl">
+      <div class="eyebrow" style="margin-bottom:6px">הצפנים האחרונים שנוספו</div>
+      <a href="#" onclick="return false"><span class="sk">7018</span><span>מי שחקר קודים זכה !!! <small style="color:var(--mute)">· דילוג</small></span><span class="st">★ 5/5</span></a>
+      <a href="#" onclick="return false"><span class="sk">72</span><span>שממשיח <small style="color:var(--mute)">· דילוג</small></span><span class="st">★ 2/5</span></a>
+      <a href="#" onclick="return false"><span class="sk">4772</span><span>יצחק רבין <small style="color:var(--mute)">· דילוג</small></span><span class="st">★ 5/5</span></a>
+    </div>
+  </section>
+
+  <section class="sc" id="a-book">
+    <div class="eyebrow">ספר חדש · מסע שמונת השערים</div>
+    <h2>המסע לשער החמישים</h2>
+    <div class="book" style="margin-top:12px"><img src="img/siboni_s.jpg" alt="שער זהב — המסע לשער החמישים" loading="lazy"><div class="nums">974 · 973 · 50</div><p class="lead">מהבינה המלאכותית לבינה המלכותית · ציון דוד סיבוני · 110 עמודי מקור · שמונה שערים, שני נספחים ונספח מיוחד על המספר 97.</p><a class="lnk" href="#" onclick="return false" style="justify-self:start">לפתיחת הספר המקורי ←</a></div>
+  </section>
+
+  <section class="sc" id="a-gth">
+    <div class="eyebrow">התכנסויות בולטות</div>
+    <h2>כשמספר חוזר ונפגש</h2>
+    <div class="gth" style="margin-top:12px">
+      <a href="#" onclick="return false"><span class="gn">1820</span><span class="gt">עטרת תפארתכם = 1820 — הופעות שם הוי״ה בתורה<small>איכות ★★★★★ · חוזק 95 · ◆ יהלום 2 · ● זהב 1</small></span></a>
+      <a href="#" onclick="return false"><span class="gn">1202</span><span class="gt">חרבות ברזל = בראשית ברא אלהים · התגלות המשיח<small>חוזק 92 · ● זהב 2</small></span></a>
+      <a href="#" onclick="return false"><span class="gn">644</span><span class="gt">התכנסות מאגר (80 ביטויים)<small>חוזק 90</small></span></a>
+      <a href="#" onclick="return false"><span class="gn">98</span><span class="gt">עִכּוּב · ההשהיה שלפני הגאולה<small>חוזק 90</small></span></a>
+    </div>
+  </section>
+
+  <section class="sc" id="a-more2">
+    <div class="eyebrow">תיעוד האירועים · רמזי המערכת</div>
+    <h2>טיסה אחת. כמה כיווני גילוי.</h2>
+    <p class="lead">צילום, שמו של הקפטן, מקום הנחיתה — FZ1073. ממנו נפתחים חיבורים לאנשים, לזמן ולמקורות.</p>
+    <div class="pic" style="margin-top:14px"><img src="img/s5114_s.jpg" alt="" loading="lazy"><div><h3>לגלות את החיבורים ב־World ←</h3><small>רמזים חזקים · פורסם באתר · 30.09.2026</small></div></div>
+    <div class="pic"><img src="img/p5123_s.jpg" alt="" loading="lazy" style="object-position:top"><div><h3>אוסף סרטונים: שדוני ברקים מעל צרפת — ואתם באים על היהודים, אתם מפסידים</h3><small>תיעוד אירועים · וידאו · לקריאה ←</small></div></div>
+    <div class="eyebrow" style="margin-top:26px">פוסטים אחרונים</div>
+    <div class="thin" style="margin-top:6px">
+      <a href="#"><h3>המבחן האחרון לפני פריצת הדרך — למה העבר חוזר דווקא עכשיו?</h3><small>מימד חמש · 31.10.2026</small></a>
+      <a href="#"><h3>בחירות 26 לכנסת ה־26 — ״הֲיִפָּלֵא מֵה׳ דָּבָר?״</h3><small>29.10.2026</small></a>
+      <a href="#"><h3>איך יוצאים מתת־המודע דרך עץ ישראל?</h3><small>מדריך לריפוי 10 הספירות · 28.10.2026</small></a>
+      <a href="#"><h3>מנהיגות של אמת — התביעה הפנימית לשכל אלוקי</h3><small>רות קדם · 26.10.2026</small></a>
+    </div>
+  </section>
+
+  <section class="sc" id="a-ent">
+    <div class="eyebrow">כניסות</div>
+    <div class="ent" style="margin-top:8px">
+      <a href="#" onclick="return false"><b>הצופן התנ״כי</b><span>חיפוש · ספרייה · מאמרים</span><em>←</em></a>
+      <a href="#" onclick="return false"><b>מסע החיים</b><span>אישי · פרטי</span><em>←</em></a>
+      <a href="#" onclick="return false"><b>בית המדרש</b><span>איך מחשבים ואיך מגלים</span><em>←</em></a>
+      <a href="#" onclick="return false"><b>להמשיך מהמקום האחרון</b><span>האזור שלי · מה השתנה בשבילי</span><em>←</em></a>
+    </div>
+    <div class="eyebrow" style="margin-top:26px">עדכונים למייל · בפתיחה בלבד</div>
+    <div class="sig"><input type="email" placeholder="כתובת מייל" aria-label="כתובת מייל" dir="ltr"><a href="#" onclick="return false">הרשמה ←</a></div>
+    <div class="build">האתר נבנה מבפנים. המערכת מתפתחת ומתחדשת כל הזמן; ייתכנו תקלות זמניות.<i></i></div>
+  </section>
+  <footer class="foot">סוד 1820 · חלופה א׳ — פריוויו</footer>
+</main>
+
+<!-- ════════════════════════ חלופה ב׳ ════════════════════════ -->
+<main class="view" id="alt-b">
+  <header class="b-top"><b>סוד <i>1820</i></b><div class="s"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>חיפוש</div></header>
+  <div class="b-flag"><h1>מפת <i>המציאות</i></h1><span>כי לה׳ המלוכה · סדרת הדגל</span></div>
+
+  <div class="deck-wrap">
+    <div class="segs" id="b-segs"></div>
+    <div class="deck" id="b-deck" tabindex="0" aria-label="פרומו הפוסט האחרון — בנט, לשון המאזניים">
+      <article class="sl cov" style="--on:#fff">
+        <div class="bg" style="background-image:url(img/bennett-cover_s.jpg)"></div>
+        <div class="tx"><div class="k">הכי חדש במפה · 03.12.2026</div><h2>בנט — לשון המאזניים?</h2><div class="sm">14, 1,400 ו־14,000 · פוסט · יצירה באתר</div></div>
+      </article>
+      <article class="sl" style="--bgc:var(--c3);--on:var(--o3)"><div class="bg" style="background-image:url(img/a14_s.jpg)"></div><div class="tx"><div class="k">הקומה ה־14 בקריה · 18.1.2020</div><div class="nm">14</div><div class="ln">דוד = 14</div><div class="sm">״המנצח של השבוע יושב בקומה ה־14 במגדל בקריה״</div></div></article>
+      <article class="sl" style="--bgc:var(--c4);--on:var(--o4)"><div class="tx"><div class="k">המשפחה</div><div class="nm o">140</div><div class="ln">14 × 10</div><div class="sm">החוליה שבין — בלי אירוע מתועד בפוסט</div></div></article>
+      <article class="sl" style="--bgc:var(--c2);--on:var(--o2)"><div class="bg" style="background-image:url(img/a1400_s.jpg)"></div><div class="tx"><div class="k">בחירות 2019 · 11.4.2019</div><div class="nm">1,400</div><div class="ln">כ־1,400 קולות — כדי לעבור את אחוז החסימה</div><div class="sm">14 × 100</div></div></article>
+      <article class="sl" style="--bgc:var(--c5);--on:var(--o5)"><div class="bg" style="background-image:url(img/a14000_s.jpg)"></div><div class="tx"><div class="k">בין בנט לסער ⚑ תאריך לאימות</div><div class="nm">14,000</div><div class="ln">14,000 קולות — פער בין שני גושים</div><div class="sm">14 × 1,000</div></div></article>
+      <article class="sl" style="--bgc:var(--c1);--on:var(--o1)"><div class="tx"><div class="k">החיבור המספרי</div><div class="nm" style="color:var(--c2)">631</div><div class="ln">נפתלי בנט = מלך ישראל = הבחירות</div><div class="sm">גימטריה רגילה</div></div></article>
+    </div>
+  </div>
+  <div class="deckctl"><span id="b-st">מתקדם פעם אחת, ונעצר.</span><span><button id="b-stop">עצור</button> · <a href="#" onclick="return false" style="color:var(--gold);font-weight:700">לקריאה ←</a></span></div>
+  <p class="b-sum">בנט שוב בצומת ההכרעה: <b>14</b> (דוד), <b>1,400</b> קולות ב־2019, <b>14,000</b> קולות ב־2021 — משפחה אחת של מספרים, וביניהם <b>631</b>.</p>
+
+  <section class="band c1 arch" id="b-now">
+    <div class="ey"><span class="pulse"></span> &nbsp;עכשיו · חוט המציאות</div>
+    <h2>הרגע, בשורה אחת</h2>
+    <div class="thread" id="b-thread"></div>
+    <button class="more" id="b-more" style="color:var(--c2);font-weight:700;font-size:14px;padding-top:4px">עוד 5 עדכונים ↓</button>
+  </section>
+
+  <section class="band c0" id="b-ser" style="padding-inline:0;padding-bottom:0">
+    <div style="padding:0 18px"><div class="ey" style="color:var(--gold)">מהסדרות והכותבים</div><h2>פסיפס של עולמות</h2></div>
+    <div class="mos" style="margin-top:16px">
+      <a class="fl c1 w2 h2" href="#" onclick="return false"><div class="im" style="background-image:url(img/net24_s.jpg)"></div><b>מפת המציאות</b><small>בנט — לשון המאזניים? · אותיות תשפ״ז ובית יהודה · דין, תשובה ויגן</small></a>
+      <a class="c5 h2" href="#" onclick="return false"><div class="im" style="background-image:url(img/wild_s.jpg)"></div><b>מה קורה הבורא</b><small>פלישת חיות הבר: צבוע במודיעין…</small></a>
+      <a class="c4" href="#" onclick="return false"><div class="im" style="background-image:url(img/d5a_s.jpg)"></div><b>מימד חמש</b><small>אלהים = מי אלה</small></a>
+      <a class="c3" href="#" onclick="return false"><div class="im" style="background-image:url(img/s5114_s.jpg)"></div><b>הצופן בסרטים</b><small>משחקי הדיונון — מפת גאולה נסתרת?</small></a>
+      <a class="c2 w2" href="#" onclick="return false"><div class="im" style="background-image:url(img/story1_s.jpg)"></div><b>אור הגאולה</b><small>סוד עצום על תחילת הגאולה בחנוכה התשפ״ז</small></a>
+      <a class="c1" href="#" onclick="return false"><b>שבילי שפה</b><small>שינה, שפה וסימטריה</small></a>
+      <a class="c3" href="#" onclick="return false"><div class="im" style="background-image:url(img/p5107_s.jpg)"></div><b>כל הסדרות ←</b><small>והכותבים</small></a>
+    </div>
+  </section>
+
+  <section class="band c0" id="b-river">
+    <div class="ey" style="color:var(--gold)">זרם המציאות · בתצוגה 1 מתוך 12</div>
+    <h2>רגעים, מספרים וסיפורים</h2>
+    <div class="rvm" id="b-rv"></div>
+  </section>
+
+  <section class="band c4 arch" id="b-find">
+    <div class="ey">ממצא · תיעוד אירועים</div>
+    <h2>ממשלת אייזנקוט מושבעת — 67 חברי כנסת</h2>
+    <div class="b-big" style="margin-top:16px">1011</div>
+    <ul class="b-ph"><li><b>10.11.2026</b> — יום השבעת הכנסת ה־26</li><li>המשיח פועל במעשים</li><li>הגאלה תבא בהיסח הדעת</li><li>קץ זוהמת הנחש</li><li>איראן ארהב ישראל</li></ul>
+    <div class="b-big f" style="margin-top:22px">1234</div>
+    <ul class="b-ph"><li>ממשלת משיח בן דוד</li><li>התגלות השכינה</li></ul>
+    <p class="lead" style="margin-top:14px">46 הוא היפוך של 64 — דין; כשהופכים את המבט הוא מתגלה כרחמים: הבינה, 67.</p>
+  </section>
+
+  <section class="band c3" id="b-calc">
+    <div class="ey">גימטריה · חישוב מיידי</div>
+    <h2>כתוב משהו — והצבעים נדלקים</h2>
+    <div class="bcalc"><input id="b-in" value="נפתלי בנט" aria-label="הקלד מילה או ביטוי" autocomplete="off"><div class="res" id="b-res"></div></div>
+    <p class="lead" style="font-size:12px;margin-top:14px">הדגמה בלבד, ארבע שיטות מתוך תשע. האימות בדף המספר.</p>
+  </section>
+
+  <section class="band c1" id="b-els">
+    <div class="ey">חיפוש בצופן התנ״כי · AI</div>
+    <h2>הצופן התנ״כי</h2>
+    <div class="belsw" id="b-els-g" aria-hidden="true"></div>
+    <p class="lead">מטריצה להמחשה · מנוע חיפוש עוצמתי</p>
+    <div class="chips"><a href="#" onclick="return false">7018<small>מי שחקר קודים זכה</small></a><a href="#" onclick="return false">72<small>שממשיח</small></a><a href="#" onclick="return false">4772<small>יצחק רבין</small></a></div>
+    <a href="#" onclick="return false" style="display:inline-block;margin-top:16px;font-weight:800;color:var(--c2);border-bottom:2px solid var(--c2)">פתח את הצופן ←</a>
+  </section>
+
+  <section class="band c2" id="b-book">
+    <div class="ey">ספר חדש · מסע שמונת השערים</div>
+    <h2>המסע לשער החמישים</h2>
+    <img src="img/siboni_s.jpg" alt="שער זהב" style="margin-top:12px;width:100%;max-height:170px;object-fit:cover" loading="lazy">
+    <div class="b-big f" style="font-size:64px;-webkit-text-stroke:0;color:var(--o2);margin-top:10px;letter-spacing:-.03em">974 · 973 · 50</div>
+    <p class="lead">ציון דוד סיבוני · 110 עמודי מקור · שמונה שערים, שני נספחים ונספח על המספר 97.</p>
+  </section>
+
+  <section class="band c5" id="b-gth">
+    <div class="ey">התכנסויות בולטות</div>
+    <h2>כשמספר חוזר ונפגש</h2>
+    <div class="chips" style="gap:14px 22px;margin-top:16px">
+      <a href="#" onclick="return false" style="font-size:44px;font-weight:900">1820<small style="display:block;margin:0">עטרת תפארתכם</small></a>
+      <a href="#" onclick="return false" style="font-size:44px;font-weight:900">1202<small style="display:block;margin:0">חרבות ברזל</small></a>
+      <a href="#" onclick="return false" style="font-size:44px;font-weight:900">644<small style="display:block;margin:0">מאגר, 80 ביטויים</small></a>
+      <a href="#" onclick="return false" style="font-size:44px;font-weight:900">98<small style="display:block;margin:0">עִכּוּב</small></a>
+    </div>
+  </section>
+
+  <section class="band c0" id="b-posts">
+    <div class="ey" style="color:var(--gold)">תיעוד האירועים · פוסטים אחרונים</div>
+    <h2>עוד בבית</h2>
+    <div class="b-list" style="margin-top:12px">
+      <a href="#"><h3>טיסה אחת, כמה כיווני גילוי — FZ1073</h3><small>רמזים חזקים · 30.09.2026</small></a>
+      <a href="#"><h3>שדוני ברקים מעל צרפת — ואתם באים על היהודים, אתם מפסידים</h3><small>תיעוד אירועים · וידאו</small></a>
+      <a href="#"><h3>המבחן האחרון לפני פריצת הדרך — למה העבר חוזר דווקא עכשיו?</h3><small>מימד חמש · 31.10.2026</small></a>
+      <a href="#"><h3>בחירות 26 לכנסת ה־26 — ״הֲיִפָּלֵא מֵה׳ דָּבָר?״</h3><small>29.10.2026</small></a>
+      <a href="#"><h3>מנהיגות של אמת — התביעה הפנימית לשכל אלוקי</h3><small>רות קדם · 26.10.2026</small></a>
+    </div>
+  </section>
+
+  <section class="b-ent">
+    <a class="c3" href="#" onclick="return false">הצופן התנ״כי<small>חיפוש · ספרייה</small></a>
+    <a class="c4" href="#" onclick="return false">מסע החיים<small>אישי · פרטי</small></a>
+    <a class="c2" href="#" onclick="return false">בית המדרש<small>איך מחשבים ואיך מגלים</small></a>
+    <a class="c5" href="#" onclick="return false">להמשיך מהמקום האחרון<small>האזור שלי</small></a>
+  </section>
+  <section class="band c1" style="padding-block:28px">
+    <div class="ey">עדכונים למייל · בפתיחה בלבד</div>
+    <div class="sig" style="border-color:rgba(255,255,255,.4)"><input type="email" placeholder="כתובת מייל" aria-label="כתובת מייל" dir="ltr" style="color:inherit"><a href="#" onclick="return false" style="color:var(--c2)">הרשמה ←</a></div>
+    <p class="lead" style="font-size:12px;margin-top:18px">האתר נבנה מבפנים — המערכת מתפתחת ומתחדשת כל הזמן; ייתכנו תקלות זמניות.</p>
+  </section>
+  <footer class="foot" style="background:var(--bg)">סוד 1820 · חלופה ב׳ — פריוויו</footer>
+</main>
+
+<!-- ════════════════════════ המלצה ════════════════════════ -->
+<main class="view" id="notes">
+  <h1>המלצה, הבדלים ומה נשמר</h1>
+  <div class="rec"><b>ממליץ: חלופה א׳ — התערוכה החיה.</b>
+  <p>היא נשענת על מה שכבר ראוי בלב האתר — ספיר עמוק וזהב — והופכת את המספרים והתמונות של הפוסט האחרון ליצירה, בלי להוסיף שכבות. היא קלה יותר לבנייה על התשתית הקיימת (שורות דקות במקום ריבועים, תמונה אחת לכל קומה), ובטוחה יותר לתקציבי המהירות: תנועה אחת ב־CSS בלבד, בלי ספרייה, בלי פריסה מחדש בגלילה.</p>
+  <p>חלופה ב׳ מפתיעה וצבעונית יותר, אך דורשת רכיב דק חדש (סיפור־נשלף עם התקדמות אוטומטית) ומשטחי צבע מלאים שמרחיקים אותה מהשפה העריכתית של הפוסטים; ההמלצה: לקחת ממנה רק את חוט ה״עכשיו״ ואת ״החותמות״ של המספרים כתוספת מאושרת בשלב מאוחר.</p></div>
+
+  <h2>איך שתי החלופות שונות באמת</h2>
+  <table><tr><th></th><th>א׳ · התערוכה החיה</th><th>ב׳ · הטפיסטרי המלכותי</th></tr>
+  <tr><td>רעיון</td><td>לילה אחד רציף של תערוכה: קומות, תאורה ועומק</td><td>בד צבעוני: שדות צבע, קשתות וחותמות</td></tr>
+  <tr><td>פתיחה</td><td>הפרומו הוא הפתיחה: תמונת המאזניים ממלאת את המסך, מפת המציאות היא הכותרת</td><td>סיפור־נשלף: שש שקופיות בקשת, התקדמות אחת ועצירה</td></tr>
+  <tr><td>המספרים</td><td>סולם 14 ← 14,000 שגדל; לחיצה פותחת את הרגע והתמונה</td><td>כל מספר = שקופית בצבע משלו; 631 כסיום</td></tr>
+  <tr><td>״עכשיו״</td><td>שורות דקות עם דופק</td><td>חוט אנכי עם נקודות זמן</td></tr>
+  <tr><td>סדרות</td><td>אינדקס טיפוגרפי גדול עם עיגול תמונה</td><td>פסיפס צמוד בלי מסגרות</td></tr>
+  <tr><td>תנועה</td><td>חשיפה אחת בגלילה, סולם נפתח בלחיצה</td><td>התקדמות אוטומטית אחת בלבד, עוצרת במגע</td></tr></table>
+
+  <h2>מה נשמר (בלי לשכפל את קו הבסיס של סשן האכיפה)</h2>
+  <p>המפה המחייבת היא קו הבסיס של הבית (<code>capability-baseline-home-337-20261203</code>): נתיבים <code>/</code> ו־<code>/2029</code>, 52 RPC, 34 כתיבות, תפקידים והרשאות. כאן נשמרו, כתוכן וכקישור: מפת המציאות בחזית · עכשיו · הפוסט האחרון · זרם המציאות · סדרות וכותבים · ממצא 1011/1234 · מחשבון גימטריה · חיפוש וצופן תנ״כי · ספר סיבוני · התכנסויות בולטות · טיסה/תיעוד אירועים · פוסטים אחרונים · בית המדרש · מסע החיים · המשך מהמקום האחרון · הרשמה למייל · הודעת בנייה. <b>לא נבנו כאן ולכן יידרשו בהמשך:</b> אור הגאולה כרצועה נפרדת, חיפוש מלא, מה מגיע עכשיו (מוצג כחלק מ״עוד עדכונים״), מסוף ניהול (מסומן לאדמין בלבד), SystemFeedContext והרשאות.</p>
+
+  <h2>מגבלות המוצר שנשמרו בפריוויו</h2>
+  <ul><li>גופן: רק Rubik (קיים). אמנות טיפוגרפית נעשית במשקלים וגדלים, לא בגופן חדש (חוק מהירות §5).</li>
+  <li>תנועה: פעם אחת, בלי לולאה, בלי חזרה בגלילה; <code>prefers-reduced-motion</code> מכבה; התוכן זמין מיד; בלי וידאו אוטומטי, בלי ספרייה כבדה.</li>
+  <li>שלוש ערכות בלבד (לילה, יום, קלף), פלטה אחת. הצבעים בחלופה ב׳ הם הצעה עריכתית, לא התאמה מחייבת צבע↔סדרה.</li>
+  <li>אין קופסה בתוך קופסה; כפתור רק היכן שהוא פעולה אמיתית (קישורים נשארים קישורים).</li>
+  <li>CLS: מקום קבוע לתמונות ולמספרים; הכול נטען לפני החשיפה.</li></ul>
+
+  <h2>מה לא נבדק / מה אינו מוכח</h2>
+  <ul><li class="no">זהו פריוויו סטטי. אינו ״מוצר חי״; אין בדיקת דפדפן מול האתר החי (נחסם מהמכולה ב־BAD_BOT).</li>
+  <li class="no">אין מדידת מהירות, CLS או משקל מעטפת; התקציבים הנזכרים הם יעד, לא תוצאה.</li>
+  <li class="no">תאריך בתמונת 14,000 (12.4.20 לפי הצילום) שונה מתאריך היחידה (24.3.2021) — מסומן ⚑ ודורש אימות לפני כתיבה לפוסט.</li>
+  <li class="no">אין יחידה מתועדת ל־140 בפוסט; מוצג רק כ־14×10.</li>
+  <li class="no">החישוב במחשבון הוא הדגמה לארבע שיטות; האמת נשארת במנוע הרשום ובדף המספר.</li></ul>
+
+  <h2>החלטות לצוריאל</h2>
+  <ul><li>איזו חלופה (או שילוב מצומצם)?</li>
+  <li>אישור מימוש בקוד תחת שער היכולות של דומיין הבית, בענף ייעודי — כולל ראיית RENDER+ מדויקת.</li>
+  <li>החלטת התיקון החד־שורתי ב־<code>closure-gate-hardening</code> (ממתינה מסשן האכיפה).</li>
+  <li>תיאום חפיפה עם ענפי <code>codex/els-*</code> על <code>Home2029Page.jsx</code> / <code>HomeComposition2029.jsx</code>.</li>
+  <li>פריוויו מתארח אמיתי דורש אישור מדויק נפרד; לא נפתח.</li></ul>
+</main>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+/* ───── ניווט ותבניות ───── */
+const views=['alt-a','alt-b','notes'];
+function route(){
+  const h=(location.hash||'#alt-a').slice(1);const v=views.includes(h)?h:'alt-a';
+  views.forEach(x=>document.getElementById(x).classList.toggle('on',x===v));
+  document.querySelectorAll('.pv nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v));
+  window.scrollTo(0,0);
+  setTimeout(()=>{observe();if(v==='alt-b')deckStart();},60);
+}
+addEventListener('hashchange',route);
+document.querySelectorAll('.th button').forEach(b=>b.onclick=()=>{
+  document.documentElement.dataset.theme=b.dataset.t;
+  document.querySelectorAll('.th button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  try{localStorage.setItem('hv-theme',b.dataset.t)}catch(e){}
+});
+try{const t=localStorage.getItem('hv-theme');if(t){document.querySelector('.th button[data-t='+t+']')?.click()}}catch(e){}
+
+/* חשיפה חד־פעמית */
+let io;
+function observe(){
+  if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.view.on .rv:not(.in)').forEach(el=>io.observe(el));
+}
+
+/* זמן יחסי חי */
+function rel(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso))/6e4));
+  if(m<60)return 'לפני '+m+' דקות';const h=Math.round(m/60);if(h<24)return 'לפני '+(h===1?'שעה':h+' שעות');
+  const d=Math.round(h/24);if(d===1)return 'לפני יום';if(d===2)return 'לפני יומיים';if(d<7)return 'לפני '+d+' ימים';
+  if(d<14)return 'לפני שבוע';return 'לפני '+Math.round(d/7)+' שבועות';}
+const NOW=[
+ {t:'בנט — לשון המאזניים? 14, 1,400 ו־14,000',m:'פוסט · מפת המציאות · יצירה באתר',h:'כ״ג בכסלו ה׳תשפ״ז · 03.12.2026',i:'2026-12-03T03:20:00+02:00',n:1},
+ {t:'אותיות תשפ״ז ובית יהודה',m:'פוסט · מפת המציאות · שמעון חיימוב',h:'כ״ב בכסלו ה׳תשפ״ז · 02.12.2026',i:'2026-12-02T10:00:00+02:00',n:1},
+ {t:'דין, תשובה ויגן',m:'פוסט · מפת המציאות · שמעון חיימוב',h:'כ״ב בכסלו ה׳תשפ״ז · 02.12.2026',i:'2026-12-02T09:00:00+02:00',n:1},
+ {t:'שינה, שפה וסימטריה',m:'פוסט · מפת המציאות · שמעון חיימוב',h:'כ״א בכסלו ה׳תשפ״ז · 01.12.2026',i:'2026-12-01T12:00:00+02:00'},
+ {t:'פלישת חיות הבר: צבוע במודיעין, תנים בתל אביב וחזיר בר בחיפה',m:'סרטון · מה קורה הבורא · אלון לוי',h:'ט״ז בכסלו ה׳תשפ״ז · 26.11.2026',i:'2026-11-26T12:00:00+02:00'},
+ {x:1,t:'סוד עצום על תחילת הגאולה בחנוכה התשפ״ז — אור גדול',m:'אור הגאולה',h:'כ״ג בכסלו ה׳תשפ״ז · 03.12.2026',i:'2026-12-03T14:30:00+02:00'},
+ {x:1,t:'בסוף האור תמיד מנצח — לראות עד הסוף חזק ביותר',m:'אור הגאולה · אביב אלוש',h:'כ״ב בכסלו ה׳תשפ״ז · 02.12.2026',i:'2026-12-02T11:00:00+02:00'},
+ {x:1,t:'תפילה לציון בית המקדש השני',m:'אור הגאולה',h:'כ״ב בכסלו ה׳תשפ״ז · 02.12.2026',i:'2026-12-02T08:00:00+02:00'},
+ {x:1,t:'מגן דוד אדום',m:'מה מגיע עכשיו · תורת הרמז · טרם נבדק · נשמר במערכת',h:'כ״ג בכסלו ה׳תשפ״ז · 03.12.2026',i:'2026-12-03T17:40:00+02:00'},
+ {x:1,t:'🎧 הקלטה',m:'מה מגיע עכשיו · תורת הרמז · טרם נבדק · נשמר במערכת',h:'כ״ג בכסלו ה׳תשפ״ז · 03.12.2026',i:'2026-12-03T17:25:00+02:00'}
+].sort((a,b)=>new Date(b.i)-new Date(a.i));
+const NOW_MAIN=NOW.filter(x=>!x.x),NOW_X=NOW.filter(x=>x.x);
+const nowAll=[...NOW_MAIN,...NOW_X];
+document.getElementById('a-nowrows').innerHTML=nowAll.map((x,k)=>`<div class="nr ${x.x?'xtra':''}">${k===0?'<span class="pulse"></span>':'<span class="dot"></span>'}<div><h3>${x.n?'<span class="new">חדש</span>':''}${x.t}</h3><small>${x.m}<br>${x.h} · ${rel(x.i)}</small></div></div>`).join('');
+document.getElementById('a-more').onclick=e=>{const r=document.getElementById('a-nowrows');r.classList.toggle('all');e.target.textContent=r.classList.contains('all')?'פחות ↑':'עוד 5 עדכונים ↓'};
+document.getElementById('b-thread').innerHTML=nowAll.map((x,k)=>`<div class="th-i ${k===0?'live':''} ${x.x?'xtra':''}"><time>${x.h} · ${rel(x.i)}</time><h3>${x.n?'⟡ ':''}${x.t}</h3><small>${x.m}</small></div>`).join('');
+document.getElementById('b-more').onclick=e=>{const r=document.getElementById('b-thread');r.classList.toggle('all');e.target.textContent=r.classList.contains('all')?'פחות ↑':'עוד 5 עדכונים ↓'};
+
+/* פתיחה מתחלפת (שלוש מילים ראשונות אמיתיות) — פעם אחת בכל 4 שניות, נעצרת בסוף */
+const rot=['1237 · הגימטריה של קנדרו','גדעון איזנקוט ראש הממשלה','כי לה׳ המלוכה'];let ri=0;
+const rotEl=document.getElementById('a-rot');
+const rt=setInterval(()=>{ri++;if(ri>=rot.length){clearInterval(rt);return}rotEl.style.opacity=0;setTimeout(()=>{rotEl.textContent=rot[ri];rotEl.style.opacity=.85},350)},3600);
+rotEl.style.transition='opacity .35s';
+
+/* סולם המספרים (א׳) */
+const LAD=[
+ {n:'14',t:'דוד = 14 · הקומה ה־14 בקריה',img:'a14_s.jpg',cap:'<b>18.1.2020 · כ״א בטבת תש״פ</b> — ״המנצח של השבוע יושב בקומה ה־14 במגדל בקריה״.'},
+ {n:'140',t:'14 × 10',img:null,cap:'החוליה שבין העשרות למאות. אין לה אירוע מתועד בפוסט — היא נשארת חלק מהמשפחה.'},
+ {n:'1,400',t:'כ־1,400 קולות · בחירות 2019',img:'a1400_s.jpg',cap:'<b>11.4.2019 · ו׳ בניסן תשע״ט</b> — ״נדרשים כ־1,400 קולות כדי לעבור את אחוז החסימה״.'},
+ {n:'14,000',t:'14,000 קולות בין בנט לסער',img:'a14000_s.jpg',cap:'<b>24.3.2021 · י״א בניסן תשפ״א</b> ⚑ <i>תאריך הצילום (12.4.20) שונה — לאימות</i> — ״בנט צריך לעבור ב־14,000 קולות את סער״.'}
+];
+const ladEl=document.getElementById('a-lad');
+ladEl.innerHTML=LAD.map((x,k)=>`<button class="rv k${k}" style="--d:${(3-k)*.12}s" aria-expanded="${k===2}" aria-controls="lo${k}"><span class="n">${x.n}</span><span class="t">${x.t}</span></button><div class="open ${k===2?'on':''}" id="lo${k}"><div>${x.img?`<figure><img src="img/${x.img}" alt="" loading="lazy"><figcaption>${x.cap}</figcaption></figure>`:`<p class="noimg">${x.cap}</p>`}</div></div>`).join('');
+ladEl.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{
+  ladEl.querySelectorAll('button').forEach((o,j)=>{const on=j===k&&o.getAttribute('aria-expanded')!=='true';o.setAttribute('aria-expanded',on);document.getElementById('lo'+j).classList.toggle('on',on)})});
+
+/* נהר (א׳) + (ב׳) */
+const RV=[
+ {i:'net24_s.jpg',n:'24',p:'משפט נתניהו: תיקים 2000 ו־4000 — המציאות מדברת 24. דויד = 24.'},
+ {i:'stream_s.jpg',n:'1988',p:'בדיוק היום לפני 36 שנה. ביבי והרבי. — סרטון מזרם המציאות'},
+ {i:'plane_s.jpg',n:'14,000',p:'14 = דוד · א׳ = 1 — אלופו של עולם'},
+ {i:'eilat_s.jpg',n:'4.5',p:'רעידת אדמה בעוצמה 4.5 באזור אילת · 11.11.2026'}
+];
+document.getElementById('a-strip').innerHTML=RV.map(x=>`<a class="frame" href="#" onclick="return false"><img src="img/${x.i}" alt="" loading="lazy"><div class="cap"><div class="num">${x.n}</div><p>${x.p}</p></div></a>`).join('');
+document.getElementById('b-rv').innerHTML=RV.map(x=>`<figure><img src="img/${x.i}" alt="" loading="lazy"><span class="seal">${x.n}</span><figcaption>${x.p}</figcaption></figure>`).join('');
+
+/* סדרות (א׳) */
+const SER=[
+ ['מפת המציאות','בנט — לשון המאזניים? · אותיות תשפ״ז ובית יהודה','bennett-cover_s.jpg',1],
+ ['הצופן בסרטים','האם סדרת ״משחקי הדיונון״ היא מפת גאולה נסתרת?','s5114_s.jpg'],
+ ['שבילי שפה','שינה, שפה וסימטריה · 01.12.2026',null],
+ ['מימד חמש','אלהים = מי אלה — מה המשמעות של המילה ״אלוהים״?','d5a_s.jpg'],
+ ['מה קורה הבורא','פלישת חיות הבר: צבוע במודיעין, תנים בתל אביב…','wild_s.jpg'],
+ ['אור הגאולה','סוד עצום על תחילת הגאולה בחנוכה התשפ״ז','story1_s.jpg']];
+document.getElementById('a-ser').innerHTML=SER.map(s=>`<a href="#" onclick="return false"><div><div class="nm ${s[3]?'fl':''}">${s[0]}</div><div class="lt">${s[1]}</div></div>${s[2]?`<img src="img/${s[2]}" alt="" loading="lazy">`:'<div class="ph"></div>'}</a>`).join('');
+
+/* גימטריה — הדגמה */
+const V={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ך:20,ל:30,מ:40,ם:40,נ:50,ן:50,ס:60,ע:70,פ:80,ף:80,צ:90,ץ:90,ק:100,ר:200,ש:300,ת:400};
+const FIN={ך:500,ם:600,ן:700,ף:800,ץ:900};const ORD='אבגדהוזחטיכלמנסעפצקרשת';
+function gem(s){let r=0,o=0,k=0,g=0;for(const c of s){if(!V[c])continue;r+=V[c];const b={ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'}[c]||c;o+=ORD.indexOf(b)+1;let v=V[c];while(v>=10&&v%10===0)v/=10;k+=v;g+=FIN[c]||V[c]}return[['רגיל',r],['סידורי',o],['קטן',k],['גדול',g]]}
+function calc(inp,out){const f=()=>{const r=gem(inp.value);out.innerHTML=r.map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')};inp.oninput=f;f()}
+calc(document.getElementById('a-in'),document.getElementById('a-res'));
+calc(document.getElementById('b-in'),document.getElementById('b-res'));
+
+/* מטריצה להמחשה — סריקה אחת של אור, ללא ״ממצא״ */
+const L='קימפוומדחאובבגנסבצבחטלכתורככלקחאליעהאואבזעופההשממכמצאדהגגשביהפלטקאפאאמימכבחהבצפהברוטאליהזבלאנשהובסחאויהההאאגנתפוקנצגדבהכדבמיצסתסעעמלגצתורהההאארורההשבגלגהישהרהעבנאודגיאאהאטופפפאההלדיאלוילאיהוטפטרמאעבוגתלאלוהשג'.split('');
+function grid(id,cls){const g=document.getElementById(id);g.innerHTML=L.map((c,i)=>`<span data-i="${i}" style="--d:${((i%16)+Math.floor(i/16))*.07}s">${c}</span>`).join('');
+ const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){g.querySelectorAll('span').forEach(s=>s.classList.add('sw'));ob.disconnect()}},{threshold:.4});ob.observe(g)}
+grid('a-els-g');grid('b-els-g');
+
+/* ───── סיפור־נשלף (ב׳): התקדמות אחת ונעצרת ───── */
+const deck=document.getElementById('b-deck'),segs=document.getElementById('b-segs');
+const slides=[...deck.children];let cur=0,timer=null,started=false,userTook=false;
+segs.innerHTML=slides.map((_,i)=>`<button aria-label="שקופית ${i+1}" data-i="${i}"></button>`).join('');
+function go(i,smooth=true){cur=Math.max(0,Math.min(slides.length-1,i));
+  deck.scrollTo({left:-cur*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark()}
+function mark(){[...segs.children].forEach((b,i)=>b.classList.toggle('done',i<=cur))}
+segs.onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}};
+function stop(msg){clearTimeout(timer);userTook=true;document.getElementById('b-st').textContent=msg||'עצרתי; ממשיכים בהחלקה.'}
+document.getElementById('b-stop').onclick=()=>stop('עצרתי; ממשיכים בהחלקה.');
+['pointerdown','wheel','touchstart','keydown'].forEach(ev=>deck.addEventListener(ev,()=>{if(!userTook)stop()},{passive:true}));
+deck.addEventListener('scroll',()=>{const w=deck.clientWidth||1;const i=Math.round(Math.abs(deck.scrollLeft)/w);if(i!==cur){cur=i;mark()}},{passive:true});
+function deckStart(){if(started)return;started=true;mark();
+  const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){ob.disconnect();if(matchMedia('(prefers-reduced-motion:reduce)').matches){stop('ללא תנועה אוטומטית (העדפת המשתמש).');return}
+    const tick=()=>{if(userTook)return;if(cur>=slides.length-1){document.getElementById('b-st').textContent='הסתיים. ממשיכים בהחלקה.';return}go(cur+1);timer=setTimeout(tick,2600)};timer=setTimeout(tick,2200)}},{threshold:.6});ob.observe(deck)}
+route();
+</script>
+</body>
+</html>
