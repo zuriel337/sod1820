@@ -14,7 +14,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { APPROVAL_LOG_MAX_AGE_MIN, boardDrift, enforcing, gateDirs, readMergeReceipts, remoteBranchNames, scopeGate } from "./closure-gate-2029.mjs";
+import { APPROVAL_LOG_MAX_AGE_MIN, boardDrift, enforcing, gateDirs, overlaps, readMergeReceipts, remoteBranchNames, scopeGate } from "./closure-gate-2029.mjs";
+import { LEASE_DEFAULTS, freshOwnership, withLeases } from "./lib/ownershipLease2029.mjs";
 
 // Two modes (ZURIEL 2.12.2026). REPORT (the default; git config closure-gate.enforce unset, CLOSURE_GATE_ENFORCE unset): what the gate would stop is
 // reported on stderr and local work continues. ENFORCEMENT (git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1): it is stopped, per law v19 §95.
@@ -235,6 +236,18 @@ export function decide({ intent, board, task, now = Date.now(), paths = [], drif
   return block(v.verdict, `שער הסגירה (${v.verdict}): ${what || (v.notes || [])[0] || "התחום אינו פתוח"}. ממשיכים בענף הקיים, מכריעים בעבודה החופפת או מבקשים חריגה מאושרת מ־ZURIEL.`);
 }
 
+// FRESH OWNERSHIP NOTICE (ZURIEL 4.12.2026, report only). Before a commit or a push the declared holder (task, actor, SESSION, claim id) is checked against the cached work-log export:
+// is the export fresh, is mine the current generation, did anyone take the scope over. The answer is printed and NEVER changes the decision above, in report mode and in enforcement mode alike
+// (the lease is not switched on; this only shows what it would say). It reads only the cached board: no network, no git remote, so a silent claim reads UNKNOWN, never "fine".
+// An old session that comes back therefore sees TAKEN_OVER / STALE_LOG before it writes, with the rescue commands, instead of finding out from a review.
+export function ownershipNotice({ board, task, now = Date.now(), unpushed = 0, dirty = false, branch = null, head = null } = {}) {
+  if (!task?.task || !board?.worklogOk) return null;
+  if (!task.claimId && !task.session) return { verdict: "IDENTITY_MISSING", exit: 4, lines: ["ההכרזה אינה נושאת מזהה טענה או סשן: בעלות אינה מאומתת לפי זהות (שם הסוכן ומפתח המשימה אינם זהות). להכריז מחדש עם --claim-id או --session"] };
+  const claims = withLeases(board.claims || [], { activity: { logAgeMin: board.worklogAt ? (now - Date.parse(board.worklogAt)) / 6e4 : Infinity }, now, policy: LEASE_DEFAULTS });
+  const v = freshOwnership({ claims, taskKey: task.task, actor: task.actor, session: task.session || null, claimId: task.claimId || null, overlaps, exportAt: board.worklogAt || null, now, policy: LEASE_DEFAULTS, unpushed, dirty, branch, head });
+  return { verdict: v.verdict, exit: v.exit, lines: v.instructions || [] };
+}
+
 const git = (root, ...args) => { try { return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 const lines = s => s.split("\n").filter(Boolean);
 
@@ -267,6 +280,14 @@ function main(argv) {
   const isMerge = intent.kind === "merge";
   const d = decide({ intent, board, task, paths, pushes, drift: heavy && !isMerge ? driftOf(root, board) : [], branchNow: git(root, "rev-parse", "--abbrev-ref", "HEAD"), enforce: enforcing(root),
     receipts: isMerge ? readMergeReceipts(dirs.board) : {}, branchesNow: isMerge ? remoteBranchNames(root) : null });
+  if (heavy && !isMerge && d.verdict !== "PUSH_TO_MAIN") {
+    // Report-only notice; any failure inside it is silent so that it can never stop work.
+    try {
+      const upstream = task?.branch ? git(root, "rev-list", "--count", `origin/${task.branch}..HEAD`) : "";
+      const n = ownershipNotice({ board, task, branch: git(root, "rev-parse", "--abbrev-ref", "HEAD"), head: git(root, "rev-parse", "HEAD"), unpushed: Number(upstream) || 0, dirty: git(root, "status", "--porcelain") !== "" });
+      if (n && n.exit !== 0) console.error(`[שער הסגירה · אימות בעלות טרייה · דיווח בלבד] ${n.verdict}${n.lines.length ? "\n  " + n.lines.join("\n  ") : ""}`);
+    } catch { /* never blocks */ }
+  }
   if (d.report) { console.error(`[שער הסגירה · מצב דיווח, לא חוסם] ${d.message}`); return 0; }
   if (d.allow) { if (intent.kind === "branch" && d.notes?.length) console.error(`שער הסגירה: ${d.notes.join(" · ")}`); return 0; }
   console.error(d.message);

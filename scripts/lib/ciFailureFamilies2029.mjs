@@ -5,6 +5,8 @@
 // Pure functions, no network, no writes. It is a lens on the existing gates, not a new gate: nothing here blocks, skips, reruns or relaxes a test.
 // "Cost" is wall-clock time of failed jobs and runs, not billed runner minutes (jobs run in parallel and billing rounds up).
 
+import { createHash } from "node:crypto";
+
 export const FAMILIES = Object.freeze({
   CODE: { he: "כשל קוד", about: "התנהגות או בנייה שבורה בקוד שהשתנה" },
   CONTRACT: { he: "כשל חוזה", about: "בדיקה שמצמידה חוזה (טקסט מקור, תקציב, רשימה סגורה, SQL, אכיפה) והשינוי הפר אותו" },
@@ -146,16 +148,38 @@ export function repeatedFailures(roots) {
 // ---- preflight evidence in the closing block --------------------------------------------------------------------------------------------------------------------------------------------
 // For the files a change touched, PREFLIGHT lists the cheap local checks that CI would otherwise be the first to run. The closing block names each one: `בדיקה מקדימה: <id> · PASSED@<sha>`.
 // It is an ATTESTATION (the gate does not run the command): the sha must be the claimed head, so a check run on an earlier commit does not count. A note by default; a problem with `enforce`.
-export function preflightGate(text, { files = [], head = null, enforce = false } = {}) {
-  const req = preflightFor(files), t = String(text || ""), problems = [], notes = [];
+//
+// EVIDENCE TIERS (ZURIEL 4.12.2026: the agent's own sentence is not proof). With `receipts` (what `--ci-learn --preflight <files> --run` wrote after the gate ITSELF ran the command):
+//   LOCAL_RECEIPT   the gate ran exactly this command (same text) on exactly this head, from a clean tree, exit 0 - the line in the block may then be omitted
+//   ATTESTED_ONLY   the block says PASSED@head but there is no matching receipt: still a note, and a problem under `enforce`
+//   MISSING         neither a line nor a receipt
+// A receipt that says the run FAILED on this head while the block says PASSED is a false statement: a problem in every mode. A receipt is a local file, so it proves the command ran
+// through the gate, not against a forger; the independent evidence stays CI on the same sha (the block is checked against it after the push).
+export const receiptOf = ({ check, head, tree = null, clean, exit, startedAt, finishedAt, output = "" }) => ({
+  v: 1, id: check.id, run: check.run, runSha: createHash("sha256").update(check.run).digest("hex").slice(0, 16), head, tree, clean: clean === true, exit, startedAt, finishedAt,
+  outputSha: createHash("sha256").update(String(output)).digest("hex").slice(0, 16), outputTail: String(output).split("\n").slice(-6).join("\n").slice(-600) });
+export function receiptState(receipt, check, head) {
+  if (!receipt) return "NONE";
+  if (receipt.id !== check.id || receipt.run !== check.run || receipt.runSha !== createHash("sha256").update(check.run).digest("hex").slice(0, 16)) return "OTHER_COMMAND";   // the command was changed after the run
+  if (!head || !receipt.head || !(head.startsWith(receipt.head) || receipt.head.startsWith(head))) return "OTHER_HEAD";
+  if (receipt.clean !== true) return "DIRTY_TREE";   // a run on uncommitted files says nothing about the commit
+  return receipt.exit === 0 ? "PASSED" : "FAILED";
+}
+export function preflightGate(text, { files = [], head = null, enforce = false, receipts } = {}) {
+  const req = preflightFor(files), t = String(text || ""), problems = [], notes = [], tiers = {};
   const lines = [...t.matchAll(/בדיקה מקדימה:\s*([\w-]+)\s*·\s*(PASSED|FAILED|SKIPPED)(?:@([0-9a-f]{7,40}))?/g)].map(m => ({ id: m[1], result: m[2], sha: m[3] || null }));
   for (const c of req) {
     const l = lines.find(x => x.id === c.id), say = m => (enforce ? problems : notes).push(m);
-    if (!l) say(`בדיקה מקדימה ${c.id} חסרה בבלוק (${c.run}, כ־${c.seconds} שניות${c.needs ? `, דורש ${c.needs}` : ""}): ${c.why}`);
-    else if (l.result !== "PASSED") say(`בדיקה מקדימה ${c.id}: ${l.result}`);
-    else if (!l.sha || !head || !(head.startsWith(l.sha) || l.sha.startsWith(head))) say(`בדיקה מקדימה ${c.id}: PASSED אינה צמודה לראש הנטען${l.sha ? ` (${l.sha.slice(0, 9)} מול ${String(head || "?").slice(0, 9)})` : " (חסר @sha)"}`);
+    const rs = receipts ? receiptState(receipts[c.id], c, head) : null;
+    if (rs === "PASSED") { tiers[c.id] = "LOCAL_RECEIPT"; if (l && l.result !== "PASSED") say(`בדיקה מקדימה ${c.id}: הבלוק אומר ${l.result}, והקבלה של השער אומרת PASSED`); continue; }
+    if (rs === "FAILED") { tiers[c.id] = "FAILED"; if (l?.result === "PASSED") problems.push(`בדיקה מקדימה ${c.id}: הבלוק אומר PASSED, אבל השער הריץ אותה על הראש הזה והיא נכשלה`); else say(`בדיקה מקדימה ${c.id}: נכשלה בהרצת השער על הראש הנוכחי`); continue; }
+    if (!l) { tiers[c.id] = "MISSING"; say(`בדיקה מקדימה ${c.id} חסרה בבלוק (${c.run}, כ־${c.seconds} שניות${c.needs ? `, דורש ${c.needs}` : ""}): ${c.why}${rs && rs !== "NONE" ? ` · קבלה קיימת אינה תקפה (${rs})` : ""}`); }
+    else if (l.result !== "PASSED") { tiers[c.id] = "MISSING"; say(`בדיקה מקדימה ${c.id}: ${l.result}`); }
+    else if (!l.sha || !head || !(head.startsWith(l.sha) || l.sha.startsWith(head))) { tiers[c.id] = "MISSING"; say(`בדיקה מקדימה ${c.id}: PASSED אינה צמודה לראש הנטען${l.sha ? ` (${l.sha.slice(0, 9)} מול ${String(head || "?").slice(0, 9)})` : " (חסר @sha)"}`); }
+    else if (receipts) { tiers[c.id] = "ATTESTED_ONLY"; say(`בדיקה מקדימה ${c.id}: הצהרה בלבד, אין קבלה שהשער הריץ אותה על הראש הזה${rs && rs !== "NONE" ? ` (${rs})` : ""}: להריץ --ci-learn --preflight <קבצים> --run`); }
+    else tiers[c.id] = "ATTESTED_ONLY";
   }
-  return { required: req.map(c => c.id), problems, notes };
+  return { required: req.map(c => c.id), problems, notes, ...(receipts ? { tiers } : {}) };
 }
 
 // Which tests read these files (by path, or by the base name of a module) — the contracts to know before editing them. `tests` is {path: text}.

@@ -45,7 +45,7 @@ test("3 RENEW: any sign of life keeps the claim — a later log row, or a push t
   const grace = leaseState(live({ at: ago(4 * H + 10 * M) }), { now: NOW, activity: ACT });
   assert.equal(grace.state, "GRACE", "past ttl but inside grace: still blocks (a slow push, a reconnect)");
   assert.equal(leaseState(live({ at: ago(4 * H + 40 * M) }), { now: NOW, activity: ACT }).state, "LAPSED");
-  assert.equal(leaseState(live({ at: ago(80 * H), branches: [] }), { now: NOW, activity: ACT, policy: leasePolicy({ ttlHours: 500, graceMinutes: 0 }) }).state, "LAPSED", "no hidden 72h cap and no borrowed 72h: even a typo of 500h is clamped to the 24h guard, so 80h of silence is lapsed");
+  assert.equal(leaseState(live({ at: ago(80 * H), branches: ["claude/t-a"] }), { now: NOW, activity: ACT, policy: leasePolicy({ ttlHours: 500, graceMinutes: 0 }) }).state, "LAPSED", "no hidden 72h cap and no borrowed 72h: even a typo of 500h is clamped to the 24h guard, so 80h of silence is lapsed");
   assert.equal(leasePolicy({ ttlHours: 500 }).ttlHours, 24); assert.equal(leasePolicy({ ttlHours: 0 }).ttlHours, 0.5);
 });
 
@@ -108,7 +108,8 @@ test("7 AN OLD SESSION RETURNS: its first row no longer wins; if the scope was t
   const claims = withLeases([oldHolder], { now: NOW, activity: ACT });
   assert.equal(revalidate({ claims, taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "RENEW");
   assert.equal(revalidate({ claims: withLeases([live({ at: ago(M) })], { now: NOW, activity: ACT }), taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "STILL_MINE");
-  assert.equal(revalidate({ claims: [], taskKey: "T", actor: "CLAUDE", overlaps }).verdict, "NO_CLAIM");
+  assert.equal(revalidate({ claims: [], taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "NO_CLAIM");
+  assert.equal(revalidate({ claims: [], taskKey: "T", actor: "CLAUDE", overlaps }).verdict, "IDENTITY_MISSING", "actor and task key are not an identity");
 });
 
 test("8 THE SAME TASK KEY after a lapse needs no manual transfer (the case that used to need ZURIEL)", () => {
@@ -163,7 +164,7 @@ test("12 ESCALATION is only for what cannot be taken safely: two lapsed lines of
 });
 
 test("13 DEFAULTS are stated, small and overridable; nothing here changes without the switch", () => {
-  assert.deepEqual(Object.keys(LEASE_DEFAULTS).sort(), ["graceMinutes", "staleLogMinutes", "ttlHours", "weakOverlapOpens"]);
+  assert.deepEqual(Object.keys(LEASE_DEFAULTS).sort(), ["continueQuietMinutes", "graceMinutes", "staleLogMinutes", "ttlHours", "weakOverlapOpens"]);
   assert.equal("hardCapHours" in LEASE_DEFAULTS, false, "the 72h is the law's exception validity and the old reader's reporting window: a lease borrows neither");
   assert.equal(leasePolicy({ ttlHours: 8, graceMinutes: undefined }).graceMinutes, LEASE_DEFAULTS.graceMinutes);
 });

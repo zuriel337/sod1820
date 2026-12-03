@@ -184,3 +184,22 @@ test("session start with a valid picture makes no GitHub read (a PATH with only 
   const moved = spawnSync(join(bin, "node"), [GATE, "--start", "--cache"], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: bin, CLOSURE_GATE_ENFORCE: "0" } });
   assert.doesNotMatch(moved.stdout, /נמצאה תקפה/, "a moved main is never shown from the old picture");
 });
+
+// Fresh-ownership notice (ZURIEL 4.12.2026): printed before commit/push from the cached export, report only, never a decision.
+import { ownershipNotice } from "../scripts/closure-gate-hook-2029.mjs";
+test("fresh ownership notice: identity, stale export, takeover and a clean holder; the notice never changes decide()", () => {
+  const now = Date.parse("2026-12-04T12:00:00Z"), at = new Date(now - 5 * 6e4).toISOString();
+  const claim = (over = {}) => ({ id: "aaaaaaaa-1111", ids: ["aaaaaaaa-1111"], actor: "CLAUDE", taskKey: "T1", session: "s1", at, firstAt: at, paths: ["scripts/x"], branches: ["claude/t1"], topic: "BEFORE; CLAIM · g1", gen: 1, ...over });
+  const task = { task: "T1", actor: "CLAUDE", session: "s1", claimId: null };
+  const board = (claims, over = {}) => ({ worklogOk: true, worklogAt: at, claims, ...over });
+  assert.equal(ownershipNotice({ board: { worklogOk: false }, task, now }), null, "no export read: nothing to say here (the gate itself already says COORDINATION_UNVERIFIED)");
+  assert.equal(ownershipNotice({ board: board([claim()]), task: { task: "T1", actor: "CLAUDE" }, now }).verdict, "IDENTITY_MISSING", "agent name + task key are not an identity");
+  assert.equal(ownershipNotice({ board: board([claim()]), task, now }).exit, 0, "same session, fresh export, current generation");
+  assert.equal(ownershipNotice({ board: board([claim()], { worklogAt: new Date(now - 90 * 6e4).toISOString() }), task, now }).verdict, "STALE_LOG");
+  assert.equal(ownershipNotice({ board: board([claim()]), task: { ...task, session: "s2" }, now }).verdict, "NO_CLAIM", "a second session of the same agent on the same task is not the holder");
+  const taker = claim({ id: "bbbbbbbb-2222", ids: ["bbbbbbbb-2222"], session: "s9", tookOver: "aaaaaaaa", gen: 2, topic: "BEFORE; CLAIM · g2 ← aaaaaaaa" });
+  const v = ownershipNotice({ board: board([claim(), taker]), task, now, unpushed: 2 });
+  assert.equal(v.verdict, "TAKEN_OVER"); assert.ok(v.lines.some(l => /rescue\//.test(l)), "unsaved work gets a rescue ref, never the new holder's branch");
+  const d = (n) => decide({ intent: { kind: "commit", paths: ["scripts/x"] }, board: { readAt: at, worklogOk: true, worklogAt: at, items: [], claims: [], approvals: {} }, task: { task: "T1", actor: "CLAUDE", scope: ["scripts"], mode: "WRITE" }, paths: ["scripts/x"], drift: [], enforce: n, now });
+  assert.deepEqual(d(false), d(false)); assert.ok(!("ownership" in d(true)), "decide() does not consult the notice");
+});

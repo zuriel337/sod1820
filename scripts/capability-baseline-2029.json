@@ -580,8 +580,8 @@
    "tests": 41,
    "by_kind": {
     "BROWSER": 13,
-    "RENDER": 2,
-    "FUNCTION": 16,
+    "RENDER": 3,
+    "FUNCTION": 15,
     "STRUCTURAL": 10
    },
    "behavioral_named_in_a_workflow": [
@@ -617,7 +617,7 @@
     "test/home-search-front-337-2029.browser.test.mjs · BROWSER",
     "test/home-source-intent-2029.browser.mjs · BROWSER",
     "test/home-stream-video-2029.browser.mjs · BROWSER",
-    "test/reality-map-home-card-2029.test.mjs · FUNCTION"
+    "test/reality-map-home-card-2029.test.mjs · RENDER"
    ],
    "structural_only": 10
   }

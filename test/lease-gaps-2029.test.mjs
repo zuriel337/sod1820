@@ -8,34 +8,65 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { activeClaims, overlaps, scopeGate, shadowReport, verifyBranches, leaseMode } from "../scripts/closure-gate-2029.mjs";
 import { LEASE_DEFAULTS, freshOwnership, generationOf, handoffKind, leasePolicy, leaseRow, leaseState, releaseDecision, rescuePlan, takeoverOf, withLeases } from "../scripts/lib/ownershipLease2029.mjs";
-import { AGENT_ACTORS, REFUSALS, WRITE_KINDS, applySerially, validateLogWrite } from "../scripts/lib/leaseLogWrite2029.mjs";
+import { AGENT_ACTORS, REFUSALS, WRITE_KINDS, applySerially, judgeLease, validateLogWrite } from "../scripts/lib/leaseLogWrite2029.mjs";
 import { LEASE_EXPERIMENT_QUERY, summarizeShadow } from "../scripts/lib/leaseExperiment2029.mjs";
 
 const NOW = Date.parse("2026-12-04T12:00:00Z"), H = 36e5, M = 6e4, ago = ms => new Date(NOW - ms).toISOString();
 let n = 0;
-const claim = (o = {}) => { const c = { id: `id-${++n}`, taskKey: "T", actor: "CLAUDE", session: "S1", at: ago(M), firstAt: ago(2 * H), paths: ["scripts/a.mjs"], branches: [], gen: 1, tookOver: null, expired: false, ...o }; return { ...c, ids: c.ids || [c.id] }; };
+const claim = (o = {}) => { const c = { id: `id-${++n}`, taskKey: "T", actor: "CLAUDE", session: "S1", at: ago(M), firstAt: ago(2 * H), paths: ["scripts/a.mjs"], branches: ["claude/t-a"], gen: 1, tookOver: null, expired: false, ...o }; return { ...c, ids: c.ids || [c.id] }; };
 const ACT = { branches: {}, verified: "*", logAgeMin: 1 };
 const lease = cs => withLeases(cs, { now: NOW, activity: ACT });
 
-// ---------------------------------------------------------------- gap 1: atomic claim
-const req = (o = {}) => ({ kind: "claim", actor: "CLAUDE", taskKey: "A", session: "s1", scope: ["scripts/a.mjs"], ...o });
+// ---------------------------------------------------------------- gap 1: atomic claim (model of the server path; identity comes from the token, never from the request)
+const IDC = s => ({ actor: "CLAUDE", session: s }), IDG = s => ({ actor: "GPT", session: s });
+const reqc = (o = {}) => ({ kind: "claim", taskKey: "A", scope: ["scripts/a.mjs"], branch: "claude/a", ...o });
+const held = (o = {}) => ({ id: "L1", taskKey: "OLD", actor: "GPT", session: "sess-old-0001", gen: 1, paths: ["scripts/a.mjs"], branches: ["claude/old-a"], lastSignalAt: NOW - 9 * H, startedAt: NOW - 9 * H, supersededBy: null, released: false, ...o });
 test("1 ATOMIC CLAIM (model of the RPC): requests are serialized; of two claims on overlapping paths exactly one is accepted, in either arrival order, and the loser is told who holds it", () => {
-  for (const order of [[req({ taskKey: "A" }), req({ taskKey: "B", actor: "GPT" })], [req({ taskKey: "B", actor: "GPT" }), req({ taskKey: "A" })]]) {
+  const A = { req: reqc({ taskKey: "A" }), identity: IDC("sess-claude-01") }, B = { req: reqc({ taskKey: "B", branch: "gpt/b" }), identity: IDG("sess-gpt-0001") };
+  for (const order of [[A, B], [B, A]]) {
     const { results } = applySerially(order, [], { now: NOW });
     assert.deepEqual(results.map(r => r.ok), [true, false]); assert.equal(results[1].refusal, "SCOPE_HELD"); assert.match(results[1].why, /מוחזק בידי/);
   }
-  assert.deepEqual(applySerially([req(), req({ taskKey: "B", actor: "GPT", scope: ["docs/x/"] })], [], { now: NOW }).results.map(r => r.ok), [true, true], "disjoint scopes: both");
-  assert.deepEqual(applySerially([req({ scope: ["src/pages/"] }), req({ taskKey: "B", actor: "GPT", scope: ["src/pages/Home2029Page.jsx"] })], [], { now: NOW }).results.map(r => r.ok), [true, false], "a directory holds the files under it");
+  assert.deepEqual(applySerially([A, { ...B, req: reqc({ taskKey: "B", scope: ["docs/x/"], branch: "gpt/b" }) }], [], { now: NOW }).results.map(r => r.ok), [true, true], "disjoint scopes: both");
+  assert.deepEqual(applySerially([{ ...A, req: reqc({ scope: ["src/pages/"] }) }, { ...B, req: reqc({ taskKey: "B", scope: ["src/pages/Home2029Page.jsx"], branch: "gpt/b" }) }], [], { now: NOW }).results.map(r => r.ok), [true, false], "a directory holds the files under it");
+});
+test("1b TWO SESSIONS OF ONE ACTOR ARE TWO HOLDERS: same task key, same actor, different session = SCOPE_HELD and NOT_HOLDER; the same session claiming twice is ALREADY_HELD", () => {
+  const first = applySerially([{ req: reqc(), identity: IDC("sess-claude-01") }], [], { now: NOW });
+  const L = first.log[0].id;
+  assert.equal(validateLogWrite(reqc(), { identity: IDC("sess-claude-02"), log: first.log, now: NOW }).refusal, "SCOPE_HELD", "a second Claude session on the same task key is a second holder");
+  assert.equal(validateLogWrite(reqc({ scope: ["scripts/b.mjs"] }), { identity: IDC("sess-claude-01"), log: first.log, now: NOW }).refusal, "ALREADY_HELD");
+  for (const kind of ["heartbeat", "release"]) assert.equal(validateLogWrite({ kind, leaseId: L, branch: "claude/a" }, { identity: IDC("sess-claude-02"), log: first.log, now: NOW }).refusal, "NOT_HOLDER", `${kind} by another session`);
+  assert.equal(judgeLease(L, IDC("sess-claude-02"), first.log, { now: NOW }).state, "NOT_HOLDER");
+  assert.equal(judgeLease(L, IDG("sess-claude-01"), first.log, { now: NOW }).state, "NOT_HOLDER", "same session text, other actor");
+  assert.equal(judgeLease(L, IDC("sess-claude-01"), first.log, { now: NOW }).state, "STILL_MINE");
+  assert.equal(judgeLease(L, { actor: "CLAUDE", session: null }, first.log, { now: NOW }).state, "NOT_HOLDER", "no session identity is never the holder");
 });
 
-test("2 TAKEOVER through the same path: only of a PROVEN-lapsed claim; UNKNOWN is not lapsed; not my own; not while another live holder is there", () => {
-  const log = [{ id: "L1", taskKey: "OLD", actor: "GPT", session: null, paths: ["scripts/a.mjs"], lapsed: true, closed: false }];
-  const tk = { kind: "takeover", actor: "CLAUDE", taskKey: "NEW", scope: ["scripts/a.mjs"], parentId: "L1", generation: 2 };
-  const ok = validateLogWrite(tk, { log }); assert.equal(ok.ok, true); assert.match(ok.row.topic, /· g2 ← L1/);
-  assert.equal(validateLogWrite(tk, { log: [{ ...log[0], lapsed: false }] }).refusal, "NOT_LAPSED", "UNKNOWN or alive is not lapsed");
-  assert.equal(validateLogWrite({ ...tk, parentId: "nope" }, { log }).refusal, "NO_PARENT");
-  assert.equal(validateLogWrite(tk, { log: [log[0], { id: "L2", taskKey: "X", actor: "GPT", paths: ["scripts/a.mjs"], lapsed: false, closed: false }] }).refusal, "SCOPE_HELD");
-  assert.equal(validateLogWrite({ ...tk, taskKey: "OLD", actor: "GPT" }, { log }).refusal, "NOT_HOLDER", "a holder renews, it does not 'take over' itself");
+test("2 TAKEOVER through the same path: only of a lease the SERVER proves lapsed (log clock AND the remote answer); UNKNOWN is not lapsed; not my own; not while another live holder is there", () => {
+  const log = [held()], remote = { "claude/old-a": { exists: true, committedAt: NOW - 9 * H } };
+  const tk = { kind: "takeover", taskKey: "NEW", leaseId: "L1", branch: "claude/new" }, me = IDC("sess-taker-01");
+  const ok = validateLogWrite(tk, { identity: me, log, remote, now: NOW }); assert.equal(ok.ok, true); assert.match(ok.row.topic, /· g2 ← L1/); assert.equal(ok.row.parent_assignment_id, "L1"); assert.deepEqual(ok.proof.map(p => p.branch), ["claude/old-a"]);
+  assert.equal(validateLogWrite(tk, { identity: me, log: [held({ lastSignalAt: NOW - M })], remote, now: NOW }).refusal, "NOT_LAPSED", "alive in the log");
+  assert.equal(validateLogWrite(tk, { identity: me, log, remote: { "claude/old-a": { exists: true, committedAt: NOW - H } }, now: NOW }).refusal, "NOT_LAPSED", "silent in the log, but the branch has a recent commit");
+  assert.equal(validateLogWrite(tk, { identity: me, log, remote: {}, now: NOW }).refusal, "REMOTE_UNVERIFIABLE", "no answer from the remote: nothing opens");
+  assert.equal(validateLogWrite(tk, { identity: me, log: [held({ branches: [] })], remote, now: NOW }).refusal, "REMOTE_UNVERIFIABLE", "a lease that names no branch cannot be proven silent in git");
+  assert.equal(validateLogWrite({ ...tk, leaseId: "nope" }, { identity: me, log, remote, now: NOW }).refusal, "NO_LEASE");
+  assert.equal(validateLogWrite(tk, { identity: me, log: [log[0], held({ id: "L2", taskKey: "X", session: "sess-x-000001", lastSignalAt: NOW - M })], remote, now: NOW }).refusal, "SCOPE_HELD");
+  assert.equal(validateLogWrite({ ...tk, taskKey: "OLD" }, { identity: IDG("sess-old-0001"), log, remote, now: NOW }).refusal, "NOT_HOLDER", "a holder renews, it does not 'take over' itself");
+  assert.equal(validateLogWrite({ ...tk, proof: { verified_branches: ["claude/old-a"] } }, { identity: me, log, remote, now: NOW }).refusal, "KIND_NOT_ALLOWED", "a caller-supplied proof is not accepted at all");
+});
+test("2b AFTER A TAKEOVER THE OLD HOLDER IS REFUSED: renew, release and claim; the second takeover of the same lease; a renewal racing the takeover cannot also win", () => {
+  const remote = { "claude/old-a": { exists: true, committedAt: NOW - 9 * H } }, old = IDG("sess-old-0001"), me = IDC("sess-taker-01");
+  const tk = { req: { kind: "takeover", taskKey: "NEW", leaseId: "L1", branch: "claude/new" }, identity: me }, rn = { req: { kind: "heartbeat", leaseId: "L1", branch: "claude/old-a" }, identity: old };
+  const a = applySerially([tk, rn], [held()], { now: NOW, remote }); assert.deepEqual(a.results.map(r => r.ok), [true, false]); assert.equal(a.results[1].refusal, "SUPERSEDED");
+  const b = applySerially([rn, tk], [held()], { now: NOW, remote }); assert.deepEqual(b.results.map(r => r.ok), [true, false]); assert.equal(b.results[1].refusal, "NOT_LAPSED", "renewal first: the lease is alive again, so the takeover is refused");
+  const log = a.log; assert.equal(judgeLease("L1", old, log, { now: NOW }).state, "SUPERSEDED");
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "L1" }, { identity: old, log, now: NOW, finalHandoffs: [{ taskKey: "OLD", actor: "GPT", session: null, at: NOW }] }).refusal, "SUPERSEDED");
+  assert.equal(validateLogWrite(reqc({ taskKey: "OLD", scope: ["scripts/a.mjs"] }), { identity: old, log, now: NOW }).refusal, "SCOPE_HELD", "the old session cannot claim the scope back");
+  assert.equal(validateLogWrite({ kind: "takeover", taskKey: "N2", leaseId: "L1", branch: "claude/n2" }, { identity: IDC("sess-third-0001"), log, remote, now: NOW }).refusal, "SUPERSEDED");
+  const lost = judgeLease("L9", IDC("sess-lost-a-01"), [held({ id: "L9", actor: "CLAUDE", session: "sess-lost-a-01", paths: ["src/lost/"] }), held({ id: "X", actor: "GPT", session: null, paths: ["src/lost/inner/"], lastSignalAt: NOW - M })], { now: NOW });
+  assert.equal(lost.state, "LEASE_LOST", "lapsed and contested by another writer");
+  assert.equal(validateLogWrite(reqc({ scope: ["src/old/"] }), { identity: IDC("sess-c-000001"), log: [held({ paths: ["src/old/"] })], now: NOW }).refusal, "SCOPE_LAPSED_USE_TAKEOVER", "a lapsed holder's scope is taken over with proof, never claimed around");
 });
 
 // ---------------------------------------------------------------- gap 2: fresh ownership + lease id
@@ -85,7 +116,7 @@ test("6 PROVEN SILENCE vs MISSING INFORMATION: a silent claim lapses only when t
   // in the gate: an UNKNOWN holder keeps the scope blocked and the note says what is missing; the lapsed one is taken
   const run = c => scopeGate({ scope: ["scripts/a.mjs"], taskKey: "NEW", actor: "CLAUDE", session: "S2", items: [], claims: [c], worklogOk: true, now: NOW, lease: { activity: { branches: {}, logAgeMin: 2 }, policy: leasePolicy() } });
   const blocked = run(silent); assert.equal(blocked.verdict, "DECIDE_OR_FINISH_FIRST"); assert.match(blocked.notes.join(" "), /מידע חסר, לא פקועה/);
-  assert.equal(run({ ...silent, branches: [] }).verdict, "TAKEOVER_OPEN", "no branch to check: the log alone proves it");
+  assert.equal(run({ ...silent, branches: [] }).verdict, "DECIDE_OR_FINISH_FIRST", "a claim that names no branch cannot be proven silent in git: UNKNOWN, and it blocks (v2: missing information never opens a scope)");
 });
 
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } }).trim();
@@ -121,25 +152,36 @@ test("9 RELEASE ONLY ON A PROPER FINAL HANDOFF: an interim or unlabelled handoff
   for (const [why, over] of [["interim", { text: "מסירת ביניים" }], ["unlabelled", { text: "סיכום" }], ["block not OK", { afterVerdict: "INCOMPLETE" }], ["open contract", { openContracts: 1 }], ["unpushed", { unpushed: 2 }], ["dirty tree", { dirty: true }]]) {
     const r = releaseDecision({ ...fin, ...over }); assert.equal(r.release, false, why); assert.equal(r.row, "renew", why); assert.ok(r.blockers.length, why);
   }
-  assert.equal(validateLogWrite({ kind: "release", actor: "CLAUDE", taskKey: "T", session: "S1", scope: ["scripts/a.mjs"], parentId: "m" }, { log: [{ id: "m", taskKey: "T", actor: "CLAUDE", session: "S1", paths: ["scripts/a.mjs"] }] }).refusal, "FINAL_HANDOFF_REQUIRED", "the write path refuses a release that is not a final handoff");
+  const mine = { id: "m", taskKey: "T", actor: "CLAUDE", session: "sess-claude-01", paths: ["scripts/a.mjs"], branches: ["claude/a"], lastSignalAt: NOW - H, startedAt: NOW - 2 * H, supersededBy: null, released: false };
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "m" }, { identity: IDC("sess-claude-01"), log: [mine], now: NOW }).refusal, "FINAL_HANDOFF_REQUIRED", "the write path refuses a release with no final handoff in the log");
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "m" }, { identity: IDC("sess-claude-01"), log: [mine], now: NOW, finalHandoffs: [{ taskKey: "T", actor: "CLAUDE", session: "sess-claude-02", at: NOW }] }).refusal, "FINAL_HANDOFF_REQUIRED", "another session's final handoff is not mine");
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "m" }, { identity: IDC("sess-claude-01"), log: [mine], now: NOW, finalHandoffs: [{ taskKey: "T", actor: "CLAUDE", session: "sess-claude-01", at: NOW - 3 * H }] }).refusal, "FINAL_HANDOFF_REQUIRED", "a handoff from before the lease began is not this tenure's");
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "m" }, { identity: IDC("sess-claude-01"), log: [mine], now: NOW, finalHandoffs: [{ taskKey: "T", actor: "CLAUDE", session: null, at: NOW - M }] }).ok, true, "a final handoff row of this holder, in the log, after the lease began");
 });
 
 // ---------------------------------------------------------------- secure write path
-test("10 SECURE WRITE PATH (contract of the proposed RPC): four kinds only, status not a parameter, no ZURIEL, no approval shape, no freeze key, only the holder renews or releases", () => {
-  const ok = validateLogWrite(req(), { log: [] }); assert.equal(ok.ok, true); assert.equal(ok.row.status, WRITE_KINDS.claim); assert.equal(ok.row.to_actor, "ZURIEL"); assert.equal(ok.row.from_actor, "CLAUDE");
-  const bad = (o, code, ctx) => { const r = validateLogWrite(req(o), ctx || { log: [] }); assert.equal(r.ok, false, JSON.stringify(o)); assert.equal(r.refusal, code, JSON.stringify(o)); };
+test("10 SECURE WRITE PATH (contract of the proposed RPC): four kinds only, status not a parameter, identity from the token only, no ZURIEL, no approval shape, no freeze key, only the holder renews or releases", () => {
+  const me = IDC("sess-claude-01"), run = (o, ctx = {}) => validateLogWrite(reqc(o), { identity: me, log: [], now: NOW, ...ctx });
+  const ok = run(); assert.equal(ok.ok, true); assert.equal(ok.row.status, WRITE_KINDS.claim); assert.equal(ok.row.to_actor, "ZURIEL"); assert.equal(ok.row.from_actor, "CLAUDE"); assert.equal(ok.row.dispatch_session_id, "sess-claude-01");
+  const bad = (o, code, ctx) => { const r = run(o, ctx); assert.equal(r.ok, false, JSON.stringify(o)); assert.equal(r.refusal, code, JSON.stringify(o)); };
   bad({ kind: "approve" }, "KIND_NOT_ALLOWED"); bad({ status: "ZURIEL_APPROVAL_RECORDED" }, "KIND_NOT_ALLOWED"); bad({ status: "AFTER_DONE" }, "KIND_NOT_ALLOWED");
-  bad({ actor: "ZURIEL" }, "ACTOR_NOT_ALLOWED"); bad({ actor: "claude" }, "ACTOR_NOT_ALLOWED"); bad({ taskKey: "CLOSURE_GATE_FREEZE_337_20261201" }, "FREEZE_KEY");
-  bad({ note: "ZURIEL_APPROVAL_RECORDED" }, "APPROVAL_SHAPE"); bad({ note: "ציטוט: תעלה\nסוג: מיזוג" }, "APPROVAL_SHAPE"); bad({ note: "אישור מפורש של ZURIEL למיזוג" }, "APPROVAL_SHAPE"); bad({ topic: "ZURIEL approved the merge" }, "APPROVAL_SHAPE");
+  for (const k of ["actor", "session", "generation", "proof", "activity", "to_actor", "from_actor"]) bad({ [k]: "x" }, "KIND_NOT_ALLOWED");     // identity, generation, proof and activity are never request fields
+  for (const [identity, code] of [[null, "IDENTITY_UNVERIFIED"], [{}, "IDENTITY_UNVERIFIED"], [{ actor: "CLAUDE" }, "IDENTITY_UNVERIFIED"], [{ actor: "CLAUDE", session: "short" }, "IDENTITY_UNVERIFIED"], [{ actor: "ZURIEL", session: "sess-claude-01" }, "ACTOR_NOT_ALLOWED"], [{ actor: "claude", session: "sess-claude-01" }, "ACTOR_NOT_ALLOWED"], [{ actor: "CODEX", session: "sess-claude-01" }, "ACTOR_NOT_ALLOWED"]])
+    assert.equal(validateLogWrite(reqc(), { identity, log: [], now: NOW }).refusal, code, JSON.stringify(identity));
+  bad({ taskKey: "CLOSURE_GATE_FREEZE_337_20261201" }, "FREEZE_KEY");
+  bad({ note: "ZURIEL_APPROVAL_RECORDED" }, "APPROVAL_SHAPE"); bad({ note: "ציטוט: תעלה\nסוג: מיזוג" }, "APPROVAL_SHAPE"); bad({ note: "אישור מפורש של ZURIEL למיזוג" }, "APPROVAL_SHAPE"); bad({ branch: "claude/x" , note: "ZURIEL approved the merge" }, "APPROVAL_SHAPE");
   bad({ scope: [] }, "BAD_SCOPE"); bad({ scope: ["../etc/passwd"] }, "BAD_SCOPE"); bad({ scope: ["/etc/passwd"] }, "BAD_SCOPE"); bad({ scope: Array.from({ length: 51 }, (_, i) => `src/f${i}.js`) }, "BAD_SCOPE");
+  bad({ branch: null }, "BAD_BRANCH"); bad({ branch: "main" }, "BAD_BRANCH"); bad({ branch: "claude/x; drop table work_log" }, "BAD_BRANCH");
   bad({ note: "x".repeat(2001) }, "TOO_LARGE");
-  const theirs = [{ id: "p", taskKey: "OTHER", actor: "GPT", session: null, paths: ["scripts/a.mjs"], lapsed: false, closed: false }];
-  bad({ kind: "heartbeat", parentId: "p" }, "NOT_HOLDER", { log: theirs }); bad({ kind: "release", parentId: "p" }, "NOT_HOLDER", { log: theirs, finalHandoff: true }); bad({ kind: "heartbeat" }, "NO_PARENT");
-  assert.equal(validateLogWrite(req({ kind: "heartbeat", taskKey: "OTHER", actor: "GPT", session: null, parentId: "p" }), { log: theirs }).ok, true, "the holder renews its own");
-  assert.equal(validateLogWrite(req({ kind: "release", taskKey: "OTHER", actor: "GPT", session: null, parentId: "p" }), { log: theirs, finalHandoff: true }).ok, true);
+  const theirs = [{ id: "p", taskKey: "OTHER", actor: "GPT", session: "sess-gpt-0001", paths: ["scripts/a.mjs"], branches: ["gpt/o"], lastSignalAt: NOW - M, startedAt: NOW - H, supersededBy: null, released: false }];
+  bad({ kind: "heartbeat", leaseId: "p" }, "NOT_HOLDER", { log: theirs }); bad({ kind: "release", leaseId: "p" }, "NOT_HOLDER", { log: theirs }); bad({ kind: "heartbeat", leaseId: "zzz" }, "NO_LEASE", { log: theirs });
+  const asGpt = { identity: IDG("sess-gpt-0001"), log: theirs, now: NOW };
+  assert.equal(validateLogWrite({ kind: "heartbeat", leaseId: "p", branch: "gpt/o" }, asGpt).ok, true, "the holder renews its own");
+  assert.equal(validateLogWrite({ kind: "release", leaseId: "p" }, { ...asGpt, finalHandoffs: [{ taskKey: "OTHER", actor: "GPT", session: null, at: NOW }] }).ok, true);
+  assert.equal(validateLogWrite({ kind: "heartbeat", leaseId: "p", branch: "gpt/o" }, { ...asGpt, log: [{ ...theirs[0], released: true }] }).refusal, "RELEASED");
   assert.deepEqual(Object.values(WRITE_KINDS).sort(), ["AFTER_SCOPE_RELEASED; PASSIVE_HANDOFF", "BEFORE; CLAIM; IN_PROGRESS", "BEFORE; CLAIM; IN_PROGRESS; TAKEOVER", "IN_PROGRESS; HEARTBEAT"]);
   assert.equal(AGENT_ACTORS.includes("ZURIEL"), false);
-  assert.ok(REFUSALS.length >= 11);
+  assert.ok(REFUSALS.length >= 19);
 });
 
 // ---------------------------------------------------------------- experiment
@@ -147,8 +189,8 @@ test("11 REPORT-MODE EXPERIMENT: shadow mode changes no verdict, keeps one local
   const dir = mkdtempSync(join(tmpdir(), "shadow-")); git(dir, "init", "-q");
   assert.equal(leaseMode(dir, { CLOSURE_GATE_LEASE: "shadow" }), "shadow"); assert.equal(leaseMode(dir, { CLOSURE_GATE_LEASE: "1" }), "on"); assert.equal(leaseMode(dir, {}), "off");
   git(dir, "config", "closure-gate.lease", "shadow"); assert.equal(leaseMode(dir, { CLOSURE_GATE_LEASE: undefined }), "shadow", "the git switch");
-  const old = claim({ at: ago(9 * H), branches: [] }), gateWith = lz => scopeGate({ scope: ["scripts/a.mjs"], taskKey: "N", actor: "CLAUDE", session: "S2", items: [], claims: [old], worklogOk: true, now: NOW, lease: lz });
-  const actual = gateWith(null), shadow = gateWith({ activity: { branches: {}, logAgeMin: 1 }, policy: leasePolicy() });
+  const old = claim({ at: ago(9 * H) }), gateWith = lz => scopeGate({ scope: ["scripts/a.mjs"], taskKey: "N", actor: "CLAUDE", session: "S2", items: [], claims: [old], worklogOk: true, now: NOW, lease: lz });
+  const actual = gateWith(null), shadow = gateWith({ activity: { branches: {}, logAgeMin: 1, verified: ["claude/t-a"] }, policy: leasePolicy() });
   assert.equal(actual.verdict, "DECIDE_OR_FINISH_FIRST"); assert.equal(shadow.verdict, "TAKEOVER_OPEN");
   const rec = shadowReport(dir, actual, shadow, { task: "N", scope: ["scripts/a.mjs"], policy: leasePolicy() });
   assert.equal(rec.differs, true); assert.equal(actual.verdict, "DECIDE_OR_FINISH_FIRST", "the decision in force is untouched");
@@ -156,4 +198,20 @@ test("11 REPORT-MODE EXPERIMENT: shadow mode changes no verdict, keeps one local
   const lines = readFileSync(join(gdir, "lease-shadow.jsonl"), "utf8").trim().split("\n");
   const s = summarizeShadow(lines); assert.deepEqual([s.decisions, s.differs, s.byChange["DECIDE_OR_FINISH_FIRST→TAKEOVER_OPEN"], s.settings[0]], [1, 1, 1, "4h+30m"]);
   assert.match(LEASE_EXPERIMENT_QUERY, /^-- READ ONLY/); assert.ok(!/\b(insert|update|delete|drop|alter|create)\b/i.test(LEASE_EXPERIMENT_QUERY.replace(/--.*$/gm, "")), "the measurement query only reads");
+});
+
+// ---------------------------------------------------------------- 4.12 review: identity is the SESSION, silence is proven, missing information blocks
+test("12 TWO SESSIONS OF CLAUDE ARE TWO HOLDERS in the client too: no identity without a claim id or a session; a claim of another session is NOT_MINE; a no-branch claim is never proven silent", async () => {
+  const { findMine } = await import("../scripts/lib/ownershipLease2029.mjs");
+  const a = claim({ id: "ca", session: "SA", paths: ["scripts/a.mjs"] }), b = claim({ id: "cb", session: "SB", paths: ["scripts/b.mjs"] }), claims = lease([a, b]);
+  const who = o => findMine(claims, { taskKey: "T", actor: "CLAUDE", ...o });
+  assert.equal(who({}).problem.verdict, "IDENTITY_MISSING", "actor + task key is not an identity");
+  assert.equal(who({ session: "SA" }).mine.id, "ca"); assert.equal(who({ session: "SB" }).mine.id, "cb"); assert.equal(who({ session: "SC" }).problem.verdict, "NO_CLAIM");
+  assert.equal(who({ claimId: "ca", session: "SB" }).problem.verdict, "NOT_MINE", "naming another session's claim does not make it mine");
+  assert.equal(who({ claimId: "ca" }).mine.id, "ca", "the claim id alone is an identity");
+  const ctx = { claims, taskKey: "T", actor: "CLAUDE", overlaps, exportAt: ago(M), now: NOW };
+  assert.equal(freshOwnership({ ...ctx }).verdict, "IDENTITY_MISSING"); assert.equal(freshOwnership({ ...ctx, session: "SA" }).verdict, "STILL_MINE");
+  assert.equal(freshOwnership({ ...ctx, session: "SA", claimId: "cb" }).verdict, "NOT_MINE");
+  const silentNoBranch = claim({ at: ago(9 * H), branches: [] });
+  const st = leaseState(silentNoBranch, { now: NOW, activity: ACT }); assert.equal(st.state, "UNKNOWN"); assert.match(st.why, /אינה נוקבת בענף/);
 });

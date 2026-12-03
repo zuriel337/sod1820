@@ -26,10 +26,11 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statS
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { briefing, buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
-import { analyze, collectHistory, preflightFor, preflightGate, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
+import { analyze, collectHistory, preflightFor, preflightGate, receiptOf, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
 import { compatGate, proveImportOnly, weakOverlapDecision } from "./lib/overlapProof2029.mjs";
+import { resolveUnknownFiles, textNamesScope } from "./lib/fileResolution2029.mjs";
 import { LEASE_EXPERIMENT_QUERY } from "./lib/leaseExperiment2029.mjs";
-import { arbitrate, freshOwnership, generationOf, leasePolicy, leaseRow, leaseRowSql, overlapStrength, releaseDecision, rescuePlan, revalidate, takeoverOf, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
+import { arbitrate, continuation, continuationBrief, freshOwnership, generationOf, leasePolicy, leaseRow, leaseRowSql, overlapStrength, releaseDecision, rescuePlan, revalidate, takeoverOf, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
 
 // Ownership lease (scripts/lib/ownershipLease2029.mjs). OFF unless CLOSURE_GATE_LEASE=1 or `git config closure-gate.lease true`; ZURIEL adopts it, not the session.
 // SHADOW (CLOSURE_GATE_LEASE=shadow, or `git config closure-gate.lease shadow`): the gate decides exactly as today; the lease is computed beside it, the difference is printed, and one JSON line
@@ -73,6 +74,25 @@ export function leaseOptions(cwd = process.cwd(), env = process.env, { force = f
     const t = Date.parse(worklogAt); activity.logAgeMin = Number.isFinite(t) ? (now - t) / 6e4 : Infinity;
   }
   return { activity, policy };
+}
+// Preflight RECEIPTS (ZURIEL 4.12.2026): `--ci-learn --preflight <files> --run` makes the gate itself run each cheap check and leave a receipt in this worktree's gate directory
+// (.git/closure-gate/preflight/<id>.json: head, clean tree, exact command, exit, output hash). The closing block is then judged against the receipts, not only against the agent's sentence.
+const splitCommand = cmd => [...String(cmd).matchAll(/"([^"]*)"|(\S+)/g)].map(m => m[1] ?? m[2]);
+export function preflightReceiptDir(cwd = process.cwd()) { return join(gateDirs(cwd).task, "preflight"); }
+export function readPreflightReceipts(cwd = process.cwd()) {
+  const out = {}; try { const d = preflightReceiptDir(cwd); for (const f of readdirSync(d)) if (f.endsWith(".json")) { const r = JSON.parse(readFileSync(join(d, f), "utf8")); if (r?.id) out[r.id] = r; } } catch { /* none */ }
+  return out;
+}
+export function runPreflightChecks(cwd, checks, { timeoutMs = 20 * 60000, exec = spawnSync } = {}) {
+  const head = run("git", ["rev-parse", "HEAD"], cwd), tree = run("git", ["rev-parse", "HEAD^{tree}"], cwd), clean = run("git", ["status", "--porcelain"], cwd) === "";
+  const dir = preflightReceiptDir(cwd); mkdirSync(dir, { recursive: true });
+  return checks.map(c => {
+    const [bin, ...args] = splitCommand(c.run), startedAt = new Date().toISOString();
+    const r = exec(bin, args, { cwd, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+    const receipt = receiptOf({ check: c, head, tree, clean, exit: r.status === null ? 124 : r.status, startedAt, finishedAt: new Date().toISOString(), output: `${r.stdout || ""}${r.stderr || ""}` });
+    writeFileSync(join(dir, `${c.id}.json`), JSON.stringify(receipt, null, 1));
+    return receipt;
+  });
 }
 // Preflight evidence is a note until ZURIEL switches it on (CLOSURE_GATE_PREFLIGHT=1 or `git config closure-gate.preflight true`): a missing line is then a problem in the closing block.
 export function preflightEnforced(cwd = process.cwd(), env = process.env) {
@@ -357,8 +377,15 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
     notes: [`המפתח ${taskKey} כבר מוחזק בידי ${earlierForeign.map(c => `${c.actor}${c.session ? "/" + c.session : ""}`).join(", ")}. ${mineClaims.length ? "הטענה שלי מאוחרת: לרשום WITHDRAWN" : "כדי להמשיך את עבודתו מציגים --claim-id או --session של הטענה שלו; אחרת משימה אחרת עם מפתח אחר"}`] };
   const mineItem = it => (it.owner && it.owner.taskKey === taskKey && (!actor || !it.owner.actor || it.owner.actor === actor)) || (it.branch && claims.some(c => holdsClaim(c, who) && c.branches.includes(it.branch)));
   const blocking = [], notes = [], continuing = [];
+  const unverified = [];
   for (const it of items) {
-    const by = relatedBy(scope, it.files || [], { imports, surfaces, textImports });
+    let by = relatedBy(scope, it.files || [], { imports, surfaces, textImports });
+    // An item whose file list is NOT known (history unavailable and GitHub did not answer, or the list was cut) is neither "no overlap" nor a block on the whole scope. It is judged by itself:
+    // its own text naming a path in my scope is an overlap I cannot rule out; otherwise it is listed as not verified (never counted as clear, never approved).
+    if (!by.length && (it.filesBasis === "unresolved" || it.filesPartial)) {
+      const named = textNamesScope(it, scope, overlaps);
+      if (named.length) by = [`אזכור בטקסט של הפריט (לא אומת מקבצים): ${named.join(", ")}`]; else { unverified.push(it.label); continue; }
+    }
     if (!by.length) continue;
     if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
     if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
@@ -371,6 +398,7 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
     }
     blocking.push({ ...it, by });
   }
+  if (unverified.length) notes.push(`${unverified.length} פריטי עבודה ללא רשימת קבצים מאומתת (${unverified.slice(0, 5).join(", ")}${unverified.length > 5 ? "…" : ""}): לא חוסמים ולא נחשבים פנויים. שאלה לבעלים של כל אחד לפני שמפרשים שתחומי אינו חופף`);
   const raceId = claimId || mineClaims[0]?.ids[0] || null;   // my own claim, by id or by (task, actor, session)
   const race = raceId ? (lease ? arbitrate(claims, raceId, overlaps) : claimRace(claims, raceId)) : null;
   // Claims that lost the race to mine are theirs to withdraw; they do not block the earlier claim.
@@ -389,9 +417,9 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
   const exc = Object.values(approvals).map(row => verifyApproval(row, { scope, taskKey, now })).find(v => v.valid);
   if (freeze?.active && !continuing.length) notes.push("הקפאה פעילה: עבודה חדשה נפתחת רק אם היא חיונית (תקלה דחופה או בלתי תלויה באישור). השער אינו מכריע חיוניות; ZURIEL מכריע");
   if (race?.verdict === "LOST_RACE") return { verdict: "LOST_CLAIM_RACE", exit: 3, blocking, rivalClaims: race.earlier, continuing, notes: [...notes, "טענה מוקדמת יותר על אותו תחום: לרשום WITHDRAWN ולא לכתוב"] };
-  if ((blocking.length || rivalClaims.length) && exc) return { verdict: "EXCEPTION_APPROVED", exit: 0, blocking, rivalClaims, continuing, exception: exc.approval, notes: [...notes, `חריגה מאושרת ${exc.approval.id}: ${exc.approval.kind}; לא נוגעים בשחרורים שבתור`] };
-  if (blocking.length || rivalClaims.length) return { verdict: "DECIDE_OR_FINISH_FIRST", exit: 3, blocking, rivalClaims, continuing, notes };
-  return { verdict: continuing.length ? "CONTINUE_EXISTING" : takeovers.length ? "TAKEOVER_OPEN" : "OPEN", exit: 0, blocking, rivalClaims, continuing, notes, takeovers };
+  if ((blocking.length || rivalClaims.length) && exc) return { verdict: "EXCEPTION_APPROVED", exit: 0, blocking, rivalClaims, continuing, exception: exc.approval, unverified, notes: [...notes, `חריגה מאושרת ${exc.approval.id}: ${exc.approval.kind}; לא נוגעים בשחרורים שבתור`] };
+  if (blocking.length || rivalClaims.length) return { verdict: "DECIDE_OR_FINISH_FIRST", exit: 3, blocking, rivalClaims, continuing, notes, unverified };
+  return { verdict: continuing.length ? "CONTINUE_EXISTING" : takeovers.length ? "TAKEOVER_OPEN" : "OPEN", exit: 0, blocking, rivalClaims, continuing, notes, takeovers, unverified };
 }
 
 // CI: a PR that overlaps OLDER open PRs resolves it by commits (the newer PR names the older work): it contains the work it says it replaces or continues; words are not enough.
@@ -506,7 +534,7 @@ export function afterGate(text, evidence = null, options = {}) {
   const compat = options.overlapPolicy && touched ? compatGate(text, { touchedFiles: touched, ...options.overlapPolicy }) : null;
   if (compat) problems.push(...compat.problems);
   // Preflight evidence (CI learning): the cheap local checks that CI would otherwise be the first to run, named in the block with the head they passed on. A note unless `options.preflight.enforce`.
-  const preflight = options.preflight && touched ? preflightGate(text, { files: touched, head: options.headSha || claimedHead, enforce: !!options.preflight.enforce }) : null;
+  const preflight = options.preflight && touched ? preflightGate(text, { files: touched, head: options.headSha || claimedHead, enforce: !!options.preflight.enforce, receipts: options.preflight.receipts }) : null;
   if (preflight) problems.push(...preflight.problems);
   return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof, compat, preflight };
 }
@@ -561,18 +589,19 @@ const LOG_BASE = "select w.* from work_log w where w.archived = false and w.supe
 export const WORKLOG_QUERY = `-- READ ONLY (inter_agent_coordination_law v18). Pass the result file as --worklog (a result too large for the conversation is saved by the tool as a file: no copying).
 -- B1 (2.12.2026): the rows come from work_log itself (non-archived, non-superseded, claims not yet released), NOT from the view work_log_current: that view keeps only the latest 100 rows plus a narrow list of
 -- active statuses, so it hides older BEFORE/IN_PROGRESS claims and the freeze row from the gate.
--- One row per task_key AND actor (two agents on one task_key are two holders): latest status, first row time, all row ids, session.
+-- One row per task_key AND actor AND SESSION (two agents, or two sessions of one agent, on one task_key are two holders): latest status, first row time, all row ids, session.
+-- The session is the dispatch_session_id, else the session: (or סשן:) line of the row text (as sessionOf reads it); a row with neither is its own unattributed holder.
 with lg as (${LOG_BASE}),
-r as (select * from lg where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
-t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r where status <> '${APPROVAL_STATUS}'),
-m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
-b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
-p as (select task_key, from_actor, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor),
-a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id, bool_or(status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)') had_claim from r group by task_key, from_actor),
-l as (select distinct on (task_key, from_actor) id, task_key, from_actor, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, from_actor, created_at desc)
-select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, a.had_claim, left(l.status,120) status, l.topic,
+r as (select lg.*, coalesce(nullif(dispatch_session_id,''), substring(coalesce(what_we_did,'')||E'\n'||coalesce(topic,'') from '(?:סשן|session)\\s*:\\s*(\\S+)'), '') sess from lg where created_at > now() - interval '30 days' and task_key is not null and task_key <> '${FREEZE_TASK_KEY}'),
+t as (select task_key, from_actor, sess, coalesce(topic,'')||' '||coalesce(what_we_did,'')||' '||coalesce(open_threads::text,'')||' '||coalesce(assignment_scope,'') x from r where status <> '${APPROVAL_STATUS}'),
+m as (select task_key, from_actor, sess, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor, sess),
+b as (select task_key, from_actor, sess, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor, sess),
+p as (select task_key, from_actor, sess, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor, sess),
+a as (select task_key, from_actor, sess, min(created_at) first_at, array_agg(id) row_ids, bool_or(status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)') had_claim from r group by task_key, from_actor, sess),
+l as (select distinct on (task_key, from_actor, sess) id, task_key, from_actor, sess, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, from_actor, sess, created_at desc)
+select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, nullif(l.sess,'') dispatch_session_id, a.had_claim, left(l.status,120) status, l.topic,
   'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
-from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor)
+from l join a using (task_key, from_actor, sess) left join m using (task_key, from_actor, sess) left join b using (task_key, from_actor, sess) left join p using (task_key, from_actor, sess)
 union all
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
@@ -691,7 +720,7 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
   for (const d of deploys) { const st = ghRetry(`repos/${REPO}/deployments/${d.id}/statuses?per_page=1`)[0]; if (st?.state === "success") { production = { sha: d.sha, at: d.created_at }; break; } }
   if (production) { const s = ghRetry(`repos/${REPO}/commits/${production.sha}/statuses?per_page=50`); production.verified = s.some(x => x.context === "sod1820/post-deploy-canary" && x.state === "success"); }
   const isIn = sha => { try { git("merge-base", "--is-ancestor", sha, production.sha); return true; } catch { return false; } };
-  const items = prs.map(p => {
+  let items = prs.map(p => {
     let facts;
     try { try { git("cat-file", "-e", p.head.sha); } catch { git("fetch", "-q", "origin", `pull/${p.number}/head`); } facts = gitFacts(cwd, main, p.head.sha); }
     catch { facts = { inMain: false, allPatchesInMain: false, absorbedPct: null, behind: null, historyUnavailable: true }; }
@@ -714,11 +743,15 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
     if (facts.inMain) continue;
     items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, checks: [] });
   }
+  // Items git could not read (a shallow clone has no merge base for them): ask GitHub (read-only GET) which files they touch, and whether they are already inside main.
+  const fr = resolveUnknownFiles(items, { api: path => ghRetry(path), repo: REPO, main: "main" });
+  items = fr.items.map(it => it.filesBasis === "in-main-api" ? { ...it, historyUnavailable: false, inMain: true, allPatchesInMain: true } : it).filter(it => !(it.kind === "branch" && it.filesBasis === "in-main-api"));
+  const filesResolution = { ...fr.count, unresolvedLabels: fr.unresolved };
   const wl = worklogFile ? readWorklog(worklogFile) : { rows: null };
   const rows = wl.rows;
   const exportMeta = wl.meta || null, exportProblem = wl.integrity === "mismatch" ? "ייצוא היומן פגום: מספר השורות או הגיבוב שלהן אינם תואמים לשורת הביקורת של המסד (העתקה שלא נאמנה או קובץ חתוך). לא נקרא; להריץ שוב ולהעביר את הקובץ שהכלי שמר." : null;
   let actionMap = null; try { actionMap = JSON.parse(readFileSync(join(cwd, "docs/site-action-map-2029.json"), "utf8")); } catch { /* meaning overlap then uses files and imports only */ }
-  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, exportMeta, exportProblem, actionMap, cwd };
+  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, exportMeta, exportProblem, actionMap, cwd, filesResolution };
 }
 
 // A work-log export counts only if it is a non-empty list of rows with timestamps. An error object, an empty list or a truncated
@@ -924,12 +957,24 @@ function loadState(argv) {
 }
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
+  if (e.filesResolution) { const f = e.filesResolution, api = f["pr-api"] + f["compare-api"] + f["in-main-api"]; if (api || f.unresolved) console.log(`  רשימות קבצים: ${f.git} מ־git · ${api} נפתרו דרך GitHub (קריאה בלבד)${f.unresolved ? ` · ${f.unresolved} לא נפתרו (נשפטים כל אחד לגופו: אזכור נתיב בטקסט שלו חוסם, השאר "לא אומת", לא חוסמים ולא מאושרים)` : ""}`); }
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
     console.log(`\n${CLASSES[k].he} (${list.length}) → ${CLASSES[k].action}`);
     for (const i of list.slice(0, 25)) console.log(`  ${i.label} · ${STAGE_HE[i.stage]} · ${i.branch} · ${i.reasons[0] || ""}${i.owner ? ` · בעלים: ${i.owner.actor}/${i.owner.taskKey}` : ""}`);
   }
+}
+// CONTINUITY at session start (ZURIEL 4.12.2026): holders that look abandoned (quiet for the continuation window, by the export; the server proves it again before anything is written), so a new
+// session opened for the same work finds the way in without anyone declaring an abandonment. Information only; the gate decisions are not touched.
+export function quietHolders(claims, { now = Date.now(), policy = undefined, actor = null } = {}) {
+  const q = leasePolicy(policy || {}).continueQuietMinutes;
+  return (claims || []).filter(c => (!actor || c.actor === actor) && Number.isFinite(Date.parse(c.at)) && (now - Date.parse(c.at)) / 6e4 >= q).map(c => ({ taskKey: c.taskKey, actor: c.actor, session: c.session || null, ageMin: Math.round((now - Date.parse(c.at)) / 6e4), branches: c.branches || [] }));
+}
+function printContinuity(e) {
+  if (!e?.worklogOk) return;
+  const q = quietHolders(e.claims, { actor: "CLAUDE" }).slice(0, 5);
+  if (q.length) console.log(`המשכיות: ${q.length} טענות של CLAUDE שקטות (${q.map(x => `${x.taskKey} ${x.ageMin >= 120 ? Math.round(x.ageMin / 60) + "ש׳" : x.ageMin + "ד׳"}`).join(", ")}). לפתוח סשן להמשך אותה משימה: node scripts/closure-gate-2029.mjs --lease continue --task <מפתח> --session <סשן> (קריאה בלבד; השרת מוכיח שקט לפני שנכתב דבר)`);
 }
 function printStartTail(worklogOk, e = null) {
   const on = enforcing();
@@ -1004,7 +1049,7 @@ function afterOptions(argv, rows) {
     actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson(BASELINE_PATH), failClosed: true,
     baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(root, baseRef, p).text ?? null,
     runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); },
-    headSha: (() => { try { return run("git", ["rev-parse", "HEAD"], root); } catch { return null; } })(), preflight: { enforce: preflightEnforced(root) },
+    headSha: (() => { try { return run("git", ["rev-parse", "HEAD"], root); } catch { return null; } })(), preflight: { enforce: preflightEnforced(root), receipts: readPreflightReceipts(root) },
     overlapPolicy: leaseOptions(root)?.policy?.weakOverlapOpens ? { readBase: f => { const r = readAtRef(root, baseRef, f); return r.ok ? r.text : undefined; },
       readNow: f => { try { return readFileSync(join(root, f), "utf8"); } catch (err) { return err?.code === "ENOENT" ? null : undefined; } }, dependents: f => dependentsOf(root, [f]), fileExists: f => existsSync(join(root, f)) } : null };
 }
@@ -1040,7 +1085,13 @@ function main(argv) {
     // Read-only lens on the CI history (scripts/lib/ciFailureFamilies2029.mjs): `--ci-learn <export.json>` reads a saved collection; `--ci-learn --fetch [--runs N]` collects with `gh api`.
     const file = argv[1] && !argv[1].startsWith("--") ? argv[1] : null; let data;
     try { data = file ? JSON.parse(readFileSync(file, "utf8")) : argv.includes("--fetch") ? collectHistory({ json: p => JSON.parse(run("gh", ["api", p])), text: p => run("gh", ["api", p]) }, { repo: REPO, limit: Number(arg(argv, "--runs", "300")) }) : null; } catch (err) { console.log(`הקריאה נכשלה: ${String(err.message || err).slice(0, 120)}`); return 1; }
-    if (!data && argv.includes("--preflight")) { const fl = listAfter(argv, "--preflight").map(norm); const pf = preflightFor(fl); if (!pf.length) console.log("אין בדיקה מקדימה ממוקדת לקבצים האלה (CI הוא הבדיקה הראשונה)."); for (const c of pf) console.log(`  ${c.id}: ${c.run} · כ־${c.seconds} שניות${c.needs ? ` · דורש ${c.needs}` : ""} · ${c.why}\n    שורה לבלוק הסגירה: בדיקה מקדימה: ${c.id} · PASSED@<sha הראש>`); return 0; }
+    if (!data && argv.includes("--preflight")) { const fl = listAfter(argv, "--preflight").map(norm); const pf = preflightFor(fl); if (!pf.length) console.log("אין בדיקה מקדימה ממוקדת לקבצים האלה (CI הוא הבדיקה הראשונה)."); for (const c of pf) console.log(`  ${c.id}: ${c.run} · כ־${c.seconds} שניות${c.needs ? ` · דורש ${c.needs}` : ""} · ${c.why}\n    שורה לבלוק הסגירה: בדיקה מקדימה: ${c.id} · PASSED@<sha הראש>`);
+      if (argv.includes("--run") && pf.length) {   // the gate runs the checks itself and leaves a receipt per check (head, clean tree, command, exit, output hash)
+        const cwd = process.cwd(); const dirty = run("git", ["status", "--porcelain"], cwd) !== "";
+        if (dirty) console.log("  אזהרה: העץ אינו נקי. הקבלה תירשם כ־clean=false ואינה נחשבת ראיה לקומיט; לקמט קודם ואז להריץ.");
+        for (const r of runPreflightChecks(cwd, pf)) console.log(`  קבלה ${r.id}: ${r.exit === 0 ? "PASSED" : "FAILED (exit " + r.exit + ")"}@${String(r.head).slice(0, 9)}${r.clean ? "" : " · עץ לא נקי"}${r.exit === 0 ? "" : "\n" + r.outputTail}`);
+      } else if (pf.length) console.log("  להרצה בידי השער עם קבלה: הוסף --run (העץ צריך להיות נקי, אחרי commit).");
+      return 0; }
     if (!data) { console.log("שימוש: --ci-learn <קובץ.json> | --ci-learn --fetch [--runs N] [--save קובץ] | --ci-learn --preflight <קבצים>"); return 1; }
     if (arg(argv, "--save")) writeFileSync(arg(argv, "--save"), JSON.stringify(data));
     const a = analyze(data); reportLines(a).forEach(l => console.log(l));
@@ -1052,11 +1103,12 @@ function main(argv) {
     printBoard(e);
     if (argv.includes("--cache")) {
       const dir = gateDirs().board; mkdirSync(dir, { recursive: true });
-      const items = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, branch: i.branch, head: i.head, cls: i.cls, stage: i.stage, reasons: (i.reasons || []).slice(0, 1), files: i.files || [], owner: i.owner ? { taskKey: i.owner.taskKey, actor: i.owner.actor } : null }));
+      const items = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, branch: i.branch, head: i.head, cls: i.cls, stage: i.stage, reasons: (i.reasons || []).slice(0, 1), files: i.files || [], filesBasis: i.filesBasis || null, filesPartial: i.filesPartial || false, title: String(i.title || "").slice(0, 200), body: String(i.body || "").slice(0, 1500), owner: i.owner ? { taskKey: i.owner.taskKey, actor: i.owner.actor } : null }));
       const production = e.production ? { sha: String(e.production.sha).slice(0, 9), verified: e.production.verified } : null;
       writeFileSync(join(dir, "board.json"), JSON.stringify({ v: 2, production, readAt: e.readAt, main: e.main, worklogOk: e.worklogOk, worklogAt: e.worklogAt || null, items, claims: e.claims, approvals: e.approvals, freeze: e.freeze }));
       console.log(`נכתבה תמונת מצב לשערים המקומיים (${items.length} פריטים, יומן ${e.worklogOk ? "נקרא" : "לא נקרא"}).`);
     }
+    printContinuity(e);
     printStartTail(e.worklogOk, e);
     return 0;
   }
@@ -1086,6 +1138,24 @@ function main(argv) {
       for (const c of claims) console.log(`  ${c.lease.state.padEnd(7)} ${c.actor}/${c.taskKey}${c.session ? "/" + c.session : ""} · דור ${c.gen ?? "—"} · סימן חיים אחרון ${c.lease.lastSignalAt || "—"} (${c.lease.by}) · פוקעת ${c.lease.expiresAt || "—"}${c.lease.why ? ` · מידע חסר: ${c.lease.why}` : ""}`);
       if (!claims.length) console.log("  אין טענות פעילות ביומן"); return 0;
     }
+    if (sub === "continue") {
+      // CONTINUATION FROM A NEW SESSION (ZURIEL 4.12.2026). Read only: it classifies the holders this session could continue, shows the brief built from durable things, and prints the ONE server call
+      // that does it. The server re-proves the silence (log and git) itself; nothing here is a proof, and nothing is written.
+      if (!session) { console.log("--lease continue דורש --session (או CLOSURE_GATE_SESSION): בלי זהות סשן אין המשכה"); return 1; }
+      const mineNow = claims.filter(c => c.actor === actor && c.session === session && (!task || c.taskKey === task));
+      const cands = claims.filter(c => !mineNow.includes(c) && (!task || c.taskKey === task) && (!scope.length || c.paths.some(p => scope.some(q => overlaps(p, q)))));
+      if (!cands.length) { console.log(mineNow.length ? "יש לסשן הזה חכירה משלו: חידוש, לא המשכה" : "אין טענה פתוחה שאפשר להמשיך (בדוק --task או --scope)"); return mineNow.length ? 0 : 3; }
+      let exit = 0;
+      for (const c of cands) {
+        const act = { ...L.activity }; const d = continuation(c, { caller: { actor, session }, activity: act, policy: L.policy });
+        console.log(`${d.verdict} · ${c.actor}/${c.taskKey}${c.session ? "/" + c.session : ""} · ${d.why}`);
+        if (!d.allow) { exit = Math.max(exit, d.verdict === "STILL_ACTIVE" || d.verdict === "WAIT_FOR_LAPSE" ? 3 : 4); continue; }
+        const b = continuationBrief({ claim: c, rows: e.rows || [] }); b.lines.forEach(l => console.log(`  ${l}`)); b.caveats.forEach(l => console.log(`  שים לב: ${l}`));
+        console.log(`  הקריאה לשרת (השרת מוכיח שקט ביומן ובענף, ואם אינו יכול — מסרב):\n    select public.closure_takeover_scope('${c.id}', '${c.taskKey}', '${(c.branches || [])[0] || branch || ""}', '${String(head || "").slice(0, 10)}');`);
+        console.log(`  אחר כך: --declare עם --claim-id של השורה החדשה, וממשיכים מהענף של המחזיק הקודם (לא דורסים אותו). הסשן הישן שיחזור יקבל SUPERSEDED, ענף הצלה, ולא יכתוב.`);
+      }
+      return exit;
+    }
     if (sub === "rescue") { const r = rescuePlan({ taskKey: task, session, head, unpushed: 1, dirty: false }); console.log(`  ענף הצלה (חדש, לא נדחף לענף של אחר): ${r.ref}`); r.commands.forEach(c => console.log(`    ${c}`)); r.rules.forEach(x => console.log(`  ${x}`)); return 0; }
     if (sub === "revalidate") {
       if (!task) { console.log("--lease revalidate דורש --task"); return 1; }
@@ -1101,7 +1171,7 @@ function main(argv) {
       console.log(`  שורת ${sub} לרישום ביומן (השער אינו כותב ליומן; הרצה בשאילתה רגילה של הסוכן):`);
       console.log(leaseRowSql(leaseRow(sub, { taskKey: task, actor, session, scope, branch, head, claimId }))); return 0;
     }
-    console.log("שימוש: --lease status | revalidate | rescue | replay-query | claim | renew | release | takeover  [--task K --actor A --session S --scope <נתיבים> --branch b --claim-id id]"); return 1;
+    console.log("שימוש: --lease status | continue | revalidate | rescue | replay-query | claim | renew | release | takeover  [--task K --actor A --session S --scope <נתיבים> --branch b --claim-id id]"); return 1;
   }
   if (mode === "--declare") {
     const scope = listAfter(argv, "--scope").map(norm), task = arg(argv, "--task"), actor = arg(argv, "--actor"), m = arg(argv, "--mode", "WRITE");

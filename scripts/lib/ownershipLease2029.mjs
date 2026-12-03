@@ -16,11 +16,13 @@ export const LEASE_DEFAULTS = Object.freeze({
   ttlHours: 4,          // no signal for this long: the lease runs out (an experiment value: measured in report mode before it is fixed in the law)
   graceMinutes: 30,     // after the run-out, still blocking: a slow push, a long build, a reconnect
   staleLogMinutes: 30,  // a log export older than this proves nothing about who holds a scope now (the same 30 minutes the session start already requires)
+  continueQuietMinutes: 60, // CONTINUATION (ZURIEL 4.12.2026): the SAME actor may continue a quiet holder's work from a new session after this much silence (log AND git, proven), without waiting for ttl + grace
   weakOverlapOpens: true, // an overlap that is ONLY an import edge opens with obligations, and only with a proof (scripts/lib/overlapProof2029.mjs)
 });
 // There is no "72h cap" here. The only 72 hours in inter_agent_coordination_law v20 are the validity of an exception approval (§95), and the code's CLAIM_WINDOW_HOURS (72) is the window
 // after which the OLD reader reports a claim without a later row; a lease must not borrow either. A lease runs out by its own ttl + grace, or it is UNKNOWN (see leaseState).
-export const TTL_BOUNDS = Object.freeze({ min: 0.5, max: 24 });   // a guard against a typo in an experiment (CLOSURE_GATE_LEASE_TTL_HOURS), not a rule
+export const TTL_BOUNDS = Object.freeze({ min: 0.5, max: 24 });
+export const QUIET_BOUNDS = Object.freeze({ min: 5, max: 120 });   // the continuation window must stay well under the ttl and above a normal pause   // a guard against a typo in an experiment (CLOSURE_GATE_LEASE_TTL_HOURS), not a rule
 const H = 36e5, M = 6e4;
 const ms = v => (v == null ? NaN : typeof v === "number" ? v : Date.parse(v));
 
@@ -28,6 +30,8 @@ export function leasePolicy(over = {}) {
   const p = { ...LEASE_DEFAULTS, ...Object.fromEntries(Object.entries(over).filter(([, v]) => v !== undefined && v !== null)) };
   if (!Number.isFinite(p.ttlHours)) p.ttlHours = LEASE_DEFAULTS.ttlHours;
   p.ttlHours = Math.min(TTL_BOUNDS.max, Math.max(TTL_BOUNDS.min, p.ttlHours));
+  if (!Number.isFinite(p.continueQuietMinutes)) p.continueQuietMinutes = LEASE_DEFAULTS.continueQuietMinutes;
+  p.continueQuietMinutes = Math.min(QUIET_BOUNDS.max, Math.max(QUIET_BOUNDS.min, p.continueQuietMinutes));
   return p;
 }
 
@@ -53,6 +57,7 @@ export function leaseState(claim, { activity = {}, now = Date.now(), policy = LE
   // Past ttl + grace: lapsed only if the silence is proven.
   if (activity.logAgeMin > p.staleLogMinutes)   // Infinity = the export time is unknown
     return unknown(`ייצוא היומן ישן (${Number.isFinite(activity.logAgeMin) ? Math.round(activity.logAgeMin) + " דקות" : "ללא זמן"}): אי אפשר להוכיח היעדר שורה מאוחרת`);
+  if (!(claim.branches || []).length) return unknown("הטענה אינה נוקבת בענף: אי אפשר להוכיח ב־git שלא נדחפה עבודה (הטענה נשארת חוסמת עד שהבעלים מחדש או מוסר, או שמ־ZURIEL מגיעה הכרעה)");
   const verified = activity.verified === "*" ? null : new Set([...(activity.verified || []), ...(activity.absent || [])]);
   const unverified = verified ? (claim.branches || []).filter(b => !verified.has(b)) : [];
   if (unverified.length) return unknown(`קצה הענף ${unverified.slice(0, 3).join(", ")} לא אומת מול השרת: אי אפשר להוכיח שלא נדחף (git fetch origin <ענף> ורענון)`);
@@ -101,6 +106,15 @@ export function takeoverPlan(lapsed, { scope = [], items = [], overlaps, otherLa
 export const generationOf = topic => { const m = String(topic || "").match(/·\s*g(\d+)\b/); return m ? Number(m[1]) : null; };
 export const takeoverOf = topic => { const m = String(topic || "").match(/←\s*([0-9a-f]{8})\b/i); return m ? m[1].toLowerCase() : null; };
 
+// WHO IS THE HOLDER. A holder is (task_key, actor, SESSION): two sessions of CLAUDE are two holders even on one task key. The actor and the task key alone are not an identity, so a caller that names neither
+// its claim id nor its session is refused (IDENTITY_MISSING); a session that names a claim of another session does not hold it (NOT_MINE). A claim with no session of its own can be reached only by its claim id.
+export function findMine(claims, { taskKey, actor, session = null, claimId = null }) {
+  if (!claimId && !session) return { problem: { verdict: "IDENTITY_MISSING", exit: 4, instructions: ["אין זהות מחזיק: נדרש מזהה טענה (--claim-id) או סשן (--session). שם הסוכן ומפתח המשימה אינם זהות: שני סשנים של אותו סוכן הם שני מחזיקים"] } };
+  const mine = claims.find(c => claimId ? (c.ids || [c.id]).includes(claimId) : (c.taskKey === taskKey && c.actor === actor && c.session === session));
+  if (!mine) return { problem: { verdict: "NO_CLAIM", exit: 3, instructions: ["אין טענה פעילה לזהות הזאת: להכריז מחדש (--declare)"] } };
+  if (mine.actor !== actor || mine.taskKey !== taskKey || (session && mine.session && mine.session !== session)) return { problem: { verdict: "NOT_MINE", exit: 3, instructions: [`הטענה ${mine.actor}/${mine.taskKey}${mine.session ? ` (סשן ${mine.session})` : ""} אינה של הזהות הזאת: אסור להשתמש בה לכתיבה`] } };
+  return { mine };
+}
 // A returning or continuing session must prove, from a log that is FRESH, that its lease is still the current one, before any write (commit, push). Not "my claim looks alive" but
 //   - the export is fresh (a stale export proves nothing: UNKNOWN, exit 4, never "fine"),
 //   - my claim is found and carries a generation (a legacy claim without one is UNVERIFIABLE: exit 4, so it re-declares),
@@ -109,8 +123,8 @@ export const takeoverOf = topic => { const m = String(topic || "").match(/←\s*
 export function freshOwnership({ claims, taskKey, actor, session = null, claimId = null, overlaps, exportAt = null, now = Date.now(), policy = LEASE_DEFAULTS, unpushed = 0, dirty = false, branch = null, head = null }) {
   const p = leasePolicy(policy);
   if (!exportAt || !Number.isFinite(ms(exportAt)) || now - ms(exportAt) > p.staleLogMinutes * M) return { verdict: "STALE_LOG", exit: 4, instructions: [`ייצוא היומן ישן מ־${p.staleLogMinutes} דקות או ללא זמן: לא ניתן לאמת בעלות; לרענן (--worklog-query) לפני כתיבה`] };
-  const mine = claims.find(c => (claimId && (c.ids || [c.id]).includes(claimId)) || (c.taskKey === taskKey && c.actor === actor && (!session || c.session === session)));
-  if (!mine) return { verdict: "NO_CLAIM", exit: 3, instructions: ["אין טענה פעילה על המפתח: להכריז מחדש (--declare)"] };
+  const found = findMine(claims, { taskKey, actor, session, claimId }); if (found.problem) return found.problem;
+  const mine = found.mine;
   const superseded = claims.filter(c => c !== mine && c.tookOver && (mine.ids || [mine.id]).some(i => String(i).toLowerCase().startsWith(c.tookOver)));
   if (superseded.length) return { ...takenOver(superseded, { taskKey, session, branch, head, unpushed, dirty, now }), why: "SUPERSEDED" };
   const rv = revalidate({ claims, taskKey, actor, session, claimId, overlaps, unpushed, dirty, branch, head, now });
@@ -146,8 +160,8 @@ function takenOver(by, { taskKey, session, branch, head, unpushed, dirty, now })
 //   TAKEN_OVER  someone holds an overlapping live claim that began after my last signal: stop; save unsaved work on a RESCUE ref (rescuePlan), never on the new holder's branch
 //   NO_CLAIM    no claim of mine is found: claim again through --declare
 export function revalidate({ claims, taskKey, actor, session = null, claimId = null, overlaps, unpushed = 0, dirty = false, branch = null, head = null, now = Date.now() }) {
-  const mine = claims.find(c => (claimId && (c.ids || [c.id]).includes(claimId)) || (c.taskKey === taskKey && c.actor === actor && (!session || c.session === session)));
-  if (!mine) return { verdict: "NO_CLAIM", exit: 3, instructions: ["אין טענה פעילה על המפתח: להכריז מחדש (--declare)"] };
+  const found = findMine(claims, { taskKey, actor, session, claimId }); if (found.problem) return found.problem;
+  const mine = found.mine;
   const save = [];
   if (unpushed) save.push(`${unpushed} קומיטים מקומיים שלא נדחפו: לדחוף לענף ${mine.branches?.[0] || "הטענה"} שלי (איש לא תפס את התחום) לפני כל דבר אחר`);
   if (dirty) save.push("שינויים לא שמורים בעץ: לשמור לקומיט (או git stash) לפני כל דבר אחר; אין לדרוס");
@@ -209,4 +223,45 @@ export function releaseDecision({ text, afterVerdict, openContracts = 0, unpushe
   if (unpushed) blockers.push(`${unpushed} קומיטים שלא נדחפו`);
   if (dirty) blockers.push("שינויים לא שמורים בעץ");
   return { kind, release: !blockers.length, row: blockers.length ? "renew" : "release", blockers };
+}
+
+
+// ---- CONTINUITY (ZURIEL 4.12.2026): the session is temporary; the task, the contracts, the branch and the log are the permanent things. -----------------------------------------
+// ZURIEL works in intensive sessions and abandons one after a day without a closing message and without releasing anything. Continuity therefore never depends on a handoff:
+//   RECOVERY POINTS are what already exists and is visible to anyone: every row the holder wrote (its scope, branch, head, the open threads of its last row) and every push to its branch.
+//   ABANDONMENT is proven, not declared: silence in the log (database clock) and in git (the server's own verifier).
+//   CONTINUATION from a new session: after `continueQuietMinutes` of proven silence the SAME actor continues at once, without waiting ttl + grace; another actor waits for the lease.
+//   The takeover row is the fence: from its generation on the old session's renew, release and writes are refused server-side (SUPERSEDED), and its unsaved work goes to a rescue ref.
+// Nothing here writes: it classifies, decides and prepares the brief. The write is the same narrow takeover entry point (closure_takeover_scope), proven by the server.
+export function continuation(claim, { caller, activity = {}, now = Date.now(), policy = LEASE_DEFAULTS } = {}) {
+  const p = leasePolicy(policy), sig = lastSignal(claim, activity), q = p.continueQuietMinutes;
+  const stop = (verdict, why, extra = {}) => ({ verdict, allow: false, why, ...extra });
+  if (!caller?.actor || !caller?.session) return stop("IDENTITY_MISSING", "אין זהות סשן מאומתת למי שמבקש להמשיך");
+  if (!Number.isFinite(sig.at)) return stop("UNKNOWN", "לטענה אין זמן שורה וגם אין דחיפה: אי אפשר להוכיח שקט");
+  if (activity.logAgeMin > p.staleLogMinutes) return stop("STALE_LOG", `ייצוא היומן ישן (${Number.isFinite(activity.logAgeMin) ? Math.round(activity.logAgeMin) + " דקות" : "ללא זמן"}): שקט אינו מוכח`);
+  const ageMin = (now - sig.at) / M;
+  if (claim.actor === caller.actor && claim.session && claim.session === caller.session) return { verdict: "RENEW_OWN", allow: false, why: "זו החכירה של הסשן הזה: חידוש, לא המשכה", ageMin: Math.round(ageMin) };
+  if (!(claim.branches || []).length) return stop("REMOTE_UNVERIFIABLE", "הטענה אינה נוקבת בענף: אי אפשר להוכיח ב־git שלא נדחפה עבודה", { ageMin: Math.round(ageMin) });
+  const lapsedMin = p.ttlHours * 60 + p.graceMinutes;
+  if (ageMin >= lapsedMin) return { verdict: "TAKEOVER_LAPSED", allow: true, kind: "takeover", ageMin: Math.round(ageMin), why: "החכירה פקעה: תפיסה רגילה (השרת מוכיח שקט ביומן ובענף)", sameActor: claim.actor === caller.actor };
+  if (claim.actor !== caller.actor) return stop("WAIT_FOR_LAPSE", `המחזיק הוא ${claim.actor} ואתה ${caller.actor}: המשכה מיידית היא רק של אותו סוכן. התפיסה נפתחת בעוד כ־${Math.ceil(lapsedMin - ageMin)} דקות`, { ageMin: Math.round(ageMin), waitMin: Math.ceil(lapsedMin - ageMin) });
+  if (ageMin < q) return stop("STILL_ACTIVE", `הסשן הקודם פעיל לפי הרשומות (סימן חיים לפני ${Math.round(ageMin)} דקות): המשכה אפשרית אחרי ${q} דקות שקט`, { ageMin: Math.round(ageMin), waitMin: Math.ceil(q - ageMin) });
+  return { verdict: "CONTINUE_NOW", allow: true, kind: "continuation", ageMin: Math.round(ageMin), quietMinutes: q, why: `אותו סוכן, שקט של ${Math.round(ageMin)} דקות (סף ${q}): השרת מוכיח שקט ביומן ובכל ענף לפני שהוא נותן להמשיך`, sameActor: true };
+}
+
+// What a new session needs, from durable things only. `rows` are the export rows of the task (newest rows matter); nothing is asked of the old session.
+export function continuationBrief({ claim, rows = [], now = Date.now() } = {}) {
+  const mine = rows.filter(r => r.task_key === claim.taskKey).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const last = mine[0] || null, firstLine = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3).join(" · ").slice(0, 400);
+  const open = mine.map(r => r.open_threads).find(t => t && String(t).trim()) || null;
+  return {
+    lines: [
+      `משימה ${claim.taskKey} · בעלים קודם ${claim.actor}${claim.session ? "/" + claim.session : ""} · דור ${claim.gen ?? "לא ידוע"} · מזהה ${String(claim.id || "").slice(0, 8)}`,
+      `ענף: ${(claim.branches || []).join(", ") || "לא נקוב"} · תחום: ${(claim.paths || []).slice(0, 6).join(", ") || "לא נקוב"}`,
+      `סימן חיים אחרון: ${last ? last.created_at : claim.at} (${Math.round((now - Date.parse(last?.created_at || claim.at)) / M)} דקות)`,
+      `שורה אחרונה ביומן: ${last ? firstLine(last.topic) + " | " + firstLine(last.what_we_did) : "אין"}`,
+      `נושאים פתוחים: ${open ? firstLine(open) : "לא נרשמו (המשך מההיסטוריה של הענף: git log origin/<ענף> ו־diff מול main)"}`,
+    ],
+    caveats: ["עבודה מקומית שלא נדחפה של הסשן הקודם אינה נראית ואינה מובטחת; מה שנדחף לענף ומה שביומן הם נקודות ההמשך", "ההמשכה אינה סוגרת, מאשרת, ממזגת או מוחקת דבר; הסשן הישן שיחזור יופנה לענף הצלה ולא יכתוב"],
+  };
 }
