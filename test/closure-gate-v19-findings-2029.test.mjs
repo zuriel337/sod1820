@@ -125,3 +125,31 @@ test("owner: a group's AFTER summary (it once held a claim) that names a PR neve
   const park = { id: "pk", task_key: "PARK_M", from_actor: "CLAUDE", created_at: "2026-12-02 14:00:00+00", had_claim: null, status: "PARKED; X", topic: "השהיה", what_we_did: "ccr-m\nסיבה: a\nבעלים: b\nתנאי חזרה: c", open_threads: "", assignment_scope: "" };
   assert.equal(ownerRecord(dev, [liveClaim, park, aggregate]).taskKey, "PARK_M", "the park (newer) beats the older live claim and the historical aggregate");
 });
+
+// 3.12.2026 (337): the export aggregate of a task carries the status of the task's LATEST row and lists every branch its rows named. When that latest row parks ANOTHER branch,
+// the aggregate must not speak for this branch with no reason: the full park row that names it decides. Negative cases keep it exact.
+const AGG_BRANCH = "gpt/canonical-contract-hierarchy-audit-20261123";
+const aggItem = { branch: AGG_BRANCH, kind: "branch", number: null };
+const fullPark = { id: "full", task_key: "PARKED_G22", from_actor: "CLAUDE", created_at: "2026-12-02 11:50:48+00", had_claim: null, status: "PARKED; CLEANUP_PACKAGE",
+  topic: "השהיה", what_we_did: `ענפים: ${AGG_BRANCH}, gpt/other-a`, open_threads: "סיבה: ענפים שלא עודכנו, ללא PR\nבעלים: GPT\nתנאי חזרה: בקשת חידוש מ־ZURIEL", assignment_scope: "" };
+const aggregate = { id: "agg", task_key: "PARKED_G22", from_actor: "CLAUDE", created_at: "2026-12-02 17:28:59+00", had_claim: false, status: "PARKED; OVERLAP_DECISION_1640",
+  topic: "השהיה: claude/stats-package", what_we_did: `paths: .github/workflows/x.yml\nbranches: ${AGG_BRANCH} claude/stats-package\nprs: #1640`, open_threads: "חזרה אחרי מיזוג #1640", assignment_scope: "" };
+
+test("park: a later aggregate that only lists the branch does not hide the full park row (reason, owner, return condition)", () => {
+  for (const rows of [[fullPark, aggregate], [aggregate, fullPark]]) {
+    const o = ownerRecord(aggItem, rows);
+    assert.equal(o.id, "full"); assert.ok(o.parked.reason && o.parked.owner && o.parked.returnWhen);
+  }
+});
+
+test("park: negative cases — no full row, an incomplete row, a live claim after the park, and a park of an open PR all keep their old meaning", () => {
+  const none = ownerRecord(aggItem, [aggregate]); assert.equal(none.id, "agg"); assert.ok(!none.parked.reason, "an aggregate alone stays an incomplete park");
+  const noReturn = { ...fullPark, open_threads: "סיבה: x\nבעלים: GPT" };
+  assert.ok(!ownerRecord(aggItem, [noReturn, aggregate]).parked.returnWhen, "a full row without a return condition is not borrowed");
+  const claim = { id: "c", task_key: "WORK", from_actor: "CLAUDE", created_at: "2026-12-03 09:00:00+00", had_claim: true, status: "IN_PROGRESS; CLAIM", topic: "עבודה", what_we_did: `ענף ${AGG_BRANCH}`, open_threads: "", assignment_scope: "" };
+  const o = ownerRecord(aggItem, [fullPark, aggregate, claim]); assert.equal(o.id, "c", "a newer live claim decides, as before"); assert.ok(o.claim);
+  const claimedAggregate = { ...aggregate, had_claim: true };
+  assert.equal(ownerRecord(aggItem, [fullPark, claimedAggregate]).id, "agg", "an aggregate whose group holds a claim is not replaced");
+  const pr = { kind: "pr", number: 1640, branch: "x" };
+  assert.notEqual(ownerRecord(pr, [fullPark, { ...aggregate, what_we_did: "#1640" }])?.id, "full", "a park never decides for an open PR");
+});

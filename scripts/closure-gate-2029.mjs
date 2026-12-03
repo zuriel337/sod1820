@@ -21,11 +21,11 @@
 //   --declare --task K --actor A --scope <paths> [--mode WRITE|READ_ONLY] [--claim-id id]
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { capabilityGate } from "./lib/capabilityGate2029.mjs";
+import { buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -128,11 +128,18 @@ export function ownerRecord(item, rows) {
   const liveStatements = mentions.filter(live).sort(byTime), historical = mentions.filter(r => !live(r) && claimed(r)).sort(byTime);
   const statements = liveStatements.length ? liveStatements : historical, hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
-  const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
-  const parked = /PARKED|מושה/i.test(hit.status || "") ? {
+  // 3.12.2026: the export aggregate of a task keeps the STATUS of the task's latest row and merely lists every branch its rows named. When that latest row is a park of ANOTHER branch,
+  // the aggregate would speak for this branch with no reason, owner or return condition, and hide the full park row that names it. A park is recorded in a full row of its own (the export
+  // adds it separately): if the aggregate is all there is, the newest FULL park row that names this branch and carries all three fields decides.
+  const isAggregate = r => /^paths: [\s\S]*\nbranches: [\s\S]*\nprs: /.test(String(r.what_we_did || ""));
+  const fullPark = r => parkedRow(r) && !isAggregate(r) && /סיבה\s*:/.test(`${r.what_we_did}\n${r.open_threads}`) && /תנאי חזרה\s*:/.test(`${r.what_we_did}\n${r.open_threads}`);
+  const parkHit = (isAggregate(hit) && parkedRow(hit) && !claimed(hit)) ? mentions.filter(fullPark).sort(byTime)[0] : null;
+  const decided = parkHit && !/סיבה\s*:/.test(`${hit.what_we_did}\n${hit.open_threads}`) ? parkHit : hit;
+  const text = `${decided.status || ""}\n${decided.what_we_did || ""}\n${decided.open_threads || ""}`;
+  const parked = /PARKED|מושה/i.test(decided.status || "") ? {
     reason: (text.match(/סיבה\s*:\s*([^\n]+)/) || [])[1] || null, owner: (text.match(/בעלים\s*:\s*([^\n]+)/) || [])[1] || hit.from_actor || null,
     returnWhen: (text.match(/תנאי חזרה\s*:\s*([^\n]+)/) || [])[1] || null } : null;
-  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked, claim: claimed(hit) };
+  return { id: decided.id, taskKey: decided.task_key, actor: decided.from_actor, at: decided.created_at, status: String(decided.status || ""), next: String(decided.open_threads || "").trim(), parked, claim: claimed(decided) };
 }
 
 export function stageOf(item) {
@@ -391,10 +398,14 @@ export function afterGate(text, evidence = null, options = {}) {
   const touched = evidence?.files || options.touchedFiles || null;
   const contracts = contractGate(text, { claimed, done: doneWords, files: touched, ...options });
   problems.push(...contracts.problems);
-  // Capability preservation (3.12.2026): behavioural evidence per touched domain, and the action-map surface against its baseline.
-  const capability = capabilityGate(text, { files: touched, readFile: options.readFile || null, actionMap: options.actionMap || null, baseline: options.capabilityBaseline || null });
+  // Capability preservation (3.12.2026): behavioural evidence per touched domain that matches what changed and PASSED on the claimed commit, the action-map surface
+  // against its baseline, and the baseline and protected tests against the base commit. In the gate path (options.failClosed) a missing mandatory input is a problem.
+  const claimedHead = (text.match(/@([0-9a-f]{7,40})/) || [])[1] || null;
+  const runProof = options.runProof !== undefined ? options.runProof : (options.runProofFor ? options.runProofFor(citedTests(text)) : undefined);
+  const capability = capabilityGate(text, { files: touched, readFile: options.readFile || null, actionMap: options.actionMap || null, baseline: options.capabilityBaseline || null, runProof, rows: options.rows,
+    now: options.now, failClosed: !!options.failClosed, claimedHead, baseBaseline: options.baseBaseline, readBase: options.readBase || null });
   problems.push(...capability.problems);
-  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability };
+  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof };
 }
 
 // The approval gate (the moment ZURIEL approves an exact merge). CI cannot read the work log; this can. It checks what CI cannot:
@@ -429,8 +440,15 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
   else if (rel.exceptionWords) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
   const contractLines = parseContractLines(me.body);
   if (contractLines.length) { const cg = contractGate(me.body, {}); if (cg.open.length) notes.push(`דרישות חוזה פתוחות ב־PR (${cg.open.length}): ${cg.open.map(c => c.id + " " + c.section).slice(0, 3).join(", ")} — מיזוג עבודה חלקית מותר; אין להכריז עליה שהושלמה`); problems.push(...cg.problems.filter(p => !/הושלם/.test(p))); }
-  // Capability preservation (3.12.2026), opt-in: the PR body must carry a behavioural line for each domain the PR's files touch.
-  if (capability && (me.files || []).length) { const cap = capabilityGate(me.body || "", { files: me.files, readFile: capability.readFile || null, actionMap: capability.actionMap || null, baseline: capability.baseline || null }); problems.push(...cap.problems); notes.push(...cap.notes.filter(n => !/לא נקרא/.test(n)).slice(0, 4)); }
+  // Capability preservation (3.12.2026), opt-in. The PR body must carry a behavioural line per touched domain, the cited tests must match what changed and have PASSED on this exact head,
+  // and the baseline may not shrink. Mandatory inputs that are missing fail closed. Findings are PROBLEMS in enforcement mode and NOTES in report mode (the existing switch): an
+  // approved release by another agent is never delayed by a gate that has not been switched on.
+  if (capability && (me.files || []).length) {
+    const cap = capabilityGate(me.body || "", { files: me.files, readFile: capability.readFile || null, actionMap: capability.actionMap || null, baseline: capability.baseline || null, runProof: capability.runProof,
+      rows: Object.values(approvals || {}), now, failClosed: true, claimedHead: head, baseBaseline: capability.baseBaseline, readBase: capability.readBase || null });
+    if (capability.enforce) problems.push(...cap.problems); else notes.push(...cap.problems.map(p => `שימור יכולות (דיווח, האכיפה כבויה): ${p}`).slice(0, 5));
+    notes.push(...cap.notes.slice(0, 4));
+  }
   return { verdict: problems.length ? "APPROVAL_BLOCKED" : "APPROVAL_READY", exit: problems.length ? 3 : 0, problems, notes };
 }
 
@@ -785,24 +803,55 @@ function reuseBoard() {
   printStartTail(board.worklogOk === true);
   return 0;
 }
-// The test files named in a PR body are read from the working tree, which is the PR head only when the checkout IS that head; otherwise the kind
-// of the cited test is not read (a note) and the line's presence and the surface check still apply.
-function capabilityOf(cwd, me) {
+// Read a file at a git revision: { ok:false } when the revision cannot be read, { ok:true, text:null } when the file is absent there.
+function readAtRef(root, ref, path) {
+  try { run("git", ["rev-parse", "--verify", `${ref}^{commit}`], root); } catch { return { ok: false }; }
+  try { return { ok: true, text: run("git", ["show", `${ref}:${path}`], root) }; } catch { return { ok: true, text: null }; }
+}
+const BASELINE_PATH = "scripts/capability-baseline-2029.json";
+function workflowTexts(root) { const dir = join(root, ".github/workflows"), out = {}; try { for (const f of readdirSync(dir)) if (f.endsWith(".yml")) out[f] = readFileSync(join(dir, f), "utf8"); } catch { /* none */ } return out; }
+function ghChecks(root, sha) {
+  try {
+    const slug = (run("git", ["remote", "get-url", "origin"], root).match(/([\w.-]+\/[\w.-]+?)(?:\.git)?$/) || [])[1]; if (!slug) return [];
+    return JSON.parse(run("gh", ["api", `repos/${slug}/commits/${sha}/check-runs?per_page=100`, "--jq", ".check_runs|map({name,conclusion,status,head_sha})"], root));
+  } catch { return []; }
+}
+// Proof that the cited tests PASSED on one exact commit: local runs on the clean tree at that commit, and the CI check runs reported for that sha.
+function runProofOf(root, head, tests, { atHead, receipts }) {
+  let clean = false; try { clean = atHead && run("git", ["status", "--porcelain"], root) === ""; } catch { /* unknown */ }
+  const workflows = workflowTexts(root), read = p => { try { return readFileSync(join(root, p), "utf8"); } catch { return null; } };
+  const local = atHead ? buildLocalRuns({ head, clean, tests, exec: (c, a) => spawnSync(c, a, { cwd: root, encoding: "utf8", timeout: 300000 }), kindOf: p => evidenceKind(read(p)) }) : {};
+  for (const [t, r] of Object.entries(receipts || {})) if (!local[t] && r.head === head) local[t] = r;
+  return { head, clean, local, checks: ghChecks(root, head), jobsOf: p => jobsMentioning(workflows, p) };
+}
+// The test files named in a PR body are read from the working tree, which is the PR head only when the checkout IS that head; otherwise the cited tests cannot be read
+// and the inputs are reported missing (fail closed). Local run receipts left by --after on that exact head count as runs.
+function capabilityOf(cwd, me, enforce) {
   let atHead = false; try { atHead = !!me?.headFull && run("git", ["rev-parse", "HEAD"], cwd) === me.headFull; } catch { /* no repository */ }
   const readJson = f => { try { return JSON.parse(readFileSync(join(cwd, f), "utf8")); } catch { return null; } };
-  return { readFile: atHead ? (f => { try { return readFileSync(join(cwd, f), "utf8"); } catch { return null; } }) : null, actionMap: atHead ? readJson("docs/site-action-map-2029.json") : null, baseline: readJson("scripts/capability-baseline-2029.json") };
+  const readFile = atHead ? (f => { try { return readFileSync(join(cwd, f), "utf8"); } catch { return null; } }) : null;
+  const base = readAtRef(cwd, "origin/main", BASELINE_PATH);
+  let receipts = {}; try { const r = JSON.parse(readFileSync(join(gateDirs(cwd).board, "capability-runs.json"), "utf8")); if (r.head === me?.headFull) receipts = r.local || {}; } catch { /* none */ }
+  const domainHit = Object.keys(domainsOfFiles(me?.files || [])).length > 0;
+  return { enforce, readFile, actionMap: atHead ? readJson("docs/site-action-map-2029.json") : null, baseline: atHead ? readJson(BASELINE_PATH) : null,
+    baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(cwd, "origin/main", p).text ?? null,
+    runProof: domainHit && me?.headFull ? runProofOf(cwd, me.headFull, [], { atHead: false, receipts }) : undefined };
 }
 function afterOptions(argv, rows) {
   const rulesFile = arg(argv, "--rules"); let rules = null;
   if (rulesFile) { try { const raw = JSON.parse(readFileSync(rulesFile, "utf8")); rules = Array.isArray(raw) ? raw : (raw.result || raw.rows || null); } catch { rules = null; } }
   let root = process.cwd(); try { root = run("git", ["rev-parse", "--show-toplevel"]); } catch { /* not in a repository */ }
   const readJson = f => { try { return JSON.parse(readFileSync(join(root, f), "utf8")); } catch { return null; } };
-  // Files the work changed against main: the closing block may name no board item, so the touched domains come from git itself.
+  const baseRef = arg(argv, "--base") || "origin/main";
+  // Files the work changed against the base: the closing block may name no board item, so the touched domains come from git itself (committed and uncommitted).
   let touchedFiles = null;
-  try { touchedFiles = run("git", ["diff", "--name-only", "origin/main...HEAD"]).split("\n").filter(Boolean); } catch { /* origin/main unavailable */ }
+  try { touchedFiles = run("git", ["diff", "--name-only", `${baseRef}...HEAD`]).split("\n").filter(Boolean); } catch { /* base unavailable */ }
   if (touchedFiles) { try { touchedFiles = [...new Set([...touchedFiles, ...run("git", ["status", "--porcelain"]).split("\n").map(l => l.slice(3).replace(/^"|"$/g, "")).filter(Boolean)])]; } catch { /* keep the committed list */ } }
+  const base = readAtRef(root, baseRef, BASELINE_PATH);
   return { rows, rules, fileExists: f => existsSync(join(root, f)), readFile: f => { try { return readFileSync(join(root, f), "utf8"); } catch { return null; } }, touchedFiles,
-    actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson("scripts/capability-baseline-2029.json") };
+    actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson(BASELINE_PATH), failClosed: true,
+    baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(root, baseRef, p).text ?? null,
+    runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); } };
 }
 
 function main(argv) {
@@ -860,7 +909,7 @@ function main(argv) {
   if (mode === "--merge-check") {
     const number = Number(argv[1]), cwd = e.cwd || process.cwd(), me = e.items.find(i => i.number === number);
     const v = mergeCheck({ number, head: arg(argv, "--head"), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals,
-      contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false, capability: capabilityOf(cwd, me) });
+      contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false, capability: capabilityOf(cwd, me, enforcing(cwd)) });
     v.problems.forEach(p => console.log(`  ${p}`)); v.notes.forEach(n => console.log(`  ${n}`));
     console.log(`שער האישור: ${v.verdict}`);
     try { writeMergeReceipt(gateDirs(cwd).board, mergeReceiptOf({ number, givenHead: arg(argv, "--head"), item: me, verdict: v.verdict, exit: v.exit, worklogAt: e.worklogAt || null, branches: e.branchNames !== undefined ? e.branchNames : remoteBranchNames(cwd) })); } catch (err) { console.log(`  אזהרה: קבלת המיזוג לא נשמרה (${String(err.message || err).slice(0, 80)}): ה־Hook יחסום מיזוג עד בדיקה חדשה`); }
@@ -889,6 +938,8 @@ function main(argv) {
     const text = readFileSync(argv[1], "utf8"); const sha = (text.match(/@([0-9a-f]{7,40})/) || [])[1];
     const it = sha ? e.items.find(i => i.headFull?.startsWith(sha)) : null;
     const v = afterGate(text, it ? { stage: it.stage, why: `${it.label} @ ${it.head}`, files: it.files || [] } : null, afterOptions(argv, e.rows));
+    if (v.runProof?.head) { try { const d = gateDirs().board; mkdirSync(d, { recursive: true }); writeFileSync(join(d, "capability-runs.json"), JSON.stringify({ head: v.runProof.head, local: v.runProof.local || {} })); } catch { /* receipts are a convenience for --merge-check */ } }
+    v.capability?.notes.forEach(n => console.log(`  ${n}`));
     v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit;
   }
   if (mode === "--approval") {
