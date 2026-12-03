@@ -810,7 +810,9 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
 
 ### 14.14 Posts: live content units, colour by content and alignment by rendered width · Human Gate ZURIEL · 3.12.2026
 
-> **BRANCH-ONLY.** Prepared on `claude/design-live-units-proposal-337-20261203` on ZURIEL's approval of 3.12.2026. It takes force only when this branch is merged with ZURIEL's explicit approval (§0.4 of CLAUDE.md). Nothing in code, the database, flags or any live document was changed. Evidence: `docs/reviews/design-live-units-20261203/README.md`.
+> **BRANCH-ONLY.** Prepared on `claude/design-live-units-proposal-337-20261203`; ZURIEL approved the text and its writing to publishing conventions on 3.12.2026 (head `d6af1cf25a`, with the scope above). It takes force in this contract only when this branch is merged with ZURIEL's explicit approval (§0.4 of CLAUDE.md). Nothing in code, the database, flags or any live document was changed. Evidence: `docs/reviews/design-live-units-20261203/README.md`.
+
+**Scope (ZURIEL, 3.12.2026).** At this stage the implementation of this language applies **only to Posts of the reality-map series** (the exact tag), existing and future. The standard and the mechanism are shared and may be extended on demand later, without duplicating infrastructure. The Home, the left rail, the Heichal, the Number page and the admin area are not redesigned now.
 
 **Status.** Extends §8.2 (Posts alignment, 31.10.2026), §14.3 (the alignment table), §14.10 (Post colour) and §14.12 (one Royal language). It is not a new contract, mechanism or owner. It is a presentation rule for the existing Post surface: it changes no stored wording, source locator, calculation, claim, image, access rule or capability. Where this section differs from §14.3 or §14.10 for a Post reading plane, this section governs.
 
