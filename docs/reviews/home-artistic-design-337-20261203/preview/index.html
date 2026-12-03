@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>סוד 1820 · דף הבית — שתי חלופות אמנותיות (פריוויו סטטי, לא מוצר חי)</title>
+<title>סוד 1820 · דף הבית החי — סבב 2 (פריוויו סטטי, לא מוצר חי)</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ───────── בסיס משותף: גופן Rubik בלבד (מהמערכת הקיימת, חוק מהירות §5) ───────── */
@@ -26,8 +26,8 @@ img{display:block;max-width:100%}
 
 /* ───────── מסגרת הפריוויו (לא חלק מהמוצר) ───────── */
 .pv{position:sticky;top:0;z-index:50;display:flex;gap:2px;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(2,5,15,.94);backdrop-filter:blur(8px);font-size:12px;color:#cfd6f3;border-bottom:1px solid rgba(255,255,255,.1)}
-.pv nav{display:flex;gap:2px;flex:1}
-.pv nav a,.pv .th button{padding:7px 9px;border-radius:99px;white-space:nowrap}
+.pv nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.pv nav::-webkit-scrollbar{display:none}
+.pv nav a,.pv .th button{padding:7px 8px;font-size:11.5px;border-radius:99px;white-space:nowrap}
 .pv nav a[aria-current=true]{background:#e8c26a;color:#160f00;font-weight:700}
 .pv .th{display:flex;gap:0}
 .pv .th button[aria-pressed=true]{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
@@ -293,14 +293,223 @@ img{display:block;max-width:100%}
 #notes th{color:#9aa5cf;font-weight:500}
 #notes code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:4px;font-size:12.5px}
 .ok{color:#6fd8d0}.no{color:#f08a6a}
+/* ═════════════ סבב 2 — הבית החי (חלופה א׳ מורחבת + חיות ב׳) ═════════════ */
+#h2{--amb:#f2a54a;--rose:#ee7b6b;--vio:#a592ee;--hi:#6fd8d0;background:var(--bg);color:var(--ink);position:relative}
+[data-theme=day] #h2{--amb:#b45f0a;--rose:#b8391f;--vio:#5236b0;--hi:#08706b}
+[data-theme=parchment] #h2{--amb:#9a5200;--rose:#9c3a14;--vio:#59388f;--hi:#1e6e63}
+#h2 .sc{position:relative;padding:46px 22px}
+#h2 .ey{font-size:12px;letter-spacing:.16em;font-weight:500;color:var(--gold)}
+#h2 h2{font-weight:800;font-size:30px;line-height:1.08;margin-top:6px}
+#h2 .ld{color:var(--mute);font-size:14px;margin-top:8px;max-width:36ch}
+#h2 .glow{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.9}
+#h2 .sc>*:not(.glow){position:relative;z-index:1}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:99px;border:1px solid currentColor;margin-inline-end:6px;white-space:nowrap;vertical-align:middle}
+.t-calc{color:var(--hi)}.t-hint{color:var(--vio)}.t-fact{color:var(--gold)}.t-ext{color:var(--amb)}.t-quote{color:var(--rose)}
+/* H0 hero */
+.h0{position:relative;min-height:0;overflow:hidden;padding:18px 22px 34px;display:flex;flex-direction:column}
+.h0 .stars{position:absolute;inset:0;background:
+ radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 30%,#fffb,transparent),radial-gradient(1px 1px at 88% 40%,#fff7,transparent),radial-gradient(1.2px 1.2px at 22% 52%,#fff8,transparent),radial-gradient(1px 1px at 65% 62%,#fff6,transparent),radial-gradient(1.3px 1.3px at 8% 74%,#fff8,transparent),radial-gradient(1px 1px at 52% 8%,#fff7,transparent);opacity:.8}
+[data-theme=day] .h0 .stars,[data-theme=parchment] .h0 .stars{opacity:.08}
+.h0 .aur{position:absolute;inset:-20% -10% auto;height:70%;background:radial-gradient(60% 60% at 70% 30%,color-mix(in srgb,var(--hi) 35%,transparent),transparent 70%),radial-gradient(50% 50% at 20% 40%,color-mix(in srgb,var(--vio) 40%,transparent),transparent 70%);filter:blur(30px);opacity:.55}
+.h0 .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.h0 .top b{font-weight:900;letter-spacing:.06em}
+.h0 .top span{font-size:12px;color:var(--mute)}
+.h0 .mid{position:relative;z-index:2;text-align:center;margin-top:26px}
+.h0 .crown{width:34px;height:auto;fill:none;stroke:var(--gold);stroke-width:1.6;margin:0 auto}
+.h0 small{display:block;font-size:13px;letter-spacing:.34em;color:var(--gold);font-weight:500;margin-top:6px}
+.h0 h1{font-weight:900;font-size:clamp(40px,13vw,58px);line-height:1;margin-top:6px;letter-spacing:-.01em}
+.h0 .fw{height:22px;margin-top:8px;font-size:13px;color:var(--ink);opacity:.9;transition:opacity .4s}
+.h0 .fw a{border-bottom:1px solid var(--gold)}
+.h0 .srch{display:flex;gap:10px;align-items:center;margin:16px auto 0;max-width:340px;border-bottom:1px solid var(--line);padding-bottom:8px;color:var(--mute);font-size:15px;justify-content:center}
+.h0 .srch svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:2}
+.h0 .seg{font-size:12px;color:var(--mute);margin-top:8px}.h0 .seg b{color:var(--gold);font-weight:500}
+.win{position:relative;z-index:2;margin:22px auto 0;width:min(78%,300px);aspect-ratio:3/4;border-radius:999px 999px 14px 14px;overflow:hidden;box-shadow:0 0 0 1px var(--gold),0 0 0 8px color-mix(in srgb,var(--gold) 14%,transparent),0 18px 60px rgba(0,0,0,.45)}
+.win img{width:100%;height:100%;object-fit:cover;object-position:38% 20%}
+.win::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(5,11,36,.9))}
+.win .cap{position:absolute;z-index:2;inset-inline:16px;bottom:14px;color:#f6efdc}
+.win .cap i{font-style:normal;font-size:11px;letter-spacing:.16em;color:var(--gold2,#f6dd9b)}
+.win .cap b{display:block;font-weight:800;font-size:19px;line-height:1.12;margin-top:2px}
+.h0 .peek{position:relative;z-index:2;margin-top:18px;text-align:center;color:var(--mute);font-size:12px}
+/* H1 pulse */
+.pl{background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,var(--bg))}
+.bign{font-weight:900;line-height:.86;letter-spacing:-.045em;background:linear-gradient(180deg,var(--hi),color-mix(in srgb,var(--hi) 40%,var(--vio)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pl .b1{font-size:clamp(60px,21.5vw,92px);margin-top:14px}
+.pl .cap{font-size:13px;color:var(--mute);margin-top:4px}
+.pl .row3{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}
+.pl .row3 div b{display:block;font-weight:800;font-size:34px;line-height:1;color:var(--ink)}
+.pl .row3 div span{font-size:11.5px;color:var(--mute)}
+.trend{display:grid;gap:10px;margin-top:26px}
+.trend div{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.trend em{font-style:normal;font-weight:900;font-size:30px;color:var(--gold)}
+.trend span{font-size:13px;color:var(--mute)}
+.trend svg{width:80px;height:26px}
+.sub{margin-top:30px;font-size:12px;letter-spacing:.14em;color:var(--hi);font-weight:500}
+.reads a{display:block;padding:8px 0}
+.reads b{font-weight:500;font-size:15.5px;line-height:1.25}
+.reads i{display:block;height:3px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--hi),transparent);width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.reads small{font-size:11.5px;color:var(--mute)}
+.axis{display:flex;align-items:flex-end;gap:14px 18px;flex-wrap:wrap;margin-top:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.axis a{font-weight:900;line-height:.9;color:var(--ink);text-align:center}
+.axis a small{display:block;font-weight:400;font-size:10.5px;color:var(--mute);margin-top:3px}
+.axis a.c{color:var(--gold)}
+.alltime{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px;margin-top:10px}
+.alltime a{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
+.alltime b{font-weight:800;font-size:22px}.alltime span{font-size:11.5px;color:var(--mute)}
+.band{display:flex;height:16px;margin-top:12px;border-radius:99px;overflow:hidden}
+.band i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bandk{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11.5px;color:var(--mute)}
+.bandk span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:5px}
+.pubs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+.pubs div b{display:block;font-weight:900;font-size:28px;line-height:1;color:var(--gold)}
+.pubs div span{font-size:11.5px;color:var(--mute)}
+.note{font-size:11.5px;color:var(--mute);margin-top:22px;border-top:1px dashed var(--line);padding-top:10px;line-height:1.5}
+/* H2 stream */
+.st{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.flt{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:14px;font-size:13px}
+.flt button{padding:3px 0;color:var(--mute);border-bottom:2px solid transparent}
+.flt button[aria-pressed=true]{color:var(--ink);border-color:var(--gold);font-weight:700}
+.spine{position:relative;margin-top:16px;padding-inline-start:24px}
+.spine::before{content:"";position:absolute;inset-block:0;inset-inline-start:5px;width:2px;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--vio) 50%,transparent) 60%,transparent)}
+.day{position:relative;margin:18px 0 6px;font-weight:900;font-size:40px;line-height:1;color:transparent;-webkit-text-stroke:1px var(--line);letter-spacing:-.02em}
+.day small{display:block;font-size:11.5px;color:var(--mute);-webkit-text-stroke:0;font-weight:400;letter-spacing:.04em;margin-top:2px}
+.ev{position:relative;padding:8px 0 12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.ev::before{content:"";position:absolute;inset-inline-start:-24px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--k,var(--gold));box-shadow:0 0 0 3px var(--bg2),0 0 14px var(--k,var(--gold))}
+.ev.f::before{animation:pl 1.8s ease-out 3}
+.ev h3{font-weight:600;font-size:16.5px;line-height:1.28}
+.ev small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px}
+.ev img{width:56px;height:56px;object-fit:cover;border-radius:999px 999px 8px 8px}
+.ev.hide{display:none}
+.moreb{margin-top:8px;color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:2px}
+/* H3 or-geula */
+.og{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--amb) 24%,var(--bg)),var(--bg) 70%);color:var(--ink)}
+.og .ey{color:var(--amb)}
+.og .src{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--amb);margin-top:8px;border:1px solid color-mix(in srgb,var(--amb) 60%,transparent);border-radius:99px;padding:2px 10px}
+.rays{position:absolute;inset:0;background:repeating-conic-gradient(from 200deg at 50% -10%,color-mix(in srgb,var(--amb) 14%,transparent) 0 4deg,transparent 4deg 12deg);-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%);pointer-events:none}
+.reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:4px 22px 10px;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.fr{flex:0 0 72%;scroll-snap-align:center;min-width:0;aspect-ratio:3/4.4;position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--amb) 35%,#1a0f00),#120a02);color:#fff4df}
+.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,2,.25),rgba(18,10,2,.2) 35%,rgba(18,10,2,.92))}
+.fr .in{position:absolute;z-index:2;inset:auto 14px 14px}
+.fr .in i{font-style:normal;font-size:11px;color:#ffd59a;letter-spacing:.1em}
+.fr .in p{font-weight:700;font-size:18px;line-height:1.25;margin-top:4px}
+.fr .in small{display:block;font-size:11px;opacity:.85;margin-top:6px}
+.sg{display:flex;gap:4px;margin-top:2px}
+.sg i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--amb) 25%,transparent)}
+.sg i.on{background:var(--amb)}
+.shi{margin-top:26px;border-top:1px solid color-mix(in srgb,var(--amb) 40%,transparent);padding-top:14px}
+.shi .t{font-weight:800;font-size:22px;color:var(--ink)}
+.shi blockquote{margin-top:12px;padding-inline-start:12px;border-inline-start:2px solid var(--amb);font-size:15px;line-height:1.5}
+.shi blockquote small{display:block;color:var(--mute);font-size:11.5px;margin-top:4px}
+.lnk2{color:var(--amb);font-weight:700;font-size:14px;border-bottom:1px solid var(--amb);display:inline-block;margin-top:10px}
+/* promo */
+.pr{background:var(--bg)}
+.pr .wash{position:absolute;inset:0;transition:background 1.2s;pointer-events:none;opacity:.7}
+/* family 14 */
+.fm .card{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr;gap:6px}
+.fm .card .n{font-weight:900;font-size:64px;line-height:.9;letter-spacing:-.04em;color:var(--gold)}
+.fm .card p{font-size:15px;line-height:1.45}
+.fm .card img{width:100%;max-height:200px;object-fit:cover;object-position:top;border-radius:999px 999px 10px 10px/38px 38px 10px 10px}
+.fm .card small{color:var(--mute);font-size:12px}
+.fm .shuf{margin-top:18px;color:var(--gold);font-weight:700;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:2px}
+/* 1237 */
+.x37{background:radial-gradient(100% 50% at 50% 12%,color-mix(in srgb,var(--vio) 28%,var(--bg)),var(--bg))}
+.x37 .huge{font-weight:900;font-size:clamp(110px,40vw,170px);line-height:.85;letter-spacing:-.05em;text-align:center;background:linear-gradient(180deg,var(--gold2,#f6dd9b),var(--gold) 50%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:14px}
+.x37 .sub2{text-align:center;color:var(--mute);font-size:13px}
+.layers{display:flex;gap:2px 16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.layers button{padding:3px 0;border-bottom:2px solid transparent;color:var(--mute)}
+.layers button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--gold)}
+.lyr{margin-top:12px;min-height:240px}
+.lyr .it{padding:9px 0;border-top:1px solid var(--line);font-size:19px;font-weight:300;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lyr .it small{font-size:11px;color:var(--mute);white-space:nowrap}
+.lyr .it.big{font-weight:900;font-size:26px;color:var(--gold)}
+.lyr .it a{border-bottom:1px solid transparent}
+.lyr .veil{filter:blur(0)}
+.rev{margin-top:14px;padding-inline-start:12px;border-inline-start:3px solid var(--vio);font-size:15px;line-height:1.5}
+.rev b{color:var(--gold)}
+/* triptych */
+.tri .ch{margin-top:28px}
+.tri .ch .w{font-weight:900;font-size:56px;line-height:.95;letter-spacing:-.03em}
+.tri .ch.h .w{color:var(--vio)}.tri .ch.r .w{color:var(--gold)}.tri .ch.g .w{color:var(--amb)}
+.tri .ch .d{font-size:12px;color:var(--mute);margin-top:2px}
+.tri .ch a.i{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.tri .ch a.i b{font-weight:500;font-size:15px;line-height:1.3}
+.tri .ch a.i small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.tri .ch a.i img{width:52px;height:52px;object-fit:cover;border-radius:999px 999px 8px 8px}
+/* cipher stage */
+.cs{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--hi) 16%,var(--bg)) 40%,var(--bg))}
+.wall{position:relative;margin:16px -22px 0;padding:0 22px;direction:rtl}
+.wall .g{display:grid;grid-template-columns:repeat(16,1fr);font-weight:300;font-size:15px;line-height:1.85;text-align:center;color:color-mix(in srgb,var(--ink) 38%,transparent)}
+.wall .g span.sw{animation:swp 1.8s var(--d) 1 both}@keyframes swp{0%{opacity:.3}35%{opacity:1;color:var(--hi);text-shadow:0 0 12px var(--hi)}100%{opacity:.8}}
+.wall .ov{position:absolute;inset:auto 22px 14px;text-align:center}
+.wall .ov b{font-weight:900;font-size:34px;color:var(--ink);text-shadow:0 2px 20px var(--bg)}
+.axs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -22px 0;padding:0 22px;scrollbar-width:none}
+.axs::-webkit-scrollbar{display:none}
+.ax{flex:0 0 62%;scroll-snap-align:start;border-inline-start:2px solid var(--hi);padding:2px 12px}
+.ax b{display:block;font-weight:900;font-size:26px;line-height:1.1}
+.ax span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.ax i{font-style:normal;color:var(--hi);font-weight:700;font-size:12px}
+.vis{margin-top:26px;font-size:15px;line-height:1.55;max-width:38ch}
+.vis b{color:var(--gold)}
+.inv{margin-top:20px}
+.inv .f{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--gold);padding:8px 0}
+.inv input{flex:1;background:none;border:0;color:var(--ink);font:16px Rubik}
+.inv input:focus{outline:none}
+.inv a{color:var(--gold);font-weight:800;font-size:15px}
+.inv small{display:block;color:var(--mute);font-size:11.5px;margin-top:8px}
+/* new material mosaic */
+.mo{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:84px;gap:3px;margin:16px -22px 0}
+.mo a{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:8px;background:var(--bgc,var(--bg3));color:var(--on,var(--ink))}
+.mo a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mo a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,11,36,.85))}
+.mo a.tx::after{display:none}
+.mo a span{position:relative;z-index:2;font-size:12px;line-height:1.25;font-weight:600}
+.mo a span i{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;opacity:.85;font-weight:400}
+.mo a.big{font-size:0}
+.mo a b{position:relative;z-index:2;font-weight:900;font-size:34px;line-height:1;letter-spacing:-.03em;display:block}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.w6{grid-column:span 6}.h2{grid-row:span 2}.h3{grid-row:span 3}
+/* constellation */
+.cn{position:relative;height:330px;margin-top:10px}
+.cn button{position:absolute;transform:translate(50%,-50%);font-weight:900;line-height:1;color:var(--ink);transition:color .3s,transform .3s}
+.cn button:hover,.cn button[aria-pressed=true]{color:var(--gold);transform:translate(50%,-50%) scale(1.12)}
+.cn svg{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.cd{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;min-height:84px;font-size:15px}
+.cd b{color:var(--gold)}
+/* calc strip */
+.cc input{width:100%;background:none;border:0;border-bottom:2px solid var(--gold);color:var(--ink);font:800 32px Rubik;padding:6px 0;text-align:right}
+.cc input:focus{outline:none;border-color:var(--hi)}
+.cc .res{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px}
+.cc .res b{display:block;font-weight:800;font-size:26px;color:var(--gold);line-height:1}
+.cc .res span{font-size:11.5px;color:var(--mute)}
+/* entrances etc */
+.en a{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+.en a b{font-weight:800;font-size:24px}.en a span{font-size:12.5px;color:var(--mute)}
+.fin{background:radial-gradient(100% 70% at 50% 100%,color-mix(in srgb,var(--gold) 22%,var(--bg)),var(--bg))}
+.prog{margin-top:18px}
+.prog .tk{height:3px;background:var(--line);position:relative}
+.prog .tk::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w);background:var(--gold)}
+.prog small{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.ser2 a{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.ser2 .nm{font-weight:800;font-size:25px;line-height:1.05}.ser2 .lt{font-size:12.5px;color:var(--mute);margin-top:3px}
+.ser2 img{width:64px;height:64px;object-fit:cover;border-radius:50%}
+.ser2 .ph{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--gold),var(--bg3))}
+.lad{margin-top:18px;display:grid;gap:0}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:2px 12px;border-top:1px solid var(--line);padding:12px 0;align-items:start}
+.lr .n{grid-column:1;font-weight:900;font-size:clamp(54px,17vw,72px);line-height:.9;letter-spacing:-.04em}
+.lr .ti{grid-column:1;font-size:14px;color:var(--ink);font-weight:500}
+.lr img{grid-column:2;grid-row:1/span 3;width:84px;height:112px;object-fit:cover;object-position:top;border-radius:999px 999px 8px 8px/46px 46px 8px 8px}
+.lr p{grid-column:1/-1;font-size:13px;line-height:1.45;color:var(--mute)}
+.lr p b{color:var(--ink);font-weight:500}
+
 </style>
 </head>
 <body>
 <div class="pv">
   <nav aria-label="מעבר בין החלופות">
-    <a href="#alt-a" data-v="alt-a">א׳ · התערוכה החיה</a>
-    <a href="#alt-b" data-v="alt-b">ב׳ · הטפיסטרי</a>
-    <a href="#notes" data-v="notes">המלצה</a>
+    <a href="#home" data-v="home">הבית החי · סבב 2</a>
+    <a href="#alt-a" data-v="alt-a">סבב 1 · א׳</a>
+    <a href="#alt-b" data-v="alt-b">סבב 1 · ב׳</a>
+    <a href="#notes" data-v="notes">הכרעות</a>
   </nav>
   <div class="th" role="group" aria-label="ערכת צבע (שלוש הערכות הקיימות)">
     <button data-t="night" aria-pressed="true">לילה</button>
@@ -308,9 +517,200 @@ img{display:block;max-width:100%}
     <button data-t="parchment" aria-pressed="false">קלף</button>
   </div>
 </div>
-<div class="stamp">פריוויו סטטי לבחירה — לא מוצר חי, לא נפרס, בלי חיבור למסד. תוכן אמיתי מהבית ומפוסט 5157 (הצעה).</div>
+<div class="stamp">פריוויו סטטי לבחירה — לא מוצר חי, לא נפרס, בלי חיבור למסד. נתונים אמיתיים (קריאה בלבד) נכון ל־3.12.2026.</div>
 
 <div class="wrap">
+
+<!-- ════════════════════════ סבב 2 — הבית החי ════════════════════════ -->
+<main class="view" id="home"><div id="h2">
+
+<!-- H0 · ההירו הכללי נשמר; חלון קשת אחד אל סדרת הדגל -->
+<section class="h0" aria-label="פתיחה — הירו כללי">
+  <div class="aur"></div><div class="stars"></div>
+  <div class="top"><b>סוד 1820</b><span>כ״ג בכסלו ה׳תשפ״ז · 03.12.2026</span></div>
+  <div class="mid">
+    <svg class="crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22 L6 7 L14 15 L20 3 L26 15 L34 7 L37 22 Z M3 24h34"/></svg>
+    <small>כי לה׳ המלוכה</small>
+    <h1>התחילו לחקור</h1>
+    <div class="fw" id="h-rot" aria-live="off"><a href="https://sod1820.co.il/number/1237">1237 · הגימטריה של קנדרו</a></div>
+    <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>פוסטים · מספר או גימטריה</span></div>
+    <div class="seg"><b>מחקר</b> · <b>צופן תנ״כי</b> · <b>מסע החיים</b> · <b>בית המדרש</b></div>
+  </div>
+  <a class="win rv" href="https://sod1820.co.il/post/bennett-balance-14-1400-14000-20261203" aria-label="הכי חדש במפת המציאות: בנט — לשון המאזניים?">
+    <img src="img/bennett-cover_s.jpg" alt="מאזניים מוזהבות ומספר 1400 מעל בנט" width="300" height="400">
+    <div class="cap"><i>הכי חדש · מפת המציאות</i><b>בנט — לשון המאזניים?<br>14, 1,400 ו־14,000</b></div>
+  </a>
+  <div class="peek">↓ הדופק של האתר · הזרם החי · אור הגאולה · 1237 · הצופן</div>
+</section>
+
+<!-- H1 · הדופק — סטטיסטיקה כאמנות; מצטבר ציבורי בלבד -->
+<section class="sc pl" id="pulse" aria-label="הדופק — פעילות ציבורית מצטברת">
+  <div class="ey">הדופק</div><h2>האתר חי. הנה מה שקרה השבוע.</h2>
+  <div class="bign b1 rv" data-count="98787">98,787</div>
+  <div class="cap">גימטריות שחושבו באתר מאז 16.6.2026</div>
+  <div class="row3 rv">
+    <div><b>12,594</b><span>ביטויי גימטריה ציבוריים</span></div>
+    <div><b>86</b><span>צפנים ציבוריים</span></div>
+    <div><b>204</b><span>התכנסויות שאושרו</span></div>
+    <div><b>10,292</b><span>פריטי מחקר ציבוריים</span></div>
+  </div>
+
+  <div class="sub">המספרים שחיפשו השבוע</div>
+  <div class="axis rv" id="hot"></div>
+  <div class="ld" style="margin-top:6px">גודל המספר = כמות הפעולות (אירועים, לא אנשים).</div>
+
+  <div class="sub">כל הזמנים — המספרים שחזרו הכי הרבה</div>
+  <div class="alltime rv" id="allt"></div>
+
+  <div class="sub">מגמה · 7 ימים מול 7 שלפניהם</div>
+  <div class="trend rv">
+    <div><span>חישובים באתר<br><em>559</em> <small style="font-size:12px;color:var(--mute)">לעומת 477</small></span><svg viewBox="0 0 80 26" aria-hidden="true"><polyline points="2,20 78,6" fill="none" stroke="var(--hi)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div><span>חיפושים<br><em>42</em> <small style="font-size:12px;color:var(--mute)">לעומת 25</small></span><svg viewBox="0 0 80 26" aria-hidden="true"><polyline points="2,22 78,3" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  </div>
+
+  <div class="sub">הדפים שנקראו השבוע</div>
+  <div class="reads" id="reads"></div>
+
+  <div class="sub">איפה זה קורה · צפיות לפי אזור, 7 ימים</div>
+  <div class="band" id="band" aria-hidden="true"></div><div class="bandk" id="bandk"></div>
+
+  <div class="sub">נוסף השבוע</div>
+  <div class="pubs rv"><div><b>12</b><span>פוסטים חדשים</span></div><div><b>34</b><span>הודעות בקהילה</span></div><div><b>184</b><span>חיפושי צופן</span></div></div>
+
+  <p class="note">נכון ל־3.12.2026 · מקור: מנוע המדידה הקיים (<code>research_pulse_2029</code>, <code>discovery_center_stats_v1</code>). פעילות ציבורית מצטברת בלבד: אין חיפושים אישיים, זהויות או פעילות פרטית. רשימות מוצגות רק מעל 10 אירועים ו־5 מפגשים. צפיות בעמוד מצטברות מאז 2015 (כולל הארכיון): 8,311,966. בוטים וסורקים נספרים בנפרד ואינם מוצגים כקוראים.</p>
+</section>
+
+<!-- H2 · זרם חי -->
+<section class="sc st" id="stream" aria-label="הזרם החי">
+  <div class="glow" style="background:radial-gradient(60% 30% at 100% 0%,color-mix(in srgb,var(--vio) 25%,transparent),transparent)"></div>
+  <div class="ey"><span class="pulse"></span> הזרם החי</div><h2>מה נכנס לאתר — מהחדש אל הישן</h2>
+  <p class="ld">פוסטים, סרטונים, גימטריות, מקורות וחומר שנכנס מערוצים. כל פריט מסומן: שלנו, או מקור חיצוני.</p>
+  <div class="flt" role="group" aria-label="סינון הזרם" id="flt">
+    <button aria-pressed="true" data-f="all">הכול</button><button aria-pressed="false" data-f="post">פוסטים</button><button aria-pressed="false" data-f="video">סרטונים</button><button aria-pressed="false" data-f="gem">גימטריות וממצאים</button><button aria-pressed="false" data-f="ext">מקורות חיצוניים</button><button aria-pressed="false" data-f="src">עדכוני אתר וספרים</button>
+  </div>
+  <div class="spine" id="spine"></div>
+  <button class="moreb" id="moreb">טען עוד ↓</button>
+</section>
+
+<!-- H3 · אור הגאולה — סטורי נפרד, זהות מקור נשמרת -->
+<section class="sc og" id="orgeula" aria-label="אור הגאולה">
+  <div class="rays"></div>
+  <div class="ey">אור הגאולה</div><h2>טעימות מהחומר הנכנס</h2>
+  <span class="src">מקור: ערוץ אור הגאולה · לא ממצא שלנו · טרם נבדק</span>
+  <div class="reel" id="reel" tabindex="0" aria-label="סטורי אור הגאולה — החלקה"></div>
+  <div class="sg" id="sg" aria-hidden="true"></div>
+  <a class="lnk2" href="https://sod1820.co.il/or-geula">לכל הערוץ ← 261 פריטים חיים</a>
+
+  <div class="shi">
+    <div class="ey" style="color:var(--amb)">שיעורי גאולה ורמז · סוד החשמל</div>
+    <div class="t">כָּמֻס עִמָּדִי — הקץ החתום</div>
+    <blockquote>״הֲלֹא הוּא כָּמֻס עִמָּדִי חָתוּם בְּאוֹצְרֹתָי״ (דברים לב, לד) — הפסוק המדבר על הקץ.<small>מתוך שיעורי ״סוד החשמל״ · ערוץ מקור חיצוני · 3.7.2026 · טרם נבדק</small></blockquote>
+    <blockquote>סוד ס״ם ← ח״י: הפיכת ״סם מות״ ל״סם חיים״ בזמן הגאולה, באת־בש.<small>מובא בשיעורים כציטוט מ״פנים יפות״ · ציטוט, לא חישוב שלנו</small></blockquote>
+    <a class="lnk2" href="https://sod1820.co.il/post/שיעורי-שמע-סוד-החשמל">כל שיעורי הגאולה והרמז ←</a>
+  </div>
+</section>
+
+<!-- H4 · סדרת הדגל: סולם משפחת 14 -->
+<section class="sc pr" id="flag" aria-label="סדרת הדגל — מפת המציאות">
+  <div class="ey">סדרת הדגל · מפת המציאות</div><h2>14 · 1,400 · 14,000</h2>
+  <p class="ld">שלוש כותרות, שלושה תאריכים. כל אחת עם הצילום שלה — ומה כל אחת באמת.</p>
+  <div class="lad" id="h-lad"></div>
+  <p class="note"><span class="tag t-calc">חישוב</span>140 = 14 × 10 — קשר חשבוני בלבד. אין עבורו אירוע מתועד בפוסט, ולכן הוא אינו מוצג כאירוע.<br><span class="tag t-fact">עובדה מתועדת</span>הצילומים והתאריכים כפי שהופיעו במקור. <span class="tag t-hint">רמז</span>הקשר ביניהם הוא פרשנות הפוסט.</p>
+  <a class="lnk2" style="color:var(--gold);border-color:var(--gold)" href="https://sod1820.co.il/post/bennett-balance-14-1400-14000-20261203">לקריאת הפוסט המלא ←</a>
+</section>
+
+<!-- H5 · מבחר היום ממשפחת 14 (מתחלף לפי יום) -->
+<section class="sc fm" id="fam" aria-label="מבחר היום ממשפחת 14">
+  <div class="ey">מבחר היום · משפחת 14</div><h2>עוד מהמשפחה</h2>
+  <p class="ld" id="fam-d"></p>
+  <div id="fam-c"></div>
+  <button class="shuf" id="shuf">הצג אחר ↻</button>
+</section>
+
+<!-- H6 · 1237 — ההתגלות שבהסתר -->
+<section class="sc x37" id="x1237" aria-label="1237 — ההתגלות שבהסתר">
+  <div class="ey" style="text-align:center">תערוכה · המספר 1237</div>
+  <div class="huge rv">1237</div>
+  <div class="sub2">ההתגלות שבהסתר — מבחר ביטויים מהמאגר הציבורי</div>
+  <div class="layers" id="lay" role="group" aria-label="שיטת חישוב"></div>
+  <div class="lyr" id="lyr"></div>
+  <div class="rev"><span class="tag t-calc">חישוב</span>״התגלות״ = 844 ברגיל, ו־<b>1237</b> בשיטת ״מסתתר״. <span class="tag t-hint">רמז</span>אפשר לקרוא בכך חיבור בין הסתר להתגלות. זו פרשנות — לא ממצא שאושר.</div>
+  <a class="lnk2" style="color:var(--gold);border-color:var(--gold)" href="https://sod1820.co.il/number/1237">לדף המספר 1237 — כל הביטויים והמקורות ←</a>
+  <p class="note">שיטות: רגיל · גדול (סופיות) · מסתתר. כל הביטויים נשלפו מהמאגר המאומת והמפורסם. חישוב המספרים נשאר במנוע הרשום ובדף המספר.</p>
+</section>
+
+<!-- H7 · טריפטיך הסתרה · התגלות · גאולה -->
+<section class="sc tri" id="tri" aria-label="הסתרה, התגלות, גאולה">
+  <div class="ey">שלושה שערים</div><h2>הסתרה · התגלות · גאולה</h2>
+  <p class="ld">מתוך החומר שכבר באתר: פוסטים וגימטריות. לכל פריט — מקור וסוג.</p>
+  <div class="ch h"><div class="w">הסתרה</div><div class="d">מה שנסתר בשיטה, בשם, במספר</div>
+    <a class="i" href="https://sod1820.co.il/post/squid-game-456"><span><b>האם ״משחקי הדיונון״ הם מפת גאולה נסתרת?</b><small><span class="tag t-hint">רמז</span>פוסט · 27.6.2026</small></span><img src="img/t5004_s.jpg" alt="" loading="lazy"></a>
+    <a class="i" href="https://sod1820.co.il/number/1237"><span><b>״התגלות״ = 1237 בשיטת מסתתר</b><small><span class="tag t-calc">חישוב</span>שיטה: מסתתר · דף המספר 1237</small></span><span></span></a>
+  </div>
+  <div class="ch r"><div class="w">התגלות</div><div class="d">מה שנחשף ונכתב</div>
+    <a class="i" href="https://sod1820.co.il/post/lehitaneg-al-hashem-birkat-hatorah-esev-sade-behema"><span><b>להתענג על ה׳, ברכת התורה וסוד עשב שדה בהמה | סוד החשמל</b><small><span class="tag t-hint">רמז</span>פוסט · 1.10.2026</small></span><img src="img/s5114_s.jpg" alt="" loading="lazy"></a>
+    <a class="i" href="https://sod1820.co.il/post/bennett-melach-631-78"><span><b>בנט והמלח — 78, 631 וברית מלח</b><small><span class="tag t-hint">רמז</span>פוסט · בין הדפים הנקראים השבוע</small></span><span></span></a>
+  </div>
+  <div class="ch g"><div class="w">גאולה</div><div class="d">מה שמחכים לו, בשמו</div>
+    <a class="i" href="https://sod1820.co.il/post/harav-kaduri-hageula-betashpaz"><span><b>הרב כדורי — הגאולה בתשפ״ז</b><small><span class="tag t-hint">רמז</span>פוסט · 26.10.2026</small></span><span></span></a>
+    <a class="i" href="https://sod1820.co.il/post/yam-hamelach-tiferet-geula"><span><b>ים המלח הוא ספירת תפארת — ולכן משם תצא הגאולה</b><small><span class="tag t-hint">רמז</span>פוסט · 22.9.2026</small></span><span></span></a>
+    <a class="i" href="https://sod1820.co.il/post/remzei-geula-ai-sod-hashir"><span><b>רמזי הגאולה, הבינה המלאכותית וסוד השיר — תשפ״ז</b><small><span class="tag t-hint">רמז</span>פוסט · 24.9.2026</small></span><span></span></a>
+  </div>
+</section>
+
+<!-- H8 · במה לצופן התנ״כי + הזמנה -->
+<section class="sc cs" id="cipher" aria-label="הצופן התנ״כי">
+  <div class="ey">הצופן התנ״כי</div><h2>מעבדה שעוד גדלה</h2>
+  <div class="wall rv"><div class="g" id="wallg" aria-hidden="true"></div><div class="ov"><b>86 צפנים ציבוריים</b></div></div>
+  <div class="ld">מטריצה להמחשה — לא ממצא.</div>
+  <div class="axs" id="axs"></div>
+  <p class="vis">השאיפה שלנו: לבנות כאן אחת ממערכות מחקר הצפנים המתקדמות. <b>אנחנו עוד בדרך</b> — האתר ומערכות המחקר מתפתחים, ויכולות נוספות מגיעות. צפנים מוצגים כעדות, לא כניבוי.</p>
+  <div class="inv">
+    <div class="f"><input type="email" placeholder="המייל שלכם — לקבל עדכונים ולהיות חלק" aria-label="הרשמה לעדכונים" disabled><a href="#" onclick="return false">אני בפנים ←</a></div>
+    <small>פריוויו בלבד — ההרשמה האמיתית היא המנגנון הקיים באתר. רק עדכוני התפתחות, בלי להפריע לקריאה.</small>
+  </div>
+</section>
+
+<!-- H9 · חומר חדש + קבוצת מספרים -->
+<section class="sc" id="newm" aria-label="חומר חדש שנכנס">
+  <div class="ey">חומר חדש שנכנס</div><h2>תמונות, צפנים, גימטריות, סרטונים, מקורות</h2>
+  <div class="mo" id="mo"></div>
+</section>
+
+<section class="sc" id="cn-s" aria-label="קבוצת מספרים">
+  <div class="ey">קבוצת מספרים</div><h2>הכוכבים של האתר</h2>
+  <p class="ld">לחצו על מספר. הגודל מראה כמה חיפשו אותו בהיסטוריה (נתוני מנוע המדידה).</p>
+  <div class="cn" id="cn"></div>
+  <div class="cd" id="cd">בחרו מספר.</div>
+</section>
+
+<!-- H10 · מחשבון + כניסות + סדרות + בנייה -->
+<section class="sc cc" id="calc" aria-label="מחשבון גימטריה">
+  <div class="ey">מחשבון גימטריה</div><h2>כתבו מילה</h2>
+  <input id="h-in" value="התגלות" aria-label="מילה או ביטוי">
+  <div class="res" id="h-res"></div>
+  <p class="note">הדגמה בארבע שיטות. החישוב הקנוני נשאר במנוע הרשום ובדף המספר.</p>
+</section>
+
+<section class="sc ser2" id="ser" aria-label="עולמות וסדרות">
+  <div class="ey">עולמות וסדרות</div><h2>כל סדרה — עולם</h2>
+  <div id="h-ser"></div>
+</section>
+
+<section class="sc en" aria-label="כניסות">
+  <div class="ey">כניסות</div>
+  <a href="https://sod1820.co.il/2029"><b>בית המדרש</b><span>ללמוד ולחקור</span></a>
+  <a href="https://sod1820.co.il/2029"><b>מסע החיים</b><span>אישי · פרטי</span></a>
+  <a href="https://sod1820.co.il/2029"><b>המשך מהמקום האחרון</b><span>למחוברים</span></a>
+</section>
+
+<section class="sc fin" aria-label="הודעת בנייה">
+  <div class="ey">האתר בבנייה</div><h2>הצופן התנ״כי, מערכות המחקר והבית — עוד גדלים</h2>
+  <p class="ld">כל שבוע נכנסות יכולות. הצטרפו כדי להיות חלק מההתפתחות.</p>
+  <p class="note" style="border:0">סוד 1820 · כי לה׳ המלוכה · כל התוכן הציבורי פתוח לאינדוקס; מסע החיים פרטי.</p>
+</section>
+
+</div></main>
 
 <!-- ════════════════════════ חלופה א׳ ════════════════════════ -->
 <main class="view" id="alt-a">
@@ -450,7 +850,7 @@ img{display:block;max-width:100%}
       <article class="sl" style="--bgc:var(--c3);--on:var(--o3)"><div class="bg" style="background-image:url(img/a14_s.jpg)"></div><div class="tx"><div class="k">הקומה ה־14 בקריה · 18.1.2020</div><div class="nm">14</div><div class="ln">דוד = 14</div><div class="sm">״המנצח של השבוע יושב בקומה ה־14 במגדל בקריה״</div></div></article>
       <article class="sl" style="--bgc:var(--c4);--on:var(--o4)"><div class="tx"><div class="k">המשפחה</div><div class="nm o">140</div><div class="ln">14 × 10</div><div class="sm">החוליה שבין — בלי אירוע מתועד בפוסט</div></div></article>
       <article class="sl" style="--bgc:var(--c2);--on:var(--o2)"><div class="bg" style="background-image:url(img/a1400_s.jpg)"></div><div class="tx"><div class="k">בחירות 2019 · 11.4.2019</div><div class="nm">1,400</div><div class="ln">כ־1,400 קולות — כדי לעבור את אחוז החסימה</div><div class="sm">14 × 100</div></div></article>
-      <article class="sl" style="--bgc:var(--c5);--on:var(--o5)"><div class="bg" style="background-image:url(img/a14000_s.jpg)"></div><div class="tx"><div class="k">בין בנט לסער ⚑ תאריך לאימות</div><div class="nm">14,000</div><div class="ln">14,000 קולות — פער בין שני גושים</div><div class="sm">14 × 1,000</div></div></article>
+      <article class="sl" style="--bgc:var(--c5);--on:var(--o5)"><div class="bg" style="background-image:url(img/a14000_s.jpg)"></div><div class="tx"><div class="k">בין בנט לסער · 24.3.2021</div><div class="nm">14,000</div><div class="ln">14,000 קולות — פער בין שני גושים</div><div class="sm">14 × 1,000</div></div></article>
       <article class="sl" style="--bgc:var(--c1);--on:var(--o1)"><div class="tx"><div class="k">החיבור המספרי</div><div class="nm" style="color:var(--c2)">631</div><div class="ln">נפתלי בנט = מלך ישראל = הבחירות</div><div class="sm">גימטריה רגילה</div></div></article>
     </div>
   </div>
@@ -554,54 +954,61 @@ img{display:block;max-width:100%}
   <footer class="foot" style="background:var(--bg)">סוד 1820 · חלופה ב׳ — פריוויו</footer>
 </main>
 
-<!-- ════════════════════════ המלצה ════════════════════════ -->
 <main class="view" id="notes">
-  <h1>המלצה, הבדלים ומה נשמר</h1>
-  <div class="rec"><b>ממליץ: חלופה א׳ — התערוכה החיה.</b>
-  <p>היא נשענת על מה שכבר ראוי בלב האתר — ספיר עמוק וזהב — והופכת את המספרים והתמונות של הפוסט האחרון ליצירה, בלי להוסיף שכבות. היא קלה יותר לבנייה על התשתית הקיימת (שורות דקות במקום ריבועים, תמונה אחת לכל קומה), ובטוחה יותר לתקציבי המהירות: תנועה אחת ב־CSS בלבד, בלי ספרייה, בלי פריסה מחדש בגלילה.</p>
-  <p>חלופה ב׳ מפתיעה וצבעונית יותר, אך דורשת רכיב דק חדש (סיפור־נשלף עם התקדמות אוטומטית) ומשטחי צבע מלאים שמרחיקים אותה מהשפה העריכתית של הפוסטים; ההמלצה: לקחת ממנה רק את חוט ה״עכשיו״ ואת ״החותמות״ של המספרים כתוספת מאושרת בשלב מאוחר.</p></div>
+  <h1>סבב 2 — החלטות, מקורות ומה לא הוכח</h1>
+  <div class="rec"><b>המלצה: ״הבית החי״ (הלשונית הראשונה) — חלופה א׳ כבסיס, עם חוט הזמן, הצבע והחותמות של ב׳.</b>
+  <p>לילה ספירי אחד רציף. הירו כללי נשמר ואליו חלון קשת יחיד לסדרת הדגל. מתחתיו: הדופק (סטטיסטיקה כאמנות), הזרם החי (20 פריטים, חוט זמן, סינון), אור הגאולה כסטורי נפרד, סולם 14, 1237, טריפטיך הסתרה·התגלות·גאולה, במת הצופן עם הזמנה, חומר חדש, כוכבי מספרים ומחשבון.</p></div>
 
-  <h2>איך שתי החלופות שונות באמת</h2>
-  <table><tr><th></th><th>א׳ · התערוכה החיה</th><th>ב׳ · הטפיסטרי המלכותי</th></tr>
-  <tr><td>רעיון</td><td>לילה אחד רציף של תערוכה: קומות, תאורה ועומק</td><td>בד צבעוני: שדות צבע, קשתות וחותמות</td></tr>
-  <tr><td>פתיחה</td><td>הפרומו הוא הפתיחה: תמונת המאזניים ממלאת את המסך, מפת המציאות היא הכותרת</td><td>סיפור־נשלף: שש שקופיות בקשת, התקדמות אחת ועצירה</td></tr>
-  <tr><td>המספרים</td><td>סולם 14 ← 14,000 שגדל; לחיצה פותחת את הרגע והתמונה</td><td>כל מספר = שקופית בצבע משלו; 631 כסיום</td></tr>
-  <tr><td>״עכשיו״</td><td>שורות דקות עם דופק</td><td>חוט אנכי עם נקודות זמן</td></tr>
-  <tr><td>סדרות</td><td>אינדקס טיפוגרפי גדול עם עיגול תמונה</td><td>פסיפס צמוד בלי מסגרות</td></tr>
-  <tr><td>תנועה</td><td>חשיפה אחת בגלילה, סולם נפתח בלחיצה</td><td>התקדמות אוטומטית אחת בלבד, עוצרת במגע</td></tr></table>
+  <h2>התשובה לחוט הזמן של ב׳</h2>
+  <p>שולב בא׳ בצורה מצומצמת: ציר אנכי דק עם נקודת ״עכשיו״ (פועמת שלוש פעמים), מספר יום ענק כקו מתאר בלבד, ונקודות צבע לפי סוג (שלנו / מקור חיצוני / סרטון / גימטריה). לא הועתקו שדות הצבע המלאים של ב׳ — הם מרחיקים מהשפה העריכתית. התנועה: חשיפה חד־פעמית, מילוי פסי הדופק חד־פעמי, ספירת המספר הגדול חד־פעמית, ללא לולאה; מכובד reduced-motion.</p>
+
+  <h2>מה אומת מול החומר הציבורי החי (קריאה בלבד, 3.12.2026)</h2>
+  <table><tr><th>פריט</th><th>מקור</th><th>סטטוס</th></tr>
+  <tr><td>98,787 גימטריות מאז 16.6.2026 · 12,594 ביטויים ציבוריים · 86 צפנים · 204 התכנסויות · 10,292 פריטי מחקר</td><td><code>research_pulse_2029(168)</code>, <code>discovery_center_stats_v1()</code></td><td>נקרא מהמנוע הקיים. הערה: <code>publications.public_ciphers</code> מציג 85 לעומת 86 ב־discovery — הפער מדווח ולא הוכרע.</td></tr>
+  <tr><td>מספרי השבוע: 345 (30) · 631 (23) · 10 (20) · 1237 (12)</td><td>אותו מנוע, ״אירועים״ לא אנשים</td><td>מעל הסף (10 אירועים/5 מפגשים)</td></tr>
+  <tr><td>מגמה: חישובים 559 מול 477, חיפושים 42 מול 25</td><td>אותו מנוע</td><td>מדווח; תיקון מהרצה קודמת שציינה 491</td></tr>
+  <tr><td>1237 — ״התגלות״/״ההתגלות״/״עלות השחר״ = 1237 במסתתר; מבחר ביטויים ברגיל ובגדול</td><td><code>gematria_words</code> (מאומת, מפורסם)</td><td>חישוב מנוע רשום · פרשנות מסומנת ״רמז״</td></tr>
+  <tr><td>אור הגאולה: 261 פריטים חיים; מוצג כמקור חיצוני</td><td><code>channel_updates</code></td><td>זהות מקור נשמרת; ״טרם נבדק״</td></tr></table>
+
+  <h2>תיקון: תמונת 14,000</h2>
+  <p><b>הסימון ⚑ שהופיע בסבב 1 (״תאריך לאימות״) בוטל — היה שגוי.</b> התאריך 12.4.20 בצילום הוא תאריך ההצטרפות של חבר הפורום. תאריך ההודעה עצמה בצילום (י״א בניסן תשפ״א, יום ד׳, 14:59) מאשר 24.3.2021. המקור: הודעה בפורום רוטר המצטטת את עמית סגל; לכן מסומן ״ציטוט / תחזית מצוטטת״. <b>עדיין לא אומת:</b> תאריך פריט ״14״ (כאן 18.1.2020).</p>
+  <p>140 מוצג רק כ־14×10 — ״קשר חשבוני״, ללא אירוע.</p>
+
+  <h2>ערימת הדיוק (חישוב · רמז · עובדה)</h2>
+  <ul><li>כל פריט נושא תווית: חישוב (מנוע רשום, עם שם שיטה) · רמז (פרשנות) · עובדה מתועדת · ציטוט · מקור חיצוני.</li>
+  <li>פריטי ״אור הגאולה״ ו״סוד החשמל״ הם מקורות חיצוניים כפי שנכנסו לערוץ; אינם ממצא שלנו.</li>
+  <li>כותרות שה־AI גוזר אינן מוצגות כממצא.</li></ul>
+
+  <h2>נמנע בכוונה</h2>
+  <ul><li>״לשמי״ (380 ברגיל מול 1400 בממצא) ו״חרבות ברזל״ (855 מול 1202 בתווית הבית) — פער שיטה לא הוכרע; לא הוצגו.</li>
+  <li>אין חיפושים אישיים, זהויות או פעילות פרטית: <code>search_log</code> אינו נקרא. בוטים וסורקים מופרדים (למעלה מ־133 אלף פגיעות בשבוע אינן מוצגות כקוראים).</li>
+  <li>אין התקדמות בנייה מומצאת. אין שדה הרשמה פעיל. אין גופן חדש (Rubik בלבד). אין מנוע גימטריה/זרם/פלטה מקבילים; ההדגמה במחשבון בפריוויו בלבד.</li></ul>
 
   <h2>מה נשמר (בלי לשכפל את קו הבסיס של סשן האכיפה)</h2>
-  <p>המפה המחייבת היא קו הבסיס של הבית (<code>capability-baseline-home-337-20261203</code>): נתיבים <code>/</code> ו־<code>/2029</code>, 52 RPC, 34 כתיבות, תפקידים והרשאות. כאן נשמרו, כתוכן וכקישור: מפת המציאות בחזית · עכשיו · הפוסט האחרון · זרם המציאות · סדרות וכותבים · ממצא 1011/1234 · מחשבון גימטריה · חיפוש וצופן תנ״כי · ספר סיבוני · התכנסויות בולטות · טיסה/תיעוד אירועים · פוסטים אחרונים · בית המדרש · מסע החיים · המשך מהמקום האחרון · הרשמה למייל · הודעת בנייה. <b>לא נבנו כאן ולכן יידרשו בהמשך:</b> אור הגאולה כרצועה נפרדת, חיפוש מלא, מה מגיע עכשיו (מוצג כחלק מ״עוד עדכונים״), מסוף ניהול (מסומן לאדמין בלבד), SystemFeedContext והרשאות.</p>
+  <p>הירו כללי, חיפוש, זרם המציאות, מפת המציאות, סדרות וכותבים, אור הגאולה, צופן תנ״כי, מחשבון, ספר סיבוני, בית המדרש, מסע החיים, המשך מהמקום האחרון, הרשמה, הודעת בנייה, שלוש ערכות. קו הבסיס המחייב: <code>capability-baseline-home-337-20261203</code>.</p>
 
-  <h2>מגבלות המוצר שנשמרו בפריוויו</h2>
-  <ul><li>גופן: רק Rubik (קיים). אמנות טיפוגרפית נעשית במשקלים וגדלים, לא בגופן חדש (חוק מהירות §5).</li>
-  <li>תנועה: פעם אחת, בלי לולאה, בלי חזרה בגלילה; <code>prefers-reduced-motion</code> מכבה; התוכן זמין מיד; בלי וידאו אוטומטי, בלי ספרייה כבדה.</li>
-  <li>שלוש ערכות בלבד (לילה, יום, קלף), פלטה אחת. הצבעים בחלופה ב׳ הם הצעה עריכתית, לא התאמה מחייבת צבע↔סדרה.</li>
-  <li>אין קופסה בתוך קופסה; כפתור רק היכן שהוא פעולה אמיתית (קישורים נשארים קישורים).</li>
-  <li>CLS: מקום קבוע לתמונות ולמספרים; הכול נטען לפני החשיפה.</li></ul>
-
-  <h2>מה לא נבדק / מה אינו מוכח</h2>
-  <ul><li class="no">זהו פריוויו סטטי. אינו ״מוצר חי״; אין בדיקת דפדפן מול האתר החי (נחסם מהמכולה ב־BAD_BOT).</li>
-  <li class="no">אין מדידת מהירות, CLS או משקל מעטפת; התקציבים הנזכרים הם יעד, לא תוצאה.</li>
-  <li class="no">תאריך בתמונת 14,000 (12.4.20 לפי הצילום) שונה מתאריך היחידה (24.3.2021) — מסומן ⚑ ודורש אימות לפני כתיבה לפוסט.</li>
-  <li class="no">אין יחידה מתועדת ל־140 בפוסט; מוצג רק כ־14×10.</li>
-  <li class="no">החישוב במחשבון הוא הדגמה לארבע שיטות; האמת נשארת במנוע הרשום ובדף המספר.</li></ul>
+  <h2>מה לא נבדק / לא מוכח</h2>
+  <ul><li class="no">פריוויו סטטי בלבד. לא ״מוצר חי״; אין בדיקת דפדפן מול האתר החי (BAD_BOT).</li>
+  <li class="no">אין מדידת מהירות, CLS או משקל מעטפת; התקציבים הם יעד.</li>
+  <li class="no">קישורים בפריוויו מצביעים לכתובות ציבוריות קיימות; הכתובות המדויקות לכל פריט יוכרעו במימוש.</li>
+  <li class="no">נתוני הפריוויו הם תמונת מצב של 3.12.2026; במוצר הם יישאבו מהמנועים הקיימים, בקריאה אחת מקובצת.</li></ul>
 
   <h2>החלטות לצוריאל</h2>
-  <ul><li>איזו חלופה (או שילוב מצומצם)?</li>
-  <li>אישור מימוש בקוד תחת שער היכולות של דומיין הבית, בענף ייעודי — כולל ראיית RENDER+ מדויקת.</li>
-  <li>החלטת התיקון החד־שורתי ב־<code>closure-gate-hardening</code> (ממתינה מסשן האכיפה).</li>
-  <li>תיאום חפיפה עם ענפי <code>codex/els-*</code> על <code>Home2029Page.jsx</code> / <code>HomeComposition2029.jsx</code>.</li>
+  <ul><li>איזו חלופה / שילוב; האם הדופק כפי שהוצג (מספר גדול · צירים · פסי צבע) מתאים.</li>
+  <li>אישור מימוש בקוד תחת שער היכולות, בענף ייעודי, עם ראיית RENDER+.</li>
+  <li>החלטת התיקון החד־שורתי ב־<code>closure-gate-hardening</code>; תיאום חפיפה עם <code>codex/els-*</code>.</li>
+  <li>פער 85/86 בצפנים הציבוריים; הכרעה על פער השיטה של ״לשמי״ ו״חרבות ברזל״.</li>
   <li>פריוויו מתארח אמיתי דורש אישור מדויק נפרד; לא נפתח.</li></ul>
 </main>
+
 </div>
 
 <script>
 document.documentElement.classList.add('js');
 /* ───── ניווט ותבניות ───── */
-const views=['alt-a','alt-b','notes'];
+const views=['home','alt-a','alt-b','notes'];
 function route(){
-  const h=(location.hash||'#alt-a').slice(1);const v=views.includes(h)?h:'alt-a';
+  const h=(location.hash||'#home').slice(1);const v=views.includes(h)?h:'home';
   views.forEach(x=>document.getElementById(x).classList.toggle('on',x===v));
   document.querySelectorAll('.pv nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v));
   window.scrollTo(0,0);
@@ -622,6 +1029,7 @@ function observe(){
   document.querySelectorAll('.view.on .rv:not(.in)').forEach(el=>io.observe(el));
 }
 
+const REF=new Date('2026-12-03T20:00:00Z');
 /* זמן יחסי חי */
 function rel(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso))/6e4));
   if(m<60)return 'לפני '+m+' דקות';const h=Math.round(m/60);if(h<24)return 'לפני '+(h===1?'שעה':h+' שעות');
@@ -657,7 +1065,7 @@ const LAD=[
  {n:'14',t:'דוד = 14 · הקומה ה־14 בקריה',img:'a14_s.jpg',cap:'<b>18.1.2020 · כ״א בטבת תש״פ</b> — ״המנצח של השבוע יושב בקומה ה־14 במגדל בקריה״.'},
  {n:'140',t:'14 × 10',img:null,cap:'החוליה שבין העשרות למאות. אין לה אירוע מתועד בפוסט — היא נשארת חלק מהמשפחה.'},
  {n:'1,400',t:'כ־1,400 קולות · בחירות 2019',img:'a1400_s.jpg',cap:'<b>11.4.2019 · ו׳ בניסן תשע״ט</b> — ״נדרשים כ־1,400 קולות כדי לעבור את אחוז החסימה״.'},
- {n:'14,000',t:'14,000 קולות בין בנט לסער',img:'a14000_s.jpg',cap:'<b>24.3.2021 · י״א בניסן תשפ״א</b> ⚑ <i>תאריך הצילום (12.4.20) שונה — לאימות</i> — ״בנט צריך לעבור ב־14,000 קולות את סער״.'}
+ {n:'14,000',t:'14,000 קולות בין בנט לסער',img:'a14000_s.jpg',cap:'<b>24.3.2021 · י״א בניסן תשפ״א</b> · ציטוט מצולם מפורום רוטר — ״בנט צריך לעבור ב־14,000 קולות את סער״.'}
 ];
 const ladEl=document.getElementById('a-lad');
 ladEl.innerHTML=LAD.map((x,k)=>`<button class="rv k${k}" style="--d:${(3-k)*.12}s" aria-expanded="${k===2}" aria-controls="lo${k}"><span class="n">${x.n}</span><span class="t">${x.t}</span></button><div class="open ${k===2?'on':''}" id="lo${k}"><div>${x.img?`<figure><img src="img/${x.img}" alt="" loading="lazy"><figcaption>${x.cap}</figcaption></figure>`:`<p class="noimg">${x.cap}</p>`}</div></div>`).join('');
@@ -713,7 +1121,158 @@ deck.addEventListener('scroll',()=>{const w=deck.clientWidth||1;const i=Math.rou
 function deckStart(){if(started)return;started=true;mark();
   const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){ob.disconnect();if(matchMedia('(prefers-reduced-motion:reduce)').matches){stop('ללא תנועה אוטומטית (העדפת המשתמש).');return}
     const tick=()=>{if(userTook)return;if(cur>=slides.length-1){document.getElementById('b-st').textContent='הסתיים. ממשיכים בהחלקה.';return}go(cur+1);timer=setTimeout(tick,2600)};timer=setTimeout(tick,2200)}},{threshold:.6});ob.observe(deck)}
+/* ═════════ סבב 2 — הבית החי: נתונים אמיתיים (קריאה בלבד, 3.12.2026) ═════════ */
+const HOT=[[345,30],[631,23],[10,20],[1237,12]];
+document.getElementById('hot').innerHTML=HOT.map(([n,e])=>`<a class="rv ${n===1237?'c':''}" href="https://sod1820.co.il/number/${n}" style="font-size:${26+e*1.05}px">${n}<small>${e} פעולות</small></a>`).join('');
+const ALLT=[[312,1025],[1820,924],[358,685],[45,589],[776,465],[424,341]];
+document.getElementById('allt').innerHTML=ALLT.map(([n,c])=>`<a href="https://sod1820.co.il/number/${n}"><b>${n}</b><span>${c.toLocaleString('he')} חישובים</span></a>`).join('');
+const READS=[['שינה, שפה וסימטריה',49,'/post/shimon-sleep-pills-please'],['בנט והמלח — 78, 631 וברית מלח',21,'/post/bennett-melach-631-78'],['השחרור הגדול של האור | מימד חמש',21,'/post/hashichrur-hagadol-shel-haor-dim5-20261126'],['העיניים שמעבר לכוכבים | מימד חמש',20,'/post/haeinayim-shemeever-lakochavim-dim5-20261129']];
+document.getElementById('reads').innerHTML=READS.map(([t,e,u])=>`<a class="rv" href="https://sod1820.co.il${u}"><b>${t}</b><i data-w="${Math.round(e/49*100)}"></i><small>${e} פעולות השבוע</small></a>`).join('');
+const SEC=[['קהילה',740],['פוסטים',717],['בית',531],['מספרים',378],['אחר',311],['עולמות',251],['צופן',192],['מחשבון',178],['סרטונים',156]];
+const SC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--hi)','var(--vio)','var(--gold)','var(--rose)'];
+const tot=SEC.reduce((a,x)=>a+x[1],0);
+document.getElementById('band').innerHTML=SEC.map((x,i)=>`<i data-w="${(x[1]/tot*100).toFixed(1)}" style="background:${SC[i]}"></i>`).join('');
+document.getElementById('bandk').innerHTML=SEC.map((x,i)=>`<span style="--c:${SC[i]}">${x[0]} ${x[1]}</span>`).join('');
+/* פס צבע/קו: מתמלאים פעם אחת כשנכנסים לתצוגה */
+const bandOb=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');bandOb.unobserve(e.target)}}),{threshold:.3});
+['band','reads'].forEach(id=>bandOb.observe(document.getElementById(id)));
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('#band i,#reads i').forEach(i=>i.style.width=i.dataset.w+'%');
+
+/* תמונת מצב: זמן יחסי מחושב ביחס לשעת הנתונים (3.12.2026, 20:00 לפי שעון העולם) */
+function rel(iso){const m=Math.max(1,Math.round((REF-new Date(iso))/6e4));if(m<60)return 'לפני '+m+' דקות';const h=Math.round(m/60);if(h<24)return 'לפני '+(h===1?'שעה':h+' שעות');const d=Math.round(h/24);if(d===1)return 'לפני יום';if(d===2)return 'לפני יומיים';if(d<7)return 'לפני '+d+' ימים';if(d<14)return 'לפני שבוע';return 'לפני '+Math.round(d/7)+' שבועות'}
+/* ───── הזרם: ≥20 פריטים, מהחדש אל הישן; שלנו מול מקור חיצוני ───── */
+const FEED=[
+ {k:'ext',v:1,i:'2026-12-03T14:59:48Z',t:'סרטון קצר חדש',m:'ערוץ אור הגאולה · מקור חיצוני · טרם נבדק',u:'/or-geula'},
+ {k:'gem',i:'2026-12-03T12:00:00+02:00',dd:1,t:'פנינים מהגילוי היומי — 1237 ו־566',m:'עדכון אתר · ״גדעון איזנקוט ראש הממשלה״ = 1237 ברגיל',u:'/number/1237'},
+ {k:'post',i:'2026-12-03T03:20:00+02:00',t:'בנט — לשון המאזניים? 14, 1,400 ו־14,000',m:'פוסט · מפת המציאות · יצירה באתר',u:'/post/bennett-balance-14-1400-14000-20261203',img:'bennett-cover_s.jpg',n:1},
+ {k:'ext',i:'2026-12-02T18:40:47Z',t:'בסוף האור תמיד מנצח — לראות עד הסוף חזק ביותר',m:'ערוץ אור הגאולה · מקור חיצוני · אביב אלוש',u:'/or-geula'},
+ {k:'post',i:'2026-12-02T10:00:00+02:00',t:'אותיות תשפ״ז ובית יהודה',m:'פוסט · מפת המציאות · שמעון חיימוב',u:'/2029'},
+ {k:'post',i:'2026-12-02T09:00:00+02:00',t:'דין, תשובה ויגן',m:'פוסט · מפת המציאות · שמעון חיימוב',u:'/2029'},
+ {k:'video',v:1,i:'2026-12-02T06:34:49Z',t:'רכבת הגאולה דוהרת — תעלו על הרכבת, כל הסימנים כבר כאן',m:'ערוץ אור הגאולה · סרטון · מקור חיצוני',u:'/or-geula',img:'og_ed5d0178_s.jpg'},
+ {k:'post',i:'2026-12-01T12:00:00+02:00',t:'שינה, שפה וסימטריה',m:'פוסט · מפת המציאות · שמעון חיימוב · הכי נקרא השבוע',u:'/post/shimon-sleep-pills-please'},
+ {k:'ext',i:'2026-11-30T07:14:49Z',t:'״אורו של משיח עומד להתגלות״',m:'ערוץ אור הגאולה · מקור חיצוני',u:'/or-geula'},
+ {k:'video',i:'2026-11-30T12:23:15Z',t:'עדכון וידאו',m:'ערוץ אור הגאולה · מקור חיצוני',u:'/or-geula'},
+ {k:'video',i:'2026-11-26T12:00:00+02:00',t:'פלישת חיות הבר: צבוע במודיעין, תנים בתל אביב וחזיר בר בחיפה',m:'סרטון · מה קורה הבורא · אלון לוי',u:'/2029',img:'wild_s.jpg'},
+ {k:'video',i:'2026-11-25T07:04:50Z',t:'״אתם לא מבינים שצריך לבקש את מלכות ה׳?״',m:'ערוץ אור הגאולה · סרטון · מקור חיצוני',u:'/or-geula'},
+ {k:'ext',i:'2026-11-23T15:08:20Z',t:'י״ד בכסלו — יום פטירתו של רבי דוד אבוחצירא',m:'ערוץ אור הגאולה · מקור חיצוני',u:'/or-geula'},
+ {k:'src',i:'2026-11-23T12:00:00+02:00',dd:1,t:'חדש בספרייה: המסע לשער החמישים — ציון דוד סיבוני',m:'ספר מקור · 110 עמודים · שמונה שערים ונספחים',u:'/2029',img:'siboni_s.jpg'},
+ {k:'video',i:'2026-11-22T16:20:43Z',t:'״גוג ומגוג כבר כאן״',m:'ערוץ אור הגאולה · סרטון · מקור חיצוני',u:'/or-geula'},
+ {k:'src',i:'2026-11-21T12:00:00+02:00',dd:1,t:'ציון סיבוני: ״חודש כסלו הוא החודש של בנימין״',m:'גילוי יומי · ציטוט ממקור · ציון סיבוני',u:'/2029'},
+ {k:'src',i:'2026-11-19T12:00:00+02:00',dd:1,t:'הצופן התנ״כי מתרחב: מהחיפוש הראשון ועד לעבודה בתוך המטריצה',m:'עדכון אתר · יכולת חדשה',u:'/2029',img:'cipher1_s.jpg'},
+ {k:'src',i:'2026-11-04T12:00:00+02:00',dd:1,t:'ב־4 בנובמבר 2026 עלה אתר 2029 לאוויר',m:'עדכון אתר · ״זו רק ההתחלה״',u:'/2029'},
+ {k:'post',i:'2026-10-26T12:00:00+02:00',dd:1,t:'הרב כדורי — הגאולה בתשפ״ז',m:'פוסט',u:'/post/harav-kaduri-hageula-betashpaz'},
+ {k:'post',i:'2026-10-20T12:00:00+03:00',dd:1,t:'אוסף סרטונים: שדוני ברקים מעל צרפת',m:'פוסט · אוסף סרטונים',u:'/post/sprites-lightning-over-france',img:'p5123_s.jpg'}
+];
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+let FLT='all',SHOWN=8;
+function relx(x){if(x.dd){const d=Math.round((new Date(2026,11,3)-new Date(new Date(x.i).getFullYear(),new Date(x.i).getMonth(),new Date(x.i).getDate()))/864e5);return d<=0?'היום':d===1?'אתמול':d<7?'לפני '+d+' ימים':d<14?'לפני שבוע':'לפני '+Math.round(d/7)+' שבועות'}return rel(x.i)}
+function drawFeed(){
+  const list=FEED.filter(x=>FLT==='all'||x.k===FLT||(FLT==='video'&&x.v)||(FLT==='ext'&&x.k==='ext'));
+  let last='',out='',n=0;
+  for(const x of list){if(n>=SHOWN)break;n++;
+    const d=new Date(x.i),key=d.toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem'});
+    if(key!==last){last=key;out+=`<div class="day">${d.toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit'})}<small>${d.toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',month:'long',year:'numeric'})}</small></div>`}
+    const ext=x.k==='ext'||x.m.includes('מקור חיצוני');
+    const col=ext?'var(--amb)':x.k==='gem'?'var(--hi)':x.k==='video'?'var(--rose)':'var(--gold)';
+    out+=`<a class="ev ${n===1?'f':''}" style="--k:${col}" href="https://sod1820.co.il${x.u}"><div><h3>${x.n?'<span class="tag t-fact">חדש</span>':''}${ext?'<span class="tag t-ext">מקור חיצוני</span>':''}${x.t}</h3><small>${x.m} · ${relx(x)}</small></div>${x.img?`<img src="img/${x.img}" alt="" loading="lazy" width="56" height="56">`:''}</a>`}
+  document.getElementById('spine').innerHTML=out||'<p class="ld">אין פריטים במסנן הזה כרגע.</p>';
+  document.getElementById('moreb').style.display=list.length>SHOWN?'':'none'}
+document.getElementById('flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;FLT=b.dataset.f;SHOWN=8;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFeed()};
+document.getElementById('moreb').onclick=()=>{SHOWN+=8;drawFeed()};
+drawFeed();
+
+/* ───── אור הגאולה: סטורי (החלקה/מגע; התחלה בלי אוטומציה) ───── */
+const OG=[
+ {i:'og_d4318c8e_s.jpg',e:'תפילה לגאולה',p:'תמונת תפילה כפי שהתקבלה בערוץ.',s:'אור הגאולה · תמונה'},
+ {i:'og_4ec9ed64_s.jpg',e:'סגולה לחנוכה',p:'סגולה לחנוכה — כרטיס שנכנס מהערוץ.',s:'אור הגאולה · כרטיס · לא ממצא שלנו'},
+ {i:'story1_s.jpg',e:'דבר יום ביומו',p:'״הברכה הכי גדולה ליהודי — שיזכור שהוא יהודי״.',s:'אור הגאולה · ציטוט כפי שנשלח'},
+ {i:'og_ed5d0178_s.jpg',e:'סרטון · 2.12.2026',p:'רכבת הגאולה דוהרת — תעלו על הרכבת, כל הסימנים כבר כאן.',s:'אור הגאולה · סרטון'},
+ {i:null,e:'3.12.2026',p:'״סוד עצום על תחילת הגאולה בחנוכה התשפ״ז — אור גדול״.',s:'אור הגאולה · כותרת בלבד · טרם נבדק'}
+];
+document.getElementById('reel').innerHTML=OG.map(x=>`<div class="fr">${x.i?`<img src="img/${x.i}" alt="" loading="lazy">`:''}<div class="in"><i>${x.e}</i><p>${x.p}</p><small>${x.s}</small></div></div>`).join('');
+document.getElementById('sg').innerHTML=OG.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('');
+const reel=document.getElementById('reel');
+reel.addEventListener('scroll',()=>{const w=reel.querySelector('.fr').offsetWidth+12;const i=Math.min(OG.length-1,Math.round(Math.abs(reel.scrollLeft)/w));document.querySelectorAll('#sg i').forEach((s,j)=>s.classList.toggle('on',j===i))},{passive:true});
+
+/* ───── סולם 14 (הצילום והתאריך האמיתיים) ───── */
+const HL=[
+ {n:'14',t:'דוד = 14 · הקומה ה־14 בקריה',img:'a14_s.jpg',c:'#6fd8d0',cap:'<span class="tag t-fact">עובדה מתועדת</span><b>18.1.2020</b> · כאן: ״המנצח של השבוע יושב בקומה ה־14 במגדל בקריה״. <i>תאריך הפריט טרם אומת מול המקור.</i>'},
+ {n:'1,400',t:'כ־1,400 קולות · בחירות 2019',img:'a1400_s.jpg',c:'#e8c26a',cap:'<span class="tag t-fact">עובדה מתועדת</span><b>11.4.2019 · ו׳ בניסן תשע״ט</b> — ״נדרשים כ־1,400 קולות כדי לעבור את אחוז החסימה״.'},
+ {n:'14,000',t:'14,000 קולות בין בנט לסער — תחזית מצוטטת',img:'a14000_s.jpg',c:'#a592ee',cap:'<span class="tag t-quote">ציטוט</span><b>24.3.2021 · י״א בניסן תשפ״א</b> · הודעה בפורום רוטר, המצטטת את עמית סגל: ״בנט צריך לעבור ב־14,000 קולות את סער״. התאריך אומת מהצילום עצמו.'}
+];
+document.getElementById('h-lad').innerHTML=HL.map((x,k)=>`<div class="lr rv" style="--d:${k*.12}s;--k:${x.c}"><div class="n" style="color:${x.c}">${x.n}</div><div class="ti">${x.t}</div><img src="img/${x.img}" alt="" loading="lazy"><p>${x.cap}</p></div>`).join('')+`<div class="lr rv"><div class="n" style="color:var(--mute);font-size:48px">140</div><div class="ti">14 × 10 — קשר חשבוני</div><p><span class="tag t-calc">חישוב</span>אין לו אירוע מתועד.</p></div>`;
+
+/* ───── משפחת 14: מבחר היום (בחירה בצד הלקוח, לא כל המאגר) ───── */
+const FAM=[
+ {n:'24',i:'net24_s.jpg',p:'משפט נתניהו: תיקים 2000 ו־4000 — המציאות מדברת 24. דויד = 24.',s:'מזרם המציאות'},
+ {n:'14,000',i:'plane_s.jpg',p:'14 = דוד · א׳ = 1 — אלופו של עולם. פריט נפרד: ״14,000 רגל״ בדיווח על טיסה.',s:'מזרם המציאות · דיווח · 10.2026'},
+ {n:'4.5',i:'eilat_s.jpg',p:'רעידת אדמה בעוצמה 4.5 באזור אילת · 11.11.2026',s:'מזרם המציאות · עובדה מדווחת'},
+ {n:'1988',i:'stream_s.jpg',p:'בדיוק היום לפני 36 שנה. ביבי והרבי.',s:'סרטון מזרם המציאות'},
+ {n:'506',i:'t5003_s.jpg',p:'תמונת צופן מהחומר הציבורי באתר.',s:'כפי שנאספה באתר'}
+];
+let fi=Math.floor((Date.now()/864e5)%FAM.length);
+function drawFam(){const x=FAM[fi];document.getElementById('fam-d').textContent='נבחר לפי יום · '+(fi+1)+' מתוך '+FAM.length+' בבחירה הנוכחית';
+  document.getElementById('fam-c').innerHTML=`<div class="card"><div class="n">${x.n}</div><img src="img/${x.i}" alt="" loading="lazy"><p>${x.p}</p><small>${x.s}</small></div>`}
+document.getElementById('shuf').onclick=()=>{fi=(fi+1)%FAM.length;drawFam()};drawFam();
+
+/* ───── 1237: שכבות לפי שיטה (מהמאגר המפורסם והמאומת) ───── */
+const LAY={
+ 'רגיל':{items:[['מלחמת השחרור'],['עשיתם אותי'],['תורת הצופן'],['תתגלה אלי משיח'],['שב לימיני עד אשית'],['גדעון איזנקוט ראש הממשלה'],['מקדשך השלישי בימינו'],['מעבדות לחירות היום'],['יהוה ישמח במשיחיו בעתה'],['כח המשיח השליטה בתודעה'],['מושיע ישראל האחרון']],tag:'ברגיל'},
+ 'מסתתר':{big:[['התגלות',844],['ההתגלות',849],['עלות השחר',1019]],tag:'במסתתר'},
+ 'גדול':{items:[['מלחמת השחרור'],['וראית את אחרי'],['תתגלה אלי משיח'],['שב לימיני עד אשית'],['כח המשיח השליטה בתודעה'],['מחשבה טובה מצרפה למעשה'],['יהוה ישמח במשיחיו בעתה']],tag:'בגדול'}
+};
+let cl='מסתתר';
+function drawLay(){document.getElementById('lay').innerHTML=Object.keys(LAY).map(k=>`<button aria-pressed="${k===cl}" data-k="${k}">${k}</button>`).join('');
+  const L=LAY[cl];
+  document.getElementById('lyr').innerHTML=(L.big?L.big.map(([w,r])=>`<div class="it big"><a href="https://sod1820.co.il/number/1237">${w}</a><small>${r} ברגיל → 1237 ${L.tag} · חישוב</small></div>`).join('')+'<p class="ld" style="margin-top:12px">בשיטת מסתתר שלוש מילים מקבלות 1237. הרמז נפרד מהחישוב: ראו למטה.</p>':L.items.map(([w])=>`<div class="it"><a href="https://sod1820.co.il/number/1237">${w}</a><small>= 1237 ${L.tag}</small></div>`).join(''))}
+document.getElementById('lay').onclick=e=>{const b=e.target.closest('button');if(b){cl=b.dataset.k;drawLay()}};drawLay();
+
+/* ───── קיר צופן להמחשה: זוהר חד־פעמי, בלי ״ממצא״ ───── */
+const gw=document.getElementById('wallg');
+gw.innerHTML=L.slice(0,16*8).map((c,i)=>`<span style="--d:${((i%16)+Math.floor(i/16))*.06}s">${c}</span>`).join('');
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){gw.querySelectorAll('span').forEach(x=>x.classList.add('sw'));o.disconnect()}},{threshold:.4}).observe(gw);
+const AXS=[
+ ['צפנים ציבוריים','86','עדות · חיפוש מצולב · פרסום'],
+ ['חיפושי צופן השבוע','184','אירועי חיפוש, לא אנשים'],
+ ['התכנסויות שאושרו','204','הצלבות שעברו אישור'],
+ ['צפנים בעבודה','מטריצה','חיפוש → מפגש בין מילים → המשך']
+];
+document.getElementById('axs').innerHTML=AXS.map(x=>`<div class="ax"><i>${x[0]}</i><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+
+/* ───── פסיפס חומר חדש ───── */
+const MO=[
+ ['w4 h2','og_d4318c8e_s.jpg','תמונה · אור הגאולה'],
+ ['w2','t2609_s.jpg','תמונה · ההצלבה הנסתרת'],
+ ['w2','t5003_s.jpg','צופן · 506'],
+ ['w3 h2','t4_s.jpg','תמונה · התגלות משיח'],
+ ['w3','t5004_s.jpg','צופן · קוד המציאות 456'],
+ ['w3','voyager_s.jpg','תמונה · מרחב'],
+ ['w3','t2607_s.jpg','תמונה · משיח בערפל'],
+ ['w3','t36_s.jpg','תמונה · מזרם המציאות']
+];
+document.getElementById('mo').innerHTML=MO.map(x=>`<a class="${x[0]}" href="https://sod1820.co.il/2029"><img src="img/${x[1]}" alt="" loading="lazy"><span><i>${x[2].split(' · ')[0]}</i>${x[2].split(' · ')[1]||''}</span></a>`).join('')+
+ `<a class="w3 tx" style="--bgc:var(--c2);--on:var(--o2)" href="https://sod1820.co.il/number/1237"><b>1237</b><span><i>גימטריה</i>התגלות במסתתר</span></a><a class="w3 tx" style="--bgc:var(--c4);--on:var(--o4)" href="https://sod1820.co.il/number/1237"><b>12,594</b><span><i>גימטריות ציבוריות</i>במאגר</span></a>`;
+
+/* ───── קבוצת מספרים ───── */
+const CN=[[14,'דוד',62,22,0,'חישוב רגיל'],[24,'דויד',22,52,0,'חישוב רגיל'],[45,'אדם',78,56,589,'חישוב רגיל'],[345,'משה',34,24,230,'חישוב רגיל'],[358,'משיח',50,40,685,'חישוב רגיל'],[541,'ישראל',82,82,320,'חישוב רגיל'],[631,'בנט והמלח — כותרת פוסט',20,80,0,'רמז · כותרת פוסט'],[1237,'התגלות',58,70,304,'חישוב במסתתר'],[1820,'שם האתר',46,92,924,'שם האתר']];
+const mx=1820;
+document.getElementById('cn').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="62,22 50,40 34,24 22,52 20,80 46,92 58,70 78,56 82,82" fill="none" stroke="var(--gold)" stroke-width=".3"/></svg>`+CN.map(([n,w,x,y,c])=>`<button style="inset-inline-start:${x}%;top:${y}%;font-size:${22+Math.sqrt(c||150)*1.1}px" data-n="${n}" aria-pressed="false">${n}</button>`).join('');
+document.getElementById('cn').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#cn button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=CN.find(x=>x[0]==+b.dataset.n);
+  document.getElementById('cd').innerHTML=`<b>${r[0]}</b> = ${r[1]} <span class="tag ${r[5].startsWith('חישוב')?'t-calc':'t-hint'}">${r[5]}</span>${r[4]?`<br><small>${r[4].toLocaleString('he')} חישובים בהיסטוריה (מנוע המדידה)</small>`:''}<br><a class="lnk2" style="color:var(--gold);border-color:var(--gold)" href="https://sod1820.co.il/number/${r[0]}">לדף המספר ←</a>`};
+
+/* ───── מחשבון ───── */
+calc(document.getElementById('h-in'),document.getElementById('h-res'));
+/* ───── סדרות ───── */
+document.getElementById('h-ser').innerHTML=SER.map(s=>`<a href="https://sod1820.co.il/2029"><div><div class="nm" ${s[3]?'style="color:var(--gold)"':''}>${s[0]}</div><div class="lt">${s[1]}</div></div>${s[2]?`<img src="img/${s[2]}" alt="" loading="lazy">`:'<div class="ph"></div>'}</a>`).join('');
+
+/* ───── הירו: פתיחה מתחלפת — פעם אחת ───── */
+const HR=[['1237 · הגימטריה של קנדרו','/number/1237'],['גדעון איזנקוט ראש הממשלה','/number/1237'],['כי לה׳ המלוכה','/']];let hi=0;const hre=document.getElementById('h-rot');hre.style.transition='opacity .4s';
+const ht=setInterval(()=>{hi++;if(hi>=HR.length){clearInterval(ht);return}hre.style.opacity=0;setTimeout(()=>{hre.innerHTML=`<a href="https://sod1820.co.il${HR[hi][1]}">${HR[hi][0]}</a>`;hre.style.opacity=.9},400)},3600);
+/* מספרים גדולים: ספירה אחת בכניסה */
+document.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count;new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})(t0)}},{threshold:.5}).observe(el)});
+
 route();
+
 </script>
 </body>
 </html>
