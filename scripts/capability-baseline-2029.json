@@ -585,39 +585,39 @@
     "STRUCTURAL": 10
    },
    "behavioral_named_in_a_workflow": [
+    "test/home-atmosphere-preload-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
     "test/home-doc37-launch-projection.test.mjs · FUNCTION · live-contracts-2029.yml",
     "test/home-featured-post-2029.test.mjs · FUNCTION · live-contracts-2029.yml",
     "test/home-first-words-2029.browser.mjs · BROWSER · live-contracts-2029.yml",
+    "test/home-first-words-seo-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
+    "test/home-gematria-line-337-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
     "test/home-live-updates-2029.test.mjs · FUNCTION · live-contracts-2029.yml",
+    "test/home-loading-preview-continuity-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
+    "test/home-now-unified-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
     "test/home-pinned-lead-early-2029.test.mjs · FUNCTION · live-contracts-2029.yml",
+    "test/home-reading-source-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
+    "test/home-standalone-posts-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
+    "test/home-treasure-gematria-337-2029.test.mjs · FUNCTION · g4-public-core-gate.yml",
+    "test/home-updates-preview.test.mjs · RENDER · g4-public-core-gate.yml",
+    "test/home-video-window-337-2029.browser.test.mjs · BROWSER · g4-public-core-gate.yml",
     "test/home-video-window-337-2029.test.mjs · FUNCTION · live-contracts-2029.yml",
-    "test/image-law-home-337-2029.test.mjs · RENDER · live-contracts-2029.yml"
+    "test/home-world-activity-337-2029.browser.test.mjs · BROWSER · g4-public-core-gate.yml",
+    "test/image-law-home-337-2029.test.mjs · RENDER · live-contracts-2029.yml",
+    "test/series-home-display-2029.test.mjs · FUNCTION · g4-public-core-gate.yml"
    ],
    "behavioral_not_named_in_any_workflow": [
     "test/admin-home-dock-2029.browser.mjs · BROWSER",
     "test/els-home-card-2029.browser.mjs · BROWSER",
     "test/els-home-card-2029.perf.mjs · BROWSER",
-    "test/home-atmosphere-preload-2029.test.mjs · FUNCTION",
     "test/home-external-intake-337-2029.test.mjs · FUNCTION",
-    "test/home-first-words-seo-2029.test.mjs · FUNCTION",
-    "test/home-gematria-line-337-2029.test.mjs · FUNCTION",
     "test/home-loading-admission-2029.browser.mjs · BROWSER",
-    "test/home-loading-preview-continuity-2029.test.mjs · FUNCTION",
     "test/home-now-light-2029.browser.cjs · BROWSER",
-    "test/home-now-unified-2029.test.mjs · FUNCTION",
     "test/home-preview-binding-hosted-2029.browser.mjs · BROWSER",
-    "test/home-reading-source-2029.test.mjs · FUNCTION",
     "test/home-route-code-overlap-2029.browser.cjs · BROWSER",
     "test/home-search-front-337-2029.browser.test.mjs · BROWSER",
     "test/home-source-intent-2029.browser.mjs · BROWSER",
-    "test/home-standalone-posts-2029.test.mjs · FUNCTION",
     "test/home-stream-video-2029.browser.mjs · BROWSER",
-    "test/home-treasure-gematria-337-2029.test.mjs · FUNCTION",
-    "test/home-updates-preview.test.mjs · RENDER",
-    "test/home-video-window-337-2029.browser.test.mjs · BROWSER",
-    "test/home-world-activity-337-2029.browser.test.mjs · BROWSER",
-    "test/reality-map-home-card-2029.test.mjs · FUNCTION",
-    "test/series-home-display-2029.test.mjs · FUNCTION"
+    "test/reality-map-home-card-2029.test.mjs · FUNCTION"
    ],
    "structural_only": 10
   }

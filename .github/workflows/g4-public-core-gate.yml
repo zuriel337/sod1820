@@ -73,6 +73,8 @@ jobs:
         run: node --test test/public-launch-seo-gates.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
       - name: Existing behaviour tests of the calculator equals, gallery reading and public menu (337, connected by owner; each passes locally on the exact head)
         run: node --test test/community-calculator-equals-2029.test.mjs test/gallery-history-quiet-share-2029.test.mjs test/gallery-shared-reading-position-2029.test.mjs test/gallery-source-findings-one-tree-2029.test.mjs test/public-history-reading-2029.test.mjs test/public-menu-sections-2029.test.mjs
+      - name: Home page behaviour tests (337, connected for the home capability baseline; each passes locally on the exact head; none is a look test)
+        run: node --test test/home-atmosphere-preload-2029.test.mjs test/home-first-words-seo-2029.test.mjs test/home-gematria-line-337-2029.test.mjs test/home-loading-preview-continuity-2029.test.mjs test/home-now-unified-2029.test.mjs test/home-reading-source-2029.test.mjs test/home-standalone-posts-2029.test.mjs test/home-treasure-gematria-337-2029.test.mjs test/home-updates-preview.test.mjs test/series-home-display-2029.test.mjs
       - run: node --test src/lib/research/worldGroupSource.test.js
       - name: Group source v3 real HTTP role acceptance on disposable fixtures
         run: bash scripts/test-world-group-source-http.sh
@@ -85,6 +87,11 @@ jobs:
           # when the browser cannot start without them; the tests and the time limit are unchanged.
           npx playwright install chromium
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
+      - name: Home page behaviour in a real browser (337; each test builds its own page; the guard makes a missing browser module a failure, not a skip)
+        run: |
+          node -e "require('playwright')"
+          node --test test/home-video-window-337-2029.browser.test.mjs test/home-world-activity-337-2029.browser.test.mjs | tee /tmp/home-browser.tap
+          ! grep -E '^# skipped [1-9]' /tmp/home-browser.tap
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html
