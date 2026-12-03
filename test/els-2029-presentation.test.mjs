@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectVerseWords, projectPresentation, projectElsOpeningWords } from '../src/components/experience2029/elsPresentation2029.js';
+import { focusElsPresentationStep, projectVerseWords, projectPresentation, projectElsFindingOrder, projectElsOpeningWords } from '../src/components/experience2029/elsPresentation2029.js';
 import { projectElsAxisWords } from '../src/components/experience2029/elsAxisWords2029.js';
 
 test('verse words use canonical inclusive positions, niqqud and maqaf without filling mismatches', () => {
@@ -35,8 +35,31 @@ test('axis words use explicit boundaries and the verified reading direction', ()
  const first=projectElsOpeningWords(full,words,'axis',true), ready=projectElsOpeningWords(full,words,'axis',false);
  assert.equal(first.key,ready.key);
  assert.deepEqual(ready.steps.slice(0,-1),first.steps);
- assert.equal(ready.earliest.get(5),5);
- const repeated=projectElsOpeningWords(full,words,'axis',false,true);
- assert.deepEqual(repeated.steps,[full.steps[0],...words,...words,full.steps[0],full.steps[1]]);
- assert.equal(repeated.earliest.get(5),10);
+ assert.deepEqual(ready.steps,[...words,full.steps[1]]);
+ assert.equal(ready.earliest.get(5),4);
+ assert.deepEqual(projectElsOpeningWords(full,[],'axis',false).steps,full.steps);
+});
+
+test('editing the presentation order retains the canonical plan and shared axis coordinates', () => {
+ const original={key:'canonical',steps:[
+  {label:'ציר',indices:[1,3]}, {label:'ראשון',indices:[3,4]}, {label:'שני',indices:[5]}, {label:'שלישי',indices:[7]},
+ ]};
+ const edited=projectElsFindingOrder(original,{order:['שלישי','ראשון'],omitted:['שני']});
+ assert.deepEqual(edited.steps.map(step=>step.label),['ציר','שלישי','ראשון']);
+ assert.equal(edited.earliest.get(3),0);
+ assert.equal(edited.earliest.has(5),false);
+ assert.deepEqual([...edited.omitted],[5]);
+ assert.deepEqual(original.steps.map(step=>step.label),['ציר','ראשון','שני','שלישי']);
+});
+
+test('camera leaves visible findings in place and pans only to the edge of a clipped finding', () => {
+ const visits=[];
+ const rects=[{left:15,right:25,top:30,bottom:40},{left:50,right:80,top:77,bottom:110}];
+ const view={clientLeft:2,clientTop:2,clientWidth:90,clientHeight:90,scrollLeft:-40,scrollTop:12,
+  getBoundingClientRect:()=>({left:0,top:0}),querySelector:selector=>({getBoundingClientRect:()=>rects[selector.includes('"1"')?0:1]}),
+  classList:{contains:()=>false},scrollTo:next=>visits.push(next)};
+ assert.equal(focusElsPresentationStep(view,{indices:[1]},{nearest:true}),true);
+ assert.deepEqual(visits,[]);
+ assert.equal(focusElsPresentationStep(view,{indices:[2]},{nearest:true,smooth:true}),true);
+ assert.deepEqual(visits,[{left:-40,top:30,behavior:'smooth'}]);
 });

@@ -7,6 +7,7 @@ import Els2029Representation from "../components/experience2029/Els2029Represent
 import ElsMatrixProfileSwitch from "../components/experience2029/ElsMatrixProfileSwitch.jsx";
 import ElsModeHelp2029, { ElsConstructionNotice2029 } from "../components/experience2029/ElsModeHelp2029.jsx";
 import ElsNativeClassic2029 from "../components/experience2029/ElsNativeClassic2029.jsx";
+import ElsSavedPoster2029 from "../components/experience2029/ElsSavedPoster2029.jsx";
 import ElsAdvancedSearch2029 from "../components/experience2029/ElsAdvancedSearch2029.jsx";
 import ElsRegisteredAdvanced2029 from "../components/experience2029/ElsRegisteredAdvanced2029.jsx";
 import ElsGuidedDiscovery2029 from "../components/experience2029/ElsGuidedDiscovery2029.jsx";
@@ -34,6 +35,7 @@ import { elsResearchReturnLoad } from "../lib/research/elsResearchReturnSnapshot
 import { razielPublicLabel, razielSubjectLabel, surfaceContextForRoute2029 } from "../components/experience2029/razielSessionSeam2029.js";
 import { readElsMatrixShare } from "../lib/elsMatrixShare.js";
 import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.js";
+import { publicNowMediaHref } from "../lib/research/systemFeedPublicSources2029.js";
 
 const clean = (value) => String(value ?? "").trim();
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
@@ -180,6 +182,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const cipherSlug = params.get("cipher");
   const recordId = params.get("record");
   const directSavedOpen = Boolean(cipherSlug || recordId);
+  const incomingPoster = location.state?.cipherPoster;
+  const fromPublication = Boolean(recordId && !cipherSlug && incomingPoster?.recordId === recordId);
+  const publicPoster = fromPublication ? publicNowMediaHref(incomingPoster.src) : null;
   const findingId = params.get("finding") || "";
   const discoveryId = params.get("discovery") || "";
   const { journeyLoad: findingJourneyLoad, status: findingStatus } = useElsJourneyReopen(findingId);
@@ -490,7 +495,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
     {unifiedWorkspace ? <div className="els29-unified-opening">{recentCiphers}</div> : null}
     {!matrixFirst && !unifiedWorkspace ? workspaceTools : null}
-    {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>
+    {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? publicPoster && !library
+      ? <div className="els29-matrix-entry-loading" role="status"><ElsSavedPoster2029 src={publicPoster} className="els29-saved-poster" alt="תמונת המטריצה השמורה" eager /><strong>קורא את פרטי הצופן…</strong></div>
+      : <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>
       : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
       : <div hidden={!!library} className={compactWorkspace ? "els29-compact-workspace" : undefined}>
     {findingNotice ? <p role="status">{findingNotice}</p> : null}
@@ -549,6 +556,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
           publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst} meetingPreview={matrixFirst && !compactWorkspace && params.get("intro") === "meeting"}
           compactWorkspace={compactWorkspace} compactProfiles={compactProfiles} unifiedWorkspace={unifiedWorkspace}
           matrixOpenKey={unifiedWorkspace && savedRecord.row ? `${savedRecord.row.id}:${openRevision}` : null}
+          publicationEntry={fromPublication && savedRecord.row?.id === recordId && savedRecord.row.visibility === "public"}
           onResearchProfileChange={value => setMatrixProfile(value ? ELS_MATRIX_PROFILE.RESEARCH : ELS_MATRIX_PROFILE.CLASSIC)}
           researchContinuation={unifiedWorkspace && exactPublicPage && CipherAnchors2029 ? captureReturn => <React.Suspense fallback={<p role="status">טוען את העוגנים…</p>}>
             <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />

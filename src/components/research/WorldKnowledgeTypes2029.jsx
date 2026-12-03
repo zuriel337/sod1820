@@ -1,5 +1,7 @@
+import { worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
+import { readSpatialAddress, updateSpatialAddress } from "../../lib/research/worldSpatialAddress2029.js";
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../experience2029/CipherCardDetails2029.jsx";
@@ -173,14 +175,25 @@ function ZviMultiValueShelf({ projection }) {
 const SpatialOperationEvidence = React.lazy(() => import("./WorldStructuredFinding2029.jsx")
   .then((module) => ({ default: module.WorldSpatialOperationEvidence2029 })));
 
+const WorldSpatialJourney = React.lazy(() => import("./WorldSpatialJourney2029.jsx"));
+const WorldSpatialReviewShelf = React.lazy(() => import("./WorldSpatialJourney2029.jsx")
+  .then(({ WorldSpatialReviewShelf2029 }) => ({ default: WorldSpatialReviewShelf2029 })));
+
 function SpatialShelf({ projection }) {
-  const { state } = useLocation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const reviewOpen = location.hash === "#spatial-review" || location.hash.startsWith("#spatial-review-");
+  const toggleReview = () => navigate(updateSpatialAddress(location, "", {
+    close: true, hash: reviewOpen ? "#world-spatial-research" : "#spatial-review",
+  }), { replace: true, state: location.state, preventScrollReset: true });
   return <section className="sod29-world-kind-section sod29-world-spatial-shelf" aria-label="הגימטריה המרחבית של צבי">
     <header><div><h3>{projection.title}</h3><p>{projection.description}</p></div><span>{projection.counts.models} מבנים מאוצרים · {projection.counts.sourceOccurrences} הופעות מקור · לא מקורות עצמאיים</span></header>
     {projection.coverage?.completeCorpus === false ? <p className="sod29-world-spatial-rule"><b>{projection.coverage.label}.</b> מקרים שטרם עברו הפרדת חישוב, צורה, המחשה ופרשנות אינם מוצגים כאן כאילו אושרו.</p> : null}
     <p className="sod29-world-spatial-rule">כל קישור פותח את ההופעה המדויקת בתוך ספריית צבי הציבורית בעולם — לא דף פרטי. כמה הופעות של אותו חומר אינן נספרות כמקורות עצמאיים. חוזק החיבור, איכות הראיות ומצב הפרסום מוצגים בנפרד.</p>
-    <WorldExactReturn2029 href={state?.returnTo} />
-    <div className="sod29-world-spatial-grid">{projection.cards.map((card) => <article key={card.id} id={`spatial-${card.slug}`} className="sod29-world-spatial-card">
+    <WorldExactReturn2029 href={location.state?.returnTo} />
+    <div className="sod29-world-spatial-grid">{projection.cards.map((card) => {
+      const journey = readSpatialAddress(location, card.slug, card.operations.length);
+      return <article key={card.id} id={`spatial-${card.slug}`} className="sod29-world-spatial-card">
       {card.image ? <img src={card.image} width="640" height="360" loading="lazy"
         alt={card.imageProvenance === "public_source_occurrence" ? `תמונת הופעת המקור: ${card.title}` : `תרשים: ${card.title}`} /> : <div className="sod29-world-spatial-placeholder" aria-hidden="true"><span>{card.value}</span><small>{card.form}</small></div>}
       <div className="sod29-world-spatial-body">
@@ -197,16 +210,34 @@ function SpatialShelf({ projection }) {
           <li><strong>מבנה</strong><span>{card.operations.map((operation) => operation.expression).join(" · ")}</span></li>
           <li><strong>צורה</strong><span>{card.form}{card.dimension ? ` · ${card.dimension}` : ""}</span></li>
         </ol>
-        <React.Suspense fallback={<span hidden data-world-return-pending />}>
+        <div className="sod29-actions">
+          <button type="button" className="sod29-action primary" data-spatial-open={card.slug}
+            aria-expanded={Boolean(journey)} onClick={() => navigate(updateSpatialAddress(location, card.slug, { close: Boolean(journey) }),
+              { replace: true, state: location.state, preventScrollReset: true })}>
+            {journey ? "סגור מסע מחקר" : "פתח מסע מחקר"}
+          </button>
+        </div>
+        {journey ? <React.Suspense fallback={<p role="status" data-world-return-pending>טוען את מסע המחקר…</p>}>
+          <WorldSpatialJourney card={card} state={journey} />
+        </React.Suspense> : <React.Suspense fallback={<span hidden data-world-return-pending />}>
           <SpatialOperationEvidence slug={card.slug} />
-        </React.Suspense>
+        </React.Suspense>}
         {card.interpretation ? <details><summary>הפרשנות של המקור</summary><p>{card.interpretation}</p></details> : null}
-        <details><summary>הופעות מקור מדויקות · {card.source.occurrenceCount}</summary><ul>{card.source.locators.map((item) => <li key={item.ref}><Link to={item.href}>{item.exact ? "פתח את ההופעה בספריית צבי" : "פתח את ספריית צבי"}</Link> · <code dir="ltr">{item.ref}</code></li>)}</ul></details>
-        <div className="sod29-actions"><Link className="sod29-action primary" to={`${NUMBER_PAGE_BASE}/${card.value}`}>לערך {card.value}</Link><Link className="sod29-action" to={card.source.href}>לספריית צבי בעולם</Link></div>
+        <details><summary>הופעות מקור מדויקות · {card.source.occurrenceCount}</summary><ul>{card.source.locators.map((item) => <li key={item.ref}><Link to={item.href} state={worldReturnLinkState(`${location.pathname}${location.search}#spatial-${card.slug}`)}>{item.exact ? "פתח את ההופעה בספריית צבי" : "פתח את ספריית צבי"}</Link> · <code dir="ltr">{item.ref}</code></li>)}</ul></details>
+        <div className="sod29-actions"><Link className="sod29-action primary" to={`${NUMBER_PAGE_BASE}/${card.value}`} state={worldReturnLinkState(`${location.pathname}${location.search}#spatial-${card.slug}`)}>לערך {card.value}</Link><Link className="sod29-action" to={card.source.href}>לספריית צבי בעולם</Link></div>
       </div>
-    </article>)}</div>
+    </article>;
+    })}</div>
     {projection.access?.sourceMedia === "unavailable" ? <p role="status" className="sod29-muted">תמונות המקור אינן זמינות כרגע; המבנים וקישורי ההופעות נשארים פתוחים.</p> : null}
-    <p className="sod29-muted">התצוגה הראשונית קלה ואינה טוענת מנוע תלת־ממד. פתיחה מרחבית אינטראקטיבית תתווסף כפעולה מפורשת בלבד.</p>
+    <div className="sod29-actions" id="world-spatial-research">
+      <button type="button" className="sod29-action" aria-expanded={reviewOpen} onClick={toggleReview}>
+        {reviewOpen ? "סגור את בדיקת המבנים" : "מבנים בבדיקת קליטה"}
+      </button>
+    </div>
+    {reviewOpen ? <React.Suspense fallback={<p role="status" data-world-return-pending>טוען את מדף הראיות…</p>}>
+      <WorldSpatialReviewShelf />
+    </React.Suspense> : null}
+    <p className="sod29-muted">אפשר לקרוא את מסלולי המחקר גם בלי תלת־ממד.</p>
   </section>;
 }
 
@@ -242,7 +273,7 @@ function CipherShelf({ rows, hasMore }) {
       className="sod29-world-kind-card" to={import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
         ? savedMatrixWorkspaceHref(row, "classic") : row.href}>
       <CipherCardImage2029 className="sod29-world-cipher-art" width={320}
-        row={{ id: row.id, visibility: "public", status: "published", saved_shape: row.matrixImage, image_url: row.image }} />
+        row={{ id: row.id, visibility: "public", status: "published", saved_shape: row.matrixImage, saved_mini: row.miniImage, saved_library: row.libraryImage, image_url: row.image }} />
       <small>צופן שפורסם</small><CipherCardTitle2029 as="strong">{row.title}</CipherCardTitle2029>
       <CipherCardDate2029 label="נוסף" value={row.createdAt} />
       <p>{row.skip ? `דילוג ${row.skip}` : "דילוג לא צוין"}{row.scope ? ` · ${row.scope === "tanakh" ? "תנ״ך" : "תורה"}` : ""}</p>

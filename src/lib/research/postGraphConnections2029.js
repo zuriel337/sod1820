@@ -64,7 +64,7 @@ export async function readPostGraphConnections(post, { readNode = null, readFind
 }
 
 export async function readPublicPostConnections(post, {
-  root, readGraph = readPostGraphConnections, readPublicFindings, readCalculations,
+  root, readGraph = readPostGraphConnections, readPublicFindings, readCalculations, readCipher,
 } = {}) {
   const id = clean(post?.id);
   if (!/^[1-9]\d*$/.test(id)) return { items: [], partial: false };
@@ -72,10 +72,13 @@ export async function readPublicPostConnections(post, {
     (await import("./worldPublicFindingReader.js")).fetchWorldPublicFindingsPage(options));
   const calculationsReader = readCalculations || (async (source, element) =>
     (await import("./post2029ReadingProjection.js")).collectPostCalculationOccurrences2029(source, element));
-  const [graph, findings, calculations] = await Promise.allSettled([
+  const cipherSlug = clean(post?.cipher_slug);
+  const [graph, findings, calculations, cipher] = await Promise.allSettled([
     readGraph(post),
     findingsReader({ sourceRef: `posts:${id}`, pageSize: 12 }),
     calculationsReader(post, root),
+    cipherSlug ? (readCipher || (async slug =>
+      (await import("./publicLibraryContinuity2029.js")).fetchPublicLibraryItem2029("codes", slug)))(cipherSlug) : null,
   ]);
   const items = [...(graph.value?.items || [])];
   for (const occurrence of calculations.value || []) {
@@ -89,6 +92,10 @@ export async function readPublicPostConnections(post, {
     items.push({ id: `finding-${row.id}`, href: row.findingHref, label: row.title,
       kind: "ממצא", reason: row.statusLabel });
   }
-  return { items, partial: [graph, findings, calculations].some(result => result.status === "rejected")
+  const saved = cipher.value;
+  if (saved?.kind === "codes" && saved.slug === cipherSlug && saved.href && saved.title) {
+    items.push({ id: `cipher-${saved.id}`, href: saved.href, label: saved.title, kind: "צופן", reason: "צופן המקושר בפוסט המקור" });
+  }
+  return { items, partial: [graph, findings, calculations, cipher].some(result => result.status === "rejected")
     || graph.value?.status === "partial" || Boolean(findings.value?.coverage?.partial) };
 }
