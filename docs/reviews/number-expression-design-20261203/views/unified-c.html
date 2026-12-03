@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳) · דף מספר וביטוי 2029 (תצוגת עיצוב)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<title>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳) · דף מספר וביטוי 2029 (תצוגת עבודה)</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
 <style>/* תצוגת עיצוב — נבנתה מאסימוני Design V2 (paletteTokens2029) בשלוש ערכות: יום · קלף · לילה. לא קוד האתר. */
 *{box-sizing:border-box}
 html,body{margin:0;background:#0d0f14;color:#e9ecf3;font-family:"Rubik","Noto Sans Hebrew",system-ui,sans-serif}
@@ -275,8 +274,56 @@ svg text{font-family:inherit}
 .ptier ol{margin:6px 0;padding-inline-start:20px}
 .ptier li.on{color:var(--ink);font-weight:600}
 .stcomp .cnt-d{margin:4px 0 8px}
+
+/* ===== שלב 7: משפחות שימוש, גולש נקי, אנגלית ===== */
+.fam{display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.fam-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fam-h .sp{flex:1}
+.lensbar{display:inline-flex;flex-wrap:wrap;gap:4px}
+.lens{min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--inkSoft);cursor:pointer;font:inherit;font-size:13px}
+.lens[aria-selected=true]{border-color:var(--sapphire,#1957D9);color:var(--ink);background:color-mix(in srgb,var(--sapphire,#1957D9) 20%,transparent)}
+.modes{margin-bottom:8px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mch{min-height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--cardSoft);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.mch b{font-weight:700;color:var(--inkSoft);font-size:12px}
+.mch[aria-pressed=true]{border-color:var(--sapphire,#1957D9);background:color-mix(in srgb,var(--sapphire,#1957D9) 24%,transparent)}
+.mch.more{color:var(--inkSoft)}
+.lts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lt{display:inline-flex;flex-direction:column;align-items:center;min-width:30px;padding:2px 5px;border:1px solid var(--border);border-radius:8px;font-size:12px;line-height:1.25}
+.lt i{font-style:normal;font-size:17px}
+.eqs{margin-inline-start:8px}
+.trace{font-size:12px;color:var(--inkSoft)}
+.focus-note{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--inkSoft)}
+mark.foc{background:transparent;color:inherit;outline:2px solid var(--sapphire,#1957D9);border-radius:999px;padding:0 1px}
+.leadstrip{margin-top:10px}
+.leadstrip .row{gap:6px}
+.chip.lead{border-color:color-mix(in srgb,var(--sapphire,#1957D9) 45%,var(--border))}
+.tl-rules{margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7}.tl-rules li.on{color:var(--ink);font-weight:600}
+.tlb{display:flex;align-items:flex-end;gap:8px;height:50px;padding-bottom:14px}
+.tlb i{width:20px;background:var(--sapphire,#1957D9);border-radius:3px 3px 0 0;position:relative;display:block;opacity:.85}
+.tlb em{position:absolute;bottom:-15px;font-size:10px;font-style:normal;color:var(--inkSoft);inset-inline-start:2px}
+.lnk{background:none;border:0;padding:0;color:var(--ink);text-align:start;cursor:pointer;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.line.lnk{display:block}
+.arr{color:var(--inkSoft);margin:0 2px}
+.fine{font-size:12.5px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13.5px;margin:4px 0}
+.gform{display:flex;gap:8px;flex-wrap:wrap}.gform .input{flex:1 1 240px}
+.gres{min-height:48px;margin-top:8px}
+.steps{display:inline-flex;gap:4px;margin-inline-start:8px}.steps i{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:inline-grid;place-items:center;font-size:12px;font-style:normal;color:var(--inkSoft)}.steps i.on{background:var(--sapphire,#1957D9);border-color:var(--sapphire,#1957D9);color:#fff}
+.trl{margin:6px 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}.trl li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.langtg{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:12px}
+.prevtag{font-size:11px;color:var(--inkSoft);border:1px solid var(--border);border-radius:999px;padding:2px 8px}
+.stage.vp-live{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}
+body.live{margin:0;background:#0B0907}
+.actrow .btn[aria-pressed=true]{border-color:var(--sapphire,#1957D9)}
+.xrows .xcard .badge{font-size:11.5px}
+
+.fam>.chip,.fam>.btn,.fam>.cnt-i{align-self:flex-start}
+.actrow .btn{padding:0 12px}
+.split.s2>.aib{align-self:start}
+.tree{max-width:420px}
 </style></head><body>
-<div class="pv-bar" role="toolbar" aria-label="בקרות תצוגת עיצוב (לא חלק מהמוצר)">
+<div class="pv-bar" role="toolbar" aria-label="בקרות תצוגת עבודה (לא חלק מהמוצר)">
  <b>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳)</b>
  <div class="pv-grp"><span>מכשיר</span><button class="pv-b" data-pv="vp:mob">נייד 390</button><button class="pv-b" data-pv="vp:desk">מחשב 1440</button></div>
  <div class="pv-grp"><span>ערכה</span><button class="pv-b" data-pv="theme:day">יום</button><button class="pv-b" data-pv="theme:parchment">קלף</button><button class="pv-b" data-pv="theme:night">לילה</button></div>
@@ -286,12 +333,11 @@ svg text{font-family:inherit}
  <div class="pv-grp"><span>דגלים</span><button class="pv-b" data-pv="open:design">יעד: הכול פתוח (ברירת מחדל)</button><button class="pv-b" data-pv="open:live">חי 3.12 (הקרנה: היכל/רזיאל נעולים, סרגל שמאלי לא מורכב)</button></div>
  <div class="pv-grp"><span>AI</span><button class="pv-b" data-pv="aiMode:ok">הצלחה</button><button class="pv-b" data-pv="aiMode:fail">כשל</button><button class="pv-b" data-pv="aiMode:quota">מכסה</button></div>
  <div class="pv-grp"><button class="pv-b hl" data-act="journey">▶ מסע לדוגמה (צעד הבא)</button><button class="pv-b hl" data-act="pres">מטריצת שימור יכולות</button><button class="pv-b" data-act="caps">מפת יכולות</button><button class="pv-b" data-act="meas">מפת מדידה</button><button class="pv-b" data-act="log">יומן מדידה</button><button class="pv-b" data-act="aimeas">מדידת AI</button><button class="pv-b" data-act="plan">תוכנית מימוש</button><button class="pv-b" data-act="flags">דגלים לאישור</button></div>
- <div class="pv-note">שער, מספר עם טעימת עץ, ביטוי, עולם, היכל, צפנים ורזיאל בעץ אחד, מעטפת אחת והקשר מחקר משותף. מצב היעד (פתוח) הוא ברירת המחדל של העיצוב; «חי 3.12» הוא הקרנה בלבד. תצוגת עיצוב בלבד: נתונים אמיתיים שנקראו קריאה בלבד (1820 · 424 · 631 · 1237 · 4029 · 9002 · ביטוי חדש), בלי רשת, בלי מודל, בלי כתיבה. ניתוח ה־AI כאן הוא טקסט דוגמה שנגזר מהעובדות. הערכים שמוצגים הם מהמנוע הקנוני (fn_ragil) בלבד.</div>
+ <div class="pv-note">שער, מספר עם טעימת עץ, ביטוי, עולם, היכל, צפנים ורזיאל בעץ אחד, מעטפת אחת והקשר מחקר משותף. תצוגת עבודה: מצב היעד (פתוח) הוא ברירת המחדל; «חי 3.12» הוא הקרנה בלבד. נתונים אמיתיים שנקראו קריאה בלבד, בלי רשת, בלי מודל, בלי כתיבה. ניתוח ה־AI הוא טקסט דוגמה שנגזר מהעובדות.</div>
 </div>
 <div class="pv-wrap"><div class="pv-scale" id="scale"><div id="stage" class="stage"></div></div></div>
 <div class="logp" id="logp" style="display:none"></div><div class="mod" id="modal" style="display:none"></div>
-<script>window.VARIANT='C';</script>
-<script>// נתונים אמיתיים מהמסד החי (קריאה בלבד, 3.12.2026). אין כאן חישוב גימטריה: ערכים וביטויים מ־bidim; ערך הביטוי החדש מ־fn_ragil.
+<script>window.VARIANT='C';window.CLEAN=false;</script><script>// נתונים אמיתיים מהמסד החי (קריאה בלבד, 3.12.2026). אין כאן חישוב גימטריה: ערכים וביטויים מ־bidim; ערך הביטוי החדש מ־fn_ragil.
 const DATA = {
   numbers: {
     1820: { v:1820, phrases:189, methods:24, verified:189, anchor:{cat:"יסודות", fact:"1820 = יהוה × עמים (26×70) = מספר שמות יהוה בכל התורה", hint:"לב האתר: שם ה׳ מופיע בתורה 1820 פעם — המספר שסופר את שמות ה׳ הוא גם הגימטריה של «מספר שמות יהוה בכל התורה». הצופן: «משיח טבת עשירי» בדילוג 1820 בדיוק; «משיח יהוה יתגלה עשרה בטבת» = 1820 (גדול); «התגלות השם המפורש» = 1820; «לעשות נחת רוח ליוצרו» = 1820."},
@@ -368,6 +414,7 @@ function logHtml(){ return `<b>יומן מדידה (תצוגה בלבד — לא
 /* ===== routing ===== */
 const hashOf = r => '#'+r;
 function go(route, opt={}){
+  if(!opt.keepFocus) S.focus=null;
   const sc = $('.screen'); const y = sc? sc.scrollTop : 0;
   if(!opt.noTrail){ S.trail.push({route:S.route, y, sec:currentSec(sc), subj:S.subject}); if(S.trail.length>30) S.trail.shift(); }
   S.route = route; S.sheet=null; S.quick=null; S.state = opt.keepState? S.state : (S.state==='loading'?'normal':S.state);
@@ -375,6 +422,7 @@ function go(route, opt={}){
   pageEvents();
 }
 function back(){
+  S.focus=null;
   const t = S.trail.pop(); if(!t) return;
   S.route=t.route; S.subject=t.subj; S.sheet=null; S.quick=null; S.pendingY=t.y; render(); try{location.hash=t.route;}catch(e){}
   track('entry_2029','exact_return', t.route+' · '+(t.sec||''), 'E');
@@ -445,7 +493,7 @@ function tree(n,h=260){
   nb.forEach((x,i)=>{ const a=-Math.PI/2+i*(2*Math.PI/nb.length); const px=cx+R*1.35*Math.cos(a), py=cy+R*Math.sin(a);
     svg+=`<a href="#n-${x[0]}" data-act="num" data-v="${x[0]}" tabindex="0" role="link" aria-label="עבור למספר ${x[0]}"><circle cx="${px}" cy="${py}" r="25" fill="var(--card)" stroke="var(--goldLine)" stroke-width="1.5"/><text x="${px}" y="${py+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${x[0]}</text><text x="${px}" y="${py+36}" text-anchor="middle" font-size="10" fill="var(--inkSoft)">${x[1]}</text></a>`; });
   svg+=`<circle cx="${cx}" cy="${cy}" r="32" fill="url(#g${n.v})" /><defs><linearGradient id="g${n.v}" x1="0" x2="1"><stop offset="0" stop-color="${S.theme==='night'?'#F6E27A':'#EBCB6C'}"/><stop offset="1" stop-color="${S.theme==='night'?'#D4AF37':'#B98A2E'}"/></linearGradient></defs><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#201521">${n.v}</text></svg>`;
-  return nb.length? svg+`<p class="muted" style="font-size:12px;margin:0">עובי הקו = משקל הקשר (number_neighbors). ${n.nbNote?esc(n.nbNote):''} משקל אינו אימות.</p>` : `<div class="hall flat"><b>אין עדיין קשרים בעץ למספר ${n.v}.</b><p class="muted" style="margin:4px 0 0">${n.factorLinks?'אבל הפירוק המתמטי מוביל למספרים אחרים — ראו למטה.':'הקשר ייווצר כשייקלטו ביטויים, פוסטים או התכנסויות.'}</p></div>`;
+  return nb.length? svg+`<p class="muted" style="font-size:12px;margin:0">עובי הקו = משקל הקשר. ${n.nbNote?esc(n.nbNote):''} משקל אינו אימות.</p>` : `<div class="hall flat"><b>אין עדיין קשרים בעץ למספר ${n.v}.</b><p class="muted" style="margin:4px 0 0">${n.factorLinks?'אבל הפירוק המתמטי מוביל למספרים אחרים — ראו למטה.':'הקשר ייווצר כשייקלטו ביטויים, פוסטים או התכנסויות.'}</p></div>`;
 }
 function stories(n){
   /* רכיב קומפקטי אחד (חוק קומפקטיות — החלטת בעלים 3.12.2026): שורה לכל מקור שיש בו חומר; מקור בלי חומר לא מקבל קופסה ולא שורה, אלא נאמר פעם אחת בשורת הסיום */
@@ -749,7 +797,7 @@ const METHOD_INFO = {
 const CROSS_REAL={"num":{"424":{"pool":37,"tried":[["אמרו בגוים יהוה מלך",2,null,1],["האחדות",2,null,1],["המשוגע",7,null,1],["חיות",5,null,1],["משיחינו",6,null,1],["ריידר",6,null,1]],"lead":"אמרו בגוים יהוה מלך","rank":null,"tier":1,"fin":true,"vals":{"רגיל":424,"מילוי":1666,"מסתתר":458,"קדמי":1623,"ריבוע":902,"גדול":1464,"סידורי":136,"אתבש":1483,"אלבם":1516,"הכפלה":46472,"משולש גדול":5993,"מילוי דמילוי":4724,"הכפלה גדולה":654472,"ריבוע גדול":1942},"rows":[["יה וה יקומ בעמלק",["רגיל","סידורי"]],["מצעד הגאוה מכעיס",["רגיל","סידורי"]]]},"631":{"pool":13,"tried":[["הבחירות",0,null,1],["הצניעות",1,null,1],["תאריך",1,null,1],["דינא דמלכותא דינא",1,null,3],["האר״י הקדוש",2,null,3],["יהוה מצמיח אותי",1,null,3]],"lead":"הצניעות","rank":null,"tier":1,"fin":false,"vals":{"רגיל":631,"מילוי":813,"מסתתר":683,"קדמי":2601,"ריבוע":1487,"גדול":631,"סידורי":91,"אתבש":232,"אלבם":485,"הכפלה":175661,"משולש גדול":2601,"מילוי דמילוי":2081,"הכפלה גדולה":175661,"ריבוע גדול":1487},"rows":[["האר״י הקדוש",["רגיל","סידורי"]]]},"1237":{"pool":31,"tried":[["בני ישמעאל אחרית הימים",4,1,1],["כה אמר יהוה אלהי ישראל עליך ברוך",0,2,1],["תורת הצופן",6,3,1],["תדר המשיח האחרון",7,4,2],["וראית את אחרי",1,5,2],["מחץ ראש על ארץ רבה",6,6,3]],"lead":"בני ישמעאל אחרית הימים","rank":1,"tier":1,"fin":true,"vals":{"רגיל":1237,"מילוי":3003,"מסתתר":1640,"קדמי":4776,"ריבוע":3380,"גדול":1797,"סידורי":211,"אתבש":1522,"אלבם":1824,"הכפלה":303695,"משולש גדול":7226,"מילוי דמילוי":8041,"הכפלה גדולה":662095,"ריבוע גדול":3940},"rows":[["עשיתם אותי",["רגיל","גדול"]],["מעבדות לחירות היום",["רגיל","גדול"]],["מחשבה טובה מצרפה למעשה",["רגיל","סידורי"]],["יהודי אמיתי נלחם בקונספירציה",["רגיל","גדול"]]]},"1820":{"pool":34,"tried":[["אין סוף אין קץ אין תכלית אין מספר",0,1,1],["מספר שמות יהוה בכל התורה",3,2,3],["יעלז שדי וכל אשר בו אז ירננו כל עצי יער",0,3,1],["אחת ארבע שבע ושתיים",4,null,1],["הקדוש ברוך הוא תורה ישראל אחד",3,null,1],["סוד אלף שמונה מאות עשרים כי לה המלוכה",0,null,1]],"lead":"מספר שמות יהוה בכל התורה","rank":2,"tier":3,"fin":false,"vals":{"רגיל":1820,"מילוי":3305,"מסתתר":2061,"קדמי":6986,"ריבוע":4628,"גדול":1820,"סידורי":236,"אתבש":1034,"אלבם":1343,"הכפלה":504812,"משולש גדול":6986,"מילוי דמילוי":6419,"הכפלה גדולה":504812,"ריבוע גדול":4628},"rows":[["משיח בן דוד מרחשון התשפז",["רגיל","סידורי","אתבש"]],["עת התגלותי כמשיח בימינו",["רגיל","סידורי"]],["הקדוש ברוך הוא תורה ישראל אחד",["רגיל","סידורי"]]]},"4029":{"pool":0,"tried":[],"lead":null,"rank":null,"tier":null,"fin":null,"vals":null,"rows":[]}},"ph":{"p1237":{"rows":[["תורת הצופן",["רגיל","גדול"]],["מלך המשיח תשפד",["רגיל","סידורי"]],["משיח מוצפן בתורה",["רגיל","גדול"]],["אתר הגרעין בפורדו",["רגיל","גדול"]],["מושיע ישראל האחרון",["רגיל","גדול"]],["משיח בן דוד יבוא בהתשפז",["רגיל","גדול"]],["גדעון איזנקוט ראש הממשלה",["רגיל","גדול"]]],"fin":true},"p1820":{"rows":[["אחת ארבע שבע ושתיים",["רגיל","גדול","סידורי"]],["כתל שריד בית מקדש",["רגיל","סידורי"]],["אם עד תכלית שדי תמצא",["רגיל","גדול"]],["יום העצמאות עז למדינת ישראל",["רגיל","גדול"]]],"fin":true},"p424":{"rows":[["עדשים",["רגיל","סידורי"]],["קשיטה",["רגיל","סידורי"]],["ריידר",["רגיל","סידורי"]],["המשוגע",["רגיל","סידורי"]],["אור בהיר",["רגיל","סידורי"]]],"fin":false},"p631":{"rows":[["תאריך",["רגיל","גדול"]],["נס נתניהו",["רגיל","סידורי"]],["נפתלי בנט",["רגיל","סידורי"]]],"fin":true}}};
 const catOf = m => METHOD_CAT[m]||'base';
 const ordIdx = m => { const i=METHOD_ORDER.indexOf(m); return i<0?99:i; };
-const mBtn = (m,cls='') => `<button class="mlabel ${cls}" data-act="method" data-m="${esc(m)}" title="הגדרת השיטה מהמרשם הקנוני">${esc(ml(m))}</button>`;
+const mBtn = (m,cls='') => `<button class="mlabel ${cls}" data-act="method" data-m="${esc(m)}" title="הגדרת השיטה">${esc(ml(m))}</button>`;
 const vLink = v => `<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}" aria-label="פתחו את הערך ${v}">${coin(v,'sm')}</a>`;
 
 /* ----- הצלבה נסתרת: רכיב גילוי מרכזי (מנגנון קיים: fetchNumberHiddenCrossings/deriveHiddenCrossings) ----- */
@@ -808,7 +856,7 @@ function worldsPhrase(p){
 /* ----- ניתוח AI: הזמנה בולטת + תשובה מלאה ארוכה (עובדות מאומתות מופרדות מפרשנות) ----- */
 function aiSubject(){ const r=S.route; let m; if((m=r.match(/^(?:n|deep)-(\d+)/))) return {kind:'number',v:+m[1],n:N[m[1]],title:'המספר '+m[1]}; if((m=r.match(/^p-(\w+)/))){ const p=PH[m[1]]; return {kind:'phrase',p,v:p.std,n:p.isNew?null:N[p.std],title:'«'+p.t+'»'}; } return null; }
 function pj(arr){ return arr.join(', '); }
-function aiFactSections(sj){
+function aiFactSectionsBase(sj){
   const S_=[]; const n=sj.n, p=sj.p; const cx=crossFor();
   const link=(v)=>`<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}">${coin(v,'sm')}</a>`;
   if(sj.kind==='number'){
@@ -836,12 +884,12 @@ function aiInterpSections(sj){
   const name=sj.kind==='number'?'המספר '+sj.v:'«'+p.t+'»';
   if(!n && sj.kind==='number'){ out.push(['מה אפשר לומר',`ל${name} אין עדיין חומר מאומת. כל מה שאפשר לבסס הוא הפירוק המתמטי שלמעלה; פרשנות מעבר לזה תהיה ניחוש, ולכן לא נכתבת כאן.`]); out.push(['לאן ממשיכים',`אפשר להציע ביטוי שערכו ${sj.v}, או לעבור לגורמים כמספרים. כל מעבר לחיץ ושומר חזרה מדויקת.`]); return out; }
   out.push(['מה בולט',sj.kind==='number'?`${n.phrases>150?`${name} הוא מספר עשיר: ${n.phrases} ביטויים בכ־${n.methods} שיטות`:n.phrases>30?`ל${name} יש חומר בינוני: ${n.phrases} ביטויים`:`${name} שקט: ${n.phrases} ביטויים בלבד`}${n.anchor?`, והוא גם מספר יסוד (${esc(n.anchor.cat)})`:''}. ${n.other[0]?`אחרי «רגיל», השיטה העשירה ביותר היא «${esc(ml(n.other[0].m))}» עם ${n.other[0].n} ביטויים, ולכן שם כדאי להתחיל לקרוא.`:''}`:`הביטוי ${name} שווה ${sj.v} ברגיל${n?` ושייך למספר שיש בו ${n.phrases} ביטויים`:''}. ${p.isNew?'הוא חדש ועוד לא נחקר, ולכן כל מה שנאמר עליו הוא נקודת פתיחה בלבד.':`ערכיו ב־${Object.keys(p.rows).length} השיטות פותחים כל אחד דף מספר משלו — שם מתחילים לקרוא.`}`]);
-  if(cx&&cx.c&&cx.c.rows&&cx.c.rows.length){ const leadT=cx.kind==='number'?cx.c.lead:cx.p.t; const top=cx.c.rows[0]; out.push(['קשרים בין הביטויים',`ההצלבה הנסתרת בין «${esc(leadT)}» ל«${esc(top[0])}» נשענת על ${pj(top[1].map(ml))}. כשכמה שיטות עצמאיות מסכימות על אותו ערך, המפגש אינו תוצר של שיטת חישוב אחת בלבד, אך הוא עדיין אינו קשר סמנטי: ייתכן ששני ביטויים נפגשים בלי קשר ביניהם. ${top[1].length<3?'כאן המפגש בשתי שכבות בלבד — מועמדת, מתחת לרף 3 של החוזה, ולכן זהירות כפולה. ':''}לכן ההצלבה היא מקום לשאלה ולא מסקנה.`]); }
+  if(cx&&cx.c&&cx.c.rows&&cx.c.rows.length){ const leadT=cx.kind==='number'?cx.c.lead:cx.p.t; const top=cx.c.rows[0]; out.push(['קשרים בין הביטויים',`ההצלבה הנסתרת בין «${esc(leadT)}» ל«${esc(top[0])}» נשענת על ${pj(top[1].map(ml))}. כשכמה שיטות עצמאיות מסכימות על אותו ערך, המפגש אינו תוצר של שיטת חישוב אחת בלבד, אך הוא עדיין אינו קשר סמנטי: ייתכן ששני ביטויים נפגשים בלי קשר ביניהם. ${top[1].length<3?'כאן המפגש בשתי שכבות בלבד — מועמדת, מתחת לרף שלוש השכבות, ולכן זהירות כפולה. ':''}לכן ההצלבה היא מקום לשאלה ולא מסקנה.`]); }
   if(n&&n.nb.length){ out.push(['מה העץ מרמז',`${link0(n.nb[0][0])} ${n.nb[1]?'ו־'+link0(n.nb[1][0]):''} הם הקרובים ביותר בעץ הקשרים של ${sj.v}. קרבה בעץ משקפת צפיפות של חומר משותף (ביטויים, פוסטים, התכנסויות), לא אימות. מומלץ לפתוח שכן ולבדוק מה מחבר שם בפועל לפני שמסיקים.`]); }
   if(n&&n.topics&&n.topics.length>1){ out.push(['נושא משותף',`הנושאים «${esc(n.topics[0])}» ו«${esc(n.topics[1])}» מחברים את ${sj.v} לעולם הידע. ${DATA.sharedTopics&&[1820,1237,424].includes(sj.v)?esc(DATA.sharedTopics)+'.':''} נושא משותף מעיד שהחומר נקלט יחד, לא שקיימת הוכחה.`]); }
   if(n&&n.verses&&n.verses.n){ out.push(['פסוקים',`${n.verses.n} פסוקים נושאים את הערך ${sj.v}. קריאה פרשנית שלהם היא עבודה אנושית: הם נמצאו לפי חישוב, והקשרם הספרותי נקבע מהקריאה, לא מהמספר.`]); }
   out.push(['מה אפשר לבדוק הלאה',`1) לפתוח את אחד השכנים בעץ ולבדוק חומר משותף. 2) להריץ את הביטוי המוביל בצפנים בהקשר של ${sj.v}. 3) לקרוא פוסט אחד מהרשימה ולראות איך הכותב השתמש במספר. 4) לשמור כממצא פרטי רק מה שנמצא נכון — שמירה היא פעולה אנושית.`]);
-  out.push(['מגבלות',`זהו ניתוח חד־פעמי של עובדות שכבר בעץ. הוא אינו מחשב גימטריה (זה המנוע הקנוני), אינו מכריע, ואינו הופך ממצא לקנוני או לפרסום. כל משפט פרשני מסומן כפרשנות, ועובדות מופיעות רק עם מקורן.`]);
+  out.push(['מגבלות',`זהו ניתוח חד־פעמי של עובדות שכבר בעץ. הוא אינו מחשב גימטריה (את זה עושה מנוע החישוב של האתר), אינו מכריע, ואינו הופך ממצא לסופי או לפרסום. כל משפט פרשני מסומן כפרשנות, ועובדות מופיעות רק עם מקורן.`]);
   return out;
 }
 const link0 = v=>`<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}">${coin(v,'sm')}</a>`;
@@ -993,55 +1041,69 @@ function statsBody(){
 /* ===== מטריצת שימור יכולות (שלב 4) — מקור · בעלים · מצב נוכחי · יעד · קבלת משתמש ===== */
 /* מצב נוכחי נקרא מהקוד ב־main e9a501cb0 + הענף (סימוני data-experience-capability, ייבואים) ומ־site_flags 3.12; לא אומת בדפדפן מול האתר החי (BAD_BOT) */
 const PRES_ROWS=[
- ['גימטריה','גימטריות שוות (ביטויים באותו ערך)','fn_number_lookup · number-regular-expressions · regular-visible-ledger','number_page_law v1','בקוד; lock_number פתוח','פתוח מיד, כל ביטוי לחיץ, מסודר לפי lead_rank','הספירה בדף = fn_number_lookup; לחיצה פותחת דף ביטוי; חזרה מדויקת'],
- ['גימטריה','לפי שיטות (משפחות המרשם: יסוד/עומק/מורכב/הקשר)','gematria_methods.category · gematriaPresentation.FAMILY_META','canonical_methods_registry_law v6','בקוד (number-system-methods, method-glance)','סעיף «לפי שיטות», כל שיטה לחיצה → הגדרה מהמרשם','כל 24 השיטות נגישות; אין שיטה בלי הגדרה; אטבח מסומן מורשת'],
- ['גימטריה','העולמות החיים של המספר (nodes.metadata.world) — ממד נפרד מהשיטות','fetchNumberWorlds · buildWorldCards · NumberLivingWorld2029 · worlds.js','worlds_color_law v2','בקוד (number-living-worlds: רק עולמות עם חומר חי; ספירת ישויות; «פתח את העולם המלא»); בפועל: 1237 → 4 עולמות (9 ישויות) · 424 → 3 (5) · 1820 → 1 «חתימות 1820» (2) · 631 → 1 (1) · 4029/9002 → אין. נושאים (topic_cards_public) אינם עולמות','רכיב קומפקטי אחד: שורה (קבוצה צבעונית) לכל עולם עם חומר, בלי כרטיס לכל עולם; אין סעיף כשאין עולם חי; שיוך gematria_words.world כמקור נפרד','כל שם עולם קיים במסד; אין שיוך מומצא; לא משויך נשאר גלוי; עולמות ושיטות הם שני סעיפים משלימים; אין שורה ריקה'],
- ['גימטריה','הצלבה נסתרת (מנגנון קנוני) · «הצלבה ברף» מול «התאמה מעניינת»','numberCoreProjection.fetchNumberHiddenCrossings','cross_vs_convergence_criteria v6 §2','בקוד (number-hidden-crossing); הורצה אמיתית: 3.12','שורות באותו רכיב; מוביל אוטומטי לפי הקשר ודירוג קנוני (נעיצה קיימת נשמרת); ≥3 שכבות עצמאיות = הצלבה ברף; שתי שיטות עצמאיות בלבד = התאמה מעניינת, לא נספרת כהצלבה','הרף לא הוחלש; פער תלות שיטות מועבר לבעל מנוע הגימטריה (נוסח בתוכנית 4טו)'],
- ['גימטריה','מפגש בין שיטות (cross_method_intersection)','numberCoreProjection.deriveCrossings','cross_vs_convergence_criteria v6 (§1ב)','בקוד (number-cross-method-intersection)','נשאר נפרד ובתווית שלו; לא מוצג כהצלבה נסתרת','התווית «מפגש בין שיטות» אינה «הצלבה נסתרת»'],
- ['גימטריה','התכנסויות / עץ התכנסויות','lock_convergence_tree · convergence_evidence','cross_vs_convergence_criteria v6 §3,5','נעול (lock_convergence_tree); «נבנה מחדש»','נפתח רק אחרי קבלה; עד אז טעימה מעץ החיבורים','לא נפתח; תנאי: קבלת עץ חדש'],
- ['גימטריה','עוגנים (38 מספרי יסוד) ועוגן 1820','number_anchors','master_anchor_1820_law v1','בקוד (number-about, anchorFacts)','תווית עוגן בזהות ובפרופיל','העוגן מופיע רק לעוגנים מאושרים'],
- ['גימטריה','חתימות','fetchNumberSignatures · nodes role=signature','number_page_law v1','בקוד; בעולם «חתימות 1820»','צ׳יפ חתימות בעולמות הנושא','חתימה לחיצה → ישות'],
- ['גימטריה','Zero Scale (סולם הסדרי גודל)','fn_zero_scale · deriveZeroScale','zero_scale_law','בקוד','צ׳יפ «אותו שורש בסדר גודל אחר» בפרופיל/עץ','שכן קודם/הבא לחיץ'],
- ['גימטריה','NumberDNA / ממשק הצלבה היסטורי','אין מקור 2029 עצמאי','cross_vs_convergence_criteria v6 §14 (חומר מיגרציה)','אינו מערכת 2029','לא משוחזר כמערכת; הקרנה בפרופיל העוצמה','אין מנוע/ציון DNA נפרד'],
- ['גימטריה','ציר התגלות / ציר זמן','number-timeline · lock_reality (anon: פתוח)','number_page_law v1','בקוד; lock_reality פתוח','סעיף «ציר זמן» כשיש אירועים','מוצג רק כשיש; אין ציר ריק'],
- ['גימטריה','מתמטיקה וראשוניות','number_math_profile · number-math-universe · number-prime-lens','number_page_law v1 (דטרמיניסטי)','בקוד','צ׳יפים; נפרד מגימטריה','לא מעורבב עם שיטות גימטריה'],
- ['גימטריה','מסתתר/מתח המסתתר, gematria-reveal','mistater-tension · gematria-reveal','canonical_methods_registry_law v6','בקוד (סמנים בלבד; לא נבדקו בדפדפן)','נשארים בשכבת השיטה — מועמד לקבלה בשלב 3','לא הוכנס לתצוגה; נדרש בדיקה בבעלים'],
- ['גימטריה','שלב שיטה מרחבי (spatial-method-stage, 3D)','spatial-method-stage · lock_guided_spatial','Spatial/3D (בעלים נפרד)','קוד קיים; lock_guided_spatial נעול','לא נפתח; לא עבר קבלה','אין פתיחה'],
- ['ידע','פסוקים','number-verses','number_page_law v1','בקוד','סעיף פסוקים לחיץ לפי מקום','חזרה לפסוק המדויק'],
- ['ידע','צפנים (ELS)','lock_els פתוח · ELS capability register','ELS owner','בקוד; דגל פתוח','כניסה מהמספר לצופן באותו הקשר','חזרה מדויקת'],
- ['ידע','פוסטים, מקורות, גלריות, סרטונים','number-sources-content · lock_galleries (anon נעול)','number_page_law / publishing','בקוד; גלריות לנרשמים','פוסטים פתוחים; גלריות לפי הדגל','לא נפתח דגל גלריות בלי אישור'],
- ['ידע','אנשים וחוקרים','number-people','number_page_law v1','בקוד — חלקי (לפי שם, אין צבירה לפי מספר)','צ׳יפ חוקרים; הצבירה = פער','פער מדווח'],
- ['ידע','משפחות מספרים ועץ חיבורים','number_neighbors · factorLinks','number_page_law v1','בקוד','עץ + טעימה; מלא במצב מחקר','לחיץ, חזרה מדויקת'],
- ['ידע','מסע «קח אותי» / שער מסע','number-journey-gate · fx_number_journey','number_page_law v1','בקוד; fx_number_journey פעיל; מסע חיים פרטי נעול','שער מסע ציבורי בנושא; מסע החיים נשאר פרטי','אין חיבור אוטומטי למסע חיים'],
- ['ידע','ממלכת המספרים','תצוגה מקדימה בלבד','Kingdom owner','תצוגה מקדימה','קישור מסע בלבד','לא הורחב'],
- ['מחקר','היכל (שער מחקר עמוק)','number-deep-research-gate · lock_heichal + lock_research(anon)','Heichal one-tree · site_flags_lock_law v3','נעול (שני דגלים)','מצב מחקר בעץ אחד; נפתח בהחלטה','דורש פתיחה משולבת של שני הדגלים'],
- ['מחקר','רזיאל (מלווה, מיקרו)','buildRazielMicro · lock_raziel_site','raziel_companion_layer_law v3','נעול','כפתור בכל דף; לא פותח אוטומטית','אין שיחה בלי לחיצה'],
- ['מחקר','ניתוח AI · חבילת עובדות מורחבת + הצעת עלות','NumberAiAnalysis2029 · ai-analyze (kind=number)','ai_analyze_contract v4 · ai_engine_contract v2','קצר (400 טוקנים, haiku); long=3200 (sonnet-5) קיים בשרת; חבילת העובדות הנוכחית חלקית','חבילה מורחבת: כל השיטות, ביטויים בסדר קנוני, הצלבות ברף/מעניינות, עולמות חיים, מקורות וציר זמן; ארוך בלחיצה ובמכסה; לא הורץ מודל','אין הפעלה בטעינה; מכסה גלויה לפני לחיצה; עלות מוצגת כהצעה בלבד'],
- ['מחקר','בית מדרש','Beit Midrash learning projection','Beit Midrash owner','בקוד; lock_books פתוח','דלת «העמקה» + חזרה מדויקת','חזרה לנקודה'],
- ['מחקר','מצב מחקר: עדשות, מפה, ממצאים שמורים','activity_2029 · Research Context','Research OS','בקוד','שמירה = פעולה אנושית בלבד','AI לא מקנוני ולא מפרסם'],
- ['מדידה','מונים והיסטוריה — מונה קומפקטי אחד (החלטת בעלים 3.12, מעדכנת את 29.11)','research_pulse_2029 (מונה צפיות אנושי קנוני, חלון 30 יום) · page_views (היסטורי) · site_visits','traffic_intelligence_law v14 + נוסח עדכון 4יא (לאישור)','קיים רק רינדור אחד לדף מספר (תצוגה) + דף סטטיסטיקה; בקוד חמישה רינדורים נפרדים (SectionPulse/ActivityPulse/NowPulseLine/Stats2029Page/CalculatorPulseLine — לא נקראו אחד אחד)','«N צפיות» + «פרטים» בלחיצה; בדף מספר ובדף סטטיסטיקה; רצפה 10 אירועים · 5 סשנים; מתחת לרצפה אין מונה ואין סעיף; ביטוי/פוסט/צופן — אין מונה עד קיום מקור קנוני לפריט','חישובים וחיפושים אינם צפיות (יחידה נפרדת בפירוט); בוטים/היסטוריה/חלון/מקורות — בפירוט בלבד; לא ממציאים ולא מחברים מקורות לא תואמים'],
- ['מדידה','פרופיל עוצמה + חמש דרגות (הצעת תצוגה)','number-result-summary · pulse (stage)','cross_vs_convergence_criteria v6 §5, §13','בקוד: ספירות שכבות בלבד; חמש הדרגות ההיסטוריות — היו לפי ציון (44136aa264)','שבעה ממדים + דרגה 🤍❤️💙💜👑 לפי כללים ו«למה» בלחיצה; דופק מחקר רק עם ציר ראיות','אין ציון/נוסחה כוללת; אין פופולריות בדרגה; הדרגה לאישור ZURIEL'],
- ['מערכת','מעטפת, מלווה שמאלי, אי פקודה, חזרה מדויקת','System Frame · #1630 (מתאר פוסט)','System Frame contract v2','בקוד; המלווה לא מורכב מאז 1.11','מלווה מורכב לפי החלטת 3.12; בנייד גיליון הקשר','חזרה מדויקת נשמרת'],
- ['מערכת','שמירה, שיתוף, כניסה','activity_2029 · ShareActions','Personal Area owner','בקוד','אורח מוזמן; מחובר שומר פרטי','אין כתיבה ציבורית אוטומטית'],
- ['מערכת','מסע החיים, אזור אישי, הרשאות מנהל, LeadOrderEditor','lock_life_journey · isAdmin','Personal/Admin owners','פרטי/מנהל','לא נפתח; מוגן','אין חשיפה ציבורית'],
- ['מערכת','קומפקטיות — כלל חוצה (V2 §8.4 מוצע)','Design V2 §8, §8.3, §14.12','Design V2','אין סעיף כזה היום (§8 צפיפות, §8.3 תוכן לפני כניסה)','כל עולמות/שיטות/הצלבות/פסוקים/ממצאים/מקורות ברכיב אחד, בשורות או קבוצות צבעוניות','בלי כרטיס לכל פריט, בלי גובה מלאכותי, בלי חלל ריק, בלי סעיף בלי תוכן'],
- ['מערכת','ספיר מלכותי — אושר','Design V2 §6.1 (היקף: מספר-לילה)','Design V2','אושר 3.12 (החלטת בעלים)','מיושם בתצוגה לפי §6.1','לא מורחב מעבר להיקף'],
- ['מערכת','מנויים ומכסות — מחשוב, כלי AI ושירותים; לא הסתרת ידע ציבורי','Access & Entitlement v5 · number_page_law שכבה 3 · platform_tiers_law/subscribe_gate_law/ai_quota_law (לא נמצאו בתווית)','Access & Entitlement Foundation v5','החלטה: כל ידע ומחקר מותר פתוחים; מנוי = משאבי חישוב ושירותים','נוסחי התאמה בתוכנית 4טז (טקסט בלבד, לא נכתב ל־DB)','נדרש אישור ZURIEL לכל חוזה; בלי כתיבה ל־DB'],
- ['מדידה','דף סטטיסטיקה — אותו רכיב מונה','research_pulse_2029 (anon)','traffic_intelligence_law v14','קיים Stats2029Page (לא נקרא בפירוט); הנתונים כאן אמיתיים (3.12)','צפיות · חישובים · חיפושי צפנים כמונים נפרדים; מספרים נצפים; לפי אזור; פירוט בלחיצה','אין חיבור היסטוריה לא תואמת; אין ספירה מומצאת'],
- ['מערכת','רשת קהילה, פורום','lock_forum (מנהל בלבד)','Community owner','נעול','לא נפתח','—']
+ ["גימטריה","גימטריות שוות (ביטויים באותו ערך)","fn_number_lookup · number-regular-expressions · regular-visible-ledger","number_page_law v1","בקוד; lock_number פתוח","פתוח מיד, כל ביטוי לחיץ, מסודר לפי lead_rank","הספירה בדף = fn_number_lookup; לחיצה פותחת דף ביטוי; חזרה מדויקת"],
+ ["גימטריה","לפי שיטות (משפחות המרשם: יסוד/עומק/מורכב/הקשר)","gematria_methods.category · gematriaPresentation.FAMILY_META","canonical_methods_registry_law v6","בקוד (number-system-methods, method-glance)","שבבי שיטות עם ספירה אמיתית לכל שיטה; בחירה משנה את רשימת הביטויים, מסמנת את הביטוי שנפתח ממנו ועוברת להעמקה עם אותה שיטה; «עוד N» נפתח במקום ואחריו «עוד N · היכל»","אין תקרה קבועה בתצוגה: הספירה היא ממצא של המספר, לא «מתוך 24»; אין שיטה בלי הגדרה; אטבח מסומן מורשת"],
+ ["ידע","מעקב אחרי מספר (number:<n>)","מסלול המעקב בענף ההורה 9a79681f (קריאה בלבד) · subscription_funnel_law v22","בעל המעקב וההתראות","נעלם בתצוגה הקודמת (שלב 6)","פעולה אחת בשורת הפעולות של דף מספר בלבד: יעד number:<n> → זהות (אורח: כניסה והמשך) → ערוץ; אינו מופיע בדף ביטוי","flows7: אין מעקב בדף ביטוי; אורח עובר כניסה וממשיך לשלב 2; ההתראה עצמה אינה נשלחת בתצוגה (סימולציה)"],
+ ["גימטריה","העולמות החיים של המספר (nodes.metadata.world) — ממד נפרד מהשיטות","fetchNumberWorlds · buildWorldCards · NumberLivingWorld2029 · worlds.js","worlds_color_law v2","בקוד (number-living-worlds: רק עולמות עם חומר חי; ספירת ישויות; «פתח את העולם המלא»); בפועל: 1237 → 4 עולמות (9 ישויות) · 424 → 3 (5) · 1820 → 1 «חתימות 1820» (2) · 631 → 1 (1) · 4029/9002 → אין. נושאים (topic_cards_public) אינם עולמות","רכיב קומפקטי אחד: שורה (קבוצה צבעונית) לכל עולם עם חומר, בלי כרטיס לכל עולם; אין סעיף כשאין עולם חי; שיוך gematria_words.world כמקור נפרד","כל שם עולם קיים במסד; אין שיוך מומצא; לא משויך נשאר גלוי; עולמות ושיטות הם שני סעיפים משלימים; אין שורה ריקה"],
+ ["גימטריה","שער המספרים: מצבי חיפוש (חישוב חי, הפוך, לפי שיטה, הצלבה בין שני ביטויים, מספר היום, חלונות פעילות, גילויים אחרונים)","ענף ההורה 9a79681f (קריאה בלבד; בלי cherry-pick) · number-gate","בעל שער המספרים · number_page_law v1","אבד בענף ההורה; בתצוגה הקודמת מצב חיפוש יחיד","ארבעה מצבים ברכיב אחד; חישוב חי מקומי להגדרת הרגיל; מספר היום לפי תאריך עברי; חלונות 24ש׳/7י׳/30י׳; עוגנים לפי קטגוריה; גילויים אחרונים","החישוב החי הותאם מול ערכי DB אך אינו פלט מנוע (הצגה בלבד); חלונות וגילויים מנתונים אמיתיים בקריאה בלבד"],
+ ["גימטריה","הצלבה נסתרת (מנגנון קנוני) · «הצלבה ברף» מול «התאמה מעניינת»","numberCoreProjection.fetchNumberHiddenCrossings","cross_vs_convergence_criteria v6 §2","בקוד (number-hidden-crossing); הורצה אמיתית: 3.12","שורות באותו רכיב; מוביל אוטומטי לפי הקשר ודירוג קנוני (נעיצה קיימת נשמרת); ≥3 שכבות עצמאיות = הצלבה ברף; שתי שיטות עצמאיות בלבד = התאמה מעניינת, לא נספרת כהצלבה","הרף לא הוחלש; פער תלות שיטות מועבר לבעל מנוע הגימטריה (נוסח בתוכנית 4טו)"],
+ ["גימטריה","מפגש בין שיטות (cross_method_intersection)","numberCoreProjection.deriveCrossings","cross_vs_convergence_criteria v6 (§1ב)","בקוד (number-cross-method-intersection)","נשאר נפרד ובתווית שלו; לא מוצג כהצלבה נסתרת · מסלול תצוגה משלו («מפגש בין שיטות») עם שיתוף שנושא את השותף בקישור","התווית «מפגש בין שיטות» אינה «הצלבה נסתרת»"],
+ ["גימטריה","התכנסויות / עץ התכנסויות","lock_convergence_tree · convergence_evidence","cross_vs_convergence_criteria v6 §3,5","נעול (lock_convergence_tree); «נבנה מחדש»","נפתח רק אחרי קבלה; עד אז טעימה מעץ החיבורים","לא נפתח; תנאי: קבלת עץ חדש"],
+ ["גימטריה","עוגנים (38 מספרי יסוד) ועוגן 1820","number_anchors","master_anchor_1820_law v1","בקוד (number-about, anchorFacts)","תווית עוגן בזהות ובפרופיל","העוגן מופיע רק לעוגנים מאושרים"],
+ ["גימטריה","חתימות","fetchNumberSignatures · nodes role=signature","number_page_law v1","בקוד; בעולם «חתימות 1820»","צ׳יפ חתימות בעולמות הנושא","חתימה לחיצה → ישות"],
+ ["גימטריה","Zero Scale (סולם הסדרי גודל)","fn_zero_scale · deriveZeroScale","zero_scale_law","בקוד","צ׳יפ «אותו שורש בסדר גודל אחר» בפרופיל/עץ","שכן קודם/הבא לחיץ"],
+ ["גימטריה","NumberDNA / ממשק הצלבה היסטורי","אין מקור 2029 עצמאי","cross_vs_convergence_criteria v6 §14 (חומר מיגרציה)","אינו מערכת 2029","לא משוחזר כמערכת; הקרנה בפרופיל העוצמה","אין מנוע/ציון DNA נפרד"],
+ ["גימטריה","ציר התגלות / ציר זמן","number-timeline · lock_reality (anon: פתוח)","number_page_law v1","בקוד; lock_reality פתוח","סעיף «ציר זמן» כשיש אירועים","מוצג רק כשיש; אין ציר ריק"],
+ ["גימטריה","שיטות מערכת · סולם האפס · גשרי שפה · ניווט מתמטי (מסלול ראשוני)","אופרטורים מספריים אמיתיים (8 מספרים) · גשרי שפה (10 ערכים רגילים) · mathOf","zero_scale_law · canonical_methods_registry_law v6 · number_page_law v1","בתצוגה הקודמת צומצמו לכותרות","עדשות בתוך משפחת «מתמטיקה ומערכת»: פירוק, מסלול (631 = הראשוני ה־115; 787 ← 138 ← צמח), סולם האפס, שיטות מערכת, גשרי שפה — רק כשיש חומר","מספר שלא נטען מציג רק מה שנגזר; גשרים ושיטות מערכת מוצגים רק לערכים שיש להם נתון אמיתי"],
+ ["גימטריה","מתמטיקה וראשוניות","number_math_profile · number-math-universe · number-prime-lens","number_page_law v1 (דטרמיניסטי)","בקוד","צ׳יפים; נפרד מגימטריה","לא מעורבב עם שיטות גימטריה"],
+ ["גימטריה","מסתתר/מתח המסתתר, gematria-reveal","mistater-tension · gematria-reveal","canonical_methods_registry_law v6","בקוד (סמנים בלבד; לא נבדקו בדפדפן)","נשארים בשכבת השיטה — מועמד לקבלה בשלב 3","לא הוכנס לתצוגה; נדרש בדיקה בבעלים"],
+ ["גימטריה","שלב שיטה מרחבי (spatial-method-stage, 3D)","spatial-method-stage · lock_guided_spatial","Spatial/3D (בעלים נפרד)","קוד קיים; lock_guided_spatial נעול","לא נפתח; לא עבר קבלה","אין פתיחה"],
+ ["ידע","פסוקים","number-verses","number_page_law v1","בקוד","סעיף פסוקים לחיץ לפי מקום · כל פסוק פותח עמוד יעד עם המקום המדויק","חזרה לפסוק המדויק"],
+ ["ידע","ראיות עם יעד מדויק (פוסט · פסוק · נושא · צופן · ציר זמן · חוקרים)","number-sources-content · number-verses · number-timeline · entity hub (קריאה בלבד)","number_page_law v1","בתצוגה הקודמת: כותרות בלבד","משפחה אחת «מקורות וראיות» עם עדשות; כל פריט פותח עמוד יעד; ציר זמן לפי חודשים; ייחוס חוקר","אי־התאמת ספירות בין קורא המספר לקורא הישות (1237 רגיל 35 מול 31; 1820 פסוקים 6 מול 8) מדווחת לבעלי הקוראים, לא מוסתרת"],
+ ["ידע","צפנים (ELS)","lock_els פתוח · ELS capability register","ELS owner","בקוד; דגל פתוח","כניסה מהמספר לצופן באותו הקשר","חזרה מדויקת"],
+ ["ידע","פוסטים, מקורות, גלריות, סרטונים","number-sources-content · lock_galleries (anon נעול)","number_page_law / publishing","בקוד; גלריות לנרשמים","פוסטים פתוחים; גלריות לפי הדגל","לא נפתח דגל גלריות בלי אישור"],
+ ["ידע","אנשים וחוקרים","number-people","number_page_law v1","בקוד — חלקי (לפי שם, אין צבירה לפי מספר)","צ׳יפ חוקרים; הצבירה = פער · ייחוס חוקר מוצג בפריט ובצ׳יפ «חוקרים» בעדשת המקורות","פער מדווח"],
+ ["ידע","משפחות מספרים ועץ חיבורים","number_neighbors · factorLinks","number_page_law v1","בקוד","עץ + טעימה; מלא במצב מחקר","לחיץ, חזרה מדויקת"],
+ ["ידע","מסע «קח אותי» / שער מסע","number-journey-gate · fx_number_journey","number_page_law v1","בקוד; fx_number_journey פעיל; מסע חיים פרטי נעול","שער מסע ציבורי בנושא; מסע החיים נשאר פרטי","אין חיבור אוטומטי למסע חיים"],
+ ["ידע","ממלכת המספרים","תצוגה מקדימה בלבד","Kingdom owner","תצוגה מקדימה","קישור מסע בלבד","לא הורחב"],
+ ["מחקר","היכל (שער מחקר עמוק)","number-deep-research-gate · lock_heichal + lock_research(anon)","Heichal one-tree · site_flags_lock_law v3","נעול (שני דגלים)","מצב מחקר בעץ אחד; נפתח בהחלטה","דורש פתיחה משולבת של שני הדגלים; לפי הביקורת העצמאית הפתיחה בציבור דורשת גם עבודת קוד (לא נבדק בקוד בשלב זה) — OPEN, לא תלוי בתצוגה"],
+ ["מחקר","רזיאל (מלווה, מיקרו)","buildRazielMicro · lock_raziel_site","raziel_companion_layer_law v3","נעול","כפתור בכל דף; לא פותח אוטומטית","אין שיחה בלי לחיצה; פתיחה ציבורית — כמו ההיכל, לפי הביקורת העצמאית דורשת בדיקת קוד לפני קביעת דגל"],
+ ["מחקר","ניתוח AI · חבילת עובדות מורחבת + הצעת עלות","NumberAiAnalysis2029 · ai-analyze (kind=number)","ai_analyze_contract v4 · ai_engine_contract v2","קצר (400 טוקנים, haiku); long=3200 (sonnet-5) קיים בשרת; חבילת העובדות הנוכחית חלקית","חבילה מורחבת: כל השיטות, ביטויים בסדר קנוני, הצלבות ברף/מעניינות, עולמות חיים, מקורות וציר זמן; ארוך בלחיצה ובמכסה; לא הורץ מודל","אין הפעלה בטעינה; מכסה גלויה לפני לחיצה; עלות מוצגת כהצעה בלבד · «עובדות מאומתות» מפרידות הצלבות ברף, התאמות מעניינות ומפגשי שיטות; אין ספירה משותפת כ«הצלבות מאומתות»"],
+ ["מחקר","בית מדרש","Beit Midrash learning projection","Beit Midrash owner","בקוד; lock_books פתוח","דלת «העמקה» + חזרה מדויקת","חזרה לנקודה"],
+ ["מחקר","מצב מחקר: עדשות, מפה, ממצאים שמורים","activity_2029 · Research Context","Research OS","בקוד","שמירה = פעולה אנושית בלבד","AI לא מקנוני ולא מפרסם"],
+ ["מחקר","בחירת מחקר במגירה ובמסע (מיקוד, התחלה, הוספת צעד, שמירה, חידוש)","research_workspace_law v5 · activity_2029","Research OS · research_workspace_law v5","המיקוד אבד בפתיחת דף מלא; אין מסע","«פתחו דף מלא» שומר את השיטה והביטוי המסומנים; מסע: התחלה, צעד, שמירה (אורח: כניסה והמשך), חידוש","flows7: המיקוד נשמר; המסע נשמר ומשוחזר בתצוגה (סימולציה, לא כתיבה למסד)"],
+ ["מדידה","מונים והיסטוריה — מונה קומפקטי אחד (החלטת בעלים 3.12, מעדכנת את 29.11)","research_pulse_2029 (מונה צפיות אנושי קנוני, חלון 30 יום) · page_views (היסטורי) · site_visits","traffic_intelligence_law v14 + נוסח עדכון 4יא (לאישור)","קיים רק רינדור אחד לדף מספר (תצוגה) + דף סטטיסטיקה; בקוד חמישה רינדורים נפרדים (SectionPulse/ActivityPulse/NowPulseLine/Stats2029Page/CalculatorPulseLine — לא נקראו אחד אחד)","«N צפיות» + «פרטים» בלחיצה; בדף מספר ובדף סטטיסטיקה; רצפה 10 אירועים · 5 סשנים; מתחת לרצפה אין מונה ואין סעיף; ביטוי/פוסט/צופן — אין מונה עד קיום מקור קנוני לפריט","חישובים וחיפושים אינם צפיות (יחידה נפרדת בפירוט); בוטים/היסטוריה/חלון/מקורות — בפירוט בלבד; לא ממציאים ולא מחברים מקורות לא תואמים"],
+ ["מדידה","פרופיל עוצמה + חמש דרגות (הצעת תצוגה)","number-result-summary · pulse (stage)","cross_vs_convergence_criteria v6 §5, §13","בקוד: ספירות שכבות בלבד; חמש הדרגות ההיסטוריות — היו לפי ציון (44136aa264)","שבעה ממדים + דרגה 🤍❤️💙💜👑 לפי כללים ו«למה» בלחיצה; דופק מחקר רק עם ציר ראיות","אין ציון/נוסחה כוללת; אין פופולריות בדרגה; הדרגה לאישור ZURIEL"],
+ ["מערכת","מעטפת, מלווה שמאלי, אי פקודה, חזרה מדויקת","System Frame · #1630 (מתאר פוסט)","System Frame contract v2","בקוד; המלווה לא מורכב מאז 1.11","מלווה מורכב לפי החלטת 3.12; בנייד גיליון הקשר","חזרה מדויקת נשמרת"],
+ ["מערכת","שמירה, שיתוף, כניסה","activity_2029 · ShareActions","Personal Area owner","בקוד: שיתוף עם עותק קישור בלבד, שני כפתורי שיתוף, שמירה שנעצרת בכניסה בלי המשך","שיתוף אחד בשורת הפעולות; הקישור נושא method=‎, with=‎/via=‎, phrase=‎; שיתוף ממצא; שיתוף לקהילה → כניסה → כתיבה; שמירה, מעקב ושמירת מסע של אורח עוצרות בכניסה וממשיכות לפעולה הממתינה","flows7: שיתוף אחד; קישור נושא שיטה ושותף; המשך אחרי כניסה (סימולציית תצוגה); אין כתיבה ציבורית אוטומטית"],
+ ["מערכת","מסע החיים, אזור אישי, הרשאות מנהל, LeadOrderEditor","lock_life_journey · isAdmin","Personal/Admin owners","פרטי/מנהל","לא נפתח; מוגן","אין חשיפה ציבורית"],
+ ["מערכת","מוכנות לאנגלית","מילון תרגום בתצוגה בלבד · החלפת כיוון","בעלות על מוכנות השפה באתר לא אומתה — מדווח","אין","מתג EN/עב; כיוון LTR; ביטויים וציטוטים נשארים בשפת המקור","flows7: dir=ltr, אין שבירת פריסה; תרגום מלא של האתר לא נבדק"],
+ ["מערכת","קומפקטיות — כלל חוצה (V2 §8.4 מוצע)","Design V2 §8, §8.3, §14.12","Design V2","אין סעיף כזה היום (§8 צפיפות, §8.3 תוכן לפני כניסה)","כל עולמות/שיטות/הצלבות/פסוקים/ממצאים/מקורות ברכיב אחד, בשורות או קבוצות צבעוניות","בלי כרטיס לכל פריט, בלי גובה מלאכותי, בלי חלל ריק, בלי סעיף בלי תוכן"],
+ ["מערכת","ספיר מלכותי — אושר","Design V2 §6.1 (היקף: מספר-לילה)","Design V2","אושר 3.12 (החלטת בעלים)","מיושם בתצוגה לפי §6.1","לא מורחב מעבר להיקף"],
+ ["מערכת","מנויים ומכסות — מחשוב, כלי AI ושירותים; לא הסתרת ידע ציבורי","Access & Entitlement v5 · number_page_law שכבה 3 · platform_tiers_law/subscribe_gate_law/ai_quota_law (לא נמצאו בתווית)","Access & Entitlement Foundation v5","החלטה: כל ידע ומחקר מותר פתוחים; מנוי = משאבי חישוב ושירותים","נוסחי התאמה בתוכנית 4טז (טקסט בלבד, לא נכתב ל־DB)","נדרש אישור ZURIEL לכל חוזה; בלי כתיבה ל־DB"],
+ ["מדידה","דף סטטיסטיקה — אותו רכיב מונה","research_pulse_2029 (anon)","traffic_intelligence_law v14","קיים Stats2029Page (לא נקרא בפירוט); הנתונים כאן אמיתיים (3.12)","צפיות · חישובים · חיפושי צפנים כמונים נפרדים; מספרים נצפים; לפי אזור; פירוט בלחיצה","אין חיבור היסטוריה לא תואמת; אין ספירה מומצאת"],
+ ["מערכת","רשת קהילה, פורום","lock_forum (מנהל בלבד)","Community owner","נעול","לא נפתח","—"]
 ];
 const JOURNEY_ACC=[
- ['בית → עולם → מספר','קישור מספר מעולם פותח דף מספר/חלונית','smoke בתצוגה: עובר; בקוד: exact return','לא נבדק חי'],
- ['מחשבון → דף ביטוי','חישוב קנוני ושמירת ההקשר','תצוגה: עובר; CalculatorCompare2029 קיים','לא נבדק חי'],
- ['דף מספר → דף ביטוי → חלונית','אותה זהות ואותו מקור','תצוגה: עובר','לא נבדק חי'],
- ['חלונית → דף מלא → חזרה','חזרה למקום הקריאה','תצוגה: עובר (גלילה+סעיף)','לא נבדק חי'],
- ['דף → היכל (מצב מחקר)','נעול בחי; פתוח ביעד','תצוגה: עובר בשני המצבים','חסום: lock_heichal'],
- ['דף → פסוקים','קישור לפסוק + חזרה','לא בתצוגה (פריט נתון); בקוד number-verses','דורש בדיקה בענף מימוש'],
- ['דף → צפנים (ELS)','כניסה עם שמירת מספר/שיטה','תצוגה: עובר; לא נבדק מול מנוע','דורש בדיקה בענף מימוש'],
- ['דף → בית מדרש','דלת העמקה + חזרה','תצוגה: עובר','לא נבדק חי'],
- ['דף → רזיאל','שאלה מוצעת, ללא הפעלה אוטומטית','תצוגה: עובר; lock_raziel_site נעול','חסום: lock_raziel_site'],
- ['דף → AI → ממשיכים','לחיצה בלבד; זיכרון סשן','תצוגה: עובר; הטקסט דוגמה','מודל לא הורץ'],
- ['דף → הקרנת אורח אמיתית','אותה הקרנה כמו Number2029Page, כאורח (anon) מול Supabase חי','הורצה ב־Node: fetchEntityHubProjection האמיתי + מפתח anon + RLS אמיתי; בקרות שליליות (פורסם/לא מאומת/ai_analysis_log/page_views/site_visits/work_log נחסמו)','לא הורץ בדפדפן כאורח (BAD_BOT); דורש /check-site']
+ ["בית → עולם → מספר","קישור מספר מעולם פותח דף מספר/חלונית","smoke בתצוגה: עובר; בקוד: exact return","לא נבדק חי"],
+ ["מחשבון → דף ביטוי","חישוב קנוני ושמירת ההקשר","תצוגה: עובר; CalculatorCompare2029 קיים","לא נבדק חי"],
+ ["דף מספר → דף ביטוי → חלונית","אותה זהות ואותו מקור","תצוגה: עובר","לא נבדק חי"],
+ ["חלונית → דף מלא → חזרה","חזרה למקום הקריאה","תצוגה: עובר (גלילה+סעיף)","לא נבדק חי"],
+ ["דף → היכל (מצב מחקר)","נעול בחי; פתוח ביעד","תצוגה: עובר בשני המצבים","חסום: lock_heichal"],
+ ["דף → פסוקים","קישור לפסוק + חזרה","תצוגה (flows7): פריט פסוק פותח עמוד יעד עם המקום המדויק וחוזר; בקוד number-verses","בדיקה מול הקורא האמיתי בענף מימוש"],
+ ["דף → צפנים (ELS)","כניסה עם שמירת מספר/שיטה","תצוגה: עובר; לא נבדק מול מנוע","דורש בדיקה בענף מימוש"],
+ ["דף → בית מדרש","דלת העמקה + חזרה","תצוגה: עובר","לא נבדק חי"],
+ ["דף → רזיאל","שאלה מוצעת, ללא הפעלה אוטומטית","תצוגה: עובר; lock_raziel_site נעול","חסום: lock_raziel_site"],
+ ["דף → AI → ממשיכים","לחיצה בלבד; זיכרון סשן","תצוגה: עובר; הטקסט דוגמה","מודל לא הורץ"],
+ ["דף → הקרנת אורח אמיתית","אותה הקרנה כמו Number2029Page, כאורח (anon) מול Supabase חי","הורצה ב־Node: fetchEntityHubProjection האמיתי + מפתח anon + RLS אמיתי; בקרות שליליות (פורסם/לא מאומת/ai_analysis_log/page_views/site_visits/work_log נחסמו)","לא הורץ בדפדפן כאורח (BAD_BOT); דורש /check-site"],
+ ["שער המספרים — ארבעה מצבי חיפוש","ביטוי · מספר הפוך · לפי שיטה · הצלבת שני ביטויים; חישוב חי; מספר היום; חלונות; גילויים","תצוגה (flows7): כל ארבעת המצבים, החישוב החי (1237 ברגיל), חלונות 24ש׳/7י׳/30י׳, מספר היום, גילויים אחרונים","מנוע החישוב והחיפוש הקנוניים בענף מימוש; חישוב חי בתצוגה אינו פלט מנוע"],
+ ["דף מספר → בחירת שיטה → העמקה","בחירה משנה את הרשימה, מסמנת ופותחת העמקה באותה שיטה; «עוד N» במקום","תצוגה (flows7): רשימה משתנה, אריחי אותיות מסתכמים ל־1237, אין «מתוך 24»","לא נבדק מול המרשם החי (32 שיטות פעילות לפי הביקורת)"],
+ ["דף מספר → מעקב (number:<n>)","יעד · זהות · ערוץ; אורח עובר כניסה וממשיך","תצוגה (flows7): שלושה שלבים; אין מעקב בדף ביטוי; המשך אחרי כניסה","התראה בפועל, ערוצים ומנוי — אצל בעל המעקב; לא נבדק"],
+ ["דף → שיתוף → קישור / ממצא / קהילה","שיתוף יחיד; הקישור נושא שיטה ושותף; שיתוף לקהילה דרך כניסה","תצוגה (flows7): קישור עם method= ו־with=; שיתוף לקהילה → כניסה → כתיבה","קבלת הקישור בדפדפן חי וכרטיס שיתוף (OG) — לא נבדקו"],
+ ["מגירה → דף מלא → מסע מחקר","המיקוד נשמר; התחלה, צעד, שמירה (אורח: כניסה), חידוש","תצוגה (flows7): מיקוד נשמר; מסע נשמר ומשוחזר (סימולציה)","שמירה למסד ושחזור בין מכשירים — לא נבדקו"],
+ ["דף → מפגש בין שיטות → עמוד מפגש","עמוד נפרד בתווית שלו; שיתוף עם שותף","תצוגה (flows7): מעבר לעמוד, שיתוף נושא את השותף","חישוב המפגשים בפועל (cross_method_intersection) — לא הורץ מחדש"],
+ ["דף → פריט מקור → עמוד יעד","פוסט/פסוק/נושא/צופן/ציר זמן/חוקר פותחים יעד מדויק","תצוגה (flows7): עמוד פריט ופסוק; עמודות ציר הזמן; ייחוס חוקר","עמודי יעד אמיתיים (פוסט, נושא, צופן) — בענף מימוש"],
+ ["דף → אנגלית","מתג EN/עב; כיוון LTR; בלי שבירת פריסה","תצוגה (flows7): dir=ltr; p7check ללא גלישה","תרגום מלא ותוכן נתון בשפת המקור — לא נבדק"]
 ];
 function presModal(){
   const grp=[...new Set(PRES_ROWS.map(r=>r[0]))];
@@ -1124,20 +1186,468 @@ function body(){
 }
 function render(){
   const st=$('#stage'); const sc=$('.screen'); const keep = sc? sc.scrollTop : 0;
-  st.className='stage vp-'+S.vp+' v'+V; st.setAttribute('data-theme',S.theme);
+  st.className='stage vp-'+S.vp+' v'+V+(CL?' vp-live':''); st.setAttribute('data-theme',S.theme); st.dir=S.lang==='en'?'ltr':'rtl'; st.lang=S.lang;
   st.innerHTML = frame(body());
   const scr=$('.screen'); scr.scrollTop = (S.pendingY!=null)? S.pendingY : keep; S.pendingY=null;
   const map=$('#secmap'); if(map) { const items=[...scr.querySelectorAll('[data-sec]')].map(e=>e.getAttribute('data-sec')); [...new Set(items)].forEach(s=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=s; b.dataset.act='jump'; b.dataset.s=s; map.appendChild(b); }); }
   fit();
-  $('#pv-state').textContent = S.state==='normal'?'רגיל':S.state==='loading'?'טעינה':'ללא תוכן';
+  const pvs=$('#pv-state'); if(pvs) pvs.textContent = S.state==='normal'?'רגיל':S.state==='loading'?'טעינה':'ללא תוכן';
   document.querySelectorAll('[data-pv]').forEach(b=>{ const [k,v]=b.dataset.pv.split(':'); b.setAttribute('aria-pressed', String(S[k]===(v==='true'?true:v==='false'?false:v))); });
   const lp=$('#logp'); lp.style.display=S.logOpen?'block':'none'; if(S.logOpen) lp.innerHTML=logHtml();
   const mo=$('#modal'); mo.style.display=S.modal?'flex':'none'; mo.innerHTML=S.modal?modalHtml():'';
   if(S.state==='loading'){ clearInterval(S.tm); S.loadT=Date.now(); S.tm=setInterval(()=>{ const e=$('#ldsec'); if(e) e.textContent=((Date.now()-S.loadT)/1000).toFixed(1); },100); } else clearInterval(S.tm);
-  if(S.route==='gate'){ const q=$('#q'); if(q && S.focusQ){ q.focus(); const l=q.value.length; q.setSelectionRange(l,l); } }
+  if(S.route==='gate'&&S.focusId){ const q=document.getElementById(S.focusId); if(q){ q.focus(); const l=q.value.length; try{ q.setSelectionRange(l,l); }catch(_){} } }
 }
-function fit(){ const sc=$('#scale'); const avail=Math.max(320,window.innerWidth-16); const w=S.vp==='desk'?1440:390; const z=Math.min(1,avail/w); sc.style.zoom=z; }
+function fit(){ const sc=$('#scale'); if(!sc) return; if(CL){ sc.style.zoom=1; return; } const avail=Math.max(320,window.innerWidth-16); const w=S.vp==='desk'?1440:390; const z=Math.min(1,avail/w); sc.style.zoom=z; }
 window.addEventListener('resize',fit);
+
+
+/* p7data — נתונים אמיתיים (קריאה בלבד, 3.12.2026) */
+const FAM={"424":[["רגיל",37,["אבל אשמים","אגם צרפי","אור בהיר","אור הזהר","איש חכם מאד","אמרו בגוים יהוה מלך","אִמְרוּ בַגּוֹיִם, יְהוָה מָלָךְ","אני המשיח","ארץ ים המלח","בטן הנחש","בנימין איראן","גוש הימין"]],["מילוי",1,["לוקוס"]],["מסתתר",18,["אהל המת","אהרן הכהן","אמר עם הספר","בנימין בן יעקב","דומם צומח חי מדבר","דרום","היכל יהוה קדוש","ולדימיר פוטין","חוץ לארץ","לאופרד","מהסח אל הפועל","מורד"]],["קדמי",3,["אליוט אליהו","כובע","עכוב"]],["ריבוע",2,["חקר","עזר"]],["גדול",18,["אור בהיר","אור הזהר","אני המשיח","דונלד טראמפ","האחדות","המשוגע","חיות","יה וה יקומ בעמלק","יציאה מהסגר","כדת","מעבר יבק","מצעד הגאוה מכעיס"]],["אתבש",9,["בל תשחית","גימטריות","התיקון הכללי","להתענג עליך","לשרה בן","נמצא","נשמה טהורה","שבעים פנים","שנת משיח יהוה"]],["אלבם",12,["אל אדני","גמר דין","חמש סלעים","יש גם דם","משה הרועה הנאמן","נגילה","נחל מצרים","ספסיבה","עבודה זרה","שאולין","ששים אמה","תיקון שלם"]],["אטבח",21,["אשת אוריה החתי","הגאל יבא בהיסח הדעת","הסתר אסתיר","ותרן","חיבי מיתות","חסרות ויתרות","יסוד כל התורה","כישוף","כתר המלוכה","לשון","מדבר סיני","מלכות הרשעה"]],["אותיות אחרי",10,["אלגוריתם","העלאת ניצוצות","חלל האויר","יבשת","יורה דעה","מנחם בן עמיאל","מסגר","מסתבר","רביעית","תשבי"]],["אותיות לפני",17,["אהל","איחוד","אלה","דבר שבמנין","דיאטה","ועלו מושעים","זהירות","זוג בבואה","חד גדיא","חור שחור","לאה","מדבר במספרים"]],["מילוי בלבד",11,["הוא הינוקא","חץ","יהוה ימלך לעולם","כסא המלך","מעצר","מצרימה","מצרע","מרצע","ערלה","צב","צח"]],["משולש גדול",3,["אליוט אליהו","כובע","עכוב"]],["מסתתר גדול",11,["אהל המת","היכל יהוה קדוש","לאופרד","מהסח אל הפועל","מורד","מחלקת","מחלת","מרגוע","רגיל רת","תרגיל","תרנגול"]],["ריבוע גדול",2,["חקר","עזר"]],["משולש מילה",2,["חקר","עזר"]],["משולש הפוך",11,["היהודים","לבנים","ליקוי","מילון","מסלול","עצמאי","צילום","קדקד","קיפוח","רקח","שמחה"]],["משולש מדרגות",13,["היהודים","העלם אחד","לבנים","ליקוי","מילון","מסלול","עידן זנה","עצמאי","צילום","קדקד","קיפוח","רקח"]],["רגיל+מילוי",6,["מכון","ממון","מסלה","מעל","נמוך","עמל"]],["רגיל+מסתתר",8,["אור דוד","הוא בן דויד בימינו","חיצוני","טוב רע","מלך העולם","מלך לעולם","קונה הכל","רב אחא"]],["רגיל+משולש",4,["גזלן","יחס","נגזל","נחל"]],["משולש מילה+משולש הפוך",4,["בדק","דבק","נון","עול"]],["איק בכר",11,["בית הכסא","בלתי","ברית אברהם אבינו","חזקת כשרות","חיוביות","יבלת","לשון קשה","פיפיות","פסלת","צפנת פענח","שתים עשרה האבנים"]]],"631":[["רגיל",13,["דינא דמלכותא דינא","האר״י הקדוש","הבחירות","הצניעות","הַצְּנִיעוּת","יהוה מצמיח אותי","מלך ישראל","מתחיל במצוה","נס נתניהו","נפתלי בנט","סיום תהליך הגאולה","עתי אלהים אדני"]],["מילוי",8,["בועז","בעלה","הרן","חליצה","כניעעעה","נהר","ענישה","רנה"]],["מסתתר",6,["גימטריה קטנה","יצאו מן הגלות","מגו דזכי לנפשיה","משכב בהמה","קיבוץ גוליות","קיבוץ גליות"]],["קדמי",11,["חמסן","חק","טיפול","מחניים","מחסן","מנוסה","מסלול","נחסם","נילוס","סילון","קח"]],["ריבוע",3,["בושה","דעה את יהוה","עגל מסכה"]],["גדול",10,["אבוא היום","דינא דמלכותא דינא","האר״י הקדוש","הבחירות","הצניעות","הַצְּנִיעוּת","יהוה מצמיח אותי","מתחיל במצוה","נס נתניהו","נפתלי בנט"]],["אתבש",11,["אכסדרה","בת יחידה","דשון מזבח","המשיח כבר פה","ונשמחה בו","חנוך בן ירד","יום תרועה יהיה לכם","סוד רוח יהוה","שכינתך הקדושה תצלח עלי","שניאורסון","שר האופים"]],["אלבם",13,["אייל","דור המשיח","חרב המשיח","טרף בפיה","יפתיע","כבד לב פרעה","מגו במקום עדים","מלחמות יה בעמלק","מלכות בעולם","סוד הגאולה התשפ״ו","סוף החרדים","סתם יינם"]],["אטבח",8,["אחת שתים","בינת אושר מיכל","גוף האדם","השכינה בעתה אחרי גדול","השכינה בשיא תפארתה","כלב בן יפנה","מי הירדן","מלך ישראל מתגלה"]],["אותיות אחרי",5,["אור קדמון","סמאל נחש","ספר המצוות","צבא השמים","תבנית המשכן"]],["אותיות לפני",5,["ברק אובמה","גאולה קרובה","התגלות","יד תחת יד","מבשרת"]],["מילוי בלבד",3,["אכילת פרס","חליצת תפילין","כמשפטם"]],["משולש גדול",6,["חק","טיפול","מנוסה","מסלול","נילוס","קח"]],["מסתתר גדול",5,["גימטריה קטנה","טילים","מגו דזכי לנפשיה","משכב בהמה","סודך פלא"]],["ריבוע גדול",5,["בושה","דעה את יהוה","האדם","מה בכך","עגל מסכה"]],["משולש מילה",3,["בושה","גדולה לגימה","הכהן הגדול"]],["משולש הפוך",3,["אמצע","ירמיהו","רחל מבכה"]],["משולש מדרגות",3,["אדם קדמון","אמצע","ירמיהו"]],["רגיל+מילוי",2,["מצפן","פעמים"]],["רגיל+מסתתר",4,["אבא דבריאה","בנים קטנים","כל דאלים גבר","שחיטה"]],["רגיל+משולש",5,["אגם מים","חוסן","נוסח","עיגול","פלגא"]],["איק בכר",5,["אלהי יעקב","התוכנה האנושית","מודה בקנס","צורבא מרבנן","תפלה ותשובה"]]],"1237":[["רגיל",31,["אהבת דוד מלך ישראל חי וקיים","אתר הגרעין בפורדו","במקדשך השלישי בזמן הזה","בני ישמעאל אחרית הימים","גדעון איזנקוט ראש הממשלה","וראית את אחרי","יהודי אמיתי נלחם בקונספירציה","יהוה ישמח במשיחיו בעתה","יתנו לך כתר מלוכה","כה אמר יהוה אלהי ישראל עליך ברוך","כֹּה אָמַר יְהוָה אֱלֹהֵי יִשְׂרָאֵל עָלֶיךָ בָּרוּךְ.","כח המשיח השליטה בתודעה"]],["מילוי",10,["אהיה עבדך","אובססיבי","אלהים התהלך כאן","אני אל השמש","זוגיות אמת","כסא אליהו הנביא","לוחם אור","עתי אדני","שלמי נזיר","שפך עליהם זעמך"]],["מסתתר",18,["ארון יהוה בעתה","אשרי עם ישראל","אתה הוא אחרון","דעאש בעת זאת","ההתגלות","התגלות","התהוות בן דוד","התחלת הגאולה","התמוטטות יוון","לך אלי תשוקתי","מבצע שאגת הארי","מסרים של המשיח"]],["קדמי",6,["אפרח","בן זקונים","כינור דויד","פרגוד","רפואה","שאולה"]],["ריבוע",7,["אמריקא","גל רובין אח הגדול","גלוי המשיח","זכו למצוות","כט אלול סבלנות","כתר חכמה","פח אשפה"]],["גדול",15,["אור מים רקיע","המלך בסתר","הר הזיתים","וישלח יעקב מלאכים","וראית את אחרי","יה וה עם ישראל","יהוה ישמח במשיחיו בעתה","כח המשיח השליטה בתודעה","לשרה בן","מחשבה טובה מצרפה למעשה","מלחמת השחרור","משכן הקבע"]],["אתבש",6,["הישועה היא בעתה","כסא דויד בימינו","פתאם יבוא","פִתְאֹם יָבוֹא","קניתי איש את יהוה","קָנִיתִי אִישׁ אֶת יְהוָה"]],["אלבם",2,["מלכות דויד לעולם ועד","שני עשר שבטי ישראל"]],["אותיות אחרי",5,["אהבת דוד מלך ישראל חי וקיים","אתגלה כמשיח בעוד שבועיים","ירכתי צפון ולדמיר פוטין","שיר של יום","שמשון הגבור"]],["אותיות לפני",4,["ביאתי לציון ירושלם","האמת נעדרת","ואציעה שאול הנך","מה היא שנת המשיח"]],["מילוי בלבד",2,["אפרסם שם יהוה בעולם","טיפה סרוחה"]],["הכפלה",1,["בטול יחוד"]],["משולש גדול",5,["אפרח","כינור דויד","פרגוד","רפואה","שאולה"]],["מסתתר גדול",13,["דוד המלך כאן","דעאש בעת זאת","ההתגלות","התגלות","התחלת הגאולה","מבצע שאגת הארי","עלות השחר","עמלק האחרון מי הוא","פיתוי הנחש","רוח אלהים תצלח","שערי קדושה","שש מאות אלף"]],["מילוי דמילוי",3,["ספינה","פנסיה","שלווה"]],["הכפלה גדולה",1,["בטול יחוד"]],["ריבוע גדול",10,["אמריקא","גלוי המשיח","זכו למצוות","חזון למועד","טבור העולם","כט אלול סבלנות","כתר חכמה","מקוה המים","עז פנים","פח אשפה"]],["משולש מילה",1,["אמריקא"]],["משולש הפוך",1,["דוד המלך כאן"]],["משולש מדרגות",4,["איש אלהים","המשיח כאן","חודש אב","משה מרדכי"]],["רגיל+מילוי",4,["יפתיע","מה נפשך","סנפיר","פך השמן"]],["רגיל+מסתתר",2,["מגלת קלף","סוף הדת הגיע"]],["רגיל+משולש",3,["אור הגאולה","סוד עיגולים","קונה הכל"]],["איק בכר",8,["הוא זרע דויד המלך","הוא יבנה בית לשמי","ובניסן עתידים להגאל","ישועות מלכו","מושיע ישראל האחרון","מי שמע כזאת","שעבוד מלכיות","שִׁעְבּוּד מַלְכֻּיּוֹת"]]],"1820":[["רגיל",34,["אחת ארבע שבע ושתיים","אין סוף אין קץ אין תכלית אין מספר","אם עד תכלית שדי תמצא","ארבע עשרה תינוקות","את הכבש אחד תעשה בבקר","בין הבתרים שבועת גאולה לאברהם","בנשמת הרב מנחם שניאורסון","בעת עת עת זאת","בשתי שבתות","ההסכם שלשים לשישי יכשל","המשיח בדרך צריך להתעורר","הנני עשה חדשה עתה תצמח"]],["מילוי",12,["גלוי סוד יהוה בעתה","ההתגלות הנוראה","ובתורתו","יושב בממד","כי הגדיל יהוה לעשות","סודך פלא משיח","סערות תימן","פיתוח עצמאות","פרס תיפול השנה","שושן הבירה","שחרור","תאווה למקדשך"]],["מסתתר",6,["אשחרר את מלך ישראל","כח במרחשון התשפז","מלכות דויד בעשירי בטבת","נשמת משיחו תנוח","רישא דלא ידע ולא אתידע","תנוח עלי חכמת המתמטיקה"]],["קדמי",8,["אחדות יהוה בגאולה","בעור חמץ","המשיח בימינו","זה היום עשה יהוה","כאן משיח ואליהו","כרטיס כניסה","עת","תמלך"]],["ריבוע",12,["אתה נבחרי למלך","בראק חוסיין אובאמה עמלק","הוא למענך לנצח נצחים","המשיח גר בארץ","יהוה מצמיח אותי לדויד","ימשחהו למלך","ישב בסתר","מתאוה","עמלק אובאמה חוסיין בראק","קורס גימטריה","תואר","תנין"]],["גדול",26,["איש האלהים משיחך","אמיר אוחנה נעלם באומן","ארבע עשרה תינוקות","את הכבש אחד תעשה בבקר","בעת עת עת זאת","בשתי שבתות","דמשק תחרב בזמן הזה","המן על העץ","הנני עשה חדשה עתה תצמח","התגלות המשיח תריג","חזרת השץ","חלות יין נרות"]],["אתבש",3,["אליהו הנביא יתגלה","אני הגואל האמיתי","וארבע מאות איש עמו"]],["אלבם",1,["וילך יוסף אחר אחיו"]],["אטבח",1,["בין הבתרים שבועת גאולה לאברהם"]],["מילוי בלבד",9,["אלחם בברק","אני משיחו האמיתי האחרון","בני בכרי ישראל","הגאל יתגלה בהיסח הדעת","המשיח יליד קאזה במילוי","לוט צמח דויד","מלכות דויד למלך המשיח","מצוה הבאה בעברה","נשיא ארהב ירצח"]],["הכפלה",1,["מזבח הזהב"]],["משולש גדול",4,["אחדות יהוה בגאולה","המשיח בימינו","כרטיס כניסה","עת"]],["מסתתר גדול",6,["מלכות דויד בעשירי בטבת","משיח בן דוד עבדך","נשמת משיחו תנוח","ערל שפתים","רישא דלא ידע ולא אתידע","תנוח עלי חכמת המתמטיקה"]],["מילוי דמילוי",1,["לויתן"]],["מילוי דמילוי גדול",1,["יום"]],["הכפלה גדולה",1,["מזבח הזהב"]],["ריבוע גדול",14,["חוץ למקומו","יהוה מצמיח אותי לדויד","ישב בסתר","כתר אלהים","לי מלכות עולם","משיח בן דוד","מתאוה","נחשף סוד","סדר חדש בעולם הגאולה","סוד גן עדן","צלצל כנפים","קורס גימטריה"]],["משולש מילה",5,["מלכות גל","מתאוה","עצי הלבנון","תואר","תנין"]],["משולש הפוך",3,["חורש","מסכת","משיחך בזמן הזה"]],["משולש מדרגות",7,["המן הרשע","חורש","טרף טרף יוסף","מסכת","מפריס פרסה","נשיא ארהב ירצח","ספר התניא"]],["רגיל+מילוי",14,["אחדות","הגאולה בעתה","הר הזיתים","וסגרת","ועליך יזרח יהוה","ותסגר","יעקב יקבל וו","כעס המציאות","מכת מדינה","משיח יבוא","סוגרת","סלמנדרא"]],["רגיל+מסתתר",8,["אל תירא כי עמך אני","בקרקע המשכן","דמעת משיח","השם המפרש","משיח משיח","קץ עמלק בעתה","קרקפתא","שנתים"]],["רגיל+משולש",2,["הוא שליח יהוה","שכינה"]],["משולש מילה+משולש הפוך",6,["אבוא בניסן","השטן","חושן","חשון","עבדך אלהים","תנה"]]],"4029":[["מילוי דמילוי גדול",2,["טיפש","פטיש"]]],"9002":[]};
+const TLM={"424":{"n":79,"kinds":{"graph-relation":59,"research-object":19,"graph-entity":1},"first":"2026-06-16","last":"2026-11-06","months":[["2026-06",31],["2026-07",14],["2026-08",1],["2026-09",13],["2026-10",19],["2026-11",1]],"research":19,"src":12},"631":{"n":37,"kinds":{"research-object":30,"graph-relation":6,"graph-entity":1},"first":"2026-08-07","last":"2026-10-22","months":[["2026-08",4],["2026-10",33]],"research":30,"src":6},"1237":{"n":154,"kinds":{"research-object":20,"graph-relation":133,"graph-entity":1},"first":"2026-06-16","last":"2026-11-12","months":[["2026-06",65],["2026-07",11],["2026-08",1],["2026-09",56],["2026-10",19],["2026-11",2]],"research":20,"src":12},"1820":{"n":125,"kinds":{"research-object":43,"graph-relation":81,"graph-entity":1},"first":"2026-06-16","last":"2026-10-22","months":[["2026-06",40],["2026-07",9],["2026-08",8],["2026-09",30],["2026-10",38]],"research":43,"src":24},"4029":{"n":0,"kinds":{},"first":null,"last":null,"months":[],"research":0,"src":6},"9002":{"n":0,"kinds":{},"first":null,"last":null,"months":[],"research":0,"src":0}};
+const VREFS={"424":["במדבר 13:12"],"631":["יהושע 15:56"],"1237":["שמות 1:20","ירמיהו 45:2","משלי 18:3","נחמיה 12:15"],"1820":["דברים 27:18","שמואל א 15:27","מלכים א 3:10","תהלים 96:12","משלי 4:15","איוב 15:13"],"4029":["שמות 27:15","ויקרא 5:18","יהושע 16:5","מלכים א 20:5","מלכים ב 18:24","ישעיהו 36:9"],"9002":[]};
+const SYS={"17":{"zero":{"core":17,"chain":[17,170,1700,17000,170000]}},"358":{"zero":{"core":358,"chain":[358,3580,35800,358000,3580000]}},"424":{"zero":{"core":424,"chain":[424,4240,42400,424000,4240000]}},"631":{"zero":{"core":631,"chain":[631,6310,63100,631000,6310000]}},"1237":{"zero":{"core":1237,"chain":[1237,12370,123700,1237000,12370000]},"one":{"unit":1000,"rem":237}},"1820":{"zero":{"core":182,"chain":[182,1820,18200,182000,1820000]},"one":{"unit":1000,"rem":820},"nav":182},"4029":{"zero":{"core":4029,"chain":[4029,40290,402900,4029000,40290000]}},"9002":{"zero":{"core":9002,"chain":[9002,90020,900200,9002000,90020000]}}};
+const BRIDGES={"17":[["טוב","good","en","ערך משותף"]],"32":[["כבוד","glory","en","ערך משותף"]],"70":[["סוד","Secret","en","ערך משותף"]],"75":[["כהן","priest","en","ערך משותף"]],"76":[["עבד","slave","en","ערך משותף"]],"80":[["כס","throne","en","ערך משותף"]],"135":[["טיפול","treatment","en","תרגום"],["פילוט","pilot","en","תעתיק"]],"204":[["נצחון","victory","en","תרגום"]],"323":[["שיחה","conversation","en","תרגום"]],"358":[["משיח","Messiah","en","תעתיק"],["משיח","мессия","ru","תעתיק"]]};
+const GATE={"win":{"24":{"views":564,"rows":[]},"168":{"views":3764,"rows":[[345,30],[631,26],[10,22],[1237,11]]},"720":{"views":8274,"rows":[[345,77],[631,26],[10,22],[1237,15],[358,14],[14,13]]}},"anchors":[[14,"דוד ומלכות"],[16,"יסודות"],[17,"יסודות"],[26,"שמות הקדושה"],[45,"משיח וגאולה"],[59,"משיח וגאולה"],[73,"יסודות"],[86,"שמות הקדושה"],[111,"משיח וגאולה"],[116,"משיח וגאולה"],[123,"משיח וגאולה"],[156,"משיח וגאולה"],[216,"יסודות"],[223,"משיח וגאולה"],[321,"משיח וגאולה"],[333,"יסודות"],[358,"משיח וגאולה"],[414,"משיח וגאולה"],[456,"משיח וגאולה"],[496,"יסודות"],[506,"תודעה"],[566,"משיח וגאולה"],[590,"משיח וגאולה"],[611,"משיח וגאולה"],[665,"משיח וגאולה"],[776,"משיח וגאולה"],[787,"יסודות"],[878,"משיח וגאולה"],[974,"משיח וגאולה"],[1202,"משיח וגאולה"],[1234,"משיח וגאולה"],[1237,"משיח וגאולה"],[1820,"יסודות"],[1948,"משיח וגאולה"],[2137,"משיח וגאולה"],[2212,"משיח וגאולה"],[2216,"משיח וגאולה"],[2701,"תורה ואמונה"]],"disc":[{"v":1237,"ph":[["גדעון איזנקוט ראש הממשלה","רגיל"],["רוסיה איראן סין ארהב","מסתתר"]],"who":"יצחק שחר קנדרו","d":"26.11"},{"v":566,"ph":[["מתן כהנא","רגיל"]],"who":"יצחק שחר קנדרו","d":"26.11"},{"v":2368,"ph":[["משיח חכמת שלמה המלך נבואת משה רבינו","רגיל"]],"who":"יצחק שחר קנדרו","d":"26.11"}]};
+
+/* ===== שלב 7: משפחות שימוש · תצוגת גולש נקייה · מוכנות לאנגלית (עוקף הגדרות קודמות; ההצהרה האחרונה גוברת) ===== */
+const CL = !!window.CLEAN;
+Object.assign(S,{ lang:'he', fl:{}, gm:{}, more:{}, focus:null, follow:{}, login:null, steps:[], trails:[], gmode:'expr', q2:'', qm:'רגיל', win:168, fstep:1, xm:null, sfocus:null, calcI:{}, gtab:'day' });
+
+/* ---------- i18n: מילון ממשק (תוכן עברי נשאר עברי; מחרוזות שאינן במילון חוזרות לעברית) ---------- */
+const TR={'בית':'Home','עולם':'World','מספרים':'Numbers','היכל':'Heichal','צפנים':'Ciphers','מחשבון':'Calculator','בית מדרש':'Study hall','פוסטים':'Posts','קהילה':'Community','האזור שלי':'My area',
+ 'שמירה':'Save','נשמר':'Saved','שיתוף':'Share','מעקב':'Follow','במעקב':'Following','חלונית מהירה':'Quick view','פעולות':'Actions','כאן':'Here','עכשיו':'Now','עוד':'More','רזיאל':'Raziel',
+ 'זהות':'Identity','ביטויים':'Phrases','חישוב':'Calculation','עולמות':'Worlds','פירוק':'Factors','מסלול':'Route','סולם האפס':'Zero scale','שיטות מערכת':'System methods','גשרי שפה':'Language bridges',
+ 'פסוקים':'Verses','נושאים':'Topics','צפנים ':'Ciphers','ציר זמן':'Timeline','חוקרים':'Researchers','עץ':'Tree','סרגל':'Ruler','שכנים':'Neighbors','הצלבות':'Crossings','מפגש בין שיטות':'Method meeting',
+ 'הצלבה נסתרת':'Hidden crossing','התאמות מעניינות':'Interesting matches','שיטה':'Method','שיטות':'Methods','גימטריה':'Gematria','הגימטריה של':'The gematria of','מתמטיקה ומערכות':'Math & systems','מקורות וראיות':'Sources & evidence',
+ 'מפת החיבורים':'Connections','המשך מכאן':'Continue','גלו לי משהו':'Surprise me','חיפוש חדש':'New search','חזרה מדויקת':'Back to the exact spot','פתחו דף מלא':'Open full page','הוסיפו למסע':'Add to trail',
+ 'העתקת קישור':'Copy link','שיתוף ממצא':'Share finding','שיתוף בקהילה':'Share to community','התחברות':'Sign in','יצירת חשבון':'Create account','המשך':'Continue','סגירה':'Close','ביטול':'Cancel',
+ 'הקלידו מספר או ביטוי':'Type a number or phrase','ביטוי או מספר':'Phrase or number','הפוך: מספר ← ביטויים':'Reverse: number → phrases','לפי שיטה':'By method','הצלבת ביטויים':'Cross two phrases',
+ 'מספר היום':'Number of the day','חמים עכשיו':'Hot now','מספרי יסוד':'Anchor numbers','גילויים אחרונים':'Latest discoveries','24 שעות':'24 hours','7 ימים':'7 days','30 ימים':'30 days',
+ 'ניתוח AI':'AI analysis','הפעילו ניתוח AI מלא':'Run full AI analysis','שאלו את רזיאל':'Ask Raziel','מסע המחקר':'Research trail','התחילו מסע מכאן':'Start a trail here','שמרו מסע':'Save trail',
+ 'הצלבה ברף':'Qualifying crossing','צפיות':'views','אירועים':'events','פרטים':'Details','כל השיטות':'All methods','הגדרת השיטה':'Method definition','מתמקדים':'Focused on','נקו':'Clear',
+ 'מחובר':'Signed in','יציאה':'Sign out','תצוגה מקדימה':'Preview','עברית':'עב','מספר':'Number','ביטוי':'Phrase','זהות המספר':'Number identity','אין':'None','חיפוש':'Search','מצאו':'Find'};
+const t=(he)=> (S.lang==='en'&&TR[he])||he;
+
+/* ---------- עזרי מתמטיקה דטרמיניסטית ושימושים כלליים ---------- */
+const GL={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ך:20,ל:30,מ:40,ם:40,נ:50,ן:50,ס:60,ע:70,פ:80,ף:80,צ:90,ץ:90,ק:100,ר:200,ש:300,ת:400};
+const ragilOf=s=>[...String(s)].reduce((a,c)=>a+(GL[c]||0),0);
+const lettersOf=s=>[...String(s)].filter(c=>GL[c]);
+function mathOf(v){ v=+v; const f=[]; let x=v; for(let p=2;p*p<=x;p++){ let e=0; while(x%p===0){x/=p;e++;} if(e) f.push([p,e]); } if(x>1&&v>1) f.push([x,1]);
+  const prime=v>1&&f.length===1&&f[0][1]===1; let d=v<2?1:1; f.forEach(([,e])=>d*=e+1); const ds=String(v).split('').reduce((a,c)=>a+ +c,0);
+  return {f,prime,d,ds,txt:f.map(([p,e])=>e>1?p+'<sup>'+e+'</sup>':p).join(' × ')}; }
+function primeIndex(v){ if(!mathOf(v).prime) return null; let c=0; for(let k=2;k<=v;k++) if(mathOf(k).prime) c++; return c; }
+const ROUTE_PH={138:'צמח'};
+const fk=f=>S.route+'|'+f;
+const lensOf=(f,def)=>S.fl[fk(f)]||def;
+const lensBar=(f,list,cur)=>`<span class="lensbar" role="tablist">${list.map(([k,x])=>`<button class="lens" role="tab" aria-selected="${cur===k}" data-act="flens" data-f="${f}" data-k="${k}">${t(x)}</button>`).join('')}</span>`;
+const famHead=(title,badge,lens)=>`<div class="fam-h"><b>${title}</b>${badge?`<span class="badge">${badge}</span>`:''}<span class="sp"></span>${lens||''}</div>`;
+const HEB_FMT=(()=>{ try{ return {k:new Intl.DateTimeFormat('he-u-ca-hebrew',{timeZone:'Asia/Jerusalem',year:'numeric',month:'numeric',day:'numeric'}), l:new Intl.DateTimeFormat('he-u-ca-hebrew',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long'})}; }catch(e){ return null; } })();
+function hebrewDay(d=new Date()){ if(!HEB_FMT) return {key:d.toISOString().slice(0,10),label:d.toLocaleDateString('he-IL')}; const p=Object.fromEntries(HEB_FMT.k.formatToParts(d).map(x=>[x.type,x.value])); return {key:`${p.relatedYear||p.year}|${p.month}|${p.day}`,label:HEB_FMT.l.format(d)}; }
+function hashText(s){ let h=2166136261; for(const ch of String(s)){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+function numberOfTheDay(){ const pool=GATE.anchors.slice().sort((a,b)=>a[0]-b[0]); const day=hebrewDay(); const row=pool[hashText(day.key)%pool.length]; return {v:row[0],cat:row[1],label:day.label}; }
+const hotWin=v=>{ for(const w of [24,168,720]){ const r=GATE.win[w].rows.find(x=>x[0]===v); if(r) return [w,r[1]]; } return null; };
+const WLAB={24:'24 שעות',168:'7 ימים',720:'30 ימים'};
+const anchorCat=v=>{ const r=GATE.anchors.find(a=>a[0]===v); return r?r[1]:null; };
+const pchip=(txt,val)=>{ const h=phraseChip(txt,val); return (S.focus&&S.focus.t===txt)?`<mark class="foc">${h}</mark>`:h; };
+
+/* ---------- שיטות של מספר: מקור אחד לספירה (מבט המספר) + רשימות מלאות יותר מקורא הישות ---------- */
+function methodsOf(n){
+  const map={}; (FAM[n.v]||[]).forEach(([m,c,l])=>{ map[m]={m,c,l:l.slice()}; });
+  const put=(m,c,l)=>{ const e=map[m]||(map[m]={m,c:0,l:[]}); e.c=Math.max(e.c,c); l.forEach(x=>{ if(!e.l.includes(x)) e.l.push(x); }); };
+  put('רגיל',n.std.n,n.std.list); n.other.forEach(o=>put(o.m,o.n,o.l));
+  return Object.values(map).sort((a,b)=>(a.m==='רגיל'?-1:b.m==='רגיל'?1:b.c-a.c||ordIdx(a.m)-ordIdx(b.m)));
+}
+function curMethod(n,ms){ const want=(S.focus&&S.focus.m)||S.gm[S.route]; return (ms.find(x=>x.m===want)||ms[0]); }
+function letterTiles(txt){ return lettersOf(txt).map(c=>`<span class="lt"><i>${c}</i><b>${GL[c]}</b></span>`).join(''); }
+
+/* ---------- משפחה ג׳: גימטריה ושיטות ---------- */
+function gFamily(n){
+  const ms=methodsOf(n); const cur=curMethod(n,ms); const lens=lensOf('G','eq'); const key=S.route+'|'+cur.m;
+  const lenses=[['eq','ביטויים'],['calc','חישוב']].concat(LIVE_WORLDS[n.v]?[['wld','עולמות']]:[]);
+  const showAll=!!S.more[S.route+'|mc']; const vis=showAll?ms:ms.slice(0,7);
+  const chips=`<div class="mchips" role="group" aria-label="${t('שיטה')}">${vis.map(x=>`<button class="mch" data-act="gm" data-m="${esc(x.m)}" aria-pressed="${x.m===cur.m}" data-cat="${catOf(x.m)}">${esc(ml(x.m))}<b>${x.c}</b></button>`).join('')}${ms.length>7?`<button class="mch more" data-act="more" data-k="${S.route}|mc" aria-expanded="${showAll}">${showAll?'−':'+'+(ms.length-7)}</button>`:''}</div>`;
+  let body='';
+  if(lens==='eq'){
+    const INIT=8; let list=cur.l.slice(); if(S.focus&&S.focus.t&&list.includes(S.focus.t)) list=[S.focus.t].concat(list.filter(x=>x!==S.focus.t));
+    const expanded=!!S.more[key]; const shown=expanded?list:list.slice(0,INIT); const rest=cur.c-shown.length;
+    const btn= rest>0 ? (!expanded&&list.length>shown.length ? `<button class="chip" data-act="more" data-k="${key}">${t('עוד')} ${rest}</button>` : `<button class="chip" data-act="deep-m" data-m="${esc(cur.m)}">${t('עוד')} ${rest} · ${t('היכל')}</button>`) : '';
+    body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur.m))}</b><span class="badge">${cur.c} ${t('ביטויים')}</span><button class="cnt-i" data-act="method" data-m="${esc(cur.m)}" aria-label="${t('הגדרת השיטה')}">ⓘ ${t('הגדרת השיטה')}</button></span><span class="crow-b grid-eq">${shown.map(x=>pchip(x,n.v)).join('')}${btn}</span></div>`;
+  } else if(lens==='calc'){
+    const list=cur.l; const sel=list[S.calcI[key]||0]||list[0]; const info=METHOD_INFO[cur.m]||['',''];
+    const row=phraseByText[sel]?PH[phraseByText[sel]].rows[cur.m]:null;
+    let ill='';
+    if(cur.m==='רגיל'&&sel&&ragilOf(sel)===n.v) ill=`<div class="lts" dir="rtl">${letterTiles(sel)}<span class="eqs">= <b>${n.v}</b></span></div>`;
+    else if(row) ill=`<div class="lts"><span class="eqs">«${esc(sel)}» ${t('שיטה')} ${esc(ml(cur.m))} = <b>${row}</b></span></div>`;
+    body=`<div class="crow"><span class="crow-h"><b>${t('חישוב')}</b><span class="badge">${esc(ml(cur.m))}</span></span><span class="crow-b"><span class="line"><b>${esc(info[0])}</b> — ${esc(info[1])}</span><span class="grid-eq">${list.slice(0,6).map((x,i)=>`<button class="chip" data-act="calci" data-k="${key}" data-i="${i}" aria-pressed="${x===sel}">${esc(x)}</button>`).join('')}</span>${ill||`<span class="muted">${esc(sel||'')}</span>`}<span class="trace">1 · ${t('ביטוי')} → 2 · ${esc(info[0])} → 3 · ${n.v}</span></span></div>`;
+  } else body=worldsClean(n);
+  const hint=S.focus&&S.focus.t?`<div class="focus-note">${t('מתמקדים')}: «${esc(S.focus.t)}» · ${esc(ml(S.focus.m||'רגיל'))} <button class="chip" data-act="focus-clear">${t('נקו')}</button></div>`:'';
+  return `<div class="hall flat comp1 fam" data-sec="גימטריה">${famHead(`${t('הגימטריה של')} ${n.v}`,`${n.phrases} ${t('ביטויים')} · ${n.methods} ${t('שיטות')}`,lensBar('G',lenses,lens))}${hint}${chips}${body}</div>`;
+}
+function worldsClean(n){
+  const d=LIVE_WORLDS[n.v]; if(!d) return '';
+  const row=([w,ents,ph,gw])=>{ const f=WFAM[W2F[w]]||['כללי','#9a9285']; const chips=[...ents,...ph.filter(x=>!ents.includes(x))].map(x=>phraseChip(x,n.v)).join('');
+    return `<div class="crow wthem" style="--wc:${f[1]}"><span class="crow-h"><span class="wdot" aria-hidden="true"></span><b>${esc(w)}</b><span class="badge">${esc(f[0])}</span></span><span class="crow-b grid-eq">${chips}${gw&&gw>ph.length?`<button class="chip" data-act="deep-eq">+${gw-ph.length}</button>`:''}</span></div>`; };
+  return d.w.map(row).join('')+`<div class="crow cfoot"><button class="chip" data-act="stub-s" data-k="world">${t('עולם')} ›</button><span class="muted">${d.pool-d.noWorld} / ${d.pool}</span></div>`;
+}
+/* ביטוי: ערך בכל שיטה + חישוב + ביטויים שווים בשיטה שנבחרה */
+function gPhrase(p,k){
+  const rows=Object.entries(p.rows).sort((a,b)=>ordIdx(a[0])-ordIdx(b[0])); const cur=(S.gm[S.route]&&p.rows[S.gm[S.route]]!=null)?S.gm[S.route]:'רגיל'; const val=p.rows[cur]; const lens=lensOf('G','eq');
+  const showAll=!!S.more[S.route+'|mc']; const vis=showAll?rows:rows.slice(0,8);
+  const chips=`<div class="mchips">${vis.map(([m,v])=>`<button class="mch" data-act="gm" data-m="${esc(m)}" aria-pressed="${m===cur}" data-cat="${catOf(m)}">${esc(ml(m))}<b>${v}</b></button>`).join('')}${rows.length>8?`<button class="mch more" data-act="more" data-k="${S.route}|mc">${showAll?'−':'+'+(rows.length-8)}</button>`:''}</div>`;
+  const nn=p.isNew?null:N[val]; const fam=(FAM[val]||[]).find(x=>x[0]===cur); const eqs=nn?methodsOf(nn).find(x=>x.m===cur):null;
+  let body='';
+  if(lens==='eq'){ const l=eqs?eqs.l.filter(x=>x!==p.t):[]; body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur))} = ${val}</b>${eqs?`<span class="badge">${eqs.c} ${t('ביטויים')}</span>`:''}<button class="cnt-i" data-act="method" data-m="${esc(cur)}">ⓘ ${t('הגדרת השיטה')}</button></span><span class="crow-b grid-eq">${l.slice(0,8).map(x=>pchip(x,val)).join('')}${l.length>8?`<button class="chip" data-act="num" data-v="${val}">${t('עוד')} ${eqs.c-8}</button>`:''}<a class="chip" href="#n-${val}" data-act="num" data-v="${val}">${t('מספר')} ${val} ›</a></span></div>`; }
+  else { const info=METHOD_INFO[cur]||['','']; const ill=(cur==='רגיל'&&ragilOf(p.t)===val)?`<div class="lts" dir="rtl">${letterTiles(p.t)}<span class="eqs">= <b>${val}</b></span></div>`:`<div class="lts"><span class="eqs">«${esc(p.t)}» ${esc(ml(cur))} = <b>${val}</b></span></div>`; body=`<div class="crow"><span class="crow-h"><b>${t('חישוב')}</b><span class="badge">${esc(ml(cur))}</span></span><span class="crow-b"><span class="line"><b>${esc(info[0])}</b> — ${esc(info[1])}</span>${ill}<span class="trace">1 · ${t('ביטוי')} → 2 · ${esc(info[0])} → 3 · ${val}</span></span></div>`; }
+  return `<div class="hall flat comp1 fam" data-sec="גימטריה">${famHead(`${t('גימטריה')} · ${rows.length} ${t('שיטות')}`,p.isNew?'רגיל':'',lensBar('G',[['eq','ביטויים'],['calc','חישוב']],lens))}${chips}${body}</div>`;
+}
+
+/* ---------- משפחה ד׳: מתמטיקה ומערכות (רק מה שיש בו חומר) ---------- */
+function kFamily(n){
+  const v=n.v, m=mathOf(v), sys=SYS[v], br=BRIDGES[v]; const L=[['math','פירוק'],['route','מסלול']]; if(sys&&sys.zero) L.push(['zero','סולם האפס']); if(sys&&(sys.one||sys.nav)) L.push(['sys','שיטות מערכת']); if(br) L.push(['lang','גשרי שפה']);
+  const lens=lensOf('K','math'); let body='';
+  const num=(x)=>numLink(x);
+  if(lens==='math') body=`<div class="crow"><span class="crow-b grid-eq"><span class="badge">${m.prime?'מספר ראשוני':'פירוק: '+m.txt}</span><span class="badge">${m.d} מחלקים</span><span class="badge">סכום ספרות ${m.ds}</span>${n.factorLinks?n.factorLinks.map(([f,a])=>num(f)).join(''):''}</span></div>`;
+  if(lens==='route'){ const idx=primeIndex(v); const parts=[];
+    if(m.prime&&idx) parts.push(`<span class="line">${S.lang==='en'?v+' is the '+idx+(['th','st','nd','rd'][(idx%100>10&&idx%100<14)?0:Math.min(idx%10,4)%4]||'th')+' prime':v+' הוא הראשוני ה־'+idx} ${num(idx)}${ROUTE_PH[idx]?` <b>«${esc(ROUTE_PH[idx])}»</b>`:''}</span>`);
+    if(!m.prime&&m.f.length) parts.push(`<span class="line">${m.txt} = ${v} — ${m.f.map(([p])=>num(p)).join(' ')}</span>`);
+    const nxt=[v-1,v+1].map(num).join(' '); parts.push(`<span class="line">${nxt}</span>`);
+    body=`<div class="crow"><span class="crow-b">${parts.join('')}</span></div>`; }
+  if(lens==='zero'&&sys&&sys.zero){ const z=sys.zero; body=`<div class="crow"><span class="crow-h"><b>${z.core}</b></span><span class="crow-b grid-eq">${z.chain.map(x=>x===v?`<span class="chip hot">${coin(x,'sm')}</span>`:num(x)).join('<span class="arr">›</span>')}<span class="muted">אותו שורש ספרתי · סדר גודל אחר · נגזרת, לא שוויון</span></span></div>`; }
+  if(lens==='sys'&&sys){ const rows=[]; if(sys.one) rows.push(`<span class="line"><b>שיטת האחד</b> — ${sys.one.unit} + ${sys.one.rem} ${num(sys.one.unit)} ${num(sys.one.rem)}</span>`); if(sys.nav) rows.push(`<span class="line"><b>האפס הנע</b> — ${num(sys.nav)}</span>`); body=`<div class="crow"><span class="crow-b">${rows.join('')}<span class="muted">נגזרת, לא ראיה עצמאית</span></span></div>`; }
+  if(lens==='lang'&&br) body=`<div class="crow"><span class="crow-b">${br.map(([he,fo,lg,rel])=>`<span class="line"><b>${esc(he)}</b> ↔ <span dir="ltr">${esc(fo)}</span> <span class="badge">${lg==='ru'?'🇷🇺':'🇬🇧'} ${esc(rel)} · מאומת אנושית</span></span>`).join('')}</span></div>`;
+  return `<div class="hall flat comp1 fam" data-sec="מתמטיקה ומערכות">${famHead(t('מתמטיקה ומערכות'),'',lensBar('K',L,lens))}${body}</div>`;
+}
+
+/* ---------- משפחה ה׳: מקורות וראיות — כל פריט מוביל ליעד מדויק ---------- */
+const KIND_LAB={'graph-relation':'קשרים בעץ','research-object':'ממצאי מחקר','graph-entity':'ישות המספר'};
+function openItem(kind,label){ return `data-act="open-item" data-kind="${kind}" data-label="${esc(label)}"`; }
+function sFamily(n){
+  const v=n.v, L=[]; const posts=n.posts&&n.posts.t.length, vr=(VREFS[v]||[]).length||(n.verses&&n.verses.n), tl=TLM[v]&&TLM[v].n, who=GATE.disc.filter(d=>d.v===v);
+  if(posts) L.push(['posts','פוסטים']); if(vr) L.push(['verses','פסוקים']); if(n.topics&&n.topics.length) L.push(['topics','נושאים']); if(n.cipher) L.push(['cipher','צפנים']); if(tl) L.push(['tl','ציר זמן']); if(who.length) L.push(['who','חוקרים']);
+  if(!L.length) return '';
+  const lens=L.find(x=>x[0]===lensOf('S','posts'))?lensOf('S','posts'):L[0][0]; let body='';
+  if(lens==='posts') body=`<div class="crow"><span class="crow-b">${n.posts.t.map(x=>`<button class="line lnk" ${openItem('post',x)}>${esc(x)}</button>`).join('')}${n.posts.n>n.posts.t.length?`<button class="chip" ${openItem('posts-all',v+'|'+n.posts.n)}>${t('עוד')} ${n.posts.n-n.posts.t.length}</button>`:''}</span></div>`;
+  if(lens==='verses'){ const known=Object.fromEntries((n.verses&&n.verses.l||[]).map(([r,x])=>[r,x])); const refs=VREFS[v]&&VREFS[v].length?VREFS[v]:Object.keys(known); body=`<div class="crow"><span class="crow-b">${refs.slice(0,6).map(r=>`<button class="line lnk" ${openItem('verse',r)}><b style="color:var(--gold)">${esc(r)}</b>${known[r]?' — '+esc(known[r]):''}</button>`).join('')}${refs.length>6?`<button class="chip" ${openItem('verses-all',v+'|'+refs.length)}>${t('עוד')} ${refs.length-6}</button>`:''}</span></div>`; }
+  if(lens==='topics') body=`<div class="crow"><span class="crow-b">${n.topics.map(x=>`<button class="line lnk" ${openItem('topic',x)}>${esc(x)}</button>`).join('')}</span></div>`;
+  if(lens==='cipher') body=`<div class="crow"><span class="crow-b"><button class="line lnk" ${openItem('cipher',n.cipher)}>${esc(n.cipher)}</button></span></div>`;
+  if(lens==='tl'){ const T=TLM[v]; const mx=Math.max(...T.months.map(x=>x[1]),1); body=`<div class="crow"><span class="crow-b"><span class="line">${T.n} · ${T.first.split('-').reverse().join('.')} – ${T.last.split('-').reverse().join('.')}</span><span class="tlb" role="img" aria-label="${t('ציר זמן')}">${T.months.map(([mo,c])=>`<i style="height:${Math.max(6,Math.round(c/mx*34))}px" title="${mo}: ${c}"><em>${mo.slice(5)}</em></i>`).join('')}</span><span class="grid-eq">${Object.entries(T.kinds).map(([k,c])=>`<span class="badge">${KIND_LAB[k]||k} ${c}</span>`).join('')}</span></span></div>`; }
+  if(lens==='who') body=`<div class="crow"><span class="crow-b">${who.map(d=>`<span class="line"><button class="chip lnk" ${openItem('person',d.who)}>${esc(d.who)}</button> ${d.ph.map(([p,m])=>`«${esc(p)}» · ${esc(ml(m))}`).join(' · ')} · ${d.d}</span>`).join('')}</span></div>`;
+  return `<div class="hall flat comp1 fam" data-sec="מקורות">${famHead(t('מקורות וראיות'),'',lensBar('S',L,lens))}${body}</div>`;
+}
+
+/* ---------- משפחה ו׳: מפת החיבורים ---------- */
+function tFamily(n){
+  const L=[['tree','עץ'],['ruler','סרגל']]; if(n.nb.length) L.push(['nb','שכנים']); const lens=lensOf('T','tree'); let body='';
+  if(lens==='tree'){ const small=n.nb.length?{...n,nb:n.nb.slice(0,6)}:n; body=tree(small,n.nb.length?240:110).replace(/<p class="muted"[^>]*>עובי הקו[\s\S]*?<\/p>/,`<p class="muted" style="font-size:12px;margin:0">${n.nb.length} ${S.lang==='en'?'connections':'קשרים'}</p>`); if(n.nb.length) body+=`<div class="row" style="margin-top:6px"><button class="btn is-quiet" data-act="deep-tree">${t('עץ')} · ${t('היכל')}</button></div>`; }
+  if(lens==='ruler'){ const marks=[14,26,45,86,424,631,1237,1820,4029].filter((x,i,a)=>a.indexOf(x)===i); const lp=x=>Math.min(92,Math.max(2,Math.log(x)/Math.log(4100)*92)); body=`<div class="ruler">${'<div class="line"></div>'}${marks.map(x=>`<button class="${x===n.v?'hot':''}" style="inset-inline-start:${lp(x)}%" data-act="num" data-v="${x}" aria-label="${t('מספר')} ${x}"><i></i>${x}</button>`).join('')}${marks.includes(n.v)?'':`<button class="hot" style="inset-inline-start:${lp(n.v)}%"><i></i>${n.v}</button>`}</div>`; }
+  if(lens==='nb') body=`<div class="grid-eq">${n.nb.map(x=>numLink(x[0],`<span class="n">${x[1]}</span>`)).join('')}</div>`;
+  return `<div class="hall flat comp1 fam" data-sec="מפת החיבורים">${famHead(t('מפת החיבורים'),n.nb.length?String(n.nb.length):'',lensBar('T',L,lens))}${body}</div>`;
+}
+
+/* ---------- הצלבה נסתרת + מפגש בין שיטות (אותו רכיב, שתי עדשות נפרדות בתווית) ---------- */
+function meetPairs(aText,aM,v,lim=4){ const out=[]; (FAM[v]||[]).forEach(([m,c,l])=>{ if(m===aM) return; l.forEach(b=>{ if(b!==aText&&out.length<40) out.push([b,m]); }); }); return out.slice(0,lim); }
+function leadOf(){ const cx=crossFor(); if(!cx) return null; if(cx.kind==='number'){ const c=cx.c; if(!c||!c.lead) return null; const ms=Object.keys(c.vals||{}).filter(m=>c.vals[m]===cx.v).sort((a,b)=>ordIdx(a)-ordIdx(b)); return {text:c.lead,m:ms[0]||'רגיל',v:cx.v}; } return {text:cx.p.t,m:'רגיל',v:cx.v}; }
+function xFamily(){
+  const cx=crossFor(); if(!cx||cx.isNew) return '';
+  const lead=leadOf(); const rowsAll=(cx.c&&cx.c.rows||[]).slice().sort((a,b)=>b[1].length-a[1].length);
+  const meets=lead?meetPairs(lead.text,lead.m,lead.v):[];
+  if(!rowsAll.length&&!meets.length) return '';
+  const n3=rowsAll.filter(r=>r[1].length>=3).length, n2=rowsAll.length-n3; const L=[]; if(rowsAll.length) L.push(['x',n3?'הצלבה נסתרת':'התאמות מעניינות']); if(meets.length) L.push(['m','מפגש בין שיטות']);
+  const lens=L.find(x=>x[0]===lensOf('X',L[0][0]))?lensOf('X',L[0][0]):L[0][0]; const vals=cx.kind==='number'?(cx.c&&cx.c.vals):cx.p.rows; let body='';
+  if(lens==='x'){ const all=!!S.more[S.route+'|x']; const rows=(all?rowsAll:rowsAll.slice(0,3));
+    body=`<div class="xrows">${rows.map(([partner,ms],i)=>{ const k=ms.length, ok=k>=3; const bridge=ms.map(m=>`<span class="xm">${mBtn(m)}${vLink(vals[m])}</span>`).join('<span class="xlink" aria-hidden="true"></span>');
+      return `<div class="crow xcard ${ok?'xbar':'xint'}"><div class="xend root"><span class="chip root">${esc(lead.text)}</span></div><div class="xbridge" role="group">${bridge}</div><div class="xend"><button class="chip partner" data-act="xpartner" data-t="${esc(partner)}" data-v="${cx.v}">${esc(partner)}</button></div><div class="xdots">${Array.from({length:k}).map(()=>'<i></i>').join('')}<span>${ok?t('הצלבה ברף')+' · '+k:t('התאמות מעניינות')+' · 2'}</span></div></div>`; }).join('')}</div>${rowsAll.length>3?`<button class="chip" data-act="more" data-k="${S.route}|x" aria-expanded="${all}">${all?'−':t('עוד')+' '+(rowsAll.length-3)}</button>`:''}<p class="muted fine">ביטויים שונים שנפגשים בדיוק באותם ערכים בכמה שיטות. שלוש שכבות עצמאיות ומעלה — הצלבה ברף; שתיים — התאמה מעניינת, ולא הצלבה.</p>`; }
+  else body=`<div class="xrows">${meets.map(([b,m])=>`<div class="crow xcard xint"><div class="xend root"><span class="chip root">${esc(lead.text)}</span><span class="badge">${esc(ml(lead.m))}</span></div><div class="xbridge"><span class="xm">${vLink(lead.v)}</span></div><div class="xend"><button class="chip partner" data-act="meet" data-a="${esc(lead.text)}" data-am="${esc(lead.m)}" data-b="${esc(b)}" data-bm="${esc(m)}" data-v="${lead.v}">${esc(b)}</button><span class="badge">${esc(ml(m))}</span></div></div>`).join('')}</div><p class="muted fine">ביטוי בשיטה אחת וביטוי אחר בשיטה אחרת — נפגשים באותו מספר. זה מפגש בין שיטות; הוא אינו נספר כהצלבה ברף.</p>`;
+  const hd=n3?`${n3} ${t('הצלבה ברף')}${n2?` · ${n2} ${t('התאמות מעניינות')}`:''}`:(n2?`${n2} ${t('התאמות מעניינות')}`:'');
+  return `<div class="hall xing flat comp1 fam" data-sec="הצלבה נסתרת">${famHead('✦ '+(n3||!rowsAll.length?t('הצלבה נסתרת'):t('התאמות מעניינות')),hd,L.length>1?lensBar('X',L,lens):'')}${body}</div>`;
+}
+
+/* ---------- זהות · פעולות · גילויים מובילים ---------- */
+function actionRow(){
+  const key=S.route, sv=S.saved[key], isNum=/^n-\d+$/.test(key), fo=isNum&&S.follow[+key.slice(2)];
+  return `<div class="row actrow" role="group" aria-label="${t('פעולות')}"><button class="btn" data-act="save" aria-pressed="${!!sv}">${sv?'★ '+t('נשמר'):'☆ '+t('שמירה')}</button><button class="btn" data-act="sheet" data-s="share">⤴ ${t('שיתוף')}</button>${isNum?`<button class="btn" data-act="follow" aria-pressed="${!!(fo&&fo.on)}">🔔 ${fo&&fo.on?t('במעקב'):t('מעקב')}</button>`:''}<button class="btn" data-act="quickself" aria-label="${t('חלונית מהירה')}">⚡ ${S.lang==='en'?'Quick':'מהיר'}</button></div>`;
+}
+function actions(){ return actionRow(); }
+function leadStrip(n){
+  const T=tierOf(n), c=CAN[n.v], ok=c&&FLOOR_OK(c.hv,c.hs), hot=hotWin(n.v); const cr=CROSS_REAL.num[n.v]; const x3=cr&&cr.rows?cr.rows.filter(r=>r[1].length>=3).length:0;
+  const chips=[`<button class="chip lead" data-act="cnt" data-k="tier" aria-expanded="${S.cnt==='tier'}">${T.t[1]} ${esc(T.t[2])}</button>`];
+  if(x3) chips.push(`<button class="chip lead" data-act="jump" data-s="הצלבה נסתרת">✦ ${x3} ${t('הצלבה ברף')}</button>`);
+  if(ok) chips.push(`<button class="chip lead" data-act="cnt" data-k="n${n.v}" aria-expanded="${S.cnt==='n'+n.v}"><b>${fmtN(c.hv)}</b> ${t('צפיות')}</button>`);
+  if(hot) chips.push(`<button class="chip lead" data-act="cnt" data-k="hot" aria-expanded="${S.cnt==='hot'}">🔥 <b>${hot[1]}</b> ${t('אירועים')} · ${t(WLAB[hot[0]])}</button>`);
+  let det='';
+  if(S.cnt==='tier') det=`<div class="cnt-d" role="region"><p><b>${T.t[1]} ${esc(T.t[2])}</b> — ${esc(T.why)}.</p><ol class="tl-rules">${TIER_RULES.map(([k,x])=>`<li${k===T.k?' class="on"':''}><b>${TIERS.find(y=>y[0]===k)[1]} ${TIERS.find(y=>y[0]===k)[2]}</b> — ${x}</li>`).join('')}</ol></div>`;
+  if(S.cnt==='n'+n.v&&ok) det=`<div class="cnt-d" role="region"><p>צפיות אנושיות בדף המספר ב־30 הימים האחרונים. בוטים וצפיות שלא סווגו כאנושיות אינן נספרות.</p></div>`;
+  if(S.cnt==='hot'&&hot) det=`<div class="cnt-d" role="region"><p>${hot[1]} אירועי פעילות אנושית סביב ${n.v} ב־${t(WLAB[hot[0]])} האחרונים.</p><div class="grid-eq">${[24,168,720].map(w=>{ const r=GATE.win[w].rows.find(x=>x[0]===n.v); return `<span class="badge">${t(WLAB[w])}: ${r?r[1]:'—'}</span>`; }).join('')}</div></div>`;
+  return `<div class="leadstrip"><div class="row">${chips.join('')}</div>${det}</div>`;
+}
+function identity(n){
+  return `<div class="hall" data-sec="זהות"><div class="row">${coin(n.v,'xl')}<div class="sp"></div>${prevNext(n)}</div><div style="margin-top:10px">${essence(n)}</div>${leadStrip(n)}<div style="margin-top:10px">${actionRow()}</div>${S.admin?historyBlock(n.v):''}</div>`;
+}
+function contRow(n){
+  const top=n&&n.nb&&n.nb[0]?n.nb[0][0]:null; const d=(act,k,x,desc)=>`<button class="dch" data-act="${act}" data-k="${k}"><b>${t(x)}</b><span>${desc}</span></button>`;
+  return `<div class="hall flat comp1 dcomp" data-sec="המשך מכאן"><div class="crow dchips">${d('deep','heichal','היכל','עץ מלא ועדשות')}${d('stub-s','els','צפנים','חיפוש בצופן')}${d('sheet-raziel','raziel','רזיאל',n?`שאלה על ${n.v}${top?` ושכנו ${top}`:''}`:'שאלה על הביטוי')}${d('stub-s','calc','מחשבון','חישוב מדויק')}${d('stub-s','midrash','בית מדרש','הסבר ומקורות')}${d('stub-s','world','עולם','נושאים ותיקי ידע')}<button class="dch" data-act="go" data-r="stub-stats"><b>סטטיסטיקה</b><span>מה נצפה באתר</span></button><button class="dch" data-act="surprise"><b>🎲 ${t('גלו לי משהו')}</b><span></span></button><button class="dch" data-act="go" data-r="gate"><b>${t('חיפוש חדש')}</b><span></span></button></div></div>`;
+}
+
+/* ---------- דף מספר: חזית דלילה + משפחות; העומק נפתח בתוך הרכיבים ---------- */
+function numberC(n){
+  if(S.state==='loading') return skeleton();
+  if(S.state==='empty'||(!n.phrases&&!(n.verses&&n.verses.n)&&!n.factorLinks)) return emptyNumber(n);
+  return `<div class="page">${aiTop(identity(n))}${xFamily()}${gFamily(n)}${kFamily(n)}${sFamily(n)}${tFamily(n)}${contRow(n)}</div>`;
+}
+function emptyNumber(n){ return `<div class="page"><div class="hall" data-sec="זהות"><div class="row">${coin(n.v,'xl')}<div class="sp"></div>${prevNext(n)}</div><div style="margin-top:10px">${essence(n)}</div>${leadStrip(n)}<div style="margin-top:10px">${actionRow()}</div></div>${aiBlock(true)}${kFamily(n)}<div class="hall flat comp1"><div class="crow"><span class="crow-b"><b>עוד אין כאן חומר.</b><span class="muted">אפשר לחשב ביטוי שערכו ${n.v} ולהוסיף אותו לכאן.</span><span class="grid-eq"><button class="btn is-primary" data-act="stub-s" data-k="calc">חשבו ביטוי</button><button class="btn" data-act="go" data-r="gate">${t('חיפוש חדש')}</button></span></span></div></div></div>`; }
+/* מספר שעדיין לא נטען במלואו: זהות, מתמטיקה דטרמיניסטית ומה שנקרא בפועל (עוגן, פעילות, גשרי שפה, סולם האפס) */
+function unloaded(v){
+  v=+v; const fake={v,nb:[],anchor:null,phrases:0,methods:0,verses:{n:0,l:[]},posts:{n:0,t:[]},topics:[],math:mathOf(v),std:{n:0,list:[]},other:[]}; const cat=anchorCat(v);
+  const ess=cat?`<span class="badge">✦ מספר יסוד · ${esc(cat)}</span>${DATA.anchorFacts[v]?`<p style="margin:8px 0 0;line-height:1.7">${esc(DATA.anchorFacts[v])}</p>`:''}`:`<p style="margin:0;line-height:1.7">${v} — ${mathOf(v).prime?'מספר ראשוני':'פירוק: '+mathOf(v).txt}.</p>`;
+  const hot=hotWin(v), T=hot?`<div class="leadstrip"><div class="row"><button class="chip lead" data-act="cnt" data-k="hot">🔥 <b>${hot[1]}</b> ${t('אירועים')} · ${t(WLAB[hot[0]])}</button></div>${S.cnt==='hot'?`<div class="cnt-d"><p>${hot[1]} אירועי פעילות אנושית סביב ${v} ב־${t(WLAB[hot[0]])} האחרונים.</p></div>`:''}</div>`:'';
+  const loaded=[424,631,1237,1820,4029,9002].map(x=>numLink(x)).join('');
+  return `<div class="page"><div class="hall" data-sec="זהות"><div class="row">${coin(v,'xl')}<div class="sp"></div>${prevNext({v})}</div><div style="margin-top:10px">${ess}</div>${T}<div style="margin-top:10px">${actionRow()}</div></div>${kFamily(fake)}<div class="hall flat comp1"><div class="crow"><span class="crow-h"><b>${t('מספרים')}</b></span><span class="crow-b"><span class="muted">הביטויים, המקורות והצלבות מוצגים במלואם עבור:</span><span class="grid-eq">${loaded}</span><span class="grid-eq"><button class="btn" data-act="go" data-r="gate">${t('חיפוש חדש')}</button><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></span></span></div></div></div>`;
+}
+function phrasePage(k){
+  const p=PH[k]; if(S.state==='loading') return skeleton();
+  const n=p.isNew?null:N[p.std];
+  const head=`<div class="hall" data-sec="זהות"><div class="row"><h2 style="font-size:clamp(24px,4cqi,34px)">${esc(p.t)}</h2><span class="badge${p.isNew?' disc':''}">${p.isNew?'ביטוי חדש':'מאומת'}</span><div class="sp"></div>${coin('= '+p.std,'lg')}<span class="badge">רגיל</span></div>${p.isNew?`<p class="muted" style="margin:8px 0 0">הביטוי חושב עכשיו ועוד לא נחקר. שמירה למחקר או הצעה לאימות הן פעולות אנושיות.</p>`:`<p class="muted" style="margin:8px 0 0"><a class="chip" href="#n-${p.std}" data-act="num" data-v="${p.std}">${t('מספר')} ${p.std}</a></p>`}<div style="margin-top:8px">${actionRow()}</div></div>`;
+  const wn=(()=>{ const w=worldsPhraseNote(p); return w||''; })();
+  return `<div class="page">${aiTop(head)}${xFamily()}${gPhrase(p,k)}${wn}${contRow(n)}</div>`;
+}
+function worldsPhraseNote(p){ const w=PH_WORLD[p.t]; if(!w) return ''; const f=WFAM[W2F[w]]||['כללי','#9a9285']; return `<div class="hall flat comp1 wcomp wthem" style="--wc:${f[1]}"><div class="crow"><span class="crow-h"><span class="wdot"></span><b>עולם: ${esc(w)}</b><span class="badge">${esc(f[0])}</span></span></div></div>`; }
+
+/* ===== שלב 7 (ב׳): שער מספרים · שיתוף · התחברות עם המשך · מעקב · מסע מחקר · משטחים · היכל · אירועים ===== */
+const tr=t;
+const fmtD=iso=>iso.split('-').reverse().join('.');
+/* ---------- שער המספרים: ארבעה מצבי חיפוש + מספר היום + חמים + יסוד + גילויים ---------- */
+function valsOf(txt){ const k=phraseByText[txt]; if(k) return {...PH[k].rows}; if(lettersOf(txt).length) return {'רגיל':ragilOf(txt)}; return {}; }
+function gateResult(mode,q){
+  if(!q&&mode!=='meth') return `<p class="muted fine">${mode==='rev'?'הקלידו מספר — נציג את הביטויים שערכם כמותו, לפי שיטה.':mode==='cross'?'הקלידו שני ביטויים — נראה באילו ערכים ובאילו שיטות הם נפגשים.':'הקלידו מספר, שם, פסוק או רמז — החישוב מתעדכן בזמן ההקלדה.'}</p>`;
+  const isNum=/^\d{1,9}$/.test(q);
+  if(mode==='expr'){
+    if(isNum){ const n=N[q]; const m=mathOf(+q); return `<div class="row">${numLink(+q)}${n?`<span class="badge">${n.phrases} ${t('ביטויים')} · ${n.methods} ${t('שיטות')}</span>`:''}<span class="badge">${m.prime?'מספר ראשוני':'פירוק: '+m.txt}</span>${anchorCat(+q)?`<span class="badge">✦ ${esc(anchorCat(+q))}</span>`:''}</div>`; }
+    if(!lettersOf(q).length) return `<p class="muted fine">הקלידו אותיות בעברית או מספר.</p>`;
+    const v=ragilOf(q), k=phraseByText[q]; const sug=Object.keys(stdIndex).filter(x=>x!==q&&x.startsWith(q)).slice(0,5);
+    return `<div class="row"><span class="coin lg">= ${v}</span><span class="badge">רגיל</span>${k?`<a class="chip" href="#p-${k}" data-act="ph" data-k="${k}">דף הביטוי</a>`:''}${numLink(v)}${N[v]?`<span class="badge">${N[v].phrases} ${t('ביטויים')}</span>`:''}</div>${sug.length?`<div class="row" style="margin-top:6px"><span class="muted">אולי התכוונתם:</span>${sug.map(x=>`<button class="chip" data-act="try" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}`;
+  }
+  if(mode==='rev'){
+    if(!isNum) return `<p class="muted fine">הקלידו מספר.</p>`; const n=N[q]; if(!n) return `<div class="row"><span class="muted">אין עדיין ביטויים טעונים לערך ${q}.</span>${numLink(+q)}</div>`;
+    return `<div class="xrows">${methodsOf(n).slice(0,6).map(x=>`<div class="crow"><span class="crow-h"><button class="mch" data-act="gm-go" data-m="${esc(x.m)}" data-v="${q}">${esc(ml(x.m))}<b>${x.c}</b></button></span><span class="crow-b grid-eq">${x.l.slice(0,5).map(y=>phraseChip(y,n.v)).join('')}</span></div>`).join('')}</div>`;
+  }
+  if(mode==='meth'){
+    const mm=S.qm; const bar=`<div class="mchips">${METHOD_ORDER.map(m=>`<button class="mch" data-act="qm" data-m="${esc(m)}" aria-pressed="${m===mm}" data-cat="${catOf(m)}">${esc(ml(m))}</button>`).join('')}</div>`;
+    let out=''; if(isNum){ const n=N[q]; const e=n?methodsOf(n).find(x=>x.m===mm):null; out=e?`<div class="crow"><span class="crow-h"><b>${esc(ml(mm))}</b><span class="badge">${e.c}</span></span><span class="crow-b grid-eq">${e.l.slice(0,10).map(y=>phraseChip(y,n.v)).join('')}<button class="chip" data-act="gm-go" data-m="${esc(mm)}" data-v="${q}">${t('פתחו דף מלא')}</button></span></div>`:`<p class="muted fine">${n?'אין ביטויים בשיטה הזו בערך הזה.':'המספר לא נטען במלואו.'}</p>`; }
+    else if(q){ const k=phraseByText[q]; const v=k?PH[k].rows[mm]:(mm==='רגיל'&&lettersOf(q).length?ragilOf(q):null); out=v!=null?`<div class="row"><span class="badge">${esc(ml(mm))}</span><span class="coin lg">= ${v}</span>${numLink(v)}<button class="chip" data-act="gm-go" data-m="${esc(mm)}" data-v="${v}">${t('פתחו דף מלא')}</button></div>`:`<p class="muted fine">הערך בשיטה הזו מוצג בדף הביטוי.</p>`; }
+    else out=`<p class="muted fine">בחרו שיטה והקלידו ביטוי או מספר.</p>`; return bar+out;
+  }
+  const A=valsOf(S.q.trim()), B=valsOf(S.q2.trim()); if(!Object.keys(A).length||!Object.keys(B).length) return `<p class="muted fine">הקלידו שני ביטויים.</p>`;
+  const same=[],cross=[]; Object.entries(A).forEach(([ma,va])=>Object.entries(B).forEach(([mb,vb])=>{ if(va===vb) (ma===mb?same:cross).push([ma,mb,va]); }));
+  if(!same.length&&!cross.length) return `<p class="muted fine">אין ערך משותף בין השניים בשיטות שנבדקו.</p>`;
+  return `<div class="xrows">${same.map(([m,,v])=>`<div class="crow xcard xbar"><div class="xend root"><span class="chip root">${esc(S.q.trim())}</span></div><div class="xbridge"><span class="xm">${mBtn(m)}${vLink(v)}</span></div><div class="xend"><span class="chip partner">${esc(S.q2.trim())}</span></div><div class="xdots"><i></i><span>${t('הצלבות')}</span></div></div>`).join('')}${cross.slice(0,6).map(([ma,mb,v])=>`<div class="crow xcard xint"><div class="xend root"><span class="chip root">${esc(S.q.trim())}</span><span class="badge">${esc(ml(ma))}</span></div><div class="xbridge"><span class="xm">${vLink(v)}</span></div><div class="xend"><button class="chip partner" data-act="meet" data-a="${esc(S.q.trim())}" data-am="${esc(ma)}" data-b="${esc(S.q2.trim())}" data-bm="${esc(mb)}" data-v="${v}">${esc(S.q2.trim())}</button><span class="badge">${esc(ml(mb))}</span></div></div>`).join('')}</div>`;
+}
+function gateExplore(){
+  const L=[['day','מספר היום'],['hot','חמים עכשיו'],['anc','מספרי יסוד'],['dis','גילויים אחרונים']]; const lens=S.gtab; let body='';
+  if(lens==='day'){ const d=numberOfTheDay(); body=`<div class="crow"><span class="crow-h"><b>${d.label}</b></span><span class="crow-b grid-eq">${numLink(d.v)}<span class="badge">✦ ${esc(d.cat)}</span>${DATA.anchorFacts[d.v]?`<span class="muted">${esc(DATA.anchorFacts[d.v])}</span>`:''}</span></div>`; }
+  if(lens==='hot'){ const w=GATE.win[S.win]; body=`<div class="crow"><span class="crow-h"><span class="lensbar">${[24,168,720].map(x=>`<button class="lens" aria-selected="${S.win===x}" data-act="gwin" data-w="${x}">${t(WLAB[x])}</button>`).join('')}</span></span><span class="crow-b grid-eq">${w.rows.length?w.rows.map(([v,c])=>numLink(v,`<span class="n">${c}</span>`)).join(''):`<span class="muted">אין עדיין מספר שעבר את הרצפה בחלון הזה.</span>`}</span></div>`; }
+  if(lens==='anc'){ const g={}; GATE.anchors.forEach(([v,c])=>(g[c]=g[c]||[]).push(v)); body=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([c,vs])=>`<div class="crow"><span class="crow-h"><b>${esc(c)}</b><span class="badge">${vs.length}</span></span><span class="crow-b grid-eq">${vs.map(v=>numLink(v)).join('')}</span></div>`).join(''); }
+  if(lens==='dis') body=GATE.disc.map(d=>`<div class="crow"><span class="crow-h">${numLink(d.v)}</span><span class="crow-b"><span class="line">${d.ph.map(([p,m])=>`«${esc(p)}» <span class="badge">${esc(ml(m))}</span>`).join(' ')}</span><span class="muted fine">${esc(d.who)} · ${d.d}</span></span></div>`).join('');
+  return `<div class="hall flat comp1 fam" data-sec="גלו">${famHead(t('גלו'),'',lensBar('GATE',L,lens).replace(/data-act="flens" data-f="GATE"/g,'data-act="gtab"'))}${body}</div>`;
+}
+function gateC(){
+  if(S.state==='loading') return skeleton();
+  const modes=[['expr','ביטוי או מספר'],['rev','הפוך: מספר ← ביטויים'],['meth','לפי שיטה'],['cross','הצלבת ביטויים']];
+  const inp=`<input class="input" id="q" autocomplete="off" aria-label="${t('הקלידו מספר או ביטוי')}" placeholder="${S.gmode==='cross'?'ביטוי ראשון':S.gmode==='rev'?'מספר':'הקלידו מספר, שם, פסוק או רמז…'}" value="${esc(S.q)}">${S.gmode==='cross'?`<input class="input" id="q2" autocomplete="off" placeholder="ביטוי שני" value="${esc(S.q2)}">`:''}`;
+  return `<div class="page" style="max-width:860px;align-items:stretch">
+   <div style="text-align:center;padding:10px 0 0"><h1 style="font-size:clamp(26px,5cqi,40px);line-height:1.25">${S.lang==='en'?'Find hidden connections between numbers, names and verses':'גלו קשרים נסתרים בין מספרים, שמות, פסוקים ורמזים'}</h1></div>
+   <div class="hall comp1 fam" data-sec="חיפוש"><div class="lensbar modes" role="tablist">${modes.map(([k,x])=>`<button class="lens" role="tab" aria-selected="${S.gmode===k}" data-act="gmode" data-k="${k}">${t(x)}</button>`).join('')}</div>
+   <form data-act="search" class="gform">${inp}</form><div class="gres" aria-live="polite">${gateResult(S.gmode,S.q.trim())}</div></div>
+   ${gateExplore()}
+   <div class="hall flat comp1 dcomp" data-sec="סרגל"><div class="ruler">${'<div class="line"></div>'}${[14,26,45,86,424,631,1237,1820,4029].map(v=>`<button class="${v===1820||v===1237?'hot':''}" style="inset-inline-start:${Math.min(92,Math.log(v)/Math.log(4100)*92)}%" data-act="num" data-v="${v}" aria-label="${t('מספר')} ${v}"><i></i>${v}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button class="btn is-primary" data-act="surprise">🎲 ${t('גלו לי משהו')}</button></div></div>
+  </div>`;
+}
+
+/* ---------- גיליונות: כאן · שיתוף · התחברות · מעקב · מסע מחקר · עכשיו · עוד · רזיאל ---------- */
+function entityTitle(){ const r=S.route; let m; if((m=r.match(/^n-(\d+)/))) return t('מספר')+' '+m[1]; if((m=r.match(/^p-(\w+)/))) return '«'+PH[m[1]].t+'»'; if(r==='stub-cross'&&S.xm) return `«${S.xm.a[0]}» ↔ «${S.xm.b[0]}»`; return crumbs(); }
+function shareUrl(){ const q=[]; const m=S.gm[S.route]; if(S.shareOpt.m!==false&&m&&m!=='רגיל') q.push('method='+m); if(S.route==='stub-cross'&&S.xm) q.push('with='+S.xm.b[0]+'&via='+S.xm.am+'~'+S.xm.bm); if(S.shareOpt.p!==false&&S.focus&&S.focus.t) q.push('phrase='+S.focus.t); return 'https://'+addr()+(q.length?'?'+q.join('&'):''); }
+S.shareOpt={};
+function findingText(){ if(S.route==='stub-cross'&&S.xm) return `«${S.xm.a[0]}» (${ml(S.xm.am)}) ↔ «${S.xm.b[0]}» (${ml(S.xm.bm)}) = ${S.xm.v}`; if(S.focus&&S.focus.t) return `«${S.focus.t}» (${ml(S.focus.m||'רגיל')})`; return ''; }
+function shareHtml(){
+  const m=S.gm[S.route], ft=findingText();
+  return `<b>${t('שיתוף')} · ${esc(entityTitle())}</b><p class="muted" dir="ltr" style="direction:ltr;text-align:start;word-break:break-all;margin:6px 0">${esc(shareUrl())}</p>
+  ${m&&m!=='רגיל'?`<label class="chk"><input type="checkbox" data-act="share-opt" data-k="m" ${S.shareOpt.m!==false?'checked':''}> כולל את השיטה «${esc(ml(m))}»</label>`:''}${S.focus&&S.focus.t?`<label class="chk"><input type="checkbox" data-act="share-opt" data-k="p" ${S.shareOpt.p!==false?'checked':''}> כולל את הביטוי «${esc(S.focus.t)}»</label>`:''}
+  <div class="row"><button class="btn is-primary" data-act="copy">${t('העתקת קישור')}</button>${ft?`<button class="btn" data-act="share-find">${t('שיתוף ממצא')}</button>`:''}<button class="btn" data-act="share-comm">${t('שיתוף בקהילה')}</button></div>${ft?`<p class="muted fine">${esc(ft)}</p>`:''}`;
+}
+function loginHtml(){ const l=S.login||{}; return `<b>${t('התחברות')}</b><p style="margin:6px 0">${esc(l.why||'')}. אחרי הכניסה נשלים את הפעולה ונחזור בדיוק לכאן.</p><div class="row"><button class="btn is-primary" data-act="login-go">${t('התחברות')}</button><button class="btn" data-act="login-go">${t('יצירת חשבון')}</button></div><p class="muted fine">ללא סיסמה בתצוגה מקדימה.</p>`; }
+function followHtml(){
+  const v=S.route.startsWith('n-')?+S.route.slice(2):0; const st=S.fstep; const dots=`<span class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}">${i}</i>`).join('')}</span>`;
+  if(st===1) return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">נעדכן אתכם כשיצטרף חומר חדש למספר ${v}: ביטוי, פוסט, פסוק או הצלבה.</p><p class="muted fine">ערוצים זמינים: אימייל · התראה בדפדפן · סיכום שבועי.</p><div class="row"><button class="btn is-primary" data-act="fstep" data-k="2">${t('המשך')}</button></div>`;
+  if(st===2) return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">כדי לשלוח עדכונים צריך לדעת מי אתם.</p><div class="row"><button class="btn is-primary" data-act="follow-login">${t('התחברות')}</button><button class="btn" data-act="follow-login">${t('יצירת חשבון')}</button></div>`;
+  return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">איך לעדכן?</p><div class="row">${[['email','אימייל'],['push','התראה בדפדפן'],['weekly','סיכום שבועי']].map(([k,x])=>`<button class="btn" data-act="fon" data-k="${k}">${x}</button>`).join('')}</div>`;
+}
+function trailHtml(){
+  const cur=S.route; return `<div class="row"><b>${t('מסע המחקר')}</b><span class="badge">${S.steps.length}</span></div>${S.steps.length?`<ol class="trl">${S.steps.map((s,i)=>`<li><button class="lnk" data-act="trail-go" data-i="${i}">${esc(s.label)}</button><button class="cnt-i" data-act="trail-del" data-i="${i}" aria-label="הסרה">✕</button></li>`).join('')}</ol>`:`<p class="muted fine">עוד אין צעדים. הוסיפו את הדף הנוכחי כצעד ראשון.</p>`}<div class="row"><button class="btn is-primary" data-act="trail-add">${S.steps.length?t('הוסיפו למסע'):t('התחילו מסע מכאן')}</button>${S.steps.length?`<button class="btn" data-act="trail-save">${t('שמרו מסע')}</button>`:''}</div>${S.trails.length?`<div style="margin-top:8px"><b>מסעות שמורים</b>${S.trails.map((x,i)=>`<div class="row"><button class="chip" data-act="trail-resume" data-i="${i}">${esc(x.name)} · ${x.steps.length}</button></div>`).join('')}</div>`:''}`;
+}
+function hereClean(){
+  const sub=S.subject, st=sub?(sub.type==='number'?t('מספר')+' '+sub.id:'«'+(PH[sub.id]||{}).t+'»'):'—';
+  return `<b>${t('כאן')}</b><div style="margin-top:6px">${esc(crumbs())}</div><div class="muted fine" dir="ltr" style="direction:ltr;text-align:start">${esc(addr())}</div>${S.trail.length?`<button class="btn" style="margin-top:8px" data-act="back">${t('חזרה מדויקת')}</button>`:''}<hr style="border:0;border-top:1px solid var(--border)"><div class="muted" style="font-size:13.5px;line-height:1.7">${esc(st)}${S.gm[S.route]?' · '+esc(ml(S.gm[S.route])):''}</div><hr style="border:0;border-top:1px solid var(--border)">${trailHtml()}<hr style="border:0;border-top:1px solid var(--border)"><b>מפת הדף</b><div class="grid-eq" style="margin-top:6px" id="secmap"></div>`;
+}
+function compPanel(ctx){ return hereClean(); }
+function sheetHtml(here){
+  const s=S.sheet; let body='';
+  if(s==='here') body=hereClean(); if(s==='share') body=shareHtml(); if(s==='login') body=loginHtml(); if(s==='follow') body=followHtml(); if(s==='trail') body=trailHtml();
+  if(s==='raziel'){ const q=S.subject&&S.subject.type==='number'?S.subject.id:null; body=locked('raziel')?`<b>${t('רזיאל')}</b><p>${lockNote('raziel')}</p>`:`<b>${t('רזיאל')}</b><p>שאלה מוצעת: «מה מחבר בין ${q||'הביטוי'} לשכניו בעץ?»</p><button class="btn is-primary" data-act="raziel-go">שלחו שאלה</button>`; }
+  if(s==='now') body=`<b>${t('עכשיו')}</b>${GATE.disc.map(d=>`<div class="row" style="margin-top:6px">${numLink(d.v)}<span>${d.ph.map(([p])=>`«${esc(p)}»`).join(' ')}</span><span class="muted fine">${esc(d.who)} · ${d.d}</span></div>`).join('')}`;
+  if(s==='more') body=`<b>${t('עוד')}</b><div class="grid-eq mobnav" style="margin:8px 0">${NAV.map(([k,x])=>`<a class="chip" href="#${navHref(k)}" data-act="nav" data-k="${k}">${t(x)}</a>`).join('')}</div><div class="grid-eq"><a class="chip" href="#gate" data-act="go" data-r="gate">${t('מספרים')}</a><a class="chip" href="#stub-kingdom" data-act="stub-s" data-k="kingdom">ממלכת המספרים</a><a class="chip" href="#stub-journey" data-act="stub-s" data-k="journey">מסע החיים${locked('journey')?' 🔒':''}</a></div>`;
+  return `<div class="scrim" data-act="sheet-close"></div><section class="sheet" role="dialog" aria-label="${t('פעולות')}"><div class="row"><span class="sp"></span><button class="btn is-icon is-quiet" data-act="sheet-close" aria-label="${t('סגירה')}">✕</button></div>${body}</section>`;
+}
+function runThen(th){ if(!th) return; if(th.act==='save'){ S.saved[th.route]=true; S.toast='נשמר בממצאים שלי.'; } if(th.act==='follow'){ S.fstep=3; S.sheet='follow'; } if(th.act==='share-comm'){ go('stub-community'); } if(th.act==='trail-save'){ saveTrail(); } }
+function saveTrail(){ S.trails.push({name:'מסע '+(S.trails.length+1),steps:S.steps.slice()}); S.toast='המסע נשמר.'; }
+function needLogin(why,then){ if(!S.guest) return false; S.login={why,then}; S.sheet='login'; render(); return true; }
+function addStep(){ const lab=entityTitle()+(S.gm[S.route]&&S.gm[S.route]!=='רגיל'?' · '+ml(S.gm[S.route]):'')+(S.focus&&S.focus.t?' · «'+S.focus.t+'»':''); S.steps.push({label:lab,route:S.route,gm:S.gm[S.route]||null,focus:S.focus}); }
+function toast(x,ms=2000){ S.toast=x; render(); setTimeout(()=>{ S.toast=''; render(); },ms); }
+
+/* ---------- חלונית מהירה + הגדרת שיטה ---------- */
+function methodDrawer(m){
+  const inf=METHOD_INFO[m]||['—','—']; const cat=catOf(m);
+  return `<div class="scrim" data-act="quick-close"></div><section class="drawer" data-surface="number" role="dialog" aria-label="${t('הגדרת השיטה')}"><div class="dh"><b>${t('שיטה')}: ${esc(ml(m))}</b><span class="sp"></span><button class="btn is-icon is-quiet" data-act="quick-close" aria-label="${t('סגירה')}">✕</button></div><div class="db"><div class="row"><span class="badge">${CAT[cat]}</span>${m==='אטבח'?'<span class="badge disc">מורשת</span>':''}</div><p style="margin:0"><b>${esc(inf[0])}</b></p><p class="muted" style="margin:0">${esc(inf[1])}</p><div class="row"><button class="btn is-primary" data-act="deep-m" data-m="${esc(m)}">${t('היכל')}</button><button class="btn" data-act="stub" data-s="midrash">${t('בית מדרש')}</button></div></div></section>`;
+}
+function quickHtml(){
+  const q=S.quick; if(q.m) return methodDrawer(q.m); const n=N[q.v], x=q.t; const m=S.gm[S.route]||'רגיל';
+  return `<div class="scrim" data-act="quick-close"></div><section class="drawer" data-surface="number" role="dialog" aria-label="${t('חלונית מהירה')}"><div class="dh"><b>${t('חלונית מהירה')}</b><span class="sp"></span><button class="btn is-icon is-quiet" data-act="quick-close" aria-label="${t('סגירה')}">✕</button></div><div class="db"><div class="row">${x?`<b style="font-size:18px">${esc(x)}</b>`:''}${coin(q.v,'lg')}${x?`<span class="badge">${esc(ml(m))}</span>`:''}</div>${n&&n.anchor?`<span class="badge">✦ ${esc(n.anchor.fact)}</span>`:''}${n?`<p class="muted" style="margin:0">${n.phrases} ביטויים · ${n.methods} שיטות</p><div class="grid-eq">${n.std.list.slice(0,6).map(y=>phraseChip(y,n.v)).join('')}</div>`:`<p class="muted">${t('מספר')} ${q.v}</p>`}${aiBlockQuick(q)}<div class="row"><button class="btn is-primary" data-act="quick-open" data-v="${q.v}" data-t="${esc(x||'')}">${t('פתחו דף מלא')}</button><button class="btn" data-act="trail-add" data-v="${q.v}" data-t="${esc(x||'')}">${S.steps.length?t('הוסיפו למסע'):t('התחילו מסע מכאן')}</button><button class="btn" data-act="deep">${t('היכל')}</button></div></div></section>`;
+}
+
+/* ---------- היכל · מצב מחקר ---------- */
+function deepBody(){
+  const s=S.subject||{type:'number',id:1237}; const isPh=s.type==='phrase'; const p=isPh?PH[s.id]:null; const n=isPh?(p.isNew?null:N[p.std]):N[s.id]; const val=isPh?p.std:s.id; const title=isPh?p.t:s.id;
+  if(locked('heichal')) return `<div class="page"><div class="hall"><h2>${t('היכל')}</h2><p>${lockNote('heichal')}</p><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></div></div>`;
+  const lenses=[['gem','גימטריה'],['els','צפנים'],['vrs','פסוקים'],['grf','עץ'],['src','מקורות'],['fin','נושאים'],['mat','מתמטיקה']];
+  const lensBody=()=>{
+    if(S.deepLens==='gem'){ if(isPh) return `<div class="mchips">${Object.entries(p.rows).map(([m,v])=>`<span class="mch" data-cat="${catOf(m)}">${esc(ml(m))}<b>${v}</b></span>`).join('')}</div>`;
+      if(!n) return '<p class="muted">אין נתונים.</p>'; const ms=methodsOf(n); const cur=ms.find(x=>x.m===S.mapMethod)||ms[0];
+      return `<div class="mchips">${ms.map(x=>`<button class="mch" data-act="dm" data-m="${esc(x.m)}" aria-pressed="${x.m===cur.m}" data-cat="${catOf(x.m)}">${esc(ml(x.m))}<b>${x.c}</b></button>`).join('')}</div><div class="crow"><span class="crow-h"><b>${esc(ml(cur.m))}</b><span class="badge">${cur.c}</span></span><span class="crow-b grid-eq">${cur.l.map(y=>phraseChip(y,n.v)).join('')}${cur.c>cur.l.length?`<span class="muted fine">${cur.c-cur.l.length} ${t('עוד')}</span>`:''}</span></div>`; }
+    if(S.deepLens==='els') return `<p>${n&&n.cipher?esc(n.cipher):'אין עוגן צופן. אפשר להתחיל חיפוש חדש.'}</p><button class="btn is-primary" data-act="stub" data-s="els">${t('צפנים')}</button>`;
+    if(S.deepLens==='vrs'){ const refs=VREFS[val]||[]; return refs.length?refs.map(r=>`<button class="line lnk" ${openItem('verse',r)}>${esc(r)}</button>`).join(''):(n&&n.verses&&n.verses.l.length?n.verses.l.map(([r,x])=>`<p><b style="color:var(--gold)">${esc(r)}</b> — ${esc(x)}</p>`).join(''):'<p class="muted">אין פסוקים.</p>'); }
+    if(S.deepLens==='grf') return n?tree(n,280):'<p class="muted">אין עדיין עץ.</p>';
+    if(S.deepLens==='fin') return n&&n.topics.length?n.topics.map(x=>`<button class="line lnk" ${openItem('topic',x)}>${esc(x)}</button>`).join(''):'<p class="muted">אין נושאים.</p>';
+    if(S.deepLens==='mat') return n?kFamily(n):'<p class="muted">אין פרופיל.</p>';
+    return n?`<p><b>${n.posts.n}</b> ${t('פוסטים')}</p>`+n.posts.t.map(x=>`<button class="line lnk" ${openItem('post',x)}>${esc(x)}</button>`).join(''):'<p class="muted">אין מקורות.</p>';
+  };
+  return `<div class="page" data-deep><div class="hall" data-sec="זהות"><div class="row"><b>${t('היכל')} · מצב מחקר</b><div class="sp"></div>${coin(esc(String(title)),'lg')}</div><div style="margin-top:8px">${actionRow()}</div></div>${aiBlock(true)}
+   <div class="hall flat comp1 fam" data-sec="עדשות">${famHead(lenses.find(l=>l[0]===S.deepLens)[1],'',`<span class="lensbar" role="tablist">${lenses.map(([k,x])=>`<button class="lens" role="tab" aria-selected="${S.deepLens===k}" data-act="lens" data-k="${k}">${t(x)}</button>`).join('')}</span>`)}<div>${lensBody()}</div></div>
+   <div class="row"><button class="btn" data-act="back">${t('חזרה מדויקת')}</button><button class="btn" data-act="stub" data-s="journey">מסע החיים (פרטי)</button></div></div>`;
+}
+
+/* ---------- משטחים צמודים (נקיים) + מפגש בין שיטות + יעדי פריטים מדויקים ---------- */
+const STUBL={home:['בית','עדכונים ומספר היום.'],world:['עולם · נושאים','נושאים, תיקי ידע והתכנסויות.'],post:['פוסטים','מה נכתב על המספר.'],els:['צפנים','חיפוש דילוגי אותיות לפי הקשר.'],calc:['מחשבון','חישוב מדויק לביטוי.'],midrash:['בית מדרש','הסבר לא־מומחה על השיטה והמספר, עם מקורות.'],me:['האזור שלי','שמירות, ממצאים ומסעות שלי — פרטיים.'],community:['קהילה','שיתוף ממצא או שאלה מתוך הדף.'],journey:['מסע החיים','פרטי לחלוטין, דורש התחברות.'],kingdom:['ממלכת המספרים','משחק מספרים.']};
+function ctxChip(){ const s=S.subject; return s?`<span class="badge">${s.type==='number'?t('מספר')+' '+s.id:'«'+esc((PH[s.id]||{}).t)+'»'}</span>`:''; }
+function stubBody(s){
+  if(s==='cross') return crossPage(); if(s==='item') return itemPage(); if(s==='stats') return statsBody(); if(s==='world') return worldBody(); if(s==='els') return elsBody();
+  const [h,d]=STUBL[s]||['משטח',''];
+  let extra=''; if(s==='me') extra=`<div class="hall flat comp1"><div class="crow"><span class="crow-h"><b>${t('שמירה')}</b><span class="badge">${Object.keys(S.saved).filter(k=>S.saved[k]).length}</span></span><span class="crow-b grid-eq">${Object.keys(S.saved).filter(k=>S.saved[k]).map(k=>`<button class="chip" data-act="go" data-r="${k}">${esc(k.startsWith('n-')?t('מספר')+' '+k.slice(2):k.startsWith('p-')?'«'+(PH[k.slice(2)]||{}).t+'»':k)}</button>`).join('')||'<span class="muted">עוד אין שמירות.</span>'}</span></div><div class="crow"><span class="crow-h"><b>${t('מעקב')}</b></span><span class="crow-b grid-eq">${Object.entries(S.follow).filter(([,f])=>f.on).map(([v,f])=>numLink(v,`<span class="n">${esc(f.ch)}</span>`)).join('')||'<span class="muted">אין מעקבים פעילים.</span>'}</span></div><div class="crow"><span class="crow-h"><b>${t('מסע המחקר')}</b></span><span class="crow-b grid-eq">${S.trails.map((x,i)=>`<button class="chip" data-act="trail-resume" data-i="${i}">${esc(x.name)} · ${x.steps.length}</button>`).join('')||'<span class="muted">אין מסעות שמורים.</span>'}</span></div></div>`;
+  if(s==='community'&&S.compose) extra=`<div class="hall flat comp1"><div class="crow"><span class="crow-h"><b>טיוטה</b></span><span class="crow-b"><span class="line">${esc(S.compose.text)}</span><span class="line" dir="ltr" style="direction:ltr;text-align:start">${esc(S.compose.url)}</span></span></div></div>`;
+  return `<div class="page"><div class="hall"><div class="row"><h2>${h}</h2>${ctxChip()}</div><p>${d}</p><div class="row"><button class="btn is-primary" data-act="back">${t('חזרה מדויקת')}</button>${S.subject?`<button class="btn" data-act="go" data-r="${S.subject.type==='number'?'n-'+S.subject.id:'p-'+S.subject.id}">${S.subject.type==='number'?t('מספר'):t('ביטוי')}</button>`:''}</div></div>${extra}</div>`;
+}
+function worldBody(){ return `<div class="page"><div class="hall" data-sec="עולם"><div class="row"><h2>עולם · גילוי וחקירה של הידע</h2>${ctxChip()}</div><p class="muted">נושאים, תיקי ידע והתכנסויות.</p></div><div class="hall flat comp1">${[['עשרה בטבת — יום התגלות המשיח',[1820,1237]],['הציר ההודי',[1820,1237,424]],['1237 — קורונה, תשובה, דוד',[1237]],['424 — משיח בן דוד',[424,631]]].map(([x,ns])=>`<div class="crow"><span class="crow-h"><b>${esc(x)}</b></span><span class="crow-b grid-eq">${ns.map(v=>numLink(v)).join('')}</span></div>`).join('')}</div><div class="row"><button class="btn is-primary" data-act="deep">${t('היכל')}</button><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></div></div>`; }
+function elsBody(){ const subj=S.subject; const n=subj&&subj.type==='number'?N[subj.id]:null; return `<div class="page"><div class="hall" data-sec="צפנים"><div class="row"><h2>צפנים · ELS</h2>${ctxChip()}</div><p>${n&&n.cipher?esc(n.cipher):'אין עוגן צופן לנושא הזה. אפשר להתחיל חיפוש חדש.'}</p><div class="row"><button class="btn is-primary" data-act="stub-s" data-k="els-run">התחילו חיפוש</button><button class="btn" data-act="deep">${t('היכל')}</button><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></div></div></div>`; }
+function crossPage(){
+  const x=S.xm; if(!x) return `<div class="page"><div class="hall"><p>${t('מפגש בין שיטות')}</p><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></div></div>`;
+  const others=meetPairs(x.a[0],x.am,x.v,6);
+  return `<div class="page"><div class="hall" data-sec="זהות"><div class="row"><h2>${t('מפגש בין שיטות')}</h2><span class="badge">${t('מספר')} ${x.v}</span></div><div class="xrows"><div class="crow xcard xint"><div class="xend root"><span class="chip root">${esc(x.a[0])}</span><span class="badge">${esc(ml(x.am))}</span></div><div class="xbridge"><span class="xm">${vLink(x.v)}</span></div><div class="xend"><span class="chip partner">${esc(x.b[0])}</span><span class="badge">${esc(ml(x.bm))}</span></div></div></div><p class="muted fine">שני ביטויים, שתי שיטות, תוצאה אחת. מפגש בין שיטות אינו הצלבה ברף ואינו נספר כזו.</p><div style="margin-top:8px">${actionRow()}</div></div>
+  <div class="hall flat comp1 fam" data-sec="מפגשים נוספים">${famHead('מפגשים נוספים בערך '+x.v,'')}<div class="xrows">${others.map(([b,m])=>`<div class="crow xcard xint"><div class="xend root"><span class="chip root">${esc(x.a[0])}</span><span class="badge">${esc(ml(x.am))}</span></div><div class="xbridge"><span class="xm">${vLink(x.v)}</span></div><div class="xend"><button class="chip partner" data-act="meet" data-a="${esc(x.a[0])}" data-am="${esc(x.am)}" data-b="${esc(b)}" data-bm="${esc(m)}" data-v="${x.v}">${esc(b)}</button><span class="badge">${esc(ml(m))}</span></div></div>`).join('')||'<span class="muted">אין מפגשים נוספים.</span>'}</div></div>
+  <div class="row"><button class="btn is-primary" data-act="back">${t('חזרה מדויקת')}</button>${numLink(x.v)}${phraseByText[x.a[0]]?`<a class="chip" href="#p-${phraseByText[x.a[0]]}" data-act="ph" data-k="${phraseByText[x.a[0]]}">«${esc(x.a[0])}»</a>`:''}</div></div>`;
+}
+function itemPage(){
+  const it=S.sfocus; if(!it) return `<div class="page"><div class="hall"><button class="btn" data-act="back">${t('חזרה מדויקת')}</button></div></div>`;
+  const KL={post:'פוסט',posts:'פוסטים',verse:'פסוק',verses:'פסוקים',topic:'נושא',cipher:'צפן',person:'חוקר'}; let extra='';
+  if(it.kind==='verses-all'||it.kind==='posts-all'){ const [v,c]=it.label.split('|'); const n=N[v]; extra=it.kind==='verses-all'?`<div class="grid-eq">${(VREFS[v]||[]).map(r=>`<button class="line lnk" ${openItem('verse',r)}>${esc(r)}</button>`).join('')}</div>`:`<p class="muted">${c} ${t('פוסטים')}</p>${n?n.posts.t.map(x=>`<button class="line lnk" ${openItem('post',x)}>${esc(x)}</button>`).join(''):''}`; }
+  if(it.kind==='topic'){ const ns=Object.values(N).filter(n=>n.topics&&n.topics.includes(it.label)).map(n=>numLink(n.v)).join(''); extra=`<div class="grid-eq">${ns}</div>`; }
+  if(it.kind==='person'){ extra=GATE.disc.filter(d=>d.who===it.label).map(d=>`<p class="line">${numLink(d.v)} ${d.ph.map(([p,m])=>`«${esc(p)}» · ${esc(ml(m))}`).join(' · ')} · ${d.d}</p>`).join(''); }
+  const title=(it.kind==='verses-all'?'פסוקים בערך '+it.label.split('|')[0]:it.kind==='posts-all'?'פוסטים בערך '+it.label.split('|')[0]:it.label);
+  return `<div class="page"><div class="hall" data-sec="זהות"><div class="row"><span class="badge">${KL[it.kind.replace('-all','')]||''}</span>${ctxChip()}</div><h2 style="margin:8px 0">${esc(title)}</h2>${extra}<div style="margin-top:8px">${actionRow()}</div></div><div class="row"><button class="btn is-primary" data-act="back">${t('חזרה מדויקת')}</button>${S.subject&&S.subject.type==='number'?numLink(S.subject.id):''}</div></div>`;
+}
+function addr(){ const r=S.route; if(r==='gate') return 'sod1820.co.il/number'; if(r.startsWith('n-')) return 'sod1820.co.il/number/'+r.slice(2); if(r.startsWith('p-')) return 'sod1820.co.il/number/'+(PH[r.slice(2)]||{}).t; if(r.startsWith('deep-')) return 'sod1820.co.il/heichal'; if(r==='stub-cross'&&S.xm) return 'sod1820.co.il/number/'+S.xm.v; if(r==='stub-item'&&S.sfocus) return 'sod1820.co.il/'+S.sfocus.kind.replace('-all','')+'/'+encodeURIComponent(S.sfocus.label); return 'sod1820.co.il/'+(({home:'',world:'world',post:'posts',els:'code',calc:'calculator',midrash:'beit-midrash',me:'2029/me',community:'community',kingdom:'2029/kingdom',journey:'2029/journey',stats:'stats'})[r.slice(5)]||''); }
+function crumbs(){ const r=S.route; const out=[t('מספרים')]; if(r==='gate'); else if(r.startsWith('n-')) out.push(r.slice(2)); else if(r.startsWith('p-')) out.push('«'+PH[r.slice(2)].t+'»'); else if(r.startsWith('deep-')){ out[0]=t('היכל'); out.push('מצב מחקר'); } else if(r==='stub-cross') out.push(t('מפגש בין שיטות')); else if(r==='stub-item'&&S.sfocus) out.push(S.sfocus.label.split('|')[0]); else if(r.startsWith('stub-')) out[0]=(STUBL[r.slice(5)]||['משטח'])[0].split(' · ')[0]; return out.join(' › '); }
+
+/* ---------- מסגרת נקייה ---------- */
+function frame(content){
+  const act=navActive();
+  const nav=NAV.map(([k,x])=>`<a href="#${navHref(k)}" data-act="nav" data-k="${k}" ${act===k?'aria-current="page"':''}>${t(x)}${(k==='deep'&&locked('heichal'))?' 🔒':''}</a>`).join('');
+  const sheets=S.sheet?sheetHtml():''; const quick=S.quick?quickHtml():'';
+  const isel=[['here','⌖',t('כאן')],['raziel','✦',t('רזיאל')+(locked('raziel')?' 🔒':'')],['now','◉',t('עכשיו')],['more','⋯',t('עוד')]];
+  return `<header class="fr-top"><span class="fr-logo">סוד 1820</span><span class="trail" aria-label="${t('כאן')}">${esc(crumbs())}</span><span class="fr-url" dir="ltr">${esc(addr())}</span>${S.guest?'':`<span class="badge">${t('מחובר')}</span>`}${CL?`<span class="prevtag">${t('תצוגה מקדימה')}</span>`:''}<button class="langtg" data-act="lang" aria-label="language">${S.lang==='en'?'עב':'EN'}</button></header>
+  <div class="shellrow"><nav class="rail" aria-label="${t('מספרים')}">${nav}</nav><main class="screen" id="screen" tabindex="-1"${/^(n|p)-/.test(S.route)?' data-surface="number"':''}>${content}</main>${S.open==='live'?'':`<aside class="comp" aria-label="${t('כאן')}">${hereClean()}</aside>`}</div>
+  <nav class="island" aria-label="${t('פעולות')}">${isel.map(([k,ic,x],i)=>`<button data-act="sheet" data-s="${k}" aria-expanded="${S.sheet===k}"${k==='raziel'?' class="mid"':''}>${ic} ${x}</button>`).join('')}</nav>
+  ${sheets}${quick}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
+}
+
+/* ---------- אירועים של שלב 7 (נבדקים לפני המתג הקיים) ---------- */
+function p7act(a,el,e){
+  const d=el.dataset; const key=S.route;
+  switch(a){
+   case 'lang': S.lang=S.lang==='en'?'he':'en'; render(); return true;
+   case 'flens': S.fl[S.route+'|'+d.f]=d.k; render(); return true;
+   case 'gtab': S.gtab=d.k; render(); return true;
+   case 'gwin': S.win=+d.w; render(); return true;
+   case 'gmode': S.gmode=d.k; render(); return true;
+   case 'qm': S.qm=d.m; render(); return true;
+   case 'gm': S.gm[key]=d.m; S.focus=S.focus?{...S.focus,m:d.m}:null; render(); return true;
+   case 'gm-go': { S.gm['n-'+d.v]=d.m; go('n-'+d.v); return true; }
+   case 'more': S.more[d.k]=!S.more[d.k]; render(); return true;
+   case 'calci': S.calcI[d.k]=+d.i; render(); return true;
+   case 'focus-clear': S.focus=null; render(); return true;
+   case 'dm': S.mapMethod=d.m; render(); return true;
+   case 'deep-m': { const sj=S.subject; if(d.m) { S.mapMethod=d.m; if(sj&&sj.type==='number') S.gm['n-'+sj.id]=d.m; } S.deepLens='gem'; S.sheet=null; S.quick=null; deepFrom(); return true; }
+   case 'deep-eq': S.deepLens='gem'; S.mapMethod=(S.subject&&S.gm['n-'+S.subject.id])||'רגיל'; deepFrom(); return true;
+   case 'open-item': S.sfocus={kind:d.kind,label:d.label}; go('stub-item'); return true;
+   case 'meet': S.xm={a:[d.a],am:d.am,b:[d.b],bm:d.bm,v:+d.v}; S.quick=null; go('stub-cross'); return true;
+   case 'save': { const l=entityTitle(); if(needLogin('לשמירת '+l,{act:'save',route:key})) return true; S.saved[key]=!S.saved[key]; toast(S.saved[key]?'נשמר בממצאים שלי.':'הוסר.'); return true; }
+   case 'follow': { const v=+key.slice(2); const f=S.follow[v]; if(f&&f.on){ S.follow[v]={...f,on:false}; toast('המעקב הופסק.'); return true; } S.fstep=1; S.sheet='follow'; render(); return true; }
+   case 'fstep': { S.fstep=+d.k; if(S.fstep===2&&!S.guest) S.fstep=3; render(); return true; }
+   case 'follow-login': { S.login={why:'כדי לקבל עדכונים על '+entityTitle(),then:{act:'follow'}}; S.sheet='login'; render(); return true; }
+   case 'fon': { const v=+key.slice(2); S.follow[v]={on:true,ch:d.k==='email'?'אימייל':d.k==='push'?'התראה':'סיכום שבועי'}; S.sheet=null; toast('המעקב פעיל — '+S.follow[v].ch+'.'); return true; }
+   case 'login-go': { const th=S.login&&S.login.then; S.guest=false; S.login=null; S.sheet=null; runThen(th); if(!S.toast) S.toast='התחברתם.'; render(); setTimeout(()=>{ S.toast=''; render(); },2200); return true; }
+   case 'share-opt': S.shareOpt[d.k]=el.checked; render(); return true;
+   case 'copy': { try{ navigator.clipboard.writeText(encodeURI(shareUrl())).catch(()=>{}); }catch(_){} toast('הקישור הועתק.'); return true; }
+   case 'share-find': { try{ navigator.clipboard.writeText(findingText()+'\n'+encodeURI(shareUrl())).catch(()=>{}); }catch(_){} toast('הממצא הועתק.'); return true; }
+   case 'share-comm': { S.compose={text:findingText()||entityTitle(),url:shareUrl()}; if(needLogin('לשיתוף בקהילה',{act:'share-comm'})) return true; S.sheet=null; go('stub-community'); return true; }
+   case 'trail-add': { if(d.v){ S.quick=null; } addStep(); S.sheet=null; toast('נוסף למסע ('+S.steps.length+').'); return true; }
+   case 'trail-del': S.steps.splice(+d.i,1); render(); return true;
+   case 'trail-go': { const s=S.steps[+d.i]; S.gm[s.route]=s.gm||S.gm[s.route]; S.focus=s.focus; S.sheet=null; go(s.route,{keepFocus:true}); return true; }
+   case 'trail-save': { if(needLogin('לשמירת המסע',{act:'trail-save'})) return true; saveTrail(); toast(S.toast); return true; }
+   case 'trail-resume': { const x=S.trails[+d.i]; S.steps=x.steps.slice(); S.sheet='trail'; render(); return true; }
+   case 'quick-open': { const q=S.quick; S.quick=null; S.gm['n-'+d.v]=S.gm[S.route]||S.gm['n-'+d.v]; S.focus=d.t?{t:d.t,m:S.gm[S.route]||'רגיל'}:null; go('n-'+d.v,{keepFocus:true}); return true; }
+   case 'try': S.q=d.q; S.focusId=null; render(); return true;
+   case 'surprise': { const pool=[424,631,1237,1820,4029]; let v; do{ v=pool[Math.floor(Math.random()*pool.length)]; }while('n-'+v===S.route&&pool.length>1); go('n-'+v); return true; }
+   case 'method': S.quick={m:d.m}; S.sheet=null; render(); return true;
+  }
+  return false;
+}
+
+/* ===== שלב 7 (ג׳): ניתוח AI — נוסח גולש, הפרדה בין הצלבה, התאמה מעניינת ומפגש בין שיטות ===== */
+function aiFactSections(sj){
+  const base=aiFactSectionsBase(sj); const cx=crossFor(), lead=leadOf();
+  const rows=(cx&&cx.c&&cx.c.rows)||[]; const n3=rows.filter(r=>r[1].length>=3).length, n2=rows.length-n3; const meets=lead?meetPairs(lead.text,lead.m,lead.v,40):[];
+  const sec=(rows.length||meets.length)?['הצלבות ומפגשים',`<p>הצלבות ברף (שלוש שכבות עצמאיות ומעלה): <b>${n3}</b>. התאמות מעניינות (שתי שיטות עצמאיות בלבד): <b>${n2}</b>. מפגשים בין שיטות (ביטוי בשיטה אחת מול ביטוי אחר בשיטה אחרת): <b>${meets.length}</b> — נספרים בנפרד ואינם הצלבות.</p>${rows.length?`<p>הבולטות: ${rows.slice(0,3).map(([pt,ms])=>`<button class="chip partner" data-act="xpartner" data-t="${esc(pt)}" data-v="${sj.v}">${esc(pt)}</button> (${pj(ms.map(ml))})`).join(' · ')}.</p>`:''}`,'']:['הצלבות ומפגשים','<p class="muted">אין הצלבה נסתרת שנגזרת מהחומר הקיים. לא נוצרה הצלבה.</p>',''];
+  const i=base.findIndex(x=>x[0]==='הצלבות נסתרות'); if(i>=0) base[i]=sec; else base.splice(Math.min(2,base.length),0,sec);
+  return base.map(x=>[x[0],x[1].replace(/ ?מד ההתכנסות הפנימי אינו הוכחה ולכן אינו מוצג\./g,''),x[2]]);
+}
+function aiInvite(compact){
+  const k=aiKey(), st=S.ai[k]||'idle'; const sj=aiSubject();
+  const quota=S.guest?`<span class="badge">נותרו ${S.quota} ניתוחים היום</span>`:'';
+  let body='';
+  if(st==='running') body=`<p><span class="dots"><span></span><span></span><span></span></span> מנתח… <span id="aisec">0</span> שנ׳ · שלב: איסוף העובדות המאומתות</p>`;
+  if(st==='fail') body=`<p role="status">אין תשובה כרגע. הנתונים בדף תקינים — אפשר לנסות שוב.</p>`;
+  if(st==='quota') body=`<p role="status">מכסת הניתוחים להיום הסתיימה. הנתונים נשארים גלויים; להמשך — התחברות.</p>`;
+  const btn=st==='running'?`<button class="btn is-primary big" disabled>מנתח…</button>`:`<button class="btn is-primary big" data-act="ai">${st==='fail'?'נסו שוב':st==='quota'?t('התחברות'):'✦ '+t('הפעילו ניתוח AI מלא')}</button>`;
+  if(compact) return `<div class="aib" data-sec="ניתוח AI"><div class="aihead"><b style="font-size:16px">${t('ניתוח AI')}</b>${quota}<span class="sp"></span>${btn}</div>${st==='idle'?'':body}</div>`;
+  return `<div class="aib aibig" data-sec="ניתוח AI"><div class="row"><span class="aiglyph">✦</span><div><b class="aititle">${t('ניתוח AI')}${sj?' · '+esc(sj.title):''}</b><div class="muted fine">עובדות מאומתות ופרשנות — בנפרד. נשלח רק בלחיצה.</div></div></div>${st==='idle'?'':body}<div class="row">${btn}${quota}</div></div>`;
+}
+function aiLongHtml(k){
+  const sj=aiSubject(); if(!sj) return '';
+  const facts=aiFactSections(sj), interp=aiInterpSections(sj);
+  return `<div class="hall ailong" data-sec="ניתוח AI · תשובה מלאה"><div class="row"><span class="aiglyph">✦</span><h2 style="margin:0">${t('ניתוח AI')} — ${esc(sj.title)}</h2><span class="sp"></span><span class="badge disc">ניתוח לדוגמה</span></div>
+  <section class="facts" aria-label="עובדות מאומתות"><div class="row"><h3>א · עובדות מאומתות</h3><span class="badge ok">✓ מהנתונים באתר</span></div>${facts.map(([h,body])=>`<article><h4>${esc(h)}</h4>${body}</article>`).join('')}</section>
+  <section class="interp" aria-label="פרשנות"><div class="row"><h3>ב · פרשנות</h3><span class="badge disc">פרשנות — אינה עובדה או ממצא</span></div>${interp.map(([h,x])=>`<article><h4>${esc(h)}</h4><p>${x}</p></article>`).join('')}</section>
+  <p class="muted fine" style="margin:10px 0 0">הניתוח הוא כלי עזר: הוא אינו מחשב גימטריה ואינו מפרסם. ממצא נקבע רק אחרי אישור אנושי.</p>
+  <div class="row" style="margin-top:8px"><button class="btn is-primary" data-act="ai">זווית אחרת</button><button class="btn" data-act="save">☆ ${t('שמירה')}</button><button class="btn is-quiet" data-act="deep">${t('היכל')}</button></div></div>`;
+}
 
 /* ===== events ===== */
 document.addEventListener('click',e=>{
@@ -1146,6 +1656,7 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act; if(a==='search') return;
   if(t.tagName==='A') e.preventDefault();
   if(!S.engaged && !['modal-close'].includes(a)){ S.engaged=true; track('page','engagement','פעילות ראשונה בדף · engaged_ms>0','E'); }
+  if(p7act(a,t,e)) return;
   switch(a){
    case 'num': track('nav_2029','number_link_open','token מספר בלבד','S4'); go('n-'+t.dataset.v); break;
    case 'ph': track('nav_2029','number_link_open','ביטוי (identity token)','S4'); go('p-'+t.dataset.k); break;
@@ -1192,7 +1703,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target; if(f.dataset.act==='search'){ const q=$('#q').value.trim(); track('nav_2029','search_submit','(ללא טקסט)','S4'); if(/^\d+$/.test(q)) go('n-'+q); else if(phraseByText[q]) go('p-'+phraseByText[q]); else if(q==='שער המספרים החדש') go('p-pnew'); else { S.q=q; render(); } } });
-document.addEventListener('input',e=>{ if(e.target.id==='q'){ S.q=e.target.value; S.focusQ=true; track('activity_2029','typing','(ללא טקסט)','E'); render(); } });
+document.addEventListener('input',e=>{ const id=e.target.id; if(id==='q'||id==='q2'){ if(id==='q') S.q=e.target.value; else S.q2=e.target.value; S.focusId=id; track('activity_2029','typing','(ללא טקסט)','E'); render(); } });
 document.addEventListener('scroll',e=>{ if(e.target.classList&&e.target.classList.contains('screen') && !S.scr){ S.scr=true; track('page','engagement','גלילה (אינה פעילות)','E'); setTimeout(()=>S.scr=false,4000); } },true);
 function deepFrom(){ const s=S.subject; go('deep-'+(s? (s.type==='number'?s.id:s.id) : 1237)); track('entry_2029','continued_to_research','היכל','E'); }
 function aiRun(){ const k=aiKey(); const surf=(S.route.startsWith('p-')?'phrase_page':S.route.startsWith('deep')?'heichal':'number_page'); const again=S.ai[k]==='done';
@@ -1206,6 +1717,7 @@ function aiRun(){ const k=aiKey(); const surf=(S.route.startsWith('p-')?'phrase_
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h && h!==S.route && !S.inGo){ S.route=h; syncSubject(); render(); } });
 window.PV = { S, go, render };
 const h0=location.hash.slice(1); if(h0){ S.route=h0; syncSubject(); }
+if(CL){ const setvp=()=>{ const v=window.innerWidth<760?'mob':'desk'; if(v!==S.vp){ S.vp=v; render(); } }; S.vp=window.innerWidth<760?'mob':'desk'; window.addEventListener('resize',setvp); }
 $('#stage').innerHTML=''; render(); pageEvents();
 })();
 </script>
