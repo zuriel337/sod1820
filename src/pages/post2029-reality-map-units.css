@@ -11,6 +11,15 @@
   --lf-floor:color-mix(in oklab,var(--r29-sapphire) 34%,black);
   --lf-glow:var(--r29-glow);
 }
+/* NIGHT BASE (ZURIEL 3.12.2026 round 6): one deep blue for the Night base of a reality-map Post. Brown, gold, violet and teal stay available as atmosphere per content.
+   Scoped to this series only; derived from the existing sapphire role, so it is not a new palette and the palette owner file is not edited here. When the palette branch
+   lands, a named deep-blue base role there replaces this mix. Day and Parchment are unchanged. */
+html[data-theme-2029="dark"] .sod29-reading-post[data-reality-map]{
+  --s29-panel:color-mix(in oklab,var(--r29-sapphire) 26%,black);
+  --s29-panel-soft:color-mix(in oklab,var(--r29-sapphire) 34%,black);
+  --rm-floor:var(--r29-sapphire);
+}
+html[data-theme-2029="dark"] .sod29-main:has(.sod29-reading-post[data-reality-map]){--s29-page:color-mix(in oklab,var(--r29-sapphire) 9%,black)}
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map]{
   --lf-ink-mix:58%;--lf-ink-base:var(--s29-ink);
   --lf-floor:color-mix(in srgb,var(--r29-sapphire) 8%,var(--s29-panel));
