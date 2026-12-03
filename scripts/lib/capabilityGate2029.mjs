@@ -44,6 +44,13 @@ export const DOMAINS = Object.freeze({
   research: { he: "מחקר", files: [/^src\/lib\/(?:research|els|gematria)/, /^src\/.*(?:research|els)[A-Z\w-]*\.(?:jsx?|mjs)$/], min: "FUNCTION", owners: ["research_workspace_law", "els_single_engine_law", "gematria_engine_law"], hint: "מנוע קנוני וחוזי חישוב" },
   permissions: { he: "הרשאות", files: [/^supabase\//, /AuthContext|isAdmin|\bRLS\b|policy|permission|admin2029|\/2029\/control|\/2029\/me\//i], min: "FUNCTION", owners: ["identity_architecture_law", "work_log_authority_law"], anchor: /security-sql|auth-browser-acceptance|AuthContext|isAdmin/, hint: "security-sql-contracts, auth-browser-acceptance-2029" },
   speed: { he: "מהירות", files: [/Sod2029Shell|SystemFrame2029|App2029\.jsx|^index\.html$|vite\.config|fonts?-?2029|postArticleDocument2029/i], min: "FUNCTION", owners: ["experience_governance_foundation_v1_law"], anchor: /shell-budget|perf-contracts|web-?vitals/i, hint: "test-2029-shell-budget, perf-contracts-2029" },
+  // The home page (ZURIEL, 3.12.2026: the first acceptance case of the mechanism, not its limit). It preserves what a visitor can DO and the data and access behind it
+  // (the routes "/" and "/2029", their RPCs and table writes); how the page looks is free. `files` routes only the home surface (a file whose name starts with "home", the
+  // opening, the home pages), not PersonalHome2029 or a card that merely sits on another page. `pages` is a browser test that opens "/" or "/2029" itself;
+  // `anchorPath` is a test named for the home page (its own test), judged by its path only: a word in a test's text must not make it relevant.
+  home: { he: "דף הבית", files: [/^src\/(?:[^/]+\/)*home[^/]*$/i, /^src\/(?:[^/]+\/)*opening2029[^/]*$/i], min: "RENDER", section: "home",
+    pages: /\.goto\(\s*(?:[\w.]+\s*\+\s*)?[`'"](?:\$\{[^}]*\})?\/(?:2029)?(?:[?#][^`'"]*)?[`'"]/, anchorPath: /^test\/(?:home-|els-home-card|admin-home-dock|image-law-home|reality-map-home-card|series-home-display)[\w.-]*$/,
+    owners: ["SOD1820_DESIGN_CONTRACT_V2", "project_codex 37 (home decisions)", "canonical_ui_components_law"], hint: "בדיקות home-* (בדפדפן לפעולות, בהרצה לנתונים)" },
   number: { he: "דף המספר", files: [/number2029|numberLiving|numberCore|\/number\//i, /^src\/pages\/Number/], min: "RENDER", section: "gematria-numbers", pages: /entity-hub-preview\/number\/|['"`]\/(?:2029\/)?number(?:\/|['"`?#])/, owners: ["number_page_law", "big_number"], hint: "Mobile + Accessibility Acceptance על /entity-hub-preview/number/1237" },
   world: { he: "עולם", files: [/world2029|worldComposition|world-library|\/world\//i, /^src\/pages\/World/], min: "RENDER", section: "world-library", pages: /['"`]\/(?:world|heichal|reality|gallery|findings|or-geula)(?:\/|['"`?#])/, owners: ["worlds_color_law", "reality_graph_law"], hint: "m0d-world-candidate-visible" },
 });
@@ -169,6 +176,7 @@ export function relevance({ domain, touched, text, path, kind, baseline }) {
   const named = touched.find(f => stem(f).length >= 6 && String(text).includes(stem(f)));
   if (named) return { ok: true, via: `שם ${stem(named)}` };
   if (d.anchor && (d.anchor.test(path) || d.anchor.test(text))) return { ok: true, via: "בדיקת השער של התחום" };
+  if (d.anchorPath && d.anchorPath.test(path)) return { ok: true, via: "בדיקה ששמה של הדף" };
   // A browser test (or an inline browser spec in a workflow) that drives a PAGE of the touched section: the page the change is visible on.
   if (d.pages && kind === "BROWSER" && d.pages.test(text)) return { ok: true, via: "מנווטת בדפדפן לדף של התחום" };
   return { ok: false, why: `${path} לא מתייחסת למה ששונה (${touched.slice(0, 2).map(stem).join(", ")}${touched.length > 2 ? "…" : ""})${d.pages ? " ואינה מנווטת בדפדפן לדף של התחום" : ""}` };

@@ -1,5 +1,5 @@
 // Capability-preservation gate (task family 337, 3.12.2026, hardened after the review of 77700025e6). Behavioural acceptance of
-// scripts/lib/capabilityGate2029.mjs and its wiring into the closure gate. The number page and the world are the calibration cases.
+// scripts/lib/capabilityGate2029.mjs and its wiring into the closure gate. The number page, the world and the home page are the calibration cases.
 // Every negative case below is one thing the review found or the owner asked for: a test of something else, a file that exists but was not
 // run on the commit, a decision that is not for THIS removal, a shrunk baseline, a weakened test, and a missing input that must close the gate.
 import test from "node:test";
@@ -37,8 +37,8 @@ const row = (over = {}) => ({ id: D1, status: APPROVAL, archived: false, superse
 test("1 the baseline is held by the current action map; the status pin and the domain table agree with the closure gate", () => {
   assert.equal(APPROVAL, APPROVAL_STATUS);
   assert.deepEqual(surfaceRegressions(map, baseline), []);
-  assert.deepEqual(Object.keys(baseline.sections).sort(), ["gematria-numbers", "world-library"]);
-  assert.deepEqual(Object.keys(DOMAINS).sort(), ["buttons", "colors", "design", "english", "number", "permissions", "research", "seo", "speed", "world"]);
+  assert.deepEqual(Object.keys(baseline.sections).sort(), ["gematria-numbers", "home", "world-library"]);
+  assert.deepEqual(Object.keys(DOMAINS).sort(), ["buttons", "colors", "design", "english", "home", "number", "permissions", "research", "seo", "speed", "world"]);
 });
 
 test("2 MATCH: a behavioural test of something else is not evidence (the footer for the number page), nor a browser test of another page, nor a structural one", () => {
@@ -195,7 +195,7 @@ test("10 CHANGED needs a decision row that covers the touched files; and the usu
 test("11 every domain routes a representative changed file and demands a matching, passing, behavioural test", () => {
   const sample = { design: "src/components/experience2029/Opening2029.jsx", colors: "src/components/experience2029/royal2029.css", buttons: "src/pages/Number2029Page.jsx", english: "src/lib/i18n/translationState.js",
     seo: "public-reading-deploy/sitemapBuilder2029.mjs", research: "src/lib/research/homeLaunchPosts2029.js", permissions: "supabase/migrations/20261203_x.sql", speed: "src/components/experience2029/SystemFrame2029.jsx",
-    number: "src/components/number2029/numberCore2029.css", world: "src/pages/world2029-human.css" };
+    number: "src/components/number2029/numberCore2029.css", world: "src/pages/world2029-human.css", home: "src/pages/Home2029Page.jsx" };
   assert.deepEqual(Object.keys(sample).sort(), Object.keys(DOMAINS).sort());
   for (const [d, f] of Object.entries(sample)) assert.ok(domainsOfFiles([f])[d], `${f} routes to ${d}`);
   assert.deepEqual(domainsOfFiles(["docs/notes/readme.md", "test/x.test.mjs"]), {});
@@ -296,4 +296,55 @@ test("16 APPEARANCE IS NOT A CAPABILITY (ZURIEL 3.12.2026): a renamed or removed
   // a protected test may be re-pointed at new wording: same cases, same assertions, same kind is not a weakening
   assert.deepEqual(weakening('test("a", () => { assert.equal(x, "ישן"); });', 'test("a", () => { assert.equal(x, "חדש"); });'), []);
   assert.ok(weakening('test("a", () => { assert.equal(x, 1); assert.equal(y, 2); });', 'test("a", () => { assert.equal(x, 1); });').length, "dropping an assertion still is");
+});
+
+test("17 THE HOME PAGE (first acceptance case, ZURIEL 3.12.2026): actions, data and access are preserved; looks are free; only the home surface is routed; the recorded evidence is true", () => {
+  const he = DOMAINS.home.he, sec = baseline.sections.home;
+  // routing: the home surface and nothing else
+  for (const f of ["src/pages/Home2029Page.jsx", "src/components/experience2029/HomeFrame2029.jsx", "src/components/experience2029/homeComposition2029.css", "src/lib/research/home2029Projection.js", "src/components/experience2029/Opening2029.jsx"])
+    assert.ok(domainsOfFiles([f]).home, `${f} routes to the home page`);
+  for (const f of ["src/components/experience2029/PersonalHome2029.jsx", "src/components/gematria2029/CalculatorOpening2029.jsx", "src/pages/Number2029Page.jsx", "docs/reviews/x/home-notes.md"])
+    assert.equal(domainsOfFiles([f]).home, undefined, `${f} is not the home page`);
+  // what is recorded: the two home routes, their RPCs and writes, labels as an indication, and NOTHING about appearance
+  assert.deepEqual(Object.keys(sec).sort(), ["labels", "routes", "rpcs", "writes"]);
+  assert.deepEqual(sec.routes, ["/", "/2029"]);
+  assert.ok(sec.rpcs.length >= 40 && sec.writes.length >= 20, "the home surface is not a stub");
+  assert.deepEqual(surfaceRegressions(map, baseline).filter(r => r.section === "home"), []);
+  // looks are free: every label changed is a note; losing a route, an RPC or a write is a regression
+  const m = clone(map);
+  for (const r of m.routes.filter(r => r.section === "home")) r.buttons = (r.buttons || []).map(l => `${l} ✦`);
+  assert.deepEqual(surfaceRegressions(m, baseline).filter(r => r.section === "home"), [], "re-wording every button is not a regression");
+  assert.ok(labelDrift(m, baseline).some(d => d.section === "home"), "but it is reported");
+  for (const [kind, key] of [["rpcs", sec.rpcs[0]], ["writes", sec.writes[0]]]) {
+    const m2 = clone(map); for (const r of m2.routes.filter(r => r.section === "home")) r[kind] = (r[kind] || []).filter(x => x !== key);
+    assert.ok(surfaceRegressions(m2, baseline).some(r => r.section === "home" && r.kind === kind && r.item === key), `losing ${kind} ${key} is caught`);
+  }
+  const m3 = clone(map); m3.routes = m3.routes.filter(r => !(r.section === "home" && r.path === "/2029"));
+  assert.ok(surfaceRegressions(m3, baseline).some(r => r.kind === "routes" && r.item === "/2029"), "losing a home route is caught");
+  // MATCH for a change to the home page: a structural test, a function test and a test of another page do not prove it; its own browser test and a browser test that opens "/" do
+  const F = { "test/home-synth-struct.test.mjs": `import { readFileSync } from 'node:fs';\nreadFileSync('src/components/experience2029/HomeFrame2029.jsx','utf8'); assert.ok(1);`,
+    "test/home-synth-fn.test.mjs": `import { x } from '../src/lib/homeMotion2029.js'; /* HomeFrame2029 */ assert.ok(x);`,
+    "test/other-page.browser.mjs": `import { chromium } from 'playwright';\nawait page.goto(BASE + '/post/12'); /* test/home-order-337-2029.test.mjs */ assert.ok(1);`,
+    "test/opens-root.browser.mjs": `import { chromium } from 'playwright';\nawait page.goto(BASE + '/'); assert.ok(1);`,
+    "test/opens-2029.browser.mjs": `import { chromium } from 'playwright';\nawait page.goto(\`\${BASE}/2029\`); assert.ok(1);`,
+    "test/home-synth-render.test.mjs": `import { renderToStaticMarkup } from 'react-dom/server';\nimport H from '../src/components/experience2029/HomeFrame2029.jsx'; assert.ok(H);` };
+  const files = ["src/components/experience2029/HomeFrame2029.jsx"];
+  const run = t => capabilityGate(line("home", "PRESERVED", t), { files, readFile: p => F[p] ?? read(p), actionMap: null, baseline: null, failClosed: true, claimedHead: HEAD.slice(0, 7), baseBaseline: null, now: NOW, rows: [],
+    runProof: proof({ local: Object.fromEntries(Object.keys(F).map(k => [k, { head: HEAD, exit: 0 }])) }) }).problems.filter(p => p.includes(he));
+  assert.ok(run("test/home-synth-struct.test.mjs").some(p => /אינו מוכיח התנהגות/.test(p)), "a structural test is not behaviour");
+  assert.ok(run("test/home-synth-fn.test.mjs").some(p => /אינו מוכיח התנהגות|RENDER/.test(p)), "a function test is below the RENDER floor for a page");
+  assert.ok(run("test/other-page.browser.mjs").some(p => /לא מתייחסת למה ששונה/.test(p)), "a word in a test's text does not make it the home page's test");
+  assert.deepEqual(run("test/opens-root.browser.mjs"), [], "a browser test that opens / is relevant");
+  assert.deepEqual(run("test/opens-2029.browser.mjs"), [], "a browser test that opens /2029 is relevant");
+  assert.deepEqual(run("test/home-synth-render.test.mjs"), [], "a render test that names the changed file");
+  // the recorded evidence is true: every file exists, its kind is the recorded one, the lists add up
+  const ev = baseline.evidence.home, listed = [...ev.behavioral_named_in_a_workflow, ...ev.behavioral_not_named_in_any_workflow];
+  assert.equal(listed.length + ev.structural_only, ev.tests);
+  assert.equal(Object.values(ev.by_kind).reduce((a, b) => a + b, 0), ev.tests);
+  for (const r of listed) { const [t, kind] = r.split(" · "); assert.ok(read(t), `${t} exists`); assert.equal(evidenceKind(read(t)), kind, t); assert.notEqual(kind, "STRUCTURAL"); }
+  assert.ok(protectedTests(baseline).includes("test/home-first-words-2029.browser.mjs") && protectedTests(baseline).includes("test/home-featured-post-2029.test.mjs"), "home behaviour tests are protected from weakening");
+  // a protected home test cannot lose assertions without a decision
+  const base = 'test("a", () => { assert.ok(a); assert.ok(b); });', head = 'test("a", () => { assert.ok(a); });';
+  const ig = integrity({ baseBaseline: baseline, baseline, readBase: () => base, readHead: () => head, rows: undefined, now: NOW, failClosed: true });
+  assert.ok(ig.problems.some(p => /home-/.test(p) && /הטענות ירדו/.test(p)), "weakening a protected home test is caught");
 });
