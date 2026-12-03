@@ -209,7 +209,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 .fine{font-size:12.5px;opacity:.8;max-width:64ch;margin:8px auto 0}
 .lnk{background:none;border:0;color:var(--gold);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;font-size:13.5px;cursor:pointer}
 .pg{--pa:var(--gold)}
-.pg[data-p="1237"]{--pa:#8FB4FF}.pg[data-p="14"]{--pa:var(--fd)}.pg[data-p="424"]{--pa:var(--fl)}.pg[data-p="631"]{--pa:var(--ft)}.pg[data-p="4029"]{--pa:var(--fx)}
+.pg[data-acc="hid"]{--pa:#8FB4FF}.pg[data-acc="d"]{--pa:var(--fd)}.pg[data-acc="l"]{--pa:var(--fl)}.pg[data-acc="t"]{--pa:var(--ft)}.pg[data-acc="x"]{--pa:var(--fx)}.pg[data-acc="n"]{--pa:var(--fn)}
 .pg .kick{color:var(--pa)}
 .pg .kick:before,.pg .kick:after{background:linear-gradient(90deg,transparent,var(--pa))}
 /* סטטיסטיקה בחזית */
@@ -362,11 +362,11 @@ tr.hit td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 /* אישיות לפי מספר */
 .pg[data-p="4029"] section.sec,.pg[data-p="9002"] section.sec{padding-top:56px}
 .pg[data-p="9002"] .sig .r29-grp{margin-top:12px}
-.pg[data-p="1820"] .bridges{background:radial-gradient(640px 340px at 50% 38%,rgba(246,226,122,.16),transparent 70%)}
-.pg[data-p="1237"] .bridges{background:radial-gradient(640px 340px at 50% 38%,rgba(143,180,255,.16),transparent 70%)}
-.pg[data-p="424"] .ai .aib{border-color:var(--fl)}
-.pg[data-p="631"] .leadph{font-size:clamp(34px,9vw,84px)}
-.pg[data-p="14"] .leadph{font-size:clamp(26px,6vw,52px)}
+.pg .bridges{background:radial-gradient(640px 340px at 50% 38%,color-mix(in srgb,var(--pa) 16%,transparent),transparent 70%)}
+
+
+.pg[data-lp="lp-l"] .leadph{font-size:clamp(34px,9vw,84px)}
+.pg[data-lp="lp-s"] .leadph{font-size:clamp(24px,5.4vw,46px)}
 .phr-pg .bridges{padding-top:34px}
 @media (max-width:640px){.hero .stats .st{padding:0 4px}.aii p{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.rv.in .bridge .st{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.qd{transition:none}}
@@ -375,6 +375,21 @@ header.top .ib{font-size:13px;font-weight:700}
 [hidden]{display:none!important}
 header.top{flex-wrap:wrap;row-gap:4px}html[lang=en] header.top .sp{display:none}
 @media (max-width:560px){nav.bot .isl{flex-wrap:nowrap;gap:2px;padding:4px}nav.bot button span,nav.bot a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}nav.bot button,nav.bot a{min-width:46px;padding:0 10px;justify-content:center}}
+
+/* ═══ סבב ג׳ ═══ */
+a.vr{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 55%,transparent);text-underline-offset:3px}
+.vq:target{outline:2px solid var(--gold);outline-offset:4px;border-radius:10px}
+.meet{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 14px}.meet li{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;padding:4px 10px;border:1px solid var(--bd,rgba(255,255,255,.14));border-radius:12px}
+.meet li>a{font-weight:700;text-decoration:none}.bms{display:inline-flex;flex-wrap:wrap;gap:4px}
+.cred{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 12px}.cred li{display:inline-flex;flex-direction:column;max-width:100%;padding:8px 12px;border:1px solid var(--bd,rgba(255,255,255,.14));border-radius:12px}.cred span{font-size:14px;opacity:.85}
+.nxs{display:flex;flex-wrap:wrap;gap:10px}.nx{display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;max-width:100%;padding:12px 14px;border:1px solid var(--bd,rgba(255,255,255,.14));border-radius:14px}.nx.wait{opacity:.82}.nx p{margin:2px 0 6px;font-size:14.5px}
+.jny{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--gold) 50%,transparent)}
+.gentry{margin:14px auto 4px;max-width:560px}.gcard{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:14px 16px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:18px;background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.gcard .gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}.gnum{font-size:clamp(40px,10vw,64px);font-weight:900;text-decoration:none;line-height:1.05}
+.gcard .gs,.gcard .gl{margin:0;font-size:15px}.gcard .gl a{font-weight:800}
+.rhd .mstrip{display:flex;flex:1 1 180px;min-width:140px;max-width:420px;height:10px;border-radius:999px;overflow:hidden;gap:2px;align-self:center}.rhd .mstrip i{display:block;min-width:3px}
+.rhd [data-md]{margin-inline-start:auto}
+nav.bot #mdx[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
 </style></head>
 <body>
 <div id="op"><i></i></div><div id="opl" role="status" aria-live="polite"></div>
@@ -749,7 +764,7 @@ const mord=m=>{const i=X.mord.indexOf(m);return i<0?99:i};
 const ICP={save:'M6 3h12v18l-6-4-6 4z',follow:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',research:'M12 3l9 9-9 9-9-9z',quick:'M13 2L4 14h7l-1 8 9-12h-7z',share:'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7',raziel:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6L3.3 9.3l6.1-.7z',lock:'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',tree:'M12 3l6 9h-3l4 6H5l4-6H6zM12 18v3',flame:'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 1-5 2-8z',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01',deep:'M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z',back:'M15 6l-6 6 6 6',close:'M6 6l12 12M18 6L6 18',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',gem:'M6 4h12l3 5-9 11L3 9z',star:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6L3.3 9.3l6.1-.7z',moon:'M20 14A8 8 0 0110 4a8 8 0 1010 10z',play:'M8 5l11 7-11 7z'};
 const ic=(n,f)=>`<svg class="ic" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICP[n]||''}"/></svg>`;
 const wrap=(t,max)=>{const w=t.split(' '),L=[];let c='';for(const x of w){if((c+' '+x).trim().length>max&&c){L.push(c);c=x}else c=(c+' '+x).trim()}if(c)L.push(c);return L};
-const sec=(id,kick,title,lead,body,cls='')=>`<section class="sec art rv ${cls}" id="s-${id}" data-sec="${id}"><div class="wrap"><span class="kick">${kick}</span><h2 class="t">${title}</h2>${lead?`<p class="lead">${lead}</p>`:''}${body}</div></section>`;
+const sec=(id,kick,title,lead,body,cls='')=>`<section class="sec art rv ${cls}" id="s-${id}" data-sec="${id}" data-cap="${id}"><div class="wrap"><span class="kick">${kick}</span><h2 class="t">${title}</h2>${lead?`<p class="lead">${lead}</p>`:''}${body}</div></section>`;
 const tierDef={royal:['crown','מלכותי'],unique:['gem','ייחודי'],rare:['star','נדיר'],live:['heart','חי'],dormant:['moon','רדום']};
 const hasEls=v=>!!(X.media[v]&&(X.media[v].els.length||X.media[v].elsNote));
 const x3of=N=>N.cross&&N.cross.rows?N.cross.rows.filter(r=>r[1].length>=3).length:0;
@@ -787,14 +802,19 @@ function leadSec(N){
   const c=N.cross||{};
   const tag=L.kind==='from'?'<span class="tag live">הגעת מהביטוי הזה</span>':L.kind==='pin'?`<span class="tag ok">נעיצת ZURIEL #${L.rank}</span>`:'<span class="tag">נבחר אוטומטית</span>';
   const tr=(c.tried||[]).map(r=>`<li><a href="${phH(r[0])}">${esc(r[0])}</a> <span class="mono">${r[1]}</span> הצלבות${r[2]?` · נעיצה #${r[2]}`:''}</li>`).join('');
-  return`<section class="sec art rv leadband" id="s-lead" data-sec="lead"><div class="wrap"><span class="kick">הביטוי המוביל</span>
+  return`<section class="sec art rv leadband" id="s-lead" data-sec="lead" data-cap="lead"><div class="wrap"><span class="kick">הביטוי המוביל</span>
    <a class="leadph" href="${phH(L.t)}">«${esc(L.t)}»</a>
    <div class="leadmeta">${tag}<button class="lnk" data-tog="how" aria-expanded="false">איך נבחר?</button></div>
    <div class="how" data-det="how" hidden><p>הבחירה אוטומטית לפי ההקשר ולפי הדירוג הקנוני. הסדר: (1) הביטוי שממנו הגעת · (2) נעיצה קיימת של ZURIEL · (3) הצלבה ברף לפני התאמה מעניינת <span class="tag warn">עדיין לא בקוד</span> · (4) הסדר הקנוני: זהב › מאומת › שכבת נראות › אלפבית.</p>
     ${tr?`<p>הביטויים שנבדקו לפני שנבחר המוביל (הרשימה נעצרת בראשון שיש לו הצלבה):</p><ol>${tr}</ol>`:''}</div></div></section>`;
 }
 /* ═══ הצלבה נסתרת כגשרים ═══ */
-function bridgeData(N){const c=N.cross;if(!c||!c.rows||!c.rows.length)return null;return{lead:c.lead,rows:c.rows,vals:c.vals||{},fin:c.fin,from:'מספר'}}
+function arrivalCross(N){/* הביטוי שממנו הגעת הוא המוביל; ההצלבה נגזרת ממנו רק אם חושבה עבורו */
+  const f=S.q&&S.q.from;if(!f||!N.eq.some(e=>e[0]===f))return null;
+  const c=X.cph[f],row=D.P[f];return c&&row&&c.rows&&c.rows.length?{lead:f,rows:c.rows,vals:row.rows||{},fin:c.fin,from:'ביטוי'}:null;
+}
+function bridgeData(N){const ar=arrivalCross(N);if(ar)return ar;const c=N.cross;if(!c||!c.rows||!c.rows.length)return null;return{lead:c.lead,rows:c.rows,vals:c.vals||{},fin:c.fin,from:'מספר'}}
+function arrivalGap(N){const f=S.q&&S.q.from;return !!(f&&N.eq.some(e=>e[0]===f)&&!arrivalCross(N)&&N.cross&&N.cross.lead&&N.cross.lead!==f)}
 function bridgeSVG(B,sel){
   const n=B.rows.length,cx=180,cy=172,R=n===1?112:118,H=344;
   const pos=B.rows.map((r,i)=>{const a=-Math.PI/2+i*(2*Math.PI/n);return{x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,a,r}});
@@ -825,9 +845,9 @@ function bridgesSec(N,opt){
   const x3=B.rows.filter(r=>r[1].length>=3).length,x2=B.rows.length-x3;
   const title=x3?`${x3} הצלבות ברף${x2?` ו־${x2} התאמות מעניינות`:''}`:`${x2} התאמות מעניינות`;
   const lead=opt&&opt.lead||`ההצלבה נגזרת מהביטוי המוביל «${esc(B.lead)}». כל גשר הוא שיטה שבה שני הביטויים נפגשים על אותו ערך. ≥3 שכבות עצמאיות = הצלבה ברף; שתי שיטות = התאמה מעניינת, ולא נספרת כהצלבה.`;
-  return`<section class="sec art rv bridges" id="s-bridges" data-sec="bridges"><div class="wrap"><span class="kick">הצלבה נסתרת</span><h2 class="t">${title}</h2><p class="lead">${lead}</p>
+  return`<section class="sec art rv bridges" id="s-bridges" data-sec="bridges" data-cap="bridges"><div class="wrap"><span class="kick">הצלבה נסתרת</span><h2 class="t">${title}</h2><p class="lead">${lead}</p>
    <div class="bridgebox" data-bsel="">${bridgeSVG(B)}</div><div class="bcap" role="status" aria-live="polite">לחצו על ביטוי או על חרוז כדי לראות באילו שיטות ובאילו ערכים הוא נפגש עם «${esc(B.lead)}».</div>
-   ${bridgeList(B)}<p class="fine">הצלבה היא רמז לבדיקה, לא הוכחה לקשר סמנטי.${B.fin?' בביטוי המוביל יש אותיות סופיות, ולכן השוואות «רגיל» + «גדול» מסומנות.':''}</p></div></section>`;
+   ${bridgeList(B)}${arrivalGap(N)?`<p class="fine" data-cap="arrival-gap"><span class="tag warn">הערה</span> הגעתם מהביטוי «${esc(S.q.from)}», אך ההצלבה הקנונית חושבה עבור «${esc(B.lead)}». לביטוי שהגעתם ממנו אין הצלבה מחושבת, ולכן היא אינה מוצגת כאילו חושבה.</p>`:''}<p class="fine">הצלבה היא רמז לבדיקה, לא הוכחה לקשר סמנטי.${B.fin?' בביטוי המוביל יש אותיות סופיות, ולכן השוואות «רגיל» + «גדול» מסומנות.':''}</p></div></section>`;
 }
 /* ═══ גימטריות שוות — כל הביטויים, לפי שיטות, בלי מכסה ובלי גלילה אופקית ═══ */
 function methodsList(N){return Object.keys(N.bm||{}).sort((a,b)=>mord(a)-mord(b)||(N.bm[b].length-N.bm[a].length))}
@@ -835,16 +855,16 @@ function eqLinks(list,big){return list.map((e,i)=>{const sz=big?(i<10?'s1':i<42?
 function eqBody(N,m){
   const bm=N.bm;
   if(m==='__all'){
-    return methodsList(N).map(k=>`<div class="mgrp"><div class="mh"><b style="color:${mcol(k)}">${esc(mLabel(k))}</b><span class="tag">${bm[k].length}</span><button class="lnk" data-meth="${esc(k)}">הגדרת השיטה</button><a class="lnk" href="#/number/${N.v}?lens=gem&m=${enc(k)}" data-deep="1">פתח בהיכל</a></div><div class="cloud flow">${eqLinks(bm[k],false)}</div></div>`).join('');
+    return methodsList(N).map(k=>`<div class="mgrp"><div class="mh"><b style="color:${mcol(k)}">${esc(mLabel(k))}</b><span class="tag">${bm[k].length}</span><button class="lnk" data-meth="${esc(k)}">הגדרת השיטה</button><a class="lnk" href="#/number/${N.v}?lens=gem&m=${enc(k)}" data-deep="1">פתח במחקר המקומי</a></div><div class="cloud flow">${eqLinks(bm[k],false)}</div></div>`).join('');
   }
-  return`<div class="cloud">${eqLinks(bm[m]||[],true)}</div><div class="mh solo"><button class="lnk" data-meth="${esc(m)}">הגדרת השיטה «${esc(mLabel(m))}»</button><a class="lnk" href="#/number/${N.v}?lens=gem&m=${enc(m)}" data-deep="1">פתח בהיכל · שיטה זו</a></div>`;
+  return`<div class="cloud">${eqLinks(bm[m]||[],true)}</div><div class="mh solo"><button class="lnk" data-meth="${esc(m)}">הגדרת השיטה «${esc(mLabel(m))}»</button><a class="lnk" href="#/number/${N.v}?lens=gem&m=${enc(m)}" data-deep="1">פתח במחקר המקומי · שיטה זו</a></div>`;
 }
 function eqSec(N){
   if(!N.bm||!Object.keys(N.bm).length)return'';
   const ms=methodsList(N),cur=(S.q&&S.q.m&&N.bm[S.q.m])?S.q.m:(N.bm['רגיל']?'רגיל':ms[0]);
   const std=(N.bm['רגיל']||[]).length;
   const chips=`<div class="chips meth" role="group" aria-label="בחירת שיטה"><button class="chip" aria-pressed="false" data-m="__all">כל השיטות · ${N.rows}</button>${ms.map(m=>`<button class="chip" aria-pressed="${m===cur}" data-m="${esc(m)}" style="--c:${mcol(m)}">${esc(mLabel(m))} · ${N.bm[m].length}</button>`).join('')}</div>`;
-  return`<section class="sec art rv eqs" id="s-eq" data-sec="eq"><div class="wrap"><span class="kick">גימטריות שוות</span><h2 class="t">${fmt(N.distinct)} ביטויים ששווים ${fmt(N.v)}</h2>
+  return`<section class="sec art rv eqs" id="s-eq" data-sec="eq" data-cap="eq"><div class="wrap"><span class="kick">גימטריות שוות</span><h2 class="t">${fmt(N.distinct)} ביטויים ששווים ${fmt(N.v)}</h2>
    <p class="lead">${std?`ברגיל: <b>${std}</b>. `:''}בכל השיטות: <b>${fmt(N.distinct)}</b> ביטויים שונים ב־<b>${ms.length}</b> שיטות (<b>${fmt(N.rows)}</b> התאמות ביטוי × שיטה). כל הביטויים מוצגים, וכל ביטוי הוא קישור. הצבע הוא אופי המקור; האינדקס הקטן הוא שיטה.</p>
    ${chips}<div class="eqbody" data-v="${N.v}" data-cur="${esc(cur)}">${eqBody(N,cur)}</div>
    <div class="leg">${Object.keys(FAMN).filter(f=>N.eq.some(e=>e[2]===f)).map(f=>`<span class="${FAMC[f]}"><i style="background:var(--c)"></i>${FAMN[f]}</span>`).join('')}</div></div></section>`;
@@ -853,7 +873,7 @@ function eqSec(N){
 function versesSec(N){
   if(!N.vn)return'';
   const show=N.vs.slice(0,3),rest=N.vs.slice(3);
-  const q=x=>`<figure class="vq"><blockquote>${esc(x.text.replace(/ ס$/,''))}</blockquote><figcaption>מקור: <b>${esc(x.ref)}</b></figcaption></figure>`;
+  const S6=()=>window.__S6;const q=x=>`<figure class="vq" id="${S6().vid(x.ref)}"><blockquote>${esc(x.text.replace(/ ס$/,''))}</blockquote><figcaption>מקור: <b>${esc(S6().vref(x.ref))}</b></figcaption></figure>`;
   return sec('verses','פסוקים',`${N.vn} ${N.vn===1?'פסוק נושא':'פסוקים נושאים'} את הערך ${fmt(N.v)}`,`נבחרו לפי חישוב על טקסט המקרא. ההקשר הספרותי של כל פסוק נקבע מהקריאה, לא מהמספר.`,
    `<div class="vqs">${show.map(q).join('')}</div>${rest.length?`<details class="vmore"><summary class="r29-btn is-quiet">פתחו את ${rest.length} הפסוקים הנוספים</summary><div class="vqs">${rest.map(q).join('')}</div></details>`:''}`,'verses');
 }
@@ -895,7 +915,153 @@ function mathSec(N){
   return sec('math','מתמטיקה ומערכת',isPrime(v)?fmt(v)+' הוא מספר ראשוני':'מאיפה המספר בא',`דטרמיניסטי ונפרד מגימטריה, ולכן נכון גם כשאין ביטויים.${S0.nav?` מסלול הניווט: ${S0.nav}.`:''}`,
    P.rootsSVG(v)+`<div class="facts">${facts}</div>${ch.length?`<div class="zl" aria-label="סולם האפס">${zl}</div>`:''}${br?`<div class="gbs"><b>גשרי שפה</b> ${br}</div>`:''}`,'math');
 }
-window.__Q={A,P,mcol,mord,ic,wrap,sec,tierOf,pulseLine,leadOf,leadSec,bridgeData,bridgeSVG,bridgeList,bridgesSec,eqSec,eqBody,methodsList,versesSec,worldsSec,mediaSec,treeSec,timeSec,mathSec,hotWin,WLAB,x3of,primeIdx,hasEls,ICP,floorOk,tierDef};
+window.__Q={arrivalCross,arrivalGap,A,P,mcol,mord,ic,wrap,sec,tierOf,pulseLine,leadOf,leadSec,bridgeData,bridgeSVG,bridgeList,bridgesSec,eqSec,eqBody,methodsList,versesSec,worldsSec,mediaSec,treeSec,timeSec,mathSec,hotWin,WLAB,x3of,primeIdx,hasEls,ICP,floorOk,tierDef};
+})();
+
+/* ═══ 337 · סבב ג׳: תקן פסוקים · קומפוזיציה אוטומטית · מפגשי שיטות · כרטיסי חומר · כרטיס כניסת מספר ═══ */
+(function(){'use strict';
+const A=window.__A,P=window.__P,Q=window.__Q,{esc,fmt,S,FAMC,FAMN,mLabel,SITE,isPrime,divCount,factor,fstr,hd,stdVal}=A;
+const {mcol,ic,sec,methodsList,x3of,tierOf,hasEls,bridgeData,primeIdx}=Q;
+const enc=encodeURIComponent,phH=P.phHref;
+/* ─ תקן פסוקים רוחבי: «ספר · פרק X · פסוק Y» ─ */
+/* מימוש ייחוס להרחבת formatTanakhRef; ההמרה היא לתצוגה בלבד. המזהה הגולמי נשמר ב־data-ref ובקישור. */
+function heNum(n){
+  const T=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+  let s='';n=Math.floor(n);if(!(n>0))return'';
+  if(n>=1000)return String(n);
+  for(const [v,l] of T){while(n>=v){if(n===15){s+='טו';n=0;break}if(n===16){s+='טז';n=0;break}s+=l;n-=v}}
+  return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳';
+}
+function parseRef(raw){const m=/^(.*?)\s+(\d+):(\d+)$/.exec(String(raw||'').trim());return m?{book:m[1],ch:+m[2],vs:+m[3]}:null}
+function vref(raw){const p=parseRef(raw);return p?`${p.book} · פרק ${heNum(p.ch)} · פסוק ${heNum(p.vs)}`:String(raw||'')}
+/* יעד: בתצוגה עוגן פנימי אל הכרטיס; ביישום — יעד הפסוק הקנוני של הבעלים (ראו מיפוי הפסוקים) */
+const vid=raw=>'v-'+String(raw).replace(/[^\p{L}\p{N}]+/g,'-');
+function vrefLink(raw){return`<a class="vr" href="#${vid(raw)}" data-vref="${esc(raw)}" title="${esc(raw)}">${esc(vref(raw))}</a>`}
+/* ─ נגזרות מהחומר ─ */
+const fibs=(()=>{const a=[1,2];while(a[a.length-1]<1e7)a.push(a[a.length-1]+a[a.length-2]);return new Set(a)})();
+const isSq=v=>Number.isInteger(Math.sqrt(v));
+const isTri=v=>Number.isInteger((Math.sqrt(8*v+1)-1)/2);
+function numFacts(v){/* רק עובדות אמיתיות */
+  const f=[];
+  if(fibs.has(v))f.push('מספר פיבונאצ׳י');
+  if(isTri(v)){const k=(Math.sqrt(8*v+1)-1)/2;f.push(`מספר משולש (סכום 1 עד ${fmt(k)})`)}
+  if(isSq(v))f.push(`ריבוע של ${fmt(Math.sqrt(v))}`);
+  if(String(v)===String(v).split('').reverse().join('')&&v>9)f.push('פלינדרום');
+  return f;
+}
+function divisors(v){const d=[];for(let i=1;i*i<=v;i++)if(v%i===0){d.push(i);if(i*i!==v)d.push(v/i)}return d.sort((a,b)=>a-b)}
+/* ─ קומפוזיציה אוטומטית: משקל לכל מקטע מהחומר הקיים, ללא מפתח ידני לפי מספר ─ */
+function weights(N){
+  const x3=x3of(N),B=N.cross&&N.cross.rows&&N.cross.rows.length,M=X.media[N.v]||{els:[],vid:[]},F=(X.finds[N.v]||[]).length;
+  const mc=methodsList(N).length,hasEq=N.distinct>0;
+  const W={
+   sig:P['sig'+N.v]?1000:0,
+   lead:N.cross&&N.cross.lead?70+(N.cross.rank?20:0):0,
+   bridges:B?55+x3*14+Math.min(B,10)*2:0,
+   ai:hasEq?72:0,
+   eq:hasEq?35+Math.min(N.distinct,240)/4+mc:0,
+   meetings:meetings(N).length?30+Math.min(meetings(N).length,12):0,
+   verses:N.vn?28+Math.min(N.vn,20)*2:0,
+   worlds:N.worlds&&N.worlds.w&&N.worlds.w.length?22+N.worlds.w.length*5:0,
+   media:(M.els.length+(M.elsNote?1:0))*16+M.vid.length*9+(N.posts||[]).filter(p=>p.slug).length*3+F*3,
+   people:people(N).length?14+people(N).length:0,
+   family:(N.nb&&N.nb.length)||divisors(N.v).length>2?12:0,
+   prism:N.eq&&N.eq.length>1?13:0,
+   tree:N.nb&&N.nb.length?15+N.nb.length:0,
+   time:N.tlm?10+Math.min(N.tlm.total||0,20)/2:0,
+   math:hasEq?8:60,
+   next:6};
+  return W;
+}
+function composeOrder(N){
+  const W=weights(N);
+  const keys=Object.keys(W).filter(k=>W[k]>0&&true);
+  keys.sort((a,b)=>W[b]-W[a]);
+  /* סדר אוטומטי: החתימה ראשונה אם קיימת, אחריה לפי משקל; עובדות מתמטיות ומשפחות בסוף */
+  return keys;
+}
+/* ─ מפגשי שיטות: ביטוי שערכו שווה למספר ביותר משיטה אחת. מקור נפרד מההצלבה הנסתרת ובתווית שלו ─ */
+const MEET={};
+function meetings(N){
+  if(MEET[N.v])return MEET[N.v];
+  const by={};
+  for(const m of Object.keys(N.bm||{}))for(const e of N.bm[m]){(by[e[0]]=by[e[0]]||{fam:e[1],ms:[]}).ms.push(m)}
+  const out=Object.keys(by).filter(t=>by[t].ms.length>=2).map(t=>({t,fam:by[t].fam,ms:by[t].ms.sort((a,b)=>Q.mord(a)-Q.mord(b))})).sort((a,b)=>b.ms.length-a.ms.length||a.t.localeCompare(b.t,'he'));
+  return MEET[N.v]=out;
+}
+function meetingsSec(N){
+  const L=meetings(N);if(!L.length)return'';
+  const top=L.slice(0,10),rest=L.slice(10);
+  const row=r=>`<li data-cap="meetings-row"><a class="${FAMC[r.fam]}" href="${phH(r.t)}">${esc(r.t)}</a><span class="bms">${r.ms.map(m=>`<span class="mb" style="--c:${mcol(m)}"><i></i>${esc(mLabel(m))}</span>`).join('')}</span></li>`;
+  return sec('meetings','מפגשי שיטות',`${fmt(L.length)} ביטויים שווים ${fmt(N.v)} ביותר משיטה אחת`,'זה אינו «הצלבה נסתרת». הצלבה היא ביטוי אחר שנפגש עם המוביל. כאן אותו ביטוי נפגש עם עצמו בשיטות שונות. החישוב בתצוגה נגזר מרשימת הגימטריות השוות; החישוב הקנוני (cross_method_intersection) ממתין לבעל החוזה.',
+   `<ul class="meet">${top.map(row).join('')}</ul>${rest.length?`<details class="vmore"><summary class="r29-btn is-quiet">עוד ${fmt(rest.length)} ביטויים</summary><ul class="meet">${rest.map(row).join('')}</ul></details>`:''}<p class="fine"><span class="tag warn">נגזר בתצוגה</span> רגיל וגדול בביטוי עם אותיות סופיות אינן שתי ראיות עצמאיות (F3).</p>`,'meetings');
+}
+/* ─ חוקרים וקרדיטים: מי מצא (מממצאי הגילוי והצפנים) ─ */
+function people(N){
+  const M=X.media[N.v]||{els:[]},F=X.finds[N.v]||[],o={};
+  M.els.forEach(e=>{if(e.who)(o[e.who]=o[e.who]||[]).push(`צופן «${e.t}»`)});
+  if(M.elsNote&&M.elsNote.who)(o[M.elsNote.who]=o[M.elsNote.who]||[]).push(`צופן «${M.elsNote.t}»`);
+  F.forEach(d=>{if(d.who)(o[d.who]=o[d.who]||[]).push(`ממצא ${d.d}.2026`)});
+  return Object.keys(o).map(k=>({who:k,what:o[k]}));
+}
+function peopleSec(N){
+  const L=people(N);if(!L.length)return'';
+  return sec('people','חוקרים וקרדיטים',`${L.length} ${L.length===1?'מי שמצא':'מי שמצאו'} משהו על ${fmt(N.v)}`,'שם המוצא מוצג כפי שנשמר בממצא או בפוסט. אין כאן דירוג ואין ציון.',
+   `<ul class="cred">${L.map(p=>`<li><b>${esc(p.who)}</b><span>${p.what.map(esc).join(' · ')}</span></li>`).join('')}</ul>`,'people');
+}
+/* ─ משפחות מספרים: מחלקים, פירוק ושכנים בחומר ─ */
+function familySec(N){
+  const v=N.v,dv=divisors(v).filter(d=>d>1&&d<v),nb=(N.nb||[]).slice(0,8),fa=numFacts(v);
+  if(!dv.length&&!nb.length&&!fa.length)return'';
+  const kin=dv.filter(d=>D.N[d]).map(d=>`<a class="chip" href="#/number/${d}" data-quick="${d}"><b class="mono">${fmt(d)}</b> <small>מחלק</small></a>`).join('');
+  const pr=isPrime(v)?'<span class="tag">ראשוני: אין לו מחלקים נוספים</span>':'';
+  return sec('family','משפחת המספר',`${fmt(v)} במשפחת המספרים`,'מחלקים שיש להם דף חומר, שכנים לפי משקל בעץ, ותכונות שנכונות מהחשבון בלבד.',
+   `${fa.length?`<div class="facts">${fa.map(f=>`<span data-cap="fact">${esc(f)}</span>`).join('')}</div>`:''}<div class="chips">${kin}${nb.map(n=>`<a class="chip" href="#/number/${n[0]}" data-quick="${n[0]}"><b class="mono">${n[0]}</b> <small>שכן · משקל ${n[1]}</small></a>`).join('')}${pr}</div>${dv.length&&!kin?`<p class="fine">מחלקים: ${dv.map(fmt).join(' · ')}. לאף אחד מהם עדיין אין חומר.</p>`:''}`,'family');
+}
+/* ─ כרטיסי «הבא»: בית מדרש, התכנסויות, רזיאל וממלכת המספרים. נעולים או ממתינים, ללא הבטחה ─ */
+function nextSec(N){
+  const live=S.flags==='live';
+  const card=(i,t,d,tag,wt)=>`<div class="nx ${wt?'wait':''}" data-cap="next-${i}">${ic(wt?'lock':i==='beit'?'info':i==='conv'?'tree':i==='raz'?'raziel':'crown')}<div><b>${t}</b><p>${d}</p><span class="tag ${wt?'warn':'ok'}">${tag}</span></div></div>`;
+  return sec('next','הצעד הבא','לאן ממשיכים מכאן','מקומות שיש להם בעלים נפרד. הם מוצגים כפי שהם היום, ללא הבטחה לפתיחה.',
+   `<div class="nxs">${card('beit','בית מדרש','העמקה בלימוד סביב הערך, עם חזרה בדיוק לנקודה.','פתוח באתר (lock_books)',false)}${card('conv','התכנסות','נקודות המפגש של המספר עם ממצאים אחרים.',live?'נעול (lock_convergence)':'יעד: פתוח',live)}${card('raz','רזיאל','ניתוח והעמקה לפי מנוי ומכסה.',live?'נעול (lock_raziel_site)':'יעד: פתוח לפי הרשאה',live)}${card('king','ממלכת המספרים','מסע בין המספרים. בעלים נפרד.','לא הורחב כאן',true)}</div>`,'next');
+}
+/* מסע מוצע: המספר הבא בעץ שיש לו הכי הרבה חומר, שלא ביקרתם בו */
+function journeyHTML(N){
+  const seen=new Set(S.trail),c=(N.nb||[]).filter(n=>D.N[n[0]]&&!seen.has(n[0])).sort((a,b)=>(D.N[b[0]].rows||0)-(D.N[a[0]].rows||0))[0];
+  if(!c)return'';
+  return`<div class="jny" data-cap="journey">${ic('follow')}<span>מסע מוצע: <a href="#/number/${c[0]}" data-quick="${c[0]}"><b class="mono">${c[0]}</b></a> — שכן עם ${fmt(D.N[c[0]].rows||0)} שורות ערך שעוד לא ביקרתם בו.</span></div>`;
+}
+/* ─ כרטיס כניסת מספר בשער: הדף הוא הכניסה אל דף המספר ─ */
+function featuredNumber(){
+  /* נבחר אוטומטית: המספר העשיר ביותר בחומר שיש לו ביטוי מוביל והצלבה */
+  const c=Object.values(D.N).filter(N=>N.cross&&N.cross.lead&&N.rows>0).sort((a,b)=>(x3of(b)-x3of(a))||(b.rows-a.rows))[0];
+  return c||null;
+}
+function gateEntryCard(v){
+  const N=v&&D.N[v]||featuredNumber();if(!N)return'';
+  const T=tierOf(N),x3=x3of(N),L=N.cross&&N.cross.lead,ms=methodsList(N).length;
+  return`<section class="gentry" aria-label="כניסה לדף המספר" data-cap="gate-number-entry"><div class="gcard"><div class="gh"><span class="kick">כניסה לדף מספר</span><span class="tag">${ic(T.def[0],1)} ${T.def[1]}</span></div>
+   <a class="gnum mono gold" href="#/number/${N.v}" data-quick="${N.v}">${fmt(N.v)}</a>
+   <div class="gm"><p class="gs">${fmt(N.distinct)} ביטויים · ${ms} שיטות${N.vn?` · ${N.vn} ${N.vn===1?'פסוק':'פסוקים'}`:''}${x3?` · ${x3} הצלבות ברף`:''}</p>${L?`<p class="gl"><small>ביטוי מוביל</small> <a href="${phH(L)}">«${esc(L)}»</a></p>`:''}
+   <div class="r29-grp"><a class="r29-btn is-primary" href="#/number/${N.v}">פתחו את דף המספר</a><button class="r29-btn is-quiet" data-quick="${N.v}" type="button">הצצה מהירה</button></div></div></div></section>`;
+}
+/* ─ רצועת שיטות (שכבת האמנות של מצב מחקר) ─ */
+function specStrip(N){
+  const ms=methodsList(N),tot=ms.reduce((a,m)=>a+N.bm[m].length,0)||1;
+  return`<div class="mstrip" role="img" aria-label="התפלגות הביטויים לפי שיטה">${ms.map(m=>`<i style="flex:${N.bm[m].length};background:${mcol(m)}" title="${esc(mLabel(m))} · ${N.bm[m].length}"></i>`).join('')}</div>`;
+}
+/* ─ הקשר בין מצבים: מקטע ↔ עדשה ─ */
+const SEC2LENS={ai:'over',lead:'cross',bridges:'cross',meetings:'cross',eq:'gem',verses:'verses',worlds:'worlds',media:'evid',people:'evid',tree:'tree',time:'tree',family:'tree',math:'math',facts:'math',next:'tools',sig:'over',prism:'gem'};
+const LENS2SEC={over:'ai',gem:'eq',cross:'bridges',verses:'verses',worlds:'worlds',evid:'media',tree:'tree',math:'math',tools:'next'};
+function accentOf(N){
+  const c={};for(const e of N.eq||[])c[e[2]]=(c[e[2]]||0)+1;
+  const bm=N.bm||{},std=(bm['רגיל']||[]).length,hid=(bm['מסתתר']||[]).length;
+  if(hid>std&&hid>0)return'hid';
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+  return top||'g';
+}
+function leadSize(N){const L=N.cross&&N.cross.lead||'';return L.length<=7?'lp-l':L.length<=14?'lp-m':'lp-s'}
+window.__S6={heNum,parseRef,vref,vrefLink,vid,numFacts,divisors,weights,composeOrder,meetings,meetingsSec,people,peopleSec,familySec,nextSec,journeyHTML,featuredNumber,gateEntryCard,specStrip,SEC2LENS,LENS2SEC,accentOf,leadSize};
 })();
 
 /* ═══ 337 · הרכבה: דף מספר · ביטוי · חלונית מהירה · שער · מחקר · פעולות · EN · SEO · ראוטר ═══ */
@@ -976,30 +1142,19 @@ function runAI(btn){
 function protoSec(N){/* דגשים מאומתים בלבד: נתוני הנעילה לכל מספר */
   return'';
 }
-function numberOrder(N){
-  const v=N.v;
-  const base={
-   1820:['sig','lead','bridges','ai','eq','verses','worlds','media','prism','tree','time','math'],
-   1237:['sig','lead','bridges','ai','eq','verses','media','worlds','tree','time','math','prism'],
-   14:['sig','eq','ai','media','verses','tree','time','math','prism'],
-   424:['sig','ai','eq','bridges','lead','verses','worlds','media','tree','time','math'],
-   631:['lead','eq','bridges','ai','verses','worlds','media','tree','time','math','prism'],
-   4029:['sig','eq','verses','math','ai'],
-   9002:['sig','math']}[v];
-  return base||['lead','bridges','ai','eq','verses','worlds','media','tree','time','math'];
-}
+function numberOrder(N){const S6=window.__S6;return S6.composeOrder(N)}
 function sigSec(N){
   const f=P['sig'+N.v];if(!f)return'';
   let h=f(N);
   if(N.v===1820)h=h.replace('<span class="kick">השם</span>','<span class="kick">העוגן</span>');
   return h.replace(/<section class="sec art rv ?"/g,'<section class="sec art rv sig"');
 }
-const SECF={sig:sigSec,lead:leadSec,bridges:N=>bridgesSec(N),ai:N=>aiSec(N),eq:eqSec,verses:versesSec,worlds:worldsSec,media:mediaSec,prism:P.prismSec,tree:treeSec,time:timeSec,math:mathSec};
+const SECF={meetings:N=>window.__S6.meetingsSec(N),people:N=>window.__S6.peopleSec(N),family:N=>window.__S6.familySec(N),next:N=>window.__S6.nextSec(N),sig:sigSec,lead:leadSec,bridges:N=>bridgesSec(N),ai:N=>aiSec(N),eq:eqSec,verses:versesSec,worlds:worldsSec,media:mediaSec,prism:P.prismSec,tree:treeSec,time:timeSec,math:mathSec};
 const SIG_TAG={1820:'סוד 1820 · העוגן',1237:'ההתגלות שבהסתר',14:'יד · דוד · זהב',424:'עושר שיטות',631:'מלך ישראל',4029:'כמעט ריק',9002:'מספר שעוד לא סיפר'};
 function heroHTML(N,v){
   const sg=P.SIG[v]||{t:'',s:''};
   const post=N.posts.length,ms=methodsList(N).length;
-  return`<div class="hero art"><div class="wrap"><span class="kick">${esc(SIG_TAG[v]||'מספר')}</span><div class="stage" id="stage"></div><div class="cap" id="cap" aria-live="polite"></div>
+  return`<div class="hero art" data-cap="hero"><div class="wrap"><span class="kick">${esc(SIG_TAG[v]||'מספר')}</span><div class="stage" id="stage"></div><div class="cap" id="cap" aria-live="polite"></div>
    <div class="ttl">${esc(sg.t)}</div><p class="sub">${esc(sg.s)}</p>
    <div class="stats">${N.distinct?`<button class="st" data-jump="eq"><b class="mono">${fmt(N.distinct)}</b> ביטויים</button>`:''}${ms?`<button class="st" data-jump="eq"><b>${ms}</b> שיטות</button>`:''}${N.vn?`<button class="st" data-jump="verses"><b>${N.vn}</b> ${N.vn===1?'פסוק':'פסוקים'}</button>`:''}${N.nb.length?`<button class="st" data-jump="tree"><b>${N.nb.length}</b> מספרים קרובים</button>`:''}${post?`<button class="st" data-jump="media"><b>${post}</b> פוסטים</button>`:''}</div>
    ${v===1237?'<div class="r29-grp" style="margin-top:12px"><button class="r29-btn is-primary" id="veil">הסירו את הצעיף</button></div>':''}
@@ -1008,16 +1163,17 @@ function heroHTML(N,v){
 function pageNumber(v){
   const N=D.N[v];if(!N)return P.pageLight(v);
   const order=numberOrder(N);
-  let h=`<div class="pg" data-p="${v}">`+heroHTML(N,v)+pulseLine(N);
+  let h=`<div class="pg" data-p="${v}" data-acc="${window.__S6.accentOf(N)}" data-lp="${window.__S6.leadSize(N)}">`+heroHTML(N,v)+pulseLine(N);
   for(const k of order){const f=SECF[k];if(f)h+=f(N)}
   if(!N.distinct&&v!==9002)h+='';
   h+=trailHTML(v)+'</div>';
   return h;
 }
 function trailHTML(v){
+  const N0=D.N[v],jy=N0?window.__S6.journeyHTML(N0):'';
   const t=S.trail.filter(x=>x!==v).slice(-5).reverse();
-  if(!t.length)return'';
-  return`<section class="sec art rv trail" id="s-trail"><div class="wrap"><span class="kick">המשך מסע</span><p class="lead">הספרות שעברתם בהן, לפי הסדר. כל אחת חוזרת בדיוק למקום שבו הייתם.</p><div class="chips">${t.map(x=>`<a class="chip" href="#/number/${x}"><b class="mono">${x}</b></a>`).join('')}</div></div></section>`;
+  if(!t.length&&!jy)return'';
+  return`<section class="sec art rv trail" id="s-trail" data-cap="trail"><div class="wrap"><span class="kick">המשך מסע</span>${jy}${t.length?`<p class="lead">הספרות שעברתם בהן, לפי הסדר. כל אחת חוזרת בדיוק למקום שבו הייתם.</p>`:''}<div class="chips">${t.map(x=>`<a class="chip" href="#/number/${x}"><b class="mono">${x}</b></a>`).join('')}</div></div></section>`;
 }
 /* ═══ דף ביטוי ═══ */
 function worldOfPhrase(t){
@@ -1085,12 +1241,13 @@ function pageGate(){
    <p class="lead" style="margin-top:10px">כל מספר הוא יצירה אחרת, לפי החומר שנאסף סביבו. עשיר, דל או ריק.</p>
    <div class="gtabs" role="tablist" aria-label="מצב חיפוש">${GM.map((m,i)=>`<button class="chip" role="tab" data-gmode="${m}" aria-pressed="${i===0}">${GMN[m]}</button>`).join('')}</div>
    <div id="gform">${gateForm('phrase')}</div>
+   <div id="gentry">${window.__S6.gateEntryCard()}</div>
    <div class="portals" role="navigation" aria-label="מספרים מומלצים">${por}</div>
    <p class="lead" style="margin-top:20px">גודל הספרה = כמות הערכים שנמצאו לה במאגר.</p>
    <div class="gx"><details open><summary class="gsum">${ic('flame')} חם עכשיו</summary>${hotHTML}<p class="fine">נקרא ממדידה אנושית בלבד, 3.12.2026, מעל רצפה של 10 אירועים.</p></details>
    <details><summary class="gsum">${ic('crown')} עוגנים לפי קטגוריה</summary>${ancHTML}</details>
    <details><summary class="gsum">${ic('spark')} ממצאים אחרונים</summary>${discHTML}</details>
-   <details><summary class="gsum">${ic('moon')} מספר היום</summary><div class="hw"><h3>${esc(td.s)}</h3><p class="lead" style="text-align:start">${td.parts.map(p=>`${p[0]}: ${esc(p[1])} = ${p[2]}`).join(' · ')}</p><a class="r29-btn is-primary" href="#/number/${td.v}">פתחו את ${fmt(td.v)}</a><p class="fine">הגדרה לתצוגה: סכום ערכי היום, החודש והשנה העבריים ברגיל. תאריך אזרחי, ללא התאמת שקיעה.</p></div></details></div>
+   <details><summary class="gsum">${ic('moon')} מספר היום</summary><div class="hw"><h3>${esc(td.s)}</h3><p class="lead" style="text-align:start">${td.parts.map(p=>`${p[0]}: ${esc(p[1])} = ${p[2]}`).join(' · ')}</p><a class="r29-btn is-primary" href="#/number/${td.v}">פתחו את ${fmt(td.v)}</a><p class="fine"><span class="tag warn">אין מנגנון קנוני</span> בעץ 2029 אין היום בעלים ל«מספר היום» (הרכיב הישן פרש). ההגדרה כאן להמחשה בלבד: סכום ערכי היום, החודש והשנה העבריים ברגיל, תאריך אזרחי. ההגדרה הסופית היא החלטת בעל השער.</p></div></details></div>
    </div></div>`;
 }
 function gateRun(form){
@@ -1146,7 +1303,7 @@ function island(kind,v){
   const key=location.hash.split('?')[0];
   const b=(id,i,t,on)=>`<button id="${id}" aria-pressed="${!!on}" aria-label="${t}">${ic(i)}<span data-ui>${t}</span></button>`;
   const num=kind==='number'&&D.N[v];
-  $('#isl').innerHTML=b('sv','save','שמירה',S.saved[key])+(num?b('fl','follow','מעקב',S.following['number:'+v]):'')+(kind==='number'||kind==='phrase'?b('rs','research','למחקר',S.research[key]):'')+(num?`<button id="qk" aria-label="חלונית מהירה">${ic('quick')}<span data-ui>חלונית</span></button>`:'')+`<button id="sh" aria-label="שיתוף">${ic('share')}<span data-ui>שיתוף</span></button><a href="#/number" aria-label="שער המספרים">${ic('tree')}<span data-ui>מספרים</span></a>`;
+  $('#isl').innerHTML=`<button id="mdx" data-cap="mode-switch" aria-pressed="${S.mode==='research'}" aria-label="מעבר בין מצב גילוי למצב מחקר">${ic('research')}<span data-ui>${S.mode==='research'?'גילוי':'מחקר'}</span></button>`+b('sv','save','שמירה',S.saved[key])+(num?b('fl','follow','מעקב',S.following['number:'+v]):'')+(kind==='number'||kind==='phrase'?b('rs','research','למחקר',S.research[key]):'')+(num?`<button id="qk" aria-label="חלונית מהירה">${ic('quick')}<span data-ui>חלונית</span></button>`:'')+`<button id="sh" aria-label="שיתוף">${ic('share')}<span data-ui>שיתוף</span></button><a href="#/number" aria-label="שער המספרים">${ic('tree')}<span data-ui>מספרים</span></a>`;
 }
 /* ═══ מצב מחקר מתקדם ═══ */
 const LENS=[['over','סקירה','info'],['gem','גימטריות','gem'],['cross','הצלבות','spark'],['verses','פסוקים','star'],['worlds','עולמות','tree'],['evid','ראיות','deep'],['tree','עץ','research'],['math','מתמטיקה','crown'],['tools','כלים','raziel']];
@@ -1171,18 +1328,19 @@ function lensGem(N){
   const rows=ms.map(m=>{const inf=X.meth[m]||['',''];return`<tr data-m="${esc(m)}"><td><b style="color:${mcol(m)}">${esc(mLabel(m))}</b><br><small>${esc(X.cat[X.mcat[m]||'base'])}</small></td><td class="n">${N.bm[m].length}</td><td><small>${esc(inf[0])}${inf[1]?' · '+esc(inf[1]):''}</small></td><td class="ph">${N.bm[m].map(e=>`<a href="${phH(e[0])}" class="${FAMC[e[1]]}">${esc(e[0])}</a>`).join(' · ')}</td></tr>`});
   return`<div class="rtools"><input id="rf" class="rfind" type="search" placeholder="סינון ביטויים בשיטות" aria-label="סינון ביטויים"><span class="tag" id="rfc">${fmt(N.rows)} שורות</span></div>`+rtable(['שיטה','ביטויים','הגדרה','כל הביטויים'],rows,'gemt')+`<p class="fine">כל הביטויים מוצגים, ללא מכסה. רגיל וגדול בביטויים עם אותיות סופיות אינן שתי ראיות עצמאיות.</p>`;
 }
+function meetTable(N){const L=window.__S6.meetings(N);return L.length?`<h3>מפגשי שיטות (נפרד מההצלבה)</h3>`+rtable(['ביטוי','שיטות','מספר שיטות'],L.map(r=>`<tr><td><a href="${phH(r.t)}">${esc(r.t)}</a></td><td>${r.ms.map(m=>`<span class="mb" style="--c:${mcol(m)}"><i></i>${esc(mLabel(m))}</span>`).join(' ')}</td><td class="n">${r.ms.length}</td></tr>`))+'<p class="fine"><span class="tag warn">נגזר בתצוגה</span> החישוב הקנוני ממתין לבעל החוזה.</p>':''}
 function lensCross(N){
-  const B=bridgeData(N);if(!B)return`<p class="lead">אין הצלבה לספרה הזו: ${N.cross&&N.cross.pool?`נבדקו ${N.cross.pool} ביטויים בלי מועמד`:'אין מאגר ביטויים מספיק'}.</p>`;
+  const B=bridgeData(N);if(!B)return`<p class="lead">אין הצלבה לספרה הזו: ${N.cross&&N.cross.pool?`נבדקו ${N.cross.pool} ביטויים בלי מועמד`:'אין מאגר ביטויים מספיק'}.</p>`+meetTable(N);
   const x3=B.rows.filter(r=>r[1].length>=3).length;
   const rows=B.rows.map(r=>`<tr><td><a href="${phH(r[0])}">${esc(r[0])}</a></td><td>${r[1].map(m=>`<span class="mb" style="--c:${mcol(m)}"><i></i>${esc(mLabel(m))} <b class="mono">${fmt(B.vals[m]||0)}</b></span>`).join(' ')}</td><td>${r[1].length>=3?'<span class="tag ok">הצלבה ברף</span>':'<span class="tag warn">התאמה מעניינת</span>'}</td></tr>`);
   const tried=(N.cross.tried||[]).map(r=>`<tr><td><a href="${phH(r[0])}">${esc(r[0])}</a></td><td class="n">${r[1]}</td><td class="n">${r[2]||'—'}</td></tr>`);
   return`<div class="rgrid"><div>${bridgeSVG(B)}</div><div>${rtable(['ביטוי','שיטות וערכים','סיווג'],rows)}</div></div>
   <h3>הביטויים שנבדקו לפני המוביל</h3>${rtable(['ביטוי','הצלבות','נעיצה #'],tried)}
-  <h3>כללי הסיווג</h3><ul class="rl"><li>${x3} הצלבות ברף = ≥3 שכבות עצמאיות.</li><li>שתי שיטות = התאמה מעניינת, ואינה נספרת כהצלבה.</li><li>רגיל וגדול בביטוי עם אותיות סופיות אינן שתי ראיות עצמאיות (F3). עצמאות רגיל וסידורי טרם נבדקה (F4).</li><li>«מפגש בין שיטות» (cross_method_intersection) הוא כלי נפרד ואינו מוצג כהצלבה נסתרת. <span class="tag warn">ממתין למימוש</span></li></ul>`;
+  <h3>כללי הסיווג</h3><ul class="rl"><li>${x3} הצלבות ברף = ≥3 שכבות עצמאיות.</li><li>שתי שיטות = התאמה מעניינת, ואינה נספרת כהצלבה.</li><li>רגיל וגדול בביטוי עם אותיות סופיות אינן שתי ראיות עצמאיות (F3). עצמאות רגיל וסידורי טרם נבדקה (F4).</li><li>«מפגש בין שיטות» (cross_method_intersection) הוא כלי נפרד ואינו מוצג כהצלבה נסתרת. <span class="tag warn">ממתין למימוש</span></li></ul>${meetTable(N)}`;
 }
 function lensVerses(N){
   if(!N.vn)return'<p class="lead">אין פסוקים שערכם '+fmt(N.v)+'.</p>';
-  return rtable(['מקור','טקסט'],N.vs.map(x=>`<tr><td class="n">${esc(x.ref)}</td><td>${esc(x.text)}</td></tr>`));
+  return rtable(['מקור','טקסט'],N.vs.map(x=>`<tr id="${window.__S6.vid(x.ref)}"><td class="n">${esc(window.__S6.vref(x.ref))}</td><td>${esc(x.text)}</td></tr>`));
 }
 function lensWorlds(N){
   const W=N.worlds;if(!W)return'<p class="lead">אין עולמות חיים לספרה.</p>';
@@ -1197,7 +1355,8 @@ function lensEvid(N){
   M.vid.forEach(v=>rows.push(`<tr><td>סרטון</td><td>${esc(v.t)}</td><td>—</td><td><a href="${esc(v.url)}" target="_blank" rel="noopener">פתיחה</a></td></tr>`));
   F.forEach(d=>d.ph.forEach(p=>rows.push(`<tr><td>ממצא</td><td>«${esc(p[0])}» · ${esc(mLabel(p[1]))}</td><td>${esc(d.who)}</td><td class="n">${d.d}.2026</td></tr>`)));
   (N.posts||[]).filter(p=>p.slug).forEach(p=>rows.push(`<tr><td>פוסט</td><td>${esc(p.t)}</td><td>—</td><td><a href="${SITE}/post/${p.slug}" target="_blank" rel="noopener">${dm(p.d)}</a></td></tr>`));
-  return rows.length?rtable(['סוג','פריט','מקור','קישור'],rows):'<p class="lead">אין פריטי ראיה לספרה.</p>';
+  const pp=window.__S6.people(N);
+  return(rows.length?rtable(['סוג','פריט','מקור','קישור'],rows):'<p class="lead">אין פריטי ראיה לספרה.</p>')+(pp.length?'<h3>חוקרים וקרדיטים</h3>'+rtable(['חוקר','מה מצא'],pp.map(p=>`<tr><td><b>${esc(p.who)}</b></td><td>${p.what.map(esc).join(' · ')}</td></tr>`)):'');
 }
 function lensTree(N){
   const nb=N.nb.map(n=>`<tr><td class="n"><a href="#/number/${n[0]}" data-quick="${n[0]}">${n[0]}</a></td><td class="n">${n[1]}</td><td class="n">${n[2]}</td><td class="n">${n[3]}</td></tr>`);
@@ -1213,7 +1372,7 @@ function lensTools(N){
   const t=(ico,ti,desc,state,lock)=>`<div class="tool ${lock?'lock':''}"><div class="ti">${ic(lock?'lock':ico)}<b>${ti}</b><span class="tag ${lock?'warn':'ok'}">${state}</span></div><p>${desc}</p>${lock?'':`<button class="r29-btn is-quiet" data-toast="פתיחת ${esc(ti)} כאן היא הדמיה בלבד">פתחו תצוגה מקדימה</button>`}</div>`;
   return`<div class="flagrow" role="group" aria-label="מצב דגלים"><button class="chip" data-flags="live" aria-pressed="${live}">חי 3.12: נעול לאורח</button><button class="chip" data-flags="target" aria-pressed="${!live}">יעד: פתוח</button></div>
    <p class="fine">המתג מציג את שני המצבים בלבד. פתיחת הדגלים בייצור דורשת אישור נפרד של ZURIEL ואינה מתבצעת כאן.</p>
-   <div class="tools">${t('research','היכל — עדשות מחקר עמוק','עדשות גימטריה, פסוקים, צפנים וממצאים על אותה ספרה, בלי לצאת מהעץ האחד.',live?'נעול (lock_heichal)':'פתוח',live)}
+   <div class="tools"><div class="tool" data-cap="local-research"><div class="ti">${ic('research')}<b>מחקר מקומי · ידע ציבורי</b><span class="tag ok">פתוח, בלי כניסה להיכל</span></div><p>העדשות שלמעלה, הסינון והשיטות פועלים על הידע הציבורי בלבד. כלי ההיכל המתקדמים נשארים כפופים להרשאות.</p></div>${t('research','היכל — עדשות מחקר עמוק','עדשות גימטריה, פסוקים, צפנים וממצאים על אותה ספרה, בלי לצאת מהעץ האחד.',live?'נעול (lock_heichal)':'פתוח',live)}
    ${t('raziel','רזיאל — ניתוח והעמקה','ניתוח מעמיק מוגן מכסה ומנוי, לפי מדיניות הגישה. משמש להעמקה ואינו מחליף את העובדות.',live?'נעול (lock_research)':'פתוח לפי הרשאה',live)}
    <div class="tool"><div class="ti">${ic('spark')}<b>ניתוח AI</b><span class="tag ok">פעיל בלחיצה</span></div><p>אותו ניתוח של מצב הגילוי, עם ההפרדה בין עובדות לפרשנות.</p><button class="r29-btn is-quiet" data-jump-disc="ai">לניתוח</button></div>
    <div class="tool"><div class="ti">${ic('deep')}<b>חיפוש צופן</b><span class="tag ok">באתר</span></div><p>בדיקת הצופן עצמו נעשית בעמוד הצופן.</p><a class="r29-btn is-quiet" href="${SITE}/code" target="_blank" rel="noopener">לעמוד הצופן</a></div></div>`;
@@ -1222,7 +1381,7 @@ function researchNumber(N,lens){
   lens=LENS.find(l=>l[0]===lens)?lens:'over';
   const F={over:lensOver,gem:lensGem,cross:lensCross,verses:lensVerses,worlds:lensWorlds,evid:lensEvid,tree:lensTree,math:lensMath,tools:lensTools}[lens];
   const rail=LENS.map(l=>`<button class="lens" data-lens="${l[0]}" aria-pressed="${l[0]===lens}">${ic(l[2])}<span data-ui>${l[1]}</span></button>`).join('');
-  return`<div class="rsch rsx wrap"><div class="rhd"><span class="tag live">מצב מחקר</span><h1 class="mono">${fmt(N.v)}</h1></div>
+  return`<div class="rsch rsx wrap"><div class="rhd"><span class="tag live">מצב מחקר</span><h1 class="mono">${fmt(N.v)}</h1>${window.__S6.specStrip(N)}<button class="r29-btn is-quiet" data-md="discover" data-cap="mode-back">${ic('spark')} <span data-ui>חזרה לגילוי</span></button></div>
    <div class="rlay"><nav class="lrail" aria-label="עדשות מחקר">${rail}</nav><div class="lbody" id="lbody">${F(N)}</div></div></div>`;
 }
 function researchLight(v){return`<div class="rsch wrap"><span class="tag live">מצב מחקר</span><h1 class="mono">${fmt(v)}</h1><div class="scroll"><table><tr><th>פריט</th><th>ערך</th><th>מקור</th></tr><tr><td>פירוק</td><td class="n">${isPrime(v)?'ראשוני':fstr(v)}</td><td>דטרמיניסטי</td></tr><tr><td>מחלקים · ספרות</td><td class="n">${divCount(v)} · ${digSum(v)}</td><td>דטרמיניסטי</td></tr></table></div><p class="lead">הדף המלא באתר: <a href="${SITE}/number/${v}" target="_blank" rel="noopener">${SITE.replace('https://','')}/number/${v}</a>.</p></div>`}
@@ -1334,8 +1493,21 @@ function route(){
 function syncBar(){
   $$('.seg.md button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===S.mode));
   document.body.classList.toggle('research',S.mode==='research');
+  const x=$('#mdx');if(x){x.setAttribute('aria-pressed',S.mode==='research');x.querySelector('[data-ui]').textContent=S.mode==='research'?'גילוי':'מחקר'}
 }
-function setMode(m){S.mode=m;syncBar();if(hero&&m==='discover')hero.redraw();const r=$('.rsx');if(m==='research'&&r)r.scrollIntoView({behavior:'auto',block:'start'})}
+function curSec(){let best=null;for(const s of $$('#app .pg [data-sec]')){const r=s.getBoundingClientRect();if(r.top<=innerHeight*.45&&r.bottom>innerHeight*.2)best=s.dataset.sec}return best}
+function announce(t){let l=$('#mdlive');if(!l){l=document.createElement('div');l.id='mdlive';l.className='sr';l.setAttribute('role','status');l.setAttribute('aria-live','polite');document.body.appendChild(l)}l.textContent='';setTimeout(()=>{l.textContent=t},30)}
+function setMode(m){
+  const prev=S.mode,S6=window.__S6,{kind,arg}=parse(),v=kind==='number'?+arg:null,N=v&&D.N[v];
+  /* הקשר נשמר: מספר/ביטוי בכתובת, שיטה ב־?m=, ועדשה/מקטע לפי המיקום */
+  if(m==='research'&&prev!=='research'&&N){const sec=curSec(),lens=(sec&&S6.SEC2LENS[sec])||S.q.lens||'over';const cur=$('.rsx');if(cur){cur.outerHTML=researchNumber(N,lens);setQ('lens',lens);applyLang()}}
+  let back=null;if(m==='discover'&&prev==='research'){const l=$('[data-lens][aria-pressed="true"]');back=l&&S6.LENS2SEC[l.dataset.lens]}
+  S.mode=m;syncBar();if(hero&&m==='discover')hero.redraw();
+  const r=$('.rsx');
+  if(m==='research'&&r)r.scrollIntoView({behavior:'instant',block:'start'});
+  else if(m==='discover'&&prev==='research'){const s=back&&$('#s-'+back);if(s)setTimeout(()=>s.scrollIntoView({behavior:'instant',block:'start'}),30);else scrollTo(0,0)}
+  if(prev!==m)announce(m==='research'?'מצב מחקר. המספר, הביטוי והשיטה נשמרו':'מצב גילוי. המספר, הביטוי והשיטה נשמרו');
+}
 function setTheme(t){S.theme=t;document.documentElement.dataset.th=t;$$('.seg.th button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));readCols();if(hero)hero.redraw()}
 window.addEventListener('hashchange',route);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -1350,6 +1522,7 @@ document.addEventListener('click',e=>{
   const th=t.closest('.seg.th [data-th]');if(th){setTheme(th.dataset.th);return}
   if(t.closest('#lg')){S.lang=S.lang==='en'?'he':'en';applyLang();return}
   if(t.closest('#sh')){share();return}
+  if(t.closest('#mdx')){setMode(S.mode==='research'?'discover':'research');return}
   const {kind,arg}=parse();const v=kind==='number'?+arg:null;
   if(t.closest('#sv')){actions('save',v)();return}
   if(t.closest('#fl')){actions('follow',v)();return}
@@ -1378,6 +1551,12 @@ document.addEventListener('click',e=>{
   const gm=t.closest('[data-gmode]');if(gm){$$('[data-gmode]').forEach(x=>x.setAttribute('aria-pressed',x===gm));$('#gform').innerHTML=gateForm(gm.dataset.gmode);return}
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='gi'&&e.target.closest('.gf')&&e.target.closest('.gf').dataset.gm==='phrase'){
+    const q=e.target.value.trim(),box=$('#gentry');if(box){
+      if(/^\d{1,9}$/.test(q)&&+q>0){const v=+q;box.innerHTML=D.N[v]?window.__S6.gateEntryCard(v):`<section class="gentry" data-cap="gate-number-entry"><div class="gcard"><span class="kick">כניסה לדף מספר</span><a class="gnum mono gold" href="#/number/${v}">${fmt(v)}</a><p class="gs">${isPrime(v)?'מספר ראשוני. ':''}אין לספרה עדיין חומר בתצוגה, אבל דף המספר נפתח עם הפירוק והמתמטיקה.</p><div class="r29-grp"><a class="r29-btn is-primary" href="#/number/${v}">פתחו את דף המספר</a></div></div></section>`}
+      else if(!q)box.innerHTML=window.__S6.gateEntryCard();
+    }
+  }
   if(e.target.id==='rf'){const q=e.target.value.trim();let n=0;$$('.gemt tr[data-m]').forEach(r=>{let any=0;$$('.ph a',r).forEach(a=>{const h=!q||a.textContent.includes(q);a.hidden=!h;if(h)any++});r.hidden=!!q&&!any;n+=any});$('#rfc').textContent=q?n+' תוצאות':'הכול'}
 });
 document.addEventListener('submit',e=>{const f=e.target.closest('.gf');if(f){e.preventDefault();gateRun(f)}});

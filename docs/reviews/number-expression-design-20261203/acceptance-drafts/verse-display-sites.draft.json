@@ -1,0 +1,19 @@
+{
+  "_note": "רישום מקומות תצוגת פסוק (סבב ג׳, 3.12.2026; מיפוי קריאה בלבד על ada5dd000306). בדיקה מבוססת נוכחות, לא היוריסטיקה: כל אתר ברישום חייב להשתמש ב־formatTanakhRef (או במסלול משותף מוכח). אתר חדש = שורה חדשה ברישום. אין שינוי של מזהי פסוק או מקורות גולמיים.",
+  "sites": [
+    {"file": "src/components/number2029/NumberLivingWorld2029.jsx", "anchor": "formatTanakhRef", "today": "uses"},
+    {"file": "src/components/experience2029/CanonicalVerseCards2029.jsx", "anchor": "formatTanakhRef", "today": "uses"},
+    {"file": "src/components/experience2029/LifeJourneyMaps2029.jsx", "anchor": "formatTanakhRef", "today": "uses"},
+    {"file": "src/pages/World2029Page.jsx", "anchor": "formatTanakhRef", "today": "uses"},
+    {"file": "src/components/research/WorldStructuredFinding2029.jsx", "anchor": "formatTanakhRef", "today": "raw: verse.displayRef"},
+    {"file": "src/pages/Heichal2029Page.jsx", "anchor": "formatTanakhRef", "today": "raw: item.ref"},
+    {"file": "src/components/NameMultiSearch.jsx", "anchor": "formatTanakhRef", "today": "raw: s.ref / verse.ref"},
+    {"file": "src/components/research/WorldSpatialJourney2029.jsx", "anchor": "formatTanakhRef", "today": "hard-coded raw list"},
+    {"file": "src/components/research/WorldOrbitFindings2029.jsx", "anchor": "formatTanakhRef", "today": "hard-coded citation (תהילים מ״ח, י׳)"},
+    {"file": "src/components/experience2029/GlobalLivingRibbon2029.jsx", "anchor": "formatTanakhRef", "today": "hard-coded (מלאכי ג׳, כג); pinned by test/global-living-ribbon-state.test.mjs"}
+  ],
+  "engineFormatted": [
+    {"file": "src/lib/presentation/tanakhReferenceParts.js", "note": "מסלול משותף גם למסמך ה־ELS האופליין (tools/els/els-code.template.html → public/tzofen.html). שינוי הפסיק כאן משנה את שני המסלולים; נדרש עדכון test/els-reference-presentation.test.mjs ובנייה מחדש של public/tzofen.html"}
+  ],
+  "unverified": ["ELS שמורים/ספרייה (/codes/:slug)", "BookSourceReader2029 / bookReader2029", "טקסט תשובות רזיאל מהשרת", "בלוקי verse בגוף פוסטים (טקסט חופשי)", "SurfaceContextRail2029 subject.reference"]
+}
