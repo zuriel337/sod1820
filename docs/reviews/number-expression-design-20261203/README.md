@@ -76,3 +76,5 @@
 ## 10. מה לא בוצע
 
 merge · פריסה · SQL/מיגרציה · שינוי חוזה/דגל/הרשאה · PR · הפעלת ענפים ישנים · אימות על האתר החי · מימוש בקוד.
+
+> המשך (3.12.2026): תצוגה מאוחדת, תוכנית מימוש מדורגת ומדידת AI — ראו [UNIFIED-VIEW-AND-IMPLEMENTATION-PLAN.md](UNIFIED-VIEW-AND-IMPLEMENTATION-PLAN.md) · `views/unified-c.html`.
