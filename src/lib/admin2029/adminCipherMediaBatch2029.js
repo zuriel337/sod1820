@@ -1,7 +1,17 @@
-// The original release packet and server transaction use the same frozen manifest.
+// Both archive versions use the same frozen server transaction approval.
 export const CIPHER_MEDIA_APPROVAL_SHA256 = "83bb893de4b0e97899105035b9d7ef78f55e8b15ba2d9c78dfa9b6e8fa2f0096";
-const ARCHIVE_SHA256 = "01bcd29b3d3c91dad11189b5e84bea6f2797fdfa0cd19b7ba18de2f9e98022ff";
-const ARCHIVE_SIZE = 3350096;
+const APPROVED_ARCHIVES = [
+  {
+    size: 3350096,
+    sha256: "01bcd29b3d3c91dad11189b5e84bea6f2797fdfa0cd19b7ba18de2f9e98022ff",
+    manifestSha256: "83bb893de4b0e97899105035b9d7ef78f55e8b15ba2d9c78dfa9b6e8fa2f0096",
+  },
+  {
+    size: 3317029,
+    sha256: "91f2ebfc62d405bd4fdf7427d369f23ad9e147fcbfc9634ed75b6a58b467f0d7",
+    manifestSha256: "d5fda882f371ca4a136067c8e33fc46fb933984c3d4fdeb0625000de2f78dec9",
+  },
+];
 const IMAGE_COUNT = 64;
 const CIPHER_COUNT = 16;
 const TRANSACTION = "admin_apply_cipher_media_337_v1";
@@ -42,12 +52,15 @@ async function readEntry(entries, name) {
 }
 
 export async function readApprovedCipherMedia(file) {
-  if (file.size !== ARCHIVE_SIZE) throw new Error("archive_hash");
+  const candidates = APPROVED_ARCHIVES.filter(archive => archive.size === file.size);
+  if (candidates.length === 0) throw new Error("archive_hash");
   const bytes = await file.arrayBuffer();
-  if (await sha256(bytes) !== ARCHIVE_SHA256) throw new Error("archive_hash");
+  const archiveSha256 = await sha256(bytes);
+  const archive = candidates.find(candidate => candidate.sha256 === archiveSha256);
+  if (!archive) throw new Error("archive_hash");
   const entries = entriesFor(bytes);
   const approval = await readEntry(entries, "approval.json");
-  if (await sha256(await approval.arrayBuffer()) !== CIPHER_MEDIA_APPROVAL_SHA256) throw new Error("archive_hash");
+  if (await sha256(await approval.arrayBuffer()) !== archive.manifestSha256) throw new Error("archive_hash");
   const plan = JSON.parse(await (await readEntry(entries, "storage-public-upload.json")).text());
   if (plan.objects.length !== IMAGE_COUNT) throw new Error("asset_count");
   return Promise.all(plan.objects.map(async asset => {
