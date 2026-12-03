@@ -2916,6 +2916,7 @@
     "גימטריה",
     "הבא",
     "הבחירות",
+    "היכנס לתוך הקובייה",
     "המשך בהיכל",
     "העתק קישור",
     "הפעל התראות",
@@ -7815,7 +7816,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 50,
    "tableWrites": 33,
-   "buttonLabels": 142
+   "buttonLabels": 143
   },
   "community": {
    "routes": 9,
