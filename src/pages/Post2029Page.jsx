@@ -25,7 +25,7 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
-import { realityMapHeroFor } from "../lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor } from "../lib/research/realityMapHero2029.js";
 import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
@@ -1073,7 +1073,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       ? "2026-09-30"
       : String(post.date || post.modified || "").slice(0, 10);
   // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
-  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem) }) : null;
+  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
   const visibleSourceLabel = isBennettMaster
     ? "בנט · המשך לציר הבחירות"
     : isFz1073Master
@@ -1586,11 +1586,11 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     </section> : null}
 
     <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
-      {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal } : {}) } : {})}>
+      {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />
       </div> : null}
-      <div className="sod29-reading-hero-grid">
+      <div className="sod29-reading-hero-grid" {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
         {cover}
         <div className="sod29-reading-hero-copy">
           <h1>{humanContentTitle(post.title, { max: 0 })}</h1>

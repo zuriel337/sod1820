@@ -22,7 +22,7 @@
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"]{--hero-accent:var(--lf-2)}
 
 /* the large focal numeral / letters: decorative, centred, behind the title; the empty alternative keeps it out of the reading order */
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]::before{
   content:attr(data-hero-focal);content:attr(data-hero-focal) / "";
   position:absolute;z-index:-1;inset-inline:0;inset-block-start:min(44%,15rem);transform:translateY(-50%);inline-size:auto;block-size:auto;opacity:1;
   display:block;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none;user-select:none;
@@ -32,13 +32,22 @@
   -webkit-text-stroke:2px color-mix(in srgb,var(--hero-accent) 46%,transparent);
   font-size:clamp(120px,27vw,300px);
 }
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal][data-hero-scale="m"]::before{font-size:clamp(96px,21vw,232px)}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal][data-hero-scale="s"]::before{font-size:clamp(64px,14vw,158px)}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]{min-block-size:clamp(250px,34vw,372px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"][data-hero-scale="m"]::before{font-size:clamp(96px,21vw,232px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"][data-hero-scale="s"]::before{font-size:clamp(64px,14vw,158px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]{min-block-size:clamp(250px,34vw,372px)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"]{min-block-size:clamp(180px,22vw,260px)}
-:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]::before{
   background:linear-gradient(180deg,color-mix(in srgb,var(--hero-accent) 24%,transparent),color-mix(in srgb,var(--hero-accent) 4%,transparent) 88%);
   -webkit-background-clip:text;background-clip:text;
+}
+
+/* THE MEDALLION above the title is the designer's choice per Post (data-hero-medal): the Post's own image (the existing cover figure), the document mark (the existing
+   placeholder), the story number as a small coin, or none. The existing placeholder is the only ring drawn here; the cover stays the one figure. */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-medal="none"] .sod29-reading-hero-grid::before{display:none}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-medal="number"] .sod29-reading-hero-grid::before{
+  content:attr(data-hero-focal) / "";display:grid;place-items:center;background:color-mix(in srgb,var(--hero-accent) 12%,transparent);
+  border-color:color-mix(in srgb,var(--hero-accent) 70%,transparent);color:var(--s29-ink);font-weight:900;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  inline-size:auto;min-inline-size:88px;padding-inline:14px;border-radius:999px;block-size:56px;height:56px;width:auto;aspect-ratio:auto;
 }
 
 /* the copy: one centred column; the title is the live h1 and carries the hierarchy */
@@ -92,7 +101,7 @@
 
 @media (max-width:560px){
   /* on a phone the numeral sits behind the title and is quieter, so it never competes with the date and the chips */
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal]::before{inset-block-start:min(33%,12rem);-webkit-text-stroke-width:1.25px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]::before{inset-block-start:min(33%,12rem);-webkit-text-stroke-width:1.25px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
 }

@@ -1,39 +1,68 @@
-// The opening (Hero) of a reality-map Post (ZURIEL 3.12.2026 round 6; Design V2 §10 Hero projection; §14.14).
+// The opening (Hero) of a reality-map Post (ZURIEL 3.12.2026 rounds 6 and 7; Design V2 §10 Hero projection; §14.14).
 //
-// A projection of the existing Post header, not a new system, store or media owner (V2 §10). It decides only HOW the one existing header is drawn, from facts the Post
-// already carries: its live title and whether it has a cover that is its own (not a duplicate of the body's video or image). It changes no stored word, number, date or
-// credit, computes nothing, and consumes no new media. The title, date and credit stay live text; the large numeral/letters are decorative CSS content, not a second copy.
+// A projection of the existing Post header, not a new system, store or media owner (V2 §10). It decides only HOW the one existing header is drawn. Round 7: the choice
+// follows the STORY the Post tells (the numbers the Post itself declares, its own cover) and not a number spotted in the title; a Post is not turned into a number page.
+// It changes no stored word, number, date or credit, computes nothing, and consumes no new media. Title, dates and credit stay live text; any large numeral is decorative
+// CSS content, never a second copy, and a numeral that already stands in the title is never repeated behind it.
 //
-//   numeric      the title names a number (14, 1,400, 631, 1073): the number is the focal identity, drawn large behind the title
-//   letters      the title names a Hebrew letter-number (תשפ״ז, תש״פ): the letters are the focal identity
-//   media        the Post has its own cover: the one cover figure becomes the opening (no second copy)
-//   typographic  none of the above: the live title itself, large, with a quiet light
+//   numeric      the Post declares a central number that the title does not already show: it becomes the opening's identity, as a large figure behind the title,
+//                or, when the title is long, as the medallion (a small coin) so that it never competes with the words
+//   media        the Post has its own cover and no such number: the one cover becomes the opening (no second copy)
+//   typographic  neither: the live title itself, large, with a quiet light
 //
+// The medallion above the title is the designer's choice: the Post's own image, the document mark, the story number, or none.
 // Size varies with the content: a short number is larger than a long one, a short title is larger than a long one.
 
-const HEBREW_NUMBER = /(?<![א-ת])[א-ת]{1,3}["״׳'][א-ת](?![א-ת])|(?<![א-ת])[א-ת]{1,2}׳(?![א-ת])/u;
-const DIGITS = /(?<![\d,.])(?:\d{1,3}(?:,\d{3})+|\d{2,})(?!\d|,\d)/u;
-
-export const HERO_KINDS_2029 = Object.freeze(["numeric", "letters", "media", "typographic"]);
+export const HERO_KINDS_2029 = Object.freeze(["numeric", "media", "typographic"]);
+export const HERO_MEDALS_2029 = Object.freeze(["image", "icon", "number", "none"]);
 
 const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+const wordsOf = (title) => clean(title).split(" ").filter(Boolean).length;
 
-// size 1 (largest) .. 3: by how much room the focal text needs
+// every number the title already shows, so the opening never repeats it
+function numbersInTitle(title) {
+  return new Set((clean(title).match(/\d[\d,.]*/g) || []).map((token) => token.replace(/[,.]/g, "")));
+}
+
+// a number is an identity from two digits up, and only if the Post declared it and the title does not already show it
+function storyNumber(numbers, title) {
+  const shown = numbersInTitle(title);
+  for (const value of Array.isArray(numbers) ? numbers : []) {
+    const digits = String(value ?? "").replace(/[,.\s]/g, "");
+    if (/^\d{2,}$/.test(digits) && !shown.has(digits)) return digits;
+  }
+  return null;
+}
+
 function scaleFor(kind, focal, title) {
-  if (kind === "numeric" || kind === "letters") {
-    const length = String(focal).replace(/[,״"׳']/g, "").length;
+  if (kind === "numeric") {
+    const length = String(focal).length;
     return length <= 2 ? "l" : length <= 4 ? "m" : "s";
   }
-  const words = clean(title).split(" ").filter(Boolean).length;
+  const words = wordsOf(title);
   return words <= 3 ? "l" : words <= 7 ? "m" : "s";
 }
 
-export function realityMapHeroFor({ title = "", hasCover = false } = {}) {
-  const text = clean(title);
-  const number = text.match(DIGITS)?.[0] || null;
-  if (number) return { kind: "numeric", focal: number, scale: scaleFor("numeric", number, text) };
-  const letters = text.match(HEBREW_NUMBER)?.[0] || null;
-  if (letters) return { kind: "letters", focal: letters, scale: scaleFor("letters", letters, text) };
-  if (hasCover) return { kind: "media", focal: null, scale: scaleFor("media", null, text) };
-  return { kind: "typographic", focal: null, scale: scaleFor("typographic", null, text) };
+export function realityMapHeroFor({ title = "", hasCover = false, numbers = [] } = {}) {
+  const focal = storyNumber(numbers, title);
+  if (focal) {
+    // a long title leaves no room behind it: the number becomes the medallion (when the Post has its own image, the image keeps the medallion and the number stays behind the title)
+    const asMedal = wordsOf(title) > 9 && !hasCover;
+    return { kind: "numeric", focal, scale: scaleFor("numeric", focal, title), focalAs: asMedal ? "medal" : "ghost", medal: asMedal ? "number" : hasCover ? "image" : "none" };
+  }
+  if (hasCover) return { kind: "media", focal: null, scale: scaleFor("media", null, title), focalAs: null, medal: "none" };
+  return { kind: "typographic", focal: null, scale: scaleFor("typographic", null, title), focalAs: null, medal: "icon" };
+}
+
+// The numbers a Post keeps returning to: those it declares itself (data-gem / data-result) at least `minCount` times, most frequent first, ties by first appearance.
+// Read from the Post's own stored markup; nothing is computed and no number is invented.
+export function declaredNumbersFromHtml2029(html, minCount = 3) {
+  const counts = new Map();
+  const order = [];
+  for (const match of String(html ?? "").matchAll(/data-(?:gem|result)="(\d{2,})"/g)) {
+    const value = match[1];
+    if (!counts.has(value)) { counts.set(value, 0); order.push(value); }
+    counts.set(value, counts.get(value) + 1);
+  }
+  return order.filter((value) => counts.get(value) >= minCount).sort((a, b) => counts.get(b) - counts.get(a) || order.indexOf(a) - order.indexOf(b));
 }
