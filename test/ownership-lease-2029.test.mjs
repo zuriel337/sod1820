@@ -140,10 +140,12 @@ test("11 SHARED DEPENDENCY: an import edge alone opens with obligations (policy)
   assert.equal(overlapStrength(["תלות ייבוא"]), "WEAK"); assert.equal(overlapStrength(["קבצים", "תלות ייבוא"]), "STRONG"); assert.equal(overlapStrength(["משמעות (אותו משטח)"]), "STRONG");
   const other = { label: "codex/els-x", cls: "AWAITING_DECISION", branch: "codex/els-x", files: ["lib/b.mjs"], kind: "branch" };
   const imports = new Map([["scripts/a.mjs", new Set(["lib/b.mjs"])]]);
-  const weak = gate({ items: [other], imports });
+  const proofs = new Map([["codex/els-x", { state: "PROVEN", obligations: [], reasons: [] }]]);
+  assert.equal(gate({ items: [other], imports }).verdict, "DECIDE_OR_FINISH_FIRST", "no proof computed = information missing = the gate keeps blocking (overlap-proof-2029.test.mjs has the full matrix)");
+  const weak = gate({ items: [other], imports, proofs });
   assert.equal(weak.verdict, "OPEN"); assert.match(weak.notes.join(" "), /תלות ייבוא בלבד/);
-  assert.equal(gate({ items: [other], imports, lease: { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST", "policy off: as before");
-  assert.equal(gate({ items: [{ ...other, files: ["scripts/a.mjs"] }], imports }).verdict, "DECIDE_OR_FINISH_FIRST", "a file in common stops it");
+  assert.equal(gate({ items: [other], imports, proofs, lease: { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST", "policy off: as before");
+  assert.equal(gate({ items: [{ ...other, files: ["scripts/a.mjs"] }], imports, proofs }).verdict, "DECIDE_OR_FINISH_FIRST", "a file in common stops it, proof or not");
 });
 
 test("12 ESCALATION is only for what cannot be taken safely: two lapsed lines of work on the same files; never for age alone", () => {

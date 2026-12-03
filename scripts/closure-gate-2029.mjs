@@ -27,6 +27,7 @@ import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:pa
 import { pathToFileURL } from "node:url";
 import { briefing, buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
 import { analyze, collectHistory, preflightFor, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
+import { compatGate, proveImportOnly, weakOverlapDecision } from "./lib/overlapProof2029.mjs";
 import { arbitrate, leasePolicy, leaseRow, leaseRowSql, overlapStrength, revalidate, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
 
 // Ownership lease (scripts/lib/ownershipLease2029.mjs). OFF unless CLOSURE_GATE_LEASE=1 or `git config closure-gate.lease true`; ZURIEL adopts it, not the session.
@@ -270,7 +271,7 @@ export function surfaceIndex(actionMap, { sharedOver = 4 } = {}) {
   for (const [f, s] of byFile) if (s.size > sharedOver) byFile.delete(f);
   return byFile;
 }
-function relatedBy(scope, files, { imports, surfaces, textImports = new Map() }) {
+export function relatedBy(scope, files, { imports, surfaces, textImports = new Map() }) {
   const kinds = [];
   if (files.some(f => scope.some(s => overlaps(s, f)))) kinds.push("קבצים");
   const scopeFiles = files.length ? [...imports.keys()].filter(f => scope.some(s => overlaps(s, f))) : [];
@@ -281,8 +282,25 @@ function relatedBy(scope, files, { imports, surfaces, textImports = new Map() })
   return kinds;
 }
 
+// The proofs for the overlaps that the lease policy may open (import-only). Reads git (merge base of the other work's head against main, its head, my file); anything that cannot be read stays undefined = UNKNOWN.
+export function overlapProofs(cwd, scope, items, { imports, textImports, surfaces }, lease) {
+  const out = new Map();
+  if (!lease?.policy?.weakOverlapOpens) return out;
+  const git = (...a) => run("git", a, cwd);
+  for (const it of items) {
+    const by = relatedBy(scope, it.files || [], { imports, surfaces, textImports });
+    if (!by.length || overlapStrength(by) !== "WEAK") continue;
+    const head = it.headFull || null; let mb = null;
+    try { if (head) { try { git("cat-file", "-e", head); } catch { git("fetch", "-q", "origin", head); } mb = git("merge-base", "origin/main", head); } } catch { /* unreadable: UNKNOWN */ }
+    const show = (rev, f) => { if (!rev) return undefined; try { return git("show", `${rev}:${f}`); } catch (err) { return /exists on disk, but not in|does not exist|fatal: path/.test(String(err?.stderr || err?.message || "")) ? null : undefined; } };
+    out.set(it.label, proveImportOnly({ scope, files: it.files || [], imports, textImports, overlaps, readBase: f => show(mb, f), readRival: f => show(head, f),
+      readMine: f => { try { return readFileSync(join(cwd, f), "utf8"); } catch (err) { return err?.code === "ENOENT" ? null : undefined; } }, resolve: (from, spec) => norm(join(dirname(from), spec)) }));
+  }
+  return out;
+}
+
 // Session start / before writing. Blocks only writing in this scope, only for overlapping undecided work of another task.
-export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), textImports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, lease = null, now = Date.now() }) {
+export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), textImports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, lease = null, proofs = null, now = Date.now() }) {
   if (mode === "READ_ONLY") return { verdict: "ALLOWED_READ_ONLY", exit: 0, notes: ["ביקורת וקריאה אינן נחסמות"] };
   if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, notes: ["היומן לא נקרא: אין לטעון שהתיאום נבדק. כתיבה בתחום הזה נעצרת; קריאה ותחומים שאין בהם ספק נמשכים"] };
   // Ownership lease (OFF unless `lease` is given; see scripts/lib/ownershipLease2029.mjs): a claim's age is read from its last sign of life (a log row or a push to its branch),
@@ -310,7 +328,13 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
     if (!by.length) continue;
     if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
     if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
-    if (lease?.policy?.weakOverlapOpens && overlapStrength(by) === "WEAK") { notes.push(...weakOverlapObligations(it.label, by)); continue; }
+    // An import-only overlap opens ONLY with a proof (scripts/lib/overlapProof2029.mjs): no common file or surface (that is what "weak" means) and no change, by the other side, to a contract this side imports.
+    // No proof, unreadable input, or a changed contract = the gate keeps blocking.
+    if (lease?.policy?.weakOverlapOpens && overlapStrength(by) === "WEAK") {
+      const dec = weakOverlapDecision(proofs?.get?.(it.label));
+      if (dec.open) { notes.push(...weakOverlapObligations(it.label, by), ...(dec.obligations || []).map(o => `${it.label}: ${o}`)); continue; }
+      notes.push(`${it.label}: חפיפת ייבוא בלבד, אך ${dec.why}`);
+    }
     blocking.push({ ...it, by });
   }
   const raceId = claimId || mineClaims[0]?.ids[0] || null;   // my own claim, by id or by (task, actor, session)
@@ -443,7 +467,10 @@ export function afterGate(text, evidence = null, options = {}) {
   const capability = capabilityGate(text, { files: touched, readFile: options.readFile || null, actionMap: options.actionMap || null, baseline: options.capabilityBaseline || null, runProof, rows: options.rows,
     now: options.now, failClosed: !!options.failClosed, claimedHead, baseBaseline: options.baseBaseline, readBase: options.readBase || null });
   problems.push(...capability.problems);
-  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof };
+  // Compatibility re-check (overlap policy, OFF unless the lease policy opens import-only overlaps): a changed export contract with importers nobody touched needs a recorded re-check.
+  const compat = options.overlapPolicy && touched ? compatGate(text, { touchedFiles: touched, ...options.overlapPolicy }) : null;
+  if (compat) problems.push(...compat.problems);
+  return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof, compat };
 }
 
 // The approval gate (the moment ZURIEL approves an exact merge). CI cannot read the work log; this can. It checks what CI cannot:
@@ -938,7 +965,9 @@ function afterOptions(argv, rows) {
   return { rows, rules, fileExists: f => existsSync(join(root, f)), readFile: f => { try { return readFileSync(join(root, f), "utf8"); } catch { return null; } }, touchedFiles,
     actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson(BASELINE_PATH), failClosed: true,
     baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(root, baseRef, p).text ?? null,
-    runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); } };
+    runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); },
+    overlapPolicy: leaseOptions(root)?.policy?.weakOverlapOpens ? { readBase: f => { const r = readAtRef(root, baseRef, f); return r.ok ? r.text : undefined; },
+      readNow: f => { try { return readFileSync(join(root, f), "utf8"); } catch (err) { return err?.code === "ENOENT" ? null : undefined; } }, dependents: f => dependentsOf(root, [f]), fileExists: f => existsSync(join(root, f)) } : null };
 }
 
 // Test files that read the files of a scope (by path or module name), read from the repository's test directory: bounded, read-only.
@@ -1028,8 +1057,10 @@ function main(argv) {
     let current = null; try { current = run("git", ["rev-parse", "--abbrev-ref", "HEAD"], cwd); } catch { /* detached or no repository */ }
     const branch = arg(argv, "--branch") || current;
     // Strict ownership: a declaration over a task_key that someone holds must bring the claim id or session of the claim it continues.
+    const allFiles = [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])], lease = leaseOptions(cwd);
+    const imports = importsOf(cwd, allFiles), textImports = importsTextOnlyOf(cwd, allFiles), proofs = overlapProofs(cwd, scope, e.items, { imports, textImports, surfaces: surfaceIndex(e.actionMap) }, lease);
     const v = scopeGate({ scope, taskKey: task, actor, mode: m, items: e.items, claims: e.claims, worklogOk: e.worklogOk, approvals: e.approvals,
-      imports: importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), textImports: importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze, lease: leaseOptions(cwd) });
+      imports, textImports, surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze, lease, proofs });
     console.log(`שער סגירה: ${v.verdict}`);
     (v.notes || []).forEach(n => console.log(`  ${n}`));
     if (v.exit !== 0) { (v.blocking || []).forEach(b => console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he}`)); return v.exit; }
@@ -1056,8 +1087,10 @@ function main(argv) {
     const scope = listAfter(argv, "--scope").map(norm);
     const cwd = e.cwd || process.cwd();
     const imports = e.importsSnapshot ? new Map(Object.entries(e.importsSnapshot).map(([k, v]) => [k, new Set(v)])) : importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]);
+    const lease = leaseOptions(cwd), textImportsAll = e.importsSnapshot ? new Map() : importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]);
+    const proofs = overlapProofs(cwd, scope, e.items, { imports, textImports: textImportsAll, surfaces: surfaceIndex(e.actionMap) }, lease);
     const v = scopeGate({ scope, taskKey: arg(argv, "--task"), actor: arg(argv, "--actor"), mode: arg(argv, "--mode", "WRITE"), items: e.items, claims: e.claims, worklogOk: e.worklogOk,
-      rows: e.rows || [], approvals: e.approvals, imports, textImports: e.importsSnapshot ? new Map() : importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze, lease: leaseOptions(cwd) });   // read side: not strict; --declare is
+      rows: e.rows || [], approvals: e.approvals, imports, textImports: e.importsSnapshot ? new Map() : importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze, lease, proofs });   // read side: not strict; --declare is
     for (const b of v.blocking || []) console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he} · לפי ${b.by.join(", ")} · ${CLASSES[b.cls].action}`);
     for (const c of v.rivalClaims || []) console.log(`  טענת בעלות של ${c.actor} (${c.taskKey}) על אותו תחום מ־${c.at}`);
     for (const c of v.continuing || []) console.log(`  המשך עבודה קיימת: ${c.label}`);
@@ -1077,6 +1110,7 @@ function main(argv) {
     const v = afterGate(text, it ? { stage: it.stage, why: `${it.label} @ ${it.head}`, files: it.files || [] } : null, afterOptions(argv, e.rows));
     if (v.runProof?.head) { try { const d = gateDirs().board; mkdirSync(d, { recursive: true }); writeFileSync(join(d, "capability-runs.json"), JSON.stringify({ head: v.runProof.head, local: v.runProof.local || {} })); } catch { /* receipts are a convenience for --merge-check */ } }
     v.capability?.notes.forEach(n => console.log(`  ${n}`));
+    v.compat?.notes.forEach(n => console.log(`  ${n}`));
     v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit;
   }
   if (mode === "--approval") {

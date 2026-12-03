@@ -4,10 +4,11 @@
 // It LABELS them ("בטקסט בלבד"), and the policy for import-only overlap (off until ZURIEL adopts it) lets them open with obligations. A shared file always stops the write.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { importsOf, importsTextOnlyOf, insideStringOnItsLine, scopeGate } from "../scripts/closure-gate-2029.mjs";
+import { dirname, join, normalize } from "node:path";
+import { importsOf, importsTextOnlyOf, insideStringOnItsLine, overlaps, scopeGate } from "../scripts/closure-gate-2029.mjs";
+import { proveImportOnly } from "../scripts/lib/overlapProof2029.mjs";
 import { leasePolicy } from "../scripts/lib/ownershipLease2029.mjs";
 
 const repo = files => { const d = mkdtempSync(join(tmpdir(), "edges-")); for (const [f, t] of Object.entries(files)) { mkdirSync(join(d, f, ".."), { recursive: true }); writeFileSync(join(d, f), t); } return d; };
@@ -56,7 +57,12 @@ test("5 with the import-only policy (off until adopted) both open with obligatio
   const fixture = repo({ "test/g.test.mjs": `const u = "import H from '../src/pages/Home2029Page.jsx'";`, "src/pages/Home2029Page.jsx": "" });
   const real = repo({ "test/g.test.mjs": `import H from "../src/pages/Home2029Page.jsx";`, "src/pages/Home2029Page.jsx": "" });
   const files = ["test/g.test.mjs", "src/pages/Home2029Page.jsx"], on = { activity: { branches: {} }, policy: leasePolicy() }, off = { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) };
-  const gate = (cwd, lease, scope = ["test/g.test.mjs"]) => scopeGate({ scope, taskKey: "T", actor: "CLAUDE", items, claims: [], worklogOk: true, imports: importsOf(cwd, files), textImports: importsTextOnlyOf(cwd, files), lease });
+  // Since the overlap proof (overlap-proof-2029.test.mjs) the policy opens an import-only overlap only with a PROVEN proof: here the other work leaves the file's export surface as it is.
+  const gate = (cwd, lease, scope = ["test/g.test.mjs"]) => {
+    const imports = importsOf(cwd, files), textImports = importsTextOnlyOf(cwd, files);
+    const proof = proveImportOnly({ scope, files: items[0].files, imports, textImports, overlaps, readBase: () => "", readRival: () => "", readMine: f => readFileSync(join(cwd, f), "utf8"), resolve: (from, spec) => normalize(join(dirname(from), spec)) });
+    return scopeGate({ scope, taskKey: "T", actor: "CLAUDE", items, claims: [], worklogOk: true, imports, textImports, lease, proofs: new Map([["codex/els-x", proof]]) });
+  };
   const t = gate(fixture, on); assert.equal(t.verdict, "OPEN"); assert.match(t.notes.join(" "), /בטקסט בלבד/); assert.match(t.notes.join(" "), /esbuild/); assert.match(t.notes.join(" "), /להריץ שוב את בדיקות שני הצדדים/);
   const r = gate(real, on); assert.equal(r.verdict, "OPEN"); assert.doesNotMatch(r.notes.join(" "), /בטקסט בלבד/);
   assert.equal(gate(fixture, off).verdict, "DECIDE_OR_FINISH_FIRST", "policy off: as before");
