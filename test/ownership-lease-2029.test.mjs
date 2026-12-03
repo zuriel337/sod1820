@@ -10,11 +10,12 @@ import { LEASE_DEFAULTS, arbitrate, leasePolicy, leaseRow, leaseRowSql, leaseSta
 const NOW = Date.parse("2026-12-04T12:00:00Z"), H = 36e5, M = 6e4;
 const ago = ms => new Date(NOW - ms).toISOString();
 const P = leasePolicy();
+const ACT = { branches: {}, verified: "*" };   // a test that assumes the remote was checked; the CLI never sets "*" (leaseState has its own tests: gap 4)
 let n = 0;
 // A claim as activeClaims() produces it.
 const claim = (over = {}) => ({ id: `id-${String(++n).padStart(4, "0")}`, ids: [], taskKey: "T", actor: "CLAUDE", session: "S1", at: ago(H), firstAt: ago(2 * H), paths: ["scripts/a.mjs"], branches: ["claude/t-a"], expired: false, ...over });
 const withIds = c => ({ ...c, ids: c.ids.length ? c.ids : [c.id] });
-const gate = (over = {}) => scopeGate({ scope: ["scripts/a.mjs"], taskKey: "NEW", actor: "CLAUDE", session: "S2", items: [], claims: [], worklogOk: true, now: NOW, lease: { activity: { branches: {} }, policy: P }, ...over });
+const gate = (over = {}) => scopeGate({ scope: ["scripts/a.mjs"], taskKey: "NEW", actor: "CLAUDE", session: "S2", items: [], claims: [], worklogOk: true, now: NOW, lease: { activity: ACT, policy: P }, ...over });
 const live = (over, activity = {}) => withIds(claim(over));
 
 test("1 OFF: with no lease the gate is exactly what it was; a claim older than the 72h window is reported, never taken", () => {
@@ -34,24 +35,25 @@ test("2 TAKE: a free scope is taken by the declaration itself, with no decision 
 
 test("3 RENEW: any sign of life keeps the claim — a later log row, or a push to the branch it names; silence runs it out", () => {
   const silent = live({ at: ago(3 * H) });                                              // inside the 4h ttl
-  assert.equal(leaseState(silent, { now: NOW }).state, "ACTIVE");
+  assert.equal(leaseState(silent, { now: NOW, activity: ACT }).state, "ACTIVE");
   assert.equal(gate({ claims: [silent] }).verdict, "DECIDE_OR_FINISH_FIRST", "a live holder blocks the rival: wait or narrow, no one decides");
   const old = live({ at: ago(10 * H) });
-  assert.equal(leaseState(old, { now: NOW }).state, "LAPSED", "10h of silence");
+  assert.equal(leaseState(old, { now: NOW, activity: ACT }).state, "LAPSED", "10h of silence");
   const pushed = leaseState(old, { now: NOW, activity: { branches: { "claude/t-a": ago(10 * M) } } });
   assert.equal(pushed.state, "ACTIVE"); assert.match(pushed.by, /^push:claude\/t-a$/, "the push renewed it");
   assert.equal(gate({ claims: [old], lease: { activity: { branches: { "claude/t-a": ago(10 * M) } }, policy: P } }).verdict, "DECIDE_OR_FINISH_FIRST", "a pushing holder keeps the scope");
-  const grace = leaseState(live({ at: ago(4 * H + 10 * M) }), { now: NOW });
+  const grace = leaseState(live({ at: ago(4 * H + 10 * M) }), { now: NOW, activity: ACT });
   assert.equal(grace.state, "GRACE", "past ttl but inside grace: still blocks (a slow push, a reconnect)");
-  assert.equal(leaseState(live({ at: ago(4 * H + 40 * M) }), { now: NOW }).state, "LAPSED");
-  assert.equal(leaseState(live({ at: ago(80 * H), branches: [] }), { now: NOW, policy: leasePolicy({ ttlHours: 500, graceMinutes: 0 }) }).state, "LAPSED", "the 72h hard cap still holds");
+  assert.equal(leaseState(live({ at: ago(4 * H + 40 * M) }), { now: NOW, activity: ACT }).state, "LAPSED");
+  assert.equal(leaseState(live({ at: ago(80 * H), branches: [] }), { now: NOW, activity: ACT, policy: leasePolicy({ ttlHours: 500, graceMinutes: 0 }) }).state, "LAPSED", "no hidden 72h cap and no borrowed 72h: even a typo of 500h is clamped to the 24h guard, so 80h of silence is lapsed");
+  assert.equal(leasePolicy({ ttlHours: 500 }).ttlHours, 24); assert.equal(leasePolicy({ ttlHours: 0 }).ttlHours, 0.5);
 });
 
 test("4 RELEASE: an AFTER row of the holder ends the claim at once (handoff); a heartbeat row keeps it", () => {
   const row = (status, at) => ({ id: `r${++n}`, task_key: "T", from_actor: "CLAUDE", status, topic: "t", what_we_did: "session: S1\nתחום: scripts/a.mjs", assignment_scope: "scripts/a.mjs", created_at: at, first_at: ago(2 * H) });
-  assert.equal(activeClaims([row("BEFORE; CLAIM; IN_PROGRESS", ago(H))], { now: NOW }).length, 1);
-  assert.equal(activeClaims([row("IN_PROGRESS; HEARTBEAT", ago(M))], { now: NOW }).length, 1, "a renewal row is still a claim");
-  assert.equal(activeClaims([row("BEFORE; CLAIM; IN_PROGRESS", ago(2 * H)), row("AFTER_SCOPE_RELEASED; PASSIVE_HANDOFF", ago(M))], { now: NOW }).length, 0, "released by handoff");
+  assert.equal(activeClaims([row("BEFORE; CLAIM; IN_PROGRESS", ago(H))], { now: NOW, activity: ACT }).length, 1);
+  assert.equal(activeClaims([row("IN_PROGRESS; HEARTBEAT", ago(M))], { now: NOW, activity: ACT }).length, 1, "a renewal row is still a claim");
+  assert.equal(activeClaims([row("BEFORE; CLAIM; IN_PROGRESS", ago(2 * H)), row("AFTER_SCOPE_RELEASED; PASSIVE_HANDOFF", ago(M))], { now: NOW, activity: ACT }).length, 0, "released by handoff");
   // the rows the gate prints are in the shape the existing readers parse
   const sc = ["scripts/a.mjs"];
   assert.match(leaseRow("claim", { taskKey: "T", scope: sc, session: "S9" }).status, CLAIM_RE);
@@ -81,7 +83,7 @@ test("5 SAFE EXPIRY: a lapse lets the scope be taken, but it closes nothing, app
 test("6 RACE: two claims on one scope are decided by the log alone, the same for every reader, and a lapsed claim has no priority", () => {
   const same = ago(H);
   const a = withIds(claim({ id: "aaaa", firstAt: same, at: ago(M) })), b = withIds(claim({ id: "bbbb", taskKey: "U", firstAt: same, at: ago(M), session: "S3", branches: ["claude/u"] }));
-  const wl = c => ({ ...c, lease: leaseState(c, { now: NOW }) });
+  const wl = c => ({ ...c, lease: leaseState(c, { now: NOW, activity: ACT }) });
   const r1 = arbitrate([wl(a), wl(b)], "aaaa", overlaps), r2 = arbitrate([wl(b), wl(a)], "bbbb", overlaps);
   assert.equal(r1.verdict, "WON"); assert.equal(r2.verdict, "LOST_RACE", "equal first rows: the id decides, in either order");
   assert.equal(arbitrate([wl(b), wl(a)], "aaaa", overlaps).verdict, "WON", "the same answer for the same pair, whoever asks");
@@ -103,9 +105,9 @@ test("7 AN OLD SESSION RETURNS: its first row no longer wins; if the scope was t
   // nobody took it: the same session renews and goes on, on the same branch
   const alone = gate({ taskKey: "T", session: "S1", claimId: "old", claims: [{ ...oldHolder }] });
   assert.equal(alone.exit, 0, "free again: allowed, with a renewal");
-  const claims = withLeases([oldHolder], { now: NOW });
+  const claims = withLeases([oldHolder], { now: NOW, activity: ACT });
   assert.equal(revalidate({ claims, taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "RENEW");
-  assert.equal(revalidate({ claims: withLeases([live({ at: ago(M) })], { now: NOW }), taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "STILL_MINE");
+  assert.equal(revalidate({ claims: withLeases([live({ at: ago(M) })], { now: NOW, activity: ACT }), taskKey: "T", actor: "CLAUDE", session: "S1", overlaps }).verdict, "STILL_MINE");
   assert.equal(revalidate({ claims: [], taskKey: "T", actor: "CLAUDE", overlaps }).verdict, "NO_CLAIM");
 });
 
@@ -120,12 +122,16 @@ test("8 THE SAME TASK KEY after a lapse needs no manual transfer (the case that 
 });
 
 test("9 CONNECTION LOST AND UNSAVED WORK: a push is the only heartbeat others can see; a returning holder is told to save before anything else", () => {
-  const taken = withLeases([withIds(claim({ id: "h", at: ago(9 * H) })), withIds(claim({ id: "t", taskKey: "U", session: "S2", firstAt: ago(H), at: ago(M) }))], { now: NOW });
-  const v = revalidate({ claims: taken, claimId: "h", taskKey: "T", actor: "CLAUDE", overlaps, unpushed: 3, dirty: true });
+  const taken = withLeases([withIds(claim({ id: "h", at: ago(9 * H) })), withIds(claim({ id: "t", taskKey: "U", session: "S2", firstAt: ago(H), at: ago(M) }))], { now: NOW, activity: ACT });
+  const v = revalidate({ claims: taken, claimId: "h", taskKey: "T", actor: "CLAUDE", session: "S1", head: "abcdef1234567890", overlaps, unpushed: 3, dirty: true, now: NOW });
   assert.equal(v.verdict, "TAKEN_OVER");
   assert.match(v.instructions.join("\n"), /3 קומיטים מקומיים שלא נדחפו/); assert.match(v.instructions.join("\n"), /שינויים לא שמורים/);
-  assert.match(v.instructions.join("\n"), /אסור לכתוב/); assert.match(v.instructions.join("\n"), /אין לדרוס|לא נשללת|לבקש/, "hand over, never overwrite");
-  assert.equal(revalidate({ claims: withLeases([withIds(claim({ id: "h2", at: ago(M) }))], { now: NOW }), claimId: "h2", taskKey: "T", actor: "CLAUDE", overlaps, unpushed: 2 }).instructions.length, 1, "even a live holder is told about commits nobody can see");
+  assert.match(v.instructions.join("\n"), /אסור לכתוב/);
+  // gap 5: unsaved work goes to a NEW rescue ref, never onto the branch of whoever holds the scope now, never forced; importing it is ZURIEL's decision
+  assert.equal(v.rescue.ref, "rescue/t/s1-abcdef12-20261204"); assert.ok(v.rescue.commands.some(c => c.startsWith("git push origin") && c.includes(`refs/heads/${v.rescue.ref}`)));
+  assert.ok(!v.rescue.commands.join("\n").includes("claude/t-a"), "the old holder's branch name is not a push target"); assert.ok(!/--force|-f\b/.test(v.rescue.commands.join(" ")));
+  assert.match(v.instructions.join("\n"), /cherry-pick או מיזוג מענף ההצלה בלי אישור מפורש של ZURIEL/);
+  assert.equal(revalidate({ claims: withLeases([withIds(claim({ id: "h2", at: ago(M) }))], { now: NOW, activity: ACT }), claimId: "h2", taskKey: "T", actor: "CLAUDE", overlaps, unpushed: 2 }).instructions.length, 1, "even a live holder is told about commits nobody can see");
 });
 
 test("10 SCOPE EXPANSION: only the added paths go through the gate; the rest stays under the old claim", () => {
@@ -144,7 +150,7 @@ test("11 SHARED DEPENDENCY: an import edge alone opens with obligations (policy)
   assert.equal(gate({ items: [other], imports }).verdict, "DECIDE_OR_FINISH_FIRST", "no proof computed = information missing = the gate keeps blocking (overlap-proof-2029.test.mjs has the full matrix)");
   const weak = gate({ items: [other], imports, proofs });
   assert.equal(weak.verdict, "OPEN"); assert.match(weak.notes.join(" "), /תלות ייבוא בלבד/);
-  assert.equal(gate({ items: [other], imports, proofs, lease: { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST", "policy off: as before");
+  assert.equal(gate({ items: [other], imports, proofs, lease: { activity: ACT, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST", "policy off: as before");
   assert.equal(gate({ items: [{ ...other, files: ["scripts/a.mjs"] }], imports, proofs }).verdict, "DECIDE_OR_FINISH_FIRST", "a file in common stops it, proof or not");
 });
 
@@ -157,7 +163,7 @@ test("12 ESCALATION is only for what cannot be taken safely: two lapsed lines of
 });
 
 test("13 DEFAULTS are stated, small and overridable; nothing here changes without the switch", () => {
-  assert.deepEqual(Object.keys(LEASE_DEFAULTS).sort(), ["graceMinutes", "hardCapHours", "ttlHours", "weakOverlapOpens"]);
-  assert.equal(LEASE_DEFAULTS.hardCapHours, CLAIM_WINDOW_HOURS, "the cap is the existing window");
+  assert.deepEqual(Object.keys(LEASE_DEFAULTS).sort(), ["graceMinutes", "staleLogMinutes", "ttlHours", "weakOverlapOpens"]);
+  assert.equal("hardCapHours" in LEASE_DEFAULTS, false, "the 72h is the law's exception validity and the old reader's reporting window: a lease borrows neither");
   assert.equal(leasePolicy({ ttlHours: 8, graceMinutes: undefined }).graceMinutes, LEASE_DEFAULTS.graceMinutes);
 });

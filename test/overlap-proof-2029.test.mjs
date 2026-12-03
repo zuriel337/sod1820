@@ -74,7 +74,7 @@ test("7 the export surface understands what it claims and says so: names and fun
 const NOW = Date.parse("2026-12-04T12:00:00Z");
 const other = { label: "codex/other", cls: "AWAITING_DECISION", branch: "codex/other", files: ["lib/b.mjs"], kind: "branch" };
 const imports = new Map([["lib/a.mjs", new Set(["lib/b.mjs"])]]);
-const gate = (over = {}) => scopeGate({ scope: ["lib/a.mjs"], taskKey: "NEW", actor: "CLAUDE", session: "S", items: [other], claims: [], worklogOk: true, now: NOW, imports, lease: { activity: { branches: {} }, policy: leasePolicy() }, ...over });
+const gate = (over = {}) => scopeGate({ scope: ["lib/a.mjs"], taskKey: "NEW", actor: "CLAUDE", session: "S", items: [other], claims: [], worklogOk: true, now: NOW, imports, lease: { activity: { branches: {}, verified: "*" }, policy: leasePolicy() }, ...over });
 
 test("8 GATE: opens only with a PROVEN proof; every other state, or none, keeps DECIDE_OR_FINISH_FIRST and says why", () => {
   assert.equal(gate({ proofs: new Map([[other.label, prove()]]) }).verdict, "OPEN");
@@ -96,7 +96,7 @@ test("9 GATE: a proof never opens a real collision — common file, same surface
 
 test("10 GATE: with the policy off, or the lease off, nothing changes — the proof is not even consulted", () => {
   const proofs = new Map([[other.label, prove()]]);
-  assert.equal(gate({ proofs, lease: { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST");
+  assert.equal(gate({ proofs, lease: { activity: { branches: {}, verified: "*" }, policy: leasePolicy({ weakOverlapOpens: false }) } }).verdict, "DECIDE_OR_FINISH_FIRST");
   assert.equal(gate({ proofs, lease: null }).verdict, "DECIDE_OR_FINISH_FIRST");
 });
 
@@ -145,7 +145,7 @@ test("15 REAL GIT: overlapProofs reads the merge base and the other work's head;
   g("checkout", "-q", "-b", "other"); writeFileSync(join(d, "lib/b.mjs"), BASE + "export function extra(){}\n"); g("commit", "-qam", "additive"); const good = g("rev-parse", "HEAD");
   writeFileSync(join(d, "lib/b.mjs"), BASE.replace("load(id, opts)", "load(id)")); g("commit", "-qam", "breaking"); const bad = g("rev-parse", "HEAD");
   g("checkout", "-q", "main");
-  const files = ["lib/a.mjs", "lib/b.mjs"], imports = importsOf(d, files), textImports = importsTextOnlyOf(d, files), lease = { activity: { branches: {} }, policy: leasePolicy() };
+  const files = ["lib/a.mjs", "lib/b.mjs"], imports = importsOf(d, files), textImports = importsTextOnlyOf(d, files), lease = { activity: { branches: {}, verified: "*" }, policy: leasePolicy() };
   const item = (label, headFull) => ({ label, cls: "AWAITING_DECISION", kind: "branch", branch: label, files: ["lib/b.mjs"], headFull });
   const items = [item("good", good), item("bad", bad), item("ghost", "0123456789abcdef0123456789abcdef01234567"), item("nohead", null)];
   const p = overlapProofs(d, ["lib/a.mjs"], items, { imports, textImports, surfaces: new Map() }, lease);

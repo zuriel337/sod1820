@@ -56,7 +56,7 @@ test("5 with the import-only policy (off until adopted) both open with obligatio
   const items = [{ kind: "branch", label: "codex/els-x", cls: "AWAITING_DECISION", branch: "codex/els-x", files: ["src/pages/Home2029Page.jsx"] }];
   const fixture = repo({ "test/g.test.mjs": `const u = "import H from '../src/pages/Home2029Page.jsx'";`, "src/pages/Home2029Page.jsx": "" });
   const real = repo({ "test/g.test.mjs": `import H from "../src/pages/Home2029Page.jsx";`, "src/pages/Home2029Page.jsx": "" });
-  const files = ["test/g.test.mjs", "src/pages/Home2029Page.jsx"], on = { activity: { branches: {} }, policy: leasePolicy() }, off = { activity: { branches: {} }, policy: leasePolicy({ weakOverlapOpens: false }) };
+  const files = ["test/g.test.mjs", "src/pages/Home2029Page.jsx"], on = { activity: { branches: {}, verified: "*" }, policy: leasePolicy() }, off = { activity: { branches: {}, verified: "*" }, policy: leasePolicy({ weakOverlapOpens: false }) };
   // Since the overlap proof (overlap-proof-2029.test.mjs) the policy opens an import-only overlap only with a PROVEN proof: here the other work leaves the file's export surface as it is.
   const gate = (cwd, lease, scope = ["test/g.test.mjs"]) => {
     const imports = importsOf(cwd, files), textImports = importsTextOnlyOf(cwd, files);
