@@ -147,6 +147,46 @@ svg text{font-family:inherit}
 .pv-b[disabled]{opacity:.5}
 .pv-b.hl{border-color:#f2c75a}
 .tree{max-width:560px;display:block;margin:0 auto}
+/* ===== שלב 3 ===== */
+.xing{border-color:var(--goldLine)}
+.xgrid{display:grid;gap:10px;margin-top:10px;grid-template-columns:1fr}
+@container st (min-width:900px){.xgrid{grid-template-columns:repeat(2,1fr)}}
+.xcard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,var(--card),var(--cardSoft))}
+.xcard .xdots{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--inkSoft)}
+.xdots i{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block}
+.xend .chip{max-width:100%}
+.chip.root{border-color:var(--goldLine);color:var(--gold);font-weight:700}
+.chip.partner{border-color:var(--accent);color:var(--ink)}
+.xbridge{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;position:relative;min-width:0}
+.xm{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--goldLine);border-radius:999px;background:var(--card)}
+.xlink{width:14px;height:2px;background:linear-gradient(90deg,var(--gold),var(--accent));display:inline-block;border-radius:2px}
+@container st (max-width:700px){.xcard{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.mlabel{font:inherit;font-size:13.5px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--inkSoft);cursor:pointer;border-radius:8px;text-decoration:underline dotted var(--goldLine);text-underline-offset:3px}
+.mlabel.strong{color:var(--ink);font-weight:700}
+.mlabel:hover{color:var(--gold)}
+.vlink{padding:0 4px;min-height:32px}
+.mv{display:inline-flex;align-items:center;gap:4px;padding:1px 4px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+.worlds{display:grid;gap:10px;grid-template-columns:1fr;align-items:start}
+@container st (min-width:900px){.worlds{grid-template-columns:1.35fr 1fr}}
+.wcol{display:grid;gap:10px}
+.world .wm{margin-top:8px}
+.world .wm:first-of-type{margin-top:6px}
+.aibig{border-width:2px;border-color:var(--accent);background:linear-gradient(135deg,var(--card),var(--cardSoft) 60%,var(--card));box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--accent),0 12px 34px rgba(0,0,0,.28)}
+.aiglyph{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold-a),var(--gold-b));color:var(--gold-ink);font-size:20px;flex:none}
+.aititle{font-size:18px}
+.btn.big{min-height:52px;padding:0 26px;font-size:16.5px}
+.ailong{overflow:visible;max-height:none;height:auto}
+.ailong h2{font-size:clamp(20px,3.2cqi,26px)}
+.ailong h3{margin:0;font-size:18px;color:var(--gold)}
+.ailong h4{margin:14px 0 4px;font-size:15.5px}
+.ailong h4 .src{font-weight:400;font-size:11.5px;color:var(--inkSoft);margin-inline-start:6px;border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+.ailong section{margin-top:14px;padding:6px 14px 12px;border-radius:14px}
+.ailong .facts{border:1px solid var(--goldLine);background:var(--card)}
+.ailong .interp{border:1px dashed var(--disc);background:var(--cardSoft)}
+.ailong article p{margin:4px 0;line-height:1.75;font-size:15px}
+.badge.ok{color:var(--ok,#2f8f5b);border-color:var(--ok,#2f8f5b)}
+.ctabs{display:flex;gap:6px;margin-bottom:10px}
+.upd{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px;line-height:1.5}
 </style></head><body>
 <div class="pv-bar" role="toolbar" aria-label="בקרות תצוגת עיצוב (לא חלק מהמוצר)">
  <b>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳)</b>
@@ -154,10 +194,10 @@ svg text{font-family:inherit}
  <div class="pv-grp"><span>ערכה</span><button class="pv-b" data-pv="theme:day">יום</button><button class="pv-b" data-pv="theme:parchment">קלף</button><button class="pv-b" data-pv="theme:night">לילה</button></div>
  <div class="pv-grp"><span>מצב</span><button class="pv-b" data-pv="state:normal">רגיל</button><button class="pv-b" data-pv="state:loading">טעינה</button><button class="pv-b" data-pv="state:empty">ללא תוכן</button><span id="pv-state" style="display:none"></span></div>
  <div class="pv-grp"><span>גולש</span><button class="pv-b" data-pv="guest:true">אורח</button><button class="pv-b" data-pv="guest:false">מחובר</button></div>
- <div class="pv-grp"><span>דגלים</span><button class="pv-b" data-pv="open:design">עיצוב: הכול פתוח</button><button class="pv-b" data-pv="open:live">חי 3.12: היכל/רזיאל/מסע נעולים</button></div>
+ <div class="pv-grp"><span>דגלים</span><button class="pv-b" data-pv="open:design">יעד: הכול פתוח (ברירת מחדל)</button><button class="pv-b" data-pv="open:live">חי 3.12 (הקרנה: היכל/רזיאל נעולים, סרגל שמאלי לא מורכב)</button></div>
  <div class="pv-grp"><span>AI</span><button class="pv-b" data-pv="aiMode:ok">הצלחה</button><button class="pv-b" data-pv="aiMode:fail">כשל</button><button class="pv-b" data-pv="aiMode:quota">מכסה</button></div>
- <div class="pv-grp"><button class="pv-b hl" data-act="journey">▶ מסע לדוגמה (צעד הבא)</button><button class="pv-b" data-act="caps">מפת יכולות</button><button class="pv-b" data-act="meas">מפת מדידה</button><button class="pv-b" data-act="log">יומן מדידה</button><button class="pv-b" data-act="aimeas">מדידת AI</button><button class="pv-b" data-act="plan">תוכנית מימוש</button></div>
- <div class="pv-note">שער, מספר עם טעימת עץ, ביטוי, עולם, היכל, צפנים ורזיאל בעץ אחד, מעטפת אחת והקשר מחקר משותף. תצוגת עיצוב בלבד: נתונים אמיתיים שנקראו קריאה בלבד (1820 · 424 · 631 · 1237 · 4029 · 9002 · ביטוי חדש), בלי רשת, בלי מודל, בלי כתיבה. ניתוח ה־AI כאן הוא טקסט דוגמה שנגזר מהעובדות. הערכים שמוצגים הם מהמנוע הקנוני (fn_ragil) בלבד.</div>
+ <div class="pv-grp"><button class="pv-b hl" data-act="journey">▶ מסע לדוגמה (צעד הבא)</button><button class="pv-b" data-act="caps">מפת יכולות</button><button class="pv-b" data-act="meas">מפת מדידה</button><button class="pv-b" data-act="log">יומן מדידה</button><button class="pv-b" data-act="aimeas">מדידת AI</button><button class="pv-b" data-act="plan">תוכנית מימוש</button><button class="pv-b" data-act="flags">דגלים לאישור</button></div>
+ <div class="pv-note">שער, מספר עם טעימת עץ, ביטוי, עולם, היכל, צפנים ורזיאל בעץ אחד, מעטפת אחת והקשר מחקר משותף. מצב היעד (פתוח) הוא ברירת המחדל של העיצוב; «חי 3.12» הוא הקרנה בלבד. תצוגת עיצוב בלבד: נתונים אמיתיים שנקראו קריאה בלבד (1820 · 424 · 631 · 1237 · 4029 · 9002 · ביטוי חדש), בלי רשת, בלי מודל, בלי כתיבה. ניתוח ה־AI כאן הוא טקסט דוגמה שנגזר מהעובדות. הערכים שמוצגים הם מהמנוע הקנוני (fn_ragil) בלבד.</div>
 </div>
 <div class="pv-wrap"><div class="pv-scale" id="scale"><div id="stage" class="stage"></div></div></div>
 <div class="logp" id="logp" style="display:none"></div><div class="mod" id="modal" style="display:none"></div>
@@ -224,7 +264,7 @@ const stdIndex = {}; // ביטוי -> ערך (רגיל) מתוך הרשימות 
 Object.values(N).forEach(n=>{ n.std.list.forEach(t=>stdIndex[t]=n.v); });
 Object.values(PH).forEach(p=>stdIndex[p.t]=p.std);
 
-const S = { theme:'night', vp:'desk', guest:true, state:'normal', open:'design', route:'gate', trail:[], subject:null, ai:{}, aiMode:'ok', quota:3, saved:{}, sheet:null, quick:null, toast:'', log:[], logOpen:false, modal:null, here:{} , loadT:0, deepLens:'gem', mapMethod:'רגיל', tab:'eq', q:'' };
+const S = { theme:'night', vp:'desk', guest:true, state:'normal', open:'design', route:'gate', trail:[], subject:null, ai:{}, aiMode:'ok', quota:3, saved:{}, sheet:null, quick:null, toast:'', log:[], logOpen:false, modal:null, here:{} , compTab:'ctx', loadT:0, deepLens:'gem', mapMethod:'רגיל', tab:'eq', q:'' };
 const FLAG = { heichal:true, raziel:true, journey:true }; // מצב חי (3.12.2026): lock_heichal / lock_raziel_site / lock_life_journey = enabled(נעול)
 
 /* ===== measurement (מציג בלבד — לא שולח כלום) ===== */
@@ -286,18 +326,7 @@ function aiText(){
   if((m=r.match(/^p-(\w+)/))){ const p=PH[m[1]]; return p.isNew? `«${p.t}» = ${p.std} ברגיל (חושב במנוע הקנוני) ועוד לא נחקר. במאגר ${DATA.n1322.phrases} ביטויים בערך הזה — נקודת פתיחה לחקירה. זו פרשנות, לא ממצא.` : `«${p.t}» = ${p.std} ברגיל. הביטוי נושא ערך ב־${Object.keys(p.rows).length} שיטות; אותו ערך ברגיל משותף לביטויים נוספים בדף המספר ${p.std}. זו פרשנות חד־פעמית של עובדות מאומתות.`; }
   return '—';
 }
-function aiBlock(compact){
-  const k=aiKey(), st=S.ai[k]||'idle';
-  const quota = S.guest? `<span class="badge disc" title="הדגמה: הערך האמיתי (used/limit) חוזר מהשרת לפי ai_quota_law">אורח · נותרו ${S.quota} היום (הדגמה)</span>`:'<span class="badge">מחובר · מכסה גבוהה</span>';
-  let body='';
-  if(st==='idle') body=`<p class="muted">פרשנות חד־פעמית של העובדות שמוצגות עכשיו. נשלח רק בלחיצה — שום מודל אינו מופעל בטעינה.</p>`;
-  if(st==='running') body=`<p><span class="dots"><span></span><span></span><span></span></span> מנתח… <span id="aisec">0</span> שנ׳ · שלב: איסוף עובדות מאומתות</p>`;
-  if(st==='done') body=`<div class="ai-out">${esc(aiText())}</div><p class="muted" style="font-size:12.5px">✓ התשובה הושלמה במלואה${S.aiCached&&S.aiCached[k]?' · <b>מזיכרון הסשן — ללא קריאה לשרת ובלי מכסה</b>':''} · תצוגה בלבד: טקסט דוגמה שנגזר מהעובדות, לא פלט מודל.</p>`;
-  if(st==='fail') body=`<p role="status">אין תשובה כרגע. החישוב והעובדות בדף תקינים — אפשר לנסות שוב.</p>`;
-  if(st==='quota') body=`<p role="status">מכסת הניתוחים להיום הסתיימה (ai_quota_law). כל העובדות נשארות גלויות; להמשך — התחברות.</p>`;
-  const btn = st==='running'? `<button class="btn is-primary" disabled>מנתח…</button>` : `<button class="btn is-primary" data-act="ai">${st==='done'?'זווית אחרת':st==='fail'?'נסו שוב':st==='quota'?'התחברות':'✦ ניתוח AI'}</button>`;
-  return `<div class="aib" data-sec="ניתוח AI"><div class="aihead"><b style="font-size:16px">ניתוח AI</b>${quota}<span class="sp"></span>${btn}<button class="btn is-quiet" data-act="raziel">שאלו את רזיאל</button></div>${compact&&st==='idle'?'':body}${compact&&st==='idle'?'<p class="muted" style="margin:4px 0 0;font-size:13px">נשלח רק בלחיצה.</p>':''}</div>`;
-}
+function aiBlock(compact){ const k=aiKey(); if(S.ai[k]==='done') return aiLongHtml(k); return aiInvite(!!compact); }
 
 /* ===== page: number ===== */
 function essence(n){
@@ -433,7 +462,8 @@ function phrasePage(k){
   const matrix = `<div class="hall flat" data-sec="כל השיטות"><div class="row"><b>הערך בכל שיטה</b><span class="badge">${rows.length}${p.isNew?' (נחשב ברגיל בלבד)':''}</span></div><div class="grid-eq" style="margin-top:8px">${rows.map(([m,v])=>`<a class="chip" href="#n-${v}" data-act="num" data-v="${v}"><span class="muted">${esc(m)}</span>${coin(v,'sm')}</a>`).join('')}</div>${p.isNew?'<p class="muted" style="font-size:12.5px;margin:8px 0 0">שאר השיטות יחושבו בלחיצה — במנוע הקנוני בלבד.</p>':''}</div>`;
   const head = `<div class="hall" data-sec="זהות"><div class="row"><h2 style="font-size:clamp(24px,4cqi,34px)">${esc(p.t)}</h2>${p.isNew?'<span class="badge disc">ביטוי חדש</span>':'<span class="badge">מאומת</span>'}<div class="sp"></div>${coin('= '+p.std,'lg')}<span class="badge">רגיל</span></div>${p.isNew?`<p class="muted" style="margin:8px 0 0">הביטוי חושב עכשיו ועוד לא נחקר. הוא יהפוך לדף ציבורי פתוח לאינדוקס רק אחרי קליטה וכותרת (עד אז <code>noindex</code>). שמירה למחקר או הצעה לאימות הן פעולות אנושיות — לא פרסום אוטומטי.</p>`:`<p class="muted" style="margin:8px 0 0">דף ביטוי עצמאי: כתובת, זהות ותוכן משלו. דף המספר ${p.std} הוא ישות נפרדת שאליה אפשר לעבור ולחזור.</p>`}<div style="margin-top:8px">${actions()}</div></div>`;
   const cont = `<div class="hall flat" data-sec="המשיכו"><div class="row"><button class="btn is-primary" data-act="deep" data-k="heichal">מצב מחקר (היכל)</button><button class="btn" data-act="stub" data-s="calc">פתחו במחשבון</button><button class="btn" data-act="stub" data-s="midrash">בית מדרש</button>${p.isNew?`<button class="btn" data-act="save">☆ שמרו למחקר</button>`:''}</div></div>`;
-  if(V==='A'||V==='C') return `<div class="page"><div class="split s2">${head}${aiBlock(false)}</div>${label('הערך בכל השיטות')}${matrix}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}</div>`;
+  if(V==='C') return `<div class="page">${aiTop(head)}${crossBlock()}${label('הגימטריה בעולמות השיטות')}${worldsPhrase(p)}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}</div>`;
+  if(V==='A') return `<div class="page"><div class="split s2">${head}${aiBlock(false)}</div>${label('הערך בכל השיטות')}${matrix}${label('ביטויים שווים')}${eq}${label('המשיכו משם')}${cont}</div>`;
   return `<div class="page">${aiBlock(true)}${head}<div class="atlas-main"><div>${matrix}</div><div>${eq}${cont}</div></div></div>`;
 }
 
@@ -475,7 +505,7 @@ const STUBS = {
 function stubBody(s){
   const [t,d,tag]=STUBS[s]||['משטח','',''];
   const subj=S.subject; const sTxt=subj? (subj.type==='number'?'מספר '+subj.id:'ביטוי «'+(PH[subj.id]||{}).t+'»'):'—';
-  const lk = (s==='journey'&&locked('journey'))?lockNote('journey'):(s==='kingdom'?'<span class="badge warn">פריוויו בלבד — VITE_KINGDOM_PREVIEW</span>':'');
+  const lk = (s==='journey'&&locked('journey'))?lockNote('journey'):(s==='journey'?'<span class="badge">פרטי · דורש התחברות · לא ציבורי גם במצב היעד</span>':s==='kingdom'?'<span class="badge warn">פריוויו בלבד — VITE_KINGDOM_PREVIEW</span>':'');
   return `<div class="page"><div class="hall"><div class="row"><h2>${t}</h2><span class="badge">${tag}</span>${lk}</div><p>${d}</p><div class="row"><span class="badge">הקשר מחקר נישא: ${esc(sTxt)}</span></div><p class="muted" style="font-size:13px">משטח קנוני — לא מעוצב מחדש כאן. מוצג רק כדי להראות איך המסע נשאר באותו עץ ובאותה מעטפת.</p><div class="row"><button class="btn is-primary" data-act="back">חזרה מדויקת</button>${subj?`<button class="btn" data-act="go" data-r="${subj.type==='number'?'n-'+subj.id:'p-'+subj.id}">לדף ${subj.type==='number'?'המספר':'הביטוי'}</button>`:''}</div></div></div>`;
 }
 
@@ -495,22 +525,22 @@ function frame(content){
   const sub=S.subject; const subTxt=sub?(sub.type==='number'?'מספר '+sub.id:'«'+(PH[sub.id]||{}).t+'»'):'—';
   const hereFull = `<b>כאן</b><div style="margin-top:6px">${crumbs()}</div><div class="muted" style="font-size:12.5px;margin-top:4px">${esc(addr())}</div><hr style="border:0;border-top:1px solid var(--border)"><b>הקשר מחקר</b><div style="font-size:13.5px;line-height:1.7;margin-top:4px">נושא: ${esc(subTxt)}<br>עדשה: ${S.route.startsWith('deep-')?S.deepLens:'קריאה'}<br>שיטה: ${esc(S.mapMethod)}<br>מקום במסע: ${S.trail.length+1}<br>יעד חזרה: ${S.trail.length?esc(S.trail[S.trail.length-1].route)+(S.trail[S.trail.length-1].sec?' · '+esc(S.trail[S.trail.length-1].sec):''):'—'}</div>${S.trail.length?`<button class="btn" style="margin-top:8px" data-act="back">חזרה מדויקת</button>`:''}<hr style="border:0;border-top:1px solid var(--border)"><b>מפת הדף</b><div class="grid-eq" style="margin-top:6px" id="secmap"></div>`;
   const hereGuest = `<b>כאן</b><div style="margin-top:6px">${crumbs()}</div><div class="muted" style="font-size:12.5px;margin-top:4px">${esc(addr())}</div>${S.trail.length?`<button class="btn" style="margin-top:8px" data-act="back">חזרה מדויקת</button>`:''}<hr style="border:0;border-top:1px solid var(--border)"><b>מפת הדף</b><div class="grid-eq" style="margin-top:6px" id="secmap"></div><p class="muted" style="font-size:12.5px">לאורח: מפת הדף בלבד (כמו מתאר הפוסט ב־#1630 — הקשר מחקר מלא פתוח לחשבון מנהל). <b>הצעה</b> הטעונה בעל המעטפת: מקור ניווט ציבורי לדף מספר.</p>`;
-  const here = (V==='C'&&S.guest)? hereGuest : hereFull;
+  const here = (V==='C'&&S.guest&&S.open==='live')? hereGuest : hereFull;
   const sheets = S.sheet? sheetHtml(here) : '';
   const quick = S.quick? quickHtml():'';
   return `<header class="fr-top"><span class="fr-logo">סוד 1820</span><span class="trail" aria-label="נתיב הקשר">${esc(crumbs())}</span><span class="fr-url" dir="ltr">${esc(addr())}</span></header>
   <div class="shellrow">
    <nav class="rail" aria-label="ניווט גלובלי (מעטפת קנונית)">${nav}</nav>
    <main class="screen" id="screen" tabindex="-1">${content}</main>
-   <aside class="comp" aria-label="מלווה: הקשר (קנוני)">${here}</aside>
+   ${S.open==='live'?'':`<aside class="comp" aria-label="מלווה שמאלי: הקשר | עדכונים">${compPanel(here)}</aside>`}
   </div>
-    <div class="cap">מעטפת קנונית להמחשה — פס ניווט גלובלי אחד (ימין), מלווה שמאלי, ואי פקודה אחד תחתון. לא מעוצבים ולא נוספים סרגלים.</div>
+    <div class="cap">מעטפת קנונית להמחשה — פס ניווט גלובלי אחד (ימין), מלווה שמאלי (במצב היעד פעיל; במצב החי 3.12 לא מורכב מאז 1.11) ואי פקודה אחד תחתון. במובייל המלווה הוא גיליון ההקשר התחתון הקנוני. לא נוספים סרגלים.</div>
   <nav class="island" aria-label="אי הפעולות (קנוני)"><button data-act="sheet" data-s="here" aria-expanded="${S.sheet==='here'}">⌖ כאן</button><button data-act="sheet" data-s="share" aria-expanded="${S.sheet==='share'}">⤴ שיתוף</button><button data-act="sheet" data-s="raziel" aria-expanded="${S.sheet==='raziel'}" class="mid">✦ רזיאל${locked('raziel')?' 🔒':''}</button><button data-act="sheet" data-s="now" aria-expanded="${S.sheet==='now'}">◉ עכשיו</button><button data-act="sheet" data-s="more" aria-expanded="${S.sheet==='more'}">⋯ עוד</button></nav>
   ${sheets}${quick}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
 }
 function sheetHtml(here){
   const s=S.sheet; let body='';
-  if(s==='here') body=here;
+  if(s==='here') body=compPanel(here);
   if(s==='share') body=`<b>שיתוף</b><p style="margin:6px 0">${esc(crumbs())}</p><p class="muted" dir="ltr" style="direction:ltr;text-align:start">${esc(addr())}</p><div class="row"><button class="btn is-primary" data-act="copy">העתקת קישור</button></div><p class="muted" style="font-size:12.5px">ShareActions קנוני אחד. שיתוף בקהילה מחייב דברי משתמש.</p>`;
   if(s==='raziel') body=locked('raziel')? `<b>רזיאל</b><p>${lockNote('raziel')}</p>` : `<b>רזיאל — מלווה מחקר</b><p>שאלה מוצעת: «מה מחבר בין ${S.subject&&S.subject.type==='number'?S.subject.id:'הביטוי'} לשכניו בעץ?»</p><p class="muted" style="font-size:12.5px">מלווה, לא בעלים ולא דובר. ההצעה היא מועמד עד שמנוע קנוני ואדם מאשרים. אין הפעלה אוטומטית.</p><button class="btn is-primary" data-act="raziel-go">שלחו שאלה</button>`;
   if(s==='now') body=`<b>עכשיו</b><p class="muted">עדכונים ממקורות מורשים. דוגמה בלבד.</p>`;
@@ -518,8 +548,12 @@ function sheetHtml(here){
   return `<div class="scrim" data-act="sheet-close"></div><section class="sheet" role="dialog" aria-label="הרחבה מהאי"><div class="row"><span class="sp"></span><button class="btn is-icon is-quiet" data-act="sheet-close" aria-label="סגירה">✕</button></div>${body}</section>`;
 }
 function quickHtml(){
-  const q=S.quick; const n=N[q.v]; const t=q.t;
+  const q=S.quick; if(q.m) return methodDrawer(q.m); const n=N[q.v]; const t=q.t;
   return `<div class="scrim" data-act="quick-close"></div><section class="drawer" role="dialog" aria-label="חלונית מספר מהירה"><div class="dh"><b>חלונית מהירה</b><span class="sp"></span><button class="btn is-icon is-quiet" data-act="quick-close" aria-label="סגירה">✕</button></div><div class="db"><div class="row">${t?`<b style="font-size:18px">${esc(t)}</b>`:''}${coin(q.v,'lg')}</div>${n&&n.anchor?`<span class="badge">✦ ${esc(n.anchor.fact)}</span>`:''}${n?`<p class="muted" style="margin:0">${n.phrases} ביטויים · ${n.methods} שיטות</p><div class="grid-eq">${n.std.list.slice(0,6).map(x=>phraseChip(x,n.v)).join('')}</div>`:'<p class="muted">מספר שלא נטען להדגמה.</p>'}${aiBlockQuick(q)}<div class="row"><button class="btn is-primary" data-act="quick-open" data-v="${q.v}">פתחו דף מלא</button><button class="btn" data-act="deep" data-k="heichal">מצב מחקר</button></div><p class="muted" style="font-size:12px">אותה זהות ואותו מקור כמו הדף המלא. סגירה מחזירה בדיוק למקום הקריאה.</p></div></section>`;
+}
+function methodDrawer(m){
+  const inf=METHOD_INFO[m]||['—','—']; const cat=catOf(m);
+  return `<div class="scrim" data-act="quick-close"></div><section class="drawer" role="dialog" aria-label="הגדרת שיטה"><div class="dh"><b>שיטה: ${esc(ml(m))}</b><span class="sp"></span><button class="btn is-icon is-quiet" data-act="quick-close" aria-label="סגירה">✕</button></div><div class="db"><div class="row"><span class="badge">${CAT[cat]}</span>${m==='אטבח'?'<span class="badge disc">מורשת — מוסתרת מסריקה</span>':''}</div><p style="margin:0"><b>${esc(inf[0])}</b></p><p class="muted" style="margin:0">${esc(inf[1])}</p><p class="muted" style="font-size:12.5px">ההגדרה נקראת מהמרשם הקנוני (gematria_methods) — מוגדרת פעם אחת ומוקרנת למקומות רבים. אותה תווית אינה בהכרח אותה שיטה.</p><div class="row"><button class="btn is-primary" data-act="deep-eq">כל הביטויים בשיטה — מצב מחקר</button><button class="btn" data-act="stub" data-s="midrash">בית מדרש</button></div></div></section>`;
 }
 function aiBlockQuick(q){ return `<div class="aib"><div class="aihead"><b>ניתוח AI</b><span class="sp"></span><button class="btn is-primary" data-act="ai-quick">✦ ניתוח</button></div><p class="muted" style="font-size:13px;margin:4px 0 0">נשלח רק בלחיצה.</p></div>`; }
 
@@ -542,13 +576,12 @@ function numberC(n){
   if(S.state==='loading') return skeleton();
   if(S.state==='empty'||!n.phrases&&!n.verses.n&&!n.factorLinks) return emptyNumber(n);
   const poor=n.phrases<10;
+  const ident=`<div class="hall" data-sec="זהות"><div class="row">${coin(n.v,'xl')}<div class="sp"></div>${prevNext(n)}</div><div style="margin-top:10px">${essence(n)}</div><div style="margin-top:10px">${actions()}</div></div>`;
   return `<div class="page">
-   <div class="split s2">
-    <div class="hall" data-sec="זהות"><div class="row">${coin(n.v,'xl')}<div class="sp"></div>${prevNext(n)}</div><div style="margin-top:10px">${essence(n)}</div><div style="margin-top:10px">${actions()}</div></div>
-    ${aiBlock(false)}
-   </div>
+   ${aiTop(ident)}
+   ${crossBlock()}
    ${poor?`<div class="hall flat" data-sec="מה כן יש"><b>מספר שקט — אבל לא סגור.</b><p class="muted" style="margin:4px 0 8px">${n.v} נושא ${n.phrases} ביטויים ו־${n.verses.n} פסוקים. הוא מוביל הלאה דרך הפירוק המתמטי והפסוקים.</p>${mathChips(n)}</div>`:''}
-   ${label('גימטריות שוות — גלויות מיד')}${eqOpen(n)}
+   ${label('הגימטריה בעולמות השיטות')}${worldsNumber(n)}
    ${n.nb.length?treeTeaser(n):`<div class="hall flat" data-sec="טעימה מעץ החיבורים"><b>טעימה מעץ החיבורים</b>${tree(n,120)}</div>`}
    ${label('מה מצאנו על '+n.v)}${stories(n)}
    ${rulerPos(n)}
@@ -582,25 +615,193 @@ const AIMEAS_ROWS=[
  ['הצלחה','calc_outcome_2029/ai_analysis_result · reason=ok','קיים; ממתין S4 (awaiting_release)','props: surface, engine, latency_ms (שלם חסום), answer_len_bucket (short/medium/long). הצלחה נספרת גם מ־ai_analysis_log (טבלת מקור) לצורך השוואת התאמה, לא כאירוע שני.'],
  ['כשל','calc_outcome_2029/ai_analysis_result · reason=no_answer|error|timeout','קיים (reason הוא טוקן סגור)','כשל אינו שקט: ok=false בטוקן סיבה. ללא הודעת שגיאה חופשית.'],
  ['מכסה','calc_outcome_2029/ai_analysis_result · reason=quota + tier,limit,used','הצעה: שלושה שדות חסומים','החזרה מהשרת (error=quota; ai_quota_check). tier הוא טוקן (anon|user), limit/used שלמים. הלקוח כבר משדר sod:ai-quota.'],
+ ['גילוי','nav_2029/number_link_open · source=hidden_crossing · activity_2029/select (שיטה/לשונית)','הצעה: ערך prop חסום בטוקן קיים','פתיחת שותף הצלבה, הגדרת שיטה, לשונית מלווה. טוקנים בלבד, ללא ביטוי; ללא אירוע חדש.'],
  ['המשך','activity_2029/save · calculator_2029/raziel_opened · entry_2029/continued_to_research','קיים','מדד המשך אחרי ניתוח: שמירה, שאלה לרזיאל, כניסה למחקר. נמדד כשרשרת בסשן, בלי תוכן.']
 ];
 const PLAN_ROWS=[
- ['0','הכרעות ופתיחת תחום','ZURIEL: בחירת הכיוון (א׳+ב׳), הסרת/התאמת ההקפאה, בעלות ענף המספר (CLAUDE) ושחרור סדר השילוב. חלון המדידה: מועד חיתוך חדש ל־SQL (BLOCKED 3.12).','—','אישור ZURIEL'],
- ['1','בסיס: ענף חדש מעל main העדכני','לרענן את claude/number-landing-20261127 (371 מאחורי main; התנגשות צפויה ב־SystemFrame2029.jsx וב־scripts/test-public-2029-language.mjs) או לפתוח ענף מבודד ולייבא ממנו רק מה שמאושר.','SystemFrame2029.jsx (חפיפה, #1630 נקלט)','מבחן merge-tree בוצע, בלי כתיבה'],
- ['2','פונקציות מחקר קנוניות (ללא UI)','פרויקציית דף מספר ודף ביטוי עצמאיים; זהות «ביטוי» ציבורית; חישוב דרך המנועים הקיימים בלבד.','research lib — בעלי הגימטריה','אין SQL אם הקורא הקיים מספיק'],
- ['3','דף מספר ציבורי (א׳) + טעימת עץ','שער /number, דף /number/:n פתוח, גימטריות שוות גלויות, טעימת עץ, דלתות העמקה; תוכן לפי חוק אינדוקס פתוח.','Speed Law: בלי ייבוא סטטי למעטפת','CI + קבלה בדפדפן'],
- ['4','דף ביטוי עצמאי','כתובת, זהות ותוכן; מצב «ביטוי חדש» noindex עד קליטה וכותרת.','חוק אינדוקס §2','—'],
- ['5','חלונית מספר מהירה + «כאן» ציבורי','Entity Quick Inspect; מקור «כאן» לקוראים (כמו PublicPostNavigation2029) — דורש בעלי המעטפת.','SystemFrame2029.jsx — כותב אחד','אישור בעל המעטפת'],
- ['6','מדידת AI (שלבים M1–M3)','אירועי לחיצה/התחלה/מטמון/תוצאה/מכסה לפי ההצעה; כל הוספה לטוקנים היא SQL מאושר בנפרד.','חלון המדידה #1621: אחרי הכרעת החיתוך','SQL מאושר + S4'],
- ['7','היכל: מצב מחקר (ב׳)','עדשות, עץ מלא, ממצאים; אותו הקשר מחקר וחזרה מדויקת. פתיחה לציבור דרך site_flags בלבד.','lock_heichal; הרשאות/פרטיות','אישור ZURIEL לפתיחה'],
- ['8','אינטגרציית רזיאל והצפנים','ללא מנוע חדש; חיבור לענף ההדרכה של רזיאל לאחר רענון הבסיס.','codex/337-raziel-live-guidance-20261130 (GPT)','תיאום בעלים'],
- ['9','שחרור','Preview מוגן → קנרית → Production, ‏כל שלב באישור מדויק; מדידה לפני/אחרי באותו חלון.','—','merge · deploy · alias — אישורים נפרדים']
+ ['0','הכרעות ורישום','החלטות הבעלים 3.12 (פתיחה לציבור, סרגל שמאלי פעיל, הצלבה נסתרת מרכזית, ניתוח AI ארוך) נרשמות כהחלטה במסמכים; שחרור ההקפאה וציון הכותב הבודד. חלון המדידה #1621: מועד חיתוך חדש.','—','אישור ZURIEL'],
+ ['1','בסיס: ענף חדש מעל main העדכני','לרענן את claude/number-landing-20261127 או לפתוח ענף מבודד ולייבא רק מה שמאושר (חפיפה ב־SystemFrame2029.jsx).','SystemFrame2029.jsx · כותב אחד','בלי כתיבה עד הכרעה'],
+ ['2','פונקציות מחקר קנוניות (ללא UI)','הצלבה נסתרת לדף מספר מביטוי מוביל (שימוש חוזר ב־deriveHiddenCrossings, בלי מנוע חדש); חבילת עובדות לניתוח ארוך; פרויקציה לפי קטגוריות המרשם.','numberCoreProjection.js · numberAiFactPack2029.js','אין SQL: הקוראים הקיימים'],
+ ['3','דף מספר: הצלבה + עולמות + AI','רכיב הצלבה נסתרת בראש; גימטריה לפי עולמות (category) עם כל ערך וביטוי לחיצים; הזמנת AI בולטת. נטען עצלות.','Speed Law · תקציב מעטפת','CI + קבלה בדפדפן'],
+ ['4','דף ביטוי עצמאי','אותו מבנה; «ביטוי חדש» noindex עד קליטה; הצלבה מתחשבת רק בשיטות מחושבות.','חוק אינדוקס §2','—'],
+ ['5','ניתוח AI ארוך','עובדות (חלק א׳) נבנות בצד הלקוח מחבילת העובדות; רק חלק הפרשנות (ב׳) מהמודל: long=true קיים בשרת (3200 טוקנים); פורמט כותרות — שינוי הנחיה בפונקציית ai-analyze הוא Edge deploy באישור נפרד.','ai-analyze · ai_quota_check','Edge deploy — אישור נפרד'],
+ ['6','סרגל שמאלי + «כאן» ציבורי','הרכבה מחדש של Companion (הקשר | עדכונים) על קורא מורשה; מובייל = גיליון הקשר תחתון. עצל, בלי ייבוא סטטי.','SystemFrame2029.jsx — בעל המעטפת','אישור בעל המעטפת'],
+ ['7','מדידה (M1–M4)','לחיצה/התחלה/מטמון/תוצאה/מכסה; פתיחת הצלבה; פתיחת עולם. טוקנים במשפחות קיימות בלבד.','חלון #1621 BLOCKED','SQL מאושר + S4'],
+ ['8','היכל ורזיאל לציבור','site_flags בלבד, דגל אחד בכל פעם (ראו «דגלים לאישור»); Preview מוגן לפני.','lock_heichal · lock_research · lock_raziel_site','אישור מדויק לדגל'],
+ ['9','שחרור','Preview → קנרית → Production → alias, כל שלב באישור מדויק.','—','merge · deploy · alias']
 ];
 function modalHtml2(){
   if(S.modal==='aimeas') return `<div class="box"><div class="row"><b style="font-size:17px">מדידת ניתוח AI · traffic_intelligence_law v14 (הצעה)</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>שלב</th><th>אירוע</th><th>מצב</th><th>תוכן / הערה</th></tr></thead><tbody>${AIMEAS_ROWS.map(r=>`<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;line-height:1.6">עקרונות החוק שנשמרו: אותה טבלת events, אותו ingest_event, אותו מעטפת מדידה (EXTEND_EXISTING); טוקנים, בוליאנים ושלמים חסומים בלבד (MEASURED ACTION TRIAD: לחיצה · התחלה · הצלחה · כשל); פעולה שהאמת שלה בטבלת תחום נספרת משם; טקסט שהוקלד אינו נכנס ל־analytics; אירוע שאינו קרוי view/open ואינו נספר כצפייה או כאינטראקציה (כמו story_2029); engagement גרסה 2 לא משתנה. <b>לא הוחל שום SQL.</b></p></div>`;
-  if(S.modal==='plan') return `<div class="box"><div class="row"><b style="font-size:17px">תוכנית מימוש מדורגת · מעל main e9a501cb0</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>#</th><th>שלב</th><th>תוכן</th><th>חפיפה / תלות</th><th>אישור</th></tr></thead><tbody>${PLAN_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px">ההקפאה הפעילה מ־2.12 (שער הסגירה) חלה: עבודת מימוש אינה נפתחת לפני הכרעת ZURIEL.</p></div>`;
+  if(S.modal==='plan') return `<div class="box"><div class="row"><b style="font-size:17px">תוכנית מימוש מדורגת · מעל main e9a501cb0 (עודכנה 3.12)</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>#</th><th>שלב</th><th>תוכן</th><th>חפיפה / תלות</th><th>אישור</th></tr></thead><tbody>${PLAN_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px">ההקפאה הפעילה מ־2.12 (שער הסגירה) חלה: עבודת מימוש אינה נפתחת לפני הכרעת ZURIEL.</p></div>`;
   return '';
 }
+
+/* ===== שלב 3 (3.12.2026): הצלבה נסתרת מרכזית · גימטריה לפי עולמות · ניתוח AI ארוך · מצב יעד פתוח · סרגל שמאלי ===== */
+/* נתוני הצלבה: הורצו קריאה בלבד מול gematria_words (is_verified) + fn_method_profile, לפי כללי deriveHiddenCrossings:
+   אותו ערך בלפחות שתי שיטות עצמאיות אחרי כיווץ תלויות (קיום ללא אותיות סופיות), בלי אנגרמות. השוואה רק בשיטות עם db_column במאגר. */
+const CAT = {base:'שיטות יסוד', depth:'שיטות עומק', composite:'שיטות מורכבות', context:'שיטות הקשר'};
+const CAT_ORDER = ['base','depth','composite','context'];
+const METHOD_CAT = {'רגיל':'base','מילוי':'base','מסתתר':'base','קדמי':'base','ריבוע':'base','גדול':'base','סידורי':'base','אתבש':'base','אלבם':'base','אטבח':'base','אותיות אחרי':'base','אותיות לפני':'base','איק בכר':'base','מיקום האות':'base','מסתתר גדול':'depth','ריבוע גדול':'depth','משולש מדרגות':'depth','מילוי בלבד':'composite','רגיל+מילוי':'composite'};
+const METHOD_ORDER = ['רגיל','מילוי','מסתתר','קדמי','ריבוע','גדול','סידורי','אתבש','אלבם','אטבח','אותיות אחרי','אותיות לפני','מילוי בלבד','מסתתר גדול','ריבוע גדול','משולש מדרגות','איק בכר','מיקום האות','רגיל+מילוי'];
+const ml = m => ({'קדמי':'משולש','איק בכר':'אי״ק בכ״ר','רגיל+מילוי':'רגיל + מילוי'}[m]||m);
+const METHOD_INFO = {
+ 'רגיל':['חיבור ערכי האותיות','המהות הגלויה'],'מילוי':['ערך שֵם האות המלא','הפנימיות — מה שמתמלא בפנים'],'מסתתר':['הפרשים בין אותיות','מה שמסתתר בין האותיות'],
+ 'קדמי':['סכום מצטבר עד האות','הפוטנציאל — כל אות מכילה את כל מה שלפניה'],'ריבוע':['סכום הקידומות המצטברות','ההתפשטות מהאות אל השלם'],'גדול':['סופיות 500–900','ההתפשטות הגדולה'],
+ 'סידורי':['מיקום האות 1–22','הסדר והמיקום'],'אתבש':['היפוך הא״ב','המראה — הצד הנגדי'],'אלבם':['חצי מול חצי','הזיווג המשלים'],
+ 'אטבח':['מורשת SOD1820 v1; שיוך לא הוכרע','מוצג לצורך שקיפות; מורחק מסריקה מנוהלת (Rank, Don’t Hide)'],
+ 'אותיות אחרי':['כל אות → הבאה בא״ב','הצעד קדימה'],'אותיות לפני':['כל אות → הקודמת בא״ב','הצעד אחורה'],
+ 'מסתתר גדול':['הפרשים על ערכי גדול','ההפרשים בערכי גדול'],'ריבוע גדול':['ריבוע הקידומות בסופיות גדול','ההתפשטות בערכי גדול'],
+ 'משולש מדרגות':['כל אות מוכפלת במיקומה במילה','המדרגות — כל אות עולה לפי מקומה'],'מילוי בלבד':['המילוי פחות האות עצמה','הפנימיות הטהורה — הנסתר שבאות'],
+ 'איק בכר':['תשעה חדרים','צופן קלאסי'],'מיקום האות':['מיקום האות בא״ב המורחב 1–27','הזהות הנבדלת של הסוף']
+};
+const CROSS = {
+ 1237:{lead:'p1237',total:9,collapsed:false,rows:[['תורת הצופן',['רגיל','גדול']],['מלך המשיח תשפד',['רגיל','סידורי']],['משיח מוצפן בתורה',['רגיל','גדול']],['סרבני חיסון תשפא',['רגיל','גדול']],['אתר הגרעין בפורדו',['רגיל','גדול']],['מושיע ישראל האחרון',['רגיל','גדול']]]},
+ 1820:{lead:'p1820',total:4,collapsed:false,rows:[['אחת ארבע שבע ושתיים',['רגיל','גדול','סידורי']],['כתל שריד בית מקדש',['רגיל','סידורי']],['אם עד תכלית שדי תמצא',['רגיל','גדול']],['יום העצמאות עז למדינת ישראל',['רגיל','גדול']]]},
+ 424:{lead:'p424',total:5,collapsed:true,rows:[['עדשים',['רגיל','סידורי']],['קשיטה',['רגיל','גדול','סידורי']],['ריידר',['רגיל','גדול','סידורי']],['המשוגע',['רגיל','גדול','סידורי']],['אור בהיר',['רגיל','גדול','סידורי']]]},
+ 631:{lead:'p631',total:3,collapsed:false,rows:[['תאריך',['רגיל','גדול']],['נס נתניהו',['רגיל','סידורי']],['נפתלי בנט',['רגיל','סידורי']]]}
+};
+const catOf = m => METHOD_CAT[m]||'base';
+const ordIdx = m => { const i=METHOD_ORDER.indexOf(m); return i<0?99:i; };
+const mBtn = (m,cls='') => `<button class="mlabel ${cls}" data-act="method" data-m="${esc(m)}" title="הגדרת השיטה מהמרשם הקנוני">${esc(ml(m))}</button>`;
+const vLink = v => `<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}" aria-label="פתחו את הערך ${v}">${coin(v,'sm')}</a>`;
+
+/* ----- הצלבה נסתרת: רכיב גילוי מרכזי (מנגנון קיים: fetchNumberHiddenCrossings/deriveHiddenCrossings) ----- */
+function crossFor(){
+  const r=S.route; let m;
+  if((m=r.match(/^n-(\d+)$/))||(m=r.match(/^deep-(\d+)$/))) return {kind:'number',v:+m[1],c:CROSS[+m[1]]||null,n:N[+m[1]]};
+  if((m=r.match(/^p-(\w+)$/))){ const p=PH[m[1]]; return {kind:'phrase',p,v:p.std,c:p.isNew?null:(CROSS[p.std]&&CROSS[p.std].lead===m[1]?CROSS[p.std]:null),n:p.isNew?null:N[p.std],isNew:!!p.isNew}; }
+  return null;
+}
+function crossBlock(){
+  const cx=crossFor(); if(!cx) return '';
+  const head=(extra)=>`<div class="row"><b style="font-size:17px">✦ הצלבה נסתרת</b><span class="badge">מאומתת · מחושבת עכשיו</span>${extra||''}</div>`;
+  if(S.state==='loading') return `<div class="hall xing" data-sec="הצלבה נסתרת">${head()}<div class="opbar" role="status" style="position:static;margin-top:8px"><b>בודק</b><span>שלב: משווה ערכים בשיטות מול הביטויים המאומתים</span><span class="meter"></span></div></div>`;
+  if(cx.isNew) return `<div class="hall xing flat" data-sec="הצלבה נסתרת">${head()}<p class="muted" style="margin:8px 0 0">הביטוי החדש חושב עד עכשיו ברגיל בלבד. הצלבה נסתרת דורשת שהביטוי יחזיק אותו ערך בלפחות שתי שיטות עצמאיות, ולכן תופיע מיד אחרי חישוב שאר השיטות במנוע הקנוני. אין הצלבה מומצאת.</p></div>`;
+  if(!cx.c){
+    if(cx.kind==='number') return `<div class="hall xing flat" data-sec="הצלבה נסתרת">${head()}<p class="muted" style="margin:8px 0 0">${cx.n&&cx.n.phrases?`למספר ${cx.v} יש ביטויים, אבל אף אחד מהם אינו מוביל כאן הצלבה של שתי שיטות עצמאיות.`:`מספר ${cx.v} הוא מספר בלי ביטוי מוביל, ולכן אין ממה לגזור הצלבה. המנגנון הקיים מחזיר ריק ולא ממציא אחת.`} כשייקלט ביטוי — ההצלבה תחושב ממנו.</p></div>`;
+    return `<div class="hall xing flat" data-sec="הצלבה נסתרת">${head()}<p class="muted" style="margin:8px 0 0">לביטוי הזה אין עדיין ביטוי שמצטלב איתו בשתי שיטות עצמאיות או יותר.</p></div>`;
+  }
+  const c=cx.c, lead=PH[c.lead]; const shown=c.rows.length;
+  const rootNote = cx.kind==='number'? `<p class="muted" style="margin:6px 0 0;font-size:13px">דף מספר אינו ביטוי: ההצלבה נגזרת מהביטוי המוביל «${esc(lead.t)}» (${cx.v} ברגיל) ומסומנת ככזו.</p>` : '';
+  const cards=c.rows.map(([partner,ms],i)=>{
+    const n=ms.length; const cnt=c.collapsed? ms.filter(x=>x!=='גדול').length : n;
+    const bridge=ms.map(m=>`<span class="xm">${mBtn(m)}${vLink(lead.rows[m])}</span>`).join('<span class="xlink" aria-hidden="true"></span>');
+    return `<div class="xcard" data-sec-i="${i}"><div class="xend root"><span class="chip root">${esc(lead.t)}</span></div><div class="xbridge" role="group" aria-label="${n} שיטות משותפות">${bridge}</div><div class="xend"><button class="chip partner" data-act="xpartner" data-t="${esc(partner)}" data-v="${cx.v}">${esc(partner)}</button></div><div class="xdots" title="${cnt} שיטות עצמאיות אחרי כיווץ תלויות">${Array.from({length:cnt}).map(()=>'<i></i>').join('')}<span>${cnt} שיטות עצמאיות</span></div></div>`;
+  }).join('');
+  return `<div class="hall xing" data-sec="הצלבה נסתרת">${head(`<span class="sp"></span><span class="muted" style="font-size:13px">${shown} מתוך ${c.total}</span>`)}<p class="muted" style="margin:6px 0 0;font-size:14px">ביטויים שונים שנפגשים בדיוק באותם ערכים בכמה שיטות. כל שיטה וכל ערך לחיצים. נמצאה עכשיו מהביטוי ומהמאגר המאומת — לא נשמרה כקשר, ואינה פרשנות.</p>${rootNote}<div class="xgrid">${cards}</div>${c.total>shown?`<div class="row" style="margin-top:8px"><button class="btn is-quiet" data-act="deep-eq">עוד ${c.total-shown} הצלבות — במצב מחקר</button></div>`:''}<p class="muted" style="font-size:12px;margin:8px 0 0">${c.collapsed?'«רגיל» ו«גדול» נספרות כשיטה אחת כשאין אותיות סופיות (שקילות תלויה במרשם) — לכן קשיטה נספרת בשתי שיטות עצמאיות. ':''}מנגנון: fetchNumberHiddenCrossings · שיטות עם עמודה במאגר בלבד · בלי אנגרמות. הצלבה אינה «מפגש בין שיטות» (cross_method_intersection) — זה סעיף נפרד.</p></div>`;
+}
+
+/* ----- גימטריה לפי עולמות (קטגוריות המרשם הקנוני: category) ----- */
+function worldsNumber(n){
+  if(!n.phrases) return eqOpen(n);
+  const ents=[['רגיל',n.std.n,n.std.list]].concat(n.other.map(o=>[o.m,o.n,o.l]));
+  const g={base:[],depth:[],composite:[],context:[]}; ents.forEach(e=>g[catOf(e[0])].push(e));
+  Object.values(g).forEach(a=>a.sort((x,y)=>ordIdx(x[0])-ordIdx(y[0])));
+  const rowOf=([m,cnt,l])=>`<div class="wm"><div class="row" style="gap:8px">${mBtn(m,'strong')}<span class="badge">${cnt} ביטויים</span>${m==='אטבח'?'<span class="badge disc">מורשת</span>':''}</div><div class="grid-eq" style="margin-top:6px">${l.map(t=>phraseChip(t,n.v)).join('')}${cnt>l.length?`<button class="chip" data-act="deep-eq" aria-label="עוד ${cnt-l.length} בשיטה ${esc(ml(m))}">עוד ${cnt-l.length}</button>`:''}</div></div>`;
+  const world=(k)=>`<div class="hall flat world" data-sec="עולם · ${CAT[k]}" data-cat="${k}"><div class="row"><b>${CAT[k]}</b><span class="badge">${g[k].length} שיטות מוצגות</span></div>${g[k].length?g[k].map(rowOf).join(''):`<p class="muted" style="margin:6px 0 0;font-size:13.5px">${k==='context'?'שיטות הקשר מופעלות רק עם הקשר מפורש (למשל אות רבתי), ולכן אינן מחושבות לערך שעומד לבדו.':k==='composite'?'אין ביטויים בשיטה מורכבת בערך הזה בחמש השיטות העשירות.':'אין ביטויים בשיטות עומק בערך הזה בחמש השיטות העשירות.'}</p>`}</div>`;
+  return `<div class="worlds"><div>${world('base')}</div><div class="wcol">${world('depth')}${world('composite')}${world('context')}</div></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">חמש השיטות העשירות מוצגות כאן; כל ${n.methods} השיטות ב־${n.phrases} הביטויים — «עוד…» פותח את מצב המחקר. החלוקה לעולמות לפי <code>category</code> במרשם <code>gematria_methods</code> (canonical_methods_registry_law v6); שם השיטה פותח את הגדרתה, ביטוי פותח דף ביטוי.</p>`;
+}
+function worldsPhrase(p){
+  const rows=Object.entries(p.rows).sort((a,b)=>ordIdx(a[0])-ordIdx(b[0]));
+  const g={base:[],depth:[],composite:[],context:[]}; rows.forEach(r=>g[catOf(r[0])].push(r));
+  const item=([m,v])=>`<span class="mv">${mBtn(m,'strong')}${vLink(v)}${m==='אטבח'?'<span class="badge disc">מורשת</span>':''}</span>`;
+  const world=k=>`<div class="hall flat world" data-sec="עולם · ${CAT[k]}" data-cat="${k}"><div class="row"><b>${CAT[k]}</b><span class="badge">${g[k].length}</span></div><div class="grid-eq" style="margin-top:8px">${g[k].length?g[k].map(item).join(''):`<span class="muted" style="font-size:13.5px">${k==='context'?'שיטות הקשר מופעלות רק עם הקשר מפורש — לא מחושבות כאן.':'אין שיטה מהעולם הזה בערכים שנטענו.'}</span>`}</div></div>`;
+  return `<div class="worlds"><div>${world('base')}</div><div class="wcol">${world('depth')}${world('composite')}${world('context')}</div></div>${p.isNew?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">הביטוי החדש חושב ברגיל בלבד (fn_ragil); שאר השיטות יחושבו במנוע הקנוני בלחיצה. אין חישוב בצד הלקוח.</p>':`<p class="muted" style="font-size:12.5px;margin:6px 0 0">${Object.keys(p.rows).length} שיטות מתוך 24 מוצגות; הערכים מהמנוע הקנוני בלבד. כל ערך פותח את דף המספר שלו, שם השיטה את הגדרתה.</p>`}`;
+}
+
+/* ----- ניתוח AI: הזמנה בולטת + תשובה מלאה ארוכה (עובדות מאומתות מופרדות מפרשנות) ----- */
+function aiSubject(){ const r=S.route; let m; if((m=r.match(/^(?:n|deep)-(\d+)/))) return {kind:'number',v:+m[1],n:N[m[1]],title:'המספר '+m[1]}; if((m=r.match(/^p-(\w+)/))){ const p=PH[m[1]]; return {kind:'phrase',p,v:p.std,n:p.isNew?null:N[p.std],title:'«'+p.t+'»'}; } return null; }
+function pj(arr){ return arr.join(', '); }
+function aiFactSections(sj){
+  const S_=[]; const n=sj.n, p=sj.p; const cx=crossFor();
+  const link=(v)=>`<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}">${coin(v,'sm')}</a>`;
+  if(sj.kind==='number'){
+    if(n&&n.anchor) S_.push(['עוגן המספר',`<p>${esc(n.anchor.fact)}.</p><p class="muted">${esc(n.anchor.hint)}</p>`,'number_anchors']);
+    if(n) S_.push(['גימטריות שוות',`<p>למספר ${sj.v} יש <b>${n.phrases}</b> ביטויים מאומתים ב־<b>${n.methods}</b> שיטות. ברגיל: <b>${n.std.n}</b> ביטויים${n.std.list.length?` — למשל ${n.std.list.slice(0,5).map(t=>phraseChip(t,sj.v)).join(' ')}`:''}.</p><p>בשיטות נוספות: ${n.other.map(o=>`${mBtn(o.m)} (${o.n})`).join(' · ')}.</p>`,'fn_number_lookup · gematria_methods']);
+  } else {
+    const rows=Object.entries(p.rows).sort((a,b)=>ordIdx(a[0])-ordIdx(b[0]));
+    S_.push(['הערכים בכל שיטה',`<p>«${esc(p.t)}» נושא ערך ב־<b>${rows.length}</b> שיטות${p.isNew?' (חושב עכשיו ברגיל בלבד)':''}: <span class="grid-eq" style="display:inline-flex;vertical-align:middle">${rows.slice(0,8).map(([m,v])=>`<span class="mv">${mBtn(m)}${vLink(v)}</span>`).join('')}</span>${rows.length>8?` ועוד ${rows.length-8}`:''}.</p>`,'fn_method_profile (מנוע קנוני)']);
+    if(n) S_.push(['גימטריות שוות ברגיל',`<p>${n.std.n} ביטויים ברגיל = ${sj.v}, ובהם ${n.std.list.filter(t=>t!==p.t).slice(0,5).map(t=>phraseChip(t,sj.v)).join(' ')}. דף המספר: ${link(sj.v)}.</p>`,'fn_number_lookup']);
+  }
+  if(cx&&cx.c){ const lead=PH[cx.c.lead]; S_.push(['הצלבות נסתרות',`<p>${sj.kind==='number'?`מהביטוי המוביל «${esc(lead.t)}»`:'מהביטוי'} נמצאו <b>${cx.c.total}</b> הצלבות מאומתות. הבולטות: ${cx.c.rows.slice(0,3).map(([pt,ms])=>`<button class="chip partner" data-act="xpartner" data-t="${esc(pt)}" data-v="${sj.v}">${esc(pt)}</button> (${pj(ms.map(ml))})`).join(' · ')}.</p>`,'deriveHiddenCrossings · gematria_words']); }
+  else if(sj.kind==='number'||sj.isNew) S_.push(['הצלבות נסתרות',`<p class="muted">אין הצלבה נסתרת שנגזרת מהחומר הקיים (אין ביטוי מוביל, או שעדיין לא חושבו מספיק שיטות). לא נוצרה הצלבה.</p>`,'deriveHiddenCrossings']);
+  if(n){
+    S_.push(['פסוקים',n.verses&&n.verses.n?`<p><b>${n.verses.n}</b> פסוקים בערך ${sj.v}. מוצגים ${n.verses.l.length}:</p>${n.verses.l.map(([r,t])=>`<p style="margin:4px 0"><b style="color:var(--gold)">${esc(r)}</b> — ${esc(t)}</p>`).join('')}`:'<p class="muted">אין פסוקים בערך הזה.</p>','fn_verses_by_gematria']);
+    S_.push(['צפנים',n.cipher?`<p>${esc(n.cipher)}.</p><button class="btn is-quiet" data-act="stub" data-s="els">פתחו בצפנים</button>`:'<p class="muted">אין עוגן צופן שנערך למספר הזה. אפשר להתחיל חיפוש חדש בצפנים (נטען לפי דרישה).</p>','number_anchors · ELS']);
+    S_.push(['ממצאים והתכנסויות',n.topics&&n.topics.length?`<p>${n.topics.map(t=>`<button class="chip" data-act="stub" data-s="world">${esc(t)}</button>`).join(' ')}</p><p class="muted">מד ההתכנסות הפנימי אינו הוכחה ולכן אינו מוצג.</p>`:'<p class="muted">אין נושאים או ממצאים שמחוברים למספר.</p>','topic_cards · number_dossier_json']);
+    S_.push(['מקורות ופוסטים',n.posts.n?`<p><b>${n.posts.n}</b> פוסטים שהמספר מופיע בהם, למשל:</p>${n.posts.t.map(t=>`<p style="margin:4px 0">${esc(t)}</p>`).join('')}`:'<p class="muted">אין פוסטים שהמספר מופיע בהם.</p>','posts_by_number_strict']);
+    S_.push(['קשרים בעץ',n.nb.length?`<p>השכנים החזקים ביותר: ${n.nb.slice(0,6).map(x=>`${link(x[0])}<span class="muted">${x[1]}</span>`).join(' ')}.</p><p class="muted">משקל הקשר אינו אימות.${n.nbNote?' '+esc(n.nbNote):''}</p>`:'<p class="muted">אין עדיין קשרים בעץ.</p>','number_neighbors']);
+    S_.push(['מתמטיקה',`<p>${n.math.prime?'מספר ראשוני':'פירוק לגורמים: '+esc(n.math.f)}; ${n.math.d} מחלקים; סכום ספרות ${n.math.ds}.</p>`,'number_math_profile (דטרמיניסטי)']);
+  }
+  return S_;
+}
+function aiInterpSections(sj){
+  const n=sj.n, p=sj.p; const cx=crossFor(); const out=[];
+  const name=sj.kind==='number'?'המספר '+sj.v:'«'+p.t+'»';
+  if(!n && sj.kind==='number'){ out.push(['מה אפשר לומר',`ל${name} אין עדיין חומר מאומת. כל מה שאפשר לבסס הוא הפירוק המתמטי שלמעלה; פרשנות מעבר לזה תהיה ניחוש, ולכן לא נכתבת כאן.`]); out.push(['לאן ממשיכים',`אפשר להציע ביטוי שערכו ${sj.v}, או לעבור לגורמים כמספרים. כל מעבר לחיץ ושומר חזרה מדויקת.`]); return out; }
+  out.push(['מה בולט',sj.kind==='number'?`${n.phrases>150?`${name} הוא מספר עשיר: ${n.phrases} ביטויים בכ־${n.methods} שיטות`:n.phrases>30?`ל${name} יש חומר בינוני: ${n.phrases} ביטויים`:`${name} שקט: ${n.phrases} ביטויים בלבד`}${n.anchor?`, והוא גם מספר יסוד (${esc(n.anchor.cat)})`:''}. ${n.other[0]?`אחרי «רגיל», השיטה העשירה ביותר היא «${esc(ml(n.other[0].m))}» עם ${n.other[0].n} ביטויים, ולכן שם כדאי להתחיל לקרוא.`:''}`:`הביטוי ${name} שווה ${sj.v} ברגיל${n?` ושייך למספר שיש בו ${n.phrases} ביטויים`:''}. ${p.isNew?'הוא חדש ועוד לא נחקר, ולכן כל מה שנאמר עליו הוא נקודת פתיחה בלבד.':`ערכיו ב־${Object.keys(p.rows).length} השיטות פותחים כל אחד דף מספר משלו — שם מתחילים לקרוא.`}`]);
+  if(cx&&cx.c){ const lead=PH[cx.c.lead]; const top=cx.c.rows[0]; out.push(['קשרים בין הביטויים',`ההצלבה הנסתרת בין «${esc(lead.t)}» ל«${esc(top[0])}» נשענת על ${pj(top[1].map(ml))}. כשכמה שיטות עצמאיות מסכימות על אותו ערך, המפגש אינו תוצר של שיטת חישוב אחת בלבד, אך הוא עדיין אינו קשר סמנטי: ייתכן ששני ביטויים נפגשים בלי קשר ביניהם. לכן ההצלבה היא מקום לשאלה ולא מסקנה.`]); }
+  if(n&&n.nb.length){ out.push(['מה העץ מרמז',`${link0(n.nb[0][0])} ${n.nb[1]?'ו־'+link0(n.nb[1][0]):''} הם הקרובים ביותר בעץ הקשרים של ${sj.v}. קרבה בעץ משקפת צפיפות של חומר משותף (ביטויים, פוסטים, התכנסויות), לא אימות. מומלץ לפתוח שכן ולבדוק מה מחבר שם בפועל לפני שמסיקים.`]); }
+  if(n&&n.topics&&n.topics.length>1){ out.push(['נושא משותף',`הנושאים «${esc(n.topics[0])}» ו«${esc(n.topics[1])}» מחברים את ${sj.v} לעולם הידע. ${DATA.sharedTopics&&[1820,1237,424].includes(sj.v)?esc(DATA.sharedTopics)+'.':''} נושא משותף מעיד שהחומר נקלט יחד, לא שקיימת הוכחה.`]); }
+  if(n&&n.verses&&n.verses.n){ out.push(['פסוקים',`${n.verses.n} פסוקים נושאים את הערך ${sj.v}. קריאה פרשנית שלהם היא עבודה אנושית: הם נמצאו לפי חישוב, והקשרם הספרותי נקבע מהקריאה, לא מהמספר.`]); }
+  out.push(['מה אפשר לבדוק הלאה',`1) לפתוח את אחד השכנים בעץ ולבדוק חומר משותף. 2) להריץ את הביטוי המוביל בצפנים בהקשר של ${sj.v}. 3) לקרוא פוסט אחד מהרשימה ולראות איך הכותב השתמש במספר. 4) לשמור כממצא פרטי רק מה שנמצא נכון — שמירה היא פעולה אנושית.`]);
+  out.push(['מגבלות',`זהו ניתוח חד־פעמי של עובדות שכבר בעץ. הוא אינו מחשב גימטריה (זה המנוע הקנוני), אינו מכריע, ואינו הופך ממצא לקנוני או לפרסום. כל משפט פרשני מסומן כפרשנות, ועובדות מופיעות רק עם מקורן.`]);
+  return out;
+}
+const link0 = v=>`<a class="chip vlink" href="#n-${v}" data-act="num" data-v="${v}">${coin(v,'sm')}</a>`;
+function aiLongHtml(k){
+  const sj=aiSubject(); if(!sj) return '';
+  const facts=aiFactSections(sj), interp=aiInterpSections(sj);
+  const cached=S.aiCached&&S.aiCached[k];
+  return `<div class="hall ailong" data-sec="ניתוח AI · תשובה מלאה"><div class="row"><span class="aiglyph">✦</span><h2 style="margin:0">ניתוח AI — ${esc(sj.title)}</h2><span class="sp"></span><span class="badge disc">דוגמת תצוגה — לא פלט מודל</span></div>
+  <p class="muted" style="margin:6px 0 0">התשובה מוצגת במלואה — בלי חיתוך, בלי הגבלת גובה ובלי גלילה פנימית. מחולקת לשני חלקים שאינם מתערבבים: <b>עובדות מאומתות מהעץ</b> ו<b>פרשנות AI</b>.</p>
+  <section class="facts" aria-label="עובדות מאומתות"><div class="row"><h3>א · עובדות מאומתות</h3><span class="badge ok">✓ מהמערכת, עם מקור</span></div>${facts.map(([h,body,src])=>`<article><h4>${esc(h)} <span class="src">${esc(src)}</span></h4>${body}</article>`).join('')}</section>
+  <section class="interp" aria-label="פרשנות AI"><div class="row"><h3>ב · פרשנות AI</h3><span class="badge disc">פרשנות — אינה עובדה, ממצא או החלטה</span></div>${interp.map(([h,t])=>`<article><h4>${esc(h)}</h4><p>${t}</p></article>`).join('')}</section>
+  <p class="muted" style="font-size:12.5px;margin:10px 0 0">✓ התשובה הושלמה במלואה${cached?' · <b>מזיכרון הסשן — ללא קריאה לשרת ובלי מכסה</b>':''} · נשלחה רק אחרי לחיצה · AI אינו מקנן ואינו מפרסם: ZURIEL הוא ה־Human Gate.</p>
+  <div class="row" style="margin-top:8px"><button class="btn is-primary" data-act="ai">זווית אחרת</button><button class="btn" data-act="save">☆ שמרו כממצא (פעולה אנושית)</button><button class="btn" data-act="raziel">שאלו את רזיאל</button><button class="btn is-quiet" data-act="deep">המשיכו במצב מחקר</button></div></div>`;
+}
+function aiInvite(compact){
+  const k=aiKey(), st=S.ai[k]||'idle'; const sj=aiSubject();
+  const quota = S.guest? `<span class="badge disc" title="הדגמה: הערך האמיתי חוזר מהשרת לפי ai_quota_law">אורח · נותרו ${S.quota} היום (הדגמה)</span>`:'<span class="badge">מחובר · מכסה גבוהה</span>';
+  let body='';
+  if(st==='running') body=`<p><span class="dots"><span></span><span></span><span></span></span> מנתח… <span id="aisec">0</span> שנ׳ · שלב: איסוף עובדות מאומתות מהעץ</p>`;
+  if(st==='fail') body=`<p role="status">אין תשובה כרגע. החישוב והעובדות בדף תקינים — אפשר לנסות שוב.</p>`;
+  if(st==='quota') body=`<p role="status">מכסת הניתוחים להיום הסתיימה (ai_quota_law). כל העובדות נשארות גלויות; להמשך — התחברות.</p>`;
+  const btn = st==='running'? `<button class="btn is-primary big" disabled>מנתח…</button>` : `<button class="btn is-primary big" data-act="ai">${st==='fail'?'נסו שוב':st==='quota'?'התחברות':'✦ הפעילו ניתוח AI מלא'}</button>`;
+  if(compact) return `<div class="aib" data-sec="ניתוח AI"><div class="aihead"><b style="font-size:16px">ניתוח AI</b>${quota}<span class="sp"></span>${btn}<button class="btn is-quiet" data-act="raziel">שאלו את רזיאל</button></div>${st==='idle'?'<p class="muted" style="margin:4px 0 0;font-size:13px">נשלח רק בלחיצה.</p>':body}</div>`;
+  return `<div class="aib aibig" data-sec="ניתוח AI"><div class="row"><span class="aiglyph">✦</span><div><b class="aititle">ניתוח AI מלא${sj?' · '+esc(sj.title):''}</b><div class="muted" style="font-size:13.5px">תשובה ארוכה ומסודרת בכותרות — עובדות מאומתות מהעץ, ולצידן פרשנות מסומנת בנפרד.</div></div></div><div class="grid-eq" style="margin:8px 0">${['גימטריות','הצלבות נסתרות','פסוקים','צפנים','ממצאים','מקורות','קשרים בעץ'].map(x=>`<span class="badge">${x}</span>`).join('')}</div>${st==='idle'?'':body}<div class="row">${btn}${quota}<button class="btn is-quiet" data-act="raziel">שאלו את רזיאל</button></div>${st==='idle'?'<p class="muted" style="margin:6px 0 0;font-size:13px">שום מודל אינו פועל בטעינה: הניתוח יוצא לשרת רק בלחיצה על הכפתור.</p>':''}</div>`;
+}
+/* שורה עליונה: זהות + הזמנה בולטת; אחרי הפעלה — התשובה המלאה ברוחב מלא מתחת לזהות */
+function aiTop(identityHtml){
+  const k=aiKey(); const done=S.ai[k]==='done';
+  if(done) return `${identityHtml}${aiLongHtml(k)}`;
+  return `<div class="split s2">${identityHtml}${aiInvite(false)}</div>`;
+}
+
+/* ----- סרגל שמאלי (Companion): מצב יעד = פעיל; מצב חי 3.12 = לא מורכב (1.11). מובייל = גיליון הקשר תחתון קנוני ----- */
+function updatesHtml(){
+  const sj=aiSubject(); const n=sj&&sj.n;
+  const items=(n&&n.posts.t.length)? n.posts.t.map(t=>[t,'פוסט']) : [['אין עדכונים ציבוריים לנושא הזה עדיין','']];
+  return `<b>עדכונים</b><div style="margin-top:6px">${items.map(([t,k])=>`<div class="upd"><span class="badge">${k||'—'}</span><span>${esc(t)}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">אותו קורא מורשה כמו «עכשיו». דוגמה בלבד; מקור: מקורות ציבוריים שאושרו.</p>`;
+}
+function compPanel(ctx){
+  const tabs=[['ctx','הקשר'],['upd','עדכונים']];
+  return `<div class="ctabs" role="tablist" aria-label="מלווה: הקשר | עדכונים">${tabs.map(([k,t])=>`<button class="chip" role="tab" aria-selected="${S.compTab===k}" data-act="comp-tab" data-k="${k}" style="${S.compTab===k?'border-color:var(--gold);color:var(--gold)':''}">${t}</button>`).join('')}</div>${S.compTab==='upd'?updatesHtml():ctx}`;
+}
+const FLAGS_ROWS=[
+ ['lock_number','פתוח (enabled=false)','ללא שינוי','שער המספרים כבר פתוח','—'],
+ ['lock_world','פתוח (enabled=false)','ללא שינוי','העולם כבר פתוח','—'],
+ ['lock_els','פתוח (enabled=false)','ללא שינוי','הצפנים כבר פתוחים','—'],
+ ['lock_heichal','נעול · mode=all (13.10)','enabled=false','אחרי: אימות קורא אורח, RLS, ללא חשיפת מסע חיים; Preview מוגן מאושר','חזרה: enabled=true (מצב בלבד, מיידי)'],
+ ['lock_research','נעול לאורחים · mode=anon (23.9)','enabled=false','נפרד מ־lock_heichal: «ההיכל פתוח למשתמשים רשומים בלבד» — דרוש כדי שאורח יראה','חזרה: enabled=true'],
+ ['lock_raziel_site','נעול · mode=all (13.10)','enabled=false','אחרי: עלות/מכסה (ai_quota_law), ללא הפעלה אוטומטית, מדיניות הקשר מורשה','חזרה: enabled=true'],
+ ['lock_life_journey','נעול · mode=all','נשאר נעול — פרטי','מסע החיים אינו חלק מהפתיחה (החלטה 7)','—'],
+ ['lock_private_research_corpus','נעול','נשאר נעול','מרחב מחקר פרטי עם קבצים אישיים','—'],
+ ['lock_raziel_voice · lock_post_listen','נעולים','לא נכללו בהחלטה','ממתינים להחלטה נפרדת','—'],
+ ['lock_cross (דף הצלבות מלא)','נעול · «בשדרוג»','לא נכלל — החלטה נפרדת','רכיב ההצלבה הנסתרת בדף המספר/הביטוי משתמש במנגנון הקיים ואינו תלוי בו','—'],
+ ['הסרגל השמאלי (Companion)','לא מורכב מאז 1.11 (קוד)','קוד, לא דגל: הרכבה מחדש','ענף נפרד לבעל המעטפת; טעינה עצלה; מובייל = גיליון הקשר תחתון','חזרה: ביטול ה־commit'],
+];
+function flagsModal(){ return `<div class="box"><div class="row"><b style="font-size:17px">חבילת דגלים והפעלה לאישור מדויק (טקסט בלבד — לא הוחל דבר)</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>דגל / רכיב</th><th>מצב חי 3.12</th><th>מוצע</th><th>תנאי מקדים</th><th>חזרה</th></tr></thead><tbody>${FLAGS_ROWS.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;line-height:1.6">סדר: (1) רישום ההחלטה במסמכים · (2) קוד המעטפת והדפים לענף מבודד · (3) Preview מוגן · (4) דגל אחד בכל פעם, כל אחד באישור מדויק של ZURIEL לדגל ולשעה · (5) קנרית ומדידה לפני/אחרי. <b>דגלים נקבעים רק ב־site_flags</b> (site_flags_lock_law v3); אין «בקרוב» מקומי ואין עקיפה בקוד. שום דגל לא שונה בשלב העיצוב.</p></div>`; }
 
 /* ===== capabilities & measurement tables ===== */
 const CAPS=[
@@ -631,6 +832,7 @@ const MEAS=[
  ['כניסה למחקר','מעבר להיכל/צפנים/מחשבון/שמירה','entry_2029/continued_to_research · activity_2029/select,save · calculator_2029/method_opened,raziel_opened · els/ui_action','E']
 ];
 function modalHtml(){
+  if(S.modal==='flags') return flagsModal();
   if(S.modal==='aimeas'||S.modal==='plan') return modalHtml2();
   if(S.modal==='meas') return `<div class="box"><div class="row"><b style="font-size:17px">מפת מדידה — המנגנון הקנוני (ingest_event → events → traffic_intelligence_law)</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>מדד</th><th>איך נמדד</th><th>אירוע / משפחה</th><th>מצב</th></tr></thead><tbody>${MEAS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${ST[r[3]]}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;line-height:1.6">אין טבלה, מנגנון או מסווג חדש. טוקן חדש = שורה במשפחה קיימת ב־allow-list (SQL מאושר בנפרד). חלון המדידה #1621 נשמר. <b>על יומן ניתוחי ה־AI (ai_analysis_log):</b> הוא נכתב בצד השרת ומונה ניתוחים שהושלמו. בחלונות 23.10–4.11 ו־23.11–1.12 נראים 254 מול 6 מסוג מספר (ו־37 מול 1 אנשים/מזהים). כמו כן נפח צפיות דפי המספר גדל (≈5,600 צפיות ב־14 הימים האחרונים, ≈1.15 צפיות למבקר) — כלומר המכנה השתנה. זו אינדיקציה לבדיקה ולא הוכחת סיבתיות: בלי אירוע לחיצה/התחלה/הצלחה אי אפשר להפריד בין ירידת ביקוש, מיקום הכפתור, מכסה, שגיאה או מטמון.</p></div>`;
   if(S.modal==='caps') return `<div class="box"><div class="row"><b style="font-size:17px">מפת יכולות המספר הקיימות</b><span style="flex:1"></span><button class="pv-b" data-act="modal-close">סגירה</button></div><table><thead><tr><th>יכולת</th><th>מקור</th><th>מצב</th></tr></thead><tbody>${CAPS.map(c=>`<tr><td><b>${c.n}</b></td><td>${c.d}</td><td>${c.st}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px">אף יכולת לא הושמטה בגלל מצבה הזמני. «כפוף דגל» מוצג כהקרנה של <code>site_flags</code> (חוק site_flags_lock_law): בלי «בקרוב» מקומי.</p></div>`;
@@ -687,6 +889,10 @@ document.addEventListener('click',e=>{
    case 'deep-tree': S.deepLens='grf'; deepFrom(); break;
    case 'sheet-raziel': S.sheet='raziel'; render(); break;
    case 'plan': S.modal='plan'; render(); break;
+   case 'flags': S.modal='flags'; render(); break;
+   case 'method': S.quick={m:t.dataset.m}; S.sheet=null; track('activity_2029','select','שיטה: הגדרה','E'); render(); break;
+   case 'xpartner': S.quick={t:t.dataset.t,v:+t.dataset.v}; S.sheet=null; track('nav_2029','number_link_open','source=hidden_crossing','S4'); render(); break;
+   case 'comp-tab': S.compTab=t.dataset.k; track('activity_2029','select','לשונית מלווה','E'); render(); break;
    case 'aimeas': S.modal='aimeas'; render(); break;
    case 'lens': S.deepLens=t.dataset.k; track('activity_2029','select','עדשה','E'); render(); break;
    case 'tab': S.tab=t.dataset.k; render(); break;
