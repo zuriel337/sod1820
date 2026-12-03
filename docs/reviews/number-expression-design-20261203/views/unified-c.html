@@ -195,32 +195,35 @@ svg text{font-family:inherit}
    צבעי תפקיד לא משתנים: כחול פעולה (--accent), טורקיז גילוי/מיקוד (--focus/--disc), סגול רזיאל (--viol), סטטוס (--ok/--bad).
    כחול ואור וזהב כעיטור אינם הוכחה, אימות או דירוג איכות (§6.1). ערכי הכיול הסופיים — בבעל הפלטה, ב־Preview. */
 .stage{--sapphire:#1957D9}
+/* ספיר מלכותי — ערכת לילה לדף מספר, דף ביטוי וחלונית (Design V2 §6.1, שלב 9). ערכי ייחוס של ZURIEL; הכיול הסופי בבעל הפלטה (paletteTokens2029.js), לא כאן.
+   #0B1220 שחור ספיר · #101D33 משטחי ספיר עמוק · #30201C חום־אדמדם מלכותי להדגשות · #D4AF37 זהב מלכותי · #F6E27A זהב בהיר למספרים · #254779 כחול רויאל לפעולות ראשיות · #E5E7EB לבן פנינה.
+   #254779 מול הרקע הוא 2.0:1 ולכן מסגרת זהב דקה נושאת את גבול הכפתור (WCAG 1.4.11); טקסט על הכפתור — פנינה (7.5:1). */
 .stage[data-theme=night] [data-surface=number]{
-  --pageBg:color-mix(in srgb,var(--sapphire) 20%,#000);
-  --card:color-mix(in srgb,var(--sapphire) 26%,var(--frame));
-  --cardSoft:color-mix(in srgb,var(--sapphire) 36%,var(--frame));
-  --glow:color-mix(in srgb,var(--sapphire) 40%,transparent);
-  --heroNum:var(--gold-a);
-  --sapLine:color-mix(in srgb,var(--sapphire) 55%,#fff 20%);
+  --pageBg:#0B1220;--card:#101D33;--cardSoft:color-mix(in srgb,#254779 26%,#101D33);--royalSel:#30201C;
+  --ink:#E5E7EB;--inkSoft:color-mix(in srgb,#E5E7EB 76%,#0B1220);
+  --gold:#D4AF37;--gold-a:#F6E27A;--gold-b:#D4AF37;--gold-ink:#0B1220;--heroNum:#F6E27A;
+  --border:rgba(212,175,55,.22);--borderStrong:rgba(212,175,55,.42);--goldLine:rgba(212,175,55,.5);--sapLine:rgba(212,175,55,.38);
+  --accent:#254779;--accentText:#E5E7EB;--accentBtn:#254779;--onAccent:#E5E7EB;--glow:rgba(37,71,121,.38);--frame:#0B1220;
 }
 .stage[data-theme=day] [data-surface=number],.stage[data-theme=parchment] [data-surface=number]{
   --glow:color-mix(in srgb,var(--sapphire) 14%,transparent);
   --heroNum:var(--gold);
   --sapLine:color-mix(in srgb,var(--sapphire) 38%,transparent);
 }
-.screen[data-surface=number]{background:radial-gradient(130% 55% at 50% -6%,color-mix(in srgb,var(--sapphire) 34%,transparent),transparent 62%),var(--pageBg)}
+.stage[data-theme=night] .screen[data-surface=number]{background:radial-gradient(130% 55% at 50% -6%,rgba(37,71,121,.5),transparent 62%),var(--pageBg)}
 .stage[data-theme=day] .screen[data-surface=number]{background:radial-gradient(130% 50% at 50% -6%,color-mix(in srgb,var(--sapphire) 11%,transparent),transparent 62%),var(--pageBg)}
 .stage[data-theme=parchment] .screen[data-surface=number]{background:radial-gradient(130% 50% at 50% -6%,color-mix(in srgb,var(--sapphire) 10%,transparent),transparent 62%),var(--pageBg)}
-[data-surface=number] .hall{border-color:var(--sapLine);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--goldLine),0 12px 34px var(--glow)}
+[data-surface=number] .hall{border-color:var(--sapLine);box-shadow:0 10px 28px var(--glow)}
 [data-surface=number] .hall::before{background:linear-gradient(90deg,transparent,var(--sapphire),var(--gold-b,var(--gold)),var(--sapphire),transparent);height:3px}
 [data-surface=number] .coin{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 2px 10px color-mix(in srgb,var(--sapphire) 45%,transparent)}
 [data-surface=number] .coin.xl,[data-surface=number] .heronum{color:var(--gold-ink)}
 [data-surface=number] .rule::after{background:linear-gradient(90deg,var(--goldLine),var(--sapLine),transparent)}
 [data-surface=number] .chip,[data-surface=number] .badge{border-color:var(--sapLine)}
-[data-surface=number] .btn.is-primary{box-shadow:0 0 0 1px color-mix(in srgb,#fff 22%,transparent),0 4px 14px var(--glow)}
+[data-surface=number] .btn.is-primary{box-shadow:0 4px 14px var(--glow)}
+.stage[data-theme=night] [data-surface=number] .btn.is-primary{border-color:var(--gold)}
 .drawer[data-surface=number]{background:var(--pageBg);border-inline-end-color:var(--goldLine)}
 .drawer[data-surface=number] .dh{background:var(--frame)}
-.drawer[data-surface=number] .db{background:radial-gradient(120% 40% at 50% 0,color-mix(in srgb,var(--sapphire) 30%,transparent),transparent 70%),var(--pageBg)}
+.stage[data-theme=night] .drawer[data-surface=number] .db{background:radial-gradient(120% 40% at 50% 0,rgba(37,71,121,.5),transparent 70%),var(--pageBg)}
 .stage[data-theme=day] .drawer[data-surface=number] .db,.stage[data-theme=parchment] .drawer[data-surface=number] .db{background:radial-gradient(120% 40% at 50% 0,color-mix(in srgb,var(--sapphire) 10%,transparent),transparent 70%),var(--pageBg)}
 
 /* ===== שלב 4: עולמות נושאיים · פרופיל עוצמה · היסטוריה (שורה מלאה — Dense Row Law) ===== */
@@ -330,6 +333,38 @@ body.live{margin:0;background:#0B0907}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
 .mchips .mch{min-height:30px}
 .page>.hall.wcomp{flex:none}
+
+/* ===== שלב 9: משפחת פקדים אחת (מקבילה ל־.r29-btn, Design V2 §14.4 / §14.13) =====
+   כל אלמנט אינטראקטיבי: יעד ≥44px, טקסט ≥14px, צורה אחת (גלולה), מסגרת דקה אחת, מצב לחוץ אחד, טבעת מיקוד אחת, אייקון אחד (.ic, 18px).
+   אין צבע, גודל או אייקון מקומי; הצבעים מגיעים מתפקידי הפלטה (--gold/--ink/--accentBtn/--royalSel) בלבד. */
+.stage{--tgt:44px;--ctl-fs:14px;--royalSel:var(--cardSoft)}
+.btn,.chip,.lens,.mch,.dch,.langtg,.eqtog,.island button{min-height:var(--tgt);font-size:var(--ctl-fs);border-radius:999px;box-sizing:border-box}
+.chip,.lens,.mch,.dch,.langtg{border:1px solid var(--border);padding-inline:12px}
+.cnt-i,.lnk,.mlabel,.vlink{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:var(--tgt);padding:0 8px;cursor:pointer;font-size:var(--ctl-fs);color:var(--ink);text-decoration:underline;text-decoration-color:var(--goldLine);text-underline-offset:4px}
+.cnt-i:hover,.lnk:hover,.mlabel:hover,.vlink:hover{color:var(--gold)}
+.cnt-i:focus-visible,.lnk:focus-visible,.mlabel:focus-visible,.vlink:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.line.lnk{display:flex}
+.rail a,.ruler button{min-height:var(--tgt)}
+.rail a,.fr-nav a{font-size:var(--ctl-fs)}
+.fr-nav a{display:inline-flex;align-items:center;min-height:var(--tgt)}
+.fr-bot a{font-size:var(--ctl-fs)}
+.vp-mob .island button{font-size:var(--ctl-fs)}
+.grid-eq.dense .chip,.mchips .mch{min-height:var(--tgt);font-size:var(--ctl-fs);padding-inline:12px}
+.chip .n,.mch b,.dch span,.dch b{font-size:var(--ctl-fs)}
+.dch{flex-direction:row;align-items:center;gap:8px}
+.ic{flex:none;vertical-align:middle}.aiglyph .ic{width:22px;height:22px}
+.btn[aria-pressed=true],.chip[aria-pressed=true],.lens[aria-selected=true],.lens[aria-pressed=true],.mch[aria-pressed=true]{background:var(--royalSel);border-color:var(--gold);color:var(--gold)}
+.btn.is-primary[aria-pressed=true]{background:var(--accentBtn);color:var(--onAccent)}
+.eqc.clamp{display:flex;flex-wrap:wrap;gap:6px;max-height:calc(var(--tgt)*5 + 24px);overflow:hidden}
+.eqc{display:flex;flex-wrap:wrap;gap:6px}
+.eqtog{margin-top:6px}
+.eqtog[hidden]{display:none}
+.crow-b.grid-eq.dense{flex-direction:column;align-items:flex-start}
+.ruler button{font-size:var(--ctl-fs)}
+.btn.big{min-height:var(--tgt);font-size:16px}
+[data-surface=number] .aib,[data-surface=number] .aibig{border-width:1px;border-color:var(--goldLine);box-shadow:none}
+.cnt-i,.lnk,.mlabel,.vlink,.chip,.lens,.mch,.langtg{min-width:var(--tgt)}
+input{min-height:var(--tgt);font-size:16px}
 </style></head><body>
 <div class="pv-bar" role="toolbar" aria-label="בקרות תצוגת עבודה (לא חלק מהמוצר)">
  <b>תצוגה מאוחדת — גילוי ציבורי (א׳) + עומק בהיכל (ב׳)</b>
@@ -1202,6 +1237,7 @@ function render(){
   const scr=$('.screen'); scr.scrollTop = (S.pendingY!=null)? S.pendingY : keep; S.pendingY=null;
   const map=$('#secmap'); if(map) { const items=[...scr.querySelectorAll('[data-sec]')].map(e=>e.getAttribute('data-sec')); [...new Set(items)].forEach(s=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=s; b.dataset.act='jump'; b.dataset.s=s; map.appendChild(b); }); }
   fit(); try{ seoHead(); }catch(_){}
+  glyphify(st); scr.querySelectorAll('.eqc').forEach(w=>{ const b=w.nextElementSibling; if(!b||!b.classList.contains('eqtog')) return; const over=w.classList.contains('clamp')&&w.scrollHeight>w.clientHeight+2; b.hidden=!(over||!w.classList.contains('clamp')); });
   const pvs=$('#pv-state'); if(pvs) pvs.textContent = S.state==='normal'?'רגיל':S.state==='loading'?'טעינה':'ללא תוכן';
   document.querySelectorAll('[data-pv]').forEach(b=>{ const [k,v]=b.dataset.pv.split(':'); b.setAttribute('aria-pressed', String(S[k]===(v==='true'?true:v==='false'?false:v))); });
   const lp=$('#logp'); lp.style.display=S.logOpen?'block':'none'; if(S.logOpen) lp.innerHTML=logHtml();
@@ -1212,6 +1248,12 @@ function render(){
 function fit(){ const sc=$('#scale'); if(!sc) return; if(CL){ sc.style.zoom=1; return; } const avail=Math.max(320,window.innerWidth-16); const w=S.vp==='desk'?1440:390; const z=Math.min(1,avail/w); sc.style.zoom=z; }
 window.addEventListener('resize',fit);
 
+
+/* אייקונים: כל תו סמלי בטקסט (✦ ◇ ⓘ ★ ☆ 🔔 ⚡ ⌖ ◉ ⤴ ✕ 🔒) מוצג כאייקון קנוני אחד; בלי אימוג׳י ובלי תווים מקומיים */
+const GLY={'✦':'raziel','🔒':'lock','◇':'research','ⓘ':'info','★':'save','☆':'save','🔔':'follow','⚡':'quick','⌖':'here','◉':'now','⤴':'share','✕':'close','💙':'heart','🔥':'flame','🎲':'dice','👑':'crown','🌳':'tree'};
+const GLY_RE=/(\p{Extended_Pictographic}\uFE0F?|[✦◇ⓘ★☆⌖◉⤴✕])/u;
+function glyphify(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()){ const n=w.currentNode; if(GLY_RE.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest('script,style,.pv-bar,.logp,.mod,svg'))) nodes.push(n); }
+  nodes.forEach(n=>{ const frag=document.createDocumentFragment(); n.nodeValue.split(GLY_RE).forEach(p=>{ if(!p) return; const k=p.replace(/\uFE0F/g,''); if(GLY[k]){ const sp=document.createElement('span'); sp.innerHTML=ic(GLY[k],k==='★'); frag.appendChild(sp.firstChild); } else if(!GLY_RE.test(p)) frag.appendChild(document.createTextNode(p)); /* אימוג׳י שאינו במפה — מושמט */ }); n.replaceWith(frag); }); }
 
 /* p7data — נתונים אמיתיים (קריאה בלבד, 3.12.2026) */
 const FAM={"424":[["אותיות אחרי",10,["אלגוריתם","העלאת ניצוצות","חלל האויר","יבשת","יורה דעה","מנחם בן עמיאל","מסגר","מסתבר","רביעית","תשבי"]],["אותיות לפני",17,["אהל","איחוד","אלה","דבר שבמנין","דיאטה","ועלו מושעים","זהירות","זוג בבואה","חד גדיא","חור שחור","לאה","מדבר במספרים","נתהפך","ענוי נפש","רמז למשיח י הוה","שלשה","שער המלך"]],["איק בכר",11,["בית הכסא","בלתי","ברית אברהם אבינו","חזקת כשרות","חיוביות","יבלת","לשון קשה","פיפיות","פסלת","צפנת פענח","שתים עשרה האבנים"]],["אלבם",12,["אל אדני","גמר דין","חמש סלעים","יש גם דם","משה הרועה הנאמן","נגילה","נחל מצרים","ספסיבה","עבודה זרה","שאולין","ששים אמה","תיקון שלם"]],["אתבש",9,["בל תשחית","גימטריות","התיקון הכללי","להתענג עליך","לשרה בן","נמצא","נשמה טהורה","שבעים פנים","שנת משיח יהוה"]],["גדול",18,["אור בהיר","אור הזהר","אני המשיח","דונלד טראמפ","האחדות","המשוגע","חיות","יה וה יקומ בעמלק","יציאה מהסגר","כדת","מעבר יבק","מצעד הגאוה מכעיס","משיחינו","קור בכסלו","קשיטה","רחמנא ליבא בעי","ריידר","תהו בהו"]],["מילוי",1,["לוקוס"]],["מסתתר",18,["אהל המת","אהרן הכהן","אמר עם הספר","בנימין בן יעקב","דומם צומח חי מדבר","דרום","היכל יהוה קדוש","ולדימיר פוטין","חוץ לארץ","לאופרד","מהסח אל הפועל","מורד","מחלקת","מחלת","מרגוע","רגיל רת","תרגיל","תרנגול"]],["מסתתר גדול",11,["אהל המת","היכל יהוה קדוש","לאופרד","מהסח אל הפועל","מורד","מחלקת","מחלת","מרגוע","רגיל רת","תרגיל","תרנגול"]],["משולש גדול",3,["אליוט אליהו","כובע","עכוב"]],["משולש הפוך",11,["היהודים","לבנים","ליקוי","מילון","מסלול","עצמאי","צילום","קדקד","קיפוח","רקח","שמחה"]],["משולש מדרגות",13,["היהודים","העלם אחד","לבנים","ליקוי","מילון","מסלול","עידן זנה","עצמאי","צילום","קדקד","קיפוח","רקח","שמחה"]],["משולש מילה",2,["חקר","עזר"]],["קדמי",3,["אליוט אליהו","כובע","עכוב"]],["רגיל",37,["אבל אשמים","אגם צרפי","אור בהיר","אור הזהר","איש חכם מאד","אמרו בגוים יהוה מלך","אִמְרוּ בַגּוֹיִם, יְהוָה מָלָךְ","אני המשיח","ארץ ים המלח","בטן הנחש","בנימין איראן","גוש הימין","דונלד טראמפ","דיוויד פרידמן","האחדות","היסר גוים הלא יוכיח","המשוגע","חיות","חסד ודין בערבוב","יה וה יקומ בעמלק","יום חמישי","יציאה מהסגר","כדת","מאכל בן דרוסאי","מירון בימינו","מעבר יבק","מצעד הגאוה מכעיס","משיח בן דוד","משיחינו","סדם רעים","עדשים","ציץ זהב טהור","קור בכסלו","קשיטה","רחמנא ליבא בעי","ריידר","תהו בהו"]],["ריבוע",2,["חקר","עזר"]],["ריבוע גדול",2,["חקר","עזר"]],["מילוי בלבד",11,["הוא הינוקא","חץ","יהוה ימלך לעולם","כסא המלך","מעצר","מצרימה","מצרע","מרצע","ערלה","צב","צח"]],["משולש מילה+משולש הפוך",4,["בדק","דבק","נון","עול"]],["רגיל+מילוי",6,["מכון","ממון","מסלה","מעל","נמוך","עמל"]],["רגיל+מסתתר",8,["אור דוד","הוא בן דויד בימינו","חיצוני","טוב רע","מלך העולם","מלך לעולם","קונה הכל","רב אחא"]],["רגיל+משולש",4,["גזלן","יחס","נגזל","נחל"]],["אטבח",21,["אשת אוריה החתי","הגאל יבא בהיסח הדעת","הסתר אסתיר","ותרן","חיבי מיתות","חסרות ויתרות","יסוד כל התורה","כישוף","כתר המלוכה","לשון","מדבר סיני","מלכות הרשעה","ממון","סוכן","עיון","עתי אדני אהיה","צדק צדק צדק צדק","שרץ הארץ","תוכן","תורן","תצמיח משיחך"]]],"631":[["אותיות אחרי",5,["אור קדמון","סמאל נחש","ספר המצוות","צבא השמים","תבנית המשכן"]],["אותיות לפני",5,["ברק אובמה","גאולה קרובה","התגלות","יד תחת יד","מבשרת"]],["איק בכר",5,["אלהי יעקב","התוכנה האנושית","מודה בקנס","צורבא מרבנן","תפלה ותשובה"]],["אלבם",13,["אייל","דור המשיח","חרב המשיח","טרף בפיה","יפתיע","כבד לב פרעה","מגו במקום עדים","מלחמות יה בעמלק","מלכות בעולם","סוד הגאולה התשפ״ו","סוף החרדים","סתם יינם","פני רקיע"]],["אתבש",11,["אכסדרה","בת יחידה","דשון מזבח","המשיח כבר פה","ונשמחה בו","חנוך בן ירד","יום תרועה יהיה לכם","סוד רוח יהוה","שכינתך הקדושה תצלח עלי","שניאורסון","שר האופים"]],["גדול",10,["אבוא היום","דינא דמלכותא דינא","האר״י הקדוש","הבחירות","הצניעות","הַצְּנִיעוּת","יהוה מצמיח אותי","מתחיל במצוה","נס נתניהו","נפתלי בנט"]],["מילוי",8,["בועז","בעלה","הרן","חליצה","כניעעעה","נהר","ענישה","רנה"]],["מסתתר",6,["גימטריה קטנה","יצאו מן הגלות","מגו דזכי לנפשיה","משכב בהמה","קיבוץ גוליות","קיבוץ גליות"]],["מסתתר גדול",5,["גימטריה קטנה","טילים","מגו דזכי לנפשיה","משכב בהמה","סודך פלא"]],["משולש גדול",6,["חק","טיפול","מנוסה","מסלול","נילוס","קח"]],["משולש הפוך",3,["אמצע","ירמיהו","רחל מבכה"]],["משולש מדרגות",3,["אדם קדמון","אמצע","ירמיהו"]],["משולש מילה",3,["בושה","גדולה לגימה","הכהן הגדול"]],["קדמי",11,["חמסן","חק","טיפול","מחניים","מחסן","מנוסה","מסלול","נחסם","נילוס","סילון","קח"]],["רגיל",13,["דינא דמלכותא דינא","האר״י הקדוש","הבחירות","הצניעות","הַצְּנִיעוּת","יהוה מצמיח אותי","מלך ישראל","מתחיל במצוה","נס נתניהו","נפתלי בנט","סיום תהליך הגאולה","עתי אלהים אדני","תאריך"]],["ריבוע",3,["בושה","דעה את יהוה","עגל מסכה"]],["ריבוע גדול",5,["בושה","דעה את יהוה","האדם","מה בכך","עגל מסכה"]],["מילוי בלבד",3,["אכילת פרס","חליצת תפילין","כמשפטם"]],["רגיל+מילוי",2,["מצפן","פעמים"]],["רגיל+מסתתר",4,["אבא דבריאה","בנים קטנים","כל דאלים גבר","שחיטה"]],["רגיל+משולש",5,["אגם מים","חוסן","נוסח","עיגול","פלגא"]],["אטבח",8,["אחת שתים","בינת אושר מיכל","גוף האדם","השכינה בעתה אחרי גדול","השכינה בשיא תפארתה","כלב בן יפנה","מי הירדן","מלך ישראל מתגלה"]]],"1237":[["אותיות אחרי",5,["אהבת דוד מלך ישראל חי וקיים","אתגלה כמשיח בעוד שבועיים","ירכתי צפון ולדמיר פוטין","שיר של יום","שמשון הגבור"]],["אותיות לפני",4,["ביאתי לציון ירושלם","האמת נעדרת","ואציעה שאול הנך","מה היא שנת המשיח"]],["איק בכר",8,["הוא זרע דויד המלך","הוא יבנה בית לשמי","ובניסן עתידים להגאל","ישועות מלכו","מושיע ישראל האחרון","מי שמע כזאת","שעבוד מלכיות","שִׁעְבּוּד מַלְכֻּיּוֹת"]],["אלבם",2,["מלכות דויד לעולם ועד","שני עשר שבטי ישראל"]],["אתבש",6,["הישועה היא בעתה","כסא דויד בימינו","פתאם יבוא","פִתְאֹם יָבוֹא","קניתי איש את יהוה","קָנִיתִי אִישׁ אֶת יְהוָה"]],["גדול",15,["אור מים רקיע","המלך בסתר","הר הזיתים","וישלח יעקב מלאכים","וראית את אחרי","יה וה עם ישראל","יהוה ישמח במשיחיו בעתה","כח המשיח השליטה בתודעה","לשרה בן","מחשבה טובה מצרפה למעשה","מלחמת השחרור","משכן הקבע","ציון במשפט","שב לימיני עד אשית","תתגלה אלי משיח"]],["הכפלה",1,["בטול יחוד"]],["הכפלה גדולה",1,["בטול יחוד"]],["מילוי",10,["אהיה עבדך","אובססיבי","אלהים התהלך כאן","אני אל השמש","זוגיות אמת","כסא אליהו הנביא","לוחם אור","עתי אדני","שלמי נזיר","שפך עליהם זעמך"]],["מילוי דמילוי",3,["ספינה","פנסיה","שלווה"]],["מסתתר",18,["ארון יהוה בעתה","אשרי עם ישראל","אתה הוא אחרון","דעאש בעת זאת","ההתגלות","התגלות","התהוות בן דוד","התחלת הגאולה","התמוטטות יוון","לך אלי תשוקתי","מבצע שאגת הארי","מסרים של המשיח","סלחתי כדברך יהוה","עלות השחר","פיתוי הנחש","רוסיה איראן סין ארהב","שער נון התשפו","שערי קדושה"]],["מסתתר גדול",13,["דוד המלך כאן","דעאש בעת זאת","ההתגלות","התגלות","התחלת הגאולה","מבצע שאגת הארי","עלות השחר","עמלק האחרון מי הוא","פיתוי הנחש","רוח אלהים תצלח","שערי קדושה","שש מאות אלף","תפלת הדרך"]],["משולש גדול",5,["אפרח","כינור דויד","פרגוד","רפואה","שאולה"]],["משולש הפוך",1,["דוד המלך כאן"]],["משולש מדרגות",4,["איש אלהים","המשיח כאן","חודש אב","משה מרדכי"]],["משולש מילה",1,["אמריקא"]],["קדמי",6,["אפרח","בן זקונים","כינור דויד","פרגוד","רפואה","שאולה"]],["רגיל",31,["אהבת דוד מלך ישראל חי וקיים","אתר הגרעין בפורדו","במקדשך השלישי בזמן הזה","בני ישמעאל אחרית הימים","גדעון איזנקוט ראש הממשלה","וראית את אחרי","יהודי אמיתי נלחם בקונספירציה","יהוה ישמח במשיחיו בעתה","יתנו לך כתר מלוכה","כה אמר יהוה אלהי ישראל עליך ברוך","כֹּה אָמַר יְהוָה אֱלֹהֵי יִשְׂרָאֵל עָלֶיךָ בָּרוּךְ.","כח המשיח השליטה בתודעה","כל נשמות שבגוף","מושיע ישראל האחרון","מחץ ראש על ארץ רבה","מחשבה טובה מצרפה למעשה","מלחמת השחרור","מלך המשיח תשפד","מעבדות לחירות היום","מקדשך השלישי בימינו","משיח בן דוד יבוא בהתשפז","משיח מוצפן בתורה","נגיף חדש בתשפ","נולדתי מתוך החורבן","נצחון או כשלון תבחרי","עשיתם אותי","שב לימיני עד אשית","שלש מאות כסף","תדר המשיח האחרון","תורת הצופן","תתגלה אלי משיח"]],["ריבוע",7,["אמריקא","גל רובין אח הגדול","גלוי המשיח","זכו למצוות","כט אלול סבלנות","כתר חכמה","פח אשפה"]],["ריבוע גדול",10,["אמריקא","גלוי המשיח","זכו למצוות","חזון למועד","טבור העולם","כט אלול סבלנות","כתר חכמה","מקוה המים","עז פנים","פח אשפה"]],["מילוי בלבד",2,["אפרסם שם יהוה בעולם","טיפה סרוחה"]],["רגיל+מילוי",4,["יפתיע","מה נפשך","סנפיר","פך השמן"]],["רגיל+מסתתר",2,["מגלת קלף","סוף הדת הגיע"]],["רגיל+משולש",3,["אור הגאולה","סוד עיגולים","קונה הכל"]]],"1820":[["אלבם",1,["וילך יוסף אחר אחיו"]],["אתבש",3,["אליהו הנביא יתגלה","אני הגואל האמיתי","וארבע מאות איש עמו"]],["גדול",26,["איש האלהים משיחך","אמיר אוחנה נעלם באומן","ארבע עשרה תינוקות","את הכבש אחד תעשה בבקר","בעת עת עת זאת","בשתי שבתות","דמשק תחרב בזמן הזה","המן על העץ","הנני עשה חדשה עתה תצמח","התגלות המשיח תריג","חזרת השץ","חלות יין נרות","יעלז שדי וכל אשר בו אז ירננו כל עצי יער","יַעֲלֹז שָׂדַי, וְכָל אֲשֶׁר-בּוֹ אָז יְרַנְּנוּ, כָּל-עֲצֵי-יָעַר","ישועת ישראל בעת ההיא","ישועת ישראל בעתה היא","כתל שריד בית מקדש","לעשות נחת רוח ליוצרו","מספר שמות יהוה בכל התורה","עת התגלותי כמשיח בימינו","פרה אדמה תמימה עשירית","פרשת תלדות","קץ הימין אובאמה","שולחן ערוך","שמחת הבית השלישי","תורתי אמת המשיח"]],["הכפלה",1,["מזבח הזהב"]],["הכפלה גדולה",1,["מזבח הזהב"]],["מילוי",12,["גלוי סוד יהוה בעתה","ההתגלות הנוראה","ובתורתו","יושב בממד","כי הגדיל יהוה לעשות","סודך פלא משיח","סערות תימן","פיתוח עצמאות","פרס תיפול השנה","שושן הבירה","שחרור","תאווה למקדשך"]],["מילוי דמילוי",1,["לויתן"]],["מילוי דמילוי גדול",1,["יום"]],["מסתתר",6,["אשחרר את מלך ישראל","כח במרחשון התשפז","מלכות דויד בעשירי בטבת","נשמת משיחו תנוח","רישא דלא ידע ולא אתידע","תנוח עלי חכמת המתמטיקה"]],["מסתתר גדול",6,["מלכות דויד בעשירי בטבת","משיח בן דוד עבדך","נשמת משיחו תנוח","ערל שפתים","רישא דלא ידע ולא אתידע","תנוח עלי חכמת המתמטיקה"]],["משולש גדול",4,["אחדות יהוה בגאולה","המשיח בימינו","כרטיס כניסה","עת"]],["משולש הפוך",3,["חורש","מסכת","משיחך בזמן הזה"]],["משולש מדרגות",7,["המן הרשע","חורש","טרף טרף יוסף","מסכת","מפריס פרסה","נשיא ארהב ירצח","ספר התניא"]],["משולש מילה",5,["מלכות גל","מתאוה","עצי הלבנון","תואר","תנין"]],["קדמי",8,["אחדות יהוה בגאולה","בעור חמץ","המשיח בימינו","זה היום עשה יהוה","כאן משיח ואליהו","כרטיס כניסה","עת","תמלך"]],["רגיל",34,["אחת ארבע שבע ושתיים","אין סוף אין קץ אין תכלית אין מספר","אם עד תכלית שדי תמצא","ארבע עשרה תינוקות","את הכבש אחד תעשה בבקר","בין הבתרים שבועת גאולה לאברהם","בנשמת הרב מנחם שניאורסון","בעת עת עת זאת","בשתי שבתות","ההסכם שלשים לשישי יכשל","המשיח בדרך צריך להתעורר","הנני עשה חדשה עתה תצמח","הקדוש ברוך הוא תורה ישראל אחד","התגלות המשיח תריג","התגלות השם המפורש","יום העצמאות עז למדינת ישראל","יעלז שדי וכל אשר בו אז ירננו כל עצי יער","יַעֲלֹז שָׂדַי, וְכָל אֲשֶׁר-בּוֹ אָז יְרַנְּנוּ, כָּל-עֲצֵי-יָעַר","יפיצו המכון לאמיתות התורה","ישועת ישראל בעת ההיא","ישועת ישראל בעתה היא","כתל שריד בית מקדש","לעשות נחת רוח ליוצרו","ממשיך בשושלת בן ישי","מספר שמות יהוה בכל התורה","משיח בן דוד מרחשון התשפז","סוד אלף שמונה מאות עשרים כי לה המלוכה","עת התגלותי כמשיח בימינו","פרה אדמה תמימה עשירית","פרשת תלדות","פתרון הסוד תאריכי משיחי","שמחת הבית השלישי","תורתי אמת המשיח","תכון בית תפילתי ב"]],["ריבוע",12,["אתה נבחרי למלך","בראק חוסיין אובאמה עמלק","הוא למענך לנצח נצחים","המשיח גר בארץ","יהוה מצמיח אותי לדויד","ימשחהו למלך","ישב בסתר","מתאוה","עמלק אובאמה חוסיין בראק","קורס גימטריה","תואר","תנין"]],["ריבוע גדול",14,["חוץ למקומו","יהוה מצמיח אותי לדויד","ישב בסתר","כתר אלהים","לי מלכות עולם","משיח בן דוד","מתאוה","נחשף סוד","סדר חדש בעולם הגאולה","סוד גן עדן","צלצל כנפים","קורס גימטריה","שסף","תואר"]],["מילוי בלבד",9,["אלחם בברק","אני משיחו האמיתי האחרון","בני בכרי ישראל","הגאל יתגלה בהיסח הדעת","המשיח יליד קאזה במילוי","לוט צמח דויד","מלכות דויד למלך המשיח","מצוה הבאה בעברה","נשיא ארהב ירצח"]],["משולש מילה+משולש הפוך",6,["אבוא בניסן","השטן","חושן","חשון","עבדך אלהים","תנה"]],["רגיל+מילוי",14,["אחדות","הגאולה בעתה","הר הזיתים","וסגרת","ועליך יזרח יהוה","ותסגר","יעקב יקבל וו","כעס המציאות","מכת מדינה","משיח יבוא","סוגרת","סלמנדרא","קטלנית","שתוקי"]],["רגיל+מסתתר",8,["אל תירא כי עמך אני","בקרקע המשכן","דמעת משיח","השם המפרש","משיח משיח","קץ עמלק בעתה","קרקפתא","שנתים"]],["רגיל+משולש",2,["הוא שליח יהוה","שכינה"]],["אטבח",1,["בין הבתרים שבועת גאולה לאברהם"]]],"4029":[["מילוי דמילוי גדול",2,["טיפש","פטיש"]]]};
@@ -1224,6 +1266,9 @@ const GATE={"win":{"24":{"views":564,"rows":[]},"168":{"views":3764,"rows":[[345
 /*LKPATCH*/(function(){ const ORD=m=>m; for(const k of Object.keys(FAM)){ const d=DATA.numbers[k]; if(!d) continue; const rows=FAM[k]; const tot=rows.reduce((a,r)=>a+r[1],0); const reg=rows.find(r=>r[0]==='רגיל');
   d.phrases=tot; d.verified=tot; d.methods=rows.length; d.std={n:reg?reg[1]:0,list:reg?reg[2].slice():[]}; d.other=rows.filter(r=>r[0]!=='רגיל').map(r=>({m:r[0],n:r[1],l:r[2].slice()})); } })();
 
+/* ---------- משפחת האייקונים הקנונית של התצוגה (גודל אחד, קו אחד; מקביל ל־NavigationIcon2029) ---------- */
+const ICP={save:'M6 3h12v18l-6-4-6 4z',follow:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',research:'M12 3l9 9-9 9-9-9z',quick:'M13 2L4 14h7l-1 8 9-12h-7z',here:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3',share:'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7',raziel:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6L3.3 9.3l6.1-.7z',now:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9a3 3 0 100 6 3 3 0 000-6z',more:'M5 12h.01M12 12h.01M19 12h.01',lock:'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',tree:'M12 3l6 9h-3l4 6H5l4-6H6zM12 18v3',dice:'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01',flame:'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 1-5 2-8z',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01',deep:'M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z',back:'M15 6l-6 6 6 6',close:'M6 6l12 12M18 6L6 18'};
+function ic(n,fill){ return '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ICP[n]||ICP.info)+'"/></svg>'; }
 /* ===== שלב 7: משפחות שימוש · תצוגת גולש נקייה · מוכנות לאנגלית (עוקף הגדרות קודמות; ההצהרה האחרונה גוברת) ===== */
 const CL = !!window.CLEAN;
 Object.assign(S,{ lang:'he', fl:{}, gm:{}, more:{}, focus:null, follow:{}, login:null, steps:[], trails:[], gmode:'expr', q2:'', qm:'רגיל', win:168, fstep:1, xm:null, sfocus:null, calcI:{}, gtab:'day' });
@@ -1276,9 +1321,9 @@ function curMethod(n,ms){ const want=(S.focus&&S.focus.m)||S.gm[S.route]; return
 function letterTiles(txt){ return lettersOf(txt).map(c=>`<span class="lt"><i>${c}</i><b>${GL[c]}</b></span>`).join(''); }
 
 /* ---------- משפחה ג׳: גימטריה ושיטות ---------- */
-const EQ_BUDGET=60; /* כמו קריאת הפתיחה בשרת (limit=60); מעבר לכך — «עוד N» במקום */
-function eqChips(list,v,key){ const open=!!S.more[key]; const shown=open?list:list.slice(0,EQ_BUDGET); const rest=list.length-shown.length;
-  return shown.map(x=>pchip(x,v)).join('')+(rest>0?`<button class="chip" data-act="more" data-k="${key}">${t('עוד')} ${rest}</button>`:''); }
+/* אין מכסת תצוגה: כל ביטויי השיטה (כפי שחזרו מהמנוע) נמצאים ב־DOM כקישורים. חיתוך אנכי לפי שורות בלבד (CSS), עם «הצגת כל N» כשיש גלישה בפועל. */
+function eqChips(list,v,key){ const open=!!S.more[key];
+  return `<span class="eqc${open?'':' clamp'}" data-eqc="${key}">${list.map(x=>pchip(x,v)).join('')}</span><button class="btn is-quiet eqtog" hidden data-act="more" data-k="${key}" data-n="${list.length}" aria-expanded="${open}">${open?t('צמצום'):t('הצגת כל')+' '+list.length}</button>`; }
 function gFamily(n){
   const ms=methodsOf(n); const cur=curMethod(n,ms); const lens=lensOf('G','eq'); const key=S.route+'|'+cur.m;
   const lenses=[['eq','ביטויים'],['all','כל השיטות'],['calc','חישוב']].concat(LIVE_WORLDS[n.v]?[['wld','עולמות']]:[]);
@@ -1286,7 +1331,7 @@ function gFamily(n){
   let body='';
   if(lens==='eq'){
     let list=cur.l.slice(); if(S.focus&&S.focus.t&&list.includes(S.focus.t)) list=[S.focus.t].concat(list.filter(x=>x!==S.focus.t));
-        body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur.m))}</b><span class="badge">${cur.c} ${t('ביטויים')}</span><button class="cnt-i" data-act="method" data-m="${esc(cur.m)}" aria-label="${t('הגדרת השיטה')}">ⓘ ${t('הגדרת השיטה')}</button><button class="cnt-i" data-act="deep-m" data-m="${esc(cur.m)}">◇ ${t('פתח בהיכל')}</button></span><span class="crow-b grid-eq dense">${eqChips(list,n.v,key)}</span></div>`;
+        body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur.m))}</b><span class="badge">${cur.c} ${t('ביטויים')}</span><button class="cnt-i" data-act="method" data-m="${esc(cur.m)}" aria-label="${t('הגדרת השיטה')}">${ic('info')} ${t('הגדרת השיטה')}</button><button class="cnt-i" data-act="deep-m" data-m="${esc(cur.m)}">${ic('deep')} ${t('פתח בהיכל')}</button></span><span class="crow-b grid-eq dense">${eqChips(list,n.v,key)}</span></div>`;
   } else if(lens==='all'){
     body=ms.map(x=>`<div class="crow"><span class="crow-h"><b>${esc(ml(x.m))}</b><span class="badge">${x.c}</span></span><span class="crow-b grid-eq dense">${eqChips(x.l,n.v,S.route+'|'+x.m)}</span></div>`).join('');
   } else if(lens==='calc'){
@@ -1313,7 +1358,7 @@ function gPhrase(p,k){
   const chips=`<div class="mchips">${vis.map(([m,v])=>`<button class="mch" data-act="gm" data-m="${esc(m)}" aria-pressed="${m===cur}" data-cat="${catOf(m)}">${esc(ml(m))}<b>${v}</b></button>`).join('')}</div>`;
   const nn=p.isNew?null:N[val]; const fam=(FAM[val]||[]).find(x=>x[0]===cur); const eqs=nn?methodsOf(nn).find(x=>x.m===cur):null;
   let body='';
-  if(lens==='eq'){ const l=eqs?eqs.l.filter(x=>x!==p.t):[]; body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur))} = ${val}</b>${eqs?`<span class="badge">${eqs.c} ${t('ביטויים')}</span>`:''}<button class="cnt-i" data-act="method" data-m="${esc(cur)}">ⓘ ${t('הגדרת השיטה')}</button></span><span class="crow-b grid-eq dense">${eqChips(l,val,S.route+'|'+cur)}<a class="chip" href="/number/${val}" data-act="num" data-v="${val}">${t('מספר')} ${val} ›</a></span></div>`; }
+  if(lens==='eq'){ const l=eqs?eqs.l.filter(x=>x!==p.t):[]; body=`<div class="crow"><span class="crow-h"><b>${esc(ml(cur))} = ${val}</b>${eqs?`<span class="badge">${eqs.c} ${t('ביטויים')}</span>`:''}<button class="cnt-i" data-act="method" data-m="${esc(cur)}">${ic('info')} ${t('הגדרת השיטה')}</button></span><span class="crow-b grid-eq dense">${eqChips(l,val,S.route+'|'+cur)}<a class="chip" href="/number/${val}" data-act="num" data-v="${val}">${t('מספר')} ${val} ›</a></span></div>`; }
   else { const info=METHOD_INFO[cur]||['','']; const ill=(cur==='רגיל'&&ragilOf(p.t)===val)?`<div class="lts" dir="rtl">${letterTiles(p.t)}<span class="eqs">= <b>${val}</b></span></div>`:`<div class="lts"><span class="eqs">«${esc(p.t)}» ${esc(ml(cur))} = <b>${val}</b></span></div>`; body=`<div class="crow"><span class="crow-h"><b>${t('חישוב')}</b><span class="badge">${esc(ml(cur))}</span></span><span class="crow-b"><span class="line"><b>${esc(info[0])}</b> — ${esc(info[1])}</span>${ill}<span class="trace">1 · ${t('ביטוי')} → 2 · ${esc(info[0])} → 3 · ${val}</span></span></div>`; }
   return `<div class="hall flat comp1 fam" data-sec="גימטריה">${famHead(`${t('גימטריה')} · ${rows.length} ${t('שיטות')}`,p.isNew?'רגיל':'',lensBar('G',[['eq','ביטויים'],['calc','חישוב']],lens))}${chips}${body}</div>`;
 }
@@ -1388,7 +1433,7 @@ function xFamily(){
 /* ---------- זהות · פעולות · גילויים מובילים ---------- */
 function actionRow(){
   const key=S.route, sv=S.saved[key], isNum=/^n-\d+$/.test(key), fo=isNum&&S.follow[+key.slice(2)]; const inTrail=S.steps.some(s=>s.route===key);
-  return `<div class="row actrow" role="group" aria-label="${t('פעולות')}"><button class="btn" data-act="save" aria-pressed="${!!sv}">${sv?'★ '+t('נשמר'):'☆ '+t('שמירה')}</button>${isNum?`<button class="btn" data-act="follow" aria-pressed="${!!(fo&&fo.on)}">🔔 ${fo&&fo.on?t('במעקב'):t('מעקב')}</button>`:''}<button class="btn" data-act="trail-add" aria-pressed="${inTrail}">◇ ${inTrail?t('במחקר'):t('הוסף למחקר')}</button><button class="btn" data-act="quickself" aria-label="${t('חלונית מהירה')}">⚡ ${S.lang==='en'?'Quick':'מהיר'}</button></div>`;
+  return `<div class="row actrow" role="group" aria-label="${t('פעולות')}"><button class="btn" data-act="save" aria-pressed="${!!sv}">${ic('save',!!sv)} ${sv?t('נשמר'):t('שמירה')}</button>${isNum?`<button class="btn" data-act="follow" aria-pressed="${!!(fo&&fo.on)}">${ic('follow',!!(fo&&fo.on))} ${fo&&fo.on?t('במעקב'):t('מעקב')}</button>`:''}<button class="btn" data-act="trail-add" aria-pressed="${inTrail}">${ic('research')} ${inTrail?t('במחקר'):t('הוסף למחקר')}</button><button class="btn" data-act="quickself" aria-label="${t('חלונית מהירה')}">${ic('quick')} ${S.lang==='en'?'Quick':'מהיר'}</button></div>`;
 }
 function actions(){ return actionRow(); }
 function leadStrip(n){
@@ -1447,6 +1492,14 @@ function seoHead(){
   else if(r==='gate'){ path='/number'; desc='חיפוש ביטוי או מספר, חישוב גימטריה והצלבות.'; }
   else { path='/'+(r.startsWith('deep-')?'heichal':r.replace(/^stub-/,'')); robots='noindex, follow'; }
   document.title=title; set('meta[name=description]','meta',{name:'description',content:desc}); set('link[rel=canonical]','link',{rel:'canonical',href:'https://sod1820.co.il'+path}); set('meta[name=robots]','meta',{name:'robots',content:robots});
+  /* JSON-LD: רק לישות זכאית (אותו שער כמו robots=index) ורק מנתונים מאומתים שבתצוגה: שם, ערך, ספירות. בלי טענת איכות, דירוג או ממצא. */
+  let ld=document.getElementById('ld-entity'); const eligible=robots.startsWith('index')&&(r.startsWith('n-')||r.startsWith('p-'));
+  if(!eligible){ if(ld) ld.remove(); }
+  else { const url='https://sod1820.co.il'+path; const crumbName=r.startsWith('n-')?String(+r.slice(2)):(PH[r.slice(2)]||{}).t;
+    const g=[{'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:S.lang==='en'?'en':'he',isPartOf:{'@type':'WebSite',name:'סוד 1820',url:'https://sod1820.co.il'},breadcrumb:{'@id':url+'#crumbs'},mainEntity:{'@id':url+'#term'}},
+      {'@type':'DefinedTerm','@id':url+'#term',name:crumbName,termCode:r.startsWith('n-')?String(+r.slice(2)):String((PH[r.slice(2)]||{}).std),url,inDefinedTermSet:{'@type':'DefinedTermSet',name:'גימטריה',url:'https://sod1820.co.il/number'}},
+      {'@type':'BreadcrumbList','@id':url+'#crumbs',itemListElement:[{'@type':'ListItem',position:1,name:'סוד 1820',item:'https://sod1820.co.il'},{'@type':'ListItem',position:2,name:'מספרים וביטויים',item:'https://sod1820.co.il/number'},{'@type':'ListItem',position:3,name:crumbName,item:url}]}];
+    if(!ld){ ld=document.createElement('script'); ld.id='ld-entity'; ld.type='application/ld+json'; document.head.appendChild(ld); } ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':g}); }
   document.documentElement.lang=S.lang==='en'?'en':'he';
 }
 
@@ -1513,10 +1566,13 @@ function shareHtml(){
 }
 function loginHtml(){ const l=S.login||{}; return `<b>${t('התחברות')}</b><p style="margin:6px 0">${esc(l.why||'')}. אחרי הכניסה נשלים את הפעולה ונחזור בדיוק לכאן.</p><div class="row"><button class="btn is-primary" data-act="login-go">${t('התחברות')}</button><button class="btn" data-act="login-go">${t('יצירת חשבון')}</button></div><p class="muted fine">ללא סיסמה בתצוגה מקדימה.</p>`; }
 function followHtml(){
-  const v=S.route.startsWith('n-')?+S.route.slice(2):0; const st=S.fstep; const dots=`<span class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}">${i}</i>`).join('')}</span>`;
-  if(st===1) return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">נעדכן אתכם כשיצטרף חומר חדש למספר ${v}: ביטוי, פוסט, פסוק או הצלבה.</p><p class="muted fine">ערוצים זמינים: אימייל · התראה בדפדפן · סיכום שבועי.</p><div class="row"><button class="btn is-primary" data-act="fstep" data-k="2">${t('המשך')}</button></div>`;
-  if(st===2) return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">כדי לשלוח עדכונים צריך לדעת מי אתם.</p><div class="row"><button class="btn is-primary" data-act="follow-login">${t('התחברות')}</button><button class="btn" data-act="follow-login">${t('יצירת חשבון')}</button></div>`;
-  return `<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div><p style="margin:6px 0">איך לעדכן?</p><div class="row">${[['email','אימייל'],['push','התראה בדפדפן'],['weekly','סיכום שבועי']].map(([k,x])=>`<button class="btn" data-act="fon" data-k="${k}">${x}</button>`).join('')}</div>`;
+  const v=S.route.startsWith('n-')?+S.route.slice(2):0; const st=S.fstep; const f=S.follow[v]; const dots=`<span class="steps">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}">${i}</i>`).join('')}</span>`;
+  const head=`<div class="row"><b>${t('מעקב')} · ${t('מספר')} ${v}</b>${dots}</div>`;
+  const prep=`<p class="muted fine">${t('עדכוני מספרים: בהכנה. מסלול העדכונים למספר טרם חובר, ולכן אין התראות ואין הבטחה למועד או לערוץ.')}</p>`;
+  if(f&&f.on) return head+`<p style="margin:6px 0"><b>${t('המעקב נשמר')}</b> — ${t('העדפה בלבד, ללא ערוץ עדכון.')}</p><p class="muted fine">${t('ערוץ עדכון (אימייל, התראה בדפדפן) נבחר בנפרד, בהסכמה מפורשת, כשיופעל.')}</p>${prep}<div class="row"><button class="btn" data-act="follow-off">${t('הפסקת מעקב')}</button></div>`;
+  if(st===1) return head+`<p style="margin:6px 0">${t('נשמור שאתם עוקבים אחרי המספר')} ${v}. ${t('זה שומר העדפה בלבד: לא נשלח אימייל ולא התראה.')}</p>${prep}<div class="row"><button class="btn is-primary" data-act="fstep" data-k="2">${t('המשך')}</button></div>`;
+  if(st===2) return head+`<p style="margin:6px 0">${t('הצעד הבא הוא אימות זהות בלבד. האימות אינו מפעיל אימייל או התראות.')}</p><div class="row"><button class="btn is-primary" data-act="follow-login">${t('התחברות')}</button><button class="btn" data-act="follow-login">${t('יצירת חשבון')}</button></div>`;
+  return head+`<p style="margin:6px 0">${t('מחוברים. לחיצה תשמור את המעקב.')}</p>${prep}<div class="row"><button class="btn is-primary" data-act="fon">${t('שמירת מעקב')}</button></div>`;
 }
 function trailHtml(){
   const cur=S.route; return `<div class="row"><b>${t('מסע המחקר')}</b><span class="badge">${S.steps.length}</span></div>${S.steps.length?`<ol class="trl">${S.steps.map((s,i)=>`<li><button class="lnk" data-act="trail-go" data-i="${i}">${esc(s.label)}</button><button class="cnt-i" data-act="trail-del" data-i="${i}" aria-label="הסרה">✕</button></li>`).join('')}</ol>`:`<p class="muted fine">עוד אין צעדים. הוסיפו את הדף הנוכחי כצעד ראשון.</p>`}<div class="row"><button class="btn is-primary" data-act="trail-add">${S.steps.length?t('הוסיפו למסע'):t('התחילו מסע מכאן')}</button>${S.steps.length?`<button class="btn" data-act="trail-save">${t('שמרו מסע')}</button>`:''}</div>${S.trails.length?`<div style="margin-top:8px"><b>מסעות שמורים</b>${S.trails.map((x,i)=>`<div class="row"><button class="chip" data-act="trail-resume" data-i="${i}">${esc(x.name)} · ${x.steps.length}</button></div>`).join('')}</div>`:''}`;
@@ -1607,10 +1663,10 @@ function frame(content){
   const act=navActive();
   const nav=NAV.map(([k,x])=>`<a href="#${navHref(k)}" data-act="nav" data-k="${k}" ${act===k?'aria-current="page"':''}>${t(x)}${(k==='deep'&&locked('heichal'))?' 🔒':''}</a>`).join('');
   const sheets=S.sheet?sheetHtml():''; const quick=S.quick?quickHtml():'';
-  const isel=[['here','⌖',t('כאן')],['share','⤴',t('שיתוף')],['raziel','✦',t('רזיאל')+(locked('raziel')?' 🔒':'')],['now','◉',t('עכשיו')],['more','⋯',t('עוד')]];
+  const isel=[['here','here',t('כאן')],['share','share',t('שיתוף')],['raziel','raziel',t('רזיאל')+(locked('raziel')?' ('+t('נעול')+')':'')],['now','now',t('עכשיו')],['more','more',t('עוד')]];
   return `<header class="fr-top"><span class="fr-logo">סוד 1820</span><span class="trail" aria-label="${t('כאן')}">${esc(crumbs())}</span><span class="fr-url" dir="ltr">${esc(addr())}</span>${S.guest?'':`<span class="badge">${t('מחובר')}</span>`}${CL?`<span class="prevtag">${t('תצוגה מקדימה')}</span>`:''}<button class="langtg" data-act="lang" aria-label="language">${S.lang==='en'?'עב':'EN'}</button></header>
   <div class="shellrow"><nav class="rail" aria-label="${t('מספרים')}">${nav}</nav><main class="screen" id="screen" tabindex="-1"${/^(n|p)-/.test(S.route)?' data-surface="number"':''}>${content}</main>${S.open==='live'?'':`<aside class="comp" aria-label="${t('כאן')}">${hereClean()}</aside>`}</div>
-  <nav class="island" aria-label="${t('פעולות')}">${isel.map(([k,ic,x],i)=>`<button data-act="sheet" data-s="${k}" aria-expanded="${S.sheet===k}"${k==='raziel'?' class="mid"':''}>${ic} ${x}</button>`).join('')}</nav>
+  <nav class="island" aria-label="${t('פעולות')}">${isel.map(([k,ic0,x],i)=>`<button data-act="sheet" data-s="${k}" aria-expanded="${S.sheet===k}"${k==='raziel'?' class="mid"':''}>${ic(ic0)} ${x}</button>`).join('')}</nav>
   ${sheets}${quick}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
 }
 
@@ -1638,7 +1694,8 @@ function p7act(a,el,e){
    case 'follow': { const v=+key.slice(2); const f=S.follow[v]; if(f&&f.on){ S.follow[v]={...f,on:false}; toast('המעקב הופסק.'); return true; } S.fstep=1; S.sheet='follow'; render(); return true; }
    case 'fstep': { S.fstep=+d.k; if(S.fstep===2&&!S.guest) S.fstep=3; render(); return true; }
    case 'follow-login': { S.login={why:'כדי לקבל עדכונים על '+entityTitle(),then:{act:'follow'}}; S.sheet='login'; render(); return true; }
-   case 'fon': { const v=+key.slice(2); S.follow[v]={on:true,ch:d.k==='email'?'אימייל':d.k==='push'?'התראה':'סיכום שבועי'}; S.sheet=null; toast('המעקב פעיל — '+S.follow[v].ch+'.'); return true; }
+   case 'fon': { const v=+key.slice(2); S.follow[v]={on:true,ch:null}; S.fstep=3; render(); return true; }
+   case 'follow-off': { const v=+key.slice(2); S.follow[v]={on:false}; S.fstep=1; S.sheet=null; toast('המעקב הופסק.'); return true; }
    case 'login-go': { const th=S.login&&S.login.then; S.guest=false; S.login=null; S.sheet=null; runThen(th); if(!S.toast) S.toast='התחברתם.'; render(); setTimeout(()=>{ S.toast=''; render(); },2200); return true; }
    case 'share-opt': S.shareOpt[d.k]=el.checked; render(); return true;
    case 'copy': { try{ navigator.clipboard.writeText(encodeURI(shareUrl())).catch(()=>{}); }catch(_){} toast('הקישור הועתק.'); return true; }
@@ -1752,7 +1809,7 @@ function aiRun(){ const k=aiKey(); const surf=(S.route.startsWith('p-')?'phrase_
  setTimeout(()=>{ clearInterval(iv); if(S.aiMode==='fail'){ S.ai[k]='fail'; track('calc_outcome_2029','ai_analysis_result','reason=no_answer','S4'); } else { S.ai[k]='done'; S.aiCached=S.aiCached||{}; S.aiCached[k]=false; track('calc_outcome_2029','ai_analysis_result','reason=ok · latency_ms · answer_len_bucket','S4'); } render(); },1900); }
 /* ===== boot ===== */
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h && h!==S.route && !S.inGo){ S.route=h; syncSubject(); render(); } });
-window.PV = { S, go, render };
+window.PV = { S, go, render, N, methodsOf, curMethod };
 const h0=location.hash.slice(1); if(h0){ S.route=h0; syncSubject(); }
 if(CL){ const setvp=()=>{ const v=window.innerWidth<760?'mob':'desk'; if(v!==S.vp){ S.vp=v; render(); } }; S.vp=window.innerWidth<760?'mob':'desk'; window.addEventListener('resize',setvp); }
 $('#stage').innerHTML=''; render(); pageEvents();
