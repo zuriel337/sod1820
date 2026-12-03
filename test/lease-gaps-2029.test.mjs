@@ -20,7 +20,7 @@ const lease = cs => withLeases(cs, { now: NOW, activity: ACT });
 // ---------------------------------------------------------------- gap 1: atomic claim
 const req = (o = {}) => ({ kind: "claim", actor: "CLAUDE", taskKey: "A", session: "s1", scope: ["scripts/a.mjs"], ...o });
 test("1 ATOMIC CLAIM (model of the RPC): requests are serialized; of two claims on overlapping paths exactly one is accepted, in either arrival order, and the loser is told who holds it", () => {
-  for (const order of [[req({ taskKey: "A" }), req({ taskKey: "B", actor: "CODEX" })], [req({ taskKey: "B", actor: "CODEX" }), req({ taskKey: "A" })]]) {
+  for (const order of [[req({ taskKey: "A" }), req({ taskKey: "B", actor: "GPT" })], [req({ taskKey: "B", actor: "GPT" }), req({ taskKey: "A" })]]) {
     const { results } = applySerially(order, [], { now: NOW });
     assert.deepEqual(results.map(r => r.ok), [true, false]); assert.equal(results[1].refusal, "SCOPE_HELD"); assert.match(results[1].why, /מוחזק בידי/);
   }
@@ -29,13 +29,13 @@ test("1 ATOMIC CLAIM (model of the RPC): requests are serialized; of two claims 
 });
 
 test("2 TAKEOVER through the same path: only of a PROVEN-lapsed claim; UNKNOWN is not lapsed; not my own; not while another live holder is there", () => {
-  const log = [{ id: "L1", taskKey: "OLD", actor: "CODEX", session: null, paths: ["scripts/a.mjs"], lapsed: true, closed: false }];
+  const log = [{ id: "L1", taskKey: "OLD", actor: "GPT", session: null, paths: ["scripts/a.mjs"], lapsed: true, closed: false }];
   const tk = { kind: "takeover", actor: "CLAUDE", taskKey: "NEW", scope: ["scripts/a.mjs"], parentId: "L1", generation: 2 };
   const ok = validateLogWrite(tk, { log }); assert.equal(ok.ok, true); assert.match(ok.row.topic, /· g2 ← L1/);
   assert.equal(validateLogWrite(tk, { log: [{ ...log[0], lapsed: false }] }).refusal, "NOT_LAPSED", "UNKNOWN or alive is not lapsed");
   assert.equal(validateLogWrite({ ...tk, parentId: "nope" }, { log }).refusal, "NO_PARENT");
   assert.equal(validateLogWrite(tk, { log: [log[0], { id: "L2", taskKey: "X", actor: "GPT", paths: ["scripts/a.mjs"], lapsed: false, closed: false }] }).refusal, "SCOPE_HELD");
-  assert.equal(validateLogWrite({ ...tk, taskKey: "OLD", actor: "CODEX" }, { log }).refusal, "NOT_HOLDER", "a holder renews, it does not 'take over' itself");
+  assert.equal(validateLogWrite({ ...tk, taskKey: "OLD", actor: "GPT" }, { log }).refusal, "NOT_HOLDER", "a holder renews, it does not 'take over' itself");
 });
 
 // ---------------------------------------------------------------- gap 2: fresh ownership + lease id
@@ -54,7 +54,7 @@ test("3 FRESH OWNERSHIP: no write from a stale or missing export, a missing clai
 });
 
 test("4 THE LEASE ID rides in the topic the export already carries; legacy rows have none; activeClaims reads it", () => {
-  const row = leaseRow("takeover", { taskKey: "NEW", lapsedClaim: { id: "0123456789abcdef", taskKey: "OLD", actor: "CODEX", gen: 3 }, scope: ["scripts/a.mjs"], branch: "b", now: new Date(NOW) });
+  const row = leaseRow("takeover", { taskKey: "NEW", lapsedClaim: { id: "0123456789abcdef", taskKey: "OLD", actor: "GPT", gen: 3 }, scope: ["scripts/a.mjs"], branch: "b", now: new Date(NOW) });
   assert.match(row.topic, /· g4 ← 01234567$/); assert.equal(generationOf(row.topic), 4); assert.equal(takeoverOf(row.topic), "01234567");
   assert.equal(generationOf(leaseRow("claim", { taskKey: "K", scope: ["scripts/a.mjs"], now: new Date(NOW) }).topic), 1);
   assert.equal(generationOf("337 · BEFORE · CLAIM · K"), null, "a legacy topic has no generation");

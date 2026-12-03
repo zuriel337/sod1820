@@ -6,7 +6,7 @@
 // claims with an advisory lock, and refuses anything that could pass for an owner's decision.
 //
 // This file is the executable contract of those functions: the same refusals as pure code, so the proposal can be tested here (the SQL is only a transcription, and a parity test pins that the
-// SQL text names every status and refusal below). What it does NOT prove: that Postgres serializes two real connections (the advisory lock does; it is not exercised here: no local server).
+// SQL text names every status and refusal below). Postgres serialization of two real connections is exercised separately, on a throwaway local server (proposed-sql/local-test/run-local.sh: 25 rounds x 10 parallel claimants); what remains unproven is production (its triggers, real role authentication).
 const H = 36e5, M = 6e4;
 export const FREEZE_KEY = "CLOSURE_GATE_FREEZE_337_20261201";
 export const APPROVAL_STATUS = "ZURIEL_APPROVAL_RECORDED";
@@ -17,7 +17,7 @@ export const WRITE_KINDS = Object.freeze({
   release: "AFTER_SCOPE_RELEASED; PASSIVE_HANDOFF",
   takeover: "BEFORE; CLAIM; IN_PROGRESS; TAKEOVER",
 });
-export const AGENT_ACTORS = Object.freeze(["CLAUDE", "CODEX", "GPT"]);   // a role is not an identity: the function checks that the same actor holds what it renews or releases
+export const AGENT_ACTORS = Object.freeze(["CLAUDE", "GPT"]);   // the only agent values work_log_from_actor_ck allows besides ZURIEL (Codex is recorded as GPT, per AGENTS.md); a role is not an identity: the function checks that the same actor holds what it renews or releases
 export const LIMITS = Object.freeze({ maxPaths: 50, maxWhat: 2000, maxTopic: 160 });
 // Refusal codes. The SQL raises the same names, so a refusal reads the same in both.
 export const REFUSALS = Object.freeze(["KIND_NOT_ALLOWED", "ACTOR_NOT_ALLOWED", "FREEZE_KEY", "APPROVAL_SHAPE", "BAD_SCOPE", "TOO_LARGE", "SCOPE_HELD", "NOT_HOLDER", "NOT_LAPSED", "NO_PARENT", "FINAL_HANDOFF_REQUIRED"]);
