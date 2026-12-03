@@ -123,7 +123,7 @@ jobs:
           cat > .release-gate/release-visual.spec.cjs <<'EOF'
           const { test, expect } = require('@playwright/test');
           const { installStorageEgressGuard } = require('../tests/playwright-storage-egress-guard.cjs');
-          const { installReleaseVisualEgress } = require('../tests/fixtures/release-visual-egress.cjs');
+          const { CANONICAL_API, installReleaseVisualEgress } = require('../tests/fixtures/release-visual-egress.cjs');
 
           const BASE = 'http://127.0.0.1:4173';
           // FAIL-CLOSED egress. This run drives the plain production build, which sends visit/identity telemetry (track_visit,
@@ -186,6 +186,33 @@ jobs:
 
           test('2029 Preview Home keeps the entrance band, public series and one dock without claiming a Production opening', async ({ page }) => {
             test.setTimeout(120_000);
+            // The latest five can all be posts. Seed one public gallery update at the test clock so
+            // the feed and the lazy stream can resolve the same exact image regardless of live publication order.
+            const now = new Date();
+            await page.clock.setFixedTime(now);
+            const imageUrl = `${CANONICAL_API}/storage/v1/object/public/gallery/release-visual-home.svg`;
+            const picture = {
+              id: '33700000-0000-4000-8000-000000000001', wp_gallery_id: 337,
+              name: 'תמונת גלריה לבדיקת קבלה', image_url: imageUrl, thumb_url: imageUrl,
+              source: 'update', published: 1, min_tier: 0, curator_hidden: false,
+              created_at: now.toISOString(), stream_at: now.toISOString(),
+            };
+            await page.route(url => {
+              if (url.origin !== CANONICAL_API || url.pathname !== '/rest/v1/gallery_images') return false;
+              const params = url.searchParams;
+              return params.get('published') === 'eq.1' && params.get('min_tier') === 'eq.0' && (
+                params.get('source') === 'eq.update' ||
+                params.get('id') === `in.(${picture.id})` ||
+                params.get('image_url') === `in.(${imageUrl})`
+              );
+            }, async (route) => {
+              expect(route.request().method()).toBe('GET');
+              await route.fulfill({ json: [picture], headers: { 'content-range': '0-0/1' } });
+            });
+            await page.route(imageUrl, async (route) => {
+              expect(route.request().method()).toBe('GET');
+              await route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#253656"/></svg>' });
+            });
             await page.route('**/rest/v1/site_flags*', async (route) => route.fulfill({
               status: 200,
               contentType: 'application/json',
@@ -253,9 +280,9 @@ jobs:
               await expect(streamPlaceholder).toHaveCount(1);
               await streamPlaceholder.scrollIntoViewIfNeeded();
               await expect(home.locator('#home-sources')).toHaveCount(1, { timeout: 20_000 });
-              const riverLink = updates.locator('a[href*="#reality-image-"]').first();
+              const target = `reality-image-${picture.id}`;
+              const riverLink = updates.locator(`a[href="/2029#${target}"]`);
               await expect(riverLink).toBeAttached();
-              const target = (await riverLink.getAttribute('href')).split('#')[1];
               await riverLink.click();
               const selectedPicture = home.locator(`article[id="${target}"]`);
               await expect(selectedPicture).toBeFocused({ timeout: 20_000 });
