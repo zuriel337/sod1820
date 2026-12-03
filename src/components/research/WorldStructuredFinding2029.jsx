@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useId, useRef, useState } from "react
 import { Link, useLocation } from "react-router-dom";
 import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { useRememberedOpen } from "../../lib/returnPlace2029.js";
+import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "./worldStructuredFinding2029.css";
@@ -122,14 +123,17 @@ function RelatedModels({ finding, id }) {
   </Details>;
 }
 
-export function WorldSpatialOperationEvidence2029({ slug }) {
+export function WorldSpatialOperationEvidence2029({ slug, model: suppliedModel }) {
   const id = `spatial-${slug}-operation`;
   const location = useLocation();
   return <div className="sod29-world-structured-research" data-structured-family="spatial">
     <Details id={id} label="מסלולי חישוב וראיות">
-      <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
+      <LoadEvidence read={() => suppliedModel !== undefined ? suppliedModel : import("../../lib/research/spatialFindingEvidence.js")
         .then(({ readPublicSpatialFindingEvidence }) => readPublicSpatialFindingEvidence(slug))}>{(model) =>
         model?.operations.length ? <>
+          {model.sources?.length ? <div className="sod29-actions" aria-label="מקורות המודל">{model.sources.map((ref, index) =>
+            <Link className="sod29-action" key={ref} to={worldChannelOccurrenceHref(ref, { via: "zvi" })}
+              state={worldReturnLinkState(readingHref(location, id))}>מקור המודל{model.sources.length > 1 ? ` ${index + 1}` : ""}</Link>)}</div> : null}
           <p>{model.catalogCount} מסלולים בקטלוג{model.backedCount == null ? "" : ` · ${model.backedCount} מגובים`}
             {model.pendingCount ? ` · ${model.pendingCount} פתוחים לאימות` : ""}</p>
           <p>טרם תועד מניין של ראיות עצמאיות.</p>
