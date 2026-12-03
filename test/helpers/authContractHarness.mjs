@@ -141,7 +141,7 @@ export function createAuthServer({ codeLength = 6, resendWindowMs = 60_000, now 
         if (typeof body.password !== 'string' || body.password.length < 8) response = err(422, 'weak_password', 'Password should be at least 8 characters.');
         else if (body.password === user.password) response = err(422, 'same_password', 'New password should be different from the old password.');
         else { user.password = body.password; state.passwordChanges.push(user.id); response = json({ id: user.id, email: user.email, aud: 'authenticated', role: 'authenticated' }); }
-      } else response = json({ id: user.id, email: user.email, aud: 'authenticated', role: 'authenticated' });
+      } else response = json({ id: user.id, email: user.email, aud: 'authenticated', role: 'authenticated', is_anonymous: false });
     } else if (path === '/logout') response = new Response(null, { status: 204 });
     else response = err(404, 'not_found', 'not found');
     log.push({ method: request.method, path, search: url.search.replace(/=[^&]*/g, '=…'), status: response.status });

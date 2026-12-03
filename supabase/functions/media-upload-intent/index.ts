@@ -1,4 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { CIPHER_MEDIA_DRIVE_ACTION } from "../../../src/lib/admin2029/adminCipherMediaBatch2029.js";
+import { applyCipherMediaFromDrive } from "./approvedCipherBatch.mjs";
 import {
   buildHintMediaIntent,
   buildUploadIntent,
@@ -380,6 +382,22 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
   try {
     const action = String(body.action || "issue");
+    if (action === CIPHER_MEDIA_DRIVE_ACTION) {
+      const receipt = await applyCipherMediaFromDrive({
+        isAdmin: actor.isAdmin,
+        origin: req.headers.get("origin"),
+        body,
+        clientFor: () => {
+          const key = Deno.env.get("SUPABASE_ANON_KEY");
+          if (!key) throw new Error("gate_unavailable");
+          return createClient(SUPABASE_URL, key, {
+            auth: { persistSession: false, autoRefreshToken: false },
+            global: { headers: { Authorization: req.headers.get("authorization")! } },
+          });
+        },
+      });
+      return json(receipt);
+    }
     if (action === "issue") return json(await issueIntent(actor, body));
     if (action === "verify") { const v = await verifyIntent(actor, body); return json(v, v.ok ? 200 : 422); }
     if (action === "verify_hint_media") { const v = await verifyHintMedia(actor, body); return json(v, v.ok ? 200 : 422); }
