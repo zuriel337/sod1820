@@ -48,9 +48,12 @@ export const DOMAINS = Object.freeze({
   world: { he: "עולם", files: [/world2029|worldComposition|world-library|\/world\//i, /^src\/pages\/World/], min: "RENDER", section: "world-library", pages: /['"`]\/(?:world|heichal|reality|gallery|findings|or-geula)(?:\/|['"`?#])/, owners: ["worlds_color_law", "reality_graph_law"], hint: "m0d-world-candidate-visible" },
 });
 
+// Review evidence (a dated document or data snapshot under docs/reviews/) describes a decision; it is not a capability. Routing it by a word in its file name
+// ("permission-separation") made a plan document demand a behaviour test. Only that narrow class is exempt: code, supabase/ and the contract documents route as before.
+const REVIEW_EVIDENCE = /^docs\/reviews\/.+\.(?:md|json|tsv|txt|pem)$/;
 export function domainsOfFiles(files) {
   const hit = {};
-  for (const f of files || []) for (const [id, d] of Object.entries(DOMAINS)) if (d.files.some(re => re.test(f))) (hit[id] ||= []).push(f);
+  for (const f of files || []) if (!REVIEW_EVIDENCE.test(f)) for (const [id, d] of Object.entries(DOMAINS)) if (d.files.some(re => re.test(f))) (hit[id] ||= []).push(f);
   return hit;
 }
 

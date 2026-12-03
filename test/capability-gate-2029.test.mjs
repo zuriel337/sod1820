@@ -199,6 +199,10 @@ test("11 every domain routes a representative changed file and demands a matchin
   assert.deepEqual(Object.keys(sample).sort(), Object.keys(DOMAINS).sort());
   for (const [d, f] of Object.entries(sample)) assert.ok(domainsOfFiles([f])[d], `${f} routes to ${d}`);
   assert.deepEqual(domainsOfFiles(["docs/notes/readme.md", "test/x.test.mjs"]), {});
+  // review evidence documents do not route by a word in their name; code and supabase with the same word still do (narrow exemption, not a bypass)
+  assert.deepEqual(domainsOfFiles(["docs/reviews/closure-gate-20261201/permission-separation/PERMISSION-SEPARATION-PLAN-20261203.md", "docs/reviews/x/ruleset-protect-main-BEFORE.json"]), {});
+  assert.ok(domainsOfFiles(["src/lib/permissionPolicy.js"]).permissions, "src code with the word still routes");
+  assert.ok(domainsOfFiles(["supabase/migrations/20261203_policy.sql"]).permissions, "supabase still routes");
   const stem = f => f.split("/").pop().replace(/\.[^.]+$/, "");
   for (const d of ["english", "seo", "research", "permissions", "speed"]) {
     const f = sample[d], named = { [`test/${d}-named.test.mjs`]: `import { x } from '../src/lib/x.js'; /* ${stem(f)} */ assert.ok(x);` };
