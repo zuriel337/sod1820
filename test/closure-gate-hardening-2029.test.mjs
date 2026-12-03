@@ -189,7 +189,7 @@ test("8 contract versus implementation: no completion while a relevant requireme
   // Capability preservation (3.12.2026): the same UI files now also need a behavioural line per touched domain, citing a test that names them and PASSED on the claimed commit
   // (see capability-gate-2029.test.mjs for the negative cases).
   const uiTest = "import { renderToStaticMarkup } from 'react-dom/server';\nimport H from '../src/pages/Home2029Page.jsx'; import W from '../src/components/followCenter2029/WatchControl2029.jsx'; assert.ok(H && W);";
-  const cap = ["שימור יכולות: design · PRESERVED(test/ui-fixture.test.mjs)", "שימור יכולות: buttons · PRESERVED(test/ui-fixture.test.mjs)"];
+  const cap = ["שימור יכולות: design · PRESERVED(test/ui-fixture.test.mjs)", "שימור יכולות: buttons · PRESERVED(test/ui-fixture.test.mjs)", "שימור יכולות: home · PRESERVED(test/ui-fixture.test.mjs)"];   // home: Home2029Page.jsx is a home file since 3.12.2026 (capability gate), so it needs its own behavioural line
   const sha = "abc1234" + "0".repeat(33);
   const runProof = { head: sha, clean: true, local: { "test/ui-fixture.test.mjs": { head: sha, exit: 0 } } };
   const fileExists = f => ["test/button-family-guard-2029.test.mjs", "src/components/WatchButton.jsx"].includes(f);
@@ -197,6 +197,8 @@ test("8 contract versus implementation: no completion while a relevant requireme
   // the reference case as it stands: home draws variant 2029, a post opens a dialog with check2029 — an OPEN requirement
   const openLine = "חוזה: subscription_funnel_law v22 §WatchButton-קנוני-יחיד · OPEN(בית: variant 2029; פוסט: כפתור מעקב שפותח דיאלוג עם check2029; אין בדיקת אחידות)";
   assert.equal(afterGate(block("VERIFIED", impl, follow, ...cap, "הושלם"), ev, opts).verdict, "OK");
+  { const noHome = afterGate(block("VERIFIED", impl, follow, ...cap.filter(l => !/ home /.test(l)), "הושלם"), ev, opts);   // the line is required, not decorative: without it the home page file is not covered
+    assert.equal(noHome.verdict, "INCOMPLETE"); assert.match(noHome.problems.join(" "), /home|דף הבית/, "the missing home line is named"); }
   const blocked = afterGate(block("VERIFIED", impl, openLine, "הושלם"), ev, opts);
   assert.equal(blocked.verdict, "INCOMPLETE"); assert.match(blocked.problems.join(" "), /הושלם.*דרישות חוזה פתוחות.*subscription_funnel_law/, "done is blocked by an OPEN requirement");
   assert.equal(afterGate(block("IMPLEMENTED · BRANCH-ONLY", impl, openLine, ...cap), { ...ev, stage: "IMPLEMENTED" }, opts).verdict, "OK", "honest partial work may be reported without 'done'");

@@ -279,3 +279,21 @@ export function capabilityGate(text, { files = null, readFile = null, actionMap 
   }
   return { problems, notes, domains: Object.keys(hit), lines };
 }
+
+// ── Step 2 of the plan (ZURIEL, 3.12.2026): know the capabilities, contracts and dependencies BEFORE work starts, not only in the closing block. ─────────────────────────────
+// Pure: the same tables the closing gate uses (DOMAINS, the baseline, the action map), read at declaration time. It adds no rule and blocks nothing; it tells the
+// writer, for the files of the scope, what the closing gate will ask for, which behaviour is preserved, which owner law applies, and which tests already prove it.
+export function briefing(files, { baseline = null, actionMap = null } = {}) {
+  const hit = domainsOfFiles(files);
+  return Object.entries(hit).map(([id, fs]) => {
+    const d = DOMAINS[id], ev = baseline?.evidence?.[d.section || id] || null;
+    const surf = d.section && actionMap ? sectionSurface(actionMap, d.section) : null;
+    const named = (ev?.behavioral_named_in_a_workflow || []).map(x => x.split(" · ")[0]), unnamed = (ev?.behavioral_not_named_in_any_workflow || []).map(x => x.split(" · ")[0]);
+    return {
+      id, he: d.he, files: fs, min: d.min, owners: d.owners || [], hint: d.hint || "",
+      surface: surf ? { routes: surf.routes.length, rpcs: surf.rpcs.length, writes: surf.writes.length } : null,
+      baseline: ev ? { tests: ev.tests, named: named.length, unnamed: unnamed.length, sample: [...named.slice(0, 3), ...unnamed.slice(0, 2)] } : null,
+      line: `שימור יכולות: ${id} · PRESERVED(<בדיקה ברמת ${d.min} ומעלה, שרצה על הקומיט>)`,
+    };
+  });
+}

@@ -96,7 +96,10 @@ export function revalidate({ claims, taskKey, actor, session = null, claimId = n
 
 // An overlap that comes only from an import edge (no common file, no common route) is a risk to test, not a reason to stop two writers. ONLY with policy.weakOverlapOpens.
 export function overlapStrength(by) { return (by || []).every(k => /תלות ייבוא/.test(k)) ? "WEAK" : "STRONG"; }
-export function weakOverlapObligations(label) { return [`${label}: תלות ייבוא בלבד, ללא קובץ או משטח משותף. מותר להמשיך; חובה להריץ שוב את בדיקות שני הצדדים אחרי המיזוג הראשון ולהתיישר מול main לפני האישור`]; }
+export function weakOverlapObligations(label, by = []) {
+  const text = (by || []).some(k => /בטקסט בלבד/.test(k));
+  return [`${label}: ${text ? "תלות ייבוא בטקסט בלבד (מחרוזת או הערה, לא ייבוא בקוד)" : "תלות ייבוא בלבד"}, ללא קובץ או משטח משותף. מותר להמשיך; חובה להריץ שוב את בדיקות שני הצדדים אחרי המיזוג הראשון ולהתיישר מול main לפני האישור${text ? ". אם המחרוזת מורצת (קוד שנוצר, esbuild, קובץ שנכתב), זו תלות אמיתית: לבדוק לפני הכתיבה" : ""}`];
+}
 
 // Widening the declared scope is a new declaration of the added paths only: they pass the same gate; the old paths keep the old claim. Returns the paths that need the gate.
 export function scopeExpansion(declared = [], requested = [], covers) { return requested.filter(r => !declared.some(d => covers(d, r))); }

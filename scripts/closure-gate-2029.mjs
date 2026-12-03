@@ -25,7 +25,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
+import { briefing, buildLocalRuns, capabilityGate, citedTests, domainsOfFiles, evidenceKind, jobsMentioning } from "./lib/capabilityGate2029.mjs";
 import { analyze, collectHistory, preflightFor, reportLines, testsPinning } from "./lib/ciFailureFamilies2029.mjs";
 import { arbitrate, leasePolicy, leaseRow, leaseRowSql, overlapStrength, revalidate, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
 
@@ -270,18 +270,19 @@ export function surfaceIndex(actionMap, { sharedOver = 4 } = {}) {
   for (const [f, s] of byFile) if (s.size > sharedOver) byFile.delete(f);
   return byFile;
 }
-function relatedBy(scope, files, { imports, surfaces }) {
+function relatedBy(scope, files, { imports, surfaces, textImports = new Map() }) {
   const kinds = [];
   if (files.some(f => scope.some(s => overlaps(s, f)))) kinds.push("קבצים");
   const scopeFiles = files.length ? [...imports.keys()].filter(f => scope.some(s => overlaps(s, f))) : [];
-  if (files.some(f => scopeFiles.some(s => imports.get(s)?.has(f) || imports.get(f)?.has(s)))) kinds.push("תלות ייבוא");
+  const linked = (a, b) => imports.get(a)?.has(b) || imports.get(b)?.has(a);
+  if (files.some(f => scopeFiles.some(s => linked(s, f)))) kinds.push(files.some(f => scopeFiles.some(s => linked(s, f) && !(imports.get(s)?.has(f) && textImports.get(s)?.has(f)) && !(imports.get(f)?.has(s) && textImports.get(f)?.has(s)))) ? "תלות ייבוא" : "תלות ייבוא (בטקסט בלבד)");
   const scopeRoutes = new Set(scope.flatMap(s => [...surfaces.entries()].filter(([f]) => overlaps(s, f)).flatMap(([, r]) => [...r])));
   if (files.some(f => [...(surfaces.get(f) || [])].some(r => scopeRoutes.has(r)))) kinds.push("משמעות (אותו משטח)");
   return kinds;
 }
 
 // Session start / before writing. Blocks only writing in this scope, only for overlapping undecided work of another task.
-export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, lease = null, now = Date.now() }) {
+export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims, worklogOk, rows = [], approvals = {}, imports = new Map(), textImports = new Map(), surfaces = new Map(), claimId = null, session = null, strictOwnership = false, freeze = null, lease = null, now = Date.now() }) {
   if (mode === "READ_ONLY") return { verdict: "ALLOWED_READ_ONLY", exit: 0, notes: ["ביקורת וקריאה אינן נחסמות"] };
   if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, notes: ["היומן לא נקרא: אין לטעון שהתיאום נבדק. כתיבה בתחום הזה נעצרת; קריאה ותחומים שאין בהם ספק נמשכים"] };
   // Ownership lease (OFF unless `lease` is given; see scripts/lib/ownershipLease2029.mjs): a claim's age is read from its last sign of life (a log row or a push to its branch),
@@ -305,11 +306,11 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
   const mineItem = it => (it.owner && it.owner.taskKey === taskKey && (!actor || !it.owner.actor || it.owner.actor === actor)) || (it.branch && claims.some(c => holdsClaim(c, who) && c.branches.includes(it.branch)));
   const blocking = [], notes = [], continuing = [];
   for (const it of items) {
-    const by = relatedBy(scope, it.files || [], { imports, surfaces });
+    const by = relatedBy(scope, it.files || [], { imports, surfaces, textImports });
     if (!by.length) continue;
     if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
     if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
-    if (lease?.policy?.weakOverlapOpens && overlapStrength(by) === "WEAK") { notes.push(...weakOverlapObligations(it.label)); continue; }
+    if (lease?.policy?.weakOverlapOpens && overlapStrength(by) === "WEAK") { notes.push(...weakOverlapObligations(it.label, by)); continue; }
     blocking.push({ ...it, by });
   }
   const raceId = claimId || mineClaims[0]?.ids[0] || null;   // my own claim, by id or by (task, actor, session)
@@ -552,6 +553,55 @@ export function contains(cwd, outer, inner) {
   try { run("git", ["merge-base", "--is-ancestor", inner, outer], cwd); return true; } catch { /* not an ancestor */ }
   try { return !run("git", ["cherry", outer, inner], cwd).split("\n").some(l => l.startsWith("+")); } catch { return false; }
 }
+// Where an import-looking text stands: inside a string literal opened earlier on its line (a fixture, a message, but also generated code that is later run, e.g. an esbuild stdin
+// or a written module), or after `//`. The gate does NOT drop such an edge (it may be real: generated code loads the module); it labels it, so that a block caused only by it
+// is named as such and the owner can see that nothing in the code imports the file. Only what the scan proves on that one line counts as text.
+export function insideStringOnItsLine(src, index) {
+  let start = src.lastIndexOf("\n", index - 1) + 1, q = null;
+  for (let i = start; i < index; i++) {
+    const c = src[i];
+    if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+    if (c === "/" && src[i + 1] === "/") return true;   // after a line comment that began outside a string
+    if (c === "'" || c === '"' || c === "`") q = c;
+  }
+  return q !== null;
+}
+const IMPORT_RE = () => /(?:import|export)[^'"]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g;
+// For each file: the edges that appear ONLY as text (never as code). The union of edges is `importsOf`, unchanged.
+export function importsTextOnlyOf(cwd, files) {
+  const map = new Map();
+  for (const f of files) {
+    if (!/\.(m?jsx?|cjs|tsx?)$/.test(f) || !existsSync(join(cwd, f))) continue;
+    const src = readFileSync(join(cwd, f), "utf8"), code = new Set(), text = new Set();
+    for (const m of src.matchAll(IMPORT_RE())) (insideStringOnItsLine(src, m.index) ? text : code).add(norm(join(dirname(f), m[1] || m[2])));
+    const only = new Set([...text].filter(x => !code.has(x)));
+    if (only.size) map.set(f, only);
+  }
+  return map;
+}
+// Who imports the files of a scope (direct importers among tracked code): a change here can break them, whoever owns them. Bounded and read-only.
+export function dependentsOf(cwd, scope) {
+  let files = [];
+  try { files = run("git", ["ls-files", "src", "scripts", "test", "public-reading-deploy"], cwd).split("\n").filter(f => /\.(m?jsx?|cjs)$/.test(f)); } catch { return []; }
+  const targets = scope.filter(f => /\.(m?jsx?|cjs)$/.test(f)); if (!targets.length) return [];
+  const out = [], textOnly = importsTextOnlyOf(cwd, files);
+  for (const [f, deps] of importsOf(cwd, files)) { if (targets.includes(f)) continue; const via = targets.filter(t => deps.has(t)); if (via.length) out.push({ file: f, via, textOnly: via.every(t => textOnly.get(f)?.has(t)) }); }
+  return out;
+}
+function printBriefing(cwd, scope, actionMap) {
+  let baseline = null; try { baseline = JSON.parse(readFileSync(join(cwd, "scripts/capability-baseline-2029.json"), "utf8")); } catch { /* no baseline in this tree */ }
+  const doms = briefing(scope, { baseline, actionMap });
+  if (doms.length) {
+    console.log("  לפני עבודה — יכולות וחוזים בתחום (השער הסוגר ידרוש שורה לכל תחום; הבדיקה צריכה לרוץ על הקומיט):");
+    for (const d of doms) {
+      const sf = d.surface ? ` · נשמר: ${d.surface.routes} נתיבים, ${d.surface.rpcs} RPC, ${d.surface.writes} כתיבות` : "", bl = d.baseline ? ` · ${d.baseline.tests} בדיקות בקו הבסיס (${d.baseline.named} מחוברות ל־CI, ${d.baseline.unnamed} לא)` : "";
+      console.log(`    ${d.he} (${d.id}) · רמת הוכחה ${d.min}+${sf}${bl}\n      חוק: ${d.owners.join(", ")}${d.baseline?.sample?.length ? `\n      בדיקות לדוגמה: ${d.baseline.sample.join(", ")}` : ""}\n      שורה נדרשת: ${d.line}`);
+    }
+  }
+  const dep = dependentsOf(cwd, scope);
+  if (dep.length) console.log(`  מי מייבא את הקבצים בתחום (${dep.length}): ${dep.slice(0, 8).map(d => d.file + (d.textOnly ? " (בטקסט בלבד)" : "")).join(", ")}${dep.length > 8 ? " …" : ""} — שינוי בהם נבדק גם מול אלה`);
+}
+
 export function importsOf(cwd, files) {
   const map = new Map();
   for (const f of files) {
@@ -979,13 +1029,15 @@ function main(argv) {
     const branch = arg(argv, "--branch") || current;
     // Strict ownership: a declaration over a task_key that someone holds must bring the claim id or session of the claim it continues.
     const v = scopeGate({ scope, taskKey: task, actor, mode: m, items: e.items, claims: e.claims, worklogOk: e.worklogOk, approvals: e.approvals,
-      imports: importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze, lease: leaseOptions(cwd) });
+      imports: importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), textImports: importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId, session, strictOwnership: true, freeze: e.freeze, lease: leaseOptions(cwd) });
     console.log(`שער סגירה: ${v.verdict}`);
     (v.notes || []).forEach(n => console.log(`  ${n}`));
     if (v.exit !== 0) { (v.blocking || []).forEach(b => console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he}`)); return v.exit; }
     const dir = gateDirs(cwd).task; mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, declaredAt: new Date().toISOString(), verdict: v.verdict }));
     for (const t of v.takeovers || []) console.log(`  שורת takeover לרישום ביומן (השער אינו כותב ליומן):\n${leaseRowSql(leaseRow("takeover", { taskKey: task, actor, session, scope, branch, lapsedClaim: t.claim }))}`);
+    // Step 2 of the plan: capabilities, contracts and dependencies are named at declaration, not first met in the closing block. Information only.
+    printBriefing(cwd, scope, e.actionMap);
     // What CI has repeatedly found only after the push, as a list of cheap checks to run first. Information only: it blocks nothing and replaces nothing (ciFailureFamilies2029).
     const pre = preflightFor(scope); if (pre.length) { console.log("  בדיקות מקדימות מומלצות לפני push (ב־CI נתפסו מאוחר):"); pre.forEach(c => console.log(`    ${c.run}  (~${c.seconds}ש׳${c.needs ? ", דורש " + c.needs : ""}) — ${c.why}`)); }
     const pinned = pinningTests(cwd, scope); if (pinned.length) console.log(`  בדיקות שקוראות את הקבצים בתחום (${pinned.length}; ${pinned.filter(t => t.reads === "מקור").length} מצמידות טקסט מקור): ${pinned.slice(0, 8).map(t => t.test).join(", ")}${pinned.length > 8 ? " …" : ""}`);
@@ -1005,7 +1057,7 @@ function main(argv) {
     const cwd = e.cwd || process.cwd();
     const imports = e.importsSnapshot ? new Map(Object.entries(e.importsSnapshot).map(([k, v]) => [k, new Set(v)])) : importsOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]);
     const v = scopeGate({ scope, taskKey: arg(argv, "--task"), actor: arg(argv, "--actor"), mode: arg(argv, "--mode", "WRITE"), items: e.items, claims: e.claims, worklogOk: e.worklogOk,
-      rows: e.rows || [], approvals: e.approvals, imports, surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze, lease: leaseOptions(cwd) });   // read side: not strict; --declare is
+      rows: e.rows || [], approvals: e.approvals, imports, textImports: e.importsSnapshot ? new Map() : importsTextOnlyOf(cwd, [...new Set([...scope, ...e.items.flatMap(i => i.files || [])])]), surfaces: surfaceIndex(e.actionMap), claimId: arg(argv, "--claim-id"), session: arg(argv, "--session") || process.env.CLOSURE_GATE_SESSION || null, freeze: e.freeze, lease: leaseOptions(cwd) });   // read side: not strict; --declare is
     for (const b of v.blocking || []) console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he} · לפי ${b.by.join(", ")} · ${CLASSES[b.cls].action}`);
     for (const c of v.rivalClaims || []) console.log(`  טענת בעלות של ${c.actor} (${c.taskKey}) על אותו תחום מ־${c.at}`);
     for (const c of v.continuing || []) console.log(`  המשך עבודה קיימת: ${c.label}`);

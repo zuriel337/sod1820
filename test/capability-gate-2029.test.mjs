@@ -348,3 +348,17 @@ test("17 THE HOME PAGE (first acceptance case, ZURIEL 3.12.2026): actions, data 
   const ig = integrity({ baseBaseline: baseline, baseline, readBase: () => base, readHead: () => head, rows: undefined, now: NOW, failClosed: true });
   assert.ok(ig.problems.some(p => /home-/.test(p) && /הטענות ירדו/.test(p)), "weakening a protected home test is caught");
 });
+
+test("18 the briefing at declaration names, before work, what the closing gate will ask for (step 2): domain, owner laws, protected tests, the line to bring", async () => {
+  const { briefing } = await import("../scripts/lib/capabilityGate2029.mjs");
+  const baseline = { evidence: { home: { tests: 3, behavioral_named_in_a_workflow: ["test/home-a.test.mjs · FUNCTION · live.yml"], behavioral_not_named_in_any_workflow: ["test/home-b.browser.mjs · BROWSER", "test/home-c.test.mjs · RENDER"] } } };
+  const actionMap = { routes: [{ section: "home", path: "/", rpcs: ["r1", "r2"], writes: ["t1"], buttons: ["כפתור"] }, { section: "home", path: "/2029", rpcs: ["r1"], writes: [] }] };
+  const b = briefing(["src/pages/Home2029Page.jsx", "scripts/x.mjs"], { baseline, actionMap }), home = b.find(d => d.id === "home");
+  assert.ok(home); assert.equal(home.min, "RENDER"); assert.ok(home.owners.includes("canonical_ui_components_law"));
+  assert.deepEqual(home.surface, { routes: 2, rpcs: 2, writes: 1 }, "what is preserved, from the action map");
+  assert.deepEqual({ tests: home.baseline.tests, named: home.baseline.named, unnamed: home.baseline.unnamed }, { tests: 3, named: 1, unnamed: 2 });
+  assert.ok(home.baseline.sample.every(t => /^test\//.test(t)), "tests are named by path only");
+  assert.match(home.line, /^שימור יכולות: home · PRESERVED\(/, "the line shape the closing gate parses");
+  assert.deepEqual(briefing(["scripts/x.mjs", "docs/plan.md"], { baseline, actionMap }), [], "a file in no domain gets nothing");
+  assert.equal(briefing(["src/pages/Home2029Page.jsx"]).find(d => d.id === "home").surface, null, "without an action map it says nothing instead of inventing numbers");
+});
