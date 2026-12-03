@@ -36,7 +36,8 @@ export function buildAiFacts({ subject, methods = [], parallels = [], pair = nul
 //    engine: 'claude'|'gemini' (undefined → ברירת-מחדל בשרת). fast=true לכלים אינטראקטיביים.
 //    מחזיר טקסט-ניתוח או null (נפילה בחן — בלי מפתח/כשל).
 export async function analyze({ subject, kind = "number", engine, fast = true, again = false,
-                               facts, methods, parallels, pair, userGoal, note } = {}) {
+                               facts, methods, parallels, pair, userGoal, note, persistAnalysis } = {}) {
   const factsStr = facts || buildAiFacts({ subject, methods, parallels, pair, userGoal, note });
-  return getAiAnalysis({ kind, subject, facts: factsStr, engine, fast, again });
+  // persistAnalysis:false → private surfaces (a person's name) skip the style-learning log; undefined → getAiAnalysis' default (true).
+  return getAiAnalysis({ kind, subject, facts: factsStr, engine, fast, again, persistAnalysis });
 }

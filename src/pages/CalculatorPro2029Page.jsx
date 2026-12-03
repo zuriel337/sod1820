@@ -34,6 +34,8 @@ import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
+// Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
+const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
@@ -671,6 +673,12 @@ function ProExperience() {
               ledger={ledgerState?.ledger || null}
               sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
             />
+          ) : null}
+
+          {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
+            <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
+              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} methods={displayHebrewRows} />
+            </React.Suspense>
           ) : null}
 
           {canonicalSelection ? (
