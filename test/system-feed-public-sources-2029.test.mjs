@@ -72,3 +72,9 @@ test('a cipher published in the library is a site update: the library predicate 
   assert.ok(result.items.some(item => item.id === `cipher:${cid}`));
   assert.equal(result.sourceStates.find(state => state.source === 'ciphers').status, 'read');
 });
+test('a long owner channel message reaches Now whole: no length cap, no "partial" mark, redaction still applies',()=>{
+ const long=('פסקה ארוכה של הודעת ערוץ '.repeat(120)).trim()+'\nסוף ההודעה 1742 user@example.invalid';
+ assert.ok(long.length>2500);
+ const dto=publicChannelToSystemItem({...row,channel:'reality-code',text:long});
+ assert.ok(dto.fullText.length>2500);assert.ok(dto.fullText.includes('סוף ההודעה 1742'));assert.ok(!dto.fullText.includes('@'));assert.equal(dto.fullTextTruncated,false);
+});
