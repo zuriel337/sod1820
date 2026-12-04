@@ -83,7 +83,7 @@ for(const vp of [{width:390,height:844},{width:1440,height:900}]){
  await sw('research');await p.waitForTimeout(400);
  ok(T+'mode->research',await p.evaluate(()=>document.body.classList.contains('research')));
  ok(T+'lens follows section (eq->gem)',await p.getAttribute('[data-lens=gem]:visible','aria-pressed')==='true');
- ok(T+'method kept in url',/m=/.test(p.url())&&/lens=gem/.test(p.url()),p.url().slice(-30));
+ ok(T+'method kept in url',/method=/.test(p.url())&&/lens=gem/.test(p.url()),p.url().slice(-30));
  ok(T+'same number kept',/number\/1820/.test(p.url()));
  ok(T+'announce live',/מצב מחקר/.test(await p.textContent('#mdlive')));
  ok(T+'lens nav not duplicated (rail on desktop, inline on narrow)',await p.evaluate(()=>[...document.querySelectorAll('[data-lens=gem]')].filter(e=>e.getBoundingClientRect().width>0).length)>=1);

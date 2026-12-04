@@ -32,7 +32,7 @@ for(const vp of [{width:390,height:844},{width:1440,height:900}]){
  const nStd=await p.locator('.eqbody .cloud a').count();ok(T+'eq standard 34 shown',nStd===34,String(nStd));
  await p.click('.eqs [data-m="__all"]');const nAll=await p.locator('.eqbody a').count();ok(T+'eq all methods >=185 links',nAll>=185,String(nAll));
  await p.click('.eqs [data-m="גדול"]');ok(T+'eq גדול 26',await p.locator('.eqbody .cloud a').count()===26);
- ok(T+'hash records method',/m=/.test(p.url()));
+ ok(T+'hash records method',/method=/.test(p.url()));
  await p.click('[data-meth="גדול"]');ok(T+'method def',await p.locator('.mdef').count()===1);
  ok(T+'no h-scroll in eq',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  // verses
