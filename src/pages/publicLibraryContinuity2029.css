@@ -39,9 +39,20 @@
 .public-library29-cipher-credit{color:var(--s29-muted);font-size:var(--s29-type-small)}
 .public-library29-cipher-credit .cipher-card-date{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
 .public-library29-cipher-detail .public-library29-matrix-entry{display:inline-flex;justify-content:center;inline-size:min(100%,23rem);min-block-size:48px;color:var(--s29-ink)}
+.public-library29-matrix-slot{display:grid;gap:10px;min-inline-size:0}
+.public-library29-matrix-navigation{display:flex;justify-content:center}
+.public-library29-matrix-slot.is-open .public-library29-matrix-navigation{position:sticky;inset-block-start:calc(var(--s29-header-height,68px) + 4px);z-index:5}
+.public-library29-cipher-detail .public-library29-matrix-entry.is-quiet{background:var(--s29-panel)}
+.public-library29-cipher-detail .public-library29-matrix-entry.is-gold{
+  color:#251801;font-weight:750;border-color:var(--r29-gold);
+  background:linear-gradient(175deg,color-mix(in oklab,var(--r29-gold) 45%,#fff4cf),var(--r29-gold))
+}
 .public-library29-cipher-detail .public-library29-source-image{display:grid;place-items:center;margin:0;block-size:clamp(200px,min(52svh,70vw),520px);background:var(--s29-panel)}
 .public-library29-cipher-detail .public-library29-source-image>img{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
-.public-library29-cipher-detail #cipher-research{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 10px)}
+.public-library29-cipher-detail #cipher-research{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 10px);justify-items:center}
+.public-library29-cipher-related{justify-content:center}
+.public-library29-cipher-related:empty{display:none}
+#cipher-matrix{min-width:0}
 .public-library29-prose{display:grid;gap:16px;max-width:900px}
 .public-library29-prose>p{white-space:pre-wrap}
 .public-library29-terms{display:flex;flex-wrap:wrap;gap:8px 24px;padding-inline-start:24px;margin:0}

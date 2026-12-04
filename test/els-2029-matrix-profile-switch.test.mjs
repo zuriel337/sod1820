@@ -21,7 +21,8 @@ test("Guided/Research/Classic switch stays controlled and uses one profile model
 
 test("ELS 2029 opens in Research and mode changes do not own replay or search", async () => {
   const page = await readFile(PAGE, "utf8");
-  assert.match(page, /Els2029Page\(\{ previewAdvanced = false, publicClassic = false \}\)/);
+  assert.match(page, /OperationalEls2029Page\(\{ previewAdvanced = false, publicClassic = false, publication = null \}\)/);
+  assert.match(page, /<OperationalEls2029Page key=\{publicClassic \? "public-classic" : "full"\} \{\.\.\.props\} publicClassic=\{publicClassic\} \/>/);
   assert.match(page, /ELS_MATRIX_PROFILE\.GUIDED/);
   assert.match(page, /projectElsMatrixProfile/);
   assert.match(page, /<ElsMatrixProfileSwitch profile=\{matrixProfile\} onChange=\{setMatrixProfile\} allowed=\{guidedVisible \? null : \[ELS_MATRIX_PROFILE\.RESEARCH, ELS_MATRIX_PROFILE\.CLASSIC\]\} \/>/);
@@ -30,8 +31,12 @@ test("ELS 2029 opens in Research and mode changes do not own replay or search", 
   assert.match(page, /const researchProfile = profileModel\.profile !== ELS_MATRIX_PROFILE\.CLASSIC/);
   assert.match(page, /<Els2029Representation layers=\{replayLayers\} profile=\{matrixProfile\}/);
 
-  const replayEffect = page.slice(page.indexOf("if (publicClassic || elsState.loading || elsState.blocked || !replayKey)"), page.indexOf("const replayProjection"));
+  const replayStart = page.indexOf("if (elsState.loading || elsState.blocked || !replayKey)");
+  const replayEnd = page.indexOf("const replayProjection");
+  assert.ok(replayStart >= 0 && replayEnd > replayStart);
+  const replayEffect = page.slice(replayStart, replayEnd);
   assert.doesNotMatch(replayEffect, /matrixProfile|researchProfile/);
+  assert.match(replayEffect, /\}, \[replayKey, elsState\.loading, elsState\.blocked\]\)/);
 
   assert.match(page, /advancedResearchProfile \?\s*<aside className="sod29-inspector"/);
   assert.match(page, /aria-label="ELS adaptive action slots"/);
@@ -59,7 +64,8 @@ test("ELS 2029 public release: Classic and Research are open, Guided, AI scan an
   assert.match(page, /allowed=\{guidedVisible \? null : \[ELS_MATRIX_PROFILE\.RESEARCH, ELS_MATRIX_PROFILE\.CLASSIC\]\}/);
   assert.match(page, /return ELS_MATRIX_PROFILE\.RESEARCH;\n  \}\);/);
   assert.match(page, /<ElsRecentCiphers2029 onOpen=\{openCipher\}/);
-  assert.match(page, /const library = params\.get\("library"\)/);
+  assert.match(page, /const library = publication \? null : params\.get\("library"\)/);
+  assert.match(page, /const recordId = publication \? \(!loadsDismissed \? publication\.recordId : null\) : params\.get\("record"\)/);
   // The unified preview also offers the bounded public search; admins retain the full tool.
   assert.ok(page.includes("advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029"));
   assert.ok(page.includes("publicSearch={!registeredAdvanced}"));

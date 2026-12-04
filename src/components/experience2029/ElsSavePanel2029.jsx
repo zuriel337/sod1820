@@ -71,7 +71,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   }, [identity, matrix?.id, updating, copying, opened, restoredForm]);
   useEffect(() => setPublishOnPage(false), [intent, visible, user?.id]);
 
-  const titleId = `${uid}-title`, descId = `${uid}-desc`, hintId = `${uid}-hint`;
+  const formId = `${uid}-save`, titleId = `${uid}-title`, descId = `${uid}-desc`, hintId = `${uid}-hint`;
   const resultMessage = result?.ok
     ? (result.status === "updated" ? "הממצא השמור עודכן." : result.row?.status === "published" ? "הצופן נשמר ופורסם בספריית האתר." : result.row?.visibility === "public" && result.row?.self_published ? "הצופן נשמר ופורסם בדף שלי. אפשר לשתף את הקישור. הוספה לספרייה המרכזית נעשית בנפרד, באישור המנהל." : "הצופן נשמר פרטי. רק אתם יכולים לפתוח אותו.")
     : result?.error === "selection_changed" ? "הממצא השתנה בזמן השמירה. נסו לשמור את הממצא הנוכחי."
@@ -90,7 +90,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
       <p className="els29-native-muted">{publishing ? "כדי לפרסם ממצא, היכנסו לחשבון או הירשמו." : "אפשר לחפש ולבדוק צפנים בלי חשבון. כדי לשמור צופן ולחזור אליו, צריך להיכנס או להירשם."}</p>
       <a className="r29-btn is-primary" href={loginHref}>{publishing ? "היכנסו לחשבון כדי לפרסם" : "היכנסו לחשבון כדי לשמור"}</a>
     </div> : savedPublication ? <SavedCipherPublication key={`${user.id}:${savedPublication.id}`} row={savedPublication} user={user}
-      busy={busy || !ready} pending={pending} onPending={onPublishPending} onPublished={onPublished} /> : <form onSubmit={(event) => {
+      busy={busy || !ready} pending={pending} onPending={onPublishPending} onPublished={onPublished} /> : <form id={formId} onSubmit={(event) => {
       event.preventDefault();
       if (ready && !pending && !busy && descriptionValid && validAxisReading && (!publishing || publishOnPage)) onSave({ title: title.trim(), ...(axisReading.trim() && axisReading.trim() !== (state.termRaw || state.term) ? { axisReading: axisReading.trim() } : {}), desc: description.trim(), isPublic: !updating && publishOnPage });
     }}>
@@ -116,16 +116,16 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
             : descriptionLength < 1 ? "כתבו הסבר קצר כדי לשמור." : null}
         </p>
       </div>
-      {/* The privacy choice and the save button stay together at the bottom of the scrolling sheet, so the primary action is always reachable (ZURIEL 26.11.2026). */}
-      <div className="els29-native-save-actions">
-        {!updating ? <button type="button" className="r29-check" role="checkbox" aria-checked={publishOnPage} disabled={pending} onClick={() => setPublishOnPage(value => !value)}>
-          <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-          <span>{publishToLibrary ? "אישור לפרסום בספרייה (פתוח לכולם)" : "פרסם בדף שלי (פתוח לכולם)"}</span>
-        </button> : null}
-        <button type="submit" className="r29-btn is-primary" aria-busy={pending || undefined} disabled={!ready || pending || busy || !descriptionValid || !validAxisReading || (publishing && !publishOnPage)}>{pending ? publishing ? "מפרסם את הממצא…" : updating ? "מעדכן את הממצא…" : "שומר את הצופן…" : saveLabel}</button>
-        {!ready ? <p className="r29-hint">בחרו מופע מאומת במטריצה כדי לשמור.</p> : null}
-      </div>
     </form>}
+    {/* The sticky actions share the sheet's scroll container even when the fields start below its visible area. */}
+    {user && !savedPublication ? <div className="els29-native-save-actions">
+      {!updating ? <button type="button" className="r29-check" role="checkbox" aria-checked={publishOnPage} disabled={pending} onClick={() => setPublishOnPage(value => !value)}>
+        <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        <span>{publishToLibrary ? "אישור לפרסום בספרייה (פתוח לכולם)" : "פרסם בדף שלי (פתוח לכולם)"}</span>
+      </button> : null}
+      <button type="submit" form={formId} className="r29-btn is-primary" aria-busy={pending || undefined} disabled={!ready || pending || busy || !descriptionValid || !validAxisReading || (publishing && !publishOnPage)}>{pending ? publishing ? "מפרסם את הממצא…" : updating ? "מעדכן את הממצא…" : "שומר את הצופן…" : saveLabel}</button>
+      {!ready ? <p className="r29-hint">בחרו מופע מאומת במטריצה כדי לשמור.</p> : null}
+    </div> : null}
     {result ? <div className="els29-native-save-result">
       <p className="r29-status els29-native-save-status" data-state={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"}>{resultMessage}</p>
       {result.ok ? <div className="r29-btn-group">

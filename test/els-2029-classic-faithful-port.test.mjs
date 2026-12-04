@@ -33,7 +33,9 @@ test("Classic 2029 mounts a native workspace instead of exposing the old full if
 
   assert.match(nativeClassic, /data-els-native-classic="v4"/);
   assert.match(nativeClassic, /aria-label=\{unifiedWorkspace \? "חיפוש צופן חדש" : "חיפוש ELS"\}/);
-  assert.match(nativeClassic, /<MatrixControls state=\{engineState\} onControl=\{requestControl\} busy=\{searchPending \|\| \["searching", "verifying"\]\.includes\(operations\.findings\?\.status\)\} \/>/);
+  assert.match(nativeClassic, /const matrixControlsBusy = searchPending \|\| \["searching", "verifying"\]\.includes\(operations\.findings\?\.status\)/);
+  assert.match(nativeClassic, /<MatrixControls state=\{engineState\} onControl=\{requestControl\} busy=\{matrixControlsBusy\} separateViewControls=\{unifiedWorkspace\} \/>/);
+  assert.match(nativeClassic, /<MatrixZoomControls state=\{engineState\} onControl=\{requestControl\} active=\{matrixActive && !matrixControlsBusy\} \/>/);
   assert.match(nativeClassic, /<MatrixSnapshot state=\{displayState\}/);
   assert.match(nativeClassic, /<FindingsRail/);
 });

@@ -30,8 +30,12 @@ test("fullscreen is the same interface re-laid: the page's own tool strip carrie
   assert.equal((native.match(/className="els29-native-toolstrip"/g) || []).length, 1, "one tool strip, on the page and in fullscreen");
   const strip = native.slice(native.indexOf('<div className="els29-native-toolstrip"'), native.indexOf('<div ref={panelRef}'));
   assert.match(strip, /\{fullscreen \? <>\s*<button type="button" className="els29-fs-window" aria-pressed=\{fsQueryOpen\} aria-controls="els29-query"/);
-  assert.match(strip, /data-tool-action="discovery"[\s\S]*aria-expanded=\{researchToolsOpen\} aria-controls="els29-discovery-panel"/);
-  assert.match(strip, /researchToolsOpen \? setResearchToolsOpen\(false\) : openTool\("discovery", event\.currentTarget\)/);
+  assert.equal((native.match(/data-tool-action="discovery"/g) || []).length, 1);
+  assert.match(native, /const discoveryTool = researchWorkspace \? <button[\s\S]*?data-tool-action="discovery"[^\n]*aria-expanded=\{researchToolsOpen\} aria-controls="els29-discovery-panel"\s+onClick=\{event => researchToolsOpen \? closeDiscoveryDetails\(\) : openTool\("discovery", event\.currentTarget\)\}/);
+  assert.match(native, /const closeDiscoveryDetails = \(\) => \{\s*setResearchToolsOpen\(false\)/);
+  assert.match(native, /\{toolsByMatrix \? <div className="els29-matrix-secondary-tools r29"[^\n]*\n\s*\{matrixTools\.slice\(0, 2\)\}\s*\{researchModeAction\}\s*\{discoveryTool\}/);
+  assert.match(strip, /\{!toolsByMatrix \? discoveryTool : null\}/);
+  assert.match(native, /const toolsByMatrix = unifiedWorkspace && matrixActive && !fullscreen && !cameraFullscreen && !presentationView/);
   assert.match(strip, /\{fullscreen \? <button type="button" className="els29-fs-exit" onClick=\{exitFullscreen\}/);
   // The search window and discovery inspector reuse the page's own elements.
   assert.match(native, /className=\{`els29-native-query\$\{fsQueryOpen \? " is-fs-open" : ""\}\$\{unifiedWorkspace /);
