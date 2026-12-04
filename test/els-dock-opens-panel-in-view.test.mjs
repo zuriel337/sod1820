@@ -11,7 +11,7 @@ test("a tool opened from the bottom dock brings its panel into view on wide scre
   assert.match(native, /const narrow = window\.matchMedia\("\(max-width:980px\)"\)\.matches;/);
   assert.match(native, /if \(openingAttached && !narrow\) \{[\s\S]*?stageTop < parseFloat\(getComputedStyle\(stage\)\.scrollMarginTop\) \|\| stageTop > window\.innerHeight - 140\)\) \{\s*stage\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\)/);
   // The wrapper can contain two inspectors; scroll the requested tool's panel.
-  assert.match(native, /else if \(!openingAttached && \(narrow \|\| panelOffScreen\(\)\)\) \{\s*panelRef\.current\?\.querySelector\("#els29-context-panel"\)\?\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\)/);
+  assert.match(native, /else if \(!fullscreen && !openingAttached && \(narrow \|\| panelOffScreen\(\)\)\) \{\s*panelRef\.current\?\.querySelector\("#els29-context-panel"\)\?\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\)/);
 });
 
 test("pressing the open tool closes it only when its panel is visible", () => {

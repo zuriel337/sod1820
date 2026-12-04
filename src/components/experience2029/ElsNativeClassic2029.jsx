@@ -433,7 +433,16 @@ function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFin
   </div>;
 }
 
-function MatrixControls({ state, onControl, busy }) {
+function MatrixZoomControls({ state, onControl, active }) {
+  const zoom = clampZoom(state?.ui?.zoom ?? 1);
+  return <div className="els29-native-view-controls" dir="ltr" role="group" aria-label="זום במטריצה">
+    <button type="button" className="r29-btn is-icon is-gold" disabled={!active || zoom <= ZOOM_MIN} onClick={() => onControl("zoom-out")} aria-label="הקטן מטריצה">−</button>
+    <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+    <button type="button" className="r29-btn is-icon is-gold" disabled={!active || zoom >= ZOOM_MAX} onClick={() => onControl("zoom-in")} aria-label="הגדל מטריצה">+</button>
+  </div>;
+}
+
+function MatrixControls({ state, onControl, busy, separateViewControls }) {
   const active = !busy && state?.status === "ok" && state?.verification?.state === "MATCH";
   const cross = Boolean(state?.search?.results?.items?.length);
   const count = Number(cross ? state.search.zones : state?.search?.occurrences?.total ?? state?.occurrence?.count) || 0;
@@ -442,7 +451,6 @@ function MatrixControls({ state, onControl, busy }) {
   const move = (delta) => cross
     ? onControl("meeting-select", { setId: state.search.results.id, index: (index + delta + count) % count })
     : onControl(delta < 0 ? "occurrence-prev" : "occurrence-next");
-  const zoom = clampZoom(state?.ui?.zoom ?? 1);
   const fit = Boolean(state?.ui?.fit);
 
   return <div className="els29-native-controls r29" role="group" aria-label="שליטה במטריצת ELS">
@@ -451,11 +459,7 @@ function MatrixControls({ state, onControl, busy }) {
       <span>{count ? <>{cross ? "מפגש " : ""}<bdi>{current}/{count}</bdi></> : "—"}</span>
       <button type="button" className="r29-btn is-icon is-quiet" disabled={!active || count < 2} onClick={() => move(1)} aria-label={cross ? "מפגש הבא" : "מופע הבא"}><bdi dir="ltr" aria-hidden="true">‹</bdi></button>
     </div>
-    <div className="els29-native-view-controls" dir="ltr" role="group" aria-label="זום במטריצה">
-      <button type="button" className="r29-btn is-icon is-gold" disabled={!active || zoom <= ZOOM_MIN} onClick={() => onControl("zoom-out")} aria-label="הקטן מטריצה">−</button>
-      <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-      <button type="button" className="r29-btn is-icon is-gold" disabled={!active || zoom >= ZOOM_MAX} onClick={() => onControl("zoom-in")} aria-label="הגדל מטריצה">+</button>
-    </div>
+    {!separateViewControls ? <><MatrixZoomControls state={state} onControl={onControl} active={active} />
     <div className="els29-native-view-options">
       <button type="button" className="r29-btn is-gold" disabled={!active} aria-pressed={fit} onClick={() => onControl("fit-toggle")}>
         <NavigationIcon2029 name={fit ? "expand" : "front"} size={16} />{fit ? "גודל חופשי" : "התאם למסך"}
@@ -463,7 +467,7 @@ function MatrixControls({ state, onControl, busy }) {
       <button type="button" className={`r29-btn ${state?.ui?.hideMain ? "is-gold" : "is-primary"}`} disabled={!active} aria-pressed={!state?.ui?.hideMain} onClick={() => onControl("axis-visibility")}>
         <NavigationIcon2029 name="research" size={16} />סימון הציר
       </button>
-    </div>
+    </div></> : null}
   </div>;
 }
 
@@ -471,12 +475,12 @@ function MatrixControls({ state, onControl, busy }) {
 // The engine keeps the letters, coordinates and verification for every layout.
 const ROW_GAP_LABELS = ["רגיל", "רווח של שורה אחת", "רווח של שתי שורות", "רווח של שלוש שורות", "רווח של ארבע שורות"];
 
-function MatrixSideRail({ active, fold, onFold, fullscreen, onFullscreen }) {
-  return <div className="els29-native-side-rail r29" role="group" aria-label="מסך מלא ופריסת שורות">
-    <button type="button" className={`els29-fs-toggle r29-btn is-icon ${fullscreen ? "is-primary" : "is-gold"}`} disabled={!active && !fullscreen} aria-pressed={fullscreen} onClick={onFullscreen} aria-label={fullscreen ? "יציאה ממסך מלא" : "מסך מלא"} title={fullscreen ? "יציאה ממסך מלא" : "מטריצה במסך מלא"}>
+function MatrixSideRail({ active, fold, onFold, fullscreen, onFullscreen, showFullscreen = true }) {
+  return <div className="els29-native-side-rail r29" role="group" aria-label={showFullscreen ? "מסך מלא ופריסת שורות" : "פריסת שורות"}>
+    {showFullscreen ? <><button type="button" className={`els29-fs-toggle r29-btn is-icon ${fullscreen ? "is-primary" : "is-gold"}`} disabled={!active && !fullscreen} aria-pressed={fullscreen} onClick={onFullscreen} aria-label={fullscreen ? "יציאה ממסך מלא" : "מסך מלא"} title={fullscreen ? "יציאה ממסך מלא" : "מטריצה במסך מלא"}>
       <NavigationIcon2029 name={fullscreen ? "back" : "expand"} size={18} />
     </button>
-    <hr aria-hidden="true" />
+    <hr aria-hidden="true" /></> : null}
     <small>שורות רווח</small>
     <select className="els29-rail-select" aria-label="ריווח שורות" value={fold.option?.between ?? 0} disabled={!active}
       onChange={event => {
@@ -1009,7 +1013,7 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
   </div>;
 }
 
-export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, publicationEntry = false, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
+export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
   const { user, isAdmin, verified, loading: authLoading } = useAuth();
   const [query, setQuery] = useState(clean(initialSeed));
@@ -1362,6 +1366,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const highlightedFinding = unifiedWorkspace && (discoveryMode && activePresentation ? currentStep
     : activeWordFrame && !activeWordFrame.axisWord ? activeWordFrame
     : manualReading?.finding ? readingFindings.find(step => step.label === manualReading.finding) : null);
+  const highlightedFindingColor = highlightedFinding && (highlightedFinding.color
+    || projectFindingColor(engineState?.findings?.find(item => item.t === highlightedFinding.label)?.color, palette));
   useEffect(() => {
     const strip = readingStrip.current;
     if (!activeWordFrame || !strip || strip.scrollWidth <= strip.clientWidth) return;
@@ -1537,12 +1543,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     // The result panel and the new matrix enter the layout together. Align the committed panel, not the geometry from the preceding search.
     const frame = requestAnimationFrame(() => {
       resultsScrollRequest.current = null;
-      if (anchoredMatrixPanel || !window.matchMedia("(max-width:980px)").matches) return;
+      if (fullscreen || anchoredMatrixPanel || !window.matchMedia("(max-width:980px)").matches) return;
       const panel = panelRef.current?.querySelector("#els29-context-panel");
       if (panel?.getClientRects().length) panel.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, activeTool, operations.search, anchoredMatrixPanel]);
+  }, [active, activeTool, operations.search, anchoredMatrixPanel, fullscreen]);
   const panelOffScreen = () => {
     const rect = panelRef.current?.getBoundingClientRect();
     return Boolean(rect) && rect.height > 0 && (rect.top > window.innerHeight - 140 || rect.bottom < 140);
@@ -1564,6 +1570,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       if (trigger) requestAnimationFrame(() => researchToolsRef.current?.scrollIntoView({ block: "nearest" }));
       return;
     }
+    if (fullscreen && trigger) setFsQueryOpen(false);
     if (tool === "research") setSaveIntent(saveIntent);
     if (quickDiscoveryOpen) {
       setQuickDiscoveryOpen(false);
@@ -1579,7 +1586,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         if (stage && (stageTop < parseFloat(getComputedStyle(stage).scrollMarginTop) || stageTop > window.innerHeight - 140)) {
           stage.scrollIntoView({ block: "start", behavior: "instant" });
         }
-      } else if (!openingAttached && (narrow || panelOffScreen())) {
+      } else if (!fullscreen && !openingAttached && (narrow || panelOffScreen())) {
         panelRef.current?.querySelector("#els29-context-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
       }
       const wordForm = focusWord && panelRef.current?.querySelector(".els29-native-finding-add");
@@ -1674,7 +1681,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       })),
     ],
   }), [activeTool, classicOpen, guidedProfile]);
-  const hasSystemDock = useSystemToolDock2029(active && !discoveryView && !presentationView ? dockProjection : null);
+  const hasSystemDock = useSystemToolDock2029(active && !unifiedWorkspace && !discoveryView && !presentationView ? dockProjection : null);
   useEffect(() => {
     if (!active || (!activeTool && !anchoredMatrixPanel) || classicOpen || (discoveryView && !anchoredMatrixPanel) || presentationView) return;
     const onKey = (event) => {
@@ -1808,6 +1815,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (!matrix) return;
     setQuery(matrix.search_term || "");setClassicOpen(false);setLoadError(null);
     setResearchOpen(false);
+    if (unifiedWorkspace) {
+      setActiveTool(null);
+      setMatrixPanelExpanded(false);
+      setQuickDiscoveryOpen(false);
+      if (!discoveryId) setResearchToolsOpen(false);
+    }
     setSearchRequest(null);setFindingsRequest(null);setOperations({ search: null, findings: null });
     setSaveResult(null);
     const view = matrix.positions?.view || {};
@@ -2528,7 +2541,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       <button type="button" className="r29-btn is-gold els29-matrix-discover"
         disabled={!presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null}
         aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />גלה עוד ממצאים</button>
-      {!sideRail || cameraFullscreen ? <button type="button" className="r29-btn is-icon is-quiet"
+      {!fullscreen && !inlinePlayer ? <button type="button" className="r29-btn is-icon is-quiet"
         aria-label={fullscreen || cameraFullscreen ? "יציאה ממסך מלא" : "מסך מלא"}
         onClick={cameraFullscreen ? toggleCameraFullscreen : toggleFullscreen}>
         <NavigationIcon2029 name={fullscreen || cameraFullscreen ? "back" : "expand"} size={18} />
@@ -2537,12 +2550,15 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     </div>
     <div className="els29-matrix-discovery-outcome" hidden={!discoveryStatus}>
       <span className="els29-matrix-discovery-status" role="status">{discoveryStatus}</span>
+      {currentDiscoveryResults?.coverage?.cumulative && !quickDiscovery && !discoveryMoving ? <small>
+        <bdi>{currentDiscoveryResults.coverage.completedSegments}/{currentDiscoveryResults.coverage.totalSegments}</bdi> מקטעים נבדקו · <bdi>{currentDiscoveryResults.coverage.uniqueCandidates}</bdi> מועמדים בסריקה
+      </small> : null}
       {currentDiscoveryResults && !quickDiscovery && !matrixBusy && !discoveryMoving
         ? <button type="button" className="r29-btn is-quiet" aria-expanded={quickDiscoveryOpen && researchToolsOpen}
           aria-controls="els29-discovery-panel" onClick={openAllDiscoveries}>לכל הגילויים</button> : null}
     </div>
   </div> : null;
-  const poster = compactWorkspace && buildingMatrix ? (publicationEntry ? matrix?.positions?.shapeUrl : cipherMediaPreview(matrix, 768)) : null;
+  const poster = compactWorkspace && buildingMatrix ? (publicationEntry ? publicationPoster || matrix?.positions?.shapeUrl : cipherMediaPreview(matrix, 768)) : null;
   const [failedPoster, setFailedPoster] = useState(null);
   const openingPoster = poster && poster !== failedPoster ? poster : null;
   const openingAnchors = openingPoster && Array.isArray(matrix?.anchor_numbers)
@@ -2676,8 +2692,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 </select>
               </label> : null}
               {engineState?.search?.zones ? <span className="els29-native-occ-badge">מפגש {engineState.search.zoneIndex + 1}/{engineState.search.zones}</span> : engineState?.occurrence?.count ? <span className="els29-native-occ-badge">מופע {engineState.search?.occurrences?.selectedOrdinal || (engineState.occurrence.index || 0) + 1}/{engineState.search?.occurrences?.total || engineState.occurrence.count}</span> : null}
-              <button type="button" className={`els29-native-niqqud r29-btn ${engineState?.ui?.niqqud ? "is-primary" : "is-gold"}`} aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
-                title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button>
+              {!unifiedWorkspace ? <button type="button" className={`els29-native-niqqud r29-btn ${engineState?.ui?.niqqud ? "is-primary" : "is-gold"}`} aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
+                title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button> : null}
               <label className="els29-native-window-size">{!projectedOption && engineState?.ui?.windowRequested === "legacy" ? "החיפוש הבא" : "חלון חיפוש"}
                 <select aria-label="גודל חלון החיפוש" value={windowSize} disabled={searchPending || (!projectedOption && advancedCrossActive) || ["searching", "verifying"].includes(operations.findings?.status)}
                   title={projectedOption ? "משנה את מספר השורות לסריקה סביב המקום הנוכחי" : advancedCrossActive ? "את חלון ההצלבה המתקדמת משנים בכלים המתקדמים" : "שינוי הגודל מפעיל חיפוש חדש באותם מונחים"}
@@ -2691,8 +2707,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
               {engineState?.ui?.niqqud && activeScope === "tanakh" ? <span>ניקוד לתורה בלבד</span> : null}
             </div>
           </div>;
-  const matrixControls = <MatrixControls state={engineState} onControl={requestControl} busy={searchPending || ["searching", "verifying"].includes(operations.findings?.status)} />;
-  const presentationModes = <div className="els29-matrix-mode-buttons r29">{tourAction}{stepAction}{filmAction}</div>;
+  const matrixControlsBusy = searchPending || ["searching", "verifying"].includes(operations.findings?.status);
+  const matrixControls = <MatrixControls state={engineState} onControl={requestControl} busy={matrixControlsBusy} separateViewControls={unifiedWorkspace} />;
+  const presentationModes = <div className="els29-matrix-mode-buttons r29">{tourAction}{stepAction}{unifiedWorkspace ? null : filmAction}</div>;
   const matrixResearchControls = <>
     {presentationModes}
     {matrixHeader}{matrixControls}
@@ -2705,7 +2722,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const endPresentation = <button type="button" className="r29-btn is-quiet" onClick={() => {
     closePresentation();
     if (unifiedWorkspace && !cameraFullscreen) requestAnimationFrame(() => watchButton.current?.focus({ preventScroll: true }));
-  }}>{compactPlayback ? "חזרה לצופן" : "סיים הצגה"}</button>;
+  }}>{unifiedWorkspace || !compactPlayback ? "סיים הצגה" : "חזרה לצופן"}</button>;
   const playerOptions = <><button type="button" className="r29-btn is-quiet" onClick={toggleCameraFullscreen}>{cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}</button>{endPresentation}</>;
   const compactPlayer = compactPlayback ? <>
     {reducedCameraMotion || fullscreen ? <>
@@ -2719,9 +2736,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     </button> : null}
     {unifiedWorkspace && fullscreen && filmMode ? playbackRate : null}
     {endPresentation}
-    {unifiedWorkspace ? <button type="button" className="r29-btn is-icon is-quiet" onClick={toggleFullscreen}
-      aria-label={fullscreen ? "צא ממסך מלא" : "מסך מלא"} title={fullscreen ? "צא ממסך מלא" : "מסך מלא"}>
-      <NavigationIcon2029 name={fullscreen ? "back" : "expand"} size={18} />
+    {unifiedWorkspace && !fullscreen ? <button type="button" className="r29-btn is-icon is-quiet" onClick={toggleFullscreen}
+      aria-label="מסך מלא" title="מסך מלא">
+      <NavigationIcon2029 name="expand" size={18} />
     </button> : null}
     {wordsMode ? <p className="els29-compact-word" data-reading-accent={activeWordFrame?.axisWord ? "true" : undefined} role="status" aria-live={activePresentation.auto ? "off" : "polite"}>
       {presentationPlan.steps[activePresentation.index]?.label}
@@ -2731,21 +2748,18 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     onKeyDown={event => { if (event.key === "Escape" && !fullscreen && !cameraFullscreen) closePresentation(); }}>{compactPlayer}</div> : null;
   const watchAction = <button ref={watchButton} type="button" data-els-control="watch" className="r29-btn is-gold" disabled={!cameraAvailable}
     onClick={() => { pauseCamera(); beginWords(); }}><NavigationIcon2029 name="video" />צפה בצופן</button>;
-  const changeResearchMode = event => {
+  const changeResearchMode = () => {
     presentationReturn.current = null;
     closePresentation();
     setQuickDiscovery(null);
     setQuickDiscoveryOpen(false);
     onResearchProfileChange?.(!researchWorkspace);
-    if (researchWorkspace || fullscreen) {
-      closeTool();
-      setResearchToolsOpen(false);
-    } else {
-      discoveryTriggerRef.current = event.currentTarget;
-      openTool("discovery");
-    }
+    setActiveTool(null);
+    setMatrixPanelExpanded(false);
+    setResearchToolsOpen(false);
+    setFsQueryOpen(false);
   };
-  const researchModeAction = <button type="button" className={`r29-btn els29-matrix-mode ${researchWorkspace ? "is-gold" : "is-primary"}`}
+  const researchModeAction = <button type="button" className="r29-btn els29-matrix-mode is-primary"
     aria-pressed={researchWorkspace} data-els-control="research_mode" onClick={changeResearchMode}>
     <NavigationIcon2029 name={researchWorkspace ? "back" : "research"} />
     <span>{researchWorkspace ? "חזור לצפייה" : "פתח למחקר"}</span>
@@ -2753,6 +2767,15 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const MatrixTitle = unifiedWorkspace ? "h2" : "h1";
   const matrixShare = <ElsMatrixShare2029 state={engineState}
     title={savedAxisMatches ? matrix?.title : undefined} axisReading={savedAxisMatches ? matrix?.positions?.axisReading : undefined} disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)} />;
+  const surfaceSizeControls = <>
+    <button type="button" aria-pressed={surfaceHeight === 0 && !heightExpanded} onClick={() => { setSurfaceHeight(0); setHeightExpanded(false); }}>גובה רגיל</button>
+    <button type="button" aria-pressed={surfaceHeight === 0 && heightExpanded} onClick={() => { setSurfaceHeight(0); expandStage(true); }}>גובה מרווח</button>
+    <button type="button" aria-pressed={surfaceHeight === 100} onClick={() => setSurfaceHeight(100)}>לפי גובה המסך</button>
+    <label>גובה מותאם<input type="range" aria-label="גובה משטח מותאם" min="60" max="160" step="5" value={surfaceHeight || 100}
+      onChange={event => setSurfaceHeight(Number(event.target.value))} /></label>
+    <small>{surfaceHeight ? `גובה מותאם: ${surfaceHeight}% מגובה המסך` : heightExpanded ? "גובה מרווח לפי גודל המסך" : "גובה רגיל לפי גודל המסך"}</small>
+    {matrixActive && foldOptionList.every(option => option.base) ? <small>בדילוג {engineState.axis.skip} אין חלוקה מדויקת לרווח של 1–4 שורות השומרת על הציר בטור אחד. הדילוג צריך להתחלק ב־2, 3, 4 או 5.</small> : null}
+  </>;
 
   const savedCipherLayers = matrixActive && savedAxisMatches && !classicOpen && !fullscreen && !cameraFullscreen ? <section className="els29-saved-cipher-layers" aria-label="שכבות הצופן השמור">
           {unifiedWorkspace ? savedMeaning?.links.length || savedMeaning?.dates.length ? <details>
@@ -2775,7 +2798,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             {readingFindings.map(step => <button key={step.label} type="button" disabled={!cameraAvailable}
               onClick={() => focusReadingFinding(step)}>{step.label}</button>)}
             <p><a href={"/gematria?q=" + encodeURIComponent(matrix.search_term)}>גימטריה של ציר הצופן</a>
-              {matrix.visibility === "public" && matrix.slug ? <> · <a href={"/codes/" + encodeURIComponent(matrix.slug)}>לפרסום הצופן בספרייה</a></> : null}</p>
+              {!unifiedWorkspace && matrix.visibility === "public" && matrix.slug ? <> · <a href={"/codes/" + encodeURIComponent(matrix.slug)}>לפרסום הצופן בספרייה</a></> : null}</p>
           </details>
         </section> : null;
   const toolsByMatrix = unifiedWorkspace && matrixActive && !fullscreen && !cameraFullscreen && !presentationView;
@@ -2784,16 +2807,22 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     : engineState?.search?.occurrences?.total ?? engineState?.occurrence?.count) || 0;
   const matrixTools = [["findings", toolsByMatrix ? "סריקה במטריצה" : "סריקה וממצאים", "els"],
     ["results", toolsByMatrix ? resultsLabel : "תוצאות", "posts"], ["research", "שמירה", "books"]].map(([tool, label, icon]) => <button
-    type="button" key={tool} className={toolsByMatrix && tool !== "research" ? "r29-btn is-quiet" : undefined}
+    type="button" key={tool} className={unifiedWorkspace && tool !== "research" ? "r29-btn is-primary" : undefined}
     data-tool-action={tool} aria-label={label} title={label}
-    aria-expanded={activeTool === tool} aria-controls="els29-context-panel"
+    aria-expanded={activeTool === tool && !fsQueryOpen} aria-controls="els29-context-panel"
     onClick={event => {
-      if (activeTool === tool && !classicOpen) closeTool();
+      if (activeTool === tool && !classicOpen && !fsQueryOpen) closeTool();
       else openTool(tool, event.currentTarget);
     }}
   ><NavigationIcon2029 name={icon} /><small>{tool === "findings" && !toolsByMatrix ? "סריקה" : label}</small>
     {toolsByMatrix && tool === "results" && resultsCount > 0 ? <bdi className="els29-matrix-result-count">{resultsCount}</bdi> : null}
   </button>);
+  const discoveryTool = researchWorkspace ? <button ref={discoveryToolRef} type="button"
+    className={toolsByMatrix ? "r29-btn is-primary els29-discovery-trigger" : "els29-discovery-trigger"}
+    data-tool-action="discovery" aria-label="כלי מחקר" aria-expanded={researchToolsOpen} aria-controls="els29-discovery-panel"
+    onClick={event => researchToolsOpen ? closeDiscoveryDetails() : openTool("discovery", event.currentTarget)}>
+    <NavigationIcon2029 name="discovery" /><small>{lexiconPhase ? "סורק" : toolsByMatrix ? "כלי מחקר" : "גילוי"}</small>
+  </button> : null;
   const selectSearchResult = (action, value) => {
     if (anchoredMatrixPanel && window.matchMedia("(max-width:980px)").matches && ["occurrence-select", "meeting-select"].includes(action)) closeTool();
     requestControl(action, value);
@@ -2801,8 +2830,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const expandMatrixPanel = anchoredMatrixPanel ? <button type="button" className="els29-expand-matrix-panel"
     aria-pressed={matrixPanelExpanded} onClick={() => setMatrixPanelExpanded(value => !value)}>{matrixPanelExpanded ? "צמצם" : "הרחב"}</button> : null;
   const quickDiscoveryView = unifiedWorkspace && !researchWorkspace && researchToolsOpen;
-  const publicDiscussionHref = savedAxisMatches && matrix?.slug && matrix.visibility === "public" && (matrix.status === "published" || matrix.self_published)
-    ? `/codes/${encodeURIComponent(matrix.slug)}#cipher-research` : null;
   const publicationRow = savedMatrixMatchesAxis(saveResult?.row, engineState) ? saveResult.row : savedAxisMatches ? matrix : null;
   const canOfferPublication = !unifiedWorkspace || Boolean(draftOwner && (!publicationRow || (
     publicationRow.owner_user_id === draftOwner && publicationRow.visibility === "private"
@@ -2850,9 +2877,83 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const omitted = currentFindingOrder?.omitted || [];
     setFindingOrder({ key: findingOrderKey, order, omitted: target ? omitted : [...omitted, label], previous });
   };
+  const matrixViewControls = <footer className={`els29-native-bottom-controls${unifiedWorkspace ? " els29-unified-view-toolbar" : ""}`}
+    hidden={unifiedWorkspace ? !matrixActive || classicOpen : presentationView || (discoveryView && !compactWorkspace)} role="group" onClickCapture={pauseCamera} aria-label="תצוגת המטריצה">
+    {unifiedWorkspace ? <MatrixZoomControls state={engineState} onControl={requestControl} active={matrixActive && !matrixControlsBusy} /> : null}
+    {unifiedWorkspace || (compactWorkspace && discoveryView) ? null : researchProfile ? <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
+      ref={surfaceSizeTrigger} aria-label="גודל משטח המחקר" aria-expanded={surfaceSizeOpen} aria-controls="els29-surface-size"
+      onClick={() => setSurfaceSizeOpen(value => !value)}><NavigationIcon2029 name="tools" /><span>משטח</span></button> :
+    <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
+      aria-label={heightExpanded ? "חזור לגובה הרגיל" : "הגדל גובה ב־50%"}
+      title={heightExpanded ? "חזור לגובה הרגיל" : "הגדל את גובה המטריצה ב־50%"}
+      aria-pressed={heightExpanded} onClick={() => expandStage(!heightExpanded)}>
+      <bdi dir="ltr">{heightExpanded ? "100%" : "+50%"}</bdi><span>{heightExpanded ? "רגיל" : "גובה"}</span>
+    </button>}
+    {!unifiedWorkspace && !discoveryView ? <button type="button" className="els29-matrix-quick-action" aria-label="סימון חופשי"
+      aria-pressed={!!engineState?.ui?.selMode} disabled={!matrixActive || searchPending}
+      onClick={() => requestSelection("selection-mode")}><NavigationIcon2029 name="check" /><span>סימון</span></button> : null}
+    {unifiedWorkspace || !discoveryView ? matrixShare : null}
+    <button ref={matrixOptionsTriggerRef} type="button" className="els29-matrix-quick-action els29-matrix-more-trigger"
+      aria-label="עוד אפשרויות תצוגה" aria-expanded={matrixOptionsOpen} aria-controls="els29-matrix-display-options"
+      onClick={() => setMatrixOptionsOpen(value => !value)}><NavigationIcon2029 name="tools" /><span>עוד</span></button>
+    {researchProfile && !unifiedWorkspace ? <div id="els29-surface-size" className="els29-matrix-display-options" hidden={!surfaceSizeOpen || fullscreen}
+      role="group" aria-label="הגדרות גודל משטח המחקר" onKeyDown={event => {
+        if (event.key === "Escape") { event.stopPropagation(); setSurfaceSizeOpen(false); surfaceSizeTrigger.current?.focus(); }
+      }}>
+      {surfaceSizeControls}
+    </div> : null}
+    <div id="els29-matrix-display-options" className="els29-matrix-display-options" hidden={!matrixOptionsOpen}
+      role="group" aria-label="אפשרויות תצוגת המטריצה"
+      onKeyDown={event => { if(event.key === "Escape") { event.stopPropagation();setMatrixOptionsOpen(false);matrixOptionsTriggerRef.current?.focus(); } }}>
+    {!unifiedWorkspace && compactWorkspace && discoveryView ? <>{matrixShare}<button type="button" disabled={!matrixActive} onClick={toggleFullscreen}>{fullscreen ? "יציאה ממסך מלא" : "מסך מלא"}</button></> : null}
+    {unifiedWorkspace && !fullscreen ? researchProfile
+      ? <details className="els29-unified-surface-options"><summary>גודל משטח המחקר</summary>{surfaceSizeControls}</details>
+      : <button type="button" aria-pressed={heightExpanded} onClick={() => expandStage(!heightExpanded)}>{heightExpanded ? "חזור לגובה הרגיל" : "הגדל גובה ב־50%"}</button> : null}
+    {unifiedWorkspace ? <button type="button" aria-label="סימון חופשי" aria-pressed={!!engineState?.ui?.selMode}
+      disabled={!matrixActive || searchPending} onClick={() => requestSelection("selection-mode")}>סימון חופשי</button> : null}
+    <button type="button" aria-label="התאם מטריצה למסך" aria-pressed={!!engineState?.ui?.fit}
+      disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)}
+      onClick={() => requestControl("fit-toggle")}>התאמה למסך</button>
+    <button type="button" aria-pressed={!!engineState?.ui?.heat} disabled={!matrixActive}
+      title="צפיפות סביב אותיות הציר והממצאים המאומתים" onClick={() => requestControl("heat-toggle")}>מפת חום</button>
+    <button type="button" aria-label="סימון הציר הראשי" aria-pressed={!engineState?.ui?.hideMain}
+      disabled={!matrixActive} onClick={() => requestControl("axis-visibility")}>
+      {engineState?.ui?.hideMain ? "הצג ציר" : "סימון הציר"}
+    </button>
+    <button type="button" aria-pressed={classicGlyphs} onClick={() => setClassicGlyphs((value) => !value)}>אותיות קלאסיות</button>
+    {/* ZURIEL 18.11.2026: vowels also among these display options, in Classic and Research and in fullscreen (where the status row above
+        the matrix is hidden). The same engine control as the status-row button; the name differs only so the two stay distinguishable. */}
+    <button type="button" aria-label="ניקוד במטריצה" aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
+      title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button>
+    <button type="button" aria-label="הדגש פסוק במטריצה" aria-pressed={verseRead} disabled={!matrixActive} onClick={toggleVerseRead}>הדגש פסוק</button>
+    {verseRead ? <small role="status">{verseHighlight ? `${verseHighlight.ref} — המילים מודגשות לסירוגין בתכלת ובכתום.` : "געו באות במטריצה כדי להדגיש את הפסוק שלה."}</small> : null}
+    {engineState?.ui?.heat ? <small>מפת החום מציגה צפיפות סביב האותיות המסומנות.</small> : null}
+    {engineState?.ui?.niqqud && activeScope === "tanakh" ? <small>הניקוד קיים לתורה בלבד; בשאר התנ״ך האותיות נשארות ללא ניקוד.</small> : null}
+    </div>
+  </footer>;
   return <section ref={sectionRef} data-els-native-telemetry="v1" onClickCapture={event=>captureElsUi(event,telemetrySource())} onChangeCapture={event=>captureElsUi(event,telemetrySource())} className={`els29-native-classic${matrixFirst ? " is-matrix-first" : ""}${compactWorkspace ? " is-compact-workspace" : ""}${unifiedWorkspace ? " r29 is-unified-workspace" : ""}${presentationView ? " is-cipher-presenting" : ""}${discoveryView ? " is-discovery-view" : matrixFirst ? " is-research-view" : ""}${fullscreen ? " is-fullscreen" : ""}${heightExpandedInView ? " is-height-expanded" : ""}${guidedProfile ? " is-guided-surface" : ""}${guidedMatrixOpen ? " is-guided-matrix-open" : ""}`}
     data-els-native-classic="v4" {...(guidedProfile ? { "data-els-guided-result-surface": "results-first-v1" } : {})}
     style={{ ...(researchProfile && !fullscreen && surfaceHeight ? { "--els29-stage-height": `max(300px, calc(${surfaceHeight}dvh - 140px))` } : !fullscreen && heightExpandedInView && expandedStageHeight ? { "--els29-stage-height": `${expandedStageHeight}px` } : {}), "--els29-canvas": palette.matrix.surface, "--els29-letter-ink": palette.matrix.ink, "--els29-frame": palette.matrix.frame, "--els29-axis": palette.matrix.axis, "--els29-mark-ink": palette.matrix.onMark }}>
+    {unifiedWorkspace ? <style>{`
+      .els29-unified-view-toolbar:not([hidden]) {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px}
+      .els29-unified-view-toolbar .els29-native-view-controls {justify-content:center; font-variant-numeric:tabular-nums}
+      .els29-unified-view-toolbar .els29-native-view-controls span {min-inline-size:4ch; text-align:center}
+      .els29-unified-view-toolbar .els29-native-view-controls button {font-size:1.25rem}
+      .els29-native-classic .els29-unified-view-toolbar > button {display:inline-flex; align-items:center; justify-content:center; min-block-size:44px; padding:5px 8px}
+      .els29-unified-view-toolbar .els29-native-view-controls button,.els29-unified-view-toolbar > button {
+        border-color:color-mix(in srgb,var(--r29-gold) 38%,var(--s29-line)); background:var(--s29-panel-soft);
+      }
+      .els29-unified-view-toolbar > :is(.els29-matrix-display-options,.els29-matrix-share) {flex-basis:100%}
+      .els29-unified-view-toolbar .els29-unified-surface-options {grid-column:1/-1}
+      .els29-unified-surface-options summary {cursor:pointer; padding:8px}
+      .is-unified-workspace .els29-reading-findings {min-inline-size:0; scroll-margin-block-end:var(--els29-controls-clearance)}
+      .is-unified-workspace :is(.els29-axis-phrase,.els29-reading-findings) .r29-btn[aria-pressed="true"] {
+        --els29-active-button:var(--els29-selection-accent,var(--els29-word-color,var(--els29-axis)));
+        color:var(--s29-ink); border-color:var(--els29-active-button);
+        background:color-mix(in srgb,var(--els29-active-button) 25%,var(--s29-panel));
+        box-shadow:inset 0 0 0 1px var(--els29-active-button),0 0 8px color-mix(in srgb,var(--els29-active-button) 45%,transparent);
+      }
+    `}</style> : null}
     {!matrixFirst || fullscreen || unifiedWorkspace ? searchForm : null}
 
     <ElsOperationMeter2029 phase={!active || (compactWorkspace && buildingMatrix) ? null
@@ -2957,8 +3058,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             {axisWords.length ? <div className="els29-axis-words" role="group" aria-label="קריאת הציר הראשי">
               {axisWords.map((word, index) => <button type="button" className="r29-btn is-quiet" key={word.indices[0]} aria-pressed={axisReadingWord?.indices[0] === word.indices[0]} style={{ "--els29-word-color": word.tone }}
                 onClick={() => {
-                  pauseCamera();
-                  if (wordsMode) setPresentation(current => current && ({ ...current, index: index + (unifiedWorkspace ? 0 : 1), auto: false }));
+                  if (unifiedWorkspace) { presentationReturn.current = null; closePresentation(); }
+                  else {
+                    pauseCamera();
+                    if (wordsMode) setPresentation(current => current && ({ ...current, index: index + 1, auto: false }));
+                  }
                   setFocusedReading({ axis: cameraAxis, index });
                   focusElsPresentationStep(cameraViewport(), word, { smooth: !reducedCameraMotion, nearest: unifiedWorkspace });
                 }}>{word.label}</button>)}
@@ -2975,104 +3079,49 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             </strong>
           </div> : (sideRail || unifiedWorkspace) ? <div className="els29-native-matrix-with-rail">
             {sideRail ? <MatrixSideRail active={matrixActive && !searchPending} fullscreen={fullscreen} onFullscreen={toggleFullscreen}
+              showFullscreen={!unifiedWorkspace}
               fold={{ options: foldOptionList, option: foldOption }} onFold={width => { setDistantFinding(null); setFoldWidth(width); }} /> : null}
             <div className="els29-native-matrix-with-rail-body">
             {projectedMatrix || <MatrixSnapshot research={sideRail} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} highlightedFinding={highlightedFinding} uniformAxis={unifiedWorkspace} layoutMode={fullscreen} state={displayState} onZoomChange={zoom => requestControl(sideRail ? "zoom-pinch" : "zoom-set", zoom)} onLetterClick={matrixActive && (sideRail || !discoveryView) ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={revealPresentation} presentationPlan={presentationPlan} openingIntersection={openingIntersection} readingView={readingView} mobileZoom={!guidedProfile}
               readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
-            {unifiedWorkspace && fullscreen ? playbackControls || (matrixFirst && (!activePresentation || (discoveryMode && !discoveryMoving))
-              ? <div className="els29-matrix-presentation-controls els29-fullscreen-viewer r29" role="group" aria-label="אפשרויות צפייה">{watchAction}{filmAction}</div> : null) : null}
+            {unifiedWorkspace && !cameraFullscreen ? playbackControls || (matrixActive && (!activePresentation || discoveryMode) && (!fullscreen || matrixFirst)
+              ? <div className="els29-matrix-presentation-controls els29-viewer-actions r29" role="group" aria-label="אפשרויות צפייה">
+                {watchAction}{matrixFirst ? filmAction : null}
+              </div> : null) : null}
             {matrixDiscovery}
             </div>
           </div> : projectedMatrix ||
           <MatrixSnapshot state={displayState} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} highlightedFinding={highlightedFinding} uniformAxis={unifiedWorkspace} onZoomChange={zoom => requestControl("zoom-set", zoom)} onLetterClick={matrixActive && !discoveryView ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={waitingForMeeting ? { mode: "meeting", index: -1 } : revealPresentation} presentationPlan={waitingForMeeting ? meetingPlan : presentationPlan} openingIntersection={openingIntersection} readingView={readingView} mobileZoom={!guidedProfile}
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
-        {(readingFindings.length > 0 || currentFindingOrder) && !fullscreen && !cameraFullscreen ? <ElsFindingOrder2029
-          findings={readingFindings} selected={activeWordFrame ? activeWordFrame.label : manualReading?.finding}
-          editable={canEditFindingOrder && researchWorkspace && !matrixEditsPending}
-          onSelect={focusReadingFinding} onMove={editFindingOrder} onRemove={editFindingOrder}
-          onUndo={currentFindingOrder ? () => { closePresentation(); setFindingOrder(currentFindingOrder.previous); } : null} /> : null}
         {toolsByMatrix ? <div className="els29-matrix-secondary-tools r29" role="group" aria-label="כלים ליד המטריצה" onClickCapture={pauseCamera}>
           {matrixTools.slice(0, 2)}
           {researchModeAction}
+          {discoveryTool}
+        </div> : null}
+        {unifiedWorkspace ? matrixViewControls : null}
+        {(readingFindings.length > 0 || currentFindingOrder) && !fullscreen && !cameraFullscreen ? <div className="els29-reading-findings" style={{ "--els29-selection-accent": highlightedFindingColor || undefined }}>
+          <ElsFindingOrder2029 findings={readingFindings} selected={manualReading?.finding ?? activeWordFrame?.label}
+            editable={canEditFindingOrder && researchWorkspace && !matrixEditsPending}
+            onSelect={focusReadingFinding} onMove={editFindingOrder} onRemove={editFindingOrder}
+            onUndo={currentFindingOrder ? () => { closePresentation(); setFindingOrder(currentFindingOrder.previous); } : null} />
         </div> : null}
         {cameraFullscreen ? playbackControls : null}
         {!unifiedWorkspace || fullscreen || cameraFullscreen ? <>{!unifiedWorkspace ? saveActions : null}{qualitySummary}</> : null}
-        {unifiedWorkspace && (matrixActive || buildingMatrix) && !fullscreen && !cameraFullscreen ? <section className="els29-cipher-actions r29-card" aria-label="פעולות הצופן">
-          {!presentationView ? <>
-            <div className="els29-unified-actions" role="group" aria-label="צפייה ותגובה">
-              {watchAction}
-              {publicDiscussionHref ? <a className="r29-btn is-quiet" data-els-control="cipher_comment" href={publicDiscussionHref}>תגובה לצופן</a> : null}
-            </div>
-            {saveActions}
-          </> : null}
-          {playbackControls}
-        </section> : null}
+        {unifiedWorkspace && saveActions && (!compactWorkspace || researchWorkspace)
+          ? <section className="els29-cipher-actions r29-card" aria-label="פעולות הצופן">{saveActions}</section> : null}
         {unifiedWorkspace && !presentationView && !fullscreen && !cameraFullscreen && (qualitySummary || savedCipherLayers)
           ? <section className="els29-cipher-details r29-card" aria-label="פרטי הצופן">{qualitySummary}{savedCipherLayers}</section> : null}
         {!unifiedWorkspace ? savedCipherLayers : null}
         {matrixFirst && !fullscreen && !cameraFullscreen ? unifiedWorkspace
           ? <details id="els29-saved-research-tools" className="els29-matrix-first-tools" hidden={discoveryView || presentationView}>
-              <summary>זום, ניקוד וחלון המחקר</summary>
+              <summary>הצגה, מופעים וחלון המחקר</summary>
               {matrixResearchControls}
             </details>
           : <div id="els29-saved-research-tools" className="els29-matrix-first-tools" hidden={discoveryView}>{matrixResearchControls}</div>
           : null}
-        <footer className="els29-native-bottom-controls" hidden={presentationView || (discoveryView && (!compactWorkspace || unifiedWorkspace))} role="group" onClickCapture={pauseCamera} aria-label="תצוגת המטריצה">
-          {compactWorkspace && discoveryView ? null : researchProfile ? <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
-            ref={surfaceSizeTrigger} aria-label="גודל משטח המחקר" aria-expanded={surfaceSizeOpen} aria-controls="els29-surface-size"
-            onClick={() => setSurfaceSizeOpen(value => !value)}><NavigationIcon2029 name="tools" /><span>משטח</span></button> :
-          <button type="button" className="els29-matrix-quick-action els29-matrix-height-trigger"
-            aria-label={heightExpanded ? "חזור לגובה הרגיל" : "הגדל גובה ב־50%"}
-            title={heightExpanded ? "חזור לגובה הרגיל" : "הגדל את גובה המטריצה ב־50%"}
-            aria-pressed={heightExpanded} onClick={() => expandStage(!heightExpanded)}>
-            <bdi dir="ltr">{heightExpanded ? "100%" : "+50%"}</bdi><span>{heightExpanded ? "רגיל" : "גובה"}</span>
-          </button>}
-          {!discoveryView ? <button type="button" className="els29-matrix-quick-action" aria-label="סימון חופשי"
-            aria-pressed={!!engineState?.ui?.selMode} disabled={!matrixActive || searchPending}
-            onClick={() => requestSelection("selection-mode")}><NavigationIcon2029 name="check" /><span>סימון</span></button> : null}
-          {!discoveryView ? matrixShare : null}
-          <button ref={matrixOptionsTriggerRef} type="button" className="els29-matrix-quick-action els29-matrix-more-trigger"
-            aria-label="עוד אפשרויות תצוגה" aria-expanded={matrixOptionsOpen} aria-controls="els29-matrix-display-options"
-            onClick={() => setMatrixOptionsOpen(value => !value)}><NavigationIcon2029 name="tools" /><span>עוד</span></button>
-          {researchProfile ? <div id="els29-surface-size" className="els29-matrix-display-options" hidden={!surfaceSizeOpen || fullscreen}
-            role="group" aria-label="הגדרות גודל משטח המחקר" onKeyDown={event => {
-              if (event.key === "Escape") { event.stopPropagation(); setSurfaceSizeOpen(false); surfaceSizeTrigger.current?.focus(); }
-            }}>
-            <button type="button" aria-pressed={surfaceHeight === 0 && !heightExpanded} onClick={() => { setSurfaceHeight(0); setHeightExpanded(false); }}>גובה רגיל</button>
-            <button type="button" aria-pressed={surfaceHeight === 0 && heightExpanded} onClick={() => { setSurfaceHeight(0); expandStage(true); }}>גובה מרווח</button>
-            <button type="button" aria-pressed={surfaceHeight === 100} onClick={() => setSurfaceHeight(100)}>לפי גובה המסך</button>
-            <label>גובה מותאם<input type="range" aria-label="גובה משטח מותאם" min="60" max="160" step="5" value={surfaceHeight || 100}
-              onChange={event => setSurfaceHeight(Number(event.target.value))} /></label>
-            <small>{surfaceHeight ? `גובה מותאם: ${surfaceHeight}% מגובה המסך, פחות מקום לפקדים.` : heightExpanded ? "גובה מרווח לפי גודל המסך." : "גובה רגיל לפי גודל המסך."} השינוי משפיע על שטח התצוגה בלבד; גודל האותיות וחלון הסריקה נשארים בבקרות הנפרדות.</small>
-            <small>להגדלת היקף הבדיקה השתמשו בחלון החיפוש; לעבודה בכל המסך השתמשו בכפתור מסך מלא.</small>
-            {matrixActive && foldOptionList.every(option => option.base) ? <small>בדילוג {engineState.axis.skip} אין חלוקה מדויקת לרווח של 1–4 שורות השומרת על הציר בטור אחד. הדילוג צריך להתחלק ב־2, 3, 4 או 5.</small> : null}
-          </div> : null}
-          <div id="els29-matrix-display-options" className="els29-matrix-display-options" hidden={!matrixOptionsOpen}
-            role="group" aria-label="אפשרויות תצוגת המטריצה"
-            onKeyDown={event => { if(event.key === "Escape") { event.stopPropagation();setMatrixOptionsOpen(false);matrixOptionsTriggerRef.current?.focus(); } }}>
-          {compactWorkspace && discoveryView ? <>{matrixShare}<button type="button" disabled={!matrixActive} onClick={toggleFullscreen}>{fullscreen ? "יציאה ממסך מלא" : "מסך מלא"}</button></> : null}
-          <button type="button" aria-label="התאם מטריצה למסך" aria-pressed={!!engineState?.ui?.fit}
-            disabled={!matrixActive || searchPending || ["searching", "verifying"].includes(operations.findings?.status)}
-            onClick={() => requestControl("fit-toggle")}>התאמה למסך</button>
-          <button type="button" aria-pressed={!!engineState?.ui?.heat} disabled={!matrixActive}
-            title="צפיפות סביב אותיות הציר והממצאים המאומתים" onClick={() => requestControl("heat-toggle")}>מפת חום</button>
-          <button type="button" aria-label="סימון הציר הראשי" aria-pressed={!engineState?.ui?.hideMain}
-            disabled={!matrixActive} onClick={() => requestControl("axis-visibility")}>
-            {engineState?.ui?.hideMain ? "הצג ציר" : "סימון הציר"}
-          </button>
-          <button type="button" aria-pressed={classicGlyphs} onClick={() => setClassicGlyphs((value) => !value)}>אותיות קלאסיות</button>
-          {/* ZURIEL 18.11.2026: vowels also among these display options, in Classic and Research and in fullscreen (where the status row above
-              the matrix is hidden). The same engine control as the status-row button; the name differs only so the two stay distinguishable. */}
-          <button type="button" aria-label="ניקוד במטריצה" aria-pressed={!!engineState?.ui?.niqqud} disabled={!matrixActive}
-            title="הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד" onClick={() => requestControl("niqqud-toggle")}>ניקוד</button>
-          <button type="button" aria-label="הדגש פסוק במטריצה" aria-pressed={verseRead} disabled={!matrixActive} onClick={toggleVerseRead}>הדגש פסוק</button>
-          {verseRead ? <small role="status">{verseHighlight ? `${verseHighlight.ref} — המילים מודגשות לסירוגין בתכלת ובכתום.` : "געו באות במטריצה כדי להדגיש את הפסוק שלה."}</small> : null}
-          {engineState?.ui?.heat ? <small>מפת החום מציגה צפיפות סביב האותיות המסומנות.</small> : null}
-          {engineState?.ui?.niqqud && activeScope === "tanakh" ? <small>הניקוד קיים לתורה בלבד; בשאר התנ״ך האותיות נשארות ללא ניקוד.</small> : null}
-          </div>
-        </footer>
-        {matrixActive && (engineState.ui?.selMode || engineState.ui?.selCells?.length > 0) ? <section className="els29-manual-selection" hidden={discoveryView} aria-label="סימון חופשי במטריצה">
+        {!unifiedWorkspace ? matrixViewControls : null}
+        {matrixActive && (engineState.ui?.selMode || engineState.ui?.selCells?.length > 0) ? <section className="els29-manual-selection" hidden={!unifiedWorkspace && discoveryView} aria-label="סימון חופשי במטריצה">
           <div className="els29-manual-selection-value" role="status">
             <bdi className="els29-manual-text">{engineState.ui.selText || (engineState.ui.selMode ? "געו באותיות לסימון" : "לא נבחרו אותיות")}</bdi>
             <span><bdi>{engineState.ui.selCells?.length || 0}/64</bdi> אותיות</span>
@@ -3096,19 +3145,25 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         {/* Fullscreen is the same interface in another layout (ZURIEL 18.11.2026). The strip below is the page's own tool strip; in fullscreen it
             also carries the fullscreen search window and exit controls. The search form,
             the tool panels and the research tools they open are the very elements of the page, so a change to any of them is a change here. */}
-        <div className="els29-native-toolstrip" ref={toolRailRef} hidden={classicOpen || presentationView || (discoveryView && !(compactWorkspace && fullscreen))} role="group" aria-label="כלי המטריצה" onClickCapture={pauseCamera}>
+        <div className="els29-native-toolstrip" ref={toolRailRef} hidden={classicOpen || presentationView || toolsByMatrix || (discoveryView && !(compactWorkspace && fullscreen))} role="group" aria-label="כלי המטריצה" onClickCapture={pauseCamera}>
           {fullscreen ? <>
             <button type="button" className="els29-fs-window" aria-pressed={fsQueryOpen} aria-controls="els29-query" aria-label="חלון החיפוש" title="חלון החיפוש"
-              onClick={() => { setResearchToolsOpen(false); setFsQueryOpen(open => !open); }}><NavigationIcon2029 name="search" /><small>חיפוש</small></button>
+              onClick={() => {
+                if (!fsQueryOpen) {
+                  setActiveTool(null);
+                  setMatrixPanelExpanded(false);
+                  setQuickDiscoveryOpen(false);
+                  setResearchToolsOpen(false);
+                }
+                setFsQueryOpen(!fsQueryOpen);
+              }}><NavigationIcon2029 name="search" /><small>חיפוש</small></button>
           </> : null}
           {fullscreen && unifiedWorkspace ? researchModeAction : null}
-          {researchWorkspace ? <button ref={discoveryToolRef} type="button" className="els29-discovery-trigger" data-tool-action="discovery" aria-label="כלי מחקר"
-            aria-expanded={researchToolsOpen} aria-controls="els29-discovery-panel" onClick={event => researchToolsOpen ? setResearchToolsOpen(false) : openTool("discovery", event.currentTarget)}>
-            <NavigationIcon2029 name="discovery" /><small>{lexiconPhase ? "סורק" : "גילוי"}</small></button> : null}
-          {toolsByMatrix ? matrixTools.slice(2) : matrixTools}
-          {fullscreen ? <button type="button" className="els29-fs-exit" onClick={exitFullscreen} aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא"><span aria-hidden="true">✕</span><small>יציאה</small></button> : null}
+          {!toolsByMatrix ? discoveryTool : null}
+          {!toolsByMatrix ? matrixTools : null}
+          {fullscreen ? <button type="button" className="els29-fs-exit" onClick={exitFullscreen} aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא"><span aria-hidden="true">✕</span><small>{unifiedWorkspace ? "יציאה ממסך מלא" : "יציאה"}</small></button> : null}
         </div>
-        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}`} hidden={classicOpen || presentationView || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
+        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}`} hidden={classicOpen || presentationView || (fullscreen && fsQueryOpen) || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
         <ContextualInspector2029 hidden={!researchToolsOpen} id="els29-discovery-panel" className="els29-native-context-panel els29-discovery-inspector" ariaLabel="חלונית גילוי">
           <header className={`els29-native-panel-head${unifiedWorkspace ? " r29-card els29-royal-research-head" : ""}`} data-tone={unifiedWorkspace ? "teal" : undefined}><strong>{quickDiscoveryOpen ? "גילויים במטריצה" : unifiedWorkspace ? "מחקר הצופן" : "גילוי · כלי המחקר"}</strong>
             {expandMatrixPanel}

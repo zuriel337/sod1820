@@ -24,7 +24,10 @@ const errors = {
   "scan-failed": "הסריקה לא הושלמה. אין להסיק מכך שאין מילים באזור.",
 };
 
-const coverageLabel = coverage => `${coverage.completedRays} מתוך ${coverage.totalRays} קווים נבדקו · ${coverage.remainingRays} נותרו · ${coverage.els} מועמדי ELS · ${coverage.source} רצפי מקור`;
+const coverageLabel = coverage => coverage.cumulative
+  ? `${coverage.completedSegments} מתוך ${coverage.totalSegments} מקטעים נבדקו · ${coverage.completedRays} קווים הושלמו`
+  : `${coverage.completedRays} מתוך ${coverage.totalRays} קווים נבדקו · ${coverage.remainingRays} נותרו · ${coverage.els} מועמדי ELS · ${coverage.source} רצפי מקור`;
+const matchesScanPlan = (a, b) => ["minLength", "maxLength", "maxDistance", "minMembers"].every(field => a[field] === b[field]);
 const structureFilters = [
   ["all", "כל הקשרים", []],
   ["intersections", "חיתוכים", ["intersection", "transversal"]],
@@ -74,7 +77,6 @@ export default function ElsLexiconResearch2029({
   const pause = () => {
     const operation = active.current;
     if (!operation || operation.pausing) return;
-    if (operation.target.plan.mode === "language") { cancel(); return; }
     queue.current = [];
     operation.pausing = true;
     request.current({ ...operation.target, pause: true });
@@ -82,7 +84,10 @@ export default function ElsLexiconResearch2029({
   useEffect(() => {
     if (!active.current) return;
     if (busy || key !== active.current.key) cancel("הסריקה נעצרה בעקבות שינוי החלון או המופע. הממצאים שנאספו במקטעים הקודמים נשמרו.");
-    else if (!visible) pause();
+    else if (!visible) {
+      if (active.current.target.plan.mode === "language") cancel();
+      else pause();
+    }
   }, [visible, busy, key]);
   useEffect(() => () => {
     if (active.current) { active.current.telemetry?.cancel();active.current.telemetry?.update("tracking_stopped");request.current({ ...active.current.target, cancel: true }); }
@@ -111,11 +116,12 @@ export default function ElsLexiconResearch2029({
       finishQuick(operation, errors[response.reason] || errors["scan-failed"]);
       if (previous && response.reason === "continuation-unavailable") {
         const expired = { ...previous, data: { ...previous.data, continuation: null } };
-        setDiscovery(current => ({ result: current.result === previous ? expired : current.result, runs: { ...current.runs, words: expired } }));
+        const mode = previous.data.plan?.mode === "language" ? "language" : "words";
+        setDiscovery(current => ({ result: current.result === previous ? expired : current.result, runs: { ...current.runs, [mode]: expired } }));
       }
       return;
     }
-    const data = previous ? { ...response, items: [...previous.data.items, ...response.items] } : response;
+    const data = previous && !response.coverage?.cumulative ? { ...response, items: [...previous.data.items, ...response.items] } : response;
     // The start snapshot owns this response. A changed UI can never lend it a new origin.
     if (source && !elsDiscoveryResponseMatches(source, response)) {
       telemetry?.update("failed");
@@ -136,7 +142,7 @@ export default function ElsLexiconResearch2029({
       finishQuick(operation, Number.isInteger(requestId) ? "מאמת את הממצאים החדשים…"
         : prepared?.error ? "לא ניתן לצרף את הממצאים לחלון הנוכחי."
           : (scanState.findings?.length || 0) >= 24 ? "המטריצה כבר מכילה 24 ממצאים."
-            : "לא נמצאו ממצאים חדשים בחלון הזה.", response.items.length ? { windowKey: runKey, runId: finished.id } : null);
+            : "לא נמצאו ממצאים חדשים במקטע הזה.", { windowKey: runKey, runId: finished.id, coverage: data.coverage });
     }
     const next = queue.current.shift();
     if (next) startPlan(next);
@@ -150,7 +156,6 @@ export default function ElsLexiconResearch2029({
       source: previous?.source || captureElsDiscoverySource(state, scanState, returnProjection), startedAt: new Date().toISOString() };
     active.current = next; setRun(next); setNotice(""); onRequest(target);
   };
-  const start = () => { queue.current = []; startPlan(plan); };
   const consumedQuickDiscovery = useRef(null);
   useEffect(() => {
     if (!quickDiscovery || quickDiscovery === consumedQuickDiscovery.current || !visible || busy || !key || active.current) return;
@@ -162,7 +167,16 @@ export default function ElsLexiconResearch2029({
     setDiscoveryMode("language");
     setPlan(defaultDiscoveryPlan);
     queue.current = [];
-    startPlan(defaultDiscoveryPlan, null, quickDiscovery);
+    const previousLanguage = runs.language;
+    const previousQuick = previousLanguage?.key === key && matchesScanPlan(previousLanguage.data.plan, defaultDiscoveryPlan)
+      ? previousLanguage : null;
+    if (previousQuick?.data.coverage?.complete) {
+      onQuickDiscoveryHandled?.(quickDiscovery, "כל מקטעי הסריקה בחלון הזה נבדקו.",
+        { windowKey: key, runId: previousQuick.id, coverage: previousQuick.data.coverage });
+    } else {
+      const continuation = previousQuick?.data.continuation ? previousQuick : null;
+      startPlan(defaultDiscoveryPlan, continuation, quickDiscovery);
+    }
   }, [quickDiscovery, visible, busy, key]);
   const startBoth = () => {
     const words = plan.mode === "language" ? { ...plan, mode: "words", minLength: 5, maxLength: 10 } : { ...plan, mode: "words" };
@@ -177,7 +191,8 @@ export default function ElsLexiconResearch2029({
   });
   const data = result?.data, current = result?.key === key && !!key;
   const wordRun = runs.words?.key === key && key ? runs.words : null;
-  const languageInspection = runs.language?.key === key ? runs.language?.data.languageInspection : null;
+  const languageRun = runs.language?.key === key && key ? runs.language : null;
+  const languageInspection = languageRun?.data.languageInspection;
   const quickReview = Boolean(allResults && result?.id === allResults);
   const panelRuns = useMemo(() => quickReview
     ? { language: result } : runs, [quickReview, result, runs]);
@@ -200,7 +215,7 @@ export default function ElsLexiconResearch2029({
   const types = structureFilters.find(([id]) => id === groupType)[2];
   const rows = cards.filter(card => belongsTo(card, types));
   const families = presentElsStructureFamilies(rows, structureSort);
-  const nextPlan = data?.plan ? expandElsLexiconPlan(data.plan) : null;
+  const nextPlan = data?.plan && data.plan.mode !== "language" ? expandElsLexiconPlan(data.plan) : null;
   const pageIndex = Math.min(page, Math.max(0, Math.ceil(families.length / 20) - 1));
   const slice = families.slice(pageIndex * 20, pageIndex * 20 + 20);
   const isAdded = member => isElsStructureMemberMarked(state, member);
@@ -247,11 +262,18 @@ export default function ElsLexiconResearch2029({
   const nextStep = elsResearchNextStep(overviewRuns, { ready: !!key, busy: busy || !!run });
   const launchPlans = discoveryMode === "both" ? [{ ...plan, mode: "language", minLength: 5, maxLength: 16 },
     { ...plan, mode: "words", minLength: 5, maxLength: 10 }] : [{ ...plan, mode: languagePlan ? "language" : "words" }];
-  const canResume = discoveryMode === "words" && !!wordRun?.data.continuation
-    && ["mode", "minLength", "maxLength", "maxDistance", "minMembers"].every(field => (field === "mode" ? (wordRun.data.plan.mode || "words") === "words" : wordRun.data.plan[field] === plan[field]));
+  const canResume = discoveryMode === "words" && !!wordRun?.data.continuation && matchesScanPlan(wordRun.data.plan, plan);
+  const resumeLanguage = discoveryMode === "language" && !!languageRun?.data.continuation && matchesScanPlan(languageRun.data.plan, plan);
+  const start = () => {
+    queue.current = [];
+    if (resumeLanguage) startPlan(languageRun.data.plan, languageRun);
+    else startPlan(plan);
+  };
+  const languageCoverage = languageRun?.data.coverage;
+  const compactLanguageResume = compactWorkflow && view === "discovery" && resumeLanguage;
   const planKinds = launchPlans.map(selected => describeElsDiscoveryPlan(selected, overviewRuns).kind);
   const shortStatus = !key ? "ממתינים למטריצה מאומתת" : busy || run ? "פעולה מתבצעת"
-    : canResume ? "אפשר להמשיך מהמקום שבו הסריקה נעצרה"
+    : canResume || resumeLanguage ? "אפשר להמשיך מהמקום שבו הסריקה נעצרה"
     : planKinds.every(kind => ["repeat", "sample"].includes(kind)) ? "המסלול הזה כבר נבדק"
     : planKinds.some(kind => kind !== "new") ? "חלק מהמסלול כבר נבדק" : "מוכן לגילוי · ללא AI";
   const renderStructureCard = card => {
@@ -271,10 +293,14 @@ export default function ElsLexiconResearch2029({
               onClick={() => showStructure(card)}>{ready ? "הצג את הקשר" : "אמת והצג קבוצה"}</button>
           </li>;
   };
-  const scanProgress = run ? <CanonicalProgress compact title={run.target.plan.mode === "language" ? "בדיקת ביטויים" : "סריקה מילונית"} phase={progress?.phase === "scan" ? "בודק קווים בחלון" : "טוען ומאמת את אוצר הלשון"}
+  const scanProgress = run ? <><CanonicalProgress compact title={run.target.plan.mode === "language" ? "בדיקת ביטויים" : "סריקה מילונית"} phase={progress?.phase === "scan" ? "בודק קווים בחלון" : "טוען ומאמת את אוצר הלשון"}
     detail={Number.isInteger(liveCoverage?.remainingRays) ? coverageLabel(liveCoverage) : null}
-    current={liveCoverage?.completedRays ?? null} total={liveCoverage?.totalRays ?? null} onCancel={pause}
-    copy={run.target.plan.mode === "language" ? null : { cancel: "השהה סריקה" }} /> : null;
+    current={liveCoverage?.completedSegments ?? liveCoverage?.completedRays ?? null}
+    total={liveCoverage?.totalSegments ?? liveCoverage?.totalRays ?? null}
+    onCancel={run.target.plan.mode === "language" ? () => cancel() : pause}
+    copy={run.target.plan.mode === "language" ? null : { cancel: "השהה סריקה" }} />
+    {run.target.plan.mode === "language" && progress?.phase === "scan" ? <button className="r29-btn" type="button" onClick={pause}>השהה סריקה</button> : null}
+    </> : null;
   const discoveryOptions = <header className="els29-discovery-header r29-hall">
       <span className="els29-research-eyebrow">מחקר הצופן</span>
       <strong>גילוי במטריצה הפעילה</strong>
@@ -288,10 +314,10 @@ export default function ElsLexiconResearch2029({
     </select></label>
     <p role="status" aria-label="מצב הבדיקה">{shortStatus}</p>
     <div className="els29-discovery-actions">
-      <button ref={scanButton} type="button" className="els29-start-discovery r29-btn is-primary" disabled={!key || busy || !!run}
+      {!compactLanguageResume ? <button ref={scanButton} type="button" className="els29-start-discovery r29-btn is-primary" disabled={!key || busy || !!run}
         onClick={canResume ? () => startPlan(wordRun.data.plan, wordRun) : discoveryMode === "both" ? startBoth : start}>
-        {canResume ? "המשך סריקה" : "התחל גילוי"}
-      </button>
+        {canResume || resumeLanguage ? "המשך סריקה" : "התחל גילוי"}
+      </button> : null}
       {!compactWorkflow ? onOpenFable ? <button className="r29-btn" type="button" onClick={onOpenFable}>הרחב עם Fable</button> : onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null : null}
     </div>
     {!compactWorkflow && onOpenFable && onFindWords ? <button className="r29-btn" type="button" aria-label="חפש מילה מסוימת" disabled={!key || busy || !!run} onClick={onFindWords}>חפש מילה</button> : null}
@@ -320,7 +346,7 @@ export default function ElsLexiconResearch2029({
       : scanWindow ? <p>הגילוי משתמש בחלון המוצג, ברוחב <bdi>{scanWindow.geometry.S}</bdi>.</p> : null}
     {wordRun?.data.continuation && !canResume ? <button className="r29-btn" type="button" disabled={busy || !!run}
       onClick={() => startPlan(wordRun.data.plan, wordRun)}>המשך סריקה קודמת</button> : null}
-    {languagePlan ? <p>מילים וחלוקה לשתי מילים על אותו קו, במדגם מוגבל סביב הציר. האותיות נשמרות; הרווחים מוצעים לבדיקה שלכם.</p> : null}
+    {languagePlan ? <p>מילים וביטויים באורך 5–16 אותיות. הסריקה מתחילה קרוב לציר וממשיכה במקטעים לפי בחירה. הרווחים הם הצעת חלוקה לבדיקה.</p> : null}
     <details className="els29-discovery-plan"><summary>{languagePlan ? "גבולות בדיקת הביטויים" : "תכנית סריקה · מהיר, רחב או עמוק"}</summary>
       <p>הגדירו אילו מילים לחפש וכמה להתרחק מהציר. שינוי הגדרה אינו מתחיל סריקה.</p>
       {!languagePlan ? <div className="els29-discovery-actions" role="group" aria-label="תבניות סריקה">
@@ -350,7 +376,7 @@ export default function ElsLexiconResearch2029({
     <details><summary>היקף הסריקה והמגבלות</summary>
       <p>הסתרת טקסט רגיל חלה על קריאה קדימה בלבד. קריאה לאחור בדילוג 1 נשארת מוצגת, ומסומנת כקריאה הפוכה. הסינון משנה גם את הקבוצות, בלי למחוק תוצאות או להריץ סריקה.</p>
       <p>התכנית הבאה: {plan.minLength}–{plan.maxLength} אותיות · עד {plan.maxDistance} תאים מהציר · לפחות {plan.minMembers} מופעים בקבוצה, כולל הציר כשהוא משתתף. עד 8,192 תאים, 256 שורות ו־129 עמודות.</p>
-      <p>{languagePlan ? "קורא הלשון: עד 24 קווים, עד 24 אותיות בכל קו, בשני הכיוונים. עד 9,216 בדיקות רצף ו־196,608 בדיקות באינדקס. עד 24 קריאות ועד 24 חלוקות לפני סינון כפילויות, חלקי ציר ומרחק. אינו סריקה ממצה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
+      <p>{languagePlan ? "קורא הלשון: מקטעים של עד 24 אותיות בשני הכיוונים. ההמשך שומר את המקטע הבא ואת תוצאות הבדיקות באזורי החפיפה. ניתן לשמור עד 384 מועמדים זמינים מהסריקה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
       <p>המילון נטען רק בלחיצה. הסריקה אינה מקיפה את כל התורה, את כל הדילוגים או כל ביטוי עברי. שמות וכתיבים שאינם במילון עלולים להחמיץ; אפשר לחפש אותם ידנית.</p>
       <p>שורות, טורים ושני האלכסונים בשני הכיוונים. קבוצות נבנות רק מההתאמות שנשמרו: מקבילות עד 8 תאים עם תמיכה משותפת, המשכים עד 3 תאים, חיתוכים, חזרות, מסדרונות ואשכולות של 3 מופעים ומעלה עד 4 תאים בין כל זוג. עד 240 קבוצות, עד 8 מופעים בקבוצה.</p>
     </details>
@@ -360,11 +386,11 @@ export default function ElsLexiconResearch2029({
   const scanReport = data ? <details className="els29-discovery-report"><summary>דוח הסריקה האחרונה והכיסוי</summary><div aria-label="תוצאות הסריקה המילונית">
       <p>המופע שנסרק: <bdi>{data.origin.term}</bdi> · {data.origin.corpus === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{data.origin.skip}</bdi>.</p>
       {!current ? <p role="note">התוצאה שייכת לחלון קודם. סרקו את החלון הנוכחי לפני הוספת ממצא.</p> : null}
-      <p>{data.plan?.mode === "language" ? "בדיקת מדגם קווים — לא סריקה מלאה של החלון" : data.coverage.complete ? "הסריקה המוגדרת הושלמה"
-        : data.coverage.stop === "PAUSED" ? "הסריקה הושהתה" : "מקטע הסריקה הסתיים"} · {latestItems.length} קריאות זמינות מתוך {data.items.length} שנאספו בסריקה זו.</p>
+      <p>{data.coverage.complete ? "הסריקה המוגדרת הושלמה"
+        : data.coverage.stop === "PAUSED" ? "הסריקה הושהתה" : "מקטע הסריקה הסתיים"} · {latestItems.length} קריאות זמינות מתוך {data.items.length} שנשמרו בסריקה זו.</p>
       {hideForwardSource ? <p>{data.items.length - latestItems.length} קריאות מקור קדימה הוסתרו בסריקה זו. הקבוצות עודכנו בהתאם.</p> : null}
       {current && nextPlan ? <button className="r29-btn" type="button" disabled={busy || !!run} onClick={() => { setPlan(nextPlan); startPlan(nextPlan); }}>הרחב עוד טבעת · סרוק מחדש עד {nextPlan.maxDistance} תאים</button> : null}
-      {nextPlan ? <p>{data.plan?.mode === "language" ? "הרחבה חוזרת על אותו מדגם קווים ומאפשרת להציג קריאות רחוקות יותר מתוכו. היא אינה מוסיפה קווים." : "הרחבה בודקת מחדש את התכנית בטווח רחב יותר בתוך אותו חלון."} האזור שמחוץ לחלון אינו נסרק.</p> : null}
+      {nextPlan ? <p>הרחבה בודקת מחדש את התכנית בטווח רחב יותר בתוך חלון החישוב.</p> : null}
       <p>הקבוצות הן מועמדות לבדיקה. הוספה למטריצה עוברת אימות במנוע.</p>
       {!structures?.ok ? <p role="status">{structures?.reason}</p> : null}
       {structures?.truncated ? <p>מוצג מדגם של עד 240 קבוצות מכל סוגי הקשרים שנמצאו. בחרו סוג קשר למיקוד; המספרים מציינים כמה מוצגות מתוך הקבוצות שנבנו.</p> : null}
@@ -372,7 +398,7 @@ export default function ElsLexiconResearch2029({
       <details><summary>מקור, כיסוי וגבולות</summary>
         {data.plan ? <p>בוצע: <bdi>{data.plan.minLength}–{data.plan.maxLength}</bdi> אותיות, עד {data.plan.maxDistance} תאים מהציר, לפחות {data.plan.minMembers} מופעים בקבוצה.</p> : null}
         {hideForwardSource ? <p>הקבוצות נבנו מחדש מהקריאות שנותרו; הסינון אינו משלים התאמות שלא נשמרו בגלל תקרת הסריקה.</p> : null}
-        <p>התחלת הציר: <bdi>{data.origin.start}</bdi>. {data.coverage.completedRays}/{data.coverage.totalRays} קווים · {data.coverage.windows} רצפים נבדקו. כדי לחזור לאחר רענון, שמרו במפורש בספריית המחקר.</p>
+        <p>התחלת הציר: <bdi>{data.origin.start}</bdi>. {coverageLabel(data.coverage)} · {data.coverage.windows} רצפים נבדקו. כדי לחזור לאחר רענון, שמרו במפורש בספריית המחקר.</p>
         <p>הסריקה מצאה התאמות לאותיות, לא דירוג של משמעות או נדירות. חלקי הציר ({data.coverage.axisFragments}) לא נספרו כממצאים חדשים.</p>
         <p>{groups.length} קבוצות משולבות מוצגות מתוך {structures?.totalGroups ?? 0} שנבנו ממקורות המבנים הנבחרים. סדר התצוגה נקבע בבורר המבנים; ברירת המחדל מציגה מגוון מילים וקשרים. זה אינו ציון חוזק.</p>
         <p>אוצר: מילות התנ״ך ומילון הליבה, {data.lexicon.entryCount} ערכים. התאמה מדויקת לאחר נרמול אותיות סופיות; אין השלמת אותיות.</p>
@@ -380,7 +406,7 @@ export default function ElsLexiconResearch2029({
         <p>סדר ההצגה: קרבה לציר, אורך, מילה ומיקום. הכיסוי מתייחס לחלון ולתכנית הסריקה שנבחרו.</p>
       </details>
       {Object.entries(runs).map(([mode, scan]) => scan.key === key ? <p key={mode}>
-        {scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {scan.data.coverage.completedRays}/{scan.data.coverage.totalRays} קווים
+        {scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {coverageLabel(scan.data.coverage)}
       </p> : null)}
     </div></details> : null;
   const discoveryActions = <div className="els29-unified-discovery-options">
@@ -397,6 +423,12 @@ export default function ElsLexiconResearch2029({
     </> : <>{discoveryOptions}{viewNavigation}</>}
     <div hidden={view !== "discovery"} id="els29-discovery-view" className={quickReview ? "els29-quick-review" : undefined}>
     {!quickReview ? <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p> : null}
+    {languageCoverage?.cumulative && (discoveryMode === "language" || quickReview) ? <div aria-label="כיסוי גילוי הביטויים">
+      <p role="status">{coverageLabel(languageCoverage)} · {languageCoverage.uniqueCandidates} מועמדים
+        {languageCoverage.capped ? ` · ${languageCoverage.retainedCandidates} זמינים לעיון` : ""}</p>
+      {compactLanguageResume ? <button className="els29-start-discovery r29-btn is-primary" type="button" disabled={busy || !!run}
+        onClick={() => startPlan(languageRun.data.plan, languageRun)}>המשך סריקה</button> : null}
+    </div> : null}
     {!quickReview ? scanReport : null}
     <ElsJointDiscovery2029 state={scanState} runs={panelRuns} projection={projection} busy={busy || !!run}
       hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey}
@@ -407,7 +439,7 @@ export default function ElsLexiconResearch2029({
       <p>הרחבת המחקר: קריאת Fable והצעות חלוקה. כל פעולה מופעלת במפורש.</p>
       {languageInspection ? <details className="els29-language-advanced"><summary>מתקדם · קווים גולמיים והשערות חלוקה</summary>
         <p>רצפים גולמיים אינם מילים מזוהות. גבולות המילים הם השערות לפי פרופיל לשון, לא ממצאים מאומתים. לא בוצעה קריאת AI.</p>
-        <p>{languageInspection.coverage.returnedRays} קווים נבחרו מתוך {languageInspection.coverage.totalRays}; כל קו קוצר לעד {languageInspection.coverage.maxLetters} אותיות סביב הציר ונבדק בשני הכיוונים.</p>
+        <p>{languageInspection.coverage.returnedRays} מקטעי דוגמה · עד {languageInspection.coverage.maxLetters} אותיות בכל מקטע, בשני הכיוונים.</p>
         <details><summary>הקווים שנבדקו</summary>{languageInspection.rays.map(ray => <p key={ray.id}><bdi>{ray.text}</bdi> · התחלה <bdi>{ray.start}</bdi> · צעד חתום <bdi>{ray.step}</bdi></p>)}</details>
         <details><summary>דוגמאות גבולות מילים — עד 24 מתוך {languageInspection.boundaries.length}</summary>
           {languageInspection.boundaries.slice(0,24).map((row,index) => <p key={index}><bdi>{row.leftContext} | {row.rightContext}</bdi> · מיקום הגבול <bdi>{row.leftEnd} → {row.rightStart}</bdi></p>)}

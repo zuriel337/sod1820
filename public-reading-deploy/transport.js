@@ -129,16 +129,13 @@ function installPublicReadingWorker(policy) {
     if (url.origin !== authOrigin || !names.has(rpc) && !upload && !sso) return null;
     if (req.method !== "POST" || url.search || req.signal.aborted) return denied();
     const parsed = names.has(rpc) ? await jsonBody(req) : null;
-    const repeatableCommunityReaction = rpc === "toggle_contribution_reaction" && Object.keys(parsed).sort().join(",") === "p_emoji,p_id,p_visitor"
-      && ((parsed.p_visitor === "community-repeatable-like" && parsed.p_emoji === "👍")
-        || (parsed.p_visitor === "community-repeatable-dislike" && parsed.p_emoji === "👎")) && uuid(parsed.p_id);
+    const reaction = rpc === "toggle_contribution_reaction";
+    const repeatableLike = reaction && Object.keys(parsed).sort().join(",") === "p_emoji,p_id,p_visitor"
+      && parsed.p_emoji === "👍" && parsed.p_visitor === "community-repeatable-like" && uuid(parsed.p_id);
     const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-    // A comment on a public Post (ZURIEL 27.11.2026, post 5144): the Post comment tool sends target_type "post". A signed-in member is verified like every Community
-    // write; a guest (no session, or only the publishable key) is admitted for this ONE shape and is forwarded with the publishable key: the server keeps it pending for
-    // admin approval and enforces its own limits. A guest never replies under another message here (parent must be null).
-    const postGuest = rpc === "add_contribution" && parsed?.p_target_type === "post" && Boolean(policy.anonKey) && (!token || token === policy.anonKey);
-    const uid = repeatableCommunityReaction || postGuest ? null : await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal });
-    if ((!repeatableCommunityReaction && !postGuest && !uid) || req.signal.aborted) return denied();
+    const registeredOnly = rpc === "add_contribution" || (reaction && parsed.p_emoji === "👎");
+    const uid = repeatableLike ? null : await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal, registeredOnly });
+    if ((!repeatableLike && !uid) || req.signal.aborted) return denied();
     if (upload) {
       const path = /^\/storage\/v1\/object\/gallery\/community\/([0-9a-f-]{36})\/([0-9a-f-]{36})\.([a-z0-9]+)$/i.exec(url.pathname);
       if (!path || path[1] !== uid || !uuid(path[2]) || req.headers.get("x-upsert") !== "false"
@@ -174,16 +171,15 @@ function installPublicReadingWorker(policy) {
       && ["h24", "d3", "d7"].includes(body.p_duration) && typeof body.p_reason === "string" && Array.from(body.p_reason.trim()).length >= 10 && Array.from(body.p_reason.trim()).length <= 300 ? readFetch(req) : denied();
     if (rpc === "community_net_block_lift_v1") return keys === "p_block_id,p_reason" && uuid(body.p_block_id) && typeof body.p_reason === "string" && Array.from(body.p_reason.trim()).length >= 10 && Array.from(body.p_reason.trim()).length <= 300 ? readFetch(req) : denied();
     let publicTarget = null;
-    if (rpc === "toggle_contribution_reaction") {
-      if (keys !== "p_emoji,p_id,p_visitor" || !uuid(body.p_id) || body.p_visitor !== null && !repeatableCommunityReaction
-        || (!repeatableCommunityReaction && !["👍", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji))) return denied();
+    if (reaction) {
+      if (keys !== "p_emoji,p_id,p_visitor" || !uuid(body.p_id) || body.p_visitor !== null && !repeatableLike
+        || (!repeatableLike && !["👍", "👎", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji))) return denied();
       publicTarget = body.p_id;
     } else {
       if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
         || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
         || !(body.p_target_type === "home" && body.p_target_id === "community"
           || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
-        || postGuest && body.p_parent_id !== null
         || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
         || !(body.p_parent_id === null || uuid(body.p_parent_id))
         || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
@@ -210,7 +206,7 @@ function installPublicReadingWorker(policy) {
       if (!Array.isArray(chain) || !chain.some(row => row.id === publicTarget)) return denied();
     }
     if (req.signal.aborted) return denied();
-    if (repeatableCommunityReaction || postGuest) {
+    if (repeatableLike) {
       const key = policy.anonKey || req.headers.get("apikey") || "";
       return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
     }
@@ -641,24 +637,7 @@ function installPublicReadingWorker(policy) {
             return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
           }
         }
-        // Guest community publishing: no account is involved, the server enforces the
-        // limits (kill switch, per-address rate, text only). Only the exact anonymous
-        // request shape is forwarded, always with the public key; any session token is refused.
-        if (rpc === "add_guest_community_message" && !url.search) {
-          const key = policy.anonKey || "";
-          if (!key) return denied();
-          const authorization = req.headers.get("Authorization");
-          if (authorization && authorization !== "Bearer " + key) return denied();
-          const body = await jsonBody(req);
-          // p_name is optional (a guest's display name); the server validates and labels it.
-          const shape = Object.keys(body).sort().join(",");
-          if (!(shape === "p_body,p_parent_id,p_website" || shape === "p_body,p_name,p_parent_id,p_website")
-            || "p_name" in body && !(typeof body.p_name === "string" && body.p_name.trim() && Array.from(body.p_name).length <= 100)
-            || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 3000
-            || !(body.p_parent_id === null || uuid(body.p_parent_id))
-            || !(body.p_website === null || typeof body.p_website === "string" && body.p_website.length <= 200)) return denied();
-          return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
-        }
+        if (rpc === "add_guest_community_message") return denied();
         return adminFetch(req);
       })().catch(() => denied()));
       return;
