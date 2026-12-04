@@ -1507,7 +1507,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   useEffect(() => {
     const section = sectionRef.current;
     const viewport = window.visualViewport;
-    if (!active || !unifiedWorkspace || !section || !viewport) return undefined;
+    if (!active || (!unifiedWorkspace && activeTool !== "research") || !section || !viewport) return undefined;
     const update = () => {
       const focused = document.activeElement;
       if (section.contains(focused) && window.matchMedia("(max-width:980px)").matches
@@ -1532,7 +1532,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       section.style.removeProperty("--els29-keyboard-inset");
       section.style.removeProperty("--els29-keyboard-available");
     };
-  }, [active, unifiedWorkspace]);
+  }, [active, unifiedWorkspace, activeTool]);
   const panelTriggerRef = useRef(null);
   const discoveryTriggerRef = useRef(null);
   const discoveryToolRef = useRef(null);
@@ -1553,7 +1553,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const rect = panelRef.current?.getBoundingClientRect();
     return Boolean(rect) && rect.height > 0 && (rect.top > window.innerHeight - 140 || rect.bottom < 140);
   };
-  const openTool = (tool, trigger, focusWord = false, saveIntent = "save") => {
+  const openTool = (tool, trigger, focusWord = false) => {
     if (trigger) {
       const triggerRef = tool === "discovery" ? discoveryTriggerRef : panelTriggerRef;
       triggerRef.current = trigger;
@@ -1571,7 +1571,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       return;
     }
     if (fullscreen && trigger) setFsQueryOpen(false);
-    if (tool === "research") setSaveIntent(saveIntent);
     if (quickDiscoveryOpen) {
       setQuickDiscoveryOpen(false);
       setResearchToolsOpen(false);
@@ -1586,7 +1585,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         if (stage && (stageTop < parseFloat(getComputedStyle(stage).scrollMarginTop) || stageTop > window.innerHeight - 140)) {
           stage.scrollIntoView({ block: "start", behavior: "instant" });
         }
-      } else if (!fullscreen && !openingAttached && (narrow || panelOffScreen())) {
+      } else if (!fullscreen && !openingAttached && !(narrow && tool === "research") && (narrow || panelOffScreen())) {
         panelRef.current?.querySelector("#els29-context-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
       }
       const wordForm = focusWord && panelRef.current?.querySelector(".els29-native-finding-add");
@@ -1698,7 +1697,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       setActiveTool(null);
     };
     const onResize = () => {
-      if (fullscreen || anchoredMatrixPanel || !window.matchMedia("(max-width:980px)").matches) return;
+      if (fullscreen || anchoredMatrixPanel || activeTool === "research" || !window.matchMedia("(max-width:980px)").matches) return;
       const panel = panelRef.current?.querySelector("#els29-context-panel");
       // Keep the tool being used visible when the phone viewport shrinks; do not pull readers back from the matrix.
       if (panel?.contains(document.activeElement)) panel.scrollIntoView({ block: "start", behavior: "instant" });
@@ -1726,7 +1725,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const [saveRequest, setSaveRequest] = useState(null);
   const [savePending, setSavePending] = useState(false);
   const [saveResult, setSaveResult] = useState(null);
-  const [saveIntent, setSaveIntent] = useState("save");
   const [workspaceRequest, setWorkspaceRequest] = useState(null);
   const actionSeqRef = useRef(0);
   const [crossOpen, setCrossOpen] = useState(false);
@@ -2132,10 +2130,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
 
   const searchPending = ["searching", "verifying"].includes(operations.search?.status);
   const matrixEditsPending = searchPending || ["searching", "verifying"].includes(operations.findings?.status);
-  const openSaveTool = (event, intent) => {
+  const openSaveTool = (event) => {
     pauseCamera();
     setResearchOpen(true);
-    openTool("research", event.currentTarget, false, intent);
+    openTool("research", event.currentTarget);
   };
   const loadPhase = { opening: "פותח את המטריצה…", verifying: "מאמת את הציר השמור…", "restoring-findings": "משחזר את הממצאים השמורים…" }[operations.load?.status];
   const guidedResults = guidedProfile && !["crossed_pair", "crossed_three"].includes(guidedContextRef.current?.searchMode)
@@ -2830,11 +2828,6 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const expandMatrixPanel = anchoredMatrixPanel ? <button type="button" className="els29-expand-matrix-panel"
     aria-pressed={matrixPanelExpanded} onClick={() => setMatrixPanelExpanded(value => !value)}>{matrixPanelExpanded ? "צמצם" : "הרחב"}</button> : null;
   const quickDiscoveryView = unifiedWorkspace && !researchWorkspace && researchToolsOpen;
-  const publicationRow = savedMatrixMatchesAxis(saveResult?.row, engineState) ? saveResult.row : savedAxisMatches ? matrix : null;
-  const canOfferPublication = !unifiedWorkspace || Boolean(draftOwner && (!publicationRow || (
-    publicationRow.owner_user_id === draftOwner && publicationRow.visibility === "private"
-    && !publicationRow.self_published && ["draft", "pending"].includes(publicationRow.status)
-  )));
   const saveActions = matrixActive && !classicOpen && !presentationView && !fullscreen && !cameraFullscreen ? <div className="r29 els29-matrix-save">
     {saveResult?.ok && saveResult.axisHitId === engineState.axis.hitId ? <>
       <span role="status">{saveResult.row?.visibility === "public" ? "הממצא פורסם" : "הצופן נשמר"}</span>
@@ -2842,9 +2835,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     </> : null}
     <div className="els29-matrix-save-actions" role="group" aria-label="שמירה ופרסום">
       <button type="button" className="r29-btn is-primary" disabled={savePending || matrixEditsPending}
-        data-els-control="save_cipher" onClick={event => openSaveTool(event, "save")}>שמירת הצופן</button>
-      {canOfferPublication ? <button type="button" className="r29-btn is-quiet" disabled={savePending || matrixEditsPending}
-        data-els-control="publish_finding" onClick={event => openSaveTool(event, "publish")}>פרסם את הממצא</button> : null}
+        data-els-control="save_cipher" aria-controls="els29-context-panel"
+        aria-expanded={activeTool === "research"} onClick={openSaveTool}>שמור ופרסם את הצופן</button>
     </div>
   </div> : null;
   const qualitySummary = matrixActive && !classicOpen && (!revealPresentation || meetingPhase === "overview") && qualityStars !== null
@@ -3163,7 +3155,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           {!toolsByMatrix ? matrixTools : null}
           {fullscreen ? <button type="button" className="els29-fs-exit" onClick={exitFullscreen} aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא"><span aria-hidden="true">✕</span><small>{unifiedWorkspace ? "יציאה ממסך מלא" : "יציאה"}</small></button> : null}
         </div>
-        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}`} hidden={classicOpen || presentationView || (fullscreen && fsQueryOpen) || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
+        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}${activeTool === "research" ? " has-save-panel" : ""}`} hidden={classicOpen || presentationView || (fullscreen && fsQueryOpen) || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
         <ContextualInspector2029 hidden={!researchToolsOpen} id="els29-discovery-panel" className="els29-native-context-panel els29-discovery-inspector" ariaLabel="חלונית גילוי">
           <header className={`els29-native-panel-head${unifiedWorkspace ? " r29-card els29-royal-research-head" : ""}`} data-tone={unifiedWorkspace ? "teal" : undefined}><strong>{quickDiscoveryOpen ? "גילויים במטריצה" : unifiedWorkspace ? "מחקר הצופן" : "גילוי · כלי המחקר"}</strong>
             {expandMatrixPanel}
@@ -3240,7 +3232,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </ContextualInspector2029>
         <ContextualInspector2029 hidden={!activeTool} id="els29-context-panel" className="els29-native-context-panel" ariaLabel="כלי ELS והקשר המטריצה">
           <header className="els29-native-panel-head">
-            <strong>{activeTool === "research" ? (saveIntent === "publish" ? "פרסום הממצא" : "שמירה והמשך מחקר") : activeTool === "results" ? (guidedProfile ? "חבילת הגילוי" : toolsByMatrix ? resultsLabel : resultsAreCross ? "תוצאות הצלבה" : "תוצאות החיפוש") : toolsByMatrix ? "סריקה במטריצה" : "סריקה וממצאים"}</strong>
+            <strong>{activeTool === "research" ? "שמירה ופרסום הצופן" : activeTool === "results" ? (guidedProfile ? "חבילת הגילוי" : toolsByMatrix ? resultsLabel : resultsAreCross ? "תוצאות הצלבה" : "תוצאות החיפוש") : toolsByMatrix ? "סריקה במטריצה" : "סריקה וממצאים"}</strong>
             {expandMatrixPanel}
             <button type="button" hidden={guidedProfile || anchoredMatrixPanel} className="els29-native-pin" aria-pressed={panelPinned} onClick={() => setPanelPinned((value) => !value)}>{panelPinned ? "בטל הצמדה" : "הצמד"}</button>
             <button type="button" hidden={guidedProfile} onClick={closeTool} aria-label="סגור כלי מטריצה" title="סגור את הסרגל">×</button>
@@ -3264,7 +3256,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           onHighlightVerse={highlightVerse} verseHighlight={verseHighlight}
           onSelect={selectSearchResult} onRetry={() => requestSearch(operations.search?.searchKind || "regular", operations.search?.payload || { term: query, scope: activeScope })} />
         <ElsSavePanel2029 visible={activeTool === "research"} state={engineState} matrix={matrix} user={draftOwner ? user : null}
-          intent={saveIntent} isAdmin={isAdmin} onPublishPending={setSavePending} onPublished={row => {
+          isAdmin={isAdmin} onPublishPending={setSavePending} onPublished={row => {
             const current = engineStateRef.current;
             if (matrixRecordIdRef.current !== matrix?.id || !savedMatrixMatchesAxis(row, current)) return;
             setSaveResult({ ok: true, id: row.id, row, axisHitId: current.axis.hitId, status: "published-on-page" });
