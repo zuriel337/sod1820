@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { treasureMarks, treasureCards, treasureHeadline, verifyMark, gematriaIntakes, streamEntries, numberThread, orbRanks, layersOfValue, STREAM_KINDS } from "../src/lib/research/homeLiving2029Model.js";
 import { fetchMarkedTreasures2029, fetchLatestGematriaWords2029, fetchProcessedOrGeula2029, OR_GEULA_PROCESSED } from "../src/lib/research/homeLiving2029Readers.js";
-import { homeLivingRequested } from "../src/lib/homeLivingGate2029.js";
+import { homeLivingRequested, HOME_LIVING_DEFAULT } from "../src/lib/homeLivingGate2029.js";
 import { HOME_LIVING_COPY_HE } from "../src/lib/homeLivingCopy2029.js";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -123,13 +123,14 @@ test("readers are read-only and bounded: treasure = gallery_images.treasure, gem
   assert.deepEqual(OR_GEULA_PROCESSED, { enriched: "ai", done: "ai", source_title: "source" });
 });
 
-test("gate: off in every production build; on by build flag (with ?home=classic to compare) or by ?home=living in a dev build only", () => {
-  assert.equal(homeLivingRequested({ search: "?home=living" }), false);
-  assert.equal(homeLivingRequested({ search: "" , build: false, dev: false }), false);
-  assert.equal(homeLivingRequested({ search: "?home=living", dev: true }), true);
-  assert.equal(homeLivingRequested({ search: "", dev: true }), false);
-  assert.equal(homeLivingRequested({ search: "", build: true }), true);
+test("gate: on by default for everyone (one constant); ?home=classic / ?home=living are honoured in dev and preview builds only, never in production", () => {
+  assert.equal(HOME_LIVING_DEFAULT, true);
+  assert.equal(homeLivingRequested({ search: "" }), true);
+  assert.equal(homeLivingRequested({ search: "?home=classic" }), true, "a production build ignores the parameter");
+  assert.equal(homeLivingRequested({ search: "?home=classic", dev: true }), false);
   assert.equal(homeLivingRequested({ search: "?home=classic", build: true }), false);
+  assert.equal(homeLivingRequested({ search: "?home=living", dev: true }), true);
+  assert.equal(homeLivingRequested({ search: "", build: true }), true);
   assert.match(page, /homeLivingRequested\(\{ search: location\.search, build: import\.meta\.env\.VITE_HOME_LIVING_2029 === "true", dev: Boolean\(import\.meta\.env\.DEV\) \}\)/);
   assert.match(page, /living=\{living\}/);
 });
