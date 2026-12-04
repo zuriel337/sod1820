@@ -168,16 +168,16 @@
    "tests": [
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
     "test/auth-2029.browser.py",
+    "test/capability-gate-2029.test.mjs",
     "test/central-topbar-menu-completion-2029.browser.py",
+    "test/ci-failure-families-2029.test.mjs",
     "test/closure-gate-hardening-2029.test.mjs",
+    "test/closure-gate-import-edges-2029.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
-    "test/els-home-card-2029.test.mjs",
-    "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-raziel-responsive-browser.test.mjs",
-    "test/follow-center-data-2029.test.mjs"
+    "test/els-home-card-2029.test.mjs"
    ]
   },
   {
@@ -563,6 +563,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/capability-gate-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
@@ -573,8 +574,7 @@
     "test/public-canonical-parity-repair.test.mjs",
     "test/public-launch-seo-gates.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/raziel-site-links.test.mjs"
    ]
   },
   {
@@ -674,6 +674,7 @@
     "🗺 עולם"
    ],
    "tests": [
+    "test/capability-gate-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
@@ -684,8 +685,7 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/life-journey-2029-chain.test.mjs"
    ]
   },
   {
@@ -2103,6 +2103,7 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/capability-gate-2029.test.mjs",
     "test/post-root-address-entry-20261115.test.mjs",
     "test/public-launch-candidate-2029.test.mjs"
    ]
@@ -4116,6 +4117,7 @@
     "test/adsense-gating-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
+    "test/capability-gate-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
@@ -4123,8 +4125,7 @@
     "test/post-left-tree-rail-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/post-reading-colour-2029.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs",
-    "test/post-root-address-early-read-20261115.browser.mjs"
+    "test/post-reading-style-graph-2029.test.mjs"
    ]
   },
   {
@@ -5210,6 +5211,7 @@
     "🗺 עולם"
    ],
    "tests": [
+    "test/capability-gate-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
@@ -5220,8 +5222,7 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/method-structure-2029.test.mjs"
+    "test/life-journey-2029-chain.test.mjs"
    ]
   },
   {
@@ -5538,6 +5539,183 @@
    ]
   }
  ],
+ "shell": {
+  "section": "shell",
+  "role": "guest+member+admin-actions",
+  "files": [
+   "src/components/experience2029/GlobalLivingRibbon2029.jsx",
+   "src/components/experience2029/MorePanel2029.jsx",
+   "src/components/experience2029/ReadingContextRail2029.jsx",
+   "src/components/experience2029/Sod2029Shell.jsx",
+   "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "src/components/experience2029/SurfaceMapBar2029.jsx",
+   "src/components/experience2029/SystemFrame2029.jsx",
+   "src/components/experience2029/SystemToolDock2029.jsx"
+  ],
+  "landmarks": [
+   "assistant-orb",
+   "bottom-bar",
+   "context-panel",
+   "here-button",
+   "living-ribbon",
+   "more-button",
+   "reading-rail",
+   "research-feed-button",
+   "share-button",
+   "side-navigation",
+   "surface-map-bar",
+   "tool-dock-actions"
+  ],
+  "rpcs": [
+   "account_link_begin_v1",
+   "account_link_dismiss_v1",
+   "account_link_offer_v1",
+   "add_contribution",
+   "ai_signal",
+   "award_share_credit",
+   "claim_daily_credit",
+   "claim_my_founding_grants",
+   "claim_research_lead",
+   "claim_wa_activity_credits",
+   "community_claimed_contributors",
+   "community_feed_page_v2",
+   "community_reply_counts",
+   "community_thread_updates",
+   "convergence_meter",
+   "dm_inbox",
+   "fn_method_profile",
+   "fn_number_lookup",
+   "fn_zero_scale",
+   "gematria_method_trace",
+   "ingest_event",
+   "lang_links_list",
+   "link_identity",
+   "link_visitor_identity",
+   "log_search_2029",
+   "notification_prefs_guest_get_v1",
+   "posts_by_number_strict",
+   "record_referral",
+   "research_state_apply_ops_v1",
+   "research_state_snapshot_v1",
+   "watch_toggle"
+  ],
+  "writes": [
+   "channel_updates.insert",
+   "channel_updates.update",
+   "chat_messages.insert",
+   "contact_messages.insert",
+   "contact_messages.update",
+   "gallery_images.delete",
+   "gallery_images.update",
+   "hint_set_members.delete",
+   "hint_set_members.insert",
+   "hint_set_members.update",
+   "hint_sets.insert",
+   "hint_sets.update",
+   "inbound_emails.update",
+   "notification_prefs.upsert",
+   "number_sets.delete",
+   "number_sets.insert",
+   "number_sets.update",
+   "owner_note_requests.insert",
+   "page_views.insert",
+   "posts.update",
+   "research_leads.insert",
+   "subscribers.insert",
+   "topic_cards.insert",
+   "topic_cards.update",
+   "trail_members.delete",
+   "trail_members.insert",
+   "trails.insert",
+   "trails.update",
+   "user_activity.insert",
+   "user_notes.upsert",
+   "user_notifications.update",
+   "users.update"
+  ],
+  "buttons": [
+   "·",
+   "×",
+   "אולי אחר כך",
+   "אימות",
+   "אישור סופי",
+   "אפליקציית סוד 1820",
+   "אפס סינון",
+   "בדוק",
+   "ביטול",
+   "גימטריה",
+   "דווח על בעיה",
+   "האזור האישי שלי",
+   "היכל",
+   "המעקב המלא יחובר בהמשך",
+   "המשך מהמסלול השמור",
+   "העתק קישור",
+   "הפעולה מוכנה בהקשר הזה, אבל עדיין אינה פעילה",
+   "הצג הכול",
+   "הרשמה בחינם",
+   "חזור לכלי הצופן",
+   "חזור למופע ולתוצאות המחקר",
+   "חזרה לאזור האישי",
+   "חזרה להיקף הפוסט כולו",
+   "חזרה לעוד",
+   "חזרה מדויקת",
+   "חיפוש",
+   "חיפוש באתר",
+   "חפש",
+   "חפש ✦",
+   "כלים",
+   "לא עכשיו",
+   "לכל הפעילות ב״עכשיו״ ←",
+   "ניסיון נוסף",
+   "ניקוי החיפוש",
+   "נסה שוב את השיטות",
+   "נסו שוב",
+   "נתקלתם בתקלה? דווחו כאן ←",
+   "סגור",
+   "סגור פירוט שיטה",
+   "סגירה",
+   "סגירת ההסבר",
+   "עוד · פעולות, כלים, חיפוש ואזור אישי",
+   "פעולות",
+   "פתח",
+   "פתח בעולם",
+   "פתח דף מלא ↗",
+   "פתח הקשר",
+   "שיחה חדשה",
+   "שיתוף · מה מוצג כאן",
+   "שליחת קוד",
+   "שמור מסלול",
+   "שמור שם",
+   "שמירת העריכה",
+   "שתף",
+   "שתף כתמונה",
+   "← כל החיבורים",
+   "← כל הפוסט",
+   "◎ פתח את האזור שלי",
+   "♡ שמור שיחה",
+   "♢ עקוב",
+   "🗺 עולם",
+   "＋ שיחה חדשה"
+  ],
+  "tests": [
+   "test/account-link-2029.test.mjs",
+   "test/admin-center-2029.test.mjs",
+   "test/admin-home-dock-2029.browser.mjs",
+   "test/admin-open-destinations-2029.test.mjs",
+   "test/ahavat-torah-system-2029.test.mjs",
+   "test/allowlist-measurement-20261127.test.mjs",
+   "test/article-first-critical-css-2029.test.mjs",
+   "test/bentov-findings-product-2029.test.mjs",
+   "test/books-publication-review-admin-2029.test.mjs",
+   "test/capability-gate-2029.test.mjs",
+   "test/central-shell-alignment-2029.browser.py",
+   "test/central-topbar-menu-completion-2029.browser.py",
+   "test/ci-failure-families-2029.test.mjs",
+   "test/command-island-one-row-2029.test.mjs",
+   "test/community-chat-cls-2029.test.mjs",
+   "test/content-first-2029.test.mjs"
+  ]
+ },
  "rpcs": {
   "add_contribution": {
    "routes": [
@@ -8063,6 +8241,12 @@
    "rpcs": 28,
    "tableWrites": 31,
    "buttonLabels": 19
+  },
+  "shell": {
+   "landmarks": 12,
+   "rpcs": 31,
+   "tableWrites": 32,
+   "buttonLabels": 62
   }
  },
  "caveat": "Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end."

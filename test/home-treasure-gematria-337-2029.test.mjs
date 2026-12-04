@@ -44,5 +44,6 @@ test("the Home: inside the treasury, after the featured post, on approach, brown
   assert.match(component, /<img src=\{item\.thumb\}/);
   assert.doesNotMatch(component, /image_url|imageUrl|onError/, "no original and no source swap");
   const css = readFileSync(new URL("../src/components/experience2029/homeComposition2029.css", import.meta.url), "utf8");
-  assert.match(css, /\.h29-treasure-gem \{[^}]*min-block-size: 214px/, "its place is kept while it loads");
+  // the contract is "its place is reserved while it loads" (CLS stays <= 0.1), not the number of pixels: the exact 214px was a design pin without a contract (independent review of 9649f0195c).
+  assert.match(css, /\.h29-treasure-gem \{[^}]*min-block-size: \d+px/, "its place is reserved while it loads");
 });

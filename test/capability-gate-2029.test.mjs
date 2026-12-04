@@ -37,8 +37,8 @@ const row = (over = {}) => ({ id: D1, status: APPROVAL, archived: false, superse
 test("1 the baseline is held by the current action map; the status pin and the domain table agree with the closure gate", () => {
   assert.equal(APPROVAL, APPROVAL_STATUS);
   assert.deepEqual(surfaceRegressions(map, baseline), []);
-  assert.deepEqual(Object.keys(baseline.sections).sort(), ["gematria-numbers", "home", "world-library"]);
-  assert.deepEqual(Object.keys(DOMAINS).sort(), ["buttons", "colors", "design", "english", "home", "number", "permissions", "research", "seo", "speed", "world"]);
+  assert.deepEqual(Object.keys(baseline.sections).sort(), ["admin", "auth", "books", "ciphers", "community", "gematria-numbers", "home", "other", "personal", "posts", "services", "shell", "world-library"]);
+  assert.deepEqual(Object.keys(DOMAINS).sort(), ["buttons", "colors", "design", "english", "home", "number", "permissions", "research", "seo", "shell", "speed", "surface", "world"]);
 });
 
 test("2 MATCH: a behavioural test of something else is not evidence (the footer for the number page), nor a browser test of another page, nor a structural one", () => {
@@ -195,8 +195,9 @@ test("10 CHANGED needs a decision row that covers the touched files; and the usu
 test("11 every domain routes a representative changed file and demands a matching, passing, behavioural test", () => {
   const sample = { design: "src/components/experience2029/Opening2029.jsx", colors: "src/components/experience2029/royal2029.css", buttons: "src/pages/Number2029Page.jsx", english: "src/lib/i18n/translationState.js",
     seo: "public-reading-deploy/sitemapBuilder2029.mjs", research: "src/lib/research/homeLaunchPosts2029.js", permissions: "supabase/migrations/20261203_x.sql", speed: "src/components/experience2029/SystemFrame2029.jsx",
-    number: "src/components/number2029/numberCore2029.css", world: "src/pages/world2029-human.css", home: "src/pages/Home2029Page.jsx" };
-  assert.deepEqual(Object.keys(sample).sort(), Object.keys(DOMAINS).sort());
+    number: "src/components/number2029/numberCore2029.css", world: "src/pages/world2029-human.css", home: "src/pages/Home2029Page.jsx", shell: "src/components/experience2029/SurfaceContextRail2029.jsx" };
+  // `surface` is routed by the action map (the entry files of the routes of every other section), not by a file pattern: see test/shell-landmarks-2029.test.mjs
+  assert.deepEqual(Object.keys(sample).sort(), Object.keys(DOMAINS).filter(d => d !== "surface").sort());
   for (const [d, f] of Object.entries(sample)) assert.ok(domainsOfFiles([f])[d], `${f} routes to ${d}`);
   assert.deepEqual(domainsOfFiles(["docs/notes/readme.md", "test/x.test.mjs"]), {});
   // review evidence documents do not route by a word in their name; code and supabase with the same word still do (narrow exemption, not a bypass)

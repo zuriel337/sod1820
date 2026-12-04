@@ -155,22 +155,32 @@ export function repeatedFailures(roots) {
 //   MISSING         neither a line nor a receipt
 // A receipt that says the run FAILED on this head while the block says PASSED is a false statement: a problem in every mode. A receipt is a local file, so it proves the command ran
 // through the gate, not against a forger; the independent evidence stays CI on the same sha (the block is checked against it after the push).
-export const receiptOf = ({ check, head, tree = null, clean, exit, startedAt, finishedAt, output = "" }) => ({
-  v: 1, id: check.id, run: check.run, runSha: createHash("sha256").update(check.run).digest("hex").slice(0, 16), head, tree, clean: clean === true, exit, startedAt, finishedAt,
-  outputSha: createHash("sha256").update(String(output)).digest("hex").slice(0, 16), outputTail: String(output).split("\n").slice(-6).join("\n").slice(-600) });
-export function receiptState(receipt, check, head) {
+const sha16 = t => createHash("sha256").update(String(t)).digest("hex").slice(0, 16);
+const SEALED = ["v", "id", "run", "runSha", "head", "tree", "clean", "exit", "startedAt", "finishedAt", "outputSha", "ranBy"];
+const sealOf = r => sha16(SEALED.map(k => `${k}=${JSON.stringify(r[k] ?? null)}`).join("\n"));
+export const receiptOf = ({ check, head, tree = null, clean, exit, startedAt, finishedAt, output = "" }) => {
+  const r = { v: 2, id: check.id, run: check.run, runSha: sha16(check.run), head, tree, clean: clean === true, exit, startedAt, finishedAt, outputSha: sha16(output), ranBy: "closure-gate --ci-learn --preflight --run",
+    outputTail: String(output).split("\n").slice(-6).join("\n").slice(-600) };
+  return { ...r, seal: sealOf(r) };
+};
+// A receipt counts only for the FULL head and the tree that head really has (not a prefix, not a claimed sha), from the same command text, with a seal that no field was edited by hand afterwards.
+// The seal is a consistency check, not a signature: a receipt is a local file, so it proves the command ran through the gate, never against someone who writes the file and the seal themselves.
+// The independent evidence stays CI on the same sha.
+export function receiptState(receipt, check, head, tree = null) {
   if (!receipt) return "NONE";
-  if (receipt.id !== check.id || receipt.run !== check.run || receipt.runSha !== createHash("sha256").update(check.run).digest("hex").slice(0, 16)) return "OTHER_COMMAND";   // the command was changed after the run
-  if (!head || !receipt.head || !(head.startsWith(receipt.head) || receipt.head.startsWith(head))) return "OTHER_HEAD";
+  if (receipt.v !== 2 || receipt.seal !== sealOf(receipt) || receipt.ranBy !== "closure-gate --ci-learn --preflight --run") return "TAMPERED_OR_OLD";
+  if (receipt.id !== check.id || receipt.run !== check.run || receipt.runSha !== sha16(check.run)) return "OTHER_COMMAND";   // the command was changed after the run
+  if (!/^[0-9a-f]{40}$/.test(String(head || "")) || receipt.head !== head) return "OTHER_HEAD";
+  if (!tree || receipt.tree !== tree) return "OTHER_TREE";
   if (receipt.clean !== true) return "DIRTY_TREE";   // a run on uncommitted files says nothing about the commit
   return receipt.exit === 0 ? "PASSED" : "FAILED";
 }
-export function preflightGate(text, { files = [], head = null, enforce = false, receipts } = {}) {
+export function preflightGate(text, { files = [], head = null, tree = null, enforce = false, receipts } = {}) {
   const req = preflightFor(files), t = String(text || ""), problems = [], notes = [], tiers = {};
   const lines = [...t.matchAll(/בדיקה מקדימה:\s*([\w-]+)\s*·\s*(PASSED|FAILED|SKIPPED)(?:@([0-9a-f]{7,40}))?/g)].map(m => ({ id: m[1], result: m[2], sha: m[3] || null }));
   for (const c of req) {
     const l = lines.find(x => x.id === c.id), say = m => (enforce ? problems : notes).push(m);
-    const rs = receipts ? receiptState(receipts[c.id], c, head) : null;
+    const rs = receipts ? receiptState(receipts[c.id], c, head, tree) : null;
     if (rs === "PASSED") { tiers[c.id] = "LOCAL_RECEIPT"; if (l && l.result !== "PASSED") say(`בדיקה מקדימה ${c.id}: הבלוק אומר ${l.result}, והקבלה של השער אומרת PASSED`); continue; }
     if (rs === "FAILED") { tiers[c.id] = "FAILED"; if (l?.result === "PASSED") problems.push(`בדיקה מקדימה ${c.id}: הבלוק אומר PASSED, אבל השער הריץ אותה על הראש הזה והיא נכשלה`); else say(`בדיקה מקדימה ${c.id}: נכשלה בהרצת השער על הראש הנוכחי`); continue; }
     if (!l) { tiers[c.id] = "MISSING"; say(`בדיקה מקדימה ${c.id} חסרה בבלוק (${c.run}, כ־${c.seconds} שניות${c.needs ? `, דורש ${c.needs}` : ""}): ${c.why}${rs && rs !== "NONE" ? ` · קבלה קיימת אינה תקפה (${rs})` : ""}`); }
@@ -198,7 +208,7 @@ export function testsPinning(paths, tests) {
 export const PREFLIGHT = Object.freeze([
   { id: "action-map", when: /^(?:src\/|scripts\/map-site-actions|docs\/site-action-map)/, run: "node scripts/map-site-actions-2029.mjs --check", seconds: 10, why: "מפת הפעולות נגזרת מהקוד; התיישנות נתפסה רק ב־CI, בשישה ענפים בחלון 1–3.12.2026", needs: "vite (npm ci)" },
   { id: "shell-budget", when: /^src\/(?:components\/)?(?:Sod2029Shell|SystemFrame2029)|^src\/.*(?:Shell2029|SystemFrame2029)/, run: "npm run build", seconds: 240, why: "תקציב המעטפת רץ ב־postbuild בלבד (חוק המהירות 2); אין להעלות baseline" },
-  { id: "gate-suite", when: /^scripts\/(?:closure-gate|lib\/(?:capabilityGate|ownershipLease|ciFailureFamilies))|^test\/(?:closure-gate|capability-gate|ownership-lease|ci-failure)/, run: "node --test test/closure-gate-2029.test.mjs test/closure-gate-hardening-2029.test.mjs test/capability-gate-2029.test.mjs", seconds: 30, why: "שינוי בקוד האכיפה: שערי החוזה רצים בכל PR" },
+  { id: "gate-suite", when: /^(?:scripts\/(?:closure-gate|run-gate-suite|lib\/(?:capabilityGate|ownershipLease|ciFailureFamilies|leaseLogWrite|leaseExperiment|fileResolution|overlapProof))|test\/(?:closure-gate|capability-gate|ownership-lease|ci-failure|lease-|session-continuity|overlap-proof|g15-owner)|\.github\/workflows\/legacy-production-lock\.yml)/, run: "node scripts/run-gate-suite-2029.mjs", seconds: 60, why: "שינוי בקוד האכיפה: שערי החוזה רצים בכל PR (הפקודה מריצה בדיוק את רשימת ה־CI מ־legacy-production-lock.yml, לא בחירה ידנית)" },
   { id: "sql-lists", when: /^(?:supabase\/|sql\/).*\.sql$|rule-tree-writers/, run: "node --test test/ --test-name-pattern=\"rule guard\"", seconds: 60, why: "רשימות ההתאמה של כללי ה־SQL נבדקות ב־security-sql-contracts" },
 ]);
 export function preflightFor(paths) {

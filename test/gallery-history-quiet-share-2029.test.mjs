@@ -56,11 +56,10 @@ test("one shared icon variant reuses share execution; old channel row remains th
   const icon = src.slice(src.indexOf('if (variant === "icon")'), src.indexOf("const btn ="));
   assert.match(icon, /if \(canNative\) void native\(\); else void copy\(\)/);
   assert.match(icon, /event\.stopPropagation\(\)/);
-  assert.match(icon, /size=\{16\}/);
+  // 337 (independent review of 9649f0195c): the glyph size is free design and was pinned here without any contract; the 44px touch target below IS the contract (mobile_acceptance_law).
   assert.doesNotMatch(icon, /fetch\(|navigator\.share|emitShare\(|shareImg\(/);
   const css = readFileSync(new URL("../src/components/experience2029/contentActions2029.css", import.meta.url), "utf8");
   assert.match(css, /width:44px;height:44px;min-width:44px;min-height:44px/);
-  assert.match(css, /svg \{width:16px;height:16px\}/);
   for (const path of ["../src/pages/Gallery2029Page.jsx", "../src/components/experience2029/CanonicalMediaFigure2029.jsx"]) {
     const surface = readFileSync(new URL(path, import.meta.url), "utf8");
     assert.match(surface, /worldMediaPublicShare\(/);

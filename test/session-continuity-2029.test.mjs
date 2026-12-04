@@ -94,3 +94,13 @@ test("9 SESSION START names the quiet holders of the actor (information only), w
   const q = quietHolders([claim({ taskKey: "A", at: ago(3 * H) }), claim({ taskKey: "B", at: ago(2 * M) }), claim({ taskKey: "C", actor: "GPT", at: ago(3 * H) })], { now: NOW, actor: "CLAUDE" });
   assert.deepEqual(q.map(x => x.taskKey), ["A"]); assert.equal(q[0].ageMin, 180);
 });
+test("7b FILE RESOLUTION IS BOUNDED AND CACHED BY SHA: a resolved head is never asked twice; beyond the call limit an item is UNRESOLVED (not clear); unresolved answers are not cached", () => {
+  let n = 0; const store = {}; const cache = { get: k => store[k], set: (k, v) => { store[k] = v; } };
+  const api = () => { n++; return [{ filename: "a.js" }]; };
+  const mk = i => ({ kind: "pr", number: i, label: `#${i}`, headFull: `sha${i}`, historyUnavailable: true });
+  const first = resolveUnknownFiles([mk(1), mk(2), mk(3)], { api, repo: "r/r", cache, maxCalls: 2 });
+  assert.equal(n, 2); assert.deepEqual(first.unresolved, ["#3"]); assert.match(first.items[2].filesWhy, /מגבלת הקריאות/);
+  const second = resolveUnknownFiles([mk(1), mk(2), mk(3)], { api, repo: "r/r", cache, maxCalls: 2 });
+  assert.equal(n, 3, "only the third item asked; the first two came from the cache"); assert.equal(second.items[0].filesCached, true); assert.deepEqual(second.unresolved, []);
+  const failing = resolveUnknownFiles([mk(9)], { api: () => { throw new Error("x"); }, repo: "r/r", cache }); assert.deepEqual(failing.unresolved, ["#9"]); assert.equal(store["pr:sha9"], undefined);
+});

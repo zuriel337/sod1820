@@ -52,6 +52,16 @@ export const DOMAINS = Object.freeze({
     pages: /\.goto\(\s*(?:[\w.]+\s*\+\s*)?[`'"](?:\$\{[^}]*\})?\/(?:2029)?(?:[?#][^`'"]*)?[`'"]/, anchorPath: /^test\/(?:home-|els-home-card|admin-home-dock|image-law-home|reality-map-home-card|series-home-display)[\w.-]*$/,
     owners: ["SOD1820_DESIGN_CONTRACT_V2", "project_codex 37 (home decisions)", "canonical_ui_components_law"], hint: "בדיקות home-* (בדפדפן לפעולות, בהרצה לנתונים)" },
   number: { he: "דף המספר", files: [/number2029|numberLiving|numberCore|\/number\//i, /^src\/pages\/Number/], min: "RENDER", section: "gematria-numbers", pages: /entity-hub-preview\/number\/|['"`]\/(?:2029\/)?number(?:\/|['"`?#])/, owners: ["number_page_law", "big_number"], hint: "Mobile + Accessibility Acceptance על /entity-hub-preview/number/1237" },
+  // The shared system shell (ZURIEL, 4.12.2026; document 30: every site surface AND the shared shell). It is on every page and is not a route, so it is its own section
+  // of the action map (`shell`): the RPCs and writes its components reach plus the LANDMARKS a visitor uses everywhere (the side navigation, the context panel on the
+  // left, the bottom bar, the "כאן" button, share, "עוד", the research feed, the assistant orb). What is locked is that each landmark exists and what it can do;
+  // colour, shape, icon, composition and label text are free. A test is relevant when it names the changed file or one of the landmarks.
+  shell: { he: "מעטפת המערכת", files: [/^src\/components\/experience2029\/(?:Sod2029Shell|SystemFrame2029|SystemToolDock2029|SurfaceContextRail2029|SurfaceMapBar2029|ReadingContextRail2029|MorePanel2029|GlobalLivingRibbon2029)\./, /^src\/components\/experience2029\/(?:systemFrame2029|systemToolDock2029|surfaceMapBar2029|morePanel2029|globalLivingRibbon2029)[\w-]*\.css$/], min: "RENDER", section: "shell",
+    anchor: /sod29-dock-here|sod29-dock-share|sod29-command-island|sod29-desktop-navigation|sod29-surface-context-rail|SurfaceContextRail2029|SystemToolDock2029|MorePanel2029/,
+    owners: ["canonical_ui_components_law", "SOD1820_DESIGN_CONTRACT_V2", "experience_governance_foundation_v1_law"], hint: "בדיקת התנהגות של הפריט (לחיצה על ״כאן״, פתיחת החלונית, הסרגל התחתון); ובנוסף test-2029-shell-budget (תקציב המעטפת)" },
+  // Any other surface of the action map (posts, community, services, books, ciphers, auth, personal, admin and the rest), routed by the entry files of its routes in
+  // the action map (see surfaceHits). The evidence must exercise the touched route: it names the changed file, or a browser drives one of the touched routes.
+  surface: { he: "משטח באתר", files: [], min: "RENDER", routeAware: true, owners: ["canonical_ui_components_law", "SOD1820_DESIGN_CONTRACT_V2"], hint: "בדיקה שמנווטת בדפדפן לנתיב ששונה, או מרנדרת את הקובץ ששונה" },
   world: { he: "עולם", files: [/world2029|worldComposition|world-library|\/world\//i, /^src\/pages\/World/], min: "RENDER", section: "world-library", pages: /['"`]\/(?:world|heichal|reality|gallery|findings|or-geula)(?:\/|['"`?#])/, owners: ["worlds_color_law", "reality_graph_law"], hint: "m0d-world-candidate-visible" },
 });
 
@@ -59,22 +69,30 @@ export const DOMAINS = Object.freeze({
 // ("permission-separation") made a plan document demand a behaviour test. Only that narrow class is exempt: code, supabase/ and the contract documents route as before.
 // Not exempt, by ZURIEL's decision of 3.12.2026: a binding contract (name says contract / law / חוזה) and any preview served for product acceptance (name or folder says preview / prototype / mockup).
 const REVIEW_EVIDENCE = /^docs\/reviews\/(?!.*(?:contract|\blaw\b|_law|-law|חוזה|preview|prototype|mock-?up)).+\.(?:md|json|tsv|txt|pem)$/i;
-export function domainsOfFiles(files) {
+// A changed file that is the entry source of a route whose section no calibrated domain owns (everything but the home page, the number page, the world and the
+// shell) belongs to the generic `surface` domain. Derived from the action map the gate already reads; nothing new is recorded.
+const calibrated = new Set(Object.values(DOMAINS).map(d => d.section).filter(Boolean));
+export function routesOfFile(actionMap, f) { return (actionMap?.routes || []).filter(r => !calibrated.has(r.section) && (r.files || []).includes(f)); }
+export function domainsOfFiles(files, actionMap = null) {
   const hit = {};
-  for (const f of files || []) if (!REVIEW_EVIDENCE.test(f)) for (const [id, d] of Object.entries(DOMAINS)) if (d.files.some(re => re.test(f))) (hit[id] ||= []).push(f);
+  for (const f of files || []) if (!REVIEW_EVIDENCE.test(f)) {
+    for (const [id, d] of Object.entries(DOMAINS)) if (d.files.some(re => re.test(f))) (hit[id] ||= []).push(f);
+    if (routesOfFile(actionMap, f).length && !(actionMap.routes || []).some(r => calibrated.has(r.section) && (r.files || []).includes(f)) && !Object.values(DOMAINS).some(d => d.files.some(re => re.test(f)) && d.section)) (hit.surface ||= []).push(f);
+  }
   return hit;
 }
 
 // ── Surface: the action map against the baseline ──────────────────────────────────────────────────────────────────────────
 export function sectionSurface(actionMap, section) {
-  const routes = (actionMap?.routes || []).filter(r => r.section === section);
+  // `shell` is not a route: the action map records it once (map.shell), with its landmarks.
+  const routes = section === "shell" ? (actionMap?.shell ? [actionMap.shell] : []) : (actionMap?.routes || []).filter(r => r.section === section);
   const uniq = xs => [...new Set(xs)].sort();
-  return { routes: uniq(routes.map(r => r.path)), rpcs: uniq(routes.flatMap(r => r.rpcs || [])), writes: uniq(routes.flatMap(r => r.writes || [])), labels: uniq(routes.flatMap(r => r.buttons || [])) };
+  return { routes: section === "shell" ? [] : uniq(routes.map(r => r.path)), landmarks: uniq(routes.flatMap(r => r.landmarks || [])), rpcs: uniq(routes.flatMap(r => r.rpcs || [])), writes: uniq(routes.flatMap(r => r.writes || [])), labels: uniq(routes.flatMap(r => r.buttons || [])) };
 }
 // ZURIEL, 3.12.2026: the gate preserves actions, data, relations, engines and approved access; it does not freeze how the site looks or the words on it. A label,
 // composition, colour, icon or component shape may change while the action and its meaning stay. So the surface that is locked is the route, the RPC and the
 // table write; labels are recorded in the baseline as an indication only (see labelDrift), never as a requirement.
-export const SURFACE_KINDS = Object.freeze([["routes", "נתיב"], ["rpcs", "RPC"], ["writes", "כתיבה לטבלה"]]);
+export const SURFACE_KINDS = Object.freeze([["routes", "נתיב"], ["landmarks", "נקודת ציון במעטפת"], ["rpcs", "RPC"], ["writes", "כתיבה לטבלה"]]);
 export function labelDrift(actionMap, baseline) {
   const out = [];
   for (const [section, base] of Object.entries(baseline?.sections || {})) {
@@ -171,15 +189,20 @@ export function integrity({ baseBaseline, baseline, readBase, readHead, rows, no
 
 // ── Match: does the cited test exercise what changed? ─────────────────────────────────────────────────────────────────────
 const stem = f => f.split("/").pop().replace(/\.[^.]+$/, "");
-export function relevance({ domain, touched, text, path, kind, baseline }) {
+export function relevance({ domain, touched, text, path, kind, baseline, actionMap = null }) {
   const d = DOMAINS[domain];
   const named = touched.find(f => stem(f).length >= 6 && String(text).includes(stem(f)));
   if (named) return { ok: true, via: `שם ${stem(named)}` };
+  if (d.routeAware && kind === "BROWSER") {
+    const paths = [...new Set(touched.flatMap(f => routesOfFile(actionMap, f).map(r => r.path)))].filter(p => p.length > 1 && p !== "*" && !p.includes(":"));
+    const hitPath = paths.find(p => String(text).includes(p));
+    if (hitPath) return { ok: true, via: `מנווטת בדפדפן לנתיב ${hitPath}` };
+  }
   if (d.anchor && (d.anchor.test(path) || d.anchor.test(text))) return { ok: true, via: "בדיקת השער של התחום" };
   if (d.anchorPath && d.anchorPath.test(path)) return { ok: true, via: "בדיקה ששמה של הדף" };
   // A browser test (or an inline browser spec in a workflow) that drives a PAGE of the touched section: the page the change is visible on.
   if (d.pages && kind === "BROWSER" && d.pages.test(text)) return { ok: true, via: "מנווטת בדפדפן לדף של התחום" };
-  return { ok: false, why: `${path} לא מתייחסת למה ששונה (${touched.slice(0, 2).map(stem).join(", ")}${touched.length > 2 ? "…" : ""})${d.pages ? " ואינה מנווטת בדפדפן לדף של התחום" : ""}` };
+  return { ok: false, why: `${path} לא מתייחסת למה ששונה (${touched.slice(0, 2).map(stem).join(", ")}${touched.length > 2 ? "…" : ""})${d.pages ? " ואינה מנווטת בדפדפן לדף של התחום" : ""}${d.routeAware ? " ואינה מנווטת בדפדפן לנתיב של הקובץ" : ""}` };
 }
 
 // ── Run: a pass on the exact commit ───────────────────────────────────────────────────────────────────────────────────────
@@ -241,7 +264,7 @@ export function capabilityGate(text, { files = null, readFile = null, actionMap 
   must(files !== null, "רשימת הקבצים ששונו לא נקראה: אי אפשר לדעת אילו תחומים נגעו בהם");
   must(!!baseline, "קו הבסיס של היכולות (scripts/capability-baseline-2029.json) לא נקרא");
   must(!!actionMap, "מפת הפעולות (docs/site-action-map-2029.json) לא נקראה");
-  const hit = domainsOfFiles(files);
+  const hit = domainsOfFiles(files, actionMap);
   for (const [id, touched] of Object.entries(hit)) {
     const d = DOMAINS[id], mine = lines.filter(l => l.domain === id);
     if (!mine.length) { problems.push(`נגעת בתחום ${d.he} (${touched[0]}${touched.length > 1 ? ` ועוד ${touched.length - 1}` : ""}): חסרה שורת שימור יכולות. ראיה התנהגותית מ־${d.min} ומעלה (${d.hint})`); continue; }
@@ -258,7 +281,7 @@ export function capabilityGate(text, { files = null, readFile = null, actionMap 
       if (!readFile) { must(false, `${d.he}: סוג הבדיקה והתאמתה לא נקראו (אין גישה לקבצים)`); continue; }
       const found = cited.map(p => ({ p, text: readFile(p) })).filter(x => x.text != null);
       if (!found.length) { problems.push(`${d.he}: הבדיקה שצוינה לא נמצאה במאגר (${cited[0]})`); continue; }
-      const rated = found.map(x => { const kind = evidenceKind(x.text); return { ...x, kind, rel: relevance({ domain: id, touched, text: x.text, path: x.p, kind, baseline }) }; });
+      const rated = found.map(x => { const kind = evidenceKind(x.text); return { ...x, kind, rel: relevance({ domain: id, touched, text: x.text, path: x.p, kind, baseline, actionMap }) }; });
       const strong = rated.filter(r => rank(r.kind) >= rank(d.min)), matching = strong.filter(r => r.rel.ok);
       if (!strong.length) { problems.push(`${d.he}: ${rated[0].p} הוא ${rated[0].kind} (קורא טקסט מקור) ואינו מוכיח התנהגות; נדרש ${d.min} ומעלה`); continue; }
       if (!matching.length) { problems.push(`${d.he}: ${strong[0].rel.why}; הבדיקה אינה מוכיחה את מה שהשתנה`); continue; }
@@ -284,7 +307,7 @@ export function capabilityGate(text, { files = null, readFile = null, actionMap 
 // Pure: the same tables the closing gate uses (DOMAINS, the baseline, the action map), read at declaration time. It adds no rule and blocks nothing; it tells the
 // writer, for the files of the scope, what the closing gate will ask for, which behaviour is preserved, which owner law applies, and which tests already prove it.
 export function briefing(files, { baseline = null, actionMap = null } = {}) {
-  const hit = domainsOfFiles(files);
+  const hit = domainsOfFiles(files, actionMap);
   return Object.entries(hit).map(([id, fs]) => {
     const d = DOMAINS[id], ev = baseline?.evidence?.[d.section || id] || null;
     const surf = d.section && actionMap ? sectionSurface(actionMap, d.section) : null;

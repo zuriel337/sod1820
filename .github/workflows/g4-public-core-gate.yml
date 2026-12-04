@@ -88,10 +88,12 @@ jobs:
           npx playwright install chromium
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
       - name: Home page behaviour in a real browser (337; each test builds its own page; the guard makes a missing browser module a failure, not a skip)
+        shell: bash
         run: |
+          set -eo pipefail   # without pipefail the exit status of `node --test` is lost behind `tee` and a failing browser test would pass the step
           node -e "require('playwright')"
           node --test test/home-video-window-337-2029.browser.test.mjs test/home-world-activity-337-2029.browser.test.mjs | tee /tmp/home-browser.tap
-          ! grep -E '^# skipped [1-9]' /tmp/home-browser.tap
+          ! grep -E '^# (skipped|cancelled) [1-9]' /tmp/home-browser.tap
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html

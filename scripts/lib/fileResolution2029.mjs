@@ -41,14 +41,22 @@ function finish(files, basis, capped) {
 }
 
 // Applies the resolver to the items git could not read and says how many of each basis there are. `items` are mutated copies' source: returned new objects.
+// `cache` ({get(key), set(key, value)}) is keyed by the exact head sha: a sha never changes, so a resolved answer is final and the session start does not repeat ~50 GET calls. Unresolved answers are never cached.
+// `maxCalls` bounds the cost of one start (report mode must stay cheap): items beyond it are UNRESOLVED ("not verified"), not silently clear.
 export function resolveUnknownFiles(items, ctx) {
+  const { cache = null, maxCalls = 120 } = ctx; let calls = 0;
   const out = items.map(it => {
     if (!it.historyUnavailable && Array.isArray(it.files)) return { ...it, filesBasis: it.filesBasis || "git" };
+    const key = it.headFull ? `${it.kind}:${it.headFull}` : null, hit = key && cache?.get?.(key);
+    if (hit) return { ...it, files: hit.files, filesBasis: hit.basis, filesWhy: hit.why || null, filesPartial: false, ...(hit.basis === "in-main-api" ? { inMain: true } : {}), filesCached: true };
+    if (calls >= maxCalls) return { ...it, files: [], filesBasis: "unresolved", filesWhy: `חרגנו ממגבלת הקריאות של הפתיחה (${maxCalls}): הפריט לא נבדק`, filesPartial: false };
+    calls++;
     const r = resolveItemFiles(it, ctx);
+    if (key && r.basis !== "unresolved") cache?.set?.(key, { files: r.files, basis: r.basis, why: r.why });
     return { ...it, files: r.files, filesBasis: r.basis, filesWhy: r.why, filesPartial: r.partial, ...(r.basis === "in-main-api" ? { inMain: true } : {}) };
   });
   const count = Object.fromEntries(BASES.map(b => [b, out.filter(i => i.filesBasis === b).length]));
-  return { items: out, count, unresolved: out.filter(i => i.filesBasis === "unresolved").map(i => i.label) };
+  return { items: out, count, unresolved: out.filter(i => i.filesBasis === "unresolved").map(i => i.label), calls };
 }
 
 // A per-item overlap hint for an item whose file list is not known: does its own text name a path inside my scope? Only text the author wrote (title, branch, body); never a guess.

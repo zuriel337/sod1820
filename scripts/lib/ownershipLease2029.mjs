@@ -199,10 +199,19 @@ export function leaseRow(kind, { taskKey, actor = "CLAUDE", session = null, scop
   return { session_date: day, topic: r.topic, what_we_did: `${r.text}${note ? `\n${note}` : ""}`, status: r.status, task_key: taskKey, from_actor: actor, to_actor: "ZURIEL", assignment_mode: kind === "release" ? null : "WRITE", assignment_scope: sc,
     primary_owner: kind === "release" ? null : actor, parent_assignment_id: claimId };
 }
-export function leaseRowSql(row) {
-  const cols = ["session_date", "topic", "what_we_did", "status", "task_key", "from_actor", "to_actor", "assignment_mode", "assignment_scope", "primary_owner", "parent_assignment_id"];
-  const val = v => (v === null || v === undefined ? "null" : q(v));
-  return `insert into public.work_log (${cols.join(", ")})\nvalues (${cols.map(c => val(row[c])).join(", ")})\nreturning id, status;`;
+// DIRECT LOG WRITES ARE NOT INSTRUCTED (independent review of 9649f0195c). The gate used to print a raw `insert into public.work_log` for claim/renew/release/takeover, which taught an agent to write
+// ownership rows by hand: no identity check, no lock, no generation, no fence. What is printed now is the CALL of the narrow server entry point (closure_*_scope), which exists only after the separately
+// approved SQL is applied; until then the lease is OFF and ownership stays what the canonical passive BEFORE/AFTER rows say. `leaseRow` remains only as the SHAPE the readers parse (tests).
+export function leaseCall(kind, { taskKey, scope = [], branch = null, head = null, claimId = null, lapsedId = null, note = null } = {}) {
+  const lit = v => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`), arr = a => `array[${a.map(lit).join(", ")}]::text[]`;
+  const h = head ? lit(String(head).slice(0, 40)) : "null";
+  switch (kind) {
+    case "claim": return `select public.closure_claim_scope(${lit(taskKey)}, ${arr(scope)}, ${lit(branch)}, ${h}, ${lit(note)});`;
+    case "renew": return `select public.closure_renew_scope(${lit(claimId)}::uuid, ${lit(branch)}, ${h});`;
+    case "release": return `select public.closure_release_scope(${lit(claimId)}::uuid);   -- only after a FINAL handoff row of the same holder is in the log`;
+    case "takeover": return `select public.closure_takeover_scope(${lit(lapsedId)}::uuid, ${lit(taskKey)}, ${lit(branch)}, ${h}, ${lit(note)});`;
+    default: throw new Error(`unknown lease call kind: ${kind}`);
+  }
 }
 // A fingerprint of the declared scope, so a returning session can show it is revalidating THE scope it held and not a wider one.
 export const scopeFingerprint = paths => createHash("sha256").update([...paths].sort().join("\n")).digest("hex").slice(0, 12);

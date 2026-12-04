@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { activeClaims, overlaps, scopeGate, CLAIM_WINDOW_HOURS, CLAIM_RE, sessionOf } from "../scripts/closure-gate-2029.mjs";
-import { LEASE_DEFAULTS, arbitrate, leasePolicy, leaseRow, leaseRowSql, leaseState, overlapStrength, revalidate, scopeExpansion, takeoverPlan, withLeases } from "../scripts/lib/ownershipLease2029.mjs";
+import { LEASE_DEFAULTS, arbitrate, leasePolicy, leaseRow, leaseCall, leaseState, overlapStrength, revalidate, scopeExpansion, takeoverPlan, withLeases } from "../scripts/lib/ownershipLease2029.mjs";
 
 const NOW = Date.parse("2026-12-04T12:00:00Z"), H = 36e5, M = 6e4;
 const ago = ms => new Date(NOW - ms).toISOString();
@@ -61,8 +61,9 @@ test("4 RELEASE: an AFTER row of the holder ends the claim at once (handoff); a 
   assert.match(leaseRow("takeover", { taskKey: "T", scope: sc, session: "S9" }).status, CLAIM_RE);
   assert.match(leaseRow("release", { taskKey: "T", scope: sc }).status, /^AFTER_.*(SCOPE_RELEASED|OWNERSHIP_RELEASED)/);
   assert.equal(sessionOf({ what_we_did: leaseRow("claim", { taskKey: "T", scope: sc, session: "S9" }).what_we_did, topic: "" }), "S9");
-  const sql = leaseRowSql(leaseRow("claim", { taskKey: "T", scope: sc, note: "ערך עם $lease$ בתוכו" }));
-  assert.ok(/\$lease1\$[^]*ערך עם \$lease\$ בתוכו\$lease1\$/.test(sql), "a value that contains the quote tag cannot end its own quotation");
+  // no raw INSERT is ever instructed: the printed thing is the call of the narrow server function, with values quoted
+  assert.match(leaseCall("claim", { taskKey: "T'x", scope: sc, branch: "b" }), /^select public\.closure_claim_scope\('T''x', array\['scripts\/a\.mjs'\]::text\[\], 'b', null, null\);$/);
+  for (const k of ["claim", "renew", "release", "takeover"]) assert.doesNotMatch(leaseCall(k, { taskKey: "T", scope: sc, claimId: "x", lapsedId: "y" }), /insert\s+into/i);
 });
 
 test("5 SAFE EXPIRY: a lapse lets the scope be taken, but it closes nothing, approves nothing and deletes nothing", () => {

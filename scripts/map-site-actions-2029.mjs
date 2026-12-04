@@ -44,11 +44,11 @@ const analyse = (file) => {
 };
 // The shell/frame is shared by every page: it is mapped once as "frame", not attributed to each route.
 const FRAME = /Sod2029Shell|SystemFrame2029|SystemToolDock|SystemBar|NavigationIcon|RazielSession|SiteFooter|Opening2029|Awakening2029/;
-const crawl = (start, depth = 3) => {
+const crawl = (start, depth = 3, allowFrame = false) => {
   const seen = new Set(), queue = [[start, 0]], out = [];
   while (queue.length) {
     const [file, d] = queue.shift();
-    if (seen.has(file) || !existsSync(join(root, file)) || (d > 0 && FRAME.test(file))) continue;
+    if (seen.has(file) || !existsSync(join(root, file)) || (d > 0 && !allowFrame && FRAME.test(file))) continue;
     seen.add(file); const info = analyse(file); out.push(info);
     if (d < depth) for (const dep of info.deps) queue.push([dep, d + 1]);
   }
@@ -82,13 +82,41 @@ for (const { path, guards, components: comps, sources } of readActionRoutes(app,
   routes.push({ path, section, role, guards, components: comps, files, rpcs: uniq('rpcs'), writes: uniq('writes'), buttons: uniq('buttons').slice(0, 80),
     tests: testsMentioning([`'${path}'`, `"${path}"`, `\`${path}`, ...comps]).slice(0, 12) });
 }
+
+// ── the shared system shell (ZURIEL, 4.12.2026; document 30 asks for every site surface AND the shared shell) ──
+// The frame is excluded from every route above on purpose (it is not a route), so until now NO gate recorded what the shell lets a visitor do. It is mapped here once,
+// as the section "shell": the RPCs and table writes its components reach, plus LANDMARKS: the functional anchors a visitor uses on every page (the side navigation,
+// the context panel, the bottom bar, the "כאן" button, share, "עוד", the research feed, the assistant orb). A landmark is identified by what it does (its id, role or
+// component), never by how it looks: colour, shape, composition and label text stay free. A landmark that disappears needs a ZURIEL decision like a route would.
+const SHELL_START = ['src/components/experience2029/Sod2029Shell.jsx', 'src/components/experience2029/SystemFrame2029.jsx'];
+const SHELL_FILES = readdirSync(join(root, 'src/components/experience2029')).filter((f) => /^(?:SystemFrame2029|SystemToolDock2029|SurfaceContextRail2029|SurfaceMapBar2029|ReadingContextRail2029|MorePanel2029|GlobalLivingRibbon2029|Sod2029Shell)\.jsx$/.test(f)).map((f) => `src/components/experience2029/${f}`).sort();
+const LANDMARKS = [
+  ['side-navigation', /id="sod29-desktop-navigation"/],
+  ['context-panel', /<SurfaceContextRail2029\b/],
+  ['reading-rail', /ReadingContextRail2029/],
+  ['bottom-bar', /sod29-command-island[^"]*"[^>]*role="toolbar"|role="toolbar"[^>]*sod29-command-island/],
+  ['here-button', /className="sod29-dock-here"/],
+  ['share-button', /className="sod29-dock-share"/],
+  ['more-button', /onClick=\{openMore\}/],
+  ['research-feed-button', /openAttention\}/],
+  ['assistant-orb', /<RazielOrb\b/],
+  ['tool-dock-actions', /<SystemToolDockActions2029\b/],
+  ['surface-map-bar', /SurfaceMapBar2029/],
+  ['living-ribbon', /GlobalLivingRibbon2029/],
+];
+const shellInfos = SHELL_START.flatMap((f) => crawl(f, 2, true));
+const shellUniq = (key) => [...new Set(shellInfos.flatMap((info) => [...info[key]]))].sort();
+const shellText = SHELL_FILES.map(read).join('\n');
+const shell = { section: 'shell', role: 'guest+member+admin-actions', files: SHELL_FILES, landmarks: LANDMARKS.filter(([, re]) => re.test(shellText)).map(([id]) => id).sort(), rpcs: shellUniq('rpcs'), writes: shellUniq('writes'), buttons: shellUniq('buttons').slice(0, 120),
+  tests: testsMentioning(['SystemFrame2029', 'SystemToolDock2029', 'SurfaceContextRail2029', 'sod29-dock-here', 'sod29-command-island', 'sod29-desktop-navigation']).slice(0, 16) };
 const rpcIndex = {};
 for (const route of routes) for (const rpc of route.rpcs) (rpcIndex[rpc] ??= { routes: [] }).routes.push(route.path);
 for (const rpc of Object.keys(rpcIndex)) rpcIndex[rpc].tests = testsMentioning([`'${rpc}'`, `"${rpc}"`, `${rpc}(`, `rpc/${rpc}`]).slice(0, 8);
 const bySection = {};
 for (const r of routes) { const s = (bySection[r.section] ??= { routes: 0, withTests: 0, rpcs: new Set(), writes: new Set(), buttons: 0 }); s.routes++; if (r.tests.length) s.withTests++; r.rpcs.forEach((x) => s.rpcs.add(x)); r.writes.forEach((x) => s.writes.add(x)); s.buttons += r.buttons.length; }
 const summary = Object.fromEntries(Object.entries(bySection).map(([k, v]) => [k, { routes: v.routes, routesWithAnyTest: v.withTests, rpcs: v.rpcs.size, tableWrites: v.writes.size, buttonLabels: v.buttons }]));
-const map = { as_of: '2026-11-30', capability_evidence: 'docs/system-map-gate.md#capability-check', source: 'src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed', routes, rpcs: rpcIndex, summary,
+summary.shell = { landmarks: shell.landmarks.length, rpcs: shell.rpcs.length, tableWrites: shell.writes.length, buttonLabels: shell.buttons.length };
+const map = { as_of: '2026-11-30', capability_evidence: 'docs/system-map-gate.md#capability-check', source: 'src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed', routes, shell, rpcs: rpcIndex, summary,
   caveat: 'Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end.' };
 const json = JSON.stringify(map, null, 1) + '\n';
 // The check compares what the CODE determines (routes, guards, roles, RPCs, writes, buttons). The lists of tests that mention a route change whenever any

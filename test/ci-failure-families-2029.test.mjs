@@ -204,17 +204,23 @@ test("18 afterGate carries the preflight result only when the closing options as
 
 // ---- 337, 4.12.2026: preflight evidence is a receipt the gate wrote, not only a sentence the agent wrote ----
 import { receiptOf, receiptState } from "../scripts/lib/ciFailureFamilies2029.mjs";
-test("19 PREFLIGHT RECEIPTS: LOCAL_RECEIPT only for the same command, the same head, a clean tree and exit 0; a sentence alone is ATTESTED_ONLY; a false PASSED is a problem in every mode", () => {
-  const files = ["scripts/lib/capabilityGate2029.mjs"], head = "0123456789abcdef0123456789abcdef01234567", [check] = preflightFor(files);
-  const rec = (over = {}) => ({ ...receiptOf({ check, head, tree: "t", clean: true, exit: 0, startedAt: "a", finishedAt: "b", output: "ok" }), ...over });
+test("19 PREFLIGHT RECEIPTS: LOCAL_RECEIPT only for the same command, the FULL head, the real tree, a clean tree, an unedited seal and exit 0; a sentence alone is ATTESTED_ONLY; a false PASSED is a problem in every mode", () => {
+  const files = ["scripts/lib/capabilityGate2029.mjs"], head = "0123456789abcdef0123456789abcdef01234567", tree = "t".repeat(40), [check] = preflightFor(files);
+  const rec = (o = {}) => receiptOf({ check, head, tree, clean: true, exit: 0, startedAt: "a", finishedAt: "b", output: "ok", ...o });
   const line = `בדיקה מקדימה: ${check.id} · PASSED@${head.slice(0, 9)}`;
-  assert.equal(receiptState(rec(), check, head), "PASSED");
-  assert.equal(receiptState(rec({ head: "f".repeat(40) }), check, head), "OTHER_HEAD", "a receipt of another commit does not count");
-  assert.equal(receiptState(rec({ clean: false }), check, head), "DIRTY_TREE", "a run over uncommitted files says nothing about the commit");
-  assert.equal(receiptState(rec({ run: "node -e 0" }), check, head), "OTHER_COMMAND", "a weakened command invalidates the receipt");
-  assert.equal(receiptState(rec({ runSha: "0".repeat(16) }), check, head), "OTHER_COMMAND");
-  assert.equal(receiptState(rec({ exit: 1 }), check, head), "FAILED");
-  const g = (text, receipts, enforce = false) => preflightGate(text, { files, head, enforce, receipts });
+  assert.equal(receiptState(rec(), check, head, tree), "PASSED");
+  assert.equal(receiptState(rec({ head: "f".repeat(40) }), check, head, tree), "OTHER_HEAD", "a receipt of another commit does not count");
+  assert.equal(receiptState(rec({ head: head.slice(0, 7) }), check, head, tree), "OTHER_HEAD", "a prefix is not the head");
+  assert.equal(receiptState(rec(), check, head.slice(0, 9), tree), "OTHER_HEAD", "a claimed short sha is not the head");
+  assert.equal(receiptState(rec({ tree: "u".repeat(40) }), check, head, tree), "OTHER_TREE");
+  assert.equal(receiptState(rec(), check, head, null), "OTHER_TREE", "an unknown tree proves nothing");
+  assert.equal(receiptState(rec({ clean: false }), check, head, tree), "DIRTY_TREE", "a run over uncommitted files says nothing about the commit");
+  assert.equal(receiptState(rec({ check: { id: check.id, run: "node -e 0" } }), check, head, tree), "OTHER_COMMAND", "a weakened command invalidates the receipt");
+  assert.equal(receiptState({ ...rec(), exit: 0, outputSha: "0".repeat(16) }, check, head, tree), "TAMPERED_OR_OLD", "a field edited by hand breaks the seal");
+  assert.equal(receiptState({ ...rec({ exit: 1 }), exit: 0 }, check, head, tree), "TAMPERED_OR_OLD", "turning a FAILED into a pass by editing the exit breaks the seal");
+  assert.equal(receiptState({ ...rec(), v: 1 }, check, head, tree), "TAMPERED_OR_OLD");
+  assert.equal(receiptState(rec({ exit: 1 }), check, head, tree), "FAILED");
+  const g = (text, receipts, enforce = false) => preflightGate(text, { files, head, tree, enforce, receipts });
   assert.deepEqual(g("", { [check.id]: rec() }, true), { required: [check.id], problems: [], notes: [], tiers: { [check.id]: "LOCAL_RECEIPT" } }, "a gate-run receipt stands without the sentence");
   const sentence = g(line, {}); assert.equal(sentence.tiers[check.id], "ATTESTED_ONLY"); assert.equal(sentence.problems.length, 0); assert.match(sentence.notes[0], /הצהרה בלבד/);
   assert.equal(g(line, {}, true).problems.length, 1, "switched on, a sentence without a receipt is a problem");
@@ -222,6 +228,13 @@ test("19 PREFLIGHT RECEIPTS: LOCAL_RECEIPT only for the same command, the same h
   assert.match(g(line, { [check.id]: rec({ exit: 1 }) }).problems[0], /הריץ אותה על הראש הזה והיא נכשלה/, "PASSED against a recorded failure is false, even in report mode");
   assert.equal(g("", {}).tiers[check.id], "MISSING");
   assert.deepEqual(preflightGate(line, { files, head, enforce: true }), { required: [check.id], problems: [], notes: [] }, "without receipts the old attestation behaviour is unchanged");
+});
+test("19b the gate-suite preflight is the CI list itself, and the files of this work map to it", () => {
+  const ids = f => preflightFor([f]).map(c => c.id);
+  for (const f of ["scripts/lib/leaseLogWrite2029.mjs", "scripts/lib/fileResolution2029.mjs", "scripts/closure-gate-hook-2029.mjs", "test/session-continuity-2029.test.mjs", "scripts/run-gate-suite-2029.mjs", ".github/workflows/legacy-production-lock.yml"]) assert.ok(ids(f).includes("gate-suite"), f);
+  assert.equal(preflightFor(["scripts/lib/leaseLogWrite2029.mjs"]).find(c => c.id === "gate-suite").run, "node scripts/run-gate-suite-2029.mjs");
+  const list = spawnSync("node", ["scripts/run-gate-suite-2029.mjs", "--list"], { encoding: "utf8" }); assert.equal(list.status, 0);
+  const files = list.stdout.trim().split("\n"); assert.ok(files.includes("test/lease-gaps-2029.test.mjs") && files.includes("test/session-continuity-2029.test.mjs") && files.includes("test/closure-gate-hook-2029.test.mjs"));
 });
 test("20 PREFLIGHT --run: the gate runs the check itself in a real repository and leaves a receipt bound to the head; a dirty tree is recorded as such", () => {
   const dir = mkdtempSync(join(tmpdir(), "pf-")), sh = (c, ...a) => spawnSync(c, a, { cwd: dir, encoding: "utf8" });

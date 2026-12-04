@@ -30,7 +30,7 @@ import { analyze, collectHistory, preflightFor, preflightGate, receiptOf, report
 import { compatGate, proveImportOnly, weakOverlapDecision } from "./lib/overlapProof2029.mjs";
 import { resolveUnknownFiles, textNamesScope } from "./lib/fileResolution2029.mjs";
 import { LEASE_EXPERIMENT_QUERY } from "./lib/leaseExperiment2029.mjs";
-import { arbitrate, continuation, continuationBrief, freshOwnership, generationOf, leasePolicy, leaseRow, leaseRowSql, overlapStrength, releaseDecision, rescuePlan, revalidate, takeoverOf, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
+import { arbitrate, continuation, continuationBrief, freshOwnership, generationOf, leasePolicy, leaseCall, overlapStrength, releaseDecision, rescuePlan, revalidate, takeoverOf, takeoverPlan, weakOverlapObligations, withLeases } from "./lib/ownershipLease2029.mjs";
 
 // Ownership lease (scripts/lib/ownershipLease2029.mjs). OFF unless CLOSURE_GATE_LEASE=1 or `git config closure-gate.lease true`; ZURIEL adopts it, not the session.
 // SHADOW (CLOSURE_GATE_LEASE=shadow, or `git config closure-gate.lease shadow`): the gate decides exactly as today; the lease is computed beside it, the difference is printed, and one JSON line
@@ -534,7 +534,7 @@ export function afterGate(text, evidence = null, options = {}) {
   const compat = options.overlapPolicy && touched ? compatGate(text, { touchedFiles: touched, ...options.overlapPolicy }) : null;
   if (compat) problems.push(...compat.problems);
   // Preflight evidence (CI learning): the cheap local checks that CI would otherwise be the first to run, named in the block with the head they passed on. A note unless `options.preflight.enforce`.
-  const preflight = options.preflight && touched ? preflightGate(text, { files: touched, head: options.headSha || claimedHead, enforce: !!options.preflight.enforce, receipts: options.preflight.receipts }) : null;
+  const preflight = options.preflight && touched ? preflightGate(text, { files: touched, head: options.headSha || claimedHead, enforce: !!options.preflight.enforce, receipts: options.preflight.receipts, tree: options.treeSha || null }) : null;
   if (preflight) problems.push(...preflight.problems);
   return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts, capability, runProof, compat, preflight };
 }
@@ -744,7 +744,10 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
     items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, checks: [] });
   }
   // Items git could not read (a shallow clone has no merge base for them): ask GitHub (read-only GET) which files they touch, and whether they are already inside main.
-  const fr = resolveUnknownFiles(items, { api: path => ghRetry(path), repo: REPO, main: "main" });
+  const cacheFile = (() => { try { return join(gateDirs(cwd).board, "files-cache.json"); } catch { return null; } })();
+  const cacheData = (() => { try { return JSON.parse(readFileSync(cacheFile, "utf8")); } catch { return {}; } })();
+  const fr = resolveUnknownFiles(items, { api: path => gh(path), repo: REPO, main: "main", cache: { get: k => cacheData[k], set: (k, v) => { cacheData[k] = v; } }, maxCalls: 120 });
+  try { if (cacheFile && fr.calls) { mkdirSync(dirname(cacheFile), { recursive: true }); writeFileSync(cacheFile, JSON.stringify(cacheData)); } } catch { /* a cache that cannot be written only costs time */ }
   items = fr.items.map(it => it.filesBasis === "in-main-api" ? { ...it, historyUnavailable: false, inMain: true, allPatchesInMain: true } : it).filter(it => !(it.kind === "branch" && it.filesBasis === "in-main-api"));
   const filesResolution = { ...fr.count, unresolvedLabels: fr.unresolved };
   const wl = worklogFile ? readWorklog(worklogFile) : { rows: null };
@@ -1029,8 +1032,9 @@ function capabilityOf(cwd, me, enforce) {
   const readFile = atHead ? (f => { try { return readFileSync(join(cwd, f), "utf8"); } catch { return null; } }) : null;
   const base = readAtRef(cwd, "origin/main", BASELINE_PATH);
   let receipts = {}; try { const r = JSON.parse(readFileSync(join(gateDirs(cwd).board, "capability-runs.json"), "utf8")); if (r.head === me?.headFull) receipts = r.local || {}; } catch { /* none */ }
-  const domainHit = Object.keys(domainsOfFiles(me?.files || [])).length > 0;
-  return { enforce, readFile, actionMap: atHead ? readJson("docs/site-action-map-2029.json") : null, baseline: atHead ? readJson(BASELINE_PATH) : null,
+  const actionMap = atHead ? readJson("docs/site-action-map-2029.json") : null;
+  const domainHit = Object.keys(domainsOfFiles(me?.files || [], actionMap)).length > 0;
+  return { enforce, readFile, actionMap, baseline: atHead ? readJson(BASELINE_PATH) : null,
     baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(cwd, "origin/main", p).text ?? null,
     runProof: domainHit && me?.headFull ? runProofOf(cwd, me.headFull, [], { atHead: false, receipts }) : undefined };
 }
@@ -1049,7 +1053,7 @@ function afterOptions(argv, rows) {
     actionMap: readJson("docs/site-action-map-2029.json"), capabilityBaseline: readJson(BASELINE_PATH), failClosed: true,
     baseBaseline: base.ok ? (base.text == null ? null : JSON.parse(base.text)) : undefined, readBase: p => readAtRef(root, baseRef, p).text ?? null,
     runProofFor: tests => { let head = null; try { head = run("git", ["rev-parse", "HEAD"], root); } catch { return null; } return runProofOf(root, head, tests, { atHead: true, receipts: null }); },
-    headSha: (() => { try { return run("git", ["rev-parse", "HEAD"], root); } catch { return null; } })(), preflight: { enforce: preflightEnforced(root), receipts: readPreflightReceipts(root) },
+    headSha: (() => { try { return run("git", ["rev-parse", "HEAD"], root); } catch { return null; } })(), treeSha: (() => { try { return run("git", ["rev-parse", "HEAD^{tree}"], root); } catch { return null; } })(), preflight: { enforce: preflightEnforced(root), receipts: readPreflightReceipts(root) },
     overlapPolicy: leaseOptions(root)?.policy?.weakOverlapOpens ? { readBase: f => { const r = readAtRef(root, baseRef, f); return r.ok ? r.text : undefined; },
       readNow: f => { try { return readFileSync(join(root, f), "utf8"); } catch (err) { return err?.code === "ENOENT" ? null : undefined; } }, dependents: f => dependentsOf(root, [f]), fileExists: f => existsSync(join(root, f)) } : null };
 }
@@ -1168,8 +1172,8 @@ function main(argv) {
     }
     if (["claim", "renew", "release", "takeover"].includes(sub)) {
       if (!task) { console.log(`--lease ${sub} דורש --task`); return 1; }
-      console.log(`  שורת ${sub} לרישום ביומן (השער אינו כותב ליומן; הרצה בשאילתה רגילה של הסוכן):`);
-      console.log(leaseRowSql(leaseRow(sub, { taskKey: task, actor, session, scope, branch, head, claimId }))); return 0;
+      console.log(`  ${sub}: אין כתיבה ישירה ליומן. הקריאה לנקודת הכניסה הצרה בשרת (קיימת רק אחרי החלת ה־SQL באישור נפרד; עד אז החכירה כבויה והבעלות נקבעת בשורות BEFORE/AFTER הפסיביות הקנוניות):`);
+      console.log(`    ${leaseCall(sub, { taskKey: task, scope, branch, head, claimId, lapsedId: claimId })}`); return 0;
     }
     console.log("שימוש: --lease status | continue | revalidate | rescue | replay-query | claim | renew | release | takeover  [--task K --actor A --session S --scope <נתיבים> --branch b --claim-id id]"); return 1;
   }
@@ -1190,7 +1194,7 @@ function main(argv) {
     if (v.exit !== 0) { (v.blocking || []).forEach(b => console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he}`)); return v.exit; }
     const dir = gateDirs(cwd).task; mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, declaredAt: new Date().toISOString(), verdict: v.verdict }));
-    for (const t of v.takeovers || []) console.log(`  שורת takeover לרישום ביומן (השער אינו כותב ליומן):\n${leaseRowSql(leaseRow("takeover", { taskKey: task, actor, session, scope, branch, lapsedClaim: t.claim }))}`);
+    for (const t of v.takeovers || []) console.log(`  takeover אפשרי של ${t.claim.actor}/${t.claim.taskKey}: אין כתיבה ישירה ליומן; הקריאה הצרה בשרת (אחרי אישור ה־SQL): ${leaseCall("takeover", { taskKey: task, branch, lapsedId: t.claim.id })}`);
     // Step 2 of the plan: capabilities, contracts and dependencies are named at declaration, not first met in the closing block. Information only.
     printBriefing(cwd, scope, e.actionMap);
     // What CI has repeatedly found only after the push, as a list of cheap checks to run first. Information only: it blocks nothing and replaces nothing (ciFailureFamilies2029).
