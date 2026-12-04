@@ -1411,9 +1411,11 @@ function SystemFrame2029Body({
   ].filter(Boolean);
   // Preserve the closed Number 2029 command-island behavior. Post keeps its stale-pageContext
   // guard; World/Topic may project the active Research Path when the surface supplies one.
+  // The Home has the left panel for the administrator only, and only once its map (the sections it renders) is published; for everyone else "כאן" stays locked and the Home keeps its full width.
+  const homeMapRail = surface === "home" && isAdmin === true && pageContext?.dimensions?.homeMap === true && (pageContext.dimensions.surfaceSections?.length || 0) >= 2;
   const bottomTrail = surface === "post"
     ? postTrail
-    : (surface === "world" || surface === "topic")
+    : (surface === "world" || surface === "topic" || homeMapRail)
       ? (configuredTrail.length ? configuredTrail : fallbackTrail)
       : [];
   const unifiedGlobalDock = !toolMode;
@@ -1427,14 +1429,14 @@ function SystemFrame2029Body({
   const expansionActivity = hasActivity ? <React.Suspense fallback={null}><ResearchActivity2029 placement="panel" task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null;
   const showBottomTrail = !toolMode && !activeToolDock && bottomTrail.length > 0;
   // Thin reading progress: only from real surfaceSections + activeSectionId on Post/Topic (no percent, no invented marks).
-  const progressSections = (surface === "post" || surface === "topic") && Array.isArray(pageContext?.dimensions?.surfaceSections)
+  const progressSections = (surface === "post" || surface === "topic" || (surface === "home" && isAdmin === true)) && Array.isArray(pageContext?.dimensions?.surfaceSections)
     ? pageContext.dimensions.surfaceSections.filter((item) => item?.id && item?.label) : [];
   const progressIndex = progressSections.findIndex((item) => item.id === pageContext?.dimensions?.activeSectionId);
   const readingProgress = showBottomTrail && progressSections.length >= 2 && progressIndex >= 0
     ? { ids: progressSections.map((item) => item.id), index: progressIndex + 1, total: progressSections.length, label: progressSections[progressIndex].label }
     : null;
   // ELS owns its on-demand matrix inspector; avoid a second permanent pageContext column.
-  const showContextRail = surface !== "home" && surface !== "control" && surface !== "els" && surface !== "community"
+  const showContextRail = (surface !== "home" || homeMapRail) && surface !== "control" && surface !== "els" && surface !== "community"
     && Boolean(activeTarget || pageContext?.subject);
   const shareHref = framePublicShareHref(location, typeof document === "undefined" ? null : document.querySelector('link[rel="canonical"]')?.href);
   const followContextConnection = (event, finding) => {
@@ -1717,11 +1719,11 @@ function SystemFrame2029Body({
         {unifiedGlobalDock ? <div className="sod29-command-island is-unified-bar is-single-command-bar" role="toolbar" aria-label="מסלול המחקר והפעולות הזמינות עכשיו" data-raziel-anchor="center" data-command-mode="global" data-bar-expansion={barExpansion || undefined}>
           {hasActivity && !barExpansion ? <React.Suspense fallback={null}><ResearchActivity2029 task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null}
           <button type="button" className="sod29-dock-here" disabled={hereLocked}
-            title={postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : "כאן בבנייה · גישת מנהל"}
+            title={postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : homeMapRail ? "כאן · מפת הבית" : "כאן בבנייה · גישת מנהל"}
             onClick={() => openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
             aria-label={postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
             aria-haspopup="dialog" data-reading-progress={!contextLocked && readingProgress ? `${readingProgress.index}/${readingProgress.total}` : undefined}>
-            <NavigationIcon2029 name="layers" /><small>כאן</small>{postNavigationSource ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
+            <NavigationIcon2029 name="layers" /><small>כאן</small>{postNavigationSource || homeMapRail ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
             {!contextLocked && readingProgress ? <span className="sod29-dock-progress" aria-hidden="true">{readingProgress.ids.map((id,i) => <i key={id} className={i < readingProgress.index ? "is-read" : ""} />)}</span> : null}
           </button>
           {/* ZURIEL 19.11.2026 (preview of the one expanding bar): "שיתוף" takes the gimatria place; gimatria is a direct tile in "עוד". */}

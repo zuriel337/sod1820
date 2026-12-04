@@ -28,7 +28,7 @@ test("anything already shown in the updates list is left out, by id or by the oc
 test("Home wiring: Or HaGeula on its own gate, the outside rail after it, the big windows kept under one closed details", () => {
   const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
   assert.match(home, /publicReadingPath\("\/or-geula"/);
-  assert.match(home, /\{orGeulaOpen \? <Section title="אור הגאולה"/);
+  assert.match(home, /\{orGeulaOpen( && !living)? \? <Section title="אור הגאולה"/);   // the default layout keeps its own gate; the living layout renders the section itself
   assert.doesNotMatch(home, /\{worldOpen \? <Section title="אור הגאולה"/);
   const at = text => home.indexOf(text);
   assert.ok(at('title="אור הגאולה"') < at("<HomeExternalIntake2029") && at("<HomeExternalIntake2029") < at('data-home-more="true"'));

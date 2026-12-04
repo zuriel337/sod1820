@@ -1,0 +1,498 @@
+// "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
+// opening/updates/flagship band and the sections it replaces, so every other Home capability keeps its own place below it. Nothing here writes, owns a store or
+// invents a number: rows come from the shared Home reads (props) and from the bounded public readers in lib/research/homeLiving2029Readers.js, each admitted when its
+// section approaches the screen (Speed Law: this file is its own lazy chunk; no static import joins the shell).
+import React, { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import WatchButton from "../WatchButton.jsx";
+import BellGlyph from "../BellGlyph.jsx";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
+import SeriesBell2029 from "./SeriesBell2029.jsx";
+import HomeSearch2029 from "./HomeSearch2029.jsx";
+import { sharedFollowIO, usePostFollowing } from "./postFollowShared2029.js";
+import { useApproach2029 } from "./useApproach2029.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { thumb } from "../../lib/img.js";
+import { stripHtml } from "../../lib/format.js";
+import { publicPostHref } from "../../lib/publicPostUrls.js";
+import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
+import { HOME_LIVING_COPY_HE as T } from "../../lib/homeLivingCopy2029.js";
+import {
+  treasureCards, treasureHeadline, gematriaIntakes, streamEntries, STREAM_KINDS, numberThread, orbRanks, layersOfValue, numberHref,
+} from "../../lib/research/homeLiving2029Model.js";
+import "./homeLiving2029.css";
+
+const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
+const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
+const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
+const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
+
+const clean = value => stripHtml(value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
+const when = at => recordTimeLabel(at, "bilingual", "");
+const NEW_MS = 7 * 24 * 60 * 60 * 1000;
+const isNew = at => { const time = Date.parse(at); return Number.isFinite(time) && Date.now() - time >= 0 && Date.now() - time < NEW_MS; };
+const monthLabel = value => {
+  const time = Date.parse(value);
+  // a month-and-year grouping heading for the thread, not the display of a record's time
+  return Number.isFinite(time) ? new Date(time).toLocaleDateString("he-IL", { month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }) : ""; // date-rule-exempt
+};
+const internal = href => typeof href === "string" && /^\/(?!\/)/.test(href);
+function Anchor({ href, children, ...rest }) {
+  if (!href) return <span {...rest}>{children}</span>;
+  return internal(href) ? <Link to={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>;
+}
+// Bounded copies, the same slots (and widths) the default Home uses for non-LCP media: a thumbnail row (compact) and a card picture (series). The original stays in Storage.
+const PIC_SLOTS = {
+  compact: { widths: [96, 160], sizes: "64px", quality: 58 },
+  series: { widths: [240, 480], sizes: "(max-width: 760px) calc(100vw - 48px), 360px", quality: 62 },
+};
+function Pic({ src, slot = "series", width = 0, className = "", ...rest }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return null;
+  // The opening pictures (LCP candidates) ask for one exact width, as before; every other picture takes the bounded srcset of its slot.
+  if (width) return <img className={className} src={thumb(src, width, 62)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+  const { widths, sizes, quality } = PIC_SLOTS[slot] || PIC_SLOTS.series;
+  const first = thumb(src, widths[0], quality);
+  const media = !first || first === src ? { src } : { src: first, srcSet: widths.map(width => `${thumb(src, width, quality)} ${width}w`).join(", "), sizes };
+  return <img className={className} {...media} data-home-media={slot} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+}
+/** One quiet bell (the same small 44px outline bell as the series bell; filled + "במעקב" when followed). It opens the Royal sheet with the existing WatchButton (one controller,
+ *  the one shared follow I/O, source recorded). Only the reality stream and series are open to guests (WatchButton's own rule); a number or channel follow that the release keeps closed
+ *  shows WatchButton's own closed state inside the sheet: the bell never fakes an action. Saved follows are read once, only when a bell is near the screen (Speed Law). */
+function Bell({ topic, label, source, why, on }) {
+  const { isAdmin } = useAuth();
+  const titleId = useId();
+  const [open, setOpen] = useState(false);
+  const guestOpen = topic === "stream:reality" || /^series:/.test(topic);
+  const closed = postFollowLocked(isAdmin) && !guestOpen;
+  const [slotRef, near] = useApproach2029(!closed);
+  const following = usePostFollowing(near && !closed ? [topic] : []);
+  const isOn = following === true;
+  const close = useCallback(() => setOpen(false), []);
+  return <span className="hl29-bell" ref={slotRef}>
+    <button type="button" className={`r29-btn is-quiet${isOn ? " is-following" : " is-icon"}`} aria-haspopup="dialog" aria-expanded={open} aria-pressed={isOn}
+      aria-label={isOn ? `${on}` : label} title={isOn ? on : label} data-home-living-bell={topic} data-follow-state={closed ? "closed" : isOn ? "following" : "ready"} onClick={() => setOpen(true)}>
+      <BellGlyph size={18} filled={isOn} />{isOn ? <span>{T.follow.following}</span> : null}</button>
+    {open ? <Suspense fallback={null}><RoyalSheet2029 titleId={titleId} data-sheet="home-living-follow" onClose={close}>
+      <h2 id={titleId}>{T.follow.title}</h2>
+      <p>{why}</p>
+      <div className="r29-check-group" role="group" aria-label={T.follow.group}>
+        <WatchButton variant="check2029" topic={topic} source={source} publicFollow noPush followIO={sharedFollowIO} label={label} />
+      </div>
+      <div className="r29-btn-group"><button type="button" className="r29-btn is-primary" onClick={close}>{T.follow.close}</button></div>
+    </RoyalSheet2029></Suspense> : null}
+  </span>;
+}
+function Head({ eyebrow, title, children }) {
+  return <header className="hl29-head">{eyebrow ? <div className="hl29-eyebrow">{eyebrow}</div> : null}<div className="hl29-hrow">{title ? <h2>{title}</h2> : null}{children}</div></header>;
+}
+const useAdmitted = (enabled = true) => useApproach2029(enabled, { rootMargin: "1600px 0px" });
+function useReader(admitted, load, deps = []) {
+  const [state, setState] = useState({ status: "idle", data: null });
+  useEffect(() => {
+    if (!admitted) return undefined;
+    const controller = new AbortController();
+    setState({ status: "loading", data: null });
+    Promise.resolve().then(() => load(controller.signal))
+      .then(data => { if (!controller.signal.aborted) setState({ status: "ready", data }); })
+      .catch(() => { if (!controller.signal.aborted) setState({ status: "failed", data: null }); });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [admitted, ...deps]);
+  return state;
+}
+/** The calculator engine's nine methods, loaded only when something needs them (typing, a treasure's verification, the 1237 line). */
+function useFastPreview(needed) {
+  const [build, setBuild] = useState(null);
+  useEffect(() => {
+    if (!needed || build) return undefined;
+    let live = true;
+    import("../../lib/research/calculator2029FastPreview.js").then(module => { if (live) setBuild(() => module.buildCalculator2029FastPreview); }).catch(() => {});
+    return () => { live = false; };
+  }, [needed, build]);
+  return build;
+}
+
+/* ───────────────────────── opening ───────────────────────── */
+function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNavigate }) {
+  const crown = <svg className="hl29-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22 L6 7 L14 15 L20 3 L26 15 L34 7 L37 22 Z M3 24h34" /></svg>;
+  return <section className="hl29-open" aria-label={HOME_FIRST_WORDS.heading} data-home-living="opening">
+    <div className="hl29-aurora" aria-hidden="true" />
+    <div className="hl29-open-mid">
+      {crown}
+      <h1>{HOME_FIRST_WORDS.heading}</h1>
+      <p className="hl29-lead">{T.openLead}</p>
+      <p className="hl29-sub">{T.openSub}</p>
+      <p className="hl29-text">{HOME_FIRST_WORDS.lead}</p>
+      <HomeSearch2029 onNavigate={onNavigate} />
+      <nav className="hl29-entries" aria-label={T.entrances}>
+        {midrashOpen ? <Link to="/beit-midrash">{T.entryMidrash}</Link> : null}
+        {journeyLocked ? null : <Link to="/2029/journey">{T.entryJourney}</Link>}
+        {worldOpen ? <Link to="/world">{T.entryWorld}</Link> : null}
+        <Link to="/codes">{T.entryCodes}</Link>
+        {corePublic ? null : <Link to="/community">{T.entryCommunity}</Link>}
+      </nav>
+      <nav className="hl29-start" aria-label={HOME_FIRST_WORDS.startLabel}>
+        <span>{HOME_FIRST_WORDS.startLabel}</span>{HOME_FIRST_WORDS.start.map(item => <Link key={item.href} to={item.href}>{item.label}</Link>)}
+      </nav>
+    </div>
+    {lead ? <Link className="hl29-window" to={lead.href} aria-label={`${T.latestWindow}: ${lead.title}`} data-home-living-lead={lead.id}>
+      <Pic src={lead.coverUrl || lead.imageUrl} width={560} loading="eager" fetchPriority="high" />
+      <span className="hl29-cap"><i>{T.latestWindow}</i><b>{clean(lead.title)}</b></span>
+    </Link> : null}
+  </section>;
+}
+
+/* ───────────────────────── reality map ───────────────────────── */
+function RealityMap({ items, spec, families }) {
+  const six = items.slice(0, 6);
+  if (!six.length || !spec) return null;
+  const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
+  return <section className="hl29-sc hl29-map" id="hl29-map" aria-label={spec.label} data-home-living="reality-map">
+    <Head eyebrow={T.mapEyebrow} title={T.mapTitle}><SeriesBell2029 seriesKey={spec.key} label={spec.label} source="home_living_map" /></Head>
+    <div className="hl29-map-grid">
+      {six.slice(0, 3).map((item, index) => <Link key={item.sourceRef || item.id} to={item.href} className={`hl29-rc${index === 0 ? " is-big" : ""}`} data-home-living-map-item={item.id}>
+        {isNew(item.publishedAt) ? <i className="hl29-new">{T.mapNew}</i> : null}
+        <Pic src={item.imageUrl} width={index === 0 ? 720 : 480} loading={index < 2 ? "eager" : "lazy"} />
+        <span className="hl29-tx"><b>{clean(item.title)}</b>{item.excerpt ? <small>{clean(item.excerpt).slice(0, 110)}</small> : null}<time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span>
+      </Link>)}
+    </div>
+    {six.length > 3 ? <ul className="hl29-map-rest" aria-label={T.mapNote}>
+      {six.slice(3).map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-living-map-item={item.id}>
+        <Pic src={item.imageUrl} slot="compact" /><span><b>{clean(item.title)}</b><time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span></Link></li>)}
+    </ul> : null}
+    {families?.rows?.length || families?.soon?.length ? <details className="hl29-fam"><summary>{T.mapFamilies}</summary>
+      <ul>{families.rows.map(row => <li key={row.key} data-home-family={row.key}>
+        <Link className="hl29-fam-all" to={row.href}>{row.label} ←</Link>
+        {row.item ? <Link to={row.item.href} data-home-living-map-item={row.item.id}>{clean(row.item.title)}<time dateTime={row.item.publishedAt}>{when(row.item.publishedAt)}</time></Link> : row.note ? <small>{row.note}</small> : null}</li>)}
+        {(families.soon || []).map(family => <li key={family.key} className="is-soon" data-home-family={family.key}><span>{family.label}{family.note ? ` · ${family.note}` : ""}</span></li>)}</ul>
+    </details> : null}
+    <div className="hl29-more"><span>{T.mapNote}</span><Link to={seriesHref}>{T.mapMore}</Link></div>
+  </section>;
+}
+
+/* ───────────────────────── videos ───────────────────────── */
+function Videos({ videos, href }) {
+  const three = videos.slice(0, 3);
+  if (!three.length) return <section className="hl29-sc hl29-videos is-pending" aria-hidden="true" data-home-living="videos" />;
+  return <section className="hl29-sc hl29-videos" id="hl29-videos" aria-label={T.videosEyebrow} data-home-living="videos">
+    <Head eyebrow={T.videosEyebrow} title={T.videosTitle} />
+    <div className="hl29-vr">
+      {three.map(video => <article className="hl29-vc" key={video.id}>
+        <Anchor className="hl29-pz" href={video.href} aria-label={video.title}><Pic src={video.imageUrl} /><i className="hl29-play" aria-hidden="true" /></Anchor>
+        <div className="hl29-tx"><b>{video.title}</b>{video.publishedAt ? <time dateTime={video.publishedAt}>{when(video.publishedAt)}</time> : null}
+          <Anchor className="hl29-lnk" href={video.href}>{T.videosPlay} ←</Anchor></div>
+      </article>)}
+    </div>
+    <div className="hl29-more"><span /><Link to={href}>{T.videosMore}</Link></div>
+  </section>;
+}
+
+/* ───────────────────────── the Home's inline player ───────────────────────── */
+// The ONE inline player of the Home (HomeStreamVideo2029: a thumbnail button first, the player only after a click; no autoplay, nothing preloaded) sits in the living flow right after the videos.
+// A plain wrapper, not a labelled section: it never becomes a station of the Home map, and an empty reserve (`.h29-stream-slot` keeps its CLS space) shows no gap label.
+// It is admitted when it approaches the screen (the same 256px rule the default layout uses); the direct link to the item's page stays inside the player card.
+function InlinePlayer() {
+  const [ref, admitted] = useApproach2029(true);
+  return <div ref={ref} className="hl29-player h29-stream-slot" data-home-living="stream-video">
+    {admitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
+  </div>;
+}
+
+/* ───────────────────────── royal treasure ───────────────────────── */
+function Treasure({ archiveHref }) {
+  const [ref, admitted] = useAdmitted();
+  const rows = useReader(admitted, async signal => (await import("../../lib/research/homeLiving2029Readers.js")).fetchMarkedTreasures2029({ signal }));
+  const build = useFastPreview(rows.status === "ready" && rows.data?.length > 0);
+  const cards = useMemo(() => rows.status !== "ready" || !build ? [] : treasureCards(rows.data, { compute: phrase => build(phrase).methods }), [rows, build]);
+  const headline = useMemo(() => treasureHeadline(cards), [cards]);
+  const empty = rows.status === "failed" || (rows.status === "ready" && !rows.data.length);
+  return <section ref={ref} className="hl29-sc hl29-treasure" id="hl29-treasure" aria-label={T.treasureEyebrow} data-home-living="treasure" aria-busy={!empty && !cards.length}>
+    <Head eyebrow={T.treasureEyebrow} />
+    {empty ? null : headline ? <>
+      <Link className="hl29-big is-gold" to={headline.href} aria-label={`${T.treasureToNumber} ${headline.number}`}>{headline.number}</Link>
+      <p className="hl29-cap2">{headline.count > 1 ? `${headline.count} מתוך ${headline.total} אוצרות מצביעים על המספר הזה` : T.treasureHeadline}</p>
+      <p className="hl29-note">{T.treasureLead}</p>
+      <div className="hl29-tr-grid">
+        {cards.map(card => <article className="hl29-tk" key={card.id}>
+          <Anchor className="hl29-im" href={card.href} aria-label={card.title}><Pic src={card.imageUrl} /></Anchor>
+          <div className="hl29-tx">
+            <span className="hl29-ph">{card.title}{card.month ? ` · ${monthLabel(card.month)}` : ""}</span>
+            <p className="hl29-quote"><span className="hl29-tag">{T.treasureNote}</span>{card.note}</p>
+            {card.marks.map((mark, index) => <div className="hl29-mk" key={`${mark.number}:${mark.phrase || ""}`}>
+              <Link className="hl29-nn" to={mark.href} aria-label={`${T.treasureToNumber} ${mark.number}`}>{mark.number}</Link>
+              <div>
+                <p className="hl29-ex"><span className={`hl29-tag ${mark.verification.state === "verified" ? "is-calc" : "is-hint"}`}>{mark.verification.state === "verified" ? T.treasureVerified : T.treasureUnverified}</span>{mark.verification.reason}</p>
+                <div className="hl29-hrow"><Link className="hl29-go" to={mark.href}>{T.treasureToNumber} {mark.number} ←</Link>
+                  {card.marks.findIndex(other => other.number === mark.number) === index ? <Bell topic={`number:${mark.number}`} source="home_living_treasure" label={T.follow.number(mark.number)} on={T.follow.numberOn(mark.number)} why={T.follow.numberWhy} /> : null}</div>
+              </div>
+            </div>)}
+          </div>
+        </article>)}
+      </div>
+      <p className="hl29-note">{T.treasureFootnote}</p>
+      <div className="hl29-more"><span /><Link to={archiveHref}>{T.treasureAll}</Link></div>
+    </> : <div className="hl29-reserve" aria-hidden="true" />}
+  </section>;
+}
+
+/* ───────────────────────── live stream ───────────────────────── */
+function Stream({ own, external, onOpenNow }) {
+  const [ref, admitted] = useAdmitted();
+  const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
+  const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
+  const [filter, setFilter] = useState("all");
+  const [shown, setShown] = useState(8);
+  const entries = useMemo(() => streamEntries({ own, external, gem: gem.data || [], orGeula: orGeula.data || [] }), [own, external, gem.data, orGeula.data]);
+  const list = entries.filter(row => filter === "all" || row.kind === filter);
+  return <section ref={ref} className="hl29-sc hl29-stream" id="hl29-stream" aria-label={T.streamTitle} data-home-living="stream">
+    <Head eyebrow={<><span className="hl29-pulse-dot" aria-hidden="true" /> {T.streamEyebrow}</>} title={T.streamTitle}>
+      <Bell topic="stream:reality" source="home_living_stream" label={T.follow.stream} on={T.follow.streamOn} why={T.follow.streamWhy} />
+    </Head>
+    <div className="hl29-flt" role="group" aria-label={T.streamFilters}>
+      {STREAM_KINDS.map(([key, label]) => <button key={key} type="button" className="r29-chip" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(8); }}>{label}</button>)}
+    </div>
+    <ol className="hl29-spine" aria-live="polite">
+      {list.slice(0, shown).map(row => <li key={row.id} className={`is-${row.kind}`} data-home-living-stream-kind={row.kind}>
+        <time dateTime={row.at}>{when(row.at)}</time>
+        <span className="hl29-lbl">{row.label}</span>
+        {row.kind === "gem"
+          ? <span className="hl29-gems">{row.group.items.map(item => <Link key={item.phrase} to={item.href}><b>{item.value}</b> {item.phrase}</Link>)}{row.group.count > row.group.items.length ? <em>+{row.group.count - row.group.items.length}</em> : null}</span>
+          : <Anchor className="hl29-row-link" href={row.href}>{row.thumb ? <Pic src={row.thumb} slot="compact" className="hl29-th" /> : null}<b>{clean(row.title)}</b></Anchor>}
+      </li>)}
+      {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}
+    </ol>
+    {list.length > shown ? <button type="button" className="hl29-moreb r29-btn is-quiet" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
+    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
+    <p className="hl29-note">{T.streamNote}</p>
+  </section>;
+}
+
+/* ───────────────────────── number thread ───────────────────────── */
+function Thread() {
+  const [ref, admitted] = useAdmitted();
+  const posts = useReader(admitted, async () => {
+    const { getPostsFromSupabase } = await import("../../lib/supabaseApi2029.js");
+    return (await getPostsFromSupabase({ limit: 14, tag: "מפת המציאות" })).posts || [];
+  });
+  const beads = useMemo(() => numberThread(posts.data || [], { hrefOf: publicPostHref }), [posts.data]);
+  const [open, setOpen] = useState(null);
+  if (posts.status === "ready" && !beads.length) return <section ref={ref} className="hl29-reserve-sec" aria-hidden="true" />;
+  return <section ref={ref} className="hl29-sc hl29-thread" id="hl29-thread" aria-label={T.threadEyebrow} data-home-living="thread">
+    <Head eyebrow={T.threadEyebrow} title={T.threadTitle} />
+    <p className="hl29-note">{T.threadLead}</p>
+    <ol className="hl29-beads">
+      {beads.map(bead => <li key={bead.number} aria-expanded={open === bead.number}>
+        <button type="button" className="r29-btn is-quiet" aria-expanded={open === bead.number} onClick={() => setOpen(open === bead.number ? null : bead.number)}>
+          <span className="hl29-bead" style={{ "--n": Math.min(1, bead.count / 4) }} aria-hidden="true" /><b>{bead.number}</b><small>{bead.count > 1 ? `${bead.count} ${T.threadPosts}` : T.threadOne}</small>
+        </button>
+        {open === bead.number ? <div className="hl29-pn">
+          {bead.posts.map(post => <Link key={post.slug} to={post.href}>{post.title}<small>{when(post.date)}</small></Link>)}
+          <Link className="hl29-go" to={bead.href}>{T.treasureToNumber} {bead.number} ←</Link>
+        </div> : null}
+      </li>)}
+    </ol>
+    <p className="hl29-note">{T.threadNote}</p>
+  </section>;
+}
+
+/* ───────────────────────── calculator ───────────────────────── */
+const CHIPS = Object.freeze(["משיח", "דוד", "גאולה", "התגלות"]);
+function Calculator() {
+  const [ref, admitted] = useAdmitted();
+  const [text, setText] = useState("");
+  const build = useFastPreview(admitted || text.trim().length > 0);
+  const methods = useMemo(() => text.trim() && build ? build(text).methods : [], [text, build]);
+  return <section ref={ref} className="hl29-sc hl29-calc" id="hl29-calc" aria-label={T.calcEyebrow} data-home-living="calculator" data-experience-capability="home-gematria-fast-core">
+    <Head eyebrow={T.calcEyebrow} />
+    <input value={text} onChange={event => setText(event.target.value)} placeholder={T.calcPlaceholder} aria-label={T.calcLabel} dir="rtl" autoComplete="off" spellCheck="false" />
+    <div className="hl29-cg" aria-label={T.calcGrid}>
+      {methods.map(method => <div key={method.methodKey} className="hl29-cm"><span>{method.displayLabel}</span><b>{method.computedValue ?? "—"}</b></div>)}
+      {!methods.length ? <p className="hl29-note">{T.calcIdle}</p> : null}
+    </div>
+    <div className="hl29-calc-meta"><span>{text.trim() ? T.calcPreview : ""}</span>
+      <Link to={text.trim() ? `/2029/gematria?q=${encodeURIComponent(text.trim())}` : "/2029/gematria"}>{T.calcOpen}</Link></div>
+    <div className="hl29-chips">{CHIPS.map(word => <button key={word} type="button" className="r29-btn is-quiet" onClick={() => setText(word)}>{word}</button>)}</div>
+  </section>;
+}
+
+/* ───────────────────────── pulse ───────────────────────── */
+function Pulse({ systemPulse }) {
+  const [ref, admitted] = useAdmitted();
+  const pulse = useReader(admitted, async () => (await import("../../lib/researchPulse2029.js")).readAdaptivePulse());
+  const [mod, setMod] = useState(null);
+  useEffect(() => { if (admitted) import("../../lib/researchPulse2029.js").then(setMod).catch(() => {}); }, [admitted]);
+  const data = pulse.data?.data || null;
+  const numbers = useMemo(() => mod && data ? orbRanks(mod.recentNumbers2029(Array.isArray(data.numbers) ? data.numbers : []).map(item => item?.n).filter(n => Number.isSafeInteger(n) && n > 0), { max: 6 }) : [], [mod, data]);
+  const content = useMemo(() => mod && data && Array.isArray(data.content) ? { items: data.content.slice(0, 6), levels: mod.pulseLevels2029(data.content.slice(0, 6)) } : { items: [], levels: new Map() }, [mod, data]);
+  const corpus = Number(systemPulse?.corpusTotal), added = Number(systemPulse?.corpusAdded7d);
+  const bars = { high: 5, mid: 3, low: 1 };
+  return <section ref={ref} className="hl29-sc hl29-pulse" id="hl29-pulse" aria-label={T.pulseEyebrow} data-home-living="pulse">
+    <Head eyebrow={<><span className="hl29-pulse-dot" aria-hidden="true" /> {T.pulseEyebrow}{pulse.data?.label ? ` · ${pulse.data.label}` : ""}</>} />
+    {Number.isFinite(corpus) && corpus > 0 ? <><div className="hl29-big">{corpus.toLocaleString("he-IL")}</div>
+      <p className="hl29-cap2"><b>{T.pulseCorpus}</b>{added > 0 ? ` · +${added.toLocaleString("he-IL")} ${T.pulseAdded}` : ""}</p></> : null}
+    {numbers.length ? <><div className="hl29-sublbl">{T.pulseNumbers}</div>
+      <div className="hl29-orbs">{numbers.map(orb => <Link key={orb.number} to={orb.href} style={{ "--i": orb.intensity }} aria-label={String(orb.number)}>{orb.number}</Link>)}</div></> : null}
+    {content.items.length ? <><div className="hl29-sublbl">{T.pulseRead}</div>
+      <ul className="hl29-mt">{content.items.map(item => { const level = content.levels.get(item)?.[0] || "low"; return <li key={item.href}>
+        <Link to={item.href}>{item.title}</Link><span className="hl29-lv" role="img" aria-label={`${T.levels[level]}`}>{[1, 2, 3, 4, 5].map(k => <i key={k} className={k <= bars[level] ? "on" : ""} />)}</span></li>; })}</ul></> : null}
+    <p className="hl29-note">{T.pulseNote}</p>
+    <div className="hl29-more"><span /><Link to="/stats">{T.pulseAll}</Link></div>
+  </section>;
+}
+
+/* ───────────────────────── Or HaGeula ───────────────────────── */
+function OrGeula() {
+  const [ref, admitted] = useAdmitted();
+  const stories = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
+  const items = (stories.data || []).slice(0, 10);
+  return <section ref={ref} className="hl29-sc hl29-or" id="hl29-or" aria-label={T.orEyebrow} data-home-living="or-geula">
+    <div className="hl29-rays" aria-hidden="true" />
+    <Head eyebrow={T.orEyebrow}><Bell topic="channel:or-geula" source="home_living_or_geula" label={T.follow.channel} on={T.follow.channelOn} why={T.follow.channelWhy} /></Head>
+    <span className="hl29-src">{T.orSource}</span>
+    <span className="hl29-proc">{T.orProcessed}</span>
+    {items.length ? <ul className="hl29-reel" tabIndex={0} aria-label={T.orReel}>
+      {items.map(item => <li key={item.id}><Link to={item.href} data-home-living-or-item={item.id}>
+        <Pic src={item.posterHref} /><span className="hl29-in"><i>{item.processing === "ai" ? T.orAi : T.orSourceTitle}</i><b>{clean(item.title)}</b>
+          {item.speaker || item.credit ? <small>{[item.speaker, item.credit].filter(Boolean).join(" · ")}</small> : null}<time dateTime={item.at}>{when(item.at)}</time></span></Link></li>)}
+    </ul> : <div className="hl29-reserve" aria-hidden="true" />}
+    <Link className="hl29-lnk" to="/or-geula">{T.orAll}</Link>
+  </section>;
+}
+
+/* ───────────────────────── 1237 ───────────────────────── */
+const REVEAL_VALUE = 1237;
+function Revelation() {
+  const [ref, admitted] = useAdmitted();
+  const rows = useReader(admitted, async signal => (await import("../../lib/research/homeLiving2029Readers.js")).fetchPhrasesOfValue2029(REVEAL_VALUE, { signal }));
+  const build = useFastPreview(admitted);
+  const layers = useMemo(() => layersOfValue(rows.data || [], REVEAL_VALUE), [rows.data]);
+  const word = useMemo(() => {
+    if (!build) return null;
+    const methods = build("התגלות").methods;
+    const regular = methods.find(method => method.methodKey === "רגיל")?.computedValue;
+    const hit = methods.find(method => method.methodKey !== "רגיל" && Number(method.computedValue) === REVEAL_VALUE);
+    return hit && regular != null ? { regular, hit: hit.displayLabel } : null;
+  }, [build]);
+  return <section ref={ref} className="hl29-sc hl29-rev" id="hl29-rev" aria-label={String(REVEAL_VALUE)} data-home-living="1237">
+    <Link className="hl29-big is-rev" to={numberHref(REVEAL_VALUE)} aria-label={`${T.revNumber} ${REVEAL_VALUE}`}>{REVEAL_VALUE}</Link>
+    <p className="hl29-cap2">{T.revTitle}{word ? ` · ״התגלות״ = ${word.regular} ${T.revLabelRagil} · ${REVEAL_VALUE} ב${word.hit}` : ""}</p>
+    {layers.length ? <ul className="hl29-layers" aria-label={T.revLayers}>
+      {layers.map(layer => <li key={layer.key}><b>{layer.label}</b>
+        <span>{layer.items.map(item => <Link key={item.phrase} to={item.href}>{item.phrase}</Link>)}</span></li>)}
+    </ul> : <div className="hl29-reserve" aria-hidden="true" />}
+    <Link className="hl29-go" to={numberHref(REVEAL_VALUE)}>{T.revNumber} {REVEAL_VALUE} ←</Link>
+  </section>;
+}
+
+/* ───────────────────────── world ───────────────────────── */
+function World({ notable, notableLoading, people, worldOpen, corePublic, onNear }) {
+  const enabled = worldOpen && !corePublic;
+  const [ref, near] = useAdmitted(enabled);
+  useEffect(() => { if (near) onNear?.(true); }, [near, onNear]);
+  const writers = people.slice(0, 6);
+  if (!enabled || (near && !notable.length && !writers.length && !notableLoading)) return null;
+  return <section ref={ref} className="hl29-sc hl29-world" id="hl29-world" aria-label={T.worldTitle} data-home-living="world">
+    <Head eyebrow={T.worldEyebrow} title={T.worldTitle} />
+    {notable.length ? <><div className="hl29-sublbl">{T.worldConv}</div>
+      <ul className="hl29-cl">{notable.slice(0, 4).map(card => <li key={card.id}><Link to={card.href}><b>{clean(card.label)}</b>
+        {card.numbers?.length ? <span className="hl29-nums">{card.numbers.slice(0, 4).map(n => <i key={n}>{n}</i>)}</span> : null}</Link></li>)}</ul>
+      {worldOpen ? <Link className="hl29-lnk" to="/world#world-all-convergences">{T.worldConvAll}</Link> : null}</> : null}
+    {writers.length && !corePublic ? <><div className="hl29-sublbl">{T.worldWriters}</div>
+      <ul className="hl29-pp">{writers.map(person => <li key={person.id}><Link to={person.slug ? `/researcher/${encodeURIComponent(person.slug)}` : "/community/researchers"}>
+        {person.displayName}<small>{person.role || ""}</small></Link></li>)}</ul>
+      <Link className="hl29-lnk" to="/community/researchers">{T.worldWritersAll}</Link></> : null}
+    {worldOpen ? <Link className="hl29-go" to="/world">{T.worldAll}</Link> : null}
+  </section>;
+}
+
+/* ───────────────────────── ciphers, gate, contact ───────────────────────── */
+function Ciphers({ elsEntry }) {
+  const [ref, admitted] = useAdmitted();
+  return <section ref={ref} className="hl29-sc hl29-cipher" id="hl29-cipher" aria-label={T.cipherEyebrow} data-home-living="ciphers">
+    <Head eyebrow={T.cipherEyebrow}><Link className="hl29-lnk" to="/codes">{T.cipherLibrary}</Link></Head>
+    {elsEntry && admitted ? <div className="hl29-els">{elsEntry}</div> : <div className="hl29-reserve" aria-hidden="true" />}
+    <p className="hl29-amb">{T.cipherAmbition}</p>
+    {admitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
+    <p className="hl29-note">{T.cipherNote}</p>
+    <a className="hl29-go" href="#home-newsletter">{T.cipherSignup}</a>
+  </section>;
+}
+function Gate() {
+  return <section className="hl29-sc hl29-gate" aria-label={T.gateEyebrow} data-home-living="research-gate">
+    <Head eyebrow={T.gateEyebrow} title={T.gateTitle} />
+    <Link className="hl29-go is-strong" to="/research">{T.gateGo}</Link>
+    <p className="hl29-note">{T.gateNote}</p>
+    <a className="hl29-lnk" href="/map">{T.gateMap}</a>
+  </section>;
+}
+function Contact() {
+  return <section className="hl29-sc hl29-contact" aria-label={T.contactLink} data-home-living="contact">
+    <span>{T.contactLine}</span><Link to="/contact">{T.contactLink}</Link><Link to="/contact">{T.contactOwner}</Link>
+  </section>;
+}
+
+/* Return to the reading place: the sections that fill from a reader remember the height they had when the visitor left (sessionStorage, this tab only), so coming back
+ * lays the page out at its old size before the first paint and the existing history restore (RouteScrollReset2029) lands on the same content instead of a shorter page. */
+const MEMORY_KEY = "sod2029:home-living-heights";
+const MEMORY_SECTIONS = new Set(["reality-map", "videos", "treasure", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "featured", "research-gate"]);
+const readMemory = () => { try { const value = JSON.parse(window.sessionStorage.getItem(MEMORY_KEY) || "{}"); return value && typeof value === "object" ? value : {}; } catch { return {}; } };
+function useHeightMemory(rootRef) {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return undefined;
+    const side = window.innerWidth >= 900 ? "w" : "n";
+    const memory = readMemory();
+    const live = {};
+    const seen = new WeakSet();
+    const keyOf = element => `${element.dataset.homeLiving}@${side}`;
+    const observer = new ResizeObserver(entries => { for (const entry of entries) live[keyOf(entry.target)] = Math.round(entry.target.getBoundingClientRect().height); });
+    const adopt = element => {
+      if (seen.has(element) || !MEMORY_SECTIONS.has(element.dataset.homeLiving)) return;
+      seen.add(element);
+      const remembered = Number(memory[keyOf(element)]);
+      if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
+      observer.observe(element);
+    };
+    const scan = () => root.querySelectorAll(":scope > [data-home-living]").forEach(adopt);
+    const children = new MutationObserver(scan);
+    scan();
+    children.observe(root, { childList: true });
+    const save = () => { try { window.sessionStorage.setItem(MEMORY_KEY, JSON.stringify({ ...readMemory(), ...live })); } catch { /* private mode: no memory, the CSS defaults apply */ } };
+    window.addEventListener("pagehide", save);
+    return () => { window.removeEventListener("pagehide", save); children.disconnect(); observer.disconnect(); save(); };
+  }, [rootRef]);
+}
+
+/* ───────────────────────── composition ───────────────────────── */
+export default function HomeLiving2029({
+  primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
+  notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null,
+}) {
+  const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
+  const rootRef = useRef(null);
+  useHeightMemory(rootRef);
+  return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
+    <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
+    {buildingNote}
+    <RealityMap items={mapItems} spec={primarySpec} families={families} />
+    <Videos videos={videoModels} href={videosHref} />
+    <InlinePlayer />
+    <Treasure archiveHref={archiveHref} />
+    <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
+    <Thread />
+    <Calculator />
+    <Pulse systemPulse={systemPulse} />
+    {orGeulaOpen ? <OrGeula /> : null}
+    <Revelation />
+    <World notable={notable} notableLoading={notableLoading} people={people} worldOpen={worldOpen} corePublic={corePublic} onNear={onWorldNear} />
+    {continuity || otherSeries ? <section className="hl29-sc hl29-cont" aria-label={T.contTitle} data-home-living="continuity">
+      <Head eyebrow={T.contEyebrow} title={T.contTitle} />{continuity}{otherSeries}</section> : null}
+    <Ciphers elsEntry={elsEntry} />
+    <Gate />
+    {featured ? <section className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
+    <Contact />
+  </div>;
+}

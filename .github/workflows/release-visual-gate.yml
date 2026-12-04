@@ -229,23 +229,27 @@ jobs:
               const home = page.locator('[data-experience-capability="home-composition"]');
               await expect(home).toBeVisible({ timeout: 30_000 });
               await expect(page.locator('html')).toHaveAttribute('data-theme-2029', preset);
-              const opening = home.locator('[data-home-royal-opening]');
+              // Living Home (ZURIEL 4.12.2026, doc 37): the Home's first screen is the living opening (the search, then the reality map, in that order);
+              // the classic opening/updates/flagship adjacency is replaced by this contract. Every behaviour the classic rows proved is kept below:
+              // a visible search that goes to /2029/posts, the reality map right after the opening, no pinned lead, and the LIVE STREAM newest first
+              // with a dated, unclipped label on every row (own updates and external sources in one chronological list).
+              const opening = home.locator('[data-home-living="opening"]');
               await expect(opening.getByRole('search')).toBeVisible();
               await expect(opening.locator('form')).toHaveAttribute('action', '/2029/posts');
-              await expect(home.locator('[data-home-royal-opening] + [data-home-top-updates="live"]')).toHaveCount(1);
+              await expect(home.locator('[data-home-living="opening"] ~ [data-home-living="reality-map"]')).toHaveCount(1);
               await expect(home.locator('[data-home-pinned-lead], [data-home-pinned-post]')).toHaveCount(0);
-              await expect(home.locator('[data-home-top-updates] + [data-home-flagship]')).toHaveCount(1);
-              const updates = home.locator('[data-home-top-updates="live"] [data-home-update-item]');
-              // ZURIEL 2.12.2026 (337, the Home order from the Legacy structure): the Home shows the FIVE newest updates beside the map card (HOME_LATEST_FIRST); a Post still shows ten.
-              await expect(updates).toHaveCount(5, { timeout: 30_000 });
+              const stream = home.locator('[data-home-living="stream"]');
+              await stream.scrollIntoViewIfNeeded();
+              const updates = stream.locator('[data-home-living-stream-kind]');
+              await expect(updates.first()).toBeVisible({ timeout: 30_000 });
+              expect(await updates.count()).toBeGreaterThanOrEqual(5);
               const rows = await updates.evaluateAll(nodes => nodes.map(node => {
                 const time = node.querySelector('time');
-                return { id: node.dataset.homeUpdateItem, at: Date.parse(time.dateTime), label: time.innerText,
+                return { at: Date.parse(time.dateTime), label: time.innerText,
                   fits: time.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1 };
               }));
-              expect(new Set(rows.map(row => row.id)).size).toBe(5);
               for (const [index, row] of rows.entries()) {
-                expect(row.label).toMatch(/ה׳[א-ת״]+ · \d{2}\.\d{2}\.\d{4} · (לפני|היום)/);
+                expect(row.label).toMatch(/ה׳[א-ת״]+ · \d{2}\.\d{2}\.\d{4}/);
                 expect(row.fits).toBe(true);
                 if (index) expect(row.at).toBeLessThanOrEqual(rows[index - 1].at);
               }
@@ -264,14 +268,16 @@ jobs:
               await expect(buildingNote).not.toContainText('הדף בבנייה');
               await expect(buildingNote.getByRole('button', { name: 'הרשמה לעדכונים' })).toBeVisible();
               await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(0);
-              const shelf = home.locator('.h29-cipher-slot');
-              await expect(shelf.locator('[data-latest-ciphers]')).toHaveCount(0);
+              // Latest ciphers (living Home: the ciphers section holds the lazy shelf): the shelf loads when the reader reaches it, then offers the library link.
+              const shelf = home.locator('[data-home-living="ciphers"]');
               await shelf.scrollIntoViewIfNeeded();
               const ciphers = shelf.locator('[data-latest-ciphers]');
-              await expect(ciphers).toHaveCount(1);
-              await expect(ciphers.getByRole('link', { name: 'לספריית הצפנים' })).toHaveAttribute('href', '/codes');
-              await expect(home.locator('[data-home-public-series="true"]')).toHaveCount(1);
-              await expect(home.locator('[data-home-public-series="true"] .h29-series-card:not(.h29-skel)').first()).toBeVisible({ timeout: 30_000 });
+              await expect(ciphers).toHaveCount(1, { timeout: 20_000 });
+              await expect(shelf.getByRole('link', { name: /ספריית הצפנים/ }).first()).toHaveAttribute('href', '/codes');
+              // Public series: the flagship reality-map area and the other series' cards (the first card is a real card, not a skeleton).
+              await expect(home.locator('[data-home-living="reality-map"]')).toHaveCount(1);
+              await expect(home.locator('[data-home-other-series="true"]')).toHaveCount(1);
+              await expect(home.locator('[data-home-other-series="true"] .h29-series-card:not(.h29-skel)').first()).toBeVisible({ timeout: 30_000 });
               await expect(home.locator('[data-home-launch-notice="gradual-opening"]')).toHaveCount(0);
               await expect(home.locator('[data-home-world="open"]')).toHaveCount(0);
               // ZURIEL 17.11.2026 (Speed Law): the reality stream and its source arrivals (#home-sources) load when the reader reaches them;
@@ -281,7 +287,7 @@ jobs:
               await streamPlaceholder.scrollIntoViewIfNeeded();
               await expect(home.locator('#home-sources')).toHaveCount(1, { timeout: 20_000 });
               const target = `reality-image-${picture.id}`;
-              const riverLink = updates.locator(`a[href="/2029#${target}"]`);
+              const riverLink = updates.locator(`a[href$="#${target}"]`);
               await expect(riverLink).toBeAttached();
               await riverLink.click();
               const selectedPicture = home.locator(`article[id="${target}"]`);

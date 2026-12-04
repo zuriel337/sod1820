@@ -106,7 +106,7 @@ test("opening, shared updates, complete editorial gates, bottom statistics and o
   await act(async () => opening.unmount());
   const body = source.slice(source.indexOf('data-experience-capability="home-composition"'));
   const order = ["<HomeOpening", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", 'title="אוצר המלוכה"',
-    "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "<HomeOtherSeries", '<Reveal id="story"',
+    "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "{living ? null : <HomeOtherSeries", '<Reveal id="story"',
     '<Reveal id="arrivals"', '<Section title="אור הגאולה"', 'data-home-pulse-statistics', 'data-home-more="true"', '<Section title="שביעי באוקטובר"', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
   assert.ok(order.every((found, i) => found > (order[i - 1] || 0)), order.join(","));
   assert.equal((body.match(/<NewsletterSignup2029 \/>/g) || []).length, 1);
