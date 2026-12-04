@@ -104,7 +104,7 @@ test('research window has three capability views, one explicit launch and shared
     await researchView(page,'גילוי').click();
     const summary=panel.getByLabel('סיכום ממצאים'); await summary.waitFor();
     assert.match(await summary.textContent(),/ממתינים לאימות/);
-    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(),'length');
+    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(),'rare');
     assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0);
     assert.equal(await page.evaluate(()=>window.__lensRuns.length),1,'switching views never starts another scan');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -5112,6 +5112,7 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     await page.getByRole('button', { name: 'לכל הגילויים', exact: true }).click();
     await panel.waitFor();
     await page.waitForFunction(() => document.querySelector('select[aria-label="סוג התוצאות"]')?.value === 'all');
+    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(), 'rare');
     const wrap = page.locator('.is-matrix-inspector .els29-native-panel-wrap');
     const [gridBounds, panelBounds] = await Promise.all([viewport.boundingBox(), wrap.boundingBox()]);
     if (width >= 981) assert.ok(panelBounds.x + panelBounds.width <= gridBounds.x && panelBounds.width >= 285);

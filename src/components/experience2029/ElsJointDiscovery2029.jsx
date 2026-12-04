@@ -60,10 +60,10 @@ export default function ElsJointDiscovery2029({ state, runs = {}, projection = n
 }
 
 export function ElsJointDiscoveryList({ assessment = null, rows = [], current = true, busy = false, isAdded, onAdd, onShow, selectedKey, notice = "", hasDiscovery = false, hasReading = false, onFocusEngine, allResults }) {
-  const [kind, setKind] = useState("els"), [source, setSource] = useState("all"), [sort, setSort] = useState("length"), [page, setPage] = useState(0);
+  const [kind, setKind] = useState("els"), [source, setSource] = useState("all"), [sort, setSort] = useState("rare"), [page, setPage] = useState(0);
   const [minLength, setMinLength] = useState(0), [verification, setVerification] = useState("all");
   const resetFilters = () => { setMinLength(0); setVerification("all"); setKind("all"); setSource("all"); setPage(0); };
-  useEffect(() => { if (allResults) { resetFilters(); setSort("recommended"); } }, [allResults]);
+  useEffect(() => { if (allResults) { resetFilters(); setSort("rare"); } }, [allResults]);
   const counts = useMemo(() => countElsJointRows(rows), [rows]);
   const shown = useMemo(() => {
     const filtered = filterElsJointRows(rows, { kind, source }).filter(row => row.term.length >= minLength
