@@ -5751,3 +5751,43 @@ test('337 reliability: one action id correlates rate limit and terminal measurem
    assert.equal('reason' in terminal.p_props,false);
  },{realHost:true,mobile:true,telemetry:true,tier:'registered'});
 });
+
+test('337 mobile save keeps its actions reachable on a short screen',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:320,height:568},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const dock=page.getByRole('toolbar',{name:'מסלול המחקר והפעולות הזמינות עכשיו',exact:true});
+    const save=page.locator('#els29-context-panel .els29-native-save');
+    const launch=dock.getByRole('button',{name:'שמירה',exact:true});
+    const submit=save.locator('button[type=submit]');
+    const privacy=save.getByRole('checkbox',{name:'פרסם בדף שלי (פתוח לכולם)',exact:true});
+    for(const width of [320,390,430]){
+      await page.setViewportSize({width,height:568});
+      await launch.tap();
+      await save.waitFor();
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='סגור כלי מטריצה');
+      for(const control of [privacy,submit]){
+        assert.ok(await control.evaluate(element=>{
+          const b=element.getBoundingClientRect();
+          const viewport=element.closest('.els29-native-save').getBoundingClientRect();
+          return b.top>=viewport.top&&b.bottom<=viewport.bottom&&
+            element.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        }),`${width}: the control is visible and unobscured before scrolling`);
+      }
+      assert.equal(await privacy.isChecked(),false);
+      if(width===320&&process.env.ELS_SCREENSHOT_DIR){
+        await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'els-337-save-footer-mobile.png')});
+      }
+      if(width!==430)await page.getByRole('button',{name:'סגור כלי מטריצה',exact:true}).tap();
+    }
+    await save.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill('שמירה פרטית לבדיקה במסך נמוך.');
+    await submit.tap();
+    await save.locator('[data-state=success]').waitFor();
+    assert.equal(await page.evaluate(()=>window.__savedRows.at(-1).visibility),'private');
+    await save.getByRole('link',{name:'צפנים שפורסמו',exact:true}).scrollIntoViewIfNeeded();
+    assert.ok(await save.getByRole('link',{name:'צפנים שפורסמו',exact:true}).evaluate(element=>{
+      const b=element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),'links below the form are still reachable');
+  },{realHost:true,mobile:true,tier:'registered',fullFrame:true});
+});
