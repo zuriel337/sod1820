@@ -27,12 +27,15 @@ const HomeRollingWindow2029 = lazy(() => import("./HomeRollingWindow2029.jsx"));
 const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50HomeCard2029.jsx"));
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
+// "הבית החי" (ZURIEL 4.12.2026, round 5): the living layout is its own lazy chunk and renders only when the Home asks for it (`living`); the default Home is unchanged.
+const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
 import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
 import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
+import { externalIntakeModels2029 } from "../../lib/homeExternalIntake2029.js";
 import { seriesLatestFace2029, seriesLatestMember2029 } from "../../lib/nowPublications2029.js";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
 import { weeklyTrend, trendText } from "../../lib/weeklyTrend2029.js";
@@ -205,6 +208,8 @@ function SeriesLatestItem({ item, series }) {
 // member and without an approved sample it renders nothing; the series page link and the products list appear only once the
 // series has a member, so they never lead to an empty page. The list is the series' exact-tag membership, newest first by the
 // Post's publication date; nothing is admitted by title, author or category.
+// The living layout shows the first three videos right after the reality map; the strip below keeps the rest (a video never appears twice, none is dropped).
+const HOME_LIVING_VIDEOS = 3;
 const HOME_MAP_LATEST = 3, HOME_MAP_FRESH_MS = 72 * 60 * 60 * 1000;
 const isFreshMapItem = item => { const at = Date.parse(item?.publishedAt); return Number.isFinite(at) && Date.now() - at >= 0 && Date.now() - at < HOME_MAP_FRESH_MS; };
 function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], windowSlot = null }) {
@@ -494,7 +499,7 @@ export default function HomeComposition2029({
   projection, loading, nowHero, story, elsEntry, arrivals, calculator, entry, continuity, primaryReader = null,
   selectedSlug, onSelectPost, onOpenWorkspace, journeyLocked = false, corePublic = false, worldOpen = false,
   onWorldApproach, onSummaryApproach, onOpenNow = null,
-  onNavigate, activity = null, targetImageId = null,
+  onNavigate, activity = null, targetImageId = null, living = false,
 }) {
   const feed = useContext(SystemFeedContext2029);
   const topReady = Boolean(feed && !feed.loading && !feed.detailsPending);
@@ -502,7 +507,9 @@ export default function HomeComposition2029({
   const [notableRef, notableAdmitted] = useApproach2029(topReady && !corePublic && worldOpen);
   const [elsRef, elsAdmitted] = useApproach2029(topReady);
   const [cipherShelfRef, cipherShelfAdmitted] = useApproach2029(topReady);
-  const primary = useHomeCompositionData({ includeWorld: !corePublic && worldOpen, primaryReader, heroAdmitted, notableAdmitted });
+  // The living layout's world section lives inside its own lazy chunk, so it reports its approach here (the default Home attaches `notableRef` to its own section).
+  const [livingWorldNear, setLivingWorldNear] = useState(false);
+  const primary = useHomeCompositionData({ includeWorld: !corePublic && worldOpen, primaryReader, heroAdmitted, notableAdmitted: notableAdmitted || livingWorldNear });
   const [discoveryRef, discoveryAdmitted] = useApproach2029(topReady);
   const [streamVideoRef, streamVideoAdmitted] = useApproach2029(topReady);
   const [orGeulaRef, orGeulaAdmitted] = useApproach2029(topReady);
@@ -522,7 +529,7 @@ export default function HomeComposition2029({
   const data = { ...primary, ...deferred };
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
   const seriesState = useHomeSeries();
-  const featured = useHomeFeaturedPost(treasuryAdmitted);
+  const featured = useHomeFeaturedPost(treasuryAdmitted || (living && topReady));
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
   // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
   const orGeulaState = publicReadingPath("/or-geula", { isAdmin: adminViewer });
@@ -534,7 +541,22 @@ export default function HomeComposition2029({
   const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
   // The videos beyond the window's six (the window shows the first six in the owner's order, minus the ones "עדכונים אחרונים" already carries): none appears twice, none is dropped.
   const updateSlugs = useMemo(() => new Set(updatesShown.map(model => postAddressSlug(model.href)).filter(Boolean).map(String)), [updatesShown]);
-  const stripVideos = useMemo(() => (data.videos || []).slice(HOME_VIDEO_WINDOW).filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs]);
+  const stripVideos = useMemo(() => [...(living ? (data.videos || []).slice(HOME_LIVING_VIDEOS, HOME_VIDEO_WINDOW) : []), ...(data.videos || []).slice(HOME_VIDEO_WINDOW)].filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs, living]);
+  const primarySpec = useMemo(() => CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null, []);
+  const primarySeries = useMemo(() => seriesState.series.find(series => series.priorityLane === "primary") || null, [seriesState.series]);
+  // The living layout reads the SAME shared models as the default Home (no second read): the site's updates, the outside sources, the videos and the map's family rows.
+  const livingData = useMemo(() => {
+    if (!living) return null;
+    const items = Array.isArray(primarySeries?.items) ? primarySeries.items : [];
+    const familySpec = primarySpec ? seriesHomeFamilies2029(primarySpec) : [];
+    const shownKeys = new Set(items.slice(0, 6).map(item => item.sourceRef || item.id));
+    const pool = [...items, ...(Array.isArray(seriesState.familyItems) ? seriesState.familyItems : [])].filter((item, index, all) => !shownKeys.has(item.sourceRef || item.id) && all.findIndex(other => (other.sourceRef || other.id) === (item.sourceRef || item.id)) === index);
+    return {
+      externalModels: externalIntakeModels2029(feed, { exclude: latest }),
+      videoModels: homeVideoModels2029(data.videos, postHref).slice(0, HOME_LIVING_VIDEOS),
+      families: seriesFamilyRows2029(pool, familySpec),
+    };
+  }, [living, feed, latest, data.videos, primarySeries, primarySpec, seriesState.familyItems]);
   const navigate = useNavigate();
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
@@ -557,6 +579,14 @@ export default function HomeComposition2029({
   }}>
     {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
+    {living ? <Suspense fallback={<div className="h29-living-reserve" aria-hidden="true" />}>
+      <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+        ownModels={latest} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
+        midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
+        archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
+        buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
+    </Suspense> : null}
+    {living ? null : <>
     <div className="h29-band" data-home-band="true">
       <HomeOpening onNavigate={onNavigate} />
       <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
@@ -564,9 +594,10 @@ export default function HomeComposition2029({
       </PostLatestUpdates2029>
       <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
+    </>}
     <Section label="כלים וכניסות">
       <div className="h29-portions">
-        {calculator}
+        {living ? null : calculator}
         {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
           <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
         <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
@@ -585,25 +616,26 @@ export default function HomeComposition2029({
     <div ref={streamVideoRef} className="h29-stream-slot">
       {streamVideoAdmitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
     </div>
-    <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
+    {/* Living layout: the royal treasure is the marked-numbers section above; the featured post is rendered by the living layout itself. */}
+    {living ? null : <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
       <HomeFeaturedPost2029 state={featured} mediaFor={homeMediaProps2029} />
       {!corePublic ? <Suspense fallback={null}><HomeTreasureGematria2029 enabled={treasuryAdmitted} /></Suspense> : null}
-    </Section>
+    </Section>}
     <div ref={siboniRef} className="h29-siboni-slot">
       {siboniAdmitted ? <Suspense fallback={null}><SiboniGate50HomeCard2029 /></Suspense> : null}
     </div>
     {activity}
 
-    {elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
+    {elsEntry && !living ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
-    {HOME_SECTIONS_2029.ciphers ? <div ref={cipherShelfRef} className="h29-cipher-slot">
+    {HOME_SECTIONS_2029.ciphers && !living ? <div ref={cipherShelfRef} className="h29-cipher-slot">
       {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
     </div> : null}
 
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
 
-    <HomeOtherSeries state={seriesState} />
+    {living ? null : <HomeOtherSeries state={seriesState} />}
 
     <div ref={heroRef} className="h29-hero-slot">{lead ? <Suspense fallback={null}><HomeHeroMotion2029 key={lead.slug} lead={lead} href={postHref(lead)} includeWorld={!corePublic && worldOpen} /></Suspense> : <section className={`h29-hero${data.loading ? " is-loading" : ""}`} data-home-primary={data.loading ? "loading" : data.postsError ? "failed" : "empty"} aria-busy={data.loading}><div className="h29-hero-copy"><div className="h29-kicker">עכשיו</div><h2>תיעוד אירועים ורמזי המערכת</h2>{!data.loading ? <p>{data.postsError ? "העדכונים אינם זמינים כרגע. אפשר לנסות שוב או להמשיך לעולם ולמחשבון." : "אין כרגע עדכונים להצגה. אפשר להמשיך לעולם ולמחשבון."}</p> : null}</div></section>}</div>
 
@@ -615,7 +647,7 @@ export default function HomeComposition2029({
       {d5Admitted ? <Suspense fallback={null}><DimensionFiveRow2029 surface="home" exclude={updateSlugs} /></Suspense> : null}
     </div> : null}
 
-    {!corePublic && worldOpen ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
+    {!corePublic && worldOpen && !living ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
       <p className="h29-note">מסודרות לפי מד ההתכנסות הקיים. המדדים נפרדים: איכות, חוזק וסימוני זהב ויהלום.</p>
       <div className="h29-notable" aria-busy={data.notableLoading}>
         {data.notableLoading ? <p className="h29-note" role="status">טוען את ההתכנסויות הבולטות…</p>
@@ -655,7 +687,7 @@ export default function HomeComposition2029({
 
     {arrivals && worldOpen ? <Reveal id="arrivals" admissionRef={worldRef}>{worldAdmitted || targetImageId ? arrivals : <p className="h29-note h29-stream-reserve" role="status">זרם המציאות ייטען כשתגיעו אליו</p>}</Reveal> : null}
 
-    {orGeulaOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
+    {orGeulaOpen && !living ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
       {orGeulaAdmitted ? <Suspense fallback={null}><HomeOrGeulaStories2029 /></Suspense> : null}
     </Section> : null}
     <div ref={externalRef} className="h29-external-slot">
@@ -673,7 +705,7 @@ export default function HomeComposition2029({
     </Section> : null}
 
 
-    {continuity}
+    {living ? null : continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
 
     {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}

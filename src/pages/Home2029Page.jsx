@@ -21,6 +21,7 @@ import HomeComposition2029 from "../components/experience2029/HomeComposition202
 import ElsRotatingMatrixCard2029 from "../components/experience2029/ElsRotatingMatrixCard2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../lib/publicLaunch2029.js";
+import { homeLivingRequested } from "../lib/homeLivingGate2029.js";
 function TemporalTreasures({ item }) {
   const treasures = item?.treasures || [];
   if (!treasures.length) return null;
@@ -320,6 +321,7 @@ const HOME_COMPOSED = import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-re
 function HomeBody({ primaryReader = null } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
+  const living = HOME_COMPOSED && homeLivingRequested({ search: location.search, build: import.meta.env.VITE_HOME_LIVING_2029 === "true", dev: Boolean(import.meta.env.DEV) });
   const targetImageId = /^#reality-image-([a-f0-9-]{36})$/i.exec(location.hash)?.[1] || null;
   const research = useResearch();
   const shell = use2029Shell();
@@ -503,6 +505,7 @@ function HomeBody({ primaryReader = null } = {}) {
   // Approved composition (reference fa0e26f) on the same public readers and the single Frame.
   // Include/Publish is unchanged; production keeps its current body until release.
   if (HOME_COMPOSED) return <HomeComposition2029
+    living={living}
     primaryReader={primaryReader}
     projection={{ ...homeState.projection, worldPreview }}
     onWorldApproach={setWorldRequested}

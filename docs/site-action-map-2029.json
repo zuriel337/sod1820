@@ -68,6 +68,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -254,6 +255,7 @@
     "push_subscription_delete_v1",
     "push_subscription_upsert_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -1227,7 +1229,8 @@
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/writer-public-documents-20261122.test.mjs"
+    "test/writer-public-documents-20261122.test.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -1793,7 +1796,8 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -2495,7 +2499,9 @@
    ],
    "tests": [
     "test/kingdom-beit-midrash-learning-route-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-reading-release-2029.test.mjs",
+    "tests/kingdom2029-performance.spec.cjs",
+    "tests/spatial-glyph2029.spec.cjs"
    ]
   },
   {
@@ -7368,6 +7374,32 @@
    ],
    "tests": []
   },
+  "research_pulse_2029": {
+   "routes": [
+    "/2029",
+    "/",
+    "/gematria",
+    "/community/calculator",
+    "/codes",
+    "/codes/:slug",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/research",
+    "/books",
+    "/book/:slug",
+    "/code",
+    "/2029/number/:value"
+   ],
+   "tests": [
+    "test/community-calculator-runtime-2029.test.mjs",
+    "test/m0a-db-permissions-contract.test.mjs",
+    "test/m0d-world-candidate-visible.browser.mjs",
+    "test/now-pulse-line-2029.test.mjs",
+    "test/sitewide-statistics-rollout.test.mjs"
+   ]
+  },
   "research_state_apply_ops_v1": {
    "routes": [
     "/2029",
@@ -7423,7 +7455,8 @@
     "test/doc37-admin-preview-transport.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/raziel-workspace-completion-2029.browser.py"
+    "test/raziel-workspace-completion-2029.browser.py",
+    "tests/personal-save-full-store-2029.spec.cjs"
    ]
   },
   "research_state_snapshot_v1": {
@@ -7598,7 +7631,8 @@
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/unified-2029-hosted-readonly.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   "is_number_indexable": {
@@ -7741,30 +7775,6 @@
    ],
    "tests": [
     "test/research-run-personal-pair.test.mjs"
-   ]
-  },
-  "research_pulse_2029": {
-   "routes": [
-    "/gematria",
-    "/community/calculator",
-    "/codes",
-    "/codes/:slug",
-    "/2029/gematria",
-    "/2029/gematria/viral",
-    "/2029/calculator",
-    "/stats",
-    "/research",
-    "/books",
-    "/book/:slug",
-    "/code",
-    "/2029/number/:value"
-   ],
-   "tests": [
-    "test/community-calculator-runtime-2029.test.mjs",
-    "test/m0a-db-permissions-contract.test.mjs",
-    "test/m0d-world-candidate-visible.browser.mjs",
-    "test/now-pulse-line-2029.test.mjs",
-    "test/sitewide-statistics-rollout.test.mjs"
    ]
   },
   "fn_log_name_research": {
@@ -7994,7 +8004,8 @@
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/unified-2029-hosted-readonly.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   "fn_create_family_invitation": {
@@ -8010,7 +8021,8 @@
    "tests": [
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/unified-2029-hosted-readonly.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   "fn_get_or_create_my_person": {
@@ -8062,7 +8074,8 @@
    "tests": [
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/unified-2029-hosted-readonly.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   "fn_redeem_family_invitation": {
@@ -8138,7 +8151,9 @@
    "tests": [
     "test/personal-continuity-2029.test.mjs",
     "test/qa-prod-definitions.test.mjs",
-    "test/writer-personal-chain-2029.browser.py"
+    "test/writer-personal-chain-2029.browser.py",
+    "tests/personal-attention-badge-2029.spec.cjs",
+    "tests/personal-attention-transport-2029.spec.cjs"
    ]
   },
   "my_contributions": {
@@ -8342,7 +8357,7 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 52,
+   "rpcs": 53,
    "tableWrites": 34,
    "buttonLabels": 137
   },
