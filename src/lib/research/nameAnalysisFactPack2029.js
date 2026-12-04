@@ -18,6 +18,9 @@ const SHRINK = Object.freeze([
   { wordMethods: 0, wordPhrases: 2, phrases: 4 },
 ]);
 
+// Closed list of reading domains (the server keeps its own copy and ignores anything else).
+export const NAME_READING_DOMAINS = Object.freeze(["זוגיות", "דרך ופרנסה"]);
+
 const text = (v) => String(v ?? "").trim();
 const HEBREW_WORD_RE = /[א-ת][א-ת"'״׳]*/g;
 
@@ -46,10 +49,10 @@ function equalsLine(subjectLabel, equals, cap) {
 /**
  * @param {{expression:string, methods:Array, words?:Array<{word:string, methods:Array, equals?:object|null}>, equals?:object|null}} input
  *   methods: settled whole-expression rows ({methodKey,label,computedValue}); words: per-word engine rows + same-value phrases;
- *   equals: same-value phrases of the whole expression under the selected method.
+ *   equals: same-value phrases of the whole expression under the selected method; domain: one of NAME_READING_DOMAINS (name_domain lens).
  * @returns {{subject:string, facts:string, methodKeys:string[]}|null}
  */
-export function buildNameAnalysisFactPack({ expression, methods = [], words = [], equals = null } = {}) {
+export function buildNameAnalysisFactPack({ expression, methods = [], words = [], equals = null, domain = "" } = {}) {
   const subject = text(expression);
   if (!subject) return null;
   const whole = (Array.isArray(methods) ? methods : []).filter(reportable).slice(0, NAME_ANALYSIS_LIMITS.methods);
@@ -67,6 +70,8 @@ export function buildNameAnalysisFactPack({ expression, methods = [], words = []
 
   const compose = (cfg, count) => {
     const lines = [];
+    // The reading domain is chosen by the visitor from a closed list; the server validates it against its own list.
+    if (NAME_READING_DOMAINS.includes(domain)) lines.push(`תחום הקריאה: ${domain}`);
     const wholeEq = equalsLine(`"${subject}"`, equals, cfg.phrases);
     if (wholeEq) lines.push(wholeEq);
     const parts = entries.slice(0, count).map((entry) => {

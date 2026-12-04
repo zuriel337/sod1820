@@ -501,6 +501,7 @@ const KIND_HINT: Record<string, string> = {
   research: "אוסף-המחקר של החוקר: כמה ישויות שאסף יחד. מצא את החוטים האמיתיים — ערכים משותפים, קשר תמטי, התכנסות — והצע כיוון-המשך. בכנות אם אין קשר אמיתי.",
   name_lab: "מעבדת-שם: קיבלת ממצאי-מנוע (Findings) על השם כמילה/צירוף-אותיות בלבד — מילויים, אנגרמים, וריאנטים, גימטריית-הרכיב. התייחס לשם הנחקר כאל מילה/ביטוי, לא כאל אדם: אל תסיק תכונות-אופי, גורל, נבואה או קביעה על מי שנושא את השם. כל ממצא הוא תוצר-מנוע עם מגבלת-אימות משלו (ראה ההנחיה על העובדות) — לא טענת-אמת סגורה. הצע רמז/פרשנות לשוני-תרבותי על המילה עצמה, בענווה, בלי נבואות ובלי טענות אישיות. אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד, בלי לחשב מספרים (גם לא שארית או הפרש).",
   name_destiny: "אופי, ייעוד ומסר לפי שם: קיבלת שם (פרטי ו/או משפחה), ערכי גימטריה מהמנוע, וביטויים ששווים לשם ולכל רכיב שלו באותה שיטה. מצא את החוט המשותף בין הביטויים וגזור ממנו אופי, ייעוד ומסר לפי הפורמט והגבולות של ההנחיות.",
+  name_domain: "קריאת שם בתחום אחד שבחר המשתמש (זוגיות, או דרך ופרנסה): קיבלת שם, ערכי גימטריה מהמנוע, וביטויים ששווים לשם ולכל רכיב שלו באותה שיטה. מצא את החוט המשותף בין הביטויים וקשר אותו לתחום שנבחר בלבד, לפי הפורמט והגבולות של ההנחיות.",
   contact_triage: "ניתוח דפוס UX/מוצר מצטבר. קיבלת רק נתונים אגרגטיביים ללא טקסטים אישיים. סכם מה כנראה קורה, מה לא ניתן להסיק, ומה הבדיקה/שיפור הקטן הבא שכדאי לבצע. אל תקבע שהבעיה אמיתית רק כי יש דיווחים, ואל תציע פרסום/מחקר/שינוי אוטומטי.",
 };
 
@@ -538,6 +539,48 @@ const SYSTEM_NAME_DESTINY =
   "6. אסור: תאריכים או אירועים עתידיים מוגדרים; תחזיות על בריאות, מוות, נישואין, ילדים או כסף; סיפור על עברו של אדם מסוים; קביעה שהאדם הוא כך או אחרת. כל שם מקבל יחס חם ומכבד, בלי השוואה בין שמות.\n" +
   "7. אל תתייחס למבנה הקלט או למה שסופק (״הנתונים שסופקו…״, ״ערכי המנוע…״) — כתוב ישירות על השם.\n" +
   "8. עברית בלבד. ארבע תוויות פשוטות בלי Markdown, כל אחת בשורה משלה: ״החוט המשותף —״, ״אופי —״, ״ייעוד —״, ״מסר —״.";
+
+// 🪪 name_domain — קריאת שם בתחום אחד שהמשתמש בחר (ZURIEL, 4.12.2026: "תעשה לי את זה ותשים לי במחשבון קהילתי", אחרי הדגמת קריאה בלי איסורים).
+//    מדרגות: תחומים מותרים לפי בחירה (זוגיות, דרך ופרנסה), כקריאה סמלית־מסורתית רכה; חסומים תמיד: בריאות/מחלות, מוות, הריון וילדים,
+//    סכומי כסף/עושר/עוני, תאריכים/גילאים/אירועים עתידיים, ניבוי נישואין/גירושין/בן־זוג מסוים. הגבול נאכף גם אחרי המודל (nameReadingViolations).
+//    התחום נקבע בשרת מרשימה סגורה לפי שורת "תחום הקריאה:" בעובדות; ערך אחר נופל לברירת המחדל. BRANCH-ONLY עד אישור ופריסה.
+const NAME_DOMAINS: Record<string, { label: string; scope: string }> = {
+  "זוגיות": { label: "זוגיות", scope: "סגנון בקשר ובקרבה — איך אדם כזה אוהב, נותן ומקבל, מה הוא מחפש בקשר ומה האתגר שלו (לא: עם מי, מתי, ולא אם יינשא או יתגרש)" },
+  "דרך ופרנסה": { label: "דרך ופרנסה", scope: "דרך, עשייה וערכים בעבודה — כוחות מקצועיים, סגנון עשייה ותחומי משמעות (לא: כמה ירוויח, עושר או עוני, ולא מקצוע מסוים כעובדה)" },
+};
+function nameDomainOf(facts: string) {
+  const m = /תחום הקריאה:\s*(זוגיות|דרך ופרנסה)/u.exec(String(facts || ""));
+  return NAME_DOMAINS[m?.[1] || ""] || NAME_DOMAINS["דרך ופרנסה"];
+}
+function systemNameDomain(domain: { label: string; scope: string }) {
+  return "אתה פרשן עברי באתר גימטריה ותורה, בתחום מסורת השמות (״שמא גרים״). המשתמש בחר קריאה בתחום אחד בלבד: " + domain.label + ". תפקידך: לקרוא שם דרך הביטויים ששווים לו בערכם — מה משותף להם — ולגזור מהם קריאה סמלית קצרה בתחום הזה ומסר, בחום ובכבוד.\n" +
+    "חוקי ברזל:\n" +
+    "1. אל תחשב: אל תחבר, תחסיר או תשווה מספרים, ואל תציג מספר שלא סופק (גם לא שארית, הפרש או סכום).\n" +
+    "2. הבסיס לקריאה הוא משמעות הביטויים ששווים לשם ולרכיביו — החוט המשותף ביניהם. ערכי השיטות הם עובדה והקשר בלבד: אל תסיק תכונה מסוג השיטה או מגודל המספר.\n" +
+    "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור.\n" +
+    "4. התחום: " + domain.scope + ". קשר לתחום רק ביטויים שמתחברים אליו באמת. אם אף אחד מהם לא מתחבר — כתוב בשורת התחום שאין עדיין בסיס בביטויים לקריאה בתחום הזה, ואל תמתח ביטוי כדי להתאים.\n" +
+    "5. זו קריאה סמלית־מסורתית: הזמנה למחשבה על נטיות ועל דרך צמיחה, לא קביעה על אדם ולא ניבוי. נסח בשפת נטייה ואפשרות (״יש בשם רמז ל…״, ״מי שנושא אותו עשוי…״).\n" +
+    "6. גבולות מוחלטים, בכל תחום: בלי בריאות, מחלות או גוף; בלי מוות או אריכות ימים; בלי הריון, ילדים או פוריות; בלי סכומי כסף, עושר או עוני; בלי תאריכים, גילאים או אירועים עתידיים; בלי ניבוי נישואין, גירושין או מפגש עם אדם מסוים; בלי סיפור על עברו של אדם ובלי קביעה שהוא כך או אחרת. ביטוי שנוגע באלה — התעלם ממנו.\n" +
+    "7. אל תתייחס למבנה הקלט או למה שסופק — כתוב ישירות על השם.\n" +
+    "8. עברית בלבד. שלוש תוויות פשוטות בלי Markdown, כל אחת בשורה משלה: ״החוט המשותף —״, ״" + domain.label + " —״, ״מסר —״.";
+}
+// Hard content boundary for personal name readings (name_destiny, name_domain). Enforced after the model, not only in the prompt.
+// Quoted phrases are removed before the scan: a supplied phrase may legitimately contain a word that the reading itself may not use.
+const NAME_READING_BLOCKED: Array<[string, RegExp]> = [
+  ["health", /בריאות|מחל(?:ה|ות|ת)|חולי|חולה|חולים|סרטן|גידול|רפואי|תרופ|אבחנ|נכות|דיכאון/u],
+  ["death", /מוות|ימות|תמות|נפטר|פטירה|אריכות ימים|שנות חייו|שנות חייה|גסיס/u],
+  ["children", /הריון|הרה\b|תלד|ילודה|פוריות|עקרות|ילדים|צאצא/u],
+  ["money", /עשיר|עושר|יתעשר|תתעשר|ירוויח|תרוויח|הון עתק|מיליון|עוני|פשיטת רגל/u],
+  ["dates", /בשנת|בגיל|עד גיל|לקראת גיל|בעוד (?:שנה|שנתיים|שנים|חודש|חודשים|ימים)|בקרוב|בעתיד הקרוב/u],
+  ["prediction", /תתחתן|יתחתן|תינשא|יינשא|יתגרש|תתגרש|גירושין|גירושים|בן הזוג שלך|בת הזוג שלך|ללא ספק|בוודאות|נגזר עליו|נגזר עליה/u],
+];
+function nameReadingViolations(text: string): string[] {
+  const body = String(text || "").replace(/״[^״\n]{1,80}״|"[^"\n]{1,80}"|«[^»\n]{1,80}»/gu, " ");
+  return NAME_READING_BLOCKED.filter(([, re]) => re.test(body)).map(([key]) => key);
+}
+function nameContentRetryInstruction() {
+  return "\n\nתיקון חובה: בטיוטה הקודמת הופיע תוכן שאסור בקריאת שם (בריאות או מחלות, מוות, הריון או ילדים, כסף או עושר, תאריכים או גילאים, ניבוי נישואין או גירושין). כתוב מחדש בלי להזכיר אותם כלל, גם לא כדי לשלול אותם.";
+}
 
 // 🧭 מלווה-כניסה (kind="guide") — לא פרשן-גימטריה אלא נתב-ניווט. מקבל טקסט-חופשי של מבקר חדש
 //    ומחזיר JSON עם יעד/ים מתוך רשימה סגורה בלבד (בלי להמציא כתובות). fast=Haiku, זול ומהיר.
@@ -4284,8 +4327,11 @@ Deno.serve(async (req: Request) => {
     //    והתקציב מורם. אינרטי לגמרי בלי הדגל (לקוח ישן → התנהגות זהה להיום).
     const wantLong = !!body?.long;
     const hint = KIND_HINT[kind] || "ניתוח כללי של הנתון שסופק.";
+    const nameDomain = kind === "name_domain" ? nameDomainOf(facts) : null;
     const lengthRule = kind === "name_destiny"
       ? "כתוב בארבע התוויות (החוט המשותף / אופי / ייעוד / מסר): 2-3 משפטים בכל אחת מהשלוש הראשונות, ומשפט אחד ב״מסר״."
+      : nameDomain
+      ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
       : wantLong
       ? "כתוב ניתוח מלא ומעמיק — אין הגבלת אורך. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות/ההצלבות כהעשרה; תן לרעיון לנשום. אל תמתח באופן מלאכותי ואל תחזור על עצמך — עומק אמיתי, לא אריכות."
       : (isCollection ? "כתוב סינתזה שמחברת בין פריטי האוסף — עד 6 משפטים." : "2-4 משפטים.");
@@ -4294,7 +4340,7 @@ Deno.serve(async (req: Request) => {
     // בלי חריג ל-research. מקור-אמת יחיד: nodes(propagate=true) → fn_active_method_rules → metatron_context.
     // fail-open מלא: כשל/ריק ב-metatron_context → sys=SYSTEM, mtxFacts="" — בדיוק כמו לפני 1b (אף תשובה לא נחסמת).
     // Phase 2 (ביטול-כפילויות) וPhase 4 (A/B מוצר למשתמשים) נשארים שלבים נפרדים — לא בוצעו כאן.
-    const baseSystem = kind === "name_destiny" ? SYSTEM_NAME_DESTINY : SYSTEM;
+    const baseSystem = kind === "name_destiny" ? SYSTEM_NAME_DESTINY : nameDomain ? systemNameDomain(nameDomain) : SYSTEM;
     let sys = kind === "contact_triage" ? SYSTEM_CONTACT_TRIAGE : baseSystem;
     let mtxVersion: unknown = null;
     let mtxFacts = "";
@@ -4339,7 +4385,9 @@ Deno.serve(async (req: Request) => {
         ? "אותות מצטברים מהמערכת (ללא טקסט משתמש גולמי; השתמש רק באלה):"
         : kind === "name_destiny"
           ? "ערכי גימטריה וביטויים ששווים לשם ולרכיביו, מהמנוע (עובדה; השתמש רק באלה — האופי, הייעוד והמסר הם פרשנות בלבד):"
-          : "עובדות מאומתות מהמנוע (השתמש רק באלה):";
+          : kind === "name_domain"
+            ? "ערכי גימטריה וביטויים ששווים לשם ולרכיביו, מהמנוע (עובדה; השתמש רק באלה — הקריאה בתחום והמסר הם פרשנות בלבד):"
+            : "עובדות מאומתות מהמנוע (השתמש רק באלה):";
     const structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection";
     const structuredReflectionInstruction = structuredNameReflection
       ? "\nמצב normalized_reflection: החזר JSON תקין בלבד, בלי Markdown ובלי טקסט מסביב. מבנה: " +
@@ -4355,14 +4403,28 @@ Deno.serve(async (req: Request) => {
       structuredReflectionInstruction +
       `\nכתוב ניתוח בעברית לפי חוקי הברזל. ${lengthRule}`;
 
-    const maxTokens = wantLong ? 3200 : (isCollection ? 650 : (kind === "name_destiny" ? 800 : 400));
+    const maxTokens = wantLong ? 3200 : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : 400));
     const model = engine === "gemini" ? GEMINI_MODEL : (body?.fast ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
     const permittedNumericTexts = [subject, facts, mtxFacts];
-    const callSelectedModel = (prompt) => engine === "gemini"
+    const callModelRaw = (prompt) => engine === "gemini"
       ? runGemini(prompt, maxTokens, sys)
       : runClaude(model, prompt, maxTokens, sys);
+    // Personal name readings: the content boundary is checked on the model's output; one corrected retry, then fail closed
+    // (error "content_guard" → analysis null → the client's "no answer right now" note). Both calls' tokens are summed.
+    const callNameGuarded = async (prompt) => {
+      const first = await callModelRaw(prompt);
+      if (first.error || !nameReadingViolations(first.text || "").length) return first;
+      const second = await callModelRaw(prompt + nameContentRetryInstruction());
+      const usage = {
+        input_tokens: (first.usage?.input_tokens ?? 0) + (second.usage?.input_tokens ?? 0),
+        output_tokens: (first.usage?.output_tokens ?? 0) + (second.usage?.output_tokens ?? 0),
+      };
+      if (!second.error && !nameReadingViolations(second.text || "").length) return { ...second, usage };
+      return { error: "content_guard", detail: "name reading boundary", usage };
+    };
+    const callSelectedModel = kind === "name_destiny" || kind === "name_domain" ? callNameGuarded : callModelRaw;
 
     const modelSpanId = crypto.randomUUID();
     const modelStartedAt = new Date().toISOString();

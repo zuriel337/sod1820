@@ -1,0 +1,14 @@
+/* Name analysis lenses (Pro + community calculator). Loaded with the lazy component only. Dense Row Law: buttons are as wide as their text and wrap. */
+.sod29-name-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sod29-name-ai-actions > button { width: auto; max-width: 100%; min-height: 44px; }
+.sod29-name-ai-result { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--s29-line); }
+.sod29-name-ai-result > b { color: var(--s29-ink); font-size: 15px; }
+.sod29-name-ai-answer { display: grid; gap: 6px; color: var(--s29-ink); font-size: 16px; line-height: 1.8; }
+.sod29-name-ai-answer > p { margin: 0; }
+.sod29-name-ai-answer > p > b { color: var(--s29-accent); }
+.sod29-name-ai-result > footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--s29-muted); font-size: 14px; }
+.sod29-name-ai-note { color: var(--s29-muted); font-size: 14px; line-height: 1.6; margin: 0; padding: 0 4px; }
+.sod29-name-ai-question { margin: 0; color: var(--s29-ink); font-weight: 600; }
+.sod29-community-calc-name-ai > header { display: grid; gap: 2px; }
+.sod29-community-calc-name-ai > header b { color: var(--s29-ink); font-size: 18px; }
+.sod29-community-calc-name-ai > header small { color: var(--s29-muted); font-size: 14px; }

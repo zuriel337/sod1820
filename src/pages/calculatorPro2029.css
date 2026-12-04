@@ -553,12 +553,6 @@
 
 .sod29-calcpro-ai > footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--s29-muted); font-size: 14px; }
 
-/* Name analysis (character & destiny): reuses the .sod29-calcpro-ai section; only the two-lens layout is added. */
-.sod29-calcpro-name-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.sod29-calcpro-name-ai-result { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--s29-line); }
-.sod29-calcpro-name-ai-result > b { color: var(--s29-ink); font-size: 15px; }
-.sod29-calcpro-name-ai-result > footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--s29-muted); font-size: 14px; }
-
 /* ROYAL 2029 adoption (ZURIEL 21.11.2026): the main calculator in the Royal design of the community calculator and the personal area —
    royal blue and gold. Opt-in through .r29 on the calculator's root. Every colour is a role of the canonical --s29-* palette resolved per
    preset (Night / Day / Parchment) by royal2029.css; nothing here is a second palette. Selectors are prefixed with .sod29-calcpro.r29 so they
