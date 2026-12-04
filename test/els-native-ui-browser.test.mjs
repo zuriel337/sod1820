@@ -5045,11 +5045,11 @@ test('a historical saved cipher gets the Royal matrix and disclosure without exa
     await page.waitForFunction(() => document.querySelector('.els29-matrix-discover')?.disabled === false);
     assert.equal(await page.locator('.els29-royal-query').isVisible(), true);
     assert.equal(await stage.getByRole('heading', { name: 'צופן ותיק לדוגמה' }).count(), 1);
-    assert.equal(await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'סיים הצגה', exact: true }).count(), 0);
     assert.equal(await page.getByRole('region', { name: 'שכבות הצופן השמור', exact: true }).count(), 0);
     assert.equal(await page.evaluate(() => window.__state.axis.skip), 10065);
     await page.getByRole('button', { name: 'צפה בצופן', exact: true }).click();
-    await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'סיים הצגה', exact: true }).waitFor();
   }, { realHost: true, loadGolden: false, researchProfile: false, mobile: true });
 });
 
@@ -5164,7 +5164,7 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     const player = page.locator('.els29-inline-player');
     await player.waitFor();
     assert.equal(await draft.isVisible(), true);
-    assert.equal(await page.getByRole('button', {name:'שמירת הצופן',exact:true}).isVisible(),true);
+    assert.equal(await page.getByRole('button', {name:'שמירת הצופן',exact:true}).isVisible(),false);
     assert.deepEqual(await stableStage(),normalStage,'playback leaves the matrix in its existing layout');
     assert.equal(await page.evaluate(() => document.fullscreenElement), null);
     assert.equal(new Set([...restingAxis.values()].map(style => style[1])).size, 1);
@@ -5183,15 +5183,21 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
       document.querySelector('.els29-native-classic').requestFullscreen = undefined;
     });
     await full.click();
-    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).waitFor();
     const fullWorkspace = page.locator('.els29-native-classic.is-fullscreen');
     await fullWorkspace.waitFor();
+    const exit = fullWorkspace.getByRole('button', { name: 'יציאה ממסך מלא', exact: true });
+    await exit.waitFor();
+    assert.equal(await exit.count(), 1, 'fullscreen has one exit in the main toolbar');
     assert.equal(await page.evaluate(() => !document.fullscreenElement || document.fullscreenElement.matches('.els29-native-classic')), true);
-    await player.getByRole('button', { name: 'צא ממסך מלא', exact: true }).click();
+    await exit.click();
     await full.waitFor();
     assert.equal(await draft.isVisible(), true);
-    await page.getByRole('button', { name: 'חזרה לצופן', exact: true }).click();
-    assert.equal(await page.getByRole('button', { name: 'פתח למחקר', exact: true }).isVisible(), true);
+    await page.getByRole('button', { name: 'סיים הצגה', exact: true }).click();
+    const researchButton = tools.getByRole('button', { name: 'פתח למחקר', exact: true });
+    assert.equal(await researchButton.isVisible(), true);
+    await researchButton.click();
+    await page.getByRole('group', { name: 'שמירה ופרסום' }).getByRole('button', { name: 'שמירת הצופן', exact: true }).waitFor();
+    await tools.getByRole('button', { name: 'חזור לצפייה', exact: true }).click();
     assert.equal(await page.evaluate(() => window.__unifiedFrame === document.querySelector('iframe')), true);
     assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
     assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
@@ -5506,7 +5512,7 @@ test('the gold in-matrix discovery shows verified local findings one at a time f
   }, { realHost: true, loadGolden: false, researchProfile: false, mobile: true, tier: 'anon' });
 });
 
-test('unified saved cipher finishes the automatic introduction without hiding the matrix findings or save action', {skip:!canRun,timeout:75000}, async()=>{
+test('unified saved cipher finishes the automatic introduction with findings visible and save in research', {skip:!canRun,timeout:75000}, async()=>{
   await withNative({width:390,height:900},async page=>{
     await page.evaluate(()=>{
       window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
@@ -5526,11 +5532,11 @@ test('unified saved cipher finishes the automatic introduction without hiding th
     const save=page.getByRole('button',{name:'שמירת הצופן',exact:true});
     await player.getByRole('button',{name:'עצור',exact:true}).waitFor();
     assert.equal(await page.locator('.is-cipher-presenting').count(),0);
-    await save.waitFor();
+    assert.equal(await save.isVisible(),false);
     await grid.locator('.is-finding').first().waitFor();
     await player.waitFor({state:'hidden',timeout:30000});
     assert.deepEqual(await page.evaluate(()=>window.__openingWords),['משיח','טבת','עשירי','אליהו']);
-    assert.equal(await save.isVisible(),true);
+    assert.equal(await save.isVisible(),false);
     assert.equal(await grid.isVisible(),true);
     assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'1820_1_15170');
     await page.getByRole('button',{name:'צפה בצופן',exact:true}).click();
@@ -5540,6 +5546,8 @@ test('unified saved cipher finishes the automatic introduction without hiding th
     await player.waitFor({state:'hidden'});
     assert.equal(await finding.getAttribute('aria-pressed'),'true');
     assert.ok(await grid.locator('[data-finding-current=true]').count()>0);
+    await page.getByRole('button',{name:'פתח למחקר',exact:true}).click();
+    await save.waitFor();
   },{realHost:true,loadGolden:false,researchProfile:false,mobile:true});
 });
 
