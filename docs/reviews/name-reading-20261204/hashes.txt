@@ -1,0 +1,28 @@
+supabase/functions/_shared/nameReading.js  git:29641d332e17  sha256:2566e484e1ef05da
+supabase/functions/ai-analyze/index.ts  git:b040c25ed10d  sha256:fc77aa6733e35b96
+src/components/gematria2029/CalculatorNameAnalysis2029.jsx  git:61e531ed77aa  sha256:f3d3fc80519c961d
+src/components/gematria2029/calculatorNameAnalysis2029.css  git:e3d20d6843ff  sha256:ea1320aa21372f7f
+src/components/NameMultiSearch.jsx  git:a8678d47545c  sha256:1cc8ad45ce5b7281
+src/lib/supabaseApi2029.js  git:2070e6c02ba6  sha256:bdca97ee5f881602
+src/lib/aiAnalysis.js  git:5eb4ec19387a  sha256:048ab32f53fe1dfc
+src/pages/CommunityCalculator2029Page.jsx  git:45460ec47ca2  sha256:b4c139d576fd38a6
+test/name-reading-server-2029.test.mjs  git:cb37f2ceed16  sha256:5dd1a93e6d9e0bbd
+test/name-reading-account-switch-2029.test.mjs  git:09eebe9dfd31  sha256:4f0da65c076f2f98
+test/calculator-name-analysis-2029.test.mjs  git:31805a1ae744  sha256:dd672b44264889c6
+test/helpers/ai-analyze-handler.mjs  git:180011a70d7e  sha256:014424f5534a5155
+docs/reviews/name-reading-20261204/real-ai-acceptance/run.mjs  git:637a64cfd4e8  sha256:a15c8393c8faeb3b
+reference bundle (esbuild, neutral, unminified): bytes 670089 sha256 995964b97b64a4ffb9891f2e1abb2b92ed819f2585e68c5a572e20f7bc690047
+import { callClaudeReliable } from "../_shared/raziel-reliability.ts";
+import { selectRazielIntelligence, RAZIEL_LEVELS } from "../_shared/razielIntelligence.js";
+import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../_shared/waRazielRender.ts";
+import { supabaseServiceHeaders } from "../_shared/supabaseServiceHeaders.js";
+import { buildRazielResultBundleConsumer } from "../../../src/lib/research/razielResultBundleConsumer.js";
+import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers } from "../../../src/lib/research/razielGroundedSourceComposer.js";
+import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance
+import { ELS_RAZIEL_PLANNING_ACTION, ELS_RAZIEL_PLANNING_SUBJECT, deriveLockedElsSearchPlan, elsPlanningPrompt, normalizeElsRazielPlanningAction, normalizeElsRazielSearch
+import { runElsMatrixReadingOperation, razielReadingAnswer, READING_CAPABILITY, READING_OWNER_REF, PROVIDER_LIVE } from "../_shared/elsMatrixReading.js";
+import { normalizeElsMatrixReadingAction } from "../_shared/elsMatrixReadingAction.js";
+import { ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence } from "../_shared/elsRazielOccurrenceContext.js";
+import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/elsRazielReadingContext.js";
+import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
+import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, n

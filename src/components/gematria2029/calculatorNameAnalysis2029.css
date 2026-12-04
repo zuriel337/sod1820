@@ -17,3 +17,9 @@
 .sod29-community-calc-name-ai > header { display: grid; gap: 2px; }
 .sod29-community-calc-name-ai > header b { color: var(--s29-ink); font-size: 18px; }
 .sod29-community-calc-name-ai > header small { color: var(--s29-muted); font-size: 14px; }
+
+.sod29-name-ai-disclosure { margin: 0; padding: 0 4px; color: var(--s29-muted); font-size: 13px; line-height: 1.6; }
+/* A first reading reserves roughly its own height while it is written (measured 350-400px at 390px, 250-300px at 1440px), so the sections below do not jump when it arrives. */
+.sod29-name-ai-pending.is-reserving { min-height: 23rem; padding-top: 10px; border-top: 1px solid var(--s29-line); }
+@media (min-width: 900px) { .sod29-name-ai-pending.is-reserving { min-height: 15rem; } }
+.sod29-name-ai-clock { display: inline-block; min-width: 7ch; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the counter never changes where the line wraps (CLS) */

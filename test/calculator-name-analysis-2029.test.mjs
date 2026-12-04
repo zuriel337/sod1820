@@ -37,16 +37,20 @@ test("no provider call on render: one analyze call, only inside the click handle
   assert.equal([...body.matchAll(/analyze\(/g)].length, 1);
   assert.match(body, /const run = async/);
   for (const m of body.matchAll(/useEffect\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(|emit\(/);
-  assert.doesNotMatch(body, /functions\.invoke|KIND_HINT|SYSTEM\s*=|api\.anthropic|generativelanguage|localStorage|sessionStorage|supabase/);
+  // The one import from the API module is the disclosure text; the component never touches the transport itself.
+  assert.match(comp, /import \{ NAME_AI_DISCLOSURE \} from "..\/..\/lib\/supabaseApi2029\.js";/);
+  assert.doesNotMatch(body.replace(/^import .*$/gm, ""), /functions\.invoke|KIND_HINT|SYSTEM\s*=|api\.anthropic|generativelanguage|localStorage|sessionStorage|supabase/);
   assert.match(body, /onClick=\{\(\) => run\(lens\)\}/);
 });
 
 test("privacy: the name goes only through nameReading (no style log, no analytics props), the memo is per account and wiped on change", () => {
-  assert.match(code(comp), /nameReading: \{ expression, methodKey, domain: LENSES\[lens\]\.domain \|\| "" \}/);
+  assert.match(code(comp), /nameReading: \{ expression, methodKey, domain: LENSES\[lens\]\.domain \|\| "", isCurrent: current \}/);
   assert.match(code(comp), /emit\("calculator_2029", "name_analysis_requested", \{ props: \{ surface, lens, again \} \}\)/, "the event carries no name");
   assert.match(comp, /useAuth\(\)/);
-  assert.match(comp, /memoOwner !== owner\) sessionMemo\.clear\(\)/);
-  assert.match(comp, /addEventListener\("pagehide", wipe\)/);
+  assert.match(comp, /memoOwner !== owner\) wipeMemo\(\)/);
+  assert.match(comp, /addEventListener\("pagehide", wipeMemo\)/);
+  assert.match(comp, /memoGeneration === startedGeneration/, "a late answer of an earlier generation is dropped");
+  assert.match(comp, /if \(!current\(\)\) return;/);
   assert.match(comp, /`\$\{owner\}\|\$\{lens\}\|\$\{expression\}\|\$\{methodKey\}`/);
   assert.match(comp, /MEMO_MAX/);
   // getNameReading never reaches the style-learning log and never sends facts.
@@ -110,4 +114,24 @@ test("ai-analyze prompts: name_destiny / name_domain keep their closed prompts; 
   assert.match(destiny, /אין עדיין בסיס בביטויים/);
   assert.match(edge, /name_lab: "מעבדת-שם:[^"]*לא כאל אדם/, "the existing name_lab word-only guard stays");
   assert.match(edge, /ואל תסיק מהן על אדם/);
+});
+
+test("disclosure: one approved text, shown before any name leaves the page, on every surface that sends a name", () => {
+  const text = "השם שהוזן יועבר לספק הבינה המלאכותית לצורך הקריאה. התוצאה היא פרשנות סמלית בלבד, ולא קביעה על האדם או תחזית עתידית.";
+  assert.equal([...apiBase.matchAll(/NAME_AI_DISCLOSURE = '/g)].length, 1);
+  assert.ok(apiBase.includes(text));
+  assert.match(comp, /<p className="sod29-name-ai-disclosure">\{NAME_AI_DISCLOSURE\}<\/p>/);
+  const multi = read("src/components/NameMultiSearch.jsx");
+  assert.equal([...multi.matchAll(/\{NAME_AI_DISCLOSURE\}/g)].length, 2, "suggestion and research summary");
+  assert.ok(!multi.includes("יועבר לספק"), "no second copy of the text");
+});
+
+test("NameMultiSearch (legacy name_lab path): both AI calls skip the style-learning log; no capability is removed", () => {
+  const multi = read("src/components/NameMultiSearch.jsx");
+  const calls = [...multi.matchAll(/getAiAnalysis\(\{[^}]*\}\)/g)].map((m) => m[0]);
+  assert.equal(calls.length, 2);
+  for (const call of calls) assert.match(call, /persistAnalysis: false/);
+  for (const keep of ["הצע שם מתאים", "קבל סיכום מחקר", "kind: \"name_lab\"", "fast: true"]) assert.ok(multi.includes(keep), keep);
+  // The new readings cannot be reached through the legacy path: the two new kinds refuse a request without the contract.
+  assert.match(read("supabase/functions/_shared/nameReading.js"), /if \(!raw \|\| typeof raw !== "object" \|\| Array\.isArray\(raw\)\) return \{ ok: false, error: "name_request_required" \};/);
 });

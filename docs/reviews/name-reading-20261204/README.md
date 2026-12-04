@@ -12,39 +12,29 @@
 - פרטיות: `persistAnalysis:false` (אין `ai_analysis_log`), memo פר־חשבון שנמחק בהחלפת חשבון וב־`pagehide`, אירוע אנליטיקה בלי שם, אין `console.*` בשרת, `metatron_context` מדולג.
 - חוזה גרסה: הלקוח מקבל קריאת שם רק אם `reading_contract`+`reading_kind`+`reading_domain` תואמים; שרת ישן (v92) מחזיר ניתוח כללי → הלקוח מציג "גרסת השרת אינה תואמת" ולא מציג ניתוח.
 
+## סבב קבלה אחרון (4.12.2026, הכרעות ZURIEL 1–9)
+פירוט מלא, הצעות ונקודות חזרה: [contract-v5-package.md](contract-v5-package.md). הריצה האמיתית מול ספק: [real-ai-acceptance/run.mjs](real-ai-acceptance/run.mjs) (לא הורצה). גיבובים: `hashes.txt`.
+- **גילוי נאות** (נוסח מאושר, מקור יחיד `NAME_AI_DISCLOSURE` ב־`supabaseApi2029.js`) מוצג לפני כל הפעלה: בשני המחשבונים וב־`NameMultiSearch` (שתי נקודות).
+- **`NameMultiSearch`:** שתי קריאות ה־AI שלו עם `persistAnalysis:false` (אין רישום בלוג); היכולות נשמרו. נתיב `name_lab` הישן נשאר בכוונה בלי שער תוכן חדש (חוזה v5 §P) כדי לא לשבור ״שם לתינוק״; `name_destiny`/`name_domain` נדחים בלי החוזה.
+- **החלפת חשבון בזמן בקשה:** תשובה מאוחרת של החשבון הקודם לא מוצגת ולא נכתבת לזיכרון (דור-זיכרון + בעלים + `isCurrent` ל־transport; גם אירוע המכסה נחסם). הוכח בבדיקה התנהגותית עם React אמיתי (`test/name-reading-account-switch-2029.test.mjs`) ובבדיקת מוטציה (נכשלת כשההגנה מוסרת).
+- **CLS:** מול בסיס זהה ובנייה אמיתית (`vite build`, 390px/1440px, n=3–5): טעינה — זהה ל־`main` (קהילתי 0 / 0; Pro 0.0725 / 0.0254 מול 0.0271). בשרת פיתוח נצפו שינויי פריסה נוספים שלא הופיעו בבנייה האמיתית. בבנייה אמיתית עם דגל preview, לחיצה על קריאה הוסיפה 0.0935 / 0.0998 — הוסרו: הקריאה הראשונה שומרת מקום (≈ גובהה) בזמן הכתיבה, מונה השניות בעל רוחב קבוע, ללא שניות על הכפתורים. אחרי התיקון: תוספת 0.0004 (קהילתי) ו־0.0005 (Pro) מעל בסיס הטעינה. אין החלשת בדיקה או סף.
+- **דפדפן אמיתי (build עם `VITE_PUBLIC_FOUNDATION_PREVIEW=true`, שרת AI מדומה נאמן לחוזה):** 304 בדיקות · 0 כשלים: iPhone 13 (אמולציה בשם), 390px, 1440px; כולל נראות הגילוי, אפס קריאות בטעינה, ארבעה כפתורים ≥44px, בלי גלישה אופקית, `again:true`, שרת ישן, מכסה, no_material.
+- **CI:** על הראש הקודם (`b919195330`) כל הבדיקות עברו חוץ מ־`hard-isolation` (`page-help-behavior-2029` בפוסט ב־1440px, מעבר ערך 62.5px של כפתור העזרה — קובץ ודף שלא נגעתי בהם; 25/26 עברו באותה ריצה). נבדק מחדש על הראש החדש (סעיף 8 בדוח המסירה).
+- **שער הסגירה:** `--start` (יומן נקרא) ו־`--declare` הורצו: `DECIDE_OR_FINISH_FIRST` עקב שני ענפים ללא PR וללא בעלים שממתינים להחלטה (`claude/cloud-first-stage2-storage`, `claude/design-compare-preview-337-20261204`) החופפים בתלות ייבוא; אין טענת בעלות פעילה אחרת על הקבצים. מדווח ל־ZURIEL; המשך עבודה קיימת ב־#1660 (טענה פעילה שלי ביומן) אינו נחסם לפי §0.1.6.
+- **תאימות צרכנים:** 788 בדיקות הנוגעות ב־`ai-analyze`: 782 עברו; 6 הכשלים זהים על `origin/main` נקי.
+
 ## קבצים
 `supabase/functions/_shared/nameReading.js` (חדש, בעלים יחיד) · `supabase/functions/ai-analyze/index.ts` · `src/lib/supabaseApi2029.js` · `src/lib/aiAnalysis.js` · `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` + `.css` · `src/pages/CommunityCalculator2029Page.jsx` · נמחקו `src/lib/research/nameAnalysisFactPack2029.js`, `nameAnalysisEvidence2029.js` · טסטים: `test/name-reading-server-2029.test.mjs` (חדש, 16), `test/calculator-name-analysis-2029.test.mjs` (9), `test/helpers/ai-analyze-handler.mjs`.
 
-## בדיקות (הרצה מקומית; CI נבדק לפי SHA בדוח)
-- `name-reading-server-2029` 16/16 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים) · `calculator-name-analysis-2029` 9/9 · סדרת ai-*/calculator-*/community-calculator-* : 78/83.
-- 5 הכשלים בסדרה קיימים גם בעץ נקי (בלי השינוי): `calculator-search-wording-2029` (28–30), `community-calculator-google-20261116`, `public-calculator-canonical-compatibility` (חסר `.generated/protected-review-build.js`) — סביבתיים/קודמים, לא נגעתי בהם.
-- `npm run build` עבר; `test-2029-shell-budget`: PASS, eagerJsGzip 176404 מול baseline 175605 וגבול 176629 (main נמדד 176413) — אין גידול.
-- דפדפן (Playwright, שרת ה־AI **מדומה** נאמן לחוזה; מחשבונים Pro `/2029/calculator?q=` וקהילתי `/community/calculator?w=`): 284 בדיקות, 282 עברו. כיסוי: iPhone 13 (אמולציה בשם, בלי `deviceScaleFactor` ידני), 390px, 1440px; אפס קריאות AI בטעינה; ארבעה כפתורים ≥44px; בלי גלישה אופקית; כל עדשה = בקשה אחת עם `contract`/`name_request` ובלי `facts`; "זווית אחרת" שולחת `again:true`; פתיחה מחדש מה־memo בלי בקשה; שרת ישן ⇒ הערת גרסה ובלי ניתוח; מכסה; no_material; מצב busy עם שניות חיות. תוצאות: `browser-acceptance-report.json`.
-- 2 הכשלים שנותרו: CLS מצטבר בריצת 390px/סלואו (0.135 / 0.211) — כולו ממקורות ששייכים לעמוד המחשבון בטעינה (`sod29-community-calc-methods`, `sod29-action`, `sod29-method-lens`, `calcpro-share`; בשרת dev עם נתונים מדומים), **לא** מהרכיב החדש: תרומת הרכיב אחרי התיקון ≤0.004 בסך הכול (שורת ה"קורא…" הועברה מתחת לקריאות שהושלמו, והקריאות מסודרות לפי סדר הגעה). לא נבדק מול בנייה ואתר חיים; מדידת CLS רשמית — בקנרית/`/check-site`.
-- לא נבדק: מכשיר אמיתי; חשבון מחובר/החלפת חשבון בדפדפן (מכוסה בבדיקה סטטית בלבד); שרת AI אמיתי/מודל אמיתי; האתר החי.
+## בדיקות (הרצה מקומית; CI לפי SHA בדוח)
+- `name-reading-server-2029` 16/16 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים) · `calculator-name-analysis-2029` 11/11 · `name-reading-account-switch-2029` 1/1 (React אמיתי, jsdom).
+- `npm run build` עבר; `test-2029-shell-budget`: PASS, eagerJsGzip 176396 מול baseline 175605 וגבול 176629 (`main` נמדד 176413) — אין גידול.
+- דפדפן ו־CLS: ראו הסעיף שלמעלה. תוצאות הדפדפן: `browser-acceptance-report.json` (הריצה הראשונה, dev); הריצה האחרונה על בנייה אמיתית: 304/304.
+- 6 כשלים בסדרת הצרכנים (788 בדיקות) קיימים גם על `origin/main` נקי: `els-guided-discovery` ×3, `personal-continuity-2029`, `public-launch-closure-preview-guards-2029`, `public-reading-production-artifact` — לא נגעתי.
+- לא נבדק: מכשיר אמיתי; חשבון מחובר אמיתי בדפדפן (מכוסה בבדיקה התנהגותית עם הקשר חשבון מדומה); שרת AI/מודל אמיתי; האתר החי.
 
-## הצעת עדכון החוזה — `ai_analyze_contract` v5 (EXTEND_EXISTING; לא נכתבה ל־DB)
-> **[עדכון v5 · קריאת שם, additive]** §H kinds: `name_lab` (השם כמילה), `name_destiny` (אופי וייעוד), `name_domain` (זוגיות · דרך ופרנסה); נתיב יחיד `analyze()`→`getAiAnalysis`→`ai-analyze`; רץ רק בלחיצה. §I ראיות: הלקוח שולח שם/שיטה/תחום; השרת בונה ראיות מהמנוע, מסנן ביטויים חסומים; AI מפרש בלבד. §J גבולות: בריאות/גוף, מוות, הריון/ילדים, כסף, תאריכים/גילאים/עתיד, ניבוי נישואין/גירושין — נאכפים בפרומפט ואחרי המודל; ציטוט אינו פטור חוץ מציטוט מדויק של ראיה; כשל ⇒ `content_guard`. §K נעילה: השער הקיים עם `lock_name_reading`. §L פרטיות: השם אינו נשמר בלוג/trace/אנליטיקה; מועבר לספק המודל לקריאה בלבד. §M חוזה גרסה: `reading_contract:"name-reading-v1"` + הד kind/domain; לקוח מתעלם מכל תשובה בלי התאמה. §N מכסה/עלות: יחידה ללחיצה; ≤2 קריאות מודל; כל קריאה ב־`ai_token_log`; `max_tokens` ≠ COMPLETE. §O מצב: BRANCH-ONLY.
-v4 → לא פעיל, `supersedes_version=4`, היסטוריה נשמרת. כתיבה ל־`public.nodes` = שינוי מסד חי ⇒ אישור מפורש נפרד (0.4).
-
-## סדר פריסה (כל שלב באישור נפרד ומדויק; לא התבקש כעת)
-0. מיזוג `origin/main` לענף אם התקדם → ראש חדש → CI ירוק → עדכון הראש כאן.
-1. מסד: שורת `lock_name_reading` **סגורה** + חוזה v5 — לפני הפונקציה.
-2. Edge Function `ai-analyze` מהראש המדויק (`supabase functions deploy ai-analyze --project-ref linswmnnkjxvweumprav`; כיום אין CLI/טוקן; מיזוג ≠ פריסה). לפני: שמירת קוד גרסה חיה v92 וגיבוב. אימות: אורח חסום, מנהל עובר, חוזה מוחזר, מכסה, לוג.
-3. מיזוג PR ל־`main` ל־SHA מדויק.
-4. פריסת לקוח (`deploy_on_request` v4, נוהל Vercel MCP שב־CLAUDE.md, `assign_alias` ×3, אימות chunk, קנרית בלי override).
-5. אימות מנהל בייצור (הדגל סגור לציבור); פתיחה לציבור = שינוי דגל נפרד.
-סדר זה חיוני: לקוח חדש מול שרת ישן מציג "גרסה אינה תואמת" ולא ניתוח; שרת חדש מול לקוח ישן אינו משנה התנהגות של ה־kinds הקיימים (`name_lab` בלי `name_request` נשאר כפי שהוא).
-
-## נקודת חזרה
-- דגל `lock_name_reading` ⇒ סגור (מיידי, בלי פריסה).
-- פונקציה: פריסה מחדש של v92 השמורה.
-- לקוח: `assign_alias` לפריסה הקודמת (נקראת ב־`get_alias` לפני ההזזה).
-- חוזה: v4 מופעל מחדש.
+## חוזה v5, דגל, סדר פריסה ונקודת חזרה
+במקור יחיד: [contract-v5-package.md](contract-v5-package.md) (סעיפים 2, 3, 6) — כדי שלא יתפצלו. שום דבר מהם לא בוצע.
 
 ## החלטות ממתינות ל־ZURIEL
-1. החזר יחידת מכסה על כשל שאינו באשמת המשתמש (דורש שינוי ב־`ai_quota_law`; כיום כשל צורך יחידה).
-2. נוסח גילוי נאות על העברת השם לספק המודל.
-3. שם הדגל והמצב הראשוני (`lock_name_reading`, `mode=all` = מנהל בלבד).
-4. `NameMultiSearch.jsx` (קורא `name_lab` ישן בלי `persistAnalysis:false` ובלי נעילה) — לא נגעתי; יישור נפרד אם יידרש.
-5. זהות אורח (`v:<visitor_id>`) ניתנת לזיוף — קיים מראש; מכסת אורח אינה אכיפה קשיחה.
+ראו [contract-v5-package.md §7](contract-v5-package.md): בעל `ai_quota_law` וגרסה פעילה (DRIFT) לפני החזר מכסה; נתיב `name_lab` הציבורי של `NameMultiSearch`; סגירת חסם זהות האורח; הרצת קבלה מול ספק אמיתי; סדר פתיחת הדגל.

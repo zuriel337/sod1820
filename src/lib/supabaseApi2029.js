@@ -716,16 +716,21 @@ function aiInteractionId() {
 // the domain; the SERVER reads every value and phrase from the engine. A reading is accepted only if the server answers with the same contract,
 // kind and domain — an older server's generic analysis is therefore never shown as a reading. Always returns an envelope, never a bare string.
 export const NAME_READING_CONTRACT = 'name-reading-v1';
+// Shown before any name goes to the AI provider (ZURIEL 4.12.2026) — one text for every surface that sends a name.
+export const NAME_AI_DISCLOSURE = 'השם שהוזן יועבר לספק הבינה המלאכותית לצורך הקריאה. התוצאה היא פרשנות סמלית בלבד, ולא קביעה על האדם או תחזית עתידית.';
 async function getNameReading({ kind, nameReading, again, surface }) {
   const refuse = (error) => ({ ok: false, error });
   if (!supabase) return refuse('unavailable');
   try {
     const domain = nameReading?.domain || '';
+    // isCurrent: the caller drops answers that no longer belong to it (account switch mid-request); a dropped answer also raises no quota event.
+    const stillCurrent = () => (typeof nameReading?.isCurrent === 'function' ? nameReading.isCurrent() : true);
     const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
       kind, again: !!again, contract: NAME_READING_CONTRACT, subject: nameReading?.expression, visitor_id: aiVisitorId(),
       name_request: { expression: nameReading?.expression, methodKey: nameReading?.methodKey, domain },
       interaction_id: aiInteractionId(), surface: surface || 'web:name-reading',
     } });
+    if (!stillCurrent()) return refuse('stale');
     if (error) return refuse('unavailable');
     if (data?.error === 'quota') {
       try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
+import { NAME_AI_DISCLOSURE } from "../../lib/supabaseApi2029.js";
 import { emit } from "../../lib/events.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import "./calculatorNameAnalysis2029.css";
@@ -18,6 +19,10 @@ import "./calculatorNameAnalysis2029.css";
 const MEMO_MAX = 12;
 const sessionMemo = new Map();
 let memoOwner = null;
+// Bumped every time the memory is wiped (account change, pagehide). A request remembers the generation it started in: a late answer from an
+// earlier generation (e.g. the previous account) is neither shown nor written back.
+let memoGeneration = 0;
+const wipeMemo = () => { sessionMemo.clear(); memoGeneration += 1; };
 const LENSES = Object.freeze({
   word: Object.freeze({ kind: "name_lab", button: "ניתוח השם", busy: "מנתח את השם", title: "ניתוח השם כמילה", note: "השם כמילה: מה משותף לביטויים ששווים לו, ומסר פרשני. לא קביעה על אדם." }),
   destiny: Object.freeze({ kind: "name_destiny", button: "אופי וייעוד", busy: "קורא את השם", title: "אופי וייעוד", note: "קריאה מסורתית של השם (״שמא גרים״) — הזמנה למחשבה, לא ניבוי ולא קביעה על אדם." }),
@@ -79,11 +84,10 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   // A reading belongs to the account that asked for it: any account change wipes the memo before anything is shown.
   useEffect(() => {
-    if (memoOwner !== null && memoOwner !== owner) sessionMemo.clear();
+    if (memoOwner !== null && memoOwner !== owner) wipeMemo();
     memoOwner = owner;
-    const wipe = () => sessionMemo.clear();
-    window.addEventListener("pagehide", wipe);
-    return () => window.removeEventListener("pagehide", wipe);
+    window.addEventListener("pagehide", wipeMemo);
+    return () => window.removeEventListener("pagehide", wipeMemo);
   }, [owner]);
   useEffect(() => {
     requestRef.current += 1;
@@ -104,25 +108,31 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
     const key = memoKey(lens);
     if (!again && sessionMemo.has(key)) { setResults((r) => ({ ...r, [lens]: sessionMemo.get(key) })); return; }
     const id = ++requestRef.current;
+    const startedOwner = owner;
+    const startedGeneration = memoGeneration;
+    // A late answer belongs to the account that asked: if the account changed, the memory was wiped or the component is gone, it is dropped.
+    const current = () => alive.current && id === requestRef.current && memoOwner === startedOwner && memoGeneration === startedGeneration;
     setBusy(lens);
     emit("calculator_2029", "name_analysis_requested", { props: { surface, lens, again } });
     let outcome = { ok: false, error: "unavailable" };
     try {
-      outcome = await analyze({ kind: LENSES[lens].kind, again, surface: `${surface}:name-reading`, nameReading: { expression, methodKey, domain: LENSES[lens].domain || "" } }) || outcome;
+      outcome = await analyze({ kind: LENSES[lens].kind, again, surface: `${surface}:name-reading`, nameReading: { expression, methodKey, domain: LENSES[lens].domain || "", isCurrent: current } }) || outcome;
     } catch { /* keep the unavailable outcome */ }
+    if (!current()) return;
     const value = outcome?.ok ? { ok: true, analysis: outcome.analysis, evidence: outcome.evidence || null } : { ok: false, error: outcome?.error || "unavailable" };
     if (value.ok) {
       if (sessionMemo.size >= MEMO_MAX) sessionMemo.delete(sessionMemo.keys().next().value);
       sessionMemo.set(key, value);
     }
-    if (alive.current && id === requestRef.current) { setResults((r) => ({ ...r, [lens]: value })); setBusy(null); }
+    setResults((r) => ({ ...r, [lens]: value }));
+    setBusy(null);
   };
 
   const community = variant === "community";
   const button = (lens, def) => {
     const done = results[lens]?.ok;
     return <button key={lens} type="button" className={community ? "sod29-community-calc-button" : undefined} disabled={busy !== null} aria-busy={busy === lens} onClick={() => run(lens)}>
-      {busy === lens ? `${def.busy}… ${seconds} ש׳` : done ? `${def.button} ✓` : `✦ ${def.button}`}
+      {busy === lens ? `${def.busy}…` : done ? `${def.button} ✓` : `✦ ${def.button}`}
     </button>;
   };
   return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" aria-label="ניתוח שם">
@@ -130,6 +140,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
       <b>{community ? "מה השם אומר?" : "ניתוח שם · רזיאל"}</b>
       <small>{community ? "קריאה סמלית לפי הביטויים ששווים לשם. רצה רק בלחיצה." : "פרשנות על ערכי המנוע, לא תוצאת חישוב. רץ רק בלחיצה."}</small>
     </header>
+    <p className="sod29-name-ai-disclosure">{NAME_AI_DISCLOSURE}</p>
     <div className="sod29-name-ai-actions">
       {keys.map(lens => button(lens, LENSES[lens]))}
     </div>
@@ -145,12 +156,14 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
         <Reading text={value.analysis} />
         <footer>
           <span>{def.note}</span>
-          <button type="button" className={community ? "sod29-community-calc-text-button" : undefined} disabled={busy !== null} onClick={() => run(lens, true)}>{busy === lens ? `מנתח… ${seconds} ש׳` : "זווית אחרת"}</button>
+          <button type="button" className={community ? "sod29-community-calc-text-button" : undefined} disabled={busy !== null} onClick={() => run(lens, true)}>{busy === lens ? "מנתח…" : "זווית אחרת"}</button>
         </footer>
       </div>;
     })}
-    {/* below the finished readings and in arrival order: a finished reading never moves when the status line goes away (CLS) */}
-    {busy ? <p className="sod29-name-ai-note" role="status">{LENSES[busy].title}: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · {seconds} שניות</p> : null}
+    {/* below the finished readings and in arrival order: a finished reading never moves when the status line goes away; a first reading reserves about its own height while it is written, so what follows the section does not jump when it arrives (CLS) */}
+    {busy ? <div className={`sod29-name-ai-pending${results[busy]?.ok ? "" : " is-reserving"}`}>
+      <p className="sod29-name-ai-note" role="status">{LENSES[busy].title}: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · <span className="sod29-name-ai-clock">{seconds} שניות</span></p>
+    </div> : null}
     {community && keys.some(lens => results[lens]?.ok) ? <p className="sod29-name-ai-question">איזה מהביטויים האלה מדבר אליך?</p> : null}
   </section>;
 }
