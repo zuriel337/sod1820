@@ -1227,8 +1227,7 @@
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/writer-public-documents-20261122.test.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/writer-public-documents-20261122.test.mjs"
    ]
   },
   {
@@ -1665,42 +1664,125 @@
     "admin_research_feed",
     "ai_signal",
     "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "delete_my_els_matrix",
+    "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
     "gematria_method_trace",
     "ingest_event",
     "link_identity",
+    "link_visitor_identity",
+    "log_search_2029",
+    "moderate_els_matrix",
     "notification_prefs_guest_get_v1",
-    "research_pulse_2029"
+    "record_referral",
+    "rename_my_els_matrix",
+    "request_els_library_review",
+    "research_pulse_2029",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "save_els_matrix",
+    "save_els_matrix_anon",
+    "self_publish_matrix",
+    "set_els_quality",
+    "update_els_matrix"
    ],
    "writes": [
     "page_views.insert",
     "subscribers.insert",
-    "user_activity.insert"
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
    ],
    "buttons": [
     "631",
     "78",
+    "×",
+    "בדוק את המופעים שנבחרו",
+    "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
+    "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
     "הבחירות",
+    "הגדל חלון",
+    "הדגש פסוק",
+    "הדגש פסוק במטריצה",
+    "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
     "הוסף למחקר",
+    "הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
+    "הכן זוגות לחיפוש",
+    "המשך לסרוק צורות",
+    "המשך עם פייבל",
     "העתק קישור",
+    "הצג את פסוק תחילת הציר",
+    "הצלבה בין צירים",
+    "הקטן חלון",
+    "הרחב עם Fable",
+    "השהה סריקה",
+    "התאם מטריצה למסך",
+    "התחברו או הירשמו לחיפוש מתקדם",
+    "חזור להגדרות החיפוש האחרון",
+    "חזור לחיפוש",
+    "חזור למופע ולתוצאות המחקר",
+    "חזור לממצא המדורג",
     "חידוש הטעינה",
+    "חלון החיפוש",
+    "חפש את הבחירה כציר",
+    "חפש במטריצה",
+    "חפש הצלבה",
+    "חפש מילה",
+    "חפש מילה מסוימת",
+    "טען צפנים נוספים",
+    "יציאה ממסך מלא",
+    "כלי מחקר",
+    "כן, נקה הקשר",
+    "לכל הגילויים",
+    "למטריצת המקור",
+    "מופעים, צבע ופעולות",
+    "מחק טיוטה",
     "מלח",
     "מלך ישראל",
+    "מסך מלא",
+    "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניקוד במטריצה",
+    "נסה שוב",
+    "נסה שוב הצלבה",
     "נפתלי בנט",
+    "נקה סימונים",
+    "סגור גילוי",
+    "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סימון הציר הראשי",
+    "סימון חופשי",
+    "סרוק לאורך הציר הנבחר",
     "עבור",
+    "עוד אפשרויות תצוגה",
+    "עמודות ימינה",
+    "עמודות שמאלה",
+    "עצור סריקה",
+    "עצור תנועה",
+    "פעולות לציר הנבחר",
     "פתח",
+    "צפה בצופן",
+    "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
+    "רוצים ממצאים מחוברים? עברו להצלבה",
+    "שורות הבאות",
+    "שורות קודמות",
+    "שחזר טיוטה",
     "שתף",
-    "שתף כתמונה"
+    "שתף דרך המכשיר"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
@@ -1711,8 +1793,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -1731,42 +1812,125 @@
     "admin_research_feed",
     "ai_signal",
     "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "delete_my_els_matrix",
+    "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
     "gematria_method_trace",
     "ingest_event",
     "link_identity",
+    "link_visitor_identity",
+    "log_search_2029",
+    "moderate_els_matrix",
     "notification_prefs_guest_get_v1",
-    "research_pulse_2029"
+    "record_referral",
+    "rename_my_els_matrix",
+    "request_els_library_review",
+    "research_pulse_2029",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "save_els_matrix",
+    "save_els_matrix_anon",
+    "self_publish_matrix",
+    "set_els_quality",
+    "update_els_matrix"
    ],
    "writes": [
     "page_views.insert",
     "subscribers.insert",
-    "user_activity.insert"
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
    ],
    "buttons": [
     "631",
     "78",
+    "×",
+    "בדוק את המופעים שנבחרו",
+    "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
+    "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
     "הבחירות",
+    "הגדל חלון",
+    "הדגש פסוק",
+    "הדגש פסוק במטריצה",
+    "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
     "הוסף למחקר",
+    "הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
+    "הכן זוגות לחיפוש",
+    "המשך לסרוק צורות",
+    "המשך עם פייבל",
     "העתק קישור",
+    "הצג את פסוק תחילת הציר",
+    "הצלבה בין צירים",
+    "הקטן חלון",
+    "הרחב עם Fable",
+    "השהה סריקה",
+    "התאם מטריצה למסך",
+    "התחברו או הירשמו לחיפוש מתקדם",
+    "חזור להגדרות החיפוש האחרון",
+    "חזור לחיפוש",
+    "חזור למופע ולתוצאות המחקר",
+    "חזור לממצא המדורג",
     "חידוש הטעינה",
+    "חלון החיפוש",
+    "חפש את הבחירה כציר",
+    "חפש במטריצה",
+    "חפש הצלבה",
+    "חפש מילה",
+    "חפש מילה מסוימת",
+    "טען צפנים נוספים",
+    "יציאה ממסך מלא",
+    "כלי מחקר",
+    "כן, נקה הקשר",
+    "לכל הגילויים",
+    "למטריצת המקור",
+    "מופעים, צבע ופעולות",
+    "מחק טיוטה",
     "מלח",
     "מלך ישראל",
+    "מסך מלא",
+    "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניקוד במטריצה",
+    "נסה שוב",
+    "נסה שוב הצלבה",
     "נפתלי בנט",
+    "נקה סימונים",
+    "סגור גילוי",
+    "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סימון הציר הראשי",
+    "סימון חופשי",
+    "סרוק לאורך הציר הנבחר",
     "עבור",
+    "עוד אפשרויות תצוגה",
+    "עמודות ימינה",
+    "עמודות שמאלה",
+    "עצור סריקה",
+    "עצור תנועה",
+    "פעולות לציר הנבחר",
     "פתח",
+    "צפה בצופן",
+    "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
+    "רוצים ממצאים מחוברים? עברו להצלבה",
+    "שורות הבאות",
+    "שורות קודמות",
+    "שחזר טיוטה",
     "שתף",
-    "שתף כתמונה"
+    "שתף דרך המכשיר"
    ],
    "tests": [
     "test/royal-connected-assets-2029.test.mjs"
@@ -2331,9 +2495,7 @@
    ],
    "tests": [
     "test/kingdom-beit-midrash-learning-route-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs",
-    "tests/kingdom2029-performance.spec.cjs",
-    "tests/spatial-glyph2029.spec.cjs"
+    "test/public-reading-release-2029.test.mjs"
    ]
   },
   {
@@ -4189,6 +4351,8 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "delete_my_els_matrix",
+    "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
     "fn_research_path_append_v1",
@@ -4198,11 +4362,20 @@
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
+    "log_search_2029",
+    "moderate_els_matrix",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "rename_my_els_matrix",
+    "request_els_library_review",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "save_els_matrix",
+    "save_els_matrix_anon",
+    "self_publish_matrix",
+    "set_els_quality",
+    "update_els_matrix"
    ],
    "writes": [
     "page_views.insert",
@@ -4214,24 +4387,84 @@
    "buttons": [
     "631",
     "78",
+    "×",
+    "בדוק את המופעים שנבחרו",
+    "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
+    "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
     "הבחירות",
+    "הגדל חלון",
+    "הדגש פסוק",
+    "הדגש פסוק במטריצה",
+    "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
     "הוסף למחקר",
+    "הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
+    "הכן זוגות לחיפוש",
+    "המשך לסרוק צורות",
+    "המשך עם פייבל",
     "העתק קישור",
+    "הצג את פסוק תחילת הציר",
+    "הצלבה בין צירים",
+    "הקטן חלון",
+    "הרחב עם Fable",
+    "השהה סריקה",
+    "התאם מטריצה למסך",
+    "התחברו או הירשמו לחיפוש מתקדם",
+    "חזור להגדרות החיפוש האחרון",
+    "חזור לחיפוש",
+    "חזור למופע ולתוצאות המחקר",
+    "חזור לממצא המדורג",
     "חידוש הטעינה",
+    "חלון החיפוש",
+    "חפש את הבחירה כציר",
+    "חפש במטריצה",
+    "חפש הצלבה",
+    "חפש מילה",
+    "חפש מילה מסוימת",
+    "טען צפנים נוספים",
+    "יציאה ממסך מלא",
+    "כלי מחקר",
+    "כן, נקה הקשר",
+    "לכל הגילויים",
+    "למטריצת המקור",
+    "מופעים, צבע ופעולות",
+    "מחק טיוטה",
     "מלח",
     "מלך ישראל",
+    "מסך מלא",
+    "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניקוד במטריצה",
+    "נסה שוב",
+    "נסה שוב הצלבה",
     "נפתלי בנט",
+    "נקה סימונים",
+    "סגור גילוי",
+    "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סימון הציר הראשי",
+    "סימון חופשי",
     "סנכרון מחדש ושמירה",
+    "סרוק לאורך הציר הנבחר",
     "עבור",
+    "עוד אפשרויות תצוגה",
+    "עמודות ימינה",
+    "עמודות שמאלה",
+    "עצור סריקה",
+    "עצור תנועה",
     "פינוי ושמירה",
+    "פעולות לציר הנבחר",
     "פתח",
+    "צפה בצופן",
+    "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
-    "שתף",
-    "שתף כתמונה"
+    "רוצים ממצאים מחוברים? עברו להצלבה",
+    "שורות הבאות",
+    "שורות קודמות",
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/ahavat-book-prototype-2029.test.mjs",
@@ -4288,6 +4521,8 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "delete_my_els_matrix",
+    "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
     "fn_research_path_append_v1",
@@ -4297,11 +4532,20 @@
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
+    "log_search_2029",
+    "moderate_els_matrix",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "rename_my_els_matrix",
+    "request_els_library_review",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "save_els_matrix",
+    "save_els_matrix_anon",
+    "self_publish_matrix",
+    "set_els_quality",
+    "update_els_matrix"
    ],
    "writes": [
     "page_views.insert",
@@ -4313,24 +4557,84 @@
    "buttons": [
     "631",
     "78",
+    "×",
+    "בדוק את המופעים שנבחרו",
+    "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
+    "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
     "הבחירות",
+    "הגדל חלון",
+    "הדגש פסוק",
+    "הדגש פסוק במטריצה",
+    "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
     "הוסף למחקר",
+    "הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד",
     "הורד את טבלת הפרשה",
     "הורד את שתי קריאות המקור",
+    "הכן זוגות לחיפוש",
+    "המשך לסרוק צורות",
+    "המשך עם פייבל",
     "העתק קישור",
+    "הצג את פסוק תחילת הציר",
+    "הצלבה בין צירים",
+    "הקטן חלון",
+    "הרחב עם Fable",
+    "השהה סריקה",
+    "התאם מטריצה למסך",
+    "התחברו או הירשמו לחיפוש מתקדם",
+    "חזור להגדרות החיפוש האחרון",
+    "חזור לחיפוש",
+    "חזור למופע ולתוצאות המחקר",
+    "חזור לממצא המדורג",
     "חידוש הטעינה",
+    "חלון החיפוש",
+    "חפש את הבחירה כציר",
+    "חפש במטריצה",
+    "חפש הצלבה",
+    "חפש מילה",
+    "חפש מילה מסוימת",
+    "טען צפנים נוספים",
+    "יציאה ממסך מלא",
+    "כלי מחקר",
+    "כן, נקה הקשר",
+    "לכל הגילויים",
+    "למטריצת המקור",
+    "מופעים, צבע ופעולות",
+    "מחק טיוטה",
     "מלח",
     "מלך ישראל",
+    "מסך מלא",
+    "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניקוד במטריצה",
+    "נסה שוב",
+    "נסה שוב הצלבה",
     "נפתלי בנט",
+    "נקה סימונים",
+    "סגור גילוי",
+    "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סימון הציר הראשי",
+    "סימון חופשי",
     "סנכרון מחדש ושמירה",
+    "סרוק לאורך הציר הנבחר",
     "עבור",
+    "עוד אפשרויות תצוגה",
+    "עמודות ימינה",
+    "עמודות שמאלה",
+    "עצור סריקה",
+    "עצור תנועה",
     "פינוי ושמירה",
+    "פעולות לציר הנבחר",
     "פתח",
+    "צפה בצופן",
+    "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
-    "שתף",
-    "שתף כתמונה"
+    "רוצים ממצאים מחוברים? עברו להצלבה",
+    "שורות הבאות",
+    "שורות קודמות",
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/ahavat-book-prototype-2029.test.mjs",
@@ -4444,6 +4748,7 @@
     "הצלבה בין צירים",
     "הקטן חלון",
     "הרחב עם Fable",
+    "השהה סריקה",
     "התאם מטריצה למסך",
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור לגילוי מילים ומבנים",
@@ -4468,6 +4773,7 @@
     "מחק טיוטה",
     "מלח",
     "מלך ישראל",
+    "מסך מלא",
     "מקור הממצא הנבחר",
     "ניקוד במטריצה",
     "נסה שוב",
@@ -5834,6 +6140,8 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -5894,6 +6202,8 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -5949,6 +6259,8 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -6010,6 +6322,8 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -6838,6 +7152,8 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -7009,6 +7325,8 @@
     "/category/:slug",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -7062,6 +7380,8 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -7103,8 +7423,7 @@
     "test/doc37-admin-preview-transport.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/raziel-workspace-completion-2029.browser.py",
-    "tests/personal-save-full-store-2029.spec.cjs"
+    "test/raziel-workspace-completion-2029.browser.py"
    ]
   },
   "research_state_snapshot_v1": {
@@ -7119,6 +7438,8 @@
     "/gematria",
     "/community",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/privacy",
     "/unsubscribe",
     "/updates",
@@ -7277,8 +7598,7 @@
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-2029-hosted-readonly.browser.mjs"
    ]
   },
   "is_number_indexable": {
@@ -7335,10 +7655,14 @@
     "/number/:value",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
     "/research",
+    "/books",
+    "/book/:slug",
     "/code",
     "/2029/number/:value"
    ],
@@ -7458,6 +7782,132 @@
    ],
    "tests": []
   },
+  "delete_my_els_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "els_my_strong_ciphers": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-publication-tiers.test.mjs"
+   ]
+  },
+  "moderate_els_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/els-verify-batch.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "rename_my_els_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "request_els_library_review": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-publication-tiers.test.mjs",
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "save_els_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-verify-batch.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "save_els_matrix_anon": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": []
+  },
+  "self_publish_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "set_els_quality": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": []
+  },
+  "update_els_matrix": {
+   "routes": [
+    "/codes",
+    "/codes/:slug",
+    "/books",
+    "/book/:slug",
+    "/code"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-verify-batch.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
   "research_open_activity_2029": {
    "routes": [
     "/stats"
@@ -7544,8 +7994,7 @@
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-2029-hosted-readonly.browser.mjs"
    ]
   },
   "fn_create_family_invitation": {
@@ -7561,8 +8010,7 @@
    "tests": [
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-2029-hosted-readonly.browser.mjs"
    ]
   },
   "fn_get_or_create_my_person": {
@@ -7614,8 +8062,7 @@
    "tests": [
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-2029-hosted-readonly.browser.mjs"
    ]
   },
   "fn_redeem_family_invitation": {
@@ -7670,92 +8117,6 @@
     "test/raziel-safe-actions-preview.test.mjs"
    ]
   },
-  "delete_my_els_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "els_my_strong_ciphers": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-publication-tiers.test.mjs"
-   ]
-  },
-  "moderate_els_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/els-verify-batch.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "rename_my_els_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "request_els_library_review": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-publication-tiers.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "save_els_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-verify-batch.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "save_els_matrix_anon": {
-   "routes": [
-    "/code"
-   ],
-   "tests": []
-  },
-  "self_publish_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "set_els_quality": {
-   "routes": [
-    "/code"
-   ],
-   "tests": []
-  },
-  "update_els_matrix": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/els-native-ui-browser.test.mjs",
-    "test/els-verify-batch.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
   "dm_send": {
    "routes": [
     "/community/researcher/me",
@@ -7777,9 +8138,7 @@
    "tests": [
     "test/personal-continuity-2029.test.mjs",
     "test/qa-prod-definitions.test.mjs",
-    "test/writer-personal-chain-2029.browser.py",
-    "tests/personal-attention-badge-2029.spec.cjs",
-    "tests/personal-attention-transport-2029.spec.cjs"
+    "test/writer-personal-chain-2029.browser.py"
    ]
   },
   "my_contributions": {
@@ -8034,14 +8393,14 @@
    "routesWithAnyTest": 4,
    "rpcs": 38,
    "tableWrites": 5,
-   "buttonLabels": 113
+   "buttonLabels": 239
   },
   "books": {
    "routes": 5,
    "routesWithAnyTest": 4,
-   "rpcs": 26,
+   "rpcs": 37,
    "tableWrites": 5,
-   "buttonLabels": 44
+   "buttonLabels": 164
   },
   "auth": {
    "routes": 2,
