@@ -149,12 +149,14 @@ function leadSize(N){const L=N.cross&&N.cross.lead||'';return L.length<=7?'lp-l'
    קורא משותף אחד (rd): כל קריאה לפי (סוג, מפתח) מתבצעת פעם אחת ושני הצרכנים משתמשים בתוצאה. */
 const RD={calls:{},hits:{},mem:{}};
 function rd(kind,key,fn){const k=kind+'|'+key;if(k in RD.mem){RD.hits[kind]=(RD.hits[kind]||0)+1;return RD.mem[k]}RD.calls[kind]=(RD.calls[kind]||0)+1;return RD.mem[k]=fn()}
+function crossSync(){$$('.cp [data-cp-full],#qd [data-full]').forEach(a=>{const h=a.getAttribute('href')||'',i=h.indexOf('?'),p=i<0?h:h.slice(0,i),u=new URLSearchParams(i<0?'':h.slice(i+1));if(S.q.cross&&onNumPage(p.replace('#/number/','')))u.set('cross',S.q.cross);else u.delete('cross');const s=u.toString();a.setAttribute('href',p+(s?'?'+s:''))})}
 function coreReads(){return{calls:Object.assign({},RD.calls),hits:Object.assign({},RD.hits)}}
 const dr=n=>1+((n-1)%9);
 /* שמות פרמטרים קנוניים: focus (ביטוי) ו־method (שיטה). from ו־m מתקבלים כשמות חלופיים בקריאה בלבד */
 function normQ(){const q=S.q||(S.q={});if(q.focus!=null){if(q.from==null)q.from=q.focus;delete q.focus}if(q.method!=null){if(q.m==null)q.m=q.method;delete q.method}}
 function urlSync(){const base=location.hash.split('?')[0],o={};for(const k in S.q){o[k==='from'?'focus':k==='m'?'method':k]=S.q[k]}const u=new URLSearchParams(o).toString();history.replaceState(null,'',base+(u?'?'+u:''))}
-function fullHref(v,expr,m){const q=new URLSearchParams();if(expr)q.set('focus',expr);if(m)q.set('method',m);const s=q.toString();return`#/number/${v}${s?'?'+s:''}`}
+function onNumPage(v){return location.hash.split('?')[0]==='#/number/'+v}
+function fullHref(v,expr,m){const q=new URLSearchParams();if(expr)q.set('focus',expr);if(m)q.set('method',m);if(S.q&&S.q.cross&&onNumPage(v))q.set('cross',S.q.cross);const s=q.toString();return`#/number/${v}${s?'?'+s:''}`}
 function coreExpr(N,want){
   const ok=t=>!!t&&(N.eq||[]).some(e=>e[0]===t);
   if(ok(want))return want;
@@ -310,5 +312,5 @@ document.addEventListener('toggle',e=>{
 },true);
 if('MutationObserver' in window){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;coreMount(document)})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}
 
-window.__S6={corePanel,coreHandle,coreSync,coreMount,coreFill,coreReads,normQ,urlSync,fullHref,heNum,parseRef,vref,vrefLink,vid,numFacts,divisors,weights,composeOrder,meetings,meetingsSec,people,peopleSec,familySec,nextSec,journeyHTML,featuredNumber,gateEntryCard,specStrip,SEC2LENS,LENS2SEC,accentOf,leadSize};
+window.__S6={crossSync,corePanel,coreHandle,coreSync,coreMount,coreFill,coreReads,normQ,urlSync,fullHref,heNum,parseRef,vref,vrefLink,vid,numFacts,divisors,weights,composeOrder,meetings,meetingsSec,people,peopleSec,familySec,nextSec,journeyHTML,featuredNumber,gateEntryCard,specStrip,SEC2LENS,LENS2SEC,accentOf,leadSize};
 })();

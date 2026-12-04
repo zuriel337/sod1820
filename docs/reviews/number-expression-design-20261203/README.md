@@ -164,6 +164,10 @@ merge · פריסה · SQL/מיגרציה · שינוי חוזה/דגל/הרשא
 
 **עודכנו:** חבילת ההחלטות (v3, §10 + שורת P8), מטריצת שימור היכולות ([`UNIFIED-VIEW-AND-IMPLEMENTATION-PLAN.md`](UNIFIED-VIEW-AND-IMPLEMENTATION-PLAN.md) §א-1: 18 פירוטים, מספור 1–44 ללא שינוי) ו־`acceptance-drafts/capabilities.draft.json`.
 
-**נבדק (Playwright, Chromium, מכולה; לא CI):** `check-art-number.source.js` 180/180 · `check-art-number-r3.source.js` 168/168 · `check-art-number-r4.source.js` 102/102 (שני רוחבים) · `capability-presence.draft.mjs` ALL PASS. הבדיקות אינן כופות מיקום, צבע או צורה.
+**נבדק (Playwright, Chromium, מכולה; לא CI):** `check-art-number.source.js` 180/180 · `check-art-number-r3.source.js` 168/168 · `check-art-number-r4.source.js` 102/102 · `check-art-number-r5.source.js` 18/18 (הצלבה `cross`) (שני רוחבים) · `capability-presence.draft.mjs` ALL PASS. הבדיקות אינן כופות מיקום, צבע או צורה.
 
 **לא נבדק / לא בוצע:** האתר החי, מכשיר אמיתי, קורא מסך, ספירת בקשות רשת אמיתית, מהירות וקוד חי. לא בוצע שינוי ב־`src`, חוק, חוזה, מסמך 30/37, SQL, דגל, הרשאה, Edge, מיזוג או פריסה. הבית מושהה (סבב 4.1).
+
+## 16. מסירה סופית (4.12.2026)
+
+שלב העיצוב נסגר. המסירה היחידה: [`FINAL-HANDOFF-P1-P8-20261204.md`](FINAL-HANDOFF-P1-P8-20261204.md) — נוסחים אצל הבעלים (V2, `number_page_law` v2, `g3` §19; מסמכים 30 ו־37 בהפניה בלבד), שימור ביטוי/שיטה/הצלבה/הקשר, שכבת קריאה ובידוד הרשאות, סדר מימוש, בדיקות קבלה וחסמים. בפריוויו נוספה שמירת `cross` (מצב בלבד, בלי שינוי עיצוב).
