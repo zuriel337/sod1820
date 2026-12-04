@@ -104,7 +104,8 @@ function Gate() {
 }
 
 function StaticView({ work }) {
-  const [viewport, setViewport] = useState("mobile");
+  // The first view follows the device that opens the page: a phone starts at the phone width, a computer at full width.
+  const [viewport, setViewport] = useState(() => (typeof window !== "undefined" && window.innerWidth >= 900 ? "desktop" : "mobile"));
   const frame = useRef(null);
   const navigate = useNavigate();
   const width = VIEWPORTS.find(v => v.key === viewport)?.width;
