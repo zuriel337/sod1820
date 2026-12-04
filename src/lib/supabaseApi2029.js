@@ -712,7 +712,35 @@ function aiInteractionId() {
     return globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : null;
   } catch { return null; }
 }
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true }) {
+// Name readings (name_lab / name_destiny / name_domain) speak the "name-reading-v1" contract with ai-analyze: the client names the person, the method and
+// the domain; the SERVER reads every value and phrase from the engine. A reading is accepted only if the server answers with the same contract,
+// kind and domain — an older server's generic analysis is therefore never shown as a reading. Always returns an envelope, never a bare string.
+export const NAME_READING_CONTRACT = 'name-reading-v1';
+async function getNameReading({ kind, nameReading, again, surface }) {
+  const refuse = (error) => ({ ok: false, error });
+  if (!supabase) return refuse('unavailable');
+  try {
+    const domain = nameReading?.domain || '';
+    const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
+      kind, again: !!again, contract: NAME_READING_CONTRACT, subject: nameReading?.expression, visitor_id: aiVisitorId(),
+      name_request: { expression: nameReading?.expression, methodKey: nameReading?.methodKey, domain },
+      interaction_id: aiInteractionId(), surface: surface || 'web:name-reading',
+    } });
+    if (error) return refuse('unavailable');
+    if (data?.error === 'quota') {
+      try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
+      return refuse('quota');
+    }
+    if (data?.error) return refuse(String(data.error));
+    const accepted = data?.reading_contract === NAME_READING_CONTRACT && data?.reading_kind === kind
+      && (data?.reading_domain || '') === domain && typeof data?.analysis === 'string' && data.analysis.trim();
+    if (!accepted) return refuse('contract');
+    return { ok: true, analysis: data.analysis, evidence: data.evidence || null };
+  } catch { return refuse('unavailable'); }
+}
+
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null }) {
+  if (nameReading) return getNameReading({ kind, nameReading, again, surface });
   if (!supabase) return null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).

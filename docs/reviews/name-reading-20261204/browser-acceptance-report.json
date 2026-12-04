@@ -1,0 +1,1710 @@
+{
+ "total": 284,
+ "failed": 2,
+ "report": [
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0000 []"
+  },
+  {
+   "scope": "community/phone-iphone13/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "older server: generic analysis is NOT shown as a reading",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין."
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0000 []"
+  },
+  {
+   "scope": "community/phone-iphone13/old",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "quota: clear note",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0000 []"
+  },
+  {
+   "scope": "community/phone-iphone13/quota",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "no material: clear note, no reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0000 []"
+  },
+  {
+   "scope": "community/phone-iphone13/nomat",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0000 []"
+  },
+  {
+   "scope": "community/phone-390/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "ניתוח השם: live stage + seconds while running",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "אופי וייעוד: live stage + seconds while running",
+   "ok": true,
+   "extra": "אופי וייעוד: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "זוגיות: live stage + seconds while running",
+   "ok": true,
+   "extra": "זוגיות: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "דרך ופרנסה: live stage + seconds while running",
+   "ok": true,
+   "extra": "דרך ופרנסה: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "CLS <= 0.1",
+   "ok": false,
+   "extra": "0.1353 [[4061,\"0.021\",\"#text:644>611,#text:644>644,sod29-community-calc-button:442>442\"],[5061,\"0.014\",\"#text:611>644,#text:644>644\"],[5382,\"0.097\",\"sod29-community-calc-methods:707>0,sod29-community-calc-button:442>442\"],[8827,\"0.000\",\"sod29-community-calc-button:503>503\"],[10132,\"0.003\",\"sod29-community-calc-button:503>503\"]]"
+  },
+  {
+   "scope": "community/phone-390/slow",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0001 [[920,\"0.000\",\"#text:964>958\"]]"
+  },
+  {
+   "scope": "community/desktop-1440/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "older server: generic analysis is NOT shown as a reading",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין."
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0001 [[823,\"0.000\",\"#text:964>958\"]]"
+  },
+  {
+   "scope": "community/desktop-1440/old",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "quota: clear note",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0001 [[912,\"0.000\",\"#text:964>958\"]]"
+  },
+  {
+   "scope": "community/desktop-1440/quota",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[125,54],[119,54],[91,54],[133,54]]"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "no material: clear note, no reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0001 [[795,\"0.000\",\"#text:964>958\"]]"
+  },
+  {
+   "scope": "community/desktop-1440/nomat",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0056 [[697,\"0.003\",\"#text:449>449\"],[1045,\"0.003\",\"#text:449>449\"]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "older server: generic analysis is NOT shown as a reading",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין."
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0056 [[724,\"0.003\",\"#text:449>449\"],[1063,\"0.003\",\"#text:449>449\"]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/old",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "quota: clear note",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0056 [[748,\"0.003\",\"#text:449>449\"],[1007,\"0.003\",\"#text:449>449\"]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/quota",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "no material: clear note, no reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0056 [[710,\"0.003\",\"#text:449>449\"],[1024,\"0.003\",\"#text:449>449\"]]"
+  },
+  {
+   "scope": "pro/phone-iphone13/nomat",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0725 [[743,\"0.002\",\"#text:449>449\"],[1094,\"0.071\",\"sod29-action:771>0,#text:449>449\"]]"
+  },
+  {
+   "scope": "pro/phone-390/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-15"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "ניתוח השם: live stage + seconds while running",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "אופי וייעוד: live stage + seconds while running",
+   "ok": true,
+   "extra": "אופי וייעוד: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "זוגיות: live stage + seconds while running",
+   "ok": true,
+   "extra": "זוגיות: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "דרך ופרנסה: live stage + seconds while running",
+   "ok": true,
+   "extra": "דרך ופרנסה: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · 1 שניות"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "CLS <= 0.1",
+   "ok": false,
+   "extra": "0.2108 [[710,\"0.002\",\"#text:449>449\"],[1070,\"0.071\",\"sod29-action:771>0,#text:449>449\"],[5688,\"0.131\",\"sod29-method-lens is-idle:617>0,sod29-calcpro-share:816>0,BUTTON:442>442,#text:455>455\"],[8052,\"0.001\",\"#text:455>455\"],[10419,\"0.004\",\"BUTTON:498>498,#text:511>511\"],[12799,\"0.001\",\"#text:511>511\"]]"
+  },
+  {
+   "scope": "pro/phone-390/slow",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "ניתוח השם: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "אופי וייעוד: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "אופי וייעוד: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "אופי וייעוד: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "זוגיות: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "זוגיות: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "זוגיות: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "דרך ופרנסה: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "דרך ופרנסה: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "דרך ופרנסה: engine facts shown separately from the symbolic reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "another angle: again=true request",
+   "ok": true,
+   "extra": "true"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "re-open of a finished lens is served from the session memo (no request)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "no forbidden topics rendered",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "no horizontal overflow with results",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0273 [[1083,\"0.027\",\"sod29-action:730>0\"]]"
+  },
+  {
+   "scope": "pro/desktop-1440/new",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "older server: generic analysis is NOT shown as a reading",
+   "ok": true,
+   "extra": "ניתוח השם כמילה: הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין."
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0273 [[1139,\"0.027\",\"sod29-action:730>0\"]]"
+  },
+  {
+   "scope": "pro/desktop-1440/old",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "quota: clear note",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0334 [[1129,\"0.005\",\"sod29-action:730>642\"],[1269,\"0.029\",\"sod29-action:642>0\"]]"
+  },
+  {
+   "scope": "pro/desktop-1440/quota",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "zero AI calls on load",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "four option buttons",
+   "ok": true,
+   "extra": "✦ ניתוח השם | ✦ אופי וייעוד | ✦ זוגיות | ✦ דרך ופרנסה"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "touch targets >= 44px high",
+   "ok": true,
+   "extra": "[[123,48],[122,48],[88,48],[127,48]]"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "no horizontal overflow",
+   "ok": true,
+   "extra": "-30"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "ניתוח השם: one request",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "ניתוח השם: contract + kind + name_request, no facts",
+   "ok": true,
+   "extra": "[\"kind\",\"again\",\"contract\",\"subject\",\"visitor_id\",\"name_request\",\"interaction_id\",\"surface\"]"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "no material: clear note, no reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "CLS <= 0.1",
+   "ok": true,
+   "extra": "0.0271 [[1135,\"0.027\",\"sod29-action:730>0\"]]"
+  },
+  {
+   "scope": "pro/desktop-1440/nomat",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  }
+ ]
+}

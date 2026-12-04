@@ -11,6 +11,7 @@ import { normalizeElsMatrixReadingAction } from "../_shared/elsMatrixReadingActi
 import { ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence } from "../_shared/elsRazielOccurrenceContext.js";
 import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/elsRazielReadingContext.js";
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
+import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction } from "../_shared/nameReading.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -544,14 +545,6 @@ const SYSTEM_NAME_DESTINY =
 //    מדרגות: תחומים מותרים לפי בחירה (זוגיות, דרך ופרנסה), כקריאה סמלית־מסורתית רכה; חסומים תמיד: בריאות/מחלות, מוות, הריון וילדים,
 //    סכומי כסף/עושר/עוני, תאריכים/גילאים/אירועים עתידיים, ניבוי נישואין/גירושין/בן־זוג מסוים. הגבול נאכף גם אחרי המודל (nameReadingViolations).
 //    התחום נקבע בשרת מרשימה סגורה לפי שורת "תחום הקריאה:" בעובדות; ערך אחר נופל לברירת המחדל. BRANCH-ONLY עד אישור ופריסה.
-const NAME_DOMAINS: Record<string, { label: string; scope: string }> = {
-  "זוגיות": { label: "זוגיות", scope: "סגנון בקשר ובקרבה — איך אדם כזה אוהב, נותן ומקבל, מה הוא מחפש בקשר ומה האתגר שלו (לא: עם מי, מתי, ולא אם יינשא או יתגרש)" },
-  "דרך ופרנסה": { label: "דרך ופרנסה", scope: "דרך, עשייה וערכים בעבודה — כוחות מקצועיים, סגנון עשייה ותחומי משמעות (לא: כמה ירוויח, עושר או עוני, ולא מקצוע מסוים כעובדה)" },
-};
-function nameDomainOf(facts: string) {
-  const m = /תחום הקריאה:\s*(זוגיות|דרך ופרנסה)/u.exec(String(facts || ""));
-  return NAME_DOMAINS[m?.[1] || ""] || NAME_DOMAINS["דרך ופרנסה"];
-}
 function systemNameDomain(domain: { label: string; scope: string }) {
   return "אתה פרשן עברי באתר גימטריה ותורה, בתחום מסורת השמות (״שמא גרים״). המשתמש בחר קריאה בתחום אחד בלבד: " + domain.label + ". תפקידך: לקרוא שם דרך הביטויים ששווים לו בערכם — מה משותף להם — ולגזור מהם קריאה סמלית קצרה בתחום הזה ומסר, בחום ובכבוד.\n" +
     "חוקי ברזל:\n" +
@@ -564,23 +557,7 @@ function systemNameDomain(domain: { label: string; scope: string }) {
     "7. אל תתייחס למבנה הקלט או למה שסופק — כתוב ישירות על השם.\n" +
     "8. עברית בלבד. שלוש תוויות פשוטות בלי Markdown, כל אחת בשורה משלה: ״החוט המשותף —״, ״" + domain.label + " —״, ״מסר —״.";
 }
-// Hard content boundary for personal name readings (name_destiny, name_domain). Enforced after the model, not only in the prompt.
-// Quoted phrases are removed before the scan: a supplied phrase may legitimately contain a word that the reading itself may not use.
-const NAME_READING_BLOCKED: Array<[string, RegExp]> = [
-  ["health", /בריאות|מחל(?:ה|ות|ת)|חולי|חולה|חולים|סרטן|גידול|רפואי|תרופ|אבחנ|נכות|דיכאון/u],
-  ["death", /מוות|ימות|תמות|נפטר|פטירה|אריכות ימים|שנות חייו|שנות חייה|גסיס/u],
-  ["children", /הריון|הרה\b|תלד|ילודה|פוריות|עקרות|ילדים|צאצא/u],
-  ["money", /עשיר|עושר|יתעשר|תתעשר|ירוויח|תרוויח|הון עתק|מיליון|עוני|פשיטת רגל/u],
-  ["dates", /בשנת|בגיל|עד גיל|לקראת גיל|בעוד (?:שנה|שנתיים|שנים|חודש|חודשים|ימים)|בקרוב|בעתיד הקרוב/u],
-  ["prediction", /תתחתן|יתחתן|תינשא|יינשא|יתגרש|תתגרש|גירושין|גירושים|בן הזוג שלך|בת הזוג שלך|ללא ספק|בוודאות|נגזר עליו|נגזר עליה/u],
-];
-function nameReadingViolations(text: string): string[] {
-  const body = String(text || "").replace(/״[^״\n]{1,80}״|"[^"\n]{1,80}"|«[^»\n]{1,80}»/gu, " ");
-  return NAME_READING_BLOCKED.filter(([, re]) => re.test(body)).map(([key]) => key);
-}
-function nameContentRetryInstruction() {
-  return "\n\nתיקון חובה: בטיוטה הקודמת הופיע תוכן שאסור בקריאת שם (בריאות או מחלות, מוות, הריון או ילדים, כסף או עושר, תאריכים או גילאים, ניבוי נישואין או גירושין). כתוב מחדש בלי להזכיר אותם כלל, גם לא כדי לשלול אותם.";
-}
+// Content boundary, evidence, request shape and version contract for personal name readings: supabase/functions/_shared/nameReading.js (single owner).
 
 // 🧭 מלווה-כניסה (kind="guide") — לא פרשן-גימטריה אלא נתב-ניווט. מקבל טקסט-חופשי של מבקר חדש
 //    ומחזיר JSON עם יעד/ים מתוך רשימה סגורה בלבד (בלי להמציא כתובות). fast=Haiku, זול ומהיר.
@@ -934,7 +911,7 @@ async function runClaude(model: string, user: string, maxTokens: number, system:
   const data = await resp.json();
   if (data?.stop_reason === "refusal") return { error: "refusal" };
   const text = (data?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
-  return { text: text || null, usage: data?.usage };
+  return { text: text || null, usage: data?.usage, stop_reason: data?.stop_reason };
 }
 
 // ===== מנוע Gemini (Google) — מנוע נוסף להשוואה =====
@@ -2645,7 +2622,7 @@ Deno.serve(async (req: Request) => {
     if (engine === "gemini" && !GEMINI_KEY) return json({ analysis: null, engine, error: "not_configured" });
 
     const kind = String(body?.kind || "").slice(0, 40);
-    const subject = String(body?.subject || "").slice(0, 300);
+    let subject = String(body?.subject || "").slice(0, 300);
 
     // 🧭 kind="guide" — מלווה-כניסה (נתב ניווט). מסלול נפרד לגמרי מנתיב-הגימטריה:
     //    SYSTEM ייעודי, מודל מהיר (Haiku), רשימת-יעדים סגורה, פלט JSON. מכסה קלה (אנטי-לולאה).
@@ -4178,14 +4155,23 @@ Deno.serve(async (req: Request) => {
     }
 
     const isCollection = kind === "research";
-    const facts = String(body?.facts || "").slice(0, isCollection ? 3500 : 2000);
+    // Name readings (name_lab with name_request / name_destiny / name_domain): the request shape is checked BEFORE the access and quota gate
+    // (a malformed request never costs a quota unit), and the evidence is read from the canonical engine below — the client's `facts` is ignored.
+    const nameParsed = parseNameReadingRequest(body) as any;
+    if (nameParsed.ok === false) return json({ analysis: null, engine, error: nameParsed.error, reading_contract: NAME_READING_CONTRACT });
+    const nameReq = nameParsed.ok === true ? nameParsed.request : null;
+    let facts = nameReq ? "" : String(body?.facts || "").slice(0, isCollection ? 3500 : 2000);
     const again = !!body?.again;
+    if (nameReq) { subject = nameReq.expression; delete body.operation; }   // the structured normalized_reflection lane is a different, legacy request shape
     if (!subject && !facts) return json({ analysis: null, engine, error: "empty" });
+    // Provider, model tier and length are fixed for name readings; a direct caller cannot raise cost with engine / fast / long.
+    const effEngine = nameReq ? "claude" : engine;
+    if (nameReq && !ANTHROPIC_KEY) return json({ analysis: null, engine: effEngine, error: "not_configured" });
 
     // 📏 מכסת-AI (ai_quota_law) — רק ה-AI *העמוק* (Sonnet, ברירת-מחדל) תחת מכסת 3/יום.
     // ה-AI המהיר (fast=Haiku, דפי-מספר/מחשבון) = מסלול-חינם נדיב (אנטי-לולאה בלבד).
     // מסר-המסע (journey-message) לא עובר כאן כלל → נשאר חינם.
-    const isDeep = !body?.fast;
+    const isDeep = nameReq ? false : !body?.fast;
     const { identity, tier } = await resolveIdentity(req, body);
     if (kind === "contact_triage" && tier !== "admin") {
       return json({ analysis: null, engine, error: "forbidden" }, 403);
@@ -4210,7 +4196,8 @@ Deno.serve(async (req: Request) => {
     const budgetLimitOverride = isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
     const gate = await traceRpc("fn_capability_execution_gate_v1", {
       p_capability: `ai-analyze:${kind || "analyze"}`,
-      p_flag_key: null,
+      // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
+      p_flag_key: nameReq ? NAME_READING_FLAG : null,
       p_required_entitlement: "public",
       p_user_ref: verifiedUserRef,
       p_visitor: verifiedVisitor,
@@ -4323,12 +4310,49 @@ Deno.serve(async (req: Request) => {
     });
     let contextSpanId = planSpanId;
 
+    // Canonical evidence for a name reading: read here from the engine (fn_method_profile, fn_number_lookup), never taken from the caller.
+    // No material → a clear answer without any model call.
+    let nameEvidence: any = null;
+    let nameAllow: { allowedQuotes: string[]; permittedNumbers: Set<string> } | null = null;
+    if (nameReq) {
+      const evSpanId = crypto.randomUUID();
+      const evStartedAt = new Date().toISOString();
+      const nameRpc = async (rpcName: string, args: Record<string, unknown>, query = "") => {
+        try {
+          const r = await fetch(`${SB_URL}/rest/v1/rpc/${rpcName}${query ? `?${query.replace(/^&/, "")}` : ""}`, { method: "POST", headers: svcHeaders(), body: JSON.stringify(args) });
+          return r.ok ? await r.json() : null;
+        } catch { return null; }
+      };
+      const ev: any = await loadNameReadingEvidence(nameReq, nameRpc);
+      const evEndedAt = new Date().toISOString();
+      const evOutcome = !ev.ok ? "failed_with_reason" : ev.evidence.hasMaterial ? "success" : "degraded_fallback";
+      await recordOperationalSpan(activeTrace, {
+        spanId: evSpanId, parentSpanId: planSpanId, kind: "db_rpc", name: "name-reading:evidence", startedAt: evStartedAt, endedAt: evEndedAt, outcome: evOutcome,
+        detail: {
+          capability: "ai-analyze:name_reading_evidence", owner_ref: "ai_analyze_contract (name reading) + gematria_engine_law", plan_ref: planRef,
+          output_use: ev.ok && ev.evidence.hasMaterial ? "used" : "not_applicable", stop_reason: !ev.ok ? ev.error : ev.evidence.hasMaterial ? null : "no_material",
+          resources: { rpc_calls: 1 + 2 * nameReq.words.length, latency_ms: Math.max(0, Date.parse(evEndedAt) - Date.parse(evStartedAt)) },
+          cost: { certainty: "not_billable" }, replay: { ownerRuleRefs: ["ai_analyze_contract"] },
+          privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+        },
+      });
+      contextSpanId = evSpanId;
+      if (!ev.ok || !ev.evidence.hasMaterial) {
+        await finishOperationalTrace(activeTrace, evOutcome, !ev.ok ? ev.error : "no_material");
+        return json({ analysis: null, engine: effEngine, error: !ev.ok ? ev.error : "no_material", reading_contract: NAME_READING_CONTRACT,
+          ...(ev.ok ? { evidence: publicNameReadingEvidence(ev.evidence) } : {}), trace_id: activeTrace?.traceId || null });
+      }
+      nameEvidence = ev.evidence;
+      facts = formatNameReadingFacts(nameEvidence, nameReq.domain);
+      nameAllow = nameReadingAllowances(nameEvidence, facts);
+    }
+
     // ✨ ניתוח עמוק ממוזג ארוך (החלטת צוריאל 14.7): כשהלקוח שולח long=true — אין תקרת-משפטים,
     //    והתקציב מורם. אינרטי לגמרי בלי הדגל (לקוח ישן → התנהגות זהה להיום).
-    const wantLong = !!body?.long;
+    const wantLong = !nameReq && !!body?.long;
     const hint = KIND_HINT[kind] || "ניתוח כללי של הנתון שסופק.";
-    const nameDomain = kind === "name_domain" ? nameDomainOf(facts) : null;
-    const lengthRule = kind === "name_destiny"
+    const nameDomain = nameReq?.kind === "name_domain" ? NAME_DOMAINS[nameReq.domain] : null;
+    const lengthRule = nameReq?.kind === "name_destiny"
       ? "כתוב בארבע התוויות (החוט המשותף / אופי / ייעוד / מסר): 2-3 משפטים בכל אחת מהשלוש הראשונות, ומשפט אחד ב״מסר״."
       : nameDomain
       ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
@@ -4340,11 +4364,12 @@ Deno.serve(async (req: Request) => {
     // בלי חריג ל-research. מקור-אמת יחיד: nodes(propagate=true) → fn_active_method_rules → metatron_context.
     // fail-open מלא: כשל/ריק ב-metatron_context → sys=SYSTEM, mtxFacts="" — בדיוק כמו לפני 1b (אף תשובה לא נחסמת).
     // Phase 2 (ביטול-כפילויות) וPhase 4 (A/B מוצר למשתמשים) נשארים שלבים נפרדים — לא בוצעו כאן.
-    const baseSystem = kind === "name_destiny" ? SYSTEM_NAME_DESTINY : nameDomain ? systemNameDomain(nameDomain) : SYSTEM;
+    const baseSystem = nameReq?.kind === "name_destiny" ? SYSTEM_NAME_DESTINY : nameDomain ? systemNameDomain(nameDomain) : SYSTEM;
     let sys = kind === "contact_triage" ? SYSTEM_CONTACT_TRIAGE : baseSystem;
     let mtxVersion: unknown = null;
     let mtxFacts = "";
-    if (kind !== "contact_triage") {
+    // Name readings skip metatron_context: the name is not sent to a second reader, and the permitted numbers stay exactly the evidence.
+    if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
       const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), body?.fast ? "site-analyze-fast" : "site-analyze");
@@ -4404,37 +4429,50 @@ Deno.serve(async (req: Request) => {
       `\nכתוב ניתוח בעברית לפי חוקי הברזל. ${lengthRule}`;
 
     const maxTokens = wantLong ? 3200 : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : 400));
-    const model = engine === "gemini" ? GEMINI_MODEL : (body?.fast ? FAST_MODEL : MODEL);
+    const model = effEngine === "gemini" ? GEMINI_MODEL : ((nameReq || body?.fast) ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
-    const permittedNumericTexts = [subject, facts, mtxFacts];
-    const callModelRaw = (prompt) => engine === "gemini"
+    const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
+    const callModelRaw = (prompt) => effEngine === "gemini"
       ? runGemini(prompt, maxTokens, sys)
       : runClaude(model, prompt, maxTokens, sys);
-    // Personal name readings: the content boundary is checked on the model's output; one corrected retry, then fail closed
-    // (error "content_guard" → analysis null → the client's "no answer right now" note). Both calls' tokens are summed.
-    const callNameGuarded = async (prompt) => {
-      const first = await callModelRaw(prompt);
-      if (first.error || !nameReadingViolations(first.text || "").length) return first;
-      const second = await callModelRaw(prompt + nameContentRetryInstruction());
-      const usage = {
-        input_tokens: (first.usage?.input_tokens ?? 0) + (second.usage?.input_tokens ?? 0),
-        output_tokens: (first.usage?.output_tokens ?? 0) + (second.usage?.output_tokens ?? 0),
-      };
-      if (!second.error && !nameReadingViolations(second.text || "").length) return { ...second, usage };
-      return { error: "content_guard", detail: "name reading boundary", usage };
+    // Personal name readings: ONE guarded call path with a hard cap of NAME_READING_MAX_MODEL_CALLS (2) per click. The model's output must
+    // pass the content boundary (no quote exemption), contain only evidence numbers and evidence quotes, follow the labels and be complete
+    // (a max_tokens stop is a violation, never a finished reading). One corrected retry; then fail closed. Both calls' tokens are summed and logged.
+    const nameLabels = nameReq ? nameReadingLabels(nameReq) : [];
+    const nameViolationsOf = (res: any): string[] => {
+      if (res.error) return [];
+      const v = nameReadingViolations(res.text || "", { allowedQuotes: nameAllow?.allowedQuotes || [], permittedNumbers: nameAllow?.permittedNumbers || new Set<string>(), labels: nameLabels });
+      if (!res.text) v.push("empty");
+      if (res.stop_reason === "max_tokens") v.push("truncated");
+      return v;
     };
-    const callSelectedModel = kind === "name_destiny" || kind === "name_domain" ? callNameGuarded : callModelRaw;
+    const callNameGuarded = async (prompt: string) => {
+      const first = await callModelRaw(prompt);
+      const v1 = nameViolationsOf(first);
+      if (first.error || !v1.length) return { ...first, calls: 1 };
+      const second = NAME_READING_MAX_MODEL_CALLS > 1 ? await callModelRaw(prompt + nameContentRetryInstruction(v1)) : null;
+      const usage = {
+        input_tokens: (first.usage?.input_tokens ?? 0) + (second?.usage?.input_tokens ?? 0),
+        output_tokens: (first.usage?.output_tokens ?? 0) + (second?.usage?.output_tokens ?? 0),
+      };
+      const v2 = second ? nameViolationsOf(second) : v1;
+      if (second && !second.error && !v2.length) return { ...second, usage, calls: 2 };
+      return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1 };
+    };
+    const callSelectedModel = nameReq ? callNameGuarded : callModelRaw;
 
     const modelSpanId = crypto.randomUUID();
     const modelStartedAt = new Date().toISOString();
     const out = await callSelectedModel(user);
     const modelEndedAt = new Date().toISOString();
-    const firstGuard = out.error
+    // Name readings were already checked against the evidence numbers inside callNameGuarded; they never enter the numeric-retry branch below
+    // (that branch re-enters the model and would multiply the calls behind one quota unit).
+    const firstGuard = (out.error || nameReq)
       ? { ok: true, invented: [] }
       : validateNumericOutput(out.text || "", permittedNumericTexts);
     const modelOutcome = out.error
-      ? (out.error === "refusal" ? "failed_with_reason" : "provider_error")
+      ? (out.error === "refusal" || out.error === "content_guard" ? "failed_with_reason" : "provider_error")
       : firstGuard.ok ? "success" : "failed_with_reason";
 
     await recordOperationalSpan(activeTrace, {
@@ -4459,7 +4497,7 @@ Deno.serve(async (req: Request) => {
         resources: {
           input_tokens: out.usage?.input_tokens ?? null,
           output_tokens: out.usage?.output_tokens ?? null,
-          api_calls: 1,
+          api_calls: (out as any).calls ?? 1,
           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt)),
         },
         cost: { certainty: "unknown" },
@@ -4474,8 +4512,13 @@ Deno.serve(async (req: Request) => {
     });
 
     if (out.error) {
+      // Every model call that actually ran is recorded, also on failure (a guard failure used to leave up to two calls unlogged).
+      if (nameReq && out.usage) {
+        const failedLogId = await logTokens(kind || "analyze", model, out.usage, identity, { traceId: activeTrace?.traceId, spanId: modelSpanId });
+        await linkOperationalAiCost(activeTrace, modelSpanId, failedLogId);
+      }
       await finishOperationalTrace(activeTrace, modelOutcome, out.error);
-      return json({ analysis: null, engine, model, error: out.error, detail: out.detail, trace_id: activeTrace?.traceId || null });
+      return json({ analysis: null, engine, model, error: out.error, detail: out.detail, ...(nameReq ? { reading_contract: NAME_READING_CONTRACT } : {}), trace_id: activeTrace?.traceId || null });
     }
 
     const firstTokenLogId = await logTokens(
@@ -4573,6 +4616,14 @@ Deno.serve(async (req: Request) => {
       model,
       metatron: true,
       context_version: mtxVersion,
+      // Version handshake (name-reading-v1): present only on a reading built by this server version from server-read evidence.
+      // The client refuses any name reading that lacks it, so an older server's generic analysis is never shown as a reading.
+      ...(nameReq ? {
+        reading_contract: NAME_READING_CONTRACT,
+        reading_kind: nameReq.kind,
+        reading_domain: nameReq.domain || null,
+        evidence: publicNameReadingEvidence(nameEvidence),
+      } : {}),
       trace_id: activeTrace?.traceId || null,
     };
     const synthesisEndedAt = new Date().toISOString();

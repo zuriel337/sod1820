@@ -1,28 +1,42 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
-import { buildNameAnalysisFactPack } from "../../lib/research/nameAnalysisFactPack2029.js";
-import { loadNameAnalysisEvidence } from "../../lib/research/nameAnalysisEvidence2029.js";
 import { emit } from "../../lib/events.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
 import "./calculatorNameAnalysis2029.css";
 
-// Name analysis in the calculators (Pro and community): explicit lenses over ONE bounded engine fact pack.
-//   word    → kind=name_lab     "the name as a word" (existing, deployed contract: no claims about a person)
+// Name analysis in the calculators (Pro and community): ONE shared component, four lenses, one entry point (aiAnalysis.analyze → ai-analyze).
+//   word    → kind=name_lab     "the name as a word" (no claims about a person)
 //   destiny → kind=name_destiny "character & destiny" as a traditional reading (ZURIEL/owner decision 3.12.2026)
-//   love / work → kind=name_domain: the same reading narrowed to ONE domain the visitor chooses (ZURIEL 4.12.2026).
-//     Health, death, pregnancy/children, money sums, dates and marriage prediction stay closed, in the prompt AND on the server's output.
-// Material = the whole-name method values + the verified phrases that share the name's value (and each component's value).
-// Zero provider calls on render, selection change or timers: every call is a click through the one entry point
-// (aiAnalysis.analyze → ai-analyze). The name of a person is never copied to the style-learning log (persistAnalysis:false).
-// Session memo is module-local (no new store). The fact builder computes nothing; per-word values are engine values.
+//   love / work → kind=name_domain: the same reading narrowed to ONE domain from a closed list (ZURIEL 4.12.2026).
+//     Health, death, pregnancy/children, money sums, dates and marriage prediction stay closed — in the prompt AND on the server's output.
+// The client sends the NAME, the method and the domain only. The SERVER reads every value and same-value phrase from the canonical engine
+// (fn_method_profile / fn_number_lookup) and returns them as `evidence`; this component shows that evidence as "engine facts" and the model's
+// text separately as "symbolic reading" (Calculation ≠ Interpretation). A reading is shown only if the server answers with the
+// name-reading-v1 contract (supabaseApi2029.getNameReading) — an older server cannot pass a generic analysis off as a reading.
+// Zero provider calls on render, selection change, account change or timers: every call is a click. Nothing here is persisted:
+// the name never reaches the style-learning log, analytics or storage; the session memo is memory only, keyed per account and wiped on account change.
+const MEMO_MAX = 12;
 const sessionMemo = new Map();
+let memoOwner = null;
 const LENSES = Object.freeze({
-  word: Object.freeze({ kind: "name_lab", button: "ניתוח השם", busy: "מנתח את השם…", title: "ניתוח השם כמילה", note: "השם כמילה: מה משותף לביטויים ששווים לו, ומסר פרשני. לא קביעה על אדם." }),
-  destiny: Object.freeze({ kind: "name_destiny", button: "אופי וייעוד", busy: "קורא את השם…", title: "אופי וייעוד", note: "קריאה מסורתית של השם (״שמא גרים״) — הזמנה למחשבה, לא ניבוי ולא קביעה על אדם." }),
-  love: Object.freeze({ kind: "name_domain", domain: "זוגיות", button: "זוגיות", busy: "קורא את השם…", title: "זוגיות", note: "קריאה סמלית של סגנון הקשר, מתוך הביטויים ששווים לשם. לא ניבוי נישואין, לא תאריכים ולא על אדם מסוים." }),
-  work: Object.freeze({ kind: "name_domain", domain: "דרך ופרנסה", button: "דרך ופרנסה", busy: "קורא את השם…", title: "דרך ופרנסה", note: "קריאה סמלית של דרך ועשייה, מתוך הביטויים ששווים לשם. לא על כסף, לא תאריכים ולא קביעה על אדם." }),
+  word: Object.freeze({ kind: "name_lab", button: "ניתוח השם", busy: "מנתח את השם", title: "ניתוח השם כמילה", note: "השם כמילה: מה משותף לביטויים ששווים לו, ומסר פרשני. לא קביעה על אדם." }),
+  destiny: Object.freeze({ kind: "name_destiny", button: "אופי וייעוד", busy: "קורא את השם", title: "אופי וייעוד", note: "קריאה מסורתית של השם (״שמא גרים״) — הזמנה למחשבה, לא ניבוי ולא קביעה על אדם." }),
+  love: Object.freeze({ kind: "name_domain", domain: "זוגיות", button: "זוגיות", busy: "קורא את השם", title: "זוגיות", note: "קריאה סמלית של סגנון הקשר, מתוך הביטויים ששווים לשם. לא ניבוי נישואין, לא תאריכים ולא על אדם מסוים." }),
+  work: Object.freeze({ kind: "name_domain", domain: "דרך ופרנסה", button: "דרך ופרנסה", busy: "קורא את השם", title: "דרך ופרנסה", note: "קריאה סמלית של דרך ועשייה, מתוך הביטויים ששווים לשם. לא על כסף, לא תאריכים ולא קביעה על אדם." }),
 });
 export const NAME_ANALYSIS_LENSES = Object.freeze(Object.keys(LENSES));
 const LABEL_LINE = /^([^—\n]{2,24}?)\s+—\s*(.*)$/u;
+const FAILURE_NOTE = Object.freeze({
+  quota: "המכסה להיום הסתיימה. החישוב עצמו תקין.",
+  no_material: "אין עדיין ביטויים ששווים לשם הזה במאגר, ולכן אין על מה לבסס קריאה.",
+  contract: "הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין.",
+  availability: "היכולת הזו אינה פתוחה כרגע.",
+  entitlement: "היכולת הזו אינה פתוחה לחשבון הנוכחי.",
+  access: "היכולת הזו אינה פתוחה לחשבון הנוכחי.",
+  content_guard: "לא התקבלה קריאה שעומדת בגבולות התוכן. אפשר לנסות שוב.",
+  method_not_available: "הקריאה אינה זמינה בשיטה שנבחרה. אפשר לבחור שיטה אחרת.",
+});
+const failureNote = (error) => FAILURE_NOTE[error] || "אין תשובה כרגע. החישוב עצמו תקין.";
 
 // The reading arrives as lines ("החוט המשותף — …"); show each label as a label, keep the text as written.
 function Reading({ text }) {
@@ -35,45 +49,82 @@ function Reading({ text }) {
   </div>;
 }
 
+// Engine facts exactly as the server read them. Never derived from the model's text.
+function EngineFacts({ evidence }) {
+  if (!evidence?.method) return null;
+  const { method, equals, words = [] } = evidence;
+  const phrases = equals?.phrases || [];
+  return <div className="sod29-name-ai-facts" role="group" aria-label="עובדות מהמנוע">
+    <b>עובדות מהמנוע</b>
+    <p>{method.label} = {method.value}{phrases.length ? ` · ${equals.total > phrases.length ? `${phrases.length} מתוך ${equals.total}` : phrases.length} ביטויים בעלי אותו ערך: ${phrases.join(", ")}` : ""}</p>
+    {words.map((entry) => {
+      const own = (entry.equals?.phrases || []);
+      return <p key={entry.word}><span>{entry.word}</span> {(entry.values || []).map((v) => `${v.label}=${v.value}`).join(" · ")}{own.length ? ` · ${own.join(", ")}` : ""}</p>;
+    })}
+  </div>;
+}
+
 export default function CalculatorNameAnalysis2029({ expression, selection = null, methods = [], surface = "calculator-pro-2029", variant = "pro", lenses = NAME_ANALYSIS_LENSES }) {
+  const { user } = useAuth();
+  const owner = user?.id || "guest";
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(null);
+  const [seconds, setSeconds] = useState(0);
   const alive = useRef(true);
   const requestRef = useRef(0);
   const methodKey = selection?.methodKey || "";
   const keys = lenses.filter(key => LENSES[key]);
+  const memoKey = (lens) => `${owner}|${lens}|${expression}|${methodKey}`;
+
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // A reading belongs to the account that asked for it: any account change wipes the memo before anything is shown.
+  useEffect(() => {
+    if (memoOwner !== null && memoOwner !== owner) sessionMemo.clear();
+    memoOwner = owner;
+    const wipe = () => sessionMemo.clear();
+    window.addEventListener("pagehide", wipe);
+    return () => window.removeEventListener("pagehide", wipe);
+  }, [owner]);
   useEffect(() => {
     requestRef.current += 1;
     setBusy(null);
-    setResults(Object.fromEntries(NAME_ANALYSIS_LENSES.map(key => [key, sessionMemo.get(`${key}|${expression}|${methodKey}`) || null])));
-  }, [expression, methodKey]);
-  if (!expression || !methods.length) return null;
+    setResults(Object.fromEntries(NAME_ANALYSIS_LENSES.map(key => [key, sessionMemo.get(`${owner}|${key}|${expression}|${methodKey}`) || null])));
+  }, [expression, methodKey, owner]);
+  // Operation visibility: a live stage and the real seconds while a request is running.
+  useEffect(() => {
+    if (!busy) { setSeconds(0); return undefined; }
+    const started = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
+  if (!expression || !methods.length || !methodKey) return null;
 
   const run = async (lens, again = false) => {
     if (busy) return;
-    const memoKey = `${lens}|${expression}|${methodKey}`;
-    if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [lens]: sessionMemo.get(memoKey) })); return; }
+    const key = memoKey(lens);
+    if (!again && sessionMemo.has(key)) { setResults((r) => ({ ...r, [lens]: sessionMemo.get(key) })); return; }
     const id = ++requestRef.current;
     setBusy(lens);
     emit("calculator_2029", "name_analysis_requested", { props: { surface, lens, again } });
-    let out = null;
+    let outcome = { ok: false, error: "unavailable" };
     try {
-      // Engine reads (per-word values + verified same-value phrases) happen only now, on the click.
-      const evidence = await loadNameAnalysisEvidence({ expression, selection });
-      const pack = buildNameAnalysisFactPack({ expression, methods, words: evidence.words, equals: evidence.equals, domain: LENSES[lens].domain || "" });
-      if (pack) {
-        out = await analyze({ subject: pack.subject, kind: LENSES[lens].kind, engine: "claude", fast: true, again, facts: pack.facts, persistAnalysis: false });
-      }
-    } catch { out = null; }
-    if (out && typeof out === "string") sessionMemo.set(memoKey, out);
-    if (alive.current && id === requestRef.current) { setResults((r) => ({ ...r, [lens]: out || false })); setBusy(null); }
+      outcome = await analyze({ kind: LENSES[lens].kind, again, surface: `${surface}:name-reading`, nameReading: { expression, methodKey, domain: LENSES[lens].domain || "" } }) || outcome;
+    } catch { /* keep the unavailable outcome */ }
+    const value = outcome?.ok ? { ok: true, analysis: outcome.analysis, evidence: outcome.evidence || null } : { ok: false, error: outcome?.error || "unavailable" };
+    if (value.ok) {
+      if (sessionMemo.size >= MEMO_MAX) sessionMemo.delete(sessionMemo.keys().next().value);
+      sessionMemo.set(key, value);
+    }
+    if (alive.current && id === requestRef.current) { setResults((r) => ({ ...r, [lens]: value })); setBusy(null); }
   };
 
   const community = variant === "community";
-  const button = (lens, def) => <button key={lens} type="button" className={community ? "sod29-community-calc-button" : undefined} disabled={busy !== null} aria-busy={busy === lens} onClick={() => run(lens)}>
-    {busy === lens ? def.busy : results[lens] ? `${def.button} ✓` : `✦ ${def.button}`}
-  </button>;
+  const button = (lens, def) => {
+    const done = results[lens]?.ok;
+    return <button key={lens} type="button" className={community ? "sod29-community-calc-button" : undefined} disabled={busy !== null} aria-busy={busy === lens} onClick={() => run(lens)}>
+      {busy === lens ? `${def.busy}… ${seconds} ש׳` : done ? `${def.button} ✓` : `✦ ${def.button}`}
+    </button>;
+  };
   return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" aria-label="ניתוח שם">
     <header>
       <b>{community ? "מה השם אומר?" : "ניתוח שם · רזיאל"}</b>
@@ -82,20 +133,24 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
     <div className="sod29-name-ai-actions">
       {keys.map(lens => button(lens, LENSES[lens]))}
     </div>
-    {keys.map((lens) => {
+    {Object.keys(results).filter((lens) => LENSES[lens]).map((lens) => {
       const def = LENSES[lens];
       const value = results[lens];
-      if (value === false) return <p key={lens} className="sod29-name-ai-note" role="status">{def.title}: אין תשובה כרגע, או שהמכסה להיום הסתיימה. החישוב עצמו תקין.</p>;
-      if (!value) return null;
+      if (value && value.ok === false) return <p key={lens} className="sod29-name-ai-note" role="status">{def.title}: {failureNote(value.error)}</p>;
+      if (!value?.ok) return null;
       return <div key={lens} className="sod29-name-ai-result">
         <b>{def.title}</b>
-        <Reading text={value} />
+        <EngineFacts evidence={value.evidence} />
+        <b className="sod29-name-ai-kicker">קריאה סמלית · פרשנות, לא חישוב</b>
+        <Reading text={value.analysis} />
         <footer>
           <span>{def.note}</span>
-          <button type="button" className={community ? "sod29-community-calc-text-button" : undefined} disabled={busy !== null} onClick={() => run(lens, true)}>{busy === lens ? "מנתח…" : "זווית אחרת"}</button>
+          <button type="button" className={community ? "sod29-community-calc-text-button" : undefined} disabled={busy !== null} onClick={() => run(lens, true)}>{busy === lens ? `מנתח… ${seconds} ש׳` : "זווית אחרת"}</button>
         </footer>
       </div>;
     })}
-    {community && keys.some(lens => results[lens]) ? <p className="sod29-name-ai-question">איזה מהביטויים האלה מדבר אליך?</p> : null}
+    {/* below the finished readings and in arrival order: a finished reading never moves when the status line goes away (CLS) */}
+    {busy ? <p className="sod29-name-ai-note" role="status">{LENSES[busy].title}: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · {seconds} שניות</p> : null}
+    {community && keys.some(lens => results[lens]?.ok) ? <p className="sod29-name-ai-question">איזה מהביטויים האלה מדבר אליך?</p> : null}
   </section>;
 }

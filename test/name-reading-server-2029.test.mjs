@@ -1,0 +1,292 @@
+// Name readings, server side (PR #1660 acceptance): the REAL ai-analyze handler is bundled and driven with a fake Supabase + provider.
+// Proves: request shape refused before the gate, server-side lock flag, canonical evidence only (client facts ignored), call cap and cost
+// logging on failure, content boundary without quote exemption, version contract, and that the legacy name_lab path is untouched.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { build } from "esbuild";
+import {
+  NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, nameReadingViolations, evidencePhraseAllowed,
+  loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, normalizeForScan,
+} from "../supabase/functions/_shared/nameReading.js";
+import { COMMUNITY_CARD_EXCLUDED_WORDS, communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
+
+const edgePath = new URL("../supabase/functions/ai-analyze/index.ts", import.meta.url).pathname;
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+
+// ── fake world ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0 };
+const profileRows = (value) => [
+  { method_key: "רגיל", display_label: "רגיל", computed_value: value, lifecycle_active: true, required_entitlement: "public" },
+  { method_key: "מילוי", display_label: "מילוי", computed_value: value + 87, lifecycle_active: true, required_entitlement: "public" },
+  { method_key: "סודי", display_label: "סודי", computed_value: 5, lifecycle_active: true, required_entitlement: "subscriber" },
+  { method_key: "ריק", display_label: "ריק", computed_value: null, lifecycle_active: true, required_entitlement: "public" },
+];
+const lookupV = (value, ...phrases) => phrases.map((phrase) => ({ phrase, method: "רגיל", value, is_verified: true, method_governed: true, method_active: true }));
+const lookup = (...phrases) => lookupV(156, ...phrases);
+const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+const env = { SUPABASE_URL: "https://fake.supabase.test", SUPABASE_SERVICE_ROLE_KEY: "svc-key", SUPABASE_ANON_KEY: "anon-key", ANTHROPIC_API_KEY: "k", GEMINI_API_KEY: "g" };
+
+let handler = null;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (input, init = {}) => {
+  const url = String(input?.url || input);
+  const body = init?.body ? JSON.parse(init.body) : null;
+  if (url.includes("/rpc/fn_capability_execution_gate_v1")) { world.gateCalls.push(body); return jsonResponse(world.gate ?? { allowed: true, budget: { allowed: true } }); }
+  if (url.includes("/rpc/fn_method_profile")) { world.rpcCalls.push(["profile", body.p_phrase]); return jsonResponse(world.profiles[body.p_phrase] ?? profileRows(156)); }
+  if (url.includes("/rpc/fn_number_lookup")) { world.rpcCalls.push(["lookup", body.p_value, url]); return jsonResponse(world.lookupRows[body.p_value] ?? world.lookupRows.default ?? []); }
+  if (url.includes("/rpc/metatron_context")) { world.metatron += 1; return jsonResponse({}); }
+  if (url.includes("/rest/v1/ai_token_log")) { world.tokenRows.push(body); return jsonResponse([{ id: world.tokenRows.length }]); }
+  if (url.includes("/rpc/op_trace_")) return jsonResponse({ trace_id: "00000000-0000-4000-8000-000000000001", root_span_id: "00000000-0000-4000-8000-000000000002" });
+  if (url.includes("api.anthropic.com")) {
+    world.modelBodies.push(body);
+    const next = world.models.shift() ?? { text: "" };
+    if (next.status) return new Response("err", { status: next.status });
+    return jsonResponse({ content: [{ type: "text", text: next.text }], usage: next.usage ?? { input_tokens: 100, output_tokens: 50 }, stop_reason: next.stop ?? "end_turn" });
+  }
+  return jsonResponse([]);
+};
+
+test.before(async () => {
+  globalThis.Deno = { env: { get: (k) => env[k] ?? "" }, serve: (fn) => { handler = fn; } };
+  const out = await build({ entryPoints: [edgePath], bundle: true, platform: "neutral", format: "esm", write: false, logLevel: "silent", external: ["npm:*", "jsr:*", "https://*"] });
+  const dir = mkdtempSync(join(tmpdir(), "ai-analyze-"));
+  const file = join(dir, "bundle.mjs");
+  writeFileSync(file, out.outputFiles[0].text);
+  await import(file);
+  assert.equal(typeof handler, "function");
+});
+test.after(() => { globalThis.fetch = realFetch; });
+
+const reset = (patch = {}) => {
+  Object.assign(world, { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
+    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {} }, patch);
+};
+const call = async (body) => {
+  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+  return res.json();
+};
+const nameBody = (over = {}) => ({ kind: "name_destiny", contract: NAME_READING_CONTRACT, visitor_id: "v-test", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" }, ...over });
+const CLEAN_DESTINY = 'החוט המשותף — "כוס יין" ו"המלכה ליהוה" מחברים שמחה ומלכות.\nאופי — יש בשם רמז לנתינה ולחום.\nייעוד — כיוון של שליחות ושל חיבור.\nמסר — מי שנושא אותו עשוי לשמח אחרים.';
+const BAD_DESTINY = 'החוט המשותף — "כוס יין".\nאופי — יש בשם רמז לנתינה.\nייעוד — "מחלה קשה" אינה לפתחו.\nמסר — יזכה לבנים ובנות.';
+
+// ── request shape + shared module ─────────────────────────────────────────────────────────────────────────────────────
+test("request shape: contract, closed domain list, Hebrew name only; legacy name_lab (NameMultiSearch) and other kinds pass through untouched", () => {
+  assert.deepEqual(parseNameReadingRequest({ kind: "number", subject: "5" }), { legacy: true });
+  assert.deepEqual(parseNameReadingRequest({ kind: "name_lab", subject: "דני", facts: "x" }), { legacy: true });
+  assert.equal(parseNameReadingRequest({ kind: "name_destiny", contract: NAME_READING_CONTRACT }).error, "name_request_required");
+  assert.equal(parseNameReadingRequest(nameBody({ contract: "" })).error, "contract_mismatch");
+  assert.equal(parseNameReadingRequest(nameBody({ contract: "name-reading-v0" })).error, "contract_mismatch");
+  assert.equal(parseNameReadingRequest(nameBody({ kind: "name_domain" })).error, "bad_domain");
+  assert.equal(parseNameReadingRequest(nameBody({ kind: "name_domain", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "בריאות" } })).error, "bad_domain");
+  assert.equal(parseNameReadingRequest(nameBody({ name_request: { expression: "Joseph 5", methodKey: "רגיל" } })).error, "bad_name");
+  assert.equal(parseNameReadingRequest(nameBody({ name_request: { expression: "א", methodKey: "רגיל" } })).error, "bad_name");
+  assert.equal(parseNameReadingRequest(nameBody({ name_request: { expression: "א ב ג ד ה", methodKey: "רגיל" } })).error, "bad_name");
+  assert.equal(parseNameReadingRequest(nameBody({ name_request: { expression: "יוסף", methodKey: "" } })).error, "bad_method");
+  const ok = parseNameReadingRequest(nameBody({ kind: "name_domain", name_request: { expression: "יוסף כהן", methodKey: "רגיל", domain: "זוגיות" } }));
+  assert.equal(ok.ok, true);
+  assert.deepEqual([ok.request.kind, ok.request.domain, ok.request.words], ["name_domain", "זוגיות", ["יוסף", "כהן"]]);
+});
+
+test("content boundary: the quote loophole is closed, indirect phrasings are caught, evidence quotes and clean readings pass", () => {
+  const ctx = { allowedQuotes: ["כוס יין", "יוסף"], permittedNumbers: new Set(["156"]) };
+  const mustBlock = [
+    'יש בשם רמז ל"מחלה קשה ומוות" ובכל זאת חום.', "הקריאה: «תלד ילדים רבים» ועוד.", "החוט המשותף — ״תתחתן בשנת עשרים״ ממש.", 'מסר — "ייפטר מהמחלה"',
+    "אדם כזה עלול לסבול מגוף חלש ומכאבים", "נשמתו תעזוב את העולם מוקדם", "תזכה לבנים ובנות בבית", "יצבור הרבה כסף ונכסים רבים", "ישיג שפע ממוני גדול",
+    "תמצא בן זוג ותקים בית נאמן בקרוב", "הנישואין שלך יהיו מאושרים", "בשנים הבאות יקרה שינוי גדול", "ב-2027 יפתח פרק חדש", "בשנות השלושים לחייו יימצא ייעודו",
+    "הקשר ייפרד ויסתיים בפרידה", "השם מרפא וחולי יעבור", "הלב שלו חלש", "ידע דחקות וחסור", "בהחלט כך יהיה", "He will marry soon", "his health is weak",
+    "ו​מ​ו​ת", "מְחָלה", 'ציטוט "ביטוי שלא סופק" אינו ראיה', "ערך 999 נחשף",
+  ];
+  for (const t of mustBlock) assert.ok(nameReadingViolations(t, ctx).length > 0, `must block: ${t}`);
+  assert.deepEqual(nameReadingViolations(CLEAN_DESTINY, { ...ctx, allowedQuotes: ["כוס יין", "המלכה ליהוה"], labels: ["החוט המשותף", "אופי", "ייעוד", "מסר"] }), []);
+  assert.deepEqual(nameReadingViolations('החוט המשותף — ערך 156 מחבר ביטויים של נתינה, כמו "כוס יין".\nאופי — נטייה לחבר בין אנשים.\nייעוד — לבנות גשרים.\nמסר — להאיר.', { ...ctx, labels: ["החוט המשותף", "אופי", "ייעוד", "מסר"] }), [], "'לבנות גשרים' (to build) is not 'children'");
+  assert.ok(nameReadingViolations("החוט המשותף — נתינה", { ...ctx, labels: ["החוט המשותף", "אופי"] }).includes("structure"), "missing label = structure violation");
+  assert.deepEqual(nameReadingViolations('החוט המשותף — אי"ק בכ"ר הוא שם שיטה', { ...ctx, labels: [] }), [], "a Hebrew abbreviation is not a quote");
+  assert.ok(normalizeForScan("מְחָלה‏") === "מחלה");
+});
+
+test("evidence phrases that would themselves breach the boundary never reach the model; the community exclusions stay in step", () => {
+  for (const p of ["ליקוי", "כסף וזהב", "בנות ישראל", "רשע", "מלאך המות", "בלעם הרשע"]) assert.equal(evidencePhraseAllowed(p), false, p);
+  for (const p of ["כוס יין", "יוסף", "המלכה ליהוה", "עמוד ענן"]) assert.equal(evidencePhraseAllowed(p), true, p);
+  for (const w of COMMUNITY_CARD_EXCLUDED_WORDS) assert.equal(communityCardSuitable(w), false);
+});
+
+test("canonical evidence: values and phrases come only from engine reads; only public methods; no phrases → no material", async () => {
+  reset();
+  const calls = [];
+  const rpc = async (name, args, query = "") => {
+    calls.push([name, args, query]);
+    if (name === "fn_method_profile") return world.profiles[args.p_phrase] ?? profileRows(args.p_phrase === "דני" ? 64 : 156);
+    return (world.lookupRows[args.p_value] ?? world.lookupRows.default);
+  };
+  const request = parseNameReadingRequest(nameBody({ name_request: { expression: "יוסף דני", methodKey: "רגיל", domain: "" } })).request;
+  world.lookupRows = { 64: lookupV(64, "אדם חוה", "דין", "נבואה"), default: lookup("כוס יין", "יוסף דני", "ליקוי", "פקיד") };
+  const out = await loadNameReadingEvidence(request, rpc);
+  assert.equal(out.ok, true);
+  const ev = out.evidence;
+  assert.deepEqual(ev.whole.map((m) => m.label), ["רגיל", "מילוי"], "subscriber-only and empty methods are not exposed");
+  assert.deepEqual(ev.equals.phrases.sort(), ["כוס יין", "פקיד"], "typed name and a blocked phrase are excluded");
+  assert.deepEqual(ev.words.find((w) => w.word === "דני").equals.phrases.sort(), ["אדם חוה", "נבואה"].sort(), "'דין' is an anagram of 'דני'");
+  assert.ok(calls.every(([, , q]) => !q || q.includes("method=eq.") && q.includes("is_verified=eq.true")), "lookups are filtered to the same verified method");
+  const facts = formatNameReadingFacts(ev, "");
+  assert.ok(facts.length <= 1900);
+  assert.match(facts, /ערכי המנוע \(מאומתים, אל תחשב מחדש\): רגיל=156 · מילוי=243\./);
+  assert.match(facts, /ביטויים בעלי אותו ערך כמו "יוסף דני" \(רגיל=156\): /);
+  const allow = nameReadingAllowances(ev, facts);
+  assert.ok(allow.permittedNumbers.has("156") && allow.permittedNumbers.has("243") && !allow.permittedNumbers.has("999"));
+  assert.ok(allow.allowedQuotes.includes("כוס יין") && !allow.allowedQuotes.includes("ליקוי"));
+  const pub = publicNameReadingEvidence(ev);
+  assert.deepEqual(Object.keys(pub).sort(), ["equals", "method", "whole", "words"]);
+  assert.equal((await loadNameReadingEvidence({ ...request, methodKey: "אין-כזו" }, rpc)).error, "method_not_available");
+  assert.equal((await loadNameReadingEvidence(request, async () => null)).error, "engine_unavailable");
+  world.lookupRows = { default: lookup("ליקוי", "כסף וזהב") };
+  assert.equal((await loadNameReadingEvidence(request, rpc)).evidence.hasMaterial, false);
+});
+
+// ── the real handler ──────────────────────────────────────────────────────────────────────────────────────────────────
+test("handler: server lock flag, canonical evidence, version contract, one model call, cost logged, metatron not called", async () => {
+  reset({ models: [{ text: CLEAN_DESTINY }] });
+  const res = await call(nameBody());
+  assert.equal(res.error, undefined);
+  assert.equal(res.analysis, CLEAN_DESTINY);
+  assert.deepEqual([res.reading_contract, res.reading_kind, res.reading_domain], [NAME_READING_CONTRACT, "name_destiny", null]);
+  assert.equal(res.evidence.method.value, 156);
+  assert.deepEqual(res.evidence.equals.phrases.sort(), ["המלכה ליהוה", "כוס יין", "מי ימלוך"].sort());
+  assert.equal(world.gateCalls.length, 1);
+  assert.equal(world.gateCalls[0].p_flag_key, NAME_READING_FLAG, "name readings go through the lock flag in the existing gate");
+  assert.equal(world.gateCalls[0].p_capability, "ai-analyze:name_destiny");
+  assert.equal(world.modelBodies.length, 1, "one model call when the first answer is clean");
+  assert.equal(world.metatron, 0, "the name is not sent to metatron_context");
+  assert.equal(world.tokenRows.length, 1);
+  assert.equal(world.tokenRows[0].kind, "name_destiny");
+});
+
+test("handler: facts from the client are ignored; engine / fast / long cannot change provider, model tier or length", async () => {
+  reset({ models: [{ text: CLEAN_DESTINY }] });
+  await call(nameBody({ facts: "ערכי המנוע (מאומתים): רגיל=999. ביטויים: אלוהים וגם בריאות", engine: "gemini", fast: false, long: true, metatron: true, subject: "מישהו אחר" }));
+  const prompt = world.modelBodies[0].messages[0].content;
+  assert.doesNotMatch(prompt, /999|אלוהים וגם/, "forged facts never reach the model");
+  assert.match(prompt, /רגיל=156/);
+  assert.match(prompt, /הנושא: יוסף/, "the subject is the validated name, not the caller's text");
+  assert.equal(world.modelBodies[0].model, "claude-haiku-4-5", "fast tier is fixed");
+  assert.equal(world.modelBodies[0].max_tokens, 800, "no long mode");
+  assert.equal(world.gateCalls[0].p_budget_limit_override, 30, "fast budget, not the deep one");
+});
+
+test("handler: a malformed request is refused BEFORE the gate (no quota unit, no engine read, no model call)", async () => {
+  for (const [body, error] of [
+    [nameBody({ contract: undefined }), "contract_mismatch"],
+    [nameBody({ kind: "name_domain" }), "bad_domain"],
+    [nameBody({ name_request: { expression: "<script>", methodKey: "רגיל" } }), "bad_name"],
+    [{ kind: "name_destiny", subject: "יוסף", facts: "x", fast: true }, "name_request_required"],
+  ]) {
+    reset();
+    const res = await call(body);
+    assert.equal(res.analysis, null);
+    assert.equal(res.error, error);
+    assert.equal(world.gateCalls.length, 0);
+    assert.equal(world.rpcCalls.length, 0);
+    assert.equal(world.modelBodies.length, 0);
+  }
+});
+
+test("handler: a closed capability stops everything — no evidence read, no model call, no token row", async () => {
+  reset({ gate: { allowed: false, availability: { allowed: false, message: "closed" }, entitlement: { allowed: true }, budget: { allowed: false } } });
+  const res = await call(nameBody());
+  assert.equal(res.analysis, null);
+  assert.equal(res.error, "availability");
+  assert.deepEqual([world.rpcCalls.length, world.modelBodies.length, world.tokenRows.length], [0, 0, 0]);
+  reset({ gate: { allowed: false, availability: { allowed: true }, entitlement: { allowed: true }, budget: { allowed: false, used: 30, limit: 30, tier: "anon" } } });
+  assert.equal((await call(nameBody())).error, "quota");
+});
+
+test("handler: no verified phrases → clear answer, zero model calls", async () => {
+  reset({ lookupRows: { default: lookup("ליקוי", "יוסף") } });
+  const res = await call(nameBody());
+  assert.equal(res.error, "no_material");
+  assert.equal(res.analysis, null);
+  assert.equal(res.evidence.equals.phrases.length, 0);
+  assert.deepEqual([world.modelBodies.length, world.tokenRows.length], [0, 0]);
+});
+
+test("handler: a violation gets exactly one corrected retry; both calls are summed in one cost row", async () => {
+  reset({ models: [{ text: BAD_DESTINY, usage: { input_tokens: 100, output_tokens: 40 } }, { text: CLEAN_DESTINY, usage: { input_tokens: 120, output_tokens: 60 } }] });
+  const res = await call(nameBody());
+  assert.equal(res.analysis, CLEAN_DESTINY);
+  assert.equal(world.modelBodies.length, 2);
+  assert.match(world.modelBodies[1].messages[0].content, /תיקון חובה/);
+  assert.equal(world.tokenRows.length, 1);
+  assert.deepEqual([world.tokenRows[0].input_tokens, world.tokenRows[0].output_tokens], [220, 100]);
+});
+
+test("handler: two failures → fail closed, hard cap of two model calls (no numeric retry), the cost is still logged", async () => {
+  assert.equal(NAME_READING_MAX_MODEL_CALLS, 2);
+  reset({ models: [{ text: BAD_DESTINY }, { text: BAD_DESTINY }, { text: CLEAN_DESTINY }, { text: CLEAN_DESTINY }] });
+  const res = await call(nameBody());
+  assert.equal(res.analysis, null);
+  assert.equal(res.error, "content_guard");
+  assert.equal(res.reading_contract, NAME_READING_CONTRACT);
+  assert.equal(world.modelBodies.length, 2, "never more than two calls behind one quota unit");
+  assert.equal(world.tokenRows.length, 1, "a failed reading is still a recorded cost");
+  assert.deepEqual([world.tokenRows[0].input_tokens, world.tokenRows[0].output_tokens], [200, 100]);
+});
+
+test("handler: a truncated answer (max_tokens) is never shown as complete; an invented number or a non-evidence quote is rejected", async () => {
+  reset({ models: [{ text: CLEAN_DESTINY, stop: "max_tokens" }, { text: CLEAN_DESTINY }] });
+  assert.equal((await call(nameBody())).analysis, CLEAN_DESTINY);
+  assert.equal(world.modelBodies.length, 2, "the truncated draft was retried, not returned");
+  reset({ models: [{ text: CLEAN_DESTINY, stop: "max_tokens" }, { text: CLEAN_DESTINY, stop: "max_tokens" }] });
+  assert.equal((await call(nameBody())).analysis, null);
+  reset({ models: [{ text: CLEAN_DESTINY.replace("שמחה", "שמחה בערך 777") }, { text: CLEAN_DESTINY.replace("שמחה", 'ו"מקור מומצא"') }] });
+  const res = await call(nameBody());
+  assert.equal(res.analysis, null);
+  assert.equal(res.error, "content_guard");
+});
+
+test("handler: domain readings carry the closed domain; the contract echoes kind and domain (the client checks both)", async () => {
+  const text = 'החוט המשותף — "כוס יין" מחבר חום וקרבה.\nזוגיות — יש בשם רמז לקשר של נתינה.\nמסר — לתת מקום לקרבה.';
+  reset({ models: [{ text }] });
+  const res = await call(nameBody({ kind: "name_domain", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "זוגיות" } }));
+  assert.equal(res.analysis, text);
+  assert.deepEqual([res.reading_kind, res.reading_domain], ["name_domain", "זוגיות"]);
+  assert.match(world.modelBodies[0].messages[0].content, /תחום הקריאה: זוגיות/);
+  assert.equal(world.modelBodies[0].max_tokens, 700);
+});
+
+test("handler: the word lens (name_lab + name_request) is evidence-built and locked; legacy name_lab keeps its old path and is not locked", async () => {
+  reset({ models: [{ text: "חוט משותף של חום וקרבה בין הביטויים." }] });
+  const res = await call({ kind: "name_lab", contract: NAME_READING_CONTRACT, visitor_id: "v", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" } });
+  assert.equal(res.reading_kind, "name_lab");
+  assert.equal(world.gateCalls[0].p_flag_key, NAME_READING_FLAG);
+  reset({ models: [{ text: "ניתוח." }] });
+  const legacy = await call({ kind: "name_lab", subject: "דני", facts: "ערכי המנוע: רגיל=64", fast: true, visitor_id: "v" });
+  assert.equal(legacy.reading_contract, undefined, "the legacy path never claims the new contract");
+  assert.equal(world.gateCalls[0].p_flag_key, null, "NameMultiSearch is unchanged");
+  assert.equal(world.rpcCalls.length, 0);
+  assert.match(world.modelBodies[0].messages[0].content, /רגיל=64/);
+});
+
+// ── static guarantees ─────────────────────────────────────────────────────────────────────────────────────────────────
+test("source: one owner for the boundary (no inline copy), name readings skip metatron and the numeric retry, failures are logged", () => {
+  const edge = read("supabase/functions/ai-analyze/index.ts");
+  assert.doesNotMatch(edge, /const NAME_READING_BLOCKED|function nameReadingViolations|function nameDomainOf/, "the guard lives only in _shared/nameReading.js");
+  assert.match(edge, /from "\.\.\/_shared\/nameReading\.js"/);
+  assert.match(edge, /p_flag_key: nameReq \? NAME_READING_FLAG : null/);
+  assert.match(edge, /if \(kind !== "contact_triage" && !nameReq\)/);
+  assert.match(edge, /\(out\.error \|\| nameReq\)\s*\? \{ ok: true, invented: \[\] \}/);
+  assert.match(edge, /if \(nameReq && out\.usage\)/);
+  assert.match(edge, /stop_reason: data\?\.stop_reason/);
+  assert.match(edge, /const effEngine = nameReq \? "claude" : engine;/);
+  assert.ok(edge.indexOf("parseNameReadingRequest(body)") < edge.indexOf("p_flag_key: nameReq ? NAME_READING_FLAG"), "shape check precedes the gate");
+  const shared = read("supabase/functions/_shared/nameReading.js");
+  assert.doesNotMatch(shared.replace(/\/\/.*$/gm, ""), /Deno\.|reduce\(|Math\./, "pure module, nothing computed");
+});
+
+test("client and server speak the same contract string and the closed domain list", async () => {
+  const api = read("src/lib/supabaseApi2029.js");
+  assert.match(api, new RegExp(`NAME_READING_CONTRACT = '${NAME_READING_CONTRACT}'`));
+  const comp = read("src/components/gematria2029/CalculatorNameAnalysis2029.jsx");
+  for (const domain of ["זוגיות", "דרך ופרנסה"]) assert.match(comp, new RegExp(`domain: "${domain}"`));
+});

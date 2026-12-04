@@ -28,7 +28,6 @@ const Continuation = createContext(null);
 const CommunityEqualsCard2029 = lazy(() => import("../components/gematria2029/CommunityEqualsCard2029.jsx"));
 // "מה השם אומר?" — name reading by phrases of the same value (click-only AI, behind the same action lock as the AI button below). Lazy: the calculator opens without it.
 const CalculatorNameAnalysis2029 = lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
-const NAME_READING_LENSES = ["destiny", "love", "work"];
 const CORE_METHODS = COMMUNITY_CALCULATOR_METHODS;
 const MODES = [
   ["name", "שם או ביטוי", "number"],
@@ -282,7 +281,7 @@ function CalculatorExperience({ model, initialState, location }) {
             </div>}
           </section>}
           {!r2 && selected && <Suspense fallback={null}><CommunityEqualsCard2029 key={state.name1.trim() + "::" + selected.key} name={state.name1.trim()} row={selected} NumberLink={NumberLink} /></Suspense>}
-          {mode === "name" && !r2 && selected && !model.actionsLocked && <Suspense fallback={null}><CalculatorNameAnalysis2029 variant="community" surface="community-calculator" lenses={NAME_READING_LENSES}
+          {mode === "name" && !r2 && selected && !model.actionsLocked && <Suspense fallback={null}><CalculatorNameAnalysis2029 variant="community" surface="community-calculator"
             expression={state.name1.trim()} selection={{ methodKey: selected.key, methodLabel: canonicalMethodPublicLabel(selected.key), resultValue: selected.value }} methods={nameReadingMethods} /></Suspense>}
           {r2 && (() => {
             // Two names: where they meet, counted in the community's four methods from the engine's rows; then what they are worth together.

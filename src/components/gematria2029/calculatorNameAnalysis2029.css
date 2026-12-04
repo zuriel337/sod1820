@@ -8,6 +8,11 @@
 .sod29-name-ai-answer > p > b { color: var(--s29-accent); }
 .sod29-name-ai-result > footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--s29-muted); font-size: 14px; }
 .sod29-name-ai-note { color: var(--s29-muted); font-size: 14px; line-height: 1.6; margin: 0; padding: 0 4px; }
+.sod29-name-ai-facts { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--s29-line); border-radius: 10px; color: var(--s29-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.sod29-name-ai-facts > b { font-size: 14px; color: var(--s29-muted); }
+.sod29-name-ai-facts > p { margin: 0; }
+.sod29-name-ai-facts > p > span { font-weight: 700; }
+.sod29-name-ai-result > b.sod29-name-ai-kicker { font-size: 14px; color: var(--s29-muted); }
 .sod29-name-ai-question { margin: 0; color: var(--s29-ink); font-weight: 600; }
 .sod29-community-calc-name-ai > header { display: grid; gap: 2px; }
 .sod29-community-calc-name-ai > header b { color: var(--s29-ink); font-size: 18px; }
