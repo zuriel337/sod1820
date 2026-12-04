@@ -95,8 +95,7 @@
 
 /* stream */
 .hl29-flt { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-block-end: 16px; }
-.hl29-flt button, .hl29-chips button, .hl29-moreb { min-block-size: 44px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--hl-line); background: transparent; color: var(--hl-ink); font: inherit; font-size: 13.5px; cursor: pointer; }
-.hl29-flt button[aria-pressed="true"] { background: color-mix(in srgb, var(--hl-gold) 20%, transparent); border-color: var(--hl-gold); color: var(--hl-gold); font-weight: 700; }
+/* Buttons use the Royal family (royal2029.css: .r29-chip / .r29-btn); this file lays them out only. */
 .hl29-moreb { display: block; margin: 14px auto 0; }
 .hl29-spine { list-style: none; margin: 0; padding: 0; padding-inline-start: 18px; border-inline-start: 2px solid color-mix(in srgb, var(--hl-gold) 45%, transparent); display: grid; gap: 4px; min-block-size: 220px; }
 .hl29-spine li { position: relative; display: grid; grid-template-columns: auto auto 1fr; gap: 4px 12px; align-items: center; padding-block: 8px; border-block-end: 1px solid var(--hl-hair); }
@@ -112,7 +111,7 @@
 /* thread */
 .hl29-beads { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .hl29-beads li { max-inline-size: 100%; }
-.hl29-beads li > button { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--hl-line); background: var(--hl-wash); color: var(--hl-ink); font: inherit; cursor: pointer; }
+.hl29-beads li > button { max-inline-size: 100%; }
 .hl29-beads li[aria-expanded="true"] > button { border-color: var(--hl-gold); }
 .hl29-bead { inline-size: calc(10px + var(--n) * 14px); block-size: calc(10px + var(--n) * 14px); border-radius: 50%; background: color-mix(in srgb, var(--hl-gold) calc(30% + var(--n) * 70%), transparent); }
 .hl29-beads b { font-family: var(--s29-font-numeric, inherit); font-size: 18px; } .hl29-beads small { color: var(--hl-mute); }

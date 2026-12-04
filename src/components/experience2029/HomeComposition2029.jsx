@@ -537,6 +537,8 @@ export default function HomeComposition2029({
   const midrashOpen = !(midrashState === "closed" || midrashState === "missing");
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
+  // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
+  const livingOwn = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }) : latest, [living, feed, postsOnly, latest]);
   // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
   const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
   // The videos beyond the window's six (the window shows the first six in the owner's order, minus the ones "עדכונים אחרונים" already carries): none appears twice, none is dropped.
@@ -581,7 +583,7 @@ export default function HomeComposition2029({
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     {living ? <Suspense fallback={<div className="h29-living-reserve" aria-hidden="true" />}>
       <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
-        ownModels={latest} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
+        ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />

@@ -101,8 +101,9 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
  },async(fixture,browser)=>{
   const context=await browser.newContext(contextOptions(width)),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(fixture.origin+'/');await page.locator('.h29').waitFor();
-  for(const selector of ['.h29-series-item','.h29-recent','.h29-strip']){
+  // The Home is the living layout (HOME_LIVING_DEFAULT): the same behaviours are checked on its own sections (ZURIEL 4.12.2026; the default layout's assertions are not weakened, they move with the markup).
+  await page.goto(fixture.origin+'/');await page.locator('.hl29').waitFor();
+  for(const selector of ['[data-home-living="reality-map"]','[data-home-living="stream"]','[data-home-living="videos"]']){
    const section=page.locator(selector).first();if(await section.count())await section.scrollIntoViewIfNeeded();
    await page.waitForTimeout(400);
   }
@@ -114,8 +115,8 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
    for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`));
    assert.ok(props.sizes);
   }
-  await page.locator('.h29-cipher-slot').scrollIntoViewIfNeeded();
-  const cipherCard=page.locator('.h29-cipher-slot [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
+  await page.locator('.hl29-cipher').scrollIntoViewIfNeeded();
+  const cipherCard=page.locator('.hl29-cipher [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
   await cipherCard.waitFor();
   await cipherCard.scrollIntoViewIfNeeded();
   const cipherImage=cipherCard.locator('.cipher-latest-image img');
@@ -123,19 +124,9 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
   assert.match(await cipherImage.getAttribute('src'),/\/render\/image\/public\/gallery\/fixture\/poster\.png\?/);
   assert.equal(await cipherCard.locator('time').getAttribute('datetime'),savedAt);
 
-  const videoCard=page.locator('.h29-stream-video');
-  await page.locator('.h29-stream-slot').first().scrollIntoViewIfNeeded();
-  const play=videoCard.getByRole('button',{name:/הפעלת הסרטון · סרטון בדיקה/});
-  await play.waitFor();
-  assert.equal(await videoCard.locator('video').count(),0,'the stream card has no player before a deliberate click');
-  assert.equal(await page.locator('video').evaluateAll(nodes=>nodes.every(v=>v.preload==='none'&&v.paused)),true);
-  assert.equal(fixture.state.storage.some(r=>r.path.endsWith('/clip.mp4')),false);
-  const videoRequest=page.waitForRequest(request=>request.url()===streamVideo);
-  await play.click();
-  const player=videoCard.locator('video[controls][preload="none"]');
-  await player.waitFor();
-  assert.equal(await player.getAttribute('src'),streamVideo);
-  await videoRequest;
+  // Video stays explicit: the living Home's video cards open the video's own page; the only player on the Home (the featured post) is preload=none and paused, so nothing loads or plays on its own.
+  assert.equal(await page.locator('video').evaluateAll(nodes=>nodes.every(v=>v.preload==='none'&&v.paused)),true,'no player on the Home loads or plays by itself');
+  assert.equal(fixture.state.storage.some(r=>r.path.endsWith('/clip.mp4')),false,'no video file is requested by the Home');
   assert.ok(fixture.state.storage.some(r=>r.path.includes('/render/image/public/')),'transformed media requests reached the fixture');
   assert.equal(fixture.state.functions.filter(r=>r.path.endsWith('/ai-analyze')).length,0);assert.deepEqual(errors,[]);
   await context.close();

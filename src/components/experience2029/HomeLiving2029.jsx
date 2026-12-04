@@ -41,10 +41,20 @@ function Anchor({ href, children, ...rest }) {
   if (!href) return <span {...rest}>{children}</span>;
   return internal(href) ? <Link to={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>;
 }
-function Pic({ src, width = 480, className = "", ...rest }) {
+// Bounded copies, the same slots (and widths) the default Home uses for non-LCP media: a thumbnail row (compact) and a card picture (series). The original stays in Storage.
+const PIC_SLOTS = {
+  compact: { widths: [96, 160], sizes: "64px", quality: 58 },
+  series: { widths: [240, 480], sizes: "(max-width: 760px) calc(100vw - 48px), 360px", quality: 62 },
+};
+function Pic({ src, slot = "series", width = 0, className = "", ...rest }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) return null;
-  return <img className={className} src={thumb(src, width, 62)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+  // The opening pictures (LCP candidates) ask for one exact width, as before; every other picture takes the bounded srcset of its slot.
+  if (width) return <img className={className} src={thumb(src, width, 62)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+  const { widths, sizes, quality } = PIC_SLOTS[slot] || PIC_SLOTS.series;
+  const first = thumb(src, widths[0], quality);
+  const media = !first || first === src ? { src } : { src: first, srcSet: widths.map(width => `${thumb(src, width, quality)} ${width}w`).join(", "), sizes };
+  return <img className={className} {...media} data-home-media={slot} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
 }
 /** One quiet bell (the same small 44px outline bell as the series bell; filled + "במעקב" when followed). It opens the Royal sheet with the existing WatchButton (one controller,
  *  the one shared follow I/O, source recorded). Only the reality stream and series are open to guests (WatchButton's own rule); a number or channel follow that the release keeps closed
@@ -149,7 +159,7 @@ function RealityMap({ items, spec, families }) {
     </div>
     {six.length > 3 ? <ul className="hl29-map-rest" aria-label={T.mapNote}>
       {six.slice(3).map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-living-map-item={item.id}>
-        <Pic src={item.imageUrl} width={160} /><span><b>{clean(item.title)}</b><time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span></Link></li>)}
+        <Pic src={item.imageUrl} slot="compact" /><span><b>{clean(item.title)}</b><time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span></Link></li>)}
     </ul> : null}
     {families?.rows?.length || families?.soon?.length ? <details className="hl29-fam"><summary>{T.mapFamilies}</summary>
       <ul>{families.rows.map(row => <li key={row.key} data-home-family={row.key}>
@@ -169,7 +179,7 @@ function Videos({ videos, href }) {
     <Head eyebrow={T.videosEyebrow} title={T.videosTitle} />
     <div className="hl29-vr">
       {three.map(video => <article className="hl29-vc" key={video.id}>
-        <Anchor className="hl29-pz" href={video.href} aria-label={video.title}><Pic src={video.imageUrl} width={480} /><i className="hl29-play" aria-hidden="true" /></Anchor>
+        <Anchor className="hl29-pz" href={video.href} aria-label={video.title}><Pic src={video.imageUrl} /><i className="hl29-play" aria-hidden="true" /></Anchor>
         <div className="hl29-tx"><b>{video.title}</b>{video.publishedAt ? <time dateTime={video.publishedAt}>{when(video.publishedAt)}</time> : null}
           <Anchor className="hl29-lnk" href={video.href}>{T.videosPlay} ←</Anchor></div>
       </article>)}
@@ -194,7 +204,7 @@ function Treasure({ archiveHref }) {
       <p className="hl29-note">{T.treasureLead}</p>
       <div className="hl29-tr-grid">
         {cards.map(card => <article className="hl29-tk" key={card.id}>
-          <Anchor className="hl29-im" href={card.href} aria-label={card.title}><Pic src={card.imageUrl} width={560} /></Anchor>
+          <Anchor className="hl29-im" href={card.href} aria-label={card.title}><Pic src={card.imageUrl} /></Anchor>
           <div className="hl29-tx">
             <span className="hl29-ph">{card.title}{card.month ? ` · ${monthLabel(card.month)}` : ""}</span>
             <p className="hl29-quote"><span className="hl29-tag">{T.treasureNote}</span>{card.note}</p>
@@ -229,7 +239,7 @@ function Stream({ own, external, onOpenNow }) {
       <Bell topic="stream:reality" source="home_living_stream" label={T.follow.stream} on={T.follow.streamOn} why={T.follow.streamWhy} />
     </Head>
     <div className="hl29-flt" role="group" aria-label={T.streamFilters}>
-      {STREAM_KINDS.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(8); }}>{label}</button>)}
+      {STREAM_KINDS.map(([key, label]) => <button key={key} type="button" className="r29-chip" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(8); }}>{label}</button>)}
     </div>
     <ol className="hl29-spine" aria-live="polite">
       {list.slice(0, shown).map(row => <li key={row.id} className={`is-${row.kind}`} data-home-living-stream-kind={row.kind}>
@@ -237,12 +247,12 @@ function Stream({ own, external, onOpenNow }) {
         <span className="hl29-lbl">{row.label}</span>
         {row.kind === "gem"
           ? <span className="hl29-gems">{row.group.items.map(item => <Link key={item.phrase} to={item.href}><b>{item.value}</b> {item.phrase}</Link>)}{row.group.count > row.group.items.length ? <em>+{row.group.count - row.group.items.length}</em> : null}</span>
-          : <Anchor className="hl29-row-link" href={row.href}>{row.thumb ? <Pic src={row.thumb} width={96} className="hl29-th" /> : null}<b>{clean(row.title)}</b></Anchor>}
+          : <Anchor className="hl29-row-link" href={row.href}>{row.thumb ? <Pic src={row.thumb} slot="compact" className="hl29-th" /> : null}<b>{clean(row.title)}</b></Anchor>}
       </li>)}
       {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}
     </ol>
-    {list.length > shown ? <button type="button" className="hl29-moreb" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
-    {onOpenNow ? <button type="button" className="hl29-moreb" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
+    {list.length > shown ? <button type="button" className="hl29-moreb r29-btn is-quiet" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
+    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
     <p className="hl29-note">{T.streamNote}</p>
   </section>;
 }
@@ -262,7 +272,7 @@ function Thread() {
     <p className="hl29-note">{T.threadLead}</p>
     <ol className="hl29-beads">
       {beads.map(bead => <li key={bead.number} aria-expanded={open === bead.number}>
-        <button type="button" aria-expanded={open === bead.number} onClick={() => setOpen(open === bead.number ? null : bead.number)}>
+        <button type="button" className="r29-btn is-quiet" aria-expanded={open === bead.number} onClick={() => setOpen(open === bead.number ? null : bead.number)}>
           <span className="hl29-bead" style={{ "--n": Math.min(1, bead.count / 4) }} aria-hidden="true" /><b>{bead.number}</b><small>{bead.count > 1 ? `${bead.count} ${T.threadPosts}` : T.threadOne}</small>
         </button>
         {open === bead.number ? <div className="hl29-pn">
@@ -291,7 +301,7 @@ function Calculator() {
     </div>
     <div className="hl29-calc-meta"><span>{text.trim() ? T.calcPreview : ""}</span>
       <Link to={text.trim() ? `/2029/gematria?q=${encodeURIComponent(text.trim())}` : "/2029/gematria"}>{T.calcOpen}</Link></div>
-    <div className="hl29-chips">{CHIPS.map(word => <button key={word} type="button" onClick={() => setText(word)}>{word}</button>)}</div>
+    <div className="hl29-chips">{CHIPS.map(word => <button key={word} type="button" className="r29-btn is-quiet" onClick={() => setText(word)}>{word}</button>)}</div>
   </section>;
 }
 
@@ -332,7 +342,7 @@ function OrGeula() {
     <span className="hl29-proc">{T.orProcessed}</span>
     {items.length ? <ul className="hl29-reel" tabIndex={0} aria-label={T.orReel}>
       {items.map(item => <li key={item.id}><Link to={item.href} data-home-living-or-item={item.id}>
-        <Pic src={item.posterHref} width={480} /><span className="hl29-in"><i>{item.processing === "ai" ? T.orAi : T.orSourceTitle}</i><b>{clean(item.title)}</b>
+        <Pic src={item.posterHref} /><span className="hl29-in"><i>{item.processing === "ai" ? T.orAi : T.orSourceTitle}</i><b>{clean(item.title)}</b>
           {item.speaker || item.credit ? <small>{[item.speaker, item.credit].filter(Boolean).join(" · ")}</small> : null}<time dateTime={item.at}>{when(item.at)}</time></span></Link></li>)}
     </ul> : <div className="hl29-reserve" aria-hidden="true" />}
     <Link className="hl29-lnk" to="/or-geula">{T.orAll}</Link>
@@ -452,7 +462,7 @@ export default function HomeLiving2029({
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
-  return <div className="hl29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
+  return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
