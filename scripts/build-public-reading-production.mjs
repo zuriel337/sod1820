@@ -1,13 +1,13 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFile, writeFile, copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { readFile, writeFile, copyFile, mkdir, readdir, rm, cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY_ID } from "../public-reading-deploy/transport.js";
 import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
-import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
+import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, DESIGN_COMPARE_PREVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
 import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } from "../src/lib/brandAssets2029.js";
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
@@ -87,6 +87,8 @@ const realityMapPreview = previewReviewMode && reviewTarget === "preview" && Boo
 const worldHeichalPreview = previewReviewMode && protectedReview?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
 const followChainPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === FOLLOW_CHAIN_PREVIEW_BRANCH;
+// ZURIEL 4.12.2026 (337): the design-comparison entry page and its static design copies exist only in the protected Preview of its one exact branch.
+const designComparePreview = previewReviewMode && reviewTarget === "preview" && protectedReview?.branch === DESIGN_COMPARE_PREVIEW_BRANCH;
 const elsReleaseReview = previewReviewMode && [ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH].includes(protectedReview?.branch);
 const elsUnifiedWorkspace = publicCandidateMode || elsReleaseReview
   || (!process.env.VERCEL && !reviewMode && process.env.VITE_ELS_UNIFIED_WORKSPACE === "true");
@@ -94,6 +96,7 @@ await build({ root, define: {
   "import.meta.env.VITE_ELS_UNIFIED_WORKSPACE": JSON.stringify(elsUnifiedWorkspace ? "true" : "false"),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
+  "import.meta.env.VITE_DESIGN_COMPARE_PREVIEW": JSON.stringify(designComparePreview ? "true" : "false"),
   "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldHeichalPreview ? "true" : "false"),
   "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode || worldHeichalPreview ? "true" : "false"),
   ...Object.fromEntries(previewFlags.map(key => ["import.meta.env." + key, JSON.stringify("false")])),
@@ -103,6 +106,12 @@ await build({ root, define: {
   ...Object.fromEntries(marketingKeys.map(key => ["import.meta.env." + key, JSON.stringify(marketingEnv[key])])),
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true",
 }, build: { outDir: output, emptyOutDir: true, manifest: true } });
+// The three static design works are copied byte for byte from their reviewed source folder; nothing is rewritten, merged or restyled.
+// Only the exact-branch Preview receives them: the folder is never part of any other build output.
+if (designComparePreview) {
+  const designsDir = resolve(root, "docs/reviews/design-compare-preview-20261204/designs");
+  for (const id of ["number-unified-c", "number-art", "home-art"]) await cp(resolve(designsDir, id), resolve(output, "design-compare", id), { recursive: true });
+}
 let document = await readFile(resolve(output, "2029.html"), "utf8");
 const entry = document.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/);
 if (!entry) throw new Error("missing_2029_entry");

@@ -7,7 +7,7 @@ import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, p
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
-import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild } from "../authorization.js";
+import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild, designCompareReviewBuild } from "../authorization.js";
 
 export function requestOrigin(req) {
   const host = req.headers?.host;
@@ -231,7 +231,8 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
         res.setHeader("Location", target.pathname + target.search + target.hash);
         return res.status(308).send("");
       }
-      const state = heichalShell ? "closed" : publicReadingPath(path, { search });
+      const designCompareShell = designCompareReviewBuild() && /^\/2029\/design-compare(?:\/(?:number-c|number-art|home-art|posts))?$/.test(path.replace(/\/+$/, ""));
+      const state = heichalShell || designCompareShell ? "closed" : publicReadingPath(path, { search });
       const closed = ["closed", "missing", "service-closed"].includes(state);
       let metadata = "", metadataLocation = null, status = state === "missing" ? 404 : 200;
       // Closed and unknown addresses never invoke unrelated/private readers.

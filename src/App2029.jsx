@@ -161,6 +161,11 @@ const Kingdom2029Page = kingdomPreviewEnabled
 const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW === "true";
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
+// ZURIEL 4.12.2026 (337): ONE entry page that compares the latest design works inside the real shell. It exists only in the protected Preview of its
+// exact branch (the build defines the flag from the branch); every other build neither registers nor imports it. Lazy: the shell budget is untouched.
+const designComparePreviewEnabled = import.meta.env.VITE_DESIGN_COMPARE_PREVIEW === "true";
+const DesignComparePreview2029Page = designComparePreviewEnabled
+  ? lazy(() => import("./pages/DesignComparePreview2029Page.jsx")) : null;
 const integratedPreviewEnabled = import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
 const IntegratedPreview2029Page = integratedPreviewEnabled
   ? lazy(() => import("./pages/IntegratedPreview2029Page.jsx")) : null;
@@ -394,6 +399,7 @@ const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW ==
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
+  if (designComparePreviewEnabled && /^\/2029\/design-compare(?:\/(?:number-c|number-art|home-art|posts))?\/?$/.test(location.pathname)) return children;
   if (HEICHAL_ADMIN_WORKSPACE_2029 && isHeichalWorkspacePath(location.pathname)) {
     if (loading) return <Loading2029 />;
     if (isAdmin === true) return children;
@@ -462,6 +468,7 @@ export default function App2029() {
               </>}
               {integratedPreviewEnabled && <Route path="/2029/preview" element={<IntegratedPreview2029Page />} />}
               {followCenterPreviewEnabled && <Route path="/2029/preview/follow-center" element={<PublicContributorFrame2029 surface="community" title="מרכז עדכונים" introVariant="none"><FollowCenterPreview2029Page /></PublicContributorFrame2029>} />}
+              {designComparePreviewEnabled && ["/2029/design-compare", "/2029/design-compare/:view"].map(path => <Route key={path} path={path} element={<PublicContributorFrame2029 surface="community" title="השוואת עיצובים" introVariant="none"><DesignComparePreview2029Page /></PublicContributorFrame2029>} />)}
               <Route path="/2029/home-preview" element={<HomePreview2029Page />} />
               <Route path="/melech-hamisparim/718" element={<Campaign718Page2029 />} />
               <Route path="/early-access" element={<EarlyAccess2029Page />} />

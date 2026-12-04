@@ -1,5 +1,5 @@
 import { PROTECTED_REVIEW_BUILD } from "./.generated/protected-review-build.js";
-import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized, WORLD_HEICHAL_PREVIEW_BRANCH } from "./review-admission.js";
+import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized, WORLD_HEICHAL_PREVIEW_BRANCH, DESIGN_COMPARE_PREVIEW_BRANCH } from "./review-admission.js";
 import { PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
 export { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION, CANONICAL_ORIGIN,
   PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
@@ -19,6 +19,12 @@ export function deploymentAuthorized() {
 export function worldHeichalReviewBuild() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD?.mode !== "public-production-candidate"
     && PROTECTED_REVIEW_BUILD?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
+}
+// ZURIEL 4.12.2026 (337): the design-comparison entry page exists only in the authorized protected Preview of its one exact branch; the same path
+// stays an unknown address everywhere else. The document is answered 200 + noindex (the "closed" classification), never indexable.
+export function designCompareReviewBuild() {
+  return deploymentAuthorized() && PROTECTED_REVIEW_BUILD?.mode === "protected-preview-review"
+    && PROTECTED_REVIEW_BUILD?.branch === DESIGN_COMPARE_PREVIEW_BRANCH;
 }
 export function protectedReviewOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.mode !== "public-production-candidate"
