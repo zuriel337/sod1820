@@ -1,6 +1,6 @@
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { channelUpdateOccurrenceId, contributorSourceLocator } from "./worldContributorSourceLocator.js";
-import { groupRowToWorldUpdate, WORLD_GROUP_SOURCE_READER, redactGroupText } from "./worldGroupSource.js";
+import { fetchCatalogGroupSourceMedia, groupRowToWorldUpdate, WORLD_GROUP_SOURCE_READER, redactGroupText } from "./worldGroupSource.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { stripHtml } from "../format.js";
 import { fullscanDisplaySourceRefs } from "./tzviFullscanSourceProjection.js";
@@ -92,11 +92,14 @@ export async function readWorldCorpusReview(identity, section = "opening", messa
   const value = (index) => results[index].value || [];
   const live = value(0).filter((row) => row.contributor_id === id && row.status === "live" && (!row.expires_at || Date.parse(row.expires_at) > Date.now())
     && !worldPreviewMaterialExclusion(row, "source_message"));
+  const messageMedia = section === "message" && slug === "tzvi-opoc" ? await fetchCatalogGroupSourceMedia({
+    sources: live, contributor: { id, slug }, rpc: client.rpc.bind(client),
+  }) : null;
   const sources = new Map(live.map((row) => {
     const ref = `channel_updates:${row.id}`;
     const media = publicStorageMedia(row.image_url);
     return [row.id, { id: row.id, ref, at: row.created_at, body: redactGroupText(stripHtml(row.text || ""), { maxLength: 12000 }),
-      href: contributorSourceLocator(ref, { slug }).href, library: true, media: media && !media.rendition ? { kind: media.kind, url: media.href } : null }];
+      href: contributorSourceLocator(ref, { slug }).href, library: true, media: media && !media.rendition ? { kind: media.kind, url: media.href } : messageMedia?.byId[row.id] || null }];
   }));
   for (const row of value(1)) {
     const id = channelUpdateOccurrenceId(row.sourceRef);

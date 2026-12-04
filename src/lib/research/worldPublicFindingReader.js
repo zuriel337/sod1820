@@ -179,13 +179,17 @@ async function readAttachedWorldCalculation(client, row) {
     || !Number.isSafeInteger(row.value) || !["approved", "canonical"].includes(row.status)
     || !/^[-0-9a-f]{36}$/i.test(row.id)) return null;
 
+  // A literal Hebrew abbreviation can use the unpunctuated dictionary identity.
+  // Keep the stored expression as the display and engine-evidence key.
+  const dictionaryLabel = /^[א-ת]+["״][א-ת]$/u.test(expression) ? expression.replace(/["״]/u, "") : expression;
+  const labels = dictionaryLabel === expression ? [expression] : [expression, dictionaryLabel];
   const baseRef = clean(row.source_ref).split("#")[0];
   const assertion = { research_object_id: row.id, finding_source_ref: row.source_ref };
   const read = (proof) => client.from("edges")
     .select("metadata,number:nodes!edges_from_node_fkey!inner(label,type,is_active),expression:nodes!edges_to_node_fkey!inner(label,type,is_active,identity_key)")
     .eq("relation_type", "equals")
     .eq("number.type", "number").eq("number.label", String(row.value)).eq("number.is_active", true)
-    .eq("expression.label", expression).eq("expression.is_active", true)
+    .in("expression.label", labels).eq("expression.is_active", true)
     .contains("metadata", { space: "core", scope: "atomic_calculation", value: row.value, ...proof })
     .limit(2);
   const asserted = await read({ source_occurrences: [{ source_ref: baseRef, assertions: [assertion] }] });
@@ -193,7 +197,7 @@ async function readAttachedWorldCalculation(client, row) {
   const edge = asserted.data[0];
   const method = clean(edge.metadata?.method_key);
   if (edge.number?.type !== "number" || edge.number?.label !== String(row.value) || !edge.number.is_active
-    || edge.expression?.label !== expression || !edge.expression.is_active || !edge.expression.identity_key?.startsWith("gw:")
+    || !labels.includes(edge.expression?.label) || !edge.expression.is_active || !edge.expression.identity_key?.startsWith("gw:")
     || !method || row.engine_detail?.[expression]?.[method] !== row.value) return null;
   return { expression, method, value: row.value, attachment: true };
 }

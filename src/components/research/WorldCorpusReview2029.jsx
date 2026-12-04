@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { fullscanResearchIdForOccurrence } from "../../lib/research/tzviFullscanSourceProjection.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
@@ -73,6 +74,13 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   }
   const matches = (...values) => values.join(" ").toLocaleLowerCase("he").includes(search.trim().toLocaleLowerCase("he"));
   const returnTo = location.pathname + location.search + location.hash;
+  const sourceLink = (id) => {
+    const href = `${location.pathname}${location.search}#world-review-${id}`;
+    const next = new URLSearchParams(params);
+    next.set("message", id);
+    next.set("returnTo", href);
+    return { to: `?${next}`, state: worldReturnLinkState(href) };
+  };
   const findingCard = (members) => {
     const row = members[0];
     return <article key={row.id} id={`world-review-${row.id}`}>
@@ -113,13 +121,14 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   const total = groupList ? entries.length : sourceList ? sources.length : lane === "publications" ? publications.length : visibleClaims.length;
 
   useEffect(() => {
-    if (!data || !/^#world-(?:review|heichal)-/.test(location.hash)) return;
+    if (!data || wasReturnedEntry() || !/^#world-(?:review|heichal)-/.test(location.hash)) return;
     const target = document.getElementById(location.hash.slice(1));
     if (location.hash.startsWith("#world-heichal-")) target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center" });
   }, [data, location.hash]);
 
-  return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material">
+  return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material"
+    data-world-return-pending={Boolean(section && !result && !data) || undefined}>
     <header className="sod29-section-head"><h2>נושאים ותוצרים</h2>
       {person ? <span className="sod29-muted">{person.displayName}</span> : null}
     </header>
@@ -165,7 +174,7 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
       {group ? <div className="sod29-actions"><h3>{group === "unassigned" ? "ממצאים ללא נושא" : groupTitle(group)}</h3>
         {lane === "topics" && data?.topics.has(group) ? <Link className="sod29-action" to={`/topic/${encodeURIComponent(group)}`}>דף הנושא</Link> : null}
         <button className="sod29-action" type="button" onClick={() => change({ group: "", shown: "" })}>חזרה לרשימה</button></div> : null}
-      {sourceId ? <button className="sod29-action" type="button" onClick={() => change({ message: "" })}>חזרה לרצף</button> : null}
+      {sourceId && !location.state?.returnTo ? <button className="sod29-action" type="button" onClick={() => change({ message: "" })}>חזרה לרצף</button> : null}
       {pagedFindings && person ? <WorldZviApprovedFindings2029 key={search} scope="all" query={search} contributorId={person.id} autoOpen /> : null}
       {section && !result && !data ? <p role="status">טוען את החומר הציבורי…</p> : result?.error ? <p role="status">החומר הציבורי אינו זמין כרגע. <button type="button" onClick={() => {
         setReads((old) => ({ ...old, [requestKey]: undefined }));
@@ -183,17 +192,19 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
             {lane === "topics" && data.topics.get(key)?.occurred_at ? <ContentCardDate2029 label="מועד האירוע" value={data.topics.get(key).occurred_at} /> : null}
             {lane === "topics" ? <p>{items[0].title}</p> : null}
             <button className="sod29-action" type="button" onClick={() => change({ group: key, text: "", shown: "" })}>עיון בממצאים</button>
-          </article>) : sourceList ? sources.slice(0, limit).map((source) => <article key={source.id}>
+          </article>) : sourceList ? sources.slice(0, limit).map((source) => <article key={source.id}
+            id={`world-review-${source.id}`} data-source-ref={source.ref} data-world-return-anchor>
             <div><span>{states[sourceState(source)]}</span></div>
             <ContentCardDate2029 label="נקלט" value={source.at} />
             <h3>{source.body?.slice(0, 112) || "הודעת מדיה"}</h3>
-            {lane === "media" && source.media?.kind === "image" ? <img src={source.media.url} loading="lazy" alt="מדיה מהודעת המקור" /> : null}
+            {(sourceId || lane === "media") && source.media?.kind === "image" ? <img src={source.media.url} loading="lazy" alt="מדיה מהודעת המקור" /> : null}
             {sourceId ? <><details open><summary>הודעת המקור</summary><div className="sod29-world-review-body">{source.body}</div><code dir="ltr">{source.ref}</code></details>
               {source.media ? <a href={source.media.url}>פתח מדיה</a> : null}
               {source.href ? <Link to={source.href}>פתח בספריית המקורות</Link> : <small>הנוסח הציבורי התקבל דרך קורא הקבוצה. ההודעה אינה זמינה בספריית המקורות.</small>}
               <WorldHeichalHandoff2029 id={source.id} type="source" label={source.body?.slice(0, 112) || "הודעת מדיה"} sourceRef={source.ref} />
               {source.library ? <WorldZviSourceFindings2029 sourceRef={source.ref} returnTo={returnTo} scope={fullscanResearchIdForOccurrence(source.ref) ? "zvi" : "all"} /> : null}
-            </> : <button type="button" className="sod29-action" onClick={() => change({ message: source.id })}>פתח מקור ותוצרים</button>}
+            </> : <Link className="sod29-action" {...sourceLink(source.id)} preventScrollReset
+              data-world-return-control={source.ref}>פתח מקור ותוצרים</Link>}
           </article>) : lane === "publications" ? publications.slice(0, limit).map((row) => <article key={row.id}>
             <h3>{row.title}</h3><ContentCardDate2029 label={row.dateKind === "updated" ? "עודכן" : row.dateKind === "published" ? "פורסם" : "נרשם"} value={row.date} />
             <a href={row.href}>פתח פרסום</a>
