@@ -2433,10 +2433,11 @@
   // A bounded S2/S3 language map over canonical letters already present in the approved S1 box. It
   // does not expand geometry or call AI. A broad lexicon is used as a lazy direct index, never as a
   // term scan. Word divisions remain candidates; exact coordinates stay authoritative.
-  function guidedMatrixRays(axis,box,maxLetters){
+  function guidedMatrixRays(axis,box,maxLetters,strideTwo=false){
     const anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=[],directions=[
       {name:"horizontal",dr:0,dc:1},{name:"vertical",dr:1,dc:0},{name:"diagonal-right",dr:1,dc:1},{name:"diagonal-left",dr:1,dc:-1}];
-    for(const direction of directions)for(let row=box.r0;row<=box.r1;row++)for(let col=box.c0;col<=box.c1;col++){
+    const scanDirections=strideTwo?[{name:"horizontal-stride-2",dr:0,dc:2}]:directions;
+    for(const direction of scanDirections)for(let row=box.r0;row<=box.r1;row++)for(let col=box.c0;col<=box.c1;col++){
       const priorRow=row-direction.dr,priorCol=col-direction.dc;if(priorRow>=box.r0&&priorRow<=box.r1&&priorCol>=box.c0&&priorCol<=box.c1)continue;
       const full=[];for(let offset=0;;offset++){const nextRow=row+direction.dr*offset,nextCol=col+direction.dc*offset;if(nextRow<box.r0||nextRow>box.r1||nextCol<box.c0||nextCol>box.c1)break;const position=nextRow*box.S+nextCol;if(position<0||position>=scopeN())break;full.push({position,row:nextRow,col:nextCol});}
       if(full.length<4)continue;let distance=Number.MAX_SAFE_INTEGER,focus=0,anchorIndex=0;for(let index=0;index<full.length;index++)for(let currentAnchor=0;currentAnchor<anchors.length;currentAnchor++){const anchor=anchors[currentAnchor],current=Math.abs(full[index].row-anchor[0])+Math.abs(full[index].col-anchor[1]);if(current<distance){distance=current;focus=index;anchorIndex=currentAnchor;}}
@@ -2445,9 +2446,9 @@
     }
     return rays;
   }
-  function guidedMatrixLanguageInspection(axis,box,hints,dynamicLexicon=null){
+  function guidedMatrixLanguageInspection(axis,box,hints,dynamicLexicon=null,slice=null){
     if(!box||!Array.isArray(axis?.positions)||!axis.positions.length||!(hints instanceof Map))return null;
-    const rayCap=24,maxLetters=24,maxCandidateWindows=9216,maxHintComparisons=8192,maxLexiconLookups=196608,readingCap=24,segmentationCap=24,relationReadingCap=384,perTraversalReadingCap=16,anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=guidedMatrixRays(axis,box,maxLetters),priorities={vertical:0,"diagonal-left":1,"diagonal-right":2,horizontal:3},directions=[{name:"horizontal"},{name:"vertical"},{name:"diagonal-right"},{name:"diagonal-left"}];
+    const rayCap=24,maxLetters=24,maxCandidateWindows=9216,maxHintComparisons=8192,maxLexiconLookups=196608,readingCap=24,segmentationCap=24,relationReadingCap=384,perTraversalReadingCap=16,anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=slice?[slice.ray]:guidedMatrixRays(axis,box,maxLetters),priorities={vertical:0,"diagonal-left":1,"diagonal-right":2,horizontal:3},directions=[{name:"horizontal"},{name:"vertical"},{name:"diagonal-right"},{name:"diagonal-left"}];
     // The matrix axis is vertical, so all bounded parallel rays are checked first for exact governed
     // hints. This makes a compact parallel pair stronger than a memorable skip without privileging
     // any word, cipher or number. The visible raw sample then remains balanced across all directions.
@@ -2456,12 +2457,20 @@
       if(matched.size>=2||storyMatches>=1||longMatches>=1)hintedRays.push({ray,matchCount:matched.size,storyMatches,longMatches});if(hintComparisons>=maxHintComparisons)break;
     }
     hintedRays.sort((a,b)=>b.matchCount-a.matchCount||b.storyMatches-a.storyMatches||b.longMatches-a.longMatches||a.ray.distance-b.ray.distance||(priorities[a.ray.orientation]??9)-(priorities[b.ray.orientation]??9)||a.ray.start-b.ray.start);
-    const selected=[],selectedIds=new Set(),addRay=ray=>{if(!ray||selected.length>=rayCap||selectedIds.has(ray.id))return;selectedIds.add(ray.id);selected.push(ray);};for(const row of hintedRays.slice(0,8))addRay(row.ray);
+    const selected=slice?[slice.ray]:[],selectedIds=new Set(selected.map(ray=>ray.id)),addRay=ray=>{if(!ray||selected.length>=rayCap||selectedIds.has(ray.id))return;selectedIds.add(ray.id);selected.push(ray);};for(const row of hintedRays.slice(0,8))addRay(row.ray);
     const middle=(anchors.length-1)/2,pools=directions.map(direction=>{const rows=rays.filter(ray=>ray.orientation===direction.name),intersecting=rows.filter(ray=>ray.distance===0).sort((a,b)=>Math.abs(a.anchorIndex-middle)-Math.abs(b.anchorIndex-middle)||a.start-b.start),nearby=rows.filter(ray=>ray.distance>0).sort((a,b)=>a.distance-b.distance||Math.min(a.anchorIndex,anchors.length-1-a.anchorIndex)-Math.min(b.anchorIndex,anchors.length-1-b.anchorIndex)||a.anchorIndex-b.anchorIndex||a.start-b.start);return [...intersecting.slice(0,4),...nearby,...intersecting.slice(4)];});
-    for(let round=0;selected.length<rayCap&&pools.some(pool=>round<pool.length);round++)for(const pool of pools)addRay(pool[round]);
+    for(let round=0;!slice&&selected.length<rayCap&&pools.some(pool=>round<pool.length);round++)for(const pool of pools)addRay(pool[round]);
     const readingRows=[],lookupBudget={count:0,max:maxLexiconLookups,exhausted:false};let candidatesExamined=0;
     scanReadings:for(const ray of selected)for(const traversal of [{text:ray.text,start:ray.start,step:ray.step,direction:"forward",focusOffset:ray.focusOffset},{text:ray.reverseText,start:ray.start+(ray.length-1)*ray.step,step:-ray.step,direction:"reverse",focusOffset:ray.length-1-ray.focusOffset}])for(let offset=0;offset<traversal.text.length;offset++)for(let length=2;length<=10&&offset+length<=traversal.text.length;length++){
-      if(candidatesExamined>=maxCandidateWindows||lookupBudget.exhausted)break scanReadings;candidatesExamined++;const surface=traversal.text.slice(offset,offset+length),readings=guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget);if(!readings.length)continue;
+      if(candidatesExamined>=maxCandidateWindows||lookupBudget.exhausted)break scanReadings;
+      const surface=traversal.text.slice(offset,offset+length),key=slice?`${traversal.start+offset*traversal.step}:${traversal.step}:${length}`:null;
+      let readings=key?slice.memo.get(key):undefined;
+      if(readings===undefined){
+        candidatesExamined++;
+        readings=guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget);
+        if(key)slice.memo.set(key,readings);
+      }
+      if(!readings.length)continue;
       const focusDistance=traversal.focusOffset<offset?offset-traversal.focusOffset:traversal.focusOffset>=offset+length?traversal.focusOffset-(offset+length-1):0;for(const reading of readings)readingRows.push({...reading,contract:GUIDED_LANGUAGE_READING_CONTRACT,status:"UNVERIFIED_READING",exactLetters:guidedMatrixDisplayTerm(surface),canonicalLetters:surface,rayId:ray.id,orientation:ray.orientation,readingDirection:traversal.direction,offset,start:traversal.start+offset*traversal.step,step:traversal.step,length,distance:ray.distance,focusDistance,canonicalReplayRequired:true,truthPromotion:false});
     }
     const relationPriority={"exact-lexicon-match":0,"defective-spelling":1,"construct-form":2,"prefixed-form":3,"suffixed-form":4,"prefixed-suffixed-form":5,"mater-omission":6},dedupedReadings=[];const seen=new Set();
@@ -2564,10 +2573,18 @@
   // Explicit Research S2: reuse the canonical ray builder and lazy lookup index. No term-by-corpus
   // sweep, morphology, model or Finding mutation. Admission remains the existing verified load.
   let _lexiconScanSeq=0,_lexiconScanRequest=null,_foldedLexiconWindow=null;
-  let _lexiconContinuation=null,_lexiconPauseRequest=null;
+  let _lexiconContinuation=null,_matrixLanguageContinuation=null;
+  let _lexiconPauseRequest=null;
   // Projection of the EXISTING bounded language reader, not a second scanner.
   // Labels contain only exact canonical letters plus proposed spaces. A derived
   // dictionary headword never replaces the letters admitted by canonical replay.
+  function languagePositionInBox(p,box){
+    return p>=0&&p<scopeN()&&Math.floor(p/box.S)>=box.r0&&Math.floor(p/box.S)<=box.r1&&p%box.S>=box.c0&&p%box.S<=box.c1;
+  }
+  function languageAdjacent(p,previous,box,strideTwo){
+    const rows=Math.abs(Math.floor(p/box.S)-Math.floor(previous/box.S)),columns=Math.abs(p%box.S-previous%box.S);
+    return strideTwo?rows===0&&columns===2:rows<=1&&columns<=1;
+  }
   function projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started){
     if(!inspection)return null;
     const items=[],seen=new Set(),axisCells=new Set(axis.positions);let axisFragments=0,outsidePlan=0,invalid=0;
@@ -2576,8 +2593,9 @@
       const tokens=parts.map(token=>({letters:norm(token.exactLetters),baseTerm:token.baseTerm,relation:token.relation}));
       if(!/^[א-ת]{5,16}$/.test(term)||tokens.map(token=>token.letters).join("")!==term||!Number.isSafeInteger(row.start)||!Number.isSafeInteger(row.step)||!row.step){invalid++;continue;}
       const positions=Array.from(term,(_,i)=>row.start+i*row.step);
-      if(positions.some((p,i)=>p<0||p>=scopeN()||Math.floor(p/box.S)<box.r0||Math.floor(p/box.S)>box.r1||p%box.S<box.c0||p%box.S>box.c1||T[p]!==term[i]
-        ||i>0&&(Math.abs(Math.floor(p/box.S)-Math.floor(positions[i-1]/box.S))>1||Math.abs(p%box.S-positions[i-1]%box.S)>1))){invalid++;continue;}
+      const strideTwo=row.orientation==="horizontal-stride-2";
+      if(positions.some((p,i)=>!languagePositionInBox(p,box)||T[p]!==term[i]
+        ||i>0&&!languageAdjacent(p,positions[i-1],box,strideTwo))){invalid++;continue;}
       const skip=Math.abs(row.step),dir=Math.sign(row.step),hitId=`${skip}_${dir}_${row.start}`,key=`${term}:${hitId}`;
       if(seen.has(key))continue;seen.add(key);
       if(positions.every(p=>axisCells.has(p))){axisFragments++;continue;}
@@ -2595,6 +2613,136 @@
       maxWindows:c.maxCandidateWindows,maxResults:48,minLength:5,maxLength:16,directions:8,elapsedMs:Math.round(performance.now()-started)},
       box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
   }
+  // Partition the canonical computation box independently of zoom, fit and scrolling.
+  // Fifteen letters of context preserve a possible 16-letter phrase at a cut.
+  function matrixLanguageSchedule(axis,box,plan){
+    const maxSpan=Math.max(box.r1-box.r0+1,box.c1-box.c0+1),nearDistance=Math.min(8,plan.maxDistance);
+    const order=(a,b)=>a.distance-b.distance||Number(b.orientation==="vertical")-Number(a.orientation==="vertical")
+      ||Math.abs(a.anchorIndex-(axis.positions.length-1)/2)-Math.abs(b.anchorIndex-(axis.positions.length-1)/2)
+      ||a.start-b.start||a.step-b.step;
+    const standard=guidedMatrixRays(axis,box,maxSpan).filter(ray=>ray.distance<=plan.maxDistance).sort(order);
+    const extra=guidedMatrixRays(axis,box,maxSpan,true).filter(ray=>ray.distance<=nearDistance).sort(order);
+    const partition=ray=>{
+      const pieces=[];
+      for(let offset=0;offset<ray.length;offset+=9){
+        const text=ray.text.slice(offset,offset+24),start=ray.start+offset*ray.step;
+        const focusOffset=Math.max(0,Math.min(text.length-1,ray.focusOffset-offset));
+        pieces.push({...ray,id:`${ray.id}:${offset}`,line:ray.id,start,text,reverseText:[...text].reverse().join(""),length:text.length,focusOffset,
+          focusDistance:Math.max(0,offset-ray.focusOffset,ray.focusOffset-(offset+text.length-1))});
+        if(offset+24>=ray.length)break;
+      }
+      pieces.sort((a,b)=>a.focusDistance-b.focusDistance||a.start-b.start);
+      pieces.at(-1).endOfLine=true;
+      return pieces;
+    };
+    const normal=standard.flatMap(partition),strides=extra.flatMap(partition);
+    const nearCount=Math.min(24,normal.length);
+    return {parts:[...normal.slice(0,nearCount),...strides,...normal.slice(nearCount)],lineCount:standard.length+extra.length,nearCount,strideCount:strides.length};
+  }
+  function compareMatrixLanguageItems(a,b){
+    const strength=item=>item.language.tokens.filter(token=>token.relation==="exact-lexicon-match").length;
+    return Number(a.kind==="source")-Number(b.kind==="source")||Number(b.distance===0)-Number(a.distance===0)
+      ||Number(b.term.length>=6)-Number(a.term.length>=6)||strength(b)-strength(a)||b.term.length-a.term.length
+      ||a.distance-b.distance||a.term.localeCompare(b.term,"he")||a.start-b.start||a.skip-b.skip||a.dir-b.dir;
+  }
+  function matrixLanguageExtensions(axis,box,lexicon,plan,checkpoint){
+    const marked=st.words.flatMap(word=>selectedHitsOf(word).filter(isGov).map(hit=>({term:norm(word.t),hit,
+      distance:guidedMatrixDistance(hit.positions||[],axis,box)})))
+      .filter(seed=>seed.term.length>=6&&seed.term.length<=13&&seed.distance<=8)
+      .sort((a,b)=>a.distance-b.distance||b.term.length-a.term.length||a.hit.start-b.hit.start);
+    const extensions=[];
+    let tested=0;
+    for(const {term,hit} of marked){
+      const seedKey=`${term}:${hitKey(hit)}`;
+      if(checkpoint.seeds.has(seedKey))continue;
+      if(checkpoint.seeds.size>=12||tested>=3)break;
+      checkpoint.seeds.add(seedKey);tested++;
+      const step=hit.skip*hit.dir;
+      for(const leading of [true,false]){
+        for(let length=Math.min(6,16-term.length);length>=3;length--){
+          const start=leading?hit.start-length*step:hit.start+term.length*step;
+          const cells=Array.from({length},(_,i)=>start+i*step);
+          if(!cells.every(p=>languagePositionInBox(p,box)))continue;
+          const fragment=cells.map(p=>T[p]).join(""),entry=lexicon.words.get(fragment);
+          if(!entry)continue;
+          const exactLetters=leading?fragment+term:term+fragment,onset=leading?start:hit.start;
+          const strideTwo=hit.skip===2&&Array.from(exactLetters,(_,i)=>onset+i*step).every(p=>Math.floor(p/box.S)===Math.floor(onset/box.S));
+          const token=(text,sources)=>({exactLetters:text,baseTerm:text,relation:"exact-lexicon-match",lexiconSources:sources});
+          const base=token(term,[]),extension=token(fragment,entry.lexiconSources);
+          const row={canonicalLetters:exactLetters,start:onset,step,orientation:strideTwo?"horizontal-stride-2":"seed-continuation",
+            relation:"verified-seed-continuation",tokens:leading?[extension,base]:[base,extension]};
+          const candidates=projectMatrixLanguageInspection({segmentations:[row],readings:[],coverage:{}},axis,box,lexicon,plan,performance.now()).items;
+          const candidate=candidates[0];
+          if(candidate&&!checkpoint.seen.has(`${candidate.term}:${candidate.hitId}`)){extensions.push(candidate);break;}
+        }
+      }
+    }
+    return extensions;
+  }
+  function yieldMatrixLanguageSlice(){
+    if(globalThis.scheduler?.yield)return globalThis.scheduler.yield();
+    return new Promise(resolve=>{
+      const channel=new MessageChannel();
+      channel.port1.onmessage=()=>{channel.port1.close();channel.port2.close();resolve();};
+      channel.port2.postMessage(null);
+    });
+  }
+  async function scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused){
+    const started=performance.now(),maxRetained=384,maxSeen=16000;
+    const state=checkpoint?{...checkpoint,seen:new Set(checkpoint.seen),seeds:new Set(checkpoint.seeds),
+      memos:new Map([...checkpoint.memos].map(([line,memo])=>[line,new Map(memo)]))}
+      :{plan,schedule:matrixLanguageSchedule(axis,box,plan),cursor:0,lines:0,windows:0,axisFragments:0,
+        outsidePlan:0,invalid:0,elapsedMs:0,items:[],seen:new Set(),seeds:new Set(),memos:new Map(),sample:null,capped:false};
+    const {parts,lineCount,nearCount,strideCount}=state.schedule;
+    const finishAt=!checkpoint?nearCount:Math.min(parts.length,state.cursor+24);
+    let stop="WAVE_LIMIT";
+    const additions=[];
+    const accept=items=>{
+      for(const item of items){
+        const identity=`${item.term}:${item.hitId}`;
+        if(state.seen.has(identity))continue;
+        if(state.seen.size>=maxSeen){state.capped=true;continue;}
+        state.seen.add(identity);additions.push(item);
+      }
+    };
+    const coverage=()=>({stop,complete:state.cursor===parts.length,completedRays:state.lines,totalRays:lineCount,remainingRays:lineCount-state.lines,
+      completedSegments:state.cursor,totalSegments:parts.length,nearSegments:nearCount,strideSegments:strideCount,
+      wave:state.cursor<nearCount?"near":state.cursor<nearCount+strideCount?"stride":"remaining",
+      windows:state.windows,axisFragments:state.axisFragments,outsidePlan:state.outsidePlan,invalid:state.invalid,maxResults:maxRetained,
+      minLength:5,maxLength:16,els:state.items.filter(item=>item.kind==="els").length,source:state.items.filter(item=>item.kind==="source").length,
+      uniqueCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.capped||state.seen.size>state.items.length,
+      elapsedMs:state.elapsedMs+Math.round(performance.now()-started),cumulative:true});
+    if(cancelled())return null;
+    progress(coverage());
+    for(;state.cursor<finishAt;){
+      await yieldMatrixLanguageSlice();
+      if(cancelled())return null;
+      if(paused()){stop="PAUSED";break;}
+      if(performance.now()-started>=800){stop="TIME_LIMIT";break;}
+      const ray=parts[state.cursor],memo=state.memos.get(ray.line)||new Map();
+      state.memos.set(ray.line,memo);
+      const inspection=guidedMatrixLanguageInspection(axis,box,new Map(),lexicon,{ray,memo});
+      const projected=projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started);
+      if(!state.sample)state.sample=inspection;
+      accept(projected.items);
+      state.windows+=inspection.coverage.candidatesExamined;
+      state.axisFragments+=projected.coverage.axisFragments;
+      state.outsidePlan+=projected.coverage.outsidePlan;
+      state.invalid+=projected.coverage.invalid;
+      if(ray.endOfLine){state.lines++;state.memos.delete(ray.line);}
+      state.cursor++;
+      if(state.cursor%4===0)progress(coverage());
+    }
+    if(cancelled())return null;
+    if(stop!=="PAUSED")accept(matrixLanguageExtensions(axis,box,lexicon,plan,state));
+    state.items=[...state.items,...additions].sort(compareMatrixLanguageItems).slice(0,maxRetained);
+    if(state.cursor===parts.length)stop="COMPLETE";
+    const report=coverage();
+    state.elapsedMs=report.elapsedMs;
+    return {items:state.items,plan,languageInspection:state.sample,coverage:report,checkpoint:report.complete?null:state,
+      box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
+  }
+
   async function scanMatrixLexicon(axis,box,lexicon,cancelled,progress,requestedPlan,checkpoint=null,paused=()=>false){
     requestedPlan=requestedPlan||{};
     const started=performance.now(),maxWindows=100000,maxResults=300,maxWallMs=10000;
@@ -2602,14 +2750,9 @@
     // The current fingerprinted lexicon contains words up to ten letters.
     const bounded=(value,fallback,min,max)=>Number.isSafeInteger(value)?Math.max(min,Math.min(max,value)):fallback;
     if(requestedPlan.mode==="language"){
-      if(cancelled())return null;
-      progress({completedRays:0,totalRays:null,windows:0});
-      await new Promise(resolve=>setTimeout(resolve,0));if(cancelled())return null;
-      const inspection=guidedMatrixLanguageInspection(axis,box,new Map(),lexicon);
-      // Deliver only after queued selection/cancel messages can invalidate this bounded computation.
-      await new Promise(resolve=>setTimeout(resolve,0));if(cancelled())return null;
-      return projectMatrixLanguageInspection(inspection,axis,box,lexicon,{mode:"language",minLength:5,maxLength:16,
-        maxDistance:bounded(requestedPlan.maxDistance,120,0,120),minMembers:bounded(requestedPlan.minMembers,2,2,6)},started);
+      const plan=checkpoint?.plan||{mode:"language",minLength:5,maxLength:16,
+        maxDistance:bounded(requestedPlan.maxDistance,120,0,120),minMembers:bounded(requestedPlan.minMembers,2,2,6)};
+      return scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused);
     }
     const minimum=bounded(requestedPlan.minLength,5,3,10);
     const plan=checkpoint?.plan||{minLength:minimum,maxLength:bounded(requestedPlan.maxLength,10,minimum,10),
@@ -2694,7 +2837,8 @@
       send({ok:false,reason:"window-too-large"});return;
     }
     const boxKey=JSON.stringify(box);
-    const saved=target.resumeId==null?null:_lexiconContinuation;
+    const language=target.plan?.mode==="language";
+    const saved=target.resumeId==null?null:language?_matrixLanguageContinuation:_lexiconContinuation;
     if(target.resumeId!=null&&(!saved||saved.id!==target.resumeId||saved.source!==source||saved.axis!==axis||saved.scope!==scope||saved.boxKey!==boxKey)){
       send({ok:false,reason:"continuation-unavailable"});return;
     }
@@ -2705,13 +2849,15 @@
       send({ok:true,pending:true,phase:"lexicon",box});
       const lexicon=await guidedLoadDynamicLexicon();if(cancelled())return;
       if(!lexicon){send({ok:false,reason:"lexicon-unavailable"});return;}
-      const plan=saved?.checkpoint.plan||target.plan||{},language=plan.mode==="language";
+      const plan=saved?.checkpoint.plan||target.plan||{};
       const result=await scanMatrixLexicon(axis,box,lexicon,cancelled,coverage=>send({ok:true,pending:true,phase:"scan",coverage}),
         plan,saved?.checkpoint,()=>_lexiconPauseRequest===target.scanId);
       if(!result||cancelled())return;
       const {checkpoint,...payload}=result;
       const continuation=checkpoint?target.scanId:null;
-      if(!language)_lexiconContinuation=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
+      const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
+      if(language)_matrixLanguageContinuation=next;
+      else _lexiconContinuation=next;
       send({ok:true,pending:false,...payload,continuation,origin:{term:norm(st.raw),corpus:scope,corpusId:CORPUS_ID[scope],skip:axis.skip,dir:axis.dir,start:axis.start}});
     }catch(_){if(!cancelled())send({ok:false,reason:"scan-failed"});}
   }

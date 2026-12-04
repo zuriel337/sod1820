@@ -22,6 +22,9 @@ export const NOW_PUBLIC_CHANNELS_2029 = Object.freeze({
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const date = value => Number.isFinite(Date.parse(value || "")) ? new Date(value).toISOString() : null;
 const text = value => redactGroupText(stripHtml(String(value || "")));
+// Text the site's owner published in a public channel (channel_updates) is shown whole: no length cap (ZURIEL, 4.12.2026). The 1200-character
+// bound of redactGroupText stays for group sources and approved-series excerpts; privacy redaction of links, e-mails and phones still applies.
+const channelText = value => redactGroupText(stripHtml(String(value || "")), { maxLength: Infinity });
 
 // URL syntax is not publication proof: destinations re-enter their existing
 // public readers. Unmapped Legacy landings stay readable as text, not fake links.
@@ -53,12 +56,12 @@ export function publicNowMediaKind(value) {
 export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
   if (!UUID.test(row?.id || "") || !NOW_PUBLIC_CHANNELS_2029[row.channel] || row.status !== "live" || row.page_only !== false
     || row.expires_at && (!date(row.expires_at) || Date.parse(row.expires_at) <= now)) return null;
-  const body = text(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
+  const body = channelText(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
   if (!at || !body && !mediaHref) return null;
   const label = body || `${publicNowMediaKind(mediaHref) === "video" ? "סרטון" : publicNowMediaKind(mediaHref) === "audio" ? "הקלטה" : "תמונה"} · ${NOW_PUBLIC_CHANNELS_2029[row.channel]}`;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
     sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
-    fullTextTruncated: body.length === 1200,
+    fullTextTruncated: false,
     creator: NOW_PUBLIC_CHANNELS_2029[row.channel], at, arrivalAt: at, recordedAt: at,
     sourceRef: `channel_updates:${row.id}`, publicState: "published_channel_update",
     href: publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
