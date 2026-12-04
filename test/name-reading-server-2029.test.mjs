@@ -394,7 +394,8 @@ test("quota: a request with no identity at all fails closed; the address is neve
   assert.deepEqual([world.gateCalls.length, world.modelBodies.length], [0, 0]);
   const viaIp = await call(bare, { "x-forwarded-for": "192.0.2.50" });
   assert.equal(viaIp.error, undefined, "no visitor id: the address is the identity (existing behaviour)");
-  assert.equal(world.quotaChecks.filter((c) => c.p_identity.startsWith("ip:")).length, 0, "the address is not also counted as a second guard");
+  assert.equal(world.gateCalls.length, 1, "the address is the identity here, so it is not also counted as a second guard");
+  assert.equal(world.quotaChecks.length, 0, "no quota decision outside the unified gate");
   assert.equal((await call(bare, { "x-forwarded-for": "192.0.2.50" })).error, "quota");
 });
 
@@ -426,7 +427,9 @@ test("quota: one source for the numbers; the policy runs through the existing ga
   const edge = read("supabase/functions/ai-analyze/index.ts");
   assert.match(edge, /nameReadingBudgetKey\(identity\)/);
   assert.match(edge, /nameReq \? nameReadingDailyLimit\(tier\)/);
-  assert.match(edge, /checkQuota\(nameReadingBudgetKey\(`ip:\$\{ip\}`\), "anon", NAME_READING_QUOTA\.guestIpDaily\)/);
+  assert.match(edge, /p_identity: nameReadingBudgetKey\(`ip:\$\{ip\}`\),[\s\S]{0,120}p_budget_limit_override: NAME_READING_QUOTA\.guestIpDaily/);
+  const gateBlock = edge.slice(edge.indexOf('const isCollection = kind === "research"'), edge.indexOf("const wantLong = !!body?.long"));
+  assert.equal(gateBlock.includes("await checkQuota("), false, "no parallel quota decision outside the unified gate (scripts/test-server-capability-gate.mjs)");
   assert.match(edge, /function serverClientIp\(req: Request\)/);
   assert.doesNotMatch(edge, /body\?\.ip\b|body\.ip\b/, "the address is never taken from the request body");
   assert.deepEqual([NAME_READING_QUOTA.guest, NAME_READING_QUOTA.user, NAME_READING_QUOTA.guestIpDaily], [1, 1, 3]);

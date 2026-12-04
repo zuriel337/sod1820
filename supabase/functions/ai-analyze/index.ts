@@ -4292,11 +4292,26 @@ Deno.serve(async (req: Request) => {
 
     // Name readings, guests only: a visitor_id is chosen by the client, so clearing storage or sending a new id would otherwise mint a fresh free reading.
     // The server therefore also counts the guest per network address (a small daily ceiling, so a shared network is not locked out by one person) in the
-    // same ai_quota_check / ai_usage mechanism. Taken only after the visitor unit was granted; a registered account or an admin never reaches it.
+    // same server gate (fn_capability_execution_gate_v1 → ai_quota_check / ai_usage) — never a parallel quota decision. Taken only after the visitor unit
+    // was granted; a registered account or an admin never reaches it. The gate is a safety boundary: if it is unavailable the reading fails closed.
     if (nameReq && tier === "anon" && !identity.startsWith("ip:")) {
       const ip = serverClientIp(req);
-      const ipQuota = ip ? await checkQuota(nameReadingBudgetKey(`ip:${ip}`), "anon", NAME_READING_QUOTA.guestIpDaily) : null;
-      if (ipQuota && !ipQuota.allowed) {
+      const ipGate = ip ? await traceRpc("fn_capability_execution_gate_v1", {
+        p_capability: `ai-analyze:${kind || "analyze"}`,
+        p_flag_key: null,
+        p_required_entitlement: "public",
+        p_user_ref: null,
+        p_visitor: null,
+        p_identity: nameReadingBudgetKey(`ip:${ip}`),
+        p_budget_kind: "ai_quota",
+        p_budget_tier: "anon",
+        p_budget_limit_override: NAME_READING_QUOTA.guestIpDaily,
+      }) : null;
+      if (ip && !ipGate) {
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "gate_unavailable");
+        return json({ analysis: null, engine, error: "gate_unavailable", message: "בדיקת הגישה והתקציב אינה זמינה כרגע. נסו שוב בעוד רגע.", trace_id: activeTrace?.traceId || null }, 200);
+      }
+      if (ipGate && ipGate.allowed !== true) {
         await finishOperationalTrace(activeTrace, "access_filtered", "quota");
         return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: NAME_READING_QUOTA.guest, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
       }
