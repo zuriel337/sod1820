@@ -38,7 +38,7 @@ test("no provider call on render: one analyze call, only inside the click handle
   assert.match(body, /const run = async/);
   for (const m of body.matchAll(/useEffect\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(|emit\(/);
   // The one import from the API module is the disclosure text; the component never touches the transport itself.
-  assert.match(comp, /import \{ NAME_AI_DISCLOSURE \} from "..\/..\/lib\/supabaseApi2029\.js";/);
+  assert.match(comp, /import \{ NAME_AI_DISCLOSURE, NAME_GUEST_INVITATION \} from "..\/..\/lib\/supabaseApi2029\.js";/);
   assert.doesNotMatch(body.replace(/^import .*$/gm, ""), /functions\.invoke|KIND_HINT|SYSTEM\s*=|api\.anthropic|generativelanguage|localStorage|sessionStorage|supabase/);
   assert.match(body, /onClick=\{\(\) => run\(lens\)\}/);
 });
@@ -124,6 +124,23 @@ test("disclosure: one approved text, shown before any name leaves the page, on e
   const multi = read("src/components/NameMultiSearch.jsx");
   assert.equal([...multi.matchAll(/\{NAME_AI_DISCLOSURE\}/g)].length, 2, "suggestion and research summary");
   assert.ok(!multi.includes("יועבר לספק"), "no second copy of the text");
+});
+
+test("quota presentation: one source for the invitation, guests only, existing sign-in entry, nothing stored, no client-side counting", () => {
+  const api = read("src/lib/supabaseApi2029.js");
+  assert.equal([...api.matchAll(/NAME_GUEST_INVITATION = '/g)].length, 1);
+  assert.match(api, /NAME_GUEST_INVITATION = 'רוצה לגלות עוד על השם שלך\? הירשם בחינם וקבל ניתוח נוסף היום וניתוח חדש בכל יום\.';/);
+  const body = code(comp);
+  assert.ok(!comp.includes("רוצה לגלות עוד"), "the text is not copied into the component");
+  assert.match(body, /\{guestSpent && owner === "guest" \? <div className="sod29-name-ai-invite"/);
+  assert.match(body, /href=\{`\/login\?returnTo=\$\{encodeURIComponent\(/, "the existing sign-in entry with a return to this page");
+  assert.doesNotMatch(body, /localStorage|sessionStorage|document\.cookie|indexedDB/, "the guest state lives in memory only");
+  assert.match(body, /if \(guestSpent && owner === "guest"\) \{/);
+  assert.match(body, /setGuestSpent\(false\)/);
+  assert.doesNotMatch(body, /used\s*\+\+|used\s*\+=|quotaLeft|remaining\s*=/, "the client never counts quota; it only shows what the server answered");
+  const api2 = code(api);
+  assert.match(api2, /quota: \{ tier: data\.tier \|\| null, used: data\.used \?\? null, limit: data\.limit \?\? null \}/);
+  assert.match(api2, /reading_quota/);
 });
 
 test("NameMultiSearch (legacy name_lab path): both AI calls skip the style-learning log; no capability is removed", () => {

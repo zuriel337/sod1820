@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
-import { NAME_AI_DISCLOSURE } from "../../lib/supabaseApi2029.js";
+import { NAME_AI_DISCLOSURE, NAME_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
 import { emit } from "../../lib/events.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import "./calculatorNameAnalysis2029.css";
@@ -32,7 +32,8 @@ const LENSES = Object.freeze({
 export const NAME_ANALYSIS_LENSES = Object.freeze(Object.keys(LENSES));
 const LABEL_LINE = /^([^—\n]{2,24}?)\s+—\s*(.*)$/u;
 const FAILURE_NOTE = Object.freeze({
-  quota: "המכסה להיום הסתיימה. החישוב עצמו תקין.",
+  quota: "ניתוח קריאת השם להיום נוצל. ניתוח חדש יתאפשר מחר. החישוב עצמו תקין.",
+  quota_guest: "הניתוח ללא הרשמה כבר נוצל. החישוב עצמו תקין.",
   no_material: "אין עדיין ביטויים ששווים לשם הזה במאגר, ולכן אין על מה לבסס קריאה.",
   contract: "הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין.",
   availability: "היכולת הזו אינה פתוחה כרגע.",
@@ -41,7 +42,7 @@ const FAILURE_NOTE = Object.freeze({
   content_guard: "לא התקבלה קריאה שעומדת בגבולות התוכן. אפשר לנסות שוב.",
   method_not_available: "הקריאה אינה זמינה בשיטה שנבחרה. אפשר לבחור שיטה אחרת.",
 });
-const failureNote = (error) => FAILURE_NOTE[error] || "אין תשובה כרגע. החישוב עצמו תקין.";
+const failureNote = (error, guest = false) => FAILURE_NOTE[error === "quota" && guest ? "quota_guest" : error] || "אין תשובה כרגע. החישוב עצמו תקין.";
 
 // The reading arrives as lines ("החוט המשותף — …"); show each label as a label, keep the text as written.
 function Reading({ text }) {
@@ -74,6 +75,9 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
   const owner = user?.id || "guest";
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(null);
+  // Presentation only, never persisted: set when the server says this guest's one reading is spent. The server stays the authority (a refresh clears
+  // this bit, the next click is simply refused again), and a reading already on screen is never re-requested.
+  const [guestSpent, setGuestSpent] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const alive = useRef(true);
   const requestRef = useRef(0);
@@ -89,6 +93,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
     window.addEventListener("pagehide", wipeMemo);
     return () => window.removeEventListener("pagehide", wipeMemo);
   }, [owner]);
+  useEffect(() => { setGuestSpent(false); }, [owner]);
   useEffect(() => {
     requestRef.current += 1;
     setBusy(null);
@@ -107,6 +112,11 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
     if (busy) return;
     const key = memoKey(lens);
     if (!again && sessionMemo.has(key)) { setResults((r) => ({ ...r, [lens]: sessionMemo.get(key) })); return; }
+    // A guest whose one reading is spent gets the invitation instead of a request; a registered account's budget is checked by the server only.
+    if (guestSpent && owner === "guest") {
+      if (!again) setResults((r) => ({ ...r, [lens]: r[lens]?.ok ? r[lens] : { ok: false, error: "quota" } }));
+      return;
+    }
     const id = ++requestRef.current;
     const startedOwner = owner;
     const startedGeneration = memoGeneration;
@@ -119,6 +129,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
       outcome = await analyze({ kind: LENSES[lens].kind, again, surface: `${surface}:name-reading`, nameReading: { expression, methodKey, domain: LENSES[lens].domain || "", isCurrent: current } }) || outcome;
     } catch { /* keep the unavailable outcome */ }
     if (!current()) return;
+    if (owner === "guest" && outcome?.quota?.tier === "anon" && (outcome.ok ? outcome.quota.limit != null && outcome.quota.used >= outcome.quota.limit : outcome.error === "quota")) setGuestSpent(true);
     const value = outcome?.ok ? { ok: true, analysis: outcome.analysis, evidence: outcome.evidence || null } : { ok: false, error: outcome?.error || "unavailable" };
     if (value.ok) {
       if (sessionMemo.size >= MEMO_MAX) sessionMemo.delete(sessionMemo.keys().next().value);
@@ -147,7 +158,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
     {Object.keys(results).filter((lens) => LENSES[lens]).map((lens) => {
       const def = LENSES[lens];
       const value = results[lens];
-      if (value && value.ok === false) return <p key={lens} className="sod29-name-ai-note" role="status">{def.title}: {failureNote(value.error)}</p>;
+      if (value && value.ok === false) return <p key={lens} className="sod29-name-ai-note" role="status">{def.title}: {failureNote(value.error, owner === "guest")}</p>;
       if (!value?.ok) return null;
       return <div key={lens} className="sod29-name-ai-result">
         <b>{def.title}</b>
@@ -161,8 +172,12 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
       </div>;
     })}
     {/* below the finished readings and in arrival order: a finished reading never moves when the status line goes away; a first reading reserves about its own height while it is written, so what follows the section does not jump when it arrives (CLS) */}
-    {busy ? <div className={`sod29-name-ai-pending${results[busy]?.ok ? "" : " is-reserving"}`}>
+    {busy ? <div className={`sod29-name-ai-pending${results[busy]?.ok ? "" : " is-reserving"}${owner === "guest" && !results[busy]?.ok ? " is-guest" : ""}`}>
       <p className="sod29-name-ai-note" role="status">{LENSES[busy].title}: השרת קורא את הערכים מהמנוע ואז כותב את הקריאה · <span className="sod29-name-ai-clock">{seconds} שניות</span></p>
+    </div> : null}
+    {guestSpent && owner === "guest" ? <div className="sod29-name-ai-invite" role="note">
+      <p>{NAME_GUEST_INVITATION}</p>
+      <a href={`/login?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`}>הירשם בחינם</a>
     </div> : null}
     {community && keys.some(lens => results[lens]?.ok) ? <p className="sod29-name-ai-question">איזה מהביטויים האלה מדבר אליך?</p> : null}
   </section>;

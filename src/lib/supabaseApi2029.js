@@ -717,6 +717,8 @@ function aiInteractionId() {
 // kind and domain — an older server's generic analysis is therefore never shown as a reading. Always returns an envelope, never a bare string.
 export const NAME_READING_CONTRACT = 'name-reading-v1';
 // Shown before any name goes to the AI provider (ZURIEL 4.12.2026) — one text for every surface that sends a name.
+// Shown to a guest the moment the one reading without registration is used (ZURIEL 4.12.2026).
+export const NAME_GUEST_INVITATION = 'רוצה לגלות עוד על השם שלך? הירשם בחינם וקבל ניתוח נוסף היום וניתוח חדש בכל יום.';
 export const NAME_AI_DISCLOSURE = 'השם שהוזן יועבר לספק הבינה המלאכותית לצורך הקריאה. התוצאה היא פרשנות סמלית בלבד, ולא קביעה על האדם או תחזית עתידית.';
 async function getNameReading({ kind, nameReading, again, surface }) {
   const refuse = (error) => ({ ok: false, error });
@@ -734,13 +736,14 @@ async function getNameReading({ kind, nameReading, again, surface }) {
     if (error) return refuse('unavailable');
     if (data?.error === 'quota') {
       try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
-      return refuse('quota');
+      return { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null } };
     }
     if (data?.error) return refuse(String(data.error));
     const accepted = data?.reading_contract === NAME_READING_CONTRACT && data?.reading_kind === kind
       && (data?.reading_domain || '') === domain && typeof data?.analysis === 'string' && data.analysis.trim();
     if (!accepted) return refuse('contract');
-    return { ok: true, analysis: data.analysis, evidence: data.evidence || null };
+    const spent = data?.reading_quota;
+    return { ok: true, analysis: data.analysis, evidence: data.evidence || null, quota: spent ? { tier: spent.tier || null, used: spent.used ?? null, limit: spent.limit ?? null } : null };
   } catch { return refuse('unavailable'); }
 }
 

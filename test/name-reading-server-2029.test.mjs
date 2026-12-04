@@ -10,6 +10,7 @@ import { build } from "esbuild";
 import {
   NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, nameReadingViolations, evidencePhraseAllowed,
   loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, normalizeForScan,
+  NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit,
 } from "../supabase/functions/_shared/nameReading.js";
 import { COMMUNITY_CARD_EXCLUDED_WORDS, communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
 
@@ -17,7 +18,17 @@ const edgePath = new URL("../supabase/functions/ai-analyze/index.ts", import.met
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 // ── fake world ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0 };
+const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" };
+// Stateful stand-in for ai_quota_check / the gate budget (same rules as the live function: admin and an empty identity are not limited; the unit is taken atomically).
+const spendUnit = (identity, tier, limit) => {
+  if (!identity) return { allowed: true, used: 0, limit: null, tier: "unknown" };
+  if (tier === "admin") return { allowed: true, used: 0, limit: null, tier };
+  const lim = limit ?? 2;
+  const n = world.usage.get(identity) || 0;
+  if (n >= lim) return { allowed: false, used: n, limit: lim, tier };
+  world.usage.set(identity, n + 1);
+  return { allowed: true, used: n + 1, limit: lim, tier };
+};
 const profileRows = (value) => [
   { method_key: "רגיל", display_label: "רגיל", computed_value: value, lifecycle_active: true, required_entitlement: "public" },
   { method_key: "מילוי", display_label: "מילוי", computed_value: value + 87, lifecycle_active: true, required_entitlement: "public" },
@@ -34,7 +45,14 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input?.url || input);
   const body = init?.body ? JSON.parse(init.body) : null;
-  if (url.includes("/rpc/fn_capability_execution_gate_v1")) { world.gateCalls.push(body); return jsonResponse(world.gate ?? { allowed: true, budget: { allowed: true } }); }
+  if (url.includes("/auth/v1/user")) return world.authUser ? jsonResponse({ id: world.authUser }) : jsonResponse({}, 401);
+  if (url.includes("/rest/v1/users")) return jsonResponse([{ role: world.role }]);
+  if (url.includes("/rpc/ai_quota_check")) { world.quotaChecks.push(body); return jsonResponse(spendUnit(body.p_identity, body.p_tier, body.p_limit_override)); }
+  if (url.includes("/rpc/fn_capability_execution_gate_v1")) {
+    world.gateCalls.push(body);
+    if (world.sim) { const budget = spendUnit(body.p_identity, body.p_budget_tier, body.p_budget_limit_override); return jsonResponse({ allowed: budget.allowed, availability: { allowed: true }, entitlement: { allowed: true }, budget }); }
+    return jsonResponse(world.gate ?? { allowed: true, budget: { allowed: true } });
+  }
   if (url.includes("/rpc/fn_method_profile")) { world.rpcCalls.push(["profile", body.p_phrase]); return jsonResponse(world.profiles[body.p_phrase] ?? profileRows(156)); }
   if (url.includes("/rpc/fn_number_lookup")) { world.rpcCalls.push(["lookup", body.p_value, url]); return jsonResponse(world.lookupRows[body.p_value] ?? world.lookupRows.default ?? []); }
   if (url.includes("/rpc/metatron_context")) { world.metatron += 1; return jsonResponse({}); }
@@ -62,10 +80,10 @@ test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
   Object.assign(world, { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
-    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {} }, patch);
+    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" }, patch);
 };
-const call = async (body) => {
-  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+const call = async (body, headers = {}) => {
+  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }));
   return res.json();
 };
 const nameBody = (over = {}) => ({ kind: "name_destiny", contract: NAME_READING_CONTRACT, visitor_id: "v-test", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" }, ...over });
@@ -172,7 +190,8 @@ test("handler: facts from the client are ignored; engine / fast / long cannot ch
   assert.match(prompt, /הנושא: יוסף/, "the subject is the validated name, not the caller's text");
   assert.equal(world.modelBodies[0].model, "claude-haiku-4-5", "fast tier is fixed");
   assert.equal(world.modelBodies[0].max_tokens, 800, "no long mode");
-  assert.equal(world.gateCalls[0].p_budget_limit_override, 30, "fast budget, not the deep one");
+  assert.equal(world.gateCalls[0].p_budget_limit_override, 1, "the name-reading budget (one per day), not the fast or the deep one");
+  assert.equal(world.gateCalls[0].p_identity, "v:v-test:n", "its own budget key — it never spends another tool's quota");
 });
 
 test("handler: a malformed request is refused BEFORE the gate (no quota unit, no engine read, no model call)", async () => {
@@ -198,7 +217,7 @@ test("handler: a closed capability stops everything — no evidence read, no mod
   assert.equal(res.analysis, null);
   assert.equal(res.error, "availability");
   assert.deepEqual([world.rpcCalls.length, world.modelBodies.length, world.tokenRows.length], [0, 0, 0]);
-  reset({ gate: { allowed: false, availability: { allowed: true }, entitlement: { allowed: true }, budget: { allowed: false, used: 30, limit: 30, tier: "anon" } } });
+  reset({ gate: { allowed: false, availability: { allowed: true }, entitlement: { allowed: true }, budget: { allowed: false, used: 1, limit: 1, tier: "anon" } } });
   assert.equal((await call(nameBody())).error, "quota");
 });
 
@@ -289,4 +308,128 @@ test("client and server speak the same contract string and the closed domain lis
   assert.match(api, new RegExp(`NAME_READING_CONTRACT = '${NAME_READING_CONTRACT}'`));
   const comp = read("src/components/gematria2029/CalculatorNameAnalysis2029.jsx");
   for (const domain of ["זוגיות", "דרך ופרנסה"]) assert.match(comp, new RegExp(`domain: "${domain}"`));
+});
+
+// ── daily quota (ZURIEL 4.12.2026): guest 1 · registered 1 per day · one shared budget for all four readings and "another angle" ───────────────
+const okReading = (n = 1) => ({ models: Array.from({ length: n }, () => ({ text: CLEAN_DESTINY })) });
+const DOMAIN_REQ = (domain) => ({ expression: "יוסף", methodKey: "רגיל", domain });
+const LENS_BODIES = [
+  { kind: "name_lab" }, { kind: "name_destiny" },
+  { kind: "name_domain", name_request: DOMAIN_REQ("זוגיות") },
+  { kind: "name_domain", name_request: DOMAIN_REQ("דרך ופרנסה") },
+];
+const asUser = { authorization: "Bearer user-session-token" };
+const UID_A = "11111111-2222-4333-8444-555555555555";
+
+test("quota: a guest gets ONE reading; the next request — any lens, any 'another angle' — is refused before any model work", async () => {
+  reset({ sim: true, ...okReading(4) });
+  const net = { "cf-connecting-ip": "203.0.113.7" };
+  const first = await call(nameBody({ kind: "name_destiny" }), net);
+  assert.equal(first.error, undefined);
+  assert.deepEqual(first.reading_quota, { tier: "anon", used: 1, limit: 1 }, "the answer tells the client the guest unit is now spent");
+  const modelsAfterFirst = world.modelBodies.length;
+  for (const lens of [...LENS_BODIES, { kind: "name_destiny", again: true }]) {
+    const res = await call(nameBody(lens), net);
+    assert.equal(res.error, "quota", JSON.stringify(lens));
+    assert.equal(res.analysis, null);
+    assert.equal(res.surface, "name");
+    assert.equal(res.tier, "anon");
+    assert.equal(res.limit, 1);
+    assert.equal(res.message, NAME_READING_QUOTA_MESSAGES.anon);
+  }
+  assert.equal(world.modelBodies.length, modelsAfterFirst, "a refused request makes no model call");
+  assert.equal(world.tokenRows.length, 1, "and spends no cost row");
+});
+
+test("quota: all four readings and 'another angle' spend the SAME unit (one budget key, not one per reading)", async () => {
+  const TEXT = {
+    name_lab: "חוט משותף של חום וקרבה בין הביטויים.",
+    name_destiny: CLEAN_DESTINY,
+    "name_domain|זוגיות": 'החוט המשותף — "כוס יין" מחבר חום וקרבה.\nזוגיות — יש בשם רמז לקשר של נתינה.\nמסר — לתת מקום לקרבה.',
+    "name_domain|דרך ופרנסה": 'החוט המשותף — "כוס יין" מחבר חום ועשייה.\nדרך — יש בשם רמז לעשייה של נתינה.\nמסר — לתת מקום לעשייה.'.replace("דרך —", "דרך ופרנסה —"),
+  };
+  for (const first of LENS_BODIES) {
+    const text = TEXT[first.kind === "name_domain" ? `name_domain|${first.name_request.domain}` : first.kind];
+    reset({ sim: true, models: [{ text }, { text: CLEAN_DESTINY }] });
+    assert.equal((await call(nameBody(first))).error, undefined, JSON.stringify(first));
+    assert.deepEqual([...new Set(world.gateCalls.map((c) => c.p_identity))], ["v:v-test:n"]);
+    assert.equal((await call(nameBody({ kind: "name_destiny", again: true }))).error, "quota", "'another angle' is a new unit");
+  }
+});
+
+test("quota: a registered account has its own identity — one more reading the day it registers, then one per day; admin is not limited", async () => {
+  reset({ sim: true, ...okReading(6) });
+  assert.equal((await call(nameBody())).error, undefined);          // the guest reading
+  assert.equal((await call(nameBody())).error, "quota");             // the guest is spent
+  world.authUser = UID_A;                                            // …registers (same device, same visitor_id)
+  const fresh = await call(nameBody(), asUser);
+  assert.equal(fresh.error, undefined, "registering gives a new reading the same day");
+  assert.deepEqual(fresh.reading_quota, { tier: "user", used: 1, limit: 1 });
+  assert.equal(world.gateCalls.at(-1).p_identity, `u:${UID_A}:n`);
+  const second = await call(nameBody({ kind: "name_domain", name_request: DOMAIN_REQ("זוגיות") }), asUser);
+  assert.equal(second.error, "quota");
+  assert.equal(second.tier, "user");
+  assert.equal(second.message, NAME_READING_QUOTA_MESSAGES.user, "a registered account is told it renews tomorrow, not invited to register");
+  assert.doesNotMatch(second.message, /הירשמו/);
+  reset({ sim: true, ...okReading(3), authUser: UID_A, role: "admin" });
+  for (let i = 0; i < 3; i += 1) assert.equal((await call(nameBody(), asUser)).error, undefined);
+  assert.equal(world.gateCalls.at(-1).p_budget_limit_override, null);
+});
+
+test("quota: the guest unit cannot be reset by changing visitor_id — the server also counts the network address", async () => {
+  reset({ sim: true, ...okReading(8) });
+  const results = [];
+  for (let i = 0; i < 5; i += 1) results.push((await call(nameBody({ visitor_id: `rotated-${i}` }), { "cf-connecting-ip": "198.51.100.9", "x-forwarded-for": `10.0.0.${i}` })).error ?? "ok");
+  assert.deepEqual(results, ["ok", "ok", "ok", "quota", "quota"], `at most ${NAME_READING_QUOTA.guestIpDaily} fresh guest identities per address per day, whatever the forwarded chain says`);
+  assert.equal(world.modelBodies.length, 3);
+  assert.equal((await call(nameBody({ visitor_id: "other-net" }), { "cf-connecting-ip": "198.51.100.10" })).error, undefined, "another address is unaffected");
+  assert.equal((await call(nameBody({ visitor_id: "other-net" }), { "cf-connecting-ip": "198.51.100.11" })).error, "quota", "the same visitor on another address is still one reading");
+});
+
+test("quota: a request with no identity at all fails closed; the address is never read from the body and is not counted twice", async () => {
+  reset({ sim: true, ...okReading(2) });
+  const bare = { kind: "name_destiny", contract: NAME_READING_CONTRACT, name_request: DOMAIN_REQ("") };
+  const res = await call({ ...bare, ip: "1.2.3.4", visitor_id: "" });
+  assert.equal(res.error, "quota");
+  assert.deepEqual([world.gateCalls.length, world.modelBodies.length], [0, 0]);
+  const viaIp = await call(bare, { "x-forwarded-for": "192.0.2.50" });
+  assert.equal(viaIp.error, undefined, "no visitor id: the address is the identity (existing behaviour)");
+  assert.equal(world.quotaChecks.filter((c) => c.p_identity.startsWith("ip:")).length, 0, "the address is not also counted as a second guard");
+  assert.equal((await call(bare, { "x-forwarded-for": "192.0.2.50" })).error, "quota");
+});
+
+test("quota: the internal corrective retry never takes a second unit; a reading that is shown took exactly one", async () => {
+  reset({ sim: true, models: [{ text: BAD_DESTINY }, { text: CLEAN_DESTINY }] });
+  const res = await call(nameBody());
+  assert.equal(res.analysis, CLEAN_DESTINY);
+  assert.equal(world.modelBodies.length, 2);
+  assert.equal(world.gateCalls.length, 1);
+  assert.equal(world.usage.get("v:v-test:n"), 1);
+});
+
+test("quota: other AI budgets are untouched — the legacy name_lab keeps the fast budget, and a name reading never spends it", async () => {
+  reset({ sim: true, models: [{ text: "ניתוח." }, { text: CLEAN_DESTINY }] });
+  await call({ kind: "name_lab", subject: "דני", facts: "ערכי המנוע: רגיל=64", fast: true, visitor_id: "v-fast" });
+  assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], ["v:v-fast:f", 30]);
+  await call(nameBody({ visitor_id: "v-fast" }));
+  assert.equal(world.usage.get("v:v-fast:f"), 1, "the reading did not touch the fast pool");
+  assert.equal(world.usage.get("v:v-fast:n"), 1);
+});
+
+test("quota: KNOWN, pending the quota owner's refund decision — a request that ends without a valid reading still spent its unit", async () => {
+  reset({ sim: true, models: [{ text: BAD_DESTINY }, { text: BAD_DESTINY }] });
+  assert.equal((await call(nameBody())).error, "content_guard");
+  assert.equal(world.usage.get("v:v-test:n"), 1, "documented gap: contract-v5-package §1 (a refund is a proposal, not implemented)");
+});
+
+test("quota: one source for the numbers; the policy runs through the existing gate and ai_quota_check, not a second counter", () => {
+  const edge = read("supabase/functions/ai-analyze/index.ts");
+  assert.match(edge, /nameReadingBudgetKey\(identity\)/);
+  assert.match(edge, /nameReq \? nameReadingDailyLimit\(tier\)/);
+  assert.match(edge, /checkQuota\(nameReadingBudgetKey\(`ip:\$\{ip\}`\), "anon", NAME_READING_QUOTA\.guestIpDaily\)/);
+  assert.match(edge, /function serverClientIp\(req: Request\)/);
+  assert.doesNotMatch(edge, /body\?\.ip\b|body\.ip\b/, "the address is never taken from the request body");
+  assert.deepEqual([NAME_READING_QUOTA.guest, NAME_READING_QUOTA.user, NAME_READING_QUOTA.guestIpDaily], [1, 1, 3]);
+  assert.equal(nameReadingBudgetKey(""), "");
+  assert.equal(nameReadingDailyLimit("admin"), null);
 });

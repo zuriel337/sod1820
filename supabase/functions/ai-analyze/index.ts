@@ -11,7 +11,7 @@ import { normalizeElsMatrixReadingAction } from "../_shared/elsMatrixReadingActi
 import { ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence } from "../_shared/elsRazielOccurrenceContext.js";
 import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/elsRazielReadingContext.js";
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
-import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction } from "../_shared/nameReading.js";
+import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -973,6 +973,12 @@ async function resolveIdentity(req: Request, body: any): Promise<{ identity: str
   if (vid) return { identity: `v:${vid}`, tier: "anon" };
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   return { identity: ip ? `ip:${ip}` : "", tier: "anon" };
+}
+// Network address as seen by the platform, never from the request body. Platform-set headers are preferred over the raw forwarded chain;
+// which header the platform really sets is an acceptance item (see the name-reading package) — a client-sent value must not decide it.
+function serverClientIp(req: Request): string {
+  const first = (v: string | null) => (v || "").split(",")[0].trim().slice(0, 64);
+  return first(req.headers.get("cf-connecting-ip")) || first(req.headers.get("x-real-ip")) || first(req.headers.get("x-forwarded-for"));
 }
 
 // ===== Trusted internal channel (WhatsApp transport adapter) — RAZIEL_WHATSAPP_2029_NATIVE_CUTOVER_V2 =====
@@ -4192,8 +4198,15 @@ Deno.serve(async (req: Request) => {
     const gateStartedAt = new Date().toISOString();
     const verifiedUserRef = identity.startsWith("u:") ? identity.slice(2) : null;
     const verifiedVisitor = identity.startsWith("v:") ? identity.slice(2) : null;
-    const budgetIdentity = !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
-    const budgetLimitOverride = isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
+    // Name readings spend their own daily budget (one unit per request, shared by all four readings and "another angle"); every other kind is unchanged.
+    const nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : "";
+    if (nameReq && tier !== "admin" && !nameBudgetKey) {
+      // No identity at all (no session, no visitor id, no network address): ai_quota_check would allow an unnamed caller, so a name reading fails closed.
+      await finishOperationalTrace(activeTrace, "access_filtered", "quota");
+      return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
+    }
+    const budgetIdentity = nameReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
+    const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
     const gate = await traceRpc("fn_capability_execution_gate_v1", {
       p_capability: `ai-analyze:${kind || "analyze"}`,
       // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
@@ -4252,11 +4265,13 @@ Deno.serve(async (req: Request) => {
         return json({
           analysis: null,
           error: "quota",
-          surface: isDeep ? "deep" : "fast",
+          surface: nameReq ? "name" : isDeep ? "deep" : "fast",
           tier: q.tier || tier,
           used: q.used ?? null,
           limit: q.limit ?? null,
-          message: isDeep
+          message: nameReq
+            ? (tier === "anon" ? NAME_READING_QUOTA_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.user)
+            : isDeep
             ? "הגעת ל-2 ניתוחי-ה-AI המעמיקים שלך להיום. הניתוח המהיר עדיין פתוח — והמכסה המעמיקה מתחדשת מחר."
             : tier === "anon"
               ? "הגעת למכסת ה-AI המהיר היומית (נדיבה). הירשמו בחינם להמשך חלק ולשמירת ההיסטוריה."
@@ -4273,6 +4288,18 @@ Deno.serve(async (req: Request) => {
           : "הגישה ליכולת הזו אינה זמינה לחשבון הנוכחי.",
         trace_id: activeTrace?.traceId || null,
       }, 200);
+    }
+
+    // Name readings, guests only: a visitor_id is chosen by the client, so clearing storage or sending a new id would otherwise mint a fresh free reading.
+    // The server therefore also counts the guest per network address (a small daily ceiling, so a shared network is not locked out by one person) in the
+    // same ai_quota_check / ai_usage mechanism. Taken only after the visitor unit was granted; a registered account or an admin never reaches it.
+    if (nameReq && tier === "anon" && !identity.startsWith("ip:")) {
+      const ip = serverClientIp(req);
+      const ipQuota = ip ? await checkQuota(nameReadingBudgetKey(`ip:${ip}`), "anon", NAME_READING_QUOTA.guestIpDaily) : null;
+      if (ipQuota && !ipQuota.allowed) {
+        await finishOperationalTrace(activeTrace, "access_filtered", "quota");
+        return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: NAME_READING_QUOTA.guest, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
+      }
     }
 
     // G3 Replayable Golden: the existing ai-analyze path now emits an explicit
@@ -4623,6 +4650,8 @@ Deno.serve(async (req: Request) => {
         reading_kind: nameReq.kind,
         reading_domain: nameReq.domain || null,
         evidence: publicNameReadingEvidence(nameEvidence),
+        // The unit this reading spent, so the client can invite a guest to register the moment the guest unit is used (no extra request).
+        reading_quota: { tier, used: gate?.budget?.used ?? null, limit: gate?.budget?.limit ?? nameReadingDailyLimit(tier) },
       } : {}),
       trace_id: activeTrace?.traceId || null,
     };

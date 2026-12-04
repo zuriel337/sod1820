@@ -1,17 +1,17 @@
-supabase/functions/_shared/nameReading.js  git:29641d332e17  sha256:2566e484e1ef05da
-supabase/functions/ai-analyze/index.ts  git:b040c25ed10d  sha256:fc77aa6733e35b96
-src/components/gematria2029/CalculatorNameAnalysis2029.jsx  git:61e531ed77aa  sha256:f3d3fc80519c961d
-src/components/gematria2029/calculatorNameAnalysis2029.css  git:e3d20d6843ff  sha256:ea1320aa21372f7f
+supabase/functions/_shared/nameReading.js  git:38fdf711817e  sha256:84ce6dee8c83af99
+supabase/functions/ai-analyze/index.ts  git:cd7464fc3be4  sha256:27c1edf41fbcfcf2
+src/components/gematria2029/CalculatorNameAnalysis2029.jsx  git:6701c17bea32  sha256:a921bef571c1403f
+src/components/gematria2029/calculatorNameAnalysis2029.css  git:61bd7237f8f4  sha256:e923f6976198ddd0
 src/components/NameMultiSearch.jsx  git:a8678d47545c  sha256:1cc8ad45ce5b7281
-src/lib/supabaseApi2029.js  git:2070e6c02ba6  sha256:bdca97ee5f881602
+src/lib/supabaseApi2029.js  git:6b419017d996  sha256:aca35f39b427a099
 src/lib/aiAnalysis.js  git:5eb4ec19387a  sha256:048ab32f53fe1dfc
 src/pages/CommunityCalculator2029Page.jsx  git:45460ec47ca2  sha256:b4c139d576fd38a6
-test/name-reading-server-2029.test.mjs  git:cb37f2ceed16  sha256:5dd1a93e6d9e0bbd
-test/name-reading-account-switch-2029.test.mjs  git:09eebe9dfd31  sha256:4f0da65c076f2f98
-test/calculator-name-analysis-2029.test.mjs  git:31805a1ae744  sha256:dd672b44264889c6
+test/name-reading-server-2029.test.mjs  git:0022df73b541  sha256:aa045aee867cdc88
+test/name-reading-account-switch-2029.test.mjs  git:807e4f4199e1  sha256:80fb2c2d534e108b
+test/calculator-name-analysis-2029.test.mjs  git:f2a8e9442916  sha256:470bbe7dbe34fc03
 test/helpers/ai-analyze-handler.mjs  git:180011a70d7e  sha256:014424f5534a5155
 docs/reviews/name-reading-20261204/real-ai-acceptance/run.mjs  git:637a64cfd4e8  sha256:a15c8393c8faeb3b
-reference bundle (esbuild, neutral, unminified): bytes 670089 sha256 995964b97b64a4ffb9891f2e1abb2b92ed819f2585e68c5a572e20f7bc690047
+reference bundle (esbuild, neutral, unminified): bytes 672844 sha256 96877a2677280778e4d870786616771a67af68abd4f3bb090d0ae5c7aaacd01e
 import { callClaudeReliable } from "../_shared/raziel-reliability.ts";
 import { selectRazielIntelligence, RAZIEL_LEVELS } from "../_shared/razielIntelligence.js";
 import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../_shared/waRazielRender.ts";

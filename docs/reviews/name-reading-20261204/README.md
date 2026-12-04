@@ -23,13 +23,16 @@
 - **שער הסגירה:** `--start` (יומן נקרא) ו־`--declare` הורצו: `DECIDE_OR_FINISH_FIRST` עקב שני ענפים ללא PR וללא בעלים שממתינים להחלטה (`claude/cloud-first-stage2-storage`, `claude/design-compare-preview-337-20261204`) החופפים בתלות ייבוא; אין טענת בעלות פעילה אחרת על הקבצים. מדווח ל־ZURIEL; המשך עבודה קיימת ב־#1660 (טענה פעילה שלי ביומן) אינו נחסם לפי §0.1.6.
 - **תאימות צרכנים:** 788 בדיקות הנוגעות ב־`ai-analyze`: 782 עברו; 6 הכשלים זהים על `origin/main` נקי.
 
+## מכסות קריאת השם (החלטת ZURIEL נוספת, 4.12.2026)
+אורח — קריאה אחת ללא הרשמה; רשום — אחת בכל יום; ארבע האפשרויות ו״זווית אחרת״ חולקות מכסה אחת; ניסיון פנימי של המודל ופתיחה חוזרת של תוצאה על המסך אינם צורכים; ההזמנה להרשמה מוצגת לאורח מיד כשיחידתו נוצלה; מכסות שאר כלי ה־AI לא שונו. מימוש בענף בלבד: מפתח תקציב `:n` בשער הקיים, תקרת כתובת רשת לאורח (3 ליום, ערך אחד בקוד, ממתין להכרעה), כשל סגור בלי זהות, זהות הרשום נפרדת (הרשמה = יחידה נוספת באותו יום). פירוט, סיכונים ועדכון ההחזר למכסה 1: [contract-v5-package.md §0](contract-v5-package.md). **לא נכתב חוק/חוזה/מסד/דגל; לא נפרס.** הפתיחה לציבור נשארת מותנית בהשלמת הקבלה ובאישור השחרור.
+
 ## קבצים
 `supabase/functions/_shared/nameReading.js` (חדש, בעלים יחיד) · `supabase/functions/ai-analyze/index.ts` · `src/lib/supabaseApi2029.js` · `src/lib/aiAnalysis.js` · `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` + `.css` · `src/pages/CommunityCalculator2029Page.jsx` · נמחקו `src/lib/research/nameAnalysisFactPack2029.js`, `nameAnalysisEvidence2029.js` · טסטים: `test/name-reading-server-2029.test.mjs` (חדש, 16), `test/calculator-name-analysis-2029.test.mjs` (9), `test/helpers/ai-analyze-handler.mjs`.
 
 ## בדיקות (הרצה מקומית; CI לפי SHA בדוח)
-- `name-reading-server-2029` 16/16 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים) · `calculator-name-analysis-2029` 11/11 · `name-reading-account-switch-2029` 1/1 (React אמיתי, jsdom).
-- `npm run build` עבר; `test-2029-shell-budget`: PASS, eagerJsGzip 176396 מול baseline 175605 וגבול 176629 (`main` נמדד 176413) — אין גידול.
-- דפדפן ו־CLS: ראו הסעיף שלמעלה. תוצאות הדפדפן: `browser-acceptance-report.json` (הריצה הראשונה, dev); הריצה האחרונה על בנייה אמיתית: 304/304.
+- `name-reading-server-2029` 25/25 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים; 9 בדיקות מכסה עם מונה עם־מצב, כולל בדיקת מוטציה להגנת הכתובת) · `calculator-name-analysis-2029` 12/12 · `name-reading-account-switch-2029` 2/2 (React אמיתי, jsdom; כולל זרימת ההזמנה, רענון והרשמה).
+- `npm run build` עבר (גם עם דגל preview); `test-2029-shell-budget`: PASS, eagerJsGzip 176395 מול baseline 175605 וגבול 176629 (`main` נמדד 176413) — אין גידול.
+- דפדפן ו־CLS: ראו הסעיף שלמעלה. תוצאות הדפדפן: `browser-acceptance-report.json` (הריצה הראשונה, dev); הריצה האחרונה על בנייה אמיתית: 304/304 (כולל המכסה והזמנת ההרשמה), ו־`browser-quota-acceptance-report.json` — 96/96 (זרימת האורח, רענון, ניקוי אחסון, CLS ≤0.01).
 - 6 כשלים בסדרת הצרכנים (788 בדיקות) קיימים גם על `origin/main` נקי: `els-guided-discovery` ×3, `personal-continuity-2029`, `public-launch-closure-preview-guards-2029`, `public-reading-production-artifact` — לא נגעתי.
 - לא נבדק: מכשיר אמיתי; חשבון מחובר אמיתי בדפדפן (מכוסה בבדיקה התנהגותית עם הקשר חשבון מדומה); שרת AI/מודל אמיתי; האתר החי.
 

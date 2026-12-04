@@ -16,6 +16,23 @@ export const NAME_READING_CONTRACT = "name-reading-v1";
 export const NAME_READING_FLAG = "lock_name_reading";
 export const NAME_READING_KINDS = Object.freeze(["name_lab", "name_destiny", "name_domain"]);
 export const NAME_READING_MAX_MODEL_CALLS = 2;
+// Daily quota for name readings (ZURIEL 4.12.2026): ONE shared budget per identity and Israel day for all four readings — "another angle" and every
+// lens spend the same unit. A guest gets one reading; a registered account has its own identity (so registering the same day gives one more) and one per day.
+// guestIpDaily bounds how many fresh guest identities one network address can mint in a day (a client-chosen visitor_id alone is not a hard limit).
+// The unit is taken once per request at the gate; the internal corrective model retry never takes a second one. Other AI budgets are separate keys.
+export const NAME_READING_QUOTA = Object.freeze({ guest: 1, user: 1, guestIpDaily: 3, keySuffix: ":n" });
+export function nameReadingBudgetKey(identity, suffix = NAME_READING_QUOTA.keySuffix) {
+  const id = String(identity || "");
+  return id ? `${id}${suffix}` : "";
+}
+export function nameReadingDailyLimit(tier) {
+  if (tier === "admin") return null;
+  return tier === "user" ? NAME_READING_QUOTA.user : NAME_READING_QUOTA.guest;
+}
+export const NAME_READING_QUOTA_MESSAGES = Object.freeze({
+  anon: "הניתוח ללא הרשמה נוצל. הירשמו בחינם לניתוח נוסף היום.",
+  user: "ניתוח קריאת השם להיום נוצל. ניתוח חדש יתאפשר מחר.",
+});
 export const NAME_READING_LIMITS = Object.freeze({ words: 4, nameChars: 60, wholeMethods: 8, wordMethods: 3, phrases: 12, wordPhrases: 8, factChars: 1900, lookupRows: 400 });
 
 // Closed list of reading domains. The client sends one of these keys; anything else is rejected.

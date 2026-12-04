@@ -23,3 +23,11 @@
 .sod29-name-ai-pending.is-reserving { min-height: 23rem; padding-top: 10px; border-top: 1px solid var(--s29-line); }
 @media (min-width: 900px) { .sod29-name-ai-pending.is-reserving { min-height: 15rem; } }
 .sod29-name-ai-clock { display: inline-block; min-width: 7ch; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the counter never changes where the line wraps (CLS) */
+
+/* guest invitation after the one reading without registration is spent (ZURIEL 4.12.2026): content-width row, never a tall box (Dense Row Law) */
+.sod29-name-ai-invite { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; max-width: 100%; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--s29-line); border-radius: 10px; }
+.sod29-name-ai-invite p { margin: 0; line-height: 1.5; }
+.sod29-name-ai-invite a { font-weight: 700; white-space: nowrap; }
+/* a guest's first reading is also its last: reserve its invitation together with the reading so nothing below moves when both arrive (CLS) */
+.sod29-name-ai-pending.is-reserving.is-guest { min-height: 28rem; }
+@media (min-width: 900px) { .sod29-name-ai-pending.is-reserving.is-guest { min-height: 18rem; } }
