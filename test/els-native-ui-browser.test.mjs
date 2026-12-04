@@ -938,6 +938,56 @@ test('language cancellation discards late dictionary download and permits a fres
   },{realHost:true});
  });
 
+test('phrase discovery resumes its bounded nearby and stride waves without changing matrix identity',
+ { skip: !canRun, timeout: 90000 }, async () => {
+  await withNative({ width: 390, height: 900 }, async page => {
+    await page.evaluate(() => {
+      window.__fixtureResearchProfile = true;
+      window.__forceParentRender();
+    });
+    const cdp = await page.context().newCDPSession(page);
+    if (process.env.ELS_DISCOVERY_MOBILE_CPU) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await openDiscoveryTools(page);
+    const panel = page.getByRole('region', { name: 'גילוי וקשרים במטריצה', exact: true });
+    const base = await page.evaluate(() => window.__state);
+    await panel.getByLabel('מסלול הגילוי', { exact: true }).selectOption('language');
+    await panel.getByRole('button', { name: 'התחל גילוי', exact: true }).click();
+    await page.waitForFunction(() => window.__lens?.ok && !window.__lens.pending);
+    const first = await page.evaluate(() => window.__lens);
+    assert.equal(first.plan.mode, 'language');
+    assert.ok(first.continuation);
+    assert.deepEqual([first.plan.minLength, first.plan.maxLength], [5, 16]);
+    assert.ok(first.coverage.completedSegments > 0 && first.coverage.completedSegments < first.coverage.totalSegments);
+    const resume = panel.getByRole('button', { name: 'המשך סריקה', exact: true });
+    await resume.click();
+    await page.waitForFunction(id => window.__lens?.target.resumeId === id && !window.__lens.pending, first.continuation);
+    const next = await page.evaluate(() => window.__lens);
+    assert.ok(next.coverage.completedSegments > first.coverage.completedSegments);
+    assert.equal(next.coverage.totalSegments, first.coverage.totalSegments);
+    assert.ok(next.coverage.windows > first.coverage.windows);
+    assert.equal(new Set(next.items.map(item => `${item.term}:${item.hitId}`)).size, next.items.length);
+    assert.ok(next.items.every(item => item.term.length >= 5 && item.term.length <= 16 && item.status === 'CANDIDATE'));
+    const after = await page.evaluate(() => window.__state);
+    assert.deepEqual(after.axis, base.axis);
+    assert.deepEqual(after.geometry, base.geometry);
+    assert.deepEqual(after.findings, base.findings);
+    assert.equal(page.__elsDynamicLexiconRequests.length, 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    const status = panel.getByLabel('כיסוי גילוי הביטויים');
+    await status.waitFor();
+    for (const [width, theme] of [[320, 'light'], [360, 'parchment'], [390, 'dark'], [430, 'dark']]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(theme => window.__setThemePreset(theme), theme);
+      assert.ok(await status.isVisible());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      assert.ok((await resume.boundingBox()).height >= 44);
+    }
+    if (process.env.ELS_DISCOVERY_MOBILE_CPU) {
+      console.log(JSON.stringify({ first: first.coverage, second: next.coverage, viewport: 390, cpuThrottle: 4 }));
+    }
+  }, { realHost: true });
+ });
+
 test('word discovery can pause and resume, completes the 16965 axis window and separates source quotas',
  {skip:!canRun&&'Native browser tooling unavailable',timeout:90000},async()=>{
   await withNative({width:390,height:900},async page=>{
@@ -964,11 +1014,20 @@ test('word discovery can pause and resume, completes the 16965 axis window and s
     assert.equal(paused.coverage.stop,'PAUSED');
     assert.ok(paused.items.length>0&&paused.coverage.remainingRays>0&&paused.coverage.remainingRays<280);
     await tool.evaluate(()=>window.__restoreScanTimer());
-    await resume.click();
-    await page.waitForFunction(()=>window.__lens?.coverage?.complete===true&&!window.__lens.pending);
-    const found=await page.evaluate(()=>window.__lens);
-    assert.equal(found.target.resumeId,paused.continuation);
-    assert.equal(found.items.length+paused.items.length,341);
+    let found=paused;
+    let collected=paused.items.length;
+    for(let round=0;!found.coverage.complete&&round<5;round++){
+      const previous=found;
+      assert.ok(previous.continuation);
+      await resume.click();
+      await page.waitForFunction(token=>window.__lens?.target?.resumeId===token&&!window.__lens.pending,previous.continuation);
+      found=await page.evaluate(()=>window.__lens);
+      assert.ok(found.coverage?.windows>previous.coverage.windows,JSON.stringify(found.coverage||found.reason));
+      if(!found.coverage.complete)assert.equal(found.coverage.stop,'TIME_LIMIT');
+      collected+=found.items.length;
+    }
+    assert.equal(found.coverage?.complete,true,JSON.stringify(found.coverage||found.reason));
+    assert.equal(collected,341);
     assert.deepEqual([found.coverage.completedRays,found.coverage.remainingRays,found.coverage.els,found.coverage.source],[280,0,90,251]);
     const coverage=panel.getByLabel('כיסוי הסריקה',{exact:true});
     assert.match(await coverage.textContent(),/280 מתוך 280.*0 נותרו.*90 מועמדי ELS.*251 רצפי מקור/);
@@ -5139,6 +5198,8 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     assert.equal(await page.evaluate(() => document.fullscreenElement), null);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'פתח למחקר', exact: true }).click();
+    assert.equal(await discoveryPanel.isVisible(), false);
+    await researchView(page, 'כלי מחקר').click();
     await researchView(page, 'מבנים').click();
     await researchView(page, 'גילוי').click();
     assert.equal(await page.evaluate(() => window.__lensRuns.length), 1);
@@ -5449,6 +5510,9 @@ test('the gold in-matrix discovery shows verified local findings one at a time f
     await stage.locator('.els29-matrix-discovery').getByRole('button', { name: 'מסך מלא', exact: true }).click();
     await page.locator('.els29-native-classic.is-fullscreen').waitFor();
     await page.getByRole('button', { name: 'גלה עוד ממצאים', exact: true }).waitFor();
+    const fullscreenZoom = page.getByRole('group', { name: 'זום במטריצה', exact: true });
+    assert.equal(await fullscreenZoom.count(), 1);
+    assert.equal(await fullscreenZoom.getByRole('button', { name: 'הגדל מטריצה', exact: true }).isVisible(), true);
     const [grid, button] = await Promise.all([viewport.boundingBox(), discover.boundingBox()]);
     if (!(grid.height >= 300 && button.height >= 44 && button.y + button.height <= 844)) {
       const layout = await viewport.evaluate(view => {
@@ -5569,11 +5633,14 @@ test('research arranges findings with touch, keyboard and undo without altering 
     const research=tools.getByRole('button',{name:'פתח למחקר',exact:true});
     const viewing=tools.getByRole('button',{name:'חזור לצפייה',exact:true});
     const strip=page.getByRole('group',{name:'ממצאי הצופן לפי סדר ההצגה'});
+    const zoom=page.getByRole('group',{name:'זום במטריצה',exact:true});
     const terms=()=>strip.locator('[data-els-order-term]').evaluateAll(items=>items.map(item=>item.dataset.elsOrderTerm));
     const original=['התורה','אמיתית','בריתאור'];
     await research.waitFor();
     assert.match(await research.getAttribute('class'),/is-primary/);
     assert.equal(await strip.locator('.els29-order-handle').count(),0);
+    assert.equal(await zoom.count(),1);
+    assert.equal(await page.getByRole('button',{name:'שתף מטריצה',exact:true}).count(),1);
     if(process.env.ELS_PANEL_SCREENSHOTS) {
       await tools.evaluate(node=>node.scrollIntoView({block:'center'}));
       await page.screenshot({path:join(process.env.ELS_PANEL_SCREENSHOTS,'matrix-opening-research-390.png')});
@@ -5581,12 +5648,18 @@ test('research arranges findings with touch, keyboard and undo without altering 
     await research.click();
     const handle=strip.getByRole('button',{name:'שנה את סדר התורה בהצגה'});
     await handle.waitFor();
-    assert.match(await viewing.getAttribute('class'),/is-gold/);
+    assert.match(await viewing.getAttribute('class'),/is-primary/);
+    assert.equal(await zoom.count(),1);
+    assert.equal(await page.getByRole('button',{name:'מסך מלא',exact:true}).count(),1);
+    const initialZoom=await zoom.locator('span').textContent();
+    await zoom.getByRole('button',{name:'הגדל מטריצה',exact:true}).click();
+    await page.waitForFunction(value=>document.querySelector('.els29-unified-view-toolbar .els29-native-view-controls span')?.textContent!==value,initialZoom);
+    await zoom.getByRole('button',{name:'הקטן מטריצה',exact:true}).click();
     for (const width of [320,360,390,430,1440]) {
       await page.setViewportSize({width,height:900});
       for(const theme of ['light','parchment','dark']){
         await page.evaluate(theme=>window.__setThemePreset(theme),theme);
-        assert.ok(await tools.evaluate(node=>[...node.querySelectorAll('button')].every(button=>{
+        assert.ok(await tools.evaluate(node=>[...node.querySelectorAll('button'),...document.querySelectorAll('.els29-unified-view-toolbar:not([hidden]) button:not([hidden] *)')].every(button=>{
           const rect=button.getBoundingClientRect();
           return rect.height>=44&&rect.left>=0&&rect.right<=innerWidth+1;
         })),`${width}/${theme}`);
@@ -5598,7 +5671,7 @@ test('research arranges findings with touch, keyboard and undo without altering 
       }
     }
     await page.setViewportSize({width:390,height:844});
-    await strip.scrollIntoViewIfNeeded();
+    await strip.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
     const target=strip.getByRole('button',{name:'בריתאור',exact:true});
     const [from,to]=await Promise.all([handle.boundingBox(),target.boundingBox()]);
     const cdp=await page.context().newCDPSession(page);
@@ -5622,9 +5695,12 @@ test('research arranges findings with touch, keyboard and undo without altering 
       if(index)await player.getByRole('button',{name:'הבא',exact:true}).click();
       assert.equal(await player.getByRole('status').textContent(),term);
     }
-    await strip.getByRole('button',{name:'אמיתית',exact:true}).click();
+    const chosen=strip.getByRole('button',{name:'אמיתית',exact:true});
+    await chosen.click();
     assert.equal(await player.count(),0);
-    assert.equal(await strip.getByRole('button',{name:'אמיתית',exact:true}).getAttribute('aria-pressed'),'true');
+    assert.equal(await chosen.getAttribute('aria-pressed'),'true');
+    assert.notEqual(await chosen.evaluate(node=>getComputedStyle(node).boxShadow),
+      await strip.getByRole('button',{name:'התורה',exact:true}).evaluate(node=>getComputedStyle(node).boxShadow));
     assert.ok(await page.locator('.els29-native-matrix-scroll [data-finding-current=true]').count()>0);
     assert.deepEqual(await page.evaluate(()=>window.__state.findings.map(item=>item.t)),original);
     assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'10065_1_50890');
@@ -5663,6 +5739,7 @@ test('a fitted matrix stays still and a cropped matrix pans just enough to revea
     const strip=page.getByRole('group',{name:'ממצאי הצופן לפי סדר ההצגה'});
     const finding=strip.getByRole('button',{name:'אליהו',exact:true});
     await finding.waitFor();
+    await strip.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
     const clip=await viewport.evaluate(view=>{
       const cell=view.querySelector('[data-els-index="27914"]');
       const viewport=view.getBoundingClientRect();
