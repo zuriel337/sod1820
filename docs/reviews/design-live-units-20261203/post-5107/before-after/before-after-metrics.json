@@ -1,0 +1,200 @@
+[
+ {
+  "th": "light",
+  "w": 390,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "light",
+  "w": 390,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ },
+ {
+  "th": "light",
+  "w": 1440,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "light",
+  "w": 1440,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ },
+ {
+  "th": "parchment",
+  "w": 390,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "parchment",
+  "w": 390,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ },
+ {
+  "th": "parchment",
+  "w": 1440,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "parchment",
+  "w": 1440,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ },
+ {
+  "th": "dark",
+  "w": 390,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "dark",
+  "w": 390,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ },
+ {
+  "th": "dark",
+  "w": 1440,
+  "mode": "before",
+  "swapped": 0,
+  "rows": 0,
+  "labels": [],
+  "numberButtons": 59,
+  "links": 15,
+  "overflow": false,
+  "textLen": 7253
+ },
+ {
+  "th": "dark",
+  "w": 1440,
+  "mode": "after",
+  "swapped": 1,
+  "rows": 27,
+  "labels": [
+   "מילוי",
+   "ריבוע",
+   "מסתתר",
+   "מסתתר",
+   "מסתתר",
+   "משולש",
+   "משולש",
+   "מילוי"
+  ],
+  "numberButtons": 100,
+  "links": 51,
+  "overflow": false,
+  "textLen": 7258
+ }
+]

@@ -25,6 +25,8 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
+import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
 import { seriesLatestSeenKey } from "../lib/nowPublications2029.js";
@@ -197,9 +199,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const passiveSourceHtml = useMemo(() => {
     // The one article pipeline, shared with the first document (postArticlePipeline2029.js).
     const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters });
-    if (mapReadingLayout) return readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html);
-    return html;
-  }, [mapReadingLayout, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
+    const arranged = mapReadingLayout ? (readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html)) : html;
+    // Live content units (ZURIEL 3.12.2026): the shared presentation of the reality-map series only; every other Post keeps its own reading.
+    return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
+  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
@@ -1069,6 +1072,15 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     : isFz1073Master
       ? "2026-09-30"
       : String(post.date || post.modified || "").slice(0, 10);
+  // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
+  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), hasVideo: postReadingCoverYieldsToVideo2029(post), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
+  // The title of a reality-map opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
+  // The separator text stays in the h1 (hidden from display and assistive technology), so the live title text is unchanged.
+  const heroTitleText = humanContentTitle(post.title, { max: 0 });
+  const heroTitle = mapHero ? titleParts2029(heroTitleText) : { parts: [heroTitleText], separators: [] };
+  const heroTitleNodes = heroTitle.parts.length > 1
+    ? heroTitle.parts.map((part, index) => index === 0 ? part : <React.Fragment key={index}><span className="sod29-title-sep" aria-hidden="true">{heroTitle.separators[index - 1]}</span><span className="sod29-title-sub">{part}</span></React.Fragment>)
+    : heroTitleText;
   const visibleSourceLabel = isBennettMaster
     ? "בנט · המשך לציר הבחירות"
     : isFz1073Master
@@ -1474,7 +1486,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const cover = coverItem ? <figure className="sod29-reading-cover" data-experience-capability="post-reading-cover">
     <CanonicalMediaFigure2029 item={coverItem} primary loading="eager" fetchPriority="high"
       srcSet={postImageRenditionSet2029(coverItem.imageUrl, documentImageFactsFor(post.id)) || undefined}
-      sizes={mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
+      sizes={mapHero?.kind === "media" ? "(max-width: 760px) 92vw, 860px" : mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
       alt={`פתח את תמונת הפוסט: ${coverItem.label}`} contextNote={null} />
   </figure> : null;
 
@@ -1580,15 +1592,16 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       <span>עכשיו בודקים רק איפה כל דבר חי: ניווט · תוכן · בדיקה מהירה · ציר זמן · חיבורים · רזיאל.</span>
     </section> : null}
 
-    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero">
+    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
+      {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />
       </div> : null}
-      <div className="sod29-reading-hero-grid">
+      <div className="sod29-reading-hero-grid" {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
         {cover}
         <div className="sod29-reading-hero-copy">
-          <h1>{humanContentTitle(post.title, { max: 0 })}</h1>
-          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
+          <h1>{heroTitleNodes}</h1>
+          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapHero && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />
           <span className="sod29-orientation-host" ref={shell.registerOrientationHost} />
@@ -1600,7 +1613,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
               <span className="sod29-post-details-label">פרטי הפוסט <span aria-hidden="true">⌄</span></span>
             </summary>
             <div className="sod29-post-details-body">
-              {classification.credit ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
+              {classification.credit && !mapHero ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
               {projection.sourceLine && projection.sourceLine !== visibleSourceLabel && projection.sourceLine !== classification.credit?.name ? <p className="sod29-reading-source-line">{projection.sourceLine}</p> : null}
               {postTags.length ? <div className="sod29-post-tag-group">
                 <span className="post-connections-kicker">תגיות</span>
