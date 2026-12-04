@@ -8,6 +8,7 @@
 .hl29 img { max-inline-size: 100%; display: block; }
 .hl29 time { color: var(--hl-mute); font-size: 12.5px; }
 .hl29-sc { position: relative; padding-block: clamp(28px, 6vw, 60px); padding-inline: clamp(14px, 4vw, 28px); border-block-start: 1px solid var(--hl-hair); }
+.hl29-player { padding-inline: clamp(14px, 4vw, 28px); padding-block-end: clamp(20px, 4vw, 36px); }
 .hl29-head { text-align: center; margin-block-end: 14px; }
 .hl29-hrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
 .hl29-hrow h2 { margin: 0; font-family: var(--s29-font-display, inherit); font-size: clamp(24px, 4.6vw, 38px); line-height: 1.15; }

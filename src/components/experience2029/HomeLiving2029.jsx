@@ -26,6 +26,7 @@ import "./homeLiving2029.css";
 const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
 const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
+const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 
 const clean = value => stripHtml(value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
 const when = at => recordTimeLabel(at, "bilingual", "");
@@ -186,6 +187,17 @@ function Videos({ videos, href }) {
     </div>
     <div className="hl29-more"><span /><Link to={href}>{T.videosMore}</Link></div>
   </section>;
+}
+
+/* ───────────────────────── the Home's inline player ───────────────────────── */
+// The ONE inline player of the Home (HomeStreamVideo2029: a thumbnail button first, the player only after a click; no autoplay, nothing preloaded) sits in the living flow right after the videos.
+// A plain wrapper, not a labelled section: it never becomes a station of the Home map, and an empty reserve (`.h29-stream-slot` keeps its CLS space) shows no gap label.
+// It is admitted when it approaches the screen (the same 256px rule the default layout uses); the direct link to the item's page stays inside the player card.
+function InlinePlayer() {
+  const [ref, admitted] = useApproach2029(true);
+  return <div ref={ref} className="hl29-player h29-stream-slot" data-home-living="stream-video">
+    {admitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
+  </div>;
 }
 
 /* ───────────────────────── royal treasure ───────────────────────── */
@@ -467,6 +479,7 @@ export default function HomeLiving2029({
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
     <Videos videos={videoModels} href={videosHref} />
+    <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
     <Thread />

@@ -615,9 +615,10 @@ export default function HomeComposition2029({
         <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
       </div>
     </Section>
-    <div ref={streamVideoRef} className="h29-stream-slot">
+    {/* The same player lives inside the living layout (StreamPlayer in HomeLiving2029), right after its videos; the default layout keeps it here. */}
+    {living ? null : <div ref={streamVideoRef} className="h29-stream-slot">
       {streamVideoAdmitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
-    </div>
+    </div>}
     {/* Living layout: the royal treasure is the marked-numbers section above; the featured post is rendered by the living layout itself. */}
     {living ? null : <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
       <HomeFeaturedPost2029 state={featured} mediaFor={homeMediaProps2029} />

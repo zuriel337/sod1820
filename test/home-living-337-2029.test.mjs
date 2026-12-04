@@ -161,7 +161,7 @@ test("the sections the owner listed are all in the living layout, in the design'
   const order = ["opening", "reality-map", "videos", "treasure", "stream", "thread", "calculator", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "research-gate", "featured", "contact"].map(name => living.indexOf(`data-home-living="${name}"`));
   assert.ok(order.every(index => index > 0), "every section is present");
   const jsx = living.slice(living.indexOf("export default function HomeLiving2029"));
-  const tags = ["<Opening", "<RealityMap", "<Videos", "<Treasure", "<Stream", "<Thread", "<Calculator", "<Pulse", "<OrGeula", "<Revelation", "<World", "<Ciphers", "<Gate", "<Contact"].map(tag => jsx.indexOf(tag));
+  const tags = ["<Opening", "<RealityMap", "<Videos", "<InlinePlayer", "<Treasure", "<Stream", "<Thread", "<Calculator", "<Pulse", "<OrGeula", "<Revelation", "<World", "<Ciphers", "<Gate", "<Contact"].map(tag => jsx.indexOf(tag));
   assert.deepEqual([...tags], [...tags].sort((a, b) => a - b));
 });
 
@@ -183,4 +183,15 @@ test("SEO and readiness: real text in the DOM, the contract h1, internal links, 
   assert.doesNotMatch(css, /\b(?:margin|padding)-(?:left|right)\b|\b(?:left|right):/, "logical properties only");
   assert.match(css, /prefers-reduced-motion/);
   assert.equal((living.match(/<Link /g) || []).length > 25, true, "internal links are real anchors");
+});
+
+test("the Home's inline player (ZURIEL 4.12.2026): the one canonical player inside the living flow, click-to-play, one slot, never a map station", () => {
+  assert.match(living, /const HomeStreamVideo2029 = lazy\(\(\) => import\("\.\/HomeStreamVideo2029\.jsx"\)\)/, "the canonical player, loaded lazily - no second player");
+  assert.match(living, /function InlinePlayer\(\) \{[\s\S]*useApproach2029\(true\)[\s\S]*className="hl29-player h29-stream-slot"/, "admitted on approach, in the slot that keeps its CLS space");
+  assert.doesNotMatch(living.slice(living.indexOf("function InlinePlayer"), living.indexOf("royal treasure")), /<section|aria-label/, "a plain wrapper: no station of the Home map");
+  assert.match(composition, /\{living \? null : <div ref=\{streamVideoRef\} className="h29-stream-slot">/, "the default slot is not rendered twice");
+  const player = read("src/components/experience2029/HomeStreamVideo2029.jsx");
+  assert.match(player, /\{playing \? <video controls playsInline autoPlay preload="none"/, "the player exists only after a click");
+  assert.match(player, /setPlaying\(true\)/);
+  assert.doesNotMatch(living.slice(living.indexOf("function InlinePlayer"), living.indexOf("royal treasure")), /autoPlay|preload="auto"|<video/, "the living layout adds no player of its own");
 });

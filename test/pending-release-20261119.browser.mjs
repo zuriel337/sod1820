@@ -124,9 +124,22 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
   assert.match(await cipherImage.getAttribute('src'),/\/render\/image\/public\/gallery\/fixture\/poster\.png\?/);
   assert.equal(await cipherCard.locator('time').getAttribute('datetime'),savedAt);
 
-  // Video stays explicit: the living Home's video cards open the video's own page; the only player on the Home (the featured post) is preload=none and paused, so nothing loads or plays on its own.
-  assert.equal(await page.locator('video').evaluateAll(nodes=>nodes.every(v=>v.preload==='none'&&v.paused)),true,'no player on the Home loads or plays by itself');
-  assert.equal(fixture.state.storage.some(r=>r.path.endsWith('/clip.mp4')),false,'no video file is requested by the Home');
+  // The inline player stays explicit (ZURIEL 4.12.2026): inside the living layout, a thumbnail button first, the player and the file request only after a click.
+  const videoCard=page.locator('.hl29 .h29-stream-video');
+  assert.equal(await page.locator('.h29-stream-slot').count(),1,'one player slot: the living layout owns it, the default slot is not rendered twice');
+  await page.locator('.h29-stream-slot').first().scrollIntoViewIfNeeded();
+  const play=videoCard.getByRole('button',{name:/הפעלת הסרטון · סרטון בדיקה/});
+  await play.waitFor();
+  assert.ok(await videoCard.getByRole('link',{name:/לפריט בזרם המציאות/}).getAttribute('href'),'the direct link to the item stays');
+  assert.equal(await videoCard.locator('video').count(),0,'the stream card has no player before a deliberate click');
+  assert.equal(await page.locator('video').evaluateAll(nodes=>nodes.every(v=>v.preload==='none'&&v.paused)),true);
+  assert.equal(fixture.state.storage.some(r=>r.path.endsWith('/clip.mp4')),false);
+  const videoRequest=page.waitForRequest(request=>request.url()===streamVideo);
+  await play.click();
+  const player=videoCard.locator('video[controls][preload="none"]');
+  await player.waitFor();
+  assert.equal(await player.getAttribute('src'),streamVideo);
+  await videoRequest;
   assert.ok(fixture.state.storage.some(r=>r.path.includes('/render/image/public/')),'transformed media requests reached the fixture');
   assert.equal(fixture.state.functions.filter(r=>r.path.endsWith('/ai-analyze')).length,0);assert.deepEqual(errors,[]);
   await context.close();
