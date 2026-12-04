@@ -4,7 +4,6 @@
 // frame under the real shell's navigation; the Post work is real code and real data, opened on real Post addresses. noindex, unlinked, lazy.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { applySeo } from "../lib/seo.js";
 import "./designComparePreview2029.css";
 
 const WORKS = Object.freeze([
@@ -170,8 +169,16 @@ function PostsView({ work }) {
 export default function DesignComparePreview2029Page() {
   const { view } = useParams();
   const work = useMemo(() => WORKS.find(item => item.key === view) || null, [view]);
+  // noindex: the document is already answered with X-Robots-Tag noindex by the server (the "closed" classification); this keeps the client in step
+  // without importing the shared SEO module, which would turn that module into an extra eager chunk of the shell (Speed Law).
   useEffect(() => {
-    applySeo({ title: "השוואת עיצובים · פריוויו מוגן", description: "פריוויו פנימי להשוואת עבודות עיצוב.", path: "/2029/design-compare", noindex: true });
+    const previous = document.title;
+    document.title = "השוואת עיצובים · פריוויו מוגן";
+    let meta = document.querySelector('meta[name="robots"]');
+    const before = meta?.getAttribute("content");
+    if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "robots"); document.head.appendChild(meta); }
+    meta.setAttribute("content", "noindex, nofollow, noarchive");
+    return () => { document.title = previous; if (before != null) meta.setAttribute("content", before); };
   }, []);
   return (
     <main className="dc29" dir="rtl" data-design-compare={work?.key || "gate"}>

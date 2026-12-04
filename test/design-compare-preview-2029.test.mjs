@@ -38,7 +38,8 @@ test("the page is lazy, flag-gated and never a static import of the shell or the
 });
 
 test("noindex, read-only, layout-only stylesheet, Royal buttons", () => {
-  assert.match(page, /noindex: true/);
+  assert.match(page, /noindex, nofollow, noarchive/);
+  assert.ok(!/from "\.\.\/lib\/seo\.js"/.test(page), "the shared SEO module stays out of the page (it would become an eager shell chunk)");
   assert.doesNotMatch(page, /\.(insert|update|upsert|delete|rpc)\(|supabase|fetch\(/);
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(css, /rgba?\(|hsla?\(/);
