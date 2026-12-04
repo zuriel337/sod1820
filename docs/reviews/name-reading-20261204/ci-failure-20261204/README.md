@@ -1,5 +1,7 @@
 # CI failure on #1660 head `ded267ce2e` — `auth-browser-acceptance-2029` (4.12.2026)
 
+**בעברית:** כשל ששורשו **טרם הוכח**. לא שוחזר בבידוד (300/300 על שלושת העצים), לא הוכח שהבדיקה פגומה ולא הוכח שהשינוי ב־#1660 אינו קשור. לא שונתה בדיקה, לא שונה סף ולא שונתה תקופת 14 הימים. אין צורך בהרצות חוזרות נוספות ללא ראיה חדשה (הנחיית ZURIEL, 4.12.2026); הראיה הבאה האפשרית היא ה־`remaining` האמיתי בכשל הבא.
+
 Status: **ROOT CAUSE NOT ESTABLISHED.** Not reproduced in isolation; not proven unrelated to #1660; not proven a defective test. No test, threshold or 14-day period was changed. No home/newsletter code was touched. #1660 stays BRANCH-ONLY (no merge, no deploy).
 
 ## The failure

@@ -974,11 +974,13 @@ async function resolveIdentity(req: Request, body: any): Promise<{ identity: str
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   return { identity: ip ? `ip:${ip}` : "", tier: "anon" };
 }
-// Network address as seen by the platform, never from the request body. Platform-set headers are preferred over the raw forwarded chain;
-// which header the platform really sets is an acceptance item (see the name-reading package) — a client-sent value must not decide it.
+// Network address as seen by the platform, never from the request body and never from a header the client can write.
+// Live platform logs (4.12.2026, 6,170 edge requests): cf-connecting-ip and x-real-ip are present on every request, identical, and single-valued;
+// x-forwarded-for was present on 8 requests and never contained the real address (a caller-supplied value passed through unchanged).
+// So x-forwarded-for is NOT trusted here: with no platform header the address is unknown and the name reading fails closed.
 function serverClientIp(req: Request): string {
   const first = (v: string | null) => (v || "").split(",")[0].trim().slice(0, 64);
-  return first(req.headers.get("cf-connecting-ip")) || first(req.headers.get("x-real-ip")) || first(req.headers.get("x-forwarded-for"));
+  return first(req.headers.get("cf-connecting-ip")) || first(req.headers.get("x-real-ip"));
 }
 
 // ===== Trusted internal channel (WhatsApp transport adapter) — RAZIEL_WHATSAPP_2029_NATIVE_CUTOVER_V2 =====
@@ -4178,7 +4180,14 @@ Deno.serve(async (req: Request) => {
     // ה-AI המהיר (fast=Haiku, דפי-מספר/מחשבון) = מסלול-חינם נדיב (אנטי-לולאה בלבד).
     // מסר-המסע (journey-message) לא עובר כאן כלל → נשאר חינם.
     const isDeep = nameReq ? false : !body?.fast;
-    const { identity, tier } = await resolveIdentity(req, body);
+    const resolvedIdentity = await resolveIdentity(req, body);
+    const { tier } = resolvedIdentity;
+    // Name readings only: resolveIdentity falls back to the client-writable x-forwarded-for when a guest has no visitor id, which would let a guest mint a
+    // fresh identity per request. For a name reading the address identity is rebuilt from the platform-set address only (empty ⇒ fails closed below).
+    // resolveIdentity itself is shared by every other AI kind and is deliberately left unchanged (their quotas do not change).
+    const identity = nameReq && tier === "anon" && !resolvedIdentity.identity.startsWith("v:")
+      ? (serverClientIp(req) ? `ip:${serverClientIp(req)}` : "")
+      : resolvedIdentity.identity;
     if (kind === "contact_triage" && tier !== "admin") {
       return json({ analysis: null, engine, error: "forbidden" }, 403);
     }
@@ -4204,6 +4213,11 @@ Deno.serve(async (req: Request) => {
       // No identity at all (no session, no visitor id, no network address): ai_quota_check would allow an unnamed caller, so a name reading fails closed.
       await finishOperationalTrace(activeTrace, "access_filtered", "quota");
       return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
+    }
+    if (nameReq && tier === "anon" && identity.startsWith("v:") && !serverClientIp(req)) {
+      // A guest with a client-chosen visitor id and no platform-set address cannot be bounded per address: fail closed BEFORE any unit is spent.
+      await finishOperationalTrace(activeTrace, "access_filtered", "identity_unavailable");
+      return json({ analysis: null, engine: effEngine, error: "identity_unavailable", message: "לא ניתן לאמת את מקור הבקשה כרגע. נסו שוב בעוד רגע.", trace_id: activeTrace?.traceId || null }, 200);
     }
     const budgetIdentity = nameReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
     const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;

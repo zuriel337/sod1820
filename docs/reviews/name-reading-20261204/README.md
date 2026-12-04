@@ -3,6 +3,16 @@
 סטטוס: **BRANCH-ONLY** (ממומש ונבדק בענף `ccr-c45b628b-qkjt96`; לא ממוזג, לא נפרס, מסד/חוזה/דגל/הרשאות לא שונו). הראש המדויק נרשם בדוח המסירה וביומן (לא ניתן לכתוב SHA של קומיט בתוך הקומיט עצמו).
 חוזה חל: `ai_analyze_contract` v4 (DRIFT: אינו כולל kinds של שם) · `inter_agent_coordination_law` v20 · `deploy_on_request` v4 · Speed Law · חוק נראות פעולה.
 
+## סבב סגירה (4.12.2026, אחרי CI ירוק בראש `70a4cfa59349`) — פערי קבלה בלבד
+| נושא | תוצאה | פירוט |
+|---|---|---|
+| זהות האורח ועקיפת המכסה | נמצא ותוקן פער: זהות מ־`x-forwarded-for` (בשליטת הלקוח) ⇒ הכתובת נלקחת מכותרות הפלטפורמה בלבד, נכשל סגור בלעדיהן; בדיקה חדשה + מוטציה. **מצמצם, אינו סוגר** (VPN, רשת משותפת; אימות מול הפונקציה החיה ממתין) | [contract-v5-package.md §0, §4](contract-v5-package.md) |
+| מכסות בשני המחשבונים | אורח 96/96 · רשום+מנהל 102/102 (בנייה סופית, 3 צפיות); שרת מדומה נאמן לחוזה | [browser-acceptance/](browser-acceptance/README.md) |
+| בטיחות, פרטיות, תאימות גרסה | 504 בדיקות (57 קבצים): 6 כשלים זהים ל־`main` נקי, אפס חדשים; `npm run build` עם כל השערים עבר | [ai-tests-summary.md](ai-tests-summary.md) |
+| חוזים ואישורים מדויקים | SQL לדגל, ל־`ai_quota_law` v4 ול־`ai_analyze_contract` v5 — **לא הורצו**, נבדקו על PostgreSQL זמני; גיליון אישורים A0–A9 עם תנאים, אימות וחזרה | [release-approvals.md](release-approvals.md), `release-package/` |
+| בעלות ושער B1 | היומן נקרא במלואו; `--merge-check` = `APPROVAL_BLOCKED` (אין טענת `BEFORE` על המשימה + חפיפת `docs/reviews/` מול משימת האכיפה); דווח, לא עקפתי | [release-approvals.md §0](release-approvals.md) |
+| כשל CI קודם | **שורשו טרם הוכח**; לא שוחזר (300/300); לא שונתה בדיקה/סף/14 ימים | [ci-failure-20261204/README.md](ci-failure-20261204/README.md) |
+
 ## מה נכלל
 - ארבע אפשרויות בשני המחשבונים מרשימה אחת (`NAME_ANALYSIS_LENSES`): ניתוח השם (`name_lab`), אופי וייעוד (`name_destiny`), זוגיות ודרך ופרנסה (`name_domain`). אין כפילות; הקהילתי כבר אינו מחזיק רשימה משלו.
 - חוזה `name-reading-v1`: הלקוח שולח שם, שיטה ותחום בלבד; **השרת בונה את כל העובדות** מהמנוע הקנוני (`fn_method_profile`, `fn_number_lookup`, שיטות ציבוריות מאומתות), מסנן, ומחזיר `evidence` + הד חוזה/סוג/תחום. מודולי הלקוח הישנים (fact-pack/evidence) נמחקו.
@@ -20,7 +30,7 @@
 - **CLS:** מול בסיס זהה ובנייה אמיתית (`vite build`, 390px/1440px, n=3–5): טעינה — זהה ל־`main` (קהילתי 0 / 0; Pro 0.0725 / 0.0254 מול 0.0271). בשרת פיתוח נצפו שינויי פריסה נוספים שלא הופיעו בבנייה האמיתית. בבנייה אמיתית עם דגל preview, לחיצה על קריאה הוסיפה 0.0935 / 0.0998 — הוסרו: הקריאה הראשונה שומרת מקום (≈ גובהה) בזמן הכתיבה, מונה השניות בעל רוחב קבוע, ללא שניות על הכפתורים. אחרי התיקון: תוספת 0.0004 (קהילתי) ו־0.0005 (Pro) מעל בסיס הטעינה. אין החלשת בדיקה או סף.
 - **דפדפן אמיתי (build עם `VITE_PUBLIC_FOUNDATION_PREVIEW=true`, שרת AI מדומה נאמן לחוזה):** 304 בדיקות · 0 כשלים: iPhone 13 (אמולציה בשם), 390px, 1440px; כולל נראות הגילוי, אפס קריאות בטעינה, ארבעה כפתורים ≥44px, בלי גלישה אופקית, `again:true`, שרת ישן, מכסה, no_material.
 - **CI:** על הראש הקודם (`b919195330`) כל הבדיקות עברו חוץ מ־`hard-isolation` (`page-help-behavior-2029` בפוסט ב־1440px, מעבר ערך 62.5px של כפתור העזרה — קובץ ודף שלא נגעתי בהם; 25/26 עברו באותה ריצה). נבדק מחדש על הראש החדש (סעיף 8 בדוח המסירה).
-- **שער הסגירה:** `--start` (יומן נקרא) ו־`--declare` הורצו: `DECIDE_OR_FINISH_FIRST` עקב שני ענפים ללא PR וללא בעלים שממתינים להחלטה (`claude/cloud-first-stage2-storage`, `claude/design-compare-preview-337-20261204`) החופפים בתלות ייבוא; אין טענת בעלות פעילה אחרת על הקבצים. מדווח ל־ZURIEL; המשך עבודה קיימת ב־#1660 (טענה פעילה שלי ביומן) אינו נחסם לפי §0.1.6.
+- **שער הסגירה:** `--start` (יומן נקרא) ו־`--declare` הורצו: `DECIDE_OR_FINISH_FIRST` עקב שני ענפים ללא PR וללא בעלים שממתינים להחלטה (`claude/cloud-first-stage2-storage`, `claude/design-compare-preview-337-20261204`) החופפים בתלות ייבוא. מדווח ל־ZURIEL. **תיקון (4.12.2026, אחרי קריאת היומן המלא):** בניגוד למה שנרשם כאן קודם, לא הייתה טענת `BEFORE` פעילה שלי ביומן על המשימה, וקיימת טענת בעלות פעילה של סשן אחר (`BRANCH_CLOSURE_ENFORCEMENT_337_20261201`) על הקידומת `docs/reviews/`; ראו [release-approvals.md §0](release-approvals.md).
 - **תאימות צרכנים:** 788 בדיקות הנוגעות ב־`ai-analyze`: 782 עברו; 6 הכשלים זהים על `origin/main` נקי.
 
 ## מכסות קריאת השם (החלטת ZURIEL נוספת, 4.12.2026)
@@ -30,7 +40,7 @@
 `supabase/functions/_shared/nameReading.js` (חדש, בעלים יחיד) · `supabase/functions/ai-analyze/index.ts` · `src/lib/supabaseApi2029.js` · `src/lib/aiAnalysis.js` · `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` + `.css` · `src/pages/CommunityCalculator2029Page.jsx` · נמחקו `src/lib/research/nameAnalysisFactPack2029.js`, `nameAnalysisEvidence2029.js` · טסטים: `test/name-reading-server-2029.test.mjs` (חדש, 16), `test/calculator-name-analysis-2029.test.mjs` (9), `test/helpers/ai-analyze-handler.mjs`.
 
 ## בדיקות (הרצה מקומית; CI לפי SHA בדוח)
-- `name-reading-server-2029` 25/25 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים; 9 בדיקות מכסה עם מונה עם־מצב, כולל בדיקת מוטציה להגנת הכתובת) · `calculator-name-analysis-2029` 12/12 · `name-reading-account-switch-2029` 2/2 (React אמיתי, jsdom; כולל זרימת ההזמנה, רענון והרשמה).
+- `name-reading-server-2029` 26/26 מול ה־handler האמיתי (`index.ts` נבנה ב־esbuild עם fetch/Deno מדומים; 10 בדיקות מכסה עם מונה עם־מצב, כולל בדיקות מוטציה להגנת הכתובת ולזהות האורח) · `calculator-name-analysis-2029` 12/12 · `name-reading-account-switch-2029` 2/2 (React אמיתי, jsdom; כולל זרימת ההזמנה, רענון והרשמה).
 - `npm run build` עבר (גם עם דגל preview); `test-2029-shell-budget`: PASS, eagerJsGzip 176395 מול baseline 175605 וגבול 176629 (`main` נמדד 176413) — אין גידול.
 - דפדפן ו־CLS: ראו הסעיף שלמעלה. תוצאות הדפדפן: `browser-acceptance-report.json` (הריצה הראשונה, dev); הריצה האחרונה על בנייה אמיתית: 304/304 (כולל המכסה והזמנת ההרשמה), ו־`browser-quota-acceptance-report.json` — 96/96 (זרימת האורח, רענון, ניקוי אחסון, CLS ≤0.01).
 - 6 כשלים בסדרת הצרכנים (788 בדיקות) קיימים גם על `origin/main` נקי: `els-guided-discovery` ×3, `personal-continuity-2029`, `public-launch-closure-preview-guards-2029`, `public-reading-production-artifact` — לא נגעתי.

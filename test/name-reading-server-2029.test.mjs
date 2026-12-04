@@ -82,8 +82,11 @@ const reset = (patch = {}) => {
   Object.assign(world, { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" }, patch);
 };
+// The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
 const call = async (body, headers = {}) => {
-  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }));
+  const merged = { "content-type": "application/json", "cf-connecting-ip": "203.0.113.1", ...headers };
+  for (const k of Object.keys(merged)) if (merged[k] === null) delete merged[k];
+  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: merged, body: JSON.stringify(body) }));
   return res.json();
 };
 const nameBody = (over = {}) => ({ kind: "name_destiny", contract: NAME_READING_CONTRACT, visitor_id: "v-test", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" }, ...over });
@@ -172,7 +175,7 @@ test("handler: server lock flag, canonical evidence, version contract, one model
   assert.deepEqual([res.reading_contract, res.reading_kind, res.reading_domain], [NAME_READING_CONTRACT, "name_destiny", null]);
   assert.equal(res.evidence.method.value, 156);
   assert.deepEqual(res.evidence.equals.phrases.sort(), ["המלכה ליהוה", "כוס יין", "מי ימלוך"].sort());
-  assert.equal(world.gateCalls.length, 1);
+  assert.equal(world.gateCalls.length, 2, "guest: the visitor unit, then the per-address ceiling — both through the one gate");
   assert.equal(world.gateCalls[0].p_flag_key, NAME_READING_FLAG, "name readings go through the lock flag in the existing gate");
   assert.equal(world.gateCalls[0].p_capability, "ai-analyze:name_destiny");
   assert.equal(world.modelBodies.length, 1, "one model call when the first answer is clean");
@@ -352,7 +355,7 @@ test("quota: all four readings and 'another angle' spend the SAME unit (one budg
     const text = TEXT[first.kind === "name_domain" ? `name_domain|${first.name_request.domain}` : first.kind];
     reset({ sim: true, models: [{ text }, { text: CLEAN_DESTINY }] });
     assert.equal((await call(nameBody(first))).error, undefined, JSON.stringify(first));
-    assert.deepEqual([...new Set(world.gateCalls.map((c) => c.p_identity))], ["v:v-test:n"]);
+    assert.deepEqual([...new Set(world.gateCalls.map((c) => c.p_identity))], ["v:v-test:n", "ip:203.0.113.1:n"]);
     assert.equal((await call(nameBody({ kind: "name_destiny", again: true }))).error, "quota", "'another angle' is a new unit");
   }
 });
@@ -389,14 +392,35 @@ test("quota: the guest unit cannot be reset by changing visitor_id — the serve
 test("quota: a request with no identity at all fails closed; the address is never read from the body and is not counted twice", async () => {
   reset({ sim: true, ...okReading(2) });
   const bare = { kind: "name_destiny", contract: NAME_READING_CONTRACT, name_request: DOMAIN_REQ("") };
-  const res = await call({ ...bare, ip: "1.2.3.4", visitor_id: "" });
+  const res = await call({ ...bare, ip: "1.2.3.4", visitor_id: "" }, { "cf-connecting-ip": null });
   assert.equal(res.error, "quota");
   assert.deepEqual([world.gateCalls.length, world.modelBodies.length], [0, 0]);
-  const viaIp = await call(bare, { "x-forwarded-for": "192.0.2.50" });
-  assert.equal(viaIp.error, undefined, "no visitor id: the address is the identity (existing behaviour)");
+  const viaIp = await call(bare, { "cf-connecting-ip": "192.0.2.50" });
+  assert.equal(viaIp.error, undefined, "no visitor id: the platform-set address is the identity");
   assert.equal(world.gateCalls.length, 1, "the address is the identity here, so it is not also counted as a second guard");
   assert.equal(world.quotaChecks.length, 0, "no quota decision outside the unified gate");
-  assert.equal((await call(bare, { "x-forwarded-for": "192.0.2.50" })).error, "quota");
+  assert.equal((await call(bare, { "cf-connecting-ip": "192.0.2.50" })).error, "quota");
+});
+
+test("quota: guest identity cannot be minted from client-writable headers (x-forwarded-for) or a missing platform address", async () => {
+  reset({ sim: true, ...okReading(4) });
+  const bare = { kind: "name_destiny", contract: NAME_READING_CONTRACT, name_request: DOMAIN_REQ("") };
+  // No visitor id, fixed platform address, rotating x-forwarded-for: one reading in total — the rotating header never creates a new identity.
+  const results = [];
+  for (let i = 0; i < 4; i += 1) results.push((await call(bare, { "cf-connecting-ip": "198.51.100.77", "x-forwarded-for": `10.1.0.${i}` })).error ?? "ok");
+  assert.deepEqual(results, ["ok", "quota", "quota", "quota"], "rotating x-forwarded-for does not mint readings");
+  const modelCallsAfterFirst = world.modelBodies.length;
+  // x-forwarded-for alone (no platform header) is not an address: no visitor id ⇒ fail closed with no model call and no gate unit.
+  const gatesBefore = world.gateCalls.length;
+  const onlyXff = await call(bare, { "cf-connecting-ip": null, "x-forwarded-for": "192.0.2.99" });
+  assert.equal(onlyXff.error, "quota");
+  assert.equal(world.modelBodies.length, modelCallsAfterFirst, "no model call");
+  assert.equal(world.gateCalls.length, gatesBefore, "no gate unit spent on an unverifiable identity");
+  // A visitor id with no platform address: the address ceiling cannot be applied, so the reading fails closed instead of running unbounded.
+  const visitorNoAddress = await call({ ...bare, visitor_id: "v-no-platform-address" }, { "cf-connecting-ip": null, "x-forwarded-for": "203.0.113.200" });
+  assert.equal(visitorNoAddress.error, "identity_unavailable");
+  assert.equal(world.modelBodies.length, modelCallsAfterFirst, "no model call");
+  assert.equal(world.gateCalls.length, gatesBefore, "no gate unit before the address is verified");
 });
 
 test("quota: the internal corrective retry never takes a second unit; a reading that is shown took exactly one", async () => {
@@ -404,8 +428,9 @@ test("quota: the internal corrective retry never takes a second unit; a reading 
   const res = await call(nameBody());
   assert.equal(res.analysis, CLEAN_DESTINY);
   assert.equal(world.modelBodies.length, 2);
-  assert.equal(world.gateCalls.length, 1);
+  assert.equal(world.gateCalls.length, 2, "visitor unit + address ceiling, once each, whatever the model retries do");
   assert.equal(world.usage.get("v:v-test:n"), 1);
+  assert.equal(world.usage.get("ip:203.0.113.1:n"), 1);
 });
 
 test("quota: other AI budgets are untouched — the legacy name_lab keeps the fast budget, and a name reading never spends it", async () => {
