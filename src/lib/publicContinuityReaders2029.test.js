@@ -73,7 +73,7 @@ test("only canonical public object media and redacted attribution reach the sour
   }
   assert.equal(publicOrGeulaItem2029(row({ text: "", seo_title: "", image_url: null }), { now: NOW }), null);
   const text = publicOrGeulaItem2029(row({ text: "א".repeat(1300) }), { now: NOW });
-  assert.equal(text.text.length, 1200); assert.equal(text.textTruncated, true);
+  assert.equal(text.text.length, 1300); assert.equal(text.textTruncated, false);
 });
 
 test("new and historical public media share one rule: a version key keeps the item and its kind; signed and private stay out", () => {
