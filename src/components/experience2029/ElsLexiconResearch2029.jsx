@@ -84,7 +84,10 @@ export default function ElsLexiconResearch2029({
   useEffect(() => {
     if (!active.current) return;
     if (busy || key !== active.current.key) cancel("הסריקה נעצרה בעקבות שינוי החלון או המופע. הממצאים שנאספו במקטעים הקודמים נשמרו.");
-    else if (!visible) pause();
+    else if (!visible) {
+      if (active.current.target.plan.mode === "language") cancel();
+      else pause();
+    }
   }, [visible, busy, key]);
   useEffect(() => () => {
     if (active.current) { active.current.telemetry?.cancel();active.current.telemetry?.update("tracking_stopped");request.current({ ...active.current.target, cancel: true }); }

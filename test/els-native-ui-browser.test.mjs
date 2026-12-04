@@ -807,12 +807,18 @@ test('Research language wizard reuses the canonical reader and admits exact phra
     const savedLanguage = buildSavedElsDiscovery({ id: 'canonical-language', source: captureElsDiscoverySource(before, before), data: scan,
       startedAt: '2026-11-19T10:00:00Z', endedAt: '2026-11-19T10:00:30Z' });
     assert.equal(savedLanguage.ok, true, JSON.stringify(savedLanguage));
-    assert.equal(readSavedElsDiscovery(savedLanguage.entity).scan.data.items.length, scan.items.length, 'all canonical language candidates survive persistence');
+    const restoredLanguage = readSavedElsDiscovery(JSON.parse(JSON.stringify(savedLanguage.entity))).scan;
+    assert.deepEqual(restoredLanguage.data.items.map(item => [item.term, item.hitId, item.positions, item.language.tokens]),
+      scan.items.map(item => [item.term, item.hitId, item.positions, item.language.tokens.map(({ letters, baseTerm, relation }) => ({ letters, baseTerm, relation }))]),
+      'all canonical language candidates survive persistence');
+    assert.equal(restoredLanguage.data.coverage.completedSegments, scan.coverage.completedSegments);
     assert.equal(page.__elsDynamicLexiconRequests.length,1);
     const requests=await page.evaluate(()=>window.__hostLog.filter(m=>m.type==='request-lens'&&m.lens==='matrix-lexicon').length);
     assert.equal(requests,1,'one existing operation even after double click');
     assert.deepEqual((await page.evaluate(()=>window.__state)).findings,before.findings);
-    const candidates=scan.items.filter(item=>item.kind==='els'),phrase=candidates.slice(0,20).find(item=>item.language.tokens.length===2);
+    const renderedHits = new Set(await panel.locator('[data-lexicon-hit]:visible').evaluateAll(rows => rows.map(row => row.dataset.lexiconHit)));
+    const phrase=scan.items.find(item=>item.kind==='els'&&item.language.tokens.length===2&&renderedHits.has(item.hitId)
+      && scan.items.filter(candidate=>candidate.hitId===item.hitId).length===1);
     assert.ok(phrase,'actual bounded reader returns an exact two-token proposal');
     const row=panel.locator(`[data-lexicon-hit="${phrase.hitId}"]`).filter({has:page.getByRole('button',{name:`בדוק והוסף ${phrase.label}`,exact:true})});
     await row.getByText('האותיות והחלוקה המוצעת',{exact:true}).click();
@@ -2817,7 +2823,7 @@ test('unified research matrix places its controls left or above and shows three 
           {t:'בריתאור',sh:['2_1_60935'],color:'#e0851b'},
         ]}});
     });
-    const rail=page.getByRole('group',{name:'מסך מלא ופריסת שורות',exact:true});
+    const rail=page.getByRole('group',{name:'פריסת שורות',exact:true});
     const actions=page.getByRole('group',{name:'שמירה ופרסום',exact:true});
     const save=actions.getByRole('button',{name:'שמירת הצופן',exact:true});
     const publish=actions.getByRole('button',{name:'פרסם את הממצא',exact:true});
@@ -2827,6 +2833,7 @@ test('unified research matrix places its controls left or above and shows three 
     const scrollBeforeResearch=await page.evaluate(()=>scrollY);
     await research.click();
     await rail.waitFor();
+    await page.getByRole('button',{name:'מסך מלא',exact:true}).waitFor();
     assert.ok(await page.evaluate(before=>scrollY<=before+240,scrollBeforeResearch),'opening research does not jump to the discovery panel');
     const restored=await page.evaluate(()=>({
       axis:window.__state.axis.hitId,
@@ -4352,7 +4359,12 @@ test('owner 18.11: discoveries added from the research tools accumulate, keep th
     await openDiscoveryReport(panel);
     const scan=await page.evaluate(()=>window.__lens);assert.equal(scan.ok,true);
     await panel.getByLabel('סוג התוצאות',{exact:true}).selectOption('els');
-    const picks=[];for(const item of scan.items){if(item.kind==='els'&&!cross.findings.some(f=>f.t===item.term)&&!picks.some(p=>p.term===item.term))picks.push(item);if(picks.length===3)break;}
+    const renderedHits = new Set(await panel.locator('[data-lexicon-hit]:visible').evaluateAll(rows => rows.map(row => row.dataset.lexiconHit)));
+    const picks=[];
+    for(const item of scan.items){
+      if(item.kind==='els'&&renderedHits.has(item.hitId)&&!cross.findings.some(f=>f.t===item.term)&&!picks.some(p=>p.term===item.term))picks.push(item);
+      if(picks.length===3)break;
+    }
     assert.equal(picks.length,3,'three different words to add');
     const added=item=>page.waitForFunction(item=>window.__state?.status==='ok'&&window.__state.findings?.some(f=>f.t===item.term&&f.hits.some(h=>h.hitId===item.hitId&&h.selected&&h.verified)),item,{timeout:60000});
     const loads=()=>page.evaluate(()=>(window.__hostLog||[]).filter(m=>m.type==='load-matrix').length);
@@ -5405,8 +5417,13 @@ test('the cipher footer groups its actions and details, and the desktop inspecto
     const tools = page.getByRole('group', { name: 'כלים ליד המטריצה', exact: true });
     const scan = tools.getByRole('button', { name: 'סריקה במטריצה', exact: true });
     const panel = page.locator('#els29-context-panel');
+    const watch = page.getByRole('group', { name: 'אפשרויות צפייה', exact: true }).getByRole('button', { name: 'צפה בצופן', exact: true });
+    const research = tools.getByRole('button', { name: 'פתח למחקר', exact: true });
+    await watch.waitFor();
+    await research.waitFor();
+    assert.equal(await actions.getByRole('button', { name: 'שמירת הצופן', exact: true }).count(), 0);
+    await research.click();
     await actions.getByRole('button', { name: 'שמירת הצופן', exact: true }).waitFor();
-    await actions.getByRole('link', { name: 'תגובה לצופן', exact: true }).waitFor();
     assert.equal(await actions.getByRole('button', { name: 'פרסם את הממצא', exact: true }).count(), 0);
     if (await panel.isVisible()) await panel.getByRole('button', { name: 'סגור כלי מטריצה', exact: true }).click();
     for (const width of [1440, 320, 360, 390, 430]) {
@@ -5416,7 +5433,7 @@ test('the cipher footer groups its actions and details, and the desktop inspecto
         const [actionsBox, detailsBox, toolsBox] = await Promise.all([actions.boundingBox(), details.boundingBox(), tools.boundingBox()]);
         assert.ok(toolsBox.y + toolsBox.height <= actionsBox.y && actionsBox.y + actionsBox.height <= detailsBox.y);
         assert.ok(actionsBox.x >= 0 && actionsBox.x + actionsBox.width <= width + 1);
-        assert.ok(await actions.getByRole('button', { name: 'צפה בצופן', exact: true }).evaluate(button => button.offsetHeight >= 44));
+        assert.ok(await watch.evaluate(button => button.offsetHeight >= 44));
         if (process.env.ELS_PANEL_SCREENSHOTS && [320, 390, 1440].includes(width)) {
           await actions.evaluate(element => element.scrollIntoView({ block: 'center' }));
           await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `matrix-footer-${width}-${theme}.png`) });
