@@ -1537,12 +1537,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     // The result panel and the new matrix enter the layout together. Align the committed panel, not the geometry from the preceding search.
     const frame = requestAnimationFrame(() => {
       resultsScrollRequest.current = null;
-      if (anchoredMatrixPanel || !window.matchMedia("(max-width:980px)").matches) return;
+      if (fullscreen || anchoredMatrixPanel || !window.matchMedia("(max-width:980px)").matches) return;
       const panel = panelRef.current?.querySelector("#els29-context-panel");
       if (panel?.getClientRects().length) panel.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, activeTool, operations.search, anchoredMatrixPanel]);
+  }, [active, activeTool, operations.search, anchoredMatrixPanel, fullscreen]);
   const panelOffScreen = () => {
     const rect = panelRef.current?.getBoundingClientRect();
     return Boolean(rect) && rect.height > 0 && (rect.top > window.innerHeight - 140 || rect.bottom < 140);
@@ -1564,6 +1564,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       if (trigger) requestAnimationFrame(() => researchToolsRef.current?.scrollIntoView({ block: "nearest" }));
       return;
     }
+    if (fullscreen && trigger) setFsQueryOpen(false);
     if (tool === "research") setSaveIntent(saveIntent);
     if (quickDiscoveryOpen) {
       setQuickDiscoveryOpen(false);
@@ -1579,7 +1580,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         if (stage && (stageTop < parseFloat(getComputedStyle(stage).scrollMarginTop) || stageTop > window.innerHeight - 140)) {
           stage.scrollIntoView({ block: "start", behavior: "instant" });
         }
-      } else if (!openingAttached && (narrow || panelOffScreen())) {
+      } else if (!fullscreen && !openingAttached && (narrow || panelOffScreen())) {
         panelRef.current?.querySelector("#els29-context-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
       }
       const wordForm = focusWord && panelRef.current?.querySelector(".els29-native-finding-add");
@@ -2786,9 +2787,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     ["results", toolsByMatrix ? resultsLabel : "תוצאות", "posts"], ["research", "שמירה", "books"]].map(([tool, label, icon]) => <button
     type="button" key={tool} className={toolsByMatrix && tool !== "research" ? "r29-btn is-quiet" : undefined}
     data-tool-action={tool} aria-label={label} title={label}
-    aria-expanded={activeTool === tool} aria-controls="els29-context-panel"
+    aria-expanded={activeTool === tool && !fsQueryOpen} aria-controls="els29-context-panel"
     onClick={event => {
-      if (activeTool === tool && !classicOpen) closeTool();
+      if (activeTool === tool && !classicOpen && !fsQueryOpen) closeTool();
       else openTool(tool, event.currentTarget);
     }}
   ><NavigationIcon2029 name={icon} /><small>{tool === "findings" && !toolsByMatrix ? "סריקה" : label}</small>
@@ -3099,7 +3100,15 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         <div className="els29-native-toolstrip" ref={toolRailRef} hidden={classicOpen || presentationView || (discoveryView && !(compactWorkspace && fullscreen))} role="group" aria-label="כלי המטריצה" onClickCapture={pauseCamera}>
           {fullscreen ? <>
             <button type="button" className="els29-fs-window" aria-pressed={fsQueryOpen} aria-controls="els29-query" aria-label="חלון החיפוש" title="חלון החיפוש"
-              onClick={() => { setResearchToolsOpen(false); setFsQueryOpen(open => !open); }}><NavigationIcon2029 name="search" /><small>חיפוש</small></button>
+              onClick={() => {
+                if (!fsQueryOpen) {
+                  setActiveTool(null);
+                  setMatrixPanelExpanded(false);
+                  setQuickDiscoveryOpen(false);
+                  setResearchToolsOpen(false);
+                }
+                setFsQueryOpen(!fsQueryOpen);
+              }}><NavigationIcon2029 name="search" /><small>חיפוש</small></button>
           </> : null}
           {fullscreen && unifiedWorkspace ? researchModeAction : null}
           {researchWorkspace ? <button ref={discoveryToolRef} type="button" className="els29-discovery-trigger" data-tool-action="discovery" aria-label="כלי מחקר"
@@ -3108,7 +3117,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           {toolsByMatrix ? matrixTools.slice(2) : matrixTools}
           {fullscreen ? <button type="button" className="els29-fs-exit" onClick={exitFullscreen} aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא"><span aria-hidden="true">✕</span><small>יציאה</small></button> : null}
         </div>
-        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}`} hidden={classicOpen || presentationView || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
+        <div ref={panelRef} className={`els29-native-panel-wrap${researchWorkspace || quickDiscoveryView ? " has-discovery" : ""}${researchToolsOpen && activeTool ? " has-two-panels" : ""}${matrixPanelExpanded ? " is-panel-expanded" : ""}`} hidden={classicOpen || presentationView || (fullscreen && fsQueryOpen) || (discoveryView && !anchoredMatrixPanel && !quickDiscoveryOpen && !(compactWorkspace && fullscreen)) || (!activeTool && !researchToolsOpen)}>
         <ContextualInspector2029 hidden={!researchToolsOpen} id="els29-discovery-panel" className="els29-native-context-panel els29-discovery-inspector" ariaLabel="חלונית גילוי">
           <header className={`els29-native-panel-head${unifiedWorkspace ? " r29-card els29-royal-research-head" : ""}`} data-tone={unifiedWorkspace ? "teal" : undefined}><strong>{quickDiscoveryOpen ? "גילויים במטריצה" : unifiedWorkspace ? "מחקר הצופן" : "גילוי · כלי המחקר"}</strong>
             {expandMatrixPanel}

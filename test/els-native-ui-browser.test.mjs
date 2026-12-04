@@ -5791,3 +5791,90 @@ test('337 mobile save keeps its actions reachable on a short screen',
     }),'links below the form are still reachable');
   },{realHost:true,mobile:true,tier:'registered',fullFrame:true});
 });
+
+test('337 fullscreen search stays reachable when switching to and from matrix tools',
+ {skip:!canRun,timeout:120000},async()=>{
+  await withNative({width:390,height:640},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=true;
+      window.__fixtureCompactWorkspace=true;
+      window.__fixtureUnifiedWorkspace=true;
+      window.__fixtureMatrixArrival=true;
+      window.__openReviewedCipher({
+        id:'ed87c3f7-69a3-4ce9-9b93-a1f1985143a9',visibility:'public',status:'published',
+        title:'משיח טבת עשירי',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+        corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'fwd',positions:{},
+      });
+    });
+    await page.waitForFunction(()=>document.querySelector('.els29-matrix-discover')?.disabled===false);
+    await page.evaluate(()=>{document.querySelector('.els29-native-classic').requestFullscreen=undefined;});
+    await page.locator('.els29-matrix-discovery').getByRole('button',{name:'מסך מלא',exact:true}).tap();
+    const workspace=page.locator('.els29-native-classic.is-fullscreen');
+    await workspace.waitFor();
+    const strip=workspace.getByRole('group',{name:'כלי המטריצה',exact:true});
+    await strip.getByRole('button',{name:'פתח למחקר',exact:true}).tap();
+    await strip.getByRole('button',{name:'חזור לצפייה',exact:true}).waitFor();
+    const search=strip.getByRole('button',{name:'חלון החיפוש',exact:true});
+    const findings=strip.getByRole('button',{name:'סריקה וממצאים',exact:true});
+    const results=strip.getByRole('button',{name:'תוצאות',exact:true});
+    const query=workspace.locator('#els29-query');
+    const word=query.getByRole('textbox',{name:'מילה או ביטוי',exact:true});
+    const inspector=workspace.locator('#els29-context-panel');
+    const viewport=workspace.locator('.els29-native-matrix-scroll');
+    const axis=await page.evaluate(()=>window.__state.axis.hitId);
+    const inFront=control=>control.evaluate(node=>{
+      const rect=node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    });
+    await results.tap();
+    await inspector.waitFor();
+    await search.tap();
+    await word.waitFor();
+    if(process.env.ELS_SCREENSHOT_DIR)await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'els-337-fullscreen-search.png')});
+    assert.ok(await inFront(word),'the results cannot cover the search input');
+    assert.equal(await inspector.isVisible(),false);
+    await query.getByLabel('אפשרויות חיפוש',{exact:true}).tap();
+    await query.getByRole('button',{name:'חיפוש מתקדם',exact:true}).tap();
+    const advanced=query.getByRole('textbox',{name:'מונח לחיפוש מתקדם',exact:true});
+    await advanced.waitFor();
+    assert.ok(await inFront(advanced),'advanced search is visible inside the search panel');
+    assert.ok(await inFront(query.getByRole('heading',{name:'חיפוש מדויק, בקצב שלכם'})),
+      'the start of the advanced form is not clipped by the search options');
+    if(process.env.ELS_SCREENSHOT_DIR)await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'els-337-fullscreen-advanced.png')});
+    await query.getByRole('button',{name:'חיפוש רגיל',exact:true}).tap();
+    await query.getByLabel('אפשרויות חיפוש',{exact:true}).tap();
+    await findings.tap();
+    await inspector.getByRole('textbox',{name:'חיפוש משני במטריצה',exact:true}).waitFor();
+    assert.equal(await query.isVisible(),false);
+    await search.tap();
+    await word.fill('צוריאל קטגוריה');
+    await page.evaluate(()=>{window.__fixtureHoldOps=['page'];});
+    await query.getByRole('button',{name:'חפש בתורה',exact:true}).tap();
+    await page.waitForFunction(()=>Boolean(window.__fixtureReleaseHeld)&&window.__operation?.status==='searching');
+    assert.equal(await query.isVisible(),false);
+    assert.equal(await viewport.isVisible(),true);
+    assert.equal(await page.evaluate(()=>window.__state.axis.hitId),axis);
+    await search.tap();
+    await word.fill('שלום');
+    await page.evaluate(()=>{window.__fixtureHoldOps=null;window.__fixtureReleaseHeld();});
+    await page.waitForFunction(()=>window.__operation?.status==='empty');
+    assert.ok(await inFront(word),'late results leave the next search draft visible');
+    assert.equal(await word.inputValue(),'שלום');
+    assert.equal(await inspector.isVisible(),false);
+    assert.equal(await results.getAttribute('aria-expanded'),'false');
+    await search.tap();
+    assert.equal(await workspace.count(),1);
+    await inspector.getByRole('form',{name:'הצעה לחיפוש מוצלב',exact:true}).waitFor();
+    await inspector.getByRole('button',{name:'סגור כלי מטריצה',exact:true}).tap();
+    await workspace.getByText('אין כרגע מופע מאומת להצגה',{exact:true}).waitFor();
+    await search.tap();
+    assert.ok(await inFront(search),'an empty-search notice cannot move the toolbar behind the search window');
+    await word.fill('תורה');
+    await query.getByRole('button',{name:'חפש בתורה',exact:true}).tap();
+    await page.waitForFunction(()=>window.__operation?.status==='done'&&window.__state?.termRaw==='תורה');
+    await inspector.getByRole('button',{name:'סגור כלי מטריצה',exact:true}).tap();
+    assert.ok(await viewport.isVisible());
+    assert.equal(await workspace.evaluate(node=>node.scrollTop),0);
+  },{realHost:true,loadGolden:false,mobile:true,tier:'registered'});
+});
