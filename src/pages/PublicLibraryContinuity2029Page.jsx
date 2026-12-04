@@ -19,6 +19,8 @@ import "./publicLibraryContinuity2029.css";
 const RESEARCH_PATH = `/codes/${encodeURIComponent("מחקר")}`;
 const AhavatTorahSystem2029Page = lazy(() => import("./AhavatTorahSystem2029Page.jsx"));
 const CipherComments = lazy(() => import("../components/experience2029/CipherComments2029.jsx"));
+const CipherWorkspace = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? lazy(() => import("./Els2029Page.jsx")) : null;
 const rootHref = (kind, collection) => kind === "books" ? "/books" : collection === "research" ? RESEARCH_PATH : "/codes";
 
 function returnHref(kind, collection, location) {
@@ -108,9 +110,12 @@ function PublicCipher({ item }) {
   const { hash } = useLocation();
   const discussionRef = useRef(null);
   const [sourceOpen, setSourceOpen] = useState(false);
+  const [matrixOpen, setMatrixOpen] = useState(false);
   const matrixHref = savedMatrixWorkspaceHref({ id: item.id }, "classic");
   const matrixState = { cipherPoster: { recordId: item.id, src: item.matrixImage } };
   const discussionHref = `${item.href}#cipher-research`;
+  const poster = item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} /></figure>
+    : <FrameState kind="unavailable" title="תצוגת המטריצה השמורה אינה זמינה"><p>הפרסום זמין לקריאה. לא נשמרה עבורו תמונת מטריצה ציבורית שניתן לפתוח כאן.</p></FrameState>;
   useEffect(() => {
     if (hash !== "#cipher-research") return undefined;
     const frame = requestAnimationFrame(() => {
@@ -131,13 +136,24 @@ function PublicCipher({ item }) {
         <span>{item.author || cipherSourceLabel(item.authorType)}</span>
         <CipherCardDate2029 value={item.createdAt} label="נשמר" />
       </div>
-      <Link className="r29-btn is-gold public-library29-matrix-entry" to={matrixHref} state={matrixState}>
-        <NavigationIcon2029 name="els" />כניסה למטריצה
-      </Link>
     </header>
-    {item.matrixImage ? <figure className="public-library29-source-image"><PublicationImage src={item.matrixImage} title={item.title} /></figure>
-      : <FrameState kind="unavailable" title="תצוגת המטריצה השמורה אינה זמינה"><p>הפרסום זמין לקריאה. לא נשמרה עבורו תמונת מטריצה ציבורית שניתן לפתוח כאן.</p></FrameState>}
-    {item.quality ? <p className="public-library29-quality"><strong>איכות הצופן</strong> · <bdi>{item.quality.stars}/5</bdi> כוכבים
+    <div className={`public-library29-matrix-slot${matrixOpen ? " is-open" : ""}`} data-experience-capability="cipher-classic-search">
+      <div className="public-library29-matrix-navigation">
+        {CipherWorkspace ? <button type="button" className={`r29-btn public-library29-matrix-entry ${matrixOpen ? "is-quiet" : "is-gold"}`}
+          aria-expanded={matrixOpen} aria-controls="cipher-matrix" onClick={() => setMatrixOpen(open => !open)}>
+          <NavigationIcon2029 name={matrixOpen ? "back" : "els"} />
+          {matrixOpen ? "חזרה לפרטי הצופן" : "כניסה למטריצה"}
+        </button> : <Link className="r29-btn is-gold public-library29-matrix-entry" to={matrixHref} state={matrixState}>
+          <NavigationIcon2029 name="els" />כניסה למטריצה
+        </Link>}
+      </div>
+      <div id="cipher-matrix">
+        {matrixOpen && CipherWorkspace ? <Suspense fallback={poster}>
+          <CipherWorkspace publication={{ recordId: item.id, poster: item.matrixImage }} />
+        </Suspense> : poster}
+      </div>
+    </div>
+    {!matrixOpen && item.quality ? <p className="public-library29-quality"><strong>איכות הצופן</strong> · <bdi>{item.quality.stars}/5</bdi> כוכבים
       {item.quality.rarity ? <> · נדירות שמורה <bdi>1:{item.quality.rarity}</bdi>{item.quality.rarityCapped ? " · תקרה" : ""}</> : null}
       {" · הערכת המנוע"}</p> : null}
     <section className="public-library29-prose" id="description"><h3>הטקסט שפורסם עם הצופן</h3>{item.description ? <p>{item.description}</p> : <p>לא צורף לפרסום טקסט הסבר.</p>}</section>
@@ -150,22 +166,18 @@ function PublicCipher({ item }) {
       <ShareActions type="code" url={`${typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin}${item.href}`} title={item.title}
         image={item.image || item.matrixImage || null} entityId={item.id} sourceSurface="public-cipher-2029" force />
     </section>
-    <section className="public-library29-capability" data-experience-capability="cipher-classic-search">
-      <h3>הצופן התנ״כי</h3>
-      <div className="sod29-actions">
-        <Link className="sod29-action" to={savedMatrixWorkspaceHref({ id: item.id }, "research")} state={matrixState}>פתח למחקר</Link>
-        <Link className="sod29-action" to={discussionHref}>תגובה לצופן</Link>
-        {item.term ? <Link className="sod29-action" to={`/gematria?q=${encodeURIComponent(item.term)}`}>גימטריה של ציר הצופן</Link> : null}
-        {item.primaryAnchor ? <Link className="sod29-action" to={`/number/${item.primaryAnchor}`}>מספר עוגן <bdi>{item.primaryAnchor}</bdi></Link> : null}
-        {item.anchorNumbers?.filter(number => number !== item.primaryAnchor).map(number =>
-          <Link key={number} className="sod29-action" to={`/number/${number}`}>מספר עוגן <bdi>{number}</bdi></Link>
-        )}
-      </div>
+    <div className="sod29-actions public-library29-cipher-related">
+      {!CipherWorkspace ? <Link className="sod29-action" to={savedMatrixWorkspaceHref({ id: item.id }, "research")} state={matrixState}>פתח למחקר</Link> : null}
+      {item.term ? <Link className="sod29-action" to={`/gematria?q=${encodeURIComponent(item.term)}`}>גימטריה של ציר הצופן</Link> : null}
+      {item.anchorNumbers?.filter(number => number !== item.primaryAnchor).map(number =>
+        <Link key={number} className="sod29-action" to={`/number/${number}`}>מספר עוגן <bdi>{number}</bdi></Link>
+      )}
+    </div>
+    <section ref={discussionRef} tabIndex={-1} id="cipher-research" className="public-library29-capability" aria-label="תגובות לצופן">
+      {hash === "#cipher-research" ? <><h2>תגובות לצופן</h2>
+        <Suspense fallback={<p role="status">טוען תגובות…</p>}><CipherComments key={item.id} cipherId={item.id} /></Suspense>
+      </> : <Link className="r29-btn is-quiet" to={discussionHref}>תגובה לצופן</Link>}
     </section>
-    {hash === "#cipher-research" ? <section ref={discussionRef} tabIndex={-1} id="cipher-research" className="public-library29-capability" aria-label="תגובות לצופן">
-      <h2>תגובות לצופן</h2>
-      <Suspense fallback={<p role="status">טוען תגובות…</p>}><CipherComments key={item.id} cipherId={item.id} /></Suspense>
-    </section> : null}
   </article>;
 }
 
@@ -259,7 +271,7 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
       {data.status === "loading" ? <FrameState kind="loading" title={slug ? "פותח את המקור" : "טוען את הספרייה"} progress={{ onCancel: data.cancel }}>בודק זמינות לקריאה ציבורית.</FrameState>
         : data.status === "failed" ? <FrameState kind="error" title="הטעינה לא הושלמה"><p>המקור לא נטען. אפשר לנסות שוב.</p><button className="sod29-action" type="button" onClick={data.retry}>ניסיון טעינה נוסף</button></FrameState>
           : data.status === "canceled" ? <FrameState title="הטעינה בוטלה"><button className="sod29-action" type="button" onClick={data.retry}>חידוש הטעינה</button></FrameState>
-            : slug ? item ? kind === "books" ? <PublicBook item={item} retry={data.retry} /> : <PublicCipher item={item} />
+            : slug ? item ? kind === "books" ? <PublicBook item={item} retry={data.retry} /> : <PublicCipher key={item.id} item={item} />
               : <FrameState kind="empty" title="הפריט אינו זמין לציבור בכתובת הזאת"><Link className="sod29-action" to={href}>חזרה ל{title}</Link></FrameState>
               : <>
                 {data.value?.items.length ? <div className={kind === "books" ? "sod29-book-grid" : "public-library29-grid"}>{data.value.items.map(row => <LibraryCard key={row.id} item={row} preparation={data.value.preparation?.[row.slug]} returnTo={location.pathname + location.search + location.hash} />)}</div>

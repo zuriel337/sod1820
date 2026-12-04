@@ -6,6 +6,7 @@ import { elsOccurrenceId } from "./elsOccurrenceIdentity.js";
 // A private-library projection, not a new store, scanner or verification authority.
 export const ELS_SAVED_DISCOVERY = "els_discovery_v1";
 export const ELS_DISCOVERY_SAVE_BYTES = 180000; // library + history fit the existing sync batch
+const bytes = value => new TextEncoder().encode(JSON.stringify(value)).length;
 const int = value => Number.isSafeInteger(value) && value >= 0;
 const fields = (value, names) => Object.fromEntries(names.split(" ").flatMap(key => {
   const v = value?.[key];
@@ -45,6 +46,25 @@ function projectCandidate(item, data) {
   return saved;
 }
 
+// Positions and occurrence keys are derived from the verified window on read.
+// Keep the older object format for small snapshots and for saved word scans.
+function packLanguageCandidate(item) {
+  return [item.term, item.label, item.start, item.skip, item.dir, item.distance, item.orientation,
+    item.lexiconSources, item.language.relation,
+    item.language.tokens.map(token => [token.letters, token.baseTerm, token.relation])];
+}
+
+function unpackLanguageCandidate(row) {
+  if (!Array.isArray(row) || row.length !== 10) return null;
+  const [term, label, start, skip, dir, distance, orientation, lexiconSources, relation, tokens] = row;
+  if (typeof term !== "string" || term.length > 16 || !int(start) || !int(skip)
+    || ![1, -1].includes(dir) || !Array.isArray(tokens) || tokens.length > 2
+    || tokens.some(token => !Array.isArray(token) || token.length !== 3)) return null;
+  return { term, label, start, skip, dir, distance, orientation, lexiconSources, hitId: `${skip}_${dir}_${start}`,
+    positions: Array.from(term, (_, i) => start + i * skip * dir),
+    language: { exactLetters: term, relation, tokens: tokens.map(([letters, baseTerm, relation]) => ({ letters, baseTerm, relation })) } };
+}
+
 function projectRun(run, recovering = false) {
   const { source, data } = run || {};
   if (!source || !data?.ok || data.pending || !timestamp(run.startedAt) || !timestamp(run.endedAt)
@@ -70,14 +90,17 @@ function projectRun(run, recovering = false) {
   if (![undefined, "words", "language"].includes(plan.mode) || ![plan.minLength, plan.maxLength, plan.maxDistance, plan.minMembers].every(int)
     || plan.minLength < 3 || plan.maxLength < plan.minLength || plan.maxLength > (plan.mode === "language" ? 16 : 10)
     || plan.maxDistance > 120 || plan.minMembers < 2 || plan.minMembers > 6) return null;
-  const coverage = fields(data.coverage, "stop complete completedRays totalRays remainingRays windows axisFragments outsidePlan invalid shortTokenExcluded els source maxWindows maxResults maxWallMs minLength maxLength directions elapsedMs");
+  const coverage = fields(data.coverage, "stop complete completedRays totalRays remainingRays windows axisFragments outsidePlan invalid shortTokenExcluded els source maxWindows maxResults maxWallMs minLength maxLength directions elapsedMs completedSegments totalSegments nearSegments strideSegments wave uniqueCandidates retainedCandidates capped cumulative");
+  const segmented = int(coverage.completedSegments) && int(coverage.totalSegments) && coverage.completedSegments <= coverage.totalSegments;
   if (typeof coverage.complete !== "boolean" || typeof coverage.stop !== "string" || !int(coverage.completedRays) || !int(coverage.totalRays)
-    || coverage.completedRays > coverage.totalRays || (coverage.complete && (coverage.stop !== "COMPLETE" || coverage.completedRays !== coverage.totalRays || plan.mode === "language"))) return null;
+    || coverage.completedRays > coverage.totalRays || (coverage.complete && (coverage.stop !== "COMPLETE" || coverage.completedRays !== coverage.totalRays
+      || (plan.mode === "language" && (!segmented || coverage.completedSegments !== coverage.totalSegments))))) return null;
   coverage.resultLimits = fields(data.coverage?.resultLimits, "els source");
   const lexicon = { ...fields(data.lexicon, "contract matchingAlgorithm entryCount tanakhEntryCount coreEntryCount coreFingerprint"), sources: strings(data.lexicon?.sources),
     asset: fields(data.lexicon?.asset, "path sha256 encodedBytes loadTrigger cachePolicy requestCount downloadMs totalLoadMs") };
   if (!Array.isArray(data.items) || data.items.length > 6000) return null;
-  const items = data.items.map(item => projectCandidate(item, { plan, box }));
+  if (data.itemEncoding != null && (!recovering || plan.mode !== "language" || data.itemEncoding !== "language-v1")) return null;
+  const items = data.items.map(item => projectCandidate(data.itemEncoding ? unpackLanguageCandidate(item) : item, { plan, box }));
   if (items.some(item => !item)) return null; // never silently lose a candidate
   return { id: run.id, startedAt: run.startedAt, endedAt: run.endedAt,
     source: { origin, box, rowGap, returnSnapshot },
@@ -93,7 +116,12 @@ function build(run) {
   const entity = { id, ref: id, type: "els_discovery", contract: ELS_SAVED_DISCOVERY,
     title: `גילוי ${projected.data.plan.mode === "language" ? "ביטויים" : "מילים"} · ${projected.source.returnSnapshot.term}`,
     link: `/code?mode=research&discovery=${encodeURIComponent(id)}`, scan: projected };
-  if (new TextEncoder().encode(JSON.stringify(entity)).length > ELS_DISCOVERY_SAVE_BYTES) return { ok: false, reason: "too-large" };
+  if (bytes(entity) > ELS_DISCOVERY_SAVE_BYTES) {
+    if (projected.data.plan.mode !== "language" || !projected.data.coverage.cumulative) return { ok: false, reason: "too-large" };
+    projected.data.items = projected.data.items.map(packLanguageCandidate);
+    projected.data.itemEncoding = "language-v1";
+    if (bytes(entity) > ELS_DISCOVERY_SAVE_BYTES) return { ok: false, reason: "too-large" };
+  }
   return { ok: true, entity };
 }
 
@@ -104,7 +132,7 @@ export function buildSavedElsDiscovery(run) {
 export function readSavedElsDiscovery(entity) {
   try {
     if (entity?.type !== "els_discovery" || entity.contract !== ELS_SAVED_DISCOVERY
-      || new TextEncoder().encode(JSON.stringify(entity)).length > ELS_DISCOVERY_SAVE_BYTES) return null;
+      || bytes(entity) > ELS_DISCOVERY_SAVE_BYTES) return null;
     const scan = projectRun(entity.scan, true);
     if (!scan || entity.id !== `els-discovery:${scan.id}`) return null;
     return { id: entity.id, title: typeof entity.title === "string" ? entity.title.slice(0, 200) : "גילוי שמור", scan };
