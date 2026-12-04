@@ -6,6 +6,8 @@ import { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import HomeFrame2029 from "../components/experience2029/HomeFrame2029.jsx";
 import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useAuth } from "../lib/AuthContext.jsx";
+import { useHomeSurfaceMap2029 } from "../components/experience2029/useHomeSurfaceMap2029.js";
 import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 const WorldFlightStory2029 = lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
@@ -325,6 +327,9 @@ function HomeBody({ primaryReader = null } = {}) {
   const targetImageId = /^#reality-image-([a-f0-9-]{36})$/i.exec(location.hash)?.[1] || null;
   const research = useResearch();
   const shell = use2029Shell();
+  // "כאן" and the left panel on the Home (ZURIEL 4.12.2026): the map is built from the sections the Home renders; administrator only, the public sees "כאן" locked.
+  const { isAdmin: homeAdmin } = useAuth();
+  useHomeSurfaceMap2029({ research, enabled: homeAdmin === true, href: location.pathname + location.search });
   const journeyFeature = useFeatureState("lock_life_journey", { requireFlag: true });
   const razielFeature = useFeatureState("lock_raziel_site", { requireFlag: true });
   const worldFeature = useFeatureState("lock_world");

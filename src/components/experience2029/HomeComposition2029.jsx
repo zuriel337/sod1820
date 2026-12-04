@@ -626,7 +626,7 @@ export default function HomeComposition2029({
     </div>
     {activity}
 
-    {elsEntry && !living ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
+    {living ? null : elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
     {HOME_SECTIONS_2029.ciphers && !living ? <div ref={cipherShelfRef} className="h29-cipher-slot">

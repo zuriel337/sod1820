@@ -33,7 +33,8 @@ const NEW_MS = 7 * 24 * 60 * 60 * 1000;
 const isNew = at => { const time = Date.parse(at); return Number.isFinite(time) && Date.now() - time >= 0 && Date.now() - time < NEW_MS; };
 const monthLabel = value => {
   const time = Date.parse(value);
-  return Number.isFinite(time) ? new Date(time).toLocaleDateString("he-IL", { month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }) : "";
+  // a month-and-year grouping heading for the thread, not the display of a record's time
+  return Number.isFinite(time) ? new Date(time).toLocaleDateString("he-IL", { month: "long", year: "numeric", timeZone: "Asia/Jerusalem" }) : ""; // date-rule-exempt
 };
 const internal = href => typeof href === "string" && /^\/(?!\/)/.test(href);
 function Anchor({ href, children, ...rest }) {

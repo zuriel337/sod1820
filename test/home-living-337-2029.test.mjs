@@ -146,7 +146,7 @@ test("no existing Home capability is removed: every replaced block is only skipp
   for (const kept of ["<HomeEntryBand", "<HomeStreamVideo2029", "<SiboniGate50HomeCard2029", "<HomeStandalonePosts", "<DimensionFiveRow2029", "<HomeExternalIntake2029", "<HomeAvailabilityMap", "<NewsletterSignup2029", "data-home-pulse-statistics", "data-home-user-area=\"open\"", "data-home-life-journey"]) assert.ok(composition.includes(kept), kept);
   assert.match(composition, /\{living \? null : <>\s*<div className="h29-band" data-home-band="true">/, "the default band is intact, only skipped");
   assert.match(composition, /\{living \? null : calculator\}/);
-  assert.match(composition, /\{elsEntry && !living \?/);
+  assert.match(composition, /\{living \? null : elsEntry \?/);
   assert.match(composition, /\{orGeulaOpen && !living \?/);
   assert.match(composition, /\{living \? null : continuity\}/);
   assert.match(composition, /\{living \? null : <HomeOtherSeries state=\{seriesState\} \/>\}/);
