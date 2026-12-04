@@ -1,16 +1,72 @@
 {
   "_note": "טיוטה (סבב ג׳, 3.12.2026). תנאי קבלה מבוססי נוכחות ופעולה לשימור יכולות (S19). אין כאן מיקום, צבע, צורה או סדר מקטעים: הקומפוזיציה האמנותית חופשית. סמן יכולת = data-cap. מקטע ללא חומר אמיתי אינו מוצג (ולכן ב־forbid).",
   "markers": {
-    "hero": "פתיחה אמנותית", "lead": "ביטוי מוביל", "bridges": "הצלבה נסתרת (גשרים)", "eq": "גימטריות שוות לפי שיטות",
-    "verses": "פסוקים", "worlds": "עולמות חיים", "media": "צפנים · תמונות · סרטונים · ממצאים · פוסטים",
-    "math": "מתמטיקה וראשוניות", "meetings": "מפגשי שיטות (נפרד מהצלבה)", "people": "חוקרים וקרדיטים",
-    "family": "משפחת המספר", "next": "בית מדרש · התכנסות · רזיאל · ממלכת המספרים", "trail": "המשך מסע",
-    "mode-switch": "מעבר גילוי/מחקר", "local-research": "מחקר מקומי ללא היכל", "gate-number-entry": "כניסה לדף מספר בשער"
+    "hero": "פתיחה אמנותית",
+    "lead": "ביטוי מוביל",
+    "bridges": "הצלבה נסתרת (גשרים)",
+    "eq": "גימטריות שוות לפי שיטות",
+    "verses": "פסוקים",
+    "worlds": "עולמות חיים",
+    "media": "צפנים · תמונות · סרטונים · ממצאים · פוסטים",
+    "math": "מתמטיקה וראשוניות",
+    "meetings": "מפגשי שיטות (נפרד מהצלבה)",
+    "people": "חוקרים וקרדיטים",
+    "family": "משפחת המספר",
+    "next": "בית מדרש · התכנסות · רזיאל · ממלכת המספרים",
+    "trail": "המשך מסע",
+    "mode-switch": "מעבר גילוי/מחקר",
+    "local-research": "מחקר מקומי ללא היכל",
+    "gate-number-entry": "כניסה לדף מספר בשער",
+    "royal-row": "שורת הפעולות האחידה בראש התוכן (שמירה · שיתוף · מעקב · הוסף למחקר)",
+    "context-list": "ניווט הקשר (מקטעים בגילוי, עדשות במחקר) בחלונית ההקשר / «כאן»"
   },
   "fixtures": {
-    "1820": {"require": ["hero", "lead", "bridges", "eq", "verses", "worlds", "media", "math", "meetings", "people", "family", "next", "mode-switch"], "forbid": []},
-    "14":   {"require": ["hero", "eq", "math", "next", "mode-switch"], "forbid": ["bridges"]},
-    "9002": {"require": ["hero", "math", "next"], "forbid": ["bridges", "eq", "verses", "meetings"]}
+    "1820": {
+      "require": [
+        "hero",
+        "lead",
+        "bridges",
+        "eq",
+        "verses",
+        "worlds",
+        "media",
+        "math",
+        "meetings",
+        "people",
+        "family",
+        "next",
+        "mode-switch",
+        "royal-row"
+      ],
+      "forbid": []
+    },
+    "14": {
+      "require": [
+        "hero",
+        "eq",
+        "math",
+        "next",
+        "mode-switch",
+        "royal-row"
+      ],
+      "forbid": [
+        "bridges"
+      ]
+    },
+    "9002": {
+      "require": [
+        "hero",
+        "math",
+        "next",
+        "royal-row"
+      ],
+      "forbid": [
+        "bridges",
+        "eq",
+        "verses",
+        "meetings"
+      ]
+    }
   },
   "behaviors": [
     "המעבר בין גילוי למחקר שומר מספר, ביטוי, שיטה (?m=) והקשר (עדשה ↔ מקטע) ומכריז לקורא מסך",

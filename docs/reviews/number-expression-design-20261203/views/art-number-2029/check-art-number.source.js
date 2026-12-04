@@ -51,10 +51,10 @@ for(const vp of [{width:390,height:844},{width:1440,height:900}]){
  await p.click('#lg-ok');await p.waitForTimeout(200);ok(T+'save done after login',await p.getAttribute('#sv','aria-pressed')==='true');
  await p.click('#fl');await p.waitForTimeout(150);ok(T+'follow number',await p.getAttribute('#fl','aria-pressed')==='true');
  // quick drawer
- await p.click('#qk');await p.waitForTimeout(450);ok(T+'drawer open',await p.locator('#qd.on').count()===1);
+ await p.click('#bmo');await p.click('#qk');await p.waitForTimeout(450);ok(T+'drawer open',await p.locator('#qd.on').count()===1);
  ok(T+'drawer focus inside',await p.evaluate(()=>document.querySelector('#qd').contains(document.activeElement)));
  await p.keyboard.press('Escape');await p.waitForTimeout(350);ok(T+'drawer closes Esc',await p.locator('#qd.on').count()===0);
- ok(T+'focus returns',await p.evaluate(()=>document.activeElement&&document.activeElement.id==='qk'));
+ ok(T+'focus returns',await p.evaluate(()=>document.activeElement&&document.activeElement.id==='bmo'));
  // neighbor chip -> drawer
  await p.locator('.nbl a').first().click();await p.waitForTimeout(400);ok(T+'neighbor opens drawer',await p.locator('#qd.on').count()===1&&/\/number\/1820/.test(p.url()));
  await p.click('#qd [data-full]');await p.waitForTimeout(700);ok(T+'drawer full page nav',!/number\/1820/.test(p.url())&&/#\/number\//.test(p.url()),p.url().slice(-18));
@@ -65,17 +65,17 @@ for(const vp of [{width:390,height:844},{width:1440,height:900}]){
  await p.goBack();await p.waitForTimeout(900);
  const y1=await p.evaluate(()=>scrollY);ok(T+'exact return scroll',Math.abs(y1-y0)<80,y0+' -> '+y1);
  // research
- await p.click('[data-md=research]');await p.waitForTimeout(300);
+ await p.click('[data-md=research]:visible');await p.waitForTimeout(300);
  ok(T+'research lens rail',await p.locator('.lens').count()===9);
- for(const l of ['gem','cross','verses','worlds','evid','tree','math','tools','over']){await p.click(`[data-lens=${l}]`);await p.waitForTimeout(80);ok(T+'lens '+l,(await p.textContent('#lbody')).trim().length>40)}
- await p.click('[data-lens=gem]');await p.fill('#rf','בן');ok(T+'gem filter',/תוצאות/.test(await p.textContent('#rfc')));
- await p.click('[data-lens=tools]');ok(T+'tools locked in live',await p.locator('.tool.lock').count()===2);
+ for(const l of ['gem','cross','verses','worlds','evid','tree','math','tools','over']){await p.click(`[data-lens=${l}]:visible`);await p.waitForTimeout(80);ok(T+'lens '+l,(await p.textContent('#lbody')).trim().length>40)}
+ await p.click('[data-lens=gem]:visible');await p.fill('#rf','בן');ok(T+'gem filter',/תוצאות/.test(await p.textContent('#rfc')));
+ await p.click('[data-lens=tools]:visible');ok(T+'tools locked in live',await p.locator('.tool.lock').count()===2);
  await p.click('[data-flags=target]');ok(T+'tools open in target',await p.locator('.tool.lock').count()===0);
  ok(T+'research no page overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await p.click('[data-md=discover]');
+ await p.click('[data-md=discover]:visible');
  // EN
  await p.click('#lg');ok(T+'EN dir ltr',await p.evaluate(()=>document.documentElement.dir==='ltr'&&document.documentElement.lang==='en'));
- ok(T+'EN chrome translated',/Research/.test(await p.textContent('header.top')));
+ ok(T+'EN chrome translated',/Research/.test(await p.textContent('.strip'))&&/Here/.test(await p.textContent('#isl')));
  ok(T+'EN no overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await p.click('#lg');ok(T+'HE back',await p.evaluate(()=>document.documentElement.dir==='rtl'));
  // phrase page

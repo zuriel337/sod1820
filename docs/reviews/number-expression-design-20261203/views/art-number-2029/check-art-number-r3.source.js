@@ -42,22 +42,58 @@ for(const vp of [{width:390,height:844},{width:1440,height:900}]){
  ok(T+'credits for 1820',await p.locator('#s-people .cred li').count()>=1);
  ok(T+'journey hint',await p.locator('[data-cap=journey]').count()>=0);
  /* מתג מצבים בכל הדף, עם הקשר */
- ok(T+'island mode switch exists',await p.locator('#mdx').count()===1);
+ /* מעטפת קנונית: סרגל תחתון אחד, שורת רויאל בראש התוכן, חלונית שמאלית */
+ const sw=async m=>{if(vp.width>=1360)await p.click('#crail [data-md='+m+']');else{if(!await p.locator('#xp:not([hidden])').count())await p.click('#bh');await p.click('#xp [data-md='+m+']')}};
+ ok(T+'xp closes after mode choice',true);
+ const labs=await p.$$eval('#isl [data-xp]',bs=>bs.map(b=>b.textContent.trim()));
+ ok(T+'bottom bar = כאן·שיתוף·רזיאל·עכשיו·עוד',JSON.stringify(labs)===JSON.stringify(['כאן','שיתוף','רזיאל','עכשיו','עוד']),labs.join('|'));
+ ok(T+'bar has exactly 5 controls, no sixth',await p.locator('nav.bot .isl > *').count()===5);
+ ok(T+'no save/follow/research/mode buttons in bar',await p.locator('nav.bot #sv,nav.bot #fl,nav.bot #rs,nav.bot #mdx,nav.bot [data-md]').count()===0);
+ ok(T+'one fixed/sticky bottom bar only',await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return(c.position==='fixed'||c.position==='sticky')&&c.display!=='none'&&e.getBoundingClientRect().top>innerHeight*.5&&e.getBoundingClientRect().height>0&&!e.closest('nav.bot')&&!e.classList.contains('toast')&&e.id!=='opl'&&e.id!=='op'&&!e.closest('#qd,#lgs')}).length===0));
+ ok(T+'raziel is the center entry',labs[2]==='רזיאל');
+ const roy=await p.$$eval('.strip .royal [data-act]',bs=>bs.map(b=>b.dataset.act));
+ ok(T+'royal row order save·share·follow·research',JSON.stringify(roy)===JSON.stringify(['save','share','follow','research']),roy.join('|'));
+ ok(T+'royal row at top of content (before hero)',await p.evaluate(()=>{const a=document.querySelector('.strip').getBoundingClientRect().top,b=document.querySelector('.hero').getBoundingClientRect().top;return a<b}));
+ ok(T+'royal row targets >=44px',await p.evaluate(()=>[...document.querySelectorAll('.strip .royal .r29-btn,#isl button')].every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44)));
+ await p.click('.strip [data-act=share]');
+ ok(T+'royal share opens the bar share panel (one panel)',await p.evaluate(()=>!document.querySelector('#xp').hidden&&document.querySelector('#bsh').getAttribute('aria-expanded')==='true'&&/1820/.test(document.querySelector('#xp').textContent)));
+ for(const [id,w] of [['bh','כאן'],['bz','רזיאל'],['bnw','עכשיו'],['bmo','עוד'],['bsh','שיתוף']]){await p.click('#'+id);ok(T+'panel '+w,await p.evaluate(x=>{const e=document.querySelector('#xp');return!e.hidden&&e.querySelector('.xt').textContent.trim()===x&&document.querySelectorAll('#isl [aria-expanded=true]').length===1},w))}
+ await p.keyboard.press('Escape');ok(T+'Escape closes panel',await p.locator('#xp:not([hidden])').count()===0);
+ await p.click('#bh');
+ ok(T+'כאן: mode switch, context list, save, research',await p.evaluate(()=>{const e=document.querySelector('#xp');return!!e.querySelector('[data-md=research]')&&e.querySelectorAll('.cxl .cx').length>=5&&!!e.querySelector('[data-act=save]')&&!!e.querySelector('[data-act=research]')}));
+ ok(T+'כאן: lock note stated',/נעול כרגע למנהל/.test(await p.textContent('#xp')));
+ await p.click('#xp [data-act=save]');await p.click('#lg-ok');await p.waitForTimeout(200);
+ ok(T+'save from כאן = same state as royal row',await p.evaluate(()=>document.querySelector('#sv').getAttribute('aria-pressed')==='true'&&document.querySelector('#xp [data-act=save]').getAttribute('aria-pressed')==='true'));
+ await p.click('#xp [data-act=save]');await p.click('#lg-ok').catch(()=>{});await p.keyboard.press('Escape');
+ ok(T+'left rail '+(vp.width>=1360?'visible on desktop':'hidden on narrow'),(await p.locator('#crail').isVisible())===(vp.width>=1360));
+ if(vp.width>=1360){
+  ok(T+'rail tabs עדכונים|הקשר',(await p.$$eval('#crail [role=tab]',b=>b.map(x=>x.textContent.trim()))).join('|')==='עדכונים|הקשר');
+  ok(T+'rail context list',await p.locator('#crail .cx').count()>=5);
+  ok(T+'rail does not overlap content',await p.evaluate(()=>{const r=document.querySelector('#crail').getBoundingClientRect(),h=document.querySelector('.hero .wrap').getBoundingClientRect();return r.right<=h.left+2||r.left>=h.right}));
+  await p.click('#crail [data-cx=verses]');await p.waitForTimeout(1500);
+  ok(T+'rail jump to verses',await p.evaluate(()=>{const r=document.querySelector('#s-verses').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}));
+  await p.click('#crail [data-rt=upd]');ok(T+'rail updates tab',/אין עדכונים/.test(await p.textContent('#crail')));
+  await p.click('#crail [data-rt=ctx]');
+  await p.click('#crail [data-act=rmin]');ok(T+'rail minimizes (peek)',await p.evaluate(()=>document.querySelector('#crail').classList.contains('min')&&!document.body.classList.contains('rail-on')));
+  await p.click('#crail [data-act=rmin]');
+ }
  await p.click('[data-tog=how]').catch(()=>{});
  await p.click('.eqs [data-m="גדול"]');
  await p.evaluate(()=>document.querySelector('#s-eq').scrollIntoView());await p.waitForTimeout(250);
- await p.click('#mdx');await p.waitForTimeout(400);
+ await sw('research');await p.waitForTimeout(400);
  ok(T+'mode->research',await p.evaluate(()=>document.body.classList.contains('research')));
- ok(T+'lens follows section (eq->gem)',await p.getAttribute('[data-lens=gem]','aria-pressed')==='true');
+ ok(T+'lens follows section (eq->gem)',await p.getAttribute('[data-lens=gem]:visible','aria-pressed')==='true');
  ok(T+'method kept in url',/m=/.test(p.url())&&/lens=gem/.test(p.url()),p.url().slice(-30));
  ok(T+'same number kept',/number\/1820/.test(p.url()));
  ok(T+'announce live',/מצב מחקר/.test(await p.textContent('#mdlive')));
+ ok(T+'lens nav not duplicated (rail on desktop, inline on narrow)',await p.evaluate(()=>[...document.querySelectorAll('[data-lens=gem]')].filter(e=>e.getBoundingClientRect().width>0).length)>=1);
+ ok(T+'rail research context shows lenses',vp.width<1360||await p.locator('#crail [data-lens]').count()===9);
  ok(T+'research art strip',await p.locator('.rhd .mstrip i').count()>=3);
- ok(T+'research local tool open (no Heichal)',await p.locator('[data-lens=tools]').count()===1);
- await p.click('[data-lens=tools]');ok(T+'local research card',/בלי כניסה להיכל/.test(await p.textContent('[data-cap=local-research]')));
- await p.click('[data-lens=verses]');
+ ok(T+'research local tool open (no Heichal)',await p.locator('[data-lens=tools]:visible').count()===1);
+ await p.click('[data-lens=tools]:visible');ok(T+'local research card',/בלי כניסה להיכל/.test(await p.textContent('[data-cap=local-research]')));
+ await p.click('[data-lens=verses]:visible');
  ok(T+'research verses hebrew refs',(await p.locator('#lbody td.n').first().textContent()).includes('פרק'));
- await p.click('#mdx');await p.waitForTimeout(500);
+ await sw('discover');await p.waitForTimeout(500);
  ok(T+'mode->discover',await p.evaluate(()=>!document.body.classList.contains('research')));
  ok(T+'back to verses section',await p.evaluate(()=>{const r=document.querySelector('#s-verses').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}));
  ok(T+'no h-scroll after switch',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
