@@ -55,7 +55,35 @@ export function verifyMark(mark, compute) {
   const methods = typeof compute === "function" ? compute(mark.phrase) || [] : [];
   const hit = methods.find(method => Number(method?.computedValue) === mark.number);
   if (hit) return { state: "verified", method: hit.displayLabel || null, reason: `${mark.phrase} = ${mark.number}${hit.displayLabel ? ` (${hit.displayLabel})` : ""}` };
+  const product = productOfWords(mark, compute);
+  if (product) return product;
   return { state: "unverified", reason: `${mark.phrase} אינו מגיע ל־${mark.number} באחת מתשע השיטות` };
+}
+
+/** The sacred name is written with its geresh marks on the front; every other word is shown exactly as the curator wrote it. */
+const wordLabel = word => (word === "הויה" ? "הוי״ה" : word);
+
+/**
+ * A MULTIPLICATION, not a direct gematria: when the phrase is 2-3 words and the product of their own regular (רגיל) values - each computed by the engine,
+ * never typed here - equals the mark, the card shows `word (value) × word (value) = number`. It is a separate state from "verified" on purpose: the phrase as
+ * a whole did not reach the number in any of the nine methods, so it is never counted as a direct engine verification.
+ */
+function productOfWords(mark, compute) {
+  const words = clean(mark?.phrase).split(" ").filter(Boolean);
+  if (typeof compute !== "function" || words.length < 2 || words.length > 3) return null;
+  const factors = [];
+  for (const word of words) {
+    const regular = (compute(word) || []).find(method => method?.displayLabel === "רגיל");
+    const value = Number(regular?.computedValue);
+    if (!Number.isSafeInteger(value) || value < 1) return null;
+    factors.push({ word: wordLabel(word), value });
+  }
+  if (factors.reduce((total, factor) => total * factor.value, 1) !== mark.number) return null;
+  return {
+    state: "product", factors,
+    equation: `${factors.map(factor => `${factor.word} (${factor.value})`).join(" × ")} = ${mark.number}`,
+    reason: `${mark.phrase} אינו מגיע ל־${mark.number} כגימטריה ישירה; ${mark.number} הוא מכפלת הערכים הרגילים של המילים`,
+  };
 }
 
 /** The treasure rows (already admitted by the reader) as cards, newest finding first; month-level date only (the gallery keeps no exact day). */
@@ -84,18 +112,28 @@ const jerusalemDay = value => {
   return new Date(time).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
 };
 
+/** The verified calculation method the row itself records (other_method/other_value, written with the canonical engine); never computed or inferred here. */
+function verifiedMethod(row, ragil) {
+  const method = clean(row?.other_method), value = Number(row?.other_value);
+  if (!method || method === "רגיל" || !Number.isSafeInteger(value) || value < 1 || value === ragil) return null;
+  return { label: method, value };
+}
+
 /** Latest published gematria phrases grouped by the day they entered the table (one "intake" card per day), newest first. */
-export function gematriaIntakes(rows, { groups = 6, perGroup = 6 } = {}) {
+export function gematriaIntakes(rows, { groups = 6, perGroup = 6, maxPerGroup = 40 } = {}) {
   const byDay = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     const phrase = clean(row?.phrase), value = Number(row?.ragil), day = jerusalemDay(row?.created_at);
     if (!phrase || !Number.isSafeInteger(value) || value < 1 || !day) continue;
-    if (!byDay.has(day)) byDay.set(day, { id: `gem:${day}`, at: row.created_at, count: 0, items: [] });
+    if (!byDay.has(day)) byDay.set(day, { id: `gem:${day}`, at: row.created_at, count: 0, items: [], rest: [] });
     const group = byDay.get(day);
     if (Date.parse(row.created_at) > Date.parse(group.at)) group.at = row.created_at;
     if (group.items.some(item => item.phrase === phrase)) continue;
     group.count += 1;
-    if (group.items.length < perGroup) group.items.push({ phrase, value, href: numberExpressionFocusHref(value, { expression: phrase }) || numberHref(value) });
+    // `items` is the collapsed card (perGroup), `rest` the on-demand expansion of the SAME day (all writers alike); neither is a second query.
+    const item = { phrase, value, href: numberExpressionFocusHref(value, { expression: phrase }) || numberHref(value), method: verifiedMethod(row, value) };
+    if (group.items.length < perGroup) group.items.push(item);
+    else if (group.rest.length < maxPerGroup - perGroup) group.rest.push(item);
   }
   return [...byDay.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, groups);
 }

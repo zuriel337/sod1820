@@ -105,7 +105,7 @@
 .hl29-lbl { font-size: 11.5px; font-weight: 700; color: var(--hl-mute); }
 .hl29-row-link { display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; } .hl29-row-link b { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .hl29-th { inline-size: 44px; block-size: 44px; object-fit: cover; border-radius: 8px; flex: none; }
-.hl29-gems { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; } .hl29-gems a { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--hl-tea) 55%, transparent); border-radius: 999px; min-block-size: 36px; display: inline-flex; align-items: center; gap: 6px; } .hl29-gems b { color: var(--hl-tea); font-family: var(--s29-font-numeric, inherit); } .hl29-gems em { color: var(--hl-mute); font-size: 12px; font-style: normal; }
+.hl29-gems { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; } .hl29-gems a { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--hl-tea) 55%, transparent); border-radius: 999px; min-block-size: 36px; display: inline-flex; align-items: center; gap: 6px; } .hl29-gems b { color: var(--hl-tea); font-family: var(--s29-font-numeric, inherit); } .hl29-gems em { color: var(--hl-mute); font-size: 12px; font-style: normal; } .hl29-gems .hl29-gm { color: var(--hl-mute); font-size: 12px; } .hl29-gems .hl29-gm-more { min-block-size: 36px; padding: 6px 12px; border: 1px dashed color-mix(in srgb, var(--hl-tea) 55%, transparent); border-radius: 999px; background: transparent; color: var(--hl-tea); font: inherit; font-size: 13px; cursor: pointer; }
 .hl29-empty { display: block !important; color: var(--hl-mute); text-align: center; }
 @media (max-width: 560px) { .hl29-spine li { grid-template-columns: auto 1fr; } .hl29-spine li > :last-child { grid-column: 1 / -1; } }
 
@@ -180,3 +180,7 @@
 
 .hl29-sc.is-pending { padding: 0; border: 0; min-block-size: 0; }
 [data-home-living="stream"] { min-block-size: 1180px; } @media (min-width: 900px) { [data-home-living="stream"] { min-block-size: 950px; } }
+
+.hl29-eq { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-inline-size: 100%; margin: 6px 0; font-family: var(--s29-font-numeric, inherit); font-size: clamp(1.15rem, 3.4vw, 1.5rem); font-weight: 700; line-height: 1.35; color: var(--hl-tea); }
+.hl29-eq bdi { unicode-bidi: isolate; }
+.hl29-how { margin-block: 4px 0; } .hl29-how > summary { min-block-size: 36px; display: inline-flex; align-items: center; cursor: pointer; color: var(--hl-mute); font-size: 13px; }
