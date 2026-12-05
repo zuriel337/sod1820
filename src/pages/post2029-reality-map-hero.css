@@ -17,6 +17,18 @@
     linear-gradient(180deg,var(--lf-floor),color-mix(in oklab,var(--lf-floor) 86%,var(--s29-panel)));
   box-shadow:0 30px 70px -36px color-mix(in srgb,var(--s29-page) 92%,transparent);
 }
+/* Run 57: reserve the existing corner help target (13px + 44px + 8px clearance).
+   Only coverless map Heroes on desktop; retain the approved corner, title, and mobile layout. */
+@media(min-width:761px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero:is([data-hero-kind="numeric"],[data-hero-kind="typographic"],[data-hero-kind="letters"]){
+    padding-block-start:65px;
+  }
+}
+/* A large cover can put opening controls behind the fixed Command Island at entry.
+   Give normal scrolling/focus the existing frame clearance, without moving the island or resizing the cover. */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] :is(h1,.sod29-learn-mark-trigger,.sod29-post-details>summary){
+  scroll-margin-block-end:calc(var(--s29-island-clearance,90px) + env(safe-area-inset-bottom,0px) + 8px);
+}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="letters"]{--hero-accent:var(--lf-3)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="video"]{--hero-accent:var(--lf-4)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--hero-accent:var(--lf-5)}
