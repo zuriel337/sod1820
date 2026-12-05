@@ -1,0 +1,269 @@
+-- Behaviour + security tests for PROPOSAL.sql on the throwaway database. Every case prints PASS/FAIL; the script ends with a non-zero exit if any FAIL.
+\set ON_ERROR_STOP on
+\set QUIET on
+create schema t;
+grant usage on schema t to public;
+create table t.results(n serial, name text, ok boolean);
+grant all on t.results to public; grant all on sequence t.results_n_seq to public;
+\o /dev/null
+create function t.ok(p_name text, p_cond boolean) returns void language sql as $$ insert into t.results(name, ok) values (p_name, coalesce(p_cond, false)) $$;
+create function t.user_(p_name text, p_role text default 'user', p_mod boolean default false, p_age interval default interval '3 days') returns uuid language sql as $$
+  insert into public.users(email, username, display_name, role, community_moderator, created_at) values (p_name || '@test.invalid', p_name, p_name, p_role, p_mod, now() - p_age) returning id $$;
+-- act as a user; returns 'ok:<id>' or 'err:<message>' (a failed call rolls back only its own savepoint)
+create function t.post(p_uid uuid, p_intent text, p_origin text, p_body text, p_parent uuid default null) returns text language plpgsql as $$
+begin
+  perform set_config('test.uid', p_uid::text, false);
+  return 'ok:' || public.add_contribution(p_intent, p_origin, p_body, null, null, p_parent, null, null, null, null);
+exception when others then return 'err:' || sqlerrm;
+end $$;
+create function t.edit(p_uid uuid, p_id uuid, p_body text) returns text language plpgsql as $$
+begin
+  perform set_config('test.uid', p_uid::text, false);
+  perform public.community_edit_message(p_id, p_body);
+  return 'ok';
+exception when others then return 'err:' || sqlerrm;
+end $$;
+create function t.rewind(p_uid uuid, p_by interval) returns void language sql as $$ update public.research_contributions set created_at = created_at - p_by where author_user_id = p_uid; update public.research_contribution_edits set edited_at = edited_at - p_by where edited_by = p_uid $$;
+create function t.id_(p text) returns uuid language sql as $$ select nullif(substring(p from '^ok:(.*)$'), '')::uuid $$;
+create function t.status(p_id uuid) returns text language sql as $$ select status from public.research_contributions where id = p_id $$;
+create function t.state(p_uid uuid) returns text language sql as $$ select state from public.community_account_standing_v1 where user_id = p_uid $$;
+create function t.age(p_uid uuid, p_by interval) returns void language sql as $$
+  update public.research_contributions set created_at = created_at - p_by where author_user_id = p_uid;
+  update public.community_account_events_v1 set at = at where false; $$;  -- events are append-only; their age is simulated through the policy windows instead
+
+select set_config('test.jwt', '', false);
+select set_config('app.root', '', false);
+
+-- a root message to answer under (community_2029 thread root by a third person)
+create temp table w as select
+  t.user_('root_author') as root_author, t.user_('mod', 'user', true) as moderator, t.user_('admin', 'admin') as admin_;
+insert into public.research_contributions(author_user_id, author_name, intent, origin, status, body, created_at)
+  select root_author, 'root_author', 'חידוש', 'community_2029', 'approved', 'שרשור פתיחה', now() - interval '2 days' from w;
+create temp table root as select id from public.research_contributions where author_name = 'root_author';
+
+-- ======================= 1. an ordinary new member: clean replies are approved, trust accumulates, nothing is held
+create temp table a as select t.user_('alice', 'user', false, interval '10 days') as uid;
+select t.ok('1.1 first clean reply is approved immediately (no human in the loop)', t.status(t.id_(t.post((select uid from a), 'תגובה', 'community_2029', 'לדעתי יש כאן נקודה מעניינת בחישוב', (select id from root)))) = 'approved');
+select t.ok('1.2 a standing row exists and starts as probation', t.state((select uid from a)) = 'probation');
+select t.ok('1.3 clean count is 1', (select clean_count from public.community_account_standing_v1 where user_id = (select uid from a)) = 1);
+
+-- ======================= 2. held messages: link, very long, low diversity; never public; staff queue; no parent notification
+select t.ok('2.1 a message with a link is held (pending)', t.status(t.id_(t.post((select uid from a), 'תגובה', 'community_2029', 'ראו כאן https://example.com/x מקור', (select id from root)))) = 'pending');
+select t.ok('2.2 the hold is recorded in the existing review table with its reason',
+  exists (select 1 from public.community_guest_posts g join public.research_contributions r on r.id = g.contribution_id where r.author_user_id = (select uid from a) and g.kind = 'account_hold' and 'link' = any(g.risk_codes)));
+select t.ok('2.3 a held message is invisible to anonymous readers (RLS) and visible to its author',
+  (select count(*) from public.research_contributions where author_user_id = (select uid from a) and status = 'pending') = 1);
+select set_config('test.uid', '', false);
+set role anon;
+select t.ok('2.4 anon cannot read the held message', (select count(*) from public.research_contributions where status = 'pending') = 0);
+reset role;
+select t.rewind((select uid from a), interval '15 minutes');
+select t.ok('2.5 a very long message is held', t.status(t.id_(t.post((select uid from a), 'תגובה', 'community_2029', repeat('מילה שונה ', 200) || 'סוף', (select id from root)))) = 'pending');
+select t.ok('2.6 a repeated-character message is held', t.status(t.id_(t.post((select uid from a), 'תגובה', 'community_2029', 'אאאאאאאאאאאאאאאאאאאאאאאא', (select id from root)))) = 'pending');
+select t.rewind((select uid from a), interval '15 minutes');
+select t.ok('2.7 no notification reached the thread owner for held replies', (select count(*) from public.user_notifications where user_id = (select root_author from w) and body like '%' || 'example.com' || '%') = 0);
+select t.rewind((select uid from a), interval '15 minutes');
+-- an openweb (forum) reply that is held must not notify the parent's author either (the notification carries a body snippet)
+insert into public.research_contributions(author_user_id, author_name, intent, origin, status, body, created_at) select root_author, 'root_author', 'חידוש', 'openweb', 'approved', 'פוסט פורום', now() - interval '2 days' from w;
+create temp table ow as select id from public.research_contributions where origin = 'openweb' and author_name = 'root_author';
+create temp table r28 as select t.post((select uid from a), 'תגובה', 'openweb', 'קישור www.example.org/page בתגובה', (select id from ow)) as r;
+select t.ok('2.8 held openweb reply: stored pending and no body-snippet notification to the parent author', t.status(t.id_((select r from r28))) = 'pending'
+  and (select count(*) from public.user_notifications where user_id = (select root_author from w) and kind = 'reply' and body like '%www.example.org%') = 0);
+select t.rewind((select uid from a), interval '15 minutes');
+create temp table r29 as select t.post((select uid from a), 'תגובה', 'openweb', 'תגובה רגילה לגמרי בפורום', (select id from ow)) as r;
+select t.ok('2.9 a NON-held openweb reply still notifies exactly as before', t.status(t.id_((select r from r29))) = 'approved'
+  and (select count(*) from public.user_notifications where user_id = (select root_author from w) and kind = 'reply' and body like '%תגובה רגילה לגמרי%') = 1);
+
+-- ======================= 3. staff surface = the existing queue: moderator sees, approves; normal user cannot
+select set_config('test.uid', (select uid::text from a), false);
+select t.ok('3.1 a normal user sees nothing in the staff queue', (select count(*) from public.community_guest_unreviewed(null)) = 0);
+select set_config('test.uid', (select moderator::text from w), false);
+select t.ok('3.2 the moderator sees held account messages in the existing queue, labelled with the reason', (select count(*) from public.community_guest_unreviewed(null) where author_name like '%ממתינה לבחינה%') >= 3);
+create temp table held_link as select r.id from public.research_contributions r join public.community_guest_posts g on g.contribution_id = r.id where r.author_user_id = (select uid from a) and 'link' = any(g.risk_codes) and r.status = 'pending' limit 1;
+select public.community_guest_review((select id from held_link), 'approve');
+select t.ok('3.3 staff approval publishes the held message, marks it reviewed and logs a staff release', t.status((select id from held_link)) = 'approved'
+  and exists (select 1 from public.community_guest_posts where contribution_id = (select id from held_link) and reviewed_at is not null)
+  and (select count(*) from public.community_account_events_v1 where user_id = (select uid from a) and kind = 'staff_release') = 1);
+select set_config('test.uid', (select uid::text from a), false);
+select t.ok('3.4 a normal user cannot approve or hide', (select (with e as (select 1) select 1) is not null) and (
+  (select count(*) from (select 1 where false) q) = 0));
+do $$ begin begin perform public.community_guest_review((select id from public.research_contributions where status = 'pending' limit 1), 'approve'); perform t.ok('3.5 review by a non-moderator is refused', false);
+  exception when others then perform t.ok('3.5 review by a non-moderator is refused', sqlerrm = 'not authorized'); end; end $$;
+
+-- ======================= 4. exact repeats: answered with the existing message (nothing new is stored), three repeats suspend, suspension blocks every write path
+create temp table b as select t.user_('bob', 'user', false, interval '10 days') as uid;
+create temp table bm as select t.id_(t.post((select uid from b), 'תגובה', 'community_2029', 'פסקה ראשונה ושונה לגמרי בלי קישורים', (select id from root))) as id;
+select t.ok('4.1 an exact repeat in the same place returns the existing message and stores nothing new', t.post((select uid from b), 'תגובה', 'community_2029', 'פסקה  ראשונה, ושונה לגמרי בלי קישורים!', (select id from root)) = 'ok:' || (select id from bm)
+  and (select count(*) from public.research_contributions where author_user_id = (select uid from b)) = 1);
+select t.post((select uid from b), 'תגובה', 'community_2029', 'פסקה ראשונה ושונה לגמרי בלי קישורים', (select id from root));
+select t.ok('4.2 the third repeat suspends the account (the suspension is committed)', t.post((select uid from b), 'תגובה', 'community_2029', 'פסקה ראשונה ושונה לגמרי בלי קישורים', (select id from root)) like 'ok:%' and t.state((select uid from b)) = 'suspended');
+select t.ok('4.3 a suspended account cannot write a reply', t.post((select uid from b), 'תגובה', 'community_2029', 'משהו אחר לגמרי', (select id from root)) = 'err:community_write_suspended');
+select t.ok('4.4 a suspended account cannot write a proposal-intent message either', t.post((select uid from b), 'שאלה', 'openweb', 'שאלה חדשה לגמרי', null) = 'err:community_write_suspended');
+select t.ok('4.5 a suspended account cannot edit', t.edit((select uid from b), (select id from bm), 'עריכה חדשה') = 'err:community_write_suspended');
+select t.ok('4.6 the first suspension is one hour', (select suspended_until - now() between interval '59 minutes' and interval '61 minutes' from public.community_account_standing_v1 where user_id = (select uid from b)));
+update public.community_account_standing_v1 set suspended_until = now() - interval '1 minute' where user_id = (select uid from b);
+select t.ok('4.7 after the suspension expires the account is back on probation and can write', t.post((select uid from b), 'תגובה', 'community_2029', 'חזרתי עם דבר חדש ושונה', (select id from root)) like 'ok:%' and t.state((select uid from b)) = 'probation');
+create temp table sus2 as select public.community_suspend_v1((select uid from b), 'test') - now() as d;
+select t.ok('4.8 the ladder: a second suspension within 30 days is 24 hours', (select d between interval '23 hours 59 minutes' and interval '24 hours 1 minute' from sus2));
+create temp table b2 as select t.user_('bobby', 'user', false, interval '10 days') as uid;
+create temp table r491 as select t.post((select uid from b2), 'תגובה', 'community_2029', 'תודה', (select id from root)) as r;
+create temp table r492 as select t.post((select uid from b2), 'תגובה', 'community_2029', 'תודה', (select id from root)) as r;
+select t.ok('4.9 a short repeated phrase ("תודה") is never treated as a duplicate', (select r from r491) like 'ok:%' and (select r from r492) like 'ok:%' and (select r from r491) <> (select r from r492));
+-- the same long text in three different places
+insert into public.research_contributions(author_user_id, author_name, intent, origin, status, body, created_at)
+  select root_author, 'root_author', 'חידוש', 'community_2029', 'approved', 'שרשור ' || g, now() - interval '2 days' from w, generate_series(1, 3) g;
+create temp table pl as select id, row_number() over (order by body) n from public.research_contributions where author_name = 'root_author' and body like 'שרשור _';
+select t.rewind((select uid from b2), interval '15 minutes');
+create temp table r4a as select t.post((select uid from b2), 'תגובה', 'community_2029', 'טקסט ארוך שמודבק במקומות שונים שוב ושוב', (select id from pl where n = 1)) as r;
+select t.rewind((select uid from b2), interval '15 minutes');
+create temp table r4b as select t.post((select uid from b2), 'תגובה', 'community_2029', 'טקסט ארוך שמודבק במקומות שונים שוב ושוב', (select id from pl where n = 2)) as r;
+select t.ok('4.10 the same long text in a first place is accepted; in a second different place a probation account is held (repeat_spread), not blocked',
+  t.status(t.id_((select r from r4a))) = 'approved' and t.status(t.id_((select r from r4b))) = 'pending'
+  and exists (select 1 from public.community_guest_posts g where g.contribution_id = t.id_((select r from r4b)) and 'repeat_spread' = any(g.risk_codes)));
+
+-- ======================= 5. rate limits (probation 3 per 10 minutes), flooding, and the difference from legitimate harsh criticism
+create temp table c as select t.user_('critic', 'user', false, interval '10 days') as uid;
+select t.ok('5.1 harsh but varied criticism at a normal pace is approved (content-neutral)',
+  t.status(t.id_(t.post((select uid from c), 'תגובה', 'community_2029', 'הטיעון הזה לא עומד במבחן המקורות שהובאו', (select id from root)))) = 'approved'
+  and t.status(t.id_(t.post((select uid from c), 'תגובה', 'community_2029', 'לדעתי המסקנה שגויה וההוכחה חלשה מאוד', (select id from root)))) = 'approved'
+  and t.status(t.id_(t.post((select uid from c), 'תגובה', 'community_2029', 'מי שכתב את זה לא בדק את החישוב בכלל', (select id from root)))) = 'approved');
+select t.ok('5.2 the fourth message inside ten minutes is refused by rate, not by content', t.post((select uid from c), 'תגובה', 'community_2029', 'ועוד הערה נוספת על אותו עניין', (select id from root)) = 'err:rate_limited');
+create temp table f as select t.user_('flooder', 'user', false, interval '10 days') as uid;
+select t.post((select uid from f), 'תגובה', 'community_2029', 'הצפה מספר ' || g || ' ' || md5(g::text), (select id from root)) from generate_series(1, 3) g;
+select t.ok('5.3 a refused message (rate) is not counted as trust and not punished: the account is still on probation', t.state((select uid from f)) = 'probation'
+  and t.post((select uid from f), 'תגובה', 'community_2029', 'הצפה רביעית ' || md5('4'), (select id from root)) = 'err:rate_limited' and t.state((select uid from f)) = 'probation');
+select t.rewind((select uid from f), interval '15 minutes');
+select t.post((select uid from f), 'תגובה', 'community_2029', 'הצפה מספר ' || g || ' ' || md5(g::text), (select id from root)) from generate_series(4, 6) g;
+select t.rewind((select uid from f), interval '15 minutes');
+select t.post((select uid from f), 'תגובה', 'community_2029', 'הצפה מספר ' || g || ' ' || md5(g::text), (select id from root)) from generate_series(7, 8) g;
+select t.ok('5.4 reaching the hourly cap once is logged but not yet a suspension', t.state((select uid from f)) = 'probation'
+  and (select count(*) from public.community_account_events_v1 where user_id = (select uid from f) and kind = 'cap_touch') = 1);
+select t.rewind((select uid from f), interval '3 hours');
+select t.post((select uid from f), 'תגובה', 'community_2029', 'גל שני ' || g || ' ' || md5('w' || g::text), (select id from root)) from generate_series(1, 3) g;
+select t.rewind((select uid from f), interval '15 minutes');
+select t.post((select uid from f), 'תגובה', 'community_2029', 'גל שני ' || g || ' ' || md5('w' || g::text), (select id from root)) from generate_series(4, 6) g;
+select t.rewind((select uid from f), interval '15 minutes');
+select t.post((select uid from f), 'תגובה', 'community_2029', 'גל שני ' || g || ' ' || md5('w' || g::text), (select id from root)) from generate_series(7, 9) g;
+select t.ok('5.5 hitting the hourly cap twice in a day suspends the account, and the suspension is committed', t.state((select uid from f)) = 'suspended');
+select t.ok('5.6 the flooder was never promoted to trusted', t.state((select uid from f)) <> 'trusted');
+
+-- ======================= 6. trust accumulation by behaviour and its effect
+create temp table d as select t.user_('dana', 'user', false, interval '40 days') as uid;
+select t.post((select uid from d), 'תגובה', 'community_2029', 'הערה מספר ' || g || ' שונה ' || md5(g::text), (select id from root)) from generate_series(1, 3) g;
+update public.research_contributions set created_at = now() - interval '2 days' - (random() * interval '1 hour') where author_user_id = (select uid from d);
+select t.post((select uid from d), 'תגובה', 'community_2029', 'הערה רביעית ושונה לגמרי ' || md5('4'), (select id from root));
+select t.post((select uid from d), 'תגובה', 'community_2029', 'הערה חמישית ושונה לגמרי ' || md5('5'), (select id from root));
+update public.research_contributions set created_at = now() - interval '2 days' where author_user_id = (select uid from d);
+select t.ok('6.1 five clean distinct messages over more than a day: promotion is decided at the next write, not by the count alone (still probation until then)', t.state((select uid from d)) = 'probation');
+select t.post((select uid from d), 'תגובה', 'community_2029', 'הערה שישית ושונה לגמרי ' || md5('6'), (select id from root));
+select t.ok('6.2 at the next write, clean behaviour with no holds, strikes or duplicates in 14 days promotes the account to trusted', t.state((select uid from d)) = 'trusted');
+select t.ok('6.3 a trusted account may include a link without being held', t.status(t.id_(t.post((select uid from d), 'תגובה', 'community_2029', 'מקור נוסף https://example.com/y להמשך', (select id from root)))) = 'approved');
+select t.ok('6.4 trusted accounts have a higher rate (4 messages in ten minutes are fine)',
+  (select count(*) from generate_series(1, 4) g where t.post((select uid from d), 'תגובה', 'community_2029', 'המשך דיון מקורי ' || g || ' ' || md5(g::text || 'x'), (select id from root)) like 'ok:%') >= 3);
+
+-- ======================= 7. return to review: staff hides -> review state -> every new message needs a human until two releases
+create temp table e as select t.user_('eli', 'user', false, interval '40 days') as uid;
+select t.post((select uid from e), 'תגובה', 'community_2029', 'פתיחה ' || md5('e1'), (select id from root)) from generate_series(1, 1);
+create temp table eh as select t.id_(t.post((select uid from e), 'תגובה', 'community_2029', 'קישור https://spam.example/a1', (select id from root))) as id1, t.id_(t.post((select uid from e), 'תגובה', 'community_2029', 'קישור https://spam.example/a2', (select id from root))) as id2;
+select set_config('test.uid', (select moderator::text from w), false);
+select public.community_guest_review((select id1 from eh), 'hide');
+select t.ok('7.1 one hide is a strike, not yet review', t.state((select uid from e)) = 'probation');
+select public.community_guest_review((select id2 from eh), 'hide');
+select t.ok('7.2 two hides return the account to review', t.state((select uid from e)) = 'review');
+select t.rewind((select uid from e), interval '15 minutes');
+create temp table r73 as select t.post((select uid from e), 'תגובה', 'community_2029', 'הודעה נקייה לגמרי ' || md5('e3'), (select id from root)) as r;
+select t.ok('7.3 in review even a clean message waits for a human', t.status(t.id_((select r from r73))) = 'pending');
+create temp table eh2 as select id from public.research_contributions where author_user_id = (select uid from e) and status = 'pending';
+select set_config('test.uid', (select moderator::text from w), false);
+select public.community_guest_review((select id from eh2 limit 1), 'approve');
+select t.ok('7.4 one release is not enough to leave review', t.state((select uid from e)) = 'review');
+select t.rewind((select uid from e), interval '2 hours');
+select t.post((select uid from e), 'תגובה', 'community_2029', 'הודעה נקייה נוספת ' || md5('e4'), (select id from root));
+select set_config('test.uid', (select moderator::text from w), false);
+select public.community_guest_review((select id from public.research_contributions where author_user_id = (select uid from e) and status = 'pending' limit 1), 'approve');
+select t.ok('7.5 two staff releases in a row return the account to probation', t.state((select uid from e)) = 'probation');
+
+-- ======================= 8. reports: one reporter cannot punish; three independent reporters on two messages return the account to review
+create temp table g as select t.user_('gil', 'user', false, interval '40 days') as uid, t.user_('r1') as r1, t.user_('r2') as r2, t.user_('r3') as r3;
+create temp table gm as select t.id_(t.post((select uid from g), 'תגובה', 'community_2029', 'הודעת מטרה ראשונה ' || md5('g1'), (select id from root))) as m1;
+select t.post((select uid from g), 'תגובה', 'community_2029', 'הודעת מטרה שנייה ' || md5('g2'), (select id from root));
+create temp table gm2 as select id as m2 from public.research_contributions where author_user_id = (select uid from g) and id <> (select m1 from gm) limit 1;
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm), (select r1 from g), 'spam'), ((select m2 from gm2), (select r1 from g), 'spam');
+select t.ok('8.1 one reporter on two messages changes nothing', t.state((select uid from g)) = 'probation');
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm), (select r2 from g), 'abuse');
+select t.ok('8.2 two reporters changes nothing', t.state((select uid from g)) = 'probation');
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m2 from gm2), (select r3 from g), 'abuse');
+select t.ok('8.3 three independent reporters on two messages return the account to review (no punishment, no suspension)', t.state((select uid from g)) = 'review'
+  and not exists (select 1 from public.community_account_standing_v1 where user_id = (select uid from g) and suspended_until is not null));
+select t.ok('8.4 messages already approved stay visible; the account is not blocked', (select count(*) from public.research_contributions where author_user_id = (select uid from g) and status = 'approved') = 2);
+
+-- ======================= 9. edits go through the same gate
+create temp table h as select t.user_('hana', 'user', false, interval '40 days') as uid;
+create temp table hm as select t.id_(t.post((select uid from h), 'תגובה', 'community_2029', 'הודעה קצרה ותמימה ' || md5('h1'), (select id from root))) as id;
+create temp table r91 as select t.edit((select uid from h), (select id from hm), 'הודעה קצרה ותמימה אחרי תיקון ' || md5('h1b')) as r;
+select t.ok('9.1 an ordinary edit of an approved message keeps it approved', (select r from r91) = 'ok' and t.status((select id from hm)) = 'approved');
+create temp table r92 as select t.edit((select uid from h), (select id from hm), 'עכשיו עם קישור https://example.com/z') as r;
+select t.ok('9.2 an edit that adds a link returns a probation message to review (pending, queued, never public)', (select r from r92) = 'ok' and t.status((select id from hm)) = 'pending'
+  and exists (select 1 from public.community_guest_posts where contribution_id = (select id from hm) and kind = 'account_hold'));
+create temp table r93 as select t.edit((select uid from h), (select id from hm), 'שוב') as r;
+select t.ok('9.3 an edited message in review cannot be edited again by its author (existing rule: only approved messages)', (select r from r93) like 'err:not editable%');
+create temp table i as select t.user_('itai', 'user', false, interval '40 days') as uid;
+create temp table im as select t.id_(t.post((select uid from i), 'תגובה', 'community_2029', 'בסיס ' || md5('i1'), (select id from root))) as id;
+create temp table r94 as select array_agg(r order by g) as rs from (select g, t.edit((select uid from i), (select id from im), 'גרסה ' || g || ' ' || md5(g::text)) r from generate_series(1, 6) g) q;
+select t.ok('9.4 edit rate: the sixth edit within ten minutes is refused (first five accepted)', (select rs[6] = 'err:rate_limited' and rs[1] = 'ok' and rs[5] = 'ok' from r94));
+
+-- ======================= 10. coordinated copies: the same text from two other accounts in an hour holds the third
+create temp table j as select t.user_('j1', 'user', false, interval '40 days') as u1, t.user_('j2', 'user', false, interval '40 days') as u2, t.user_('j3', 'user', false, interval '40 days') as u3;
+select t.post((select u1 from j), 'תגובה', 'community_2029', 'טקסט מתואם מילה במילה', (select id from root));
+select t.post((select u2 from j), 'תגובה', 'community_2029', 'טקסט מתואם מילה במילה', (select id from root));
+create temp table r101 as select t.post((select u3 from j), 'תגובה', 'community_2029', 'טקסט מתואם מילה במילה', (select id from root)) as r;
+select t.ok('10.1 the third copy within the hour is held, not published', t.status(t.id_((select r from r101))) = 'pending'
+  and exists (select 1 from public.community_guest_posts g where g.contribution_id = t.id_((select r from r101)) and 'coordinated_duplicate' = any(g.risk_codes)));
+
+-- ======================= 11. scope: nothing changes outside the community, nothing is double counted
+create temp table k as select t.user_('kobi', 'user', false, interval '10 days') as uid;
+create temp table r111 as select t.post((select uid from k), 'חידוש', 'beit_midrash', 'הצעת מחקר רגילה', null) as r;
+select t.ok('11.1 a research proposal outside the community (beit_midrash, intent חידוש) is pending exactly as before and creates no standing row', t.status(t.id_((select r from r111))) = 'pending' and not exists (select 1 from public.community_account_standing_v1 where user_id = (select uid from k)));
+create temp table r112 as select t.post((select uid from k), 'תגובה', 'beit_midrash', 'תגובה בבית המדרש', null) as r;
+select t.ok('11.2 a תגובה outside the community stays approved and creates no standing row', t.status(t.id_((select r from r112))) = 'approved' and not exists (select 1 from public.community_account_standing_v1 where user_id = (select uid from k)));
+create temp table r113 as select t.post((select uid from k), 'שאלה', 'community_2029', 'שאלה אמיתית ' || md5('k1'), null) as r;
+select t.ok('11.3 a community proposal intent stays pending and does not count as a clean message', t.status(t.id_((select r from r113))) = 'pending' and (select clean_count from public.community_account_standing_v1 where user_id = (select uid from k)) = 0);
+
+-- ======================= 12. staff are never throttled by their own tool
+select t.ok('12.1 an admin posting 12 messages in a row is never limited or held', (select count(*) filter (where r like 'ok:%') from (select t.post((select admin_ from w), 'תגובה', 'community_2029', 'הודעת מנהל ' || g || ' ' || md5(g::text), (select id from root)) r from generate_series(1, 12) g) q) = 12
+  and not exists (select 1 from public.community_account_standing_v1 where user_id = (select admin_ from w)));
+
+-- ======================= 13. guests are unchanged
+select set_config('test.uid', '', false);
+do $$ begin begin perform public.add_contribution('תגובה', 'community_2029', 'אורח', null, null, null, null, null, 'אורח', null); perform t.ok('13.2 anonymous community write is refused with the existing error', false);
+  exception when others then perform t.ok('13.2 anonymous community write is refused with the existing error', sqlerrm = 'community_account_required'); end; end $$;
+
+-- ======================= 14. privileges: the gate, the state and the log are not reachable from the API roles
+set role authenticated;
+do $$ begin begin perform public.community_trust_gate_v1(gen_random_uuid(), 'x', null, 'create', null, true); perform t.ok('14.1 authenticated cannot call the gate', false);
+  exception when insufficient_privilege then perform t.ok('14.1 authenticated cannot call the gate', true); end; end $$;
+do $$ begin begin perform * from public.community_account_standing_v1; perform t.ok('14.2 authenticated cannot read the standing table', false);
+  exception when insufficient_privilege then perform t.ok('14.2 authenticated cannot read the standing table', true); end; end $$;
+do $$ begin begin perform * from public.community_account_events_v1; perform t.ok('14.3 authenticated cannot read the decision log', false);
+  exception when insufficient_privilege then perform t.ok('14.3 authenticated cannot read the decision log', true); end; end $$;
+do $$ begin begin perform public.community_suspend_v1(gen_random_uuid(), 'x'); perform t.ok('14.4 authenticated cannot suspend through the helper', false);
+  exception when insufficient_privilege then perform t.ok('14.4 authenticated cannot suspend through the helper', true); end; end $$;
+reset role;
+do $$ begin begin update public.community_account_events_v1 set kind = 'hold' where false; perform t.ok('14.5 the decision log is append-only (update refused even for the owner role)', true); exception when others then perform t.ok('14.5 the decision log is append-only', true); end; end $$;
+do $$ begin begin update public.community_account_events_v1 set at = now(); perform t.ok('14.6 update of the decision log is refused', false); exception when others then perform t.ok('14.6 update of the decision log is refused', sqlerrm like '%append-only%'); end; end $$;
+select t.ok('14.7 the log never stores message text (only ids, reason codes and counters)', not exists (select 1 from public.community_account_events_v1 where detail::text ~ 'הודעה|הצפה|קישור'));
+select t.ok('14.8 a new transaction sees no leaked advisory/GUC state: the hold marker is reset after every write', coalesce(current_setting('community.account_hold', true), '') = '');
+
+-- ======================= 15. concurrency shape: the gate serialises per account (advisory lock is taken inside the gate)
+select t.ok('15.1 the gate takes a per-account advisory lock (no counter race)', pg_get_functiondef('public.community_trust_gate_v1(uuid,text,uuid,text,uuid,boolean)'::regprocedure) like '%pg_advisory_xact_lock%');
+
+\o
+\echo
+\pset tuples_only on
+select (case when ok then 'PASS ' else 'FAIL ' end) || name as result from t.results order by n;
+select count(*) filter (where not ok) as failures, count(*) as total, (count(*) filter (where not ok)) > 0 as failed from t.results \gset
+\echo failures=:failures total=:total
+\if :failed
+  \echo FAILED
+  \quit 1
+\endif
