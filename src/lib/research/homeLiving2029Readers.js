@@ -26,7 +26,7 @@ export async function fetchMarkedTreasures2029({ api = null, signal = null, limi
 /** The latest published gematria phrases: public tier 3, verified, published, never encrypted (the table's own public-read policy admits the same). */
 export async function fetchLatestGematriaWords2029({ api = null, signal = null, limit = 60 } = {}) {
   const db = api || await client();
-  let query = db.from("gematria_words").select("id,phrase,ragil,created_at")
+  let query = db.from("gematria_words").select("id,phrase,ragil,other_value,other_method,created_at")
     .eq("is_published", true).eq("is_verified", true).eq("visibility_tier", 3).or("is_encrypted.is.null,is_encrypted.eq.false")
     .not("ragil", "is", null).order("created_at", { ascending: false }).limit(Math.max(1, Math.min(limit, 120)));
   if (signal) query = query.abortSignal(signal);

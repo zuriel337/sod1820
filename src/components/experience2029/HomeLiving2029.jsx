@@ -223,7 +223,10 @@ function Treasure({ archiveHref }) {
             {card.marks.map((mark, index) => <div className="hl29-mk" key={`${mark.number}:${mark.phrase || ""}`}>
               <Link className="hl29-nn" to={mark.href} aria-label={`${T.treasureToNumber} ${mark.number}`}>{mark.number}</Link>
               <div>
-                <p className="hl29-ex"><span className={`hl29-tag ${mark.verification.state === "verified" ? "is-calc" : "is-hint"}`}>{mark.verification.state === "verified" ? T.treasureVerified : T.treasureUnverified}</span>{mark.verification.reason}</p>
+                {mark.verification.state === "product" ? <>
+                  <p className="hl29-eq" dir="rtl"><span className="hl29-tag is-calc">{T.treasureProduct}</span><bdi>{mark.verification.equation}</bdi></p>
+                  <details className="hl29-how"><summary>{T.treasureHow}</summary><p className="hl29-ex">{mark.verification.reason}. {T.treasureProductWhy}</p></details>
+                </> : <p className="hl29-ex"><span className={`hl29-tag ${mark.verification.state === "verified" ? "is-calc" : "is-hint"}`}>{mark.verification.state === "verified" ? T.treasureVerified : T.treasureUnverified}</span>{mark.verification.reason}</p>}
                 <div className="hl29-hrow"><Link className="hl29-go" to={mark.href}>{T.treasureToNumber} {mark.number} ←</Link>
                   {card.marks.findIndex(other => other.number === mark.number) === index ? <Bell topic={`number:${mark.number}`} source="home_living_treasure" label={T.follow.number(mark.number)} on={T.follow.numberOn(mark.number)} why={T.follow.numberWhy} /> : null}</div>
               </div>
@@ -235,6 +238,19 @@ function Treasure({ archiveHref }) {
       <div className="hl29-more"><span /><Link to={archiveHref}>{T.treasureAll}</Link></div>
     </> : <div className="hl29-reserve" aria-hidden="true" />}
   </section>;
+}
+
+/** One day's gematria intake: the collapsed card (6) and, on demand, the rest of the SAME day for every writer, each with the verified method the row records. */
+function GemGroup({ group }) {
+  const [open, setOpen] = useState(false);
+  const extra = group.count - group.items.length;
+  const items = open ? [...group.items, ...(group.rest || [])] : group.items;
+  const hidden = extra - (open ? (group.rest || []).length : 0);
+  return <span className="hl29-gems" data-home-living-gem-open={open ? "true" : "false"}>
+    {items.map(item => <Link key={item.phrase} to={item.href}><b>{item.value}</b> {item.phrase}{item.method ? <small className="hl29-gm" title={`${item.method.label} ${item.method.value}`}>{item.method.label} {item.method.value}</small> : null}</Link>)}
+    {extra > 0 && (group.rest || []).length ? <button type="button" className="hl29-gm-more" aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? T.gemLess : T.gemMore(extra)}</button> : (extra > 0 ? <em>+{extra}</em> : null)}
+    {open && hidden > 0 ? <em>+{hidden}</em> : null}
+  </span>;
 }
 
 /* ───────────────────────── live stream ───────────────────────── */
@@ -258,7 +274,7 @@ function Stream({ own, external, onOpenNow }) {
         <time dateTime={row.at}>{when(row.at)}</time>
         <span className="hl29-lbl">{row.label}</span>
         {row.kind === "gem"
-          ? <span className="hl29-gems">{row.group.items.map(item => <Link key={item.phrase} to={item.href}><b>{item.value}</b> {item.phrase}</Link>)}{row.group.count > row.group.items.length ? <em>+{row.group.count - row.group.items.length}</em> : null}</span>
+          ? <GemGroup group={row.group} />
           : <Anchor className="hl29-row-link" href={row.href}>{row.thumb ? <Pic src={row.thumb} slot="compact" className="hl29-th" /> : null}<b>{clean(row.title)}</b></Anchor>}
       </li>)}
       {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}

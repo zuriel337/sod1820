@@ -195,3 +195,34 @@ test("the Home's inline player (ZURIEL 4.12.2026): the one canonical player insi
   assert.match(player, /setPlaying\(true\)/);
   assert.doesNotMatch(living.slice(living.indexOf("function InlinePlayer"), living.indexOf("royal treasure")), /autoPlay|preload="auto"|<video/, "the living layout adds no player of its own");
 });
+
+test("gematria stream: a busy day keeps the 6-card default and exposes the rest of the SAME day on demand for every writer, with the verified method the row records", () => {
+  const day = "2026-11-26T";
+  const rows = [
+    ...Array.from({ length: 13 }, (_, i) => ({ phrase: `ביטוי ${i}`, ragil: 100 + i, created_at: `${day}${String(20 - i).padStart(2, "0")}:00:00Z` })),
+    { phrase: "ימין ושמאול תפרצי", ragil: 1273, other_value: 2026, other_method: "מילוי", created_at: `${day}15:03:47Z` },
+    { phrase: "תפרצי בתשפז", ragil: 1569, other_value: 5787, other_method: "ריבוע", created_at: `${day}15:03:47Z` },
+    { phrase: "ללא שיטה", ragil: 77, other_value: 77, other_method: "רגיל", created_at: `${day}05:00:00Z` },
+  ];
+  const [group] = gematriaIntakes(rows);
+  assert.equal(group.count, 16);
+  assert.equal(group.items.length, 6, "the collapsed card still shows six");
+  assert.equal(group.items.length + group.rest.length, 16, "the expansion exposes every phrase of that day");
+  const all = [...group.items, ...group.rest];
+  assert.deepEqual(all.find(item => item.phrase === "ימין ושמאול תפרצי").method, { label: "מילוי", value: 2026 });
+  assert.deepEqual(all.find(item => item.phrase === "תפרצי בתשפז").method, { label: "ריבוע", value: 5787 });
+  assert.equal(all.find(item => item.phrase === "ללא שיטה").method, null, "ragil is never shown as an extra method; nothing is computed or inferred");
+  assert.equal(gematriaIntakes(rows, { maxPerGroup: 8 })[0].items.length + gematriaIntakes(rows, { maxPerGroup: 8 })[0].rest.length, 8, "the expansion is bounded");
+});
+
+test("treasure card: a product of two engine-computed regular values is its own state, never counted as a direct engine verification", () => {
+  const values = { סוד: 70, הויה: 26, משיח: 358 };
+  const compute = phrase => (phrase in values ? [{ displayLabel: "רגיל", computedValue: values[phrase] }, { displayLabel: "מילוי", computedValue: 1 }] : [{ displayLabel: "רגיל", computedValue: 96 }]);
+  const product = verifyMark({ number: 1820, phrase: "סוד הויה" }, compute);
+  assert.equal(product.state, "product");
+  assert.equal(product.equation, "סוד (70) × הוי״ה (26) = 1820");
+  assert.notEqual(product.state, "verified");
+  assert.equal(verifyMark({ number: 1820, phrase: "סוד הויה" }, () => []).state, "unverified", "no engine values is never a pass");
+  assert.equal(verifyMark({ number: 1819, phrase: "סוד הויה" }, compute).state, "unverified", "a wrong product stays unverified");
+  assert.equal(verifyMark({ number: 358, phrase: "משיח" }, compute).state, "verified", "a direct hit stays a direct verification");
+});
