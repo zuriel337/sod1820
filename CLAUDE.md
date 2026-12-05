@@ -266,7 +266,7 @@ Do not merge/deploy/push `main` merely because work is implemented. Release only
 
 When Claude is the specialist/challenger, default to READ_ONLY. A specialist report is evidence, not truth; the primary owner must reconcile it live.
 
-When Claude is primary, use a specialist only if the result can materially change architecture, safety, release, or confidence. Avoid redundant audits.
+When Claude is primary, delegate to a specialist when it gives a material benefit (the result can materially change architecture, safety, release, or confidence). Avoid redundant audits.
 
 **Owner authorization (ZURIEL, 5.12.2026; journal `a753f9e9-ebd9-477e-a03a-bcb042a7f0d0`).** The earlier blanket prohibition on additional agents is cancelled. Claude is the default execution agent and the single release manager while the appointment (`cb627aa1-8ecc-4ad1-b5e8-6bd856865b7d`) is valid; GPT supervises and advises; Codex is not required by default, and an existing Codex ownership does not lapse through disuse (age, silence and subscription are not proof of abandonment). Uniform wording for AGENTS.md, CLAUDE.md, Prompt Master and the v21 draft:
 
