@@ -273,6 +273,12 @@ function installPublicReadingWorker(policy) {
         return fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" }));
       })().catch(() => denied())); return;
     }
+    if (url.origin === self.location.origin && url.pathname === "/api/els-census") {
+      if (req.method !== "GET" || !/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(req.headers.get("Authorization") || ""))
+        event.respondWith(Promise.resolve(denied()));
+      else event.respondWith(fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" })).catch(() => denied()));
+      return;
+    }
     // The restored original OpenWeb box uses its own guest/login/publication
     // API. Preserve that working service instead of applying native read-only
     // restrictions to its bootstrap and explicit chat actions.
