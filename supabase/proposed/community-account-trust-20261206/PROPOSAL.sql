@@ -36,6 +36,10 @@ create table public.community_account_standing_v1 (
   staff_releases_in_row integer not null default 0,
   suspended_until timestamptz,
   suspend_reason text,
+  -- v4 (ZURIEL, 6.12.2026): manual verification by an admin. Orthogonal to 'state'; written ONLY by admin_set_community_verified_v1. Reports, strikes and staff holds never clear it.
+  verified_at timestamptz,
+  verified_by uuid,
+  verified_note text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -47,7 +51,7 @@ create table public.community_account_events_v1 (
   id bigint generated always as identity primary key,
   user_id uuid not null,
   at timestamptz not null default now(),
-  kind text not null check (kind in ('auto_approve','hold','reject_duplicate','cap_touch','suspend','state_change','staff_release','staff_hide','report_escalation','edit_hold')),
+  kind text not null check (kind in ('auto_approve','hold','reject_duplicate','cap_touch','suspend','state_change','staff_release','staff_hide','report_escalation','edit_hold','staff_verify','staff_unverify')),
   contribution_id uuid,
   reasons text[] not null default '{}',
   detail jsonb not null default '{}'::jsonb
@@ -161,7 +165,7 @@ declare
   v_norm text := public.community_text_norm_v1(p_body);
   v_len int := char_length(coalesce(p_body, ''));
   lim jsonb; n10 int; n60 int; n24 int; v_coord int; v_spread int; v_dup uuid; v_rej int;
-  v_reasons text[] := '{}'; v_created timestamptz; v_old text;
+  v_reasons text[] := '{}'; v_created timestamptz; v_old text; v_ver boolean;
 begin
   -- Staff are never gated by their own tool (the existing moderator predicate; it reads auth.uid(), the caller in every path here).
   if coalesce(public.community_can_moderate_guests(), false) then return jsonb_build_object('decision', 'approve', 'reasons', '[]'::jsonb); end if;
@@ -170,12 +174,14 @@ begin
   if s.state = 'suspended' then
     raise exception 'community_write_suspended' using detail = coalesce(s.suspended_until::text, ''), errcode = 'P0001';
   end if;
+  -- verified by an admin (v4): publishes at once; ONLY flood and duplicate protection remain (trusted-level rate caps, same-place duplicate, own spread, flood suspension)
+  v_ver := s.verified_at is not null;
   if p_action = 'edit' then
     select count(*) filter (where edited_at > now() - interval '10 minutes'), count(*) filter (where edited_at > now() - interval '1 hour') into n10, n60
       from public.research_contribution_edits where edited_by = p_uid;
     if n10 >= (pol->'edit_rate'->>'per_10min')::int or n60 >= (pol->'edit_rate'->>'per_hour')::int then raise exception 'rate_limited' using errcode = 'P0001'; end if;
   else
-    lim := pol->'rate'->(case when s.state in ('trusted','review') then s.state else 'probation' end);
+    lim := pol->'rate'->(case when v_ver then 'trusted' when s.state in ('trusted','review') then s.state else 'probation' end);
     select count(*) filter (where created_at > now() - interval '10 minutes'), count(*) filter (where created_at > now() - interval '1 hour'), count(*)
       into n10, n60, n24 from public.research_contributions where author_user_id = p_uid and created_at > now() - interval '1 day';
     if n10 >= (lim->>'per_10min')::int or n60 >= (lim->>'per_hour')::int or n24 >= (lim->>'per_day')::int then raise exception 'rate_limited' using errcode = 'P0001'; end if;
@@ -196,16 +202,16 @@ begin
     select count(distinct r.parent_id) into v_spread from public.research_contributions r
       where r.author_user_id = p_uid and r.deleted_at is null and r.id is distinct from p_contribution and r.parent_id is distinct from p_parent
         and r.created_at > now() - make_interval(hours => (pol->'duplicate'->>'own_window_hours')::int) and public.community_text_norm_v1(r.body) = v_norm;
-    if v_spread >= (case when s.state = 'trusted' then (pol->'duplicate'->>'spread_places_trusted')::int else (pol->'duplicate'->>'spread_places')::int end) then v_reasons := array_append(v_reasons, 'repeat_spread'::text); end if;
+    if v_spread >= (case when s.state = 'trusted' or v_ver then (pol->'duplicate'->>'spread_places_trusted')::int else (pol->'duplicate'->>'spread_places')::int end) then v_reasons := array_append(v_reasons, 'repeat_spread'::text); end if;
     -- the same text from other accounts inside an hour
     select count(distinct r.author_user_id) into v_coord from public.research_contributions r
       where r.author_user_id is not null and r.author_user_id <> p_uid and r.deleted_at is null
         and r.created_at > now() - make_interval(mins => (pol->'duplicate'->>'coordinated_window_minutes')::int) and public.community_text_norm_v1(r.body) = v_norm;
-    if char_length(v_norm) >= (pol->'duplicate'->>'coordinated_min_chars')::int and v_coord >= (pol->'duplicate'->>'coordinated_accounts')::int then v_reasons := array_append(v_reasons, 'coordinated_duplicate'::text); end if;
+    if char_length(v_norm) >= (pol->'duplicate'->>'coordinated_min_chars')::int and v_coord >= (pol->'duplicate'->>'coordinated_accounts')::int and not v_ver then v_reasons := array_append(v_reasons, 'coordinated_duplicate'::text); end if;
   end if;
   if not p_auto then return jsonb_build_object('decision', 'approve', 'reasons', to_jsonb(v_reasons)); end if;
   if p_action = 'edit' then select body into v_old from public.research_contributions where id = p_contribution; end if;
-  if s.state <> 'trusted' then
+  if s.state <> 'trusted' and not v_ver then
     if s.state = 'review' then v_reasons := array_append(v_reasons, 'review_state'::text); end if;
     if public.community_link_text_v1(p_body) ~ '(https?:|www\.|(t|wa)\.me/|bit\.ly|[a-z0-9-]+\.(com|co\.il|org\.il|org|net|il|io|me|ly|tv|ru|info|xyz|app|dev|gl|be|to|shop|site|online|store|click|top|cc|tk|ws|co|us|uk|de|fr|biz|live|pro|vip|club|link|page|cloud|digital|space|website|tech)(/|(?![a-z0-9-])))' or p_body ~ '📎' then v_reasons := array_append(v_reasons, 'link'::text); end if;
     if v_len > (pol->'hold_signals'->>'long_chars')::int then v_reasons := array_append(v_reasons, 'long'::text); end if;
@@ -217,7 +223,7 @@ begin
     if p_action = 'create' and not exists (select 1 from public.research_contributions where author_user_id = p_uid)
        and v_created > now() - make_interval(secs => (pol->'hold_signals'->>'fast_start_seconds')::int) then v_reasons := array_append(v_reasons, 'fast_start'::text); end if;
   end if;
-  if p_action = 'edit' and v_len > (pol->'hold_signals'->>'edit_growth_min_len')::int and v_len > char_length(coalesce(v_old, '')) * (pol->'hold_signals'->>'edit_growth_factor')::int then
+  if p_action = 'edit' and not v_ver and v_len > (pol->'hold_signals'->>'edit_growth_min_len')::int and v_len > char_length(coalesce(v_old, '')) * (pol->'hold_signals'->>'edit_growth_factor')::int then
     v_reasons := array_append(v_reasons, 'edit_growth'::text);
   end if;
   return jsonb_build_object('decision', case when cardinality(v_reasons) = 0 then 'approve' else 'hold' end, 'reasons', to_jsonb(v_reasons));
@@ -243,7 +249,7 @@ begin
   end if;
   if p_action = 'create' then
     select * into s from public.community_account_standing_v1 where user_id = p_uid;
-    lim := pol->'rate'->(case when s.state in ('trusted','review') then s.state else 'probation' end);
+    lim := pol->'rate'->(case when s.verified_at is not null then 'trusted' when s.state in ('trusted','review') then s.state else 'probation' end);
     select count(*) into n60 from public.research_contributions where author_user_id = p_uid and created_at > now() - interval '1 hour';
     if n60 >= (lim->>'per_hour')::int then
       perform public.community_trust_log_v1(p_uid, 'cap_touch', p_contribution, array['hour_cap'], jsonb_build_object('messages_in_hour', n60));
@@ -358,6 +364,8 @@ create function public.community_report_escalation_v1() returns trigger language
 declare pol jsonb := public.community_trust_policy_v1(); v_author uuid; v_reporters int; v_msgs int; v_behaviour int; s public.community_account_standing_v1;
 begin
   select author_user_id into v_author from public.research_contributions where id = new.message_id;
+  -- v4: reports never touch a manually verified account (no state change, no log). Only an admin ends the verification.
+  if exists (select 1 from public.community_account_standing_v1 where user_id = v_author and verified_at is not null) then return new; end if;
   if v_author is null then return new; end if;
   -- F1 (independent review): a report counts only if it is not dismissed, is not by the author, and its reporter is a QUALIFIED account (staff, or an account with
   -- enough older approved community messages). Fresh/anonymous sessions cannot move anyone to review. (Anonymous callers cannot write messages, so they never qualify.)
@@ -395,6 +403,52 @@ begin
   v_new := replace(v_def, a1, E'  if NEW.parent_id is not null and coalesce(NEW.status,\'\') not in (\'hidden\',\'rejected\') and coalesce(current_setting(\'community.account_hold\', true), \'\') <> \'1\' then');
   execute v_new;
 end $patch$;
+
+-- ---------------------------------------------------------------- v4: manual verification (admin) in the EXISTING trust state and the EXISTING users admin screen
+-- The admin screen (AdminGateUsers2029) lists users by e-mail (admin_users_overview, unchanged); these calls add the verification column to that list and toggle it.
+create function public.admin_set_community_verified_v1(p_email text, p_verified boolean, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = pg_catalog, public as $$
+declare v_uid uuid; v_admin uuid := auth.uid(); s public.community_account_standing_v1; v_n int; v_email text := lower(btrim(coalesce(p_email, '')));
+begin
+  if v_admin is null or not exists (select 1 from public.users where id = v_admin and role = 'admin') then raise exception 'admin only' using errcode = 'P0001'; end if;
+  if v_email = '' or p_verified is null then raise exception 'bad_request' using errcode = 'P0001'; end if;
+  select count(*), min(id::text)::uuid into v_n, v_uid from public.users where lower(btrim(email)) = v_email;
+  if v_n <> 1 then raise exception 'user_not_found' using errcode = 'P0001'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('community_trust:' || v_uid::text, 1821));
+  s := public.community_standing_v1(v_uid);
+  if p_verified and s.verified_at is null then
+    update public.community_account_standing_v1 set verified_at = now(), verified_by = v_admin, verified_note = left(nullif(btrim(coalesce(p_note, '')), ''), 200), updated_at = now() where user_id = v_uid returning * into s;
+    perform public.community_trust_log_v1(v_uid, 'staff_verify', null, '{}', jsonb_build_object('by', v_admin));
+  elsif not p_verified and s.verified_at is not null then
+    update public.community_account_standing_v1 set verified_at = null, verified_by = null, verified_note = null, updated_at = now() where user_id = v_uid returning * into s;
+    perform public.community_trust_log_v1(v_uid, 'staff_unverify', null, '{}', jsonb_build_object('by', v_admin));
+  end if;
+  return jsonb_build_object('email', v_email, 'verified', s.verified_at is not null, 'verified_at', s.verified_at);
+end $$;
+revoke all on function public.admin_set_community_verified_v1(text, boolean, text) from public, anon;
+grant execute on function public.admin_set_community_verified_v1(text, boolean, text) to authenticated;
+
+-- the verified list for the admin users screen (admin only; e-mail is shown to admins by admin_users_overview already)
+create function public.admin_community_verification_v1() returns jsonb
+language plpgsql security definer stable set search_path = pg_catalog, public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.users where id = auth.uid() and role = 'admin') then raise exception 'admin only' using errcode = 'P0001'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('email', lower(btrim(u.email)), 'verified_at', s.verified_at, 'note', s.verified_note) order by s.verified_at desc)
+    from public.community_account_standing_v1 s join public.users u on u.id = s.user_id where s.verified_at is not null), '[]'::jsonb);
+end $$;
+revoke all on function public.admin_community_verification_v1() from public, anon;
+grant execute on function public.admin_community_verification_v1() to authenticated;
+
+-- the public mark: of the given writer ids, those an admin verified. Returns ids only (no e-mail, no note, no date); at most 200 ids per call.
+create function public.community_verified_ids_v1(p_ids uuid[]) returns uuid[]
+language plpgsql security definer stable set search_path = pg_catalog, public as $$
+begin
+  if p_ids is null or cardinality(p_ids) = 0 then return '{}'; end if;
+  if cardinality(p_ids) > 200 then raise exception 'too_many_ids' using errcode = 'P0001'; end if;
+  return coalesce((select array_agg(s.user_id) from public.community_account_standing_v1 s where s.verified_at is not null and s.user_id = any(p_ids)), '{}');
+end $$;
+revoke all on function public.community_verified_ids_v1(uuid[]) from public;
+grant execute on function public.community_verified_ids_v1(uuid[]) to anon, authenticated;
 
 -- Grants of the five replaced functions must be exactly what they were (CREATE OR REPLACE keeps them); the new internal functions are not callable by API roles.
 do $acl$

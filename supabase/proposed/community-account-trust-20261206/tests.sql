@@ -367,6 +367,74 @@ select t.ok('16.7 (F4c) clean behaviour alone does not promote an account younge
 -- ======================= 15. concurrency shape: the gate serialises per account (advisory lock is taken inside the gate)
 select t.ok('15.1 the gate takes a per-account advisory lock (no counter race)', pg_get_functiondef('public.community_trust_gate_v1(uuid,text,uuid,text,uuid,boolean)'::regprocedure) like '%pg_advisory_xact_lock%');
 
+
+-- ======================= 17. (v4) manual verification by an admin: publishes at once; flood and duplicate protection stay; reports never cancel it
+create function t.verify(p_by uuid, p_email text, p_on boolean) returns text language plpgsql as $$
+begin
+  perform set_config('test.uid', coalesce(p_by::text, ''), false);
+  return 'ok:' || ((public.admin_set_community_verified_v1(p_email, p_on, 'בדיקה'))->>'verified');
+exception when others then return 'err:' || sqlerrm;
+end $$;
+create temp table v17 as select t.user_('vera', 'user', false, interval '5 seconds') as uid, t.user_('vseed1', 'user', false, interval '40 days') as s1, t.user_('vseed2', 'user', false, interval '40 days') as s2;
+select t.ok('17.1 a brand-new member with a link is held (probation, fast start): the baseline before verification', t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'ראו https://spam.example/v1', (select id from root)))) = 'pending');
+select t.rewind((select uid from v17), interval '15 minutes');
+select t.post((select uid from v17), 'תגובה', 'community_2029', 'ראו גם https://spam.example/v2', (select id from root));
+select t.ok('17.2 only an admin can verify: a regular user, a community moderator and a caller with no session are refused',
+  t.verify((select uid from a), 'vera@test.invalid', true) = 'err:admin only' and t.verify((select moderator from w), 'vera@test.invalid', true) = 'err:admin only' and t.verify(null, 'vera@test.invalid', true) = 'err:admin only'
+  and (select verified_at is null from public.community_account_standing_v1 where user_id = (select uid from v17)));
+select t.ok('17.3 an unknown e-mail is refused', t.verify((select admin_ from w), 'nobody@test.invalid', true) = 'err:user_not_found');
+create temp table v174 as select t.verify((select admin_ from w), 'vera@test.invalid', true) as r1, t.verify((select admin_ from w), ' Vera@Test.Invalid ', true) as r2;
+select t.ok('17.4 the admin verifies the member; a second identical call changes nothing and logs once', (select r1 = 'ok:true' and r2 = 'ok:true' from v174)
+  and (select count(*) from public.community_account_events_v1 where user_id = (select uid from v17) and kind = 'staff_verify') = 1);
+select t.rewind((select uid from v17), interval '15 minutes');
+create temp table vm as select
+  t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'ראו כאן https://example.com/ok מקור שאומת', (select id from root))) as link_,
+  t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', (select string_agg(md5(i::text), ' ') from generate_series(1, 60) i), (select id from root))) as long_,
+  t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'אאאאאאאאאאאאאאאאאאאאאאאאאאאא', (select id from root))) as flat_;
+select t.ok('17.5 verified: a message with a link, a very long one and a low-diversity one are all approved at once (no hold, no review)', t.status((select link_ from vm)) = 'approved' and t.status((select long_ from vm)) = 'approved' and t.status((select flat_ from vm)) = 'approved');
+select t.post((select s1 from v17), 'תגובה', 'community_2029', 'משפט ארוך ומוכר שכולם מצטטים בכל מקום ' || md5('v17x'), (select id from root));
+select t.post((select s2 from v17), 'תגובה', 'community_2029', 'משפט ארוך ומוכר שכולם מצטטים בכל מקום ' || md5('v17x'), (select id from root));
+select t.ok('17.6 verified: the same long phrase that two OTHER accounts just posted is not held (coordination is not this account''s behaviour)',
+  t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'משפט ארוך ומוכר שכולם מצטטים בכל מקום ' || md5('v17x'), (select id from root)))) = 'approved');
+create temp table vd1 as select t.post((select uid from v17), 'תגובה', 'community_2029', 'טענה חדשה ומקורית של המשתמש המאומת ' || md5('d'), (select id from root)) as r;
+create temp table vd2 as select t.post((select uid from v17), 'תגובה', 'community_2029', 'טענה חדשה ומקורית של המשתמש המאומת ' || md5('d'), (select id from root)) as r;
+select t.ok('17.7 duplicate protection stays: an exact repeat in the same place answers with the existing message and creates no new row', (select r from vd1) = (select r from vd2)
+  and (select count(*) from public.research_contributions where author_user_id = (select uid from v17) and body like 'טענה חדשה ומקורית של המשתמש המאומת%') = 1);
+create temp table vflood as select array(select t.post((select uid from v17), 'תגובה', 'community_2029', 'הצפה מאומתת ' || i || ' ' || md5(i::text), (select id from root)) from generate_series(1, 14) i) as rs;
+select t.ok('17.8 flood protection stays: the trusted-level cap (10 per ten minutes) still stops a verified account', 'err:rate_limited' = any((select rs from vflood)::text[]) and (select count(*) from public.research_contributions where author_user_id = (select uid from v17) and created_at > now() - interval '10 minutes') <= 10);
+select t.rewind((select uid from v17), interval '15 minutes');
+update public.community_account_standing_v1 set state = 'review', suspended_until = null where user_id = (select uid from v17);
+select t.ok('17.9 verification overrides the review state at the gate (no hold)', t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'עוד קישור https://example.com/r בבחינה ' || md5('r'), (select id from root)))) = 'approved');
+update public.community_account_standing_v1 set state = 'probation' where user_id = (select uid from v17);
+create temp table vr as select id from public.research_contributions where author_user_id = (select uid from v17) and status = 'approved' order by created_at limit 2;
+insert into public.community_reports(message_id, reporter_id, reason) select vr.id, rr.u, 'spam' from vr, (select r1 as u from g union all select r2 from g union all select r3 from g) rr on conflict do nothing;
+select t.ok('17.10 reports by other users do not cancel the verification, change no state and log nothing (even with held messages in the record)',
+  (select verified_at is not null and state = 'probation' from public.community_account_standing_v1 where user_id = (select uid from v17))
+  and not exists (select 1 from public.community_account_events_v1 where user_id = (select uid from v17) and kind in ('report_escalation','staff_unverify')));
+select t.ok('17.11 the admin list shows the verified member (admin only, e-mail visible to admins)',
+  (select exists (select 1 from jsonb_array_elements(public.admin_community_verification_v1()) e where e->>'email' = 'vera@test.invalid') from (select set_config('test.uid', (select admin_::text from w), false)) _)
+  and (select (select count(*) from jsonb_array_elements(public.admin_community_verification_v1())) = 1 from (select set_config('test.uid', (select admin_::text from w), false)) _));
+create function t.try_list(p_uid uuid) returns text language plpgsql as $$
+begin perform set_config('test.uid', coalesce(p_uid::text, ''), false); perform public.admin_community_verification_v1(); return 'ok'; exception when others then return 'err:' || sqlerrm; end $$;
+select t.ok('17.12 the admin list is closed to a regular user, a moderator and a caller with no session', t.try_list((select uid from a)) = 'err:admin only' and t.try_list((select moderator from w)) = 'err:admin only' and t.try_list(null) = 'err:admin only');
+select uid::text as vu from v17 \gset
+select set_config('test.uid', '', false);
+set role anon;
+select t.ok('17.13 anonymous readers get the verified mark by id only: the verified member among others', public.community_verified_ids_v1(array[:'vu'::uuid, gen_random_uuid(), gen_random_uuid()]) = array[:'vu'::uuid]);
+select t.ok('17.14 anonymous readers cannot read the state table or call the admin functions', not has_table_privilege('anon', 'public.community_account_standing_v1', 'select')
+  and not has_function_privilege('anon', 'public.admin_set_community_verified_v1(text,boolean,text)', 'execute') and not has_function_privilege('anon', 'public.admin_community_verification_v1()', 'execute'));
+reset role;
+create function t.try_ids(p_n int) returns text language plpgsql as $$
+begin perform public.community_verified_ids_v1((select array_agg(gen_random_uuid()) from generate_series(1, p_n))); return 'ok'; exception when others then return 'err:' || sqlerrm; end $$;
+select t.ok('17.15 an oversized id list is refused and 200 ids are accepted', t.try_ids(201) = 'err:too_many_ids' and t.try_ids(200) = 'ok');
+create temp table v1716 as select t.verify((select admin_ from w), 'vera@test.invalid', false) as r;
+select t.ok('17.16 the admin ends the verification (logged); the account keeps its behavioural state', (select r from v1716) = 'ok:false'
+  and (select verified_at is null from public.community_account_standing_v1 where user_id = (select uid from v17))
+  and exists (select 1 from public.community_account_events_v1 where user_id = (select uid from v17) and kind = 'staff_unverify'));
+select t.rewind((select uid from v17), interval '2 days');
+select t.ok('17.17 after the verification ended, a link is held again (probation rules)', t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'שוב קישור https://example.com/after ' || md5('after'), (select id from root)))) = 'pending');
+select t.ok('17.18 the verified mark is gone for the public as well', public.community_verified_ids_v1(array[(select uid from v17)]) = '{}'::uuid[]);
+
 \o
 \echo
 \pset tuples_only on
