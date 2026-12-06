@@ -147,3 +147,11 @@
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1::after{margin-block-start:8px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy .k29-cats{max-block-size:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 }
+/* Very low screens (ZURIEL, 6.12.2026): the stack cannot fit above the island even with the cover at its minimum, so the page scrolls naturally.
+   The cover stays at its minimum, and the details and the actions move down to start below the island (nothing removed, nothing under the island at entry). */
+@media (max-height:640px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 80px)}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex:1 0 auto}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-post-details{margin-block-start:auto}
+}
