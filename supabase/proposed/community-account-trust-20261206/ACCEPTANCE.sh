@@ -74,3 +74,12 @@ run $db2 "-f $here/ROLLBACK.sql"
 md5s $db2 | tr '\n' ' '; echo
 run $db2 "-Atc \"select 'frozen decided-hold list rows: ' || count(*) from public.community_account_hold_rows_rolled_back_20261206; select 'messages still pending after full rollback: ' || count(*) from public.research_contributions where status = 'pending' and author_user_id is not null and intent = 'תגובה'\""
 echo "ACCEPTANCE OK"
+echo "== 7b. (v3.1) the emergency off-switch is NOT blocked by a later unrelated edit of a staff queue function"
+db3=trust_acc_three_$$; su postgres -c "createdb $db3"; trap 'su postgres -c "dropdb --if-exists $db; dropdb --if-exists $db2; dropdb --if-exists $db3"' EXIT
+su postgres -c "bash $here/fixtures/load.sh $db3" >/dev/null; run $db3 "-f $here/PROPOSAL.sql"; su postgres -c "psql -X -q -d $db3 -f $here/tests.sql" >/dev/null
+run $db3 "-f $here/edit-queue-fn.sql"
+run $db3 "-Atc \"select left(md5(pg_get_functiondef('public.community_guest_review(uuid,text)'::regprocedure)),8)\"" | { read m; [ "$m" != "$(python3 -I -c "import json;print(json.load(open('$here/post-apply-md5.json'))['review'])")" ] || { echo "FAIL: edit did not change the function"; exit 1; }; echo "queue function edited (md5 now $m)"; }
+run $db3 "-f $here/ROLLBACK-EMERGENCY.sql"
+g3=$(run $db3 "-Atc \"select count(*) from pg_trigger where tgname='trg_community_report_escalation_v1'\"")
+[ "$g3" = "0" ] && echo "emergency rollback ran although a queue function was edited later: gate off" || { echo "FAIL: emergency blocked"; exit 1; }
+

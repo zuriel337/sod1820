@@ -370,6 +370,8 @@ begin
                  and rr.origin in ('openweb','community_2029') and rr.created_at < now() - make_interval(hours => (pol->'review'->>'reporter_min_age_hours')::int)) >= (pol->'review'->>'reporter_min_messages')::int));
   if v_reporters >= (pol->'review'->>'reporters')::int and v_msgs >= (pol->'review'->>'reported_messages')::int then
     select count(*) into v_behaviour from public.community_account_events_v1 where user_id = v_author and kind in ('hold','reject_duplicate','cap_touch')
+      -- a hold caused ONLY by 'coordinated_duplicate' is caused by OTHER accounts' text, not by this account's own behaviour (a seeder could plant it): it is not evidence
+      and (kind <> 'hold' or reasons && array['link','long','low_diversity','fast_start','repeat_spread','review_state']::text[])
       and at > now() - make_interval(hours => (pol->'review'->>'report_window_hours')::int);
   end if;
   if v_reporters >= (pol->'review'->>'reporters')::int and v_msgs >= (pol->'review'->>'reported_messages')::int and v_behaviour >= (pol->'review'->>'report_corroborating_events')::int then

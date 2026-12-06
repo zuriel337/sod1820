@@ -42,6 +42,7 @@ emergency = f"""-- EMERGENCY ROLLBACK (gate OFF at once) for PROPOSAL.sql. NOT A
 -- Use this when the gate must stop NOW. It restores the three ORIGINAL functions the gate is wired into (add_contribution, community_edit_message, notify_on_contribution) and removes the
 -- report trigger. It deletes NOTHING and removes no column: held account messages stay 'pending' (never public) AND stay visible and decidable in the staff panel, because the queue
 -- functions (community_guest_unreviewed / community_guest_review), the 'kind' column, the queue rows and every evidence table are kept. No refusal path: it runs even with held messages.
+-- It guards ONLY the three functions it replaces: a later unrelated edit of a queue function can never block the off-switch.
 -- Afterwards staff decide the pending messages in the existing panel; when none is left, ROLLBACK.sql (full removal) can run.
 begin;
 set local lock_timeout = '5s';
@@ -50,14 +51,14 @@ declare fn record;
 begin
   if to_regclass('public.community_account_standing_v1') is null then raise exception 'proposal is not applied'; end if;
   if to_regclass('public.community_account_standing_v1_rolled_back_20261206') is not null then raise exception 'already rolled back'; end if;
-{guard_funcs([(k, POST[k]) for k in GATE_KEYS + QUEUE_KEYS], 'function changed since PROPOSAL.sql (or the gate is already off)')}
+{guard_funcs([(k, POST[k]) for k in GATE_KEYS], 'gate function changed since PROPOSAL.sql (or the gate is already off)')}
 end $guard$;
 
 drop trigger if exists trg_community_report_escalation_v1 on public.community_reports;
 drop function if exists public.community_report_escalation_v1();
 
 {restore(GATE_KEYS)}
-{verify([(k, OM[k]) for k in GATE_KEYS] + [(k, POST[k]) for k in QUEUE_KEYS])}
+{verify([(k, OM[k]) for k in GATE_KEYS])}
 commit;
 """
 

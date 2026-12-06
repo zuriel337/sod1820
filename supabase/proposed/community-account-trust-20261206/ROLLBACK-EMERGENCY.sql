@@ -2,6 +2,7 @@
 -- Use this when the gate must stop NOW. It restores the three ORIGINAL functions the gate is wired into (add_contribution, community_edit_message, notify_on_contribution) and removes the
 -- report trigger. It deletes NOTHING and removes no column: held account messages stay 'pending' (never public) AND stay visible and decidable in the staff panel, because the queue
 -- functions (community_guest_unreviewed / community_guest_review), the 'kind' column, the queue rows and every evidence table are kept. No refusal path: it runs even with held messages.
+-- It guards ONLY the three functions it replaces: a later unrelated edit of a queue function can never block the off-switch.
 -- Afterwards staff decide the pending messages in the existing panel; when none is left, ROLLBACK.sql (full removal) can run.
 begin;
 set local lock_timeout = '5s';
@@ -13,11 +14,9 @@ begin
   for fn in select * from (values
     ('public.add_contribution(text,text,text,text,text,uuid,text,jsonb,text,text)', '8657d4a4'),
     ('public.community_edit_message(uuid,text)', '91450fda'),
-    ('public.notify_on_contribution()', 'ecf968bc'),
-    ('public.community_guest_unreviewed(uuid[])', '0b1cbe18'),
-    ('public.community_guest_review(uuid,text)', '59b02fc6')) as t(sig, h)
+    ('public.notify_on_contribution()', 'ecf968bc')) as t(sig, h)
   loop
-    if left(md5(pg_get_functiondef(fn.sig::regprocedure)), 8) <> fn.h then raise exception 'function changed since PROPOSAL.sql (or the gate is already off): % (want %)', fn.sig, fn.h; end if;
+    if left(md5(pg_get_functiondef(fn.sig::regprocedure)), 8) <> fn.h then raise exception 'gate function changed since PROPOSAL.sql (or the gate is already off): % (want %)', fn.sig, fn.h; end if;
   end loop;
 end $guard$;
 
@@ -263,9 +262,7 @@ begin
   for fn in select * from (values
     ('public.add_contribution(text,text,text,text,text,uuid,text,jsonb,text,text)', '004d7049'),
     ('public.community_edit_message(uuid,text)', 'bc5e26c8'),
-    ('public.notify_on_contribution()', '1e9bbff3'),
-    ('public.community_guest_unreviewed(uuid[])', '0b1cbe18'),
-    ('public.community_guest_review(uuid,text)', '59b02fc6')) as t(sig, h)
+    ('public.notify_on_contribution()', '1e9bbff3')) as t(sig, h)
   loop
     if left(md5(pg_get_functiondef(fn.sig::regprocedure)), 8) <> fn.h then raise exception 'restore mismatch: % (want %)', fn.sig, fn.h; end if;
   end loop;

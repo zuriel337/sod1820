@@ -261,6 +261,24 @@ insert into public.community_reports(message_id, reporter_id, reason) values ((s
 select t.ok('8.10 (v3) three qualified reporters on two messages TOGETHER WITH two persisted holds return the account to review (reports plus independent behaviour)', t.state((select uid from g6)) = 'review'
   and exists (select 1 from public.community_account_events_v1 where user_id = (select uid from g6) and kind = 'report_escalation' and reasons = array['reports_with_behaviour']));
 
+-- v3.1 (security review): holds caused only by OTHER accounts' text (coordinated_duplicate) are not the account's own behaviour and must not corroborate reports
+create temp table g7 as select t.user_('gadi', 'user', false, interval '40 days') as uid, t.user_('sa1', 'user', false, interval '40 days') as s1, t.user_('sa2', 'user', false, interval '40 days') as s2, t.user_('sb1', 'user', false, interval '40 days') as s3, t.user_('sb2', 'user', false, interval '40 days') as s4;
+create temp table gm13 as select t.id_(t.post((select uid from g7), 'תגובה', 'community_2029', 'הודעה תקינה ראשונה ' || md5('ia'), (select id from root))) as m1;
+select t.post((select uid from g7), 'תגובה', 'community_2029', 'הודעה תקינה שנייה ' || md5('ib'), (select id from root));
+create temp table gm14 as select id as m2 from public.research_contributions where author_user_id = (select uid from g7) and status = 'approved' and id <> (select m1 from gm13) limit 1;
+select t.post((select s1 from g7), 'תגובה', 'community_2029', 'ברכה ארוכה ומוכרת שכולם אומרים בשבת ' || md5('phraseA'), (select id from root));
+select t.post((select s2 from g7), 'תגובה', 'community_2029', 'ברכה ארוכה ומוכרת שכולם אומרים בשבת ' || md5('phraseA'), (select id from root));
+select t.post((select s3 from g7), 'תגובה', 'community_2029', 'פסוק ארוך ומוכר שכולם מצטטים בחג ' || md5('phraseB'), (select id from root));
+select t.post((select s4 from g7), 'תגובה', 'community_2029', 'פסוק ארוך ומוכר שכולם מצטטים בחג ' || md5('phraseB'), (select id from root));
+select t.post((select uid from g7), 'תגובה', 'community_2029', 'ברכה ארוכה ומוכרת שכולם אומרים בשבת ' || md5('phraseA'), (select id from root));
+select t.rewind((select uid from g7), interval '15 minutes');
+select t.post((select uid from g7), 'תגובה', 'community_2029', 'פסוק ארוך ומוכר שכולם מצטטים בחג ' || md5('phraseB'), (select id from root));
+select t.ok('8.11a (v3.1) the planted phrases produced holds for the victim, all with reason coordinated_duplicate only', (select count(*) from public.community_account_events_v1 where user_id = (select uid from g7) and kind = 'hold' and reasons = array['coordinated_duplicate']) = 2);
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm13), (select r1 from g), 'spam'), ((select m1 from gm13), (select r2 from g), 'spam'), ((select m1 from gm13), (select r3 from g), 'spam'),
+  ((select m2 from gm14), (select r1 from g), 'spam'), ((select m2 from gm14), (select r2 from g), 'spam'), ((select m2 from gm14), (select r3 from g), 'spam');
+select t.ok('8.11b (v3.1) three qualified reporters + two seeded coordinated_duplicate holds do NOT move the victim to review and log no escalation', t.state((select uid from g7)) = 'probation'
+  and not exists (select 1 from public.community_account_events_v1 where user_id = (select uid from g7) and kind = 'report_escalation'));
+
 -- ======================= 9. edits go through the same gate
 create temp table h as select t.user_('hana', 'user', false, interval '40 days') as uid;
 create temp table hm as select t.id_(t.post((select uid from h), 'תגובה', 'community_2029', 'הודעה קצרה ותמימה ' || md5('h1'), (select id from root))) as id;
