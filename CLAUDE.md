@@ -163,7 +163,7 @@
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
 החוק הפעיל `inter_agent_coordination_law` מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
-All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. Do not automatically activate another agent to satisfy a reporting requirement; new activation requires explicit user instruction.
+All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. A reporting requirement never activates another agent. Delegation of independent work to specialists and existing sessions is governed by the owner authorization in §13 (ZURIEL, 5.12.2026, journal `a753f9e9-ebd9-477e-a03a-bcb042a7f0d0`), which replaces the earlier blanket prohibition.
 **ONE FILE / SCOPE — ONE ACTIVE WRITER remains mandatory.** Read relevant current ownership before editing; use isolated branches/worktrees. Do not overwrite overlapping work or treat branch isolation as ownership transfer. A real conflict is reported to ZURIEL; independent work continues. Record scope, exact base/head, files, outcome and tests in one bounded BEFORE/AFTER batch. No per-step message chatter.
 
 > **STATUS:** runtime adapter / pointer only. This file is **not** project truth, a domain contract, a context database, or a second owner map.
@@ -242,7 +242,7 @@ For the Git checks in §0.1, use `git fetch origin --prune`, `git rev-parse orig
 
 ## 10. Work log / coordination
 
-Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information; activation requires ZURIEL's instruction.
+Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information and activates no session: no dispatch, RESULT_WAKE or ACK is created from the journal. Delegation follows §13.
 
 Use one task key for the claim and passive AFTER. Preserve `actor · from/to · task_key · owner · scope · status · facts_changed · decisions · branch/PR/commit · blockers · open_threads · handoff_to`. For every passive AFTER include `השפעה על התיעוד הקנוני` using the two outcomes in the [handoff closing protocol](AGENT_HANDOFF.md#closing-protocol). Read that section for an actual handoff. Report to ZURIEL in the active conversation.
 
@@ -266,7 +266,17 @@ Do not merge/deploy/push `main` merely because work is implemented. Release only
 
 When Claude is the specialist/challenger, default to READ_ONLY. A specialist report is evidence, not truth; the primary owner must reconcile it live.
 
-When Claude is primary, use another specialist only if the result can materially change architecture, safety, release, or confidence. Under the active coordination law another agent is activated only on ZURIEL's explicit instruction; otherwise recommend the specialist to ZURIEL (an in-session READ_ONLY reviewer is not an activation). Avoid redundant audits.
+When Claude is primary, delegate to a specialist when it gives a material benefit (the result can materially change architecture, safety, release, or confidence). Avoid redundant audits.
+
+**Owner authorization (ZURIEL, 5.12.2026; journal `a753f9e9-ebd9-477e-a03a-bcb042a7f0d0`).** The earlier blanket prohibition on additional agents is cancelled. Claude is the default execution agent and the single release manager while the appointment (`cb627aa1-8ecc-4ad1-b5e8-6bd856865b7d`) is valid; GPT supervises and advises; Codex is not required by default, and an existing Codex ownership does not lapse through disuse (age, silence and subscription are not proof of abandonment). Uniform wording for AGENTS.md, CLAUDE.md, Prompt Master and the v21 draft:
+
+> מנהל ביצוע אחד מול ZURIEL. כאשר ZURIEL הסמיך מנהל ראשי לעבוד עם מומחים וסשנים קיימים, הוא רשאי לחלק בדיקות ועבודה בלתי חופפת למומחים לפי תועלת מהותית, במסגרת ההרשאות הקיימות, ללא אישור נפרד לכל משימת משנה. קרא את היומן ואת תוצרי הבעלים הקיימים לפני הפעלה. ברירת מחדל למומחה היא READ_ONLY; כתיבה רק לאחר הכרזה והכרעת חפיפות. אין להעביר או ליטול בעלות שלא הוסדרה, להפעיל מנהל שחרור נוסף או להפעיל dispatch אוטומטי. הצג לבעלים רק החלטה, חסם מהותי או צורך אמיתי במשאב נוסף. אין שינוי ל-deploy_on_request v4.
+
+How this works in practice: prefer an existing product, continuing with the existing owner, and a READ_ONLY specialist; use a writer in an isolated scope only when needed and only after the gates (owner scan, `--declare`, isolated branch). No second writer on the same scope and no competing release manager. When a scope owner is unavailable do not wait automatically: work independently in non-overlapping scopes and propose or perform an ownership transfer only through an authorized, verified route. Coordinate directly with an existing session only if the capability is technically available and authorized; no ACK to GPT, no RESULT_WAKE, no automatic dispatch from the journal. Starting a paid service not already in use, or replacing the primary session by Claude alone, is not covered. Reports remain passive, TO=ZURIEL; the owner is not a routine intermediary. `deploy_on_request` v4 and every approval, security, freeze and ownership gate stay in force.
+
+### 13.1 Session continuity — proactive recommendation
+
+> בסיום יחידת עבודה משמעותית, הערך אם עדיף להמשיך בסשן Claude הקיים או להמליץ על חדש. אותות: דחיסת הקשר חוזרת/שכחת החלטות, חזרתיות וטעינה מחדש, מעבר משמעותי לשלב חדש או סגירת חבילה, עלות/זמן חריגים או חסם סביבתי. אותות v21 הקיימים (compaction, שתי אצוות AFTER, שש שעות, תחום חדש) הם אינדיקציות ניסוי בלבד; אין סף אוטומטי ואין החלפה לפי שעון בלבד. המלץ רק כשיש תועלת מהותית. לפני ההמלצה שמור נקודת המשך מאומתת: משימה, בעלות, ענף וראש מדויק, תוצאות, חסמים, אישורים פתוחים, עבודה לא דחופה שנשמרה כדין והודעת המשך קצרה. ציין מנוע מדויק ומאמץ רק אם ידועים וזמינים. המשתמש בוחר אם לפתוח סשן ראשי חדש. אין להעביר אישור שחרור בין סשנים ואין להפעיל חכירה/G15 שאינם פעילים.
 
 ## 14. Fresh-agent acceptance
 
