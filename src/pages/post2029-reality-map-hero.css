@@ -129,13 +129,13 @@
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
 }
 
-/* Run 57 / post 5157: keep the large media stage, but when the first screen is the viewport heights where the fixed
-   Command Island (72px above the viewport bottom) would sit on the title controls at entry, let the cover give back
-   only the missing height. Bands are measured at 1440 and 320 wide; the island, the dock and the gate are untouched.
-   Outside the bands the cover keeps its full size. */
-@media (min-width:1100px) and (max-width:1599px) and (min-height:875px) and (max-height:980px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(190px,calc(100svh - 691px))!important}
-}
-@media (max-width:420px) and (min-height:760px) and (max-height:824px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(96px,calc(100svh - 675px))!important}
-}
+/* Run 57 / post 5157: keep the large media stage, but at the viewport heights where the fixed Command Island
+   (72px above the viewport bottom) would sit on the title controls at entry, let the cover give back only the missing height.
+   Bands were measured against the real post at 1440 / 1280 / 320 wide (two calibrations: >=1360 and 1100-1359) and at the
+   gate sizes 1440x900, 320x780, 390x844 and the earlier 1440x720 failure. The island, the dock and the gate are untouched;
+   outside the bands the cover keeps its full size. */
+@media (min-width:1360px) and (max-width:1599px) and (min-height:875px) and (max-height:980px){.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(190px,calc(100svh - 691px))!important}}
+@media (min-width:1360px) and (max-width:1599px) and (min-height:690px) and (max-height:780px){.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(190px,calc(100svh - 491px))!important}}
+@media (min-width:1100px) and (max-width:1359px) and (min-height:667px) and (max-height:729px){.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(150px,calc(100svh - 517px))!important}}
+@media (min-width:1100px) and (max-width:1359px) and (min-height:867px) and (max-height:903px){.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(150px,calc(100svh - 717px))!important}}
+@media (max-width:420px) and (min-height:760px) and (max-height:824px){.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(96px,calc(100svh - 675px))!important}}
