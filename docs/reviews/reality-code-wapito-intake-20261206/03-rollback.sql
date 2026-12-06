@@ -1,0 +1,11 @@
+-- ROLLBACK CANDIDATE — NOT APPLIED. Each statement is a separate step.
+-- A. Stop intake immediately (keeps the row and everything ingested):
+update public.channel_ingest_sources set enabled = false where channel = 'reality-code' and provider = 'wapito';
+-- B. Remove the registered source (only if A is not enough; ingested rows stay):
+-- delete from public.channel_ingest_sources where channel = 'reality-code' and provider = 'wapito';
+-- C. Drop the column (only after B and after the previous Edge version is redeployed; the old code ignores it anyway):
+-- alter table public.channel_ingest_sources drop constraint channel_ingest_sources_provider_check;
+-- alter table public.channel_ingest_sources drop column provider;
+-- D. Ingested rows are NOT deleted by any rollback step (no automatic purge, research_intake_foundation_contract_law v14).
+--    Listing them for a decision by ZURIEL:
+-- select id, created_at, left(ext_msg_id, 40) from public.channel_updates where ext_msg_id like 'wapito:120363404452607314:%' and status = 'private';
