@@ -2,7 +2,10 @@
 // Pure functions plus one fetch helper. No Supabase, no Deno-only API, so Node tests import it as is.
 //
 // Scope (EXTEND_EXISTING, research_intake_foundation_contract_law v14): channel_updates stays SOURCE_INGRESS_PROVENANCE. A Wapito
-// message becomes one PRIVATE channel_updates row; nothing here promotes it to a public surface or to the research tree.
+// message becomes one channel_updates row. Owner policy (ZURIEL 6.12.2026, correction): a public community channel is shown in the
+// community automatically (status 'live', like or-geula), with no per-message approval. A channel that is not in WAPITO_PUBLIC_CHANNELS
+// stays 'private' (fail-closed default). Public community display is separate from research-tree promotion: nothing here writes
+// group_source_intake_public, a contributor, a finding or any research object, and the source row keeps intake_mode='off'.
 //
 // UNVERIFIED (no public Wapito documentation was available when this was written): the exact response envelope, the message field names
 // and the authentication header. The normalizer therefore accepts the common shapes and FAILS CLOSED on anything it cannot read
@@ -14,6 +17,9 @@ export const WAPITO_PROVIDER = "wapito";
 export const WAPITO_DEFAULT_BASE = "https://api.wapito.com";
 export const WAPITO_TIMEOUT_MS = 20000;
 /** Hard ceiling on messages read and rows written in one run (bounded work, bounded quota). */
+/** Owner-designated public community channels fed through Wapito. Anything else is written private. */
+export const WAPITO_PUBLIC_CHANNELS = Object.freeze(new Set(["reality-code"]));
+export function wapitoRowStatus(channel) { return WAPITO_PUBLIC_CHANNELS.has(String(channel || "")) ? "live" : "private"; }
 export const WAPITO_MAX_MESSAGES = 200;
 export const WAPITO_MAX_INSERTS_PER_RUN = 100;
 /** After a transient failure the source is retried after this many seconds (quota/auth/rate failures wait the whole poll interval). */
@@ -230,7 +236,7 @@ async function setCooldown({ sb, src, nowSec, kind, trace }) {
   if (error) trace.push({ step: "wapito-cooldown-fail", channel: src.channel, error: String(error.message || error) });
 }
 
-/** One source. Returns null when it is not due, else { ingested, duplicates, errors, deferred, skipped, failure }. Writes ONLY private rows. */
+/** One source. Returns null when it is not due, else { ingested, duplicates, errors, deferred, skipped, failure }. Writes live rows only for owner-designated public channels, private otherwise. */
 export async function ingestWapitoSource({ sb, src, nowSec, force = false, trace = [], env = {}, fetchImpl = fetch }) {
   const every = Number(src.poll_every_min ?? 180);
   const last = src.last_run_at ? Date.parse(src.last_run_at) / 1000 : 0;
@@ -262,17 +268,30 @@ export async function ingestWapitoSource({ sb, src, nowSec, force = false, trace
     }
     for (const r of (data || [])) existing.add(String(r.ext_msg_id));
   }
-  const fresh = norm.rows.filter((r) => !existing.has(r.extMsgId));
+  // Public channel: the same message may already have been posted by hand (rows without an external id). An exact text match
+  // (whitespace-collapsed) is a duplicate, never a second public post. The stored text is not altered by this comparison.
+  const manual = new Set();
+  if (wapitoRowStatus(src.channel) === "live") {
+    const { data, error } = await sb.from("channel_updates").select("text").eq("channel", src.channel).is("ext_msg_id", null).limit(2000);
+    if (error) {
+      trace.push({ step: "wapito-manual-read-fail", channel: src.channel, error: String(error.message || error) });
+      await setCooldown({ sb, src, nowSec, kind: "server", trace });
+      return { ...empty, errors: 1, skipped: norm.skipped, failure: "db_read" };
+    }
+    for (const r of (data || [])) manual.add(String(r.text || "").replace(/\s+/g, " ").trim());
+  }
+  const fresh = norm.rows.filter((r) => !existing.has(r.extMsgId) && !manual.has(r.text.replace(/\s+/g, " ").trim()));
   const batch = fresh.slice(0, WAPITO_MAX_INSERTS_PER_RUN);
   const deferred = fresh.length - batch.length;
   let ingested = 0, duplicates = norm.rows.length - fresh.length, errors = 0;
   const brand = src.display_name || src.label || "קוד המציאות";
   for (const r of batch) {
     const { credit, basis } = wapitoCredit(r, brand);
-    // PRIVATE by construction: status 'private' (the public read policy requires 'live'), intake marker closed, no media, no proof, no contributor guess.
+    // Community display = status 'live' for owner-designated public channels (cu_public_read), private for any other channel. The group-source intake marker stays
+    // closed and no contributor, media, proof or research object is created: promotion to the research tree remains a separate gated step.
     const ins = await sb.from("channel_updates").insert({
       channel: src.channel, text: r.text, image_url: null, source: "auto", credit, contributor_id: null,
-      group_source_intake_public: false, priority: src.priority ?? 50, status: "private", ext_msg_id: r.extMsgId, created_at: r.createdAt,
+      group_source_intake_public: false, priority: src.priority ?? 50, status: wapitoRowStatus(src.channel), ext_msg_id: r.extMsgId, created_at: r.createdAt,
     });
     if (!ins.error) { ingested++; trace.push({ step: "wapito-insert", ext: r.extMsgId, creditBasis: basis, avneiRonenByline: r.avneiRonen }); continue; }
     if (ins.error.code === "23505") { duplicates++; continue; }

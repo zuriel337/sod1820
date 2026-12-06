@@ -1,6 +1,8 @@
 -- READ-ONLY acceptance queries (run after steps 4–5).
--- V1: nothing public leaked from Wapito rows (expect 0)
-select count(*) as leaked from public.channel_updates where ext_msg_id like 'wapito:%' and (status <> 'private' or group_source_intake_public);
+-- V1: public community rows only for the designated channel; research marker closed (expect 0)
+select count(*) as bad from public.channel_updates where ext_msg_id like 'wapito:%' and ((channel <> 'reality-code' and status <> 'private') or (channel = 'reality-code' and status <> 'live') or group_source_intake_public);
+-- V1b: research intake stays closed for this source (expect one row: intake_mode = off)
+select channel, intake_mode from public.channel_ingest_sources where provider = 'wapito';
 -- V2: no duplicate external ids (expect 0 rows)
 select ext_msg_id, count(*) from public.channel_updates where ext_msg_id like 'wapito:%' group by 1 having count(*) > 1;
 -- V3: ingested volume and date range (source dates, not ingest dates)

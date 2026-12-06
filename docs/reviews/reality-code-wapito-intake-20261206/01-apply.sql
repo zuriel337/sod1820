@@ -15,7 +15,7 @@ end $$;
 
 -- Source row: disabled until the read-only probe has been reviewed (step 4 of the approval list).
 -- intake_mode='off' keeps wa-channel-research-intake away from these rows (it skips off-sources),
--- so nothing is promoted to the research tree. poll_every_min=180 = every three hours.
+-- so nothing is promoted to the research tree. Community display is separate: the Edge code writes status='live' for this owner-designated public channel. poll_every_min=180 = every three hours.
 insert into public.channel_ingest_sources
   (channel, chat_id, provider, enabled, poll_every_min, priority, intake_mode, admin_only, display_name)
 values

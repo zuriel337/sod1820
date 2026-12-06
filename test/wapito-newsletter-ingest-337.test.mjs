@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   AVNEI_RONEN_ALIASES, WAPITO_MAX_INSERTS_PER_RUN, classifyWapitoFailure, describeWapitoShape, fetchWapitoMessages, ingestWapitoSource,
-  normalizeWapitoMessages, probeWapitoSource, providerOf, runWapitoSources, wapitoByline, wapitoCooldownLastRunIso, wapitoCooldownSec,
+  WAPITO_PUBLIC_CHANNELS, wapitoRowStatus, normalizeWapitoMessages, probeWapitoSource, providerOf, runWapitoSources, wapitoByline, wapitoCooldownLastRunIso, wapitoCooldownSec,
   wapitoCredit, wapitoExtMsgId, wapitoMessagesUrl, wapitoNewsletterNumericId, wapitoTimestampSec,
 } from '../supabase/functions/_shared/wapitoNewsletter.js';
 
@@ -15,14 +15,16 @@ const source = (extra = {}) => ({ id: 'src-1', channel: 'reality-code', chat_id:
   display_name: 'קוד המציאות', last_run_at: null, ...extra });
 
 // A small in-memory Supabase: channel_updates (unique ext_msg_id) and channel_ingest_sources.
-function fakeSb({ sources = [source()], updates = [], failExistingRead = false, failInsertFor = null } = {}) {
+function fakeSb({ sources = [source()], updates = [], failExistingRead = false, failManualRead = false, failInsertFor = null } = {}) {
   const db = { sources: sources.map((s) => ({ ...s })), updates: updates.map((u) => ({ ...u })), writes: [] };
   const sb = {
     db,
     from(table) {
       const ctx = { table, filters: [], op: 'select', payload: null };
       const api = {
-        select() { return api; },
+        select(cols) { ctx.cols = cols; return api; },
+        is(col, val) { ctx.filters.push((r) => (r[col] ?? null) === val); return api; },
+        limit() { return api; },
         eq(col, val) { ctx.filters.push((r) => r[col] === val); return api; },
         in(col, vals) { ctx.filters.push((r) => vals.includes(r[col])); ctx.isIn = true; return api; },
         maybeSingle() { const rows = db[table === 'channel_ingest_sources' ? 'sources' : 'updates'].filter((r) => ctx.filters.every((f) => f(r))); return Promise.resolve({ data: rows[0] || null, error: null }); },
@@ -41,7 +43,8 @@ function fakeSb({ sources = [source()], updates = [], failExistingRead = false, 
             for (const r of list.filter((x) => ctx.filters.every((f) => f(x)))) Object.assign(r, ctx.payload);
             return resolve({ error: null });
           }
-          if (failExistingRead && table === 'channel_updates') return resolve({ data: null, error: { message: 'db down' } });
+          if (failExistingRead && table === 'channel_updates' && ctx.cols !== 'text') return resolve({ data: null, error: { message: 'db down' } });
+          if (failManualRead && table === 'channel_updates' && ctx.cols === 'text') return resolve({ data: null, error: { message: 'db down' } });
           return resolve({ data: list.filter((r) => ctx.filters.every((f) => f(r))), error: null });
         },
       };
@@ -148,7 +151,7 @@ test('the token is only sent as a header, never in the URL, the result or an err
   assert.equal((await fetchWapitoMessages({ fetchImpl: f, token: TOKEN, chatId: 'bad' })).failure.kind, 'bad_config');
 });
 
-test('first run writes private rows only: closed status, no media, no contributor guess, source date and text kept', async () => {
+test('first run on the public channel writes live community rows with no media, contributor, research marker or proof; source date and text kept', async () => {
   const sb = fakeSb(); const trace = [];
   const payload = { messages: [msg('M1', 'ראשון\nמאת סלי מור', { timestamp: NOW - 7200 }), msg('M2', 'שני', { timestamp: NOW - 3600 }), { id: 'M3', type: 'image', timestamp: NOW - 60 }] };
   const sum = await runWapitoSources({ sb, nowSec: NOW, trace, env, fetchImpl: okFetch(payload) });
@@ -156,7 +159,7 @@ test('first run writes private rows only: closed status, no media, no contributo
   assert.equal(sum.skipped.media_only, 1);
   assert.equal(sb.db.updates.length, 2);
   for (const row of sb.db.updates) {
-    assert.equal(row.status, 'private'); assert.equal(row.channel, 'reality-code'); assert.equal(row.image_url, null);
+    assert.equal(row.status, 'live'); assert.equal(row.channel, 'reality-code'); assert.equal(row.image_url, null);
     assert.equal(row.group_source_intake_public, false); assert.equal(row.contributor_id, null); assert.equal(row.source, 'auto');
     assert.match(row.ext_msg_id, /^wapito:120363404452607314:M[12]$/);
   }
@@ -165,6 +168,7 @@ test('first run writes private rows only: closed status, no media, no contributo
   assert.equal(sb.db.updates.find((r) => r.ext_msg_id.endsWith(':M2')).credit, 'קוד המציאות');
   assert.equal(sb.db.sources[0].last_run_at, new Date(NOW * 1000).toISOString());
   assert.equal(sb.db.writes.some((w) => w.table !== 'channel_updates' && w.table !== 'channel_ingest_sources'), false);
+  assert.equal(sb.db.updates.some((r) => r.group_source_intake_public !== false), false);
   assert.equal(JSON.stringify(trace).includes('ראשון'), false);          // no message content in the trace
 });
 
@@ -263,6 +267,23 @@ test('ingestWapitoSource honors the poll interval (3 hours) and force', async ()
   assert.equal((await ingestWapitoSource({ sb, src: sb.db.sources[0], nowSec: NOW + 130, force: true, env, fetchImpl: f })).duplicates, 1);
 });
 
+test('a channel that is not designated public stays private (fail-closed default); public display is the only status difference', async () => {
+  const sb = fakeSb({ sources: [source({ channel: 'some-other-channel' })] });
+  const sum = await runWapitoSources({ sb, nowSec: NOW, env, fetchImpl: okFetch([msg('P1', 'a')]) });
+  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'private');
+  assert.equal(wapitoRowStatus('reality-code'), 'live'); assert.equal(wapitoRowStatus('anything'), 'private'); assert.equal(wapitoRowStatus(''), 'private'); assert.equal(wapitoRowStatus(undefined), 'private');
+  assert.deepEqual([...WAPITO_PUBLIC_CHANNELS], ['reality-code']);
+});
+
+test('a message already posted by hand in the public channel is not posted a second time; rows with an id from another source never match', async () => {
+  const sb = fakeSb({ updates: [{ ext_msg_id: null, channel: 'reality-code', text: '  ידני\n\n  כפול ', status: 'live' }, { ext_msg_id: 'wapito:1:X', channel: 'reality-code', text: 'עם מזהה', status: 'live' }, { ext_msg_id: null, channel: 'other', text: 'אחר', status: 'live' }] });
+  const sum = await runWapitoSources({ sb, nowSec: NOW, env, fetchImpl: okFetch([msg('Q1', 'ידני כפול'), msg('Q2', 'עם מזהה'), msg('Q3', 'אחר')]) });
+  assert.deepEqual([sum.ingested, sum.duplicates], [2, 1]);
+  assert.deepEqual(sb.db.updates.filter((r) => r.ext_msg_id?.startsWith('wapito:1203')).map((r) => r.text).sort(), ['אחר', 'עם מזהה']);
+  const bad = fakeSb({ failManualRead: true }); const s2 = await runWapitoSources({ sb: bad, nowSec: NOW, env, fetchImpl: okFetch([msg('Q1', 'a')]) });
+  assert.deepEqual(s2.failures, ['reality-code:db_read']); assert.equal(bad.db.updates.length, 0);
+});
+
 test('wa-channel-ingest wiring: Green path unchanged, Wapito separate, no new function, no secret in source', () => {
   const src = readFileSync('supabase/functions/wa-channel-ingest/index.ts', 'utf8');
   assert.match(src, /runWapitoSources\(\{ sb, nowSec, force, trace, env: wapitoEnv\(\) \}\)/);
@@ -275,6 +296,7 @@ test('wa-channel-ingest wiring: Green path unchanged, Wapito separate, no new fu
   assert.match(src, /waAdmin\("getStateInstance", \{\}, "GET"\)/);                 // Green health gate still present
   assert.match(src, /wapito_probe/);
   const mod = readFileSync('supabase/functions/_shared/wapitoNewsletter.js', 'utf8');
-  assert.match(mod, /status: "private"/); assert.equal(/status:\s*["']live["']/.test(mod), false);
+  assert.match(mod, /status: wapitoRowStatus\(src\.channel\)/); assert.equal(/status:\s*["']live["']/.test(mod), false);   // status only through the designated-channel gate
+  assert.match(mod, /group_source_intake_public: false/); assert.equal(/group_source_intake_public:\s*true/.test(mod), false);  // research-tree marker never opened
   assert.equal(/\.rpc\(|research_objects|storage\.from|gallery_images/.test(mod), false);  // no promotion to the research tree, no media, no new store
 });
