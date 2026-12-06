@@ -1,5 +1,5 @@
 -- READ-ONLY. Run before and after 01-apply.sql.
-select 'stats' k, public.one_tree_stats() v;   -- before: axis_words 1911, findings_total 118 · after: 1913, 124
+select 'stats' k, public.one_tree_stats() v;   -- before: axis_words 1911, findings_total 118 · after (words only): 1913, 118
 select 'queue' k, id, status, decided_by from public.word_review_queue where id in ('f0a42947-1be7-42b1-baa8-6c92e2babf19','c0aa9c54-3ccd-4d5d-a440-85d4e185f237');
 select 'words' k, phrase, is_verified, is_published, visibility_tier, source as credit, vip_source, visibility_reason, public.gematria_public_word_eligible(id) reader_eligible,
        public.fn_method_value('רגיל', phrase) regular, public.fn_method_value('מסתתר', phrase) mistater, public.fn_method_value('מסתתר גדול', phrase) mistater_gadol, notes
