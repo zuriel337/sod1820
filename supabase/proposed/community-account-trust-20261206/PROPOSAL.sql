@@ -1,4 +1,4 @@
--- PROPOSAL v2 ONLY - NOT APPLIED (6.12.2026; supersedes the unapplied 5.12 v1 after the independent security review F1-F5, see README). Needs ZURIEL's explicit approval for this exact file (SHA-256 in README) before any execution.
+-- PROPOSAL v3 ONLY - NOT APPLIED (6.12.2026; supersedes the unapplied v1/v2: independent security review F1-F6 closed, and ZURIEL's decision of 6.12: reports alone never move an account to review - an independent behavioural record or a staff decision is required). Needs ZURIEL's explicit approval for this exact file (SHA-256 in README) before any execution.
 -- Community account trust gate (incident 03349e1d-8efa-40d2-afa9-8ac545b9a1bb): extends the EXISTING community moderation mechanism
 -- (add_contribution, community_edit_message, community_guest_posts / community_guest_unreviewed / community_guest_review, community_reports);
 -- no parallel system, no new admin screen. Server-side only. Content-neutral: nothing here reads opinion, tone or keywords.
@@ -68,7 +68,7 @@ alter table public.community_guest_posts add column risk_codes text[] not null d
 -- ---------------------------------------------------------------- policy: the ONLY place with numbers (changing one = a new approved migration)
 create function public.community_trust_policy_v1() returns jsonb language sql immutable set search_path = pg_catalog as $$
   select jsonb_build_object(
-    'version', 2,
+    'version', 3,
     'promote', jsonb_build_object('clean_messages', 5, 'distinct_bodies', 3, 'min_hours_since_first_clean', 24, 'min_account_days', 3, 'quiet_days_without_hold_or_strike', 14),
     'rate', jsonb_build_object(
       'probation', jsonb_build_object('per_10min', 3, 'per_hour', 8, 'per_day', 20),
@@ -78,7 +78,7 @@ create function public.community_trust_policy_v1() returns jsonb language sql im
     'duplicate', jsonb_build_object('min_chars', 10, 'own_window_hours', 24, 'spread_places', 1, 'spread_places_trusted', 2, 'coordinated_accounts', 2, 'coordinated_window_minutes', 60, 'coordinated_min_chars', 40),
     'hold_signals', jsonb_build_object('long_chars', 1500, 'low_diversity_min_len', 20, 'low_diversity_ratio', 0.15, 'fast_start_seconds', 30, 'edit_growth_factor', 3, 'edit_growth_min_len', 500),
     'suspend', jsonb_build_object('cap_touches_in_24h', 2, 'duplicate_repeats_in_24h', 3, 'ladder_hours', jsonb_build_array(1, 24, 168), 'ladder_lookback_days', 30),
-    'review', jsonb_build_object('strikes_to_review', 2, 'reporters', 3, 'reported_messages', 2, 'report_window_hours', 24, 'staff_releases_to_leave', 2, 'reporter_min_messages', 3, 'reporter_min_age_hours', 24, 'reporter_min_account_days', 7))
+    'review', jsonb_build_object('strikes_to_review', 2, 'reporters', 3, 'reported_messages', 2, 'report_window_hours', 24, 'staff_releases_to_leave', 2, 'reporter_min_messages', 3, 'reporter_min_age_hours', 24, 'reporter_min_account_days', 7, 'report_corroborating_events', 2))
 $$;
 revoke all on function public.community_trust_policy_v1() from public, anon, authenticated;
 
@@ -351,9 +351,11 @@ begin
 end;
 $function$;
 
--- Reports never punish by themselves: independent reporters on several messages only return the account to REVIEW (new messages need a human), inside the existing queue.
+-- Reports NEVER move an account to REVIEW by themselves (ZURIEL, 6.12.2026). Qualified, independent reports on several messages count only TOGETHER WITH the account's own persisted behavioural
+-- record in the same window (>= report_corroborating_events of: hold, reject_duplicate, cap_touch - evidence written by the gate itself, not by reporters). A staff decision (hide / owner payload)
+-- is the other route and does not depend on reports. Reports alone leave no trace on the account.
 create function public.community_report_escalation_v1() returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
-declare pol jsonb := public.community_trust_policy_v1(); v_author uuid; v_reporters int; v_msgs int; s public.community_account_standing_v1;
+declare pol jsonb := public.community_trust_policy_v1(); v_author uuid; v_reporters int; v_msgs int; v_behaviour int; s public.community_account_standing_v1;
 begin
   select author_user_id into v_author from public.research_contributions where id = new.message_id;
   if v_author is null then return new; end if;
@@ -367,10 +369,14 @@ begin
                and (select count(*) from public.research_contributions rr where rr.author_user_id = c.reporter_id and rr.status = 'approved' and rr.deleted_at is null
                  and rr.origin in ('openweb','community_2029') and rr.created_at < now() - make_interval(hours => (pol->'review'->>'reporter_min_age_hours')::int)) >= (pol->'review'->>'reporter_min_messages')::int));
   if v_reporters >= (pol->'review'->>'reporters')::int and v_msgs >= (pol->'review'->>'reported_messages')::int then
+    select count(*) into v_behaviour from public.community_account_events_v1 where user_id = v_author and kind in ('hold','reject_duplicate','cap_touch')
+      and at > now() - make_interval(hours => (pol->'review'->>'report_window_hours')::int);
+  end if;
+  if v_reporters >= (pol->'review'->>'reporters')::int and v_msgs >= (pol->'review'->>'reported_messages')::int and v_behaviour >= (pol->'review'->>'report_corroborating_events')::int then
     s := public.community_standing_v1(v_author);
     if s.state in ('probation','trusted') then
       update public.community_account_standing_v1 set state = 'review', staff_releases_in_row = 0, updated_at = now() where user_id = v_author;
-      perform public.community_trust_log_v1(v_author, 'report_escalation', new.message_id, array['independent_reports'], jsonb_build_object('reporters', v_reporters, 'messages', v_msgs));
+      perform public.community_trust_log_v1(v_author, 'report_escalation', new.message_id, array['reports_with_behaviour'], jsonb_build_object('reporters', v_reporters, 'messages', v_msgs, 'behaviour_events', v_behaviour));
     end if;
   end if;
   return new;

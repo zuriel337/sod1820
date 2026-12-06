@@ -211,8 +211,9 @@ select t.ok('8.1 one reporter on two messages changes nothing', t.state((select 
 insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm), (select r2 from g), 'abuse');
 select t.ok('8.2 two reporters changes nothing', t.state((select uid from g)) = 'probation');
 insert into public.community_reports(message_id, reporter_id, reason) values ((select m2 from gm2), (select r3 from g), 'abuse');
-select t.ok('8.3 three independent reporters on two messages return the account to review (no punishment, no suspension)', t.state((select uid from g)) = 'review'
-  and not exists (select 1 from public.community_account_standing_v1 where user_id = (select uid from g) and suspended_until is not null));
+select t.ok('8.3 (v3) three QUALIFIED independent reporters on two messages, with no behavioural record of the account, change NOTHING: no review, no suspension, no log entry', t.state((select uid from g)) = 'probation'
+  and not exists (select 1 from public.community_account_standing_v1 where user_id = (select uid from g) and suspended_until is not null)
+  and not exists (select 1 from public.community_account_events_v1 where user_id = (select uid from g) and kind = 'report_escalation'));
 select t.ok('8.4 messages already approved stay visible; the account is not blocked', (select count(*) from public.research_contributions where author_user_id = (select uid from g) and status = 'approved') = 2);
 -- F1: fresh/unqualified reporters, and dismissed reports, never move an account to review (even a trusted one)
 create temp table g2 as select t.user_('gal', 'user', false, interval '40 days') as uid;
@@ -245,6 +246,20 @@ select t.post((select uid from g5), 'תגובה', 'community_2029', 'הודעת 
 create temp table gm10 as select id as m2 from public.research_contributions where author_user_id = (select uid from g5) and id <> (select m1 from gm9) limit 1;
 insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm9), (select y1 from g5), 'spam'), ((select m1 from gm9), (select y2 from g5), 'spam'), ((select m1 from gm9), (select y3 from g5), 'spam'), ((select m2 from gm10), (select y1 from g5), 'spam'), ((select m2 from gm10), (select y2 from g5), 'spam'), ((select m2 from gm10), (select y3 from g5), 'spam');
 select t.ok('8.8 (F1) three accounts younger than 7 days with enough old messages are still not qualified reporters', t.state((select uid from g5)) = 'probation');
+
+-- v3: reports corroborated by the account's OWN persisted behavioural record (two holds in the window) DO return it to review; the behaviour alone does not
+create temp table g6 as select t.user_('gabi', 'user', false, interval '40 days') as uid;
+create temp table gm11 as select t.id_(t.post((select uid from g6), 'תגובה', 'community_2029', 'הודעה תקינה ראשונה ' || md5('ha'), (select id from root))) as m1;
+select t.post((select uid from g6), 'תגובה', 'community_2029', 'הודעה תקינה שנייה ' || md5('hb'), (select id from root));
+select t.post((select uid from g6), 'תגובה', 'community_2029', 'קישור https://spam.example/h1', (select id from root));
+select t.rewind((select uid from g6), interval '15 minutes');
+select t.post((select uid from g6), 'תגובה', 'community_2029', 'קישור https://spam.example/h2', (select id from root));
+create temp table gm12 as select id as m2 from public.research_contributions where author_user_id = (select uid from g6) and status = 'approved' and id <> (select m1 from gm11) limit 1;
+select t.ok('8.9 (v3) two holds alone (behavioural record, no reports) do not move the account to review', t.state((select uid from g6)) = 'probation');
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm11), (select r1 from g), 'spam'), ((select m1 from gm11), (select r2 from g), 'spam'), ((select m1 from gm11), (select r3 from g), 'spam'),
+  ((select m2 from gm12), (select r1 from g), 'spam'), ((select m2 from gm12), (select r2 from g), 'spam'), ((select m2 from gm12), (select r3 from g), 'spam');
+select t.ok('8.10 (v3) three qualified reporters on two messages TOGETHER WITH two persisted holds return the account to review (reports plus independent behaviour)', t.state((select uid from g6)) = 'review'
+  and exists (select 1 from public.community_account_events_v1 where user_id = (select uid from g6) and kind = 'report_escalation' and reasons = array['reports_with_behaviour']));
 
 -- ======================= 9. edits go through the same gate
 create temp table h as select t.user_('hana', 'user', false, interval '40 days') as uid;
