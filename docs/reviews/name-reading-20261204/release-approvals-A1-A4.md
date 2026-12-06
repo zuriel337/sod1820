@@ -14,7 +14,7 @@
 | אינדקס ייחודי | `nodes_one_active_rule_per_id_uidx` קיים | כן |
 | שער | `fn_capability_execution_gate_v1` קיים (9 פרמטרים, SECURITY DEFINER) | כן |
 | `ai-analyze` | גרסה 92, `verify_jwt=true`, `ezbr_sha256` `c37ab66b3f9023d994a69c9142b9df4bccba86664eac1a3675103c4b3032c469` | כן |
-| קוד הפונקציה ב־main | `supabase/functions/` זהה בין מיזוג #1660 (`d88529eee3`) ל־main `9496568230`; blob של `ai-analyze/index.ts` `7b1c1c2e18…`, של `_shared/nameReading.js` `38fdf71181…` | חדש |
+| קוד הפונקציה ב־main | **ראש מעודכן (6.12.2026): main `edbb6dc2238f12f8d77230b8b7af769c535394b9`** (אחרי #1669 ו־#1670 CL-13). blob של `ai-analyze/index.ts` `08a2c33552…`, של `_shared/personalMemoryPolicy.js` `8c2c55fa8e…` (זהה ל־v92), של `_shared/nameReading.js` `38fdf71181…` | חדש |
 
 ## 2. אימות שהמנוע החדש אינו פוגע בכלי ה־AI הקיימים
 
@@ -76,8 +76,8 @@
 - ניסוח מוצע: ״מאשר A3: להחיל את `02-ai-analyze-contract-v5.sql` בגיבוב `7679fb3b…14a2`.״
 
 ### A4 · פריסת Edge Function `ai-analyze`
-- אובייקט: `supabase/functions/ai-analyze/` ו־`_shared/` ב־main **אחרי מיזוג תיקון ה־KIND_HINT (#1669, בוצע) ואחרי מיזוג שילוב CL-13 (PR נפרד, ממתין לאישורך)**. ה־SHA המדויק ייקבע במיזוג ויוצג בבקשה. האורז: `SOD_CI_ISOLATION=1 SOD_CI_ESBUILD="$PWD/node_modules/.bin/esbuild" node scripts/package-ai-analyze.mjs` (esbuild 0.28.2 מקובע, דטרמיניסטי); הקובץ שנפרס הוא `supabase/functions/ai-analyze/.build/index.ts` והגיבוב שלו יירשם בבקשה. `verify_jwt=true`, project `linswmnnkjxvweumprav`.
-- תנאים מוקדמים: A1 + A3; מיזוג שילוב CL-13 (בלעדיו פריסה מ־main מסירה את שער הפרטיות); הגיבוב והקובץ בסעיף 3 שמורים; החלטה על המנגנון (סעיף 5).
+- אובייקט: `supabase/functions/ai-analyze/` ו־`_shared/` ב־main **אחרי מיזוג תיקון ה־KIND_HINT (#1669, בוצע) ואחרי מיזוג שילוב CL-13 (#1670, מוזג)**. ה־SHA המדויק ייקבע במיזוג ויוצג בבקשה. האורז: `SOD_CI_ISOLATION=1 SOD_CI_ESBUILD="$PWD/node_modules/.bin/esbuild" node scripts/package-ai-analyze.mjs` (esbuild 0.28.2 מקובע, דטרמיניסטי); הקובץ שנפרס הוא `supabase/functions/ai-analyze/.build/index.ts` והגיבוב שלו יירשם בבקשה. **נבדק על main `edbb6dc2238f12f8d77230b8b7af769c535394b9`: 653,794 בתים, 23 מקורות מחויבים, SHA-256 `eb4655fd84005398b8497ec76a68c15dbfafe3ea888cc07f09817e9c106c22ab`, זהה בשתי הרצות.** אם main יתקדם לפני האישור, ה־SHA והגיבוב יחושבו מחדש ויוצגו בבקשה. `verify_jwt=true`, project `linswmnnkjxvweumprav`.
+- תנאים מוקדמים: A1 + A3; שילוב CL-13 (#1670, **מוזג** ב־6.12.2026 לפי אישור ZURIEL; בלעדיו פריסה מ־main הייתה מסירה את שער הפרטיות); הגיבוב והקובץ בסעיף 3 שמורים; החלטה על המנגנון (סעיף 5).
 - אימות אחרי פריסה: `list_edge_functions` מראה גרסה גדולה מ־92 ו־`ezbr_sha256` שונה; בדיקות עשן: (1) קריאת `analyze` רגילה ו־`name_lab` ישנה מחזירות כרגיל; (2) `name_destiny` כאורח נחסמת (דגל סגור, `access`/`locked`), כמנהל עוברת; (3) בקשה פגומה אינה צורכת מכסה.
 - חזרה: פריסה מחדש של v92 מהקובץ השמור.
 - אינו מאושר: פתיחת הדגל; קריאה לספק AI אמיתי (זה A7 נפרד).
