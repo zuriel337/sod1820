@@ -48,6 +48,7 @@
     "community_tree_hint_set",
     "community_tree_hints_by_number",
     "community_tree_hints_list",
+    "community_verified_user_ids_v1",
     "contributors_claim_legacy",
     "convergence_meter",
     "convergences_for_author",
@@ -232,6 +233,7 @@
     "community_tree_hint_set",
     "community_tree_hints_by_number",
     "community_tree_hints_list",
+    "community_verified_user_ids_v1",
     "contributors_claim_legacy",
     "convergence_meter",
     "convergences_for_author",
@@ -686,8 +688,8 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/home-living-337-2029.test.mjs",
+    "test/home-surface-map-337-2029.test.mjs"
    ]
   },
   {
@@ -1033,6 +1035,7 @@
     "community_tree_hint_set",
     "community_tree_hints_by_number",
     "community_tree_hints_list",
+    "community_verified_user_ids_v1",
     "contributors_claim_legacy",
     "ingest_event",
     "link_identity",
@@ -1675,6 +1678,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
     "fn_method_profile",
@@ -1824,6 +1828,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
     "fn_method_profile",
@@ -2170,6 +2175,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "fn_method_profile",
     "fn_method_value",
     "gematria_method_trace",
@@ -3275,8 +3281,8 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/nav-open-under-construction-2029.test.mjs"
+    "test/home-living-337-2029.test.mjs",
+    "test/home-surface-map-337-2029.test.mjs"
    ]
   },
   {
@@ -3924,6 +3930,7 @@
     "community_tree_hint_set",
     "community_tree_hints_by_number",
     "community_tree_hints_list",
+    "community_verified_user_ids_v1",
     "contributors_claim_legacy",
     "ingest_event",
     "link_identity",
@@ -4138,7 +4145,7 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs"
+    "test/home-living-337-2029.test.mjs"
    ]
   },
   {
@@ -4168,6 +4175,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "els_search_v1",
     "fn_gematria_pair_invariance_control",
     "fn_method_profile",
@@ -4357,6 +4365,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
     "fn_method_profile",
@@ -4527,6 +4536,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "community_verified_user_ids_v1",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
     "fn_method_profile",
@@ -5283,6 +5293,7 @@
     "community_tree_hint_set",
     "community_tree_hints_by_number",
     "community_tree_hints_list",
+    "community_verified_user_ids_v1",
     "contributors_claim_legacy",
     "ingest_event",
     "link_identity",
@@ -5397,8 +5408,8 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/nav-open-under-construction-2029.test.mjs"
+    "test/home-living-337-2029.test.mjs",
+    "test/home-surface-map-337-2029.test.mjs"
    ]
   },
   {
@@ -5532,8 +5543,8 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
-    "test/life-journey-2029-chain.test.mjs",
-    "test/method-structure-2029.test.mjs"
+    "test/home-living-337-2029.test.mjs",
+    "test/home-surface-map-337-2029.test.mjs"
    ]
   },
   {
@@ -5724,11 +5735,13 @@
     "admin_ai_rate",
     "admin_ai_recent",
     "admin_command_center",
+    "admin_community_verification_v1",
     "admin_entries_daily",
     "admin_real_traffic",
     "admin_realtime_now",
     "admin_recommendation_review",
     "admin_retention",
+    "admin_set_community_verified_v1",
     "admin_suggestions_list",
     "admin_system_health",
     "admin_user_journey",
@@ -6640,6 +6653,24 @@
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "community_verified_user_ids_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/community",
+    "/codes",
+    "/codes/:slug",
+    "/:slug",
+    "/community/chat",
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/community-verified-badge-2029.test.mjs"
    ]
   },
   "contributors_claim_legacy": {
@@ -8300,6 +8331,14 @@
    ],
    "tests": []
   },
+  "admin_community_verification_v1": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/community-verified-badge-2029.test.mjs"
+   ]
+  },
   "admin_entries_daily": {
    "routes": [
     "/admin"
@@ -8332,6 +8371,14 @@
    ],
    "tests": []
   },
+  "admin_set_community_verified_v1": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/community-verified-badge-2029.test.mjs"
+   ]
+  },
   "admin_user_journey": {
    "routes": [
     "/admin"
@@ -8357,14 +8404,14 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 53,
+   "rpcs": 54,
    "tableWrites": 34,
    "buttonLabels": 137
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 32,
+   "rpcs": 33,
    "tableWrites": 31,
    "buttonLabels": 125
   },
@@ -8385,14 +8432,14 @@
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 47,
+   "rpcs": 48,
    "tableWrites": 31,
    "buttonLabels": 116
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 67,
+   "rpcs": 70,
    "tableWrites": 36,
    "buttonLabels": 102
   },
@@ -8406,14 +8453,14 @@
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 38,
+   "rpcs": 39,
    "tableWrites": 5,
    "buttonLabels": 239
   },
   "books": {
    "routes": 5,
    "routesWithAnyTest": 4,
-   "rpcs": 37,
+   "rpcs": 38,
    "tableWrites": 5,
    "buttonLabels": 164
   },

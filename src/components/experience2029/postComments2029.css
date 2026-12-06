@@ -18,3 +18,4 @@
 .sod29-post-comments-add>p{flex:1 1 16rem;margin:0;font-size:16px;line-height:1.75}
 .sod29-post-comments-add strong{color:var(--s29-ink)}
 .sod29-post-comments-add .sod29-post-comment-pending{margin-inline-start:8px;font-style:normal;font-size:13px;color:var(--s29-accent-text)}
+.sod29-post-comment-verified { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25em; block-size: 1.25em; border-radius: 50%; background: color-mix(in srgb, #1d9bf0 88%, #000); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; flex: none; margin-inline-start: 4px; vertical-align: middle; }

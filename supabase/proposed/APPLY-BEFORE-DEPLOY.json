@@ -159,6 +159,40 @@
       "introduced_by": "measurement closure S1-S6 (PR #1589)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/domain-actions-2029.test.mjs"
+    },
+    {
+      "rpc": "admin_set_community_verified_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/supabaseApi2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "admin_community_verification_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/supabaseApi2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "community_verified_user_ids_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/community/communityPresence.js",
+        "src/components/experience2029/postComments2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
     }
   ],
   "known_missing_dormant": [

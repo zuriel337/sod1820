@@ -28,7 +28,7 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
   // fallback and was denied. community_tree_hint_set (admin marks a hint) stays off this list.
   // Only public staff account UUIDs, already granted to anon/authenticated by the
   // canonical database RPC. No role writes or private profile fields are exposed.
-  "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1",
+  "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1", "community_verified_user_ids_v1",
 ]);
 export const PUBLIC_READING_GET_RPCS = Object.freeze([
   ...PUBLIC_READING_READ_RPCS, "writer_public_contributions_page_v1", "canonical_follow_subject",
