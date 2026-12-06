@@ -433,6 +433,21 @@ select t.rewind((select uid from v17), interval '2 days');
 select t.ok('17.17 after the verification ended, a link is held again (probation rules)', t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'שוב קישור https://example.com/after ' || md5('after'), (select id from root)))) = 'pending');
 select t.ok('17.18 the verified mark is gone for the public as well', public.community_verified_user_ids_v1() = '{}'::uuid[]);
 
+-- 17.19-17.21 (ZURIEL 6.12.2026): a verified member has a daily cap of 60 (not the trusted 150); the hourly and 10-minute caps stay
+create temp table v1719 as select t.user_('vcap', 'user', false, interval '40 days') as uid;
+create temp table v1719a as select t.verify((select admin_ from w), 'vcap@test.invalid', true) as r;
+do $$
+declare i int; uid uuid := (select uid from v1719);
+begin
+  for i in 1..59 loop
+    perform t.post(uid, 'תגובה', 'community_2029', 'הודעה מספר ' || i || ' ' || md5(i::text), (select id from root));
+    if i % 10 = 0 then perform t.rewind(uid, interval '3 hours'); end if;
+  end loop;
+end $$;
+select t.ok('17.19 a verified member with 59 messages in 24 hours can still publish the 60th, at once', t.status(t.id_(t.post((select uid from v1719), 'תגובה', 'community_2029', 'הודעה אחרונה בתקרה ' || md5('last'), (select id from root)))) = 'approved');
+select t.ok('17.20 the 61st message in 24 hours is refused with the existing rate_limited error', t.post((select uid from v1719), 'תגובה', 'community_2029', 'חורגת ' || md5('over'), (select id from root)) like '%rate_limited%');
+select t.ok('17.21 the policy numbers: verified 10/40/60, trusted unchanged 10/40/150', (public.community_trust_policy_v1()->'rate'->'verified') = '{"per_10min":10,"per_hour":40,"per_day":60}'::jsonb and (public.community_trust_policy_v1()->'rate'->'trusted'->>'per_day') = '150');
+
 \o
 \echo
 \pset tuples_only on

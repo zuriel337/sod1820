@@ -72,11 +72,12 @@ alter table public.community_guest_posts add column risk_codes text[] not null d
 -- ---------------------------------------------------------------- policy: the ONLY place with numbers (changing one = a new approved migration)
 create function public.community_trust_policy_v1() returns jsonb language sql immutable set search_path = pg_catalog as $$
   select jsonb_build_object(
-    'version', 3,
+    'version', 4,
     'promote', jsonb_build_object('clean_messages', 5, 'distinct_bodies', 3, 'min_hours_since_first_clean', 24, 'min_account_days', 3, 'quiet_days_without_hold_or_strike', 14),
     'rate', jsonb_build_object(
       'probation', jsonb_build_object('per_10min', 3, 'per_hour', 8, 'per_day', 20),
       'trusted',   jsonb_build_object('per_10min', 10, 'per_hour', 40, 'per_day', 150),
+      'verified',  jsonb_build_object('per_10min', 10, 'per_hour', 40, 'per_day', 60),
       'review',    jsonb_build_object('per_10min', 2, 'per_hour', 4, 'per_day', 10)),
     'edit_rate', jsonb_build_object('per_10min', 5, 'per_hour', 20),
     'duplicate', jsonb_build_object('min_chars', 10, 'own_window_hours', 24, 'spread_places', 1, 'spread_places_trusted', 2, 'coordinated_accounts', 2, 'coordinated_window_minutes', 60, 'coordinated_min_chars', 40),
@@ -174,14 +175,14 @@ begin
   if s.state = 'suspended' then
     raise exception 'community_write_suspended' using detail = coalesce(s.suspended_until::text, ''), errcode = 'P0001';
   end if;
-  -- verified by an admin (v4): publishes at once; ONLY flood and duplicate protection remain (trusted-level rate caps, same-place duplicate, own spread, flood suspension)
+  -- verified by an admin (v4): publishes at once; ONLY flood and duplicate protection remain (verified rate caps (10 per 10 min, 40 per hour, 60 per day: ZURIEL 6.12.2026), same-place duplicate, own spread, flood suspension)
   v_ver := s.verified_at is not null;
   if p_action = 'edit' then
     select count(*) filter (where edited_at > now() - interval '10 minutes'), count(*) filter (where edited_at > now() - interval '1 hour') into n10, n60
       from public.research_contribution_edits where edited_by = p_uid;
     if n10 >= (pol->'edit_rate'->>'per_10min')::int or n60 >= (pol->'edit_rate'->>'per_hour')::int then raise exception 'rate_limited' using errcode = 'P0001'; end if;
   else
-    lim := pol->'rate'->(case when v_ver then 'trusted' when s.state in ('trusted','review') then s.state else 'probation' end);
+    lim := pol->'rate'->(case when v_ver then 'verified' when s.state in ('trusted','review') then s.state else 'probation' end);
     select count(*) filter (where created_at > now() - interval '10 minutes'), count(*) filter (where created_at > now() - interval '1 hour'), count(*)
       into n10, n60, n24 from public.research_contributions where author_user_id = p_uid and created_at > now() - interval '1 day';
     if n10 >= (lim->>'per_10min')::int or n60 >= (lim->>'per_hour')::int or n24 >= (lim->>'per_day')::int then raise exception 'rate_limited' using errcode = 'P0001'; end if;
@@ -249,7 +250,7 @@ begin
   end if;
   if p_action = 'create' then
     select * into s from public.community_account_standing_v1 where user_id = p_uid;
-    lim := pol->'rate'->(case when s.verified_at is not null then 'trusted' when s.state in ('trusted','review') then s.state else 'probation' end);
+    lim := pol->'rate'->(case when s.verified_at is not null then 'verified' when s.state in ('trusted','review') then s.state else 'probation' end);
     select count(*) into n60 from public.research_contributions where author_user_id = p_uid and created_at > now() - interval '1 hour';
     if n60 >= (lim->>'per_hour')::int then
       perform public.community_trust_log_v1(p_uid, 'cap_touch', p_contribution, array['hour_cap'], jsonb_build_object('messages_in_hour', n60));
