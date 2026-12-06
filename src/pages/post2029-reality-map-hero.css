@@ -128,3 +128,14 @@
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
 }
+
+/* Run 57 / post 5157: keep the large media stage, but when the first screen is the viewport heights where the fixed
+   Command Island (72px above the viewport bottom) would sit on the title controls at entry, let the cover give back
+   only the missing height. Bands are measured at 1440 and 320 wide; the island, the dock and the gate are untouched.
+   Outside the bands the cover keeps its full size. */
+@media (min-width:1100px) and (max-width:1599px) and (min-height:875px) and (max-height:980px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(190px,calc(100svh - 691px))!important}
+}
+@media (max-width:420px) and (min-height:760px) and (max-height:824px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{max-block-size:max(96px,calc(100svh - 675px))!important}
+}
