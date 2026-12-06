@@ -1,4 +1,6 @@
 # SOD1820 2029 — Unified Control Center Architecture Freeze V1
+
+הכרעת הארכיטקטורה מתייחסת לבקרה פנימית אחת. תצפיות הפריוויו להלן מתוארכות. קבלת כל משטח נקראת מתוכנית הבקרה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
 Date: 2026-10-10
 Decision: APPROVED DIRECTION · DOCUMENTATION ONLY · NO MERGE/DEPLOY
 Owner: existing 2029 Experience / System Frame + canonical Operational/AI Cost owners.

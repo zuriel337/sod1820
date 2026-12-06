@@ -22,6 +22,9 @@ export const NOW_PUBLIC_CHANNELS_2029 = Object.freeze({
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const date = value => Number.isFinite(Date.parse(value || "")) ? new Date(value).toISOString() : null;
 const text = value => redactGroupText(stripHtml(String(value || "")));
+// Text the site's owner published in a public channel (channel_updates) is shown whole: no length cap (ZURIEL, 4.12.2026). The 1200-character
+// bound of redactGroupText stays for group sources and approved-series excerpts; privacy redaction of links, e-mails and phones still applies.
+const channelText = value => redactGroupText(stripHtml(String(value || "")), { maxLength: Infinity });
 
 // URL syntax is not publication proof: destinations re-enter their existing
 // public readers. Unmapped Legacy landings stay readable as text, not fake links.
@@ -53,12 +56,12 @@ export function publicNowMediaKind(value) {
 export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
   if (!UUID.test(row?.id || "") || !NOW_PUBLIC_CHANNELS_2029[row.channel] || row.status !== "live" || row.page_only !== false
     || row.expires_at && (!date(row.expires_at) || Date.parse(row.expires_at) <= now)) return null;
-  const body = text(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
+  const body = channelText(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
   if (!at || !body && !mediaHref) return null;
   const label = body || `${publicNowMediaKind(mediaHref) === "video" ? "סרטון" : publicNowMediaKind(mediaHref) === "audio" ? "הקלטה" : "תמונה"} · ${NOW_PUBLIC_CHANNELS_2029[row.channel]}`;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
     sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
-    fullTextTruncated: body.length === 1200,
+    fullTextTruncated: false,
     creator: NOW_PUBLIC_CHANNELS_2029[row.channel], at, arrivalAt: at, recordedAt: at,
     sourceRef: `channel_updates:${row.id}`, publicState: "published_channel_update",
     href: publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
@@ -91,7 +94,7 @@ export function publicGalleryToSystemItem(row) {
   if (!label || !at) return null;
   return { id: `gallery:${row.id}`, kind: "source", sourceKind: "gallery_update", sourceLabel: "זרם המציאות",
     label: label.slice(0, 160), fullText: text(row.description || row.name), mediaHref: publicNowMediaHref(row.image_url), creator: "זרם המציאות", at,
-    arrivalAt: at, recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
+    arrivalAt: at, streamAddedAt: date(row.stream_at), recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
     sourceRef: `gallery_images:${row.id}`, publicState: "published_gallery_update",
     href: gallerySourceHref2029(Number(row.wp_gallery_id), row.id), researchCount: 0, numbers: [] };
 }
@@ -118,30 +121,48 @@ export function seriesCatalogToSystemItems(catalog) {
     .map(item => ({ id: `post:${item.id}`, kind: "source", sourceKind: "post", sourceLabel: "פוסט מקור באתר",
       label: text(item.title).slice(0, 160), summary: text(item.excerpt).slice(0, 240) || null,
       creator: item.author || series.writerLabel || series.publisherLabel || "יצירה באתר", author: item.author || "",
-      at: date(item.publishedAt), arrivalAt: date(item.publishedAt), sourceRef: item.sourceRef, href: item.href,
+      at: date(item.publishedAt), arrivalAt: date(item.publishedAt), sourcePublishedAt: date(item.publishedAt), sourceRef: item.sourceRef, href: item.href,
       sourceUpdatedAt: date(item.updatedAt), postHref: item.href,
       thumbUrl: /^https:\/\//.test(item.imageUrl || "") ? item.imageUrl : null,
       seriesKey: series.key, seriesLabel: series.label, researchCount: 0, numbers: [], publicState: "published_source_representation" })));
 }
-export async function fetchSystemFeedPublicSources2029({ client = null, signal = null } = {}) {
+// A cipher published in the library is a site update (ZURIEL 2.12.2026: "אם פרסמתי צופן חדש זה מופיע בעדכונים אחרונים בדף הבית וכמובן בתוך עכשיו"): the same predicate as the library and the
+// ciphers counter (status published, visibility public, not hidden from the Home), linked to its own page. No author name is carried (a private profile never yields a name); a cipher has no
+// publication timestamp, so its date is the day it was created.
+const CIPHER_SLUG = /^[^/?#\s\u0000-\u001f]{1,200}$/;
+export function publicCipherToSystemItem(row) {
+  const at = date(row?.created_at), title = text(row?.title).trim();
+  if (!UUID.test(row?.id || "") || !at || !title || row.status !== "published" || row.visibility !== "public" || row.home_hidden === true || !CIPHER_SLUG.test(row.slug || "")) return null;
+  return { id: `cipher:${row.id}`, kind: "source", sourceKind: "public_cipher", sourceLabel: "צופן בספרייה", label: title.slice(0, 160),
+    creator: "ספריית הצפנים", at, arrivalAt: at, recordedAt: at, sourcePublishedAt: at, sourceRef: `els_records:${row.id}`,
+    href: `/codes/${encodeURIComponent(row.slug)}`, thumbUrl: /^https:\/\//.test(row.image_url || "") ? row.image_url : null,
+    publicState: "published_cipher", researchCount: 0, numbers: [] };
+}
+export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
-  const now = Date.now(), keys = Object.keys(NOW_PUBLIC_CHANNELS_2029);
-  const seriesSpecs = CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
+  const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
+  const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
+  const cipherRead = read(api.from("els_records").select("id,slug,title,image_url,created_at,status,visibility,home_hidden")
+    .eq("status", "published").eq("visibility", "public").or("home_hidden.is.null,home_hidden.eq.false").not("slug", "is", null)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(6)).then(rows => ({ rows }), error => ({ error }));
+  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
+    .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+    .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
   const results = await Promise.allSettled([
     ...keys.map(channel => read(api.from("channel_updates")
       .select("id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("created_at", { ascending: false }).limit(12))),
-    read(api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
-      .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
-      .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(10)),
+    read(galleryQuery.limit(10)),
   ]);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;
+  const cipherResult = await cipherRead;
   if (signal?.aborted) throw new DOMException("Now source read canceled", "AbortError");
   const seriesItems = seriesResults.flatMap((r, i) => r.status === "fulfilled" ? r.value.items.map(item => approvedSeriesToSystemItem(item, seriesSpecs[i])).filter(Boolean) : []);
   const sourceStates = results.map((r, i) => ({ source: i < keys.length ? keys[i] : "gallery",
@@ -163,5 +184,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const ids = new Set(seriesItems.map(item => item.id));
   const catalogItems = catalogResult.catalog ? seriesCatalogToSystemItems(catalogResult.catalog) : [];
   const catalogState = { source: "series-posts", status: catalogResult.error ? "failed" : catalogResult.catalog.series.some(series => series.readState === "failed") ? "failed" : catalogItems.length ? "read" : "measured_empty" };
-  return { items: [...seriesItems, ...channelItems.filter(item => !ids.has(item.id)), ...catalogItems], sourceStates: [...sourceStates, ...seriesStates, catalogState] };
+  const cipherItems = cipherResult.rows ? cipherResult.rows.map(publicCipherToSystemItem).filter(Boolean) : [];
+  const cipherState = { source: "ciphers", status: cipherResult.error ? String(cipherResult.error?.code) === "42501" ? "access_filtered" : "failed" : cipherItems.length ? "read" : "measured_empty" };
+  return { items: [...seriesItems, ...channelItems.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }

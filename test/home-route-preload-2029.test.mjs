@@ -24,6 +24,15 @@ test("the build lists the Home's static graph beyond the entry (scripts and thei
   assert.equal(homePreloadComment({}), "", "no graph: no list (the build then stops)");
 });
 
+test("Home frame JavaScript and styles are hinted before Home-specific assets", () => {
+  const frame = "src/components/experience2029/HomeFrame2029.jsx";
+  const home = { ...manifest["src/pages/Home2029Page.jsx"], imports: ["_react.js", "_now.js", frame] };
+  const comment = homePreloadComment({ ...manifest, "src/pages/Home2029Page.jsx": home,
+    [frame]: { file: "assets/HomeFrame2029-a.js", imports: ["_Shell.js"] } });
+  assert.ok(comment.indexOf("Sod2029Shell-b.css") < comment.indexOf("Home2029Page-a.css"));
+  assert.ok(comment.indexOf("HomeFrame2029-a.js") < comment.indexOf("Home2029Page-a.js"));
+});
+
 test("the document handler gives the hints to the Home only; every other document loses the list", () => {
   const html = `<head><link rel="modulepreload" crossorigin href="/assets/2029-entry.js">${homePreloadComment(manifest)}</head>`;
   const home = withRoutePreloads2029(html, { path: "/", status: 200 });
@@ -61,4 +70,31 @@ test("hint loader: without the Service Worker API (the app cannot open) the hint
   const f = fakeDom({ sw: false }); sodHintLoader2029(f.w, f.d, f.n); f.w.__sodHints([["/assets/entry.js"]]); await tick(80);
   assert.equal(f.appended.length, 0);
   assert.match(hintLoaderScript2029(["/assets/e.js", "/assets/s.css"]), /^<script>\(function sodHintLoader2029[\s\S]*\)\(window,document,navigator\);__sodHints\(\[\["\/assets\/e\.js"\],\["\/assets\/s\.css",1\]\]\)<\/script>$/);
+});
+
+// The calculator (28.11.2026): same mechanism, its own address. The typing field used to wait for a second and a third wave of requests after the entry ran.
+import { calculatorPreloadComment, CALCULATOR_PRELOAD_MARK } from "../public-reading-deploy/route-preload.js";
+const calcManifest = {
+  ...manifest,
+  "src/pages/CalculatorPro2029Page.jsx": { file: "assets/CalculatorPro2029Page-e.js", isDynamicEntry: true, imports: ["_react.js", "_Shell.js", "_calc.js"], css: ["assets/CalculatorPro2029Page-e.css"], dynamicImports: ["src/components/research/RealityRiver2029.jsx"] },
+  "_calc.js": { file: "assets/calcModel-f.js", imports: ["_react.js"] },
+};
+test("the build lists the calculator's static graph beyond the entry, nothing the calculator loads later", () => {
+  const comment = calculatorPreloadComment(calcManifest);
+  assert.ok(comment.startsWith(`<!--${CALCULATOR_PRELOAD_MARK} `) && comment.endsWith(" -->"));
+  const hrefs = JSON.parse(/__sodHints\((\[[\s\S]*?\])\)/.exec(comment)[1]).map(([href]) => href).sort();
+  assert.deepEqual(hrefs, ["/assets/CalculatorPro2029Page-e.css", "/assets/CalculatorPro2029Page-e.js", "/assets/Sod2029Shell-b.css", "/assets/Sod2029Shell-b.js", "/assets/calcModel-f.js"].sort());
+  assert.ok(!hrefs.includes("/assets/react-1.js") && !hrefs.includes("/assets/RealityRiver2029-d.js"));
+  assert.equal(calculatorPreloadComment({}), "");
+});
+test("each route gets only its own hints: /gematria the calculator's, / the Home's, every other address none", () => {
+  const html = `<head>${homePreloadComment(calcManifest)}${calculatorPreloadComment(calcManifest)}</head>`;
+  const home = withRoutePreloads2029(html, { path: "/", status: 200 });
+  const calc = withRoutePreloads2029(html, { path: "/gematria", status: 200 });
+  assert.ok(home.includes("Home2029Page-a.js") && !home.includes("CalculatorPro2029Page-e.js") && !home.includes(CALCULATOR_PRELOAD_MARK));
+  assert.ok(calc.includes("CalculatorPro2029Page-e.js") && !calc.includes("Home2029Page-a.js") && !calc.includes(HOME_PRELOAD_MARK));
+  for (const [path, status] of [["/post/p-1", 200], ["/gematria", 404], ["/gematria/x", 200]]) {
+    const other = withRoutePreloads2029(html, { path, status });
+    assert.ok(!other.includes("Home2029Page-a") && !other.includes("CalculatorPro2029Page-e") && !other.includes("sod-"), `${path} ${status}: no hints`);
+  }
 });

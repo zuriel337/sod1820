@@ -3,16 +3,17 @@
 //   - the answer is a 200 for the Post's own public address (an imported Post's original address, a site Post's /post/ address), no query;
 //   - the Post is on the proven list for its exact stored source (postArticleFirstPolicy2029.js), or it is a Post written on the site after the
 //     list was made and its article names nothing that a first-paint rule left out of this build depends on (the build's guard);
-//   - the server DOM is already loaded in this instance: a cold instance answers exactly as today and loads it in the background, so a cold
-//     start never delays a document.
+//   - the server DOM is loaded, or the deployment contains the exact proven article fragment from this renderer.
 // Any failure leaves the document exactly as today. The page adopts the article's nodes (Post2029Page) and never renders it twice.
 import { POST_ARTICLE_DOCUMENT_STYLE, POST_ARTICLE_THEME_SCRIPT, postArticleDocumentHtml2029 } from "../../src/lib/research/postArticleDocument2029.js";
 import { postArticleFirstProven2029, postArticleFirstNewPost2029 } from "../../src/lib/research/postArticleFirstPolicy2029.js";
 import { readFile } from "node:fs/promises";
 import { publicPostUrl } from "../../src/lib/publicPostUrls.js";
+import { articleFragmentFile2029, readArticleFragment2029 } from "../article-first-fragments.js";
 
 import provenList from "../article-first-proven.json" with { type: "json" };
 import imageFacts from "../article-image-facts.json" with { type: "json" };
+import videoFacts from "../../src/lib/research/postVideoFacts2029.json" with { type: "json" };
 const PROVEN = provenList.posts;
 // The real widths of the proven Posts' original images (scripts/scan-article-image-facts.mjs): copies only where they are smaller than the original.
 const IMAGE_FACTS = imageFacts.images || {};
@@ -30,11 +31,20 @@ export function loadArticleFirstRenderer({ importDom = () => import("jsdom"), re
     loadedGuard = await Promise.resolve().then(readGuard).then(articleFirstGuardFromJson).catch(() => null);
     const { JSDOM } = await importDom();
     const { window } = new JSDOM("<!doctype html><html><body></body></html>", { url: "https://sod1820.co.il/" });
+    let previousArticle;
     renderer = {
       render(post, path, facts = IMAGE_FACTS) {
+        // Admission and the public source read have already run. Reuse only
+        // the last render of the exact same input and build-owned image facts.
+        const key = facts === IMAGE_FACTS ? JSON.stringify([path, post]) : null;
+        if (key !== null && previousArticle?.key === key) return previousArticle.html;
         const saved = { document: globalThis.document, CSSStyleSheet: globalThis.CSSStyleSheet };
         globalThis.document = window.document; globalThis.CSSStyleSheet = window.CSSStyleSheet;
-        try { return postArticleDocumentHtml2029(post, { document: window.document, path, facts }); }
+        try {
+          const html = postArticleDocumentHtml2029(post, { document: window.document, path, facts, videoPosters: videoFacts.posters?.[post?.id] || null });
+          if (key !== null) previousArticle = { key, html };
+          return html;
+        }
         finally { globalThis.document = saved.document; globalThis.CSSStyleSheet = saved.CSSStyleSheet; }
       },
       // Does the article name a tag, class, id, attribute or attribute value that a left-out first-paint rule depends on?
@@ -68,10 +78,30 @@ function ownOriginalAddress(post, path) {
 // so the share of documents that really carry the article can be counted). Every document that does not carry the article loses the build's
 // inert template (it is useful only to an article-first document).
 const TEMPLATE = /<template id="sod29-article-first-css">([\s\S]*?)<\/template>/;
+const WORKER_BOOTSTRAP = /<script type="module">\(async function startPublicReading\b[\s\S]*?<\/script>/;
 export function withArticleFirst2029(html, options) {
+  return applyArticleFirst(html, options, null);
+}
+
+// One disk lookup for a proven row on a cold instance. The first response can
+// carry exactly what the existing renderer would have emitted. The hot path
+// does not read any fragments, and a cache miss uses the existing fallback.
+export async function withColdArticleFirst2029(html, options, readFragment = readArticleFragment2029) {
+  const { path, search, status, post, proven = PROVEN } = options;
+  let fragment = null;
+  try {
+    if (!renderer && status === 200 && post && !search && TEMPLATE.test(html)
+      && ownOriginalAddress(post, path) && postArticleFirstProven2029(post, proven)) {
+      fragment = await readFragment(articleFragmentFile2029(post, path));
+    }
+  } catch { /* a failed fragment read changes neither eligibility nor the fallback */ }
+  return applyArticleFirst(html, options, fragment);
+}
+
+function applyArticleFirst(html, options, fragment) {
   const plain = typeof html === "string" ? html.replace(TEMPLATE, "") : html;
   // Never throws: whatever goes wrong here, the answer is today's document (the handler would otherwise turn an error into a 503).
-  try { const out = articleFirstDocument(html, options); return out.state === "served" || out.state === "served-new" ? out : { html: plain, state: out.state }; } catch { return { html: plain, state: "failed" }; }
+  try { const out = articleFirstDocument(html, options, fragment); return out.state === "served" || out.state === "served-new" ? out : { html: plain, state: out.state }; } catch { return { html: plain, state: "failed" }; }
 }
 // A cold instance loads the server DOM after it has answered. On Vercel a promise handed to the request context's waitUntil (the contract the
 // @vercel/functions helper reads) keeps the function alive until it settles; elsewhere the load simply continues in the process. Whether the
@@ -102,24 +132,26 @@ async function warmPostImageCopies(article, fetchImpl = globalThis.fetch) {
   await Promise.all(fresh.map(url => fetchImpl(url, { headers: { accept: WARM_ACCEPT } }).then(response => response.arrayBuffer()).catch(() => null)));
 }
 export function _resetWarmedForTests() { WARMED.clear(); }
-function articleFirstDocument(html, { path, search = "", status, post, proven = PROVEN, facts = IMAGE_FACTS, load = loadArticleFirstRenderer, guard, warm }) {
+function articleFirstDocument(html, { path, search = "", status, post, proven = PROVEN, facts = IMAGE_FACTS, load = loadArticleFirstRenderer, guard, warm }, fragment) {
   if (status !== 200 || !post || search || !ownOriginalAddress(post, path)) return { html, state: "not-eligible" };
   // No template: this build was made without a fresh proof (or without the article path); nothing is loaded.
   const template = TEMPLATE.exec(html);
   if (!template) return { html, state: "off" };
   const newPost = postArticleFirstNewPost2029(post, proven);
   if (!newPost && !postArticleFirstProven2029(post, proven)) return { html, state: "not-proven" };
-  if (!renderer) { keepAlive(load().catch(() => {})); return { html, state: "warming" }; }
+  if (!renderer && !fragment) { keepAlive(load().catch(() => {})); return { html, state: "warming" }; }
   const newGuard = guard === undefined ? loadedGuard : articleFirstGuardFromJson(guard);
   if (newPost && !newGuard) return { html, state: "not-proven" };
   let article;
-  try { article = renderer.render(post, path, facts); } catch { return { html, state: "failed" }; }
+  try { article = fragment || renderer.render(post, path, facts); } catch { return { html, state: "failed" }; }
   // A Post without a proof: only when no left-out first-paint rule could apply to it (the page still adopts it only if it is exactly its own).
   if (newPost && renderer.namesGuarded(article, newGuard)) return { html, state: "new-guarded" };
   const critical = (/<style data-sod-article-first-critical>[\s\S]*?<\/style>/.exec(template[1]) || [""])[0];
   const links = template[1].match(/<link rel="stylesheet" href="\/assets\/[^"]+\.css">/g) || [];
   if (!critical || !links.length) return { html, state: "failed" };
   let document = html.replace(TEMPLATE, "");
+  const bootstrap = WORKER_BOOTSTRAP.exec(document)?.[0];
+  if (bootstrap) document = document.replace(bootstrap, "");
   const headEnd = document.search(/<\/head>/i), bodyEnd = document.search(/<\/body>/i);
   if (headEnd < 0 || bodyEnd < 0) return { html, state: "failed" };
   // The head's render-blocking stylesheets (the build's entry stylesheet) are among the full stylesheets: they move after the article, and the
@@ -136,7 +168,10 @@ function articleFirstDocument(html, { path, search = "", status, post, proven = 
   // sees the article. The existing first-paint class hands over to :has() when
   // full CSS arrives; adoption still releases the reservation automatically.
   const reserve = POST_ARTICLE_DOCUMENT_STYLE.replaceAll("html:has(", "html.sod-af-first #root,html:has(");
-  document = `${head}${critical}${reserve}${document.slice(headEnd, document.search(/<\/body>/i))}${article}${full}${document.slice(document.search(/<\/body>/i))}`;
+  // Start the unchanged worker admission after the article has been parsed.
+  // Its async script does not wait for the full styles below the article.
+  const admission = bootstrap?.replace('type="module"', 'type="module" async') || "";
+  document = `${head}${critical}${reserve}${document.slice(headEnd, bodyEnd)}${article}${admission}${full}${document.slice(bodyEnd)}`;
   if (post.source !== "wordpress") keepAlive(warmPostImageCopies(article, warm)).catch(() => {});
   return { html: document, state: newPost ? "served-new" : "served" };
 }

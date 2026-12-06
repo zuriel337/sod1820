@@ -94,7 +94,7 @@ test("Production document uses canonical owner, preserves old/native/encoded/wp 
   });
 });
 
-test("the published findings reader is independent of the unbuilt Heichal and future research workspace", async () => {
+test("Heichal direct entries serve a noindex shell without reading research or replacing published findings", async () => {
   await withFetch(async () => { throw Error("published findings introduction and future notices must not query research"); }, async () => {
     const handler = publicReadingDocumentHandler({ authorized: () => true, indexable: () => true, readDocument: async () => read("public-reading-deploy/.generated/2029.html") });
     const findings = response(); await handler(req("/findings"), findings);
@@ -102,12 +102,17 @@ test("the published findings reader is independent of the unbuilt Heichal and fu
     assert.equal(findings.headers.get("x-sod-first-words"), "served");
     assert.match(findings.body, /data-first-words="findings"><h1>ממצאים שפורסמו/);
     assert.match(findings.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/findings"/);
-    for (const path of ["/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research", "/research?mode=research"]) {
+    for (const path of ["/heichal", "/heichal?mode=research", "/%D7%94%D7%99%D7%9B%D7%9C?mode=research"]) {
       const res = response(); await handler(req(path), res);
-      assert.equal(res.code, 503, path);
-      assert.match(res.body, /טרם נבנו|לשלב עתידי/);
+      assert.equal(res.code, 200, path);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      assert.match(res.headers.get("x-robots-tag"), /noindex/);
+      assert.equal(res.headers.get("x-sod-first-words"), "none");
+      assert.equal(res.headers.get("location"), undefined);
       assert.doesNotMatch(res.body, /data-first-words="findings"/);
     }
+    const research = response(); await handler(req("/research?mode=research"), research);
+    assert.equal(research.code, 503);
   });
 });
 
@@ -144,8 +149,6 @@ test("bare research routes read admitted publications and keep their exact canon
       assert.ok(res.body.includes('rel="canonical" href="' + SITE + canonical + '"'));
     }
     for (const [path, target] of [
-      ["/heichal", "/findings"],
-      [encodeURI("/היכל"), "/findings"],
       ["/research", "/findings"],
       ["/research?utm_source=google", "/findings?utm_source=google"],
       ["/research?tool=gematria&value=533", "/gematria?tool=gematria&value=533"],
@@ -259,7 +262,7 @@ test("temporarily closed feature areas answer 503 with Retry-After and stay inde
       assert.match(res.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/code"/);
       assert.match(res.body, /חיפוש דילוגי אותיות/); assert.doesNotMatch(res.body, /בטא — נפתח בקרוב/); }
     { const res = response(); await handler(req("/els"), res); assert.equal(res.code, 308); assert.equal(res.headers.get("location"), "/code"); }
-    for (const path of ["/login", "/journey", "/raziel", "/credits", "/buy", "/join", "/start", "/2029/control", "/updates"]) {
+    for (const path of ["/login", "/journey", "/raziel", "/credits", "/buy", "/join", "/2029/control", "/updates"]) {
       const res = response(); await handler(req(path), res);
       assert.equal(res.code, 200, path); assert.equal(res.headers.get("retry-after"), undefined, path);
       assert.match(res.headers.get("x-robots-tag"), /noindex/, path);
@@ -273,7 +276,7 @@ test("closed, private and unknown routes remain noindex without product lookups;
     // Fragments are kept by the browser across redirects, never sent in HTTP.
     const alias=response();await handler(req('/2029/me?returnTo=%2Fworld'),alias);
     assert.equal(alias.code,308);assert.equal(alias.headers.get('location'),'/2029/me/research?returnTo=%2Fworld');assert.match(alias.headers.get('x-robots-tag'),/noindex/);
-    for (const path of ["/login", "/2029/me/research?returnTo=%2Fworld#private", "/community/researcher/me", "/journey", "/raziel", "/credits", "/start", "/updates", "/2029/control", "/unsubscribe?e=synthetic&t=synthetic"]) {
+    for (const path of ["/login", "/2029/me/research?returnTo=%2Fworld#private", "/community/researcher/me", "/journey", "/raziel", "/credits", "/updates", "/2029/control", "/unsubscribe?e=synthetic&t=synthetic"]) {
       const res = response(); await publicReadingDocumentHandler({ authorized: () => true, indexable: origin => origin === SITE, readDocument: async () => document })(req(path), res);
       assert.equal(res.code, 200, path); assert.match(res.headers.get("x-robots-tag"), /noindex/, path);
       assert.ok(!res.body.includes("e=synthetic"));
@@ -362,8 +365,10 @@ test('public cipher documents reuse the admitted record and preserve page links 
     assert.equal(url.pathname, '/rest/v1/els_records');
     const query = url.searchParams;
     calls.push(query);
-    assert.equal(query.get('status'), 'eq.published');
     assert.equal(query.get('visibility'), 'eq.public');
+    // The exact-slug read admits the library tier and the owner's page tier; lists stay library-only (ZURIEL 26.11.2026).
+    if (query.has('slug')) assert.equal(query.get('and'), '(or(status.eq.published,self_published.eq.true))');
+    else assert.equal(query.get('status'), 'eq.published');
     if (query.has('slug')) return json(query.get('slug') === 'eq.research-result' ? [cipher] : []);
     return json(query.get('offset') === '24' ? [cipher] : []);
   }, async () => {
@@ -377,7 +382,7 @@ test('public cipher documents reuse the admitted record and preserve page links 
     const page = response();
     await handler(req('/codes?page=2'), page);
     assert.equal(calls.length, 2);
-    assert.equal(calls[1].get('order'), 'created_at.desc,id.desc');
+    assert.equal(calls[1].get('order'), 'positions->quality->stars.desc.nullslast,positions->quality->score.desc.nullslast,created_at.desc.nullslast,id.desc');
     assert.match(page.body, /href="\/codes\/research-result"/);
     assert.match(page.body, /rel="prev" href="\/codes"/);
     assert.match(page.body, /rel="canonical" href="https:\/\/sod1820\.co\.il\/codes\?page=2"/);
@@ -395,7 +400,7 @@ test("sitemap reuses eligible publication owner for both Post families, Numbers,
   const fetcher = async (url, options) => {
     const value = String(url); calls.push(value);
     if (value.includes("/posts?")) return json([legacy, modern, encoded]);
-    if (value.includes("/rpc/sitemap_numbers")) { assert.equal(options.method, "POST"); return json([{ value: 1820 }]); }
+    if (value.includes("/rpc/sitemap_numbers")) { assert.equal(options.method, "POST"); return new Response(JSON.stringify([{ value: 1820 }]), { status: 206, headers: { "Content-Type": "application/json", "content-range": "0-0/1" } }); }
     if (value.includes("/sitemap_phrases_v1?")) return options?.method === "HEAD"
       ? new Response(null, { headers: { "content-range": "0-0/1" } }) : json([{ phrase: "בראשית" }]);
     if (value.includes("/research_contributions?")) {
@@ -409,9 +414,9 @@ test("sitemap reuses eligible publication owner for both Post families, Numbers,
     }
     if (value.includes("/topic_cards_public?")) return json([{ slug: "subject" }]);
     if (value.includes("/contributors?")) { assert.match(value, /active=eq.true.*visibility.eq.public/); return json([{ slug: "writer", code: "2042" }]); }
-    if (value.includes("/els_records?")) { assert.match(value, /status=eq.published.*visibility=eq.public/); assert.doesNotMatch(value, /source.neq.research/); return json([{ slug: 'published-cipher' }, { slug: 'published-research-cipher' }]); }
+    if (value.includes("/els_records?")) { assert.match(value, /or=\(status\.eq\.published,self_published\.eq\.true\)&visibility=eq\.public/); assert.doesNotMatch(value, /source.neq.research/); return json([{ slug: 'published-cipher' }, { slug: 'published-research-cipher' }]); }
     if (value.includes("/nodes?")) { assert.match(value, /type=eq.book.*is_active=eq.true/); return json([]); }
-    if (value.includes("/video_media_assets_v1?")) return json([{ public_id: assetId, title: "Video", google_indexable: true,
+    if (value.includes("/video_media_assets_v1?")) return json([{ public_id: assetId, title: "שיעור על סוד הגאולה", google_indexable: true,
       primary_source_type: "channel_update", primary_source_id: "00000000-0000-4000-8000-000000000001",
       media_url: API + "/storage/v1/object/public/gallery/movie.mp4", video_kind: "selfhost", primary_page_url: SITE + "/video/" + assetId }]);
     if (value.includes("/channel_updates?")) {
@@ -419,7 +424,7 @@ test("sitemap reuses eligible publication owner for both Post families, Numbers,
       assert.equal(params.get("status"), "eq.live"); assert.equal(params.get("page_only"), "eq.false");
       assert.match(params.get("or"), /expires_at.gt/);
       return json([{ id: "00000000-0000-4000-8000-000000000001", status: "live", page_only: false,
-        text: "Video", image_url: API + "/storage/v1/object/public/gallery/movie.mp4", created_at: "2026-01-01", expires_at: null }]);
+        text: "שיעור על סוד הגאולה", image_url: API + "/storage/v1/object/public/gallery/movie.mp4", created_at: "2026-01-01", expires_at: null }]);
     }
     throw Error("unexpected public source " + new URL(value).pathname);
   };

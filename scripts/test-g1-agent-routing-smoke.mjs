@@ -49,7 +49,8 @@ test('release_gate: Foundation + canonical release owner + coordination', () => 
   pointsTo('Release authorization', 'deploy_on_request');
   const coordinationRows = index.split('\n').filter(line => line.startsWith('| task routing / owner creation / one-writer / handoff / fresh-agent entry /'));
   assert.equal(coordinationRows.length, 1, 'one current coordination owner row');
-  assert.match(coordinationRows[0], /`inter_agent_coordination_law` \*\*v18 ACTIVE/);
+  assert.match(coordinationRows[0], /`inter_agent_coordination_law`/);
+  assert.ok(currentLaws.active.find(law => law.rule_id === 'inter_agent_coordination_law')?.version >= 18);
   assert.match(adapter, /ONE SCOPE — ONE ACTIVE WRITER/);
   assert.match(adapter, /Do not merge\/deploy\/push/);
   assert.match(adapter, /passive work_log records with to_actor=ZURIEL/);
@@ -68,6 +69,99 @@ test('fresh adapter: L1 default, minimal owner reads, history is fail-closed', (
   assert.match(adapter, /without relying on prior conversation memory/);
   assert.match(index, /nodes\.type='rule' AND nodes\.is_active=true/);
   assert.match(index, /rules_active.*without filtering \x60is_active\x60/);
+});
+
+test('337 entry: short read route, fail-closed write, release and passive reporting', () => {
+  const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+  const start = adapter.slice(adapter.indexOf('### 0.1 '), adapter.indexOf('### 0.2 '));
+  const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
+  assert.match(start, /SOD1820_MASTER_OWNER_INDEX\.md/);
+  assert.match(start, /public\.nodes/);
+  assert.match(start, /work_log_current|ביומן העדכני/);
+  assert.doesNotMatch(start, /dpl_[A-Za-z0-9]+/);
+  assert.ok(adapter.indexOf('## Legacy פרש') > adapter.indexOf('### 0.6 '));
+  for (const text of [codex, adapter]) {
+    assert.match(text, /אסור להחיות Legacy/);
+    assert.match(text, /אם לא אומתה בעלות[^.\n]*עוצרים כתיבה[^.\n]*COORDINATION_UNVERIFIED/);
+    assert.match(text, /\]\(docs\/legacy-production-lock-20261022\.md\)/);
+    assert.doesNotMatch(text, /dpl_[A-Za-z0-9]+/);
+    assert.doesNotMatch(text, /2029 Production cutover/);
+    assert.match(text, /TO=ZURIEL/);
+    assert.match(text, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
+    assert.match(text, /אין להמתין ל-ACK מ-GPT/);
+  }
+  assert.match(codex, /SOD1820_MASTER_OWNER_INDEX\.md/);
+  assert.match(codex, /work_log_current/);
+  assert.match(release, /merge.*deployment.*DB/s);
+  assert.match(release, /מפורש.*מדויקים/s);
+});
+
+test('both adapters require the shared infrastructure inventory at one active authority', () => {
+  const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+  const link = 'shared-infrastructure-2029';
+  assert.ok(codex.includes(`](CLAUDE.md#${link})`));
+  assert.ok(adapter.includes(`](#${link})`));
+  const anchor = `<a id="${link}"></a>`;
+  assert.equal(adapter.split(anchor).length, 2);
+  const section = adapter.split(anchor)[1].trimStart().split('\n## ')[0];
+  assert.match(section, /אין למחוק תשתית משותפת/);
+  for (const item of [
+    'functions', 'RPC', 'RLS', 'Storage', 'TUS', 'AuthContext', 'isAdmin',
+    '/2029/control', '/2029/me/*', 'researchViewerProjection.js', 'useUniversalWorkspace.js',
+    'ספריות העלאת המדיה', 'docs/admin-command-blue-slice-v1.md',
+    'docs/reviews/admin-full-access-auth-20261103/', 'legacy_id', 'נתוני ארכיון',
+  ]) {
+    assert.ok(section.includes(item), item);
+  }
+});
+
+test('337: both adapters route continued work to one checked capability and preservation gate', () => {
+  const gateFile = 'docs/system-map-gate.md';
+  const gate = readFileSync(resolve(root, gateFile), 'utf8');
+  for (const file of ['AGENTS.md', 'CLAUDE.md']) {
+    const text = readFileSync(resolve(root, file), 'utf8');
+    assert.ok(text.split('\n').some(line =>
+      line.includes('הוראת המשך') && line.includes('לפני כתיבה') &&
+      line.includes(`(${gateFile}#capability-check)`)), file);
+  }
+  assert.ok(gate.includes('<a id="capability-check"></a>'));
+  for (const name of ['EXTEND_EXISTING', 'work_log_current', 'עוצרים כתיבה', 'לפני ואחרי', 'מימוש עתידי']) {
+    assert.ok(gate.includes(name), name);
+  }
+  const sources = ['site-action-map-2029.json', 'els-capability-register.json', '2029-implementation-dependency-plan-v1.md',
+    '../SOD1820_MASTER_OWNER_INDEX.md', '../src/lib/systemSelfModel2029.js', '../supabase/functions/_shared/siteLinkRegistry.js', 'site-check-2029.md'];
+  for (const path of sources) {
+    assert.ok(gate.includes(`](${path})`) && existsSync(resolve(root, 'docs', path)), path);
+  }
+  assert.equal(JSON.parse(readFileSync(resolve(root, 'docs/site-action-map-2029.json'), 'utf8')).capability_evidence,
+    gateFile + '#capability-check');
+});
+
+test('337 active routes resolve by identity and keep release and transcription boundaries', () => {
+  const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
+  assert.doesNotMatch(adapter, /rule 7|כלל 7/i);
+  assert.match(release, /Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה/);
+  assert.match(release, /וכן שינוי דגל/);
+  for (const name of ['AGENTS.md', 'CLAUDE.md', 'AGENT_HANDOFF.md', '.claude/commands/check-site.md']) {
+    assert.ok(readFileSync(resolve(root,name),'utf8').includes('docs/site-check-2029.md'), name);
+  }
+  assert.match(release, /deploy_on_request/);
+  assert.match(release, /video_transcription_law/);
+  assert.match(adapter, /video_transcription_law` הפעיל.{0,120}§2א/);
+  for (const id of ['traffic_intelligence_law', 'video_transcription_law', 'research_intake_foundation_contract_law']) {
+    const row = index.split('\n').find(line => line.startsWith('|') && line.includes('`' + id + '`'));
+    assert.ok(row);
+    assert.doesNotMatch(row, /\bv[0-9]+ ACTIVE/);
+  }
+  pointsTo('protected brand identity, spelling and artwork', 'sod1820_canonical_identity_law');
+  pointsTo('world classification colors', 'worlds_color_law');
+});
+
+test('retired lock evidence is preserved at the on-demand destination', () => {
+  const history = readFileSync(resolve(root, 'docs/legacy-production-lock-20261022.md'), 'utf8');
+  assert.match(history, /dpl_46k9WvaD5QBUo969obYzJ7pKkNyq/);
+  assert.match(history, /2029 Production cutover/);
+  assert.match(history, /HISTORICAL \/ SUPERSEDED/);
 });
 
 // Deliberately not marked PASS here: a real fresh GPT/CLAUDE session must independently
@@ -93,8 +187,6 @@ test('captured main Codex/Claude/Design blobs remain exact historical evidence; 
   }
   const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
   for (const current of [codex, adapter]) {
-    assert.match(current, /dpl_46k9WvaD5QBUo969obYzJ7pKkNyq/);
-    assert.match(current, /2029 Production cutover/);
     assert.match(current, /ONE (?:FILE \/ SCOPE|SCOPE) — ONE ACTIVE WRITER/);
     assert.match(current, /אין להמתין ל-ACK מ-GPT/);
   }
@@ -280,7 +372,8 @@ test('applied evidence matches approved successor bodies, lineage and explicit a
     assert.equal(g1_routing_amendment.human_gate_approval, applied.approval_work_log_id);
     assert.equal(g1_routing_amendment.approved_sha, applied.approved_packet_sha);
   }
-  const currentVersion = Number(ownerRow('Experience lifecycle / projection / zero legacy-UI inheritance').match(/\*\*v(\d+) ACTIVE/)?.[1]);
+  pointsTo('Experience lifecycle / projection / zero legacy-UI inheritance', 'experience_governance_foundation_v1_law');
+  const currentVersion = currentLaws.active.find(law => law.rule_id === 'experience_governance_foundation_v1_law')?.version;
   assert.ok(Number.isInteger(currentVersion) && currentVersion >= applied.active_versions.experience_governance_foundation_v1_law,
     'current owner cannot regress below the accepted historical successor');
 });
@@ -844,11 +937,29 @@ function resolveBase() {
   for (const c of candidates) { try { git('cat-file', '-e', c + '^{commit}'); return c; } catch { /* missing */ } }
   return null;
 }
+// A regenerated audit and an unchanged row count can both hide a removed historical ID.
+function missingCapabilityIds(previous, current) {
+  const ids = new Set(current.capabilities.map(item => item.id));
+  return previous.capabilities.map(item => item.id).filter(id => !ids.has(id));
+}
+
+test('G1 preservation: replacing an existing capability with a new ID fails even at equal count', () => {
+  const registry = (...ids) => ({capabilities: ids.map(id => ({id}))});
+  assert.deepEqual(missingCapabilityIds(registry('A21', 'A22'), registry('A21', 'X99')), ['A22']);
+  assert.deepEqual(missingCapabilityIds(registry('A21', 'A22'), registry('A22', 'A21', 'X99')), []);
+});
+
 test('REAL base vs head: dated records never edited in place, the contract baseline only shrinks, new contract files routed, registered contracts changed only with a record, laws snapshots compared', (t) => {
   const base = resolveBase();
   if (!base) { if (IN_CI) assert.fail('G1: no base commit (G1_BASE_SHA) in CI; the base-vs-head checks cannot run'); t.skip('no base commit locally'); return; }
   const changed = git('diff', '--name-status', base, 'HEAD').split('\n').filter(Boolean).map(l => { const [st, ...rest] = l.split('\t'); return { st, path: rest[rest.length - 1] }; });
   const violations = [];
+  const register = 'docs/els-capability-register.json';
+  if (changed.some(item => item.path === register)) {
+    const previous = JSON.parse(git('show', base + ':' + register));
+    const current = JSON.parse(readFileSync(resolve(root, register), 'utf8'));
+    for (const id of missingCapabilityIds(previous, current)) violations.push('Missing prior capability ID: ' + id);
+  }
   // dated records (audits/g1-agent-entry/G1_*_YYYYMMDD.*) may be added, never modified or deleted
   for (const c of changed) if (/^audits\/g1-agent-entry\/G1_.*_\d{8}\.(txt|json)$/.test(c.path) && c.st !== 'A') violations.push(c.path + ': dated record ' + (c.st === 'D' ? 'deleted' : 'edited in place') + '; write a new dated file instead');
   // the frozen contract baseline may only shrink

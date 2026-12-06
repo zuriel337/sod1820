@@ -9,7 +9,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { startFixture } from "./helpers/authBrowserFixture.mjs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { dist, startFixture } from "./helpers/authBrowserFixture.mjs";
 import { withArticleFirst2029, loadArticleFirstRenderer } from "../public-reading-deploy/api/article-first.js";
 
 const require = createRequire(import.meta.url);
@@ -27,8 +29,9 @@ const PROFILES = { phone: { viewport: { width: 390, height: 844 }, isMobile: tru
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
 await loadArticleFirstRenderer();
-async function withPage(profile, { row = ROW, expect = "served-new" } = {}, run) {
+async function withPage(profile, { row = ROW, expect = "served-new", asset } = {}, run) {
   const fixture = await startFixture({
+    asset,
     documentFor: ({ path, template }) => {
       if (decodeURIComponent(path) !== PATH) return null;
       // not on the proven list: the build's own guard decides
@@ -95,5 +98,63 @@ test("[phone] a new Post that names something a left-out first-paint rule depend
     await page.waitForSelector(".sod29-reading-source[data-public-post-id]", { timeout: 60000 });
     assert.deepEqual(await counts(page), { articles: 1, h1: 1, documentArticle: false, sources: 1 });
     assert.deepEqual(errors, []);
+  });
+});
+
+test("the viewport centres the public Post and Community emblems while either desktop rail opens", { timeout: 120000 }, async () => {
+  const manifest = JSON.parse(await readFile(join(dist, ".vite/manifest.json"), "utf8"));
+  const entry = "/" + manifest["2029.html"].file;
+  const heldEntry = Promise.withResolvers();
+  await withPage("desktop", {
+    asset: ({ path }) => path === entry ? heldEntry.promise : null,
+  }, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    // One medallion for every Post (ZURIEL 25.11.2026): the frame ring above a Post is hidden and the Post's own opening (medallion, title) is the emblem.
+    const medal = ".sod29-reading-post .sod29-reading-hero";
+    const centred = async (selectors) => {
+      await page.waitForFunction((selectors) => selectors.every(selector => {
+        const element = document.querySelector(selector);
+        if (!element) return false;
+        const { left, right, width, height } = element.getBoundingClientRect();
+        return width > 0 && height > 0 && Math.abs((left + right - window.innerWidth) / 2) <= 1;
+      }), selectors, { timeout: 8000 });
+    };
+    for (const path of [PATH, "/community/chat"]) {
+      // The community chat keeps its own approved large emblem as the single emblem (no shared frame medal).
+      const hydrated = [".sod29-header-crown", "#root " + (path === PATH ? medal : ".sod29-community-intro-emblem"), "#root .sod29-content"];
+      if (path === PATH) {
+        // Hold the entry module so the measurement is of the delivered article, before React adopts it.
+        try {
+          await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });
+          await centred([".sod29-opening-crown", "#sod29-ssr-article " + medal, "#sod29-ssr-article .sod29-content"]);
+        } finally {
+          heldEntry.resolve();
+        }
+      } else {
+        await page.goto("https://sod1820.co.il" + path, { waitUntil: "commit" });
+      }
+      await page.locator(path === PATH ? ".sod29-reading-source[data-public-post-id]" : "#community-new-chat").waitFor();
+      const toggle = page.locator(".sod29-logo-toggle");
+      const search = page.getByRole("button", { name: "חיפוש באתר", exact: true });
+      const panel = page.locator('[data-desktop-projection="left-context-sidecar"]');
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      await centred(hydrated);
+      for (const pinned of [false, true]) {
+        if (pinned) {
+          await toggle.click();
+          await page.mouse.move(960, 120);
+          assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+          await centred(hydrated);
+        }
+        await search.click();
+        await panel.waitFor();
+        await centred(hydrated);
+        await panel.getByRole("button", { name: "סגור", exact: true }).click();
+        await panel.waitFor({ state: "hidden" });
+      }
+      await toggle.click();
+      await page.mouse.move(960, 120);
+      await centred(hydrated);
+    }
   });
 });

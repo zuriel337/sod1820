@@ -39,10 +39,11 @@ test('verified admin can enter existing private surfaces while public and unknow
  for(const path of ['/findings','/cross','/languages','/reality']) {
   assert.equal(publicReadingPath(path),'public'); assert.equal(publicReadingPath(path,{isAdmin:true}),'public');
  }
- for(const path of ['/heichal','/היכל','/research']) {
-  assert.equal(publicReadingPath(path),'continuation');
-  assert.equal(publicReadingContinuation(path),'/findings');
-  for (const isAdmin of [false, true]) assert.equal(publicReadingPath(path,{ isAdmin, search:'?mode=workspace' }),'closed');
+ assert.equal(publicReadingContinuation('/research'),'/findings');
+ assert.equal(publicReadingPath('/research',{search:'?mode=workspace'}),'closed');
+ for(const path of ['/heichal','/היכל']) {
+  assert.equal(publicReadingContinuation(path),null);
+  for (const isAdmin of [false, true]) assert.equal(publicReadingPath(path,{ isAdmin, search:'?mode=workspace' }),'account');
  }
  for(const path of ['/2029/journey','/2029/me/overview']) {
   assert.equal(publicReadingPath(path,{isAdmin:true}),'admin-view');
@@ -116,21 +117,23 @@ test('same-principal token refresh preserves local navigation identity but revok
  release({data:{user:{id:'a'}}});await flush();assert.equal(app.render().user.id,'a');assert.equal(app.render().isAdmin,true);app.dispose();
 });
 
-async function featureState({admin=false,lock=null,authLoading=false,policyLoading=false,profile=true}={}) {
- let source=read('src/components/MaintenanceLock.jsx').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
+async function featureState({admin=false,member=false,lock=null,authLoading=false,policyLoading=false,profile=true,flag='lock_heichal'}={}) {
+ let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
- const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin?{id:'admin'}:null,isAdmin:admin,loading:authLoading}),
-  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
+ const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin||member?{id:'verified'}:null,isAdmin:admin,loading:authLoading}),
+  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
  vm.createContext(context);vm.runInContext(compiled+';globalThis.feature=useFeatureState;',context);
- return context.feature('lock_heichal',{requireFlag:true});
+ return context.feature(flag,{requireFlag:true,readPublic:true});
 }
 
-test('canonical feature state opens verified admin, denies public, missing flags and pending verification',async()=>{
- const state=await featureState({admin:true,lock:{enabled:false,mode:'all'}});
+test('canonical Heichal gate admits the verified admin and requires explicit public opening',async()=>{
+ const state=await featureState({admin:true,lock:{enabled:true,mode:'all'}});
  assert.equal(state.adminViewAllowed,false);assert.equal(state.blocked,false);assert.equal(state.allowed,true);assert.equal(state.adminBypass,true);
- for(const options of [{admin:true,lock:null},{admin:false,lock:{enabled:false}},{admin:true,lock:{enabled:false},authLoading:true},{admin:true,lock:{enabled:false},policyLoading:true}]) {
+ for(const options of [{admin:true,lock:null},{lock:{enabled:'false'}},{lock:{enabled:true}},{member:true,lock:{enabled:true,mode:'anon'}},{admin:true,lock:{enabled:false},authLoading:true},{admin:true,lock:{enabled:false},policyLoading:true}]) {
   const denied=await featureState(options);assert.equal(denied.adminViewAllowed,false);assert.equal(denied.blocked,true);
  }
+ for(const member of [false,true]) assert.equal((await featureState({member,lock:{enabled:false,mode:'all'}})).allowed,true);
+ assert.equal((await featureState({flag:'lock_raziel_site',lock:{enabled:false,mode:'all'}})).allowed,false);
  const legacy=await featureState({profile:false,admin:true,lock:{enabled:true,mode:'all'}});assert.equal(legacy.allowed,true);assert.equal(legacy.adminBypass,true);
 });
 
@@ -144,6 +147,10 @@ async function screenHarness(path, expose, overrides={}) {
   useResearch:()=>({context:{subject:{id:'1820',type:'number',label:'1820'}},addToResearch:()=>calls.push('write'),saveItem:()=>calls.push('write')}),
   use2029Shell:()=>({openRaziel:()=>calls.push('model'),returnExact:()=>{},razielLocked:true}),
   useFeatureState:()=>({blocked:true}),supabase:{functions:{invoke:()=>calls.push('invoke')}},getVisitorId:()=>calls.push('visitor'),
+  useLocation:()=>({pathname:'/heichal',search:'',hash:'',state:null}),
+  // World/Tzvi release (337): the Heichal page reads its tree evidence through HeichalTreeEvidence2029 (a number subject has no finding id).
+  heichalFindingId:()=>null,heichalEntityRequest:c=>c?.subject?.type==='number'?{type:'number',key:c.subject.id}:null,
+  HeichalGraphRelations2029:'relations',HeichalSelectedFinding2029:'selected-finding',
   Link:'a',FrameState:'state',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',...overrides};
  let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
@@ -163,10 +170,15 @@ test('Heichal public view rejects direct action handlers before model, telemetry
  await elements.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});assert.deepEqual(empty.calls,[]);
 });
 
+// The Book save is the ONE personal-save hook (usePersonalSave2029). Its own lock-before-write behavior is proven against the real runtime in test/personal-save-indicator-2029.test.mjs;
+// here the page must hand it the policy lock exactly, and the stub honors that lock the way the hook does (no write when locked).
+const saveHookStub=(seen,writes)=>({usePersonalSave2029:(item,options)=>{seen.push(options);return {phase:'idle',busy:false,notice:'',reclaim:0,fix:false,save:()=>{if(!options?.locked)writes.push(item);}};}});
 test('Book save stays disabled for public/member, including direct handler invocation',async()=>{
- const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction');
- let saved=0;const nodes=treeElements(h.render({item:{id:'book'},research:{saveItem:()=>saved++}}));
- const button=nodes.find(n=>n.type==='button');assert.equal(button.props.disabled,true);button.props.onClick();assert.equal(saved,0);
+ const seen=[],writes=[];
+ const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',saveHookStub(seen,writes));
+ const nodes=treeElements(h.render({item:{id:'book'}}));
+ const button=nodes.find(n=>n.type==='button');assert.equal(button.props.disabled,true);button.props.onClick();assert.equal(writes.length,0);
+ assert.equal(seen.at(-1).locked,true);
 });
 
 test('ELS public view is the Classic mode only; the administrator keeps every mode',async()=>{
@@ -193,9 +205,11 @@ test('ELS page keeps the level decided for an account while that same account is
 
 test('admin Book save uses the existing explicit operation and ELS operational surface',async()=>{
  const auth={useAuth:()=>({isAdmin:true,user:{id:'verified-admin'}})};
- const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',auth);
- let saved=0;const button=treeElements(h.render({item:{id:'book'},research:{saveItem:()=>++saved}})).find(n=>n.type==='button');
- assert.equal(button.props.disabled,false);assert.equal(saved,0);button.props.onClick();assert.equal(saved,1);
+ const seen=[],writes=[];
+ const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',{...auth,...saveHookStub(seen,writes)});
+ const button=treeElements(h.render({item:{id:'book'}})).find(n=>n.type==='button');
+ assert.equal(button.props.disabled,false);assert.equal(writes.length,0);button.props.onClick();assert.equal(writes.length,1);
+ assert.equal(seen.at(-1).locked,false);
  const els=await screenHarness('src/pages/Els2029Page.jsx','Els2029Page',auth);
  assert.equal(els.render({}).type.name,'OperationalEls2029Page');assert.deepEqual(els.calls,[]);
 });
@@ -205,7 +219,7 @@ test('role revoke/regrant cannot reuse cached flags before the fresh policy read
  const context={React:{},useState:initial=>{state??=initial;return[state,value=>{state=value;}];},
   useEffect:fn=>{effect=fn;},useMemo:fn=>fn(),useAuth:()=>({}),PUBLIC_READING_RELEASE:true,publicReadingFeatureLock,
   getSiteFlags:()=>new Promise(resolve=>reads.push(resolve)),Set,JSON};
- let source=read('src/components/MaintenanceLock.jsx').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
+ let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  vm.createContext(context);vm.runInContext((await transform(source,{loader:'jsx',format:'cjs'})).code+';globalThis.reader=useSiteFlag;',context);
  const render=enabled=>context.reader('lock_els',{pendingScope:'same-principal-and-page',enabled});
  const commit=()=>{cleanup?.();cleanup=effect();};

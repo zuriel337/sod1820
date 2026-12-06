@@ -280,11 +280,18 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
   const groupedRead = page.waitForResponse((response) => response.url().includes('/rpc/world_group_source_arrivals_v2'));
   await page.locator('[data-experience-capability="home-composition"] a[href="/world"]').first().click();
   await expect(page).toHaveURL(`${BASE}/world`);
-  await expect(page.getByRole('region', { name: 'כניסה לעולם' })).toBeVisible({ timeout: 30_000 });
+  // The landing shows a featured finding with its number orbit. General
+  // reading views are available from the orbit's "עוד דרכי עיון" drawer.
+  const worldEntries = page.getByRole('navigation', { name: 'עיון בעולם' });
+  await expect(worldEntries).toBeVisible({ timeout: 30_000 });
+  await worldEntries.getByRole('button', { name: 'חיפוש ואינדקס בעולם', exact: true }).click();
+  const furtherReading = worldEntries.locator('details').filter({
+    has: page.locator('summary', { hasText: 'עוד דרכי עיון' }),
+  });
+  await furtherReading.locator('summary').click();
+  await furtherReading.getByRole('button', { name: 'חדש בעולם', exact: true }).click();
   expect((await groupedRead).ok()).toBe(true);
-  const worldEntries = page.getByRole('navigation', { name: 'דרכים לגלות את העולם' });
-  await worldEntries.getByRole('button', { name: /^מה חדש/ }).click();
-  await expect(page).toHaveURL(`${BASE}/world?view=live`);
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=live(?:#world-reading)?$`));
   // World now uses the approved public-activity projection. A fixed old date
   // ages out of its bounded recent window; use a current synthetic arrival and
   // its real source filter, without changing runtime ranking or server data.
@@ -294,9 +301,16 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
   await expect(source).toBeVisible({ timeout: 30_000 });
   await expect(source.locator('.sod29-world-update-creator')).toHaveText('צבי');
   await worldEntries.getByRole('button', { name: /^נושאים וחיבורים/ }).click();
-  await expect(page).toHaveURL(`${BASE}/world?view=connections`);
-  await page.locator('#world-all-convergences').getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' }).fill('888');
-  await page.locator('a[href="/topic/888-yeshua"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=connections(?:#world-reading)?$`));
+  const worldFilters = page.locator('#world-reading details').filter({
+    has: page.locator('summary', { hasText: 'מסננים בתצוגה זו' }),
+  });
+  const catalogSearch = worldFilters.getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' });
+  await worldFilters.locator('summary').click();
+  await catalogSearch.fill('888');
+  await expect.poll(() => new URL(page.url()).searchParams.get('topicQuery')).toBe('888');
+  const catalogReadingHref = page.url();
+  await page.locator('#world-all-convergences a[href="/topic/888-yeshua"]').click();
   await expect(page.locator('article[data-entity-type="convergence"]')).toBeVisible({ timeout: 30_000 });
   const numberReadFailures = [];
   page.on('response', (response) => {
@@ -321,9 +335,12 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
   await expect(page).toHaveURL(`${BASE}/topic/888-yeshua`);
   await expect(page.locator('article[data-entity-type="convergence"]')).toBeVisible({ timeout: 30_000 });
   await page.goBack();
-  await expect(page).toHaveURL(`${BASE}/world?view=connections`);
-  await expect(page.getByRole('region', { name: 'כניסה לעולם' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('#world-all-convergences').getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' })).toBeVisible();
+  // Restore the same reading entry, including its query and reading anchor.
+  await expect(page).toHaveURL(catalogReadingHref);
+  await expect(page.getByRole('navigation', { name: 'עיון בעולם' })).toBeVisible({ timeout: 30_000 });
+  if (await worldFilters.getAttribute('open') === null) await worldFilters.locator('summary').click();
+  await expect(catalogSearch).toBeVisible();
+  await expect(catalogSearch).toHaveValue('888');
   await expect(page.getByText('אין חומר זמין לנקודה הזאת')).toHaveCount(0);
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -382,5 +399,5 @@ test('the existing public World stays open when no lock flag has been installed'
   }));
   await page.goto(`${BASE}/world`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.mlock')).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'כניסה לעולם' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'עיון בעולם', exact: true })).toBeVisible();
 });

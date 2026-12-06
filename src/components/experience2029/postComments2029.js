@@ -49,3 +49,54 @@ export async function readPostCommentArchive(postWpId, reader) {
       };
     });
 }
+
+// ── New comments (ZURIEL 25.11.2026): ONE record in research_contributions, keyed by the canonical 2029 post id (posts.id); the WordPress id only joins the archive.
+// The same row is the Community message (origin "community_2029", so the existing feed shows it) and the post comment (target_type "post"). No second table.
+export const POST_COMMENT_ORIGIN = "community_2029";
+export const POST_COMMENT_MAX = 6000;
+export function publicPostCommentPostId(projection) {
+  if (!projection?.post || projection.draft || projection.privateStage || projection.previewSnapshot) return null;
+  const id = projection.post.id;
+  return /^[1-9]\d*$/.test(clean(id)) && Number.isSafeInteger(Number(id)) ? Number(id) : null;
+}
+// A row of the community reader (RLS: approved, or the viewer's own). Hidden / rejected / deleted / empty rows never reach the page.
+export function normalizePostCommunityComment(row, ownUserId = null) {
+  if (!row || typeof row !== "object" || !row.id) return null;
+  if (["hidden", "rejected"].includes(row.status) || row.deleted_at || row.thread_hidden_at) return null;
+  const text = archiveCommentText(row.body);
+  if (!text) return null;
+  const date = Number.isFinite(Date.parse(row.created_at)) ? row.created_at : null;
+  return { id: `c:${row.id}`, parentId: row.parent_id ? `c:${row.parent_id}` : null, author: clean(row.author_name), text, date,
+    pending: row.status === "pending" && Boolean(ownUserId) && row.author_user_id === ownUserId, source: "community",
+    // Who wrote it (ZURIEL 29.11.2026): a registered writer's name opens their person card through the community's own link (communityPersonHref).
+    authorKey: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean(row.author_user_id)) ? `user:${clean(row.author_user_id)}` : null };
+}
+// The community's own person address (the same as communityPersonHref for a "user:<uuid>" key), built here so the Post's comments do not pull the
+// community navigation module into a shared chunk (Speed Law: measured +48 B gzip on the entry when imported, 29.11.2026).
+export const postCommentAuthorHref = authorKey => /^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(authorKey || "")
+  ? `/community/chat?${new URLSearchParams({ member: authorKey })}` : null;
+export async function readPostCommunityComments(postId, client, ownUserId = null) {
+  if (!Number.isSafeInteger(Number(postId)) || Number(postId) < 1 || !client) return [];
+  return readCommunityComments("post", postId, client, ownUserId);
+}
+
+export async function readCipherCommunityComments(cipherId, client) {
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(cipherId || "") || !client) return [];
+  return readCommunityComments("els", cipherId, client);
+}
+
+async function readCommunityComments(targetType, targetId, client, ownUserId) {
+  let query = client.from("research_contributions")
+    .select("id,parent_id,author_name,author_user_id,body,status,created_at,deleted_at,thread_hidden_at")
+    .eq("target_type", targetType).eq("target_id", String(targetId)).eq("origin", targetType === "els" ? "els" : POST_COMMENT_ORIGIN);
+  if (targetType === "els") query = query.eq("status", "approved");
+  const { data, error } = await query.order("created_at", { ascending: true }).limit(200);
+  if (error) throw error;
+  return (data || []).map(row => normalizePostCommunityComment(row, ownUserId)).filter(Boolean);
+}
+// Old and new together, oldest first; an id appears once.
+export function mergePostComments(archive = [], community = []) {
+  const seen = new Set(), out = [];
+  for (const row of [...archive, ...community]) { if (!row?.id || seen.has(row.id)) continue; seen.add(row.id); out.push(row); }
+  return out.sort((a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0));
+}

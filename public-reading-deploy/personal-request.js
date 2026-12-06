@@ -1,9 +1,14 @@
 // Narrow transport for the EXISTING account, research-state and notebook APIs.
 // The canonical Auth server and each endpoint's ownership checks remain authoritative.
+// NOTE: the emitted worker is built from readingPersonalResponse.toString(): everything this function uses must be INSIDE it.
 export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetchImpl = fetch, verify } = {}) {
+  // The unread mark on the profile picture (src/lib/notifications.js PERSONAL_ATTENTION_KINDS): ONE exact filter, never an arbitrary list.
+  const PERSONAL_ATTENTION_KIND_FILTER = "in.(post_new,or_geula_new,reply,new_follower,contribution_approved,matrix_approved,chiddush_approved)";
+  // Reading a conversation reads ITS saved DM notification: kind=dm and that conversation's exact link, nothing else.
+  const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me)$/.exec(u.pathname)?.[1] : null;
+  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
@@ -37,7 +42,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
         return forward();
       }
       if (!owned() || !query([owner,"select","limit","offset","order","read_at","id",...(table === "user_notifications" ? ["kind"] : [])])
-        || u.searchParams.has("kind") && u.searchParams.get("kind") !== "eq.reply") return denied();
+        || u.searchParams.has("kind") && !["eq.reply", PERSONAL_ATTENTION_KIND_FILTER].includes(u.searchParams.get("kind"))) return denied();
       return forward();
     }
     const raw = await req.clone().text();
@@ -59,7 +64,8 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       return forward();
     }
     if (table === "user_notifications") return req.method === "PATCH" && owned()
-      && query(["user_id","id","read_at","select"]) && u.searchParams.get("read_at") === "is.null"
+      && query(["user_id","id","read_at","select","kind","link"]) && u.searchParams.get("read_at") === "is.null"
+      && (!u.searchParams.has("kind") && !u.searchParams.has("link") || u.searchParams.get("kind") === "eq.dm" && DM_NOTIFICATION_LINK.test(u.searchParams.get("link") || ""))
       && keys(body,["read_at"]) && typeof body.read_at === "string" && Number.isFinite(Date.parse(body.read_at)) ? forward() : denied();
     if (req.method !== "POST" || !rpc || u.search) return denied();
     // Existing Follow removal, plus the explicit verified-account Community
@@ -69,6 +75,10 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       && body.p_visitor === null && (body.p_source === "center" && body.p_on === false
         || body.p_source === "community_thread" && typeof body.p_on === "boolean"
           && /^thread:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(body.p_topic)
+        || typeof body.p_on === "boolean" && body.p_topic === body.p_topic.trim()
+          && !/[\x00-\x1f\x7f]/.test(body.p_topic)
+          && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+            || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic))
         // Home follows (ZURIEL 18.11.2026): the reality-stream follow and the series bells for a member's own account.
         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)
           && typeof body.p_on === "boolean" && (body.p_topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(body.p_topic))) ? forward() : denied();
@@ -78,6 +88,12 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
     if (rpc === "dm_inbox") return keys(body,[]) ? forward() : denied();
     if (rpc === "dm_thread") return keys(body,["p_with","p_limit"]) && uuid(body.p_with) && (body.p_limit == null || Number.isInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 200) ? forward() : denied();
     if (rpc === "dm_send") return keys(body,["p_to","p_body"]) && uuid(body.p_to) && body.p_to !== uid && typeof body.p_body === "string" && body.p_body.trim().length > 0 && body.p_body.length <= 4000 ? forward() : denied();
+    // PA2 (ZURIEL 2.12.2026): explicit, revocable channel consent. The caller is the JWT's user (server side auth.uid()); the body can name only a channel,
+    // a boolean and the one source. No user id, address, number or free text is accepted here, so nothing can be set for another account.
+    if (rpc === "notification_channel_state_v1") return keys(body,[]) ? forward() : denied();
+    if (rpc === "notification_channel_sending_v1") return keys(body,[]) ? forward() : denied();   // C2 v2: what the server would send now, per channel, for the JWT user only
+    if (rpc === "notification_channel_set_v1") return keys(body,["p_channel","p_on","p_source"]) && ["email","push","whatsapp"].includes(body.p_channel)
+      && typeof body.p_on === "boolean" && body.p_source === "personal-area" ? forward() : denied();
     if (rpc === "research_state_snapshot_v1") return keys(body,["p_expected_user_id"]) && body.p_expected_user_id === uid ? forward() : denied();
     if (rpc === "update_my_page_config") return keys(body,["p_config"]) && keys(body.p_config,["version","display_name","bio","sections","highlights","links","accent","emblem"]) ? forward() : denied();
     const kinds = ["item_upsert","item_delete","item_clear_bucket","history_add","history_clear","context_set","collection_add","collection_update","collection_remove","collection_assign","journey_add","journey_remove","journey_clear"];

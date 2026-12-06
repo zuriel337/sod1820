@@ -28,6 +28,8 @@ async function loadFooter(adminFlag = false) {
     plugins: [
       stub(/lib[\\/]AuthContext\.jsx$/, `export const useAuth = () => ({ isAdmin: ${adminFlag} });`),
       stub(/lib[\\/]tracking\.js$/, "export const trackWhatsappJoin = () => {};"),
+      // the "מימד חמש" row loads on approach with its own reader (ZURIEL 29.11.2026); its own test covers it
+      stub(/experience2029[\\/]DimensionFiveRow2029\.jsx$/, "export default function DimensionFiveRow2029() { return null; }"),
       stub(/components[\\/]StayUpdatedCTA\.jsx$/, "export function NewsletterSignup2029({ variant, children }) { return <div data-newsletter-signup=\"existing\" data-variant={variant}>{children}</div>; }"),
     ],
   });
@@ -53,7 +55,7 @@ test("public footer links come from the registry and external links keep their v
   }
   const allowed = new Set(SITE_LINKS.map((item) => item.href));
   for (const href of hrefs(html)) assert.ok(allowed.has(href), `footer link ${href} is not in the registry`);
-  for (const href of ["/post", "/category/מימד-חמש", "/community/chat", "/category/סוד-החשמל", "/world", "/number", "/codes", "/archive", "/findings", "/2029/me/profile", "/2029/me/notifications", "/community", "/contact", "/privacy", "/map"]) {
+  for (const href of ["/post", "/category/מימד-חמש", "/or-geula", "/community/chat", "/category/סוד-החשמל", "/world", "/number", "/codes", "/archive", "/findings", "/2029/me/profile", "/2029/me/notifications", "/community", "/contact", "/privacy", "/map"]) {
     assert.ok(hrefs(html).includes(href), `${href} is missing from the footer`);
   }
 });
@@ -61,10 +63,11 @@ test("public footer links come from the registry and external links keep their v
 test("closed routes are shown as under construction, never as active links (public viewer)", async () => {
   const footer = await loadFooter(false);
   const html = render(footer, "/2029/posts");
-  for (const label of ["היכל", "פעולות מחקר", "כאן מתחילים"]) {
+  for (const label of ["היכל", "פעולות מחקר"]) {
     assert.match(html, new RegExp(`<li class="f29-closed"><span>${label}</span><small>בבנייה</small></li>`), label);
   }
-  for (const closedHref of ["/heichal", "/research", "/start"]) assert.ok(!hrefs(html).includes(closedHref), closedHref);
+  for (const closedHref of ["/heichal", "/research"]) assert.ok(!hrefs(html).includes(closedHref), closedHref);
+  assert.ok(hrefs(html).includes("/start"), "\"כאן מתחילים\" is public again (ZURIEL 25.11.2026): a working link");
   // ZURIEL opened the Bible code (Classic) to the public on 5.11.2026: the footer takes its state from the same router as the pages, so it is a
   // working link for the public and no longer "בבנייה" (the registry's own defaultState is not what the footer shows).
   assert.ok(hrefs(html).includes("/code"), "the Bible code is an active link for the public");
@@ -127,4 +130,31 @@ test("the footer updates strip is compact: no big card, WhatsApp join is part of
     assert.match(html, /<a class="f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
     assert.match(html, /עדכונים בוואטסאפ/);
   }
+});
+
+// ZURIEL 27.11.2026: "אור הגאולה" and the community chat are two destinations. The footer pairs each LABEL with its own address, not only the address list.
+test("the footer's אור הגאולה link opens /or-geula and the chat link opens /community/chat (label and address, never swapped)", async () => {
+  const html = render(await loadFooter(false), "/2029/posts");
+  const pair = (label) => [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].filter((m) => m[2].replace(/&#x27;/g, "'").includes(label)).map((m) => m[1]);
+  assert.deepEqual(pair("אור הגאולה"), ["/or-geula"]);
+  assert.deepEqual(pair("צ'אט הקהילה"), ["/community/chat"]);
+});
+
+test("the old footer's \"מימד חמש\" row is back first in the footer on every page but the Home, held in place until it loads (ZURIEL 29.11.2026)", async () => {
+  const module = await loadFooter(false);
+  const inner = render(module, "/post/universe-size"), home = render(module, "/");
+  assert.match(inner, /<div class="f29-wrap"><div class="f29-d5-slot" data-dimension-five-slot="pending"/, "first inside the footer, its place held");
+  assert.doesNotMatch(home, /data-dimension-five-slot/, "not on the Home (as in the old footer)");
+  const source = read("src/components/experience2029/Footer2029.jsx");
+  assert.match(source, /React\.lazy\(\(\) => import\("\.\/DimensionFiveRow2029\.jsx"\)\)/, "loaded on demand, never with the footer");
+  assert.doesNotMatch(source, /^import .*DimensionFive/m, "no static import");
+});
+
+test("the \"מימד חמש\" row is not on the Home, the Heichal or the Bible code (ZURIEL 29.11.2026)", async () => {
+  const module = await loadFooter(false);
+  for (const path of ["/", "/2029", "/code", "/els", "/heichal", "/%D7%94%D7%99%D7%9B%D7%9C", "/findings", "/findings/x"]) {
+    assert.equal(module.footerDimensionFiveRoute(path), false, path);
+    assert.doesNotMatch(render(module, path), /data-dimension-five-slot/, path);
+  }
+  for (const path of ["/post/a", "/world", "/number/26", "/codes", "/2029/posts"]) assert.equal(module.footerDimensionFiveRoute(path), true, path);
 });

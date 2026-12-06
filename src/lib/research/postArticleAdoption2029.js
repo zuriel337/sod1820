@@ -23,6 +23,20 @@ export function documentImageFactsFor(postId) {
   return facts;
 }
 
+// The video images the first document was built with ({ authored src: image }; postArticleDocumentHtml2029), read the same way as the widths.
+const videoPostersByPost = new Map();
+export function documentVideoPostersFor(postId) {
+  const key = postId == null ? "" : String(postId);
+  if (!key) return null;
+  if (videoPostersByPost.has(key)) return videoPostersByPost.get(key);
+  const node = documentArticleFor(key);
+  if (!node) return null;
+  let posters = null;
+  try { posters = node.dataset.ssrVideoPosters ? JSON.parse(node.dataset.ssrVideoPosters) : null; } catch { posters = null; }
+  videoPostersByPost.set(key, posters);
+  return posters;
+}
+
 // Exactly the page's own article? The document marks the duplicate cover itself; the page marks it after rendering, so that mark is not compared.
 export function documentArticleBodyMatches(body, html) {
   if (!body) return false;

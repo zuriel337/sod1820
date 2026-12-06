@@ -3,6 +3,7 @@ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import RoyalRow2029 from "./RoyalRow2029.jsx";
 import { PERSONAL_GROUPS } from "../../lib/userCenter/personalArea2029.js";
 import "./royal2029.css";
+import "./personalLook2029.css";
 import "./personalArea2029.css";
 
 // "האזור האישי שלי" in the language of "עכשיו" and "עוד" (Royal 2029): the account first, then compact cards under clear headings, with the
@@ -75,7 +76,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
         <Disclosure id="companion" open={!!open.companion} onToggle={toggle} icon="raziel" hue="hint" title="רזיאל באזור האישי" hint="הצעה לצעד הבא, לפי בקשה בלבד">{slots.raziel}</Disclosure>
       </section>
   );
-  return <div className="pa29 r29" data-personal-area="2029" data-signed-in={signedIn ? "true" : "false"}>
+  return <div className="pa29 r29" data-personal-area="2029" data-signed-in={signedIn ? "true" : "false"} data-pa29-look="sapphire">
     <section className="pa29-hall r29-hall is-feature" data-r29-kind="me" data-workspace-section="pulse" aria-label="החשבון שלי">
       <div className="pa29-id">
         <span className="pa29-avatar r29-medal" aria-hidden="true">{avatar}</span>
@@ -85,7 +86,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
         </div>
         <span className="r29-badge pa29-badge" data-pa29-badge={signedIn ? "in" : "out"}>{signedIn ? "מחובר" : "אורח"}</span>
       </div>
-      {coins.length ? <div className="pa29-coins" aria-label="תמונת מצב אישית">
+      {coins.length ? <div className="pa29-coins" data-pa29-count={coins.length} aria-label="תמונת מצב אישית">
         {coins.map(coin => <span key={coin.k} className="r29-coin pa29-coin" data-pa29-coin={coin.k}><b>{coin.v}</b><small>{coin.l}</small></span>)}
       </div> : null}
       {primary ? <div className="pa29-actions"><button type="button" className="pa29-primary" data-pa29-primary={primary.id} onClick={() => act(primary)}>{primary.label}</button></div> : null}

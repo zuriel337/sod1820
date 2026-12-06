@@ -8,7 +8,7 @@ import { validateProfileAvatar } from "../lib/userCenter/avatarPolicy.js";
 // מקור-אמת אחד לעריכת הזהות: שם תצוגה · שם משתמש · תמונת פרופיל (העלאה + URL).
 // משמש גם במגירת «האזור האישי» (UserCenter) וגם בעמוד /profile — אותו רכיב בדיוק,
 // בלי שתי גרסאות שנסחפות. מקבל theme tokens כדי להשתלב ויזואלית בכל משטח.
-//   t = { fieldBg, ink, line, sub, acc, danger?, btnBg?, btnText? }
+//   t = { fieldBg, ink, line, sub, acc, danger? }  (btnBg / btnText are no longer read: every button is the Royal family, royal2029.css — PA3)
 export default function ProfileSettings({ t, showSignOut = false, onDone, onSignOut, avatarOnly = false, onAvatarSave }) {
   const { user, profile, refreshProfile, signOut } = useAuth();
   const [displayName, setDisplayName] = useState("");
@@ -47,28 +47,29 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
   }, [profile, user?.id]);
 
   const danger = t.danger || "#e5484d";
-  const btnBg = t.btnBg || t.acc;
-  const btnText = t.btnText || "#fff";
   const fld = { width: "100%", padding: "10px 12px", background: t.fieldBg, color: t.ink, border: `1px solid ${t.line}`, borderRadius: 9, fontSize: 14, marginTop: 5, boxSizing: "border-box", outline: "none", fontFamily: "inherit" };
   const lbl = { color: t.sub, fontSize: 12, marginTop: 12, display: "block" };
 
   const pickAvatar = useCallback(async (e) => {
     const principal = user?.id;
     if (!principal || pending.current) return;
-    const f = e.target.files?.[0]; e.target.value = "";
+    let f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
     if (avatarOnly) {
       try { validateProfileAvatar(f); } catch (reason) { setErr(reason.message); return; }
-      pending.current = true;
     }
     if (!avatarOnly && !f.type.startsWith("image/")) { setErr("נא לבחור קובץ תמונה"); return; }
     if (!avatarOnly && f.size > 5 * 1024 * 1024) { setErr("התמונה גדולה מדי (מקסימום 5MB)"); return; }
+    pending.current = true;
     setErr(""); setMsg(""); setUploading(true);
     try {
       if (avatarOnly) {
         const { data, error } = await supabase.auth.getUser();
         if (error || data?.user?.id !== principal || actor.current !== principal) throw new Error("יש להתחבר מחדש לפני העלאת התמונה.");
       }
+      const { prepareProfileAvatar } = await import("../lib/userCenter/prepareProfileAvatar.js");
+      f = await prepareProfileAvatar(f);
+      if (actor.current !== principal) return;
       const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = `avatars/${user.id}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("gallery").upload(path, f, { upsert: false, contentType: f.type });
@@ -78,7 +79,7 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
       setAvatarConsent(false); setAvatarDirty(true);
       setMsg("התמונה הועלתה — לחצו שמירה ✓");
     } catch (e2) { if (actor.current === principal) setErr(e2?.message || "שגיאה בהעלאת התמונה"); }
-    if (actor.current === principal) { setUploading(false); if (avatarOnly) pending.current = false; }
+    if (actor.current === principal) { setUploading(false); pending.current = false; }
   }, [user, avatarOnly]);
 
   const save = useCallback(async () => {
@@ -112,7 +113,7 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
   const initial = (draftActor === user?.id ? displayName || username || user?.email || "?" : "?").trim().charAt(0).toUpperCase();
 
   return (
-    <fieldset disabled={busy || uploading || profile?.id !== user?.id || draftActor !== user?.id} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+    <fieldset className={avatarOnly ? "r29" : undefined} disabled={busy || uploading || profile?.id !== user?.id || draftActor !== user?.id} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       {!avatarOnly ? <><label style={lbl} htmlFor={`${fieldId}-name`}>שם תצוגה</label>
       <input id={`${fieldId}-name`} style={fld} value={draftActor === user?.id ? displayName : ""} onChange={e => setDisplayName(e.target.value)} dir="rtl" />
 
@@ -124,23 +125,23 @@ export default function ProfileSettings({ t, showSignOut = false, onDone, onSign
         <div style={{ width: 46, height: 46, borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: t.fieldBg, border: `1px solid ${t.line}`, display: "flex", alignItems: "center", justifyContent: "center", color: t.acc, fontWeight: 700, fontSize: 19 }}>
           {visibleAvatar ? <img src={visibleAvatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initial}
         </div>
-        <label role={avatarOnly ? "button" : undefined} tabIndex={avatarOnly ? 0 : undefined} onKeyDown={e => { if (avatarOnly && ["Enter", " "].includes(e.key) && !busy && !uploading && draftActor === user?.id) { e.preventDefault(); avatarInput.current?.click(); } }} style={{ display: "inline-flex", alignItems: "center", gap: 7, cursor: uploading ? "wait" : "pointer", background: t.fieldBg, border: `1px solid ${t.line}`, borderRadius: 9, padding: "10px 16px", color: t.ink, fontSize: 13.5, fontWeight: 700, minHeight: avatarOnly ? 44 : undefined, boxSizing: "border-box" }}>
+        <label role={avatarOnly ? "button" : undefined} tabIndex={avatarOnly ? 0 : undefined} onKeyDown={e => { if (avatarOnly && ["Enter", " "].includes(e.key) && !busy && !uploading && draftActor === user?.id) { e.preventDefault(); avatarInput.current?.click(); } }} className="r29-btn is-quiet" style={uploading ? { cursor: "wait" } : undefined}>
           {uploading ? "מעלה…" : "📷 העלאת תמונה מהמכשיר"}
           <input ref={avatarInput} type="file" accept={avatarOnly ? "image/jpeg,image/png,image/webp,image/gif" : "image/*"} aria-label="בחירת תמונת פרופיל מהמכשיר" onChange={pickAvatar} disabled={uploading} style={{ display: "none" }} />
         </label>
         {visibleAvatar && !uploading && !avatarOnly && (
-          <button onClick={() => setAvatarUrl("")} style={{ background: "none", border: "none", cursor: "pointer", color: t.sub, fontSize: 12.5, textDecoration: "underline" }}>הסר</button>
+          <button type="button" className="r29-btn is-quiet" onClick={() => setAvatarUrl("")}>הסר</button>
         )}
       </div>
-      {!avatarOnly ? <><button onClick={() => setShowUrl(v => !v)} style={{ background: "none", border: "none", cursor: "pointer", color: t.sub, fontSize: 12, marginTop: 8, padding: 0, textDecoration: "underline" }}>{showUrl ? "הסתר" : "או הדבק קישור (URL)"}</button>
+      {!avatarOnly ? <><div style={{ marginTop: 8 }}><button type="button" className="r29-btn is-quiet" aria-expanded={showUrl} onClick={() => setShowUrl(v => !v)}>{showUrl ? "הסתר" : "או הדבק קישור (URL)"}</button></div>
       {showUrl && <input style={fld} value={visibleAvatar} onChange={e => setAvatarUrl(e.target.value)} dir="ltr" placeholder="https://…" />}</> : <><p>JPG, PNG, WebP או GIF · עד 5MB</p><label style={{ ...lbl, display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}><input type="checkbox" style={{ width: 20, height: 20, minHeight: 20, flexShrink: 0, accentColor: t.acc }} checked={avatarConsent} onChange={e => setAvatarConsent(e.target.checked)} />אני מאשר/ת להציג את התמונה בפרופיל הציבורי שלי.</label></>}
 
       {draftActor === user?.id && err && <div role="alert" style={{ color: danger, fontSize: 13, marginTop: 12 }}>{err}</div>}
       {draftActor === user?.id && msg && <div role={avatarOnly ? "status" : undefined} style={{ color: t.acc, fontSize: 13, marginTop: 12 }}>{msg}</div>}
 
-      <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
-        <button onClick={save} disabled={busy || avatarOnly && (!avatarConsent || !avatarDirty || !visibleAvatar || typeof onAvatarSave !== "function")} style={{ flex: 1, background: btnBg, color: btnText, border: "none", borderRadius: 9, padding: "11px", fontWeight: 800, cursor: busy ? "wait" : "pointer", fontSize: 14, minHeight: avatarOnly ? 44 : undefined }}>{busy ? "שומר…" : avatarOnly ? "שמירת התמונה" : "שמירה"}</button>
-        {showSignOut && <button onClick={async () => { await signOut(); (onSignOut || onDone)?.(); }} style={{ background: "none", border: `1px solid ${t.line}`, color: t.sub, borderRadius: 9, padding: "11px 18px", cursor: "pointer", fontSize: 14 }}>התנתקות</button>}
+      <div className="r29-btn-group" style={{ marginTop: 18 }}>
+        <button type="button" className="r29-btn is-primary" onClick={save} disabled={busy || avatarOnly && (!avatarConsent || !avatarDirty || !visibleAvatar || typeof onAvatarSave !== "function")} aria-busy={busy || undefined}>{busy ? "שומר…" : avatarOnly ? "שמירת התמונה" : "שמירה"}</button>
+        {showSignOut && <button type="button" className="r29-btn is-quiet" onClick={async () => { await signOut(); (onSignOut || onDone)?.(); }}>התנתקות</button>}
       </div>
     </fieldset>
   );

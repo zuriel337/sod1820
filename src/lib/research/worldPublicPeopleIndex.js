@@ -98,3 +98,16 @@ export async function fetchWorldPublicPeopleIndex({ client = getPublicResearchCl
   }
   return buildWorldPublicPeopleIndex(rows);
 }
+
+const publicIndexes = new WeakMap();
+export function readWorldPublicPeopleIndex(client = getPublicResearchClient()) {
+  const prior = publicIndexes.get(client);
+  if (prior && Date.now() - prior.at < 30000) return prior.promise;
+  const entry = { at: Date.now(), promise: null };
+  entry.promise = fetchWorldPublicPeopleIndex({ client }).catch((error) => {
+    if (publicIndexes.get(client) === entry) publicIndexes.delete(client);
+    throw error;
+  });
+  publicIndexes.set(client, entry);
+  return entry.promise;
+}

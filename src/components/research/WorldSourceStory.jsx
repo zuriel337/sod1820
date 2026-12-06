@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
-import SpatialMethodStage2029 from '../gematria2029/SpatialMethodStage2029.jsx';
 import { WORLD_DISCOVERY_READINGS, REVIEWED_SOURCE_WITNESSES, DISCOVERY_TOPIC_SLUGS,
   discoveryLocation, discoveryHref, discoveryDocumentedTimeline, fetchWorldDiscovery, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
 import '../../pages/topic2029.css';
+
+const SpatialMethodStage2029 = React.lazy(() => import('../gematria2029/SpatialMethodStage2029.jsx'));
 
 const kinds = { documented_source_mention: 'מפורש במקור', author_interpretation: 'פרשנות המחבר',
   author_comparison: 'חיבור שכתב המחבר', proposed_source_connection: 'חיבור מוצע לעיון',
@@ -42,19 +43,21 @@ function SourceHistory({ item, remember, openGallery }) {
 }
 
 function CalculationDepth({ witness, openNumber }) {
+  const [open, setOpen] = useState(false);
   const verified = witness.calculations.filter((c) => c.verified);
-  return <details className="sod29-discovery-depth">
+  return <details className="sod29-discovery-depth" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>לפתוח את החישובים והשיטות <span>{verified.length}/{witness.calculations.length}</span></summary>
     {witness.calculations.map((entry) => <section key={`${entry.expression}:${entry.method}`} data-discovery-method={entry.method}>
-      <h4>{entry.expression} <span>· {label(entry.method)}</span></h4>
+      <h4>{entry.verified ? <button className="sod29-action" type="button" data-world-reader-term={entry.expression}
+        data-world-reader-expression={entry.expression} data-world-reader-method={entry.method}
+        data-world-reader-value={entry.verified.value} aria-haspopup="dialog">{entry.expression}</button> : entry.expression}
+        <span> · {label(entry.method)}</span></h4>
       {entry.verified ? <>
         <p>תוצאה <b>{entry.verified.value}</b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
-        <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
-          expectedValue={entry.verified.value} depth="S2" />
-        {entry.verified.trace.trace_kind === 'COMPOSITE' ? <p data-discovery-composite>
-          רכיבי המנוע: {(entry.verified.trace.steps?.components || []).map((c) => `${c.component_method}: ${c.component_value}`).join(' · ')}
-          {' · '}פעולה: {entry.verified.trace.steps?.operator} · תוצאה: {entry.verified.value}
-        </p> : null}
+        {open ? <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}>
+          <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
+            expectedValue={entry.verified.value} depth="S2" />
+        </React.Suspense> : null}
         <button className="sod29-action" onClick={() => openNumber(entry.verified)}>לדף המספר {entry.verified.value}</button>
         <details><summary>פרטי האימות</summary><pre>{JSON.stringify(entry.verified.trace, null, 2)}</pre></details>
       </> : <p role="status">החישוב אינו זמין לאימות כעת. אין החלפה בשיטה אחרת.</p>}

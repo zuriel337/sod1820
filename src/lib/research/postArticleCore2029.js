@@ -58,7 +58,7 @@ function withoutNestedBlocks(body) {
   }
   return out;
 }
-function scopeCssBlock(css, scope) {
+function scopeCssBlock(css, scope, acceptsSelector) {
   const out = []; let index = 0;
   while (index < css.length) {
     const state = { quote: null }; let end = index, paren = 0;
@@ -81,23 +81,72 @@ function scopeCssBlock(css, scope) {
     if (!prelude) continue;
     if (prelude[0] === "@") {
       const name = (/^@([-\w]+)/.exec(prelude) || [])[1]?.toLowerCase();
-      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
+      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope, acceptsSelector); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
       continue;
     }
     const declarations = withoutNestedBlocks(body).trim();
-    const selectors = postCssSelectors(prelude).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
+    const selectors = postCssSelectors(prelude).filter(acceptsSelector).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
     if (selectors.length && declarations) out.push(`${selectors.join(",")} {${declarations}}`, ...legacyColorRules2029(selectors, declarations));
   }
   return out;
 }
-export function scopePostStyleText2029(text, scope = ".sod29-reading-source") {
+export function scopePostStyleText2029(text, scope = ".sod29-reading-source", acceptsSelector = () => true) {
   const css = String(text || "").replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "").replace(/<!--|-->/g, "");
-  return scopeCssBlock(css, scope).join("\n");
+  return scopeCssBlock(css, scope, acceptsSelector).join("\n");
+}
+
+const RESEARCH_READER_SELECTOR = /(?:^|[^\w-])\.(?:research-[\w-]+|letter-shade-\d+)(?![\w-])/;
+
+// Adopt the researcher template into the same Royal reader on the server and client.
+// Content, selectors outside the template, and source HTML in storage retain their owners.
+function adoptResearchReader(root) {
+  const stack = root.querySelector(".research-reading[data-sod-update-stack][data-reading-timeline]");
+  if (!stack?.querySelector(".research-timeline-stop > [data-sod-unit] > [data-map-depth]")) return false;
+  stack.classList.add("r29", "r29-hall");
+  if (stack.previousElementSibling?.matches(".research-post-intro")) {
+    stack.previousElementSibling.classList.add("r29", "r29-hall");
+  }
+  for (const stop of stack.querySelectorAll(":scope > .research-timeline-stop")) {
+    stop.setAttribute("data-update-unit", "");
+    stop.querySelector(":scope > [data-sod-unit]")?.setAttribute("data-reading-timeline-unit", "");
+  }
+  for (const number of stack.querySelectorAll(".research-front-number[data-gem]")) number.classList.add("r29-coin");
+  return true;
 }
 
 // Presentation containment over the authored source, not an HTML sanitizer or
 // a source rewrite. Legacy plugin resources never become 2029 global styles.
-export function postReadingHtml2029(html) {
+const GLUED_SUFFIX_STORAGE_IMAGE = /^(https:\/\/linswmnnkjxvweumprav\.supabase\.co\/storage\/v1\/object\/public\/media\/[^?&#"'\s]+\.(?:jpe?g|png|gif|webp))(?:&(?:#038;|amp;)?|\?)ssl=1$/i;
+// Post video on a phone (ZURIEL 29.11.2026, S-64 video sample). An embedded player keeps its own picture ratio at any width: the frame's width and
+// height attributes are written as its aspect-ratio (a known video host without them gets 16:9), so `height:auto` follows the width instead of falling
+// to a frame's 150px default. A <video> with no opening image gets the stored image of THE SAME video (videoPosters: { [authored src]: image url },
+// from postVideoFacts2029.json, built from video_media_assets by scripts/scan-post-video-facts.mjs). Attribute writes only: the same markup in the
+// browser and in the server DOM; the stored Post is not changed.
+const VIDEO_FRAME_HOST = /(?:^|\.)(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|drive\.google\.com|facebook\.com)$/i;
+const positiveNumber = value => { const n = Number(String(value || "").trim()); return Number.isFinite(n) && n > 0 ? n : 0; };
+export function postVideoSourceKey2029(src) {
+  try { const u = new URL(String(src || ""), "https://sod1820.co.il"); return `${u.origin}${u.pathname}`; } catch { return ""; }
+}
+function postVideoPlayerShape(root, videoPosters) {
+  for (const frame of root.querySelectorAll("iframe")) {
+    const width = positiveNumber(frame.getAttribute("width")), height = positiveNumber(frame.getAttribute("height"));
+    let host = ""; try { host = new URL(frame.getAttribute("src") || "", "https://sod1820.co.il").hostname; } catch { /* no host */ }
+    const ratio = width && height ? `${width} / ${height}` : VIDEO_FRAME_HOST.test(host) ? "16 / 9" : "";
+    if (!ratio || /aspect-ratio/i.test(frame.getAttribute("style") || "")) continue;
+    const style = (frame.getAttribute("style") || "").trim().replace(/;?$/, "");
+    frame.setAttribute("style", `${style ? `${style};` : ""}aspect-ratio:${ratio}`);
+  }
+  if (!videoPosters) return;
+  const posters = {}; for (const [src, image] of Object.entries(videoPosters)) { const key = postVideoSourceKey2029(src); if (key && image) posters[key] = image; }
+  for (const video of root.querySelectorAll("video")) {
+    if ((video.getAttribute("poster") || "").trim()) continue;
+    const src = video.getAttribute("src") || video.querySelector("source[src]")?.getAttribute("src") || "";
+    const image = posters[postVideoSourceKey2029(src)];
+    if (image) { video.setAttribute("poster", image); video.setAttribute("data-poster-source", "video-asset"); }
+  }
+}
+
+export function postReadingHtml2029(html, { videoPosters = null } = {}) {
   if (!globalThis.document?.createElement) return String(html || "");
   const template = document.createElement("template"); template.innerHTML = String(html || "");
   for (const iframe of template.content.querySelectorAll("iframe[src]")) {
@@ -109,6 +158,14 @@ export function postReadingHtml2029(html) {
     } catch { /* malformed embeds do not supply identity */ }
   }
   for (const dependency of template.content.querySelectorAll('script,link[rel~="stylesheet"],link[rel="preload"][as="style"]')) dependency.remove();
+  // A stored image whose address carries a glued WordPress/Jetpack suffix ("...x.webp&#038;ssl=1", which the browser reads as "&ssl=1"): the
+  // file exists, the address with the suffix does not (Storage answers 400, a broken image; Post 2, 25.11.2026). The reading copy points at the
+  // exact stored file; the authored address is kept untouched in data-source-src, and the stored Post is not changed. Same markup in the
+  // browser and in the server DOM (attribute writes only).
+  for (const image of template.content.querySelectorAll('img[src*="/storage/v1/object/public/media/"]')) {
+    const stored = GLUED_SUFFIX_STORAGE_IMAGE.exec(image.getAttribute("src") || "");
+    if (stored) { image.setAttribute("data-source-src", image.getAttribute("src")); image.setAttribute("src", stored[1]); }
+  }
   // Comments and <noscript> fallbacks (old gallery plugins) are never shown to a reader of this page, whose scripting is on. They are
   // dropped from the displayed copy, so that every DOM (the browser's, the server's) parses the copy the same way: comments that hold
   // markup and noscript text are where HTML parsers differ. The stored source keeps them (OLD_POST_ARTICLE_FIRST, 16.11.2026).
@@ -125,8 +182,10 @@ export function postReadingHtml2029(html) {
   }
   // Authored <style> blocks keep their rules, scoped to the reading source, by a portable scoping of the text (below): the same text in every
   // DOM. The browser's CSSOM parses and serializes differently from a server DOM, which removed these blocks on the server (16.11.2026).
+  const royalResearchReader = adoptResearchReader(template.content);
   for (const style of template.content.querySelectorAll("style")) {
-    const scoped = scopePostStyleText2029(style.textContent || "");
+    const scoped = scopePostStyleText2029(style.textContent || "", undefined,
+      royalResearchReader ? (selector) => !RESEARCH_READER_SELECTOR.test(selector) : undefined);
     if (scoped) { style.textContent = scoped; style.setAttribute("data-post-scoped-style", "true"); } else style.remove();
   }
   // Authored colours readable in every theme, the source untouched (postLegacyColor2029.js).
@@ -136,6 +195,7 @@ export function postReadingHtml2029(html) {
     frame.setAttribute("loading", "lazy");
     if (!clean(frame.getAttribute("title"))) frame.setAttribute("title", "מדיה מוטמעת מתוך הפוסט");
   }
+  postVideoPlayerShape(template.content, videoPosters);
   return template.innerHTML;
 }
 
@@ -176,14 +236,44 @@ export function postImageRenditionSet2029(src, facts = null) {
   const copies = POST_IMAGE_RENDITION_WIDTHS.filter(width => width <= original * POST_IMAGE_COPY_SHARE);
   return copies.length ? [...copies.map(width => `${thumb(url, width, POST_IMAGE_QUALITY)} ${width}w`), `${url} ${original}w`].join(", ") : "";
 }
-// The column the article's images are drawn in (post2029-reading.css: the reading source on a phone, the reading column on a wider screen).
-export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) calc(100vw - 36px), 560px";
+// The opening medallion in post2029-reading.css. Body images still use the
+// article column; opening the medallion still uses the original image.
+export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) 76px, 88px";
 
 // A Post whose body carries its own video opens with the video, not with a separate cover image above it (ZURIEL 20.11.2026: "לא מתאים
 // לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו ... צריך להיות קודם כל את הפרטים של הפוסט"). The cover stays the Post's image for cards and
 // sharing (image_url is unchanged); only the reading cover figure yields. One rule for the page and the first-document article.
 export function postReadingCoverYieldsToVideo2029(post) {
-  return typeof post?.content === "string" && /<video[\s>]/i.test(post.content);
+  const html = post?.content;
+  if (typeof html !== "string") return false;
+  if (/<video[\s>]/i.test(html)) return true;
+  return [...html.matchAll(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/gi)]
+    .some(([, , url]) => isPostVideoFrame2029(url));
+}
+
+function isPostVideoFrame2029(src) {
+  if (!src) return false;
+  try {
+    const { hostname, protocol } = new URL(src, "https://sod1820.co.il");
+    return protocol === "https:" && VIDEO_FRAME_HOST.test(hostname);
+  } catch { return false; }
+}
+
+function videoCoverKey2029(src) {
+  return src ? postVideoSourceKey2029(src).replace("/storage/v1/render/image/public/", "/storage/v1/object/public/") : "";
+}
+
+function markVideoCoverCopies2029(root, images, cover) {
+  if (!cover || (!root.querySelector("video") && ![...root.querySelectorAll("iframe[src],iframe[data-src]")]
+    .some(frame => isPostVideoFrame2029(frame.getAttribute("src") || frame.getAttribute("data-src"))))) return;
+  const coverKey = videoCoverKey2029(cover);
+  if (!coverKey) return;
+  for (const image of images) {
+    if (videoCoverKey2029(image.getAttribute("src")) !== coverKey) continue;
+    const parent = image.parentElement;
+    const wrap = parent && parent.children.length === 1 && !parent.textContent.trim() ? parent : image;
+    wrap.setAttribute("data-duplicate-cover", "true");
+  }
 }
 const bodyImageSizes = width => `(max-width: 760px) min(calc(100vw - 68px), ${width}px), min(680px, ${width}px)`;
 
@@ -201,7 +291,27 @@ export function postArticleImages2029(html, { cover = "", facts = null } = {}) {
     image.setAttribute("decoding", "async");
     if (clean(cover) || index > 0) image.setAttribute("loading", "lazy");
   });
+  markVideoCoverCopies2029(template.content, images, cover);
+  markPostMediaRows2029(template.content);
   return template.innerHTML;
+}
+// Centred media (ZURIEL 25.11.2026: "אם בדפים האלו יש תמונות תמרכז אותם"). A WordPress paragraph or block that holds only media (images,
+// video, embedded frames, their links, with no words) is a media row: post2029-reading.css centres it. Images side by side stay side by side,
+// a paragraph with words keeps its alignment, floated images (alignleft/alignright) keep their wrap. An attribute write, so the server DOM and the
+// browser produce the same markup.
+const MEDIA_ROW_BLOCKS = "p,div,figure,center,li,td,h1,h2,h3,h4,h5,h6";
+export function markPostMediaRows2029(root) {
+  for (const media of root.querySelectorAll("img,video,iframe")) {
+    // No block around it: the media (or its link) stands at the top of the article and is its own row.
+    let top = media; while (top.parentElement) top = top.parentElement;
+    const block = media.parentElement?.closest(MEDIA_ROW_BLOCKS);
+    const wordNext = node => node && node.nodeType === 3 && node.textContent.replace(/[\s\u00a0\u200b-\u200f]+/g, "");
+    if (!block && (wordNext(top.previousSibling) || wordNext(top.nextSibling))) continue;   // words beside it: it stays in their line
+    const row = block || top;
+    if (row.hasAttribute("data-post-media-row") || row.querySelector("table,ul,ol,p,blockquote,h1,h2,h3,h4,h5,h6")) continue;
+    if (row.textContent.replace(/[\s\u00a0\u200b-\u200f]+/g, "")) continue;
+    row.setAttribute("data-post-media-row", "true");
+  }
 }
 // An image of the article that copies apply to: its size is reserved by the markup and its file is a Storage original.
 function copiesApply(image) {

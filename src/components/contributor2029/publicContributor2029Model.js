@@ -4,9 +4,11 @@ import { publicPostHref } from "../../lib/publicPostUrls.js";
 import { normalizeWorldAllResearchRow } from "../../lib/research/worldAllResearchProjection.js";
 import { orderResearchByPublicStatusTier, researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
+import { numberPageHref } from "../../lib/research/numberPageAddress.js";
 import { safePublicUrl, approvedReturnHref } from "./contributorLinkPolicy2029.js";
 import {
   isOwnSubmittedCipher,
+  writerGematriaDiscovery,
   contributorPublicationRecordTime,
   contributorPublicationRecordTimeKind,
 } from "../../lib/research/contributorPublicationCatalog.js";
@@ -53,6 +55,18 @@ export function isExactlyAttributed(row, identity) {
 function publicResearch(row) {
   return row?.privacy_scope === "public" && !blocked.has(text(row.status))
     && row?.meta?.ext?.personal_scope?.scope !== "person_only";
+}
+
+const COMMUNITY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** The community's own address of one message (the same form as communityMessageShareUrl): a root opens its thread; a reply opens its
+ * parent's thread focused on the reply. null when an id is not a message id. */
+export function communityMessageHref2029(id, parentId = null) {
+  const own = typeof id === "string" && COMMUNITY_ID.test(id) ? id.toLowerCase() : null;
+  if (!own) return null;
+  const parent = typeof parentId === "string" && COMMUNITY_ID.test(parentId) ? parentId.toLowerCase() : null;
+  const params = new URLSearchParams({ thread: parent || own });
+  if (parent) { params.set("reply", own); params.set("path", `${parent},${own}`); }
+  return `/community/chat?${params}`;
 }
 
 export function buildPublicContributorView(projection, identity) {
@@ -119,9 +133,13 @@ export function buildPublicContributorView(projection, identity) {
     if (!published.has(row.status)) continue;
     const community = ["community_2029", "openweb"].includes(row.source);
     // The reader does not carry a Post identity: a contribution never becomes an article.
+    // A community message is shown as the community shows it (its body, through the community renderer) and opens at its exact place
+    // in the community thread (ZURIEL 30.11.2026: one tree). A reply opens its parent's thread focused on the reply.
+    const communityHref = community ? communityMessageHref2029(row.sourceId, row.parentId) : null;
     items.push({ id: row.id, type: community ? "community" : "sources", label: community ? "הודעה בקהילה" : "תרומה",
       title: text(row.statement) || "תרומה ללא כותרת",
-      summary: text(row.secondary), date: row.createdAt, href: safePublicUrl(row.href),
+      communityBody: community && typeof row.body === "string" && row.body.trim() ? row.body : null,
+      summary: text(row.secondary), date: row.createdAt, href: communityHref || safePublicUrl(row.href),
       linkLabel: row.convergenceSlug ? "פתיחת הנושא המקושר" : "פתיחת המקור המקושר",
       media: Boolean(safePublicUrl(row.mediaUrl)), mediaUrl: safePublicUrl(row.mediaUrl),
       reason: "תרומה המשויכת לכותב באמצעות זהותו הרשומה." });
@@ -140,8 +158,11 @@ export function buildPublicContributorView(projection, identity) {
       avatar: publicContributorAvatar(identity), role: ({ researcher: "חוקר", writer: "כותב", rabbi: "רב" })[identity.role]
         || (/[א-ת]/.test(text(identity.role)) && !/בעל האתר|מנהל|triage|admin|@/i.test(identity.role) ? text(identity.role) : "") },
     items: unique, sourceGroups, availability, communityAuthorKey: identity.id,
-    partial: Object.values(availability).some((v) => v !== "ok")
+    // "not_applicable" (e.g. the Media7 public-media reader, which runs only for one source catalogue) is not a missing read:
+    // counting it as one marked every other writer page partial and hid its section counts.
+    partial: Object.values(availability).some((v) => v !== "ok" && v !== "not_applicable")
       || Object.entries(projection.loadState || {}).some(([key, value]) => key.endsWith("Truncated") && value === true),
+    deferred: projection.loadState?.contributionsDeferred === true,
     unattributed,
   };
 }
@@ -207,7 +228,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
   }
   for (const row of catalogue.ciphers?.rows || []) {
     const submitted = isOwnSubmittedCipher(row, identity?.user_id);
-    if (!row.slug || (!submitted && (row.status !== "published" || row.visibility !== "public"))) continue;
+    if (!row.slug || (!submitted && ((row.status !== "published" && row.self_published !== true) || row.visibility !== "public"))) continue;
     const mediaUrl = safePublicUrl(row.image_url);
     put({ id: `els:${row.id}`, sourceRef: `els_records:${row.id}`,
       type: row.attributionBasis === "source_author_credit" ? "findings" : "sources",
@@ -217,6 +238,13 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
       reason: row.attributionBasis === "source_author_credit"
         ? "צופן עם קרדיט מחבר מפורש במקור; חשבון המעלה עשוי להיות שונה. פרסום אינו אימות."
         : "צופן שהועלה מחשבון זה; חשבון המעלה אינו קובע מי המחבר. פרסום אינו אימות." });
+  }
+  for (const discovery of (catalogue.gematria?.rows || []).map(writerGematriaDiscovery).filter(Boolean)) {
+    put({ id: `gematria:${discovery.id}`, sourceRef: `gematria_words:${discovery.id}`, type: "findings", label: "גימטריה",
+      title: `${discovery.phrase} = ${discovery.value}${discovery.method !== "רגיל" ? ` (${discovery.method})` : ""}`,
+      date: discovery.createdAt, href: numberPageHref(discovery.value), linkLabel: `פתיחת המספר ${discovery.value}`,
+      value: discovery.value, strength: null, quality: null, verification: "match",
+      reason: "גימטריה ציבורית שאומתה במנוע ומשויכת לכותב בקרדיט המקור; השיוך אינו טענה על משמעותה." });
   }
   for (const row of catalogue.insights?.rows || []) {
     if (!row.is_active || row.space === "private" || projected.has(row.id)) continue;
@@ -247,5 +275,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
   }
   return { ...view, items: [...items.values()], publicationCoverage: Object.fromEntries(Object.entries(catalogue)
     .map(([key, value]) => [key, { count: value.complete ? value.rows.length : null, complete: value.complete, availability: value.availability }])),
-    partial: view.partial || Object.values(catalogue).some((value) => !value.complete) };
+    // A family read only up to the first screen (deferred: the rest is read on demand) is not missing information.
+    partial: view.partial || Object.values(catalogue).some((value) => !value.complete && !value.deferred),
+    deferred: view.deferred === true || Object.values(catalogue).some((value) => value.deferred === true) };
 }

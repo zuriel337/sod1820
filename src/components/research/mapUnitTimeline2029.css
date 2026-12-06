@@ -1,22 +1,16 @@
-@import "./mapReadingPalette2029.css";
-
-.map29-timeline {max-width: 48rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2rem); text-align: start; color: var(--map-ink); background: var(--map-paper); border-radius: 1rem;}
-.map29-timeline > a, .map29-timeline small {font-size: .85rem;}
-.map29-timeline > h2 {margin: .45rem 0 1.1rem; font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--map-title);}
-.map29-timeline ol {list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;}
-.map29-timeline li {border-inline-start: 3px solid var(--s29-line, currentColor); padding: .85rem 1rem; border-radius: .65rem;}
-.map29-timeline li[data-leading] {border-inline-start-color: var(--map-wine); background: var(--map-lead);}
-.map29-timeline h3 {margin: .35rem 0; line-height: 1.4; font-size: 1.22rem;}
-.map29-timeline p {margin: .35rem 0; line-height: 1.6;}
-.map29-timeline a {color: var(--map-link); text-decoration: underline; text-underline-offset: .2em;}
-.map29-timeline details {margin-top: .65rem;}
-.map29-timeline summary {cursor: pointer; font-weight: 600; color: var(--map-link); min-height: 44px; align-content: center;}
-
-.map29-timeline h3 a {color: var(--map-heading);}
-.map29-timeline [data-leading] .map29-status {
-  display: inline-block;
-  padding: .1em .55em;
-  border-radius: .25em;
-  background: var(--map-wine);
-  color: var(--map-chip-ink);
-}
+.map29-timeline { max-inline-size: 48rem; margin-inline: auto; padding: clamp(12px, 3vw, 24px); }
+.map29-series-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-block-end: 14px; }
+.map29-series-head h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+.map29-series-posts, .map29-other-units { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.map29-post-card { min-inline-size: 0; padding: 12px 16px; scroll-margin-block-start: 104px; }
+.map29-post-card[data-selected] { border-color: var(--s29-focus-ring); }
+.map29-post-card header { display: flex; align-items: center; gap: 8px; }
+.map29-post-card header img { flex: 0 0 44px; object-fit: cover; border-radius: 8px; }
+.map29-post-card h3 { margin: 0; font-size: 1.06rem; line-height: 1.4; }
+.map29-main-unit { margin-block-start: 8px; }
+.map29-main-unit h4, .map29-post-card p { margin-block: 3px; line-height: 1.55; }
+.map29-card-action { display: flex; justify-content: center; margin-block-start: 8px; }
+.map29-post-card details { margin-block-start: 4px; }
+.map29-post-card summary { color: var(--s29-accent-text); min-block-size: 44px; align-content: center; cursor: pointer; }
+.map29-other-units li { display: grid; gap: 4px; padding-block: 6px; scroll-margin-block-start: 104px; }
+.map29-post-card :where(details a) { color: var(--s29-accent-text); text-underline-offset: .2em; }

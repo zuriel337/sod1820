@@ -112,7 +112,7 @@ test("ingest sends proof from senderId, never senderName", async () => {
   assert.equal(waGroupMessageRoute({ worldGroup: false, outgoing: false, chatId: "1@g.us" }).groupSource, false, "only a public source group");
   assert.ok(call.includes("p_sender_jid: senderId") && !call.includes("senderName"));
   // The media proof receives the same sender id (never a name) through the shared write.
-  assert.match(ts, /senderId, typeMessage: typ, kind: route\.kind, sourceTs: ts, media: keep\.media \}\);/);
+  assert.match(ts, /senderId, typeMessage: typ, kind: route\.kind, sourceTs: ts, media: keep\.media, verifyCopy: route\.kind === "audio" \}\);/);
 });
 
 

@@ -2,6 +2,7 @@ name: 2029 Isolation Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/lib/research/**"
       - "src/components/research/**"
@@ -88,6 +89,11 @@ on:
       - "scripts/test-2029-control-plane.mjs"
       - "tests/world2029-release.spec.cjs"
       - "tests/entry-learn-2029.spec.cjs"
+      - "tests/page-help-behavior-2029.spec.cjs"
+      - "tests/personal-attention-badge-2029.spec.cjs"
+      - "tests/personal-attention-transport-2029.spec.cjs"
+      - "public-reading-deploy/personal-request.js"
+      - "tests/personal-save-full-store-2029.spec.cjs"
       - "supabase/migrations/20260919231500_g3_2029_web_vitals_acceptance_rum_v1.sql"
       - ".github/workflows/2029-isolation-gate.yml"
   workflow_dispatch:
@@ -99,6 +105,7 @@ concurrency:
 
 jobs:
   hard-isolation:
+    if: ${{ github.event.pull_request.draft != true }}
     # Playwright 1.55 supports Ubuntu 24.04; latest can select unsupported 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -109,6 +116,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Public full-date and relative-time contract
+        run: node --test test/date-display-rule-2029.test.mjs
       - name: One Tree content contract acceptance
         run: npm run test:one-tree-content
       - name: Experience Context 2029 acceptance
@@ -200,6 +209,8 @@ jobs:
           node scripts/test-2029-isolation.mjs --with-isolated-a3 --receipt "$RUNNER_TEMP/isolated-a3-receipt.json"
       - name: Public-reading verified admin screen and closed-action acceptance
         run: node --test test/public-reading-admin-admission.test.mjs
+      - name: Site check extra pages (input is a site path and stays out of the shell)
+        run: node --test test/site-check-paths-2029.test.mjs
       - name: Restore locked application dependencies after A3 tooling
         # The temporary esbuild install can re-resolve unrelated build packages.
         # The product must be built with its reviewed lockfile, as in other gates.
@@ -219,8 +230,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock @playwright/test@1.55.0
           npx playwright install --with-deps chromium
-      - name: Theme browser acceptance (2029 own store)
-        run: node test/theme-separation-2029.browser.mjs
+      - name: Theme and Reality Stream browser acceptance
+        run: node --test test/theme-separation-2029.browser.mjs test/reality-river-2029.browser.test.mjs
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html
@@ -234,7 +245,7 @@ jobs:
       - name: Entry Orientation + Contextual Learn browser acceptance
         run: |
           mkdir -p test-results/release-visual
-          npx playwright test tests/entry-learn-2029.spec.cjs --reporter=line
+          npx playwright test tests/entry-learn-2029.spec.cjs tests/page-help-behavior-2029.spec.cjs tests/personal-save-full-store-2029.spec.cjs tests/personal-attention-badge-2029.spec.cjs tests/personal-attention-transport-2029.spec.cjs --reporter=line
       - name: World browser acceptance on pre-cutover preview
         run: SOD_WORLD_PRE_CUTOVER_FIXTURE=1 npx playwright test tests/world2029-release.spec.cjs --reporter=line
       - name: Upload native World screenshots

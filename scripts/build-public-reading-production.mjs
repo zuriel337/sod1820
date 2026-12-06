@@ -4,14 +4,14 @@ import { readFile, writeFile, copyFile, mkdir, readdir, rm } from "node:fs/promi
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY_ID } from "../public-reading-deploy/transport.js";
-import { SUPABASE_ANON } from "../src/lib/supabase.js";
+import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
-import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
+import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
 import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } from "../src/lib/brandAssets2029.js";
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
-import { homePreloadComment, hintLoaderScript2029 } from "../public-reading-deploy/route-preload.js";
+import { homePreloadComment, calculatorPreloadComment, hintLoaderScript2029 } from "../public-reading-deploy/route-preload.js";
 import publicMiddleware, { config as publicMiddlewareConfig } from "../public-reading-deploy/middleware.js";
 
 // Default artifact stays dormant. A separate explicit deployment-scoped review
@@ -84,9 +84,18 @@ const marketingEnv = Object.fromEntries(marketingKeys.map(key => [key, process.e
 const previewFlags = ["VITE_PUBLIC_FRAME_PREVIEW", "VITE_PUBLIC_FOUNDATION_PREVIEW", "VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW", "VITE_INTEGRATED_PREVIEW", "VITE_KINGDOM_PREVIEW", "VITE_BOOK_PUBLICATION_REVIEW_PREVIEW", "VITE_UNLOCKED_2029_PREVIEW", "VITE_FUNCTIONAL_UNIFIED_PREVIEW"];
 const realityMapPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
   && process.env.VERCEL_GIT_COMMIT_REF === REALITY_MAP_PREVIEW_BRANCH;
+const worldHeichalPreview = previewReviewMode && protectedReview?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
+const followChainPreview = previewReviewMode && reviewTarget === "preview" && Boolean(protectedReview)
+  && process.env.VERCEL_GIT_COMMIT_REF === FOLLOW_CHAIN_PREVIEW_BRANCH;
+const elsReleaseReview = previewReviewMode && [ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH].includes(protectedReview?.branch);
+const elsUnifiedWorkspace = publicCandidateMode || elsReleaseReview
+  || (!process.env.VERCEL && !reviewMode && process.env.VITE_ELS_UNIFIED_WORKSPACE === "true");
 await build({ root, define: {
+  "import.meta.env.VITE_ELS_UNIFIED_WORKSPACE": JSON.stringify(elsUnifiedWorkspace ? "true" : "false"),
+  "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
-  "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode ? "true" : "false"),
+  "import.meta.env.VITE_WORLD_DRAFTS_REVIEW": JSON.stringify(worldHeichalPreview ? "true" : "false"),
+  "import.meta.env.VITE_MAP_READING_RELEASE": JSON.stringify(!reviewMode || publicCandidateMode || worldHeichalPreview ? "true" : "false"),
   ...Object.fromEntries(previewFlags.map(key => ["import.meta.env." + key, JSON.stringify("false")])),
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),
   "import.meta.env.VITE_AUTH_VERIFIED_PREVIEW_ORIGINS": JSON.stringify(JSON.stringify(oauthOrigins)),
@@ -110,10 +119,14 @@ document = document.replace(/<link rel="modulepreload" crossorigin href="\/asset
 document = document.replace(entry[0], `${hintLoaderScript2029([entry[1], ...entryGraph.filter(href => href !== entry[1])])}${publicReadingBootstrap(entry[1], sha)}`);
 // The Home's own code (public-reading-deploy/route-preload.js): its static import graph beyond the entry, listed in an inert comment that the
 // document handler turns into preload hints for the Home address only.
-const homePreload = homePreloadComment(JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8")));
+const viteManifest = JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8"));
+const homePreload = homePreloadComment(viteManifest);
 if (!homePreload) throw new Error("missing_home_preload_graph");
+// The calculator (/gematria), same mechanism and the same hint loader: its chunks are fetched with the document instead of one wave after the entry runs.
+const calculatorPreload = calculatorPreloadComment(viteManifest);
+if (!calculatorPreload) throw new Error("missing_calculator_preload_graph");
 // After the bootstrap script, so the entry's own hint keeps its place directly before the bootstrap.
-document = document.replace("</head>", `${homePreload}</head>`);
+document = document.replace("</head>", `${homePreload}${calculatorPreload}</head>`);
 console.log(`home preload: ${(homePreload.match(/"\/assets\//g) || []).length} files; entry graph: ${entryGraph.length + 1} files (applied by the hint loader)`);
 // Candidate PWA only: retain the existing installed-app identity/name/start URL.
 // Refer to the exact complete 2029 brand asset; do not redraw/crop the mark or
@@ -173,6 +186,21 @@ await writeFile(resolve(templates, "2029.html"), document);
 // Only with the template: a build without a fresh proof has no guard, and the handler then gives no new Post its article.
 if (articleFirstGuard) await writeFile(resolve(templates, "article-first-guard.json"), JSON.stringify(articleFirstGuard));
 else await rm(resolve(templates, "article-first-guard.json"), { force: true });
+// An explicit hosted build can materialize the existing proven article output
+// from the anonymous reader. The normal offline build never contacts it.
+const fragments = resolve(templates, "article-first");
+await rm(fragments, { recursive: true, force: true });
+if (articleFirstGuard && protectedReview) {
+  try {
+    const { buildArticleFragments2029, readPublicArticleRows2029 } = await import("./lib/article-first-build-fragments.mjs");
+    const result = await buildArticleFragments2029({ directory: fragments, proven: articleFirstProof.posts,
+      rows: readPublicArticleRows2029({ origin: SUPABASE_URL, anon: SUPABASE_ANON }) });
+    console.log(`article-first: ${result.count} cold fragments, ${result.bytes} B`);
+  } catch (error) {
+    await rm(fragments, { recursive: true, force: true });
+    console.warn("article-first: fragment build unavailable; using the existing runtime renderer", error.message);
+  }
+}
 await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });

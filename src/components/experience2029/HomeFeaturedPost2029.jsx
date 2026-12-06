@@ -7,15 +7,16 @@ import { useApproach2029 } from "./useApproach2029.js";
 import { getHomeFeaturedPost2029 } from "../../lib/research/homeFeaturedPost2029.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 
-export function useHomeFeaturedPost() {
+export function useHomeFeaturedPost(enabled = true) {
   const [state, setState] = useState({ post: null, loading: true });
   useEffect(() => {
+    if (!enabled) return undefined;
     const controller = new AbortController();
     getHomeFeaturedPost2029({ signal: controller.signal })
       .then(post => { if (!controller.signal.aborted) setState({ post, loading: false }); })
       .catch(() => { if (!controller.signal.aborted) setState({ post: null, loading: false }); });
     return () => controller.abort();
-  }, []);
+  }, [enabled]);
   return state;
 }
 

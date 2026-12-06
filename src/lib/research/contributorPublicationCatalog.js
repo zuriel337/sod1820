@@ -50,6 +50,38 @@ async function pages(read, previewLimit, signal) {
   return { rows, complete: false };
 }
 
+// writer_public_material_v1 pages by (created_at, dedupe_key), newest first, at most 100 rows a call.
+const MATERIAL_PAGE = 100;
+const MATERIAL_MAX_PAGES = 20;
+async function publicMaterialPages(client, contributorId, kind, previewLimit, signal) {
+  const rows = [];
+  let before = null;
+  const size = previewLimit || MATERIAL_PAGE;
+  for (let page = 0; page < (previewLimit ? 1 : MATERIAL_MAX_PAGES); page += 1) {
+    const query = client.rpc("writer_public_material_v1", { p_contributor_id: contributorId, p_kind: kind, p_limit: size,
+      ...(before ? { p_before_at: before.created_at, p_before_key: before.dedupe_key } : {}) }, { get: true });
+    const { data, error } = await (signal && query.abortSignal ? query.abortSignal(signal) : query);
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("invalid_public_catalogue_page");
+    rows.push(...data);
+    if (data.length < size) return { rows, complete: true };
+    before = data[data.length - 1];
+  }
+  return { rows, complete: false };
+}
+
+// "phrase = value" or "phrase = value (method)": the discovery identity the canonical reader writes into `excerpt`.
+export function writerGematriaDiscovery(row) {
+  const phrase = typeof row?.title === "string" ? row.title.trim() : "";
+  const match = /=\s*(\d+)(?:\s*\(([^)]+)\))?\s*$/.exec(typeof row?.excerpt === "string" ? row.excerpt : "");
+  if (!phrase || !match || row?.kind !== "gematria") return null;
+  return { id: String(row.ref_id), phrase, value: Number(match[1]), method: match[2]?.trim() || "רגיל", createdAt: row.created_at || null };
+}
+
+// A display name shared by several people (or no name at all) attributes nothing by name. That is a complete, empty answer for the
+// name-credited families, not a failed read: the page shows the identity's own material and no "missing information" notice.
+const NO_NAME_ATTRIBUTION = Object.freeze({ rows: [], complete: true, attribution: "no_unique_name" });
+
 // An author's explicit dossier submission is readable at the exact matrix workspace.
 export function isOwnSubmittedCipher(row, userId) {
   return Boolean(userId && row?.owner_user_id === userId && row.source === "community"
@@ -57,7 +89,7 @@ export function isOwnSubmittedCipher(row, userId) {
 }
 
 export async function fetchContributorPublicationCatalog(identity, { client, attributionReader = fetchContributorAuthorAttribution,
-  families = CONTRIBUTOR_PUBLICATION_FAMILIES, includeDossierSubmissions = false, previewLimit, signal } = {}) {
+  families = CONTRIBUTOR_PUBLICATION_FAMILIES, includeDossierSubmissions = false, previewLimit, signal, familyLimits = {} } = {}) {
   if (!client || !identity?.id) throw new Error("anonymous_catalogue_identity_required");
   // One shared, bounded inventory resolves registered aliases and collisions for
   // every name-based family, including callers from World that only carry an ID.
@@ -70,7 +102,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
     signedPassages: () => fetchContributorSourcePassages(identity, { client }),
     posts: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       const result = await pages((offset, size) => client.from("posts")
       .select("id,slug,title,date,modified,created_at,image_url,thumb_url,author,authors,source,wp_id,link,tags")
       .or(names.flatMap((name) => [`author.eq.${quoted(name)}`, `authors.cs.{${quoted(name)}}`]).join(","))
@@ -83,13 +115,13 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
       const { identity: canonical, names } = await attribution();
       const filters = [canonical.user_id && `owner_user_id.eq.${quoted(canonical.user_id)}`,
         ...names.map((name) => `author_name.eq.${quoted(name)}`)].filter(Boolean);
-      if (!filters.length) throw new Error("public_author_credit_unresolved");
+      if (!filters.length) return NO_NAME_ATTRIBUTION;
       const result = await pages((offset, size) => {
         const base = client.from("els_records")
           .select("id,slug,title,search_term,created_at,image_url,author_name,owner_user_id,status,visibility,self_published,source");
         const scoped = includeDossierSubmissions && canonical.user_id
-          ? base.or(`and(status.eq.published,visibility.eq.public,or(${filters.join(",")})),and(owner_user_id.eq.${quoted(canonical.user_id)},source.eq.community,status.eq.pending,visibility.eq.private,self_published.eq.true)`)
-          : base.or(filters.join(",")).eq("status", "published").eq("visibility", "public");
+          ? base.or(`and(or(status.eq.published,self_published.eq.true),visibility.eq.public,or(${filters.join(",")})),and(owner_user_id.eq.${quoted(canonical.user_id)},source.eq.community,status.eq.pending,visibility.eq.private,self_published.eq.true)`)
+          : base.or(`and(or(status.eq.published,self_published.eq.true),visibility.eq.public,or(${filters.join(",")}))`);
         return scoped.order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + size - 1);
       }, previewLimit, signal);
       return { ...result, rows: result.rows.filter((row) => names.includes(row.author_name?.trim())
@@ -99,7 +131,7 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
     },
     insights: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       return pages((offset, size) => client.from("insights")
       .select("id,title,created_at,is_active,space")
       .in("panel_data->>author", names).eq("is_active", true)
@@ -113,16 +145,26 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
       .range(offset, offset + size - 1)),
     topics: async () => {
       const { names } = await attribution();
-      if (!names.length) throw new Error("public_author_credit_unresolved");
+      if (!names.length) return NO_NAME_ATTRIBUTION;
       return pages((offset, size) => client.from("topic_cards_public")
       .select("slug,title,subtitle,status,approved_at,created_by")
       .in("created_by", names)
       .eq("status", "approved").order("approved_at", { ascending: false }).order("slug", { ascending: false })
       .range(offset, offset + size - 1), previewLimit, signal);
     },
-    contributions: () => pages((offset, size) => client.rpc("writer_public_contributions_page_v1", {
-      p_contributor_id: identity.id, p_limit: size, p_offset: offset,
-    }, { get: true }), previewLimit, signal), // Existing STABLE public reader; no Preview write exemption.
+    // The writer page's first screen reads one page (familyLimits.contributions, at most 200); the rest is read on demand.
+    contributions: async () => {
+      const limit = Number.isInteger(familyLimits.contributions) && familyLimits.contributions > 0 && familyLimits.contributions <= 200
+        ? familyLimits.contributions : previewLimit;
+      const result = await pages((offset, size) => client.rpc("writer_public_contributions_page_v1", {
+        p_contributor_id: identity.id, p_limit: size, p_offset: offset,
+      }, { get: true }), limit, signal); // Existing STABLE public reader; no Preview write exemption.
+      return limit && limit !== previewLimit && !result.complete ? { ...result, deferred: true } : result;
+    },
+    // The writer's public gematria discoveries from the canonical writer reader (writer_public_material_v1, kind "gematria"):
+    // verified + published + publicly eligible words whose credit resolves to exactly this writer, each phrase counted once,
+    // identity "phrase = value (method)" from the engine. Keyset pages (time, key), so a new public word appears on the next read.
+    gematria: () => publicMaterialPages(client, identity.id, "gematria", previewLimit, signal),
   };
   const entries = await Promise.all(Object.entries(requests).filter(([key]) => families.includes(key)).map(async ([key, read]) => {
     try { return [key, { ...await read(), availability: "ok" }]; }

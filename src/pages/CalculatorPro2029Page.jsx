@@ -3,6 +3,8 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -32,6 +34,8 @@ import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
+// Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
+const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
@@ -549,8 +553,8 @@ function ProExperience() {
 
   return (
     <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
-      <h1 className="sod29-kicker">{CALCULATOR_PRO_SEO.heading}</h1>
       <CalculatorWordsBar2029
+        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
@@ -627,10 +631,10 @@ function ProExperience() {
                 openExpression(item);
               }}
               onOpenAll={() => {
-                emit("calculator_2029", "equals_preview_all_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
+                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
                 openNumber();
               }}
-              onShown={(total) => emit("calculator_2029", "equals_preview_shown", { props: { surface: "professional", method: canonicalSelection.methodKey, count: total } })}
+              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
             />
           ) : null}
           {!emptyInput && (wide || effectiveView === "classic" ? null : (effectiveView === "ledger" ? ledgerView : tilesView))}
@@ -669,6 +673,12 @@ function ProExperience() {
               ledger={ledgerState?.ledger || null}
               sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
             />
+          ) : null}
+
+          {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
+            <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
+              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
+            </React.Suspense>
           ) : null}
 
           {canonicalSelection ? (
@@ -736,11 +746,9 @@ function CalculatorPro2029Content() {
       surface="number"
       orientationCopy={CALCULATOR_ORIENTATION_COPY}
       calmBottomChrome
-      introVariant="none"
-      symbol="∑"
-      eyebrow="מחשבון מקצועי"
+      introVariant="compact"
+      symbol={<NavigationIcon2029 name="calculator" />}
       title={CALCULATOR_PRO_SEO.heading}
-      description="כל השיטות במבט אחד ופירוק אותיות."
     >
       <ProExperience />
     </Sod2029Shell>

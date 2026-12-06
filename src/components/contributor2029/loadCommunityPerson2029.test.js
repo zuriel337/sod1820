@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { loadCommunityPerson2029 } from "./loadCommunityPerson2029.js";
 import { contributorPersonView2029 } from "./contributorPersonView2029.js";
 
-const source = "e7581ab5-8c15-4832-b602-f361e41ff373";
+const source = "33333333-3333-4333-8333-333333333333";
+const emilySource = "e7581ab5-8c15-4832-b602-f361e41ff373";
+const emilyAccount = "user:5516d596-46d3-486d-a9c7-a35b36bc3755";
 const other = "11111111-1111-4111-8111-111111111111";
 const account = "22222222-2222-4222-8222-222222222222";
 const row = { id: "native-message", authorName: "שם שפורסם בהודעה", body: "הודעה ציבורית", origin: "openweb", parentId: null };
@@ -16,7 +18,7 @@ test("unclaimed archive author uses the same Person projection using public mess
   const result = await loadCommunityPerson2029(source, options());
   assert.equal(result.profile.name, row.authorName);
   assert.equal(result.profile.avatar, null);
-  assert.equal(result.profile.bio, "מנהלת ותיקה בקהילת סוד 1820, פעילה ומלווה את הקהילה מזה כעשור.");
+  assert.equal(result.profile.bio, "");
   assert.equal(result.publicActions, false); assert.equal(result.noindex, true);
   assert.equal(result.personProjection.profile.metrics.messages, 1249);
   assert.equal(result.personProjection.profile.researchStanding, null);
@@ -31,8 +33,13 @@ test("unclaimed archive author uses the same Person projection using public mess
   assert.equal(person.standing, null);
   assert.ok(person.measured.some((group) => group.items.some((item) => item.key === "messages" && item.value === 1249)));
 });
-test("reported historical likes retain their provenance and never become computed standing", async () => {
-  const result = await loadCommunityPerson2029(source, options());
+test("verified Emily history keeps its canonical account, published bio and historical likes provenance", async () => {
+  const result = await loadCommunityPerson2029(emilySource, options());
+  assert.equal(result.communityAuthorKey, emilyAccount);
+  assert.equal(result.profile.name, "אמילי");
+  assert.equal(result.profile.bio, "מנהלת ותיקה בקהילת סוד 1820, פעילה ומלווה את הקהילה מזה כעשור.");
+  assert.equal(result.publicActions, false);
+  assert.deepEqual(result.publicLinks, []);
   const impact = result.personProjection.axes.find((axis) => axis.key === "communityImpact");
   assert.equal(impact.measures.likesReceived.value, 22900);
   assert.equal(impact.measures.likesReceived.source, "verified_archive_profile_baseline");
@@ -86,7 +93,7 @@ test("unknown chat counts remain unknown while existing public-summary likes are
 });
 
 test("a public historical biography does not grant capabilities or invent archive tenure", async () => {
-  const view = await loadCommunityPerson2029(source, options());
+  const view = await loadCommunityPerson2029(emilySource, options());
   assert.equal(view.profile.role, "");
   assert.equal(view.personProjection.profile.capabilities.researcher, false);
   assert.equal(view.personProjection.axes.find(axis => axis.key === "tenure").firstPublicActivityAt, "2023-01-01T00:00:00Z");

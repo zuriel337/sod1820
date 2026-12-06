@@ -1,0 +1,582 @@
+{
+ "passed": 96,
+ "failed": 0,
+ "rows": [
+  {
+   "scope": "community/phone-iphone13",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":29,\"y\":945.875,\"width\":332,\"height\":132.515625}"
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0008"
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":29,\"y\":1075.75,\"width\":317,\"height\":132.515625}"
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0004"
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":229,\"y\":978.390625,\"width\":982,\"height\":45.515625}"
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0054"
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":29,\"y\":814.9375,\"width\":332,\"height\":135.953125}"
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0008"
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":29,\"y\":961.734375,\"width\":317,\"height\":135.953125}"
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0004"
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "no invitation before anything is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "no request on load",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "one request, the reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "invitation shown with the approved text",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "link goes to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "invitation is content-width and short (no tall box)",
+   "ok": true,
+   "extra": "{\"x\":147,\"y\":1485.53125,\"width\":296,\"height\":135.953125}"
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "CLS from the click through the invitation stays tiny",
+   "ok": true,
+   "extra": "0.0001"
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "no further request after the guest unit is spent",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "the spent lens explains itself",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "re-opening a finished reading sends nothing",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "after refresh: no stored reading and no stored invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "after refresh: no reading text is kept in browser storage (the calculator's own typed-name context is separate and pre-existing)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "refresh did not reset the quota: the server was asked and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "invitation returns after the refusal",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "a cleared visitor id still reaches the server's decision",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  }
+ ]
+}

@@ -56,8 +56,6 @@
 .sod29-community-feed-controls{display:grid;gap:10px;margin:12px 0}
 .sod29-community-feed-controls-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sod29-community-feed-filter-chips{display:flex;gap:4px;flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:4px}
-.sod29-community-feed-filter-chips button{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:2px;border:1px solid var(--s29-line);border-radius:5px;background:var(--s29-panel-soft);color:var(--s29-ink);font-size:14px;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere}
-.sod29-community-feed-filter-chips button[aria-pressed="true"]{border-color:var(--s29-accent);color:var(--s29-accent-text)}
 .sod29-community-search-hit{min-width:0;border-bottom:1px solid var(--s29-line)}
 .sod29-community-search-hit>.sod29-community-thread{border-bottom:0;padding-bottom:6px}
 .sod29-community-search-hit-open{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 0 16px}
@@ -147,8 +145,6 @@
 .sod29-community-profile-section h3{margin:0;font-family:var(--s29-font-ui);font-size:22px}
 .sod29-community-profile-section p{margin:4px 0 0;color:var(--s29-muted);font-size:14px}
 .sod29-community-profile-filters{display:flex;gap:6px;flex-wrap:wrap}
-.sod29-community-profile-filters button{padding:7px 12px;border:1px solid var(--s29-line);border-radius:8px;background:var(--s29-panel-soft);color:var(--s29-muted);font-size:14px}
-.sod29-community-profile-filters button[aria-pressed=true]{border-color:var(--s29-accent);color:var(--s29-accent-text);font-weight:700}
 .sod29-community-profile-section .sod29-community-sort{display:flex;align-items:center;gap:8px;color:var(--s29-muted);font-size:14px}
 .sod29-community-profile-heading{display:flex;gap:16px;align-items:center;margin:16px 0}
 .sod29-community-profile-heading .sod29-community-avatar{width:64px;height:64px;font-size:26px}
@@ -167,7 +163,7 @@
 .sod29-community-card{position:relative;width:min(100%,480px);max-height:min(88vh,760px);overflow:auto;padding:24px 22px;border:1px solid var(--s29-line-strong);border-radius:18px;background:var(--s29-panel);color:var(--s29-ink);box-shadow:0 22px 70px rgba(0,0,0,.38)}
 .sod29-community-card-close{position:absolute;top:10px;inset-inline-end:12px;width:44px;min-height:44px;border:0;background:transparent;color:var(--s29-ink);font-size:28px!important}
 .sod29-community-card-header{display:grid;justify-items:center;gap:5px;text-align:center;padding:24px 0 18px}
-.sod29-community-card-header .sod29-community-avatar{width:84px;height:84px;font-size:32px}
+.sod29-community-card-header .sod29-community-avatar{width:84px;height:84px;overflow:hidden;font-size:32px}
 .sod29-community-card-avatar-edit{position:relative;display:grid;justify-items:center;align-items:start;width:84px;height:84px}
 .sod29-community-card-avatar-edit:has(.qa29){width:112px;height:128px}
 .sod29-community-card-header h2{margin:7px 0 0;font-family:var(--s29-font-ui);font-size:25px}
@@ -291,8 +287,6 @@
 .sod29-community-stream-tools .sod29-community-feed-controls-top{order:2;flex:1}
 .sod29-community-stream-tools .sod29-community-feed-filter-chips{order:1;padding:0}
 .sod29-community-stream-tools .sod29-community-feed-controls-note{order:3;flex-basis:100%;font-size:13px!important}
-.sod29-community-stream-tools .sod29-community-feed-filter-chips button{border-radius:12px;width:48px;height:48px;flex-basis:48px;background:var(--s29-panel);font-size:13px}
-.sod29-community-stream-tools .sod29-community-feed-filter-chips button[aria-pressed="true"]{background:color-mix(in srgb,var(--s29-accent) 10%,var(--s29-panel));border-color:var(--s29-line-strong)}
 .sod29-community-stream-tools .sod29-community-sort select{min-height:48px;border-radius:12px;font-size:14px;padding-inline:14px 28px}
 .sod29-community--full .sod29-community-feed{--community-thread-line:color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 38%,transparent);gap:0;border:1px solid var(--s29-line);border-radius:6px;background:color-mix(in srgb,var(--s29-panel) 64%,transparent)}
 .sod29-community--full .sod29-community-feed>.sod29-community-thread-group{overflow:visible;border:0;border-bottom:1px solid var(--community-thread-line);border-radius:0;background:transparent}
@@ -340,7 +334,6 @@
 .sod29-community-guest-name>span{font-size:var(--s29-type-small,15px);color:var(--s29-ink)}
 .sod29-community-guest-name>input{min-height:44px;padding:0 12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);color:var(--s29-ink);font:inherit;width:100%;box-sizing:border-box}
 .sod29-community-guest-name>small{color:var(--s29-muted);font-size:13px;line-height:1.5}
-.sod29-community-stream-tools .sod29-community-feed-filter-chips button{width:44px;height:44px;min-height:44px;flex-basis:44px;font-size:14px}
 /* Same canonical share icon as other public units, with a 44px touch target. */
 .sod29-community-thread-actions>.sod-share-actions.is-icon{display:inline-flex;margin-inline-start:auto}
 .sod29-community-thread-actions>.sod-share-actions.is-icon button{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:10px;background:transparent;color:var(--community-depth,var(--s29-muted));border:0;border-radius:10px}
@@ -387,13 +380,10 @@
 .sod29-community-rich-input[aria-disabled="true"]{opacity:.65;cursor:default}
 .sod29-community-format-tools{display:flex;flex-wrap:wrap;align-items:center;gap:0;border-top:1px solid var(--s29-line);padding:3px 0}
 .sod29-community-format-tools[hidden]{display:none}
-.sod29-community-format-tools button,.sod29-community-emoji-picker button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:0;border-radius:6px;background:transparent;color:var(--s29-muted);font:inherit;font-size:17px}
-.sod29-community-format-tools button:hover,.sod29-community-format-tools button[aria-pressed="true"],.sod29-community-emoji-picker button:hover{background:var(--s29-panel);color:var(--s29-accent-text)}
 .sod29-community-format-tools .sod29-community-text-gold,.sod29-community-text-gold{color:var(--community-text-gold,var(--s29-muted))}
 .sod29-community-format-tools .sod29-community-text-blue,.sod29-community-text-blue{color:var(--community-text-blue,var(--s29-accent-text))}
 .sod29-community-format-tools :is(.sod29-community-text-gold,.sod29-community-text-blue)>span{border-bottom:3px solid currentColor;line-height:1.2}
 .sod29-community-emoji-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px;max-width:310px;padding:4px;border-top:1px solid var(--s29-line)}
-.sod29-community-emoji-picker button{font-size:22px}
 .sod29-community-body blockquote,.sod29-community-rich-input blockquote{margin:8px 0;padding:8px 12px;border-inline-start:2px solid var(--s29-line-strong);border-radius:4px;background:color-mix(in srgb,var(--s29-panel-soft) 60%,transparent);color:var(--s29-muted);font-style:normal}
 .sod29-community-body blockquote+blockquote,.sod29-community-rich-input blockquote+blockquote{margin-top:4px}
 .sod29-community-editor>.sod29-community-rich-wrap{border:1px solid var(--s29-line-strong);border-radius:6px;background:var(--community-input,var(--s29-panel))}
@@ -407,9 +397,12 @@
 .sod29-community-personal-menu[open]>summary{background:var(--s29-panel-soft)}
 .sod29-community-thread:has(.sod29-community-personal-menu[open]){position:relative;z-index:20}
 .sod29-community-personal-menu>summary:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:2px}
-.sod29-community-personal-options{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 6px);z-index:12;width:min(310px,76vw);padding:12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);box-shadow:0 12px 30px color-mix(in srgb,var(--s29-page) 50%,transparent);font-size:14px}
+.sod29-community-personal-options{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 6px);z-index:12;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;overflow-wrap:anywhere;padding:12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);box-shadow:0 12px 30px color-mix(in srgb,var(--s29-page) 50%,transparent);font-size:14px}
 .sod29-community-personal-options .sod29-actions{display:grid;margin:0;gap:6px}
 .sod29-community-personal-options small{display:block;white-space:normal;line-height:1.6}
+.sod29-community-personal-icons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.sod29-community-personal-icons>*{min-width:0;max-width:100%}
+.sod29-community-personal-icons .post-reading-save,.sod29-community-personal-icons .sod29-watch{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .sod29-community-thread-watch{border-top:1px solid var(--s29-line);margin-top:10px;padding-top:10px}
 .sod29-community-thread-watch p{margin:0 0 4px;color:var(--s29-muted);line-height:1.6}
 .sod29-community-watch-control>span{display:block;line-height:1.6}
@@ -419,9 +412,7 @@
    They no longer arrive as a separate block before a visible thread. */
 .sod29-community-thread-context{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:9px}
 .sod29-community-thread-context .sod29-community-activity-source{margin-top:0}
-.sod29-community-new-replies{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:var(--community-discovery,var(--s29-accent-text));font-size:14px}
-.sod29-community-new-replies>a{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 40%,transparent);background:color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 8%,transparent);color:inherit;font-size:inherit;text-decoration:none;overflow-wrap:anywhere}
-.sod29-community-new-replies>a:hover{text-decoration:underline}
+.sod29-community-reply-indicator{color:var(--community-discovery,var(--s29-accent-text));font-size:.65em;margin-inline-start:.4em}
 .sod29-community-account-replies{display:inline-flex;align-items:center;min-height:44px;color:var(--community-discovery,var(--s29-accent-text));font-size:14px;text-underline-offset:4px}
 
 /* One shared reading plane; the existing reply tree supplies the branches. */
@@ -494,9 +485,6 @@ a.sod29-community-pending-jump:hover,a.sod29-community-pending-jump:focus-visibl
 
 /* Top of the community for guests: two small buttons on the left, as in the old chat. */
 .sod29-community-auth-buttons{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
-.sod29-community-auth-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 18px;border-radius:12px;border:1px solid var(--s29-line-strong);background:var(--s29-panel-soft);color:var(--s29-ink);font-family:var(--s29-font-ui);font-size:14px;font-weight:600;line-height:1.4;text-decoration:none;white-space:nowrap}
-.sod29-community-auth-btn.is-signup{background:var(--community-action-fill,var(--s29-accent));color:var(--s29-on-accent);border-color:transparent}
-.sod29-community-auth-btn:focus-visible{outline:2px solid var(--s29-accent-text);outline-offset:2px}
 
 /* Open Graph link preview (shown only when the preview service answers). */
 .sod29-community-link-card.has-og{grid-template-columns:minmax(0,1fr);gap:0;padding:0;overflow:hidden;color:var(--s29-ink)}
@@ -1107,3 +1095,18 @@ a.sod29-tree-pin:hover,a.sod29-tree-pin:focus-visible{background:color-mix(in sr
     max-width:100%;
   }
 }
+.sod29-community-emoji-picker .r29-btn{font-size:22px}
+/* ZURIEL 27.11.2026: on a narrow screen the head panel is laid against the screen, not against its button: in RTL the button sits at the physical left,
+   so a 288px panel anchored to it ran past the right edge at 320px. Fixed to the screen with an 8px gutter on both sides (logical, so RTL and LTR agree). */
+@media(max-width:480px){
+  .sod29-community--full .sod29-community-head-menu .sod29-community-head-actions{
+    position:fixed;
+    inset-inline:8px;
+    inset-block-start:64px;
+    width:auto;
+    max-width:none;
+    max-height:calc(100dvh - 80px);
+  }
+}
+.sod29-community-reply-slot:empty{display:none}
+.sod29-community-reply-slot>.sod29-community-composer{margin-block:10px 0;position:static}

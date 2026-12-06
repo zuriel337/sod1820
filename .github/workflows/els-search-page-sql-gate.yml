@@ -5,6 +5,7 @@ name: ELS Search Page SQL
 # compares the one-call answers with the reviewed body, and rolls back to the exact previous body.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20261118090000_els_search_page_work_budget_v1.sql'
       - 'supabase/proposed/ROLLBACK_20261118090000_els_search_page_work_budget_v1.sql'
@@ -23,6 +24,7 @@ concurrency:
 
 jobs:
   els-search-page-sql:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:

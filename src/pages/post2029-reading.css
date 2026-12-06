@@ -376,6 +376,9 @@
   display:block;
   width:100%;
   max-height:440px;
+  /* The box is reserved before the poster loads, so the late poster never pushes the text down (CLS). */
+  aspect-ratio:16/9;
+  object-fit:contain;
   border-radius:16px;
   background:#000;
 }
@@ -1399,6 +1402,19 @@
 .sod29-reading-source :is(h1,h2,h3,h4)[style*="font-size"] :is(span,strong,b,font){font-size:clamp(20px,1.6vw + 12px,26px)!important;line-height:1.3!important}
 .sod29-reading-source :is(h1,h2,h3,h4) :is(span,strong,b,font)[style*="font-size"]{font-size:inherit!important}
 .sod29-reading-source img,.sod29-reading-source video,.sod29-reading-source iframe{max-width:100%;height:auto}
+/* Post video on a phone (ZURIEL 29.11.2026, S-64): a player keeps its own picture ratio and the width of the column. An embedded frame's ratio is
+   written by postReadingHtml2029 (aspect-ratio from its width/height), so height:auto follows the width instead of a frame's 150px default.
+   A WordPress video wrapper with a fixed inline width (<div class="wp-video" style="width:576px">) never runs past the column, which had cut the
+   player's left side and its controls. A stored video is never taller than most of the screen, so its controls are on screen with its picture;
+   its width follows its ratio (the width/height attributes). */
+.sod29-reading-source .wp-video{inline-size:auto!important;max-inline-size:100%!important}
+.sod29-reading-source video{max-block-size:80svh;object-fit:contain}
+/* Centred media rows (postArticleCore2029.js markPostMediaRows2029, ZURIEL 25.11.2026); a WordPress caption box is centred with them. */
+.sod29-reading-source [data-post-media-row="true"]{text-align:center!important}
+.sod29-reading-source [data-post-media-row="true"]>:is(img,video,iframe):only-child{display:block;margin-inline:auto}
+.sod29-reading-source :is(img,video,iframe)[data-post-media-row="true"]:not([data-duplicate-cover="true"]){display:block;margin-inline:auto}
+.sod29-reading-source a[data-post-media-row="true"]{display:block}
+.sod29-reading-source .wp-caption:not(.alignleft):not(.alignright){margin-inline:auto;max-inline-size:100%}
 .sod29-reading-post>.k29-pcm{width:min(1180px,100%);margin:18px auto;padding:10px 14px;border-radius:12px;gap:6px}
 .sod29-reading-post>.k29-pcm>ul>li{padding:8px 10px;border-radius:10px}
 .sod29-reading-post>.k29-pcm h2{font-size:15px}
@@ -1692,4 +1708,146 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
     box-sizing: border-box;
     padding: 2px;
   }
+}
+
+/* ONE opening for every Post (ZURIEL 25.11.2026): the Post's own image is a round medallion with a fine gold line above the title; without an image
+   the same gold ring carries a document mark. Document and page draw the same box (no jump). The image stays the only media: it is not repeated below. */
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
+  box-sizing:border-box;inline-size:88px;block-size:88px;width:88px;height:88px;max-height:none;aspect-ratio:1;margin:0 auto 4px;border-radius:50%;overflow:hidden;
+  border:1.5px solid color-mix(in srgb,var(--s29-brand-gold,#b8923a) 80%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--s29-brand-gold,#b8923a) 14%,transparent);
+  flex:none;align-self:center}
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
+  content:"";background:color-mix(in srgb,var(--s29-brand-gold,#b8923a) 8%,transparent) center/34px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8923a' stroke-width='1.6'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9.5 12h5M9.5 16h5'/%3E%3C/svg%3E")}
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-figure{height:100%;width:100%;border-radius:50%}
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;width:100%!important;object-fit:cover!important;border-radius:50%}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{inline-size:76px;block-size:76px;width:76px;height:76px}}
+/* A compact source opening leads directly into the authored timeline on mobile. */
+@media(max-width:760px){
+  .sod29-reading-post:has(.sod29-reading-source > .research-post-intro + [data-reading-timeline]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{display:none}
+}
+/* The frame's own ring above a Post is replaced by the medallion inside the opening (one medallion, not two). */
+.sod29-root.surface-post .sod29-page-intro .sod29-hero-visual{display:none}
+/* Clean Post (ZURIEL 25.11.2026): no side context column and no "how it works" slot around a Post (the Hall's calm). Elections and Bennett too (ZURIEL 25.11.2026). */
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post){display:contents}
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post)>.sod29-content{width:auto}
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post)>:not(.sod29-content){display:none}
+.sod29-root.surface-post .sod29-entry-orientation-slot:not(.is-in-header){display:none}
+.sod29-reading-post .sod29-reading-hero{width:min(790px,100%);margin-inline:auto}
+.sod29-post-admin-row{width:min(790px,100%);margin:14px auto;border:1px dashed color-mix(in srgb,var(--s29-brand-gold,#b8923a) 55%,transparent);border-radius:12px;padding:0 12px}
+.sod29-post-admin-row>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--s29-muted);font:600 14px/1.4 var(--s29-font-ui)}
+
+/* The Hall's calm for every Post (ZURIEL 25.11.2026): one hero for all (medallion, title, date, chips, details, one action row); the "how it works" mark in the Hall's quiet style. */
+.sod29-reading-post .sod29-post-actions-slot{min-block-size:44px;grid-column:1 / -1;margin-block-start:6px}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-actions{margin:0;inline-size:100%;min-inline-size:0}
+.sod29-reading-post .sod29-post-actions-slot .r29-btn{background:none;border:0;box-shadow:none;font-size:var(--s29-type-micro,14px)}
+.sod29-post-tags{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+.sod29-post-tags a{font-size:13px;color:var(--s29-accent-text,var(--s29-accent));text-decoration:none}
+.post-follow-panel{margin-block-start:8px;padding:10px 12px;border:1px solid var(--s29-line);border-radius:12px;background:var(--s29-panel-soft,var(--s29-panel))}
+.post-follow-panel .sod29-post-follow{margin:0;padding:0;border:0;background:none}
+.post-follow-panel .sod29-post-follow>h2{font-size:15px;margin:0 0 4px}
+.post-follow-panel .sod29-post-follow>p{margin:0 0 8px;font-size:13.5px}
+.post-follow-panel .sod29-post-follow-target h3{font-size:14.5px;margin:6px 0}
+/* the how-it-works mark: the Hall's quiet text button (no pill, no fill) */
+.sod29-reading-post .sod29-learn-mark-trigger{background:none!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 6px;font-size:var(--s29-type-micro,14px)}
+/* Natural sizes (ZURIEL 25.11.2026): a calm title, small chips in one wrapping row, one compact meta row, one slim action row. */
+.sod29-reading-post .sod29-reading-hero-copy>h1{font-size:clamp(21px,2.6vw,28px);line-height:1.32;margin-block:2px 0}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;grid-column:1 / -1}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{min-height:32px;padding:2px 10px;font-size:13px;gap:5px;inline-size:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat svg{inline-size:14px;block-size:14px}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details{grid-column:1 / -1;justify-self:center}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:44px}
+.sod29-reading-post .sod29-post-actions-slot{margin-block-start:0;display:flex;justify-content:center}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-action-row{justify-content:center;gap:2px}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-action-row .r29-btn{padding-inline:10px}
+.sod29-reading-post .sod29-reading-hero{padding-block:clamp(12px,2vw,18px)}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{font-size:12.5px;padding-inline:8px}}
+.sod29-reading-post .sod29-reading-hero-copy{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{display:flex;justify-content:center;order:5}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host:empty{display:none}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark,.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-entry-orientation-slot{display:block}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-trigger{grid-column:auto;grid-row:auto;justify-self:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details{order:4}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-actions-slot{order:6;inline-size:100%}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-learn-mark-disclosure,.sod29-reading-post .sod29-learn-mark-disclosure{grid-column:auto;max-width:520px;text-align:start}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-reading-byline{justify-content:center;text-align:center;margin:0}
+.sod29-reading-post .sod29-reading-byline{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}
+.sod29-reading-post .sod29-reading-modified{color:var(--s29-muted)}
+/* Post details, compact (ZURIEL 25.11.2026): small lines and small tags; nothing the hero already says. */
+.sod29-reading-post .sod29-post-details-body{display:grid;gap:4px;padding-block:6px;font-size:14px;line-height:1.6;text-align:center;justify-items:center}
+.sod29-reading-post .sod29-post-details-body p{margin:0}
+.sod29-reading-post .sod29-post-tags{justify-content:center}
+.sod29-reading-post .sod29-reading-source-line{font-weight:400;font-size:13px;color:var(--s29-muted)}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{gap:4px}.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{min-height:28px;font-size:12px;padding:1px 8px}}
+/* Touch targets 44×44 with compact looks (ZURIEL 25.11.2026): a small chip or tag keeps its small look and gets a full 44px press area; rows are spaced so the areas do not overlap. */
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{row-gap:16px}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat::after{content:"";position:absolute;inset-block:-8px;inset-inline:-4px}
+.sod29-post-tags{gap:0 4px}
+.sod29-post-tags a{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:6px}
+.sod29-post-tags a{min-inline-size:44px;justify-content:center}
+.sod29-post-details{max-inline-size:100%}
+.sod29-post-details-body .post-connections{
+  inline-size:min(100%,38rem);display:grid;justify-items:center;gap:.5rem;margin:0
+}
+.sod29-post-details-body .post-connections-group{min-inline-size:0;display:grid;justify-items:center;gap:.15rem}
+.sod29-post-details-body .post-connections .k29-cats{justify-content:center}
+.sod29-post-details-body .post-connections .k29-cat{
+  white-space:normal;line-height:1.4;max-inline-size:100%;min-inline-size:44px
+}
+.sod29-post-details-body .post-connection-finding{
+  box-sizing:border-box;display:flex;align-items:center;min-block-size:44px;inline-size:100%;
+  margin-block:3px;padding:.55rem .8rem;text-align:start;text-decoration:none;overflow-wrap:anywhere
+}
+.sod29-post-comments>details>summary{display:flex;align-items:center;min-block-size:44px}
+
+/* Page help sits where the Hall puts it (ZURIEL 26.11.2026): the inline-end corner of the opening, 14px from the top and 16px from the side, the same quiet "? מה זה?". */
+.sod29-reading-post .sod29-reading-hero{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{position:absolute;inset-block-start:13px;inset-inline-end:15px;z-index:5;display:block;order:0;width:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-entry-orientation-slot,
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark{display:block;position:static}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark.scope-surface{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{width:min(520px,calc(100vw - 32px));max-width:none;justify-self:auto;grid-column:auto;grid-row:auto}
+@media(max-width:760px){
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{
+    position:static;order:3;inline-size:100%;min-inline-size:0;text-align:center
+  }
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{
+    position:static;inline-size:min(100%,520px);box-sizing:border-box;margin-inline:auto
+  }
+  /* The authored timeline can start sooner when its closed disclosures share one row. */
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
+    display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;column-gap:10px
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
+    grid-column:1 / -1;order:0
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
+    grid-column:1;grid-row:4
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
+    grid-column:2;grid-row:4
+  }
+}
+@media(max-width:360px){
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-grid>.sod29-reading-cover{
+    inline-size:60px;block-size:60px;width:60px;height:60px
+  }
+}
+
+/* Public connections: one compact row before the continue-reading line, in the Post's own chip language. Every chip is a 44px target and the rows touch without overlapping:
+   the pill is drawn 32px high inside it. */
+.post-connections{width:min(790px,100%);margin:14px auto 4px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.post-connections-kicker{color:var(--s29-muted);font-size:var(--s29-type-micro,14px);font-weight:600}
+.post-connections .k29-cats{display:flex;flex-wrap:wrap;gap:0 6px;min-width:0}
+.post-connections .k29-cat{min-height:44px;padding:0 14px;border:0;background:none;font-size:13px;gap:6px;inline-size:auto;position:relative;isolation:isolate}
+.post-connections .k29-cat::before{content:"";position:absolute;inset:6px 0;z-index:-1;border:1px solid var(--s29-line);border-radius:999px;background:var(--s29-panel-soft)}
+.post-connections .k29-cat:hover::before{border-color:var(--s29-brand-gold)}
+.post-connections .k29-cat b{font-weight:700;color:var(--s29-accent-text)}
+@media(max-width:760px){
+  .post-connections{flex-wrap:nowrap}
+  .post-connections-kicker{flex:none}
+  .post-connections:not(.is-open) .k29-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .post-connections .k29-cat{flex:none;white-space:nowrap}
 }

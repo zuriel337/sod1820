@@ -82,29 +82,30 @@ test('guest home: timer opens the existing sheet; dismissal survives navigation 
   } finally { await f.close(); }
 });
 
-test('desktop original Post address: scrolling does not open the invitation; half a minute on the page does, whatever the scroll', { timeout: 60000 }, async () => {
+// ZURIEL 29.11.2026: a direct entry to a Post shows its content at once; the site-updates window opens on a Post only at the reader's own
+// initiative (the footer "עדכונים" entry). The half-minute invitation stays on the other reading pages (the guest home test above).
+test('desktop original Post address: no invitation opens by itself, after a deep scroll or a long stay', { timeout: 60000 }, async () => {
   const f = await open({ path: '/' + SLUG, width: 1280 });
   try {
     await f.page.locator('article [data-public-post-id]').waitFor();
     assert.equal(await sheet(f.page).count(), 0);
     await f.page.evaluate(() => window.scrollTo({ top: 2500, behavior: 'instant' }));
     await f.page.clock.fastForward(20000);
-    assert.equal(await sheet(f.page).count(), 0, 'no pixel trigger: a deep scroll before half a minute opens nothing');
-    await f.page.clock.fastForward(11000);
-    await sheet(f.page).waitFor();
+    assert.equal(await sheet(f.page).count(), 0, 'no pixel trigger');
+    await f.page.clock.fastForward(61000);
+    assert.equal(await sheet(f.page).count(), 0, 'a Post never opens the invitation by itself, however long the stay');
   } finally { await f.close(); }
 });
 
-test('a slow original Post qualifies only after its public content resolves', { timeout: 60000 }, async () => {
+test('a slow original Post: no invitation opens by itself, before or after the content resolves', { timeout: 60000 }, async () => {
   const f = await open({ path: '/' + SLUG, holdPost: true });
   try {
     await f.page.clock.fastForward(31000);
-    assert.equal(await sheet(f.page).count(), 0, 'loading is not a public Post');
+    assert.equal(await sheet(f.page).count(), 0, 'loading');
     f.releasePost();
     await f.page.locator('article [data-public-post-id]').waitFor();
-    // The entry may mount the Post shell only after resolution, starting its timer then.
-    await f.page.clock.fastForward(31000);
-    await sheet(f.page).waitFor();
+    await f.page.clock.fastForward(61000);
+    assert.equal(await sheet(f.page).count(), 0, 'resolved Post');
   } finally { await f.close(); }
 });
 

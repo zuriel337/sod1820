@@ -2,11 +2,12 @@ import { legacyArchiveContinuation2029 } from "../../src/lib/legacyArchiveContin
 import { readFile } from "node:fs/promises";
 import deploymentConfig from "../vercel.json" with { type: "json" };
 import ogHandler from "../../api/og.js";
-import { PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
-import { withArticleFirst2029 } from "./article-first.js";
+import { LEGACY_UPLOAD_PREFIX, LEGACY_UPLOAD_CDN_SECONDS, legacyUploadTarget } from "../legacy-upload-redirect.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
+import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
-import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029 } from "../first-words.js";
-import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized } from "../authorization.js";
+import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
+import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild } from "../authorization.js";
 
 export function requestOrigin(req) {
   const host = req.headers?.host;
@@ -121,11 +122,44 @@ export function pageDocumentCdnHeaders(path, policy = PAGE_DOCUMENT_CDN_CACHE) {
   };
 }
 
+// NUMBER_DOCUMENT_CDN_CACHE (S-62, stage 2, STAGED AND OFF: nothing is kept until ZURIEL switches NUMBER_DOCUMENT_CDN_ENABLED on, after the
+// stage 1 measurement). The extension of the two classes above to /number/<number or phrase>. It is the same document for every reader (the handler
+// reads no cookie, header or account), but unlike the Post, the Home and the chat it is built from live rows, so three more conditions apply:
+//  - only a document that carries its first words ("served") is kept: a document that went out without them (a read that missed its deadline, or
+//    no public row) is never kept, so a slow moment cannot become the kept answer;
+//  - the bound is the one the first words already have per instance (5 minutes fresh, then used once while it refreshes); a number or phrase that
+//    is hidden leaves the kept copy within FRESH + STALE, and a purge by tag (number-document) is possible at any time;
+//  - measured 26.11.2026 (quiet hour 07:00-08:00 UTC) the repeat rate of these addresses within an hour is 1-2%, and a crawl walks distinct
+//    addresses, so the saving is small; it is staged for the day the measurement shows repeats, not as the first step.
+export const NUMBER_DOCUMENT_CDN_ENABLED = false;
+export const NUMBER_DOCUMENT_CDN_CACHE = Object.freeze({ version: "number-cdn-v1", freshSeconds: 300, staleSeconds: 60, tag: "number-document" });
+export function numberDocumentCdnCacheable({ method, status, state, temporarilyClosed = false, search = "", originalDocument, post, fresh = false, path = "", wordsState } = {}, enabled = NUMBER_DOCUMENT_CDN_ENABLED) {
+  return enabled === true && !fresh && /^\/number\/[^/]+$/.test(path) && (method === "GET" || method === "HEAD") && status === 200 && state === "public"
+    && !temporarilyClosed && originalDocument === true && !search && post == null && wordsState === "served";
+}
+export function numberDocumentCdnHeaders(path, policy = NUMBER_DOCUMENT_CDN_CACHE) {
+  return {
+    "Vercel-CDN-Cache-Control": `max-age=${policy.freshSeconds}, stale-while-revalidate=${policy.staleSeconds}`,
+    "Vercel-Cache-Tag": `${policy.tag},${policy.tag}-${/^\/number\/\d+$/.test(path) ? "number" : "phrase"}`,
+    "X-Sod-Document-Cache": policy.version,
+  };
+}
+
+// This file is immutable for the life of this deployment instance. Failed
+// reads can be retried, and no post content or metadata is kept here.
+let builtDocument;
+function readBuiltDocument() {
+  return builtDocument ??= readFile(new URL("../.generated/2029.html", import.meta.url), "utf8").catch(error => {
+    builtDocument = null;
+    throw error;
+  });
+}
+
 // Dependency injection remains a local synthetic test seam. Hosted admission
 // uses only the exact generated protected-review receipt; no request selects it.
 export function publicReadingDocumentHandler({ authorized = deploymentAuthorized, indexable = publicIndexingAllowed,
-  readDocument = () => readFile(new URL("../.generated/2029.html", import.meta.url), "utf8"),
-  metadataHandler = ogHandler, articleFirst = withArticleFirst2029,
+  readDocument = readBuiltDocument,
+  metadataHandler = ogHandler, articleFirst = withColdArticleFirst2029,
   // A caller that replaces the metadata owner (a local synthetic test seam) gets no live reader unless it names one.
   firstWords = metadataHandler === ogHandler ? firstWordsFacts2029 : async () => null } = {}) {
   return async (req, res) => {
@@ -161,6 +195,20 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res.status(404).send(req.method === "HEAD" ? "" : "Asset not found.");
     }
+    if (path.startsWith(LEGACY_UPLOAD_PREFIX)) {
+      // S-56: an old WordPress image address goes to its stored public copy in one permanent hop (legacy-upload-redirect.js). Any other
+      // address continues exactly as before (the same not-found document). The allow list is read only here, never for an ordinary document;
+      // each redirect is confirmed against the live public Posts. Privacy before cache (ZURIEL 25.11.2026): the browser never keeps the
+      // redirect (no-store, so a later publication change is never bypassed by a remembered 308); only the platform CDN keeps it, for the
+      // same short window as a Post document (LEGACY_UPLOAD_CDN_SECONDS), with no stale serving.
+      const target = await legacyUploadTarget(path).catch(() => null);
+      if (target) {
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Vercel-CDN-Cache-Control", `max-age=${LEGACY_UPLOAD_CDN_SECONDS}`);
+        res.setHeader("Location", target);
+        return res.status(308).send(req.method === "HEAD" ? "" : "Moved permanently.");
+      }
+    }
     if (/^\/(?:audio\/|data\/user\/|wp-content\/plugins\/gallery-images\/style\/)/.test(path)) {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");return res.status(404).send(req.method === "HEAD" ? "" : "Public asset not found.");
     }
@@ -175,14 +223,15 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
     }
     try {
       const search = originalDocument ? originalSearch : new URLSearchParams(Object.entries(query).filter(([key]) => key !== "path")).toString();
+      const heichalShell = worldHeichalReviewBuild() && isHeichalWorkspacePath(path);
       const continuation = sourceDocumentContinuation(path, search) || legacyArchiveContinuation2029(path, search)
-        || publicReadingContinuation(path, search) || retiredCollectionContinuation(path, search);
+        || (!heichalShell && publicReadingContinuation(path, search)) || retiredCollectionContinuation(path, search);
       if (continuation) {
         const target = new URL(continuation, origin);
         res.setHeader("Location", target.pathname + target.search + target.hash);
         return res.status(308).send("");
       }
-      const state = publicReadingPath(path, { search });
+      const state = heichalShell ? "closed" : publicReadingPath(path, { search });
       const closed = ["closed", "missing", "service-closed"].includes(state);
       let metadata = "", metadataLocation = null, status = state === "missing" ? 404 : 200;
       // Closed and unknown addresses never invoke unrelated/private readers.
@@ -194,9 +243,11 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       // First words (first-words.js): read beside the metadata, never after it, so the document does not wait longer than it does today
       // for the slower of the two; a closed, unknown or account address reads nothing.
       const wordsRead = state === "public" && originalDocument ? Promise.resolve().then(() => firstWords(metadataPath, { search })).catch(() => null) : Promise.resolve(null);
-      await metadataHandler({ ...req,
+      const metadataRead = metadataHandler({ ...req,
         publicReadingArticleSource: row => { admittedPost = row; },
         publicReadingFirstWords: facts => { admittedWords = facts; },
+        // The one read of a number's anchor, shared with the first words (a number document reads number_anchors once).
+        publicReadingNumberAnchor: value => numberAnchorRows2029(value),
         publicFoundationPreview: true,
         publicReadingRelease: PUBLIC_READING_PROFILE_ID,
         publicReadingProductionArtifact: true,
@@ -206,6 +257,10 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
         publicRequestedPath: path,
         query: { ...query, path: metadataPath, crawler: "search" },
       }, { setHeader(name,value) { if (name.toLowerCase() === "location") metadataLocation = value; }, status(code) { if (!closed) status = code; return this; }, send(value) { metadata = String(value); } });
+      const templateRead = Promise.resolve().then(readDocument);
+      // Redirects and failed metadata can return without using the template.
+      void templateRead.catch(() => {});
+      await metadataRead;
       if (status === 308 && metadataLocation) {
         const target = new URL(metadataLocation, origin);
         // Only the approved Forum identity reader may emit this continuation.
@@ -217,10 +272,10 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       }
       if (status >= 500) throw new Error("public_source_unavailable");
       // A feature area closed only until it reopens soon is answered 503 + Retry-After and keeps its indexable state.
-      const temporarilyClosed = state === "closed" && publicTemporarilyClosed(path, search);
+      const temporarilyClosed = state === "closed" && !heichalShell && publicTemporarilyClosed(path, search);
       const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
-      const firstDocument = articleFirst(await readDocument(), { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
+      const firstDocument = await articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
       res.setHeader("X-Sod-Article-First", firstDocument.state);
       // Only a page that is answered 200 and is not a Post document gets first words; any failure leaves the document as it is today.
       const words = status === 200 && !closed && !admittedPost ? withFirstWords2029(firstDocument.html, firstWordsHtml2029(admittedWords || await Promise.race([wordsRead, new Promise(resolve => setTimeout(resolve, firstWordsGraceMs2029(metadataPath), null))]) || numberWordsInFlight2029(metadataPath, search) || firstWordsStaticFacts2029(metadataPath))) : { html: firstDocument.html, state: "not-eligible" };
@@ -234,7 +289,8 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       if (path.replace(/\/+$/, "") === "/unsubscribe") res.setHeader("Referrer-Policy", "no-referrer");
       const keep = { method: req.method, status, state, temporarilyClosed, search, originalDocument, post: admittedPost, articleFirst: firstDocument.state, fresh, path };
-      const cdnHeaders = postDocumentCdnCacheable(keep) ? postDocumentCdnHeaders(admittedPost) : pageDocumentCdnCacheable(keep) ? pageDocumentCdnHeaders(path) : {};
+      const cdnHeaders = postDocumentCdnCacheable(keep) ? postDocumentCdnHeaders(admittedPost) : pageDocumentCdnCacheable(keep) ? pageDocumentCdnHeaders(path)
+        : numberDocumentCdnCacheable({ ...keep, wordsState: words.state }) ? numberDocumentCdnHeaders(path) : {};
       for (const [name, value] of Object.entries(cdnHeaders)) res.setHeader(name, value);
       return res.status(status).send(req.method === "HEAD" ? "" : html);
     } catch {

@@ -18,26 +18,58 @@ const book = changes => ({ id: "book-id", type: "book", label: "אהבת תור�
 const boundBook = changes => book({ source_ref_prefixes: ["book:hebrewbooks:5635", "hebrewbooks:5635"], identity_tiers: { digital_object: { mime: "application/pdf", bucket: "gallery", path: "Book/Hebrewbooks_org_5635.pdf" } }, ...changes });
 
 test("public cipher query always requires canonical published/public and omits private/review payloads", () => {
-  const list = publicLibraryQuery2029({ kind: "codes", q: ' תורה%,_(secret)" ', limit: 5000, offset: -1 });
+  const list = publicLibraryQuery2029({ kind: "codes", q: ' תורה%,_(secret)" ', sort: "quality", limit: 5000, offset: -1 });
   assert.deepEqual(list.eq, { status: "published", visibility: "public" });
   assert.equal(list.pageSize, 48); assert.equal(list.offset, 0);
   assert.equal(list.or.length, 1);
   assert.ok(!list.or[0].includes("(secret)"));
-  assert.doesNotMatch(list.select, /positions|engine_detail|owner_user_id|self_published/);
+  assert.doesNotMatch(list.select, /(?:^|,)positions(?:,|$)|engine_detail|owner_user_id|self_published|findings/);
+  assert.match(list.select, /quality_stars:positions->quality->stars/);
+  assert.match(list.select, /saved_shape:positions->>shapeUrl/);
+  assert.deepEqual(list.order.slice(0, 2), [["positions->quality->stars", false, false], ["positions->quality->score", false, false]]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "rarity" }).order[0], ["positions->quality->rarity", false, false]);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "anchor", anchor: "583" }).or, ["primary_number.eq.583,anchor_numbers.cs.{583}"]);
+  assert.equal(publicLibraryQuery2029({ anchor: "583,0" }), null);
   const detail = publicLibraryQuery2029({ kind: "codes", slug: "published-cipher" });
   assert.equal(detail.eq.slug, "published-cipher");
   assert.equal(detail.limit, 2);
   assert.match(detail.select, /saved_shape:positions->>shapeUrl/);
-  assert.doesNotMatch(detail.select, /engine_detail|owner_user_id|self_published/);
+  assert.match(detail.select, /,self_published,/);
+  assert.doesNotMatch(detail.select, /(?:^|,)engine_detail(?:,|$)|owner_user_id/);
+  assert.match(detail.select, /proof_dir:engine_detail->>dir/);
   assert.deepEqual(publicLibraryQuery2029({ collection: "research" }).eq, { status: "published", visibility: "public", source: "research" });
 });
 
-test("drafts, owner-only and self-published candidates never become public continuations", async () => {
-  for (const invalid of [cipher({ status: "draft", self_published: true }), cipher({ status: "pending" }), cipher({ visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
-    assert.equal(projectPublicCipher2029(invalid), null);
+test("latest ciphers keep the publication and home visibility gates and use only the canonical date", () => {
+  const latest = publicLibraryQuery2029({ kind: "codes", collection: "latest", sort: "quality", limit: 6 });
+  assert.deepEqual(latest.eq, { status: "published", visibility: "public" });
+  assert.deepEqual(latest.not, [["home_hidden", "is", true]]);
+  assert.deepEqual(latest.order, [["created_at", false, false], ["id", false]]);
+  assert.equal(latest.limit, 7);
+  assert.equal(publicLibraryQuery2029({ sort: "date" }).not, undefined);
+  assert.deepEqual(publicLibraryQuery2029({ sort: "date" }).order, latest.order);
+});
+
+test("lists never show page-level ciphers; a private, hidden or malformed row never becomes a public continuation", async () => {
+  // Lists and collections are the central library only (approved).
+  assert.equal(projectPublicCipher2029(cipher({ status: "draft", self_published: true })), null);
+  assert.equal(projectPublicCipher2029(cipher({ status: "pending" })), null);
+  for (const invalid of [cipher({ status: "hidden" }), cipher({ visibility: "private" }), cipher({ status: "draft" }), cipher({ status: "draft", visibility: "private" }), cipher({ visibility: null }), cipher({ slug: "../private" })]) {
+    assert.equal(projectPublicCipher2029(invalid, { detail: true }), null);
     assert.equal(await fetchPublicLibraryItem2029("codes", "published-cipher", { readRows: async () => [invalid] }), null);
   }
   assert.equal(await fetchPublicLibraryItem2029("codes", "bad%2fslug", { readRows: () => { throw new Error("must not read"); } }), null);
+});
+
+test("ZURIEL 26.11.2026: a cipher its owner shows on their own page is public on its permanent address (no approval), the central library stays approval-only", async () => {
+  const page = projectPublicCipher2029(cipher({ status: "draft", self_published: true }), { detail: true });
+  assert.equal(page.tier, "page");
+  assert.equal(page.href, "/codes/published-cipher");
+  assert.equal(projectPublicCipher2029(cipher({}), { detail: true }).tier, "library");
+  const detail = publicLibraryQuery2029({ kind: "codes", slug: "published-cipher" });
+  assert.deepEqual(detail.eq, { visibility: "public", slug: "published-cipher" });
+  assert.deepEqual(detail.or, ["status.eq.published,self_published.eq.true"]);
+  assert.deepEqual(publicLibraryQuery2029({ kind: "codes" }).eq, { status: "published", visibility: "public" });
 });
 
 test("one canonical record stays one source; annotations do not invent source counts or verification", () => {
@@ -50,6 +82,24 @@ test("one canonical record stays one source; annotations do not invent source co
   assert.equal(projected.matrixState, "saved_image");
   assert.deepEqual(projected.exactLocator, { corpusId: "torah", startIndex: 100, skip: 1820, direction: "fwd" });
   assert.doesNotMatch(JSON.stringify(projected), /private_note|verified|stars|owner_user_id|sourceCount|hidden/);
+});
+
+test("only public details expose the recorded anchor numbers and the library can filter by any of them", () => {
+  const row = cipher({ primary_number: 1820, anchor_numbers: [1820, "1359", 1359, "", "2+2", null] });
+  assert.deepEqual(projectPublicCipher2029(row, { detail: true }).anchorNumbers, [1820, 1359]);
+  assert.equal(projectPublicCipher2029(row).anchorNumbers, undefined);
+  assert.equal(projectPublicCipher2029({ ...row, visibility: "private" }, { detail: true }), null);
+  assert.deepEqual(publicLibraryQuery2029({ anchor: 1359 }).or, ["primary_number.eq.1359,anchor_numbers.cs.{1359}"]);
+});
+
+test("a legacy direction requires exact matching engine evidence on the public detail", () => {
+  const row = cipher({ direction: "down", proof_engine: "fn_els_search", proof_dir: "1", proof_position_base: "0",
+    proof_start_index: "100", proof_skip: "1820", proof_corpus_id: "torah", proof_term: "תורה" });
+  const item = projectPublicCipher2029(row, { detail: true });
+  assert.equal(item.direction, "fwd");
+  assert.deepEqual(item.exactLocator, { corpusId: "torah", startIndex: 100, skip: 1820, direction: "fwd" });
+  assert.equal(projectPublicCipher2029({ ...row, proof_start_index: "101" }, { detail: true }).exactLocator, null);
+  assert.equal(projectPublicCipher2029(row).exactLocator, null);
 });
 
 test("signed, private, expired-token and external media URLs are never used as saved source images", () => {

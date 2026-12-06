@@ -1,3 +1,4 @@
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { GALLERY_CATALOG_INTRO } from "../lib/galleryCatalogIntro2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -8,7 +9,6 @@ import RealityStreamFollow2029 from "../components/research/RealityStreamFollow2
 import { RealityRiver2029 } from "../components/research/RealityRiver2029.jsx";
 import { worldMediaPublicShare } from "../lib/research/worldFindingShare.js";
 import { SourceMethodResearch } from "../components/research/Revelation1237Gate2029.jsx";
-import WorldZviSourceFindings2029 from "../components/research/WorldZviSourceFindings2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { getImagesByGallery, getGalleriesOverview, getRealityHints, searchArchiveOcrIds } from "../lib/supabaseApi2029.js";
 import { fetchGallerySourceContext } from "../lib/research/entityHubProjection.js";
@@ -25,6 +25,7 @@ import { galleryImageFragment2029 } from "../lib/legacyArchiveContinuation2029.j
 import { canonicalMediaPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import "./gallery2029.css";
 
+const WorldZviSourceFindings2029 = React.lazy(() => import("../components/research/WorldZviSourceFindings2029.jsx"));
 const readWindow = (options) => loadPublicGallerySourceWindow({ ...options,
   listGalleryImages: (id) => getImagesByGallery(id, { publicSourceOnly: true, throwOnError: true }),
   fetchSourceContext: fetchGallerySourceContext });
@@ -174,11 +175,15 @@ function GalleryInlineVideo({ src, poster, title, children }) {
 function GalleryImageCard({ item, index, selected, opening, error, onRemember, onOpenExpression, onSelect }) {
   const location = useLocation();
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const [depthVisited, setDepthVisited] = useState(false);
   const p = item.legacyPlacement;
   const source = gateSourcePresentation(item);
   const slotKey = `gallery-source-${item.galleryImageId}`;
   const title = publicMediaTitle(p.originalName);
   const caption = publicMediaCaption(p.originalCaption);
+  const readingHref = new URLSearchParams(location.search).get("flow") === "1"
+    ? galleryReadingHref2029(location.search, { galleryId: p.wpGalleryId, imageId: item.galleryImageId })
+    : gallerySourceHref2029(p.wpGalleryId, item.galleryImageId);
   const share = worldMediaPublicShare(item, { origin: typeof window !== "undefined" ? window.location.origin : null });
   const storedVideoUrl = item.intrinsic.representation.storedVideoUrl;
   const media = storedVideoUrl && publicStorageMedia(storedVideoUrl);
@@ -209,13 +214,15 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
         <span className="g29-number-label">המספרים שסומנו</span><div className="g29-tags">{source.numbers.slice(0, 3).map(numberLink)}</div>
         {source.numbers.length > 3 ? <details className="g29-more-numbers"><summary>עוד {source.numbers.length - 3} מספרים</summary><div className="g29-tags">{source.numbers.slice(3).map(numberLink)}</div></details> : null}
       </div> : null}
-      <details className="g29-depth" onToggle={(event) => { if (event.currentTarget.open) onSelect(item); }}>
+      <details className="g29-depth" onToggle={(event) => {
+        if (event.currentTarget.open) { setDepthVisited(true); onSelect(item); }
+      }}>
         <summary><span>לגלות עוד</span><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="m9 3-6 6M3 3v6h6" /></svg></summary>
         <div className="g29-depth-body">
-          <WorldZviSourceFindings2029 key={item.sourceRef} scope="all" sourceRef={item.sourceRef}
-            returnTo={new URLSearchParams(location.search).get('flow')==='1'
-              ?galleryReadingHref2029(location.search,{galleryId:p.wpGalleryId,imageId:item.galleryImageId})
-              :gallerySourceHref2029(p.wpGalleryId,item.galleryImageId)} onFindingOpen={()=>onRemember(item)} />
+          {depthVisited ? <React.Suspense fallback={<p role="status">פותח את כלי העיון…</p>}>
+            <WorldZviSourceFindings2029 key={item.sourceRef} scope="all" sourceRef={item.sourceRef}
+              returnTo={readingHref} onFindingOpen={()=>onRemember(item)} exactSourceReturn={() => readingHref} />
+          </React.Suspense> : null}
           {source.numbers.length ? <p className="g29-note">המספרים הם תיוגים שמורים של התמונה. אפשר לעיין בהם; הם אינם אישור לחישוב או לחיבור.</p> : null}
           <div className="rv"><SourceMethodResearch item={item} slotKey={slotKey} sectionId={slotKey} publicCopy
             readProfile={fetchNumberMethodProfile} onOpenExpression={(row, origin) => onOpenExpression(item, row, origin)}
@@ -505,6 +512,6 @@ export default function Gallery2029Page() {
   }, [location.pathname, location.search]);
   const params = new URLSearchParams(location.search);
   const image = params.get("image") ?? galleryImageFragment2029(location.hash);
-  return <Sod2029Shell surface="world" title="גלריות" introVariant="none">{params.has("gallery") ? <GalleryBody />
+  return <Sod2029Shell surface="world" symbol={<NavigationIcon2029 name="gallery" />} title="גלריות" introVariant="none" pageOwnsEmblem>{params.has("gallery") ? <GalleryBody />
     : image ? <GalleryImageLocation key={image} imageId={image} /> : <GalleryCatalogBody />}</Sod2029Shell>;
 }

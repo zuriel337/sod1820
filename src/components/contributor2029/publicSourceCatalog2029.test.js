@@ -81,7 +81,10 @@ test("Tzvi loader calls the canonical SOURCE_LIBRARY wrapper; entry reads only a
       maybeSingle:()=>Promise.resolve({data:identity}),
       range:()=>{const data=table==="channel_updates"?sources.filter(r=>filters.every(f=>f(r))):table==="world_contributor_research_v2"?[promoted]:[];return Promise.resolve({data,count:data.length});}};
     return b;
-  },rpc(name){calls.push(`rpc:${name}`);throw new Error("lexical_lookup_was_requested");}};
+  },rpc(name){calls.push(`rpc:${name}`);
+    // The one bounded public reader the page adds: the writer's gematria discoveries (writer_public_material_v1). Anything else is a lexical lookup.
+    if(name==="writer_public_material_v1")return Promise.resolve({data:[],error:null});
+    throw new Error("lexical_lookup_was_requested");}};
   const view=await loadPublicContributor2029("tzvi-opoc",{publicClient:()=>client});
   assert.equal(view.kind,"source_catalog");
   // research is loaded as the promoted tree slice, not deferred; the model still maps a deferred projection to true
@@ -89,7 +92,7 @@ test("Tzvi loader calls the canonical SOURCE_LIBRARY wrapper; entry reads only a
   assert.equal(sourceCatalogFixtureView().catalog.researchDeferred,true);
   assert.equal(view.catalog.recentItems.length,20);
   assert.equal(calls.includes("research_objects"),false);
-  assert.equal(calls.some(call=>call.startsWith("rpc:")),false);
+  assert.deepEqual(calls.filter(call=>call.startsWith("rpc:")),["rpc:writer_public_material_v1"]);
   assert.ok(researchReads.length>0);
   for(const read of researchReads){
     assert.deepEqual(read.filters.filter(f=>f[0]==="eq"&&f[1]==="status"),[["eq","status","canonical"]]);
@@ -129,14 +132,14 @@ test("article load failure keeps native sources and signals incomplete catalogue
   assert.deepEqual(view.catalog.items,base.catalog.items);
 });
 
-test("Tzvi loader composes only post metadata alongside the canonical source catalogue",async()=>{
+test("Tzvi loader composes only post metadata and the canonical gematria discoveries alongside the canonical source catalogue",async()=>{
   const identity={...catalogFixtureIdentity,public_visibility:"public"};
   const client={from(){const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:identity})};return q;}};
   const view=await loadPublicContributor2029("tzvi-opoc",{publicClient:()=>client,
     projectionReader:async()=>({mode:"public_view",contributor:identity,availability:{},sourceGroups:[]}),
     catalogReader:async(slug,options)=>{await options.findingsReader(slug,{mode:"public_view"});return sourceCatalogFixture();},
     publicationReader:async(row,options)=>{
-      assert.equal(row.id,identity.id);assert.equal(options.client,client);assert.deepEqual(options.families,["posts"]);
+      assert.equal(row.id,identity.id);assert.equal(options.client,client);assert.deepEqual(options.families,["posts","gematria"]);
       return{posts:{rows:[{id:5000,slug:"article",title:"Article",date:"2026-01-01"}],complete:true,availability:"ok"}};
     }});
   assert.ok(view.catalog.items.some(item=>item.sourceRef==="posts:5000"));

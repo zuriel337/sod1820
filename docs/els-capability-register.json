@@ -1,0 +1,4466 @@
+{
+ "as_of": "2026-11-26",
+ "base": "f6f1051d3",
+ "source": "docs/els-capability-audit.md section 13 (disposition) + section 4 (names)",
+ "vocabulary": [
+  "LIVE",
+  "PARTIAL",
+  "PARKED",
+  "SUPERSEDED",
+  "NEVER",
+  "UNKNOWN",
+  "UNREACHABLE"
+ ],
+ "summary": {
+  "LIVE": 45,
+  "NEVER": 1,
+  "PARKED": 5,
+  "PARTIAL": 6,
+  "SUPERSEDED": 4,
+  "UNKNOWN": 1,
+  "UNREACHABLE": 23
+ },
+ "capabilities": [
+  {
+   "id": "A01",
+   "family": "A",
+   "name": "Pan / drag",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "enablePan"
+    },
+    {
+     "file": "src/components/experience2029/ElsFoldedMatrix2029.jsx",
+     "symbol": "useMatrixDrag"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A02",
+   "family": "A",
+   "name": "Pinch zoom",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "zoom-pinch"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "onZoomChange"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:zoom-pinch",
+   "tests": [
+    "test/els-matrix-side-rail.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A03",
+   "family": "A",
+   "name": "Zoom − / +",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "setZoom"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "zoom-in"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:zoom-in",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs",
+    "test/els-matrix-side-rail.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A04",
+   "family": "A",
+   "name": "Fit to screen",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "fitMatrixToScreen"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "fit-toggle"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:fit-toggle",
+   "tests": [
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A05",
+   "family": "A",
+   "name": "Focus / center on axis",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "centerMain"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: centering and fit exist in the native matrix (unverified)"
+    }
+   }
+  },
+  {
+   "id": "A06",
+   "family": "A",
+   "name": "Tap letter → exact location",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "locateLetter"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "letter-context"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:letter-context",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A07",
+   "family": "A",
+   "name": "Theme — Royal dark",
+   "disposition": "SUPERSEDED",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "2029 frame themes replace the engine themes; names Day/Parchment/Night not verified on the cipher surface",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "theme",
+     "canvas-card",
+     "body-class"
+    ],
+    "removal": "migrate-first",
+    "detail": "Engine theme button (royal). SUPERSEDED in the table, but still drives st.theme, the three canvas card builders and the Classic UI.",
+    "plan": {
+     "slice": "S6",
+     "note": "retire with the engine themes once the card renderer (S3) has replaced them"
+    }
+   }
+  },
+  {
+   "id": "A08",
+   "family": "A",
+   "name": "Theme — Classic light",
+   "disposition": "SUPERSEDED",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "same as A07",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "theme",
+     "canvas-card",
+     "body-class"
+    ],
+    "removal": "migrate-first",
+    "detail": "Engine theme button (classic/light); same dependency as A07.",
+    "plan": {
+     "slice": "S6",
+     "note": "retire with the engine themes once the card renderer (S3) has replaced them"
+    }
+   }
+  },
+  {
+   "id": "A09",
+   "family": "A",
+   "name": "Theme — Parchment (קלף)",
+   "disposition": "SUPERSEDED",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "same as A07",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "theme",
+     "canvas-card",
+     "body-class"
+    ],
+    "removal": "migrate-first",
+    "detail": "Engine theme button (klaf/parchment); same dependency as A07.",
+    "plan": {
+     "slice": "S6",
+     "note": "retire with the engine themes once the card renderer (S3) has replaced them"
+    }
+   }
+  },
+  {
+   "id": "A10",
+   "family": "A",
+   "name": "Niqqud display",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "ensureNiqqud"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "niqqud-toggle"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:niqqud-toggle",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A11",
+   "family": "A",
+   "name": "Color findings (palette)",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "colorSets"
+    },
+    {
+     "file": "src/components/experience2029/elsFindingColors2029.js",
+     "symbol": "nextFindingColor"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "finding-colors"
+    ],
+    "removal": "migrate-first",
+    "detail": "Engine assigns 12 legacy slot colours that are stored in saved findings; the 2029 matrix projects them through projectFindingColor, the card builders do not.",
+    "plan": {
+     "slice": "S3",
+     "note": "the renderer applies projectFindingColor at draw time; stored slot colours stay as data"
+    }
+   }
+  },
+  {
+   "id": "A12",
+   "family": "A",
+   "name": "Change finding color",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "recomputeWords"
+    },
+    {
+     "file": "src/components/TzofenEmbed.jsx",
+     "symbol": "update-findings"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "update-findings",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-browser-truth-census.test.mjs",
+    "test/els-host-bridge.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "colour choice reaches update-findings; the picker click path was not traced",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "finding-colors"
+    ],
+    "removal": "migrate-first",
+    "detail": "Colour change reaches update-findings with engine slot colours; the 2029 projection is presentation only.",
+    "plan": {
+     "slice": "S3",
+     "note": "same projection; the picker path is traced in S1"
+    }
+   }
+  },
+  {
+   "id": "A13",
+   "family": "A",
+   "name": "Show / hide axis",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "hideMain"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "axis-visibility"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:axis-visibility",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-matrix-share.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A14",
+   "family": "A",
+   "name": "Draw finding line",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "lineContextCells"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "LineExplorer"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:line-context",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "note": "absorbed: native line explorer replaces the classic line strip",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A15",
+   "family": "A",
+   "name": "Expand finding",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "controlNativeOccurrence"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "occurrence-select"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:occurrence-select",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "absorbed: native hit list replaces buildOccPanel",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A16",
+   "family": "A",
+   "name": "Remove finding",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "removeFinding"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "update-findings",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-host-bridge.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "2029 code only; no engine UI dependency."
+   }
+  },
+  {
+   "id": "A17",
+   "family": "A",
+   "name": "Manual finding reorder",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "nativeFindingControl"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "move-up"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-finding-control",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A18",
+   "family": "A",
+   "name": "Manual cell selection",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "selMode"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "selection-mode"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:selection-mode",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-matrix-side-rail.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A19",
+   "family": "A",
+   "name": "Heat map",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "computeHeat"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "heat-toggle"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:heat-toggle",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A20",
+   "family": "A",
+   "name": "3D view",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "enable3D"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "engine 3D tilt is reachable only from the classic UI; no native path (MatrixStack3D is on a separate branch)",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "A21",
+   "family": "A",
+   "name": "Film / reveal",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "playReveal"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "absorbed: native letter-by-letter film on the open matrix; reduced motion leaves manual steps available",
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: progressive reveal exists inside native presentation (unverified)"
+    }
+   }
+  },
+  {
+   "id": "A22",
+   "family": "A",
+   "name": "Presentation mode",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "startPresent"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "absorbed: same open matrix and playback controls for the gentle camera tour and progressive reveal; the tour consumes verified marks only",
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: presentationPlan / steps exist natively (unverified)"
+    }
+   }
+  },
+  {
+   "id": "A23",
+   "family": "A",
+   "name": "Verse reading",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "verseContextLens"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "SourceLens"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:verse-context",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "A24",
+   "family": "A",
+   "name": "Verse span",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "verseSpan"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: verse context lens exists (SourceLens); the span control is unverified"
+    }
+   }
+  },
+  {
+   "id": "A25",
+   "family": "A",
+   "name": "Matrix PNG / share card",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "cipherCardDataURL"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "במקור החי תמונת כרטיס בזמן שמירה. מצייר 2029 לייצוא PNG נבדק בענף התצוגה. חידוש מדיה שמורה ותאימות כרטיסי שיתוף טעונים קבלה.",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "canvas-card",
+     "theme",
+     "colors",
+     "fonts",
+     "logo"
+    ],
+    "removal": "migrate-first",
+    "detail": "buildShareCard / buildCipherCanvas / buildCipherGrid draw by st.theme (royal/klaf/classic), Georgia/Arial, engine slot colours and a text-only brand; not the 2029 matrix, palette or Brand Core.",
+    "plan": {
+     "slice": "S3",
+     "note": "replaced by the single 2029 renderer; builders retire in S6"
+    }
+   }
+  },
+  {
+   "id": "A26",
+   "family": "A",
+   "name": "Share link",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-matrix-projection-contract-v1.md"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "encodeMatrix"
+    },
+    {
+     "file": "src/components/experience2029/ElsMatrixShare2029.jsx",
+     "symbol": "ElsMatrixShare2029"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "absorbed: native share component",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B01",
+   "family": "B",
+   "name": "Normal ELS search",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "findAll"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "requestSearch"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-search:regular",
+   "tests": [
+    "test/els-advanced-page-browser.test.mjs",
+    "test/els-background-research.browser.test.mjs",
+    "test/els-browser-cutover.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B02",
+   "family": "B",
+   "name": "Simple cross search",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "runCrossSimple"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "requestSearch"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-search:cross",
+   "tests": [
+    "test/central-els-hint-media-world-2029.browser.test.mjs",
+    "test/els-advanced-page-browser.test.mjs",
+    "test/els-browser-cutover.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B03",
+   "family": "B",
+   "name": "Add a word to current matrix",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "updateNativeFindingsOperation"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "onFindingControl"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "update-findings",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-host-bridge.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B04",
+   "family": "B",
+   "name": "Torah scope (default)",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "scopeN"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [
+    "test/els-2029-classic-faithful-port.test.mjs",
+    "test/els-connected-cross.test.mjs",
+    "test/els-explicit-lexicon.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: scope selector and scope labels exist (unverified)"
+    }
+   }
+  },
+  {
+   "id": "B05",
+   "family": "B",
+   "name": "Full Tanakh / Deep scope",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "tanakhLocked"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: tanakh scope exists natively (unverified)"
+    }
+   }
+  },
+  {
+   "id": "B06",
+   "family": "B",
+   "name": "Multi-term cross search",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "runCrossThree"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "crossThirdTerm"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-search:cross-three",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-optional-third-term.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "note": "two axes plus an optional third are native; N-term crossFindMulti is classic-only",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B07",
+   "family": "B",
+   "name": "Free convergence (no fixed axis)",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "crossFindFree"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "pure kernel exists; runCrossFree is bound to the classic DOM",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B08",
+   "family": "B",
+   "name": "Bridge (engine finds the axis)",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "runBridge"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic-only caller (xbridge)",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B09",
+   "family": "B",
+   "name": "All-sides / mirror cross",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "runCrossSides"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic-only caller",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B10",
+   "family": "B",
+   "name": "Split / Join — 8 forms",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "formsOf"
+    },
+    {
+     "file": "src/pages/Els2029Page.jsx",
+     "symbol": "formsPreviewRequest"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "preview-forms-batch",
+   "tests": [
+    "test/els-browser-truth-census.test.mjs",
+    "test/els-forms-preview-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B11",
+   "family": "B",
+   "name": "classical ciphers, cheap because window-bounded",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "lensMirror"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic-only; only reversal spellings are native",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B12",
+   "family": "B",
+   "name": "opens skip families that today cannot be asked at all",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "fixedSkipCandidates"
+    },
+    {
+     "file": "src/lib/research/elsAdvancedPage.js",
+     "symbol": "buildElsExactSkipProbe"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "probe-exact-skip",
+   "tests": [
+    "test/els-browser-truth-census.test.mjs",
+    "test/els-host-bridge.test.mjs",
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "note": "range search and exact skip are live; findAtSkips (arbitrary skip list) still has no caller",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B13",
+   "family": "B",
+   "name": "tests \"is this skip structurally special?\"",
+   "disposition": "PARKED",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "no Fibonacci/prime/power-of-2 search anywhere",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "B14",
+   "family": "B",
+   "name": "book-level rarity is the honest denominator for book-local claims",
+   "disposition": "PARKED",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "scope is torah or tanakh only",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "B15",
+   "family": "B",
+   "name": "Wildcard patterns",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "scanPattern"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "pure kernel exists; lensPattern is bound to the classic DOM",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B16",
+   "family": "B",
+   "name": "Neighborhood / radius search",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "scanNeighborhood"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "pure kernel exists; lensRadius is bound to the classic DOM",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "B17",
+   "family": "B",
+   "name": "Spelling variants (FORMS registry)",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "formsOf"
+    },
+    {
+     "file": "src/pages/Els2029Page.jsx",
+     "symbol": "formsPreviewRequest"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "preview-forms-batch",
+   "tests": [
+    "test/els-browser-truth-census.test.mjs",
+    "test/els-forms-preview-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "same path as B10",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B18",
+   "family": "B",
+   "name": "future non-Hebrew inputs",
+   "disposition": "PARKED",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "no non-Hebrew derivation",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "B19",
+   "family": "B",
+   "name": "reading context is how a finding becomes meaningful",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "lineContextCells"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "LineExplorer"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:line-context",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "B20",
+   "family": "B",
+   "name": "—",
+   "disposition": "NEVER",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "forbidden by the capability map (approximate search)",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "C01",
+   "family": "C",
+   "name": "evidence access",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "controlNativeOccurrence"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "SourceLens"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "host_message": "native-control:occurrence-select",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "C02",
+   "family": "C",
+   "name": "closes the research loop `find → inspect → promote → search again → return`",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "research_workspace_law@5"
+   ],
+   "owner": [
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "openLetterOccurrence"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "research profile only; public-build gating not traced",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "2029 code only; no engine UI dependency."
+   }
+  },
+  {
+   "id": "C03",
+   "family": "C",
+   "name": "ELS stops being an island; `research_workspace_law` requires it",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "research_workspace_law@5"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/research/elsJourneyReopen.js",
+     "symbol": "addAxisFinding"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "ResearchProvider"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "reaches the workspace tier only; research_objects tier not re-checked",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "2029 code only; no engine UI dependency."
+   }
+  },
+  {
+   "id": "C04",
+   "family": "C",
+   "name": "the only honest way to show geometry/scope sensitivity",
+   "disposition": "PARKED",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "no compare surface",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "C05",
+   "family": "C",
+   "name": "adversarial review of one's own finding",
+   "disposition": "PARKED",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [],
+   "depends_on": [],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "no ELS challenge path",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "No code owner; nothing Legacy to remove."
+   }
+  },
+  {
+   "id": "D01",
+   "family": "D",
+   "name": "Occurrence count",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "showSearchStat"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: occurrence selection exists (unverified)"
+    }
+   }
+  },
+  {
+   "id": "D02",
+   "family": "D",
+   "name": "Occurrence picker",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "controlNativeOccurrence"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "ElsOccurrencePlanner2029"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:occurrence-page",
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "D03",
+   "family": "D",
+   "name": "Notable occurrences",
+   "disposition": "UNKNOWN",
+   "contracts": [
+    "els_single_engine_law@2"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "notable"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "notable/SIGNIFICANT feed the classic occurrence panel; native use not confirmed",
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S2",
+     "note": "no native trace found: surface the engine notable-occurrence output"
+    }
+   }
+  },
+  {
+   "id": "D04",
+   "family": "D",
+   "name": "Range / filter by skip",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/research/elsAdvancedPage.js",
+     "symbol": "skipMin"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-background-principal.browser.test.mjs",
+    "test/els-search-bridge.test.mjs",
+    "test/els-background-research.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "absorbed: skip range in the advanced search",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "2029 code only; no engine UI dependency."
+   }
+  },
+  {
+   "id": "D05",
+   "family": "D",
+   "name": "Proximity meter",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "crossPure"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-search:cross",
+   "tests": [
+    "test/central-els-hint-media-world-2029.browser.test.mjs",
+    "test/els-advanced-page-browser.test.mjs",
+    "test/els-browser-cutover.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native likely: finding radius exists (unverified)"
+    }
+   }
+  },
+  {
+   "id": "D06",
+   "family": "D",
+   "name": "Show N findings",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "showN"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "finding-count"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "native-control:finding-count",
+   "tests": [
+    "test/els-background-research.browser.test.mjs",
+    "test/els-browser-cutover.test.mjs",
+    "test/els-matrix-reading-saved-result.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "E01",
+   "family": "E",
+   "name": "Gap / proximity ranking",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "proxF"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-connected-cross.test.mjs",
+    "test/els-window-directions.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "partial native trace: gap ranking inputs exist; display unverified"
+    }
+   }
+  },
+  {
+   "id": "E02",
+   "family": "E",
+   "name": "Strength score",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "strengthOf"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "callers are classic lenses only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "E03",
+   "family": "E",
+   "name": "Rarity",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "rarityOf"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [],
+   "proof": {
+    "code": true,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S2",
+     "note": "no native trace found: surface the engine rarity output"
+    }
+   }
+  },
+  {
+   "id": "E04",
+   "family": "E",
+   "name": "Quality score / stars",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "starsFromTq"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-connected-cross.test.mjs",
+    "test/els-window-directions.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "129 רשומות כוללות אובייקט איכות, מהן 102 ציבוריות. אין בכך הוכחה שהכוכבים מדרגים איכות מחקרית; #1570 חושף פירוט מנוע, והכיול נדרש.",
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S1",
+     "note": "native shows stars on library cards; the matrix surface is unverified"
+    }
+   }
+  },
+  {
+   "id": "E05",
+   "family": "E",
+   "name": "Signature",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "computeSignature"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic lens only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "E06",
+   "family": "E",
+   "name": "Anchors",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "lensAnchor"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic lens only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "E07",
+   "family": "E",
+   "name": "Angle / parallel classification",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "gridStep"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "tests": [
+    "test/els-connected-cross.test.mjs",
+    "test/els-window-directions.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_ONLY_LIVE",
+    "surface": [
+     "classic-ui"
+    ],
+    "removal": "after-parity",
+    "detail": "Reachable only through the engine's own Classic UI (no 2029 owner). Removing Classic needs a native surface or an accepted loss first.",
+    "plan": {
+     "slice": "S2",
+     "note": "no native trace found: surface the engine angle/parallel classification"
+    }
+   }
+  },
+  {
+   "id": "E08",
+   "family": "E",
+   "name": "Zone chain",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "zoneChain"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic cross panel only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "E09",
+   "family": "E",
+   "name": "Monte Carlo (null model)",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "runMonteCarlo"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "the native save path skips it; other callers are classic",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "E10",
+   "family": "E",
+   "name": "Zone Monte Carlo",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding",
+    "CLAUDE.md Speed Law §1/§3",
+    "CLAUDE.md Operation Visibility Law"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "zoneMonteCarlo"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic button only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F01",
+   "family": "F",
+   "name": "`suggestCluster` — nearby word cluster",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "suggestCluster"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [
+    "test/els-browser-truth-census.test.mjs"
+   ],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "computed in run, displayed only by the classic chips",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F02",
+   "family": "F",
+   "name": "`autoTerms` — terms from axis/neighbourhood",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "autoTerms"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [
+    "test/els-browser-truth-census.test.mjs"
+   ],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic callers only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F03",
+   "family": "F",
+   "name": "`scanCandidates` — dictionary inside window",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "matrixLexiconLens"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "matrix-lexicon"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:matrix-lexicon",
+   "tests": [
+    "test/els-my-research-reopen.browser.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-explicit-lexicon.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "note": "במועמד המקומי: גילוי 5–16 אותיות מתחיל בגל הקרוב לציר וממשיך במקטעים לפי כיסוי, כולל קווים בצעד אופקי נוסף והארכת זרעים מאומתת. תקציב המעבד ומספר המועמדים השמורים נמדדים בנפרד.",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "F04",
+   "family": "F",
+   "name": "`scanNeighborhood` — nearby words",
+   "disposition": "SUPERSEDED",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "guidedMatrixDiscoveryLens"
+    },
+    {
+     "file": "src/lib/research/elsAutomaticResearchPlan.js",
+     "symbol": "matrix-discovery"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "host_message": "request-lens:matrix-discovery",
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-guided-discovery.test.mjs",
+    "test/els-search-planners.test.mjs"
+   ],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "nearest native equivalent; equivalence not compared",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "F05",
+   "family": "F",
+   "name": "`gemGen` — numerical candidates",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "gemGen"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F06",
+   "family": "F",
+   "name": "`discoverHotAreas` — candidate regions",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "discoverHotAreas"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F07",
+   "family": "F",
+   "name": "`buildHypotheses` — research hypotheses",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "buildHypotheses"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic only",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "F08",
+   "family": "F",
+   "name": "`scanAxisLineNow` — words on axis continuation",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "CLAUDE.md §11 Truth/Human Gate: a candidate is not a finding"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "scanLineWords"
+    },
+    {
+     "file": "src/components/experience2029/ElsNativeClassic2029.jsx",
+     "symbol": "LineExplorer"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "verification:MATCH"
+   ],
+   "host_message": "request-lens:line-context",
+   "tests": [
+    "test/els-browser-cutover.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "TELEMETRY_OPERATION"
+   ],
+   "note": "absorbed: native line scan replaces scanAxisLineNow",
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "G01",
+   "family": "G",
+   "name": "Save matrix to cloud",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md",
+    "CLAUDE.md Open Index Law §1",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "performSaveToGallery"
+    },
+    {
+     "file": "src/components/experience2029/ElsSavePanel2029.jsx",
+     "symbol": "ElsSavePanel2029"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:save_els_matrix",
+    "auth"
+   ],
+   "host_message": "native-save",
+   "tests": [
+    "test/els-browser-truth-census.test.mjs",
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-save-panel-lifecycle.test.mjs",
+    "test/els-publication-tiers.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "APP_HEALTH_1528_PENDING"
+   ],
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "save-image",
+     "canvas-card"
+    ],
+    "removal": "migrate-first",
+    "detail": "Native save asks the engine for image+shape (legacy canvas), TzofenEmbed uploads them to the public gallery bucket under random names; private saves get no image.",
+    "plan": {
+     "slice": "S4",
+     "note": "save asks the 2029 renderer; deterministic path; private image"
+    }
+   }
+  },
+  {
+   "id": "G02",
+   "family": "G",
+   "name": "Anonymous save",
+   "disposition": "PARTIAL",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "saveMatrixAnon"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:save_els_matrix_anon",
+    "auth"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "the anonymous branch exists but the native panel only offers a login link",
+   "legacy_dependency": {
+    "class": "NONE",
+    "surface": [],
+    "removal": "n/a",
+    "detail": "2029 code only; no engine UI dependency."
+   }
+  },
+  {
+   "id": "G03",
+   "family": "G",
+   "name": "Update a saved matrix",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "src/components/TzofenEmbed.jsx",
+     "symbol": "update_els_matrix"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:update_els_matrix",
+    "auth"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs",
+    "test/els-verify-batch.test.mjs",
+    "test/els-publication-tiers.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION",
+    "APP_HEALTH_1528_PENDING"
+   ],
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "save-image",
+     "canvas-card"
+    ],
+    "removal": "migrate-first",
+    "detail": "Update path re-uploads the legacy canvas image (a new random object each time).",
+    "plan": {
+     "slice": "S4",
+     "note": "update regenerates through the 2029 renderer at the same path"
+    }
+   }
+  },
+  {
+   "id": "G04",
+   "family": "G",
+   "name": "Variants",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "getAllVariants"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:merge_els_variant",
+    "auth"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "host helper with no caller",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "G05",
+   "family": "G",
+   "name": "Duplicate detection",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "getDuplicatesOf"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "host helper with no caller",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "G06",
+   "family": "G",
+   "name": "Gallery",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md",
+    "CLAUDE.md Open Index Law §1",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "src/pages/Els2029Page.jsx",
+     "symbol": "ElsSavedLibrary2029"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "tests": [
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/els-publication-tiers.test.mjs",
+    "test/els-cipher-tier.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "note": "שלוש דרגות פרסום הוגדרו ב־26.11.2026. בקריאת המדיניות הנוכחית פרסום ספרייה ופרסום עצמי בדף הכותב דורשים visibility ציבורי. מפקד #1619 מדמה שינוי והסתרה. שמירה והפעלה מול תפקיד מתאים טעונות קבלת מסלול.",
+   "legacy_dependency": {
+    "class": "VISUAL_LEGACY",
+    "surface": [
+     "images"
+    ],
+    "removal": "migrate-first",
+    "detail": "Library cards, page and OG read image_url, which holds the legacy card (120 of 143 rows).",
+    "plan": {
+     "slice": "S5",
+     "note": "library images move to the v2 card through the backfill"
+    }
+   }
+  },
+  {
+   "id": "G07",
+   "family": "G",
+   "name": "Load a saved matrix",
+   "disposition": "LIVE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "docs/els-f3-f4-privacy-handoff.md",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "loadMatrix"
+    },
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "getMatrixById"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed"
+   ],
+   "host_message": "load-matrix",
+   "tests": [
+    "test/els-background-research.browser.test.mjs",
+    "test/els-browser-cutover.test.mjs",
+    "test/els-my-research-reopen.browser.test.mjs"
+   ],
+   "proof": {
+    "code": true,
+    "fixture_test": true,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD",
+    "TELEMETRY_UI_ACTION"
+   ],
+   "legacy_dependency": {
+    "class": "ENGINE_COMPUTE",
+    "surface": [
+     "engine-compute"
+    ],
+    "removal": "keep",
+    "detail": "Canonical engine computes; the native 2029 component is the surface. Keep."
+   }
+  },
+  {
+   "id": "G08",
+   "family": "G",
+   "name": "Contribution from ELS",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "tools/els/els-code.template.html",
+     "symbol": "shareFinding"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:add_contribution"
+   ],
+   "host_message": "contributed",
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "classic-only trigger; the host handler has no native sender",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "G09",
+   "family": "G",
+   "name": "Researcher dossier",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "elsToDossier"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:admin_els_to_dossier",
+    "auth"
+   ],
+   "tests": [],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "host helper with no caller",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  },
+  {
+   "id": "G10",
+   "family": "G",
+   "name": "Human moderation",
+   "disposition": "UNREACHABLE",
+   "contracts": [
+    "els_single_engine_law@2",
+    "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+   ],
+   "owner": [
+    {
+     "file": "src/lib/elsMatrices.js",
+     "symbol": "moderateMatrix"
+    }
+   ],
+   "depends_on": [
+    "els-engine-iframe",
+    "host-bridge:TzofenEmbed",
+    "rpc:moderate_els_matrix",
+    "auth"
+   ],
+   "tests": [
+    "test/els-native-ui-browser.test.mjs"
+   ],
+   "proof": {
+    "code": false,
+    "fixture_test": false,
+    "live_desktop": false,
+    "live_mobile": false
+   },
+   "detected_by": [
+    "REGISTER_GUARD"
+   ],
+   "note": "only the classic delete message calls it; no moderation UI in src (control-plane surfaces not checked)",
+   "legacy_dependency": {
+    "class": "ENGINE_UNREACHABLE",
+    "surface": [],
+    "removal": "decide",
+    "detail": "Engine code with no surface at all. Not a Legacy UI dependency; its fate follows the work order for unreachable capabilities."
+   }
+  }
+ ],
+ "engine_only": [
+  {
+   "kind": "lens",
+   "name": "cross-third-axis",
+   "reason": "The engine lens is exercised only by direct postMessage in test/els-native-ui-browser.test.mjs. The host UI reaches a third axis through native-search kind cross-three (B06). Wire it from the host or retire it; until then it is listed here on purpose."
+  }
+ ],
+ "notes": [
+  "Single source for the per-capability mapping (binding contract, responsible component, dependency, test, actual state). The audit document keeps the narrative; test/els-capability-register.test.mjs keeps both honest.",
+  "proof.live_desktop / proof.live_mobile stay false until a real run on the live site is recorded in live_evidence; CI and fixture tests are not live proof.",
+  "detected_by: REGISTER_GUARD = the static test above; TELEMETRY_UI_ACTION / TELEMETRY_OPERATION = existing els events (surface=els); APP_HEALTH_1528_PENDING = PR 1528 signals, not in main and not applied."
+ ],
+ "legacy_dependency_summary": {
+  "ENGINE_COMPUTE": 29,
+  "ENGINE_ONLY_LIVE": 13,
+  "ENGINE_UNREACHABLE": 23,
+  "NONE": 11,
+  "VISUAL_LEGACY": 9
+ },
+ "legacy_dependency_vocabulary": {
+  "NONE": "no Legacy dependency (parked, never, or 2029-only code)",
+  "ENGINE_COMPUTE": "canonical computational engine with a native 2029 surface: keep",
+  "ENGINE_ONLY_LIVE": "live only through the engine's own Classic UI: removable only after parity",
+  "ENGINE_UNREACHABLE": "engine code with no surface: not a UI dependency; decided with the unreachable-capability work order",
+  "VISUAL_LEGACY": "draws, themes, colours, fonts, logo or images in the pre-2029 style: migrate before anything is removed"
+ },
+ "legacy_dependency_findings": [
+  {
+   "id": "LDF-1",
+   "area": "canvas card builders",
+   "finding": "buildShareCard, buildCipherCanvas and buildCipherGrid draw by st.theme (royal/klaf/classic) with Georgia/Arial, the engine slot colours and a text-only brand. The native 2029 save asks the engine for them (native-save -> image + shape).",
+   "evidence": [
+    "tools/els/els-code.template.html:4607,4651,4700,4698,4721",
+    "src/components/TzofenEmbed.jsx:284-285"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-2",
+   "area": "themes",
+   "finding": "Three engine themes (royal, klaf, classic) with theme buttons and body classes; the register marks them SUPERSEDED (A07-A09) yet they still choose the card palette and the Classic UI look.",
+   "evidence": [
+    "tools/els/els-code.template.html:956-958,6052-6058"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-3",
+   "area": "colours",
+   "finding": "315 hex literals (115 distinct) in the engine template; 12 legacy slot colours are stored inside saved findings. The 2029 matrix projects them to the approved palette.matrix (projectFindingColor); the canvases do not.",
+   "evidence": [
+    "src/components/experience2029/elsFindingColors2029.js",
+    "src/lib/paletteTokens2029.js:MATRIX_HIGHLIGHTS"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-4",
+   "area": "fonts",
+   "finding": "Engine CSS uses Frank Ruhl Libre / David Libre / Georgia and system-ui; canvases use Georgia and Arial. The 2029 matrix uses TYPEFACE.display (Rubik). 'classic glyphs' remains an intentional 2029 option.",
+   "evidence": [
+    "tools/els/els-code.template.html:11-12",
+    "src/lib/designTokens.js:TYPEFACE"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-5",
+   "area": "logo / Brand Core",
+   "finding": "The engine embeds the old ELS logo as a data URI and a text signature; no card uses the Brand Core lockup (brandAssets2029.js, approved full lockup, no crop or redraw).",
+   "evidence": [
+    "tools/els/build.py:33",
+    "src/lib/brandAssets2029.js"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-6",
+   "area": "save and images",
+   "finding": "Cards are uploaded to the public gallery bucket under random names (442 objects, 126 MB, at most 130 referenced); private saves upload nothing; 120 of 143 rows cannot be re-rendered exactly (no stored start_index).",
+   "evidence": [
+    "src/components/TzofenEmbed.jsx:207-215,284-285"
+   ],
+   "removal": "migrate-first"
+  },
+  {
+   "id": "LDF-7",
+   "area": "share",
+   "finding": "Share link is native (ElsMatrixShare2029, URL only). The PNG download and the share text with the emoji are Classic-only.",
+   "evidence": [
+    "src/components/experience2029/ElsMatrixShare2029.jsx",
+    "tools/els/els-code.template.html:4559-4575,4691"
+   ],
+   "removal": "after-parity"
+  },
+  {
+   "id": "LDF-8",
+   "area": "dialogs and buttons",
+   "finding": "The engine's own popups, selection bar, toasts, one browser dialog call and .vb buttons exist only inside the Classic UI; the native surface uses the shared Royal components.",
+   "evidence": [
+    "tools/els/els-code.template.html:956-958"
+   ],
+   "removal": "after-parity"
+  },
+  {
+   "id": "LDF-9",
+   "area": "Classic alternative UI",
+   "finding": "The engine UI is mounted as els29-classic-fallback (hidden unless classicOpen) and reachable from the public cipher page, the library card and the matrix-reading activity.",
+   "evidence": [
+    "src/components/experience2029/ElsNativeClassic2029.jsx:913,2131-2145",
+    "src/pages/PublicLibraryContinuity2029Page.jsx"
+   ],
+   "removal": "after-parity"
+  },
+  {
+   "id": "LDF-10",
+   "area": "hidden dependencies",
+   "finding": "elsMatrixZoom.js mirrors the classic engine geometry (duplicate presentation math); spatial fixtures import public/tzofen.html and the tk data; /tzofen.html has redirects and routes; 37 test/script files reference the template or its output; the old els-logo.png is used on the Home page.",
+   "evidence": [
+    "src/lib/elsMatrixZoom.js:1-4",
+    "src/lib/spatial/torahElsPathFixture.js",
+    "public-reading-deploy/transport.js:614",
+    "src/components/experience2029/HomeComposition2029.jsx:653"
+   ],
+   "removal": "decide"
+  },
+  {
+   "id": "LDF-11",
+   "area": "computation kept",
+   "finding": "The canonical engine (search, verification, ranking, geometry, the replay gate) is not Legacy UI and is kept; no function in this register is to be replaced or duplicated.",
+   "evidence": [
+    "els_single_engine_law"
+   ],
+   "removal": "keep"
+  }
+ ],
+ "legacy_removal_plan": {
+  "principle": "one computational engine, one 2029 drawing mechanism, one design language, one Brand Core; zero Legacy UI without losing a research capability (ZURIEL 26.11.2026). Work is tracked through this register: every row below names its slice.",
+  "slices": [
+   {
+    "id": "S0",
+    "title": "Finish #1565",
+    "scope": "grant hardening SQL, merge, deployment, canary, one real save",
+    "gate": "separate exact approval per step: SQL, merge, deploy, alias",
+    "removes": "nothing"
+   },
+   {
+    "id": "S1",
+    "title": "Parity trace of the 13 Classic-only rows",
+    "scope": "prove for each row the native code path and a fixture/browser test, or record the gap; update owners and class; no code change",
+    "gate": "register test; ZURIEL reviews the gap list",
+    "removes": "nothing"
+   },
+   {
+    "id": "S2",
+    "title": "Native surfaces for the true gaps",
+    "scope": "expose existing engine output through shared Royal components; no new computation, lazy-loaded (Speed Law). פריוויו Royal 337 מציג תקציר גיליון איכות תחת המטריצה מהמדדים השמורים. הפירוט המלא של המנוע נשען על #1570.",
+    "gate": "fixture + browser test per row; speed gates unchanged",
+    "removes": "nothing"
+   },
+   {
+    "id": "S3",
+    "title": "One 2029 card renderer",
+    "scope": "pure model-to-image module fed by the native projection (state.matrix), palette.matrix + projectFindingColor, TYPEFACE, the Brand Core lockup and elsMatrixZoom geometry; minimum cell 26 px (the app default); a long axis gets a taller card, never smaller letters; tested on 3 long-axis samples against real crawler previews before the OG variant is fixed. פריוויו Royal 337 הפעיל מצייר משותף ליצוא PNG לפי דרישה, עם גאומטריית המטריצה של 2029 וצבעי הממצאים. נוצרו כרטיסים לשלושת הצפנים שנבחרו. תמונת השיתוף המפורסמת נשענת עדיין על המדיה שאושרה.",
+    "gate": "sample approval by ZURIEL; render determinism test; no Legacy import",
+    "removes": "nothing (builders retire in S6)"
+   },
+   {
+    "id": "S4",
+    "title": "Automatic image on save and update",
+    "scope": "save and update ask the 2029 renderer (not the engine canvas); deterministic public path v2/<id>.png; private rows get a private bucket image, never image_url",
+    "gate": "SQL proposal (private bucket, policies, CHECK) needs its own approval; isolated Postgres tests",
+    "removes": "nothing"
+   },
+   {
+    "id": "S5",
+    "title": "Backfill of existing ciphers",
+    "scope": "worker on the existing media-thumbs pattern; exact rows re-rendered from stored locators, legacy rows only when a single occurrence matches, the rest to a review list; image_url backup first; private ones rendered by their owner on next open. פריוויו Royal 337 נשען על שלושת צירי המפקד #1619 ומוסיף לספרייה מיון לפי מדדים שמורים והעדפה לתמונת המטריצה. נותר שלב חיבור העובד והבקשות לחידוש תמונות שמורות.. המשך 337 מוסיף לבית ולספרייה שורת צפנים אחרונים אחת. היא נטענת בהתקרבות ונקראת מאותה ספרייה ציבורית לפי created_at מהחדש לישן. השורה מכבדת את הסתרת עדכוני הבית. איכות ונדירות משמשות למיון הספרייה עצמה",
+    "gate": "dry run first; approval to run; old objects kept 30 days; orphan cleanup is separate",
+    "removes": "nothing"
+   },
+   {
+    "id": "S6",
+    "title": "Retire the Legacy engine UI",
+    "scope": "(a) close Classic entry points, (b) remove the els29-classic-fallback mount, (c) cut UI code from tools/els while the computation stays, (d) remove themes, canvas builders, els-logo assets and the mirrored geometry, (e) migrate the 37 referencing tests. פריוויו Royal 337 מחזיר את הסרט אות אחר אות דרך ההצגה המדורגת הקיימת. חמש גרסאות יולי–נובמבר שוחזרו מחוץ לענף לצילום בלבד. התצוגה המאוחדת מחוברת לדף הצופן ולרשומה השמורה. מספרי מאסטר וקישורי גימטריה מוצגים לפי הראיות ברשומה. פסוקי הציר נטענים מעדשת המקור של המנוע עם פתיחת השכבה. שלושת מופעי העיון נבדקים מחדש לפי הזהות שאומתה במפקד. המשך 337: פקדי המצלמה, החשיפה המדורגת והסרט נמצאים ליד המטריצה הפתוחה. בסיור נשמרים כל הסימונים, ותנועה אוטומטית מוגבלת למסך נראה ולהעדפות הנגישות. גובה החלון נגזר מתכולת המטריצה ומוגבל לפי גובה המסך, עם הגדלה ידנית לפי הצורך.",
+    "gate": "S1/S2 parity complete, S5 done, each deletion approved by ZURIEL; history in Git is the recovery path",
+    "removes": "engine UI only"
+   },
+   {
+    "id": "S7",
+    "title": "Home section marker",
+    "scope": "replace the old /els-logo.png image with the existing NavigationIcon2029 \"els\" (Brand Core governs the lockup, not section icons); one image request fewer",
+    "gate": "visual check at 390 and 1440 px",
+    "removes": "the Home use of els-logo.png"
+   },
+   {
+    "id": "S8",
+    "title": "One geometry source",
+    "scope": "elsMatrixZoom.js is the single presentation geometry (native, folded matrix and the card renderer); the engine copies (buildMatrix, fitMatrixToScreen, markedBBox) and the card builders constants disappear with S6; parity test until then",
+    "gate": "existing zoom tests + a card/native parity test",
+    "removes": "duplicate geometry"
+   }
+  ]
+ },
+ "continuity_337": {
+  "as_of": "2026-11-30",
+  "definition": "מפת העבודה הקנונית לצופן. בקשה חדשה מתחילה בזיהוי שורת היכולת או ההרחבה, שלב S0–S8 והמסירה האחרונה. בודקים באיזו גרסה היכולת נצפתה ומה חסר לפני שינוי. מעדכנים כאן וביומן אחרי כל שינוי. משתמשים במנוע ELS, בקורפוס, במרחב המחקר ובעץ הידע הקיימים.",
+  "coverage_definition": "העמודה „מקור הגרסה” בודקת לכל אחת מ־85 היכולות אם סמלי הרכיבים הרשומים קיימים במקור המדויק של הפריסה החיה, בפריוויו המוגן לצופן ובענף המצלמה. זהו ממצא קוד. פתיחה בדפדפן ובדיקת תפקיד נרשמות בעמודת ההוכחה או במסירת הגרסה. LIVE ברישום ההיסטורי מציין נתיב קוד או יכולת שנספגה בעת המיפוי. הוא אינו אישור זמינות לכול. סימון „נבדק במבודד” מציין בדיקה של מימוש הגרסה לפני ההפצה או בענף, לפי מסירתו. סימון #1570 מצביע על דלתה בענף האיכות.",
+  "live": {
+   "sha": "19625bed2a2cac1b8c578d088d163730d2af272c",
+   "deployment": "dpl_BeV1zURYFf8fsTEUgnovHmDtBuJq"
+  },
+  "main": "fb65c3c977124304b81ddfaf48ebad00be50dc8e",
+  "protected": {
+   "sha": "bfe64f9b30ddac82bf7754e7bf2bc77cbce938a2",
+   "deployment": "dpl_2HXigUm6caMTFmw8EP9hD6c6zcof",
+   "url": "https://sod1820-4iw5nw4wd-sod1820-s-projects.vercel.app/code?mode=classic&record=ed87c3f7-69a3-4ce9-9b93-a1f1985143a9"
+  },
+  "camera": {
+   "sha": "e0a879c344fe1a114fd26b03b5580dc3a0de1e2a",
+   "implementation_sha": "bdf1cd116ba55af945af9e9ceeab1d222853a6ed",
+   "journal": "42919c18-8a28-416f-a055-7bc7dab2dfe7"
+  },
+  "owner_coverage": {
+   "live": {
+    "all": [
+     "A01",
+     "A02",
+     "A03",
+     "A04",
+     "A05",
+     "A06",
+     "A10",
+     "A11",
+     "A12",
+     "A13",
+     "A14",
+     "A15",
+     "A16",
+     "A17",
+     "A18",
+     "A19",
+     "A20",
+     "A21",
+     "A22",
+     "A23",
+     "A24",
+     "A25",
+     "A26",
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05",
+     "B06",
+     "B07",
+     "B08",
+     "B09",
+     "B10",
+     "B11",
+     "B12",
+     "B15",
+     "B16",
+     "B17",
+     "B19",
+     "C01",
+     "C02",
+     "C03",
+     "D01",
+     "D02",
+     "D03",
+     "D04",
+     "D05",
+     "D06",
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09",
+     "E10",
+     "F01",
+     "F02",
+     "F03",
+     "F04",
+     "F05",
+     "F06",
+     "F07",
+     "F08",
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10"
+    ],
+    "partial": [],
+    "none": [],
+    "no_owner": [
+     "A07",
+     "A08",
+     "A09",
+     "B13",
+     "B14",
+     "B18",
+     "B20",
+     "C04",
+     "C05"
+    ]
+   },
+   "preview": {
+    "all": [
+     "A01",
+     "A02",
+     "A03",
+     "A04",
+     "A05",
+     "A06",
+     "A10",
+     "A11",
+     "A12",
+     "A13",
+     "A14",
+     "A15",
+     "A16",
+     "A17",
+     "A18",
+     "A19",
+     "A20",
+     "A21",
+     "A22",
+     "A23",
+     "A24",
+     "A25",
+     "A26",
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05",
+     "B06",
+     "B07",
+     "B08",
+     "B09",
+     "B10",
+     "B11",
+     "B12",
+     "B15",
+     "B16",
+     "B17",
+     "B19",
+     "C01",
+     "C02",
+     "C03",
+     "D01",
+     "D02",
+     "D03",
+     "D04",
+     "D05",
+     "D06",
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09",
+     "E10",
+     "F01",
+     "F02",
+     "F03",
+     "F04",
+     "F05",
+     "F06",
+     "F07",
+     "F08",
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10"
+    ],
+    "partial": [],
+    "none": [],
+    "no_owner": [
+     "A07",
+     "A08",
+     "A09",
+     "B13",
+     "B14",
+     "B18",
+     "B20",
+     "C04",
+     "C05"
+    ]
+   },
+   "camera": {
+    "all": [
+     "A01",
+     "A02",
+     "A03",
+     "A04",
+     "A05",
+     "A06",
+     "A10",
+     "A11",
+     "A12",
+     "A13",
+     "A14",
+     "A15",
+     "A16",
+     "A17",
+     "A18",
+     "A19",
+     "A20",
+     "A21",
+     "A22",
+     "A23",
+     "A24",
+     "A25",
+     "A26",
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05",
+     "B06",
+     "B07",
+     "B08",
+     "B09",
+     "B10",
+     "B11",
+     "B12",
+     "B15",
+     "B16",
+     "B17",
+     "B19",
+     "C01",
+     "C02",
+     "C03",
+     "D01",
+     "D02",
+     "D03",
+     "D04",
+     "D05",
+     "D06",
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09",
+     "E10",
+     "F01",
+     "F02",
+     "F03",
+     "F04",
+     "F05",
+     "F06",
+     "F07",
+     "F08",
+     "G01",
+     "G02",
+     "G03",
+     "G04",
+     "G05",
+     "G06",
+     "G07",
+     "G08",
+     "G09",
+     "G10"
+    ],
+    "partial": [],
+    "none": [],
+    "no_owner": [
+     "A07",
+     "A08",
+     "A09",
+     "B13",
+     "B14",
+     "B18",
+     "B20",
+     "C04",
+     "C05"
+    ]
+   }
+  },
+  "history": [
+   [
+    "יולי",
+    "מד איכות מתחת למטריצה בנייד, צבעי הבחנה וראיית ייחוס לציר. נראים גם קישורי צופן בפורום ובמסעות גלויים.",
+    "bf9b3ff1 · 18.7, מסירת 1010/10101/878 מ־30.7."
+   ],
+   [
+    "אוגוסט",
+    "מסך הקרנה נקי וסידור צעדים, הרחבה סביב הציר והוכחת היתכנות למישורי מטריצות שקופים עם מרווח, מיקוד ובקרת עומק.",
+    "0397a869 · 11.8, ce6f141a · 25.8, מסירות הרחבת 1820 ותשפ״ו מ־28–29.8. אב הטיפוס המרחבי בענף היסטורי."
+   ],
+   [
+    "ספטמבר",
+    "קורפוס תנ״ך קנוני, אימות אצווה בדפדפן, זהות מופע ושתי הקרנות Classic/Research על אותו מצב. הוכחת היתכנות למסע ELS מרחבי למנהל.",
+    "#847, #858 ו־#861 · dc684414, חוזה ההקרנה מ־27.9, 04dcd98c."
+   ],
+   [
+    "אוקטובר",
+    "קריאת פסוקים ומצלמה באותו מסך מלא, שחזור ממצא לפי מזהה והעמקה לפי דרישה. ניסיון נתיב צופן עצמאי הוחזר ל־/code של האתר.",
+    "ff3118b8, 3587ef02 · 9.10, 5885cfd9 · 12.10, #1104, מסירת קבלת ELS/רזיאל מ־31.10."
+   ],
+   [
+    "נובמבר",
+    "חלון ציר ומקבילות, דרגות פרסום, מפקד 143, איחוד מסך ומצלמה, ועוגן משותף עם עולם והיכל.",
+    "b1806d2a · 18.11, #1565, #1569, #1570, #1619 ומסירות המצלמה וההיכל מ־30.11."
+   ]
+  ],
+  "releases": [
+   [
+    "האתר החי",
+    "19625bed · dpl_BeV1zURYFf8fsTEUgnovHmDtBuJq",
+    "/code ו־/codes פתוחים לקריאה לפי מדיניות האתר. במקור הפריסה קיימים מנוע, חיפוש, הקרנה דו־ממדית, צבעים, תצוגת מצב מצלמה ידנית, פסוקים, שמירה ושיתוף בכפוף לתפקיד. ההיכל ורזיאל מוגבלים בדגליהם. אין ראיית דפדפן חיה חדשה לכל הפקדים."
+   ],
+   [
+    "הפריוויו המוגן של הצופן",
+    "bfe64f9b · dpl_2HXigUm6caMTFmw8EP9hD6c6zcof",
+    "המטריצה הצבעונית, סרט אות־אות, פסוקים לפי דרישה, מספרי מאסטר, גימטריה ותדר במקום אחד. הפריסה READY והגישה מפנה להתחברות Vercel."
+   ],
+   [
+    "ענף המצלמה",
+    "codex/els-matrix-camera-337 · e0a879c3",
+    "המימוש bdf1cd11 עבר בדיקת שלוש מטריצות בנייד מדומה ובמחשב. e0a879c3 מוסיף רישום שער ובדיקות בלבד. אין פריסת Vercel לענף ופורט 3000 עדיין ללא כתובת ענן."
+   ],
+   [
+    "מפקד וניהול",
+    "#1619 · 28a5c9e2 · בטיוטה, נדרש יישור מול main",
+    "מסוף מנהל, מטריצות, לשונית היסטוריה, סינון והדמיית הסתרה. פריוויו READY בקומיט 2be35dd7. תיקוני הייצור ואכיפת מעמד הפרסום מחכים לקבלה ולהרשאה."
+   ],
+   [
+    "איכות וגיאומטריה",
+    "#1570 · 6c269e3a · פתוח",
+    "מד איכות, אומדן נדירות, דילוגים בולטים וזוויות ומקבילות בקוד הענף. נדרשת קבלת דירוג נפרדת."
+   ],
+   [
+    "זהות ועץ אחד",
+    "codex/els-s5-one-tree-337 · 00f89891",
+    "אותו קורא לרשומת הצופן, לספרייה, לדף המספר, לעולם ולדף הכותב. אין פריסת פריוויו נפרדת לענף. הדלתא שימשה את חיבור ההיכל."
+   ],
+   [
+    "עולם והיכל",
+    "codex/heichal-one-tree-337 · 253c1fa9",
+    "מסירת מעבר ממפקד למטריצה ולעוגן, לעולם ולהיכל וחזרה בפריוויו מנהל. התצוגה המוגנת האחרונה שנמצאה היא b9dbbffe. הראש החדש עדיין בענף. הגבלת ההיכל החי נשארת פעילה."
+   ],
+   [
+    "מישורים מרחביים",
+    "ce6f141a · MatrixStack3D, 04dcd98c · ELS spatial journey",
+    "ראיות ענף לתצוגת מישורים ולמסע מרחבי. הכניסה הקנונית המאוחדת לצפנים מקושרים והמשכיותם דורשות קבלה."
+   ]
+  ],
+  "records": [
+   "143 ב־els_records: 116 ציבוריים ומפורסמים, 23 פרטיים מוסתרים ו־4 טיוטות פרטיות. ל־10 חסר חשבון בעלים. ב־88 ציבוריים עדיין חסר אינדקס התחלה במסד. נמצאו חמישה זוגות עם ציר זהה; בארבעה נשמרו ממצאים או מיקומים משניים שונים.",
+   "21 צירים מדויקים אומתו. ל־113 הוכח שחזור במפקד; ההרצה המבודדת הסתיימה בביטול העסקה. תשע רשומות נשארו לבירור: שש דו־משמעיות, אחת חסרת מונח, ושתיים עם זהות קורפוס היסטורית. 40 ממצאים משניים ב־13 מטריצות תואמים באותן קואורדינטות בהיקף תנ״ך: 30 דילוגים ו־10 רצפי מקור. ל־60 ממצאים ב־26 מטריצות חסרות קואורדינטות.",
+   "חיפוש, מופע תוצאה, מטריצה שמורה ופרסום הם שלבים נפרדים. ההיסטוריה מגיעה מ־visitor_events/els_analytics, events, search_log, עקבות דפדוף ואימות, וסביבת המחקר האישית. מקורות חופפים לא נספרים ביחד. תוצאות שנשארו בדפדפן או בהרצה בלבד אינן זמינות לשחזור כללי. חלק מהטלמטריה חסר מונח או תוצאה.",
+   "129 רשומות כוללות אובייקט איכות (102 ציבוריות), ול־130 כתובת תמונה שמורה. נמדדה נוכחות השדות בלבד. הקטלוג המצולם והבחירה הראשונית הם ראיית עיון, והכוכבים הם הערכת מנוע שטרם כוילה מול אמת מידה מחקרית.",
+   "6 צומתי ELS, 37 רשומות ראיית cipher_link ו־3 קשתות מסוג זה. התאמה מדויקת נמצאה ב־1/6 הפניות מהצמתים, 36/37 הפניות מראיות, 3/3 במטא־נתוני הקשתות, 29/29 תרומות לתשעה צפנים, 5 שיוכי נושא, קישור פוסט מפורש אחד וקשר גרסה אחד. נבדקו גם entity_links, contribution_links וכתובת הפוסט השמורה; לא נמצאו שם רשומות תואמות בשאילתת הנתיב. לכל 143 הצפנים מפתח מספרי ראשי ועוגנים. ל־1,734 התכנסויות ערך משותף, ואפס מהן מצביעות בשדות שנבדקו על צופן מפורש. זהו מסלול גילוי קשרים, לא ראיית קשר."
+  ],
+  "extensions": [
+   [
+    "פקדי המחקר ופעולות הממצא",
+    "A04, A21–A22, G01, G06, G08 · #1634",
+    "במועמד, סריקה, תוצאות, מסך מלא ופריסת שורות נגישים משמאל למטריצה במחשב במצב מחקר. בנייד מסך מלא ובחירת ריווח מוצגים בשורה אחת מעל המטריצה. ברוחב שורה אחר חיצי הניווט מופיעים בשורה נוספת ואת טווח החלון, המעבר לממצא והחזרה לרוחב הרגיל פותחים דרך ״עוד״. כלי ההקשר נשארים מתחת למטריצה. הסכמה לשחזור טיוטה זמינה באזור השמירה. כאשר יש טיוטה בפועל, פעולת השחזור זמינה גם לפני פתיחת המטריצה. חלונית הגילוי נפתחת מתחת למטריצה. כניסה למחקר שומרת את מיקום הקריאה. הצפייה מופעלת בתוך אותה מטריצה, והכותרת, החיפוש, הממצאים השמורים ופקדי השמירה נשארים זמינים בזמן ההקדמה. בתום ההקדמה נשארים באותו מסך עבודה. שמירה מתחילה בפרטי. פרסום דורש אישור מפורש ושומר את זהות הממצא הפרטי שכבר נשמר באמצעות פעולת הבעלות הקיימת. תגובות מקושרות לצופן עדיין אינן זמינות בקורא הציבורי. בנייד כפתורי המעבר בין מופעים והזום ממורכזים עם יעדי מגע של 44 פיקסלים לפחות. שינוי הזום מגדיל את האותיות גם במצב התאמה למסך בתצוגה הרגילה ובמחקר. סרגל ההצגה מרכז את המצלמה, ההצגה המדורגת והסרט בשורה אחת. כפתורי המטריצה משתמשים בערכת Royal המשותפת עם מסגרת זהובה, סימון פעיל בכחול וסמלים לצד הטקסט בשלוש הערכות."
+   ],
+   [
+    "פתיחת צופן קומפקטית",
+    "A04, A05, A21–A26, G06",
+    "שורת אחרונים ציבורית קוראת לפי מועד השמירה מאותו מקור. במועמד הפתיחה מדליקים את הציר המאומת לאחר בדיקת המופע המדויק, בזמן ששחזור הממצאים עדיין מתבצע. סימוני גבול והצגת מילים נשענים על ריווח מתועד ועל קואורדינטות הציר. בממשק המאוחד שורת הקריאה מציגה את מילות הציר ואחריהן את הממצאים המאומתים לפי סדר ההצגה שמתקבל מהשחזור הקיים. בנייד גוללים את השורה לרוחב. לחיצה ממקדת את המילה או הממצא באותה מטריצה. ההצגה ממתינה עד שחלון האותיות נראה. תמונה שמורה יכולה להופיע מיד בחלון המטריצה בזמן האימות, והמצייר הקיים מפיק גם נגזרות לספרייה ולשיתוף. מילות הציר מקבלות גוונים נפרדים וחלוקתן ניתנת לעריכה בשמירה לאחר התאמה לאותיות הציר. תנועה מופחתת משאירה הפעלה ידנית, והחזרה שומרת מיקום והגדלה."
+   ],
+   [
+    "דוגמית מחקר מאוחדת מתחת למטריצה",
+    "A05, A14–A24, C03, G08–G10 · S2",
+    "במועמד מקומי מיון רשימת הגילויים נפתח לפי נדירות E, ואפשר לבחור גם מיון אחר. מדד E מחושב לפי מודל התורה ואינו מאמת משמעות. נתיב העיון research-flow מציג כותרת ״הצופן התנ״כי״, אחרונים ושורת חיפוש Royal מעל המטריצה בנייד ובמחשב, אחרי בדיקה מול חמש גרסאות מיולי עד נובמבר. סמל המדור ממורכז מעל הכותרת באמצעות מעטפת האתר המשותפת. סמל מגמה מציג את מספר החיפושים בשבוע האחרון בצופן, בפתיחת צופן שמור ובספרייה. באותו רכיב מופיע מספר החישובים השבועיים לצד ״מילה של היום״ באותה שורה במחשבון הראשי, גם בנייד צר. השורה תופסת את הרוחב הזמין וממרכזת את הפקדים. במסך צר נשארים הסמל והמספר. במקום רחב מוצגת תווית שבעת הימים האחרונים, ונוסף ממוצע שבועי קודם כששני טווחי הקורא הקיים מספקים נתוני פעילות תואמים שעוברים את סף הפרטיות. הטווח הנוסף נטען לפי רוחב השורה ואחרי התוכן הראשי. השורה מקשרת לדף הסטטיסטיקה. בפתיחת צופן שמור ממקמים את המבט במטריצה פעם אחת. הכותרת, האחרונים והחיפוש זמינים בגלילה למעלה, גם בהצגה ובמחקר. בתצוגת מילה אחר מילה הציר בגוון אחיד. היפוך ניגודיות באותיות המילה הפעילה נעשה פעמיים בקריאה אוטומטית, בלי שינוי עובי. צבעי הממצאים וקואורדינטות הציר נשמרים. חיפוש מתקדם מוגבל זמין גם לאורח בפריוויו באמצעות מסלול החיפוש הציבורי הקיים. שלושה כרטיסים נראים בנייד; קורא האחרונים המשותף מציג הוספה, עריכת תוכן או תרומה מאושרת. עריכות ואישורים אופיינו ונבדקו במיגרציה מקומית שטרם הופעלה בייצור. ההפעלה האוטומטית ממתינה לתצוגת אותיות ממנה אפשר לקרוא בפועל, והפקדים מוצגים מתחת למטריצה. רק לחיצה על כפתור מסך מלא פותחת את אותה מטריצה בנפרד. החזרה שומרת את ההקשר ואת טיוטת החיפוש. הקלדה ובחירת היקף נשמרות עד ללחיצה על החיפוש או הקשה על Enter. מתחת למטריצה נשארים גילוי בלחיצה, הצגה וכלים נוספים. חלונית אחת ממקמת ממצאים, קבוצות והעמקה באותו סדר בנייד ובמחשב. כפתור גילוי מפעיל את תכנית קורא הלשון הקיימת אחרי אימות הציר. במועמד הפריוויו המוגן פייבל נפתח בחלונית המחקר לצד הגילוי המקומי. רק מנהל מאומת יכול לבדוק כיסוי ועלות או לבחור להתחיל סריקה. החיבור משתמש בנתיב רזיאל החתום הקיים ובאימות המופע בשרת. יציאה מעוגן שמור לעולם ולהיכל נשענת על מסירת ההיכל הקיימת, עם כתובת חזרה לאותה רשומה ותצוגה."
+   ],
+   [
+    "המשך גילוי עם פייבל",
+    "G08–G10 · S2, S5",
+    "בענף הפריוויו המוגן, הפעלה מפורשת של מנהל מכינה עד 12 ממצאים תואמים לחלון הקיים של פייבל. המנוע מאמת מחדש אותיות, קואורדינטות וגרסת קורפוס. פייבל מקבל את החלון המלא ואת הממצאים שאומתו כנקודות מוצא להארכות ולהצטלבויות. חזרה על אותו מופע מדויק מושמטת מתוצאות ההמשך, ואימות קנוני נדרש גם למופעים החדשים. הזרימה נבדקה בבידוד עם ספק בדיקה. גרסה 92 של ai-analyze אינה תומכת בשדה החדש. קבלת מנהל דורשת פריוויו וגרסת שרת תואמת באישור מדויק."
+   ],
+   [
+    "פתיחה ממוקדת לצופן שמור",
+    "A04, A05, A21–A24",
+    "פריוויו בדף הצופן הקיים. מצב גילוי מציג שם, דילוג ומטריצה צבעונית הממוקדת במפגש מאומת כשיש כזה. בזמן הטעינה חלון המטריצה מציג תבנית מופשטת, ואז נכנסות האותיות המאומתות. הסיור ממתין להופעת החלון במסך ולהשלמת המעבר. דוגמית מפגש מציגה ציר אחד וממצא מאומת עד האות המשותפת, ואז מרחיבה את שדה הראייה של אותה מטריצה. ״צפה בצופן״ מתחיל מהאות הראשונה, ״פתח למחקר״ חושף פקדים עם מצב עבודה שמור, וצביטה שומרת את התוכן מתחת למרכז האצבעות."
+   ],
+   [
+    "גובה אוטומטי ומצלמה אוטומטית",
+    "A01, A04, A05, A21–A22",
+    "בענף ההמשך ההצגה מתחילה לאחר ציור המטריצה ושחזור הממצאים המאומתים. הציר נקרא פעם אחת, מילה אחר מילה לפי חלוקת המילים המאומתת. הממצאים המשניים מוצגים לאחר הציר לפי סדר ההצגה. המצלמה נשארת במקומה כשכל הממצא נראה ותזוז רק עד לחשיפת הממצא כשהוא מחוץ למסגרת. בחירה ידנית מפסיקה את ההצגה, מדגישה את הממצא ומכבדת תנועה מופחתת."
+   ],
+   [
+    "פסוקי הציר, מאסטר וגימטריה",
+    "A06, A23–A24, E06, C03",
+    "פריוויו מוגן. מקור ומיקומים מהמנוע הקיים. מציג רק קשרים מתועדים ל־424, 385, 1820. תדר מיוחס ומותנה בעדות מפורשת."
+   ],
+   [
+    "ספרייה ותמונות, אחרונים לפי תאריך",
+    "A25–A26, G06–G07, S3–S5",
+    "אותו קורא מזין את שורת האחרונים ואת הספרייה. בענף eb05c70c תצוגת הפתיחה, הכרטיס הקטן והספרייה צורכים את תמונת המטריצה לפי רוחב. לתמונת השיתוף יש פריסה נפרדת מאותו מצייר. קטלוג התמונות המבודד מכיל 141 צפנים. מועמד הפריוויו מכיל תמונות ל־114 מתוך 116 צפנים ציבוריים, ושתי רשומות חסרות תמונת מקור או זהות חד־משמעית. החבילה טרם נקלטה באחסון הייצור."
+   ],
+   [
+    "דף ממצא ציבורי וגילוי מתוך המטריצה",
+    "A04–A05, A21–A26, G06–G10 · המשך #1634",
+    "בענף ההמשך, דף הפרסום מציג כפתור פתיחה בראש הדף ותמונה ממוקדת מהקובץ הקיים. המטריצה נטענת לפי לחיצה, משתמשת בתמונה השמורה עד שחזור המופע ומיישרת את הציר לפני הצגה. בתוך מסגרת המטריצה כפתור Royal זהוב ״גלה עוד ממצאים״ מפעיל לאורח את קורא הלשון הקיים אחרי אימות הציר, גם במסך מלא ובתצוגה הרגילה. לכל היותר שלושה מופעים מהסריקה מצטרפים למחקר הפעיל רק אחרי אימות קנוני. הצבעים והציר הקיימים נשמרים והמצלמה עוברת בין הממצאים החדשים, עם אפשרות לעצירה וכיבוד תנועה מופחתת. ״לכל הגילויים״ פותח את הרשימה ואת המבנים של אותה סריקה. ההצגה בוחרת ביטוי והקשרים לציר כגון הצטלבות או מקבילה כאשר יש ראיה לכך. אות משותפת מודגשת, והמצלמה חושפת את הממצא החדש בתזוזה המינימלית הנדרשת. במועמד המקומי כפתורי ״סריקה במטריצה״, ״מופעי החיפוש״ ומעבר בין צפייה למחקר מופיעים בכחול רויאל מתחת למטריצה. ״פתח למחקר״ משאיר את המטריצה פתוחה ו״כלי מחקר״ פותח את חלונית הגילוי. שורת הזום, השיתוף ואפשרויות התצוגה משותפת לצפייה, למחקר ולמסך מלא. ממצא שנבחר מקבל הארה רציפה בכפתור ובמטריצה. הכלים הקיימים נפתחים בחלונית שמאל במחשב ובמגירה תחתונה הניתנת להרחבה בנייד. חלונית הסריקה והתוצאות במחשב מיושרת לגובה מסגרת המטריצה. בנייד המגירה מציגה את הכותרת ואת פעולות הציר באזור קבוע, והרשימה גוללת ביניהם. במסך מלא נשמר אזור גלילה אנכי אחד. סמוך למטריצה מוצגת שורת הממצאים. צפייה, תגובה, שמירה ופרסום מוצגים באזור הפעולות, עם פרסום לפי בעלות והרשאה. במצב מחקר מורשי העריכה יכולים לגרור ממצאים או להזיזם בחיצי המקלדת. מקש Delete וכפתור ההסרה בנייד מוציאים ממצא מרצף ההצגה המקומי. ״בטל שינוי״ מחזיר את הסדר הקודם. העריכה נשארת בסשן ובמופע הנוכחי, והממצאים, הציר והשמירה הקנוניים נשמרים. המדדים, מספרי העוגן, פסוקי המקור והקשר התדר מוצגים בכרטיס פרטי הצופן. שורת הממצאים גוללת לכל אורכה בכיוון עברי, והמגירה מתאימה את גובהה בעת פתיחת מקלדת. כשחיפוש רגיל אחר שתי מילים מסתיים בסריקה ללא מופעים, תוצאות החיפוש מציעות את שתי המילים בשדות לעריכה. אישור מפעיל את ההצלבה הקיימת באותו היקף חיפוש. בחירה בגילוי מאומת ממקדת את המופע המדויק. מסך מלא מהסרט ומכלי המטריצה משתמש באותו משטח עבודה. פקדי הצפייה, קצב הסרט, הסריקה והמעבר למחקר זמינים בלי לצאת ממנו ובלי להחליף את המופע. פייבל, הרשאות השמירה והפרסום נשארים במסלוליהם הקיימים. הדיון קורא תגובות מאושרות מהמקור הקיים לפי מזהה הרשומה. שליחה ממתינה להגנה מפני חשיפת תגובה אחרי הסתרת הצופן. הרשאת עדכון הממצא הקיימת נבדקה בקריאה: לצופן שפורסם נדרשים מנהל ומופע ציר תואם. פעולות מנהל לשחזור ממצא ולהיסטוריית החלפת תמונות עדיין אינן מחוברות בממשק וזהו המשך למסוף #1619."
+   ],
+   [
+    "מפקד, היסטוריה וסיווג מנהלי",
+    "G04–G07, G10, S5",
+    "מסוף #1619 ופריוויו מנהל. מסלול הסתרה פרטי או קבוצתי הוא הצעת החלטה תוך שמירת בעלות. ב־1.12.2026 הועברו באישור 30 צפנים מהספרייה המרכזית לדפי הכותבים. בקריאת אורח אומתו 86 צפנים בספרייה, וכל 30 הרשומות גלויות בדפי 10 כותבים. 116 מונה את הצפנים הציבוריים בספרייה ובדפי הכותבים יחד."
+   ],
+   [
+    "צירים, מפגשים, מקבילות וצורות",
+    "A14–A19, B02, B06, B10, B17, E07",
+    "חלק מהכלים ב־2029, חלקם בפרופיל מחקר. צורת טקסט, כיוון מופע וגיאומטריה מדויקת נשמרים כשדות נפרדים."
+   ],
+   [
+    "מטריצות מקוננות, שכבות ומישורים תלת־ממדיים",
+    "A20, C02–C04, S8",
+    "אב טיפוס קיים לענף. החזון כולל מטריצות שלמות במישורים מחוברים, פתיחה אינטראקטיבית של מטריצה קשורה וקיפול שכבות מחקר. הקואורדינטות המקוריות נשמרות גם כשמיקום המישור בחלל משתנה."
+   ],
+   [
+    "עולם, היכל ורזיאל",
+    "C03, G06–G09",
+    "מסלולי חזרה ונקודת מעבר דרך עוגן הוכחו בפריוויו מנהל. יש להוכיח המשכיות לכל סוג קשר והרשאה. רזיאל מפרש ראיה ומדריך לפקד קיים, והמנוע בלבד מאמת אותיות ומיקומים."
+   ]
+  ],
+  "gaps": [
+   [
+    "אמינות חיפוש, סיום ושמירה בנייד",
+    "B01–B02, B06, G01–G03, G07",
+    "במועמד המבודד של 337: אותה שאילתת אימות עוצרת מועמד באות הראשונה השונה, בקשות זהות מצטמצמות, ותקלה משאירה את הציר המאומת הקודם. ליד המטריצה נוספו שמירה, אישור ופתיחה מחדש. שחזור בהסכמה שומר בכרטיסייה את המופע המאומת והטיוטה. מזהה פעולה משותף מחבר חיפוש ואימות ללוג השרת. הראיות ביומן 337. מועמד השחרור משלב את התיקונים וממתין לקבלת #1621 ולאישור נפרד של המאמת, הגישור ומדידת סיבת הכשל. המעקב משתמש בזהות הפרסום ובנתיב הספרייה הקיימים. הצעת הפרטיות לטריגר דורשת אימות של סטטוס ציבורי לפני שליחת הודעה."
+   ],
+   [
+    "שימור נתיבי פתיחה",
+    "A05, A20–A25, C03, G08–G10",
+    "להוכיח שוב כל פקד או פעולה שנותרו במנוע או ירדו מתצוגת המשתמש. לזהות מה הוחלף בדרך תקפה ומה חלקי. להחזיר רק דרך מסך 2029 הקיים לפי מבחן שימור."
+   ],
+   [
+    "אימות ושחזור",
+    "S5, G04–G07",
+    "להכריע בתשע הרשומות ובקורפוס של 40 ממצאים משניים, ולבדוק בנפרד את חלונות המטריצה. להציג 113 הצעות עם מקור והבדלים ולטפל בכפילויות וגרסאות דרך זהות הציר."
+   ],
+   [
+    "דירוג מחקרי וספרייה",
+    "E01–E10, A25, G06",
+    "להפריד תקינות, נדירות, עוצמה סטטיסטית, משמעות מחקרית ואיכות חזותית. לבדוק אורך, דילוג, ציר ראשי ומשני, מפגשים, מקבילות, רציפות, מילות מקור, עוגנים והטיית בחירה. לכייל כוכבים מול דוגמאות ומודל ביקורת מתאים, להציג אי־ודאות ולהפריד בתיקיות מופע חד־צירי ותוספת לצופן קיים. בחירת הפרסום נשארת החלטת מנהל ובעלים."
+   ],
+   [
+    "קישורים בני־סמכות לעץ הידע",
+    "C03, E06, G08–G09",
+    "להכריע איזו הפניה היא קשר שמור, מקור, ראיה, התאמת ערך או השערה. לקשור גם לפסוקים, פוסטים, מחברים ונושאים דרך הקוראים המורשים. לאשר פתיחה ושחזור לאותו מזהה."
+   ],
+   [
+    "עומק ומטריצות קשורות",
+    "A20, C02–C04, S8",
+    "צריך מבחן מסלול ממטריצה שלמה וקריאה למטריצה מקוננת, למעברים בין צירים ולמישורים שלמים בהיכל. לשמור זום, בחירה, מערכת קואורדינטות, תמונת מקור והקשר בכל מעבר."
+   ]
+  ],
+  "next": [
+   [
+    "ייצוב המסלול מחיפוש לאימות ולשמירה",
+    "לקבל את מבחני העומס והשימור של ענף האמינות. לאחר קבלת #1621, לבדוק את רשימת השדות של ingest_event מול המקור המאושר ולהביא את מועמד האימות, הגישור והלקוח לקבלה כשילוב נפרד. להוכיח מקצה לקצה עם מדידה מצטברת והרשאות לפני בקשת שחרור."
+   ],
+   [
+    "קבלה של המטריצה הדו־ממדית",
+    "להשלים פריוויו מוגן מדויק של המצלמה ולקבל נייד ומחשב על שלושה גדלים. להריץ פתיחה, צבעים, בחירת אותיות, זום, פסוקים, סרט, שיתוף ותנועה מופחתת."
+   ],
+   [
+    "סגירת בסיס המפקד",
+    "ליישר את #1619 ו־00f89891 מול הראש הקיים, להוכיח הסתרה בהרשאות, ולחזור על חבילת 113, תשע לבירור ו־40 ממצאים בסביבה מבודדת. אישורי נתונים נשארים נפרדים."
+   ],
+   [
+    "כיול איכות וסידור הספרייה",
+    "להשלים את #1570 מול המנוע הקיים, לכייל מול בחירות המנהל ולייצר קטלוג מצולם עם דירוג ביטחון. לקבל סיווג בספרייה ובדפי הכותבים לאחר עיון."
+   ],
+   [
+    "מסלול אחד מהחיפוש לעץ",
+    "להוכיח חיפוש, פתיחה ושמירה של אותו מופע. להמשיך מאותה מטריצה לגילוי ולקריאה בשיחת רזיאל, ולחבר ממצא שאומת לפסוק, לגימטריה ולמספר עוגן. לבחון פתיחה דרך העולם וההיכל וחזרה לאותן קואורדינטות, כולל כשל גלוי כשהראיה חסרה והרשאות בכל מעבר."
+   ],
+   [
+    "עומק מחקרי בהדרגה",
+    "על אותה הקרנה דו־ממדית, להוסיף שכבות ומטריצות מקוננות ואת חקירת הצירים, ההצטלבויות והמקבילות. אחר כך לסדר מטריצות שלמות במרחב ההיכל לפי קשר מתועד, בטעינה לפי דרישה ועם חזרה לאותן קואורדינטות."
+   ]
+  ],
+  "stages": {
+   "S0": "קוד #1565 מוזג. קריאת המדיניות החיה מאשרת visibility ציבורי למסלולי פרסום ומחבר. עדות שמירה חיה אחת ופריסת חבילת הצופן המלאה דורשות קבלה ומקור מדויק.",
+   "S1": "מפת 85 והפערים קיימת. #1570 מכיל את מסירת התאימות והחתך הראשון. נדרש יישור מול main ובדיקה חוזרת של נתיבי הפקדים.",
+   "S2": "מד האיכות, נדירות, זוויות ומקבילות מ־#1570 שולבו במועמד. המיון והתקציר קוראים ערכים שמורים. כיול מחקרי נשאר פתוח.",
+   "S3": "eb05c70c: אותו מצייר משמש לתמונת מטריצה, כרטיס קטן, ספרייה ושיתוף. כרטיס קטן וספרייה מקבלים גדלים של אותה תמונת רשת. הקטלוג המבודד מפיק ארבעה קבצים ייעודיים לצופן, כולל PNG שיתוף בגודל 1200×630. קטלוג 114 התמונות היה ראיה לפריוויו הקודם. מועמד השחרור קורא מדיה לפי ההרשאה והסיווג הנוכחיים: 86 צפנים בספרייה, ל־68 תמונת מטריצה שמורה, ל־10 תמונת שיתוף בלבד ול־8 אין תמונה שמורה. משיח טבת עשירי (1820) מציג את תמונת המקור. לפי הסיווג העדכני הוכנו ארבע נגזרות ל־16 מתוך 18 הצפנים הציבוריים שחסרה להם תמונת מטריצה. שתיים ממתינות להכרעת זהות. נדרשת בדיקת סיווג חוזרת לפני הצמדה באחסון הקיים. הארכיון הישן נשמר בענף העיון ומחוץ לתוצר השחרור. מסירת 2.12.2026: 568 קבצים בארבע גרסאות ל־142 מתוך 143. שבע תמונות נשמרו מהארכיון. בדילוג 80 אומת ציר לפי שמות ל״ד, כ״א, והממצאים המשניים עדיין דורשים מקור. בדילוג 3466 טרם אותרה ראיה שמזהה את המופע. המועמד משתמש בנגזרת תמונה קלה ברוחב 240 או 320 בכרטיסי הסרגל, בהגדלה על הציר והממצאים המאומתים ובכרטיס שיתוף ממותג בגודל 1200×630. במועמד מעל #1647 שדות mediaVariants מספקים קובצי כרטיס קטן וספרייה, ותמונות ישנות מקבלות נגזרת מהאחסון. חבילת הקבלה מרנדרת על ארבעת המשטחים את אותם נכסים.",
+   "S4": "eb05c70c: שמירה ציבורית דרך הטופס הקיים מפיקה שני נכסים, תמונת רשת בשדה positions.shapeUrl וכרטיס שיתוף בשדה image_url. שמירה פרטית אינה מעלה לאחסון הציבורי. אחסון פרטי אוטומטי והחלת חבילת התמונות הישנות ממתינים לאישור נפרד. מסירת 2.12.2026: נבדקה בדפדפן שמירה ציבורית ראשונה עם WebP למטריצה ו־PNG ממותג לשיתוף. סרגל וספרייה קוראים נגזרות מאותה תמונת מטריצה. מעבר של צופן שכבר נשמר כפרטי לפרסום שומר על מזהה הרשומה. קריאת הפרסום הקיימת אינה מפיקה שם מדיה אוטומטית לרשומות שחסרה להן תמונה. שמירה ציבורית חדשה מפיקה ארבע תמונות PNG לפי נתיב ההעלאה הקיים. בתצוגת הכרטיסים מופקת נגזרת דחוסה. פרסום טיוטה קיימת והצמדה אטומית של תמונות אליה עדיין פתוחים.",
+   "S5": "מפקד 143 והוכחות שחזור קיימים. #1619 בטיוטה, 113 בהרצה מבודדת, תשע לבירור, 40 בחתך תנ״ך. טרם התקבלה חבילת חידוש המדיה המלאה. מסירת 2.12.2026: במאמת הקנוני המבודד אומתו 134 צירים ברשומות הקיימות ועוד ציר לפי ראיית פסוק. 86 בספרייה, 30 מוסתרים בספרייה ו־27 פרטיים או טיוטות. בחבילת הקבלה רישום פרטני של הצירים, הממצאים, הכפילויות והקשרים. החיבור לפוסטים דורש slug שמור ורשומה שעוברת את תנאי הספרייה. מספר ועולם ממשיכים לקרוא את עוגני אותה רשומה. שמונה צירים דורשים מקור, ו־40 אי־התאמות בממצאים המשניים לבירור. הרצה נקודתית מול שני הקורפוסים אישרה 40 ממצאים בקורפוס התנ״ך באותם מיקומים שמחוץ למטריצת התורה. בדילוג 80 נבדקו שני מועמדים בחלון השחזור. בדילוג 3466 נמצאו אפשרויות שנוגעות בפסוק, והציר המקורי טרם זוהה. חבילת העולם מוכנה לעיון על 82 צפנים ציבוריים.",
+   "S6": "Legacy פרש כמוצר. המצלמה והסרט עובדים כהקרנת 2029 בענף. הפקדים התלויים עדיין במעטפת המנוע נבחנים לפי שורת יכולת, לפני הסרה.",
+   "S7": "סמן המדור נשמר. חלופה א׳ של ארמון הידע נשענת על 8354fb9e, ובאזור הצפנים הקיים משולב הקורא המשותף לבית, לעולם, לעכשיו ולספרייה. המסירה מתעדת את תנאי הקבלה של #1632 ואת תלות המדידה #1621.",
+   "S8": "elsMatrixZoom.js ותצוגת החלון הקיימת שולטים בגאומטריה. נדרשת בדיקת זהות דו־ממד/קיפול/עומק ומרחב מקושר."
+  },
+  "review_checks": {
+   "preview": [
+    "A21",
+    "A22",
+    "A23",
+    "A24",
+    "E06",
+    "G07"
+   ],
+   "camera": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A11",
+    "A12",
+    "A18",
+    "A21",
+    "A22",
+    "A23",
+    "A24",
+    "A26",
+    "E06",
+    "G07"
+   ],
+   "quality_branch": [
+    "D03",
+    "E03",
+    "E04",
+    "E07",
+    "E09"
+   ]
+  }
+ }
+}

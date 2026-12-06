@@ -7,6 +7,7 @@ const types = fs.readFileSync("src/components/research/WorldKnowledgeTypes2029.j
 const curation = fs.readFileSync("src/lib/research/curationProjection2029.js", "utf8");
 const entityHub = fs.readFileSync("src/lib/research/entityHubProjection.js", "utf8");
 const matrices = fs.readFileSync("src/lib/elsMatrices.js", "utf8");
+const publicLibrary = fs.readFileSync("src/lib/research/publicLibraryContinuity2029.js", "utf8");
 
 test("World loads the type browser lazily and only in its selected view", () => {
   assert.match(world, /React\.lazy\(\(\) => import\("\.\.\/components\/research\/WorldKnowledgeTypes2029\.jsx"\)\)/);
@@ -34,11 +35,11 @@ test("number browsing separates Human-Gate anchors from recently added active nu
 });
 
 test("cipher shelf reads public publications across sources without importing drafts", () => {
-  assert.match(types, /getMatrixLibraryPage\(\{ view: "public", pageSize: 12 \}\)/);
+  assert.match(types, /fetchPublicLibrary2029\(\{ kind: "codes", limit: 12, sort: "date" \}\)/);
   assert.doesNotMatch(types, /getDraftMatrices|getResearchMatrices|getMyMatrices/);
   const reader = matrices.slice(matrices.indexOf("export async function getMatrixLibraryPage"), matrices.indexOf("export async function getMatrixById"));
-  assert.match(reader, /eq\("status", "published"\)\.eq\("visibility", "public"\)/);
-  assert.doesNotMatch(reader, /source\.neq\.research/);
+  assert.match(reader, /readPublicLibraryRows2029\(spec\)/);
+  assert.match(publicLibrary, /status: "published", visibility: "public"/);
 });
 
 test("media shelf uses one bounded public World projection and preserves source identity", () => {
@@ -61,7 +62,7 @@ test("spatial shelf labels the six curated models as a selection rather than the
 });
 
 test("the type browser does not turn quality, OCR or publication into one truth score", () => {
-  assert.match(types, /איכות: אין נתון בתצוגה/);
+  assert.match(types, /איכות שמורה \$\{row\.quality\.stars\}\/5/);
   assert.match(types, /אינה הופכת OCR או כיתוב לממצא מאומת/);
   assert.doesNotMatch(types, /truthScore|truth_score|אמת:\s*\d/);
 });

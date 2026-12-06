@@ -399,9 +399,10 @@ export async function discoveryMark(id, status) {
   const { data, error } = await supabase.rpc('discovery_event_mark', { p_id: id, p_status: status }); if (error) throw error; return data;
 }
 // ✉️ שליחת קמפיין — עוטף את send-newsletter (אדמין, Resend). source=null → כולם · dry_run → ספירה · test_email → בדיקה.
-export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false }) {
+// purpose: general (ברירת המחדל) · site-updates · site-openings — אותה הכרעת זכאות של הפונקציה (purpose.js canReceiveNewsletter).
+export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null }) {
   if (!supabase) return null;
-  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun } });
+  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}) } });
   if (error) throw error;
   return data;
 }
@@ -711,7 +712,43 @@ function aiInteractionId() {
     return globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : null;
   } catch { return null; }
 }
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true }) {
+// Name readings (name_lab / name_destiny / name_domain) speak the "name-reading-v1" contract with ai-analyze: the client names the person, the method and
+// the domain; the SERVER reads every value and phrase from the engine. A reading is accepted only if the server answers with the same contract,
+// kind and domain — an older server's generic analysis is therefore never shown as a reading. Always returns an envelope, never a bare string.
+export const NAME_READING_CONTRACT = 'name-reading-v1';
+// Shown before any name goes to the AI provider (ZURIEL 4.12.2026) — one text for every surface that sends a name.
+// Shown to a guest the moment the one reading without registration is used (ZURIEL 4.12.2026).
+export const NAME_GUEST_INVITATION = 'רוצה לגלות עוד על השם שלך? הירשם בחינם וקבל ניתוח נוסף היום וניתוח חדש בכל יום.';
+export const NAME_AI_DISCLOSURE = 'השם שהוזן יועבר לספק הבינה המלאכותית לצורך הקריאה. התוצאה היא פרשנות סמלית בלבד, ולא קביעה על האדם או תחזית עתידית.';
+async function getNameReading({ kind, nameReading, again, surface }) {
+  const refuse = (error) => ({ ok: false, error });
+  if (!supabase) return refuse('unavailable');
+  try {
+    const domain = nameReading?.domain || '';
+    // isCurrent: the caller drops answers that no longer belong to it (account switch mid-request); a dropped answer also raises no quota event.
+    const stillCurrent = () => (typeof nameReading?.isCurrent === 'function' ? nameReading.isCurrent() : true);
+    const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
+      kind, again: !!again, contract: NAME_READING_CONTRACT, subject: nameReading?.expression, visitor_id: aiVisitorId(),
+      name_request: { expression: nameReading?.expression, methodKey: nameReading?.methodKey, domain },
+      interaction_id: aiInteractionId(), surface: surface || 'web:name-reading',
+    } });
+    if (!stillCurrent()) return refuse('stale');
+    if (error) return refuse('unavailable');
+    if (data?.error === 'quota') {
+      try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
+      return { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null } };
+    }
+    if (data?.error) return refuse(String(data.error));
+    const accepted = data?.reading_contract === NAME_READING_CONTRACT && data?.reading_kind === kind
+      && (data?.reading_domain || '') === domain && typeof data?.analysis === 'string' && data.analysis.trim();
+    if (!accepted) return refuse('contract');
+    const spent = data?.reading_quota;
+    return { ok: true, analysis: data.analysis, evidence: data.evidence || null, quota: spent ? { tier: spent.tier || null, used: spent.used ?? null, limit: spent.limit ?? null } : null };
+  } catch { return refuse('unavailable'); }
+}
+
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null }) {
+  if (nameReading) return getNameReading({ kind, nameReading, again, surface });
   if (!supabase) return null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).

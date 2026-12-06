@@ -1,3 +1,5 @@
+import { orGeulaVideoObject2029, orGeulaVideoThumbnail2029 } from '../src/lib/orGeulaVideoObject2029.js';
+import { postVideoObject2029 } from '../src/lib/postVideoObject2029.js';
 import { requestedPublicInsight2029, readPublicInsight2029 } from "../src/lib/publicInsightReading2029.js";
 import { automaticContributorSlug2029, writerProfileSchema2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_HISTORY_READING, readPublicHistory2029 } from "../src/lib/publicHistoryReading2029.js";
@@ -11,12 +13,14 @@ import { loadPublicOrGeulaOccurrence2029, loadPublicOrGeulaCollection2029,
   publicForumChatHref2029, publicHistoricalLecturePage2029 } from "../src/lib/publicContinuityReaders2029.js";
 import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
+import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
 import { communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
 import { publicPostLinkedMedia } from "../src/lib/research/publicPostSourceLinks2029.js";
 import { publicPostUrl } from "../src/lib/publicPostUrls.js";
+import { POST_DOCUMENT_SELECT } from "../src/lib/postReaderColumns.js";
 import { previewUnitOgMeta } from "../src/lib/research/postPreviewUnits2029.js";
 import { PROVEN_POST_SOURCE_UPDATES } from "../src/lib/research/postSourceUpdates2029.js";
 import { hasSuppressedPublicPostTag } from "../src/lib/research/publicPostBoundary.js";
@@ -104,9 +108,9 @@ const STATIC = {
   '/journey': { title: "המסע — כל מספר פותח עולם · " + SITE_NAME,
     desc: "צא למסע במפת המספרים — כל צעד פותח סוד חדש, וכל מספר מתחבר לבא אחריו. לא תאמין לאן זה מוביל. פלא פלאים.",
     card: { w: 'המסע', sub: 'מספר → מספר → סוד', cap: 'לאן זה יוביל אותך?' } },
-  '/community/chat': { title: "הצ'אט החי — קוד המציאות בזמן אמת · " + SITE_NAME,
+  '/community/chat': { title: "צ'אט הקהילה — קוד המציאות בזמן אמת · " + SITE_NAME,
     desc: "שיחות, שאלות וגילויים בקהילת SOD1820.",
-    card: { w: "הצ'אט החי", sub: 'קוד המציאות · בזמן אמת', cap: 'מה מתגלה עכשיו?' } },
+    card: { w: "צ'אט הקהילה", sub: 'קוד המציאות · בזמן אמת', cap: 'מה מתגלה עכשיו?' } },
   '/community/calculator': { title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם · " + SITE_NAME, desc: "רוצים לדעת מה מסתתר בשם שלכם? מחשבון הגימטריה החינמי והמדויק של SOD1820 — חישוב כל שם או מילה ב-8 שיטות, השוואה בין שני שמות וגילוי הקשרים הנסתרים בשפת המספרים.",
     card: { w: 'מחשבון הגימטריה', sub: 'חשבו כל מילה · שם · ביטוי', cap: 'מה מסתתר בשם שלכם?' } },
   '/code': { title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", desc: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.",
@@ -128,7 +132,7 @@ const STATIC = {
     card: { w: 'הקהילה', sub: "צ'אט · תגובות · מחשבון", cap: 'הצטרפו לחוקרים' } },
   '/members': { title: "בני ההיכל · " + SITE_NAME, desc: "אזור המנויים — שיעורים, קורסים, עץ מתקדם וצפנים בלעדיים.",
     card: { w: 'בני ההיכל', sub: 'אזור המנויים', cap: 'הצטרפו להיכל' } },
-  '/start': { title: "כאן מתחילים · " + SITE_NAME, desc: "מה זה SOD1820 ואיך מתחילים — גימטריה, ציר ההתגלות, עץ המספרים והצופן התנ\"כי בשתי דקות.",
+  '/start': { title: "כאן מתחילים · " + SITE_NAME, desc: "מה זה סוד 1820? הסרטון שמסביר את הסוד, הצפנים האחרונים מצפונות בתורה וכניסה לבית המדרש. הכול פתוח לקריאה ולצפייה, בלי הרשמה.",
     card: { w: 'כאן מתחילים', sub: 'הסוד של 1820 — בשתי דקות', cap: 'בואו נתחיל את המסע' } },
   // 🌊 קוד המציאות — עדשת-הפוסטים. שיתוף מביא כרטיס ממותג במקום כרטיס-בית גנרי.
   '/reality': { title: "קוד המציאות · " + SITE_NAME, desc: "המספרים שמאחורי המציאות: דפוסים, צירופים והקוד שמתחת לפני השטח.",
@@ -276,9 +280,11 @@ export default async function handler(req, res) {
   let writerProfile = null;
   let convergenceLd = null;
   let documentStatus = 200;
+  let cipherLd = null;   // schema.org for a public cipher (library or the owner's page): set only for a real, public row
   let postLookupFailed = false;
   let post = null;  // נתוני הפוסט (לתגיות article ו-JSON-LD)
   let orgeulaVid = null;   // 🎬 payload משותף ל-VideoObject server-side
+  let orGeulaLd = null;    // VideoObject of the Or HaGeula watch page /or-geula/video/<id> (the item's own video or its YouTube link)
   let videoCanonical = null;
   let canonical = SITE + (path === '/' ? '' : path);
 
@@ -338,9 +344,8 @@ export default async function handler(req, res) {
     const variants = [slug];
     const encLower = encodeURIComponent(slug).replace(/%[0-9A-Fa-f]{2}/g, m => m.toLowerCase());
     if (encLower !== slug) variants.push(encLower);
-    const SEL = 'select=id,slug,source,link,wp_id,title,excerpt,content,image_url,date,modified,tags,categories,author&limit=1';
     const readRows = async (identityFilter, limit = 1) => {
-      const url = `${SUPABASE_URL}/rest/v1/posts?${identityFilter}&${SEL.replace('limit=1', 'limit=' + limit)}`;
+      const url = `${SUPABASE_URL}/rest/v1/posts?${identityFilter}&select=${POST_DOCUMENT_SELECT}&limit=${limit}`;
       const r = await fetch(url, { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON } });
       if (!r.ok) throw new Error('post-source-unavailable');
       const rows = await r.json();
@@ -439,7 +444,10 @@ export default async function handler(req, res) {
     for (const [field, value] of Object.entries(spec.eq || {})) params.set(field, `eq.${value}`);
     for (const [field, value] of Object.entries(spec.ilike || {})) params.set(field, `ilike.${value}`);
     if (spec.or?.length) params.set('and', `(${spec.or.map(value => `or(${value})`).join(',')})`);
-    if (spec.order?.length) params.set('order', spec.order.map(([field, asc]) => field + (asc ? '.asc' : '.desc')).join(','));
+    if (spec.order?.length) params.set('order', spec.order.map(([field, ascending, nullsFirst]) => {
+      const nulls = nullsFirst === undefined ? '' : nullsFirst ? '.nullsfirst' : '.nullslast';
+      return field + (ascending ? '.asc' : '.desc') + nulls;
+    }).join(','));
     return readContinuityRows(spec.table, Object.fromEntries(params), { signal });
   };
   const productionRouteState = productionReading ? decodedKey === "/unsubscribe" ? "public" : publicReadingPath(key, { search: continuitySearch }) : null;
@@ -630,10 +638,14 @@ export default async function handler(req, res) {
         : await loadPublicOrGeulaCollection2029({ page: continuityParams.has('page') ? continuityParams.getAll('page') : undefined, readRows: readContinuityRows });
       documentStatus = publicContinuityHttpStatus2029(result);
       if (result.item) {
-        title = `${result.item.title} — אור הגאולה · ${SITE_NAME}`;
-        desc = cleanDesc(result.item.text || result.item.title, 180);
+        // #1448: a source title and description; without a source title the item stays readable but is held out of search.
+        title = result.item.seoHeld ? `אור הגאולה · ${SITE_NAME}` : `${result.item.title} — אור הגאולה · ${SITE_NAME}`;
+        desc = cleanDesc(result.item.seoDescription || STATIC['/or-geula'].desc, 180);
         canonical = SITE + result.item.href;
         image = result.item.posterHref || image;
+        if (!result.item.posterHref) image = orGeulaVideoThumbnail2029(result.item) || image; // a YouTube link item: the video's own thumbnail instead of the branded card
+        if (result.item.seoHeld) robots = 'noindex, follow';
+        orGeulaLd = orGeulaVideoObject2029(result.item, { site: SITE, canonical });
       }
       if (documentStatus === 404) { title = 'הפריט לא נמצא · ' + SITE_NAME; desc = 'הפריט אינו זמין לציבור.'; robots = 'noindex, follow'; }
     } catch { documentStatus = 503; robots = 'noindex, follow'; }
@@ -713,6 +725,9 @@ export default async function handler(req, res) {
       });
       const meta = publicLibraryMetadata2029({ kind, item, detail: true });
       documentStatus = item ? 200 : 404;
+      if (kind === 'codes' && item) cipherLd = { '@context': 'https://schema.org', '@type': 'Article', headline: String(item.title).slice(0, 110), name: item.title, description: cleanDesc(meta.description, 300), url: canonical,
+        inLanguage: 'he-IL', mainEntityOfPage: canonical, ...(item.createdAt ? { datePublished: item.createdAt } : {}), ...(meta.image ? { image: [meta.image] } : {}),
+        author: { '@type': 'Person', name: item.author || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
       title = `${meta.title} · ${SITE_NAME}`; desc = cleanDesc(meta.description, 180);
       robots = meta.noindex ? 'noindex, follow' : 'index, follow';
       image = meta.image || cardUrl({ w: meta.title, sub: kind === 'books' ? 'ספר ומקור' : 'פרסום צופן שמור' });
@@ -1123,8 +1138,13 @@ export default async function handler(req, res) {
       type = 'article';
       // ✦ עוגן-המהות (number_anchors) — אם למספר יש מהות מאומתת, מציגים אותה בתצוגת-השיתוף.
       try {
-        const ar = await fetch(`${SUPABASE_URL}/rest/v1/number_anchors?value=eq.${n}&select=fact,hint&limit=1`, { headers: ogHeaders });
-        const arows = await ar.json();
+        // The document handler shares its one read of this row with the first words (public-reading-deploy/first-words.js), so a number
+        // document reads number_anchors once. Without that hook (every other caller) the read is exactly as before.
+        let arows = typeof req.publicReadingNumberAnchor === 'function' ? await req.publicReadingNumberAnchor(n).catch(() => null) : null;
+        if (!Array.isArray(arows)) {
+          const ar = await fetch(`${SUPABASE_URL}/rest/v1/number_anchors?value=eq.${n}&select=fact,hint&limit=1`, { headers: ogHeaders });
+          arows = await ar.json();
+        }
         const anc = Array.isArray(arows) && arows[0];
         if (anc && anc.fact) {
           title = `✦ ${stripHtml(anc.fact)} · ${SITE_NAME}`;
@@ -1160,7 +1180,7 @@ export default async function handler(req, res) {
     canonical = SITE + '/codes/' + encodeURIComponent(slug);
     let publishedCipherFound = false;
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/els_records?slug=eq.${encodeURIComponent(slug)}&status=eq.published${productionReading ? '&visibility=eq.public' : ''}&select=title,search_term,skip_distance,scope,image_url,positions&limit=1`, { headers: ogHeaders });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/els_records?slug=eq.${encodeURIComponent(slug)}&or=(status.eq.published,self_published.eq.true)&visibility=eq.public&select=title,search_term,skip_distance,scope,image_url,positions&limit=1`, { headers: ogHeaders });
       if (productionReading && !r.ok) throw new Error('cipher-source-unavailable');
       const rows = await r.json();
       if (productionReading && !Array.isArray(rows)) throw new Error('cipher-source-invalid');
@@ -1275,14 +1295,20 @@ export default async function handler(req, res) {
     const beyondAdmittedRange = numeric && Number(address) > 2147483647;
     try {
       if (beyondAdmittedRange) { robots = 'noindex, follow'; throw Object.assign(new Error('number-out-of-admitted-range'), { admittedRangeOnly: true }); }
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${numeric ? 'is_number_indexable' : 'is_phrase_indexable'}`, {
-        method: 'POST', headers: { ...ogHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify(numeric ? { p_value: Number(address) } : { p_phrase: address }),
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!r.ok) throw new Error('indexability-source-unavailable');
-      const indexable = await r.json();
-      if (typeof indexable !== 'boolean') throw new Error('indexability-source-invalid');
+      // The one decision read, unchanged. For a number it is asked once per call; a crawl (several lookups on one instance within minutes) is answered
+      // from the admitted set read from the same owner (sitemap_numbers) in complete pages, never a partial set (src/lib/admittedNumbers2029.js).
+      const perKey = async () => {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${numeric ? 'is_number_indexable' : 'is_phrase_indexable'}`, {
+          method: 'POST', headers: { ...ogHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify(numeric ? { p_value: Number(address) } : { p_phrase: address }),
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!r.ok) throw new Error('indexability-source-unavailable');
+        const decided = await r.json();
+        if (typeof decided !== 'boolean') throw new Error('indexability-source-invalid');
+        return decided;
+      };
+      const indexable = numeric ? await numberIndexable2029(Number(address), { perKey, supabaseUrl: SUPABASE_URL, headers: ogHeaders }) : await perKey();
       robots = indexable ? 'index, follow' : 'noindex, follow';
       if (!numeric) { title = `${address} · ${SITE_NAME}`; desc = `הביטוי ${address} במקורות הציבוריים של סוד 1820.`; }
     } catch (error) { if (!error?.admittedRangeOnly) documentStatus = 503; robots = 'noindex, follow'; }
@@ -1329,6 +1355,9 @@ export default async function handler(req, res) {
     if (post.date) ld.datePublished = post.date;
     ld.dateModified = post.modified || post.date || undefined;
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+    // A verified video Post (postVideoObject2029.js): its VideoObject in the first HTML, beside the Article. Every other Post: nothing added.
+    const videoLd = documentStatus === 200 ? postVideoObject2029(post, { canonical }) : null;
+    if (videoLd) jsonLd += `<script type="application/ld+json" id="sod-post-video-ld">${JSON.stringify(videoLd).replace(/</g, '\\u003c')}</script>`;
   } else if (writerProfile && documentStatus === 200) {
     jsonLd = `<script type="application/ld+json" id="sod-writer-profile-ld">${JSON.stringify(writerProfile).replace(/</g, '\\u003c')}</script>`;
   } else if (convergenceLd) {
@@ -1358,6 +1387,8 @@ export default async function handler(req, res) {
       ],
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [page, breadcrumb] }).replace(/</g, '\\u003c')}</script>`;
+  } else if (orGeulaLd && documentStatus === 200) {
+    jsonLd = `<script type="application/ld+json">${JSON.stringify(orGeulaLd).replace(/</g, '\\u003c')}</script>`;
   } else if (orgeulaVid) {
     // 🎬 VideoObject — סרטון אור-הגאולה ספציפי (?v=) → תוצאת-וידאו בגוגל גם ל-crawler שלא מריץ JS.
     const ld = {
@@ -1373,6 +1404,8 @@ export default async function handler(req, res) {
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  } else if (cipherLd && documentStatus === 200) {
+    jsonLd = `<script type="application/ld+json">${JSON.stringify(cipherLd).replace(/</g, '\\u003c')}</script>`;
   } else if (homeIdentity) {
     jsonLd = homeIdentityLd().map(ld => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`).join('');
   }

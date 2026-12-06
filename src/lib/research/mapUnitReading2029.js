@@ -1,10 +1,18 @@
 import { publicPostUnitHref } from "../publicPostUrls.js";
 import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
+import { FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
+import { realityMapExperienceFor } from "./realityMap2029.js";
 
 // Editorial selection for the preview, independent of publication order.
 export const mapLeadId = 5107;
-const bennettId = 5113;
-export const mapTimelinePostIds = [mapLeadId, bennettId];
+export const mapBennettId = 5113;
+export const mapTimelinePostIds = [mapLeadId, mapBennettId];
+
+// The review projects the existing Post as a proposal without changing its tag.
+export function mapFlightSeriesBasis(post, { previewEnabled = false } = {}) {
+  if (Number(post?.id) !== FZ1073_POST_ID || post?.slug !== FZ1073_SLUG) return null;
+  return realityMapExperienceFor(post, { previewEnabled }).basis;
+}
 
 const elections = {
   id: mapLeadId, slug: "sharshar-elections-redemption-hints-draft", key: "yamin-smol-2026-5787-1237-1158",
@@ -12,7 +20,7 @@ const elections = {
   essence: "יניב לוי פותח בפסוק מישעיהו וקושר אותו ל־2026 ולתשפ״ז. בהמשך מופיעה הקריאה המספרית של יצחק שחר קנדרו.",
 };
 const bennett = {
-  id: bennettId, slug: "bennett-melach-631-78", key: "bennett-salt-covenant-unity-20261119",
+  id: mapBennettId, slug: "bennett-melach-631-78", key: "bennett-salt-covenant-unity-20261119",
   label: "ברית מלח · בנט",
   eventDate: "2026-11-18",
   eventLabel: "הדיווח על ההצעה",
@@ -20,10 +28,17 @@ const bennett = {
   essence: "בקריאה של הפוסט, המלח שנזרק לעבר בנט בבני ברק מתחבר להצעתו להושיב יריבים פוליטיים בממשלה אחת. ״ברית מלח״ היא החוט המקשר בין שני הרגעים.",
 };
 
-export function mapWorldHref(unitId) {
-  return unitId
-    ? "/world?view=reality-map&selected=" + encodeURIComponent(unitId)
-    : "/world?view=reality-map";
+export function mapWorldHref(unitId, priorSearch = "") {
+  const params = new URLSearchParams({ view: "reality-map" });
+  if (unitId) params.set("selected", unitId);
+  const prior = new URLSearchParams(priorSearch);
+  const orbit = prior.get("orbit");
+  if (/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(orbit || "")) {
+    params.set("orbit", orbit);
+    const material = prior.get("material");
+    if (/^[a-z]{1,20}$/.test(material || "")) params.set("material", material);
+  }
+  return `/world?${params}`;
 }
 
 export function mapUnitReading(postId, activeKey) {

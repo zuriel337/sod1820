@@ -18,6 +18,7 @@ const shellHtml = read("2029.html");
 const tokens = read("src/lib/designTokens.js");
 const app = read("src/App2029.jsx");
 const home = read("src/pages/Home2029Page.jsx");
+const homeFrame = read("src/components/experience2029/HomeFrame2029.jsx");
 const feedHook = read("src/components/experience2029/useSystemFeed2029.js");
 
 // One implementation owner: old import path is a compatibility export, not a second frame.
@@ -261,8 +262,10 @@ assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);
 assert.match(frame, /openNumber\(value != null/);
 assert.equal(frame.includes("<small>בדיקה</small>"), false, "Inspect must route through contextual Action rather than a permanent island slot");
 // Typed Now (approved Home bottom-bar structure): world / for-me / Raziel, each opening an existing frame surface.
-assert.match(frame, /function NowTabs2029\(/);
-assert.match(frame, /hint: "מה חדש בעולם", on: onWorld/);
+const nowPublications = read("src/components/experience2029/NowPublications2029.jsx");
+assert.match(frame, /const NowTabs2029 = React.lazy\(/);
+assert.match(nowPublications, /function NowTabs2029\(/);
+assert.match(nowPublications, /hint: "מה חדש בעולם", on: onWorld/);
 assert.match(frame, /onWorld=\{openAttention\} onMe=\{openWorkspace\}/);
 assert.match(frame, /className="sod29-bar-zone is-context"/);
 assert.match(frame, /className="sod29-bar-zone is-actions"/);
@@ -322,7 +325,10 @@ assert.match(frame, /closeMobileNav\(true\)/);
 
 // Generic native surface exists independently of World-specific data/rendering.
 assert.match(app, /path="\/2029"/);
-assert.match(home, /<Sod2029Shell/);
+assert.match(home, /return insideFrame \? body : <HomeFrame2029/);
+assert.match(app, /<HomeFrame2029>\s*<Suspense[^>]*>[\s\S]*?<Home2029Page[^>]*insideFrame/);
+assert.match(homeFrame, /<Sod2029Shell surface="home"/);
+assert.equal((homeFrame.match(/<Sod2029Shell\b/g) || []).length, 1, "both Home entry paths use the same System Frame");
 assert.equal(frame.includes("fetchEntityHubProjection"), false);
 assert.equal(frame.includes("explorerFacets"), false);
 assert.equal(frame.includes("TopicConvergenceContent"), false);

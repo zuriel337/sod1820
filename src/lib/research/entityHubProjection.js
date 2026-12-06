@@ -70,13 +70,18 @@ export function buildPublicWorldMediaListQuery({ limit = 12, offset = 0 } = {}) 
 export async function fetchPublicWorldMediaPage(params = {}) {
   const shape = buildPublicWorldMediaListQuery(params);
   try {
-    let query = supabase
+    let query = (params.client || supabase)
       .from("gallery_images")
       .select(PUBLIC_WORLD_MEDIA_LIST_FIELDS)
       .eq("published", 1)
       .eq("min_tier", 0)
       .or("curator_hidden.is.null,curator_hidden.eq.false")
       .not("image_url", "is", null);
+    if (params.number != null) {
+      const number = params.number;
+      if (!Number.isSafeInteger(number) || number < 0 || number > 2147483647) throw new Error("invalid_public_media_number");
+      query = query.or(`primary_value.eq.${number},related_values.cs.{${number}}`);
+    }
     for (const [column, ascending] of shape.order) {
       query = query.order(column, { ascending, nullsFirst: false });
     }
@@ -396,6 +401,23 @@ async function topicRowsToFindings(rows) {
   return { rows, findings };
 }
 
+export async function readPublicTopicCardsForNumber(client, number) {
+  if (!Number.isSafeInteger(number) || number < 0 || number > 2147483647) return [];
+  const size = 100;
+  const rows = [];
+  for (let offset = 0; ; offset += size) {
+    const { data, error } = await client.from(TOPIC_SOURCE)
+      .select("id,node_id,slug,title,status,created_by,approved_at")
+      .eq("status", "approved")
+      .or(`numbers.cs.{${number}},highlight_numbers.cs.{${number}}`)
+      .order("id")
+      .range(offset, offset + size - 1);
+    if (error) throw error;
+    rows.push(...data.filter((row) => row.slug && row.status === "approved"));
+    if (data.length < size) return rows;
+  }
+}
+
 async function fetchTopicFindingsForNumber(number, { limit = 12 } = {}) {
   const cap = safeLimit(limit, 12, 40);
   const { data, error } = await supabase
@@ -424,10 +446,10 @@ async function fetchTopicFindingsForTerm(term, { limit = 12 } = {}) {
   return topicRowsToFindings(Array.isArray(data) ? data : []);
 }
 
-export async function fetchMethodRegistry(methodKeys = []) {
+export async function fetchMethodRegistry(methodKeys = [], { client = supabase } = {}) {
   const keys = [...new Set((methodKeys || []).map(clean).filter(Boolean))];
   if (!keys.length) return [];
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("gematria_methods")
     .select(METHOD_FIELDS)
     .in("method_key", keys)
@@ -1130,6 +1152,7 @@ export async function fetchEntityHubProjection({
   topicLimit = 12,
   numberResearchLenses = null,
   numberLookupLimit = 500,
+  includeZeroScale = true,
   includeMedia = true,
   mediaLimit = 8,
   includeScriptureDiscovery = true,
@@ -1173,7 +1196,7 @@ export async function fetchEntityHubProjection({
       bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true })),
       worlds: settled(fetchNumberWorlds(number)),
       signatures: settled(fetchNumberSignatures(number)),
-      zeroScale: settled(fetchZeroScale(number)),
+      zeroScale: includeZeroScale ? settled(fetchZeroScale(number)) : null,
       anchor: settled(fetchNumberAnchorProfile(number)),
       research: settled(fetchResearchObjectsForEntity(
         { id: null, type: "number", label: String(number), identity_key: String(number) },
@@ -1235,7 +1258,7 @@ export async function fetchEntityHubProjection({
       familiesRead,
       early ? early.worlds : fetchNumberWorlds(number),
       early ? early.signatures : fetchNumberSignatures(number),
-      early ? early.zeroScale : fetchZeroScale(number),
+      early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number) : null,
       early ? early.anchor : fetchNumberAnchorProfile(number),
     ]);
   };

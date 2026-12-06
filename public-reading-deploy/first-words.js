@@ -86,14 +86,30 @@ async function postsOfNumber(read, value) {
   return slugs.map(slug => rows.find(row => row.slug === slug)).filter(Boolean);
 }
 
-async function numberFacts(read, value, progress) {
+// The one read of a number's anchor, shared by everyone who asks for it at the same moment: the document's own metadata (api/og.js, through the
+// document handler) and these words. Only the read in flight is shared (kept for a moment so two callers of one request meet); nothing is
+// remembered beyond that, so a changed or hidden anchor is read again by the next request exactly as before.
+const anchorReads = new Map();
+export const NUMBER_ANCHOR_SHARE_MS = 1500;
+export function numberAnchorRows2029(value, fetchImpl = globalThis.fetch) {
+  const key = String(value);
+  if (anchorReads.has(key)) return anchorReads.get(key);
+  const pending = reader(fetchImpl, AbortSignal.timeout(FIRST_WORDS_DEADLINE_MS)).rows(`number_anchors?value=eq.${encodeURIComponent(key)}&select=fact,hint&limit=1`);
+  anchorReads.set(key, pending);
+  const forget = () => setTimeout(() => { if (anchorReads.get(key) === pending) anchorReads.delete(key); }, NUMBER_ANCHOR_SHARE_MS).unref?.();
+  pending.then(forget, forget);
+  return pending;
+}
+export function _resetNumberAnchorsForTests() { anchorReads.clear(); }
+
+async function numberFacts(read, value, progress, fetchImpl) {
   const [phrases, anchor, posts] = await Promise.all([
     read.rows(`gematria_words?ragil=eq.${value}&${VERIFIED}&select=phrase&order=lead_rank.asc.nullslast,visibility_tier.asc.nullslast,created_at.desc.nullslast&limit=60`).then(rows => {
       const phrases = unique(rows, "phrase");
       if (phrases.length) progress.partial = { kind: "number", value, phrases, anchor: null, posts: [] };
       return rows;
     }),
-    optional(read.rows(`number_anchors?value=eq.${value}&select=fact,hint&limit=1`)),
+    optional(numberAnchorRows2029(value, fetchImpl)),
     optional(postsOfNumber(read, value)),
   ]);
   const list = unique(phrases, "phrase");
@@ -164,7 +180,7 @@ export function firstWordsFamily2029(path) {
 
 async function readFacts(family, fetchImpl, deadlineMs, progress) {
   const read = reader(fetchImpl, AbortSignal.timeout(deadlineMs));
-  if (family.kind === "number") return numberFacts(read, family.value, progress);
+  if (family.kind === "number") return numberFacts(read, family.value, progress, fetchImpl);
   if (family.kind === "phrase") return phraseFacts(read, family.phrase);
   if (family.kind === "codes") return codesFacts(read, family);
   if (family.kind === "topic") return topicFacts(read, family.slug);
@@ -369,13 +385,24 @@ function body(facts) {
 }
 
 // One small style, scoped to the block; colours are inherited from the opening shell (dark, light and parchment themes alike).
-const STYLE = "<style>.sod29-first-words{max-width:46rem;margin:0 auto;padding:0 16px 48px;line-height:1.7;font-size:17px}.sod29-first-words h1{font-size:26px;line-height:1.3;margin:0 0 12px}.sod29-first-words h2{font-size:19px;margin:22px 0 8px}.sod29-first-words h3{font-size:17px;margin:14px 0 4px}.sod29-first-words p{margin:0 0 10px}.sod29-first-words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:4px 14px}.sod29-first-words ul.w{grid-template-columns:1fr}.sod29-first-words li,.sod29-first-words h1,.sod29-first-words h2,.sod29-first-words h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sod29-first-words a{color:inherit;text-decoration:underline;text-underline-offset:3px}.sod29-first-words li span{opacity:.75;font-size:14px}</style>";
+const STYLE = `<style>
+.sod29-first-words{max-width:46rem;margin:0 auto;padding:0 16px 48px;line-height:1.7;font-size:17px;overflow-wrap:anywhere}
+.sod29-first-words h1{font-size:26px;line-height:1.3;margin:0 0 12px}
+.sod29-first-words h2{font-size:19px;margin:22px 0 8px}
+.sod29-first-words h3{font-size:17px;margin:14px 0 4px}
+.sod29-first-words p{margin:0 0 10px}
+.sod29-first-words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:4px 14px}
+.sod29-first-words ul.w{grid-template-columns:1fr}
+.sod29-first-words li{min-inline-size:0}
+.sod29-first-words a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.sod29-first-words li span{opacity:.75;font-size:14px}
+</style>`;
 
 // The page's code first replaces the document's opening shell with its own twin of it (Opening2029.jsx, the Suspense fallback) and only then
 // with the page. Without this, the words showed, vanished into a bare shell and then the page came (protected Preview, 20.11.2026). This small
-// script, carried only by a document that has words, moves the same words node into the twin shell while it is the only thing in the root, and
-// stops for good the moment anything else is there, so the words never appear over another page. It adds nothing to the code every page loads.
-export const FIRST_WORDS_KEEPER = '<script>(function(){var r=document.getElementById("root"),w=document.querySelector("[data-first-words]");if(!r||!w||!window.MutationObserver)return;var s=w.previousElementSibling,o=new MutationObserver(function(){var c=r.firstElementChild;if(!c)return;if(r.childElementCount!==1||!c.classList.contains("sod29-opening")){o.disconnect();return}if(!c.contains(w)){if(s&&s.tagName==="STYLE")c.appendChild(s);c.appendChild(w)}});o.observe(r,{childList:true})})()</script>';
+// script moves the same words node into the twin or the Home frame's explicit
+// empty slot. The first real body discards it for good.
+export const FIRST_WORDS_KEEPER = '<script>(function(){var r=document.getElementById("root"),w=document.querySelector("[data-first-words]");if(!r||!w||!window.MutationObserver)return;var s=w.previousElementSibling,o=new MutationObserver(function(){if(!r.firstElementChild)return;var c=r.querySelector("[data-first-words-slot]"),d=c||r.querySelector(":scope > .sod29-opening");if(!d){o.disconnect();return}if(!d.contains(w)){if(s&&s.tagName==="STYLE")d.appendChild(s);if(c)w.setAttribute("role","presentation");else w.removeAttribute("role");d.appendChild(w)}});o.observe(r,{childList:true,subtree:true})})()</script>';
 
 export function firstWordsHtml2029(facts) {
   try {

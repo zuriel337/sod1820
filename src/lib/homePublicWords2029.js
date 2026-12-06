@@ -2,8 +2,7 @@
 // script runs (public-reading-deploy/first-words.js). Verbatim from the issue: no word is changed, and the punctuation is the issue's own
 // (geresh ׳ and gershayim ״). The search title and description of the same section are PUBLIC_HOME_SEO in seo.js.
 //
-// Server only: plain data with no imports, read by the document function. No browser module imports it, so it adds nothing to the code
-// every page loads (Speed Law).
+// Plain words used by the document function and by the compact opening in the Home route.
 //
 // The links point to destinations that exist today. The series line uses the flagship series' public name, "מפת המציאות"
 // (ZURIEL 21.11.2026: the rename to "אוצר המלוכה" was cancelled). Its key stays `reality-map`, and the link is the same series address

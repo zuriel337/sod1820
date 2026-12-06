@@ -1,4 +1,4 @@
-import { loadPublicForumIndexPage2029 } from "../src/lib/publicContinuityReaders2029.js";
+import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from "../src/lib/publicContinuityReaders2029.js";
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
@@ -7,6 +7,7 @@ import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publi
 import { publicPostOnlyFilter } from "../src/lib/research/publicPostBoundary.js";
 import { publicVideoSitemapAssets2029 } from "../src/lib/research/publicVideo2029Reading.js";
 import { COMMUNITY_CALCULATOR_LASTMOD } from "../src/lib/research/communityCalculatorSeo2029.js";
+import { orGeulaSitemapAdmits } from "../src/lib/orGeulaSourceTitle2029.js";
 // Vercel Serverless Function — sitemap.xml דינמי (מפת אתר חיה).
 // בונה את מפת האתר ישירות מהגרף ב-Supabase בכל בקשה, כך שכל פוסט/מספר/התכנסות
 // חדשים נכללים במפה; הימצאות במפה אינה הוכחה לאינדוקס — בלי להריץ סקריפט ובלי לדחוף קובץ.
@@ -25,6 +26,7 @@ const HEADERS = { apikey: ANON, Authorization: 'Bearer ' + ANON };
 
 // Thumbnail Validity Gate — resolver משותף אחד (זהה ל-src/lib/seo.js): thumbnail=תמונה בלבד, לעולם לא mp4.
 import { resolveThumb } from '../src/lib/thumbResolve.js';
+import { readAdmittedNumberRows2029 } from '../src/lib/admittedNumbers2029.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -216,7 +218,6 @@ const STATIC = [
   { loc: '/archive',      priority: '0.8', changefreq: 'weekly'  },
   { loc: '/verified',     priority: '0.7', changefreq: 'weekly'  },
   { loc: '/sulamot',      priority: '0.5', changefreq: 'monthly' },
-  { loc: '/community',    priority: '0.5', changefreq: 'weekly'  },
   { loc: '/community/calculator', priority: '0.8', changefreq: 'monthly' },
   { loc: '/cross',        priority: '0.7', changefreq: 'monthly' },
   { loc: '/contact',      priority: '0.4', changefreq: 'yearly'  },
@@ -256,7 +257,8 @@ export default async function handler(req, res) {
   const foundation = req.publicFoundationPreview === true;
   const foundationStatics = new Set(["/", "/world", "/post", "/map", "/privacy", "/number"]);
   if (req.publicReadingRelease === PUBLIC_READING_PROFILE_ID) foundationStatics.add("/gematria");
-  if (productionReading) for (const path of ['/books', '/archive', '/timeline', '/broadcasts', '/code', '/codes', '/codes/' + encodeURIComponent('מחקר'), '/or-geula', '/community/researchers']) foundationStatics.add(path);
+  // "/start" (כאן מתחילים) is a public welcome page again (ZURIEL 25.11.2026, Open Index Law): its STATIC row is admitted in the public release.
+  if (productionReading) for (const path of ['/books', '/archive', '/timeline', '/broadcasts', '/code', '/codes', '/codes/' + encodeURIComponent('מחקר'), '/or-geula', '/community/researchers', '/start']) foundationStatics.add(path);
   const urls = foundation ? STATIC.filter(row => foundationStatics.has(row.loc)) : [...STATIC];
   if (foundation && !urls.some(row => row.loc === "/number")) urls.push({ loc: "/number", priority: "0.6", changefreq: "monthly" });
   if (req.publicReadingRelease === PUBLIC_READING_PROFILE_ID && !urls.some(row => row.loc === "/gallery")) urls.push({ loc: "/gallery", priority: "0.6", changefreq: "weekly" });
@@ -274,8 +276,8 @@ export default async function handler(req, res) {
   if (catalogOnly) urls.length = 0;
   let foundationSourceFailed = false;
   const readingProfile = req.publicReadingRelease === PUBLIC_READING_PROFILE_ID;
-  const videoAssetsPath = 'video_media_assets_v1?select=public_id,title,video_kind,media_url,youtube_id,poster_url,thumb_url,primary_page_url,google_indexable,first_seen_at,last_seen_at'
-    + (readingProfile ? ',primary_source_type,primary_source_id' : '') + '&google_indexable=eq.true&order=last_seen_at.desc';
+  const videoAssetsPath = 'video_media_assets_v1?select=public_id,title,video_kind,media_url,youtube_id,poster_url,thumb_url,primary_page_url,google_indexable,first_seen_at,last_seen_at,primary_source_type'
+    + (readingProfile ? ',primary_source_id' : '') + '&google_indexable=eq.true&order=last_seen_at.desc';
   // Discovery is independent of the post census; admission still waits for it.
   // Capture either outcome immediately, including when the post read fails first.
   // This overlaps two sequential pagers, below the existing three-read bound.
@@ -328,6 +330,8 @@ export default async function handler(req, res) {
     for (const v of assets) {
       if (!v.primary_page_url || !v.media_url) continue;
       const pageUrl = videoPage(v.primary_page_url); if (!pageUrl) continue;
+      // #1448: a channel video (אור הגאולה, תורת הרמז) enters the sitemap only with a source title (no URL, no placeholder).
+      if (!orGeulaSitemapAdmits(pageUrl, v.title, v.primary_source_type)) continue;
       const list = unifiedVideoPages.get(pageUrl) || [];
       list.push(v);
       unifiedVideoPages.set(pageUrl, list);
@@ -373,17 +377,16 @@ export default async function handler(req, res) {
   // כולל lastmod (אות re-crawl לתבנית ה-story-top) + priority לפי עושר. ספרה בודדת מפנה ל-/sulamot → ≥10.
   if (!contentOnly) {
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/sitemap_numbers`, {
-      method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' }, body: '{}',
-    });
-    if (!r.ok) throw new Error("number-source-unavailable");
-    if (r.ok) {
-      const rows = await r.json();
-      if (!Array.isArray(rows)) throw new Error("number-source-invalid");
-      for (const row of (Array.isArray(rows) ? rows : [])) {
-        const n = Number(row.value);
-        if (Number.isFinite(n) && n >= 10)
-          urls.push({ loc: '/number/' + n, lastmod: row.lastmod || undefined, changefreq: 'monthly', priority: row.priority || '0.6' });
+    // S-63: PostgREST answers at most 1,000 rows per request, and the admitted numbers are 1,273, so one call listed only the first 1,000 (10-1066) and left out
+    // every admitted number above them. The same reader that decides a number document (src/lib/admittedNumbers2029.js) takes the set in complete pages with an
+    // exact total, keeps each row's priority and lastmod, lists a number once, and fails closed (as this block always did) when the set cannot be proven complete.
+    const rows = await readAdmittedNumberRows2029({ supabaseUrl: SUPABASE_URL, headers: HEADERS, attempts: 2 });
+    const listedNumbers = new Set();
+    for (const row of rows) {
+      const n = Number(row.value);
+      if (Number.isFinite(n) && n >= 10 && !listedNumbers.has(n)) {
+        listedNumbers.add(n);
+        urls.push({ loc: '/number/' + n, lastmod: row.lastmod || undefined, changefreq: 'monthly', priority: row.priority || '0.6' });
       }
     }
   } catch (e) { if (foundation) foundationSourceFailed = true; }
@@ -406,6 +409,27 @@ export default async function handler(req, res) {
       urls.push({ loc: '/topic/' + encodeURIComponent(t.slug), lastmod, changefreq: 'weekly', priority: '0.7' });
     }
   } catch (e) { if (productionReading) foundationSourceFailed = true; }
+
+  // ── אור הגאולה → /or-geula/video/:id (Open Index Law, ZURIEL 24.11.2026): every titled public item that is not a self-hosted
+  // video (those are listed above through the unified video projection). The same public reader and source-title decision as the
+  // page itself; an item still waiting for its title is listed as soon as the automation gives it one.
+  try {
+    if (productionReading) {
+      const readRows = async (table, params) => {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${new URLSearchParams(params)}`, { headers: HEADERS });
+        if (!response.ok) throw new Error("or-geula-sitemap-source-unavailable");
+        return response.json();
+      };
+      for (let page = 1, more = true; more && page <= 100; page++) {
+        const index = await loadPublicOrGeulaCollection2029({ page, readRows });
+        for (const item of index.items) {
+          if (item.seoHeld || item.mediaKind === 'video') continue;
+          urls.push({ loc: item.href, lastmod: String(item.at || '').slice(0, 10) || undefined, changefreq: 'monthly', priority: '0.5' });
+        }
+        more = index.hasMore;
+      }
+    }
+  } catch { if (productionReading) foundationSourceFailed = true; }
 
   try {
     if (productionReading) {
@@ -431,10 +455,10 @@ export default async function handler(req, res) {
     }
   } catch { if (productionReading) foundationSourceFailed = true; }
 
-  // ── צפנים מאושרים → /codes/:slug (els_records published) ──
+  // ── צפנים ציבוריים → /codes/:slug: הספרייה המרכזית (מאושר) וצופן שבעליו מציג בדף שלו (self_published); פרטי לעולם לא ──
   try {
     if (foundation && !productionReading) throw new Error("outside-public-foundation");
-    const codes = await fetchAll('els_records?select=slug,created_at&status=eq.published' + (productionReading ? '&visibility=eq.public' : ''));
+    const codes = await fetchAll('els_records?select=slug,created_at&or=(status.eq.published,self_published.eq.true)&visibility=eq.public');
     for (const c of codes) {
       if (!c.slug) continue;
       const lastmod = (c.created_at || '').slice(0, 10) || undefined;

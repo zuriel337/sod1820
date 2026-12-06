@@ -42,6 +42,12 @@ export function contributorOverviewHandler({ reader = readPublicContributorOverv
     if (!validContributorKey(query.slug)) return res.status(404).json({ state: "not_found" });
     if (!Number.isSafeInteger(page) || page < 0 || page > 9999) return res.status(400).json({ state: "unavailable" });
     try {
+      if (query.section === "source-stages" && query.slug === "tzvi-opoc") {
+        const resolved = await readPublicContributorIdentity(query.slug);
+        if (resolved.state !== "ready") return res.status(resolved.state === "not_found" ? 404 : 503).json({ state: resolved.state });
+        const { readPublicSourceStages } = await import("../server/worldIntakeReviewStates2029.js");
+        return res.status(200).json({ stages: await readPublicSourceStages(getPublicResearchClient(), resolved.identity.id) });
+      }
       const result = publicContributorOverview(await reader(query.slug, { page }));
       return res.status(result.state === "not_found" ? 404 : result.state === "unavailable" ? 503 : 200).json(result);
     } catch { return res.status(503).json({ state: "unavailable" }); }

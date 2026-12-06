@@ -1,0 +1,618 @@
+{
+ "passed": 102,
+ "failed": 0,
+ "rows": [
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "community/phone-iphone13/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-iphone13/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "community/phone-390/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/phone-390/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2Fcommunity%2Fcalculator%3Fw%3D%25D7%2593%25D7%25A0%25D7%2599%2520%25D7%259E%25D7%259E%25D7%259F"
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "community/desktop-1440/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "community/desktop-1440/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "pro/phone-iphone13/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-iphone13/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "pro/phone-390/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/phone-390/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "guest: one reading, anonymous request",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "guest: the invitation is shown after the unit is spent",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "guest: the invitation leads to the existing sign-in with a return to this page",
+   "ok": true,
+   "extra": "/login?returnTo=%2F2029%2Fcalculator%3Fq%3D%25D7%2593%25D7%25A0%25D7%2599%2B%25D7%259E%25D7%259E%25D7%259F%26m%3D%25D7%25A8%25D7%2592%25D7%2599%25D7%259C"
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "signed in: no invitation, no stored reading",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "registered: one more reading the same day, sent with the account token",
+   "ok": true,
+   "extra": "{\"kind\":\"name_lab\",\"signedIn\":true,\"visitor\":true,\"hasFacts\":false,\"day\":1}"
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "registered: no invitation to register",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "registered: second reading the same day is refused with the daily message",
+   "ok": true,
+   "extra": "asked=3"
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "registered: the refusal never shows the guest invitation or the guest message",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "refresh does not reset: the server was asked again and refused",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "next day: a new reading is allowed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "next day: and again only one",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "reading text is not kept in browser storage",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/registered",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/admin",
+   "name": "admin: three readings in a row, all sent with the account token",
+   "ok": true,
+   "extra": "[true,true,true]"
+  },
+  {
+   "scope": "pro/desktop-1440/admin",
+   "name": "admin: no refusal message and no invitation",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/admin",
+   "name": "admin: a reading is shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "scope": "pro/desktop-1440/admin",
+   "name": "no page errors",
+   "ok": true,
+   "extra": ""
+  }
+ ]
+}

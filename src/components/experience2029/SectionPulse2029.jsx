@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { readAdaptivePulse, pulseCount } from "../../lib/researchPulse2029.js";
+import { readAdaptivePulse, readRecentNumbersPulse, readResearchPulse, pulseCount, pulseUsable, pulseLevels2029, recentNumbers2029 } from "../../lib/researchPulse2029.js";
+import { behaviourTrends } from "../../lib/weeklyTrend2029.js";
 import "./sectionPulse2029.css";
 
 // Per-section strip (ZURIEL 21.11.2026): each section shows only its own real numbers from the one public
@@ -12,9 +13,12 @@ function numberItems(d, value) {
   const computed = value ? d.computed?.find(x => x.n === Number(value)) : null;
   if (computed) items.push({ key: "computed", b: pulseCount(computed.events), s: "חישובים של הערך" });
   const ever = value ? d.history?.top_values?.find(x => x.n === Number(value)) : null;
-  if (ever) items.push({ key: "ever", b: pulseCount(ever.count), s: "חישובים של הערך באתר הקודם" });
+  // One reading (ZURIEL 29.11.2026): never "the old site" / "the new site"; the server says whether the list already joins both measurements.
+  if (ever) items.push({ key: "ever", b: pulseCount(ever.count), s: d.history?.combined ? "חישובים של הערך מאז תחילת המדידה" : "חישובים של הערך מיוני 2026" });
   // Crawler counts appear only on /stats (ZURIEL 21.11.2026): never in section lines or Now.
-  for (const x of (d.numbers || []).filter(x => x.n !== Number(value)).slice(0, 4)) items.push({ key: "n" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.events)} פתיחות`, to: "/number/" + x.n });
+  // The other numbers opened most recently, newest first, with a level (never a count: ZURIEL 29.11.2026).
+  const others = recentNumbers2029(d.numbers).filter(x => x.n !== Number(value)).slice(0, 4), levels = pulseLevels2029(others);
+  for (const x of others) items.push({ key: "n" + x.n, b: x.n.toLocaleString("he-IL"), s: `נפתח לאחרונה · ${levels.get(x)[1]}`, to: "/number/" + x.n });
   return items;
 }
 function elsItems(d) {
@@ -34,17 +38,64 @@ function calculatorItems(d) {
   const actions = d.totals?.human?.calculator;
   if (pulseCount(actions)) items.push({ key: "a", b: pulseCount(actions), s: "פעולות במחשבון" });
   for (const x of (d.computed || []).slice(0, 3)) items.push({ key: "c" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.events)} חישובים עכשיו`, to: "/number/" + x.n });
-  for (const x of (d.history?.top_values || []).slice(0, 4)) items.push({ key: "h" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.count)} חישובים באתר הקודם`, to: "/number/" + x.n });
+  const since = d.history?.combined ? "מאז תחילת המדידה" : "מיוני 2026";
+  for (const x of (d.history?.top_values || []).slice(0, 4)) items.push({ key: "h" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.count)} חישובים ${since}`, to: "/number/" + x.n });
   return items;
 }
 const BUILD = { number: numberItems, els: elsItems, calculator: calculatorItems };
+// The number strip lists recently opened numbers, so it reads the 30-day list; the other strips keep the adaptive window.
+const READ = { number: () => readRecentNumbersPulse() };
+const readWeekly = () => readResearchPulse(168).then(data => pulseUsable(data) ? { data } : null);
 
-export default function SectionPulse2029({ section, value = null, read = readAdaptivePulse }) {
+function WeeklySectionPulse({ section, week }) {
+  const link = useRef(null);
+  const [month, setMonth] = useState(null);
+  const cipher = section === "els";
+  const human = week?.totals?.human;
+  const count = pulseCount(cipher ? human?.els_searches : human?.computes);
+  useEffect(() => {
+    if (!count || month) return undefined;
+    const element = link.current;
+    if (!element || typeof ResizeObserver === "undefined") return undefined;
+    let active = true;
+    const observer = new ResizeObserver(() => {
+      if (getComputedStyle(element).getPropertyValue("--s29-week-comparison").trim() !== "1") return;
+      observer.disconnect();
+      readResearchPulse(720).then(data => {
+        if (active && pulseUsable(data)) setMonth(data);
+      }, () => {});
+    });
+    observer.observe(element);
+    return () => { active = false; observer.disconnect(); };
+  }, [count, month]);
+  const trend = behaviourTrends(week, month, { requireMatchingTotals: true })
+    .find(item => item.key === (cipher ? "els" : "compute"));
+  const previous = pulseCount(trend?.earlier);
+  const metric = cipher ? "חיפושים" : "חישובים";
+  const description = `${metric} ב־7 הימים האחרונים`;
+  const label = count ? `${count} ${description}` : "לנתוני הפעילות";
+  const accessibleLabel = previous ? `${label}. ${previous} ממוצע שבועי קודם` : label;
+  return <Link ref={link} className="sectionpulse29-week" to="/stats" aria-label={accessibleLabel} title={accessibleLabel}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 4v16h18M6 15l4-5 4 3 6-7" />
+    </svg>
+    {count ? <>
+      <bdi>{count}</bdi>
+      <span className="sectionpulse29-week-metric">{description}</span>
+      {previous ? <span className="sectionpulse29-week-average">
+        <bdi>{previous}</bdi> ממוצע שבועי קודם
+      </span> : null}
+    </> : null}
+  </Link>;
+}
+
+export default function SectionPulse2029({ section, value = null, weekly = false, read = weekly ? readWeekly : READ[section] || readAdaptivePulse }) {
   const [r, setR] = useState(null);
   useEffect(() => { let live = true; read().then(x => live && setR(x), () => {}); return () => { live = false; }; }, [read]);
+  if (weekly) return <WeeklySectionPulse section={section} week={r?.data} />;
   const items = r?.data ? (BUILD[section]?.(r.data, value) || []).filter(x => x.b) : [];
   return <aside className="sectionpulse29" dir="rtl" aria-label="נתוני המדור">
     {items.length ? <ul>{items.slice(0, 6).map(x => <li key={x.key}>{x.to ? <Link to={x.to}><b>{x.b}</b><small>{x.s}</small></Link> : <span><b>{x.b}</b><small>{x.s}</small></span>}</li>)}</ul> : null}
-    <Link className="sectionpulse29-more" to="/stats">{items.length && r ? `${r.label} · כל הסטטיסטיקות` : "מה קורה באתר · סטטיסטיקה"}</Link>
+    <Link className="sectionpulse29-more" to="/stats">{items.length && r ? `כל הסטטיסטיקות · ${r.label}` : "סטטיסטיקה"}</Link>
   </aside>;
 }

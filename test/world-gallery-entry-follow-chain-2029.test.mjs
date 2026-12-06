@@ -6,16 +6,17 @@ const read = path => readFileSync(new URL('../'+path, import.meta.url),'utf8');
 const world=read('src/pages/World2029Page.jsx');
 const gallery=read('src/pages/Gallery2029Page.jsx');
 
-test('World START leads with an existing public story before navigation, without a generic hero or source copy',()=>{
+test('World START leads with its navigation and public findings, and keeps the existing story below the feed',()=>{
   const landing=world.split('function LiveWorldLanding')[1].split('function AnchoredWorld')[0];
   const body=landing.slice(landing.indexOf('\n  return <>'));
-  const story=body.indexOf('<WorldFlightStory2029');
-  const navigation=body.indexOf('aria-label="כניסה לעולם"');
-  assert.ok(story>=0&&navigation>story);
-  assert.match(body.slice(0,story),/activeView === WORLD_LANDING_VIEW.START/);
-  assert.match(body.slice(0,story),/data-world-story-entry/);
+  const story=body.indexOf('<WorldFlightStorySlot');
+  const navigation=body.indexOf('aria-label="עיון בעולם"');
+  assert.ok(navigation>=0&&navigation<body.indexOf('<WorldOrbitFindings2029')&&body.indexOf('<WorldPublicUpdates2029')<story);
+  assert.equal((body.match(/<ResearchOrbit2029/g)||[]).length,1);
+  assert.match(body.slice(story-600,story+150),/WorldPublicUpdates2029[\s\S]*WorldFlightStorySlot/);
+  assert.match(world,/data-world-story-entry[\s\S]*<WorldFlightStory2029/);
   assert.match(read('src/pages/worldComposition2029.css'),/\[data-world-story-entry\][\s\S]*?\.sod29-flight-media \{\s*display: block;\s*grid-row: 1;/);
-  assert.equal((body.match(/<WorldFlightStory2029/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
+  assert.equal((body.match(/<WorldFlightStorySlot/g)||[]).length,2,'existing Connections entry is retained, not simultaneously rendered on START');
   assert.match(body,/activeView === WORLD_LANDING_VIEW.CONNECTIONS/);
   assert.match(body,/to="\/world\?view=gallery"/);
   assert.doesNotMatch(body,/data-world-hero|createStory|new Graph|\.insert\(/);
@@ -58,13 +59,30 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchButton.jsx f0b541f4 (Legacy theme/palette contracts removed) on 71bb7646 (#1191: read-only action lock, thread variant);
   //  - WatchButton.jsx again on the Home follow branch (ZURIEL 18.11.2026 "פתוח לכולם, גם לאורחים": publicFollow opens only the
   //    reality-stream follow and the series bells in the public reading release; every other follow stays closed);
-  //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57.
+  //  - WatchButton.jsx again on the Posts branch (ZURIEL 25.11–26.11.2026, Design V2 §14.4/§14.13 and the separate follow activation package): ONE added presentation variant
+  //    `check2029` (a multiple choice is a checkbox row of the Royal family, same engine/state/requests) and the dormant `postPanelFollowAllowed` allowance (false while
+  //    POST_FOLLOW_PUBLIC_2029 is false: no behaviour change, the public lock is untouched). Re-pinned here on purpose; flagged for ZURIEL's confirmation on the PR.
+  //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
+  //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
+  //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
+  //  - WatchControl2029.jsx + watchControl2029.css, #337 / #1470 (ZURIEL 2.12.2026, "אחד את כפתורי המעקב ... באמצעות הרכיבים הקנוניים בלבד"): PRESENTATION ONLY. The follow
+  //    button is the Royal family (.r29-btn is-primary / is-quiet, royal2029.css) with the one BellGlyph; the local .sod29-watch-btn look and the --tr-* colours are removed.
+  //    No state, IO, consent, scope guard or wording changed; WatchButton.jsx stays at its pin above. Re-pinned on purpose; the follow owner's acceptance of the
+  //    behaviour is a separate record (test/follow-actions-unified-337-2029.browser.test.mjs measures the look, not the entitlement or the server acknowledgment).
+  //  - WatchButton.jsx + WatchControl2029.jsx, PA1 (ZURIEL 2.12.2026, "אל תסתפק בתיקון טקסטים", personal-area channels): WORDING ONLY. The device-registration message no longer says
+  //    "✓ ההתראות המיידיות הופעלו" (registering a device sends nothing; the server has no member-event push sender): it says "המכשיר נרשם. עוד לא נשלחות התראות." and the card
+  //    explains that sending is switched on separately, with consent, in the personal area; the button is "רישום המכשיר הזה". No state, IO, consent, scope guard or request changed.
+  //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
+  //  - WatchButton.jsx, personal-area audit (ZURIEL 2.12.2026, "אין להציע הפעלת Push לפני שקיים מסלול משלוח תקין"): ONE line. `pushReady` also requires PUSH_MEMBER_DELIVERY (a local constant in WatchButton.jsx, false until
+  //    a member-event push sender exists), so the post-follow "הפעל התראות" / "רישום המכשיר הזה" offer is not shown. No state, IO, consent, scope guard or request changed.
+  //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
+  // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'9a496e612666bd986e07eaa86c0de6726b7d31381bd044bc8268ddf9d9d92793',
+    'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
-    'src/components/WatchButton.jsx':'72cc88ceea81bd2bd36320f05bd9a6901f63b61ad91c6243e77527eac1cf5588',
-    'src/components/followCenter2029/WatchControl2029.jsx':'c5d0ebd2056e671d38b1798a733bf27e8eaacf1b6c2ca64c44043783d9b9d900',
-    'src/components/followCenter2029/watchControl2029.css':'707cb64bd790e5d0bbfae07326faa39f76b91d028ad4f118c5962401c9814ffc',
+    'src/components/WatchButton.jsx':'a6037908d5e16735dde73d0f9fe4cb750fe4066570f932c444ddf06140ae3663',
+    'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
+    'src/components/followCenter2029/watchControl2029.css':'4a7eaf99c3948b2632e90c30e4188bc6c3b7d01e0a2709b9c9c29043f79fb44b',
   };
   for(const [path,sha256] of Object.entries(pins)) {
     assert.equal(createHash('sha256').update(readFileSync(new URL('../'+path,import.meta.url))).digest('hex'),sha256,

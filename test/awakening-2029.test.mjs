@@ -36,12 +36,14 @@ test("the layer is decorative, in document.body, click-through, and animates onl
   assert.ok(keyframes.length > 0);
   for (const bad of ["width:", "height:", "top:", "left:", "margin"]) assert.ok(!keyframes.includes(bad), `keyframes must not animate layout (${bad})`);
   const component = read("src/components/experience2029/Awakening2029.jsx");
-  assert.match(component, /aria-hidden", "true"/);
-  assert.match(component, /document\.body\.appendChild\(layer\)/);
-  assert.match(component, /MutationObserver/, "reacts in the task that inserts the frame, before its first paint");
+  const visual = read("src/components/experience2029/awakeningVisual2029.js");
+  assert.match(visual, /aria-hidden", "true"/);
+  assert.match(visual, /document\.body\.appendChild\(layer\)/);
+  assert.match(component, /import\("\.\/awakeningVisual2029\.js"\)/);
+  assert.match(component, /MutationObserver/, "detects the frame replacing the opening");
   assert.match(component, /let finished = false/, "once per page load");
   assert.match(component, /\.sod29-opening/, "only after the opening was replaced");
-  assert.doesNotMatch(component, /setInterval/);
+  assert.doesNotMatch(component + visual, /setInterval/);
 });
 
 test("mounted once for the whole app; the entrance intro with its second crown is gone", () => {

@@ -54,7 +54,9 @@ function labSend(res,status,headers,bytes){if(!globalThis.__royalLabSlow){res.wr
  }
  if(process.env.ROYAL_DEBUG)fs.writeFileSync('/workspace/scratch/royal-fixture-debug.mjs',source);
  const {startFixture}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
- const serverFields=/const SEL = 'select=([^']+)&limit=1'/.exec(fs.readFileSync(path.join(root,'api/og.js'),'utf8'))[1].split(',');
+ const legacyServerSelect=/const SEL = 'select=([^']+)&limit=1'/.exec(fs.readFileSync(path.join(root,'api/og.js'),'utf8'))?.[1];
+ const {POST_DOCUMENT_SELECT}=await import(pathToFileURL(path.join(root,'src/lib/postReaderColumns.js')));
+ const serverFields=(POST_DOCUMENT_SELECT ?? legacyServerSelect).split(',');
  const {withRoutePreloads2029}=await import(pathToFileURL(path.join(root,'public-reading-deploy/route-preload.js')));
  const {withArticleFirst2029,loadArticleFirstRenderer}=await import(pathToFileURL(path.join(root,'public-reading-deploy/api/article-first.js')));await loadArticleFirstRenderer();
  const rules=JSON.parse(fs.readFileSync(path.join(root,'public-reading-deploy/vercel.json'))).headers;
@@ -70,7 +72,7 @@ function labSend(res,status,headers,bytes){if(!globalThis.__royalLabSlow){res.wr
  }});
 }
 const POST='/post/remzei-geula-ai-sod-hashir';
-const routes=[['home','/','[data-home-pinned-lead]:not([data-home-pinned-lead="loading"]):not([hidden])'],['heichal','/heichal','input[aria-label="נושא למחקר בהיכל"]'],['world','/world','.sod29-flight-copy h2'],['books','/books','.sod29-book-grid'],['code','/code','.els29-mode-selector'],['post',POST,'article h1'],['imported','/%d7%a1%d7%93%d7%a8-%d7%aa%d7%a4%d7%99%d7%9c%d7%94-%d7%9c%d7%a8%d7%a4%d7%95%d7%90%d7%94-%d7%a9%d7%9c%d7%9e%d7%94-%d7%aa%d7%a4%d7%99%d7%9c%d7%94-%d7%a9%d7%9c-%d7%94%d7%a6%d7%94%d7%a7-%d7%a8%d7%91','article h1']].filter(x=>!process.env.ROYAL_ROUTES||process.env.ROYAL_ROUTES.split(',').includes(x[0]));
+const routes=[['home','/','[data-home-top-updates="live"][aria-busy="false"]'],['heichal','/heichal','input[aria-label="נושא למחקר בהיכל"]'],['world','/world','.sod29-flight-copy h2'],['books','/books','.sod29-book-grid'],['code','/code','.els29-mode-selector'],['post',POST,'article h1'],['imported','/%d7%a1%d7%93%d7%a8-%d7%aa%d7%a4%d7%99%d7%9c%d7%94-%d7%9c%d7%a8%d7%a4%d7%95%d7%90%d7%94-%d7%a9%d7%9c%d7%9e%d7%94-%d7%aa%d7%a4%d7%99%d7%9c%d7%94-%d7%a9%d7%9c-%d7%94%d7%a6%d7%94%d7%a7-%d7%a8%d7%91','article h1']].filter(x=>!process.env.ROYAL_ROUTES||process.env.ROYAL_ROUTES.split(',').includes(x[0]));
 function observe(selector){
  if(location.protocol!=='https:')return;
  localStorage.setItem('sod2029:theme-preset','dark');localStorage.setItem('sod_legacy_newsletter_invite_until',String(Date.now()+86400000));

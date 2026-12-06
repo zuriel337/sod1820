@@ -917,6 +917,10 @@
       "destination": "/2029.html"
     },
     {
+      "source": "/start",
+      "destination": "/2029.html"
+    },
+    {
       "source": "/2029/journey",
       "destination": "/2029.html"
     },
@@ -962,6 +966,10 @@
     },
     {
       "source": "/2029/control",
+      "destination": "/2029.html"
+    },
+    {
+      "source": "/admin",
       "destination": "/2029.html"
     },
     {
@@ -1099,6 +1107,15 @@
     },
     {
       "source": "/2029/control",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -275,7 +275,7 @@ export async function readUnverifiedPublicResearch(client, { requested = 18 } = 
   }
 }
 
-export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [], includeResearch = false } = {}) {
+export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [], includeResearch = false, includeGroups = true } = {}) {
   const requested = Math.max(1, Math.min(Number(limit) || 18, 40));
   const topicPromise = fetchTopicCardList({
     limit: Math.min(40, Math.max(requested, 24)),
@@ -321,9 +321,9 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
 
   // Failed/restricted research access must not erase otherwise-readable source posts.
   const [topicResult, researchResult, postsResult, groupResult] = await Promise.allSettled([
-    topicPromise, researchPromise, postsPromise, fetchGroupSourceArrivals({ limit: requested }),
+    topicPromise, researchPromise, postsPromise, includeGroups ? fetchGroupSourceArrivals({ limit: requested }) : [],
   ]);
-  if (topicResult.status === "rejected" && postsResult.status === "rejected" && groupResult.status === "rejected") {
+  if (topicResult.status === "rejected" && postsResult.status === "rejected" && (!includeGroups || groupResult.status === "rejected")) {
     throw new Error("world_public_arrivals_unavailable");
   }
   const topics = topicResult.status === "fulfilled" && Array.isArray(topicResult.value?.rows) ? topicResult.value.rows : [];
@@ -333,7 +333,7 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
   return {
     ...buildWorldDiscoveryStream({ topics, research, posts, groupItems }, { limit: requested, publicPeople }),
     // Reader unavailable (not applied / error) => honest not_connected; never a fake "connected".
-    groupArrivals: groupResult.status === "fulfilled" ? GROUP_ARRIVALS_CONNECTED : GROUP_ARRIVALS_AVAILABILITY,
+    groupArrivals: includeGroups ? (groupResult.status === "fulfilled" ? GROUP_ARRIVALS_CONNECTED : GROUP_ARRIVALS_AVAILABILITY) : null,
     unavailableSources: [
       ...(topicResult.status === "rejected" ? ["topics"] : []),
       ...(researchResult.status === "rejected" && includeResearch ? ["research"] : []),
@@ -343,27 +343,39 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
 }
 
 // Visibility-bound refresh of the existing reader. No feed cache/store or private bundle sharing.
-export function watchWorldDiscoveryStream({ onResult, onError, immediate = true, intervalMs = 60000, ...options } = {}) {
+export function watchWorldDiscoveryStream({ onResult, onError, immediate = true, intervalMs = 60000, includeGroups = () => true, ...options } = {}) {
   let active = true;
   let pending = false;
+  let refreshRequested = false;
   const refresh = async () => {
     if (!active || pending || document.visibilityState === "hidden") return;
     pending = true;
     try {
-      const result = await fetchWorldDiscoveryStream(options);
+      const result = await fetchWorldDiscoveryStream({ ...options, includeGroups: includeGroups() });
       if (active) onResult?.(result);
     } catch (error) {
       if (active) onError?.(error);
-    } finally { pending = false; }
+    } finally {
+      pending = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        void refresh();
+      }
+    }
   };
   const timer = window.setInterval(refresh, Math.max(60000, intervalMs));
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("focus", refresh);
   if (immediate) refresh();
-  return () => {
+  const stop = () => {
     active = false;
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", refresh);
     window.removeEventListener("focus", refresh);
   };
+  stop.refresh = () => {
+    if (pending) refreshRequested = true;
+    else void refresh();
+  };
+  return stop;
 }

@@ -117,7 +117,13 @@ test("the explicit install action (\"עוד\" panel) still works after a 14-day 
 // Royal Tiles 2029 + the "עוד" panel: one shared tile, three variants, a real control each, and the panel's fixed order.
 const royalOut = resolve(`.test-royal-tiles-${process.pid}.mjs`);
 await build({ entryPoints: ["src/components/experience2029/MorePanel2029.jsx"], bundle: true, platform: "node", format: "esm", outfile: royalOut,
-  external: ["react", "react/jsx-runtime", "react-router-dom"], loader: { ".css": "empty", ".png": "empty", ".webp": "empty" }, define: { "import.meta.env": "{}" } });
+  external: ["react", "react/jsx-runtime", "react-router-dom"], loader: { ".css": "empty", ".png": "empty", ".webp": "empty" }, define: { "import.meta.env": "{}" }, plugins: [{
+    name: "resolved-feature-state-fixture",
+    setup(plugin) {
+      plugin.onResolve({ filter: /featureState\.js$/ }, () => ({ path: "feature-state", namespace: "fixture" }));
+      plugin.onLoad({ filter: /feature-state/, namespace: "fixture" }, () => ({ contents: "export const useFeatureState = () => ({ loading: false, allowed: true, publicState: 'closed' }); export const useSiteFlag = useFeatureState; export const resolveFeatureState = useFeatureState;" }));
+    },
+  }] });
 const { default: MorePanel2029 } = await import(pathToFileURL(royalOut));
 after(() => rm(royalOut, { force: true }));
 
@@ -126,7 +132,7 @@ test("More panel (Design V2 §14, 19.11.2026): the Personal Area's royal rows un
   const { MemoryRouter } = await import("react-router-dom");
   const inRouter = element => React.createElement(MemoryRouter, null, element);
   const html = renderToStaticMarkup(inRouter(React.createElement(MorePanel2029, { context: "פוסט · 1234", onAction: noop, onTools: noop, onSearch: noop, onPersonal: noop,
-    personal: { signedIn: false }, adminDestinations: [{ id: "lab", label: "מעבדה", href: "/lab" }], onDestination: noop,
+    personal: { signedIn: true }, isAdmin: true, onDestination: noop,
     share: { href: "https://sod1820.co.il/post/x", type: "post", title: "x", surface: "post" } })));
   // ZURIEL 19.11.2026 (one expanding bar): sharing has its own bar entry, so the full panel ends at admin; the share-only panel is checked below.
   const order = ["data-royal-tile=\"search\"", "data-royal-tile=\"actions\"", "data-royal-tile=\"tools\"", "data-royal-tile=\"personal\"", "data-more-section=\"admin\""]
@@ -136,7 +142,9 @@ test("More panel (Design V2 §14, 19.11.2026): the Personal Area's royal rows un
   const shareHtml = renderToStaticMarkup(inRouter(React.createElement(MorePanel2029, { shareOnly: true,
     share: { href: "https://sod1820.co.il/post/x", type: "post", title: "x", surface: "post" } })));
   assert.match(shareHtml, /data-share-owner="ShareActions"/); assert.match(shareHtml, /data-share-subject="true"/);
-  assert.equal((html.match(/<button[^>]*class="pa29-card r29-card"/g) || []).length, 5, "search, actions, tools, personal and the admin row are real buttons (shared RoyalRow2029)");
+  const adminRows = (html.match(/data-royal-tile="admin-[^"]+"/g) || []).length;
+  assert.ok(adminRows > 0, "the verified role exposes actual registered admin destinations");
+  assert.equal((html.match(/<button[^>]*class="pa29-card r29-card"/g) || []).length, 4 + adminRows, "search, actions, tools, personal and all admin rows are real buttons");
   assert.match(html, /class="pa29-h is-centered"/, "section headings are centered (§14.3)");
   assert.match(html, /ההקשר לפעולות/);
   assert.doesNotMatch(html, /data-more-section="install"/, "server/desktop: no install tile is promised");

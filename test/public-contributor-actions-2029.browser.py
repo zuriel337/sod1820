@@ -79,14 +79,14 @@ def intercept(page, role, fail_message=False):
             data = {"topics": [], "channels": []}
         elif name == "watch_toggle":
             calls[-1]["body"] = req.post_data_json
-            data = {"ok": True}
+            data = {"following": calls[-1]["body"]["p_on"], "topic": calls[-1]["body"]["p_topic"]}
         return r.fulfill(content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps(data))
     page.route("**/*", route)
     return calls
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium"), headless=True, args=["--no-sandbox"])
     for width in [320, 390, 1440]:
         for theme in ["light", "parchment", "dark"]:
             context = browser.new_context(viewport={"width": width, "height": 1000}, reduced_motion="reduce")

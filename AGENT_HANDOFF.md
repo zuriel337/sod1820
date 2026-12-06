@@ -1,5 +1,8 @@
 # SOD1820 — AGENT HANDOFF
 
+Work, ChatGPT, Codex and Claude use the [site-check procedure](docs/site-check-2029.md) when asked to test the site or accept a visual change. It routes to the existing GitHub guest and isolated QA runs and the relevant Design V2 checks.
+
+
 ## הוראה מחייבת — מדווחים לצוריאל בלבד (v17, 14.10.2026)
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
@@ -89,6 +92,25 @@ After meaningful work:
 5. preserve superseded history additively;
 6. rescan main/DB/work_log before declaring DONE/LIVE/CLOSED;
 7. leave `handoff_to` for any dependent actor.
+8. close the loop (law v19 §95): before writing, `node scripts/closure-gate-2029.mjs --scope <paths> --task <key> --actor <actor> --worklog <export>`; the AFTER carries the closure block and passes `--after`:
+   ```
+   ענף: <name>@<sha> · מאחורי main <n>
+   PR: #<n> · טיוטה|פתוח|סגור · <class> · <deploy_on_request state>
+   בעלות: <actor> · <task_key>
+   היסטוריה: מחליף / המשך של / הוחלף ב <PR|commit|work_log id>
+   מצב: PLANNED | IMPLEMENTED | MERGED | DEPLOYED | VERIFIED (only what the evidence shows)
+   פעולת סגירה: <exact action> · <who approves>
+   חוזה: <id> v<n> §<section> · IMPLEMENTED(<existing repo path>) | DECIDED(<ZURIEL work_log id>) | OPEN(<reason>)
+   ```
+   One contract line per contract that applies, or `חוזה: אין חוזה שחל · <reason>` (refused when UI files were touched). "Done" is refused while any line is OPEN. At the approval gate, `--merge-check <n> --head <sha>` checks ownership, live claims, work without a PR and recorded exceptions.
+
+**Release record stages** (ZURIEL 1.12.2026). This applies `inter_agent_coordination_law` §13 (one BEFORE and one AFTER per scope), §20 (one handoff at session end) and §43 (one closing AFTER) to a release. It adds no record type, field or approval, and every merge, deploy or DB action still needs its own explicit approval of an exact SHA or statement. One task key per release scope (one approved PR or commit, DB statement set or bundle); unrelated analysis gets its own key. A release scope keeps at most:
+- BEFORE: the claim, the scope, the base and the exact candidate head that will be presented for approval;
+- AFTER: written once the approved action has run: the approval as given (action and exact SHA or statement), MERGED / APPLIED / DEPLOYED / LIVE / VERIFIED as separate states, and the acceptance evidence when it finished in the same session. A separately approved DB, migration or Edge Function action gets its AFTER right after it runs;
+- ACCEPTANCE: only when post-deploy acceptance finishes after the AFTER;
+- BLOCKED or HANDOFF: only when a gate fails, a decision is needed, the session ends before the AFTER, or write ownership moves.
+
+Waiting for approval, a new candidate head, scheduling and intermediate checks are reported in the conversation, not as rows of their own; a new head still needs a new approval and is named in the AFTER. Keep one exact SHA per approved object, and cite the release receipt (`legacy-production-lock`), the canary commit status `sod1820/post-deploy-canary` and its run by URL instead of retyping base, tree or manifest hashes.
 
 ## Release boundary
 

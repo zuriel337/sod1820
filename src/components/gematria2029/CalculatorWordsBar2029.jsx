@@ -45,13 +45,17 @@ export default function CalculatorWordsBar2029({ onPick, currentExpression = "",
     return out;
   }, [rows, daily.word, currentExpression]);
 
+  const dailyButton = (
+    <button type="button" className="sod29-calcpro-word-daily" onClick={() => onPick?.(daily.word, "daily")}>
+      <span>מילה של היום</span>
+      <strong>{daily.word}</strong>
+      {daily.value != null ? <em>{fmt(daily.value)}</em> : null}
+    </button>
+  );
+
   return (
     <section className="sod29-calcpro-words" aria-label="מילים להתחלה" data-words-bar>
-      <button type="button" className="sod29-calcpro-word-daily" onClick={() => onPick?.(daily.word, "daily")}>
-        <span>מילה של היום</span>
-        <strong>{daily.word}</strong>
-        {daily.value != null ? <em>{fmt(daily.value)}</em> : null}
-      </button>
+      {trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton}
       {visitor.length ? (
         <div className="sod29-calcpro-word-live" role="list" aria-label="מילים שגולשים חישבו לאחרונה">
           <span className="sod29-calcpro-word-live-label">חישבו לאחרונה</span>
@@ -63,7 +67,6 @@ export default function CalculatorWordsBar2029({ onPick, currentExpression = "",
           ))}
         </div>
       ) : null}
-      {trailing}
     </section>
   );
 }

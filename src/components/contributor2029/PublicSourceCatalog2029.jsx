@@ -7,6 +7,7 @@ import { approvedReturnHref } from "./publicContributor2029Model.js";
 import { CATALOG_FORMATS, selectSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import ContributorCommunityActivity2029 from "./ContributorCommunityActivity2029.jsx";
 import ContributorPersonMedallion2029 from "./ContributorPersonMedallion2029.jsx";
+import WriterDiscoveryFocus2029 from "./WriterDiscoveryFocus2029.jsx";
 import { contributorPersonView2029 } from "./contributorPersonView2029.js";
 import ContributorActionsController2029 from "./ContributorActionsController2029.jsx";
 import { useContributorReading2029 } from "./ContributorReadingController2029.jsx";
@@ -51,10 +52,13 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
     </header>
     <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} />
     {reading.header}
+    <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
     <nav className="pc-filters" aria-label="כניסות לדף הכתב">
       {[["recent", "כתבים אחרונים"], ["all", "כל הכתבים"], ["media", "תמונות וגלריה"], ["topics", "נושאים מפורשים"], ["community", "כתיבה בקהילה"]].map(([key, label]) =>
         <button type="button" key={key} aria-pressed={selection.section === key} onClick={() => change("section", key)}>{label}</button>)}
       <Link className="pc-open pc-world" to={view.worldHref}>הממצאים של {view.profile.name} בעולם ↗</Link>
+      {view.communityAuthorKey === "c66f0464-0928-490e-be9b-66d8a87e7fc8" && selection.section === "media"
+        ? <Link className="pc-open pc-world" to="/world?view=sources&source=tzvi-opoc&media=1#zvi-corpus-media">תמונה אחת וכל הופעותיה בעולם</Link> : null}
     </nav>
     {selection.section === "community" ? <section aria-labelledby="writer-community-title">
       <h2 id="writer-community-title">כתיבה בקהילה</h2>
@@ -68,7 +72,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
       {selection.section !== "recent" ? <div className="pc-filters" role="group" aria-label="סוג חומר המקור">
         {CATALOG_FORMATS.map(([key, label]) => <button key={key} type="button" aria-pressed={selection.format === key} onClick={() => change("format", key)}>{label}</button>)}
       </div> : null}
-      {!view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
+      {view.opening ? <p className="pc-notice" role="status">שאר מקורות הכותב נטענים…</p> : null}
+      {!view.opening && !view.catalog.sourcesAvailable ? <div className="pc-notice" role="status"><p>קטלוג המקורות אינו זמין כרגע. אי אפשר לקבוע שאין פרסומים.</p>
         {onRetry ? <button className="pc-more" type="button" onClick={onRetry}>ניסיון נוסף</button> : null}</div> : null}
       {view.catalog.truncated ? <p className="pc-notice" role="status">זהו חלק מקטלוג המקורות; חלק מהחומר עדיין לא נטען.</p> : null}
       {!selection.rows.length && view.catalog.sourcesAvailable ? <p className="pc-notice" role="status">אין כרגע פרסומי מקור ציבוריים במסנן הזה.</p> : null}

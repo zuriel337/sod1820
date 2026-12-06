@@ -1,8 +1,9 @@
+import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
-import { gematriaTraceLines, traceNumber, isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
+import { traceNumber, isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 // Finding share (ZURIEL 18.11.2026): a small button inside this (already lazy) page; the share actions load when the sheet opens.
 import FindingShare2029 from "../components/experience2029/FindingShare2029.jsx";
@@ -11,6 +12,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { useFeatureState } from "../lib/featureState.js";
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
 import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";
@@ -22,13 +24,13 @@ import { runNumberMathProfile } from "../lib/research/numberMathProfileFinding.j
 import { fetchNumberSystemMethods } from "../lib/research/numberSystemMethods.js";
 import {
   buildNumberCoreProjection,
+  documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
   methodProfileEntry,
+  phraseOf,
 } from "../lib/research/numberCoreProjection.js";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
-import NumberDeepView2029 from "../components/number2029/NumberDeepView2029.jsx";
-import NumberLivingWorld2029 from "../components/number2029/NumberLivingWorld2029.jsx";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../lib/research/journeySourceReturn.js";
 import { applySeo } from "../lib/seo.js";
@@ -41,9 +43,12 @@ import { buildNumberCuration2029, fetchCurationCatalog2029 } from "../lib/resear
 import { DEFAULT_VERSE_GEMATRIA_LIMIT, fetchVersesByGematria } from "../lib/research/verseGematriaSources.js";
 import { GOLDEN_WORLD_JOURNEY_878 } from "../lib/research/worldJourneyProjection.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
+const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
+const NumberLivingWorld2029 = React.lazy(() => import("../components/number2029/NumberLivingWorld2029.jsx"));
 
 const GOLDEN_878_JOURNEY_ID = GOLDEN_WORLD_JOURNEY_878.id;
 const GOLDEN_878_JOURNEY_OPEN = GOLDEN_WORLD_JOURNEY_878.locked !== true;
@@ -102,11 +107,6 @@ function worldSnapshotKindLabel(item) {
   return type || "חיבור";
 }
 
-function phraseOf(item) {
-  if (typeof item === "string") return clean(item);
-  return clean(item?.phrase || item?.label);
-}
-
 function methodKey(group) {
   return clean(group?.registry?.method_key || group?.method_key || group?.method);
 }
@@ -153,18 +153,6 @@ function sourceDetail(row) {
 }
 
 
-
-function anchorExpression(fact, root, families) {
-  const text = clean(fact);
-  if (!text || !text.includes("=")) return "";
-  const candidate = clean(text.split("=").slice(1).join("="))
-    .replace(new RegExp(`^${root}\\s*`), "")
-    .replace(/\([^)]*\)\s*$/, "")
-    .trim();
-  // An anchor explanation is prose, never an expression or calculation input.
-  return (families || []).some((group) => (group?.phrases || []).some((row) => phraseOf(row) === candidate))
-    ? candidate : "";
-}
 
 function expressionItems(families) {
   const seen = new Set();
@@ -240,9 +228,13 @@ function NumberPageBody({ resolvedAddress = null }) {
   const navigate = useNavigate();
   const shell = use2029Shell();
   const research = useResearch();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
+  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true });
+  const openHeichal = !PUBLIC_READING_RELEASE || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
+    ? () => shell.go("/heichal") : undefined;
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
+  const cipherAnchor = cipherAnchorNumber(root);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
 
   const focusScope = `${readerIdentity}:${root}:${urlFocus.expression}:${urlFocus.method}:${urlFocus.crossingPartner}:${urlFocus.explicit}`;
@@ -262,7 +254,6 @@ function NumberPageBody({ resolvedAddress = null }) {
   const [regularReadAttempt, setRegularReadAttempt] = useState(0);
   const regularPhraseState = storedRegularPhraseState.root === root && storedRegularPhraseState.readerIdentity === readerIdentity
     ? storedRegularPhraseState : PENDING_REGULAR_PHRASES;
-  const [traceOpen, setTraceOpen] = useState(false);
   const [deepViewInputState, setDeepViewInputState] = useState({ loading: false, data: null, error: null });
   const [hiddenCrossState, setHiddenCrossState] = useState({ loading: false, rows: [], error: null });
   const [systemMethodsState, setSystemMethodsState] = useState({ loading: false, cards: [], error: null, key: null });
@@ -304,7 +295,6 @@ function NumberPageBody({ resolvedAddress = null }) {
     setSelectedMethodKey(clean(urlFocus.method) || contextMethod);
     setActiveExpression(clean(urlFocus.expression) || contextExpression);
     setFocusedCrossingPartner(clean(urlFocus.crossingPartner) || contextCrossing);
-    setTraceOpen(false);
     setDeepRequested(false);
     setExpandedVerseState({
       loading: false,
@@ -432,7 +422,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   const mediaItems = Array.isArray(data?.media?.items) ? data.media.items : [];
   const surface = data?.surface || {};
   const anchorRow = data?.anchorProfile?.row || null;
-  const anchorPhrase = anchorExpression(anchorRow?.fact, root, families);
+  const anchorPhrase = documentedNumberAnchorExpression(anchorRow?.fact, root, families);
 
   const initialVerseGematriaRows = Array.isArray(data?.journeys?.numberKnowledgeJourney?.sources)
     ? data.journeys.numberKnowledgeJourney.sources.filter((source) => source?.type === "verse")
@@ -684,7 +674,6 @@ function NumberPageBody({ resolvedAddress = null }) {
   const rawTrace = traceState.finding?.projection?.dimensions?.trace || null;
   const trace = currentMethodRows.length && isVerifiedMethodTrace(rawTrace, { expression: activeExpression, methodKey: selectedMethodProfile?.methodKey || selectedMethodKey }) ? rawTrace : null;
   const activeResult = traceNumber(trace?.result ?? selectedMethodProfile?.computedValue);
-  const traceSteps = gematriaTraceLines(trace, { expression: activeExpression, methodKey: selectedMethodKey });
 
   useEffect(() => {
     const next = traceNumber(activeResult);
@@ -934,7 +923,6 @@ function NumberPageBody({ resolvedAddress = null }) {
     setFocusedCrossingPartner("");
     setActiveExpression("");
     setSelectedMethodKey("");
-    setTraceOpen(false);
     research.updateResearchContext?.({
       selection: { entityId: String(root), entityType: "number" },
       lens: "number",
@@ -1256,6 +1244,12 @@ function NumberPageBody({ resolvedAddress = null }) {
     navigate(nextHref);
   };
 
+  useEffect(() => {
+    if (!data || location.hash !== "#number-deep-view") return;
+    document.getElementById("number-deep-view")?.scrollIntoView({ block: "start" });
+    setDeepRequested(true);
+  }, [data, location.hash]);
+
   if (!Number.isInteger(root) || root < 0) {
     return <FrameState kind="error" title="המספר לא תקין">הדוגמה הזאת מקבלת כרגע מספר שלם בלבד.</FrameState>;
   }
@@ -1291,6 +1285,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
       <div className="sod29-number-hero-bar">
+        <WorldExactReturn2029 href={location.state?.structuredFindingReturn} />
         <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
           <ContextReturnAction2029
             returnTo={research.context?.returnTo}
@@ -1314,8 +1309,6 @@ function NumberPageBody({ resolvedAddress = null }) {
         curation={numberCuration}
         curationCatalog={curationState.catalog}
         traceState={traceState}
-        traceOpen={traceOpen}
-        traceSteps={traceSteps}
         traceDetail={trace}
         stageProjection={stageProjection}
         materialStatus={materialStatus}
@@ -1329,7 +1322,6 @@ function NumberPageBody({ resolvedAddress = null }) {
         onExpressionSelect={(phrase, method = null, options = {}) => activateExpressionFocus(phrase, method || regularMethodProfile?.methodKey || null, options)}
         onResolveQuery={resolveNumberQuery}
         onMethodSelect={activateMethodFocus}
-        onToggleTrace={() => setTraceOpen((value) => !value)}
         hiddenCrossings={hiddenCrossState.key === hiddenCrossSourceKey ? hiddenCrossState.rows : EMPTY_METHOD_PROFILE_ROWS}
         hiddenCrossingsLoading={hiddenCrossState.key !== hiddenCrossSourceKey || hiddenCrossState.loading}
         hiddenCrossingsError={hiddenCrossState.key === hiddenCrossSourceKey ? hiddenCrossState.error : null}
@@ -1365,7 +1357,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         rootOpeningState={focusExplicit && focusExpression && focusResult == null
           ? methodProfileState.error ? "failed" : "pending" : "ready"}
         onOpenWorld={() => openWorld()}
-        onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+        onOpenHeichal={openHeichal}
         onOpenMethodLesson={openMethodLesson}
         onOpenJourney={continueJourney}
         journeyLabel={research.context?.dimensions?.journey2029Active ? "המשך במסע" : GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878.rootValue ? "צא למסע 878" : "צא למסע"}
@@ -1403,7 +1395,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         החישוב זמין למעלה. המקורות, המדיה והקשרים יופיעו כאן כשקריאתם תושלם.
         {materialStatus === "failed" ? <button type="button" className="sod29-action" onClick={() => { NUMBER_PAGE_PROJECTION_CACHE.delete(`${readerIdentity}:${root}`); setProjectionAttempt(n => n + 1); }}>ניסיון נוסף</button> : null}
       </FrameState>
-    </section> : <NumberLivingWorld2029
+    </section> : <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את המקורות והחיבורים…</p></section>}><NumberLivingWorld2029
       root={root}
       focusSection={urlFocus.legacySection || null}
       data={data}
@@ -1434,8 +1426,9 @@ function NumberPageBody({ resolvedAddress = null }) {
       activityCount={activityCount}
       researchState={researchState}
       onOpenWorld={openWorld}
-      onOpenCipher={kind => shell.go(kind === "els_saved_from_number" ? "/els?library=public" : "/els")}
-      onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+      onOpenCipher={kind => shell.go(kind === "els_saved_from_number"
+        ? (cipherAnchor == null ? "/codes" : `/codes?anchor=${cipherAnchor}`) : "/code")}
+      onOpenHeichal={openHeichal}
       onRazielAction={askRaziel}
       onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}
       onOpenPublicSource={(source) => {
@@ -1461,15 +1454,14 @@ function NumberPageBody({ resolvedAddress = null }) {
         expression: activeExpression || null,
         method: selectedMethodProfile?.methodKey || selectedMethodKey || null,
       })}
-    />}
+    /></React.Suspense>}
 
-    <div ref={deepSentinelRef} aria-hidden="true" style={{ height: 1 }} />
-    {deepRequested && deepViewModel ? <NumberDeepView2029
-      model={deepViewModel}
-      onRazielAction={askRaziel}
-    /> : deepRequested && deepViewInputState.loading ? <section className="sod29-section sod29-number-deep-view" id="number-deep-view" aria-busy="true">
-      <div className="sod29-number-core2029-note">טוען את מפת המחקר כשמגיעים אליה…</div>
-    </section> : null}
+    <div ref={deepSentinelRef} id="number-deep-view" style={{ scrollMarginTop: 100 }}>
+      {deepRequested ? <React.Suspense fallback={<p role="status">פותח את מפת המחקר…</p>}>
+        <NumberDeepView2029 key={root} value={root} enabled model={deepViewModel} relations={relations}
+          nodeId={data?.identity?.nodeId} isAdmin={isAdmin} onRazielAction={askRaziel} />
+      </React.Suspense> : null}
+    </div>
 
   </div>;
 }
@@ -1503,6 +1495,7 @@ export default function Number2029Page({ resolvedAddress = null } = {}) {
 
   return <Sod2029Shell
     surface="number"
+    pageOwnsEmblem
     symbol={<NavigationIcon2029 name="number" />}
     status="דף המספר והביטוי"
   >

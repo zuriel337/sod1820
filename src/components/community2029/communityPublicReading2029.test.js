@@ -44,7 +44,7 @@ async function harness(file, names, overrides = {}) {
     requestAnimationFrame: () => 1, cancelAnimationFrame() {},
     window: { location, addEventListener() {}, removeEventListener() {} },
     document: { hidden: false, createElement: () => ({}), querySelector: () => null, getElementById: () => null, addEventListener() {}, removeEventListener() {} },
-    React: { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
+    React: { lazy: () => "LazyComponent", createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
     useState, useMemo, useCallback: (callback, deps) => useMemo(() => callback, deps),
     useRef: value => { const current = slot(); return current.ref ||= { current: value }; },
     useEffect: effect, useLayoutEffect: effect, useId: () => "unit-id", lazy: () => "LazyComponent",
@@ -185,17 +185,26 @@ test("public profile avatar and notifications do not probe private account capab
   await account.flush();
 });
 
-test("public contributor capability/subscription/inbox controls stay unmounted while overview reads continue", async () => {
+test("public contributor admits only the scoped Follow while inbox stays closed and overview reads continue", async () => {
   let overviewReads = 0;
+  const interactions = [];
   const h = await harness("../contributor2029/ContributorActionsController2029.jsx", ["ContributorActionsController2029"], {
-    use2029Shell: () => ({}), contributorInteraction: () => { throw new Error("private capability read"); },
+    use2029Shell: () => ({}), contributorInteraction: async (key, options) => {
+      interactions.push({ key, userId: options.userId });
+      return { state: "ready", followTopic: "author:Public Writer", message: "ready", owner: false };
+    },
     fetchContributorOverview: async () => { overviewReads++; return { state: "unavailable" }; },
   });
   const props = { view: { canonicalHref: "/community/researcher/public", profile: { name: "Public" } } };
   h.render(h.ContributorActionsController2029, props); await h.flush();
   const tree = elements(h.render(h.ContributorActionsController2029, props));
   assert.equal(overviewReads, 1);
-  assert.equal(tree.some(node => node.type === "WatchButton"), false);
+  assert.deepEqual(interactions, [{ key: "public", userId: null }]);
+  const follow = tree.filter(node => node.type === "WatchButton");
+  assert.equal(follow.length, 1);
+  assert.equal(follow[0].props.topic, "author:Public Writer");
+  assert.equal(follow[0].props.source, "writer-2029");
+  assert.equal(follow[0].props.noPush, true);
   assert.equal(tree.some(node => node.props?.children?.includes("שליחת הודעה לכותב")), false);
   assert.equal(tree.find(node => node.type === "ContributorMessageDialog2029").props.open, false);
 });
@@ -373,9 +382,9 @@ test('leaf replies never advertise a speculative expand button and can appear af
   let count=0,reads=0;
   const h=await harness('./CommunityLive2029.jsx',['LiveThread'],{fetchCommunityReplies:async()=>{reads++;return{rows:count?[{...row,id:'22222222-2222-4222-8222-222222222222'}]:[],count,nextOffset:count}}});
   const props={row,accountProfiles:{},replyCounts:{},onRepliesLoaded(){},ancestors:['root'],refreshToken:0};
-  let tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,0);
-  await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,0);assert.equal(reads,1);
-  count=1;h.render(h.LiveThread,{...props,refreshToken:1});await h.flush();tree=elements(h.render(h.LiveThread,{...props,refreshToken:1}));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-replies-toggle').length,1);assert.equal(reads,2);
+  let tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,0);
+  await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,0);assert.equal(reads,1);
+  count=1;h.render(h.LiveThread,{...props,refreshToken:1});await h.flush();tree=elements(h.render(h.LiveThread,{...props,refreshToken:1}));assert.equal(tree.filter(n=>n.type?.name==='ReplyToggle').length,1);assert.equal(reads,2);
 });
 
 test('partial replies offer exactly remaining messages; a complete branch offers only close and cached reopen',async()=>{
@@ -386,9 +395,29 @@ test('partial replies offer exactly remaining messages; a complete branch offers
   const props={row,accountProfiles:{},replyCounts:{},onRepliesLoaded(){},refreshToken:0,threadTotal:6};
   h.render(h.LiveThread,props);await h.flush();let tree=elements(h.render(h.LiveThread,props));let more=tree.find(n=>n.props?.className==='sod29-community-more-replies');assert.ok(more);assert.ok(more.props.children.includes('תגובה נוספת אחת'));
   await more.props.onClick();await h.flush();tree=elements(h.render(h.LiveThread,props));assert.equal(tree.filter(n=>n.props?.className==='sod29-community-more-replies').length,0);
-  const totalId=`community-replies-${row.id}-total`;
-  assert.equal(tree.find(n=>n.props?.id===totalId).props.children[0],'6 הודעות בשרשור');
-  const close=tree.find(n=>n.props?.className==='sod29-community-replies-toggle');assert.ok(close.props.children.includes('סגירת תגובות'));close.props.onClick();tree=elements(h.render(h.LiveThread,props));const open=tree.find(n=>n.props?.className==='sod29-community-replies-toggle');assert.equal(open.props['aria-expanded'],false);assert.equal(open.props['aria-describedby'],totalId);assert.equal(tree.find(n=>n.props?.id===totalId).props.children[0],'6 הודעות בשרשור');open.props.onClick();await h.flush();assert.equal(reads,2,'reopen uses the already completed public page');
+  const close=tree.find(n=>n.type?.name==='ReplyToggle');
+  assert.equal(close.props.count,5);
+  assert.equal(close.props.expanded,true);
+  close.props.onClick();
+  tree=elements(h.render(h.LiveThread,props));
+  const open=tree.find(n=>n.type?.name==='ReplyToggle');
+  assert.equal(open.props.expanded,false);
+  assert.equal(open.props.count,5);
+  open.props.onClick();
+  await h.flush();
+  assert.equal(reads,2,'reopen uses the already completed public page');
+});
+
+test('one reply toggle keeps the count across both states and includes an accessible new-reply indicator',async()=>{
+  const h=await harness('./CommunityLive2029.jsx',['ReplyToggle'],{});
+  const props={count:2,expanded:false,childrenId:'replies',newReplies:1,onClick(){}};
+  const closed=h.render(h.ReplyToggle,props);
+  const opened=h.render(h.ReplyToggle,{...props,expanded:true});
+  assert.equal(closed.props['aria-label'],'2 תגובות, תגובה חדשה');
+  assert.equal(closed.props['aria-expanded'],false);
+  assert.equal(opened.props['aria-expanded'],true);
+  assert.equal(opened.props['aria-label'],closed.props['aria-label']);
+  assert.equal(elements(opened).filter(n=>n.type==='button').length,1);
 });
 
 test('canonical UserBadge keeps opt-in fallbacks colorful while real images and ordinary callers retain priority',async()=>{
@@ -403,10 +432,9 @@ test('canonical UserBadge keeps opt-in fallbacks colorful while real images and 
   tree=h.render(h.UserBadge,{name:'ordinary',avatarOnly:true});assert.equal(tree.props['data-avatar-treatment'],undefined);assert.equal(tree.props.style['--user-badge-fallback-ink'],undefined);
 });
 
-test("a guest can only comment (reply-only); a member always sees publish", async () => {
-  const replyTo = { id: "11111111-1111-4111-8111-111111111111" };
-  // [user, guest, replyTo]: a member always publishes; a guest needs an open reply to publish at all.
-  for (const [user, guest, reply] of [[null, true, null], [null, true, replyTo], [{ id: "account" }, false, null]]) {
+test("only registered members can submit a Community reply, guests get sign-in and keep a draft", async () => {
+  const reply = { id: "11111111-1111-4111-8111-111111111111" };
+  for (const [user, guest] of [[null, true], [{ id: "anonymous", is_anonymous: true }, true], [{ id: "account" }, false]]) {
     const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
       PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false, plainMessageText: value => value,
       useAuth: () => ({ user, profile: {}, isAdmin: false, loading: false, verified: Boolean(user) }),
@@ -414,24 +442,26 @@ test("a guest can only comment (reply-only); a member always sees publish", asyn
     });
     const tree = elements(h.render(h.CommunityLive2029, {}));
     const primary = tree.find(node => node.props?.className === "sod29-community-primary");
-    // A guest sees the publish-as-guest button only once they are replying to an existing message;
-    // a member always sees it. Either way a quiet signup/registration link is also present for a guest.
-    const expectPublish = guest ? Boolean(reply) : true;
-    assert.equal(Boolean(primary), expectPublish);
-    if (expectPublish) {
-      assert.equal(primary.props["data-guest-publish"], guest ? "true" : undefined);
-      assert.equal(Boolean(primary.props.disabled), false);
-    }
-    assert.equal(tree.some(node => node.props?.className === "sod29-community-join-link" && node.props["data-guest-join"] === "true"), guest);
-    assert.equal(tree.filter(node => String(node.props?.className || "").includes("sod29-community-primary")).length, expectPublish ? 1 : 0);
-    // Without an open reply, a guest sees the reply-only explanation instead of a publish button.
-    assert.equal(tree.some(node => node.props?.["data-guest-reply-only"] === "true"), guest && !reply);
-    assert.equal(tree.some(node => node.props?.name === "website"), guest);
-    // A guest never gets to type their own name; every guest comment publishes as plain "אורח".
-    assert.equal(tree.some(node => node.props?.name === "guest-name"), false);
+    assert.equal(Boolean(primary), !guest);
+    if (primary) assert.equal(Boolean(primary.props.disabled), false);
+    assert.equal(tree.some(node => node.props?.["data-guest-publish"] === "true"), false);
+    assert.equal(tree.some(node => node.props?.["data-guest-join"] === "true"), guest);
     assert.ok(tree.some(node => node.props?.className === "sod29-community-typing"));
-    const authLinks = tree.filter(node => String(node.props?.className || "").startsWith("sod29-community-auth-btn"));
-    assert.equal(authLinks.length, guest ? 2 : 0);
-    if (guest) assert.deepEqual(authLinks.map(node => node.props.children.join("")), ["התחברות", "הרשמה"]);
+  }
+});
+
+test("the shared Post composer opens sign-in with the exact reading route for a guest", async () => {
+  for (const user of [null, { id: "anonymous", is_anonymous: true }, { id: "registered" }]) {
+    const h = await harness("../experience2029/PostCommentComposer2029.jsx", ["PostCommentComposer2029"], {
+      useAuth: () => ({ user, loading: false, verified: true }),
+    });
+    h.location.pathname = "/post/example";
+    h.location.search = "?read=proof";
+    const tree = elements(h.render(h.PostCommentComposer2029, { postId: 5144 }));
+    const guest = !user || user.is_anonymous === true;
+    const login = tree.find(node => node.type === "Link");
+    assert.equal(Boolean(login), guest);
+    if (guest) assert.equal(new URL(login.props.to, h.location).searchParams.get("returnTo"), "/post/example?read=proof#post-comments");
+    assert.equal(tree.some(node => node.type === "form"), !guest);
   }
 });

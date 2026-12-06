@@ -94,10 +94,11 @@ assert.equal(publicReadingFeatureLock("lock_books").enabled, false, "approved pu
 const publicLibrary = read("src/lib/research/publicLibraryContinuity2029.js");
 assert.match(publicLibrary, /kind === "books" && item\.slug !== "ahavat-torah"\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
 assert.match(publicLibrary, /publicBookSourceAvailable2029/, "Ahavat reading still requires the current public source check");
+const featureState = read("src/lib/featureState.js");
 const maintenanceLock = read("src/components/MaintenanceLock.jsx");
-assert.ok(maintenanceLock.includes("isAdmin: !pendingAdmission && !authLoading && isAdmin"), "admin access requires resolved identity and policy through the canonical resolver");
-assert.ok(maintenanceLock.includes("requireFlag: pendingAdmission || requireFlag"), "pending or unknown required capabilities fail closed for every identity");
-assert.ok(maintenanceLock.includes("adminViewAllowed: false"), "there is no second screen-only bypass around the canonical resolver");
+assert.ok(featureState.includes("isAdmin: !pendingAdmission && !authLoading && isAdmin"), "admin access requires resolved identity and policy through the canonical resolver");
+assert.ok(featureState.includes("requireFlag: pendingAdmission || liveHeichal || requireFlag"), "pending or unknown required capabilities fail closed for every identity");
+assert.ok(featureState.includes("adminViewAllowed: false"), "there is no second screen-only bypass around the canonical resolver");
 assert.ok(maintenanceLock.includes("state.blocked && !(allowAdminView && state.adminViewAllowed)"), "closed screens require explicit validated admin-view admission");
 assert.equal(app2029.includes('path="/books/:slug" element={<CanonicalBookAlias2029 />}' ), true, "plural Book detail must remain alias-only");
 const bookCards = read("src/components/books2029/BooksLibraryCards2029.jsx");

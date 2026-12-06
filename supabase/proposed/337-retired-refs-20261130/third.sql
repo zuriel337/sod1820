@@ -1,0 +1,6 @@
+insert into pg_temp.ref_changes(family,v,origin_id,digest,ignore_created,owner,replacements,routing_clause) values
+  ('big_number', 1, 'ac006a45-ed99-4b57-8836-c8090db4e06c', 'a2fde0dcb1bf8a5bc8d5408601f6c246', false, 'project_codex.numeric_rule_family_index', '{"essence_appendix":null}', 'בדף מספר שבו בעל הדף תיעד מהות מקורית, מציגים אותה לפני הנספחים. כשלא הוגדרה מהות, נשמר סדר הענפים הקיים. מקור ההחלטה ההיסטורית הוא essence_appendix גרסה 1, רשומת nodes שמזההּ 53b3cd70-9bc2-4c99-882c-12e3bae21689.'),
+  ('shitat_haechad_alef_law', 1, 'e7d7049a-75f5-453c-9f59-a15f3b14b6b3', '3add4b9585e3625396118118cac0ac81', false, 'project_codex.numeric_rule_family_index', '{"messiah_frequency_in_every_person_law":null}', '״משיח כתדר״ היא תזה מחקרית של צוריאל. המקור המלא, לרבות הייחוס, שיטות החישוב וגבולות הפרשנות, שמור ב־messiah_frequency_in_every_person_law גרסה 3, רשומת nodes שמזההּ 358b2186-27b2-4f70-a1ab-4e360aaff004. בכל שימוש מציינים את המקור ואת צוריאל כמחבר הפרשנות. ערך ושיטה נבדקים במנוע. הקריאה בתוצאה כרמז היא פרשנות מיוחסת, ואין להסיק ממנה קביעה על אדם מסוים.');
+insert into pg_temp.ref_targets values
+  ('research_gold_hints_law', 'bd080559-8bcb-6354-6ee8-c9debd74c373', '518b33f30c6bfc2436009e8a0398b4ef', true),
+  ('truth_axes_foundation_law', '710f3a5f-d1dd-fd2f-7995-548d9719bcbf', 'bbee26038331622172160ce0a670aa51', true);

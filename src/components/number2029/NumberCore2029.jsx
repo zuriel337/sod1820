@@ -6,9 +6,10 @@ import { worldColor } from "../../lib/worlds.js";
 import CurationMark2029 from "../experience2029/CurationMark2029.jsx";
 import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
-import NumberAiAnalysis2029 from "./NumberAiAnalysis2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
+
+const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
 // The embedded Number window inherits the same semantic palette as its Frame.
 const TABS = Object.freeze([
@@ -41,10 +42,7 @@ function MethodInspector({
   tab,
   setTab,
   traceState,
-  traceOpen,
-  traceSteps,
   traceDetail,
-  onToggleTrace,
   onRazielAction,
   onExpandRaziel,
   onOpenHeichal,
@@ -103,17 +101,13 @@ function MethodInspector({
         <b>{publicMethodLabel(method)}</b>
         <strong>{method.computedValue ?? "—"}</strong>
       </div>
-      <p>בחרו אות או צעד בהמחשה, או פתחו את הפירוט המלא. בלשונית למד תמצאו הסבר ודוגמה עם הביטוי שלכם.</p>
+      <p>בחרו אות או צעד בהמחשה. בלשונית למד תמצאו הסבר ודוגמה עם הביטוי שלכם.</p>
       <div className="sod29-number-method-inspector-actions">
-        <button type="button" disabled={!traceState?.finding && !traceState?.error} onClick={onToggleTrace}>{traceOpen ? "סגור פירוט" : "איך מחשבים?"}</button>
         {method.computedValue == null ? <span className="sod29-number-method-result-note">נדרש הקשר לחישוב</span> : Number(method.computedValue) !== Number(projection.root)
           ? <span className="sod29-number-method-result-note">תוצאת השיטה שונה ממספר הדף</span>
           : <span className="sod29-number-method-result-note">תוצאת השיטה זהה למספר הדף</span>}
       </div>
       {traceState?.error ? <div className="sod29-number-core2029-note">פירוט החישוב אינו זמין כרגע.</div> : null}
-      {traceOpen && traceState?.finding ? <div className="sod29-number-core2029-trace-steps">
-        {traceSteps.length ? traceSteps.map((step, index) => <span key={`${step}:${index}`}>{step}</span>) : <span>אין צעדי חישוב זמינים להצגה.</span>}
-      </div> : null}
       <SpatialMethodStage2029
         expression={projection.expression}
         methodKey={method.methodKey}
@@ -197,11 +191,8 @@ export default function NumberCore2029({
   systemMethodsLoading = false,
   mode = "page",
   traceState = null,
-  traceOpen = false,
-  traceSteps = [],
   traceDetail = null,
   onMethodSelect,
-  onToggleTrace,
   onOpenCrossing,
   onOpenZero,
   onOpenPage,
@@ -711,10 +702,7 @@ export default function NumberCore2029({
           tab={inspectorTab}
           setTab={setInspectorTab}
           traceState={traceState}
-          traceOpen={traceOpen}
-          traceSteps={traceSteps}
           traceDetail={traceDetail}
-          onToggleTrace={onToggleTrace}
           onRazielAction={onRazielAction}
           onExpandRaziel={onExpandRaziel}
           onOpenHeichal={onOpenHeichal}
@@ -723,7 +711,9 @@ export default function NumberCore2029({
           onClose={() => setShowCalculation(false)}
         /> : null}
 
-        {showAiAnalysis ? <NumberAiAnalysis2029 projection={projection} /> : null}
+        {showAiAnalysis ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
+          <NumberAiAnalysis2029 projection={projection} />
+        </React.Suspense> : null}
 
         <footer className="sod29-number-v10-stage-actions">
           <button type="button" onClick={() => onRazielAction?.("next_research_step", {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="SOD1820 2029 — סביבת המחקר החדשה, מבודדת מ־Legacy presentation runtime." />
+    <meta name="description" content="סוד 1820 · פוסטים, הצופן התנ״כי, גימטריה וקהילה." />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0C0818" />
     <title>סוד 1820</title>
@@ -67,9 +67,11 @@
       @font-face { font-family:'Sod Hebrew Fallback'; src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('LiberationSans-Bold'),local('Arimo Bold'),local('Arimo-Bold'); font-weight:501 1000; unicode-range:U+0020,U+00A0; size-adjust:97.2%; ascent-override:109.9%; descent-override:30.0%; line-gap-override:0%; }
       *, *::before, *::after { box-sizing:border-box; }
       html, body, #root { min-height:100%; margin:0; }
-      /* Keep the viewport/grid width stable when a short route loader becomes
-         a long article. This document is isolated from the Legacy root. */
+      /* Keep the viewport/grid width stable when a short route loader becomes a long article.
+         On desktop, reserve matching gutters so the crown stays centered on the physical window;
+         narrow headers keep the single gutter so their paired rails stay equal. */
       html { scroll-behavior:smooth; overflow-x:clip; scrollbar-gutter:stable; }
+      @media (min-width:1024px) { html { scrollbar-gutter:stable both-edges; } }
       body { background:#0C0818; color:#f5f0e8; overflow-x:clip; width:100%; font-family:'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; }
       #root { overflow-x:clip; max-width:100%; position:relative; }
     </style>
@@ -77,9 +79,22 @@
   <body>
     <div id="root"><div class="sod29-opening" dir="rtl" aria-busy="true">
       <header class="sod29-opening-bar"><a href="/2029" class="sod29-opening-crown" aria-label="SOD1820 · בית"><svg class="sod29-opening-dip" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="arc" d="M0 0H320C276 0 250 62 160 62S44 0 0 0Z"></path><path class="line" d="M0 0C44 0 70 62 160 62S276 0 320 0"></path></svg><img src="/brand/2029/canonical-lockup-128.webp" width="128" height="128" alt="" /></a></header>
-      <nav class="sod29-opening-nav" aria-label="ניווט בזמן פתיחת העמוד"><a href="/2029">בית</a><a href="/world">העולם</a><a href="/2029/posts">פוסטים</a></nav>
       <span class="sod29-opening-status" role="status">פותח את העמוד</span>
     </div></div>
+    <div class="sod29-opening-actions" dir="rtl">
+      <details name="opening-tools">
+        <summary aria-label="פתח ניווט"><span aria-hidden="true">☰</span></summary>
+        <nav aria-label="ניווט בזמן פתיחת העמוד"><a href="/2029">בית</a><a href="/world">העולם</a><a href="/2029/posts">פוסטים</a><a href="/gematria">גימטריה</a><a href="/community/chat">קהילה</a></nav>
+      </details>
+      <details name="opening-tools">
+        <summary aria-label="חיפוש בפוסטים"><span aria-hidden="true">⌕</span></summary>
+        <form action="/2029/posts" role="search" aria-label="חיפוש בפוסטים">
+          <label for="opening-post-search">חיפוש בפוסטים</label>
+          <input id="opening-post-search" type="search" name="q" maxlength="120" required />
+          <button type="submit" class="r29-btn is-quiet">חיפוש</button>
+        </form>
+      </details>
+    </div>
     <script type="module" src="/src/main2029.jsx"></script>
   </body>
 </html>

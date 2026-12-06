@@ -105,7 +105,7 @@ FOLLOW_DATA_AFTER=$(docker exec "$FOLLOW_RELEASE_CONTAINER" psql -U postgres -At
 docker exec -i "$FOLLOW_RELEASE_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -q <<'SQL'
 do $$ begin
   if canonical_follow_subject('series','dimension-five')<>''
-    or to_regprocedure('public.post_content_series_keys_v1(text[],text[],text)') is not null then
+    or to_regprocedure('public.post_content_series_keys_v1(text[],text[],text,bigint)') is not null then
     raise exception 'rollback did not restore original series admission'; end if;
 end $$;
 SQL

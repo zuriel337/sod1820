@@ -1,13 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { parseLawsSnapshot } from "../scripts/lib/g1LawsSnapshotRules.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 test("existing owner index routes to the live-verified UI and Experience versions", () => {
   const index=read("../SOD1820_MASTER_OWNER_INDEX.md");
-  assert.match(index,/Experience lifecycle[^\n]+`experience_governance_foundation_v1_law` \*\*v10 ACTIVE/);
-  // The active UI contract moved to v13 with the 19 November design approval.
-  assert.match(index,/canonical reusable UI primitives[^\n]+`canonical_ui_components_law` \*\*v13 ACTIVE/);
+  const { active } = parseLawsSnapshot(read("../audits/g1-agent-entry/G1_UI_EXPERIENCE_RECEIPT_20261130.txt"));
+  for (const [responsibility, ruleId, acceptedVersion] of [
+    ["Experience lifecycle / projection / zero legacy-UI inheritance", "experience_governance_foundation_v1_law", 11],
+    ["canonical reusable UI primitives", "canonical_ui_components_law", 13],
+  ]) {
+    const prefix = "| " + responsibility + " |";
+    assert.deepEqual(index.split("\n").filter(line => line.startsWith(prefix)), [prefix + " `" + ruleId + "` |"]);
+    const matches = active.filter(law => law.rule_id === ruleId);
+    assert.equal(matches.length, 1, ruleId);
+    assert.ok(matches[0].version >= acceptedVersion, ruleId + " regressed below its accepted version");
+  }
   assert.match(index,/type='rule' AND nodes\.is_active=true/);
   assert.match(index,/version-pointer correction, not a new owner/);
 });

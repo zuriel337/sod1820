@@ -69,7 +69,7 @@ test("streamed article reserves its header before the article node arrives, then
   } finally { await browser.close(); }
 });
 
-async function withPage(profile, { holdPostChunk = null, holdRead = null, initScript = null, row = ROW, holdCss = null, holdCssLate = null, facts = undefined, readAnswer = null } = {}, run) {
+async function withPage(profile, { holdPostChunk = null, holdRead = null, initScript = null, row = ROW, holdCss = null, holdCssLate = null, facts = undefined, readAnswer = null, deviceScaleFactor = PROFILES[profile].deviceScaleFactor } = {}, run) {
   const proven = { [String(row.id)]: postArticleProofKey2029(row) };
   const fixture = await startFixture({
     documentFor: ({ path, template }) => {
@@ -87,7 +87,7 @@ async function withPage(profile, { holdPostChunk = null, holdRead = null, initSc
   });
   const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fixture.chromiumArgs, env: fixture.browserEnv });
   try {
-    const context = await browser.newContext({ ...PROFILES[profile], ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" });
+    const context = await browser.newContext({ ...PROFILES[profile], deviceScaleFactor, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" });
     if (initScript) await context.addInitScript(initScript);
     if (process.env.AF_DEBUG) await context.addInitScript(() => {
       window.__scrollLog = [];
@@ -149,20 +149,25 @@ for (const profile of Object.keys(PROFILES)) {
 // document's article (adopted, never replaced) and its cover offers exactly the same copies, none of them the original re-encoded.
 test("[phone] with the originals' real widths: the page reads them from the document, adopts the same article, and its cover offers the same copies", { timeout: 180000 }, async () => {
   const POSTER = ROW.image_url;
-  await withPage("phone", { facts: { [POSTER]: [750, 500, 120000] } }, async ({ page, errors }) => {
+  await withPage("phone", { facts: { [POSTER]: [750, 500, 120000] }, deviceScaleFactor: 2.75 }, async ({ page, errors }) => {
     await page.goto("https://sod1820.co.il" + PATH, { waitUntil: "commit" });
     await page.waitForSelector('#sod29-ssr-article h1', { timeout: 20000 });
-    const ssr = await page.evaluate(() => { const frame = document.getElementById("sod29-ssr-article");
-      return { facts: frame.dataset.ssrImageFacts, cover: frame.querySelector("[data-ssr-cover] img")?.getAttribute("srcset"), body: frame.querySelector("[data-ssr-body] img")?.getAttribute("srcset") }; });
+    const ssr = await page.evaluate(() => { const frame = document.getElementById("sod29-ssr-article"), cover = frame.querySelector("[data-ssr-cover] img");
+      return { facts: frame.dataset.ssrImageFacts, cover: cover?.getAttribute("srcset"), sizes: cover?.sizes, body: frame.querySelector("[data-ssr-body] img")?.getAttribute("srcset") }; });
     assert.deepEqual(JSON.parse(ssr.facts), { [POSTER]: 750 }, "only this Post's originals, width only");
     const widths = set => String(set).split(", ").map(entry => entry.split(" ")[1]);
     assert.deepEqual(widths(ssr.cover), ["480w", "750w"], "one smaller copy, then the original itself");
     assert.equal(ssr.cover.split(", ").at(-1), `${POSTER} 750w`);
+    assert.equal(ssr.sizes, "(max-width: 760px) 76px, 88px");
     assert.deepEqual(widths(ssr.body), ["480w", "750w"]);
     const result = await adopted(page);
     assert.equal(result.result, "adopted", JSON.stringify(result));
     const after = await page.evaluate(() => ({ cover: document.querySelector(".sod29-reading-cover img")?.getAttribute("srcset"), body: document.querySelector(".sod29-reading-source img")?.getAttribute("srcset") }));
     assert.equal(after.cover, ssr.cover, "the page's cover offers the document's copies");
+    const cover = page.locator(".sod29-reading-cover img");
+    assert.equal(await cover.getAttribute("sizes"), ssr.sizes);
+    await page.waitForFunction(() => document.querySelector(".sod29-reading-cover img")?.naturalWidth > 0);
+    assert.equal(await cover.evaluate(image => new URL(image.currentSrc).searchParams.get("width")), "480");
     assert.equal(after.body, ssr.body);
     assert.deepEqual(await counts(page), { articles: 1, h1: 1, documentArticle: false, sources: 1 });
     assert.deepEqual(errors, []);
@@ -285,6 +290,7 @@ const CHROME = () => {
   clone.querySelectorAll(".sod29-reading-layout,.sod29-post-research,[data-tool-on-approach],.sod29-post-next").forEach(node => node.remove());
   clone.querySelectorAll("[aria-disabled],[aria-controls],[data-ssr-cover]").forEach(node => { node.removeAttribute("aria-disabled"); node.removeAttribute("aria-controls"); node.removeAttribute("data-ssr-cover"); });
   clone.querySelectorAll(".sod29-post-details-body").forEach(node => node.replaceChildren());   // closed: its tools load when opened
+  clone.querySelectorAll(".sod29-post-actions-slot").forEach(node => node.replaceChildren());      // the one action row is client-only and lazy; its box is reserved (44px) and measured in the geometry check above
   return clone.innerHTML;
 };
 for (const [profile, theme] of [["phone", "dark"], ["desktop", "dark"], ["phone", "light"], ["desktop", "parchment"]]) {

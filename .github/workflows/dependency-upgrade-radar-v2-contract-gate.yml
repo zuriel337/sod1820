@@ -2,6 +2,7 @@ name: Dependency Upgrade Radar V2 Contract Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "supabase/migrations/*g3_system_upgrade_radar*.sql"
       - "test/dependency-upgrade-radar-v2-contract.test.mjs"
@@ -21,6 +22,7 @@ concurrency:
 
 jobs:
   contract:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

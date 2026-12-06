@@ -1,5 +1,7 @@
 # SOD KNOWLEDGE NAVIGATION MAP V1
 
+מפקד ידע ושאלות ניווט מספטמבר. ספירות המקור מתייחסות לתאריך המפקד. מפת הדרכים קובעת את סדר ההתקדמות. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 Status: Inventory baseline · 2026-09-04  
 Purpose: canonical planning map for the new mega navigation, Heichal, progress surfaces and future previews.  
 Rule: counts below are measured from production at audit time. They are not automatically live counters yet.

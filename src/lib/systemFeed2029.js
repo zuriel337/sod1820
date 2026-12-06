@@ -13,7 +13,7 @@ export function feedKindLabel(item) {
   if (item?.kind === "finding") return "ממצא";
   if (item?.kind === "source") return item.sourceKind === "group_message" ? "מקור · טרם נבדק"
     : item.sourceKind === "community_thread" ? "דיון בקהילה"
-    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : "פוסט";
+    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : item.sourceKind === "public_cipher" ? "צופן" : "פוסט";
   return "עדכון";
 }
 
@@ -35,8 +35,12 @@ export const feedSeenKey = (item) => `feed:${item?.sourceUpdate?.eventKey || ite
 
 /** Rows for the panel: newest authorized activity first, across fair source-type caps. */
 export const FEED_CAPS = Object.freeze({ group: 4, post: 4, convergence: 3, finding: 1 });
+// ZURIEL 25.11.2026 (D2, approved): the PUBLIC stream has no pin priority. A pin (the owner's 72-hour pin, a writer's 24-hour pin) is neither held
+// past a bucket cap nor carried to the rows; order is time only. The pin mechanisms themselves (featuredFeedItem, GROUP_WRITER_PINS_2029,
+// the pin fields of a row) are untouched and still serve other domains: only this stream stops honouring them.
+const withoutPin = (item) => item && (item.pinned || item.pinKind || item.pinUntil) ? { ...item, pinned: false, pinKind: null, pinUntil: null } : item;
 export function feedRows(items = [], { now = Date.now(), seen = {}, strongIds = {}, limit = 8, caps = FEED_CAPS } = {}) {
-  const rows = (Array.isArray(items) ? items : []).filter((item) => item && item.id && item.label).map((item, index) => ({
+  const rows = (Array.isArray(items) ? items : []).map(withoutPin).filter((item) => item && item.id && item.label).map((item, index) => ({
     id: item.id, item, index, kind: item.kind,
     typeLabel: item.sourceUpdate ? "פוסט · עדכון מקור" : feedKindLabel(item),
     title: item.sourceUpdate?.label || item.label,
@@ -69,7 +73,7 @@ export function feedRows(items = [], { now = Date.now(), seen = {}, strongIds = 
   const kept = newestFirst.filter((row) => {
     if (pinned(row)) return true;
     const key = bucket(row); taken[key] = (taken[key] || 0) + 1;
-    return taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
+    return !caps || taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
   });
   kept.sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || a.index - b.index);
   const pins = kept.filter(pinned);

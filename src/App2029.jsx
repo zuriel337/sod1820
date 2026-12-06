@@ -19,12 +19,14 @@ import ErrorBoundary2029 from "./components/experience2029/ErrorBoundary2029.jsx
 const CalculatorPro2029Page = lazy(() => import("./pages/CalculatorPro2029Page.jsx"));
 import Locked from "./components/MaintenanceLock.jsx";
 import FeatureClosedNotice from "./components/experience2029/FeatureClosedNotice2029.jsx";
-import { PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publicReadingContinuation, publicReadingCapability, PUBLIC_HISTORICAL_LECTURE_PATHS, afterReadableContent2029 } from "./lib/publicReadingRelease2029.js";
 
 // The first Post's code is prepared by the Home itself, after its own top is readable (Home2029Page.jsx; ZURIEL 17.11.2026). It still starts
 // before a click, without starting any Post data read.
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
-const Home2029Page = lazy(() => import("./pages/Home2029Page.jsx"));
+const loadHome = () => import("./pages/Home2029Page.jsx");
+const Home2029Page = lazy(loadHome);
+const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
@@ -48,12 +50,16 @@ const Topic2029Page = lazy(() => import("./pages/Topic2029Page.jsx"));
 const Gallery2029Page = lazy(() => import("./pages/Gallery2029Page.jsx"));
 const Posts2029Page = lazy(() => import("./pages/Posts2029Page.jsx"));
 const LifeJourney2029Page = lazy(() => import("./pages/LifeJourney2029Page.jsx"));
-const Post2029Page = lazy(() => import("./pages/Post2029Page.jsx"));
+const loadPost = () => import("./pages/Post2029Page.jsx");
+const Post2029Page = lazy(loadPost);
 const Video2029Page = lazy(() => import("./pages/Video2029Page.jsx"));
 const ControlPlane2029Page = lazy(() => import("./pages/ControlPlane2029Page.jsx"));
+// ADMIN_CENTER_UNIFIED_337: the administration centre entrance (front · gates · depth) over the existing Control Plane; admin only.
+const AdminCenter2029Page = lazy(() => import("./pages/AdminCenter2029Page.jsx"));
 const EntityHubPreviewPage = lazy(() => import("./pages/EntityHubPreviewPage.jsx"));
 const Campaign718Page2029 = lazy(() => import("./pages/Campaign718Page2029.jsx"));
 const EarlyAccess2029Page = lazy(() => import("./pages/EarlyAccess2029Page.jsx"));
+const Start2029Page = lazy(() => import("./pages/Start2029Page.jsx"));
 const Community2029Page = lazy(() => import("./pages/Community2029Page.jsx"));
 const CommunityChatTransition2029Page = lazy(() => import("./pages/CommunityChatTransition2029Page.jsx"));
 const AuthPage = lazy(() => import("./pages/Auth2029Page.jsx"));
@@ -82,6 +88,7 @@ function HomeEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
+  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadHome().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
@@ -90,10 +97,15 @@ function HomeEntry2029() {
   }, [location.key, identity, loading]);
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
     ? <Community2029Page /> : <Home2029Page />;
-  // Commit the route-owned read before suspending on Home/Shell component code.
-  // No previous route or identity's promise is ever handed to the composition.
-  if (loading || source?.key !== location.key || source?.identity !== identity) return <Loading2029 />;
-  return <Home2029Page primaryReader={source.read} />;
+  // The frame needs neither the Home body nor its principal-owned read.
+  // The latter is still cancelled and replaced when the address/identity changes.
+  const waiting = <div data-first-words-slot />;
+  return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
+    <Suspense fallback={waiting}>
+      {loading || source?.key !== location.key || source?.identity !== identity
+        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
+    </Suspense>
+  </HomeFrame2029></Suspense>;
 }
 // Only a real WordPress ?p= address needs its document identity adapter.
 function PublicHomeEntry2029() {
@@ -107,6 +119,7 @@ function PostEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
+  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadPost().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginPostReadingSource(slug);
@@ -282,7 +295,7 @@ function RouteEffects2029() {
     if (PUBLIC_READING_RELEASE) return undefined;
     if (integratedPreviewEnabled || (kingdomPreviewEnabled && pathname === "/2029/kingdom")) return undefined;
     // Internal Control Plane is operational/admin traffic, not public product analytics.
-    if (pathname.startsWith("/2029/control")) return undefined;
+    if (pathname.startsWith("/2029/control") || pathname === "/admin") return undefined;
     const timer = setTimeout(() => {
       trackPageview(pathname);
       trackMarketingPageview();
@@ -335,6 +348,7 @@ const GematriaEntry2029 = lazy(() => {
 
 function ControlEntry2029() {
   const { search } = useLocation();
+  if (!bookPublicationReviewPreviewEnabled) return <ControlPlane2029Page />;
   const params = new URLSearchParams(search);
   const reviewRequested = params.get("surface") === "books-publication-review";
   const findingsProductRequested = params.get("surface") === "bentov-findings-product";
@@ -344,25 +358,25 @@ function ControlEntry2029() {
   const seferYetzirahWorldRequested = params.get("surface") === "sefer-yetzirah-world";
   const unifiedBooksReaderRequested = params.get("surface") === "books-unified-reader";
   const slug = params.get("book") || "";
-  if (bookPublicationReviewPreviewEnabled && unifiedBooksReaderRequested) {
+  if (unifiedBooksReaderRequested) {
     return <Books2029Page previewSlug={slug} />;
   }
-  if (bookPublicationReviewPreviewEnabled && seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
+  if (seferYetzirahWorldRequested && SeferYetzirahWorld2029Page) {
     return <SeferYetzirahWorld2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
+  if (ahavatTorahSystemRequested && AhavatTorahSystem2029Page) {
     return <AhavatTorahSystem2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && daatTevunotTreeRequested && DaatTevunotTree2029Page) {
+  if (daatTevunotTreeRequested && DaatTevunotTree2029Page) {
     return <DaatTevunotTree2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && libraryJourneyRequested && BooksLibraryJourney2029Page) {
+  if (libraryJourneyRequested && BooksLibraryJourney2029Page) {
     return <BooksLibraryJourney2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && findingsProductRequested && BentovFindingsProduct2029Page) {
+  if (findingsProductRequested && BentovFindingsProduct2029Page) {
     return <BentovFindingsProduct2029Page />;
   }
-  if (bookPublicationReviewPreviewEnabled && reviewRequested && BookPublicationReview2029Page) {
+  if (reviewRequested && BookPublicationReview2029Page) {
     return <BookPublicationReview2029Page key={slug} slug={slug} />;
   }
   return <ControlPlane2029Page />;
@@ -374,9 +388,17 @@ function FramedGate2029({ flag, surface, title, children }) {
   }>{children}</Locked>;
 }
 
+// ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
+// workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
+const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 function PublicReadingBoundary({ children }) {
   const location = useLocation();
   const { isAdmin, loading } = useAuth();
+  if (HEICHAL_ADMIN_WORKSPACE_2029 && isHeichalWorkspacePath(location.pathname)) {
+    if (loading) return <Loading2029 />;
+    if (isAdmin === true) return children;
+    return <Navigate replace to="/findings" />;
+  }
   const continuation = PUBLIC_READING_RELEASE ? publicReadingContinuation(location.pathname, location.search, location.hash) : null;
   const state = PUBLIC_READING_RELEASE ? publicReadingPath(location.pathname, { isAdmin: !loading && isAdmin, search: location.search }) : null;
   if (continuation) return <Navigate replace to={continuation} />;
@@ -411,7 +433,9 @@ export default function App2029() {
               <PublicReadingBoundary><Routes>
               <Route path="/2029" element={<HomeEntry2029 />} />
               {publicFoundationPreview && <>
-                <Route path="/" element={<PublicHomeEntry2029 />} />
+                <Route path="/" element={followCenterPreviewEnabled
+                  ? <PublicContributorFrame2029 surface="community" title="מרכז עדכונים" introVariant="none"><FollowCenterPreview2029Page /></PublicContributorFrame2029>
+                  : <PublicHomeEntry2029 />} />
                 <Route path="/post" element={<Posts2029Page />} />
                 <Route path="/verified" element={<Posts2029Page verifiedOnly />} />
                 <Route path="/number" element={<PublicServices2029Page kind="number-search" />} />
@@ -446,6 +470,7 @@ export default function App2029() {
               <Route path="/2029/gematria/viral" element={<Calculator2029Page />} />
               <Route path="/2029/calculator" element={<CalculatorPro2029Page />} />
               <Route path="/stats" element={<Stats2029Page />} />
+              <Route path="/start" element={<Start2029Page />} />
               <Route
                 path="/beit-midrash"
                 element={<BeitMidrash2029Page />}
@@ -486,6 +511,7 @@ export default function App2029() {
               <Route path="/2029/number/:value" element={<Locked flag="lock_number" requireFlag homeHref="/2029">{publicFoundationPreview ? <NumberAddress2029Page /> : <Number2029Page />}</Locked>} />
               <Route path="/entity-hub-preview/:type/:key" element={<EntityHubPreviewPage />} />
               <Route path="/2029/control" element={<ControlEntry2029 />} />
+              <Route path="/admin" element={<AdminCenter2029Page />} />
               <Route path="*" element={<PublicServices2029Page kind="not-found" />} />
               </Routes></PublicReadingBoundary>
             </Suspense></RouteErrorBoundary2029>

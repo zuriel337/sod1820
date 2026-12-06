@@ -1,12 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { applySeo } from "../lib/seo.js";
+import { keepReadingPlace } from "../lib/keepReadingPlace2029.js";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
-import { PULSE_WINDOWS, readAdaptivePulse, readResearchPulse, pulseUsable, pulseCount } from "../lib/researchPulse2029.js";
+import { PULSE_WINDOWS, readAdaptivePulse, readResearchPulse, pulseUsable, pulseCount, pulseLevels2029, recentNumbers2029 } from "../lib/researchPulse2029.js";
 import { fetchHomeSystemPulse2029 } from "../lib/research/home2029Projection.js";
+import { behaviourTrends, halfWeekTrends, addedTrends, weeklyTrend, trendText, trendArrow } from "../lib/weeklyTrend2029.js";
+import { useDiscoveryCenter, DiscoveryTotals, DiscoveryFeatured, DiscoveryLatest, DiscoveryContributions, DiscoveryWriters } from "../components/experience2029/DiscoveryCenter2029.jsx";
+import { useAuth } from "../lib/AuthContext.jsx";
+import OpenActivity2029 from "../components/experience2029/OpenActivity2029.jsx";
 import "./stats2029.css";
+
+// ZURIEL 29.11.2026: a strength meter instead of counts for the public (pulseLevels2029, researchPulse2029.js); the count is the administrator's.
+const LEVEL_LOW = Object.freeze(["low", "פחות"]);
+function PulseMeter({ level, count, unit, admin }) {
+  const [key, label] = level || LEVEL_LOW;
+  return <small className={`stats29-meter is-${key}`} data-stats-meter={key}>
+    <i aria-hidden="true"><b /><b /><b /></i>{label}{admin && count != null ? <span className="stats29-admin-count"> · {pulseCount(count)} {unit}</span> : null}
+  </small>;
+}
 
 // /stats (ZURIEL 21.11.2026): the public statistics page. One reader (research_pulse_2029, TI) plus the existing
 // home system pulse for the corpus. Lists only above the privacy floor; people are never counted; machines
@@ -15,20 +29,57 @@ const BOTS = { Googlebot: "Google", Bingbot: "Bing", Applebot: "Apple", Meta: "M
 const BUCKETS = { "/number": "דפי מספר", community: "קהילה", "post/slug": "פוסטים", home: "דף הבית", posts: "רשימת הפוסטים", "/topic": "נושאים", gallery: "גלריה", research: "מחקר", index: "מפת האתר", journey: "מסע", "/cross": "הצלבות" };
 const SECTIONS = { home: "בית", world: "עולם", calculator: "מחשבון", calculator_advanced: "מחשבון מתקדם", calculator_community: "מחשבון הקהילה", els: "צופן תנ״כי", cipher: "צפנים", number: "דפי מספר", posts: "פוסטים", books: "ספרים", videos: "סרטונים", community: "קהילה", now: "עכשיו" };
 
-function Tile({ value, label, note, to }) {
+const TREND_NOTE = { average: "מול ממוצע השבוע בשלושת השבועות שלפניו", exact: "מול השבוע שלפניו" };
+function Trend({ trend }) {
+  if (!trend) return null;
+  return <em className={`stats29-trend is-${trend.dir}`} title={`${trend.recent.toLocaleString("he-IL")} השבוע · ${trend.earlier.toLocaleString("he-IL")} ${trend.basis === "average" ? "בשבוע ממוצע קודם" : "בשבוע שלפניו"}`}>{trendText(trend)}</em>;
+}
+
+function Tile({ value, label, note, to, trend }) {
   const v = typeof value === "number" ? pulseCount(value) : value;
   if (!v) return null;
-  const body = <><b>{v}</b><span>{label}</span>{note ? <small>{note}</small> : null}</>;
+  const body = <><b>{v}</b><span>{label}{trend ? <> <Trend trend={trend} /></> : null}</span>{note ? <small>{note}</small> : null}</>;
   return to ? <Link className="stats29-tile" to={to}>{body}</Link> : <div className="stats29-tile">{body}</div>;
 }
 
 export default function Stats2029Page() {
+  const { isAdmin } = useAuth();
+  const admin = isAdmin === true;   // the exact counts are for the administrator (ZURIEL 29.11.2026)
   const [state, setState] = useState({ loading: true });
   const [corpus, setCorpus] = useState(null);
   const [manual, setManual] = useState(null);
+  // The weekly trend (ZURIEL 25.11.2026): this week against the week before, from the SAME reader and its cache: the 168h payload and the 720h payload
+  // (the average week before = (720h minus 168h) over the number of weeks that is). Independent of the window buttons above; a part without data is left out, never drawn as zero.
+  const center = useDiscoveryCenter();
+  // The discovery slot is the one block that can change height after the page is drawn (a late answer); a reader below it keeps their place (src/lib/keepReadingPlace2029.js).
+  const stopKeeping = useRef(null);
+  const slotRef = useCallback(node => { stopKeeping.current?.(); stopKeeping.current = node ? keepReadingPlace(node) : null; }, []);
+  const [weekly, setWeekly] = useState(null);
+  const [before, setBefore] = useState(null);
+  // The page appears ONCE (27-28.11.2026, mobile jump): the pulse, the weekly trend, the corpus tiles, the week before and the discovery center are separate readers that
+  // used to land one after another, each pushing everything below it (weekly +375 px, corpus +146 px, discoveries +1,608 px; a reader who scrolled early saw the rows and
+  // the footer move, CLS 1.59). The data area now waits for all of them to settle (success or failure) or for a short ceiling, then draws in one step; a later answer
+  // is not drawn above what the reader already sees.
+  const [settled, setSettled] = useState({ weekly: false, before: false, corpus: false });
+  const settle = key => setSettled(v => v[key] ? v : { ...v, [key]: true });
+  const [grace, setGrace] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    let live = true;
+    Promise.all([readResearchPulse(168), readResearchPulse(720)]).then(([d168, d720]) => {
+      if (live && pulseUsable(d168) && pulseUsable(d720)) {
+        // Week against the average week before it where the measurement is old enough; otherwise the server's own halves of the week (never both for one measure).
+        const weeks = behaviourTrends(d168, d720), have = new Set(weeks.map(t => t.key));
+        setWeekly({ behaviour: [...weeks, ...halfWeekTrends(d168).filter(t => !have.has(t.key))], added: addedTrends(d168, d720) });
+      }
+      if (live) settle("weekly");
+    }, () => { if (live) settle("weekly"); });
+    import("../lib/research/homeWeekBefore2029.js").then(m => m.fetchHomeWeekBefore2029()).then(v => { if (live) { setBefore(v); settle("before"); } }, () => { if (live) settle("before"); });
+    return () => { live = false; };
+  }, []);
   useEffect(() => {
     applySeo({ title: "סטטיסטיקה · מה קורה עכשיו באתר", description: "מה נחקר, נקרא ונסרק באתר: מספרים, פוסטים, מחשבונים, צפנים, קהילה ומנועי חיפוש. נתונים מצרפיים בלבד.", path: "/stats", noindex: true });
-    fetchHomeSystemPulse2029().then(setCorpus, () => setCorpus(null));
+    fetchHomeSystemPulse2029().then(v => { setCorpus(v); settle("corpus"); }, () => { setCorpus(null); settle("corpus"); });
   }, []);
   useEffect(() => {
     let live = true;
@@ -39,28 +90,29 @@ export default function Stats2029Page() {
   }, [manual]);
 
   const r = state.result, d = r?.data;
+  // The discoveries (the slowest reader) are not waited for: their slot reserves its height (stats2029.css), so they land without moving what is above or below by a screen.
+  const everything = !state.loading && settled.weekly && settled.before && settled.corpus;
+  // The other readers get a short grace after the pulse arrives (the pulse is the main data and always the first to land); after it the page draws with what it has.
+  const open = shown || Boolean(d && !state.loading && (everything || grace));
+  useEffect(() => { if (open && !shown) setShown(true); }, [open, shown]);
+  useEffect(() => { if (!d || grace) return undefined; const t = setTimeout(() => setGrace(true), 900); return () => clearTimeout(t); }, [Boolean(d), grace]);
   const human = d?.totals?.human || {}, unknown = d?.totals?.unknown || {};
+  // A number a person typed or computed is never listed: the server sends only a total behind a fixed mask (an older server answer, a list, is ignored).
+  const computedTotal = d?.computed && !Array.isArray(d.computed) && Number.isSafeInteger(d.computed.events) ? d.computed.events : 0;
+  const visitorFloor = d?.threshold?.floor_unit === "distinct_visitor";
   const crawlers = d?.crawlers;
   const added = d?.added || {};
   const sections = (d?.sections || []).filter(x => SECTIONS[x.section]);
-  return <Sod2029Shell surface="world" introVariant="none" symbol={<NavigationIcon2029 name="now" />}
+  return <Sod2029Shell surface="world" introVariant="compact" symbol={<NavigationIcon2029 name="now" />}
     eyebrow="סטטיסטיקה" title="מה קורה ב־SOD1820" description="מה נחקר, נקרא ונסרק באתר. נתונים מצרפיים בלבד: פעולות, לא אנשים.">
-    <main className="stats29" dir="rtl" data-experience-surface="stats">
+    <main className="stats29" dir="rtl" data-experience-surface="stats" aria-busy={!open && !state.failed ? "true" : undefined}>
       <div className="stats29-window" role="group" aria-label="טווח הנתונים">
-        <span>{r && !state.loading ? `מוצג: ${r.label}` : ""}</span>
+        <span aria-live="polite">{r && !state.loading ? `מוצג: ${r.label}` : shown && state.loading ? "טוען את הטווח…" : ""}</span>
         {PULSE_WINDOWS.map(([h, , short]) => <button key={h} type="button" aria-pressed={r?.hours === h} onClick={() => setManual(h)}>{short}</button>)}
       </div>
-      {state.loading ? <CanonicalProgress compact title="טוען את נתוני האתר" phase={manual ? "קורא את הטווח שנבחר" : "בוחר את הטווח הקצר ביותר שיש בו נתונים מלאים"} /> : null}
+      {!open && !state.failed ? <CanonicalProgress compact title="טוען את נתוני האתר" phase={manual ? "קורא את הטווח שנבחר" : "בוחר את הטווח הקצר ביותר שיש בו נתונים מלאים"} /> : null}
       {state.failed ? <p role="status">הנתונים אינם זמינים כרגע. אפשר לנסות שוב בעוד רגע.</p> : null}
-      {d ? <>
-        {d.history?.views_total ? <section className="stats29-block stats29-since" aria-labelledby="stats29-since">
-          <h2 id="stats29-since">מאז 2015</h2>
-          <div className="stats29-grid">
-            <Tile value={d.history.views_total} label="צפיות בדפים מאז תחילת המדידה" note="Jetpack ומדידת האתר עצמו, בלי ספירה כפולה" />
-            <Tile value={d.history.gematria_total} label="חישובי גימטריה שנרשמו" to="/gematria" />
-          </div>
-          {d.history.top_values?.length ? <><h3>הערכים שחושבו הכי הרבה באתר הקודם (יוני עד נובמבר 2026)</h3><ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.count)} חישובים</small></Link></li>)}</ol></> : null}
-        </section> : null}
+      {d && open ? <>
         <section className="stats29-block" aria-labelledby="stats29-site">
           <h2 id="stats29-site">האתר במספרים · {r.label}</h2>
           <div className="stats29-grid">
@@ -71,39 +123,69 @@ export default function Stats2029Page() {
             <Tile value={crawlers?.served} label="דפים שהוגשו למנועי חיפוש ובינה מלאכותית" note={crawlers?.days > 1 ? `ב־${crawlers.days} הימים האחרונים` : "ביממה האחרונה"} />
           </div>
         </section>
-        {(d.numbers?.length || d.content?.length || d.computed?.length || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
+        {weekly?.behaviour?.length ? <section className="stats29-block" aria-labelledby="stats29-weekly" data-stats-weekly="true">
+          <h2 id="stats29-weekly">מגמה שבועית</h2>
+          <p className="stats29-note">כל שורה אומרת מול מה נמדדה. אירועים, לא אנשים; מוצג רק כשבשני הצדדים יש 10 אירועים לפחות. המדידה צעירה, ולכן חלק מהשורות הן חצי שבוע מול החצי שלפניו.</p>
+          <ul className="stats29-trends">{weekly.behaviour.map(t => <li key={t.key}>
+            {t.href ? <Link to={t.href}>{t.label}</Link> : <span>{t.label}</span>}
+            <b className={`stats29-trend is-${t.dir}`}>{trendArrow(t.dir)} {t.pct != null ? `${Math.abs(t.pct).toLocaleString("he-IL")}%` : ""}</b>
+            <small>{pulseCount(t.recent)} {t.basis === "halves" ? "בחצי השבוע האחרון" : "השבוע"} · {pulseCount(t.earlier)} {t.basis === "halves" ? "בחצי השבוע שלפניו" : "בשבוע ממוצע קודם"}</small>
+          </li>)}</ul>
+        </section> : null}
+        {(d.numbers?.length || d.content?.length || computedTotal > 0 || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
           <h2 id="stats29-hot">חם עכשיו</h2>
-          {d.numbers?.length ? <><h3>המספרים שנפתחים הכי הרבה</h3><ol className="stats29-chips">{d.numbers.slice(0, 12).map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.events)} פתיחות</small></Link></li>)}</ol></> : null}
-          {d.computed?.length ? <><h3>הערכים שמחושבים הכי הרבה</h3><ol className="stats29-chips">{d.computed.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><small>{pulseCount(x.events)} חישובים</small></Link></li>)}</ol></> : null}
-          {d.content?.length ? <><h3>הפוסטים שנקראים הכי הרבה</h3><ol className="stats29-list">{d.content.map(x => <li key={x.href}><Link to={x.href}>{x.title}</Link><small>{pulseCount(x.events)} קריאות</small></li>)}</ol></> : null}
-          {d.phrases?.length ? <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value} · {pulseCount(x.events)} בחירות</small></span></li>)}</ol></> : null}
+          {d.numbers?.length ? (() => { const numbers = recentNumbers2029(d.numbers).slice(0, 12), levels = pulseLevels2029(numbers); return <><h3>המספרים שנפתחו לאחרונה</h3><ol className="stats29-chips" data-stats-numbers="recent">{numbers.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.events} unit="פתיחות" admin={admin} /></Link></li>)}</ol></>; })() : null}
+          {computedTotal > 0 ? <><h3>חישובים אישיים</h3><ol className="stats29-chips"><li><span><b dir="ltr">*****</b><PulseMeter count={computedTotal} unit="חישובים" admin={admin} /></span></li></ol></> : null}
+          {d.content?.length ? (() => { const levels = pulseLevels2029(d.content); return <><h3>הפוסטים שנקראים הכי הרבה</h3><ol className="stats29-list">{d.content.map(x => <li key={x.href}><Link to={x.href}>{x.title}</Link><PulseMeter level={levels.get(x)} count={x.events} unit="קריאות" admin={admin} /></li>)}</ol></>; })() : null}
+          {d.phrases?.length ? (() => { const levels = pulseLevels2029(d.phrases); return <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value}</small><PulseMeter level={levels.get(x)} count={x.events} unit="בחירות" admin={admin} /></span></li>)}</ol></>; })() : null}
         </section> : null}
         {sections.length ? <section className="stats29-block" aria-labelledby="stats29-sections">
-          <h2 id="stats29-sections">מדורים לפי צפיות</h2>
+          <h2 id="stats29-sections">פעילות לפי מדורים</h2>
           <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ width: Math.max(4, Math.round(x.views / sections[0].views * 100)) + "%" }} /><small>{pulseCount(x.views)}</small></li>)}</ol>
         </section> : null}
+        <section className="stats29-block" aria-labelledby="stats29-discoveries" data-stats-discoveries="true">
+          <h2 id="stats29-discoveries">גילויים ותרומות</h2>
+          <div className="stats29-dc-slot" data-dc-state={center.status} ref={slotRef}>
+          {center.status === "loading" ? <p className="stats29-dc-wait" role="status">טוען את הגילויים והתרומות…</p> : null}
+          <DiscoveryTotals totals={center.totals} />
+          <DiscoveryFeatured featured={center.model?.featured} featuredWith={center.model?.featuredWith} mode="stats" />
+          {center.model?.latest.length || center.model?.contributions.length ? <div className={`dc29-grid${center.model.latest.length && center.model.contributions.length ? "" : " dc29-one"}`}>
+            {center.model.latest.length || center.model.groups?.length ? <div className="dc29-col"><DiscoveryLatest items={center.model.latest} groups={center.model.groups} model={center.model} mode="stats" admin={false} /></div> : null}
+            {center.model.contributions.length ? <div className="dc29-col"><DiscoveryContributions items={center.model.contributions} mode="stats" stack /></div> : null}
+          </div> : null}
+          </div>
+          <h3 id="stats29-added">נוסף לאתר · {r.label}</h3>
+            <div className="stats29-grid">
+              <Tile value={added.community_messages} label="הודעות בקהילה" note={r.label} to="/community/chat" trend={r.hours === 168 ? weekly?.added?.community_messages : null} />
+              <Tile value={added.contributions} label="תרומות מחקר שאושרו" note={r.label} trend={r.hours === 168 ? weekly?.added?.contributions : null} />
+              <Tile value={added.posts} label="פוסטים חדשים" note={r.label} to="/post" trend={r.hours === 168 ? weekly?.added?.posts : null} />
+              <Tile value={added.codes} label="צפנים חדשים" note={r.label} to="/codes" trend={r.hours === 168 ? weekly?.added?.codes : null} />
+              <Tile value={corpus?.corpusAdded7d} label="ביטויים חדשים במאגר" note="השבוע · מול השבוע שלפניו" to="/gematria" trend={weeklyTrend(corpus?.corpusAdded7d, before?.corpusAddedPrev7d) ? { ...weeklyTrend(corpus?.corpusAdded7d, before?.corpusAddedPrev7d), basis: "exact" } : null} />
+              <Tile value={corpus?.corpusTotal} label="ביטויים מאומתים במאגר" to="/gematria" />
+              <Tile value={d.posts_total} label="פוסטים באתר" to="/post" />
+              <Tile value={d.publications?.approved_convergences} label="התכנסויות שאושרו" to="/world" />
+            </div>
+        </section>
+        {center.model?.writers.length ? <section className="stats29-block" aria-labelledby="stats29-writers"><h2 id="stats29-writers">כותבים פעילים</h2><DiscoveryWriters writers={center.model.writers} bare /></section> : null}
         {crawlers?.by_bot?.length ? <section className="stats29-block" aria-labelledby="stats29-bots">
-          <h2 id="stats29-bots">מי סורק את SOD1820</h2>
+          <h2 id="stats29-bots">גוגל וסורקי בינה מלאכותית</h2>
           <p className="stats29-note">מכונות, לא אנשים: דפים שהוגשו לסורקים של מנועי חיפוש ובינה מלאכותית. נספר בקצה האתר.</p>
           <ol className="stats29-bars">{crawlers.by_bot.map(x => <li key={x.bot}><span>{BOTS[x.bot] || x.bot}</span><i style={{ width: Math.max(4, Math.round(x.hits / crawlers.by_bot[0].hits * 100)) + "%" }} /><small>{pulseCount(x.hits)}</small></li>)}</ol>
           {crawlers.by_section?.length ? <><h3>מה הם סורקים</h3><ol className="stats29-bars">{crawlers.by_section.filter(x => BUCKETS[x.bucket]).map(x => <li key={x.bucket}><span>{BUCKETS[x.bucket]}</span><i style={{ width: Math.max(4, Math.round(x.hits / crawlers.by_section[0].hits * 100)) + "%" }} /><small>{pulseCount(x.hits)}</small></li>)}</ol></> : null}
         </section> : null}
-        <section className="stats29-block" aria-labelledby="stats29-added">
-          <h2 id="stats29-added">נוסף לאתר</h2>
+        {d.history?.views_total ? <section className="stats29-block stats29-since" aria-labelledby="stats29-since">
+          <h2 id="stats29-since">הנתונים המצטברים מאז 2015</h2>
           <div className="stats29-grid">
-            <Tile value={added.community_messages} label="הודעות בקהילה" note={r.label} to="/community/chat" />
-            <Tile value={added.contributions} label="תרומות מחקר שאושרו" note={r.label} />
-            <Tile value={added.posts} label="פוסטים חדשים" note={r.label} to="/post" />
-            <Tile value={added.codes} label="צפנים חדשים" note={r.label} to="/codes" />
-            <Tile value={corpus?.corpusAdded7d} label="ביטויים חדשים במאגר" note="השבוע" to="/gematria" />
-            <Tile value={corpus?.corpusTotal} label="ביטויים מאומתים במאגר" to="/gematria" />
-            <Tile value={d.posts_total} label="פוסטים באתר" to="/post" />
-            <Tile value={d.publications?.public_ciphers} label="צפנים שפורסמו" to="/codes" />
-            <Tile value={d.publications?.approved_convergences} label="התכנסויות שאושרו" to="/world" />
+            <Tile value={d.history.views_total} label="צפיות בדפים מאז תחילת המדידה" note="משני מקורות מדידה לאורך השנים, בלי ספירה כפולה" />
+            <Tile value={d.history.gematria_total} label="חישובי גימטריה שנרשמו" to="/gematria" />
+            {/* One count of number-page opens, whatever address or site generation served them (ZURIEL 29.11.2026). */}
+            <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" />
           </div>
-        </section>
-        <p className="stats29-note">כל רשימה מציגה רק פריטים שעברו 10 פעולות מ־5 ביקורים לפחות (וערך היסטורי רק מ־30 חישובים), כדי ששום פריט לא יצביע על אדם אחד. מספרים הם פעולות, לא אנשים; חיפושים פרטיים אינם מוצגים לעולם.
-          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) + "." : ""}</p>
+          {!visitorFloor && d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
+        </section> : null}
+        <OpenActivity2029 />
+        <p className="stats29-note">רשימות הפופולריות מציגות פריטים עם 10 פעולות לפחות ו־{visitorFloor ? "5 מבקרים נפרדים" : "5 ביקורים"} לפחות. הספירות מתארות פעולות.
+          {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) /* date-rule-exempt: operational snapshot clock */ + "." : ""}</p>
       </> : null}
     </main>
   </Sod2029Shell>;

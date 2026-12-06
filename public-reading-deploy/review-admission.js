@@ -43,7 +43,36 @@ export const COMMUNITY_SHARE_PREVIEW_BRANCH = "ccr-62250444-voptzj-community-sha
 // ZURIEL, 23.11.2026: explicit acceptance Preview for PR #1522 ahead of coordinated website + ELS Edge production release.
 // Exact branch only, Preview target only, and pinned Vercel SHA/host; never confers Production or domain authority.
 export const ELS_REGISTERED_REVIEW_BRANCH = "gpt/els-onboarding-access-plan-20261123";
-export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH]);
+// ZURIEL, 25.11.2026 ("תעלה פריביו מוגן", then "פריביו" after the exact-list patch was described): ONE protected Preview of the Home "עדכונים אחרונים" /
+// "עכשיו" threads work. Exact branch only, Preview target only, no alias, never Production; it adds no flag and no domain authority.
+export const HOME_NOW_UNIFIED_PREVIEW_BRANCH = "ccr-7ed7f384-d0u3rk";
+// Decision 337 (26.11.2026), S1 request in docs/reviews/security-edge-package-20261126/README.md section 6 (a Preview is built only after ZURIEL approves that exact request): ONE protected Preview of the edge security-probe package (403 for scanner paths, authenticated reporting, canary), exact branch
+// below. Same rules: exact name, Preview target only, never Production, no flag of its own. The Preview proves the 403, the headers and that the matcher compiles;
+// recording needs the Production OIDC token and is proven by the first scheduled canary after a separately approved deployment.
+// Existing Git-branch alias in the same project, verified through Vercel.
+export const SECURITY_EDGE_PREVIEW_BRANCH = "ccr-s1-security-edge-20261126";
+// ZURIEL, 26.11.2026 ("הצג Preview מוגן ובדיקות דפדפן אמיתיות"): ONE protected Preview of the community network-protection UI. Exact branch only, Preview target
+// only, no alias, never Production; it adds no flag and no domain authority. The SQL it needs is NOT applied, so the staff panel stays hidden on this Preview.
+export const COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH = "ccr-community-net-protection-20261126";
+// ZURIEL, 29.11.2026 ("הכן תיקון בענף ותצוגה מקדימה לטלפון"): ONE protected Preview of the Post video fix (player ratio, posters, VideoObject, no
+// site-updates window on a Post). Exact branch only, Preview target only, no alias, never Production; it adds no flag and no domain authority.
+export const POST_VIDEO_MOBILE_PREVIEW_BRANCH = "claude/post-video-mobile-20261129";
+// ZURIEL 29.11.2026 (337): the reading flow restored ("עדכונים אחרונים" at the end of a Post, the footer's "מימד חמש" row and player), protected Preview only.
+export const READING_FLOW_PREVIEW_BRANCH = "claude/reading-flow-restore-20261129";
+// ZURIEL 29.11.2026 approved this exact branch for a protected Follow Preview only.
+export const FOLLOW_CHAIN_PREVIEW_BRANCH = "codex/follow-chain-337";
+// ZURIEL 30.11.2026 authorized this exact branch for protected Preview only.
+export const USABLE_FIRST_SCREEN_PREVIEW_BRANCH = "codex/usable-first-screen-337";
+export const WORLD_HEICHAL_PREVIEW_BRANCH = "codex/world-heichal-release-337";
+// #1634 uses the same source for its protected review and its release candidate.
+// A deployment still requires separate approval of the exact source SHA.
+export const ELS_337_RELEASE_REVIEW_BRANCH = "codex/337-cipher-card-layout";
+// The finding page continues #1634. The existing exact-source receipt is still required for a protected Preview.
+export const ELS_337_FINDING_PAGE_REVIEW_BRANCH = "codex/337-cipher-finding-page";
+// ZURIEL 3.12.2026 (337, "מאשר" after the exact wording): ONE protected Preview of the reality-map live-units design (PR #1657). Exact branch only,
+// Preview target only, no alias, never Production; it adds no flag, no SQL and no domain authority. The Preview serves the stored posts as they are.
+export const DESIGN_LIVE_UNITS_PREVIEW_BRANCH = "claude/design-live-units-proposal-337-20261203";
+export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH, READING_FLOW_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, USABLE_FIRST_SCREEN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, DESIGN_LIVE_UNITS_PREVIEW_BRANCH]);
 // Existing Git-branch alias in the same project, verified through Vercel.
 // A stable callback avoids a different Auth allowlist entry for every commit.
 export const REVIEW_AUTH_HOST = "sod1820-git-gpt-2029-public-cutover-f-7ce8ee-sod1820-s-projects.vercel.app";

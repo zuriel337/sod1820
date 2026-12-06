@@ -11,11 +11,15 @@ const home = readFileSync(new URL("../src/components/experience2029/HomeComposit
 
 test("the reality-stream follow opens in the public reading release; nothing else does", () => {
   assert.match(watch, /const publicFollow = props\.publicFollow === true && \(props\.topic === "stream:reality" \|\| \/\^series:\[\^\\s:\]\{1,80\}\$\/\.test\(props\.topic \|\| ""\)\);/);
-  assert.match(watch, /const actionsLocked = publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow;/);
+  // The lock still closes everything for the public; the only openings are the stream follow, the community thread and the Post panel's own topics (cat:, author:, series: through postPanelFollowAllowed).
+  assert.match(watch, /const actionsLocked = publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow && !postPanelFollowAllowed\(props\.source, props\.topic\);/);
   assert.match(stream, /<WatchButton topic="stream:reality" source=\{source\} variant="2029" compact noPush publicFollow/);
-  // The series bells stay closed until the server can name a series as a follow subject (canonical_follow_subject has no
-  // series case on 18.11.2026; adding it is a database change for ZURIEL to approve).
-  assert.match(bell, /const locked = publicReadingActionsLocked\(isAdmin\);/);
+  // The series bells follow the Post follow switch (ZURIEL 29.11.2026, after the series migration made canonical_follow_subject name the five series): they are no longer tied to the raw public lock.
+  assert.match(bell, /const locked = postFollowLocked\(isAdmin\);/);
+  assert.doesNotMatch(bell, /const locked = publicReadingActionsLocked\(isAdmin\);/);
+  const store = readFileSync(new URL("../src/lib/research/postFollowOpenStore2029.js", import.meta.url), "utf8");
+  assert.match(store, /export const postFollowLocked = \(isAdmin\) => publicReadingActionsLocked\(isAdmin\) && !POST_FOLLOW_PUBLIC_2029;/);
+  assert.match(store, /series:\(\?=\.\{1,120\}\$\)\[a-z0-9\]\+/, "a series topic is a plain key, nothing else");
   // No other follow callsite opts in.
   for (const file of ["../src/components/PostFollowBox.jsx", "../src/pages/World2029Page.jsx", "../src/components/contributor2029/ContributorActionsController2029.jsx"])
     assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /publicFollow/);

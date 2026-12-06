@@ -9,7 +9,7 @@ import {
 import { fetchContributorSourceCatalogProjection } from "./contributorSourceCatalogProjection.js";
 import { getPublicResearchClient, PROJECTOR_MODE } from "./researchViewMode.js";
 import { isWorldPublicContributor } from "./worldPublicPeopleIndex.js";
-import { contributorSourceLocator } from "./worldContributorSourceLocator.js";
+import { channelUpdateOccurrenceId, contributorSourceLocator } from "./worldContributorSourceLocator.js";
 import { buildPublicWorldContentProjectionV1 } from "./publicWorldContentProjectionV1.js";
 import { adaptLegacyTopicsV1, adaptPublicSourceRowsV1 } from "./publicWorldContentAdaptersV1.js";
 
@@ -232,7 +232,7 @@ export function buildWorldContributorPublicMaterial({ identity, findings, source
     id: `source:${row.id}`, sourceRef: row.sourceRef, type: "sources", label: "מקור ועדכון",
     title: identity.slug === "tzvi-opoc" && row.media?.type === "video" && row.title === "תמונה מהמקור"
       ? "סרטון מהמקור" : row.title,
-    summary: row.text, date: row.createdAt, href: row.href,
+    summary: row.text, date: row.createdAt, dateKind: "received", href: row.href,
     mediaUrl: row.media?.url,
     ...(identity.slug === "tzvi-opoc" && row.media?.type === "video"
       ? { mediaKind: "video", posterUrl: row.media.thumbUrl } : {}),
@@ -279,13 +279,13 @@ export function buildWorldContributorPublicMaterial({ identity, findings, source
   }
   for (const row of publications?.events?.rows || []) put(item({
     id: `event:${row.id}`, sourceRef: `nodes:${row.id}`, type: "sources", label: "אירוע ציבורי",
-    title: row.label, date: row.created_at, href: `/timeline#ev-${encodeURIComponent(row.id)}`,
+    title: row.label, date: row.created_at, dateKind: "tree", href: `/timeline#ev-${encodeURIComponent(row.id)}`,
   }));
   for (const row of publications?.topics?.rows || []) {
     if (row.status !== "approved") continue;
     put(item({
       id: `topic:${row.slug}`, sourceRef: `topic_cards:${row.slug}`, type: "topics", label: "נושא מאושר",
-      title: row.title, summary: row.subtitle, date: row.approved_at,
+      title: row.title, summary: row.subtitle, date: row.approved_at, dateKind: "approved",
       href: row.slug ? `/topic/${encodeURIComponent(row.slug)}` : null,
     }));
   }
@@ -321,6 +321,7 @@ export async function fetchWorldContributorPublicMaterial(identity, {
   sourceCatalogReader = fetchContributorSourceCatalogProjection,
   publicationReader = fetchContributorPublicationCatalog,
   onSourcesReady = null,
+  sourceRef = null,
 } = {}) {
   if (!isWorldPublicContributor({
     ...identity,
@@ -338,11 +339,13 @@ export async function fetchWorldContributorPublicMaterial(identity, {
   };
   let publicationPromise;
   let partialTask = Promise.resolve();
+  const exactSource = channelUpdateOccurrenceId(sourceRef) ? sourceRef : null;
   const findingsPromise = findingsReader(identity.slug, {
     mode: PROJECTOR_MODE.PUBLIC_VIEW,
     publicClient: () => client,
     loadProfile: CONTRIBUTOR_LOAD_PROFILE.SOURCE_LIBRARY,
     topicsReader: async () => [],
+    ...(exactSource ? { sourceRef: exactSource } : {}),
     onSourcesReady: (partialFindings) => {
       if (typeof onSourcesReady !== "function") return;
       partialTask = Promise.resolve().then(async () => {
@@ -355,7 +358,7 @@ export async function fetchWorldContributorPublicMaterial(identity, {
       }).catch(() => {});
     },
   });
-  publicationPromise = publicationReader(canonicalIdentity, { client });
+  publicationPromise = exactSource ? Promise.resolve({}) : publicationReader(canonicalIdentity, { client });
   const [findings, publications] = await Promise.all([
     findingsPromise,
     publicationPromise,

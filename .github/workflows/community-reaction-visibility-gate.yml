@@ -1,6 +1,7 @@
 name: Community Reaction Visibility
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20260808_forum_admin_reaction_boosts.sql'
       - 'supabase/migrations/20261013062404_community_reaction_public_visibility_gate_v1.sql'
@@ -17,6 +18,7 @@ concurrency:
 
 jobs:
   approved-visibility:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     services:
       postgres:

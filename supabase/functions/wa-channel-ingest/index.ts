@@ -1,3 +1,4 @@
+import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission } from "../_shared/giluiYomiQuotedParent.mjs";
 // 📡 wa-channel-ingest — משקף ערוצי וואטסאפ → channel_updates.
 // use_sender_name → credit=שם הכתב; capture_outgoing → כל הודעה שיוצאת מחשבון הבוט (ידנית או API).
 // outgoing_contributor → זהות המחבר הקנונית להודעה ידנית היוצאת מהחשבון המחובר.
@@ -15,6 +16,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
 import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
+import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
 import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
 import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
 
@@ -289,19 +291,23 @@ async function ingestSource(
     const isImg = mediaKind === "image";
     const isVid = mediaKind === "video";
     const isAud = mediaKind === "audio";
+    // A group reply (#1514 option 2, v7 §44.3/§48) is private from the moment it is ingested: inserted with the intake marker closed,
+    // proven (identity + quoted parent) in one server call, and never shown on its own by the public group-source reader.
+    const groupReply = groupReplyPendingAdmission(m, src.channel);
     const caption = m.caption || m.fileMessageData?.caption || "";
-    const bodyText = m.textMessage || m.extendedTextMessage?.text || caption || "";
+    const bodyText = m.textMessage || m.extendedTextMessage?.text || giluiYomiQuotedText(m, src.channel) || caption || "";
 
     if (isBlockedText(bodyText, blockText)) {
       trace.push({ msgId, step: "blocked-text", channel: src.channel });
       continue;
     }
 
-    // A public source group's incoming message: text gets the text proof (unchanged); a plain image or video gets the media proof.
+    // A public source group's incoming message: text gets the text proof (unchanged); plain image, video or Ogg audio gets the media proof.
     const route = waGroupMessageRoute({ worldGroup: WORLD_GROUP_CHANNELS.has(src.channel), outgoing, chatId, typeMessage: typ, mediaKind });
-    // Targeted recovery of an EXISTING private group image/video (opened for the media path by a reviewed backfill file): re-read the bytes
+    // Targeted recovery of an EXISTING private group media (opened for the media path by a reviewed backfill file): re-read the bytes
     // only, the private original already exists. Without the opened intake marker the server refuses the proof and nothing changes.
-    const groupBackfill = !!dup && targeted && route.groupMedia && waIsPrivateMediaRef(dup.image_url);
+    // A reply is never recovered into the public media path (#1514 option 2): it stays private until Community admission.
+    const groupBackfill = !!dup && targeted && route.groupMedia && waIsPrivateMediaRef(dup.image_url) && !groupReply;
     const verifiedBackfill = groupBackfill && verifiedRecovery;
     if (verifiedRecovery && !groupBackfill) { trace.push({ msgId, step: "verified-recovery-not-recoverable" }); continue; }
     if (verifiedBackfill && (m.type !== "incoming" || dup.channel !== src.channel || Date.parse(dup.created_at) !== ts * 1000)) {
@@ -352,7 +358,7 @@ async function ingestSource(
         else { n++; trace.push({ msgId, step: "targeted-media-repaired", channel: src.channel }); }
       } else if (groupBackfill && keep.media && route.kind) {
         const r = await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: dup.id, source: src, msgId, chatId,
-          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: verifiedRecovery });
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: verifiedRecovery || route.kind === "audio" });
         if (r.published) n++;
         else if (verifiedRecovery) break;
       } else {
@@ -381,7 +387,7 @@ async function ingestSource(
       source,
       credit,
       contributor_id: contributorId,
-      group_source_intake_public: waGroupIntakePublic(route, imageUrl),
+      group_source_intake_public: groupReply ? false : waGroupIntakePublic(route, imageUrl),
       priority: src.priority ?? 50,
       status: channelStatus(src.channel),
       ext_msg_id: msgId,
@@ -390,18 +396,38 @@ async function ingestSource(
     if (ins.error) trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
     else {
       n++;
+      // #1448 (ZURIEL 24.11.2026): a new "אור הגאולה" item is titled from its source right away (official YouTube title,
+      // then its caption). No AI here; without a source title the item stays visible and is HELD for search.
+      if (STORY_LIVE_CHANNELS.has(src.channel)) {
+        try {
+          const seo = await orGeulaIntakeUpdate({ channel: src.channel, text, image_url: imageUrl, link_url: null, seo_title: null, thumb_url: null });
+          if (seo?.update) {
+            const { error: seoError } = await sb.from("channel_updates").update(seo.update).eq("id", ins.data?.id);
+            trace.push({ msgId, step: "or-geula-seo", kind: seo.kind, source: seo.decision.source, held: seo.decision.held, error: seoError?.message || null });
+          }
+        } catch (e) { trace.push({ msgId, step: "or-geula-seo", error: String((e as Error)?.message || e) }); }
+      }
       // Positive group provenance (private side table). Identity comes ONLY from senderId (JID) -> contributors.phone,
       // never from senderName/credit. Any failure leaves the row without proof => excluded from public World reads.
       if (route.groupSource && !imageUrl) {
-        const pr = await sb.rpc("record_channel_update_group_proof_v1", {
-          p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
-          p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
-        });
+        // A reply: identity proof and quoted parent in ONE call (v2), on a row that was inserted private. Any other message: v1, as before.
+        const pr = groupReply
+          ? await sb.rpc("record_channel_update_group_proof_v2", {
+            p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
+            p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
+            p_quoted_parent_ext_msg_id: giluiYomiQuotedParent(m, src.channel),
+          })
+          : await sb.rpc("record_channel_update_group_proof_v1", {
+            p_update_id: ins.data?.id, p_source_id: src.id, p_ext_msg_id: msgId, p_group_chat_id: chatId,
+            p_sender_jid: senderId, p_incoming: true, p_type_message: typ,
+          });
+        // A failed proof leaves the row without proof => never in public World reads (a reply is private anyway).
         if (pr.error || pr.data?.ok !== true) trace.push({ msgId, step: "group-proof-skip", channel: src.channel, reason: String(pr.error?.message || pr.data?.error || "unknown") });
-      } else if (route.groupMedia && route.kind && waIsPrivateMediaRef(imageUrl) && keep.media) {
-        // Image / video: the same identity rule through the media proof; the public copy only if the server says publishable.
+      } else if (route.groupMedia && route.kind && waIsPrivateMediaRef(imageUrl) && keep.media && !groupReply) {
+        // A media reply is not proven or published here: it stays a private source (marker closed) until Community admission.
+        // Image / video / audio: the same identity rule through the media proof; the public copy only if the server says publishable.
         await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: ins.data?.id, source: src, msgId, chatId,
-          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media });
+          senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: route.kind === "audio" });
       }
     }
   }

@@ -17,7 +17,8 @@ export function readingTelemetryPath(value) {
   if (/^\/old-wordpress-post(?:-[a-z0-9-]+)?$/i.test(path)) return "/post/:item";
   const number = /^\/(?:2029\/)?number(?:\/([^/]+))?$/.exec(path);
   if (number) return number[1] ? "/number/:value" : "/number";
-  if (["/", "/world", "/gallery", "/map", "/privacy", "/books", "/community", "/community/chat", "/community/calculator", "/or-geula", "/contact"].includes(path)) return path;
+  // Single-segment public routes ("/world", "/or-geula", ...) and "/" take the generic projection below, which returns them unchanged.
+  if (path === "/community/chat" || path === "/community/calculator") return path;
   for (const family of ["post", "tag", "category", "topic", "book", "video", "researcher", "number"])
     if (path.startsWith("/" + family + "/") && path.split("/").length === 3) return "/" + family + (family === "number" ? "/:value" : "/:item");
   // Broad site coverage: retain safe static route names; collapse dynamic
@@ -61,7 +62,7 @@ export function readingEngagementBody(body) {
   const p = body.p_props;
   if (!p || typeof p !== "object" || Array.isArray(p)
     || Object.keys(p).sort().join(",") !== "engaged_ms,engagement_version,flush_reason,idle_threshold_ms,max_scroll_pct,visible_ms"
-    || p.engagement_version !== 1 || !["route_change", "pagehide"].includes(p.flush_reason)) return false;
+    || ![1, 2].includes(p.engagement_version) || !["route_change", "pagehide"].includes(p.flush_reason)) return false;
   const bounded = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
   return bounded(p.visible_ms, 86400000) && bounded(p.engaged_ms, 86400000) && p.engaged_ms <= p.visible_ms
     && bounded(p.max_scroll_pct, 100) && Number.isSafeInteger(p.idle_threshold_ms) && p.idle_threshold_ms >= 1000 && p.idle_threshold_ms <= 600000;
@@ -112,7 +113,9 @@ export function readingWebVitalBody(body) {
 // the validator. Self-contained (serialized into the public request worker together with readingTelemetryPath).
 export function readingActionSpec() {
   const T = "token", B = "bool", I = "int";
-  return {
+  // Families loaded on demand join this one list (measurementFamilies2029.js): added, never replacing one another, and written
+  // before the built-in families below so they can never replace one of those either.
+  return { ...globalThis.sodSpecs,
     activity_2029: { events: ["typing", "search", "compute", "select", "save", "share", "view"],
       fields: { operation_id: T, method: T, number: I, word_id: T, section: T } },
     calculator_2029: { events: ["calculator_view", "result_selected", "first_compute", "new_compute_from_share", "raziel_opened", "method_opened",
@@ -176,8 +179,10 @@ export function readingMeasurementPath(value) {
   if (!family) return null;
   let path;
   try { path = decodeURIComponent(value.split(/[?#]/, 1)[0]).replace(/\/+$/, '') || '/'; } catch { return null; }
+  // ZURIEL 24.11.2026: every number page (number, word or expression) is public and is counted on its own; the only private
+  // surface is Life Journey, which never reaches this projection. One segment of at most 128 characters, as ingest_event admits it.
   if (/^\/(?:post|tag|category|book|video)\/[\p{L}\p{N}_-]{1,256}$/u.test(path)
-    || /^\/number\/[0-9]{1,12}$/.test(path)) return path;
+    || /^\/number\/[^/]{1,128}$/u.test(path)) return path;
   // A root WordPress article keeps its identity under the article family that ingest_event admits (/post/<letters, digits, _ or ->).
   // A slug with other characters (niqqud, punctuation, emoji) is reported as the family alone, as the database would refuse it.
   if (family === "/post/:item" && /[^\x00-\x7f]/.test(path) && /^\/[\p{L}\p{N}_-]{1,256}$/u.test(path)) return "/post" + path;
@@ -201,6 +206,6 @@ export function readingMeasurementBody(body) {
     || readingMeasurementPath(m.page_path) !== m.page_path || readingTelemetryPath(m.page_path) !== body.p_path) return false;
   const props = { ...p }; delete props.measurement;
   const anonymous = { ...body, p_sod_id: null, p_session_id: null, p_props: props };
-  if (body.p_surface === 'page' && body.p_event_type === 'view') return Object.keys(props).length === 0;
+  if (body.p_surface === 'page' && body.p_event_type === 'view') return Object.keys(props).length === 0 || (Object.keys(props).length === 1 && props.page_views_version === 6);
   return readingEngagementBody(anonymous) || readingActionBody(anonymous);
 }

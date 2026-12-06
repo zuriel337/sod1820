@@ -1,0 +1,1549 @@
+{
+ "cases": [
+  {
+   "name": "pixel7-dark",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 368,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 202,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-dark",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 664,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "pixel7-light",
+   "theme": "light",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 368,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 202,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-light",
+   "theme": "light",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 664,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "pixel7-parchment",
+   "theme": "parchment",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 368,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 202,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "desktop1440-parchment",
+   "theme": "parchment",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 664,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "ok": true
+  },
+  {
+   "name": "w390-dark-oldpost",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 354,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 202,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "viewer": {
+    "state": "ready",
+    "count": "1/39",
+    "video": true,
+    "he": [
+     "he",
+     "en"
+    ],
+    "playing": true,
+    "err": null,
+    "bodyLocked": true
+   },
+   "viewerNext": "2/39",
+   "viewerClosed": true,
+   "ok": true
+  },
+  {
+   "name": "desktop1440-dark-viewer",
+   "theme": "dark",
+   "errors": [],
+   "latest": {
+    "relative": false,
+    "groups": 2,
+    "rows": 4,
+    "more": false,
+    "w": 664,
+    "h": 314,
+    "overflow": false
+   },
+   "d5": {
+    "series": "/2029/posts?series=dimension-five",
+    "all": "/2029/posts?series=dimension-five",
+    "sub": "סדרה · בדרך לנצח",
+    "bell": false,
+    "cards": 12,
+    "h": 220,
+    "firstInFooter": true,
+    "rowScrolls": true
+   },
+   "viewer": {
+    "state": "ready",
+    "count": "1/39",
+    "video": true,
+    "he": [
+     "he",
+     "en"
+    ],
+    "playing": true,
+    "err": null,
+    "bodyLocked": true
+   },
+   "viewerNext": "2/39",
+   "viewerClosed": true,
+   "ok": true
+  },
+  {
+   "name": "no-d5-code",
+   "theme": "dark",
+   "errors": [],
+   "d5": {
+    "here": 0,
+    "footer": 1
+   },
+   "ok": true
+  },
+  {
+   "name": "no-d5-heichal",
+   "theme": "dark",
+   "errors": [],
+   "d5": {
+    "here": 0,
+    "footer": 0
+   },
+   "ok": true
+  },
+  {
+   "name": "no-d5-findings",
+   "theme": "dark",
+   "errors": [],
+   "d5": {
+    "here": 0,
+    "footer": 1
+   },
+   "ok": true
+  },
+  {
+   "name": "home-no-d5-row",
+   "theme": "dark",
+   "errors": [],
+   "homeD5": 0,
+   "homeLive": 0,
+   "ok": true
+  }
+ ],
+ "blocked": [
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5134",
+    "index": 6,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5133",
+    "index": 7,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5132",
+    "index": 8,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5129",
+    "index": 9,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5105",
+    "index": 10,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5134",
+    "index": 6,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5133",
+    "index": 7,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5132",
+    "index": 8,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5129",
+    "index": 9,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-light",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5105",
+    "index": 10,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "pixel7-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5134",
+    "index": 6,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5133",
+    "index": 7,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5132",
+    "index": 8,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5129",
+    "index": 9,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-parchment",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5105",
+    "index": 10,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "viewer_open",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "next",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "item_view",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": 3042
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "item_view",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": 816
+   }
+  },
+  {
+   "case": "w390-dark-oldpost",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "close",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "orientation_shown",
+   "props": {
+    "entry_surface": "post",
+    "arrival": "direct",
+    "concept_key": null,
+    "layer": null,
+    "action_id": null,
+    "target_surface": null,
+    "availability": null,
+    "mode": "prominent",
+    "manifest_version": 1,
+    "guided_id": null,
+    "step_index": 0,
+    "ms_bucket": "lt_10s"
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "entry_2029",
+   "event": "post_latest_impression",
+   "props": {
+    "entry_surface": "post",
+    "action_id": "latest_updates",
+    "step_index": 4
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5145",
+    "index": 3,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5142",
+    "index": 4,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5137",
+    "index": 5,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5134",
+    "index": 6,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5133",
+    "index": 7,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5132",
+    "index": 8,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5129",
+    "index": 9,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "impression",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5105",
+    "index": 10,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "viewer_open",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "next",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "item_view",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5148",
+    "index": 1,
+    "dwell_ms": 3027
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "item_view",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": 813
+   }
+  },
+  {
+   "case": "desktop1440-dark-viewer",
+   "url": "rpc/ingest_event",
+   "surface": "story_2029",
+   "event": "close",
+   "props": {
+    "content_world": "dim5",
+    "entry_surface": "footer",
+    "item_ref": "post:5147",
+    "index": 2,
+    "dwell_ms": null
+   }
+  },
+  {
+   "case": "no-d5-code",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "no-d5-code",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "no-d5-heichal",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "no-d5-heichal",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "no-d5-findings",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "no-d5-findings",
+   "url": "rpc/track_visit"
+  },
+  {
+   "case": "home-no-d5-row",
+   "url": "rpc/ingest_event",
+   "surface": "page",
+   "event": "view",
+   "props": null
+  },
+  {
+   "case": "home-no-d5-row",
+   "url": "rpc/track_visit"
+  }
+ ]
+}

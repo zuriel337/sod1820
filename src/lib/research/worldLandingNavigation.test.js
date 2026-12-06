@@ -31,6 +31,13 @@ test("unknown knowledge kinds still fall back to numbers", () => {
   assert.equal(resolveWorldKnowledgeKind("?kind=not-real"), WORLD_KNOWLEDGE_KIND.NUMBERS);
 });
 
+test("choosing a World view leaves an explicit number context", () => {
+  assert.equal(
+    worldLandingViewLocation(WORLD_LANDING_VIEW.CONNECTIONS, "?focus=context"),
+    "/world?view=connections",
+  );
+});
+
 test("exact source focus is retained only inside the source view", () => {
   const current = "?view=sources&source=tzvi-opoc&sourceRef=channel_updates%3Aabc";
   assert.match(worldLandingViewLocation(WORLD_LANDING_VIEW.SOURCES, current), /sourceRef=channel_updates%3Aabc/);

@@ -5,12 +5,18 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
 // Cards need metadata only. The full saved positions are fetched on explicit open.
-const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",");
+const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
 const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
 
 // The native library reads the same rows under the caller's RLS. Pagination never
 // silently turns an arbitrary first 100 records into the complete collection.
 export async function getMatrixLibraryPage({ view = "public", userId, query = "", offset = 0, pageSize = 24 } = {}) {
+  if (view !== "mine" && view !== "review") {
+    const { publicLibraryQuery2029, readPublicLibraryRows2029 } = await import("./research/publicLibraryContinuity2029.js");
+    const spec = publicLibraryQuery2029({ kind: "codes", sort: "date", q: query, offset, limit: pageSize });
+    const rows = await readPublicLibraryRows2029(spec);
+    return { rows: rows.slice(0, spec.pageSize), more: rows.length > spec.pageSize };
+  }
   if (!supabase) throw new Error("library_unavailable");
   if (view === "mine" && !userId) return { rows: [], more: false };
   const size = Math.max(1, Math.min(48, Math.trunc(Number(pageSize)) || 24));
@@ -18,7 +24,6 @@ export async function getMatrixLibraryPage({ view = "public", userId, query = ""
   const reviewView = view === "review";
   let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id");
   if (view === "mine") request = request.eq("owner_user_id", userId);
-  else if (!reviewView) request = request.eq("status", "published").eq("visibility", "public");
   // Remove PostgREST filter syntax, while retaining Hebrew terms and normal titles.
   const words = String(query).replace(/[%,()."\\]/g, " ").trim().slice(0, 120);
   if (words) request = request.or(`search_term.ilike.%${words}%,title.ilike.%${words}%`);
@@ -177,6 +182,24 @@ export async function selfPublishMatrix(id, on = true) {
   const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on });
   if (error) throw error;
   return data;
+}
+
+// 📚 בקשת אישור לספרייה המרכזית — בעלים בלבד, רק על צופן שפורסם בדף שלי. אינה מאשרת דבר: האישור נשאר בידי המנהל (moderate_els_matrix).
+// מחזיר {ok:true,status} או {ok:false,error:'not_public'|'withheld'|'not_owner'|'not_found'|'not_authenticated'}.
+export async function requestLibraryReview(id, on = true) {
+  const { data, error } = await supabase.rpc("request_els_library_review", { p_id: id, p_on: on });
+  // Deploy-order safety: before the SQL is applied the function does not exist (PGRST202 / 404). Say so; never throw a raw error at the owner.
+  if (error?.code === "PGRST202" || error?.status === 404) return { ok: false, error: "unavailable" };
+  if (error) throw error;
+  return data;
+}
+
+// 💡 צפנים חזקים של המשתמש עצמו — המלצה פרטית לבעלים בלבד (heuristic לא מכויל). ריק כשאין.
+export async function getMyStrongCiphers() {
+  const { data, error } = await supabase.rpc("els_my_strong_ciphers", {});
+  if (error?.code === "PGRST202" || error?.status === 404) return [];   // SQL not applied yet: no recommendation, nothing breaks
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
 }
 
 // ✏️🗑 ניהול הצפנים שלי — בעלים בלבד, ורק על רשומה שלא אושרה לפרסום (status != 'published').

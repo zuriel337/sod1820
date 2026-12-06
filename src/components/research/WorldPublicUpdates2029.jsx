@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import ExternalVideoFacade2029 from "../experience2029/ExternalVideoFacade2029.jsx";
 import CanonicalMediaImage2029 from "../experience2029/CanonicalMediaImage2029.jsx";
-import { GroupMessageText } from "./GroupSourceMeta2029.jsx";
+import { GroupMessageText, GroupSourceMedia } from "./GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
 import { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import {
@@ -9,9 +9,30 @@ import {
   PUBLIC_ACTIVITY_KIND,
   canonicalPublicActivityPresentation,
 } from "../../lib/presentation/canonicalPresentation.js";
-import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
+import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+
+import { useRememberedOpen } from "../../lib/returnPlace2029.js";
+
+function GroupSourceDetails({ item, anchor, onOpen, forcedOpen }) {
+  const [open, onToggle] = useRememberedOpen(`group-source:${anchor}`, forcedOpen);
+  return <details className="sod29-world-group-source" id={anchor} open={open}
+    onToggle={(event) => {
+      if (event.currentTarget.open === open) return;
+      onToggle(event);
+      if (event.currentTarget.open) onOpen?.(item, { inline: true });
+    }}>
+    <summary>קריאת הודעת המקור</summary>
+    <GroupSourceMedia item={item} />
+    {item.fullText ? <p><GroupMessageText text={item.fullText} /></p> : null}
+    {item.fullText && item.fullText.length >= 1200 ? <p>ההודעה מוצגת כאן באופן חלקי.</p> : null}
+    {item.occurrenceCount > 1 ? <p>{item.occurrenceCount} הופעות בנוסח המוצג.</p> : null}
+    <p>הודעת מקור שטרם נבדקה.</p>
+  </details>;
+}
 
 const EMPTY_ROWS = Object.freeze([]);
+const LatestCipherRowSlot = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("../experience2029/LatestCipherRowSlot2029.jsx")) : null;
 const FILTERS = Object.freeze([
   ["all", "הכול"],
   ["sources", "מקורות"],
@@ -75,7 +96,8 @@ function actionLabel(item) {
 }
 
 function groupSourceAnchor(item) {
-  if (item?.sourceKind !== "group_message" || !item.fullText) return null;
+  // A message with only an image or video (no text) is still a message: it gets the same openable card and anchor (ZURIEL 25.11.2026: a link to such a message opened nothing).
+  if (item?.sourceKind !== "group_message" || (!item.fullText && !item.media)) return null;
   const match = /^\/world#(group-source-[a-z0-9%-]+)$/i.exec(item.href || "");
   return match?.[1] || null;
 }
@@ -95,21 +117,20 @@ export default function WorldPublicUpdates2029({
 
   return <section className="sod29-world-public-updates" id="world-public-updates" aria-label="עדכונים ציבוריים אחרונים">
     <header>
-      <div className="sod29-kicker">עדכונים ציבוריים</div>
       <h2>חדש בעולם</h2>
-      <p>מקורות, דפי כתבים, נושאים וממצאים ציבוריים לפי מועד הפרסום, העדכון או האישור המתועד.</p>
     </header>
+    {LatestCipherRowSlot ? <React.Suspense fallback={null}><LatestCipherRowSlot layoutReady={!loading} /></React.Suspense> : null}
     <div className="sod29-world-update-filters" role="group" aria-label="סינון העדכונים הציבוריים">
       {FILTERS.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key}
         onClick={() => { setFilter(key); setLimit(initialLimit); }}>{label}</button>)}
     </div>
     {loading ? <FrameState kind="loading" title="העדכונים הציבוריים נטענים" /> : null}
-    {error ? <p role="status">העדכונים הציבוריים אינם זמינים כרגע.</p> : null}
+    {error ? <p role="status">{activity.length ? "העדכונים החדשים לא נטענו. מוצג החומר שכבר התקבל." : "העדכונים הציבוריים אינם זמינים כרגע."}</p> : null}
     {availability?.state !== "connected" && availability?.message
       ? <p className="sod29-world-update-note" role="status">{availability.message}</p>
       : null}
     {!loading && !error && !visible.length ? <p role="status">אין עדכונים זמינים במסנן הזה.</p> : null}
-    {!loading && !error && visible.length ? <>
+    {!loading && visible.length ? <>
       <p className="sod29-world-update-count">מוצגים {visible.length} מתוך {filtered.length} עדכונים ציבוריים</p>
       <div className="sod29-world-update-grid">
         {visible.map(({ item, activity: state }) => <article key={item.id}>
@@ -119,9 +140,7 @@ export default function WorldPublicUpdates2029({
               ? <span className={`sod29-research-status${item.humanGateVerified ? "" : " is-unverified"}`}
                 data-public-research-status={item.status}>{item.statusLabel}</span>
               : null}
-            <time dateTime={state.at || undefined}>{state.at
-              ? `${state.dateLabel} · ${bilingualDateLabel(state.at)}`
-              : "אין נתון"}</time>
+            <ContentCardDate2029 label={state.dateLabel || "מועד הפעילות"} value={state.at} />
           </div>
           {/* Design Contract V2 §8.3: the source's own image is visible in the card before entry. */}
           {item.thumbUrl ? <CanonicalMediaImage2029 src={item.thumbUrl} alt={item.label || ""} thumbnail
@@ -133,20 +152,15 @@ export default function WorldPublicUpdates2029({
               address through; the group item keeps its "מקור · טרם נבדק" framing. */}
           {externalVideoLinksFromText(`${item.summary || ""} ${item.fullText || ""}`, 1).map(link =>
             <ExternalVideoFacade2029 key={link.key} link={link} title={item.label} context={groupSourceAnchor(item) ? `מקור · טרם נבדק${item.creator ? ` · ${item.creator}` : ""}` : item.creator ? `מקור · ${item.creator}` : ""} />)}
-          {groupSourceAnchor(item) ? <details className="sod29-world-group-source" id={groupSourceAnchor(item)}
-            onToggle={(event) => { if (event.currentTarget.open) onOpen?.(item, { inline: true }); }}
-            open={selectedSourceHash === `#${groupSourceAnchor(item)}` || undefined}>
-            <summary>קריאת הודעת המקור</summary>
-            <p><GroupMessageText text={item.fullText} /></p>
-            {item.fullText.length >= 1200 ? <p>ההודעה מוצגת כאן באופן חלקי.</p> : null}
-            {item.occurrenceCount > 1 ? <p>{item.occurrenceCount} הופעות בנוסח המוצג.</p> : null}
-            <p>הודעת מקור שטרם נבדקה.</p>
-          </details> : <button type="button" onClick={() => onOpen?.(item)}>{actionLabel(item)} ←</button>}
+          {groupSourceAnchor(item) ? <GroupSourceDetails item={item} anchor={groupSourceAnchor(item)} onOpen={onOpen}
+            forcedOpen={selectedSourceHash === `#${groupSourceAnchor(item)}`} /> : <button type="button" onClick={() => onOpen?.(item)}>{actionLabel(item)} ←</button>}
         </article>)}
       </div>
       {visible.length < filtered.length ? <button type="button" className="sod29-action"
         onClick={() => setLimit((value) => value + 12)}>{CANONICAL_PUBLIC_UI_COPY.action.more} ({filtered.length - visible.length})</button> : null}
     </> : null}
-    <p className="sod29-world-update-note">הסימון מתאר פעילות ותאריך בלבד; הוא אינו ציון אמת, איכות או חוזק מחקרי.</p>
+    <details><summary>סדר וסימוני העדכונים</summary>
+      <p className="sod29-world-update-note">הפריטים מסודרים לפי מועד הפעילות המתועד. הסימון מציין פרסום, עדכון או אישור, והוא אינו ציון אמת, איכות או חוזק מחקרי. מצב האימות מופיע בנפרד בכרטיס הממצא.</p>
+    </details>
   </section>;
 }

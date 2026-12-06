@@ -7,7 +7,10 @@ import { getVisitorId } from "../lib/tracking.js";
 import { getNotificationPrefs } from "../lib/supabase.js";
 import { watchToggle } from "../lib/commandCenter.js";
 import { PUSH_CONFIGURED, pushSupported, enablePush } from "../lib/push.js";
+// No device-registration offer before a member-event push sender exists (send-push is an admin broadcast only; db-proposals C3). Flip only in the change that ships that sender.
+const PUSH_MEMBER_DELIVERY = false;
 import { trackConversion } from "../lib/marketing.js";
+import { postPanelFollowAllowed } from "../lib/research/postFollowOpenStore2029.js";
 import { includesFollowSubject } from "../lib/followIdentity.js";
 import EmailVerify from "./EmailVerify.jsx";
 import WatchControl2029 from "./followCenter2029/WatchControl2029.jsx";
@@ -35,7 +38,7 @@ export default function WatchButton(props) {
   // ZURIEL 18.11.2026 ("פתוח לכולם, גם לאורחים"): the reality-stream follow and the series bells on Home open in the public reading
   // release, for guests too. Only a callsite that asks for it (publicFollow) and only these two subjects; every other follow stays closed.
   const publicFollow = props.publicFollow === true && (props.topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(props.topic || ""));
-  const actionsLocked = publicReadingActionsLocked(auth.isAdmin) && !communityThread && !publicFollow;
+  const actionsLocked = publicReadingActionsLocked(auth.isAdmin) && !communityThread && !publicFollow && !postPanelFollowAllowed(props.source, props.topic);
   // A closed capability must not mount the controller or create a visitor identity.
   // Keep a truthful, inert affordance; existing Follow data is neither read nor changed.
   if (actionsLocked) return props.topic ? <button type="button" className="sod29-action"
@@ -48,7 +51,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
   const P = paletteMode ? (DESIGN_V2_PALETTES[paletteMode] || auto) : auto;
   const { user } = useAuth();
   const [view, setView] = useState(() => blankView(""));
-  const pushReady = PUSH_CONFIGURED && pushSupported();
+  const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported();   // no device-registration offer before a member-event sender exists
   const idObj = user?.id ? { userId: user.id } : { visitorId: getVisitorId() };
   // Principal+topic scope: results that resolve after the account or topic changed must not touch the new scope.
   const io = followIO ?? DEFAULT_FOLLOW_IO;
@@ -101,7 +104,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     if (scopeRef.current !== key) return; // scope changed mid-flight; the scope effect already cleared busy
     busyRef.current = false;
     mutationRef.current += 1;
-    if (!ack) {
+    if (!ack || ack.following !== next || !includesFollowSubject([ack.topic], topic)) {
       // No acknowledgment: the outcome is unknown, so show the prior state, say we did not get confirmation, and re-read.
       patch(key, { busy: false, following: !next, known: false, justFollowed: false, showReg: false, toggleError: "לא קיבלנו אישור שהמעקב עודכן. בדקו את המצב ונסו שוב." });
       load();
@@ -118,7 +121,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     patch(key, { pushMsg: "" });
     const r = await enablePush({ userId: user.id, topics: [] });
     if (scopeRef.current !== key) return;
-    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "✓ ההתראות המיידיות הופעלו" }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
+    if (r?.ok) { patch(key, { pushOn: true, pushMsg: "המכשיר נרשם. עוד לא נשלחות התראות." }); try { trackConversion("push_enabled", { source }); } catch { /* noop */ } }
     else patch(key, { pushMsg: r?.reason === "denied" ? "הדפדפן חסם התראות" : "לא ניתן להפעיל כרגע" });
   }
 
@@ -147,6 +150,20 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
       onToggle={toggle} onRetry={() => load(true)} onTurnOnPush={turnOnPush}
       onVerifyIdentity={() => typeof onVerifyIdentity === "function" ? onVerifyIdentity() : patch(scopeKey, { showReg: true })}
       identitySlot={<EmailVerify variant="2029" source={`follow:${source}`} cta="שלחו לי קוד" onVerified={() => patch(scopeKey, { showReg: false, justFollowed: false })} />} />;
+  }
+
+  // ☑ variant "check2029" (ZURIEL 25.11.2026, Design V2 §14.4): ONE multiple-choice row of the Royal family (.r29-check, royal2029.css): a checkbox, not a large button.
+  // The same engine, state and requests as every other variant (props select the presentation); the identity step and the retry reuse the shared pieces.
+  if (variant === "check2029") {
+    return <>
+      <button type="button" className="r29-check" role="checkbox" aria-checked={following} disabled={locked && !loadFailed} aria-busy={(!known && !loadFailed) || busy || undefined}
+        onClick={toggle} title={toggleError || undefined}>
+        <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span>{label}</span>
+      </button>
+      {unknownMsg ? <p className="r29-check-note" role="alert">{unknownMsg} {(loadFailed || toggleError) && !busy ? <button type="button" className="r29-btn is-quiet" onClick={() => load(true)}>נסו שוב</button> : null}</p> : null}
+      {showReg ? <EmailVerify variant="2029" source={`follow:${source}`} cta="שלחו לי קוד" onVerified={() => patch(scopeKey, { showReg: false, justFollowed: false })} /> : null}
+    </>;
   }
 
   // ✓ וריאנט mini — «וי קטן» עדין למשטחי-מדיה כהים (למשל בתוך נגן-הShorts). כמעט-שקוף כשלא-עוקב,

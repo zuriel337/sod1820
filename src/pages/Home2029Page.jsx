@@ -1,11 +1,13 @@
 import { publicPostHref } from "../lib/publicPostUrls.js";
-import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { relativeTimeLabel } from "../lib/relativeTime2029.js";
-import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import { recordTimeLabel } from "../lib/relativeTime2029.js";
+import { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import HomeFrame2029 from "../components/experience2029/HomeFrame2029.jsx";
 import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useAuth } from "../lib/AuthContext.jsx";
+import { useHomeSurfaceMap2029 } from "../components/experience2029/useHomeSurfaceMap2029.js";
 import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 const WorldFlightStory2029 = lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
@@ -17,19 +19,11 @@ const HomeRealityRiver2029 = lazy(() => import("../components/research/RealityRi
 const RealityRiver2029 = lazy(() => import("../components/research/RealityRiver2029.jsx").then(module => ({ default: module.RealityRiver2029 })));
 const RealityStreamFollow2029 = lazy(() => import("../components/research/RealityStreamFollow2029.jsx"));
 import HomeComposition2029 from "../components/experience2029/HomeComposition2029.jsx";
+// This precomputed display shares the existing Home route chunk. Its effects only mount on approach.
 import ElsRotatingMatrixCard2029 from "../components/experience2029/ElsRotatingMatrixCard2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../lib/publicLaunch2029.js";
-import { PUBLIC_READING_RELEASE, afterReadableContent2029 } from "../lib/publicReadingRelease2029.js";
-// The pinned card's early start (homePinnedLeadEarly2029.js) is reached through this route module: the entry loads it on demand on the Home
-// address (homeAtmospherePreload2029.js), so it lives in the Home's own code and no other page's code changes.
-export { startHomePinnedLeadEarly2029 } from "../lib/homePinnedLeadEarly2029.js";
-
-// The first Post's code is prepared before a click (moved here from App2029, ZURIEL 17.11.2026), but only after the Home's own top is readable
-// (its pinned lead and that image): on a slow phone it no longer competes with them for the connection. No Post data is read.
-if (PUBLIC_READING_RELEASE && typeof window !== "undefined") afterReadableContent2029(window.location.pathname, () => { void import("./PublicPostAddress2029Page.jsx").catch(() => {}); });
-
-
+import { homeLivingRequested } from "../lib/homeLivingGate2029.js";
 function TemporalTreasures({ item }) {
   const treasures = item?.treasures || [];
   if (!treasures.length) return null;
@@ -117,11 +111,11 @@ function formatPulseNumber(value) {
 }
 
 function formatPulseDate(value) {
-  return relativeTimeLabel(value) || null;
+  return recordTimeLabel(value, "relative") || null;
 }
 
 function formatWorldArrival(value) {
-  return relativeTimeLabel(value, "זמן לא צוין");
+  return recordTimeLabel(value, "relative", "זמן לא צוין");
 }
 
 function HomeSystemPulse({ pulse, loading }) {
@@ -196,7 +190,6 @@ function HomeMiniGematria({ onOpenCalculator }) {
   const [buildPreview, setBuildPreview] = useState(null);
   // The methods load after the Home's own top is readable, or at once when someone starts typing here.
   const loadPreview = () => import("../lib/research/calculator2029FastPreview.js").then(module => setBuildPreview(() => module.buildCalculator2029FastPreview)).catch(() => {});
-  useEffect(() => afterReadableContent2029(window.location.pathname, () => { void loadPreview(); }), []);
   useEffect(() => { if (expression && !buildPreview) void loadPreview(); }, [expression, buildPreview]);
   const preview = useMemo(() => buildPreview ? buildPreview(expression) : null, [buildPreview, expression]);
   const methods = preview?.methods || [];
@@ -330,8 +323,13 @@ const HOME_COMPOSED = import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-re
 function HomeBody({ primaryReader = null } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
+  const living = HOME_COMPOSED && homeLivingRequested({ search: location.search, build: import.meta.env.VITE_HOME_LIVING_2029 === "true", dev: Boolean(import.meta.env.DEV) });
+  const targetImageId = /^#reality-image-([a-f0-9-]{36})$/i.exec(location.hash)?.[1] || null;
   const research = useResearch();
   const shell = use2029Shell();
+  // "כאן" and the left panel on the Home (ZURIEL 4.12.2026): the map is built from the sections the Home renders; administrator only, the public sees "כאן" locked.
+  const { isAdmin: homeAdmin } = useAuth();
+  useHomeSurfaceMap2029({ research, enabled: homeAdmin === true, href: location.pathname + location.search });
   const journeyFeature = useFeatureState("lock_life_journey", { requireFlag: true });
   const razielFeature = useFeatureState("lock_raziel_site", { requireFlag: true });
   const worldFeature = useFeatureState("lock_world");
@@ -512,9 +510,11 @@ function HomeBody({ primaryReader = null } = {}) {
   // Approved composition (reference fa0e26f) on the same public readers and the single Frame.
   // Include/Publish is unchanged; production keeps its current body until release.
   if (HOME_COMPOSED) return <HomeComposition2029
+    living={living}
     primaryReader={primaryReader}
     projection={{ ...homeState.projection, worldPreview }}
     onWorldApproach={setWorldRequested}
+    targetImageId={targetImageId}
     onOpenNow={() => shell.openAttention?.()}
     onSummaryApproach={setSummaryRequested}
     onNavigate={() => research.updateResearchContext?.({ returnTo: {
@@ -529,13 +529,13 @@ function HomeBody({ primaryReader = null } = {}) {
     nowHero={!homeState.loading && temporalNow ? <TemporalNowCard item={temporalNow} onOpen={openTemporalNow} /> : null}
     story={CORE_PUBLIC_LAUNCH_2029 ? null : <Suspense fallback={<section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><p role="status">פותח את סיפור המטוס…</p></section>}><WorldFlightStory2029 surface="home" research={research} shell={shell} /></Suspense>}
     elsEntry={<ElsRotatingMatrixCard2029 />}
-    arrivals={CORE_PUBLIC_LAUNCH_2029 ? null : <div className="h29-stream">
+    arrivals={!worldOpen ? null : <div className="h29-stream">
       <Suspense fallback={<p className="h29-note h29-stream-pending" role="status">טוען את זרם המציאות…</p>}>
-        {worldRequested ? <HomeRealityRiver2029 />
+        {worldRequested ? <HomeRealityRiver2029 targetImageId={targetImageId} navigationKey={location.key} />
           : <RealityRiver2029 loading follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />}
-        <SourceArrivalList2029 surface="home" loading={homeWorldState.loading} limit={4} showNew
+        {!CORE_PUBLIC_LAUNCH_2029 ? <SourceArrivalList2029 surface="home" loading={homeWorldState.loading} limit={4} showNew
           items={worldPreview?.arrivals || worldPreview?.items || []}
-          availability={worldPreview?.groupArrivals} onOpen={openWorldItem} />
+          availability={worldPreview?.groupArrivals} onOpen={openWorldItem} /> : null}
       </Suspense>
       <Link className="h29-btn h29-stream-more" to="/world#world-sources">כניסה לזרם המלא בעולם ←</Link>
     </div>}
@@ -620,11 +620,12 @@ function HomeBody({ primaryReader = null } = {}) {
   </>;
 }
 
-export default function Home2029Page({ primaryReader = null } = {}) {
+export default function Home2029Page({ primaryReader = null, insideFrame = false } = {}) {
   useEffect(() => {
     applySeo((import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? PUBLIC_HOME_SEO : CORE_PUBLIC_LAUNCH_2029
       ? { title: "SOD1820 · פוסטים, צפנים, גימטריה וצ׳אט", description: "פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר SOD1820.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
       : { title: "בית", description: "מה מתגלה עכשיו ב-SOD1820 — שער לעולם אחד של רמזים, מקורות וחיבורים.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
   }, []);
-  return <Sod2029Shell surface="home" introVariant={HOME_COMPOSED ? "none" : undefined} symbol={<NavigationIcon2029 name="home" />} eyebrow="גלה · עכשיו · המשך" title={CORE_PUBLIC_LAUNCH_2029 ? "SOD1820" : "בית"} description={CORE_PUBLIC_LAUNCH_2029 ? "פוסטים, ELS, גימטריה ושיחות הקהילה." : "מה מתגלה עכשיו, מה נפתח בעולם, ואיך ממשיכים מאותה נקודה."}><HomeBody primaryReader={primaryReader} /></Sod2029Shell>;
+  const body = <HomeBody primaryReader={primaryReader} />;
+  return insideFrame ? body : <HomeFrame2029 composed={HOME_COMPOSED}>{body}</HomeFrame2029>;
 }

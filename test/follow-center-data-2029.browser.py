@@ -80,7 +80,7 @@ def install(page):
             state["topics"] = []; return r.fulfill(json={"ok": True})
         if req.method == "GET": return r.fulfill(json=[])
         if name == "notification_prefs_guest_get_v1": return r.fulfill(json={"topics": [], "channels": []})
-        if name in ("research_state_snapshot_v1", "fn_research_path_resume_v1", "world_group_source_arrivals_v2"):
+        if name in ("dm_inbox", "research_state_snapshot_v1", "fn_research_path_resume_v1", "world_group_source_arrivals_v2"):
             return r.fulfill(json=[])  # Existing frame read RPCs, fully synthetic too.
         if name in ("link_identity", "log_activity", "user_activity", "track_visit", "ingest_event", "claim_research_lead"):
             return r.abort()  # Existing Auth/frame telemetry; never forwarded.
@@ -330,7 +330,7 @@ with sync_playwright() as p:
             expect(page.locator(".fc-follow-row")).to_have_count(0)
             href = page.locator(".fc-open").get_attribute("href")
             assert href.startswith("/2029/me/messages?dm=" + B) and "returnTo=" in href
-            writes = [x for x in state["calls"] if x["name"] in ("watch_toggle", "user_notifications") and x["method"] != "GET"]
+            writes = [x for x in state["calls"] if x["name"] in ("watch_toggle", "user_notifications") and x["method"] in ("POST", "PATCH", "DELETE")]
             assert len(writes) == 2
             report["cases"].append("actual App2029 personal route + canonical helpers" if app else "canonical helper transport + strict acks")
         except Exception as e: report["failures"].append({"case": "transport/app=" + str(app), "error": str(e)[:1500]})

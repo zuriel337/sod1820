@@ -26,6 +26,8 @@ import "./communityCalculator2029.css";
 const Continuation = createContext(null);
 // "למי אתם שווים?" loads when there is a result to show it for (Speed Law: the calculator opens without it).
 const CommunityEqualsCard2029 = lazy(() => import("../components/gematria2029/CommunityEqualsCard2029.jsx"));
+// "מה השם אומר?" — name reading by phrases of the same value (click-only AI, behind the same action lock as the AI button below). Lazy: the calculator opens without it.
+const CalculatorNameAnalysis2029 = lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 const CORE_METHODS = COMMUNITY_CALCULATOR_METHODS;
 const MODES = [
   ["name", "שם או ביטוי", "number"],
@@ -157,6 +159,7 @@ function CalculatorExperience({ model, initialState, location }) {
   const selection = selectCommunityCalculatorResult(communityRows, state.method, claimStillApplies ? initialState.resultRaw : "");
   const selected = selection.row;
   const second = r2?.all.find(row => row.key === selected?.key);
+  const nameReadingMethods = useMemo(() => communityRows.map(row => ({ methodKey: row.key, label: canonicalMethodPublicLabel(row.key), computedValue: row.value })), [communityRows]);
   const shareHref = communityCalculatorHref(location, state, selected?.value);
   const signature = JSON.stringify(state);
   const arrivalState = useRef(signature);
@@ -278,6 +281,8 @@ function CalculatorExperience({ model, initialState, location }) {
             </div>}
           </section>}
           {!r2 && selected && <Suspense fallback={null}><CommunityEqualsCard2029 key={state.name1.trim() + "::" + selected.key} name={state.name1.trim()} row={selected} NumberLink={NumberLink} /></Suspense>}
+          {mode === "name" && !r2 && selected && !model.actionsLocked && <Suspense fallback={null}><CalculatorNameAnalysis2029 variant="community" surface="community-calculator"
+            expression={state.name1.trim()} selection={{ methodKey: selected.key, methodLabel: canonicalMethodPublicLabel(selected.key), resultValue: selected.value }} methods={nameReadingMethods} /></Suspense>}
           {r2 && (() => {
             // Two names: where they meet, counted in the community's four methods from the engine's rows; then what they are worth together.
             const meetings = communityPairMeetings(r1.all, r2.all);
@@ -333,7 +338,7 @@ export default function CommunityCalculator2029Page() {
   const location = useLocation();
   const initialState = useMemo(() => parseCommunityCalculatorState(location.search), [location.search]);
   const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
-  return <Sod2029Shell surface="community" title="מחשבון הקהילה" introVariant="none">
+  return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
     <CommunityCalculatorPage key={location.key} initialState={initialState} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} initialState={initialState} location={location} />}
       renderBabyTool={model => <BabyNames model={model} />} />

@@ -37,11 +37,13 @@ can replace it with `gh run list --workflow <file> --json databaseId,conclusion,
 | `Production Canary Gate` | release-visual-gate.yml | always | no | dispatch | 5 min | under 1 min | **never** (live state) |
 | `isolated-acceptance` | sitewide-statistics-2029.yml | paths (6) | **yes** | none | 20 min | isolated SQL + builds + browser | advisory; added 20.11.2026 for #1456; no ruleset change |
 | `hard-isolation` | 2029-isolation-gate.yml | **paths (87 entries, incl. `test/**`, `src/lib/research/**`)** | **yes** | dispatch | 20 min | 8-15 min | aggregator candidate |
-| `els-core-compatibility` | els-core-compatibility-gate.yml | paths (64) | **yes** | dispatch | unset | under 1 min after all four children | aggregator candidate (still path-filtered) |
-| `els-core-contracts` | els-core-compatibility-gate.yml | paths (64) | **yes** | dispatch | unset | install + isolated SQL | internal child; advisory |
-| `els-browser-1` | els-core-compatibility-gate.yml | paths (64) | **yes** | dispatch | unset | one third of native scenarios + companion browser file | internal child; advisory |
-| `els-browser-2` | els-core-compatibility-gate.yml | paths (64) | **yes** | dispatch | unset | one third of native scenarios + companion browser file | internal child; advisory |
-| `els-browser-3` | els-core-compatibility-gate.yml | paths (64) | **yes** | dispatch | unset | one third of native scenarios + companion browser file | internal child; advisory |
+| `els-core-compatibility` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 10 | under 1 min after the children its scope requires | aggregator candidate (still path-filtered) |
+| `els-core-contracts` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 12 | install + isolated SQL | internal child; advisory |
+| `els-browser-1` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
+| `els-browser-2` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
+| `els-browser-3` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
+| `els-browser-frame` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | the native scenarios that mount the real shared frame (scope frame) | internal child; advisory |
+| `els-scope` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 5 | seconds: full, frame or core from the change | internal child; advisory |
 | `public-core` | g4-public-core-gate.yml | paths (36) | **yes** | dispatch | 10 min | 5-9 min | aggregator candidate |
 | `isolated-postgres17-auth-rls` | follow-identity-isolated-db-gate.yml | paths (18) | **yes** | **none: it cannot be dispatched by hand** | 25 min | 5-15 min | aggregator candidate |
 | `gate` (Media Release Batch Gate) | media-release-batch-gate.yml | paths (10) | **yes** | **none** | 15 min | 3-6 min | advisory; rename first |

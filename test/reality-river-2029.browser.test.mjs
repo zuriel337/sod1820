@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
 const require = createRequire(import.meta.url);
@@ -26,7 +27,7 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
     load(id) { if(id==='\0river-fixture.jsx') return fixture; }
   }] });
   await server.listen();
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args:['--no-sandbox','--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined, args:['--no-sandbox','--disable-dev-shm-usage'] });
   try {
     await mkdir('/tmp/reality-river-2029',{recursive:true});
     for(const width of [320,390,1440]) {
@@ -39,8 +40,8 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const view=page.getByRole('region',{name:'התמונות בזרם — אפשר לגלול'});
       assert.ok(await view.evaluate(el=>[...el.querySelectorAll('[data-river-image]')].filter(c=>c.getBoundingClientRect().top<el.getBoundingClientRect().bottom&&c.getBoundingClientRect().bottom>el.getBoundingClientRect().top).length>=2));
-      assert.equal(await page.locator('.r29-image-date time').nth(0).innerText(),'02.03.2021');
-      assert.equal(await page.locator('.r29-image-date time').nth(1).innerText(),'04.10.2026');
+      assert.match(await page.locator('.r29-image-date time').nth(0).innerText(),/ה׳תשפ״א · 02\.03\.2021 · לפני/);
+      assert.match(await page.locator('.r29-image-date time').nth(1).innerText(),/ה׳תשפ״ז · 04\.10\.2026/);
       assert.match(await page.locator('.r29-image-date').nth(1).innerText(),/נוסף לזרם/);
       assert.match(await page.locator('.r29-gallery-name').first().innerText(),/גלרית דוד 24/);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
