@@ -232,6 +232,10 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
       overlap: overlap(heading, trigger),
       detailsOverlap: overlap(heading, details) || overlap(details, trigger),
       barsOverlap: bars.some(bar => [heading, trigger, details].some(control => overlap(bar.getBoundingClientRect(), control))),
+      frameOverlapPairs: bars.flatMap(bar => [['title', heading], ['help', trigger], ['details', details]]
+        .filter(([, control]) => overlap(bar.getBoundingClientRect(), control))
+        .map(([name, control]) => ({ name, bar: bar.className,
+          controlRect: control.toJSON(), barRect: bar.getBoundingClientRect().toJSON() }))),
       overflow: document.documentElement.scrollWidth > innerWidth,
       triggerHeight: trigger.height,
       triggerWidth: trigger.width,
@@ -243,6 +247,33 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
     };
   });
   await screenshot('opening');
+  // Run 57 diagnosis only: keep the existing barsOverlap failure below unchanged.
+  // A normal scroll and unforced trial click distinguish transient overlay from a blocked control.
+  if (geometry.barsOverlap) {
+    const diagnostics = [];
+    try {
+      for (const [name, target] of [['help', help], ['details', article.locator('.sod29-post-details > summary')]]) {
+        await target.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+        const beforeTrial = await target.evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return { rect: rect.toJSON(), scrollY, viewport: { width: innerWidth, height: innerHeight },
+            centerHitsControl: hit === node || node.contains(hit), hitClass: hit?.className || null,
+            frame: [...document.querySelectorAll('.sod29-header, .sod29-command-island.is-single-command-bar')]
+              .map(bar => ({ className: bar.className, rect: bar.getBoundingClientRect().toJSON() })) };
+        });
+        let trialClick = true, reason = null;
+        try { await target.click({ trial: true, timeout: 5000 }); }
+        catch (error) { trialClick = false; reason = String(error.message || error).split('\n')[0]; }
+        diagnostics.push({ name, beforeTrial, trialClick, reason });
+        await screenshot(`scroll-${name}`).catch(() => {});
+      }
+    } finally {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    }
+    console.log(`RUN57_FRAME_DIAGNOSTICS ${JSON.stringify({ pairs: geometry.frameOverlapPairs, controls: diagnostics })}`);
+  }
   const stack = article.locator('.research-reading[data-reading-timeline]');
   const research = Boolean(await stack.count());
   const inventory = research ? await stack.locator('[data-sod-unit]').evaluateAll(units => units.map(unit => {

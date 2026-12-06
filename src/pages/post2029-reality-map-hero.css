@@ -17,6 +17,18 @@
     linear-gradient(180deg,var(--lf-floor),color-mix(in oklab,var(--lf-floor) 86%,var(--s29-panel)));
   box-shadow:0 30px 70px -36px color-mix(in srgb,var(--s29-page) 92%,transparent);
 }
+/* Run 57: reserve the existing corner help target (13px + 44px + 8px clearance).
+   Only coverless map Heroes on desktop; retain the approved corner, title, and mobile layout. */
+@media(min-width:761px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero:is([data-hero-kind="numeric"],[data-hero-kind="typographic"],[data-hero-kind="letters"]){
+    padding-block-start:65px;
+  }
+}
+/* A large cover can put opening controls behind the fixed Command Island at entry.
+   Give normal scrolling/focus the existing frame clearance, without moving the island or resizing the cover. */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] :is(h1,.sod29-learn-mark-trigger,.sod29-post-details>summary){
+  scroll-margin-block-end:calc(var(--s29-island-clearance,90px) + env(safe-area-inset-bottom,0px) + 8px);
+}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="letters"]{--hero-accent:var(--lf-3)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="video"]{--hero-accent:var(--lf-4)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--hero-accent:var(--lf-5)}
@@ -115,4 +127,31 @@
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]::before{inset-block-start:min(33%,12rem);-webkit-text-stroke-width:1.25px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
+}
+
+/* Run 57 / post 5157 (ZURIEL, 6.12.2026): ONE general responsive rule plus a low-screen mode, no per-size bands.
+   The fixed Command Island sits 72px above the viewport bottom. At entry the cover, the title and the details must end above it,
+   so the hero grid is capped to what is left under the header, and the cover is the only part that gives height back
+   (the copy never shrinks); the large stage stays as large as the space allows (up to the 860px stage). The actions row after the details is
+   outside the cap on purpose (--s57-tail). At 900px of height or less the opening trades air for room: tighter gaps and padding, a smaller title,
+   and the category chips on one scrolling line (nothing is removed). The island, the dock and the acceptance gate are untouched. */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:250px;--s57-island:94px;--s57-tail:68px}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{max-block-size:calc(100svh - var(--s57-top) - var(--s57-island) + var(--s57-tail))}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:0 1 auto;min-block-size:var(--s57-cover-min,120px)}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex-shrink:0}
+@media (max-height:900px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:220px;--s57-cover-min:96px;padding-block-start:18px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{gap:8px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{gap:6px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1{font-size:clamp(22px,3.1vw,36px);line-height:1.12}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1::after{margin-block-start:8px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy .k29-cats{max-block-size:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+}
+/* Very low screens (ZURIEL, 6.12.2026): the stack cannot fit above the island even with the cover at its minimum, so the page scrolls naturally.
+   The cover stays at its minimum, and the details and the actions move down to start below the island (nothing removed, nothing under the island at entry). */
+@media (max-height:640px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 80px)}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex:1 0 auto}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-post-details{margin-block-start:auto}
 }
