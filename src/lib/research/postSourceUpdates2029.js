@@ -338,3 +338,7 @@ export function stationRegistryIssues(registry = PROVEN_POST_SOURCE_UPDATES) {
   }
   return issues;
 }
+
+// Ids of the stations of a post (entries with `parentUnitId`). Placement code uses it to leave a station INSIDE its parent: a station is never marked as a unit
+// and never moved out to the top of the post. Pure; an unknown post has none.
+export const stationIdsFor = (postId, registry = PROVEN_POST_SOURCE_UPDATES) => new Set((registry[Number(postId)] || []).filter((entry) => entry.parentUnitId).map((entry) => entry.targetId));

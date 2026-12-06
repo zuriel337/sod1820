@@ -103,3 +103,57 @@ test("fading a station never deletes it: the registry entry is the only source a
   assert.ok(Object.isFrozen(withStation[5107][withStation[5107].length - 1]));
   assert.equal(unitStationsFor(5107, PARENT, withStation).length, 1);
 });
+
+// ---- Placement: the mechanism that places the units inside the post (annotatePostSource) honors parentUnitId ----
+async function placed(html, registry, postId = 5107) {
+  const { JSDOM } = await import("jsdom");
+  const dom = new JSDOM("<!doctype html><body></body>");
+  const saved = { document: globalThis.document, Node: globalThis.Node, CSS: globalThis.CSS };
+  globalThis.document = dom.window.document; globalThis.Node = dom.window.Node; globalThis.CSS = { escape: (v) => String(v) };
+  try {
+    const { annotatePostSource } = await import("./postSemanticDesign2029.js");
+    const out = annotatePostSource(html, { postId, registry });
+    const holder = dom.window.document.createElement("div"); holder.innerHTML = out; return holder;
+  } finally { for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; } }
+}
+const OTHER = "knesset-sworn-1234-1011";
+const html = `<section id="${OTHER}"><h2>אחר</h2></section><section id="${PARENT}"><h2>ימין ושמאול</h2><p>חיבורים</p>${nested}</section><p>סיום</p>`;
+const placementRegistry = Object.freeze({ 5107: Object.freeze([
+  Object.freeze({ ...parentEntry, id: OTHER, targetId: OTHER, label: "אחר", updatedAt: "2026-11-10T15:39:37.816125Z", beforeRevision: 263, afterRevision: 264 }),
+  parentEntry, stationEntry]) });
+
+test("placement: the station stays INSIDE its parent unit and is never moved out to the top of the post", async () => {
+  const root = await placed(html, placementRegistry);
+  const parent = root.querySelector(`[id="${PARENT}"]`);
+  const station = root.querySelector(`[id="${STATION}"]`);
+  assert.ok(parent && station);
+  assert.equal(station.closest(`[id="${PARENT}"]`), parent, "the station is still a descendant of its parent");
+  assert.equal(station.parentElement, parent, "and still a direct child, where it was authored");
+  assert.equal(root.querySelectorAll(`[data-update-unit="${STATION}"]`).length, 0, "no update holder for the station");
+  assert.equal(root.innerHTML.includes(`moved:${STATION}`), false, "no placeholder left for the station");
+  assert.ok(parent.closest(`[data-update-unit="${PARENT}"]`), "the parent unit moves as a whole into the update stack");
+});
+
+test("placement: the station is not marked as a unit; the stack lists only real units, newest first", async () => {
+  const root = await placed(html, placementRegistry);
+  assert.equal(root.querySelector(`[id="${STATION}"]`).hasAttribute("data-sod-unit"), false);
+  assert.equal(root.querySelector(`[id="${PARENT}"]`).getAttribute("data-sod-unit"), PARENT);
+  const holders = [...root.querySelectorAll("[data-update-unit]")].map((h) => h.getAttribute("data-update-unit"));
+  assert.deepEqual(holders, [PARENT, OTHER], "parent (16.11) before the older unit; the station is not a row");
+  assert.match(root.querySelector(".sod29-update-stack-head span").textContent, /^2 יחידות/);
+  const parentMeta = root.querySelector(`[data-update-unit="${PARENT}"] .sod29-update-added time`);
+  assert.equal(parentMeta.getAttribute("datetime"), "2026-11-16T13:02:30.887336Z", "the parent keeps its own date");
+});
+
+test("placement control: WITHOUT parentUnitId the same section is a unit and is moved out (so the guard is what protects it)", async () => {
+  const flat = { 5107: Object.freeze(placementRegistry[5107].map((e) => (e.targetId === STATION ? Object.freeze({ ...e, parentUnitId: undefined }) : e))) };
+  const root = await placed(html, flat);
+  assert.equal(root.querySelector(`[id="${STATION}"]`).closest(`[id="${PARENT}"]`), null, "moved out of its parent");
+  assert.equal(root.querySelector(`[id="${STATION}"]`).getAttribute("data-sod-unit"), STATION);
+});
+
+test("placement: no registry entry, no change (a post without stations places exactly as before)", async () => {
+  const root = await placed(html, { 5107: Object.freeze([parentEntry]) });
+  assert.deepEqual([...root.querySelectorAll("[data-update-unit]")].map((h) => h.getAttribute("data-update-unit")), [PARENT]);
+  assert.equal(root.querySelector(`[id="${STATION}"]`).getAttribute("data-sod-unit"), STATION, "an unregistered section behaves as before");
+});
