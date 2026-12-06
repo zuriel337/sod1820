@@ -1,3 +1,5 @@
+OWNER-ROUTING: EXTEND_EXISTING inter_agent_coordination_law
+
 # SOD1820 Prompt Master — pilot v0.2
 
 A workflow aid, not a new contract, authority, queue, or permission. Updated 5.12.2026 per ZURIEL's owner decision (journal `a753f9e9-ebd9-477e-a03a-bcb042a7f0d0`); the source is PR #1539 (closed, NOT merged, head `b9d4754910f49302902e853845a7187761b18bd5`) — this text is not an open PR and is not revived automatically. Use only for substantial task scoping, resumption, or handoff preparation; skip trivial questions and routine edits unless explicitly requested. Default to Hebrew, concise output, and direct execution only within existing user authorization.
