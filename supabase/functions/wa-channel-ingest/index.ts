@@ -15,6 +15,7 @@ import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission 
 // after the server proved the sender and approved the writer (waGroupMedia.js; SQL group_source_media_v1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
+import { WAPITO_PROVIDER, probeWapitoSource, providerOf, runWapitoSources } from "../_shared/wapitoNewsletter.js";
 import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
 import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
 import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
@@ -443,6 +444,18 @@ async function ingestSource(
   return { ingested: n, recoveryPending, recoveryBlocked: false, historyOk: true };
 }
 
+// ── Wapito newsletter sources (ZURIEL 6.12.2026; channel reality-code). An EXTENSION of this mechanism, not a second one. ──────────────
+// The logic lives in ../_shared/wapitoNewsletter.js (testable without Deno). A source row with provider='wapito' is read from the Wapito
+// REST API with WAPITO_API_TOKEN (Edge secret, never logged, never in the DB). Each message becomes ONE private channel_updates row; nothing
+// here publishes it or promotes it to the research tree. Green API sources never reach this code, and this code never calls Green.
+const wapitoEnv = () => ({
+  token: Deno.env.get("WAPITO_API_TOKEN") || "",
+  base: Deno.env.get("WAPITO_API_BASE") || undefined,
+  authScheme: Deno.env.get("WAPITO_AUTH_SCHEME") || "bearer",
+});
+const runWapito = (nowSec: number, force: boolean) => runWapitoSources({ sb, nowSec, force, trace, env: wapitoEnv() });
+const probeWapito = (channel: string, nowSec: number) => probeWapitoSource({ sb, channel, nowSec, env: wapitoEnv() });
+
 Deno.serve(async (req) => {
   if (!ADMIN_KEY) return new Response("not configured", { status: 503 });
   if (req.headers.get("x-fb-admin-key") !== ADMIN_KEY) return new Response("forbidden", { status: 403 });
@@ -466,6 +479,15 @@ Deno.serve(async (req) => {
     });
   }
 
+  // Wapito (reality-code): independent of Green. A Green outage does not stop it, and a Wapito failure never changes the Green result.
+  if (u.searchParams.get("wapito_probe") === "1") {
+    const probeChannelName = (u.searchParams.get("channel") || "").trim();
+    if (!probeChannelName) return new Response(JSON.stringify({ error: "wapito_probe_requires_channel" }), { status: 400, headers: { "Content-Type": "application/json" } });
+    const p = await probeWapito(probeChannelName, nowSec);
+    return new Response(JSON.stringify(p.body), { status: p.status, headers: { "Content-Type": "application/json" } });
+  }
+  const wapito = targeted ? null : await runWapito(nowSec, force);
+
   let providerState = "unknown";
   try {
     const state = await waAdmin("getStateInstance", {}, "GET") as { result?: { stateInstance?: string }; stateInstance?: string };
@@ -482,6 +504,7 @@ Deno.serve(async (req) => {
       recoveryPending: 0,
       recoveryBlocked: 0,
       pollFailures: 0,
+      ...(wapito ? { wapito } : {}),
     };
     if (u.searchParams.get("debug") === "1") body.trace = trace;
     return new Response(JSON.stringify(body), {
@@ -493,7 +516,9 @@ Deno.serve(async (req) => {
   const aliasMap = await loadAliasMap();
   let sourceQuery = sb.from("channel_ingest_sources").select("*").eq("enabled", true);
   if (targeted) sourceQuery = sourceQuery.eq("channel", recoverChannel);
-  const { data: sources } = await sourceQuery;
+  const { data: allSources } = await sourceQuery;
+  // Wapito sources were handled above; the Green loop below sees exactly the rows it saw before this extension.
+  const sources = (allSources || []).filter((s: any) => providerOf(s) !== WAPITO_PROVIDER);
   if (targeted && !(sources || []).length) {
     return new Response(JSON.stringify({ error: "targeted_recovery_source_not_found" }), {
       status: 404,
@@ -529,6 +554,7 @@ Deno.serve(async (req) => {
     recoveryBlocked,
     pollFailures,
     targetedRecovery: targeted ? { channel: recoverChannel, messageId: recoverMessageId } : null,
+    ...(wapito ? { wapito } : {}),
   };
   if (u.searchParams.get("debug") === "1") body.trace = trace;
   return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
