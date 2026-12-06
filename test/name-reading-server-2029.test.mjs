@@ -282,12 +282,14 @@ test("handler: the word lens (name_lab + name_request) is evidence-built and loc
   const res = await call({ kind: "name_lab", contract: NAME_READING_CONTRACT, visitor_id: "v", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" } });
   assert.equal(res.reading_kind, "name_lab");
   assert.equal(world.gateCalls[0].p_flag_key, NAME_READING_FLAG);
+  assert.match(world.modelBodies[0].messages[0].content, /אם סופקו ביטויים בעלי אותו ערך/, "the new word lens carries its extra instruction");
   reset({ models: [{ text: "ניתוח." }] });
   const legacy = await call({ kind: "name_lab", subject: "דני", facts: "ערכי המנוע: רגיל=64", fast: true, visitor_id: "v" });
   assert.equal(legacy.reading_contract, undefined, "the legacy path never claims the new contract");
   assert.equal(world.gateCalls[0].p_flag_key, null, "NameMultiSearch is unchanged");
   assert.equal(world.rpcCalls.length, 0);
   assert.match(world.modelBodies[0].messages[0].content, /רגיל=64/);
+  assert.doesNotMatch(world.modelBodies[0].messages[0].content, /אם סופקו ביטויים בעלי אותו ערך/, "the legacy name_lab prompt keeps its original hint (§P)");
 });
 
 // ── static guarantees ─────────────────────────────────────────────────────────────────────────────────────────────────
