@@ -420,20 +420,18 @@ select t.ok('17.12 the admin list is closed to a regular user, a moderator and a
 select uid::text as vu from v17 \gset
 select set_config('test.uid', '', false);
 set role anon;
-select t.ok('17.13 anonymous readers get the verified mark by id only: the verified member among others', public.community_verified_ids_v1(array[:'vu'::uuid, gen_random_uuid(), gen_random_uuid()]) = array[:'vu'::uuid]);
+select t.ok('17.13 anonymous readers get the verified mark as an id list only: exactly the verified member', public.community_verified_user_ids_v1() = array[:'vu'::uuid]);
 select t.ok('17.14 anonymous readers cannot read the state table or call the admin functions', not has_table_privilege('anon', 'public.community_account_standing_v1', 'select')
   and not has_function_privilege('anon', 'public.admin_set_community_verified_v1(text,boolean,text)', 'execute') and not has_function_privilege('anon', 'public.admin_community_verification_v1()', 'execute'));
 reset role;
-create function t.try_ids(p_n int) returns text language plpgsql as $$
-begin perform public.community_verified_ids_v1((select array_agg(gen_random_uuid()) from generate_series(1, p_n))); return 'ok'; exception when others then return 'err:' || sqlerrm; end $$;
-select t.ok('17.15 an oversized id list is refused and 200 ids are accepted', t.try_ids(201) = 'err:too_many_ids' and t.try_ids(200) = 'ok');
+select t.ok('17.15 the public mark is callable by anon and authenticated, and returns plain ids (no other column is reachable)', has_function_privilege('anon', 'public.community_verified_user_ids_v1()', 'execute') and has_function_privilege('authenticated', 'public.community_verified_user_ids_v1()', 'execute') and pg_typeof(public.community_verified_user_ids_v1())::text = 'uuid[]');
 create temp table v1716 as select t.verify((select admin_ from w), 'vera@test.invalid', false) as r;
 select t.ok('17.16 the admin ends the verification (logged); the account keeps its behavioural state', (select r from v1716) = 'ok:false'
   and (select verified_at is null from public.community_account_standing_v1 where user_id = (select uid from v17))
   and exists (select 1 from public.community_account_events_v1 where user_id = (select uid from v17) and kind = 'staff_unverify'));
 select t.rewind((select uid from v17), interval '2 days');
 select t.ok('17.17 after the verification ended, a link is held again (probation rules)', t.status(t.id_(t.post((select uid from v17), 'תגובה', 'community_2029', 'שוב קישור https://example.com/after ' || md5('after'), (select id from root)))) = 'pending');
-select t.ok('17.18 the verified mark is gone for the public as well', public.community_verified_ids_v1(array[(select uid from v17)]) = '{}'::uuid[]);
+select t.ok('17.18 the verified mark is gone for the public as well', public.community_verified_user_ids_v1() = '{}'::uuid[]);
 
 \o
 \echo

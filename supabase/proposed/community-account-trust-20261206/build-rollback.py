@@ -91,7 +91,7 @@ drop function if exists public.community_report_escalation_v1();
 {restore(['add', 'edit', 'unrev', 'review', 'notify'])}
 drop function if exists public.admin_set_community_verified_v1(text, boolean, text);
 drop function if exists public.admin_community_verification_v1();
-drop function if exists public.community_verified_ids_v1(uuid[]);
+drop function if exists public.community_verified_user_ids_v1();
 drop function if exists public.community_trust_gate_v1(uuid, text, uuid, text, uuid, boolean);
 drop function if exists public.community_trust_record_v1(uuid, uuid, jsonb, text, boolean);
 drop function if exists public.community_suspend_v1(uuid, text, integer);

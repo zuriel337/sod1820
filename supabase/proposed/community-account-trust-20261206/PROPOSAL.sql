@@ -439,16 +439,14 @@ end $$;
 revoke all on function public.admin_community_verification_v1() from public, anon;
 grant execute on function public.admin_community_verification_v1() to authenticated;
 
--- the public mark: of the given writer ids, those an admin verified. Returns ids only (no e-mail, no note, no date); at most 200 ids per call.
-create function public.community_verified_ids_v1(p_ids uuid[]) returns uuid[]
-language plpgsql security definer stable set search_path = pg_catalog, public as $$
-begin
-  if p_ids is null or cardinality(p_ids) = 0 then return '{}'; end if;
-  if cardinality(p_ids) > 200 then raise exception 'too_many_ids' using errcode = 'P0001'; end if;
-  return coalesce((select array_agg(s.user_id) from public.community_account_standing_v1 s where s.verified_at is not null and s.user_id = any(p_ids)), '{}');
-end $$;
-revoke all on function public.community_verified_ids_v1(uuid[]) from public;
-grant execute on function public.community_verified_ids_v1(uuid[]) to anon, authenticated;
+-- the public mark (same pattern as community_staff_user_ids_v1 behind the «צוות» chip): the ids of the members an admin verified. Ids only: no e-mail, no note, no date, no admin id.
+-- The set is hand-picked by admins; capped at 2000 for safety.
+create function public.community_verified_user_ids_v1() returns uuid[]
+language sql security definer stable set search_path = pg_catalog, public as $$
+  select coalesce(array(select s.user_id from public.community_account_standing_v1 s where s.verified_at is not null order by s.verified_at limit 2000), '{}'::uuid[])
+$$;
+revoke all on function public.community_verified_user_ids_v1() from public;
+grant execute on function public.community_verified_user_ids_v1() to anon, authenticated;
 
 -- Grants of the five replaced functions must be exactly what they were (CREATE OR REPLACE keeps them); the new internal functions are not callable by API roles.
 do $acl$

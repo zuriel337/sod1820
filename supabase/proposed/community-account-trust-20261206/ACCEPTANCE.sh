@@ -63,7 +63,7 @@ am = dict(l.split() for l in a)
 print('originals restored byte-for-byte' if bm == am else f'MISMATCH {bm} {am}'); sys.exit(0 if bm == am else 1)
 PY
 rm -f "$here/.md5-before" "$here/.md5-after"
-left=$(run $db "-Atc \"select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('admin_set_community_verified_v1','admin_community_verification_v1','community_verified_ids_v1')\"")
+left=$(run $db "-Atc \"select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('admin_set_community_verified_v1','admin_community_verification_v1','community_verified_user_ids_v1')\"")
 [ "$left" = "0" ] && echo "(v4) the three verification functions are gone after the full rollback" || { echo "FAIL: verification functions remain after full rollback"; exit 1; }
 echo "== 6. re-apply after rollback is refused until the renamed evidence is dealt with (no silent re-run)"; if run $db "-f $here/PROPOSAL.sql" 2>/dev/null; then echo "(re-apply worked: evidence tables renamed, state clean)"; else echo "re-apply refused"; fi
 echo "== 7. second database: emergency rollback FIRST (held messages left pending and visible), staff decide, then full rollback"
