@@ -1301,6 +1301,7 @@
   "known_not_sent": [
     "calculator_2029/equals_preview_all_opened",
     "calculator_2029/equals_preview_shown",
+    "calculator_2029/name_analysis_requested",
     "post/open",
     "posts/open",
     "gematria/compute",
