@@ -80,6 +80,7 @@ begin
   if p_nonce is null or length(p_nonce) < 16 then return jsonb_build_object('status', 'error', 'detail', 'bad_nonce'); end if;
   if p_expires_at is null or p_expires_at <= now() then return jsonb_build_object('status', 'expired'); end if;
 
+  perform pg_advisory_xact_lock(hashtextextended('owner_approval_a2:' || p_subject::text, 1));
   select * into v from public.word_review_queue where id = p_subject for update;
   if not found then return jsonb_build_object('status', 'not_found'); end if;
 
@@ -88,7 +89,7 @@ begin
 
   select count(*) into v_recent from public.decision_ledger
    where decision_type = 'owner_chat_approval' and status = 'executed' and created_at > now() - interval '1 hour';
-  if v_recent >= 10 then return jsonb_build_object('status', 'rate_limited'); end if;
+  if v_recent >= 20 then return jsonb_build_object('status', 'rate_limited'); end if;
 
   if v.status <> 'pending' then return jsonb_build_object('status', 'not_pending', 'current', v.status); end if;
   v_state := public.owner_approval_state(p_subject);
@@ -120,7 +121,7 @@ declare v_prior text;
 begin
   if p_action not in ('word_review.approve', 'word_review.reject') then return jsonb_build_object('status', 'unsupported_action'); end if;
   if p_nonce is null or length(p_nonce) < 16 then return jsonb_build_object('status', 'error', 'detail', 'bad_nonce'); end if;
-  perform 1 from public.word_review_queue where id = p_subject for update;
+  perform pg_advisory_xact_lock(hashtextextended('owner_approval_a2:' || p_subject::text, 1));
   select status into v_prior from public.decision_ledger where decision_type = 'owner_chat_approval' and evidence->>'nonce' = p_nonce;
   if found then return jsonb_build_object('status', case when v_prior = 'executed' then 'already_executed' else 'revoked' end); end if;
   insert into public.decision_ledger (decision_type, subject_type, subject_ref, candidate, domain, created_by_agent, evidence, human_decision, human_reason, decided_by, provenance, status)

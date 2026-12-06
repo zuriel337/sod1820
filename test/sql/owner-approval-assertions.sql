@@ -89,9 +89,62 @@ select t.ok(public.owner_approval_revoke('nonce-EEEEEEEEEEEEEEEEEE','word_review
 select t.ok(public.owner_approval_execute('nonce-FFFFFFFFFFFFFFFFFF','word_review.approve','00000000-0000-0000-0000-00000000d005',(select s->>'hash' from ctx4),now()+interval '10 min','')->>'status' = 'not_pending', 'decided object refused');
 select t.ok(public.owner_approval_execute('nonce-GGGGGGGGGGGGGGGGGG','word_review.delete','00000000-0000-0000-0000-00000000d005',repeat('0',64),now()+interval '10 min','')->>'status' = 'unsupported_action', 'delete not allowlisted');
 select t.ok(public.owner_approval_execute('short','word_review.approve','00000000-0000-0000-0000-00000000d005',repeat('0',64),now()+interval '10 min','')->>'status' = 'error', 'weak nonce refused');
+
+-- ===== A2: publish+credit and relation confirm =====
+reset role;
+\ir ../../docs/reviews/owner-chat-approval-bridge-20261206/05-apply-a2.sql
+\set ON_ERROR_STOP on
+insert into public.contributors(slug, display_name) values ('yaniv-levi','יניב לוי'), ('private-y','יניב פרטי');
+update public.contributors set dossier_settings = '{"visibility":"private"}' where slug='private-y';
+insert into public.eng_stub values ('הימין נגד השמאל',548,776,1426),('ביאת המשיח',776,null,null),('כח במרחשון התשפז',1426,1820,null),('הימין נגד השמאל תשפז',1335,1169,1819);
+insert into public.method_semantics values ('מסתתר','mistater_equals_ragil'),('מסתתר גדול','mistater_gadol_equals_ragil');
+-- endpoints that are already public
+insert into public.gematria_words(phrase,is_verified,is_published,visibility_tier,source,source_wp_ids) values ('ביאת המשיח',true,true,3,'יניב לוי','{}'),('כח במרחשון התשפז',true,true,3,'x','{}');
+-- the approved Yaniv word from E1 is verified (engine) but not yet published
+update public.gematria_words set is_verified = true where phrase = 'הימין נגד השמאל';
+update public.word_review_queue set status='approved' where id='f0a42947-1be7-42b1-baa8-6c92e2babf19';
+create temp table wid as select id from public.gematria_words where phrase='הימין נגד השמאל'; grant all on wid to service_role;
+create temp table a1 as select public.owner_approval_state_a2('word.publish_credit',(select id from public.gematria_words where phrase='הימין נגד השמאל'),'{"credit_slug":"yaniv-levi"}') s; grant all on a1 to service_role;
+select t.ok((select s->>'status' from a1)='pending', 'A2 publish eligible');
+select t.ok((select s->'summary'->>'credit_to' from a1)='יניב לוי' and (select (s->'summary'->>'regular_value')::int from a1)=548, 'A2 summary server derived');
+-- wrong / private contributor, and credit not named by an approved queue item
+select t.ok(public.owner_approval_state_a2('word.publish_credit',(select id from public.gematria_words where phrase='הימין נגד השמאל'),'{"credit_slug":"private-y"}')->>'reason'='credit_contributor_not_public', 'A2 private contributor refused');
+select t.ok(public.owner_approval_state_a2('word.publish_credit',(select id from public.gematria_words where phrase='כח במרחשון התשפז'),'{"credit_slug":"yaniv-levi"}')->>'reason'='already_published', 'A2 already published refused');
+-- execute as service_role
+set role service_role;
+create temp table a2r as select public.owner_approval_execute_a2('nonce-A2A2A2A2A2A2A2A2','word.publish_credit',(select id from wid),'{"credit_slug":"yaniv-levi"}',(select s->>'hash' from a1),now()+interval '10 min','אני מאשר') r;
+reset role;
+select t.ok((select r->>'status' from a2r)='executed', 'A2 publish executed');
+select t.ok((select is_published and visibility_tier=3 and source='יניב לוי' and visibility_reason='approved_by_admin' from public.gematria_words where phrase='הימין נגד השמאל'), 'A2 word public + credited');
+select t.ok((select (r->'readback'->>'public_eligible')::boolean from a2r) and (select (r->'readback'->>'axis_words_after')::int >= (r->'readback'->>'axis_words_before')::int from a2r), 'A2 readback shows public eligibility');
+set role service_role;
+select t.ok(public.owner_approval_execute_a2('nonce-A2A2A2A2A2A2A2A2','word.publish_credit',(select id from wid),'{"credit_slug":"yaniv-levi"}',(select s->>'hash' from a1),now()+interval '10 min','')->>'status'='replayed', 'A2 replay refused');
+-- tampered params: another credit slug with the old hash
+select t.ok(public.owner_approval_execute_a2('nonce-A2B2B2B2B2B2B2B2','word.publish_credit',(select id from wid),'{"credit_slug":"private-y"}',(select s->>'hash' from a1),now()+interval '10 min','')->>'status' in ('not_found','not_pending','state_changed'), 'A2 tampered credit refused');
+reset role;
+-- relation: R1 confirm (engine mistater(a)=776=ragil(b))
+create temp table rl1 as select public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"מסתתר","a":"הימין נגד השמאל","b":"ביאת המשיח","value":776}') s; grant all on rl1 to service_role;
+select t.ok((select s->>'status' from rl1)='pending', 'A2 relation eligible');
+set role service_role;
+create temp table rl1r as select public.owner_approval_execute_a2('nonce-R1R1R1R1R1R1R1R1','relation.confirm',(select (s->>'subject')::uuid from rl1),'{"method":"מסתתר","a":"הימין נגד השמאל","b":"ביאת המשיח","value":776}',(select s->>'hash' from rl1),now()+interval '10 min','אני מאשר') r;
+reset role;
+select t.ok((select r->>'status' from rl1r)='executed' and (select (r->'readback'->>'findings_total_after')::int - (r->'readback'->>'findings_total_before')::int from rl1r)=1, 'A2 relation executed, findings_total +1');
+select t.ok((select count(*) from public.relation_evidence where status='confirmed' and engine_verified and source='vip')=1, 'A2 relation row confirmed');
+-- engine mismatch, already confirmed, endpoint not published, unsupported method
+select t.ok(public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"מסתתר","a":"הימין נגד השמאל","b":"כח במרחשון התשפז","value":776}')->>'reason'='engine_mismatch_b', 'A2 engine mismatch refused');
+select t.ok(public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"מסתתר","a":"הימין נגד השמאל","b":"ביאת המשיח","value":776}')->>'reason'='already_confirmed', 'A2 already confirmed refused');
+select t.ok(public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"מסתתר גדול","a":"הימין נגד השמאל","b":"כח במרחשון התשפז","value":1426}')->>'status'='pending', 'A2 gadol relation eligible');
+select t.ok(public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"מסתתר","a":"הימין נגד השמאל תשפז","b":"ביאת המשיח","value":1169}')->>'reason'='endpoint_not_verified_and_published', 'A2 unpublished endpoint refused');
+select t.ok(public.owner_approval_state_a2('relation.confirm','00000000-0000-0000-0000-000000000000','{"method":"שורש","a":"x","b":"y","value":1}')->>'reason'='method_not_allowed', 'A2 method outside allowlist refused');
+-- containment
+select t.ok(not exists (select 1 from pg_proc p where p.proname in ('owner_approval_state_a2','owner_approval_execute_a2','owner_approval_revoke') and (has_function_privilege('anon',p.oid,'execute') or has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('public',p.oid,'execute'))), 'A2 functions closed to anon/authenticated/public');
+set role authenticated;
+do $$ begin begin perform public.owner_approval_execute_a2(repeat('n',24),'word.publish_credit','00000000-0000-0000-0000-000000000000','{}',repeat('0',64),now()+interval '5 min',''); raise exception 'ASSERT FAILED: authenticated ran A2'; exception when insufficient_privilege then null; end; end $$;
+reset role;
+
 -- J1: rate limit (10 executed per hour)
 reset role;
-insert into public.decision_ledger(decision_type, evidence, status, human_decision) select 'owner_chat_approval', jsonb_build_object('nonce','bulk-nonce-0000000'||g), 'executed','approve' from generate_series(1,9) g;
+insert into public.decision_ledger(decision_type, evidence, status, human_decision) select 'owner_chat_approval', jsonb_build_object('nonce','bulk-nonce-0000000'||g), 'executed','approve' from generate_series(1,19) g;
 insert into public.word_review_queue (id, original_text, extracted, reason, kind, source) values ('00000000-0000-0000-0000-00000000d006','מילה ז','מילה ז','r7','phrase','wa-vip');
 create temp table ctx5 as select public.owner_approval_state('00000000-0000-0000-0000-00000000d006') s; grant all on ctx5 to service_role;
 set role service_role;

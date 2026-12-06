@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { OA_ALLOWLIST, handleOwnerApproval, secretsEqual, signTicket, verifyTicket } from "../supabase/functions/_shared/ownerApprovalBridge.js";
+import { OA_ALLOWLIST, validatePrm, handleOwnerApproval, secretsEqual, signTicket, verifyTicket } from "../supabase/functions/_shared/ownerApprovalBridge.js";
 
 const SIGN = "s".repeat(40), PROP = "p".repeat(40), APPR = "a".repeat(40);
 const SUB = "f0a42947-1be7-42b1-baa8-6c92e2babf19", HASH = "ab".repeat(32), NOW = 1796600000;
@@ -34,7 +34,7 @@ test("ticket: ttl is clamped to 1–60 minutes, weak secret and non-allowlisted 
   assert.equal((await signTicket({ secret: SIGN, action: "word_review.approve", subjectId: SUB, stateHash: HASH, nowSec: NOW, ttlSec: 1 })).payload.exp, NOW + 60);
   await assert.rejects(signTicket({ secret: "short", action: "word_review.approve", subjectId: SUB, stateHash: HASH, nowSec: NOW }), /weak_secret/);
   for (const bad of ["word_review.delete", "merge.main", "deploy.production", "sql.execute", "word_review.approve ", ""]) await assert.rejects(signTicket({ secret: SIGN, action: bad, subjectId: SUB, stateHash: HASH, nowSec: NOW }), /unsupported_action/);
-  assert.deepEqual(Object.keys(OA_ALLOWLIST).sort(), ["word_review.approve", "word_review.reject"]);
+  assert.deepEqual(Object.keys(OA_ALLOWLIST).sort(), ["relation.confirm", "word.publish_credit", "word_review.approve", "word_review.reject"]);
 });
 
 test("secretsEqual is exact and never true for empty or non-string", async () => {
@@ -122,4 +122,34 @@ test("static: keys only from Edge secrets, no permission machinery touched, cont
   assert.equal(/'word_review\.(?!approve|reject)/.test(sql), false);
   const apply = readFileSync("docs/reviews/owner-chat-approval-bridge-20261206/01-apply.sql", "utf8");
   assert.match(apply, /unverified_chat_text/);
+});
+
+const ZERO = "00000000-0000-0000-0000-000000000000";
+const REL = { method: "מסתתר", a: "הימין נגד השמאל", b: "ביאת המשיח", value: 776 };
+const a2state = { found: true, status: "pending", hash: HASH, subject: "11111111-2222-3333-4444-555555555555", summary: { action: "relation.confirm", a_engine_value: 776 } };
+
+test("A2 params: strict validation of credit slug and relation parameters", () => {
+  assert.equal(validatePrm("word.publish_credit", { credit_slug: "yaniv-levi" }), true);
+  for (const bad of [{}, { credit_slug: "Y" }, { credit_slug: "yaniv-levi", x: 1 }, { credit_slug: "a b c" }, null, "yaniv-levi"]) assert.equal(validatePrm("word.publish_credit", bad), false);
+  assert.equal(validatePrm("relation.confirm", REL), true);
+  for (const bad of [{ ...REL, method: "שורש" }, { ...REL, value: 0 }, { ...REL, value: 1.5 }, { ...REL, value: 100000 }, { ...REL, b: REL.a }, { ...REL, a: "drop table" }, { ...REL, extra: 1 }, { a: REL.a, b: REL.b, method: REL.method }]) assert.equal(validatePrm("relation.confirm", bad), false);
+  assert.equal(validatePrm("word_review.approve", { x: 1 }), false);
+  assert.equal(validatePrm("word_review.approve", undefined), true);
+});
+
+test("A2 propose/approve: params are bound in the signed ticket; server derives the subject; tampering fails", async () => {
+  const { rpc, calls } = fakeRpc({ owner_approval_state_a2: () => ({ data: a2state, error: null }) });
+  const r = await call({ headers: hdr(PROP), body: { op: "propose", action: "relation.confirm", subject_id: ZERO, params: REL }, rpc });
+  assert.equal(r.status, 200); assert.equal(calls[0].name, "owner_approval_state_a2"); assert.deepEqual(calls[0].args.p_prm, REL);
+  const v = await verifyTicket({ secret: SIGN, ticket: r.body.ticket, nowSec: NOW });
+  assert.equal(v.payload.sub, a2state.subject); assert.deepEqual(v.payload.prm, REL);
+  calls.length = 0;
+  const ap = await call({ headers: hdr(APPR), body: { op: "approve", ticket: r.body.ticket, owner_statement: "אני מאשר", params: { ...REL, value: 1 } }, rpc });
+  assert.equal(ap.status, 200); assert.equal(calls[0].name, "owner_approval_execute_a2"); assert.deepEqual(calls[0].args.p_prm, REL); assert.equal(calls[0].args.p_subject, a2state.subject);
+  // tamper with prm inside the ticket body: signature fails
+  const [b, s] = r.body.ticket.split(".");
+  const forged = Buffer.from(JSON.stringify({ ...v.payload, prm: { ...REL, value: 1426 } })).toString("base64url");
+  assert.equal((await verifyTicket({ secret: SIGN, ticket: `${forged}.${s}`, nowSec: NOW })).reason, "bad_signature");
+  assert.equal((await call({ headers: hdr(PROP), body: { op: "propose", action: "relation.confirm", subject_id: ZERO, params: { ...REL, method: "שורש" } }, rpc })).status, 400);
+  assert.equal((await call({ headers: hdr(PROP), body: { op: "propose", action: "word.publish_credit", subject_id: SUB, params: { credit_slug: "yaniv-levi" } }, rpc: fakeRpc({ owner_approval_state_a2: () => ({ data: { ...a2state, subject: SUB }, error: null }) }).rpc })).status, 200);
 });

@@ -35,6 +35,8 @@ BEGIN
   END IF;
   RETURN 'noop';
 END; $function$;
+drop function if exists public.owner_approval_execute_a2(text, text, uuid, jsonb, text, timestamptz, text);
+drop function if exists public.owner_approval_state_a2(text, uuid, jsonb);
 drop function if exists public.owner_approval_status(text);
 drop function if exists public.owner_approval_revoke(text, text, uuid, text);
 drop function if exists public.owner_approval_execute(text, text, uuid, text, timestamptz, text);

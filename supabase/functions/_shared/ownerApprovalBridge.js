@@ -5,10 +5,28 @@
 // Not proven here: that the typed chat text was written by the owner. See docs/reviews/owner-chat-approval-bridge-20261206.
 export const OA_VERSION = 1;
 export const OA_DECISION_TYPE = "owner_chat_approval";
+// Stage A: queue decisions. Stage A2 (ZURIEL 337, end-to-end entry to the tree): credit+publication of one approved word, and one
+// engine-verified relation. Parameters of A2 actions live in the signed ticket (`prm`) and are re-validated by SQL against the engine.
 export const OA_ALLOWLIST = Object.freeze({
   "word_review.approve": Object.freeze({ subject: "word_review_queue" }),
   "word_review.reject": Object.freeze({ subject: "word_review_queue" }),
+  "word.publish_credit": Object.freeze({ subject: "gematria_words", a2: true }),
+  "relation.confirm": Object.freeze({ subject: "relation_evidence", a2: true }),
 });
+export const OA_RELATION_METHODS = Object.freeze(["מסתתר", "מסתתר גדול"]);
+const HEB_PHRASE = /^[א-ת]+( [א-ת]+){0,7}$/;
+/** Exact shape of the signed parameters per A2 action; anything else is refused before signing and after verification. */
+export function validatePrm(action, prm) {
+  if (!OA_ALLOWLIST[action]?.a2) return prm === undefined || prm === null;
+  if (!prm || typeof prm !== "object" || Array.isArray(prm)) return false;
+  if (action === "word.publish_credit") return Object.keys(prm).length === 1 && /^[a-z0-9][a-z0-9-]{2,59}$/.test(String(prm.credit_slug || ""));
+  if (action === "relation.confirm") {
+    return Object.keys(prm).sort().join() === "a,b,method,value" && OA_RELATION_METHODS.includes(prm.method)
+      && HEB_PHRASE.test(String(prm.a)) && HEB_PHRASE.test(String(prm.b)) && String(prm.a).length <= 60 && String(prm.b).length <= 60
+      && Number.isInteger(prm.value) && prm.value > 0 && prm.value < 100000 && prm.a !== prm.b;
+  }
+  return false;
+}
 export const OA_DEFAULT_TTL_SEC = 900;
 export const OA_MAX_TTL_SEC = 3600;
 export const OA_MIN_SECRET_LEN = 32;
@@ -36,13 +54,14 @@ export async function secretsEqual(presented, expected) {
 }
 export function randomNonce() { return b64url(crypto.getRandomValues(new Uint8Array(18))); }
 
-export async function signTicket({ secret, action, subjectId, stateHash, nowSec, ttlSec = OA_DEFAULT_TTL_SEC, nonce = randomNonce() }) {
+export async function signTicket({ secret, action, subjectId, stateHash, nowSec, ttlSec = OA_DEFAULT_TTL_SEC, nonce = randomNonce(), prm }) {
   if (!OA_ALLOWLIST[action]) throw new Error("unsupported_action");
+  if (!validatePrm(action, prm)) throw new Error("bad_params");
   if (!UUID.test(String(subjectId))) throw new Error("bad_subject");
   if (!/^[0-9a-f]{64}$/.test(String(stateHash))) throw new Error("bad_state_hash");
   if (!secret || secret.length < OA_MIN_SECRET_LEN) throw new Error("weak_secret");
   const ttl = Math.min(Math.max(Math.floor(Number(ttlSec) || OA_DEFAULT_TTL_SEC), 60), OA_MAX_TTL_SEC);
-  const payload = { v: OA_VERSION, act: action, sub: String(subjectId).toLowerCase(), h: stateHash, exp: Math.floor(nowSec) + ttl, n: nonce };
+  const payload = { v: OA_VERSION, act: action, sub: String(subjectId).toLowerCase(), h: stateHash, exp: Math.floor(nowSec) + ttl, n: nonce, ...(prm ? { prm } : {}) };
   const body = b64url(enc.encode(JSON.stringify(payload)));
   return { ticket: `${body}.${b64url(await hmac(secret, body))}`, payload };
 }
@@ -55,6 +74,7 @@ export async function verifyTicket({ secret, ticket, nowSec }) {
   if (!p || p.v !== OA_VERSION) return { ok: false, reason: "version" };
   if (!OA_ALLOWLIST[p.act]) return { ok: false, reason: "unsupported_action" };
   if (!UUID.test(String(p.sub)) || !/^[0-9a-f]{64}$/.test(String(p.h)) || typeof p.n !== "string" || !p.n) return { ok: false, reason: "malformed" };
+  if (!validatePrm(p.act, p.prm)) return { ok: false, reason: "malformed" };
   if (!Number.isFinite(p.exp) || nowSec >= p.exp) return { ok: false, reason: "expired", payload: p };
   return { ok: true, payload: p };
 }
@@ -76,14 +96,18 @@ export async function handleOwnerApproval({ method, body, headers, env, rpc, now
 
   if (op === "propose") {
     if (!isProposer) return reply(403, { error: "proposer_key_required" });
-    const action = String(body.action || ""); const subjectId = String(body.subject_id || "");
+    const action = String(body.action || "");
     if (!OA_ALLOWLIST[action]) return reply(400, { error: "unsupported_action", allowed: Object.keys(OA_ALLOWLIST) });
-    if (!UUID.test(subjectId)) return reply(400, { error: "bad_subject" });
-    const { data, error } = await rpc("owner_approval_state", { p_subject: subjectId });
+    const a2 = OA_ALLOWLIST[action].a2 === true; const prm = a2 ? body.params : undefined;
+    if (!validatePrm(action, prm)) return reply(400, { error: "bad_params" });
+    let subjectId = String(body.subject_id || "");
+    if (action === "relation.confirm") subjectId = "00000000-0000-0000-0000-000000000000"; // the server derives the real subject id from the parameters
+    else if (!UUID.test(subjectId)) return reply(400, { error: "bad_subject" });
+    const { data, error } = a2 ? await rpc("owner_approval_state_a2", { p_action: action, p_subject: subjectId, p_prm: prm }) : await rpc("owner_approval_state", { p_subject: subjectId });
     if (error) return reply(502, { error: "state_read_failed" });
-    if (!data || data.found !== true) return reply(404, { error: "not_found" });
-    if (data.status !== "pending") return reply(409, { error: "not_pending", status: data.status });
-    const { ticket, payload } = await signTicket({ secret: env.signingSecret, action, subjectId, stateHash: data.hash, nowSec, ttlSec: body.ttl_sec });
+    if (!data || data.found !== true) return reply(404, { error: "not_found", ...(data?.reason ? { reason: data.reason } : {}) });
+    if (data.status !== "pending") return reply(409, { error: "not_pending", status: data.status, ...(data.reason ? { reason: data.reason } : {}) });
+    const { ticket, payload } = await signTicket({ secret: env.signingSecret, action, subjectId: data.subject || subjectId, stateHash: data.hash, nowSec, ttlSec: body.ttl_sec, prm });
     return reply(200, { op, ticket, action, subject_id: payload.sub, expires_at: new Date(payload.exp * 1000).toISOString(), nonce: payload.n,
       summary: data.summary, instruction: "Show this server-derived summary to the owner. Only the approver key may execute it, once, before expiry." });
   }
@@ -95,7 +119,8 @@ export async function handleOwnerApproval({ method, body, headers, env, rpc, now
   if (op === "approve") {
     if (!isApprover) return reply(403, { error: "approver_key_required" });
     const statement = typeof body.owner_statement === "string" ? body.owner_statement.slice(0, 500) : "";
-    const { data, error } = await rpc("owner_approval_execute", { p_nonce: p.n, p_action: p.act, p_subject: p.sub, p_expected_hash: p.h, p_expires_at: new Date(p.exp * 1000).toISOString(), p_statement: statement });
+    const common = { p_nonce: p.n, p_action: p.act, p_subject: p.sub, p_expected_hash: p.h, p_expires_at: new Date(p.exp * 1000).toISOString(), p_statement: statement };
+    const { data, error } = OA_ALLOWLIST[p.act].a2 ? await rpc("owner_approval_execute_a2", { ...common, p_prm: p.prm }) : await rpc("owner_approval_execute", common);
     if (error || !data) return reply(502, { error: "execute_failed" });
     return reply(HTTP[data.status] ?? 502, { op, ...data });
   }
