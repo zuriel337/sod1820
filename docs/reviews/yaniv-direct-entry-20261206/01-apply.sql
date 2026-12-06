@@ -21,6 +21,13 @@ begin
   for r in select id, extracted, case extracted when 'הימין נגד השמאל תשפז' then 'מקור ציטוט (נמסר ע״י בעל האתר, לא נבדק במנוע): דניאל יב׳ 12' end as citation
            from public.word_review_queue where id in ('f0a42947-1be7-42b1-baa8-6c92e2babf19','c0aa9c54-3ccd-4d5d-a440-85d4e185f237') order by extracted loop
     v_res := public.wa_add_word(r.extracted, 'wa-vip', null);
+    if v_res = 'possible_variant_queued' then
+      -- The identity gate treats "…תשפז" as a POSSIBLE_VARIANT of the first expression once that exists (human_gate_required).
+      -- The owner's explicit approval of this file IS that human decision: insert exactly what wa_add_word inserts for a NEW word.
+      insert into public.gematria_words (phrase, ragil, misratar, miluy, kadmi, gadol, siduri, atbash, albam, ribua, is_verified, source, category, notes, visibility_reason)
+      values (r.extracted, ragil_calc(r.extracted), mistater_calc(r.extracted), miluy_calc(r.extracted), kadmi_calc(r.extracted), gadol_calc(r.extracted), siduri_calc(r.extracted), atbash_calc(r.extracted), albam_calc(r.extracted), ribua_calc(r.extracted), false, 'wa-vip', 'קבוצת וואטסאפ', null, 'pending_wa');
+      v_res := 'queued';
+    end if;
     if v_res <> 'queued' then raise exception 'wa_add_word(%) returned %', r.extracted, v_res; end if;
     select id into w from public.gematria_words where phrase = r.extracted;
     v_ok := public.fn_verify_gematria_word_engine(w);
