@@ -125,14 +125,17 @@ test("static: keys only from Edge secrets, no permission machinery touched, cont
 });
 
 const ZERO = "00000000-0000-0000-0000-000000000000";
-const REL = { method: "מסתתר", a: "הימין נגד השמאל", b: "ביאת המשיח", value: 776 };
+const REL = { a_method: "מסתתר", a: "הימין נגד השמאל", b_method: "רגיל", b: "ביאת המשיח", value: 776 };
 const a2state = { found: true, status: "pending", hash: HASH, subject: "11111111-2222-3333-4444-555555555555", summary: { action: "relation.confirm", a_engine_value: 776 } };
 
 test("A2 params: strict validation of credit slug and relation parameters", () => {
   assert.equal(validatePrm("word.publish_credit", { credit_slug: "yaniv-levi" }), true);
   for (const bad of [{}, { credit_slug: "Y" }, { credit_slug: "yaniv-levi", x: 1 }, { credit_slug: "a b c" }, null, "yaniv-levi"]) assert.equal(validatePrm("word.publish_credit", bad), false);
   assert.equal(validatePrm("relation.confirm", REL), true);
-  for (const bad of [{ ...REL, method: "שורש" }, { ...REL, value: 0 }, { ...REL, value: 1.5 }, { ...REL, value: 100000 }, { ...REL, b: REL.a }, { ...REL, a: "drop table" }, { ...REL, extra: 1 }, { a: REL.a, b: REL.b, method: REL.method }]) assert.equal(validatePrm("relation.confirm", bad), false);
+  assert.equal(validatePrm("relation.confirm", { ...REL, a_method: "מסתתר גדול", b_method: "מסתתר" }), true); // exact method per side
+  assert.equal(validatePrm("word.publish_credit", { credit_slug: "yaniv-levi", citation: "דניאל יב׳ 12" }), true);
+  assert.equal(validatePrm("word.publish_credit", { credit_slug: "yaniv-levi", citation: "<script>" }), false);
+  for (const bad of [{ ...REL, a_method: "drop table" }, { ...REL, b_method: undefined }, { ...REL, value: 0 }, { ...REL, value: 1.5 }, { ...REL, value: 100000 }, { ...REL, b: REL.a }, { ...REL, a: "drop table" }, { ...REL, extra: 1 }, { a: REL.a, b: REL.b, a_method: REL.a_method }]) assert.equal(validatePrm("relation.confirm", bad), false);
   assert.equal(validatePrm("word_review.approve", { x: 1 }), false);
   assert.equal(validatePrm("word_review.approve", undefined), true);
 });
@@ -150,6 +153,6 @@ test("A2 propose/approve: params are bound in the signed ticket; server derives 
   const [b, s] = r.body.ticket.split(".");
   const forged = Buffer.from(JSON.stringify({ ...v.payload, prm: { ...REL, value: 1426 } })).toString("base64url");
   assert.equal((await verifyTicket({ secret: SIGN, ticket: `${forged}.${s}`, nowSec: NOW })).reason, "bad_signature");
-  assert.equal((await call({ headers: hdr(PROP), body: { op: "propose", action: "relation.confirm", subject_id: ZERO, params: { ...REL, method: "שורש" } }, rpc })).status, 400);
+  assert.equal((await call({ headers: hdr(PROP), body: { op: "propose", action: "relation.confirm", subject_id: ZERO, params: { ...REL, a_method: "x; drop" } }, rpc })).status, 400);
   assert.equal((await call({ headers: hdr(PROP), body: { op: "propose", action: "word.publish_credit", subject_id: SUB, params: { credit_slug: "yaniv-levi" } }, rpc: fakeRpc({ owner_approval_state_a2: () => ({ data: { ...a2state, subject: SUB }, error: null }) }).rpc })).status, 200);
 });

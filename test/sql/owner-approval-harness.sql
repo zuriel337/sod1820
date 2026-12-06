@@ -44,12 +44,14 @@ alter table public.gematria_words add column is_published boolean default false,
 create table public.contributors (id uuid primary key default gen_random_uuid(), slug text unique, display_name text, active boolean default true, merged_into uuid, locked boolean default false, dossier_settings jsonb default '{}');
 create table public.gematria_integrity (id uuid primary key);
 create table public.gematria_blocklist (pattern text);
-create table public.method_semantics (method text primary key, relation_type text);
+create table public.method_semantics (method text primary key, relation_type text, status text default 'approved', is_active boolean default true);
+create table public.gematria_methods (method_key text primary key, active boolean default true);
 create table public.relation_evidence (id uuid primary key default gen_random_uuid(), relation_type text, method text, a_phrase text, b_phrase text, value int, note text, source text, engine_verified boolean default false, status text default 'candidate', updated_at timestamptz default now(), unique (method, a_phrase, b_phrase));
-create table public.eng_stub (phrase text primary key, ragil int, mis int, misg int);
-create function public.fn_ragil(p text) returns int language sql stable as $$ select ragil from public.eng_stub where phrase = p $$;
-create function public.mistater_calc(p text) returns int language sql stable as $$ select mis from public.eng_stub where phrase = p $$;
-create function public.mistater_gadol_calc(p text) returns int language sql stable as $$ select misg from public.eng_stub where phrase = p $$;
+create table public.eng_stub (phrase text, method text, val int, primary key (phrase, method));
+create function public.fn_method_value(m text, p text) returns int language sql stable as $$ select val from public.eng_stub where phrase = p and method = m $$;
+create function public.fn_ragil(p text) returns int language sql stable as $$ select public.fn_method_value('רגיל', p) $$;
+create function public.fn_method_is_engine_verified(m text) returns boolean language sql stable as $$ select m <> 'ELS' $$;
+create function public.fn_method_is_executable(m text) returns boolean language sql stable as $$ select m <> 'ELS' $$;
 create function public.gematria_public_word_eligible(w uuid) returns boolean language sql stable as $$ select coalesce(is_verified and is_published and visibility_tier = 3, false) from public.gematria_words where id = w $$;
 create or replace function public.one_tree_stats() returns jsonb language sql stable security definer set search_path to 'public' as $$
   select jsonb_build_object('axis_words', (select count(distinct phrase) from gematria_words where lead_rank is not null or (coalesce(array_length(source_wp_ids,1),0)=0 and coalesce(source,'') !~ '^(excel_import|promoted:|auto:|wp_id:)')),

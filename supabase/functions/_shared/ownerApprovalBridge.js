@@ -13,15 +13,19 @@ export const OA_ALLOWLIST = Object.freeze({
   "word.publish_credit": Object.freeze({ subject: "gematria_words", a2: true }),
   "relation.confirm": Object.freeze({ subject: "relation_evidence", a2: true }),
 });
-export const OA_RELATION_METHODS = Object.freeze(["מסתתר", "מסתתר גדול"]);
+const HEB_METHOD = /^[א-ת]+( [א-ת\-]+){0,3}$/; // shape only; the canonical method registry (method_semantics + engine) decides in SQL
+const CITATION = /^[א-ת0-9 ׳״'.,:־-]{2,80}$/;
 const HEB_PHRASE = /^[א-ת]+( [א-ת]+){0,7}$/;
 /** Exact shape of the signed parameters per A2 action; anything else is refused before signing and after verification. */
 export function validatePrm(action, prm) {
   if (!OA_ALLOWLIST[action]?.a2) return prm === undefined || prm === null;
   if (!prm || typeof prm !== "object" || Array.isArray(prm)) return false;
-  if (action === "word.publish_credit") return Object.keys(prm).length === 1 && /^[a-z0-9][a-z0-9-]{2,59}$/.test(String(prm.credit_slug || ""));
+  if (action === "word.publish_credit") {
+    const keys = Object.keys(prm).sort().join();
+    return (keys === "credit_slug" || keys === "citation,credit_slug") && /^[a-z0-9][a-z0-9-]{2,59}$/.test(String(prm.credit_slug || "")) && (prm.citation === undefined || CITATION.test(String(prm.citation)));
+  }
   if (action === "relation.confirm") {
-    return Object.keys(prm).sort().join() === "a,b,method,value" && OA_RELATION_METHODS.includes(prm.method)
+    return Object.keys(prm).sort().join() === "a,a_method,b,b_method,value" && HEB_METHOD.test(String(prm.a_method)) && HEB_METHOD.test(String(prm.b_method))
       && HEB_PHRASE.test(String(prm.a)) && HEB_PHRASE.test(String(prm.b)) && String(prm.a).length <= 60 && String(prm.b).length <= 60
       && Number.isInteger(prm.value) && prm.value > 0 && prm.value < 100000 && prm.a !== prm.b;
   }
