@@ -14,6 +14,12 @@ import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
 //   eventDate  = the day the event the unit talks about happened (only when the unit's own text states it).
 //   sourceDate = the day the cited source was published (only when the unit's own text states it).
 //   A later edit of design or metadata never changes any of these.
+//
+// STATIONS (ZURIEL 6.12.2026, decision 6ae90175): an entry MAY carry `parentUnitId` = the `targetId` of an already registered unit of the SAME post.
+//   Such an entry is a development STATION of that unit, not a unit of its own: it has its own id and its own `updatedAt`, but it is nested inside the
+//   parent's HTML, it is listed under the parent in every tree, and it never moves or re-dates the parent (the parent entry is not edited). A station whose
+//   parent is missing from the registry or from a loaded source is not shown at all, so a station can never detach from its unit.
+//   A station is the single update point of its discovery: Home, ticker, tree and the post strip all read this one entry.
 export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
   5113: Object.freeze([
     // Revision 273 is the pre-write snapshot. Its creation time matches the saved post's modified time.
@@ -166,7 +172,8 @@ export function orderedSourceUpdates(entries) {
 export function provenSourceUpdatesFor(postId, sourceRoot) {
   const entries = PROVEN_POST_SOURCE_UPDATES[Number(postId)] || [];
   if (!sourceRoot) return [];
-  return orderedSourceUpdates(entries.filter((entry) => sourceRoot.querySelector(`[id="${entry.targetId}"]`)));
+  return orderedSourceUpdates(entries.filter((entry) => sourceRoot.querySelector(`[id="${entry.targetId}"]`) &&
+    (!entry.parentUnitId || sourceRoot.querySelector(`[id="${entry.parentUnitId}"]`))));
 }
 
 // Exact source-unit id from a URL hash, only when it names a proven unit of this post.
@@ -187,7 +194,7 @@ export function provenUpdateForHash(postId, hash = "") {
  * Missing proof, a changed source version or a hidden/draft post => no event.
  * The original post publication and ordinary source href remain separate.
  */
-export function publicProvenPostSourceUpdates(row) {
+export function publicProvenPostSourceUpdates(row, registry = PROVEN_POST_SOURCE_UPDATES) {
   const id = Number(row?.id);
   const slug = String(row?.slug || "").trim();
   if (!Number.isSafeInteger(id) || !slug || row?.home_hidden === true) return [];
@@ -196,7 +203,7 @@ export function publicProvenPostSourceUpdates(row) {
   const modifiedAt = Date.parse(String(row?.modified || ""));
   if (!Number.isFinite(modifiedAt)) return [];
 
-  const entries = PROVEN_POST_SOURCE_UPDATES[id] || [];
+  const entries = registry[id] || [];
   // A current certified source version may retain older units. They keep their
   // original event identity and addition time; a newer child never retimestamps them.
   const certifiedVersion = entries.some((entry) => entry.sourceSlug === slug &&
@@ -210,6 +217,10 @@ export function publicProvenPostSourceUpdates(row) {
     if (Date.parse(entry.sourceModifiedAt) !== modifiedAt && typeof row.content !== "string") continue;
     if (!Number.isSafeInteger(entry.afterRevision) || !Number.isSafeInteger(entry.beforeRevision)) continue;
     if (entry.afterRevision <= entry.beforeRevision || !/^[-a-z0-9]+$/.test(entry.targetId || "")) continue;
+    // A station never stands without its parent unit: unregistered parent, or (when the body is loaded) a missing parent fragment, hides the station.
+    if (entry.parentUnitId && !stationParentRegistered(entries, entry)) continue;
+    if (entry.parentUnitId && typeof row.content === "string" &&
+        !row.content.includes(`id="${entry.parentUnitId}"`) && !row.content.includes(`id='${entry.parentUnitId}'`)) continue;
     // If a caller DID load live source HTML, require the original fragment.
     // Public feed readers don't download all article bodies for this decision:
     // the exact owner-certified modified/version tuple is the bounded witness.
@@ -230,6 +241,7 @@ export function publicProvenPostSourceUpdates(row) {
       targetId: entry.targetId,
       targetHref: publicPostUnitHref(row, entry.targetId) || publicPostHref(row, { hash: encodeURIComponent(entry.targetId) }),
       attribution: entry.attribution,
+      ...(entry.parentUnitId ? { parentUnitId: entry.parentUnitId, parentFragmentRef: `${sourceRef}#${entry.parentUnitId}` } : {}),
     });
   }
   return events;
@@ -274,3 +286,55 @@ export function plainDayLabel(day) {
 export const registeredUnitIds = (postId) => (PROVEN_POST_SOURCE_UPDATES[Number(postId)] || []).map((entry) => entry.targetId);
 // Amendments recorded for a registered unit (data only).
 export const unitAmendments = (postId, unitId) => (PROVEN_POST_SOURCE_UPDATES[Number(postId)] || []).find((entry) => entry.targetId === unitId)?.amendments || [];
+
+// ---- Stations (see header). Pure helpers over the registry; no new truth, no new date. ----
+const stationParentRegistered = (entries, entry) => entries.some((other) => other !== entry && other.targetId === entry.parentUnitId && !other.parentUnitId);
+
+// Entries of a post that are units in their own right (not stations).
+export const topLevelUpdates = (entries) => (entries || []).filter((entry) => !entry.parentUnitId);
+
+// The stations of one unit, oldest first (the order of the story). Only stations whose parent is a registered top-level unit of the same post.
+export function unitStationsFor(postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) {
+  const entries = registry[Number(postId)] || [];
+  const parent = entries.find((entry) => entry.targetId === unitId && !entry.parentUnitId);
+  if (!parent) return [];
+  return entries.filter((entry) => entry.parentUnitId === unitId)
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => Date.parse(a.entry.updatedAt) - Date.parse(b.entry.updatedAt) || a.index - b.index)
+    .map(({ entry }) => entry);
+}
+
+// The parent entry of a station (or null for a unit / an orphan).
+export const parentEntryOf = (postId, entry, registry = PROVEN_POST_SOURCE_UPDATES) => entry?.parentUnitId
+  ? (registry[Number(postId)] || []).find((other) => other.targetId === entry.parentUnitId && !other.parentUnitId) || null
+  : null;
+
+// Derived "last activity" of a unit = the newest of its own addition and its stations. It is NEVER written back: the unit keeps its own `updatedAt`.
+export function unitActivityAt(postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) {
+  const entries = registry[Number(postId)] || [];
+  const own = entries.find((entry) => entry.targetId === unitId && !entry.parentUnitId);
+  if (!own) return null;
+  const times = [own, ...unitStationsFor(postId, unitId, registry)].map((entry) => Date.parse(entry.updatedAt)).filter(Number.isFinite);
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
+}
+
+// Registry integrity for stations. Returns a list of problems (empty = sound). Used by tests, never at runtime.
+export function stationRegistryIssues(registry = PROVEN_POST_SOURCE_UPDATES) {
+  const issues = [];
+  for (const [postId, entries] of Object.entries(registry)) {
+    const ids = new Map();
+    for (const entry of entries) {
+      if (ids.has(entry.targetId)) issues.push(`${postId}:${entry.targetId} duplicate targetId`);
+      ids.set(entry.targetId, entry);
+    }
+    for (const entry of entries) {
+      if (!entry.parentUnitId) continue;
+      const parent = ids.get(entry.parentUnitId);
+      if (!parent) issues.push(`${postId}:${entry.targetId} parent ${entry.parentUnitId} is not registered`);
+      else if (parent.parentUnitId) issues.push(`${postId}:${entry.targetId} parent is itself a station (one level only)`);
+      else if (Date.parse(entry.updatedAt) < Date.parse(parent.updatedAt)) issues.push(`${postId}:${entry.targetId} predates its parent`);
+      if (entry.amendments?.length) issues.push(`${postId}:${entry.targetId} a station carries no amendments`);
+    }
+  }
+  return issues;
+}

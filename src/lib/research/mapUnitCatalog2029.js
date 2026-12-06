@@ -3,7 +3,7 @@ import { canonicalPostCategories } from "../postCategoryIdentity.js";
 import { contentSeriesKeysForPost } from "./contentSeries2029Identity.js";
 import { mapFlightSeriesBasis, mapLeadId, mapTimelinePostIds, mapUnitReading } from "./mapUnitReading2029.js";
 import { sharsharId, sharsharSourceIds } from "./electionsUnitTimelinePreview2029.js";
-import { orderedSourceUpdates, PROVEN_POST_SOURCE_UPDATES } from "./postSourceUpdates2029.js";
+import { orderedSourceUpdates, PROVEN_POST_SOURCE_UPDATES, unitActivityAt, unitStationsFor } from "./postSourceUpdates2029.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { FZ1073_FLIGHT_REGION, FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
@@ -62,9 +62,14 @@ export async function readMapTimeline(signal, { all = false } = {}) {
     const counts = new Map();
     for (const node of source.querySelectorAll("[id]")) counts.set(node.id, (counts.get(node.id) || 0) + 1);
     const aliases = Number(id) === mapLeadId && counts.get(sharsharId) === 1 ? sharsharSourceIds : [];
-    const saved = proofs.filter(proof => counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => {
+    // A station is not a map unit: it rides on its parent's row (`stations`, `activityAt`) and never moves or re-dates it.
+    const saved = proofs.filter(proof => !proof.parentUnitId && counts.get(proof.targetId) === 1 && !aliases.includes(proof.targetId)).map(proof => {
       const row = mapRow(data, proof);
-      return row && { ...row, evidenceInput: mapUnitEvidenceInput(row.key, source.getElementById(row.key)) };
+      if (!row) return row;
+      const stations = unitStationsFor(id, proof.targetId).filter(station => counts.get(station.targetId) === 1)
+        .map(station => ({ key: station.targetId, label: station.label, at: station.updatedAt, href: publicPostUnitHref(data, station.targetId) }));
+      return { ...row, ...(stations.length ? { stations, activityAt: unitActivityAt(id, proof.targetId) } : {}),
+        evidenceInput: mapUnitEvidenceInput(row.key, source.getElementById(row.key)) };
     });
     return [...saved, ...supplied];
   }));
