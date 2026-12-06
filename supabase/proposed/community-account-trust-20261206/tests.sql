@@ -199,7 +199,7 @@ select t.ok('7.7 (F2) approving the same held message twice counts one release a
   and (select count(*) from public.community_account_events_v1 where user_id = (select uid from fs) and kind = 'staff_release') = 1);
 
 -- ======================= 8. reports: one reporter cannot punish; three independent reporters on two messages return the account to review
-create temp table g as select t.user_('gil', 'user', false, interval '40 days') as uid, t.user_('r1') as r1, t.user_('r2') as r2, t.user_('r3') as r3, t.user_('x1') as x1, t.user_('x2') as x2, t.user_('x3') as x3;
+create temp table g as select t.user_('gil', 'user', false, interval '40 days') as uid, t.user_('r1', 'user', false, interval '40 days') as r1, t.user_('r2', 'user', false, interval '40 days') as r2, t.user_('r3', 'user', false, interval '40 days') as r3, t.user_('x1') as x1, t.user_('x2') as x2, t.user_('x3') as x3;
 -- r1..r3 are QUALIFIED reporters (three older approved community messages each); x1..x3 are fresh accounts with no history (the griefing shape from review finding F1)
 insert into public.research_contributions(author_user_id, author_name, intent, origin, status, body, created_at)
   select u, 'rep', 'תגובה', 'community_2029', 'approved', 'היסטוריית מדווח ' || g || ' ' || md5(u::text || g::text), now() - interval '2 days' from (select r1 u from g union all select r2 from g union all select r3 from g) q, generate_series(1, 3) g;
@@ -236,6 +236,15 @@ select t.post((select uid from g4), 'תגובה', 'community_2029', 'הודעת 
 create temp table gm8 as select id as m2 from public.research_contributions where author_user_id = (select uid from g4) and id <> (select m1 from gm7) limit 1;
 insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm7), (select r1 from g), 'spam'), ((select m1 from gm7), (select r2 from g), 'spam'), ((select m2 from gm8), (select x1 from g), 'spam'), ((select m2 from gm8), (select x2 from g), 'spam'), ((select m2 from gm8), (select x3 from g), 'spam');
 select t.ok('8.7 (F1) two qualified + three fresh reporters: only the qualified ones count, so no escalation', t.state((select uid from g4)) = 'probation');
+-- F1 residual: three YOUNG accounts (3 days) with three old messages each are still not qualified reporters
+create temp table g5 as select t.user_('gili', 'user', false, interval '40 days') as uid, t.user_('y1') as y1, t.user_('y2') as y2, t.user_('y3') as y3;
+insert into public.research_contributions(author_user_id, author_name, intent, origin, status, body, created_at)
+  select u, 'young', 'תגובה', 'community_2029', 'approved', 'היסטוריית צעיר ' || g || ' ' || md5(u::text || g::text), now() - interval '2 days' from (select y1 u from g5 union all select y2 from g5 union all select y3 from g5) q, generate_series(1, 3) g;
+create temp table gm9 as select t.id_(t.post((select uid from g5), 'תגובה', 'community_2029', 'הודעת יעד ז ' || md5('gg'), (select id from root))) as m1;
+select t.post((select uid from g5), 'תגובה', 'community_2029', 'הודעת יעד ח ' || md5('gh'), (select id from root));
+create temp table gm10 as select id as m2 from public.research_contributions where author_user_id = (select uid from g5) and id <> (select m1 from gm9) limit 1;
+insert into public.community_reports(message_id, reporter_id, reason) values ((select m1 from gm9), (select y1 from g5), 'spam'), ((select m1 from gm9), (select y2 from g5), 'spam'), ((select m1 from gm9), (select y3 from g5), 'spam'), ((select m2 from gm10), (select y1 from g5), 'spam'), ((select m2 from gm10), (select y2 from g5), 'spam'), ((select m2 from gm10), (select y3 from g5), 'spam');
+select t.ok('8.8 (F1) three accounts younger than 7 days with enough old messages are still not qualified reporters', t.state((select uid from g5)) = 'probation');
 
 -- ======================= 9. edits go through the same gate
 create temp table h as select t.user_('hana', 'user', false, interval '40 days') as uid;
@@ -310,6 +319,7 @@ create temp table n16 as select t.user_('nir', 'user', false, interval '10 days'
 select t.post((select uid from n16), 'תגובה', 'community_2029', 'פסקה ארוכה מספיק לבדיקת כפילות עם סימני פיסוק', (select id from root));
 select t.ok('16.5 inserting punctuation / spaces / zero-width characters does not avoid duplicate detection', t.post((select uid from n16), 'תגובה', 'community_2029', 'פסקה-ארוכה מספיק לבדיקת כפילות עם סימני' || chr(8203) || ' פיסוק!!', (select id from root)) like 'ok:%'
   and (select count(*) from public.research_contributions where author_user_id = (select uid from n16)) = 1);
+select t.ok('16.8 (F6) a domain followed directly by a Hebrew letter is held', t.status(t.id_(t.post((select uid from n16), 'תגובה', 'community_2029', 'כנסו ל evil.comשלום עכשיו', (select id from root)))) = 'pending');
 select t.ok('16.6 an ordinary sentence with a Hebrew abbreviation and a full stop is not a link', t.status(t.id_(t.post((select uid from n16), 'תגובה', 'community_2029', 'לדעתי זה נכון. אבל צריך לבדוק עוד מקורות לפני שמסיקים.', (select id from root)))) = 'approved');
 -- minimum account age: five clean varied messages over more than a day do not promote an account younger than three days
 create temp table y16 as select t.user_('yael', 'user', false, interval '2 days') as uid;

@@ -78,7 +78,7 @@ create function public.community_trust_policy_v1() returns jsonb language sql im
     'duplicate', jsonb_build_object('min_chars', 10, 'own_window_hours', 24, 'spread_places', 1, 'spread_places_trusted', 2, 'coordinated_accounts', 2, 'coordinated_window_minutes', 60, 'coordinated_min_chars', 40),
     'hold_signals', jsonb_build_object('long_chars', 1500, 'low_diversity_min_len', 20, 'low_diversity_ratio', 0.15, 'fast_start_seconds', 30, 'edit_growth_factor', 3, 'edit_growth_min_len', 500),
     'suspend', jsonb_build_object('cap_touches_in_24h', 2, 'duplicate_repeats_in_24h', 3, 'ladder_hours', jsonb_build_array(1, 24, 168), 'ladder_lookback_days', 30),
-    'review', jsonb_build_object('strikes_to_review', 2, 'reporters', 3, 'reported_messages', 2, 'report_window_hours', 24, 'staff_releases_to_leave', 2, 'reporter_min_messages', 3, 'reporter_min_age_hours', 24))
+    'review', jsonb_build_object('strikes_to_review', 2, 'reporters', 3, 'reported_messages', 2, 'report_window_hours', 24, 'staff_releases_to_leave', 2, 'reporter_min_messages', 3, 'reporter_min_age_hours', 24, 'reporter_min_account_days', 7))
 $$;
 revoke all on function public.community_trust_policy_v1() from public, anon, authenticated;
 
@@ -112,7 +112,7 @@ begin
       from public.research_contributions where author_user_id = p_uid and status = 'approved' and deleted_at is null and origin in ('openweb','community_2029') and created_at < now() - interval '1 day';
     select count(*) into v_noise from public.community_reports c join public.research_contributions r on r.id = c.message_id where r.author_user_id = p_uid and c.status = 'open';
     insert into public.community_account_standing_v1(user_id, state, clean_count)
-    values (p_uid, case when v_clean >= (pol->'promote'->>'clean_messages')::int and v_distinct >= (pol->'promote'->>'distinct_bodies')::int and v_clean <= 4 * v_distinct and v_noise = 0 then 'trusted' else 'probation' end, coalesce(v_clean, 0))
+    values (p_uid, case when v_clean >= (pol->'promote'->>'clean_messages')::int and v_distinct >= (pol->'promote'->>'distinct_bodies')::int and v_clean <= 4 * v_distinct and v_noise = 0 and (select u.created_at from public.users u where u.id = p_uid) <= now() - make_interval(days => (pol->'promote'->>'min_account_days')::int) then 'trusted' else 'probation' end, coalesce(v_clean, 0))
     returning * into s;
     perform public.community_trust_log_v1(p_uid, 'state_change', null, array['seeded_' || s.state], jsonb_build_object('clean', v_clean, 'distinct', v_distinct));
   end if;
@@ -207,7 +207,7 @@ begin
   if p_action = 'edit' then select body into v_old from public.research_contributions where id = p_contribution; end if;
   if s.state <> 'trusted' then
     if s.state = 'review' then v_reasons := array_append(v_reasons, 'review_state'::text); end if;
-    if public.community_link_text_v1(p_body) ~ '(https?:|www\.|(t|wa)\.me/|bit\.ly|[a-z0-9-]+\.(com|co\.il|org\.il|org|net|il|io|me|ly|tv|ru|info|xyz|app|dev|gl|be|to|shop|site|online|store|click|top|cc|tk|ws|co|us|uk|de|fr|biz|live|pro|vip|club|link|page|cloud|digital|space|website|tech)(/|\y))' or p_body ~ '📎' then v_reasons := array_append(v_reasons, 'link'::text); end if;
+    if public.community_link_text_v1(p_body) ~ '(https?:|www\.|(t|wa)\.me/|bit\.ly|[a-z0-9-]+\.(com|co\.il|org\.il|org|net|il|io|me|ly|tv|ru|info|xyz|app|dev|gl|be|to|shop|site|online|store|click|top|cc|tk|ws|co|us|uk|de|fr|biz|live|pro|vip|club|link|page|cloud|digital|space|website|tech)(/|(?![a-z0-9-])))' or p_body ~ '📎' then v_reasons := array_append(v_reasons, 'link'::text); end if;
     if v_len > (pol->'hold_signals'->>'long_chars')::int then v_reasons := array_append(v_reasons, 'long'::text); end if;
     if v_len >= (pol->'hold_signals'->>'low_diversity_min_len')::int
        and (select count(distinct ch)::numeric from regexp_split_to_table(v_norm, '') ch) / greatest(char_length(v_norm), 1) < (pol->'hold_signals'->>'low_diversity_ratio')::numeric then
@@ -363,8 +363,9 @@ begin
     where r.author_user_id = v_author and c.created_at > now() - make_interval(hours => (pol->'review'->>'report_window_hours')::int)
       and c.status <> 'dismissed' and c.reporter_id <> v_author
       and (exists (select 1 from public.users u where u.id = c.reporter_id and (u.role = 'admin' or u.community_moderator))
-           or (select count(*) from public.research_contributions rr where rr.author_user_id = c.reporter_id and rr.status = 'approved' and rr.deleted_at is null
-                 and rr.origin in ('openweb','community_2029') and rr.created_at < now() - make_interval(hours => (pol->'review'->>'reporter_min_age_hours')::int)) >= (pol->'review'->>'reporter_min_messages')::int);
+           or ((select u.created_at from public.users u where u.id = c.reporter_id) <= now() - make_interval(days => (pol->'review'->>'reporter_min_account_days')::int)
+               and (select count(*) from public.research_contributions rr where rr.author_user_id = c.reporter_id and rr.status = 'approved' and rr.deleted_at is null
+                 and rr.origin in ('openweb','community_2029') and rr.created_at < now() - make_interval(hours => (pol->'review'->>'reporter_min_age_hours')::int)) >= (pol->'review'->>'reporter_min_messages')::int));
   if v_reporters >= (pol->'review'->>'reporters')::int and v_msgs >= (pol->'review'->>'reported_messages')::int then
     s := public.community_standing_v1(v_author);
     if s.state in ('probation','trusted') then

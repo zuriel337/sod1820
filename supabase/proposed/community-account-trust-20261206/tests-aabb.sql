@@ -23,5 +23,5 @@ select 'message count unchanged: ' || count(*) from public.research_contribution
 \i AABB-A-rollback.sql
 \o
 select 'after rollback: ' || state || ' strikes=' || strikes || ' releases=' || staff_releases_in_row from public.community_account_standing_v1 where user_id = '3a727905-777b-44f5-8645-b812534bf365';
-select 'previous state restored exactly: ' || (state = 'trusted' and strikes = 1 and staff_releases_in_row = 0) from public.community_account_standing_v1 where user_id = '3a727905-777b-44f5-8645-b812534bf365';
+select 'previous state restored exactly: ' || (state = 'probation' and strikes = 1 and staff_releases_in_row = 0) from public.community_account_standing_v1 where user_id = '3a727905-777b-44f5-8645-b812534bf365';
 select 'log entries kept: ' || count(*) from public.community_account_events_v1 where user_id = '3a727905-777b-44f5-8645-b812534bf365' and reasons && array['owner_decision_review','owner_decision_review_reverted'];
