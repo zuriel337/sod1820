@@ -860,6 +860,8 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
 
 **כללי יחס לסעיפים קיימים.** (1) §14.12 סעיף 2 וטבלת D (שורת "Not allowed": extra glow layer, extra blur) חלים כפי שהם בכל האתר; במשטחי סעיף 1 בלבד הם כפופים לתנאי סעיף 8 כאן, ללא מחיקת האיסור. (2) §14.14 פסקת ה־Scope ("The Home, the left rail, the Heichal, the Number page and the admin area are not redesigned now") נשמרת, פרט לחזית הגילוי בבית, לטיקר ול"העת הזאת" לפי סעיף זה; הסרגל השמאלי, ההיכל, דף המספר והניהול נשארים מחוץ להיקף. (3) §14.14 סעיף 3: היעד בתצוגה הוא החלונית הקיימת (`shell.openNumber`) עם אותו הקשר; כתובת השיתוף הקנונית `/number/<N>?focus=&method=` נשארת (הבהרה, לא החלפה). (4) §14.9 והפלטה אינם משתנים; החלה גורפת של בסיס הלילה הכחול דורשת תיאום ואישור נפרדים. (5) כפילות רשימה/מפה בבית: כלל נפרד בשלב הבא, ללא ריקון המפה.
 
+> CHANGE-RECORD: 07.12.2026 · #337 · Human Gate ZURIEL (anchor the advanced design as the future product target) · adds §14.15 (PROPOSED: takes force only when merged on ZURIEL's exact approval) and updates the two §14.14 banners from BRANCH-ONLY to IN MAIN (#1657); no other rule of this contract changes. Branch `claude/design-anchor-20261207`, PR #1680.
+
 ## Naming / product language law — carried from V1 · 11.11.2026
 
 Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) so that public naming is owned by the active 2029 contract (Owner Index: «visual language / typography / public naming» → V2). V1 keeps its copy as history; where they differ, this section governs. The bullets are V1's wording; one factual correction is marked inline.
