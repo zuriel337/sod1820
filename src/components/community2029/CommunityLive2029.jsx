@@ -27,8 +27,10 @@ import CommunityMessageTime2029 from "./CommunityMessageTime2029.jsx";
 import CommunityRichText2029 from "./CommunityRichText2029.jsx";
 import CommunityPersonalActions2029 from "./CommunityPersonalActions2029.jsx";
 import CommunityTreeHints2029 from "./CommunityTreeHints2029.jsx";
-import { COMMUNITY_PRESENCE_PING_MS, fetchCommunityPresenceOnline, fetchCommunityStaffIds, pingCommunityPresence } from "../../lib/community/communityPresence.js";
+import { COMMUNITY_PRESENCE_PING_MS, fetchCommunityPresenceOnline, fetchCommunityStaffIds, fetchCommunityVerifiedIds, pingCommunityPresence } from "../../lib/community/communityPresence.js";
 import { fetchTreeHints, parseTreeHintNumbers, setTreeHint } from "../../lib/community/communityTreeHints.js";
+import VerifiedMark2029 from "./VerifiedMark2029.jsx";
+import { useEngagedOrDwell, visibleInterval } from "../../lib/community/communityOnDemandLoad.js";
 import { useCommunityDraft2029 } from "./useCommunityDraft2029.js";
 import { useCommunityReadingPosition2029 } from "./useCommunityReadingPosition2029.js";
 import { historicalCommunityAvatar } from "../../lib/community/communityAvatar.js";
@@ -92,7 +94,8 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, showA
   const name = (archiveProfile?.preferredPublicName && archiveProfile.name) || account?.display_name || archiveProfile?.name || account?.username || row.authorName;
   const isOnline = Boolean(accountId) && onlinePresenceHolder.current.has(accountId);
   const isStaff = Boolean(accountId) && staffIdsHolder.current.has(accountId) && archiveProfile?.showStaffBadge !== false;
-  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={showAvatar ? account?.avatar_url || row.avatarUrl : null} fallbackImage={showAvatar ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
+  const isVerified = Boolean(accountId) && verifiedIdsHolder.current.has(accountId);
+  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : isVerified ? <VerifiedMark2029 /> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={showAvatar ? account?.avatar_url || row.avatarUrl : null} fallbackImage={showAvatar ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
     <CommunityMessageTime2029 value={row.createdAt} formatDate={formatDate} />
   </UserBadge>;
   // ZURIEL, 8.11.2026: the "history united" seal stays inside the profile card (opened by
@@ -139,6 +142,8 @@ const NO_ONLINE = new Set();
 const onlinePresenceHolder = { current: NO_ONLINE };
 // «צוות» chip: ids of moderators/admins, loaded once by the page.
 const staffIdsHolder = { current: NO_ONLINE };
+// ✓ mark: ids of members an admin verified by hand, loaded once by the page.
+const verifiedIdsHolder = { current: NO_ONLINE };
 
 function compactMessageText(body) {
   const plain = plainMessageText(body).trim();
@@ -523,12 +528,16 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   // with no pins (the usual case: none exist) the reserved strip collapsed on every visit and the composer and the feed jumped 58 px.
   const [treeHints, setTreeHints] = useState(() => treePinsLastSeen() ? null : []);
   const [treeHintRefresh, setTreeHintRefresh] = useState(0);
+  // On demand (S-64): a browser that has seen pins here before still reads them at once (its strip place is reserved); a first-time or no-pins visitor
+  // reads them when the visitor engages or dwells, so an entrance that leaves within seconds makes no call. The admin toggle reloads at once.
+  const engaged = useEngagedOrDwell();
   useEffect(() => {
+    if (!engaged && !treeHintRefresh && !treePinsLastSeen()) return undefined;
     let live = true;
     const settle = items => { if (!live) return; rememberTreePins(items.length > 0); setTreeHints(items); };
     fetchTreeHints({ limit: 20, href: window.location.href }).then(items => settle(items || [])).catch(() => settle([]) /* the pinned strip is optional */);
     return () => { live = false; };
-  }, [treeHintRefresh]);
+  }, [treeHintRefresh, engaged]);
   const toggleTreeHint = useCallback(async (id, action) => {
     // The numbers are not built into a dedicated form yet (no live recognition feature
     // reads them today) - this prompt is the minimal way to mark them now.
@@ -548,7 +557,9 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   // person's avatar appears in the chat.
   const [onlineIds, setOnlineIds] = useState(() => new Set());
   const [staffIds, setStaffIds] = useState(() => NO_ONLINE);
-  useEffect(() => { let alive = true; fetchCommunityStaffIds().then(ids => { if (alive && ids.length) setStaffIds(new Set(ids)); }).catch(() => {}); return () => { alive = false; }; }, []);
+  const [verifiedIds, setVerifiedIds] = useState(() => NO_ONLINE);
+  useEffect(() => { let alive = true; fetchCommunityVerifiedIds().then(ids => { if (alive && ids.length) setVerifiedIds(new Set(ids)); }).catch(() => {}); return () => { alive = false; }; }, []);
+  useEffect(() => { if (!engaged) return undefined; let alive = true; fetchCommunityStaffIds().then(ids => { if (alive && ids.length) setStaffIds(new Set(ids)); }).catch(() => {}); return () => { alive = false; }; }, [engaged]);
   useEffect(() => {
     if (!user) return undefined;
     const ping = () => { if (!document.hidden) pingCommunityPresence().catch(() => {}); };
@@ -558,12 +569,13 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", ping); };
   }, [user?.id]);
   useEffect(() => {
+    if (!engaged) return undefined;
     let alive = true;
     const load = () => { fetchCommunityPresenceOnline().then(list => { if (alive) setOnlineIds(new Set(list.map(person => person.id))); }).catch(() => {}); };
     load();
-    const timer = setInterval(load, 60000);
-    return () => { alive = false; clearInterval(timer); };
-  }, []);
+    const stop = visibleInterval(load, 60000);   // only while the tab is visible; one read at once when it returns after a full minute away
+    return () => { alive = false; stop(); };
+  }, [engaged]);
   const refreshGuestUnreviewed = useCallback(async () => {
     if (!canModerateGuests || !user) { setGuestPending(current => current.length ? [] : current); return; }
     const request = ++guestReviewRead.current;
@@ -1006,8 +1018,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   useEffect(() => {
     refreshGuestUnreviewed();
     if (!canModerateGuests || !user) return undefined;
-    const timer = setInterval(refreshGuestUnreviewed, 30000);
-    return () => clearInterval(timer);
+    return visibleInterval(refreshGuestUnreviewed, 30000);   // moderators: only while the tab is visible; refreshed at once when it returns after 30 s away
   }, [refreshGuestUnreviewed, canModerateGuests, user, publishedFeedRefresh, threadRefresh, rows.length]);
 
   // Completes the guest flow, also after an OAuth redirect: the signed-in account
@@ -1041,6 +1052,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   treeHintHolder.current = treeHintControl;
   onlinePresenceHolder.current = onlineIds;
   staffIdsHolder.current = staffIds;
+  verifiedIdsHolder.current = verifiedIds;
   return <Sod2029Shell surface="community" title="הקהילה" introVariant="none" pageOwnsEmblem status="קהילה" symbol="◎">
     {!memberId ? leadingContent : null}
     <main id="community-new-chat" className={`sod29-community sod29-community--artwork${!memberId && !claimId ? " sod29-community--full" : ""}`} data-community-mode="connected-preview" dir="rtl" style={{ "--community-input": `color-mix(in srgb, ${palette.cardRaised} 94%, ${palette.accentText})`, "--community-discovery": palette.accentDiscovery, "--community-depth": palette.accentSecondary, "--community-warm": palette.warmAccent, "--community-success": palette.successText, "--community-action-fill": palette.accentBtn, "--community-danger": palette.dangerText }}>

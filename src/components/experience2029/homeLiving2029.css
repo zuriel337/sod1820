@@ -184,3 +184,6 @@
 .hl29-eq { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-inline-size: 100%; margin: 6px 0; font-family: var(--s29-font-numeric, inherit); font-size: clamp(1.15rem, 3.4vw, 1.5rem); font-weight: 700; line-height: 1.35; color: var(--hl-tea); }
 .hl29-eq bdi { unicode-bidi: isolate; }
 .hl29-how { margin-block: 4px 0; } .hl29-how > summary { min-block-size: 36px; display: inline-flex; align-items: center; cursor: pointer; color: var(--hl-mute); font-size: 13px; }
+/* "העת הזאת": the discovery's section keeps its place while its lazy chunk loads (ticker + card + axis), so nothing below it moves. */
+.hl29-now { min-block-size: 900px; }
+@media (max-width: 520px) { .hl29-now { min-block-size: 930px; } }

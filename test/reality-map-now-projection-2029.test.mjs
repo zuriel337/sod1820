@@ -131,7 +131,8 @@ test("a newer registered unit of the same Post makes the dot blink again for a v
 });
 
 test("post 5107 (carrying the exact tag) leads the series in 'עכשיו' and blinks until entered; a newer series post never takes over from it by an old date", () => {
-  const unitAt = Date.parse("2026-11-16T13:02:30.887336Z");
+  // The face is the NEWEST registered entry of the Post. Since 7.12.2026 that is the "עלה בידי — סוד ההיפוך" station (inside the 16.11 unit, which stays registered).
+  const unitAt = Date.parse("2026-12-07T03:59:33.379055Z");
   const first = post(5107, { title: "הבחירות לכנסת ה־26", tags: ["מפת המציאות"], categories: ["רמזי הגאולה", "בחירות"], date: "2026-09-30T08:55:06Z", created_at: "2026-09-14T07:38:50Z", modified: "2026-11-10T16:56:00Z" });
   const old = post(5084, { title: "ברכת כהנים", tags: ["מפת המציאות"], date: "2026-08-26T23:35:18Z", created_at: "2026-08-26T23:35:18Z", modified: "2026-08-27T15:33:13Z" });
   const unseen = nowFor([first, old], [], unitAt + 3600000, {}).models;
@@ -139,13 +140,13 @@ test("post 5107 (carrying the exact tag) leads the series in 'עכשיו' and bl
   assert.equal(unseen[0].seriesKey, "reality-map");
   assert.equal(unseen[0].seriesLatestBlinking, true);
   // the row is shown AS the update: its name, its time, a link straight to the unit, and the post title as the context line (the same model feeds "עכשיו" and the Home strip)
-  assert.equal(unseen[0].title, "ימין ושמאול תפרצי מדהים!!! רמזים חזקים ביותר");
+  assert.equal(unseen[0].title, "עלה בידי — סוד ההיפוך");
   assert.equal(unseen[0].postTitle, "הבחירות לכנסת ה־26");
-  assert.equal(unseen[0].excerpt, "ימין ושמאול תפרצי (מילוי) = 2026 · תפרצי בתשפז (ריבוע) = 5787. ✦ אנחנו רואים שהשנה הזאת בסימן של פריצה של השמאל ✦", "the update's own words (today's update), not the Post's older headline");
+  assert.equal(unseen[0].excerpt, "6.12.2026: איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי.", "the update's own words (today's update), not the Post's older headline");
   assert.equal(unseen[0].fullText, unseen[0].excerpt);
   assert.equal(unseen[0].logo?.label, "כי לה׳ המלוכה", "an update of the reality-map series carries our logo");
-  assert.equal(unseen[0].at, "2026-11-16T13:02:30.887336Z");
-  assert.match(unseen[0].href, /#yamin-smol-2026-5787-1237-1158$/);
+  assert.equal(unseen[0].at, "2026-12-07T03:59:33.379055Z");
+  assert.match(unseen[0].href, /#yamin-smol-flip-612-216-20261206$/);
   assert.equal(unseen.find(model => model.title === "ברכת כהנים").title, "ברכת כהנים", "other rows keep their own title");
   assert.equal(unseen.find(model => model.title === "ברכת כהנים").logo?.label, "כי לה׳ המלוכה", "every post of our series carries our logo");
   assert.equal(unseen.find(model => model.title === "ברכת כהנים").seriesLatest, undefined, "only one latest");
@@ -177,22 +178,23 @@ test("Bennett's Nov 21 edit leads Now without claiming a new source unit; the ne
   const elections = post(5107, { tags: ["מפת המציאות"], title: "הבחירות",
     date: "2026-09-30T08:55:06Z", modified: "2026-11-10T16:56:00Z" });
   const bennett = post(5113, { tags: ["מפת המציאות"], title: "בנט והמלח",
-    date: "2026-09-30T23:57:13Z", modified: "2026-11-21T02:56:15Z" });
+    date: "2026-09-30T23:57:13Z", modified: "2026-12-08T02:56:15Z" });
+  // the edits are dated AFTER the newest registered 5107 entry (7.12.2026), otherwise that entry correctly leads
   const { models, items } = nowFor([elections, bennett], [elections, bennett],
-    Date.parse("2026-11-22T08:00:00Z"));
+    Date.parse("2026-12-09T08:00:00Z"));
   assert.equal(items.filter(item => item.id === "post:5113").length, 1, "the edit does not create a second Post");
   assert.equal(models[0].id, "post:5113");
   assert.equal(models[0].title, "בנט והמלח");
   assert.equal(models[0].typeLabel, "פוסט · נערך");
   assert.equal(models[0].updated, true);
-  assert.equal(models[0].at, "2026-11-21T02:56:15.000Z");
+  assert.equal(models[0].at, "2026-12-08T02:56:15.000Z");
   assert.equal(models[0].href, "/post/p-5113", "opens the whole Post, not an older 19 Nov unit");
   assert.equal(models[0].item.sourceUpdate, null, "no invented source-unit addition");
   assert.equal(models[0].item.sourcePublishedAt, "2026-09-30T23:57:13.000Z", "original publication preserved");
 
-  const nextElections = { ...elections, modified: "2026-11-23T10:00:00Z" };
+  const nextElections = { ...elections, modified: "2026-12-10T10:00:00Z" };
   const next = nowFor([nextElections, bennett], [nextElections, bennett],
-    Date.parse("2026-11-24T08:00:00Z")).models;
+    Date.parse("2026-12-11T08:00:00Z")).models;
   assert.equal(next[0].id, "post:5107");
   assert.equal(next[0].typeLabel, "פוסט · נערך");
 });

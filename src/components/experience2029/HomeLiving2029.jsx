@@ -27,6 +27,7 @@ const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
 const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
 const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
+const DiscoverySection2029 = lazy(() => import("./DiscoverySection2029.jsx"));
 
 const clean = value => stripHtml(value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
 const when = at => recordTimeLabel(at, "bilingual", "");
@@ -141,6 +142,15 @@ function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNa
       <Pic src={lead.coverUrl || lead.imageUrl} width={560} loading="eager" fetchPriority="high" />
       <span className="hl29-cap"><i>{T.latestWindow}</i><b>{clean(lead.title)}</b></span>
     </Link> : null}
+  </section>;
+}
+
+/* ───────────────────────── "העת הזאת": the discovery's ticker, front card and axis (own lazy chunk; admitted on approach, fixed reserved height) ───────────────────────── */
+function ThisTime() {
+  const [ref, admitted] = useAdmitted();
+  return <section ref={ref} className="hl29-sc hl29-now" id="hl29-now" aria-label="העת הזאת" data-home-living="discovery">
+    <Head eyebrow="גילוי חדש" title="העת הזאת" />
+    {admitted ? <Suspense fallback={null}><DiscoverySection2029 /></Suspense> : null}
   </section>;
 }
 
@@ -452,7 +462,7 @@ function Contact() {
 /* Return to the reading place: the sections that fill from a reader remember the height they had when the visitor left (sessionStorage, this tab only), so coming back
  * lays the page out at its old size before the first paint and the existing history restore (RouteScrollReset2029) lands on the same content instead of a shorter page. */
 const MEMORY_KEY = "sod2029:home-living-heights";
-const MEMORY_SECTIONS = new Set(["reality-map", "videos", "treasure", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "featured", "research-gate"]);
+const MEMORY_SECTIONS = new Set(["reality-map", "discovery", "videos", "treasure", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "featured", "research-gate"]);
 const readMemory = () => { try { const value = JSON.parse(window.sessionStorage.getItem(MEMORY_KEY) || "{}"); return value && typeof value === "object" ? value : {}; } catch { return {}; } };
 function useHeightMemory(rootRef) {
   useLayoutEffect(() => {
@@ -494,6 +504,7 @@ export default function HomeLiving2029({
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
+    <ThisTime />
     <Videos videos={videoModels} href={videosHref} />
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />

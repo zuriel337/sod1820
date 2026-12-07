@@ -14,6 +14,35 @@ import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
 //   eventDate  = the day the event the unit talks about happened (only when the unit's own text states it).
 //   sourceDate = the day the cited source was published (only when the unit's own text states it).
 //   A later edit of design or metadata never changes any of these.
+//
+// STATIONS (ZURIEL 6.12.2026, decision 6ae90175): an entry MAY carry `parentUnitId` = the `targetId` of an already registered unit of the SAME post.
+//   Such an entry is a development STATION of that unit, not a unit of its own: it has its own id and its own `updatedAt`, but it is nested inside the
+//   parent's HTML, it is listed under the parent in every tree, and it never moves or re-dates the parent (the parent entry is not edited). A station whose
+//   parent is missing from the registry or from a loaded source is not shown at all, so a station can never detach from its unit.
+//   A station is the single update point of its discovery: Home, ticker, tree and the post strip all read this one entry.
+// WRITE WITNESS (ZURIEL 7.12.2026): the proof of an addition written with a backup snapshot BEFORE any later snapshot holds it. All values are facts read from the
+// database (read-only SQL): `backupRevision` = post_revisions.id of the pre-write snapshot; `beforeContentSha256` = its content; `contentSha256` = the content stored
+// after the write; `insertedSha256`/`insertedChars` = the pure insertion (before-content with the inserted text at `insertedAt` equals the stored content). It
+// proves WHAT was added and from WHICH backup; it never stands in for a revision: an entry with a witness has no `afterRevision` (a forged one is rejected).
+const STATIONS_WRITE_WITNESS_20261207 = Object.freeze({
+  backupRevision: 544,
+  beforeContentSha256: "7b894861e166ba3f3da37609d1325563889ebf470666565a2d7dbc47ba444677",
+  contentSha256: "1d775718e79241b1aebaeeae0872aab518176e987690a376cf464230fee7a794",
+  insertedSha256: "abbc39dded10df9683fc0636e1f93009a4bce75ba21e60d55d8b3855986aa899",
+  insertedChars: 5091,
+  insertedAt: 421,
+});
+const SHA256 = /^[0-9a-f]{64}$/;
+// true only for a complete witness of a write-with-backup entry that does NOT also claim an afterRevision
+export function hasWriteWitness(entry) {
+  const w = entry?.witness;
+  return Boolean(w) && entry.timeBasis === "write_with_backup_snapshot" && Number.isSafeInteger(entry.beforeRevision) &&
+    w.backupRevision === entry.beforeRevision && SHA256.test(w.beforeContentSha256 || "") && SHA256.test(w.contentSha256 || "") &&
+    SHA256.test(w.insertedSha256 || "") && w.beforeContentSha256 !== w.contentSha256 &&
+    Number.isSafeInteger(w.insertedChars) && w.insertedChars > 0 && Number.isSafeInteger(w.insertedAt) && w.insertedAt >= 0 &&
+    entry.afterRevision === undefined;
+}
+
 export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
   5113: Object.freeze([
     // Revision 273 is the pre-write snapshot. Its creation time matches the saved post's modified time.
@@ -65,6 +94,45 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
       date: "2026-11-16",
       beforeRevision: 270,
       attribution: "תוספת לפוסט",
+    }),
+    // 7.12.2026 — two development STATIONS of the unit above, written by ZURIEL's explicit approval in ONE atomic statement (APPLY sha256 73348e72…0893,
+    // content md5 92e58f55… -> 89e1821a…, length 27600 -> 32691). post_revisions row 544 is the pre-write snapshot taken in that statement (created_at below = the
+    // instant of the write); posts.modified was left unchanged. Snapshots are PRE-write, so the revision that holds the stations does not exist until the next
+    // substantive edit of the post. Until then `afterRevision` is deliberately ABSENT (never invented) and the entry is proven by a WRITE WITNESS instead (ZURIEL
+    // 7.12.2026): backup 544 + the stored content's sha256 + the inserted text's sha256, verified in SQL (544 minus the insertion = the content now stored). The
+    // stations therefore emit their Now event now, with a stable key tied to the backup; when the real snapshot exists, REPLACE the witness by its `afterRevision` (an entry never carries both; the registry check fails otherwise).
+    Object.freeze({
+      id: "yamin-smol-flip-612-216-20261206",
+      sourceSlug: "sharshar-elections-redemption-hints-draft",
+      sourceModifiedAt: "2026-11-10T16:56:00.412935Z",
+      updatedAt: "2026-12-07T03:59:33.379055Z",
+      timeBasis: "write_with_backup_snapshot",
+      targetId: "yamin-smol-flip-612-216-20261206",
+      titleId: "yamin-smol-flip-612-216-20261206-title",
+      label: "עלה בידי — סוד ההיפוך",
+      summary: "6.12.2026: איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי.",
+      date: "2026-12-07",
+      eventDate: "2026-12-06",
+      beforeRevision: 544,
+      witness: STATIONS_WRITE_WITNESS_20261207,
+      attribution: "תוספת לפוסט",
+      parentUnitId: "yamin-smol-2026-5787-1237-1158",
+    }),
+    Object.freeze({
+      id: "yamin-smol-yaniv-776-1335-20261206",
+      sourceSlug: "sharshar-elections-redemption-hints-draft",
+      sourceModifiedAt: "2026-11-10T16:56:00.412935Z",
+      updatedAt: "2026-12-07T03:59:33.379055Z",
+      timeBasis: "write_with_backup_snapshot",
+      targetId: "yamin-smol-yaniv-776-1335-20261206",
+      titleId: "yamin-smol-yaniv-776-1335-20261206-title",
+      label: "הימין נגד השמאל = 776",
+      summary: "הימין נגד השמאל במסתתר, ביאת המשיח ושנת הוי״ה: אותו מספר, 776. הביטוי של השנה: 1335. ו״חשך ואור״ במסתתר 776, וברגיל 541, כמו ישראל.",
+      date: "2026-12-07",
+      beforeRevision: 544,
+      witness: STATIONS_WRITE_WITNESS_20261207,
+      attribution: "תוספת לפוסט",
+      parentUnitId: "yamin-smol-2026-5787-1237-1158",
     }),
     ...[
       ["sharshar-shoes-66", "sharshar-shoes-title", "שרשר · נעליים · בן דוד = 66"],
@@ -163,10 +231,27 @@ export function orderedSourceUpdates(entries) {
     .map(({ entry }) => entry);
 }
 
+// DISPLAY ORDER OF UNITS (ZURIEL 7.12.2026, journal b9ca8e87): an independent new unit rises to the top; a substantive new station inside an existing unit
+// promotes its PARENT UNIT AS A WHOLE, so the unit is ordered by its derived last activity (the newest of itself and its stations). Pure ordering: it never
+// writes or re-dates anything (the parent keeps its own `updatedAt`, stations keep theirs), a silent text fix creates no entry and so never moves a unit,
+// and equal times keep authored order. `activityOf(item)` returns the ISO time that decides the position.
+export function orderedByActivity(items, activityOf) {
+  return (items || [])
+    .map((item, index) => ({ item, index, time: Date.parse(activityOf(item)) || 0 }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .map(({ item }) => item);
+}
+// Top-level units of one post (stations are not units), newest ACTIVITY first. Stations are left out: they ride inside their parent.
+export function orderedUnitsByActivity(postId, entries, registry = PROVEN_POST_SOURCE_UPDATES) {
+  return orderedByActivity((entries || []).filter((entry) => !entry.parentUnitId),
+    (entry) => unitActivityAt(postId, entry.targetId, registry) || entry.updatedAt);
+}
+
 export function provenSourceUpdatesFor(postId, sourceRoot) {
   const entries = PROVEN_POST_SOURCE_UPDATES[Number(postId)] || [];
   if (!sourceRoot) return [];
-  return orderedSourceUpdates(entries.filter((entry) => sourceRoot.querySelector(`[id="${entry.targetId}"]`)));
+  return orderedSourceUpdates(entries.filter((entry) => sourceRoot.querySelector(`[id="${entry.targetId}"]`) &&
+    (!entry.parentUnitId || sourceRoot.querySelector(`[id="${entry.parentUnitId}"]`))));
 }
 
 // Exact source-unit id from a URL hash, only when it names a proven unit of this post.
@@ -187,7 +272,7 @@ export function provenUpdateForHash(postId, hash = "") {
  * Missing proof, a changed source version or a hidden/draft post => no event.
  * The original post publication and ordinary source href remain separate.
  */
-export function publicProvenPostSourceUpdates(row) {
+export function publicProvenPostSourceUpdates(row, registry = PROVEN_POST_SOURCE_UPDATES) {
   const id = Number(row?.id);
   const slug = String(row?.slug || "").trim();
   if (!Number.isSafeInteger(id) || !slug || row?.home_hidden === true) return [];
@@ -196,7 +281,7 @@ export function publicProvenPostSourceUpdates(row) {
   const modifiedAt = Date.parse(String(row?.modified || ""));
   if (!Number.isFinite(modifiedAt)) return [];
 
-  const entries = PROVEN_POST_SOURCE_UPDATES[id] || [];
+  const entries = registry[id] || [];
   // A current certified source version may retain older units. They keep their
   // original event identity and addition time; a newer child never retimestamps them.
   const certifiedVersion = entries.some((entry) => entry.sourceSlug === slug &&
@@ -208,8 +293,15 @@ export function publicProvenPostSourceUpdates(row) {
     // Older units need a live body witness. Metadata-only readers certify only
     // the matching revision, never guess that historical content still exists.
     if (Date.parse(entry.sourceModifiedAt) !== modifiedAt && typeof row.content !== "string") continue;
-    if (!Number.isSafeInteger(entry.afterRevision) || !Number.isSafeInteger(entry.beforeRevision)) continue;
-    if (entry.afterRevision <= entry.beforeRevision || !/^[-a-z0-9]+$/.test(entry.targetId || "")) continue;
+    if (!Number.isSafeInteger(entry.beforeRevision) || !/^[-a-z0-9]+$/.test(entry.targetId || "")) continue;
+    // Proven by a real revision pair, OR by a complete write witness (no afterRevision then). Anything else, including a witness next to an afterRevision, is not an event.
+    const witnessed = hasWriteWitness(entry);
+    if (entry.witness && !witnessed) continue; // a witness that is incomplete or sits next to an afterRevision proves nothing, and the afterRevision cannot be trusted beside it
+    if (!witnessed && (!Number.isSafeInteger(entry.afterRevision) || entry.afterRevision <= entry.beforeRevision)) continue;
+    // A station never stands without its parent unit: unregistered parent, or (when the body is loaded) a missing parent fragment, hides the station.
+    if (entry.parentUnitId && !stationParentRegistered(entries, entry)) continue;
+    if (entry.parentUnitId && typeof row.content === "string" &&
+        !row.content.includes(`id="${entry.parentUnitId}"`) && !row.content.includes(`id='${entry.parentUnitId}'`)) continue;
     // If a caller DID load live source HTML, require the original fragment.
     // Public feed readers don't download all article bodies for this decision:
     // the exact owner-certified modified/version tuple is the bounded witness.
@@ -218,18 +310,20 @@ export function publicProvenPostSourceUpdates(row) {
         !row.content.includes(`id='${entry.targetId}'`)) continue;
     const sourceRef = `posts:${id}`;
     const fragmentRef = `${sourceRef}#${entry.targetId}`;
-    const eventKey = `${fragmentRef}@revision:${entry.afterRevision}`;
+    const eventKey = witnessed ? `${fragmentRef}@backup:${entry.witness.backupRevision}` : `${fragmentRef}@revision:${entry.afterRevision}`;
     events.push({
       kind: "source_fragment_revision",
       sourceRef,
       fragmentRef,
       eventKey,
-      revision: entry.afterRevision,
+      revision: witnessed ? entry.witness.backupRevision : entry.afterRevision,
+      ...(witnessed ? { proof: "write_witness" } : {}),
       label: entry.label,
       at: new Date(Date.parse(entry.updatedAt)).toISOString(),
       targetId: entry.targetId,
       targetHref: publicPostUnitHref(row, entry.targetId) || publicPostHref(row, { hash: encodeURIComponent(entry.targetId) }),
       attribution: entry.attribution,
+      ...(entry.parentUnitId ? { parentUnitId: entry.parentUnitId, parentFragmentRef: `${sourceRef}#${entry.parentUnitId}` } : {}),
     });
   }
   return events;
@@ -274,3 +368,63 @@ export function plainDayLabel(day) {
 export const registeredUnitIds = (postId) => (PROVEN_POST_SOURCE_UPDATES[Number(postId)] || []).map((entry) => entry.targetId);
 // Amendments recorded for a registered unit (data only).
 export const unitAmendments = (postId, unitId) => (PROVEN_POST_SOURCE_UPDATES[Number(postId)] || []).find((entry) => entry.targetId === unitId)?.amendments || [];
+
+// ---- Stations (see header). Pure helpers over the registry; no new truth, no new date. ----
+const stationParentRegistered = (entries, entry) => entries.some((other) => other !== entry && other.targetId === entry.parentUnitId && !other.parentUnitId);
+
+// Entries of a post that are units in their own right (not stations).
+export const topLevelUpdates = (entries) => (entries || []).filter((entry) => !entry.parentUnitId);
+
+// The stations of one unit, NEWEST first inside their parent (ZURIEL 7.12.2026, b9ca8e87: the newest discovery on top, its predecessors after it).
+// Only stations whose parent is a registered top-level unit of the same post.
+export function unitStationsFor(postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) {
+  const entries = registry[Number(postId)] || [];
+  const parent = entries.find((entry) => entry.targetId === unitId && !entry.parentUnitId);
+  if (!parent) return [];
+  return entries.filter((entry) => entry.parentUnitId === unitId)
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => Date.parse(b.entry.updatedAt) - Date.parse(a.entry.updatedAt) || a.index - b.index)
+    .map(({ entry }) => entry);
+}
+
+// The parent entry of a station (or null for a unit / an orphan).
+export const parentEntryOf = (postId, entry, registry = PROVEN_POST_SOURCE_UPDATES) => entry?.parentUnitId
+  ? (registry[Number(postId)] || []).find((other) => other.targetId === entry.parentUnitId && !other.parentUnitId) || null
+  : null;
+
+// Derived "last activity" of a unit = the newest of its own addition and its stations. It is NEVER written back: the unit keeps its own `updatedAt`.
+export function unitActivityAt(postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) {
+  const entries = registry[Number(postId)] || [];
+  const own = entries.find((entry) => entry.targetId === unitId && !entry.parentUnitId);
+  if (!own) return null;
+  const times = [own, ...unitStationsFor(postId, unitId, registry)].map((entry) => Date.parse(entry.updatedAt)).filter(Number.isFinite);
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
+}
+
+// Registry integrity for stations. Returns a list of problems (empty = sound). Used by tests, never at runtime.
+export function stationRegistryIssues(registry = PROVEN_POST_SOURCE_UPDATES) {
+  const issues = [];
+  for (const [postId, entries] of Object.entries(registry)) {
+    const ids = new Map();
+    for (const entry of entries) {
+      if (ids.has(entry.targetId)) issues.push(`${postId}:${entry.targetId} duplicate targetId`);
+      ids.set(entry.targetId, entry);
+    }
+    for (const entry of entries) {
+      if (!entry.parentUnitId) continue;
+      const parent = ids.get(entry.parentUnitId);
+      if (!parent) issues.push(`${postId}:${entry.targetId} parent ${entry.parentUnitId} is not registered`);
+      else if (parent.parentUnitId) issues.push(`${postId}:${entry.targetId} parent is itself a station (one level only)`);
+      else if (Date.parse(entry.updatedAt) < Date.parse(parent.updatedAt)) issues.push(`${postId}:${entry.targetId} predates its parent`);
+      if (entry.amendments?.length) issues.push(`${postId}:${entry.targetId} a station carries no amendments`);
+    }
+    for (const entry of entries) {
+      if (entry.witness && !hasWriteWitness(entry)) issues.push(`${postId}:${entry.targetId} write witness is incomplete, mismatched with its backup, or sits next to an afterRevision`);
+    }
+  }
+  return issues;
+}
+
+// Ids of the stations of a post (entries with `parentUnitId`). Placement code uses it to leave a station INSIDE its parent: a station is never marked as a unit
+// and never moved out to the top of the post. Pure; an unknown post has none.
+export const stationIdsFor = (postId, registry = PROVEN_POST_SOURCE_UPDATES) => new Set((registry[Number(postId)] || []).filter((entry) => entry.parentUnitId).map((entry) => entry.targetId));

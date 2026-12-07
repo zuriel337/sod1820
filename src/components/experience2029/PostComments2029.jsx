@@ -4,6 +4,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { getCommentsByPostId } from "../../lib/supabaseApi2029.js";
 import { mergePostComments, postCommentAuthorHref, readPostCommentArchive, readPostCommunityComments } from "./postComments2029.js";
+import VerifiedMark2029 from "../community2029/VerifiedMark2029.jsx";
 import "./royal2029.css";
 import "./postComments2029.css";
 
@@ -53,7 +54,7 @@ export default function PostComments2029({ postId, postWpId = null, href = "", t
           data-comment-parent={comment.parentId || undefined}
         >
           <header>{(() => { const name = comment.author || "חבר הקהילה", href = comment.authorKey ? postCommentAuthorHref(comment.authorKey) : null;
-            return href ? <Link className="sod29-post-comment-author" to={href} title={`מי זה ${name}`}><strong>{name}</strong></Link> : <strong>{name}</strong>; })()}{comment.pending ? <em className="sod29-post-comment-pending">ממתינה לאישור</em> : null}{comment.date ? <time dateTime={comment.date}>{dateFormat.format(new Date(comment.date))}</time> : null}</header>
+            return href ? <Link className="sod29-post-comment-author" to={href} title={`מי זה ${name}`}><strong>{name}</strong></Link> : <strong>{name}</strong>; })()}{comment.verified ? <VerifiedMark2029 className="sod29-post-comment-verified" /> : null}{comment.pending ? <em className="sod29-post-comment-pending">ממתינה לאישור</em> : null}{comment.date ? <time dateTime={comment.date}>{dateFormat.format(new Date(comment.date))}</time> : null}</header>
           {comment.parentId ? <span className="sod29-post-comment-parent">↩ תגובה לתגובה קודמת</span> : null}
           <p dir="auto">{comment.text}</p>
         </li>)}

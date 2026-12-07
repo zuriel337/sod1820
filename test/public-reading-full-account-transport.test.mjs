@@ -307,6 +307,19 @@ test('published CSP admits the original OpenWeb service while retaining object/f
 });
 
 
+test('Community like additions and removals forward the verified account token',async()=>{
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ for (const action of ['on','off']) {
+  const w=worker({role:'user',anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({community_likes:7,community_liked_by_me:action==='on'})});
+  const body={p_id:b,p_emoji:'👍',p_visitor:'community-registered-like:'+action};
+  const r=await w.request(path,{body});
+  assert.equal(r.status,200);
+  assert.equal((await r.json()).community_liked_by_me,action==='on');
+  const mutation=w.calls.find(req=>req.url.endsWith(path));
+  assert.equal(mutation.headers.get('authorization'),'Bearer '+token());
+  assert.deepEqual(await mutation.json(),body);
+ }
+});
 test('unregistered repeatable likes use public context and the anonymous counter path on every press',async()=>{
  let count=0;
  const w=worker({role:'user',authError:true,anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({likes:7,community_likes:++count})});
@@ -324,6 +337,32 @@ test('guest repeatable mode cannot broaden emoji, body shape or nonpublic target
  for(const body of [{p_id:b,p_emoji:'🔥',p_visitor:'community-repeatable-like'},{p_id:b,p_emoji:'👍',p_visitor:'other'},{p_id:b,p_emoji:'👍',p_visitor:'community-repeatable-like',user_id:a}])
   assert.equal((await w.request('/rest/v1/rpc/toggle_contribution_reaction',{jwt:token(a,'anon'),body})).status,403);
  assert.equal(w.calls.filter(r=>r.url.endsWith('/toggle_contribution_reaction')).length,0);
+});
+
+test('named likes reject guests, anonymous sessions, other actions and nonpublic targets',async()=>{
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ const body={p_id:b,p_emoji:'👍',p_visitor:'community-registered-like:on'};
+ for (const [options, input, publicTarget] of [
+  [{}, {body,jwt:token(a,'anon')}, true],
+  [{isAnonymous:true}, {body}, true],
+  [{}, {body}, false],
+  [{}, {body:{...body,p_emoji:'🔥'}}, true],
+  [{}, {body:{...body,user_id:a}}, true],
+ ]) {
+  const w=worker({...options,anonKey:'public-synthetic',fetchAction:()=>json(publicTarget?[{id:b}]:[])});
+  assert.equal((await w.request(path,input)).status,403);
+  assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,0);
+ }
+});
+test('guests can request one paged public Community liker list on demand', async()=>{
+ const path='/rest/v1/rpc/community_like_accounts_v1';
+ const w=worker({authError:true,anonKey:'public-synthetic',fetchAction:()=>json({total:1,names:['חבר הקהילה'],liked_by_me:false})});
+ const result=await w.request(path,{jwt:token(a,'anon'),body:{p_id:b,p_page:0}});
+ assert.equal(result.status,200);
+ assert.deepEqual(await result.json(),{total:1,names:['חבר הקהילה'],liked_by_me:false});
+ for (const body of [{p_id:b,p_page:-1},{p_id:b,p_page:10001},{p_id:b,p_page:0,user_id:a},{p_id:'bad-id',p_page:0}])
+  assert.equal((await w.request(path,{jwt:token(a,'anon'),body})).status,403);
+ assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,1);
 });
 
 test('a registered Community dislike sends the verified account token to the existing RPC', async () => {

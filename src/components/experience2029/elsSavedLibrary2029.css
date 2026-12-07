@@ -57,7 +57,35 @@
 .els29-saved-record{display:grid;gap:10px;padding:18px;margin-block:18px;border:1px solid var(--s29-line);border-radius:16px;background:var(--s29-panel-soft)}
 .els29-saved-record p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.els29-saved-record h2{margin:0}
 .els29-saved-record img{max-width:100%;max-height:420px;object-fit:contain}
-.els29-native-save{display:flex;flex-direction:column;gap:16px;min-height:100%}.els29-native-save form{display:flex;flex-direction:column;flex:1 1 auto;gap:12px}.els29-native-save-actions{position:sticky;inset-block-end:0;z-index:1;display:grid;gap:8px;margin-block-start:auto;padding-block:8px;background:var(--s29-panel)}
+.els29-native-save{display:flex;flex-direction:column;flex:1;min-block-size:0}
+.els29-native-save[hidden]{display:none}
+.els29-native-save form{display:flex;flex-direction:column;gap:12px}
+.els29-native-save-actions{flex:none;display:grid;gap:6px;padding:8px 10px;border-block-start:1px solid var(--s29-line);background:var(--s29-panel)}
+.els29-native-save-actions .r29-btn{min-block-size:44px;justify-content:center}
+.els29-native-save-body>p,.els29-native-save-actions .r29-hint{margin:0}
+.els29-native-saved-publication>summary{min-block-size:44px;align-content:center;cursor:pointer}
+@media(max-width:980px){
+  .els29-native-classic:not(.is-fullscreen) .els29-native-layout .els29-native-panel-wrap.has-save-panel:not([hidden]){
+    position:fixed;
+    inset:auto 8px var(--els29-keyboard-inset,calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px) + 8px));
+    inline-size:auto;
+    max-block-size:min(560px,calc(var(--els29-keyboard-available,100dvh) - var(--s29-header-height,68px) - 12px),calc(100dvh - var(--s29-header-height,68px) - var(--s29-island-clearance,104px) - env(safe-area-inset-bottom,0px) - 16px));
+    display:flex;
+    flex-direction:column;
+    z-index:60;
+  }
+  /* The discovery panel stays open (only its header strip shows) while the save sheet takes the room; closing discovery here was the 7.12.2026 acceptance finding. */
+  .els29-native-classic:not(.is-fullscreen) .has-save-panel>.els29-discovery-inspector{flex:none;max-block-size:48px;overflow:hidden}
+  /* While the on-screen keyboard is up the sheet needs every pixel to keep «שמור» reachable; the panel keeps its state and returns with the keyboard closed. */
+  [style*="--els29-keyboard-inset"] .has-save-panel>.els29-discovery-inspector{display:none}
+  .els29-native-classic:not(.is-fullscreen) .has-save-panel>.els29-native-context-panel{
+    flex:1;block-size:auto;min-block-size:0;overflow:hidden;
+  }
+  .els29-native-save-body,.els29-native-save form{gap:8px}
+  .els29-native-save-body .els29-native-muted,.els29-native-save-body .els29-local-draft{font-size:14px;line-height:1.5}
+  .els29-native-save-body textarea.r29-input{min-block-size:72px;block-size:84px}
+  .els29-native-save-actions .r29-check{min-block-size:44px;padding:4px 8px;font-size:14px}
+}
 .els29-native-save-result{display:grid;gap:9px;padding:12px;border:1px solid var(--s29-line-strong);border-radius:12px}
 
 .els29-library-owner{display:grid;gap:10px;padding:0 20px 20px;border-top:1px solid var(--s29-line);padding-top:14px}
