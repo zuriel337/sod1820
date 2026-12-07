@@ -1,0 +1,24 @@
+-- PROPOSAL ONLY · NOT RUN · requires ZURIEL's explicit approval of this exact file (sha256 recorded in README.md).
+-- Anchors Design V2 §14.15 (PR #1680) in project_codex 4 (publishing_conventions) and 37 (reality stream master V3).
+-- Guards: each UPDATE applies only to the exact current body (md5) and fails (0 rows) otherwise. Nothing else is touched.
+-- Pre-state: id 4 md5 c158e56836a7028ab951aa744c547198 (81918 chars) · id 37 md5 45319391845f3a04de2d5d16f51a3d29 (726572 chars).
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE project_codex SET
+    body = body || E'\n\n—— FUTURE DESIGN TARGET · 07.12.2026 · החלטת בעלים (ZURIEL) · EXTEND_EXISTING ——\n0. הגרסה המתקדמת של העיצוב (Design V2 §14.15) היא **יעד המוצר העתידי**, ואינה העיצוב שבייצור. היא לא תוחל על פוסט לפני מימוש, אישור ושחרור לפי השערים הקיימים. עד אז LIVE CONTENT UNITS לעיל חל על מה שבייצור.\n1. **יעד הגימטריה:** ביטוי ומספר הם שני קישורים נפרדים; היעד בתצוגה הוא החלונית הקיימת (`shell.openNumber`) עם אותו הקשר; כתובת השיתוף והחזרה הקנונית נשארת `/number/<N>?focus=&method=`; שיטה מוצגת רק כשאינה רגיל (הבהרה, לא החלפה).\n2. סעיפים 0–9 של LIVE CONTENT UNITS נשמרים כמות שהם.\nמקור: Design V2 §14.15 (PR #1680). אישור הנוסח אינו אישור מיזוג או פריסה.\n—— END FUTURE DESIGN TARGET ——\n',
+    updated_at = now()
+  WHERE id = 4 AND md5(body) = 'c158e56836a7028ab951aa744c547198';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 4: guard failed (rows=%)', n; END IF;
+
+  UPDATE project_codex SET
+    body = replace(body,
+      '| DEC-FUTURE-001 | IDEA | 3D/VR ועדשות עתידיות משתמשים באותן זהויות; אינם דרישת חבילת המימוש הנוכחית. | §26 |',
+      '| DEC-FUTURE-001 | IDEA | 3D/VR ועדשות עתידיות משתמשים באותן זהויות; אינם דרישת חבילת המימוש הנוכחית. עודכן 7.12.2026: מותר בחופש יצירתי תחום במשטחי רשת ההתגלות (Design V2 §14.15 סעיף 8, אחרי מיזוג באישור); אינו דרישה בחבילה הנוכחית; ללא איסור גורף. | §26 |')
+    || E'\n\n#### DEC-337-FUTURE-DESIGN-TARGET-20261207 — העיצוב המתקדם הוא יעד המוצר העתידי · החלטת ZURIEL 7.12.2026 / APPROVED PRODUCT DIRECTION — NOT IMPLEMENTED\n- הגרסה המתקדמת שהוצגה במוקאפים (חזית גילוי חיה, יחידות תוכן חיות, "העת הזאת", זרם המציאות, הטיקר, גימטריות לחיצות, חופש יצירתי חזותי כולל עומק ותלת־ממד בתנאים) היא **יעד המוצר**; הייצור שומר את העיצוב הנוכחי עד מימוש, אישור ושחרור לפי השערים. אין קיבוע של העיצוב הישן רק משום שהוא בייצור, ואין התחלת מימוש מכוח רישום זה.\n- הנוסח החוזי: Design V2 §14.15 (PR #1680). ההחרגה של אנימציית הפתיחה האמנותית נשמרת כברירת מחדל: אחת בפוסט האחרון בבית (DEC-337-LIVING-DESIGN-20261203 §ד); הרחבה בהחלטה נפרדת. טיקר עם בקרי השהיה והתחלה נחשב מופעל־משתמש; מוקד אמביינטי אחד (§10.5).\n- כפילות רשימה/מפה בבית: כלל נפרד בשלב הבא, ללא ריקון המפה.\n- אין שינוי בקוד, במסד המוצר, בדגלים, בהרשאות או בשחרור מכוח הרישום.\n',
+    updated_at = now()
+  WHERE id = 37 AND md5(body) = '45319391845f3a04de2d5d16f51a3d29';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 37: guard failed (rows=%)', n; END IF;
+END $$;
