@@ -17,7 +17,6 @@ import { thumb } from "../../lib/img.js";
 import { stripHtml } from "../../lib/format.js";
 import { publicPostHref } from "../../lib/publicPostUrls.js";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
-import { homeIdentityKeys } from "../../lib/research/homeIdentity2029.js";
 import { HOME_LIVING_COPY_HE as T } from "../../lib/homeLivingCopy2029.js";
 import {
   treasureCards, treasureHeadline, gematriaIntakes, streamEntries, STREAM_KINDS, numberThread, orbRanks, layersOfValue, numberHref,
@@ -268,18 +267,17 @@ function GemGroup({ group }) {
 function Stream({ own, external, onOpenNow }) {
   const [ref, admitted] = useAdmitted();
   const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
+  const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
   const [filter, setFilter] = useState("all");
   const [shown, setShown] = useState(8);
-  // Or HaGeula has its own section (below); the posts have the "עדכונים אחרונים" list (above): the stream carries the gematria intakes, the outside sources and the new site discoveries.
-  const entries = useMemo(() => streamEntries({ own, external, gem: gem.data || [], orGeula: [] }), [own, external, gem.data]);
+  const entries = useMemo(() => streamEntries({ own, external, gem: gem.data || [], orGeula: orGeula.data || [] }), [own, external, gem.data, orGeula.data]);
   const list = entries.filter(row => filter === "all" || row.kind === filter);
-  const kinds = STREAM_KINDS.filter(([key]) => key === "all" || entries.some(row => row.kind === key));
   return <section ref={ref} className="hl29-sc hl29-stream" id="hl29-stream" aria-label={T.streamTitle} data-home-living="stream">
     <Head eyebrow={<><span className="hl29-pulse-dot" aria-hidden="true" /> {T.streamEyebrow}</>} title={T.streamTitle}>
       <Bell topic="stream:reality" source="home_living_stream" label={T.follow.stream} on={T.follow.streamOn} why={T.follow.streamWhy} />
     </Head>
     <div className="hl29-flt" role="group" aria-label={T.streamFilters}>
-      {kinds.map(([key, label]) => <button key={key} type="button" className="r29-chip" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(8); }}>{label}</button>)}
+      {STREAM_KINDS.map(([key, label]) => <button key={key} type="button" className="r29-chip" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(8); }}>{label}</button>)}
     </div>
     <ol className="hl29-spine" aria-live="polite">
       {list.slice(0, shown).map(row => <li key={row.id} className={`is-${row.kind}`} data-home-living-stream-kind={row.kind}>
@@ -289,7 +287,7 @@ function Stream({ own, external, onOpenNow }) {
           ? <GemGroup group={row.group} />
           : <Anchor className="hl29-row-link" href={row.href}>{row.thumb ? <Pic src={row.thumb} slot="compact" className="hl29-th" /> : null}<b>{clean(row.title)}</b></Anchor>}
       </li>)}
-      {!list.length ? <li className="hl29-empty">{admitted && gem.status === "loading" ? T.loading : T.streamEmpty}</li> : null}
+      {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}
     </ol>
     {list.length > shown ? <button type="button" className="hl29-moreb r29-btn is-quiet" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
     {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
@@ -346,19 +344,14 @@ function Calculator() {
 }
 
 /* ───────────────────────── pulse ───────────────────────── */
-function Pulse({ systemPulse, shownKeys = null }) {
+function Pulse({ systemPulse }) {
   const [ref, admitted] = useAdmitted();
   const pulse = useReader(admitted, async () => (await import("../../lib/researchPulse2029.js")).readAdaptivePulse());
   const [mod, setMod] = useState(null);
   useEffect(() => { if (admitted) import("../../lib/researchPulse2029.js").then(setMod).catch(() => {}); }, [admitted]);
   const data = pulse.data?.data || null;
   const numbers = useMemo(() => mod && data ? orbRanks(mod.recentNumbers2029(Array.isArray(data.numbers) ? data.numbers : []).map(item => item?.n).filter(n => Number.isSafeInteger(n) && n > 0), { max: 6 }) : [], [mod, data]);
-  // "הדפים שקוראים" never repeats a card the page already drew above (one duplicate rule: homeIdentity2029.js).
-  const content = useMemo(() => {
-    if (!mod || !data || !Array.isArray(data.content)) return { items: [], levels: new Map() };
-    const fresh = data.content.filter(item => !shownKeys || !homeIdentityKeys({ href: item?.href }).some(key => shownKeys.has(key))).slice(0, 6);
-    return { items: fresh, levels: mod.pulseLevels2029(fresh) };
-  }, [mod, data, shownKeys]);
+  const content = useMemo(() => mod && data && Array.isArray(data.content) ? { items: data.content.slice(0, 6), levels: mod.pulseLevels2029(data.content.slice(0, 6)) } : { items: [], levels: new Map() }, [mod, data]);
   const corpus = Number(systemPulse?.corpusTotal), added = Number(systemPulse?.corpusAdded7d);
   const bars = { high: 5, mid: 3, low: 1 };
   return <section ref={ref} className="hl29-sc hl29-pulse" id="hl29-pulse" aria-label={T.pulseEyebrow} data-home-living="pulse">
@@ -499,47 +492,34 @@ function useHeightMemory(rootRef) {
 }
 
 /* ───────────────────────── composition ───────────────────────── */
-// The page order (ZURIEL 7.12.2026): the opening and search · the seven latest Posts · the reality map · "העת הזאת" (the discovery chain and ticker) · the flagship videos ·
-// the royal treasure (and the featured Post) · the calculator, the number of the day, 1237 and the number thread · the reality stream · the Bible cipher · Or HaGeula ·
-// Dimension Five · the world, the researchers and the writers · more on the site · the site pulse and the week · the signup and the place where the visitor stopped.
-// Everything the composition owns arrives as a slot (React nodes); each slot is one capability, drawn once. The duplicate rule lives in homeIdentity2029.js.
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
   archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null,
-  latestUpdates = null, nowConnections = null, numberOfDay = null, dimensionFive = null, worldExtras = null, moreOnSite = null, pulseTail = null, signup = null, shownKeys = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    <Opening lead={null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
-    {latestUpdates || buildingNote}
+    <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
+    {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
     <ThisTime />
-    {nowConnections}
     <Videos videos={videoModels} href={videosHref} />
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
-    {featured ? <section className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
-    <Calculator />
-    {numberOfDay}
-    <Revelation />
-    <Thread />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
-    <Ciphers elsEntry={elsEntry} />
+    <Thread />
+    <Calculator />
+    <Pulse systemPulse={systemPulse} />
     {orGeulaOpen ? <OrGeula /> : null}
-    {dimensionFive}
+    <Revelation />
     <World notable={notable} notableLoading={notableLoading} people={people} worldOpen={worldOpen} corePublic={corePublic} onNear={onWorldNear} />
-    {worldExtras}
-    {otherSeries}
+    {continuity || otherSeries ? <section className="hl29-sc hl29-cont" aria-label={T.contTitle} data-home-living="continuity">
+      <Head eyebrow={T.contEyebrow} title={T.contTitle} />{continuity}{otherSeries}</section> : null}
+    <Ciphers elsEntry={elsEntry} />
     <Gate />
-    {moreOnSite}
-    <Pulse systemPulse={systemPulse} shownKeys={shownKeys} />
-    {pulseTail}
-    {continuity ? <section className="hl29-sc hl29-cont" aria-label={T.contTitle} data-home-living="continuity">
-      <Head eyebrow={T.contEyebrow} title={T.contTitle} />{continuity}</section> : null}
-    {signup}
+    {featured ? <section className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
     <Contact />
   </div>;
 }

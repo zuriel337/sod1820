@@ -9,13 +9,11 @@ const css = readFileSync(new URL("../src/components/experience2029/postLatestUpd
 const homeCss = readFileSync(new URL("../src/components/experience2029/homeComposition2029.css", import.meta.url), "utf8");
 
 test("the order: opening, the band (updates + flagship), then the tools, then the rest as before", () => {
-  // The classic layout is the LAST return of the composition (the living layout returns earlier, in its own order).
-  const classic = home.slice(home.lastIndexOf('data-experience-capability="home-composition"'));
-  const at = text => classic.indexOf(text);
-  const order = ['className="h29-band"', "<HomeOpening onNavigate", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", "<HomeTools2029 calculator={calculator}", "h29-stream-slot", 'title="אוצר המלוכה"'].map(at);
+  const at = text => home.indexOf(text);
+  const order = ['className="h29-band"', "<HomeOpening onNavigate", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", '<Section label="כלים וכניסות">', "h29-stream-slot", 'title="אוצר המלוכה"'].map(at);
   assert.ok(order.every(index => index > 0), "every block exists once");
   assert.deepEqual([...order], [...order].sort((a, b) => a - b), "in the recommended order");
-  assert.equal((home.match(/<Section label="כלים וכניסות">/g) || []).length, 1, "the tools section is one component, used by both layouts");
+  assert.equal((home.match(/<Section label="כלים וכניסות">/g) || []).length, 1, "the tools section was moved, not copied");
 });
 
 test("the Home shows five updates in one column; a Post still shows ten in two", () => {
