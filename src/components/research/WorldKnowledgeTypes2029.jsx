@@ -17,6 +17,7 @@ import { buildPublicCipherContentProjection, buildPublicLanguageContentProjectio
 import { fetchWorldLanguageTriageProjection } from "../../lib/research/worldLanguageTriageProjection.js";
 import { fetchWorldPublicBookContent } from "../../lib/research/worldBookContentProjection.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 export const WORLD_KNOWLEDGE_OPTIONS = Object.freeze([
   { key: WORLD_KNOWLEDGE_KIND.NUMBERS, label: "מספרים ומילים", description: "מספרים, מילים וביטויים" },
@@ -206,7 +207,7 @@ function SpatialShelf({ projection }) {
         </div>
         <ol className="sod29-world-spatial-layers">
           <li><strong>מקור</strong><span>{card.text?.ref || "ממצא צבי"}</span></li>
-          <li><strong>גימטריה</strong><span>{card.gematria.map(([label, value]) => `${label} = ${value}`).join(" · ")}</span></li>
+          <li><strong>גימטריה</strong><span>{card.gematria.map(([label, value], at) => <React.Fragment key={at}>{at ? " · " : null}<GemExpression2029 phrase={label} value={value}>{label}</GemExpression2029> = <GemValue2029 value={value} phrase={label} /></React.Fragment>)}</span></li>
           <li><strong>מבנה</strong><span>{card.operations.map((operation) => operation.expression).join(" · ")}</span></li>
           <li><strong>צורה</strong><span>{card.form}{card.dimension ? ` · ${card.dimension}` : ""}</span></li>
         </ol>
@@ -297,7 +298,7 @@ function LanguageShelf({ projection, query }) {
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
       <small>{languageStateLabel(row)} · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
       <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : " · מקור תרגום חסר"}</p>
-      {row.gematriaHebrew != null ? <span>ערך שמור: {row.gematriaHebrew}{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
+      {row.gematriaHebrew != null ? <span>ערך שמור: <GemValue2029 value={row.gematriaHebrew} phrase={row.hebrew} method={row.method || null}>{row.gematriaHebrew}</GemValue2029>{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
     </article>)}</div>
   </section>;
 }

@@ -524,6 +524,7 @@ function ProExperience() {
         tag="הפירוק מגיע מהמנוע"
         expression={canonicalSelection.expression}
         methodLabel={canonicalSelection.methodLabel}
+        methodKey={canonicalSelection.methodKey ?? null}
         value={fmt(canonicalSelection.resultValue)}
         ledgerState={ledgerState}
       />

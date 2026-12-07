@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchWorldFindingReviewPage, fetchWorldGematriaReviewPage, fetchWorldInsightReviewPage } from "../../lib/research/worldFindingReviewClient.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import ConvergenceRatings2029 from "../experience2029/ConvergenceRatings2029.jsx";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PAGE = 40;
@@ -898,9 +899,9 @@ export default function WorldAllResearchTable({ state }) {
           </div>
           <div className="sod29-world-all-research-list">{languageQueue.data.rows.map((row) => <article className="sod29-world-all-research-row" key={row.id}>
             <div className="sod29-world-all-research-row-head"><div className="sod29-world-all-research-tags"><span>{row.language}</span><span>{row.relationshipType}</span><span>{row.status === "approved" ? "מאושר" : row.status}</span></div><span>{LANGUAGE_QUEUE_LABELS[row.state]}</span></div>
-            <strong>{row.hebrew} ↔ <span dir="ltr">{row.foreignWord}</span></strong>
+            <strong><GemExpression2029 phrase={row.hebrew} value={row.gematriaHebrew} method={row.method || null}>{row.hebrew}</GemExpression2029> ↔ <span dir="ltr">{row.foreignWord}</span></strong>
             <div className="sod29-world-finding-measures" aria-label="צירי גשר שפה נפרדים">
-              <div><small>ערך עברי</small><strong>{row.gematriaHebrew ?? "אין נתון"}</strong></div>
+              <div><small>ערך עברי</small><strong><GemValue2029 value={row.gematriaHebrew} phrase={row.hebrew} method={row.method || null}>{row.gematriaHebrew ?? "אין נתון"}</GemValue2029></strong></div>
               <div><small>שיטה</small><strong>{row.method || "אין נתון"}</strong></div>
               <div><small>רמת ראיות</small><strong>{row.evidenceLevel || "אין נתון"}</strong></div>
               <div><small>מקור תרגום</small><strong>{row.translationSource || "אין נתון"}</strong></div>

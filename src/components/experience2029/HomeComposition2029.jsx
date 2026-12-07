@@ -31,6 +31,7 @@ const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
 import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
@@ -233,15 +234,18 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], wi
   const leadIndex = teaser ? famAll.rows.findIndex(row => row.item && row.item.sourceRef === teaser.sourceRef) : -1;
   const attached = leadIndex >= 0;
   const famView = attached ? { ...famAll, rows: [famAll.rows[leadIndex], ...famAll.rows.filter((_, index) => index !== leadIndex)] } : famAll;
-  const sample = teaser ? <Link className="h29-series-teaser h29-card-open" to={teaser.href} data-home-series-teaser={teaser.sourceRef} aria-label={`${teaser.text}. מתוך הפוסט: ${teaser.sourceTitle}`}>
-      <span className="h29-teaser-kicker">{attached ? `דוגמה מ${famView.rows[0].label}` : "דוגמית מהסדרה"}{teaser.step ? ` · ${teaser.step}` : ""}</span>
-      <span className="h29-teaser-tiles" dir="ltr" aria-hidden="true">
-        {teaser.tiles.map((tile, index) => <i key={index} style={{ "--i": index }}>{tile.letter}<small>{tile.value}</small></i>)}
-        <b className="h29-teaser-total">= {teaser.total}</b>
+  // The sample is a card that opens its source Post (the Link stretches over the card) and, since ZURIEL 7.12.2026, its expression and its total are the one shared
+  // controls above that link (a control is never nested inside a link). The sample is the Post's own English quote: no method is passed (it is not in the registry).
+  const sampleExpression = String(teaser?.highlight || "").split("=")[0].trim();
+  const sample = teaser ? <div className="h29-series-teaser h29-card-open" data-home-series-teaser={teaser.sourceRef}>
+      <Link className="h29-teaser-kicker h29-teaser-cover" to={teaser.href} aria-label={`${teaser.text}. מתוך הפוסט: ${teaser.sourceTitle}`}>{attached ? `דוגמה מ${famView.rows[0].label}` : "דוגמית מהסדרה"}{teaser.step ? ` · ${teaser.step}` : ""}</Link>
+      <span className="h29-teaser-tiles" dir="ltr">
+        {teaser.tiles.map((tile, index) => <i key={index} style={{ "--i": index }} aria-hidden="true">{tile.letter}<small>{tile.value}</small></i>)}
+        <b className="h29-teaser-total">= <GemValue2029 value={teaser.total} phrase={sampleExpression} /></b>
       </span>
-      <strong className="h29-teaser-line" aria-hidden="true"><bdi dir="ltr">{teaser.highlight}</bdi></strong>
+      <strong className="h29-teaser-line"><bdi dir="ltr"><GemExpression2029 phrase={sampleExpression} value={teaser.total} /> = <GemValue2029 value={teaser.total} phrase={sampleExpression} /></bdi></strong>
       <small className="h29-teaser-source" aria-hidden="true">מתוך הפוסט: {teaser.sourceTitle}{teaser.methodNote ? ` · ${teaser.methodNote}` : ""}</small>
-    </Link> : null;
+    </div> : null;
   return <article className={`h29-series-card is-primary h29-rm${open ? " has-list" : ""}${attached ? " is-attached" : ""}`} data-home-series={spec.key} data-home-series-primary="true">
     <header className="h29-rm-id" data-home-rm-identity="true">
       <img className="h29-rm-logo" src={BRAND_LOCKUP_NAV_2029.src} width={BRAND_LOCKUP_NAV_2029.width} height={BRAND_LOCKUP_NAV_2029.height} alt="" decoding="async" draggable="false" />

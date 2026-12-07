@@ -1271,7 +1271,7 @@
 }
 .sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-pulse-row span,
 .sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-loading.is-inline{font-size:var(--sod29-number-support,14px)}
-.sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-crossing-more button{min-height:62px}
+.sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-crossing-more button:not(.sod29-number-v10-crossing-cover),.sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-crossing-more .sod29-number-v10-crossing-card{min-height:62px}
 .sod29-number-page .sod29-number-core2029.is-page .sod29-number-v10-crossing-more strong{
   font-size:var(--sod29-number-text,16px);
   line-height:1.3;

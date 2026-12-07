@@ -29,8 +29,10 @@ export function useGemOpen2029({ phrase = null, value = null, method = null } = 
 const press = open => event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } };
 
 /** The expression of a finding as a control. Without an exact number to open, it stays plain text. */
-export function GemExpression2029({ phrase, value = null, method = null, children = null, phraseAttr = null, ...rest }) {
-  const open = useGemOpen2029({ phrase, value, method });
+export function GemExpression2029({ phrase, value = null, method = null, children = null, phraseAttr = null, onOpen = null, ...rest }) {
+  const shellOpen = useGemOpen2029({ phrase, value, method });
+  // `onOpen`: a host whose expression has its OWN in-place opening (the Number page's lens, a topic row) keeps it; the control, the keyboard and the look stay the shared ones.
+  const open = typeof onOpen === "function" ? onOpen : shellOpen;
   const live = gemInteger2029(value) != null;
   const shown = children ?? phrase;
   if (!live) return <>{shown}</>;
@@ -39,8 +41,9 @@ export function GemExpression2029({ phrase, value = null, method = null, childre
 }
 
 /** The number of a finding as a control (its expression and method travel with it). Not an exact integer: plain text. */
-export function GemValue2029({ value, phrase = null, method = null, children = null, ...rest }) {
-  const open = useGemOpen2029({ phrase, value, method });
+export function GemValue2029({ value, phrase = null, method = null, children = null, onOpen = null, ...rest }) {
+  const shellOpen = useGemOpen2029({ phrase, value, method });
+  const open = typeof onOpen === "function" ? onOpen : shellOpen;
   const exact = gemInteger2029(value);
   const shown = children ?? value;
   if (exact == null) return <>{shown}</>;

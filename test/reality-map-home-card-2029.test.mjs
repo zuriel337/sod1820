@@ -20,8 +20,10 @@ await build({ stdin: { contents: `
   import React, {useState,useEffect,useMemo,useCallback,useRef} from 'react';
   import {CONTENT_SERIES_2029} from './src/lib/research/contentSeries2029Identity.js';
   import {seriesHomeTeaser2029, seriesHomeFamilies2029, seriesFamilyRows2029} from './src/lib/research/contentSeries2029Projection.js';
+  import {GemExpression2029, GemValue2029} from './src/components/experience2029/GemOperand2029.jsx';
   const BRAND_LOCKUP_NAV_2029 = { src: '/brand/2029/canonical-lockup-128.webp', width: 128, height: 128, alt: 'x' };
   const fetchContentSeriesCatalog2029 = options => globalThis.__homeSeries.read(options);
+  const fetchContentSeriesRegisteredMembers2029 = () => Promise.resolve([]);
   const fetchContentSeriesFamilyMembers2029 = () => Promise.resolve(globalThis.__homeSeries.familyItems || []);
   const Link = ({to,...props}) => React.createElement('a', {...props,href:to});
   const Media = ({src, className}) => React.createElement('img', {src, alt:'', className});
@@ -36,7 +38,7 @@ await build({ stdin: { contents: `
   // The Home composition renders the two areas from one shared read; this wrapper does the same for the test.
   const HomeSeriesCards = () => { const state = useHomeSeries(); return React.createElement(React.Fragment, null, React.createElement(HomeFlagshipRegion, {state}), React.createElement(HomeOtherSeries, {state})); };
   export {HomeSeriesCards, PrimarySeriesCard};
-`, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"] });
+`, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"], packages: "external", loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
 const { HomeSeriesCards, PrimarySeriesCard } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); delete globalThis.__homeSeries; });
 
@@ -71,11 +73,14 @@ test("loading: the approved sample card is first and static; no series link and 
 test("the sample renders the Post's own letter tiles and total, with an accessible text, and no free text beyond the quote", async () => {
   const f = fixture(); let root;
   await act(async () => { root = Renderer.create(React.createElement(HomeSeriesCards)); });
-  const teaser = cards(root)[0].findAll(node => node.type === "a" && node.props["data-home-series-teaser"])[0];
+  const teaser = cards(root)[0].findAll(node => node.type === "div" && node.props["data-home-series-teaser"])[0];
+  const cover = teaser.findAll(node => node.type === "a" && /h29-teaser-cover/.test(String(node.props.className)))[0];
   const tiles = teaser.findAll(node => node.type === "i");
   assert.deepEqual(tiles.map(node => node.children.map(child => typeof child === "string" ? child : child.children.join("")).join("")), ["B2", "E5", "R18", "E5", "S19", "H8", "I9", "T20"]);
-  assert.ok(teaser.findAll(node => node.type === "b").some(node => node.children.join("") === "= 86"));
-  assert.match(teaser.props["aria-label"], /Bereshit = 86/); assert.match(teaser.props["aria-label"], /שבילי שפה/);
+  // ZURIEL 7.12.2026: the sample's expression and total are the shared gematria controls (two separate controls), the card still opens the source Post through its link.
+  const operands = teaser.findAll(node => node.props["data-gem-operand"]).map(node => `${node.props["data-gem-operand"]}:${node.children.join("")}`);
+  assert.deepEqual(operands, ["value:86", "expression:Bereshit", "value:86"]);
+  assert.match(cover.props["aria-label"], /Bereshit = 86/); assert.match(cover.props["aria-label"], /שבילי שפה/);
   assert.equal(teaser.findAll(node => node.props["aria-hidden"] === "true").length >= 1, true, "decorative tiles are hidden from assistive tech");
   await act(async () => { root.unmount(); });
 });
@@ -214,9 +219,9 @@ test("the sample is attached under its source Post's family row (שבילי שפ
   const rows = article.findAll(node => node.type === "div" && node.props["data-home-family"]);
   assert.deepEqual(rows.map(row => row.props["data-home-family"]).slice(0, 2), ["language-paths", "sod-1820"], "the example's family first");
   assert.match(String(rows[0].props.className), /is-lead/);
-  const samples = scope => scope.findAll(node => node.type === "a" && node.props["data-home-series-teaser"]);
+  const samples = scope => scope.findAll(node => node.type === "div" && node.props["data-home-series-teaser"]);
   assert.equal(samples(rows[0]).length, 1, "the sample sits inside that row");
   assert.equal(samples(article).length, 1, "and nowhere else");
-  assert.match(article.findAll(node => node.type === "span" && /h29-teaser-kicker/.test(String(node.props.className)))[0].children.join(""), /דוגמה משבילי שפה/);
+  assert.match(article.findAll(node => node.type === "a" && /h29-teaser-kicker/.test(String(node.props.className)))[0].children.join(""), /דוגמה משבילי שפה/);
   await act(async () => { root.unmount(); });
 });

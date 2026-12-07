@@ -9,6 +9,7 @@ import { pickEqualsPreview } from "../../lib/research/equalsPreview.js";
 import { buildCalculatorShareUrl, makeCalculatorShareId } from "../../lib/research/calculator2029Viral.js";
 import { useMethodLedger } from "../../lib/research/useCalculatorRow.js";
 import { emit } from "../../lib/events.js";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 // The existing same-method reader, as the professional calculator uses it: ONE verified lookup for the value, kept to the chosen method.
 // Read 650 ms after the value settles (the calculator's own settle time); a newer value drops an older answer.
@@ -61,7 +62,7 @@ export default function CommunityEqualsCard2029({ name, row, NumberLink, pair = 
   return <section className="sod29-community-calc-panel sod29-community-calc-equals" aria-labelledby="community-calculator-equals"
     data-community-equals={matches.ready ? selection.total : "loading"} data-equals-method={methodKey} aria-busy={!matches.ready}>
     <span className="sod29-community-calc-eyebrow">{pair ? "מה אתם שווים ביחד?" : "למי אתם שווים?"}</span>
-    <h2 id="community-calculator-equals" dir="auto">{pair ? `${pair.first} + ${pair.second}` : name} = <span className="sod29-community-calc-number">{value}</span></h2>
+    <h2 id="community-calculator-equals" dir="auto">{pair ? `${pair.first} + ${pair.second}` : <GemExpression2029 phrase={name} value={value} method={methodKey}>{name}</GemExpression2029>} = <span className="sod29-community-calc-number"><GemValue2029 value={value} phrase={pair ? null : name} method={pair ? null : methodKey}>{value}</GemValue2029></span></h2>
     <p className="sod29-community-calc-equals-method">{pair ? "סכום שני השמות בגימטריה רגילה" : `בשיטת ${methodLabel}`}</p>
     {!matches.ready ? <p role="status">בודק אילו ביטויים מאומתים שווים לאותו ערך…</p>
       : selection.total ? <>

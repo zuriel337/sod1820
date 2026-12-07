@@ -13,6 +13,16 @@ function deterministicNote(item) {
   return "התאמה מאומתת בשיטה";
 }
 
+// One lens row (ZURIEL 7.12.2026): the expression and the number are two controls of the one shared mechanism. The expression keeps the host's own in-place opening
+// (`onOpenExpression`) when it has one; the number opens the Number window with the row's expression and the lens method (a registered key from the lens itself).
+function LensRow({ item, selection, onOpenExpression }) {
+  const open = onOpenExpression ? () => onOpenExpression(item) : null;
+  return <div className="sod29-method-lens-row">
+    <strong><GemExpression2029 phrase={item.phrase} value={item.value} method={selection.methodKey ?? null} onOpen={open} /></strong>
+    <span>{selection.methodLabel || selection.methodKey} = <GemValue2029 value={item.value} phrase={item.phrase} method={selection.methodKey ?? null} /></span>
+  </div>;
+}
+
 export default function MethodLens2029({ selection, compact = false, autoOpen = false, onOpened = null, onProjection = null, onOpenExpression = null } = {}) {
   const [requestedKey, setRequestedKey] = useState("");
   const [state, setState] = useState({ loading: false, data: null, error: null });
@@ -85,10 +95,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
 
     {primary.length ? <div className="sod29-method-lens-list" role="list">
       {primary.map((item) => <article key={item.phrase} role="listitem">
-        <button type="button" onClick={() => onOpenExpression?.(item)} disabled={!onOpenExpression}>
-          <strong>{item.phrase}</strong>
-          <span>{selection.methodLabel || selection.methodKey} = {item.value}</span>
-        </button>
+        <LensRow item={item} selection={selection} onOpenExpression={onOpenExpression} />
         <div className="sod29-method-lens-badges">
           <em>מאומת</em>
           {item.relation?.effectiveIndependentGroupCount > 1 ? <em>{item.relation.effectiveIndependentGroupCount} משפחות עצמאיות</em> : null}
@@ -108,10 +115,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
       </button>
       {showDependent ? <div className="sod29-method-lens-list is-dependent" role="list">
         {dependent.map((item) => <article key={item.phrase} role="listitem">
-          <button type="button" onClick={() => onOpenExpression?.(item)} disabled={!onOpenExpression}>
-            <strong>{item.phrase}</strong>
-            <span>{selection.methodLabel || selection.methodKey} = {item.value}</span>
-          </button>
+          <LensRow item={item} selection={selection} onOpenExpression={onOpenExpression} />
           <div className="sod29-method-lens-badges">
             <em>תלוי</em><em>מאומת</em>
             {(item.relation?.methods || []).filter((m) => m.methodKey !== selection.methodKey).slice(0, 4).map((m) => (
