@@ -1421,8 +1421,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
           openHeroNumber(numericValue);
         } else {
           const occurrence = measureSource.legacyOccurrences?.find(row => row.locator === `#${legacyNumber.id}`);
-          // An authored equality "expression = number" without a documented method opens the same engine exploration the English expressions use (the Number window with the expression in focus); no method is chosen for it.
-          if (occurrence && occurrence.expression.trim() === term && (isPostEnglishExpression(term) || (occurrence.binding === "authored_equality_line" && !occurrence.method))) {
+          if (occurrence && isPostEnglishExpression(term) && occurrence.expression.trim() === term) {
             void openPostEngineExploration(occurrence); return;
           }
           // Reuse the existing status feedback, next to the selected source line

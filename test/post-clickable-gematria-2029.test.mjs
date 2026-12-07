@@ -46,7 +46,7 @@ test("a unit's gematria display opens the same Number window from the expression
 test("the occurrences are bound again to the document that is shown, and a moved or merged unit never blocks the rest", () => {
   const page = readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
   assert.match(page, /\}, \[state\.projection, passiveSourceHtml\]\);/, "late image or video facts re-set the document: the locators follow it");
-  assert.match(page, /occurrence\.binding === "authored_equality_line" && !occurrence\.method/, "an authored equality without a documented method opens the same engine exploration, with no method chosen");
+  assert.doesNotMatch(page, /binding === "authored_equality_line" && !occurrence\.method/, "an expression without a documented method keeps the explicit engine re-check step (release gate: equality interactions)");
   const post = readFileSync(new URL("../src/lib/research/post2029ReadingProjection.js", import.meta.url), "utf8");
   assert.match(post, /a saved operand is bound only to a rendered one with the same expression and text/);
   assert.match(post, /target\?\.dataset\?\.postAnnotationLocator/);
