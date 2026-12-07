@@ -158,7 +158,7 @@ test("no existing Home capability is removed: every replaced block is only skipp
 });
 
 test("the sections the owner listed are all in the living layout, in the design's order", () => {
-  const order = ["opening", "reality-map", "videos", "treasure", "stream", "thread", "calculator", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "research-gate", "featured", "contact"].map(name => living.indexOf(`data-home-living="${name}"`));
+  const order = ["opening", "reality-map", "discovery", "videos", "treasure", "stream", "thread", "calculator", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "research-gate", "featured", "contact"].map(name => living.indexOf(`data-home-living="${name}"`));
   assert.ok(order.every(index => index > 0), "every section is present");
   const jsx = living.slice(living.indexOf("export default function HomeLiving2029"));
   const tags = ["<Opening", "<RealityMap", "<Videos", "<InlinePlayer", "<Treasure", "<Stream", "<Thread", "<Calculator", "<Pulse", "<OrGeula", "<Revelation", "<World", "<Ciphers", "<Gate", "<Contact"].map(tag => jsx.indexOf(tag));

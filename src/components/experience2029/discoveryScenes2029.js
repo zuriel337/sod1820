@@ -1,0 +1,35 @@
+// The 6.12.2026 discovery of post 5107 ("עלה בידי — סוד ההיפוך" and the 776/1335 findings), as scenes for the Home's ticker and axis.
+// Pure data, one place, no engine: every value below is a registered finding that was read from the canonical method tables before it was written into the post
+// (the two stations of unit yamin-smol-2026-5787-1237-1158). Nothing is computed in the browser; a value shown here is a quote of the post, with its method named.
+// The 612 <-> 216 date reading is NOT a ticker scene: it is the front card's orbit (a hint on a date, not a word value).
+export const DISCOVERY_POST = Object.freeze({ id: 5107, slug: "sharshar-elections-redemption-hints-draft" });
+export const DISCOVERY_UNIT = "yamin-smol-2026-5787-1237-1158";
+export const FLIP_STATION = "yamin-smol-flip-612-216-20261206";
+export const YANIV_STATION = "yamin-smol-yaniv-776-1335-20261206";
+
+const HIDDEN = "מסתתר";
+const REGULAR = "רגיל";
+
+/** The ticker scenes, in reading order. `words` are the phrases of the scene; `join` is a second line that belongs to the SAME scene (never a separate event). */
+export const DISCOVERY_SCENES = Object.freeze([
+  Object.freeze({ id: "right-vs-left", station: YANIV_STATION, value: 776, headline: "הימין נגד השמאל", words: Object.freeze([{ text: "הימין נגד השמאל", value: 776, method: HIDDEN }]), credit: "גילוי של יניב לוי" }),
+  Object.freeze({ id: "messiah-coming", station: YANIV_STATION, value: 776, headline: "ביאת המשיח", words: Object.freeze([{ text: "ביאת המשיח", value: 776, method: REGULAR }]), credit: "גילוי של יניב לוי" }),
+  Object.freeze({ id: "darkness-light", station: YANIV_STATION, value: 776, headline: "חשך ואור", words: Object.freeze([{ text: "חשך ואור", value: 776, method: HIDDEN }]),
+    join: Object.freeze({ lead: "החיבור, שני הביטויים בגימטריה רגילה:", words: Object.freeze([{ text: "חשך ואור", value: 541, method: REGULAR }, { text: "ישראל", value: 541, method: REGULAR }]) }), credit: "גילוי של יניב לוי" }),
+  Object.freeze({ id: "year-havaya", station: YANIV_STATION, value: 776, headline: "שנת הוי״ה", words: Object.freeze([{ text: "שנת הוי״ה", value: 776, method: REGULAR }]), credit: "גילוי של יניב לוי" }),
+  Object.freeze({ id: "jacob-esau", station: YANIV_STATION, value: 776, headline: "יעקב ועשו", words: Object.freeze([{ text: "יעקב ועשו", value: 776, method: HIDDEN }]), credit: "גילוי של יניב לוי" }),
+  Object.freeze({ id: "right-vs-left-year", station: YANIV_STATION, value: 1335, headline: "הימין נגד השמאל תשפז", words: Object.freeze([{ text: "הימין נגד השמאל תשפז", value: 1335, method: REGULAR }]),
+    hint: "דניאל י״ב 12: ״אשרי המחכה ויגיע לימים אלף שלוש מאות שלושים וחמישה.״ רמז, לא חיזוי.", credit: "גילוי של יניב לוי" }),
+]);
+
+/** The date reading of the front card: 6.12 read as 612, and around the 1 as 216 (the value of גבורה). A hint, not a prediction. */
+export const DISCOVERY_ORBIT = Object.freeze({ date: "6.12.2026", from: 612, to: 216, word: "גבורה", headline: "עלה בידי — סוד ההיפוך", station: FLIP_STATION,
+  line: "איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי." });
+
+/** The axis ("העת הזאת"): what happened, what was found, what was added to the post. Reality time stays apart from knowledge time (temporalRole). */
+/* Newest first (the current row leads; equal dates keep this order). */
+export const DISCOVERY_AXIS = Object.freeze([
+  Object.freeze({ id: "axis-published", temporalRole: "published", date: "2026-12-07", label: "נוסף לפוסט: הימין נגד השמאל = 776", unit: YANIV_STATION, current: true }),
+  Object.freeze({ id: "axis-found", temporalRole: "discovered", date: "2026-12-07", label: "נמצא: 612 מול 216, מניין גבורה", unit: FLIP_STATION }),
+  Object.freeze({ id: "axis-occurred", temporalRole: "occurred", date: "2026-12-06", label: "איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה", unit: null }),
+]);

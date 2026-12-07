@@ -1,0 +1,80 @@
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { rm, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { build } from "esbuild";
+import React from "react";
+import Renderer, { act } from "react-test-renderer";
+
+// "העת הזאת" (6.12.2026 discovery of post 5107): the ticker shows ONLY the 776 and 1335 scenes (never the 612/216 date reading), the חשך ואור/ישראל = 541 join belongs to the
+// SAME scene as חשך ואור = 776, methods stay named, and the axis goes through the one existing public Timeline. Nothing is computed here: the values are registered quotes.
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const outfile = resolve(`.test-discovery-${process.pid}.mjs`);
+await build({ entryPoints: ["src/components/experience2029/DiscoverySection2029.jsx"], bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-router-dom"],
+  loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" }, jsx: "automatic" });
+const mod = await import(pathToFileURL(outfile));
+after(async () => { await rm(outfile, { force: true }); });
+const { default: Section } = mod;
+const { DISCOVERY_SCENES, DISCOVERY_AXIS, DISCOVERY_ORBIT } = await import("../src/components/experience2029/discoveryScenes2029.js");
+const { MemoryRouter } = await import("react-router-dom");
+
+const text = node => Array.isArray(node) ? node.map(text).join(" ") : typeof node === "string" ? node : (node?.children || []).map(text).join(" ");
+const mount = async () => { let root; await act(async () => { root = Renderer.create(React.createElement(MemoryRouter, null, React.createElement(Section))); }); return root; };
+
+test("ticker scenes: 776 four ways plus the name Jacob-Esau, and 1335; no 612/216 scene; methods named", () => {
+  assert.deepEqual(DISCOVERY_SCENES.map(scene => scene.value), [776, 776, 776, 776, 776, 1335]);
+  assert.ok(DISCOVERY_SCENES.every(scene => scene.words.every(word => word.method === "רגיל" || word.method === "מסתתר")));
+  assert.ok(!DISCOVERY_SCENES.some(scene => [612, 216].includes(scene.value) || scene.words.some(word => [612, 216].includes(word.value))));
+  const hidden = id => DISCOVERY_SCENES.find(scene => scene.id === id).words[0].method;
+  assert.equal(hidden("right-vs-left"), "מסתתר"); assert.equal(hidden("messiah-coming"), "רגיל"); assert.equal(hidden("darkness-light"), "מסתתר");
+  assert.equal(hidden("year-havaya"), "רגיל"); assert.equal(hidden("jacob-esau"), "מסתתר"); assert.equal(hidden("right-vs-left-year"), "רגיל");
+});
+
+test("the 541 join is part of the חשך ואור scene, not a scene of its own", () => {
+  const scene = DISCOVERY_SCENES.find(item => item.id === "darkness-light");
+  assert.deepEqual(scene.join.words.map(word => [word.text, word.value, word.method]), [["חשך ואור", 541, "רגיל"], ["ישראל", 541, "רגיל"]]);
+  assert.equal(DISCOVERY_SCENES.filter(item => item.value === 541).length, 0);
+});
+
+test("1335 carries the Daniel hint as a hint, not a prediction; the orbit is the date reading", () => {
+  const scene = DISCOVERY_SCENES.find(item => item.value === 1335);
+  assert.match(scene.hint, /רמז, לא חיזוי/);
+  assert.deepEqual([DISCOVERY_ORBIT.from, DISCOVERY_ORBIT.to, DISCOVERY_ORBIT.word], [612, 216, "גבורה"]);
+});
+
+test("axis keeps reality time apart from knowledge time and marks one current row", () => {
+  assert.deepEqual(DISCOVERY_AXIS.map(row => row.temporalRole), ["published", "discovered", "occurred"]);
+  assert.equal(DISCOVERY_AXIS.filter(row => row.current).length, 1);
+});
+
+test("rendered: front card + the existing public timeline + the first scene; the buttons move the ticker; links point at the unit", async () => {
+  const root = await mount();
+  try {
+  const all = text(root.toJSON());
+  assert.match(all, /עלה בידי — סוד ההיפוך/);
+  assert.match(all, /612/); assert.match(all, /216/);
+  const timeline = root.root.findAll(node => node.props["data-experience-capability"] === "public-timeline");
+  assert.equal(timeline.length, 1);
+  assert.match(all, /אתה נמצא כאן/);
+  const ticker = () => root.root.find(node => node.props["data-discovery-ticker"] !== undefined).props["data-discovery-ticker"];
+  assert.equal(ticker(), "right-vs-left");
+  const next = root.root.find(node => node.props["aria-label"] === "הגילוי הבא");
+  await act(async () => { next.props.onClick(); });
+  assert.equal(ticker(), "messiah-coming");
+  const prev = root.root.find(node => node.props["aria-label"] === "הגילוי הקודם");
+  await act(async () => { prev.props.onClick(); prev.props.onClick(); });
+  assert.equal(ticker(), "right-vs-left-year");
+  const links = root.root.findAllByType("a").map(node => node.props.href).filter(Boolean);
+  assert.ok(links.some(href => /yamin-smol-flip-612-216-20261206/.test(href)));
+  assert.ok(links.some(href => /yamin-smol-yaniv-776-1335-20261206/.test(href)));
+  } finally { await act(async () => { root.unmount(); }); }
+});
+
+test("the section stays out of the shell: only HomeLiving's own lazy chunk imports it", async () => {
+  const home = await readFile("src/components/experience2029/HomeLiving2029.jsx", "utf8");
+  assert.match(home, /const DiscoverySection2029 = lazy\(\(\) => import\("\.\/DiscoverySection2029\.jsx"\)\)/);
+  assert.doesNotMatch(home, /import [^;]*Discovery[^;]*from/);
+  const composition = await readFile("src/components/experience2029/HomeComposition2029.jsx", "utf8");
+  assert.doesNotMatch(composition, /Discovery(Section|Ticker|Axis)2029/);
+});
