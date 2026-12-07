@@ -21,14 +21,6 @@ html[data-theme-2029="dark"] .dt29 { --dt-letters: #FFE23A; } /* the same relati
 
 .da29 { display: grid; gap: 14px; max-inline-size: 760px; margin: 0 auto 14px; }
 .da29-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--s29-line); border-radius: 14px; background: color-mix(in srgb, var(--s29-panel) 70%, transparent); color: var(--s29-ink); text-decoration: none; min-block-size: 132px; }
-.da29-orbit { position: relative; inline-size: 132px; block-size: 92px; flex: none; }
-.da29-orbit b { position: absolute; top: 50%; font-family: var(--s29-font-numeric, var(--s29-font-display, inherit)); font-size: 26px; line-height: 1; transform: translateY(-50%); }
-.da29-a { inset-inline-start: 0; color: var(--s29-brand-sapphire); }
-.da29-b { inset-inline-end: 0; color: var(--s29-brand-gold); }
-.da29-ring { position: absolute; inset-inline: 38px; inset-block: 14px; border: 1px dashed var(--s29-brand-gold); border-radius: 50%; animation: da29-turn 14s linear infinite; }
-.da29-ring::after { content: ""; position: absolute; inset-block-start: -4px; inset-inline-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--s29-brand-gold); }
-@keyframes da29-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .da29-ring { animation: none; } }
 .da29-text { display: grid; gap: 3px; max-inline-size: 46ch; min-inline-size: 0; }
 .da29-text em { font-style: normal; color: var(--s29-brand-gold); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
 .da29-text strong { font-size: 20px; }

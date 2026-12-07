@@ -95,3 +95,12 @@ test("the section stays out of the shell: only HomeLiving's own lazy chunk impor
   const composition = await readFile("src/components/experience2029/HomeComposition2029.jsx", "utf8");
   assert.doesNotMatch(composition, /Discovery(Section|Ticker|Axis)2029/);
 });
+
+test("the front card no longer carries the rotating 612/216 orbit (ZURIEL 7.12.2026): no ring, no orbiting numbers, the text stays", async () => {
+  const fs = await import("node:fs");
+  const jsx = fs.readFileSync(new URL("../src/components/experience2029/DiscoveryAxis2029.jsx", import.meta.url), "utf8");
+  const css = fs.readFileSync(new URL("../src/components/experience2029/discoveryTicker2029.css", import.meta.url), "utf8");
+  assert.doesNotMatch(jsx, /da29-orbit|da29-ring|<b className="da29-/);
+  assert.doesNotMatch(css, /da29-ring|da29-orbit|da29-turn/);
+  assert.match(jsx, /orbit\.headline/);
+});
