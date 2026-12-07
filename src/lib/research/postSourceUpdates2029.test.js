@@ -59,7 +59,8 @@ test("event is a safe public label / location, never raw post_revisions or priva
 });
 
 test("the three 205->206 source units are listed newest-first with the real addition time, Netanyahu keeps its own", () => {
-  const ordered = orderedSourceUpdates([...PROVEN_POST_SOURCE_UPDATES[5107]]);
+  // The two 7.12 stations are the newest entries of the flat list; the units themselves are listed by topLevelUpdates (stations nest inside their unit).
+  const ordered = orderedSourceUpdates(PROVEN_POST_SOURCE_UPDATES[5107].filter((entry) => !entry.parentUnitId));
   // Since 12.11.2026 the 10.11 units (rev 261->262 and 263->264) sit before them, newest first.
   // 16.11.2026: the newest unit (yamin-smol, written with a backup snapshot) leads
   assert.deepEqual(ordered.map((entry) => entry.id), ["yamin-smol-2026-5787-1237-1158", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);

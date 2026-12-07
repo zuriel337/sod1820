@@ -72,6 +72,42 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
       beforeRevision: 270,
       attribution: "תוספת לפוסט",
     }),
+    // 7.12.2026 — two development STATIONS of the unit above, written by ZURIEL's explicit approval in ONE atomic statement (APPLY sha256 73348e72…0893,
+    // content md5 92e58f55… -> 89e1821a…, length 27600 -> 32691). post_revisions row 544 is the pre-write snapshot taken in that statement (created_at below = the
+    // instant of the write); posts.modified was left unchanged. Snapshots are PRE-write, so the revision that holds the stations does not exist until the next
+    // substantive edit of the post: until then `afterRevision` is deliberately absent, the stations show inside their unit (tree, strip, placement) and emit
+    // NO Now event. When that snapshot exists, add `afterRevision: <its id>` to both entries — nothing else changes. Never invent it.
+    Object.freeze({
+      id: "yamin-smol-flip-612-216-20261206",
+      sourceSlug: "sharshar-elections-redemption-hints-draft",
+      sourceModifiedAt: "2026-11-10T16:56:00.412935Z",
+      updatedAt: "2026-12-07T03:59:33.379055Z",
+      timeBasis: "write_with_backup_snapshot",
+      targetId: "yamin-smol-flip-612-216-20261206",
+      titleId: "yamin-smol-flip-612-216-20261206-title",
+      label: "עלה בידי — סוד ההיפוך",
+      summary: "6.12.2026: איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי.",
+      date: "2026-12-07",
+      eventDate: "2026-12-06",
+      beforeRevision: 544,
+      attribution: "תוספת לפוסט",
+      parentUnitId: "yamin-smol-2026-5787-1237-1158",
+    }),
+    Object.freeze({
+      id: "yamin-smol-yaniv-776-1335-20261206",
+      sourceSlug: "sharshar-elections-redemption-hints-draft",
+      sourceModifiedAt: "2026-11-10T16:56:00.412935Z",
+      updatedAt: "2026-12-07T03:59:33.379055Z",
+      timeBasis: "write_with_backup_snapshot",
+      targetId: "yamin-smol-yaniv-776-1335-20261206",
+      titleId: "yamin-smol-yaniv-776-1335-20261206-title",
+      label: "הימין נגד השמאל = 776",
+      summary: "הימין נגד השמאל במסתתר, ביאת המשיח ושנת הוי״ה: אותו מספר, 776. הביטוי של השנה: 1335. ו״חשך ואור״ במסתתר 776, וברגיל 541, כמו ישראל.",
+      date: "2026-12-07",
+      beforeRevision: 544,
+      attribution: "תוספת לפוסט",
+      parentUnitId: "yamin-smol-2026-5787-1237-1158",
+    }),
     ...[
       ["sharshar-shoes-66", "sharshar-shoes-title", "שרשר · נעליים · בן דוד = 66"],
       ["sharshar-knesset-source", "sharshar-knesset-title", "״הגעתי לכנסת ישראל לשרת את עם ישראל״"],

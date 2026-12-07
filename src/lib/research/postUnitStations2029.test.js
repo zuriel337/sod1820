@@ -21,15 +21,22 @@ const stationEntry = Object.freeze({
   targetId: STATION, titleId: null, label: "הימין נגד השמאל — תחנה נוספת", date: "2026-12-06", beforeRevision: 400, afterRevision: 401,
   attribution: "תוספת לפוסט", parentUnitId: PARENT,
 });
-const withStation = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT), parentEntry, stationEntry]) });
-const without = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT), parentEntry]) });
+const withStation = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId), parentEntry, stationEntry]) });
+const without = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId), parentEntry]) });
 const body = (extra = "") => `<section id="${PARENT}"><h2>ימין ושמאול תפרצי</h2>${extra}</section>`;
 const nested = `<section id="${STATION}"><h2>תחנה</h2></section>`;
 const row = (content) => ({ id: 5107, slug: SLUG, source: "ai", modified: MODIFIED, tags: [], content });
 
-test("the live registry is sound and contains no station before the owner approves one", () => {
+test("the live registry is sound and holds exactly the two approved 7.12 stations of the 5107 unit, with no invented after-revision", () => {
   assert.deepEqual(stationRegistryIssues(), []);
-  assert.equal(Object.values(PROVEN_POST_SOURCE_UPDATES).flat().filter((e) => e.parentUnitId).length, 0);
+  const live = Object.values(PROVEN_POST_SOURCE_UPDATES).flat().filter((e) => e.parentUnitId);
+  assert.deepEqual(live.map((e) => e.targetId).sort(), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206"]);
+  for (const e of live) {
+    assert.equal(e.parentUnitId, PARENT);
+    assert.equal(e.beforeRevision, 544, "the pre-write snapshot taken by the approved write");
+    assert.equal(e.afterRevision, undefined, "the revision that holds the stations does not exist until the next substantive edit");
+  }
+  assert.deepEqual(unitStationsFor(5107, PARENT).map((e) => e.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206"]);
 });
 
 test("a fixture station is sound: same post, one level, not older than its parent, no amendments", () => {
@@ -166,7 +173,7 @@ const NEWER = "newer-independent-unit-20261120";
 const newerEntry = Object.freeze({ ...parentEntry, id: NEWER, targetId: NEWER, label: "יחידה עצמאית", updatedAt: "2026-11-20T10:00:00.000000Z", beforeRevision: 280, afterRevision: 281 });
 const NEWEST = "newest-independent-unit-20261210";
 const newestEntry = Object.freeze({ ...parentEntry, id: NEWEST, targetId: NEWEST, label: "יחידה עצמאית חדשה", updatedAt: "2026-12-10T10:00:00.000000Z", beforeRevision: 500, afterRevision: 501 });
-const base = PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT);
+const base = PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId);
 const reg = (...entries) => Object.freeze({ 5107: Object.freeze([...base, ...entries]) });
 const order = (registry) => orderedUnitsByActivity(5107, registry[5107], registry).map((e) => e.targetId);
 const posOf = (ids, id) => ids.indexOf(id);
