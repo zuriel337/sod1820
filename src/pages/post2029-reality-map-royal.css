@@ -73,10 +73,10 @@
 .sod29-reading-post[data-reality-map] .sod29-update-stack-head strong{font:850 1.35rem/1.2 var(--rm-display);color:var(--rm-gold-ink)}
 .sod29-reading-post[data-reality-map] .sod29-update-stack-head span{color:var(--s29-muted)}
 /* time axes (ZURIEL 3.12.2026 round 7): update dates are small coloured TEXT, never a button or a pill. ADDED = gold ink, event = azure, source = violet; they are not links or controls */
-.sod29-reading-post[data-reality-map] :is(.sod29-update-added,.sod29-update-event,.sod29-update-source){
+.sod29-reading-post[data-reality-map] :is(.sod29-update-added,.sod29-update-activity,.sod29-update-event,.sod29-update-source){
   padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:.82rem;font-weight:650;line-height:1.5;letter-spacing:.01em;
 }
-.sod29-reading-post[data-reality-map] .sod29-update-added{color:var(--rm-gold-ink)}
+.sod29-reading-post[data-reality-map] :is(.sod29-update-added,.sod29-update-activity){color:var(--rm-gold-ink)}
 .sod29-reading-post[data-reality-map] .sod29-update-added i{color:inherit}
 .sod29-reading-post[data-reality-map] .sod29-update-event{color:color-mix(in oklab,var(--r29-azure) 78%,var(--s29-ink))}
 .sod29-reading-post[data-reality-map] .sod29-update-source{color:color-mix(in oklab,var(--r29-violet) 72%,var(--s29-ink))}

@@ -10,7 +10,7 @@
 //   2. proven content updates (postSourceUpdates2029.js) are MOVED — never copied — to the top of the story, newest first,
 //      each keeping its own source id (so exact return, hash entry and the update strip keep working);
 //   3. a manual per-unit choice (admin, preview-local) outranks the automatic one.
-import { PROVEN_POST_SOURCE_UPDATES, orderedUnitsByActivity, addedDateLabel, plainDayLabel, stationIdsFor } from "./postSourceUpdates2029.js";
+import { PROVEN_POST_SOURCE_UPDATES, orderedUnitsByActivity, addedDateLabel, plainDayLabel, stationIdsFor, unitActivityAt } from "./postSourceUpdates2029.js";
 import { previewUnitIdsFor, previewUnitDefinition } from "./postPreviewUnits2029.js";
 import { injectPreviewUnits } from "./postPreviewUnitDom2029.js";
 import { styleTextWithout } from "./postInlineStyle2029.js";
@@ -152,6 +152,10 @@ export function placeProvenUpdatesFirst(root, postId, doc = root.ownerDocument |
       el(doc, "i", { "aria-hidden": "true" }, symbolFor("added")),
       added ? el(doc, "span", {}, ["נוסף ", el(doc, "time", { datetime: entry.updatedAt }, added)]) : el(doc, "span", {}, "נוסף לפוסט"),
     ]));
+    // A unit that has development stations is ordered by its newest station (the discovery rises to the top): the line says so with the station's own real date, next to the unit's own.
+    const activityAt = unitActivityAt(postId, entry.targetId, registry);
+    const activity = activityAt && Date.parse(activityAt) > (Date.parse(entry.updatedAt) || 0) ? addedDateLabel({ ...entry, updatedAt: activityAt, timeBasis: null }) : "";
+    if (activity) meta.append(el(doc, "span", { class: "sod29-update-activity" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("added")), el(doc, "span", {}, ["התחדש ", el(doc, "time", { datetime: activityAt }, activity)])]));
     if (eventDay) meta.append(el(doc, "span", { class: "sod29-update-event", title: "זמן האירוע" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("event")), el(doc, "span", { class: "sod29-sr" }, "זמן האירוע: "), eventDay]));
     if (sourceDay) meta.append(el(doc, "span", { class: "sod29-update-source", title: "זמן פרסום המקור" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("source")), el(doc, "span", { class: "sod29-sr" }, "זמן פרסום המקור: "), sourceDay]));
     const batch = batchSize(entry);

@@ -142,7 +142,7 @@ test("post 5107 (carrying the exact tag) leads the series in 'עכשיו' and bl
   // the row is shown AS the update: its name, its time, a link straight to the unit, and the post title as the context line (the same model feeds "עכשיו" and the Home strip)
   assert.equal(unseen[0].title, "עלה בידי — סוד ההיפוך");
   assert.equal(unseen[0].postTitle, "הבחירות לכנסת ה־26");
-  assert.equal(unseen[0].excerpt, "6.12.2026: איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי.", "the update's own words (today's update), not the Post's older headline");
+  assert.equal(unseen[0].excerpt, "6.12.2026: איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה.", "the update's own words (today's update), not the Post's older headline");
   assert.equal(unseen[0].fullText, unseen[0].excerpt);
   assert.equal(unseen[0].logo?.label, "כי לה׳ המלוכה", "an update of the reality-map series carries our logo");
   assert.equal(unseen[0].at, "2026-12-07T03:59:33.379055Z");

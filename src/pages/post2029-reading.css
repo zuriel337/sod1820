@@ -1497,6 +1497,10 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
 .sod29-reading-source :is(button.sod29-gematria-expression,button.sod29-gematria-value:not(.sod29-gematria-hero),button[data-gem]:not(.sod29-gematria-hero),span[data-gem][role="button"]):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
 /* Equality lines read as one sentence-weight line, not as rows of controls. */
 .sod29-reading-source .sod29-post-equality{font-weight:800}
+/* Development stations (ZURIEL 7.12.2026): the LETTERS of an equation row are in the relation-yellow family (bright at night, deeper amber on light and parchment, through
+   --post-link-a), never a colour fixed to a number; a method other than the regular one is named in one quiet line under the row (no "regular" label). */
+.sod29-reading-source [data-sod-gem-letters] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--post-link-a)!important;font-weight:850}
+.sod29-reading-source :is([data-sod-method],[data-sod-note]){display:block;margin:-2px 0 6px;color:var(--s29-muted)!important;font-size:13px;font-weight:500;line-height:1.5}
 
 /* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
    cannot let them overlap the rest of the Post or cover its controls. */

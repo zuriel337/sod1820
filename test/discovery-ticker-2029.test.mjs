@@ -37,10 +37,27 @@ test("the 541 join is part of the חשך ואור scene, not a scene of its own"
   assert.equal(DISCOVERY_SCENES.filter(item => item.value === 541).length, 0);
 });
 
-test("1335 carries the Daniel hint as a hint, not a prediction; the orbit is the date reading", () => {
+test("1335 carries the Daniel verse; the public front has no system disclaimer; the orbit is the date reading", () => {
   const scene = DISCOVERY_SCENES.find(item => item.value === 1335);
-  assert.match(scene.hint, /רמז, לא חיזוי/);
+  assert.match(scene.hint, /אשרי המחכה/);
+  for (const text of [scene.hint, DISCOVERY_ORBIT.line, ...DISCOVERY_SCENES.flatMap(item => [item.hint || "", item.credit || ""])]) assert.doesNotMatch(text, /לא חיזוי|נקלט|במאגר/);
   assert.deepEqual([DISCOVERY_ORBIT.from, DISCOVERY_ORBIT.to, DISCOVERY_ORBIT.word], [612, 216, "גבורה"]);
+});
+
+test("rendered ticker: a non-regular method is named in a quiet line under the equation, the regular one is never named", async () => {
+  const root = await mount();
+  try {
+    const next = root.root.find(node => node.props["aria-label"] === "הגילוי הבא");
+    const methods = [];
+    for (let i = 0; i < DISCOVERY_SCENES.length; i += 1) {
+      const small = root.root.findAll(node => node.type === "small" && node.props.className === "dt29-method");
+      methods.push(small.map(node => text(node.children)));
+      const shown = text(root.toJSON());
+      assert.doesNotMatch(shown, /לא חיזוי|נקלט|במאגר|\(רגיל\)|\(מסתתר\)/);
+      await act(async () => { next.props.onClick(); });
+    }
+    assert.deepEqual(methods, [["מסתתר"], [], ["מסתתר"], [], ["מסתתר"], []]);
+  } finally { await act(async () => { root.unmount(); }); }
 });
 
 test("axis keeps reality time apart from knowledge time and marks one current row", () => {

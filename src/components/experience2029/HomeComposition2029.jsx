@@ -10,7 +10,7 @@ import { readHomeVideos2029, homeVideoModels2029, HOME_VIDEO_WINDOW, HOME_VIDEOS
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
 import { getHomeLaunchPostCards, getHomeStandalonePostCards, HOME_STANDALONE_LIMIT } from "../../lib/research/homeLaunchPosts2029.js";
-import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, fetchContentSeriesFamilyMembers2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
+import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, fetchContentSeriesFamilyMembers2029, fetchContentSeriesRegisteredMembers2029, seriesFamilyRows2029, seriesHomeFamilies2029, seriesHomeTeaser2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { stripHtml } from "../../lib/format.js";
 import { levelNumbers } from "../../lib/ratings2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
@@ -36,7 +36,7 @@ import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
 import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
 import { externalIntakeModels2029 } from "../../lib/homeExternalIntake2029.js";
-import { seriesLatestFace2029, seriesLatestMember2029 } from "../../lib/nowPublications2029.js";
+import { mapItemsByActivity } from "../../lib/nowPublications2029.js";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
 import { weeklyTrend, trendText } from "../../lib/weeklyTrend2029.js";
 import { thumb } from "../../lib/img.js";
@@ -257,7 +257,7 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], wi
         <ul className="h29-rm-latest r29" aria-label="הכי חדש במפה" data-home-rm-latest="true">
           {latest.map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-rm-item={item.id}>
             <Media src={item.imageUrl} fallback="✦" className="h29-rm-thumb" slot="compact" />
-            <span><strong>{item.title}</strong><small>{item.author || "פוסט"} · <PublicationTime at={item.publishedAt} /></small></span>
+            <span><strong>{item.title}</strong><small>{item.contextTitle ? `בפוסט: ${item.contextTitle}` : item.author || "פוסט"} · <PublicationTime at={item.publishedAt} /></small></span>
             {isFreshMapItem(item) ? <b className="r29-badge is-new">חדש</b> : null}
           </Link></li>)}
         </ul></> : null}
@@ -294,10 +294,14 @@ function useHomeSeries() {
     return Promise.all([
       fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal }),
       primary ? fetchContentSeriesFamilyMembers2029(primary.key, { signal }).catch(() => []) : Promise.resolve([]),
-    ]).then(([result, familyItems]) => {
+      // Posts with a registered, proven update (a discovery added to an older Post) may be newer in their own activity than the six publications read above.
+      primary ? fetchContentSeriesRegisteredMembers2029(primary.key, { signal }).catch(() => []) : Promise.resolve([]),
+    ]).then(([result, familyItems, registeredItems]) => {
       if (signal.aborted) return;
       lastRead.current = Date.now();
-      setState({ series: result.series, familyItems, loading: false, failed: false });
+      const extra = [...familyItems, ...registeredItems];
+      const series = result.series.map(item => item.priorityLane === "primary" ? { ...item, items: mapItemsByActivity(item.items, extra) } : item);
+      setState({ series, familyItems: extra, loading: false, failed: false });
     });
   }, []);
   useEffect(() => {
