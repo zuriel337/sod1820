@@ -65,3 +65,7 @@ export const stageOperandFor2029 = phrase => (kind, children, { value, methodKey
 export function GemEquation2029({ phrase, value, method = null }) {
   return <><GemExpression2029 phrase={phrase} value={value} method={method} /> = <GemValue2029 value={value} phrase={phrase} method={method} /></>;
 }
+
+/** The accessible text of a stretched cover (a card that is also a link or a button): its name as visually hidden TEXT, so it is found, read and named like the visible link it replaced. */
+export const COVER_TEXT_STYLE_2029 = { position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" };
+export const CoverText2029 = ({ children }) => <span style={COVER_TEXT_STYLE_2029}>{children}</span>;

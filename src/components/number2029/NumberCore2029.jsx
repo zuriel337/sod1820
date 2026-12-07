@@ -5,7 +5,7 @@ import { canonicalMethodPublicLabel, canonicalResearchPublicLabel } from "../../
 import { worldColor } from "../../lib/worlds.js";
 import CurationMark2029 from "../experience2029/CurationMark2029.jsx";
 import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
-import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { GemExpression2029, GemValue2029, CoverText2029 } from "../experience2029/GemOperand2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
@@ -598,9 +598,8 @@ export default function NumberCore2029({
                     className="sod29-number-v10-crossing-cover"
                     data-experience-action="crossing-focus"
                     aria-pressed={crossingFocusActive}
-                    aria-label={`ההצלבה הנסתרת: ${activeExpressionText || root} = ${stageCrossing.partner}`}
                     onClick={() => compact ? setFocusedCrossingPartner(stageCrossing.partner) : onExpressionSelect?.(stageCrossing.partner, stageCrossing.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || stageCrossing.methods[0]?.methodKey)}
-                  />
+                  ><CoverText2029>{`ההצלבה הנסתרת: ${activeExpressionText || root} = ${stageCrossing.partner}`}</CoverText2029></button>
                   <span>ההצלבה הנסתרת</span>
                   <strong>{exprControl(activeExpressionText || root, stageCrossing.methods[0]?.value, stageCrossing.methods[0]?.methodKey)} <b>=</b> <GemExpression2029 phrase={stageCrossing.partner} value={stageCrossing.methods[0]?.value} method={stageCrossing.methods[0]?.methodKey}>{stageCrossing.partner}</GemExpression2029></strong>
                   <div className="sod29-number-v10-crossing-methods">
@@ -644,9 +643,8 @@ export default function NumberCore2029({
                   type="button"
                   className="sod29-number-v10-crossing-cover"
                   data-experience-action="cross-method-intersection-explain"
-                  aria-label={item.methods.map((method) => `${method.owner} · ${publicMethodLabel(method)} = ${method.value}`).join(" ↔ ")}
                   onClick={() => onRazielAction?.("explain_crossing", { kind: "cross_method_intersection", partner: item.partner, methods: item.methods, resultValue: stageRoot })}
-                />
+                ><CoverText2029>{item.methods.map((method) => `${method.owner} · ${publicMethodLabel(method)} = ${method.value}`).join(" ↔ ")}</CoverText2029></button>
                 <strong>{item.methods.map((method, at) => <React.Fragment key={at}>{at ? " ↔ " : null}<GemExpression2029 phrase={method.owner} value={method.value} method={method.methodKey}>{method.owner}</GemExpression2029> · {publicMethodLabel(method)} = <GemValue2029 value={method.value} phrase={method.owner} method={method.methodKey} /></React.Fragment>)}</strong>
               </div>)}
             </div>
