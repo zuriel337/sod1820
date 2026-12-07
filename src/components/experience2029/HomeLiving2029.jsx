@@ -15,7 +15,7 @@ import { useApproach2029 } from "./useApproach2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { thumb } from "../../lib/img.js";
 import { stripHtml } from "../../lib/format.js";
-import { publicPostHref, postAddressSlug } from "../../lib/publicPostUrls.js";
+import { publicPostHref } from "../../lib/publicPostUrls.js";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import { HOME_LIVING_COPY_HE as T } from "../../lib/homeLivingCopy2029.js";
 import {
@@ -155,29 +155,21 @@ function ThisTime() {
 }
 
 /* ───────────────────────── reality map ───────────────────────── */
-// What a card answers to: its Post id ("post:5107") and its address slug. The map leaves out the Posts the updates list right above it already shows (ZURIEL 7.12.2026).
-const postKeys = value => [value?.id, value?.sourceRef, value?.item?.sourceRef].filter(key => typeof key === "string" && /^post:\d+$/.test(key))
-  .concat([value?.href, value?.postHref, value?.item?.postHref].map(href => typeof href === "string" && href.startsWith("/") ? postAddressSlug(href.split("#")[0].split("?")[0]) : null).filter(Boolean));
-function RealityMap({ items, spec, families, shownAbove = [] }) {
-  const taken = new Set(shownAbove);
-  const fresh = shownAbove.length ? items.filter(item => !postKeys(item).some(key => taken.has(key))) : items;
-  const six = fresh.slice(0, 6);
-  if (!spec || (!six.length && !shownAbove.length)) return null;
-  // Fewer than four cards left: they stand as compact rows (no tall card with empty columns beside it).
-  const few = shownAbove.length > 0 && six.length < 4;
-  const cards = few ? [] : six.slice(0, 3), rows = few ? six : six.slice(3);
+function RealityMap({ items, spec, families }) {
+  const six = items.slice(0, 6);
+  if (!six.length || !spec) return null;
   const seriesHref = `/2029/posts?series=${encodeURIComponent(spec.key)}`;
   return <section className="hl29-sc hl29-map" id="hl29-map" aria-label={spec.label} data-home-living="reality-map">
     <Head eyebrow={T.mapEyebrow} title={T.mapTitle}><SeriesBell2029 seriesKey={spec.key} label={spec.label} source="home_living_map" /></Head>
-    {cards.length ? <div className="hl29-map-grid">
-      {cards.map((item, index) => <Link key={item.sourceRef || item.id} to={item.href} className={`hl29-rc${index === 0 ? " is-big" : ""}`} data-home-living-map-item={item.id}>
+    <div className="hl29-map-grid">
+      {six.slice(0, 3).map((item, index) => <Link key={item.sourceRef || item.id} to={item.href} className={`hl29-rc${index === 0 ? " is-big" : ""}`} data-home-living-map-item={item.id}>
         {isNew(item.publishedAt) ? <i className="hl29-new">{T.mapNew}</i> : null}
         <Pic src={item.imageUrl} width={index === 0 ? 720 : 480} loading={index < 2 ? "eager" : "lazy"} />
         <span className="hl29-tx"><b>{clean(item.title)}</b>{item.excerpt ? <small>{clean(item.excerpt).slice(0, 110)}</small> : null}<time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span>
       </Link>)}
-    </div> : null}
-    {rows.length ? <ul className={`hl29-map-rest${few ? " is-few" : ""}`} aria-label={few ? T.mapNoteRest : T.mapNote}>
-      {rows.map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-living-map-item={item.id}>
+    </div>
+    {six.length > 3 ? <ul className="hl29-map-rest" aria-label={T.mapNote}>
+      {six.slice(3).map(item => <li key={item.sourceRef || item.id}><Link to={item.href} data-home-living-map-item={item.id}>
         <Pic src={item.imageUrl} slot="compact" /><span><b>{clean(item.title)}</b><time dateTime={item.publishedAt}>{when(item.publishedAt)}</time></span></Link></li>)}
     </ul> : null}
     {families?.rows?.length || families?.soon?.length ? <details className="hl29-fam"><summary>{T.mapFamilies}</summary>
@@ -186,7 +178,7 @@ function RealityMap({ items, spec, families, shownAbove = [] }) {
         {row.item ? <Link to={row.item.href} data-home-living-map-item={row.item.id}>{clean(row.item.title)}<time dateTime={row.item.publishedAt}>{when(row.item.publishedAt)}</time></Link> : row.note ? <small>{row.note}</small> : null}</li>)}
         {(families.soon || []).map(family => <li key={family.key} className="is-soon" data-home-family={family.key}><span>{family.label}{family.note ? ` · ${family.note}` : ""}</span></li>)}</ul>
     </details> : null}
-    <div className="hl29-more"><span>{shownAbove.length ? T.mapNoteRest : T.mapNote}</span><Link to={seriesHref}>{T.mapMore}</Link></div>
+    <div className="hl29-more"><span>{T.mapNote}</span><Link to={seriesHref}>{T.mapMore}</Link></div>
   </section>;
 }
 
@@ -503,7 +495,7 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null, shownAbove = [],
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
@@ -512,7 +504,7 @@ export default function HomeLiving2029({
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
     {buildingNote}
-    <RealityMap items={mapItems} spec={primarySpec} families={families} shownAbove={shownAbove} />
+    <RealityMap items={mapItems} spec={primarySpec} families={families} />
     <ThisTime />
     <Videos videos={videoModels} href={videosHref} />
     <InlinePlayer />
