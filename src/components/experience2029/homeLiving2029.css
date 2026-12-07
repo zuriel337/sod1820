@@ -192,7 +192,7 @@
    taking a whole row for a chip row, a field or a short list; the discovery section shows its card and its ticker next to each other; the
    opening is centred as one tight pair. Phone and tablet are unchanged. Reserved heights stay (CLS 0): they are set per row below. */
 @media (min-width: 1100px) {
-  .hl29-open { grid-template-columns: minmax(0, 640px) 300px; justify-content: center; column-gap: 56px; padding-block-start: 40px; }
+  .hl29-open { grid-template-columns: minmax(0, 640px) 300px; justify-content: center; column-gap: 56px; }
   .hl29-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; min-block-size: 645px; }
   .hl29-now > .hl29-head { grid-column: 1 / -1; }
   .hl29-now { row-gap: 14px; }
