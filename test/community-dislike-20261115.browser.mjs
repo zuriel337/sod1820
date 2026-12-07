@@ -9,14 +9,23 @@ assert.ok(pw,'Browser required; never skip Community acceptance');
 const executablePath=process.env.CHROMIUM_PATH||process.env.CHROMIUM_EXECUTABLE_PATH;
 const id=n=>`11111111-1111-4111-8111-${String(n).padStart(12,'0')}`;
 for(const width of [390,1280])for(const viewer of ['guest','member']){
- test(`${width}px ${viewer}: one member dislike, repeatable likes for everyone, reload and failed-write rollback`,{timeout:90000},async()=>{
+ test(`${width}px ${viewer}: public liker names, account-only reactions, reload and failed writes`,{timeout:90000},async()=>{
   const rows=['openweb','community_2029'].map((origin,i)=>({id:id(i+1),origin,parent_id:null,author_name:'בודק תגובות',title:null,body:'הודעת בדיקה לספירת תגובות',created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:2,reactions:{likes:27,dislikes:8,'👍':['v:old'],community_likes:2,community_dislikes:3}}));
-  const received=[], disliked=new Set();let fail=false,viewerId;
+  const received=[], disliked=new Set();
+  const liked=new Map(rows.map((row,i)=>[row.id,new Set(i===0?['other-public-account']:[])]));
+  let fail=false,viewerId;
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname==='/rest/v1/users'){const user=viewerId?{id:viewerId,role:'member',display_name:'בודק'}:null;return {body:headers.accept?.includes('application/vnd.pgrst.object+json')?user:user?[user]:[]};}
    if(url.pathname==='/rest/v1/rpc/community_feed_page'||url.pathname==='/rest/v1/rpc/community_feed_page_v2')return {body:rows};
    if(url.pathname==='/rest/v1/rpc/community_thread_updates')return {body:JSON.parse(body).p_cursors.map(c=>({root_id:c.root_id,new_count:0,first_reply_id:null,first_path:null}))};
    if(url.pathname==='/rest/v1/rpc/community_message_context')return {body:rows.filter(r=>r.id===JSON.parse(body).p_id)};
+   if(url.pathname==='/rest/v1/rpc/community_like_accounts_v1'){
+    const args=JSON.parse(body);
+    assert.equal(args.p_page,0);
+    const accounts=liked.get(args.p_id);
+    return {body:{total:accounts.size,liked_by_me:accounts.has(viewerId),
+     names:[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר')}};
+   }
    if(url.pathname==='/rest/v1/rpc/toggle_contribution_reaction'){
     const args=JSON.parse(body);received.push(args);
     if(fail)return {status:503,body:{message:'synthetic write unavailable'}};
@@ -30,9 +39,14 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      }
      return {body:{...row.reactions,community_disliked_by_me:true}};
     }
-    assert.equal(args.p_visitor,'community-repeatable-like');
-    row.reactions={...row.reactions,community_likes:row.reactions.community_likes+1};
-    return {body:row.reactions};
+    assert.ok(viewerId && headers.authorization?.startsWith('Bearer ey'), 'like forwards member credentials');
+    assert.ok(['community-registered-like:on','community-registered-like:off'].includes(args.p_visitor));
+    const accounts=liked.get(args.p_id), wasLiked=accounts.has(viewerId);
+    const wanted=args.p_visitor.endsWith(':on');
+    if(wanted)accounts.add(viewerId);
+    else accounts.delete(viewerId);
+    row.reactions={...row.reactions,community_likes:row.reactions.community_likes+Number(wanted)-Number(wasLiked)};
+    return {body:{...row.reactions,community_liked_by_me:wanted}};
    }
    return null;
   }});
@@ -54,7 +68,8 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    const available=page.getByRole('button',{name:availableLabel,exact:true});
    const selected=page.getByRole('button',{name:'סומן דיסלייק',exact:true});
    const allDislikes=page.getByRole('button',{name:/דיסלייק/});
-   const likes=page.getByRole('button',{name:'הוסף לייק',exact:true});
+   const likes=page.getByRole('button',{name:'מי סימנו לייק',exact:true});
+   const likerList=page.getByRole('region',{name:'מי סימנו לייק',exact:true});
    const expectCount=async(label,index,count)=>page.waitForFunction(({label,index,count})=>{
     const button=[...document.querySelectorAll('button[aria-label]')].filter(b=>b.getAttribute('aria-label')===label)[index];
     return button?.textContent.trim()===String(count);
@@ -75,16 +90,23 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      assert.equal(await selected.nth(i).isDisabled(),true);
     }
     assert.equal((await like.innerText()).trim(),'30','a dislike does not alter the likes');
-    for(let n=31;n<=33;n++){
-     const committed=page.waitForResponse(r=>r.url().endsWith('/toggle_contribution_reaction')&&r.status()===200);
-     await like.click();
-     await committed;
-     await expectCount('הוסף לייק',i,n);
+    await like.click();
+    if(i===0)await likerList.getByText('חבר רשום אחר',{exact:true}).waitFor();
+    else await likerList.getByText('עדיין אין לייקים שמופיעים עם שם.',{exact:true}).waitFor();
+    if(member){
+     await likerList.getByRole('button',{name:'סמן לייק',exact:true}).click();
+     await expectCount('מי סימנו לייק',i,31);
+     await likerList.getByText('בודק',{exact:true}).waitFor();
+    }else{
+     await likerList.getByText('כדי לסמן לייק יש להתחבר לחשבון.',{exact:true}).waitFor();
+     assert.equal(await likerList.getByRole('button',{name:'סמן לייק',exact:true}).count(),0);
     }
+    await like.click();
+    await likerList.waitFor({state:'hidden'});
     assert.equal((await dislike.innerText()).trim(),member?'12':'11');
     if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
-   assert.equal(received.length,member?8:6);
+   assert.equal(received.length,member?4:0);
    for(const row of rows){
     assert.equal(row.reactions.likes,27);
     assert.equal(row.reactions.dislikes,8);
@@ -96,18 +118,20 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
     await available.first().click();
     await expectCount('סומן דיסלייק',0,12);
     assert.equal(disliked.size,2,'repeat after reload does not add a vote');
+    await likes.first().click();
+    const cancelLike=likerList.getByRole('button',{name:'בטל את הלייק שלי',exact:true});
+    await cancelLike.waitFor();
+    fail=true;
+    await cancelLike.click();
+    await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
+    await expectCount('מי סימנו לייק',0,31);
+    assert.equal(rows[0].reactions.community_likes,3);
+    fail=false;
+    await cancelLike.click();
+    await expectCount('מי סימנו לייק',0,30);
+    await likerList.getByRole('button',{name:'סמן לייק',exact:true}).waitFor();
+    assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0);
    }
-   fail=true;
-   await likes.first().click();
-   await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
-   assert.equal((await likes.first().innerText()).trim(),'33','failed optimistic increment is undone');
-   assert.equal(rows[0].reactions.community_likes,5);
-   fail=false;
-   const retried=page.waitForResponse(r=>r.url().endsWith('/toggle_contribution_reaction')&&r.status()===200);
-   await likes.first().click();
-   await retried;
-   await expectCount('הוסף לייק',0,34);
-   assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0);
    if(viewer==='member')assert.ok(fixture.auth.log.some(r=>r.path==='/user'&&r.status===200),'member session actually verified');
    if(process.env.COMMUNITY_REACTION_SCREENSHOTS){
     await page.screenshot({path:`${process.env.COMMUNITY_REACTION_SCREENSHOTS}/community-${width}-${viewer}.png`,animations:'disabled'});

@@ -12,6 +12,7 @@ import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutat
 //    סך-התצוגה = אורך-המערך + הבוסט → «רק אני כמנהל יכול לתת יותר מלייק אחד». האכיפה בשרת (role=admin).
 // variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק לשורת-פיד ודיסלייק לקהילה.
 const EMOJIS = ["👍", "💡", "🔥", "🙏", "✨"];
+const COMMUNITY_LIKER_PAGE_SIZE = 30;
 
 function ThumbOutline({ down = false }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={down ? { transform: "rotate(180deg)" } : undefined} aria-hidden="true"><path d="M7 10H3v11h4M7 10l5-7c1.5 0 2 1 1.6 2.6L13 9h6a2 2 0 0 1 2 2.5l-1.7 7.9A2 2 0 0 1 17.3 21H7V10Z" /></svg>;
@@ -39,14 +40,44 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const errorId = useId();
+  const likersId = useId();
+  const likeListButton = useRef(null);
+  const [likersOpen, setLikersOpen] = useState(false);
+  const [likerPage, setLikerPage] = useState(0);
+  const [likerRevision, setLikerRevision] = useState(0);
+  const [likers, setLikers] = useState(null);
+  const [likersLoading, setLikersLoading] = useState(false);
+  const [likersFailed, setLikersFailed] = useState(false);
   const principal = useRef(null);
   const identity = `${id}:${myKey}`;
   principal.current = identity;
   useEffect(() => {
     principal.current = identity;
     setRx(reactions || {}); setBx(boosts || {}); setBusy(false); setError("");
+    setLikersOpen(false); setLikerPage(0); setLikers(null);
     return () => { principal.current = null; };
   }, [identity]);
+
+  useEffect(() => {
+    if (!repeatable || !likersOpen) return;
+    let current = true;
+    setLikersLoading(true);
+    setLikersFailed(false);
+    supabase.rpc("community_like_accounts_v1", { p_id: id, p_page: likerPage }).then(({ data, error: readError }) => {
+      if (!current) return;
+      const valid = !readError && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
+        && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
+      setLikers(valid ? data : null);
+      setLikersFailed(!valid);
+      setLikersLoading(false);
+    }, () => {
+      if (!current) return;
+      setLikers(null);
+      setLikersFailed(true);
+      setLikersLoading(false);
+    });
+    return () => { current = false; };
+  }, [id, identity, repeatable, likersOpen, likerPage, likerRevision]);
 
   const boostOf = (e) => Number(bx[e]) || 0;
   // OpenWeb's imported archive stores its historical 👍 count in reactions.likes.
@@ -58,11 +89,15 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   const addedDislikes = Math.max(0, Number(rx?.community_dislikes) || 0);
   const count = (e) => (Array.isArray(rx[e]) ? rx[e].length : 0)
     + (e === "👍" ? historicalLikes + addedLikes : e === "👎" ? historicalDislikes + addedDislikes : 0) + boostOf(e);
-  const mine = (e) => repeatable ? e === "👎" && rx.community_disliked_by_me === true : Array.isArray(rx[e]) && rx[e].includes(myKey);
+  const mine = (e) => repeatable
+    ? (e === "👎" && rx.community_disliked_by_me === true) || (e === "👍" && likers?.liked_by_me === true)
+    : Array.isArray(rx[e]) && rx[e].includes(myKey);
 
   const toggle = async (e) => {
     const dislike = repeatable && e === "👎";
-    if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))) return;
+    const namedLike = repeatable && e === "👍";
+    if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))
+        || (namedLike && (!registered || !likers || likersLoading))) return;
     const owner = principal.current;
     const current = () => principal.current === owner;
     setBusy(true);
@@ -70,19 +105,27 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     const arr = Array.isArray(rx[e]) ? [...rx[e]] : [];
     const i = arr.indexOf(myKey);
     if (i >= 0) arr.splice(i, 1); else arr.push(myKey);
-    const additive = repeatable && e === "👍";
+    const likeWanted = namedLike && !likers.liked_by_me;
     const saved = await commitReactionMutation({
       previous: rx,
       // Another device may have already recorded the dislike. Use the server count.
-      optimistic: dislike ? rx : additive ? { ...rx, community_likes: addedLikes + 1 } : { ...rx, [e]: arr },
+      optimistic: dislike || namedLike ? rx : { ...rx, [e]: arr },
       request: () => supabase.rpc("toggle_contribution_reaction", {
-        p_id: id, p_emoji: e, p_visitor: additive ? "community-repeatable-like" : user ? null : getVisitorId(),
+        p_id: id, p_emoji: e, p_visitor: namedLike ? `community-registered-like:${likeWanted ? "on" : "off"}` : user ? null : getVisitorId(),
       }),
       apply: value => {
         if (current()) setRx(rx.community_disliked_by_me ? { ...value, community_disliked_by_me: true } : value);
       },
     });
-    if (current()) { if (!saved) setError("לא נשמרה התגובה. נסו שוב."); setBusy(false); }
+    if (current()) {
+      if (!saved) setError("לא נשמרה התגובה. נסו שוב.");
+      if (saved && namedLike) {
+        setLikersLoading(true);
+        setLikerPage(0);
+        setLikerRevision(value => value + 1);
+      }
+      setBusy(false);
+    }
   };
 
   // 👑 בוסט-אדמין — כל הקשה = עוד לייק (delta=+1) / הפחתה (delta=-1). נאכף בשרת ל-role='admin'.
@@ -133,7 +176,19 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     color: on ? P.accentText : P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 700, lineHeight: 1,
   });
 
-  // Community pairs its repeatable like with one dislike per registered account.
+  const closeLikers = () => {
+    setLikersOpen(false);
+    likeListButton.current?.focus();
+  };
+  const openLikers = () => {
+    if (likersOpen) { closeLikers(); return; }
+    setLikerPage(0);
+    setLikers(null);
+    setLikersLoading(true);
+    setLikersOpen(true);
+  };
+
+  // Community shows the public names attached to new likes and keeps its existing registered-account dislike.
   // Other row consumers and the five-reaction research bar keep their behavior.
   if (variant === "row") {
     return (
@@ -141,16 +196,37 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
         {(allowDislike && repeatable ? ["👍", "👎"] : ["👍"]).map(e => {
           const c = count(e), on = mine(e);
           const dislike = e === "👎";
+          const namedLike = repeatable && !dislike;
           const label = dislike
             ? !registered ? "יש להתחבר כדי לסמן דיסלייק" : on ? "סומן דיסלייק" : "הוסף דיסלייק"
-            : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : repeatable ? "הוסף לייק" : on ? "בטל לייק" : "אהבתי";
-          return <button type="button" key={e} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={(ev) => { ev.stopPropagation(); toggle(e); }} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))} aria-pressed={repeatable && !dislike ? undefined : on} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
+            : namedLike ? "מי סימנו לייק" : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : on ? "בטל לייק" : "אהבתי";
+          return <button type="button" key={e} ref={namedLike ? likeListButton : undefined} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={namedLike ? openLikers : () => toggle(e)} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))} aria-pressed={namedLike ? undefined : on}
+          aria-expanded={namedLike ? likersOpen : undefined} aria-controls={namedLike && likersOpen ? likersId : undefined} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
           style={{ ...(rowAppearance === "thread" ? {} : pill(e, on)), minWidth: 44, minHeight: 44 }}>
           {rowAppearance === "thread" ? <ThumbOutline down={e === "👎"} /> : <span style={{ fontSize: 14 }}>{e}</span>}{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
         </button>;
         })}
         {adminBoost("👍")}
         {feedback}
+        {repeatable && likersOpen && (
+          <span id={likersId} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
+            style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
+            {registered ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
+              aria-pressed={mine("👍")} onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>
+              {mine("👍") ? "בטל את הלייק שלי" : "סמן לייק"}
+            </button> : <span>כדי לסמן לייק יש להתחבר לחשבון.</span>}
+            {likersLoading ? <span role="status">טוען שמות…</span> : likersFailed
+              ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
+              : likers?.total === 0 ? <span>עדיין אין לייקים שמופיעים עם שם.</span>
+              : <span role="list" aria-label="חשבונות שסימנו לייק" style={{ display: "grid", gap: 4 }}>
+                {likers?.names.map((name, index) => <span role="listitem" key={index} style={{ overflowWrap: "anywhere" }}>{name}</span>)}
+              </span>}
+            {!likersLoading && likers && likers.total > COMMUNITY_LIKER_PAGE_SIZE && <span style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+              <button type="button" disabled={likerPage === 0} onClick={() => setLikerPage(value => value - 1)}>הקודמים</button>
+              <button type="button" disabled={(likerPage + 1) * COMMUNITY_LIKER_PAGE_SIZE >= likers.total} onClick={() => setLikerPage(value => value + 1)}>הבאים</button>
+            </span>}
+          </span>
+        )}
       </span>
     );
   }
