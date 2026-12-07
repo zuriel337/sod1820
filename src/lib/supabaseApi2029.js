@@ -600,6 +600,25 @@ export async function getUsersOverview() {
   if (!supabase) return null;
   try { const { data } = await supabase.rpc('admin_users_overview'); return data || null; } catch { return null; }
 }
+// ✓ אימות ידני של משתמש בקהילה (ZURIEL 6.12.2026) — מנהל בלבד, בתשתית האמון הקיימת. ה־SQL הוא הצעה עד אישור: כשהפונקציה חסרה (PGRST202 / 404)
+// הקריאה מחזירה available:false וההפעלה אומרת שהיכולת עדיין לא פעילה; שום דבר אחר לא משתנה. אין שינוי תפקיד כאן.
+const verificationMissing = error => error?.code === "PGRST202" || error?.status === 404 || /could not find the function/i.test(error?.message || "");
+export async function getCommunityVerification() {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('admin_community_verification_v1');
+    if (error) return verificationMissing(error) ? { available: false, rows: [] } : null;
+    return { available: true, rows: Array.isArray(data) ? data : [] };
+  } catch { return null; }
+}
+export async function setCommunityVerified(email, verified, note = null) {
+  if (!supabase) return { ok: false, error: "no_client" };
+  try {
+    const { data, error } = await supabase.rpc('admin_set_community_verified_v1', { p_email: email, p_verified: Boolean(verified), p_note: note });
+    if (error) return { ok: false, error: verificationMissing(error) ? "unavailable" : /admin only/i.test(error.message || "") ? "admin_only" : /user_not_found/.test(error.message || "") ? "not_found" : "failed" };
+    return { ok: true, verified: data?.verified === true };
+  } catch { return { ok: false, error: "failed" }; }
+}
 export async function getUserJourney(email) {
   if (!supabase || !email) return null;
   try { const { data } = await supabase.rpc('admin_user_journey', { p_email: email }); return data || null; } catch { return null; }

@@ -34,6 +34,13 @@ export function normalizeCommunityPresence(data) {
 
 // Chat staff (moderators + admins): only ids are public; the page shows a «צוות» chip next to them.
 // Missing RPC (not yet applied) or any error → no chips, nothing else changes.
+// Members an admin verified by hand (ZURIEL, 6.12.2026): ids only, loaded once, same shape as the staff ids. The SQL is a proposal until approved: a missing RPC
+// (PGRST202 / 404) or any other error means no mark, and nothing else changes.
+export async function fetchCommunityVerifiedIds(client = supabase) {
+  const { data, error } = await client.rpc("community_verified_user_ids_v1");
+  if (error || !Array.isArray(data)) return [];   // error.code === "PGRST202" while the function does not exist yet
+  return data.filter((id) => typeof id === "string" && id);
+}
 export async function fetchCommunityStaffIds(client = supabase) {
   const { data, error } = await client.rpc("community_staff_user_ids_v1");
   if (error || !Array.isArray(data)) return [];

@@ -27,8 +27,9 @@ import CommunityMessageTime2029 from "./CommunityMessageTime2029.jsx";
 import CommunityRichText2029 from "./CommunityRichText2029.jsx";
 import CommunityPersonalActions2029 from "./CommunityPersonalActions2029.jsx";
 import CommunityTreeHints2029 from "./CommunityTreeHints2029.jsx";
-import { COMMUNITY_PRESENCE_PING_MS, fetchCommunityPresenceOnline, fetchCommunityStaffIds, pingCommunityPresence } from "../../lib/community/communityPresence.js";
+import { COMMUNITY_PRESENCE_PING_MS, fetchCommunityPresenceOnline, fetchCommunityStaffIds, fetchCommunityVerifiedIds, pingCommunityPresence } from "../../lib/community/communityPresence.js";
 import { fetchTreeHints, parseTreeHintNumbers, setTreeHint } from "../../lib/community/communityTreeHints.js";
+import VerifiedMark2029 from "./VerifiedMark2029.jsx";
 import { useCommunityDraft2029 } from "./useCommunityDraft2029.js";
 import { useCommunityReadingPosition2029 } from "./useCommunityReadingPosition2029.js";
 import { historicalCommunityAvatar } from "../../lib/community/communityAvatar.js";
@@ -92,7 +93,8 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, showA
   const name = (archiveProfile?.preferredPublicName && archiveProfile.name) || account?.display_name || archiveProfile?.name || account?.username || row.authorName;
   const isOnline = Boolean(accountId) && onlinePresenceHolder.current.has(accountId);
   const isStaff = Boolean(accountId) && staffIdsHolder.current.has(accountId) && archiveProfile?.showStaffBadge !== false;
-  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={showAvatar ? account?.avatar_url || row.avatarUrl : null} fallbackImage={showAvatar ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
+  const isVerified = Boolean(accountId) && verifiedIdsHolder.current.has(accountId);
+  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : isVerified ? <VerifiedMark2029 /> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={showAvatar ? account?.avatar_url || row.avatarUrl : null} fallbackImage={showAvatar ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
     <CommunityMessageTime2029 value={row.createdAt} formatDate={formatDate} />
   </UserBadge>;
   // ZURIEL, 8.11.2026: the "history united" seal stays inside the profile card (opened by
@@ -139,6 +141,8 @@ const NO_ONLINE = new Set();
 const onlinePresenceHolder = { current: NO_ONLINE };
 // «צוות» chip: ids of moderators/admins, loaded once by the page.
 const staffIdsHolder = { current: NO_ONLINE };
+// ✓ mark: ids of members an admin verified by hand, loaded once by the page.
+const verifiedIdsHolder = { current: NO_ONLINE };
 
 function compactMessageText(body) {
   const plain = plainMessageText(body).trim();
@@ -548,6 +552,8 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   // person's avatar appears in the chat.
   const [onlineIds, setOnlineIds] = useState(() => new Set());
   const [staffIds, setStaffIds] = useState(() => NO_ONLINE);
+  const [verifiedIds, setVerifiedIds] = useState(() => NO_ONLINE);
+  useEffect(() => { let alive = true; fetchCommunityVerifiedIds().then(ids => { if (alive && ids.length) setVerifiedIds(new Set(ids)); }).catch(() => {}); return () => { alive = false; }; }, []);
   useEffect(() => { let alive = true; fetchCommunityStaffIds().then(ids => { if (alive && ids.length) setStaffIds(new Set(ids)); }).catch(() => {}); return () => { alive = false; }; }, []);
   useEffect(() => {
     if (!user) return undefined;
@@ -1041,6 +1047,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   treeHintHolder.current = treeHintControl;
   onlinePresenceHolder.current = onlineIds;
   staffIdsHolder.current = staffIds;
+  verifiedIdsHolder.current = verifiedIds;
   return <Sod2029Shell surface="community" title="הקהילה" introVariant="none" pageOwnsEmblem status="קהילה" symbol="◎">
     {!memberId ? leadingContent : null}
     <main id="community-new-chat" className={`sod29-community sod29-community--artwork${!memberId && !claimId ? " sod29-community--full" : ""}`} data-community-mode="connected-preview" dir="rtl" style={{ "--community-input": `color-mix(in srgb, ${palette.cardRaised} 94%, ${palette.accentText})`, "--community-discovery": palette.accentDiscovery, "--community-depth": palette.accentSecondary, "--community-warm": palette.warmAccent, "--community-success": palette.successText, "--community-action-fill": palette.accentBtn, "--community-danger": palette.dangerText }}>

@@ -1,9 +1,12 @@
 // Gate: משתמשים וקהילה. Reads the existing admin_users_overview / admin_user_journey / admin_retention; roles are shown, never
 // changed here (permissions are a ZURIEL gate, CLAUDE.md §0.4). Community moderation stays in the community surface.
+// ✓ Manual community verification (ZURIEL, 6.12.2026): an admin verifies / revokes a member in the EXISTING trust state (admin_set_community_verified_v1); not a role or permission change.
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { getRetention, getUserJourney, getUsersOverview } from "../../lib/supabaseApi2029.js";
-import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+import { getCommunityVerification, getRetention, getUserJourney, getUsersOverview, setCommunityVerified } from "../../lib/supabaseApi2029.js";
+import { ReadState, Reading, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+
+const VERIFY_ERRORS = { unavailable: "האימות עדיין לא פעיל בשרת (ממתין לאישור).", admin_only: "רק מנהל רשאי לאמת.", not_found: "המשתמש לא נמצא.", failed: "הפעולה נכשלה. אפשר לנסות שוב." };
 
 const SORTS = [
   { id: "recent", label: "פעילות אחרונה" },
@@ -18,6 +21,16 @@ export default function AdminGateUsers2029() {
   const [sort, setSort] = useState("recent");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(null);
+  const [rev, setRev] = useState(0), [busy, setBusy] = useState(null), [verifyNote, setVerifyNote] = useState("");
+  const verification = useAdminRead(getCommunityVerification, [rev]);
+  const verifiedEmails = useMemo(() => new Set((verification.data?.rows || []).map(row => String(row.email || "").toLowerCase())), [verification.data]);
+  const toggleVerified = async (email, verified) => {
+    setBusy({ email, since: Date.now() }); setVerifyNote("");
+    const result = await setCommunityVerified(email, verified);
+    setBusy(null);
+    setVerifyNote(result.ok ? (verified ? "המשתמש אומת: הודעותיו יפורסמו מיד." : "האימות בוטל: חוזרים לכללי האמון הרגילים.") : VERIFY_ERRORS[result.error] || VERIFY_ERRORS.failed);
+    if (result.ok) setRev(value => value + 1);
+  };
   const list = Array.isArray(users.data) ? users.data : [];
   const stats = useMemo(() => {
     const now = Date.now(), d7 = now - 7 * 864e5, d30 = now - 30 * 864e5;
@@ -58,9 +71,13 @@ export default function AdminGateUsers2029() {
       <ReadState state={users} label="משתמשים">{() => <ul className="adm29-rows">{shown.map(u => <li key={u.email || u.registered}>
         <span><bdi dir="ltr">{u.email || "—"}</bdi>{u.online ? " ●" : ""}
           <small>נרשם {when(u.registered)} · נראה {when(u.last_seen || u.last_sign_in)} · {fmt(u.active_days)} ימי פעילות{u.ai_calls ? ` · ${fmt(u.ai_calls)} קריאות AI` : ""}</small></span>
-        <span className="adm29-row">{u.role === "admin" ? <span className="sod29-chip">מנהל</span> : null}{u.tier && u.tier !== "free" ? <span className="sod29-chip">{u.tier}</span> : null}
+        <span className="adm29-row">{u.role === "admin" ? <span className="sod29-chip">מנהל</span> : null}{verifiedEmails.has(String(u.email || "").toLowerCase()) ? <span className="sod29-chip" data-community-verified="true" title="אומת ידנית על ידי מנהל">✓ מאומת</span> : null}{u.tier && u.tier !== "free" ? <span className="sod29-chip">{u.tier}</span> : null}
+          {u.email && verification.data?.available ? <button type="button" className="r29-btn is-quiet" data-community-verify={verifiedEmails.has(String(u.email).toLowerCase()) ? "revoke" : "verify"} disabled={Boolean(busy)} onClick={() => toggleVerified(u.email, !verifiedEmails.has(String(u.email).toLowerCase()))}>{verifiedEmails.has(String(u.email).toLowerCase()) ? "בטל אימות" : "אמת"}</button> : null}
           <button type="button" className="r29-btn is-quiet" onClick={() => setOpen(open === u.email ? null : u.email)} aria-expanded={open === u.email}>מסע</button></span>
       </li>)}</ul>}</ReadState>
+      {busy ? <Reading label={`מעדכן אימות · ${busy.email}`} /> : null}
+      {verifyNote ? <p className="adm29-note" role="status" data-community-verify-note="true">{verifyNote}</p> : null}
+      {verification.data && verification.data.available === false ? <p className="adm29-note">אימות ידני של משתמשים יופעל אחרי אישור ה־SQL של חבילת הגנת הקהילה.</p> : null}
       {open ? <UserJourney email={open} /> : null}
     </section>
 
