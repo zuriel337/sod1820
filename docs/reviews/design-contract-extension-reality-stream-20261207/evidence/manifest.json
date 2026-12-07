@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-07",
- "note": "sha256 of the files as saved in the repository. See README for which files are byte-identical to the published artifact versions.",
+ "note": "sha256 of the files as saved. README sec.3 and 3a say which are byte-identical to the published artifact versions.",
  "files": [
   {
    "path": "chain-776-canvas/AltB.dc.html",
@@ -28,7 +28,7 @@
    "sha256": "086b3bd5d873ee42fc6e0dc28bfced2200b8f48d2a84f75d7f4e2028c66d233a"
   },
   {
-   "path": "chain-776-canvas/Main.local-working-copy.dc.html",
+   "path": "chain-776-canvas/Main.alt-A-original-local-6.12-1647.dc.html",
    "bytes": 31679,
    "sha256": "8bf79280eff61155b83e51469c340316b584aa92b3e102528de8df0be13e9120"
   },
@@ -56,6 +56,176 @@
    "path": "chain-776-canvas/canvas.json",
    "bytes": 4204,
    "sha256": "0c97b5943c3fc2ad3b8d542d932219f71dde2f1ab67236d04fd86c590e172fc1"
+  },
+  {
+   "path": "dec-3-4-number-views/alt-a-discovery.html",
+   "bytes": 94481,
+   "sha256": "d76246e53de2f095b5047652e82f4ee8d8207852763e2928a7f1e72c700409bd"
+  },
+  {
+   "path": "dec-3-4-number-views/alt-b-atlas.html",
+   "bytes": 94468,
+   "sha256": "063a9cccae2b8df044bca2648bd2bdaf376d5715792f54c0c315d37f5bbacc01"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/calc.bundle.js",
+   "bytes": 21673,
+   "sha256": "06d759c1751f17ee93ffc706818d6e35fce5a8c1c5190250f01e08d9e509fead"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/check-art-number-r3.source.js",
+   "bytes": 13863,
+   "sha256": "e25f1ad1fdafa1ac028b95d68f16775eb678cc34a090b27f57ce0757b644413c"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/check-art-number-r4.source.js",
+   "bytes": 8464,
+   "sha256": "7dfeaeb88be471356845eb5dcb906447d3854ea2c67dcaf91306e952b5be830c"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/check-art-number-r5.source.js",
+   "bytes": 2839,
+   "sha256": "598cd0f8e7ec96f278e1250aed733133f68f773a68a5d50042d4974a8d5dc573"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/check-art-number.source.js",
+   "bytes": 10263,
+   "sha256": "8a5e119bc931b7f1aa3d9520a50f71e9e4fe97fa2728a0f53dbecaf1215f428b"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/gen-data.source.js",
+   "bytes": 2708,
+   "sha256": "d7d7ff55b1dde17d3b1c717bd3b8a0c1ee81a93d08b96c55ce23c8971ef88e72"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/gen-data2.source.py",
+   "bytes": 4243,
+   "sha256": "8e494930d8de43b4075dd4d20c22dd59be248f4957c37f287f3b7eed2221de26"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/a14000_s.jpg",
+   "bytes": 12629,
+   "sha256": "0baa9f834572b320e6638ec01bf93d28a3b8bf08547cdc276231b07c515d36d4"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/a1400_s.jpg",
+   "bytes": 35879,
+   "sha256": "4b401b7cb41d51a5caa902707b4224a3eb2d7f26b8867f204794b06216ed8090"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/a14_s.jpg",
+   "bytes": 26176,
+   "sha256": "7ec4d7c7e4f7b33895ff5ecaa80e87a92aa4b06facfe43d034089f527b9b2f16"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/e14.jpg",
+   "bytes": 25384,
+   "sha256": "70581b6390a1257590cc0f335dfdd97974f2d75dd7d9c24ce309afcd57cbbe30"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/e1820a.jpg",
+   "bytes": 50188,
+   "sha256": "c45bf701e77c3c6b73aef4f637f9672788eef4387ff6eabcd6ae40c9b345acea"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/e1820b.jpg",
+   "bytes": 25219,
+   "sha256": "998f2d0559fdff59c4b969939d0972459464c0e4d44923d94eae207ddd314102"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/e424.jpg",
+   "bytes": 38671,
+   "sha256": "557da610f382535d9b2f92b259ecef5f489e0e17c4afd8e89c233a6b0bab6ecb"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n1237_angel.jpg",
+   "bytes": 10795,
+   "sha256": "85e314a78fa574fbb18fe40c490704360a521ef82395ca311f59eaf449ca7209"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n1820_banner.jpg",
+   "bytes": 133614,
+   "sha256": "8404334022cd6ea558bd67c0751acae63ce3889a0be65eedeef6a940d2f113ed"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n1820_birkat.jpg",
+   "bytes": 29743,
+   "sha256": "63a7d3027ea24d19eadabceb6e9a138f44b584413e29e93a2288936f8a830b1b"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n1820_crown.jpg",
+   "bytes": 23419,
+   "sha256": "18863649b49f53fe90244cc76572c66c09c953b1c84c9f1fbbd74e898d788d29"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n424_sea.jpg",
+   "bytes": 25127,
+   "sha256": "4f462e8e02e0eee684f43b4702b3e4d5340eb7398bb502f6a69b5ab0226a8f39"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/n631_salt.jpg",
+   "bytes": 33830,
+   "sha256": "2ddf51cc9ee270a19ac487710087332020b0dd7a9ee17414a504e3dfb1fa6106"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v1237a.jpg",
+   "bytes": 16131,
+   "sha256": "29fc6be0fddd709c246cc866feb1fd884e15e4cb89b6cd973ba6e34ea67a69d9"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v1237b.jpg",
+   "bytes": 15225,
+   "sha256": "e73f91009791ab814ffb8c354d91c333040cb873a3952614be03a857c81ee819"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v14a.jpg",
+   "bytes": 24888,
+   "sha256": "99f4a61f6270ab8a67513abe3e4010256accac0c52bb1b2c6922b26cfffc73a3"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v14b.jpg",
+   "bytes": 73278,
+   "sha256": "9680ef00bb50875bbc3004d49f74f558da34f78f61dd8a4cd742412a2e9712f6"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v424a.jpg",
+   "bytes": 70448,
+   "sha256": "2c6ce7260ec79f6a7c4bfa7d8cd8db157bf89fd2174e8394bb227cce8882ab89"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v424b.jpg",
+   "bytes": 24175,
+   "sha256": "5dc456ba270be57f92781275c5d45bf45adf3ac70b735b3308be732b2a1d16f3"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/img/v631.jpg",
+   "bytes": 26437,
+   "sha256": "1b290dd98c454960866aed3da5c080132de72dadbaff0b9c7f3ade960daa5393"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/index.html",
+   "bytes": 320754,
+   "sha256": "79226de068ccdc3607011948ae9f5f377b46ecf57411275ab41e8dfda9a7cc68"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/round3-app6.source.js",
+   "bytes": 32040,
+   "sha256": "251aa81539187a90d06441427d68359b74198873357d8207484f597b1297ad0a"
+  },
+  {
+   "path": "dec-3-4-number-views/art-number-2029/round4-core.source.js",
+   "bytes": 18504,
+   "sha256": "5c78e6683c2fce7c51c6017c9273b19c1a65d11e83cf59c76746d634c4021e5d"
+  },
+  {
+   "path": "dec-3-4-number-views/unified-c-clean.html",
+   "bytes": 291024,
+   "sha256": "75e35b43ead0d50a9fd9985627729a2fbd7e31ebecb48dbf70757b85c223236f"
+  },
+  {
+   "path": "dec-3-4-number-views/unified-c.html",
+   "bytes": 330958,
+   "sha256": "2dd0fed7735a8952073fd47370677ee017af59826627d4d49eedb96bfa5111f0"
   },
   {
    "path": "events-preview/index.html",
