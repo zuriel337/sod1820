@@ -11,7 +11,7 @@ import Renderer, { act } from "react-test-renderer";
 // SAME scene as חשך ואור = 776, methods stay named, and the axis goes through the one existing public Timeline. Nothing is computed here: the values are registered quotes.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const outfile = resolve(`.test-discovery-${process.pid}.mjs`);
-await build({ entryPoints: ["src/components/experience2029/DiscoverySection2029.jsx"], bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react-router-dom"],
+await build({ entryPoints: ["src/components/experience2029/DiscoverySection2029.jsx"], bundle: true, platform: "node", format: "esm", outfile, packages: "external",
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" }, jsx: "automatic" });
 const mod = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
