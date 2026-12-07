@@ -48,6 +48,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   const [likers, setLikers] = useState(null);
   const [likersLoading, setLikersLoading] = useState(false);
   const [likersFailed, setLikersFailed] = useState(false);
+  const [likersMissing, setLikersMissing] = useState(false);   // the list reader is not applied yet (PGRST202): likes keep today's anonymous path
   const principal = useRef(null);
   const identity = `${id}:${myKey}`;
   principal.current = identity;
@@ -66,6 +67,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     supabase.rpc("community_like_accounts_v1", { p_id: id, p_page: likerPage }).then(({ data, error: readError }) => {
       if (!current) return;
       // Deploy order: the client ships first. PGRST202 = the list reader is not applied yet; likes (guest and member) keep their own write path.
+      setLikersMissing(readError?.code === "PGRST202");
       const valid = readError?.code !== "PGRST202" && !readError && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
         && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
       setLikers(valid ? data : null);
@@ -96,8 +98,9 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
 
   const toggle = async (e) => {
     const dislike = repeatable && e === "👎";
-    const guestLike = repeatable && e === "👍" && !registered;   // today's repeatable guest like: no hard block, no identity, listed as «אורח»
-    const namedLike = repeatable && e === "👍" && registered;
+    // Guest like = today's repeatable anonymous like (no hard block, no identity, listed as «אורח»). A member gets the same path only while the named-likes SQL is not applied yet.
+    const guestLike = repeatable && e === "👍" && (!registered || likersMissing);
+    const namedLike = repeatable && e === "👍" && registered && !likersMissing;
     if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))
         || (namedLike && (!likers || likersLoading))) return;
     const owner = principal.current;
@@ -213,11 +216,11 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
         {repeatable && likersOpen && (
           <span id={likersId} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
             style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
-            {registered ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
+            {registered && !likersMissing ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
               aria-pressed={mine("👍")} onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>
               {mine("👍") ? "בטל את הלייק שלי" : "סמן לייק"}
             </button> : <button type="button" className="sod29-community-like" disabled={busy}
-              onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>סמן לייק כאורח</button>}
+              onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>{registered ? "סמן לייק" : "סמן לייק כאורח"}</button>}
             {likersLoading ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
               : likers?.total === 0 ? <span>עדיין אין לייקים שמופיעים עם שם.</span>
