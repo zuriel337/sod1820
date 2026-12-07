@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   PROVEN_POST_SOURCE_UPDATES, publicProvenPostSourceUpdates, provenSourceUpdatesFor, unitStationsFor, unitActivityAt,
-  stationRegistryIssues, topLevelUpdates, addedDateLabel,
+  stationRegistryIssues, topLevelUpdates, addedDateLabel, orderedUnitsByActivity,
 } from "./postSourceUpdates2029.js";
 import { buildPostTree } from "./postLineage2029.js";
 
@@ -156,4 +156,59 @@ test("placement: no registry entry, no change (a post without stations places ex
   const root = await placed(html, { 5107: Object.freeze([parentEntry]) });
   assert.deepEqual([...root.querySelectorAll("[data-update-unit]")].map((h) => h.getAttribute("data-update-unit")), [PARENT]);
   assert.equal(root.querySelector(`[id="${STATION}"]`).getAttribute("data-sod-unit"), STATION, "an unregistered section behaves as before");
+});
+
+// ---- Display order (ZURIEL 7.12.2026, journal b9ca8e87): a new independent unit rises to the top; a new station promotes its PARENT unit as a whole;
+// inside the parent the newest station comes first. Pure ordering: nothing is written, re-dated or moved out of its parent. ----
+const FLIP = "yamin-smol-flip-612-216-20261206";
+const flipEntry = Object.freeze({ ...stationEntry, id: FLIP, targetId: FLIP, label: "עלה בידי — סוד ההיפוך", updatedAt: "2026-12-06T19:30:00.000000Z", beforeRevision: 401, afterRevision: 402 });
+const NEWER = "newer-independent-unit-20261120";
+const newerEntry = Object.freeze({ ...parentEntry, id: NEWER, targetId: NEWER, label: "יחידה עצמאית", updatedAt: "2026-11-20T10:00:00.000000Z", beforeRevision: 280, afterRevision: 281 });
+const NEWEST = "newest-independent-unit-20261210";
+const newestEntry = Object.freeze({ ...parentEntry, id: NEWEST, targetId: NEWEST, label: "יחידה עצמאית חדשה", updatedAt: "2026-12-10T10:00:00.000000Z", beforeRevision: 500, afterRevision: 501 });
+const base = PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT);
+const reg = (...entries) => Object.freeze({ 5107: Object.freeze([...base, ...entries]) });
+const order = (registry) => orderedUnitsByActivity(5107, registry[5107], registry).map((e) => e.targetId);
+const posOf = (ids, id) => ids.indexOf(id);
+
+test("order: an independent unit newer than the parent is above it until a newer station promotes the parent as a whole", () => {
+  assert.ok(posOf(order(reg(parentEntry, newerEntry)), NEWER) < posOf(order(reg(parentEntry, newerEntry)), PARENT), "without a station the newer unit is first");
+  const promoted = order(reg(parentEntry, newerEntry, stationEntry));
+  assert.ok(posOf(promoted, PARENT) < posOf(promoted, NEWER), "a station dated after the newer unit promotes its parent above it");
+  assert.equal(promoted.includes(STATION), false, "the station is not a row of its own");
+});
+
+test("order: a new independent unit stays on top; a station never outranks a newer independent unit", () => {
+  const ids = order(reg(parentEntry, newerEntry, stationEntry, newestEntry));
+  assert.equal(ids[0], NEWEST);
+  assert.ok(posOf(ids, PARENT) < posOf(ids, NEWER));
+});
+
+test("order: inside the parent the newest station is first, its predecessor after it", () => {
+  const r = reg(parentEntry, stationEntry, flipEntry);
+  assert.deepEqual(unitStationsFor(5107, PARENT, r).map((e) => e.targetId), [FLIP, STATION]);
+  assert.equal(unitActivityAt(5107, PARENT, r), "2026-12-06T19:30:00.000Z");
+  const tree = buildPostTree(5107, new Set([PARENT, STATION, FLIP, ...base.map((e) => e.targetId)]), r);
+  const parentNode = tree.root.children.find((n) => n.kind === "unit" && n.href.endsWith(`#${PARENT}`));
+  assert.deepEqual(parentNode.children.map((n) => n.href.split("#")[1]), [FLIP, STATION]);
+  assert.equal(parentNode.addedAt, "2026-11-16T13:02:30.887336Z", "the parent keeps its own date and identity");
+});
+
+test("order: the front discovery is the newest station, with its own title, the post as context and an exact link to the station", () => {
+  const r = reg(parentEntry, stationEntry, flipEntry);
+  const events = publicProvenPostSourceUpdates(row(body(nested + `<section id="${FLIP}"></section>`)), r);
+  assert.equal(events[0].targetId, FLIP, "newest event first: the feed picks it as the post's latest update");
+  assert.equal(events[0].label, "עלה בידי — סוד ההיפוך");
+  assert.match(events[0].targetHref, new RegExp(`#${FLIP}$`));
+  assert.equal(events[0].eventKey, `posts:5107#${FLIP}@revision:402`);
+  assert.equal(new Set(events.map((e) => e.eventKey)).size, events.length, "one event per discovery: no duplicates");
+});
+
+test("order: placement puts the promoted parent first in the stack and keeps its station inside it", async () => {
+  const OTHER2 = NEWER;
+  const registry = reg(parentEntry, newerEntry, flipEntry);
+  const page = `<section id="${OTHER2}"><h2>עצמאית</h2></section><section id="${PARENT}"><h2>ימין ושמאול</h2><section id="${FLIP}"><h2>תחנה</h2></section></section>`;
+  const root = await placed(page, registry);
+  assert.deepEqual([...root.querySelectorAll("[data-update-unit]")].map((h) => h.getAttribute("data-update-unit")).slice(0, 2), [PARENT, OTHER2]);
+  assert.equal(root.querySelector(`[id="${FLIP}"]`).closest(`[id="${PARENT}"]`), root.querySelector(`[id="${PARENT}"]`));
 });

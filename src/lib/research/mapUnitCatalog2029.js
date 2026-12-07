@@ -3,7 +3,7 @@ import { canonicalPostCategories } from "../postCategoryIdentity.js";
 import { contentSeriesKeysForPost } from "./contentSeries2029Identity.js";
 import { mapFlightSeriesBasis, mapLeadId, mapTimelinePostIds, mapUnitReading } from "./mapUnitReading2029.js";
 import { sharsharId, sharsharSourceIds } from "./electionsUnitTimelinePreview2029.js";
-import { orderedSourceUpdates, PROVEN_POST_SOURCE_UPDATES, unitActivityAt, unitStationsFor } from "./postSourceUpdates2029.js";
+import { orderedByActivity, PROVEN_POST_SOURCE_UPDATES, unitActivityAt, unitStationsFor } from "./postSourceUpdates2029.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { FZ1073_FLIGHT_REGION, FZ1073_FLIGHT_UNIT, FZ1073_POST_ID, FZ1073_SLUG } from "./postSpecialReadings2029.js";
@@ -73,7 +73,7 @@ export async function readMapTimeline(signal, { all = false } = {}) {
     });
     return [...saved, ...supplied];
   }));
-  const rows = orderedSourceUpdates(entries.flat().filter(Boolean));
+  const rows = orderedByActivity(entries.flat().filter(Boolean), (row) => row.activityAt || row.updatedAt);
   return all ? readMapUnitEvidence(client, rows, signal).catch(() => rows) : rows;
 }
 

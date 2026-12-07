@@ -2,7 +2,7 @@
 // where inside the tree something was added. It is a TREE view only: a mark here is never a system update and does
 // not feed Home / World / the updates feed. Relations are declared per existing post identity (same declaration
 // level as the Post experience trail); unit marks come from the proven source-unit registry.
-import { PROVEN_POST_SOURCE_UPDATES, orderedSourceUpdates, unitStationsFor } from "./postSourceUpdates2029.js";
+import { PROVEN_POST_SOURCE_UPDATES, orderedSourceUpdates, orderedUnitsByActivity, unitStationsFor } from "./postSourceUpdates2029.js";
 import { NUMBER_PAGE_BASE } from "./numberPageAddress.js";
 
 const POSTS = Object.freeze({
@@ -61,7 +61,7 @@ export function buildPostTree(postId, presentIds = null, registry = PROVEN_POST_
   const unitNodes = (ownerId) => {
     const shown = ownUnits(ownerId, ownerId === here ? presentIds : null, registry);
     const shownIds = new Set(shown.map((entry) => entry.targetId));
-    return shown.filter((entry) => !entry.parentUnitId).map((entry) => {
+    return orderedUnitsByActivity(ownerId, shown, registry).map((entry) => {
       const stations = unitStationsFor(ownerId, entry.targetId, registry).filter((station) => shownIds.has(station.targetId));
       return unitNode(ownerId, entry, stations.length ? { children: stations.map((station) => unitNode(ownerId, station, { stationOf: entry.targetId })) } : {});
     });

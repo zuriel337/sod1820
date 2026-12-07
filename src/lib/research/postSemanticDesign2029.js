@@ -10,7 +10,7 @@
 //   2. proven content updates (postSourceUpdates2029.js) are MOVED — never copied — to the top of the story, newest first,
 //      each keeping its own source id (so exact return, hash entry and the update strip keep working);
 //   3. a manual per-unit choice (admin, preview-local) outranks the automatic one.
-import { PROVEN_POST_SOURCE_UPDATES, orderedSourceUpdates, addedDateLabel, plainDayLabel, stationIdsFor } from "./postSourceUpdates2029.js";
+import { PROVEN_POST_SOURCE_UPDATES, orderedUnitsByActivity, addedDateLabel, plainDayLabel, stationIdsFor } from "./postSourceUpdates2029.js";
 import { previewUnitIdsFor, previewUnitDefinition } from "./postPreviewUnits2029.js";
 import { injectPreviewUnits } from "./postPreviewUnitDom2029.js";
 import { styleTextWithout } from "./postInlineStyle2029.js";
@@ -135,8 +135,8 @@ function el(doc, tag, attrs = {}, children = []) {
 // Moves each proven unit (never copies) to the top, newest first, and says where the original story begins.
 // A station (entry with parentUnitId) is NOT moved: it stays inside its parent unit, which moves as a whole, so a station can never detach.
 export function placeProvenUpdatesFirst(root, postId, doc = root.ownerDocument || document, registry = PROVEN_POST_SOURCE_UPDATES) {
-  const entries = orderedSourceUpdates([...(registry[Number(postId)] || [])])
-    .filter((entry) => !entry.parentUnitId && root.querySelector(`[id="${entry.targetId}"]`));
+  const entries = orderedUnitsByActivity(postId, registry[Number(postId)] || [], registry)
+    .filter((entry) => root.querySelector(`[id="${entry.targetId}"]`));
   if (!entries.length) return 0;
   const stack = el(doc, "div", { class: "sod29-update-stack", "data-sod-update-stack": "true", role: "region", "aria-label": "מה התחדש בפוסט" }, [
     el(doc, "p", { class: "sod29-update-stack-head" }, [el(doc, "strong", {}, "מה התחדש בפוסט"), el(doc, "span", {}, `${entries.length} יחידות · מהחדשה לישנה`)]),

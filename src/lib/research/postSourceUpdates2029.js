@@ -169,6 +169,22 @@ export function orderedSourceUpdates(entries) {
     .map(({ entry }) => entry);
 }
 
+// DISPLAY ORDER OF UNITS (ZURIEL 7.12.2026, journal b9ca8e87): an independent new unit rises to the top; a substantive new station inside an existing unit
+// promotes its PARENT UNIT AS A WHOLE, so the unit is ordered by its derived last activity (the newest of itself and its stations). Pure ordering: it never
+// writes or re-dates anything (the parent keeps its own `updatedAt`, stations keep theirs), a silent text fix creates no entry and so never moves a unit,
+// and equal times keep authored order. `activityOf(item)` returns the ISO time that decides the position.
+export function orderedByActivity(items, activityOf) {
+  return (items || [])
+    .map((item, index) => ({ item, index, time: Date.parse(activityOf(item)) || 0 }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .map(({ item }) => item);
+}
+// Top-level units of one post (stations are not units), newest ACTIVITY first. Stations are left out: they ride inside their parent.
+export function orderedUnitsByActivity(postId, entries, registry = PROVEN_POST_SOURCE_UPDATES) {
+  return orderedByActivity((entries || []).filter((entry) => !entry.parentUnitId),
+    (entry) => unitActivityAt(postId, entry.targetId, registry) || entry.updatedAt);
+}
+
 export function provenSourceUpdatesFor(postId, sourceRoot) {
   const entries = PROVEN_POST_SOURCE_UPDATES[Number(postId)] || [];
   if (!sourceRoot) return [];
@@ -293,14 +309,15 @@ const stationParentRegistered = (entries, entry) => entries.some((other) => othe
 // Entries of a post that are units in their own right (not stations).
 export const topLevelUpdates = (entries) => (entries || []).filter((entry) => !entry.parentUnitId);
 
-// The stations of one unit, oldest first (the order of the story). Only stations whose parent is a registered top-level unit of the same post.
+// The stations of one unit, NEWEST first inside their parent (ZURIEL 7.12.2026, b9ca8e87: the newest discovery on top, its predecessors after it).
+// Only stations whose parent is a registered top-level unit of the same post.
 export function unitStationsFor(postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) {
   const entries = registry[Number(postId)] || [];
   const parent = entries.find((entry) => entry.targetId === unitId && !entry.parentUnitId);
   if (!parent) return [];
   return entries.filter((entry) => entry.parentUnitId === unitId)
     .map((entry, index) => ({ entry, index }))
-    .sort((a, b) => Date.parse(a.entry.updatedAt) - Date.parse(b.entry.updatedAt) || a.index - b.index)
+    .sort((a, b) => Date.parse(b.entry.updatedAt) - Date.parse(a.entry.updatedAt) || a.index - b.index)
     .map(({ entry }) => entry);
 }
 
