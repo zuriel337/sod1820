@@ -36,6 +36,7 @@ can replace it with `gh run list --workflow <file> --json databaseId,conclusion,
 | `gate` (Observability/SEO Build Gate) | observability-seo-gate.yml | always | no | dispatch | unset | 4-8 min | rename first (see 3) |
 | `Production Canary Gate` | release-visual-gate.yml | always | no | dispatch | 5 min | under 1 min | **never** (live state) |
 | `isolated-acceptance` | sitewide-statistics-2029.yml | paths (6) | **yes** | none | 20 min | isolated SQL + builds + browser | advisory; added 20.11.2026 for #1456; no ruleset change |
+| `community-sql-realpg` | community-sql-gates-2029.yml | paths (6) | **yes** | none | 25 min | PG17 install + isolated SQL | advisory; added 7.12.2026 for the community SQL payloads; no ruleset change |
 | `hard-isolation` | 2029-isolation-gate.yml | **paths (87 entries, incl. `test/**`, `src/lib/research/**`)** | **yes** | dispatch | 20 min | 8-15 min | aggregator candidate |
 | `els-core-compatibility` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 10 | under 1 min after the children its scope requires | aggregator candidate (still path-filtered) |
 | `els-core-contracts` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 12 | install + isolated SQL | internal child; advisory |

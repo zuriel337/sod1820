@@ -16,3 +16,9 @@
 בדיקות שרצו (מקומי, לא CI): 87/87 בדיקות ממוקדות (action-routes, on-demand-load, verified-badge, writer-message-send, wapito-ingest, full-account-transport); `npm run build` עבר וכן שער תקציב המעטפת (eagerJsGzip 176412 מול גבול 176629, +807 מול baseline, ללא העלאת baseline). לא נבדק כאן: PostgreSQL (אין בינארי) — נשענים על ריצות הבעלים (trust: 105/105+3, likes: 19 מבודדות); CI על הראש המדויק; דפדפן חי.
 
 סדר מוצע: Wapito enable → SQL אמון → PR/CI/מיזוג → פריסת אתר → SQL לייקים (הלקוח קודם) → אימות.
+
+
+## עדכון 7.12.2026 (ZURIEL): צופן תנ״כי + לייקים לאורחים
+
+- **צופן:** נוסף קומיט `625326ef75` מהענף `codex/337-cipher-save-publish-mobile` (cherry-pick -x, נקי; 4 קבצים: ElsNativeClassic2029, ElsSavePanel2029, elsSavedLibrary2029.css, test/els-native-ui-browser.test.mjs). **ממצא קבלה:** הבדיקה `Discovery uses the shared inspector…` נכשלת ב־320px ("other tools never close discovery", לחיצה על «שמירה»). נכשלת גם על ראש הענף המקורי עצמו, עוברת על המועמד בלי הקומיט. 47 מתוך 48 בדיקות הקובץ עוברות. לא שונתה בדיקה או קוד של הצופן.
+- **לייקים לאורחים (הוראה: ללא חסימה קשיחה, כמה דפדפנים = כמה לייקים, בשמות «אורח»):** `20261204150000_community_named_likes_PROPOSAL.sql` שונה: המסלול `community-repeatable-like` של אורחים נשאר פעיל (מונה בלבד, בלי זהות), חבר רשום מסמן לייק בשמו בלבד, והרשימה מציגה כל לייק בלי קבלה (גם היסטורי) כ«אורח». ה־worker (`transport.js`) מחזיר את מסלול האורח כפי שהיה ב־main. הלקוח: כפתור «סמן לייק כאורח» בחלונית. ה־rollback לא השתנה (מחזיר את הגרסה הקודמת של toggle).

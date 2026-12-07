@@ -95,9 +95,10 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
 
   const toggle = async (e) => {
     const dislike = repeatable && e === "👎";
-    const namedLike = repeatable && e === "👍";
+    const guestLike = repeatable && e === "👍" && !registered;   // today's repeatable guest like: no hard block, no identity, listed as «אורח»
+    const namedLike = repeatable && e === "👍" && registered;
     if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))
-        || (namedLike && (!registered || !likers || likersLoading))) return;
+        || (namedLike && (!likers || likersLoading))) return;
     const owner = principal.current;
     const current = () => principal.current === owner;
     setBusy(true);
@@ -109,9 +110,9 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     const saved = await commitReactionMutation({
       previous: rx,
       // Another device may have already recorded the dislike. Use the server count.
-      optimistic: dislike || namedLike ? rx : { ...rx, [e]: arr },
+      optimistic: dislike || namedLike || guestLike ? rx : { ...rx, [e]: arr },
       request: () => supabase.rpc("toggle_contribution_reaction", {
-        p_id: id, p_emoji: e, p_visitor: namedLike ? `community-registered-like:${likeWanted ? "on" : "off"}` : user ? null : getVisitorId(),
+        p_id: id, p_emoji: e, p_visitor: guestLike ? "community-repeatable-like" : namedLike ? `community-registered-like:${likeWanted ? "on" : "off"}` : user ? null : getVisitorId(),
       }),
       apply: value => {
         if (current()) setRx(rx.community_disliked_by_me ? { ...value, community_disliked_by_me: true } : value);
@@ -119,7 +120,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     });
     if (current()) {
       if (!saved) setError("לא נשמרה התגובה. נסו שוב.");
-      if (saved && namedLike) {
+      if (saved && (namedLike || guestLike) && likersOpen) {
         setLikersLoading(true);
         setLikerPage(0);
         setLikerRevision(value => value + 1);
@@ -214,7 +215,8 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
             {registered ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
               aria-pressed={mine("👍")} onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>
               {mine("👍") ? "בטל את הלייק שלי" : "סמן לייק"}
-            </button> : <span>כדי לסמן לייק יש להתחבר לחשבון.</span>}
+            </button> : <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
+              onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>סמן לייק כאורח</button>}
             {likersLoading ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
               : likers?.total === 0 ? <span>עדיין אין לייקים שמופיעים עם שם.</span>

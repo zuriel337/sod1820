@@ -13,6 +13,7 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
   const rows=['openweb','community_2029'].map((origin,i)=>({id:id(i+1),origin,parent_id:null,author_name:'בודק תגובות',title:null,body:'הודעת בדיקה לספירת תגובות',created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:2,reactions:{likes:27,dislikes:8,'👍':['v:old'],community_likes:2,community_dislikes:3}}));
   const received=[], disliked=new Set();
   const liked=new Map(rows.map((row,i)=>[row.id,new Set(i===0?['other-public-account']:[])]));
+  const guestLikes=new Map();
   let fail=false,viewerId;
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname==='/rest/v1/users'){const user=viewerId?{id:viewerId,role:'member',display_name:'בודק'}:null;return {body:headers.accept?.includes('application/vnd.pgrst.object+json')?user:user?[user]:[]};}
@@ -22,9 +23,9 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    if(url.pathname==='/rest/v1/rpc/community_like_accounts_v1'){
     const args=JSON.parse(body);
     assert.equal(args.p_page,0);
-    const accounts=liked.get(args.p_id);
-    return {body:{total:accounts.size,liked_by_me:accounts.has(viewerId),
-     names:[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר')}};
+    const accounts=liked.get(args.p_id), guests=guestLikes.get(args.p_id)||0;
+    return {body:{total:accounts.size+guests,liked_by_me:accounts.has(viewerId),
+     names:[...[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר'),...Array(guests).fill('אורח')]}};
    }
    if(url.pathname==='/rest/v1/rpc/toggle_contribution_reaction'){
     const args=JSON.parse(body);received.push(args);
@@ -38,6 +39,13 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
       row.reactions={...row.reactions,community_dislikes:row.reactions.community_dislikes+1};
      }
      return {body:{...row.reactions,community_disliked_by_me:true}};
+    }
+    if(args.p_visitor==='community-repeatable-like'){
+     // Guest like: repeatable, no hard block, no identity; the list shows it as a guest.
+     assert.ok(!viewerId,'a member never likes as a guest');
+     guestLikes.set(args.p_id,(guestLikes.get(args.p_id)||0)+1);
+     row.reactions={...row.reactions,community_likes:row.reactions.community_likes+1};
+     return {body:row.reactions};
     }
     assert.ok(viewerId && headers.authorization?.startsWith('Bearer ey'), 'like forwards member credentials');
     assert.ok(['community-registered-like:on','community-registered-like:off'].includes(args.p_visitor));
@@ -81,8 +89,14 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
     const dislike=allDislikes.nth(i),like=likes.nth(i);
     assert.equal((await dislike.innerText()).trim(),'11');
     assert.equal(await dislike.isEnabled(),member);
-    const a=await like.boundingBox(),b=await dislike.boundingBox();
-    assert.ok(Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120,'like and dislike are adjacent');
+    // The row can still be settling when the counts first match (late reads); the contract is unchanged: they must end adjacent.
+    let a,b,adjacent=false;
+    for(let tries=0;tries<20&&!adjacent;tries++){
+     a=await like.boundingBox();b=await dislike.boundingBox();
+     adjacent=Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120;
+     if(!adjacent)await page.waitForTimeout(150);
+    }
+    assert.ok(adjacent,'like and dislike are adjacent '+JSON.stringify({a,b}));
     if(member){
      await dislike.click();
      await expectCount('סומן דיסלייק',i,12);
@@ -98,15 +112,21 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      await expectCount('מי סימנו לייק',i,31);
      await likerList.getByText('בודק',{exact:true}).waitFor();
     }else{
-     await likerList.getByText('כדי לסמן לייק יש להתחבר לחשבון.',{exact:true}).waitFor();
      assert.equal(await likerList.getByRole('button',{name:'סמן לייק',exact:true}).count(),0);
+     // two likes from the same guest (another browser behaves the same): both count, both are listed as guests
+     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
+     await expectCount('מי סימנו לייק',i,31);
+     await likerList.getByText('אורח',{exact:true}).first().waitFor();
+     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
+     await expectCount('מי סימנו לייק',i,32);
+     assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);
     }
     await like.click();
     await likerList.waitFor({state:'hidden'});
     assert.equal((await dislike.innerText()).trim(),member?'12':'11');
     if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
-   assert.equal(received.length,member?4:0);
+   assert.equal(received.length,member?4:4);
    for(const row of rows){
     assert.equal(row.reactions.likes,27);
     assert.equal(row.reactions.dislikes,8);

@@ -32,6 +32,7 @@ jobs:
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
           sudo apt-get install -y -qq postgresql-17 >/dev/null
+          sudo pg_lsclusters | grep -q '^17 ' || sudo pg_createcluster 17 main
           sudo pg_ctlcluster 17 main start || true
           sudo -u postgres psql -Atc 'select version()' | grep -q 'PostgreSQL 17'
       - name: Named likes (real PostgreSQL)

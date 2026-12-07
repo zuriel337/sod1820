@@ -610,6 +610,26 @@
     "tier": "advisory-path-filtered",
     "reason": "Path-filtered isolated statistics SQL, measurement and browser acceptance. No ruleset update or required-now promotion."
    }
+  },
+{
+   "check": "community-sql-realpg",
+   "workflow_file": "community-sql-gates-2029.yml",
+   "workflow_name": "Community SQL gates 2029",
+   "job_id": "community-sql-realpg",
+   "pr_trigger": "paths",
+   "pr_branches": [
+    "main"
+   ],
+   "pr_types": null,
+   "path_filter_entries": 6,
+   "also_on": [],
+   "timeout_minutes": 25,
+   "cost_class": "install-or-build",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "advisory-path-filtered",
+    "reason": "Path-filtered real PostgreSQL 17 apply/rollback gates for the community trust and named-likes SQL payloads (7.12.2026). No ruleset update or required-now promotion."
+   }
   }
  ],
  "updates": [
